@@ -306,7 +306,8 @@
     "agentic_core.api.attestation",
     "agentic_core.api.ueg",
     "agentic_core.api.compliance",
-    "agentic_core.api.release_lists"
+    "agentic_core.api.release_lists",
+    "agentic_core.api.ivva"
    ],
    "pages": [
     "./pages/governance"

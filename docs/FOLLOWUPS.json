@@ -54325,6 +54325,103 @@
       "close_note": "G116 (W3467, landed 2026-12-25): another entity's ids, platform folders, emails and addresses (IPv6 too, review 2) refused before writing and committing; data.json and (at the landing) the website leave out what the apps leave out; guards test_g116_fu3198_, test_g116_review2_, test_g116_landing_ Learned: nothing new was learned",
       "closed_on": "2026-12-25",
       "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3199",
+      "title": "The IVVA agency's record in the Living Organisation: its line to the Owner and the Board, its seats from the one catalogue, its identity",
+      "why": "G119a (P18.12 clause 1; wave4's draft row 4311): agentic_core/ivva/agency.py record() reads the agency (tier ivva) and its eleven seats (tier ivva_seat) from agentic_core/api/swarm.py catalogue(), G107's one catalogue, never a second registry; it records the reporting line (independent_assurance: the Owner and the Board), the sponsor (dir_governance), what it may do (find, register, hold, prepare) and never does (approve, release, sign, decide, close), and the platform's G111 ivva identity's state (made, live, read-only grants; its account id never shown). GET /api/v1/ivva/agency and GET /api/v1/ivva/status (the administrator's; read-only: the switch, the queue, the last run of each check, open requests, rows filed; no directing act). The assurance page's panel and G113's tree node are not built here. ACCEPT: the record's seats are the catalogue's eleven; a status read changes no byte of any store.",
+      "source": "G119a (P18.12 part 1, IVVA the agency running)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/ivva/agency.py",
+        "agentic_core/api/ivva.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.12",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.12 is G119a's and G119b's item (chartered by G106); placeholder id, renumbered at the landing"
+    },
+    {
+      "id": "FU-3200",
+      "title": "IVVA's job kinds on the one queue, started by a person only, run as the platform's ivva identity, read-only",
+      "why": "G119a (P18.12 clause 3; wave4's draft row 4313): jobs.JOB_KINDS registers ivva.check (a check from agentic_core/ivva/checks.py's registry), ivva.request (a verification request prepared: commit, slices, packet digest, kind assess, refute, reproduce or tester_pass; a packet listing an answer file or a completion-claim file refused; no session started, decision 7) and ivva.ingest (a sealed record taken back by its sha256 digest, its class kept only when its record kind may carry it) under the Owner's switch auto_ivva, OFF; none periodic, fed or due. Each run is STARTED BY A PERSON: the Owner's POST /api/v1/ivva/start writes the run's record and queues one job carrying the ivva identity, the run and the starter; at the claim and before running, agency.job_refusal reads the record (a person started it and is still the Owner with access) and the identity (the platform's ivva, live); a job a machine queued is ended with the reason. It runs as the ivva identity (entity_service.running_as), and only by the Owner's command on a development machine (python -m agentic_core.ivva.worker, which registers the three runners and claims from the one queue while the switch is on): the server's beat never claims an IVVA kind and no module the server reaches runs a repository script or the row writer. Limits from G127 are not read (G127 is unbuilt): each kind's own. ACCEPT: off, nothing is claimed and the status says so; an unregistered check is refused; red when a job a machine queued runs.",
+      "source": "G119a (P18.12 part 1, IVVA the agency running)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/organism/jobs.py",
+        "agentic_core/ivva/agency.py",
+        "agentic_core/ivva/checks.py",
+        "agentic_core/ivva/requests.py",
+        "agentic_core/ivva/worker.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.12",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.12 is G119a's and G119b's item (chartered by G106); placeholder id, renumbered at the landing"
+    },
+    {
+      "id": "FU-3201",
+      "title": "A check's findings become follow-up rows and QMS nonconformity records, each with its evidence class and the exact commit it measured",
+      "why": "G119a (P18.12 clause 5; wave4's draft row 4315): agentic_core/ivva/findings.py files each finding through scripts/followups.py add (the one row writer, never by hand; audit_returns.py writes no row) as an open row that says found by IVVA, its check and seat, its class (E0-E7), the commit (40 hexadecimal characters, read by git at the run) and not independently verified below E4; then a QMS record (qms.open_ivva_finding, label ivva-finding, found_by IVVA) citing the row. A finding found again while its row is open cites that row; at most five are filed a run. A finding without its commit, with a class outside E0-E7 or from an unregistered check is refused and nothing is written; a run whose commit cannot be read measures nothing. OD-V7 severity is not read (every row medium, tier 2); G110's draft row 4167 (the row as an assignment to the owning role) is not built. ACCEPT: a row and a record with class and commit; red when a finding without its commit is filed.",
+      "source": "G119a (P18.12 part 1, IVVA the agency running)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/ivva/findings.py",
+        "agentic_core/vbs/qms.py",
+        "agentic_core/ivva/evidence.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.12",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.12 is G119a's and G119b's item (chartered by G106); placeholder id, renumbered at the landing"
+    },
+    {
+      "id": "FU-3202",
+      "title": "IVVA at arm's length: the AI CEO cannot instruct it, and it closes, approves, releases, signs, accepts and verifies nothing",
+      "why": "G119a (P18.12 clause 2; wave4's draft row 4312, draft row 4315; decision 6): a start made on anyone's behalf but the Owner's or the Board's (on_behalf_of, instructed_by) is refused 403 before anything is written, beside G107's refusal of an IVVA seat in the AI CEO's delegation or cascade; a machine, a loop principal, an issued key, a service identity or a job running as one never starts a run. Running as the ivva identity, every deciding writer refuses it with G111's refusal: Change Control and the Board, approvals, a person's act, the Owner's records (every release), a scholar's decision, ops/verify's VerificationResult; and here the QMS's correct, re-verify and dispose (PermissionError), dependency_audit's accept, and the row writer, which under WORKSTATION_IVVA_RUN refuses every act but add and refuses a close, drop or reopen made in IVVA's name. release_lists has no status writer to refuse (its route only reads). The owning role closes a finding; IVVA re-verifies it in G119b. ACCEPT: red when the CEO's line instructs IVVA, or IVVA closes a row.",
+      "source": "G119a (P18.12 part 1, IVVA the agency running)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/ivva/agency.py",
+        "scripts/followups.py",
+        "agentic_core/vbs/qms.py",
+        "scripts/dependency_audit.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.12",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.12 is G119a's and G119b's item (chartered by G106); placeholder id, renumbered at the landing"
+    },
+    {
+      "id": "FU-3203",
+      "title": "IVVA's registers: the protected paths, the switch, the runs store's retention and erasure, the capability census",
+      "why": "G119a (wave4's draft row 4317, in part): PROTECTED_PATHS gains agentic_core/ivva/** and agentic_core/api/ivva.py; DEPLOYMENT.md names auto_ivva (off); the runs store data_path('ivva', 'runs.json') holds ids, check names, commits, digests, row and QMS ids and the starting person's account id, which their erasure takes out (an erased account; the runs kept); requests keep digests only; the capability census and the assurance graph regenerated. The AC06 and AC08 defeaters, docs/assurance/IVVA_SESSION.md (draft row 4316) and IVVA_ACCEPTANCE's re-owning (draft row 4318) are G119b's. ACCEPT: the guard reads each register.",
+      "source": "G119a (P18.12 part 1, IVVA the agency running)",
+      "found": "2026-12-25",
+      "files": [
+        "docs/PROTECTED_PATHS.json",
+        "docs/DEPLOYMENT.md",
+        "docs/RETENTION_REGISTER.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.12",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.12 is G119a's and G119b's item (chartered by G106); placeholder id, renumbered at the landing"
     }
   ],
   "routes": [

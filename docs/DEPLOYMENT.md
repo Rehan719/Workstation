@@ -1338,6 +1338,12 @@ never in the environment. Each is off by default, and no round turns one on.
 - `auto_role_duties` (job kind `org.role_duties`, G110b, FU-3167): each active role's recurring duties that are due,
   filed as assignments of their entity; it opens, authorises and accepts nothing (a person opens each, and the
   review seat the catalogue names accepts or returns it). Off, a person files and opens each due duty by hand.
+- `auto_ivva` (job kinds `ivva.check`, `ivva.request`, `ivva.ingest`, G119a, FU-3200): IVVA's runs, each started
+  by the Owner (POST /api/v1/ivva/start) and run as the platform's ivva identity, read-only; nothing schedules one.
+  They run only by the Owner's command on a development machine (`python -m agentic_core.ivva.worker [--once]`);
+  the server's beat never claims one.
+  Off, a started run waits queued and the agency's status says so. The ivva identity is made by the Owner's command
+  (`python -m agentic_core.auth.entity_service make platform --ivva`).
 - `auto_ops_diagnose` (job kind `ops.diagnose`, FU-2540): with it on, the beat enqueues one native diagnosis for each
   open incident whose diagnosis reads "cause not established".
 - `auto_ops_recover` (job kind `ops.recover`, W2110): a typed recovery action a job names, run only under a person's

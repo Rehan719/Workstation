@@ -518,6 +518,14 @@
    "why": "mentoring under the children's safeguards: a child never paired or alone with one adult in an unrecorded space, the safeguarding lead named from its one source, an AI never the mentor, the adult or the decider, the mentee's plan theirs and feedback in words only (W2210, merged round G28)"
   },
   {
+   "glob": "agentic_core/ivva/**",
+   "why": "IVVA, the arm's-length agency (G119a, P18.12): its record, its checks, what it files and who may start it; a loop that could edit it could run IVVA as a machine, file a finding without its commit, or let it close what it found"
+  },
+  {
+   "glob": "agentic_core/api/ivva.py",
+   "why": "the agency's routes (G119a, P18.12): the Owner's start of an IVVA run, and the refusal of anyone instructing it on the AI CEO's behalf"
+  },
+  {
    "glob": "agentic_core/org/role_duties.py",
    "why": "each active role's standing duties filed on the one path (G110b, P18.4): a loop that could edit it could file or open work by itself while the Owner's switch auto_role_duties is off, or name another review seat"
   },

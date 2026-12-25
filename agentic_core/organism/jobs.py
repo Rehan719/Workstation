@@ -143,6 +143,17 @@ JOB_KINDS: Dict[str, Dict[str, Any]] = {
     #  its switch the Owner's, OFF by default (decision 5: anything on a schedule is built off until the Owner turns it on)
     "org.role_duties": _kind("auto_role_duties", "each active role's due standing duties, filed as assignments for a "
                              "person to open (G110b)", _limits(300, None, 0, 16), phases=ALL_PHASES, periodic=True),
+    #  G119a (P18.12; FU-3200) - IVVA, the arm's-length agency (agentic_core/ivva/): a check from its registry, a
+    #  verification request prepared, and a sealed record taken back by its digest. Each is STARTED BY A PERSON (the
+    #  Owner's POST /api/v1/ivva/start writes the run's record first): not periodic, no feeder, no DUE (G119b adds
+    #  triggers behind the same switch); run by the Owner's command on a development machine, never by the beat. Each runs as the platform's ivva identity, read-only (IVVA_KINDS below); no
+    #  model (tokens None); no retry (an expired lease abandons it); its switch the Owner's, OFF by default
+    "ivva.check": _kind("auto_ivva", "an IVVA check a person started, read-only, its findings filed as rows (G119a)",
+                        dict(_limits(900, None, 0, 64), retries=0), phases=ALL_PHASES),
+    "ivva.request": _kind("auto_ivva", "an IVVA verification request a person started, prepared; it starts no "
+                          "session (G119a)", dict(_limits(120, None, 0, 16), retries=0), phases=ALL_PHASES),
+    "ivva.ingest": _kind("auto_ivva", "a sealed record taken back by its digest, for a run a person started (G119a)",
+                         dict(_limits(120, None, 0, 16), retries=0), phases=ALL_PHASES),
     #  W2111 (merged round A06, P8.10) - the recovery lane: a recovery kind may use the reserve (admit() below); ATS's
     #  diagnosis (W2109) is registered here as ordinary work, refused the reserve. Both OFF, with no runner yet
     "ops.recover": _kind("auto_ops_recover", "a typed recovery action under a person's standing approval (W2111)",
@@ -197,6 +208,11 @@ SWITCHES = tuple(sorted({k["switch"] for k in JOB_KINDS.values()}))
 #  runs nothing (so a revocation stops the entity's jobs from their next claim). It runs as that identity (acting()):
 #  every deciding writer refuses what it would decide.
 IDENTITY_KINDS = ("entity.commission",)
+#  G119a (P18.12) - THE KINDS THAT RUN AS THE PLATFORM'S IVVA IDENTITY, never claimed by the beat (on_beat below; the
+#  Owner's command on a development machine runs them, and registers their runners): at the claim and before running,
+#  agentic_core/ivva/agency.py job_refusal() reads the run's record (a person started it, and is still the Owner with
+#  access) and the identity (the platform's ivva, live); a job a machine queued is ended with the reason and runs nothing
+IVVA_KINDS = ("ivva.check", "ivva.request", "ivva.ingest")
 _LOCK = threading.Lock()                   # this process's own, inside the file lock every process takes
 
 
@@ -622,6 +638,14 @@ def claim(kinds: Iterable[str], now: Optional[datetime.datetime] = None, *, phas
                 from agentic_core.org import role_run as _rr110
                 refused = _rr110.job_refusal(j)
                 if refused:
+                    row = {"row": "cancel", "job": j["id"], "at": iso(at), "reason": refused}
+                    _append(row)
+                    rows.append(row)
+                    continue
+            if j["kind"] in IVVA_KINDS:
+                from agentic_core.ivva import agency as _iv119
+                refused, _acct119 = _iv119.job_refusal(j)
+                if refused:                          # G119a - ended at its claim, with the reason; never run
                     row = {"row": "cancel", "job": j["id"], "at": iso(at), "reason": refused}
                     _append(row)
                     rows.append(row)
@@ -1199,6 +1223,11 @@ async def run(job: Dict[str, Any], holder: Optional[Dict[str, Any]] = None) -> D
         refused = _rr110.job_refusal(job)                       # G110a - the seat's bounds, read again now
         if refused:
             return fail(job, refused, who)
+    if job.get("kind") in IVVA_KINDS:
+        from agentic_core.ivva import agency as _iv119
+        refused, as_identity = _iv119.job_refusal(job)          # G119a - read again, now, before anything runs
+        if refused:
+            return fail(job, refused, who)
     try:
         #  G99 (FU-3065; W3446) - every outside call made inside a job a protocol delegation commissioned names it to the
         #  spend ledger, so it is held within that delegation's budget (none: refused), under the Owner's own ceilings
@@ -1246,7 +1275,9 @@ async def on_beat(phase: str, switch_on: Callable[[str], bool], workers: Dict[st
                     out.setdefault("fed_not", {})[kind] = f"{e.__class__.__name__}: {str(e)[:160]}"
         recovery = [k for k, v in JOB_KINDS.items() if v["recovery"]]
         loop = [k for k, v in JOB_KINDS.items() if v["loop"] and not v["recovery"]]
-        other = [k for k, v in JOB_KINDS.items() if not v["loop"] and not v["recovery"]]
+        #  G119a (P18.12) - the beat never claims an IVVA kind: the Owner's command on a development machine runs them
+        #  (agentic_core/ivva/worker.py, which registers their runners), since a check runs the repository's scripts
+        other = [k for k, v in JOB_KINDS.items() if not v["loop"] and not v["recovery"] and k not in IVVA_KINDS]
         slots = [(recovery, 1), (loop, per_beat()), (other, per_beat())]
         started = []
         for kinds, n in slots:

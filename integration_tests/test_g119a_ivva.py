@@ -1,0 +1,327 @@
+"""G119a (P18.12 part 1) - IVVA, THE AGENCY, RUNNING: its record, its job kinds on the one queue, findings to rows and
+QMS records, started by a person.
+
+FU-3199 the agency record read from G107's one catalogue, its line to the Owner and the Board, its G111 identity.
+FU-3200 ivva.check, ivva.request and ivva.ingest on the one queue under auto_ivva (off), started by a person only, run as
+the platform's ivva identity; a job a machine queued runs nothing; an unregistered check is refused.
+FU-3201 a check's findings become rows (scripts/followups.py add) and QMS records, each with its class and its commit.
+FU-3202 at arm's length: the AI CEO cannot instruct IVVA (403); IVVA closes, approves, accepts and verifies nothing.
+FU-3203 the registers.
+
+Blinds (S/plan/G119a.blinds.md): the CEO instructing IVVA; IVVA closing a finding; a check run by a machine; a finding
+without its commit - each seen red.
+"""
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import json
+import os
+import pathlib
+import shutil
+import subprocess
+import sys
+
+import pytest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "integration_tests"))
+
+from test_mvp_spine import client  # noqa: E402,F401
+
+ON = {"switch_on": lambda s: True}
+OFF = {"switch_on": lambda s: False}
+
+
+@pytest.fixture
+def iv(monkeypatch, tmp_path):
+    """The agency's stores in this test's folder; a register copy for the row writer; the platform ivva identity."""
+    from agentic_core.auth import entity_service as es
+    from agentic_core.ivva import agency, worker  # noqa: F401 - the Owner's worker registers the three runners
+    from agentic_core.organism import jobs
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    monkeypatch.setattr(jobs, "jobs_dir", lambda: tmp_path / "jobs")
+    monkeypatch.setattr(agency, "store_path", lambda: tmp_path / "ivva" / "runs.json")
+    rows = tmp_path / "rows"
+    (rows / "docs").mkdir(parents=True)
+    for f in ("FOLLOWUPS.json", "FABLE_DELIVERY_PROMPT.md", "WORKSTATION_IDBO_LIVING_PLAN.md"):
+        shutil.copy(ROOT / "docs" / f, rows / "docs" / f)
+    monkeypatch.setenv("WORKSTATION_FOLLOWUPS_ROOT", str(rows))
+    if es.live(es.PLATFORM, es.IVVA_KIND) is None:
+        acct, why = es.make(es.PLATFORM, es.IVVA_KIND)
+        assert acct is not None, why
+    return {"rows": rows / "docs" / "FOLLOWUPS.json", "tmp": tmp_path, "agency": agency, "jobs": jobs, "es": es}
+
+
+def _start(client, body, code=200):
+    r = client.post("/api/v1/ivva/start", json=body)
+    assert r.status_code == code, (code, r.status_code, r.text[:400])
+    return r.json()
+
+
+def _claim_run(jobs):
+    j = jobs.claim(jobs.IVVA_KINDS, **ON)
+    assert j is not None, "a person's start was not claimed with the switch on"
+    asyncio.run(jobs.run(j))
+    return jobs.fold(jobs.read_rows())[j["id"]]
+
+
+def _made_up_check(monkeypatch, found, seen=None):
+    from agentic_core.ivva import checks as C
+
+    def run(root):
+        from agentic_core.auth import entity_service as es
+        if seen is not None:
+            seen.append(es.acting())
+        return list(found)
+    monkeypatch.setitem(C.CHECKS, "g119a_made_up", {"what": "a made-up check", "seat": "ivva_reproducer",
+                                                    "class": "E1", "run": run})
+
+
+# ══ FU-3199: the agency's record, from the one catalogue ═══════════════════════════════════════════════════════════
+def test_g119a_fu3199_the_agency_record_is_the_catalogues_with_its_line_to_the_owner_and_the_board(client, iv):
+    from agentic_core.api import swarm
+    rec = client.get("/api/v1/ivva/agency").json()
+    cat = [s for s in swarm.catalogue() if s["tier"] == "ivva_seat"]
+    assert rec["seat_count"] == len(cat) == 11 and {s["seat_id"] for s in rec["seats"]} == {s["seat_id"] for s in cat}
+    assert rec["agency"]["seat_id"] == "ivva" and rec["agency"]["parent"] == "owner_and_board"
+    assert rec["reporting_line"] == "independent_assurance" and rec["reports_to"] == ["owner", "board"]
+    assert rec["sponsor"] == "dir_governance" and set(rec["never"]) >= {"approve", "release", "sign", "decide", "close"}
+    assert all(s["parent"] == "ivva" and s["reporting_line"] == "independent_assurance" for s in rec["seats"])
+    idn = rec["identity"]
+    assert idn["role"] == "ivva" and idn["live"] is True and idn["grants_are"] == "read only"
+    acct = iv["es"].live("platform", iv["es"].IVVA_KIND)
+    assert acct["user_id"] not in json.dumps(rec), "the identity's account id is shown"
+    assert rec["job_kinds"] == ["ivva.check", "ivva.request", "ivva.ingest"] and rec["switch"] == "auto_ivva"
+
+
+# ══ FU-3200: on the one queue, switch off, started by a person, refused otherwise ═════════════════════════════════
+def test_g119a_fu3200_the_switch_off_claims_nothing_and_says_so_and_an_unregistered_check_is_refused(client, iv):
+    jobs = iv["jobs"]
+    for k in jobs.IVVA_KINDS:
+        spec = jobs.JOB_KINDS[k]
+        assert spec["switch"] == "auto_ivva" and not spec["default_on"] and not spec["periodic"]
+        assert k not in jobs.DUE and k not in jobs.FEEDERS, "an IVVA kind is scheduled or fed"
+    from agentic_core.organism.heartbeat import heartbeat
+    assert heartbeat.job_switch("auto_ivva") is False, "auto_ivva is not off by default"
+    out = _start(client, {"kind": "check", "check": "ivva_acceptance"})
+    assert out["switch"]["on"] is False and "nothing is claimed" in out["said"]
+    assert jobs.claim(jobs.IVVA_KINDS, **OFF) is None
+    st = client.get("/api/v1/ivva/status").json()
+    assert st["switch"]["on"] is False and "nothing is claimed" in st["switch"]["said"]
+    assert st["queue"] == {"queued": 1} and st["directing_acts"] == []
+    assert "not independently verified" in st["verified"]
+    #  the server's beat never claims one, even with the switch on: the Owner's command on a development machine runs it
+    beat = asyncio.run(jobs.on_beat("ACTIVE_FOCUS", lambda s: s == "auto_ivva", {}))
+    assert not [c for c in beat["claimed"] if c["kind"].startswith("ivva.")], beat
+    from agentic_core.ivva import worker
+    assert worker.main([]) == 0                              # off: the worker claims nothing
+    assert jobs.fold(jobs.read_rows())[out["job"]["id"]]["state"] == "queued"
+    bad = client.post("/api/v1/ivva/start", json={"kind": "check", "check": "no_such_check"})
+    assert bad.status_code == 422 and "not a registered IVVA check" in bad.text
+    assert client.get("/api/v1/ivva/status").json()["queue"] == {"queued": 1}
+
+
+def test_g119a_fu3200_a_check_run_by_a_machine_runs_nothing(client, iv, monkeypatch):
+    agency, jobs, es = iv["agency"], iv["jobs"], iv["es"]
+    acct = es.live("platform", es.IVVA_KIND)
+    #  a job queued straight onto the queue, naming a run no person started: ended at its claim, never run
+    forged = jobs.enqueue("ivva.check", payload={"as": acct["user_id"], "scope": "platform", "run": "ivva-run-forged",
+                                                 "started_by": agency.SINGLE_USER})
+    assert jobs.claim(jobs.IVVA_KINDS, **ON) is None
+    got = jobs.fold(jobs.read_rows())[forged["id"]]
+    assert got["state"] != "leased" and "no person started" in str(got["reason"]), got
+    #  a run record a machine wrote, not a person: refused the same way
+    agency._write(lambda rows: rows.append({"id": "ivva-run-m", "kind": "check", "check": "ivva_acceptance",
+                                            "started_by": {"kind": "machine", "account": "loop"}, "job": None}))
+    j2 = jobs.enqueue("ivva.check", payload={"as": acct["user_id"], "scope": "platform", "run": "ivva-run-m",
+                                             "started_by": "loop"})
+    assert jobs.claim(jobs.IVVA_KINDS, **ON) is None
+    assert "no person started" in str(jobs.fold(jobs.read_rows())[j2["id"]]["reason"])
+    #  and a machine never starts one: a service identity, a job running as one, a loop principal, a machine's account
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    for who in ({"username": "lp", "user_id": "u-lp", "role": "loop", "account_kind": "loop_principal"},
+                {"username": "mcp", "user_id": "u-mcp", "role": "admin", "account_kind": "mcp_client"}, acct):
+        with pytest.raises(agency.Refused) as e:
+            agency.start(who, {"kind": "check", "check": "ivva_acceptance"})
+        assert e.value.status == 403 and e.value.detail == agency.PERSON_REFUSAL, who
+    with es.running_as(acct):
+        with pytest.raises(agency.Refused) as e:
+            agency.start({"username": "o", "user_id": "u-o", "role": "admin"}, {"kind": "check",
+                                                                                 "check": "ivva_acceptance"})
+        assert e.value.status == 403
+    with pytest.raises(agency.Refused) as e:                     # a person who is not the Owner
+        agency.start({"username": "p", "user_id": "u-p", "role": "user"}, {"kind": "check", "check": "ivva_acceptance"})
+    assert e.value.status == 403 and e.value.detail == agency.OWNER_ONLY
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    #  no live identity: nothing is started
+    monkeypatch.setattr(es, "live", lambda *a, **k: None)
+    r = client.post("/api/v1/ivva/start", json={"kind": "check", "check": "ivva_acceptance"})
+    assert r.status_code == 409 and "ivva identity" in r.text
+
+
+# ══ FU-3201: findings to rows and QMS records, each with its class and its commit ═════════════════════════════════
+def test_g119a_fu3201_a_persons_check_files_a_row_and_a_qms_record_with_its_class_and_commit(client, iv, monkeypatch):
+    from agentic_core.vbs.registry import qms
+    jobs, es = iv["jobs"], iv["es"]
+    seen = []
+    _made_up_check(monkeypatch, [{"title": "a made-up gap the check found", "detail": "made up for the guard"}], seen)
+    head = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    out = _start(client, {"kind": "check", "check": "g119a_made_up"})
+    done = _claim_run(jobs)
+    assert done["state"] == "done", done
+    assert seen and seen[0]["kind"] == es.IVVA_KIND, "the check did not run as the ivva identity"
+    run = iv["agency"].run_of(out["run"]["id"])
+    assert run["state"] == "ran" and run["commit"] == head and len(run["findings"]) == 1, run
+    f = run["findings"][0]
+    assert f["class"] == "E1" and f["commit"] == head and f["verified"] == "not independently verified" and f["new"]
+    reg = json.loads(iv["rows"].read_text(encoding="utf-8"))
+    row = next(r for r in reg["items"] if r["id"] == f["row"])
+    assert row["status"] == "open" and "Found by IVVA" in row["why"] and head in row["why"]
+    assert "Evidence class E1" in row["why"] and "not independently verified" in row["why"]
+    assert row["source"].startswith("IVVA check g119a_made_up")
+    d = next(x for x in qms.defects if x["id"] == f["qms"])
+    assert d["label"] == "ivva-finding" and d["found_by"] == "IVVA" and d["status"] == "open"
+    assert d["meta"]["row"] == f["row"] and d["meta"]["commit"] == head and d["meta"]["evidence_class"] == "E1"
+    #  found again while its row is open: the same row and record are cited, nothing new is filed
+    n = len(reg["items"])
+    _start(client, {"kind": "check", "check": "g119a_made_up"})
+    _claim_run(jobs)
+    again = iv["agency"].runs()[-1]["findings"][0]
+    assert again["row"] == f["row"] and again["qms"] == f["qms"] and again["new"] is False
+    assert len(json.loads(iv["rows"].read_text(encoding="utf-8"))["items"]) == n
+
+
+def test_g119a_fu3201_a_finding_without_its_commit_is_never_filed(client, iv, monkeypatch):
+    from agentic_core.ivva import agency, findings as F, worker
+    jobs = iv["jobs"]
+    _made_up_check(monkeypatch, [{"title": "a made-up gap with no commit"}])
+    for bad in (None, "", "abc123", "Z" * 40):
+        with pytest.raises(F.FindingRefused) as e:
+            F.file_finding("ivva-run-x", "g119a_made_up", {"title": "t"}, bad, "E1")
+        assert "exact commit" in str(e.value)
+    with pytest.raises(F.FindingRefused):
+        F.file_finding("ivva-run-x", "g119a_made_up", {"title": "t"}, "a" * 40, "E9")
+    before = iv["rows"].read_bytes()
+    monkeypatch.setattr(worker, "commit", lambda: (None, "the repository's commit could not be read here"))
+    out = _start(client, {"kind": "check", "check": "g119a_made_up"})
+    _claim_run(jobs)
+    run = agency.run_of(out["run"]["id"])
+    assert run["state"] == "not measured" and not run.get("findings"), run
+    assert iv["rows"].read_bytes() == before, "a finding with no commit was filed"
+
+
+# ══ FU-3202: at arm's length - never instructed by the AI CEO, never closing, approving or deciding ═══════════════
+def test_g119a_fu3202_the_ai_ceo_cannot_instruct_ivva_and_a_status_read_changes_nothing(client, iv):
+    from fastapi import HTTPException
+    from agentic_core.api import swarm
+    for on in ("cascade_ceo", "CEO", "ai_ceo", "cascade_cfo", "bto", None):
+        r = client.post("/api/v1/ivva/start", json={"kind": "check", "check": "ivva_acceptance", "on_behalf_of": on})
+        assert r.status_code == 403 and "cannot instruct" in r.json()["detail"], (on, r.text[:200])
+        r = client.post("/api/v1/ivva/start", json={"kind": "check", "check": "ivva_acceptance", "instructed_by": on})
+        assert r.status_code == 403, on
+    assert not iv["agency"].store_path().exists(), "an instruction from the CEO's line wrote a run"
+    assert _start(client, {"kind": "check", "check": "ivva_acceptance", "on_behalf_of": "board"})["job"]["id"]
+    for where in ("delegation", "cascade"):                     # G107's refusal: no IVVA seat under the CEO
+        with pytest.raises(HTTPException) as e:
+            swarm.refuse_ivva_under_ceo(["Reproducer"], where)
+        assert e.value.status_code == 403
+    before = (iv["agency"].store_path().read_bytes(), (iv["tmp"] / "jobs" / "jobs.jsonl").read_bytes())
+    for _ in range(2):
+        assert client.get("/api/v1/ivva/status").status_code == 200
+        assert client.get("/api/v1/ivva/agency").status_code == 200
+    assert (iv["agency"].store_path().read_bytes(), (iv["tmp"] / "jobs" / "jobs.jsonl").read_bytes()) == before
+
+
+def test_g119a_fu3202_ivva_never_closes_a_row_or_a_finding_and_decides_nothing(client, iv):
+    from agentic_core import owner_records
+    from agentic_core.ops import verify
+    from agentic_core.vbs.registry import qms
+    es = iv["es"]
+    acct = es.live("platform", es.IVVA_KIND)
+    reg = json.loads(iv["rows"].read_text(encoding="utf-8"))
+    some = next(r["id"] for r in reg["items"] if r.get("status") == "open")
+    before = iv["rows"].read_bytes()
+    env = {**os.environ, "WORKSTATION_IVVA_RUN": "ivva-run-g119a"}
+    for args in (["close", some, "--by", "W3460"], ["drop", some, "--note", "made up"],
+                 ["reslot", some, "--slot", "auto"]):
+        done = subprocess.run([sys.executable, str(ROOT / "scripts" / "followups.py"), *args], env=env,
+                              capture_output=True, text=True, timeout=120)
+        assert done.returncode != 0 and "never" in (done.stdout + done.stderr), (args, done.stdout[-300:])
+    done = subprocess.run([sys.executable, str(ROOT / "scripts" / "followups.py"), "close", some, "--by", "IVVA"],
+                          capture_output=True, text=True, timeout=120)
+    assert done.returncode != 0 and "IVVA never" in (done.stdout + done.stderr), done.stdout[-300:]
+    assert iv["rows"].read_bytes() == before, "a row was closed in IVVA's name"
+    d = qms.open_ivva_finding(row="FU-0", check="g119a", seat="ivva_reproducer", commit="a" * 40,
+                              evidence_class="E1", title="a made-up finding", run_id="ivva-run-g119a",
+                              verified="not independently verified")
+    with es.running_as(acct):
+        for close in (lambda: qms.correct_defect(d["id"], "made up"),
+                      lambda: qms.reverify_defect(d["id"], {"coverage": 1.0}),
+                      lambda: qms.dispose_defect(d["id"], "not_reproducible", "made up", "ivva", False)):
+            with pytest.raises(PermissionError):
+                close()
+        with pytest.raises(owner_records.Refused):              # the Owner's records: a release, a hold release
+            owner_records.record("children-release", "release")
+        with pytest.raises(verify.Refused) as e:                # a VerificationResult
+            verify.record("closure", "inc-g119a", {}, acct)
+        assert "never verifies" in str(e.value)
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import dependency_audit
+        with pytest.raises(dependency_audit.Refused):            # dependency acceptance
+            dependency_audit.accept({"entries": []}, "npm", "x", "GHSA-x", "made up", "2026-12-25", "GHSA-x")
+    assert next(x for x in qms.defects if x["id"] == d["id"])["status"] == "open"
+
+
+# ══ FU-3200: a request is prepared, never a session started; a sealed record taken back by its digest ═════════════
+def test_g119a_fu3200_a_request_refuses_an_answer_or_a_claim_and_an_ingest_keeps_only_a_class_its_kind_carries(
+        client, iv, monkeypatch):
+    from agentic_core.ivva import worker
+    jobs, agency = iv["jobs"], iv["agency"]
+    head = "b" * 40
+    for packet in (["docs/AUDIT_CALIBRATION.json"], ["docs/audit_kits/x.json"], ["S/plan/G119a.notes.md"],
+                   ["docs/FOLLOWUPS.json"], ["../outside.txt"], []):
+        r = client.post("/api/v1/ivva/start", json={"kind": "request", "request": {
+            "kind": "assess", "commit": head, "slices": ["ivva"], "packet": packet}})
+        assert r.status_code == 422, (packet, r.text[:200])
+    out = _start(client, {"kind": "request", "request": {"kind": "refute", "commit": head, "slices": ["ivva"],
+                                                         "packet": ["docs/IVVA_ACCEPTANCE.json"]}})
+    _claim_run(jobs)
+    run = agency.run_of(out["run"]["id"])
+    assert run["state"] == "prepared" and len(run["request"]["packet_digest"]) == 64
+    assert "never by IVVA" in run["request"]["session"]
+    monkeypatch.setattr(worker, "returns_dir", lambda: iv["tmp"] / "returns")
+    (iv["tmp"] / "returns").mkdir()
+
+    def sealed(rec):
+        raw = json.dumps(rec).encode()
+        dg = hashlib.sha256(raw).hexdigest()
+        (iv["tmp"] / "returns" / f"{dg}.json").write_bytes(raw)
+        return dg
+    ok = sealed({"record_kind": "reproduction", "class": "E4", "commit": head})
+    over = sealed({"record_kind": "inspection", "class": "E4", "commit": head})
+    for dg, state in ((ok, "ingested"), (over, "refused")):
+        o = _start(client, {"kind": "ingest", "digest": dg})
+        _claim_run(jobs)
+        assert agency.run_of(o["run"]["id"])["state"] == state, dg
+    assert agency.run_of(o["run"]["id"])["state"] == "refused"
+    got = [r for r in agency.runs() if r.get("state") == "ingested"][0]["ingested"]
+    assert got["class"] == "E4" and got["verified"] == "independently verified"
+
+
+# ══ FU-3203: the registers ════════════════════════════════════════════════════════════════════════════════════════
+def test_g119a_fu3203_the_registers_name_the_agency():
+    pp = json.loads((ROOT / "docs" / "PROTECTED_PATHS.json").read_text(encoding="utf-8"))
+    globs = {p.get("glob") for p in (pp.get("paths") if isinstance(pp, dict) else pp) or [] if isinstance(p, dict)}
+    assert "agentic_core/ivva/**" in globs or "agentic_core/ivva/" in globs, "the agency's modules are not protected"
+    assert "`auto_ivva`" in (ROOT / "docs" / "DEPLOYMENT.md").read_text(encoding="utf-8")
+    #  the server reaches neither the worker nor the row writer's caller: only the Owner's command imports them
+    import re
+    pat = re.compile(r"from agentic_core\.ivva import [^\n]*\b(worker|findings)\b|agentic_core\.ivva\.(worker|findings)\b")
+    for f in sorted((ROOT / "agentic_core").rglob("*.py")):
+        if f.name not in ("worker.py",):
+            assert not pat.search(f.read_text(encoding="utf-8", errors="ignore")), f
+    reg = json.loads((ROOT / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))
+    mine = [r for r in reg["items"] if str(r.get("source", "")).startswith("G119a")]
+    assert len(mine) == 5 and all(r["slot"] == "P18.12" for r in mine), [r["id"] for r in mine]

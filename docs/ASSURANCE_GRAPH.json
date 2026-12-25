@@ -4535,7 +4535,7 @@
    "phase": "P18",
    "done_by": null,
    "guards": [],
-   "open_rows": 1
+   "open_rows": 6
   },
   {
    "id": "P18.13",
@@ -5094,7 +5094,7 @@
   },
   {
    "id": "governance",
-   "routes": 40,
+   "routes": 43,
    "pages": 3
   },
   {
@@ -5174,7 +5174,7 @@
   }
  ],
  "census": {
-  "routes": 1325,
+  "routes": 1328,
   "pages": 75,
   "capability_kinds": {
    "agent_adapter": 5,
@@ -5196,10 +5196,10 @@
    "realm": 4,
    "resource": 88,
    "role": 81,
-   "route": 1325,
-   "route_group": 149,
+   "route": 1328,
+   "route_group": 150,
    "step": 29,
-   "store": 284,
+   "store": 286,
    "volume": 1
   }
  },
@@ -5226,7 +5226,7 @@
   }
  },
  "retention": {
-  "rows": 284,
+  "rows": 286,
   "erasure_hooks": [
    "agent_registry",
    "agui_runs",
@@ -5239,6 +5239,7 @@
    "g111_service_identities",
    "ingestion_adapter",
    "interop_commerce",
+   "ivva/runs.json",
    "mcp",
    "migration_bundles",
    "ops_action_runs.json",

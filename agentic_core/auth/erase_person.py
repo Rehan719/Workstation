@@ -260,6 +260,9 @@ HOOKS = {
                             "keeps none of the administrator's typed reason, here or in the admin actions history's "
                             "line of it (G58 review 1); every offer is kept (G58)", "the account's id",
                             "agentic_core.auth.record_returns:erase_hook"),
+    #  G119a (P18.12): IVVA's runs keep the account id of the person (the Owner) who started each
+    "ivva/runs.json": ("IVVA's runs: the account id of the person who started one becomes \"an erased account\"; every "
+                       "run is kept (G119a)", "the account's id", "agentic_core.ivva.agency:erase_hook"),
     #  G111 review 1: a service identity is never erased, but the account id of the owner who made or revoked it is
     "g111_service_identities": ("each entity's service identity and ivva identity in the users store: the account id "
                                 "of the owner who made or revoked it becomes \"an erased account\"; the identity is "

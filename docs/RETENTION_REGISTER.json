@@ -6235,6 +6235,52 @@
    }
   },
   {
+   "store": "ivva/runs.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/ivva/agency.py:store_path"
+   ],
+   "lives": [
+    "ivva/runs.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: the drive's made-up person is not an administrator, and only the Owner (an administrator) starts an IVVA run (the ivva router's mount); G119a's guard drives the store and the hook",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row \"ivva/runs.json\" (agentic_core/auth/erase_person.py HOOKS; agentic_core/ivva/agency.py erase_hook): the starting person's account id taken out (\"an erased account\"); every run is kept (G119a)",
+    "key": "the account's id (started_by.account)"
+   },
+   "holds": "IVVA's runs (G119a, P18.12): per run its id, kind (check, request, ingest), the check's name, the person who started it (an account id only), when, its job id, the commit it measured, its findings' row and QMS ids, classes and commits, a request's commit, slices and packet digest (digests only, never the packet), an ingested record's digest and class. No name, no text a person typed, no secret"
+  },
+  {
+   "store": "ivva/returns",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/ivva/worker.py:returns_dir"
+   ],
+   "lives": [
+    "ivva/returns/"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: nothing a person does on a page writes here; a sealed record is placed by the Owner from a separate verification session (decision 7), and IVVA only reads it by its digest",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "none needed: a sealed verification record names a commit, its record kind, its class and its findings of the platform's code, never a person",
+    "key": "none: no person's data"
+   },
+   "holds": "sealed verification records returned from a separate session (G119a): each named by its sha256 digest; a commit, a record kind and a class; no person's data"
+  },
+  {
    "store": "computed:agentic_core/organism/vitals.py:_setpoints_path",
    "kind": "computed",
    "writer": [
