@@ -526,6 +526,14 @@
    "why": "the agency's routes (G119a, P18.12): the Owner's start of an IVVA run, and the refusal of anyone instructing it on the AI CEO's behalf"
   },
   {
+   "glob": "agentic_core/economy/units.py",
+   "why": "an entity's cost in units and its fair use (G127, G129 merged; P5.2): a loop that could edit it could show a pound with no dated source, bill work past the allowance, or stop a person's own work instead of falling back to the native floor"
+  },
+  {
+   "glob": "docs/UNIT_PRICES.json",
+   "why": "the dated source prices a person recorded, the only way a unit of cost is shown in pounds (G127; the Owner's ruling: no outside-model pound figure, costs only from dated source prices or real measurements)"
+  },
+  {
    "glob": "agentic_core/org/role_duties.py",
    "why": "each active role's standing duties filed on the one path (G110b, P18.4): a loop that could edit it could file or open work by itself while the Owner's switch auto_role_duties is off, or name another review seat"
   },

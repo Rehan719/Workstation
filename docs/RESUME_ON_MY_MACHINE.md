@@ -694,6 +694,9 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-3136 (G123, 25 Dec 2026): an ordinary account for someone else, and sign-up, are refused while the core's
     regulatory rows are open. Before the first real invitation, record each row's professional answer and a release
     manifest naming the core. Default if you say nothing: only your own and the review accounts can be made.
+  - FU-3231 (G127, 25 Dec 2026): fair use in units - an entity's included outside-model work a month is set at 100
+    calls and 250,000 tokens (`agentic_core/economy/units.py` ALLOWANCE), unruled; past it the entity's own work falls
+    back to the native floor, never billed. Rule the two figures. Default if you say nothing: they stay as set, unruled.
   - FU-3042 (G96, your word of 23 Dec 2026): at a sitting, if you choose, pin the SFTP client's and the PostgreSQL
     and MySQL/MariaDB drivers' own environments (`scripts/worker_lock.py`); a round then registers each adapter
     behind the worker runner. Default if you say nothing: no driver is installed and those pulls are refused.

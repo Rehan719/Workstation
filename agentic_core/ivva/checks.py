@@ -3,8 +3,10 @@
 Each check is READ-ONLY: it reads the repository at the commit the run measures (a script's own --check mode, or a
 tracked file read in this process) and returns what it found; it changes no code, guard, kit, criterion or store. Each
 names the IVVA seat that plays it (a seat of G107's catalogue, tier ivva_seat) and the evidence class its findings carry
-(E0-E7, scripts/evidence_index.py CLASSES). A check run here reads files at a commit: its class is E1 (inspection), never
-higher. Nothing here reaches E4 or above, so every outcome of these checks is "not independently verified" (findings.py).
+(E0-E7, scripts/evidence_index.py CLASSES). A check that reads files at a commit is E1 (inspection); G127's capacity
+check, which runs a server of its own in a temporary data root under the caps and reads its answers, is E3 (an executed
+observation), and writes nothing but that temporary root, removed after it. Nothing here reaches E4 or above, so every
+outcome of these checks is "not independently verified" (findings.py).
 
 A name not in CHECKS is refused at the start and again in the runner (FU-3087 ACCEPT 2).
 
@@ -53,6 +55,20 @@ CHECKS: Dict[str, Dict[str, Any]] = {
     "slice_inspection": {"what": "one slice of docs/AUDIT_SLICES.json: each module and page folder it names is there "
                                  "at the commit", "seat": "ivva_slice_assessor", "class": "E1",
                          "reads": "slice_inspection", "slice": True},
+    #  G127 (P18.17 clause 4; FU-3226) - the capped run re-measured: the capped-run instrument (scripts/
+    #  release_caps_measure.py) against a server of its own held to the release machine's caps (agentic_core/ivva/
+    #  capacity.py); its figures are this machine's, never the release machine's. An executed observation: E3
+    "capacity": {"what": "the plan's reads, the follow-up register's read and the key read routes under the release "
+                         "machine's caps (1 GiB, 0.25 of one CPU), the first read together and the ramp, against the "
+                         "stated bounds (agentic_core/ivva/capacity.py; this machine, never the release machine)",
+                 "seat": "ivva_release_readiness", "class": "E3", "reads": "capacity"},
+    #  G127 (G129 merged; P5.2 part; FU-3228..FU-3230) - each entity's cost in units and its fair use, read from the
+    #  stores: no pound without a dated source a person recorded, past the allowance the native floor, never billed
+    "entity_units": {"what": "each entity's cost this UTC month in units (tokens, model calls by provider class, jobs, "
+                             "storage bytes) and its fair use: no pound without a dated source price a person "
+                             "recorded; past the allowance its work falls back to the native floor, never billed "
+                             "(agentic_core/economy/units.py)",
+                     "seat": "ivva_slice_assessor", "class": "E1", "reads": "entity_units"},
 }
 SLICE = re.compile(r"[a-z0-9_-]{1,60}")
 

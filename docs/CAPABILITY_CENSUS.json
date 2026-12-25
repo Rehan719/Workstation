@@ -84017,12 +84017,24 @@
     ]
    },
    {
+    "file": "agentic_core/economy/units.py",
+    "is": null,
+    "imports": [
+     "agentic_core/config.py",
+     "agentic_core/economy/price_catalogue.py",
+     "agentic_core/economy/usage.py",
+     "agentic_core/organism/jobs.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/economy/usage.py",
     "is": null,
     "imports": [
      "agentic_core/ai/native/model_resource.py",
      "agentic_core/config.py",
      "agentic_core/economy/price_catalogue.py",
+     "agentic_core/economy/units.py",
      "agentic_core/taxonomy.py"
     ],
     "stores": [
@@ -85506,6 +85518,15 @@
     "stores": []
    },
    {
+    "file": "agentic_core/ivva/capacity.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/registers.py",
+     "agentic_core/ivva/checks.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/ivva/checks.py",
     "is": null,
     "imports": [],
@@ -85568,8 +85589,11 @@
      "agentic_core/api/registers.py",
      "agentic_core/auth/entity_service.py",
      "agentic_core/config.py",
+     "agentic_core/economy/units.py",
+     "agentic_core/economy/usage.py",
      "agentic_core/ivva/agency.py",
      "agentic_core/ivva/audit_intake.py",
+     "agentic_core/ivva/capacity.py",
      "agentic_core/ivva/checks.py",
      "agentic_core/ivva/evidence.py",
      "agentic_core/ivva/findings.py",

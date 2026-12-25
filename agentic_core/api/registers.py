@@ -63,6 +63,11 @@ NOT_IN_THE_IMAGE = {
                                    "ivva_acceptance check is said not run"),
     "scripts/evidence_index.py": ("IVVA's worker runs only on a development machine; without it _script says this "
                                   "installation does not hold it, and an ingest is refused with no class kept"),
+    #  G127 (FU-3226) - IVVA's capacity check loads the capped-run instrument; the check runs only by the Owner's
+    #  command on a development machine (agentic_core/ivva/worker.py), never on the release image or by a route
+    "scripts/release_caps_measure.py": ("IVVA's capacity check runs only on a development machine, never the release "
+                                        "machine; without the instrument _script says this installation does not "
+                                        "hold it, the check says it did not run, and nothing is measured"),
     #  W1502 - probed from the working folder; the route already said it in words
     "_archive": ("the archive of retired code and documents is not shipped (.dockerignore leaves _archive/ out); GET "
                  "/api/v154/constitution/articles says the canon was moved to the archive, and parses nothing"),

@@ -49709,7 +49709,7 @@
       "slot": "P4.5",
       "status": "open",
       "closed_by": null,
-      "note": "BUILT (merged round G83, 2026-12-23) - to close at G83's landing under its round id. agentic_core/api/living_plan.py serves GET /api/v1/plan/followups and GET /api/v1/plan's counts from a copy kept per the SHA-256 digest of the register, the delivery prompt and the living plan (and of the plan module's attributes), at most READ_CACHE_SECONDS (600) old, one computation per digest at a time (a caller that leaves leaves no second copy of the work; the work it started finishes once and serves the next caller; it is not cancelled); every answer says in `read` whether it was the kept copy. Guard: test_g83_p45_ (blinds red). NOT done: the capped run (scripts/release_caps_measure.py under 1 GiB and 0.25 CPU) was not run again, so the bound on the release machine's share is not measured; the row's ACCEPT asks it. BUILT (round fu2994, 2026-12-24) - to close at fu2994's landing under its round id; this row then leaves G127 (the re-plan's decision 3: it is built here, in the audit's fix round, not there). On what G83 left, in agentic_core/api/living_plan.py: the key holds the priority weights (docs/PRIORITY.json) as well as the three files; a copy is kept only for the bytes it was computed from, and a named file leaving the tree is seen at once; a computation that fails reaches every caller that waited, once; waiters hold no worker thread, and GET /api/v1/plan no longer computes on the event loop; a caller that leaves cancels nobody's computation; the bound is one body per route, two routes, 32 MiB each at the most. Guards: integration_tests/test_fu2994_plan_read.py (blinds red). Measured before and after on a round's machine, not the release machine, at a quarter duty cycle and not under a kernel's cap (docs/release_caps_2026-12-24.json): the register's read once computed, a median of 0.60 s before and 0.095 s after; 16 callers at once not refused, the slowest 9.8 s before and 0.9 s after; the first read of a server just started, four callers at once and one computation, 37 s before and 38 s after: not shorter, registered as FU-3131. For the landing: the ACCEPT's stated bound holds for the kept copy; the first read's is FU-3131's. LANDED (round fu2994, W3454, 2026-12-25), NOT closed: the ACCEPT asks the register's read on the release machine's share to answer within a stated bound, measured again by the capped run; the round measured on a round's machine at a quarter duty cycle with no kernel cap held, and the first read after a start (38 s) has no bound yet (FU-3131). Closes when the capped run states the bound for every read, or on the Owner's ruling the ACCEPT names.",
+      "note": "BUILT (merged round G83, 2026-12-23) - to close at G83's landing under its round id. agentic_core/api/living_plan.py serves GET /api/v1/plan/followups and GET /api/v1/plan's counts from a copy kept per the SHA-256 digest of the register, the delivery prompt and the living plan (and of the plan module's attributes), at most READ_CACHE_SECONDS (600) old, one computation per digest at a time (a caller that leaves leaves no second copy of the work; the work it started finishes once and serves the next caller; it is not cancelled); every answer says in `read` whether it was the kept copy. Guard: test_g83_p45_ (blinds red). NOT done: the capped run (scripts/release_caps_measure.py under 1 GiB and 0.25 CPU) was not run again, so the bound on the release machine's share is not measured; the row's ACCEPT asks it. BUILT (round fu2994, 2026-12-24) - to close at fu2994's landing under its round id; this row then leaves G127 (the re-plan's decision 3: it is built here, in the audit's fix round, not there). On what G83 left, in agentic_core/api/living_plan.py: the key holds the priority weights (docs/PRIORITY.json) as well as the three files; a copy is kept only for the bytes it was computed from, and a named file leaving the tree is seen at once; a computation that fails reaches every caller that waited, once; waiters hold no worker thread, and GET /api/v1/plan no longer computes on the event loop; a caller that leaves cancels nobody's computation; the bound is one body per route, two routes, 32 MiB each at the most. Guards: integration_tests/test_fu2994_plan_read.py (blinds red). Measured before and after on a round's machine, not the release machine, at a quarter duty cycle and not under a kernel's cap (docs/release_caps_2026-12-24.json): the register's read once computed, a median of 0.60 s before and 0.095 s after; 16 callers at once not refused, the slowest 9.8 s before and 0.9 s after; the first read of a server just started, four callers at once and one computation, 37 s before and 38 s after: not shorter, registered as FU-3131. For the landing: the ACCEPT's stated bound holds for the kept copy; the first read's is FU-3131's. LANDED (round fu2994, W3454, 2026-12-25), NOT closed: the ACCEPT asks the register's read on the release machine's share to answer within a stated bound, measured again by the capped run; the round measured on a round's machine at a quarter duty cycle with no kernel cap held, and the first read after a start (38 s) has no bound yet (FU-3131). Closes when the capped run states the bound for every read, or on the Owner's ruling the ACCEPT names. MEASURED AGAIN (G127, 2026-12-25), as IVVA's capacity check (agentic_core/ivva/capacity.py) under real kernel caps on a round's machine (this machine, never the release machine; docs/capacity_2026-12-25.json): 1 GiB and 0.25 of one CPU held by the kernel (cgroup v1, read back 1024 MiB and 0.25; no OOM kill; memory at most 339.8 MiB over the run), the register's read once computed answered in a median of 0.0675 s; 16 callers at once were not refused, the slowest 1.1476 s; the first read of a server just started, four callers at once, answered all four in 48.09 to 48.11 s (one computation), and one caller alone after a second start in 48.59 s (four within twice the time of one, P18.17 clause 4); /health answered all 86 asks meanwhile, the slowest 0.35 s. Every bound G127 states held (agentic_core/ivva/capacity.py BOUNDS: the kept copy within 2 s, 16 callers none refused within 10 s, one computation, four within twice one, every first-read caller answered before the 120 s timeout). For the landing: the capped run has now stated a bound for every read and measured it under the caps, so FU-2994's ACCEPT is met on this machine (the verdict's fu2994_accept: met); the landing may close it on a person's word. The first read's own time (48 s) is FU-3131's, which stays open with its tighter bound unmet; the release machine's own run stays the Owner's.",
       "slot_source": "P4.5 (the release machine): found by its pre-flight measurement",
       "tier": 2
     },
@@ -52771,7 +52771,7 @@
       "slot": "P4.5",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "MEASURED AGAIN (G127, 2026-12-25; docs/capacity_2026-12-25.json, this machine under kernel caps): the register's first read of a server just started took 48.11 s for four callers at once (one computation) and 48.59 s for one caller alone, the plan's 11.41 s and 9.11 s, under 1 GiB and 0.25 of one CPU held by the kernel. Not shortened by G127, which measures and does not change the read; stays open.",
       "slot_source": "P4.5 (the release machine): found by its measurement, beside FU-2994",
       "tier": 2
     },
@@ -54952,6 +54952,114 @@
       "close_note": "G122 (W3472, landed 2026-12-25): IVVA's two Release Readiness checks hold_readiness and holds_below_e1 registered; PROTECTED_PATHS lists the script and renders; guards test_g122_fu3225_ (renamed from the preview's id by review 2) Learned: nothing new was learned",
       "closed_on": "2026-12-25",
       "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3226",
+      "title": "IVVA's capacity check: the capped-run instrument against a server of its own held to the release machine's caps, the stated bounds read against its figures",
+      "why": "G127 (P18.17 clause 4; wave4's draft row 4393, draft row 4395): agentic_core/ivva/capacity.py, registered as the IVVA check capacity (seat ivva_release_readiness, class E3, an executed observation), reuses scripts/release_caps_measure.py (its routes, five asks each, the ramp 1/2/4/8/16 on the heaviest read, memory and caps read from the groups, the pacing read) and adds the drill the 22 December run did by hand: a memory group of 1 GiB with no swap beyond it and a CPU group of 0.25 of one CPU (cgroup v1 or v2), made and removed by the run; the tree's own uvicorn on 127.0.0.1 at a free port in a fresh temporary data root (the floor only), started inside them; four callers at once on the first read of the register and of the plan of a server just started, with /health meanwhile, and one caller alone on each after a second start (P18.17 clause 4: four within twice the time of one); the stated bounds (BOUNDS: the kept copy's median at most 2 s, 16 callers at once none refused and the slowest within 10 s, one computation for four callers, four within twice one, every first-read caller answered before the 120 s timeout) read into a verdict that decides nothing; a bound measured and not held is a finding. Where no group can be made or the groups do not hold the caps, NOTHING is measured and the run says so. Started only by the Owner (POST /api/v1/ivva/start, G119a's rule); run by the worker (the Owner's command), never by a route; it writes nothing but its temporary root. ACCEPT: the check runs the instrument under the caps and its verdict is its figures'; without the caps nothing is measured; a machine never starts it.",
+      "source": "G127 (P18.17 clause 4 and P5.2 in part; G129 merged in): capacity re-measured as an IVVA check; cost per entity and fair use in units",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/ivva/capacity.py",
+        "agentic_core/ivva/checks.py",
+        "agentic_core/ivva/worker.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.17",
+      "status": "open",
+      "closed_by": null,
+      "note": "BUILT (G127, 2026-12-25) - to close at G127's landing under its round id. Guard: integration_tests/test_g127_capacity_units.py (blinds red).",
+      "slot_source": "P18.17 is G126's and G127's item (chartered by G106); placeholder id, renumbered at the landing"
+    },
+    {
+      "id": "FU-3227",
+      "title": "The capped run re-measured on 2026-12-25 under kernel caps, kept as docs/capacity_2026-12-25.json: this machine's figures, never the release machine's",
+      "why": "G127 (wave4's draft row 4392, draft row 4394): `python -m agentic_core.ivva.capacity --out docs/capacity_2026-12-25.json` on a round's machine whose kernel held a real 1 GiB and 0.25-CPU cap (cgroup v1; fu2994's run of 24 December could make no group and used a duty-cycle stand-in). Every record names its machine as this machine, never the release machine, and says the release machine was not measured (its run stays the Owner's); capacity.label_problems refuses a record that claims otherwise, and a run whose label would is never returned. docs/DEPLOYMENT.md, CAPACITY AS AN IVVA CHECK, states the figures, the bounds and the verdict. ACCEPT: the kept record is dated, this machine's, its caps read back 1024 MiB and 0.25, its verdict its figures'.",
+      "source": "G127 (P18.17 clause 4 and P5.2 in part; G129 merged in): capacity re-measured as an IVVA check; cost per entity and fair use in units",
+      "found": "2026-12-25",
+      "files": [
+        "docs/capacity_2026-12-25.json",
+        "docs/DEPLOYMENT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.17",
+      "status": "open",
+      "closed_by": null,
+      "note": "BUILT (G127, 2026-12-25) - to close at G127's landing under its round id. Guard: integration_tests/test_g127_capacity_units.py (blinds red).",
+      "slot_source": "P18.17 is G126's and G127's item (chartered by G106); placeholder id, renumbered at the landing"
+    },
+    {
+      "id": "FU-3228",
+      "title": "An entity's cost to the platform in units: tokens and model calls by provider class from the one tally, its jobs on the one queue, its stored bytes",
+      "why": "G127 (G129 merged; wave4's draft row 4411 in part; P5.2): agentic_core/economy/units.py cost_of(vsb_id, month) reads the model-work tally (economy/usage.py, the one store) as calls and tokens by provider class (the native floor, the local model, an outside provider; uncounted outside calls said), the jobs whose payload names the entity enqueued in the month (organism/jobs.py, read only), and the bytes of the entity's records in the data root (at most 20,000 files looked at; past it NOT READ). A store that cannot be read is NOT READ, never 0. The IVVA check entity_units (seat ivva_slice_assessor, E1) keeps each entity's units on its run's record, started by the Owner. No simulated operating month, no COST_MODEL cells and no sitting run are built here (wave4's draft row 4412, draft row 4413, draft row 4414). ACCEPT: the units are the tally's, by provider class, with jobs and bytes; unread is never 0.",
+      "source": "G127 (P18.17 clause 4 and P5.2 in part; G129 merged in): capacity re-measured as an IVVA check; cost per entity and fair use in units",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/economy/units.py",
+        "agentic_core/ivva/worker.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.17",
+      "status": "open",
+      "closed_by": null,
+      "note": "BUILT (G127, 2026-12-25) - to close at G127's landing under its round id. Guard: integration_tests/test_g127_capacity_units.py (blinds red).",
+      "slot_source": "P18.17 (G127's item, chartered by G106): G129's work merged into G127 by the wave 4 re-plan; P5.2 itself is DONE (W1786), so its remainder rides G127's item; placeholder id, renumbered at the landing"
+    },
+    {
+      "id": "FU-3229",
+      "title": "No pound figure without a dated source price a person recorded: docs/UNIT_PRICES.json, empty",
+      "why": "G127 (the Owner's ruling: no outside-model pound figures; costs only from dated source prices or real measurements): units.priced() shows a pound beside a unit only for a row of docs/UNIT_PRICES.json naming the unit, whole pence per million, its source, the date its source was read (not in the future) and the person who recorded it (never IVVA, a model, a seat or a machine); a row without them is refused and gives no pound, and a row is read again at pricing. The file holds no price: every cost is in units alone. The IVVA check entity_units files a refused price row as a finding. ACCEPT: a price without its dated source or its person gives no pound.",
+      "source": "G127 (P18.17 clause 4 and P5.2 in part; G129 merged in): capacity re-measured as an IVVA check; cost per entity and fair use in units",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/economy/units.py",
+        "docs/UNIT_PRICES.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.17",
+      "status": "open",
+      "closed_by": null,
+      "note": "BUILT (G127, 2026-12-25) - to close at G127's landing under its round id. Guard: integration_tests/test_g127_capacity_units.py (blinds red).",
+      "slot_source": "P18.17 (G127's item, chartered by G106): G129's work merged into G127 by the wave 4 re-plan; P5.2 itself is DONE (W1786), so its remainder rides G127's item; placeholder id, renumbered at the landing"
+    },
+    {
+      "id": "FU-3230",
+      "title": "Fair use in units: past the allowance an entity's own work falls back to the native floor, said; never billed, never blocked outright",
+      "why": "G127 (G129 merged; P5.2; the Owner's ruling: fair use falls back to the native floor, no overage billing): units.ALLOWANCE is an entity's included outside-model work in a UTC month in calls and tokens; usage.ceiling (the gateway's one check, read only with the Owner's outside-model switch on, never set; only for terms that carry an allowance, as M34 ruled) now also keeps the call on the platform past it (units.units_ceiling), with the sentence that the work is not stopped and runs on the platform's own model until the month ends, nothing charged and nothing owed; usage_of (GET /api/v1/pricing/usage/{vsb_id}) carries fair_use for the entity's owner: allowance, used, over, falls_back_to, billed (nothing), blocked (False), says. An unreadable tally falls back too, said. A Domain or QEP call and the floor's own work never count. ACCEPT: one call past the allowance is kept on the floor with the sentence; nothing bills; nothing blocks.",
+      "source": "G127 (P18.17 clause 4 and P5.2 in part; G129 merged in): capacity re-measured as an IVVA check; cost per entity and fair use in units",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/economy/units.py",
+        "agentic_core/economy/usage.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.17",
+      "status": "open",
+      "closed_by": null,
+      "note": "BUILT (G127, 2026-12-25) - to close at G127's landing under its round id. Guard: integration_tests/test_g127_capacity_units.py (blinds red).",
+      "slot_source": "P18.17 (G127's item, chartered by G106): G129's work merged into G127 by the wave 4 re-plan; P5.2 itself is DONE (W1786), so its remainder rides G127's item; placeholder id, renumbered at the landing"
+    },
+    {
+      "id": "FU-3231",
+      "title": "The fair-use allowance's figures in units are unruled: the Owner rules them",
+      "why": "G127 set units.ALLOWANCE at 100 outside-model calls and 250,000 outside-model tokens an entity a UTC month so that the fallback is built and guarded; the figures are labelled UNRULED (units.ALLOWANCE_IS) and are not a price. ACCEPT: the Owner's ruling of the two figures, recorded with its date; the module's figures then equal it.",
+      "source": "G127 (P18.17 clause 4 and P5.2 in part; G129 merged in): capacity re-measured as an IVVA check; cost per entity and fair use in units",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/economy/units.py"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's ruling on a figure (decision); placeholder id, renumbered at the landing"
     }
   ],
   "routes": [
