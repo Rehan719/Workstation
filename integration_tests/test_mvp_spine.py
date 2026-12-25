@@ -195578,6 +195578,15 @@ def test_w2805_five_gates_by_rule_each_driven_red_and_a_skipped_configuration_is
     monkeypatch.setattr(H, "rows", lambda: table)
     monkeypatch.setattr(H, "_items", lambda p: lists["s"] if p == H.SCHOLAR_LIST else lists["o"])
     monkeypatch.setattr(H, "religious_delivery", lambda r: False)
+    #  CHANGED ON PURPOSE (merged round G123, W3455): the gate reads the release matrix too, so this made-up world has
+    #  its own matrix, every row the gate knows resolved; an unresolved row whose item is not listed refuses every hold
+    matrix = {rid: {"id": rid, "release_item": f"g02 row {rid}", "status": H.MATRIX_RESOLVED[1], "every": False,
+                    "holds": []} for rid in H.MATRIX_ROWS}
+    monkeypatch.setattr(H, "matrix_rows", lambda: matrix)
+    matrix[H.MATRIX_ROWS[0]] = {**matrix[H.MATRIX_ROWS[0]], "status": "open"}
+    assert ag.hold_release_refusals(["H1"]) == [f"the row {H.MATRIX_ROWS[0]} is unresolved and its release item is "
+                                                f"not on the list: every hold is refused"]
+    matrix[H.MATRIX_ROWS[0]] = {**matrix[H.MATRIX_ROWS[0]], "status": H.MATRIX_RESOLVED[1]}
     assert ag.hold_release_refusals(["H1"]) == [] and ag.hold_release_refusals(["H2"]) == ["H2's item is not signed off"]
     assert floor_of(release=None, manifest={"configurations": ["floor"], "holds": ["H1"]})[1]["state"].startswith(
         "eligible by rule")
