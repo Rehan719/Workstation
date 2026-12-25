@@ -120,7 +120,7 @@ def _service_identity_act(vsb_id: str, req: ServiceIdentityIn, user, act: str) -
 @router.post("/{vsb_id}/service-identity")
 async def make_service_identity(vsb_id: str, req: ServiceIdentityIn, user: dict | None = Depends(get_current_user)):
     """G111 (FU-3124) - the entity's owner makes its service identity (kind entity) or its ivva identity (kind ivva,
-    read-only grants), typing the entity's id back. One per kind per entity: a second make is refused (409)."""
+    grants that only read), typing the entity's id back. One per kind per entity: a second make is refused (409)."""
     return _service_identity_act(vsb_id, req, user, "make")
 
 

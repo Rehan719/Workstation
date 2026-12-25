@@ -31,7 +31,9 @@ NEW_BUSINESS_PINS = {
     "agentic_core/api/genesis.py": {
         "JourneyRequest": "bec1ed17afd3be45", "genesis_status": "96bd142ebb7f2012",
         "genesis_journey": "a93f11c4d4668ea9", "EstablishRequest": "727e9a1b12246a20",
-        "_save_claimed1736": "344c0d43b8a39485", "genesis_establish": "1dbe3e61a389cc20",
+        "_save_claimed1736": "344c0d43b8a39485", "genesis_establish": "5f75475c6c6e59c0",
+        #  CHANGED ON PURPOSE (merged round G107 review, wave 4, 2026-12-25): a new entity's swarm template carries the
+        #  centres it was born with and the catalogue's others latent (_entity_coe107); the journey's stages are unchanged
         #  CHANGED ON PURPOSE (merged round G31, AP-16 W3315, 2026-12-21): the establish stream answers through the one
         #  AG-UI adapter (agui_respond with the request); the journey's stages and machinery are unchanged
         #  CHANGED ON PURPOSE (merged round G62, FU-2089, landed 2026-12-23): both establish paths record the id they

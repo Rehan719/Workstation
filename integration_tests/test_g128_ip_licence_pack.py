@@ -315,6 +315,26 @@ def test_g128_stale_the_check_is_red_on_each_way_the_outputs_go_stale(made, monk
     assert "not in this branch's history" in P.problems(root)[0][0]
 
 
+def _deepen(root, n):
+    """Append n made-up commits after the made-up history in one git fast-import stream (no LICENSE change among them):
+    the history read is then thousands of commits long. Answers the commit count."""
+    head = _g(root, "rev-parse", "HEAD")
+    branch = _g(root, "symbolic-ref", "HEAD")
+    lines = []
+    for i in range(n):
+        body = f"deep {i}".encode()
+        lines.append(f"commit {branch}\nmark :{i + 1}\ncommitter {BUILD[0]} <{BUILD[1]}> {1928000000 + i * 60} +0000\n"
+                     f"data {len(body)}\n".encode() + body + b"\n")
+        lines.append((f"from {head}\n" if i == 0 else f"from :{i}\n").encode())
+        data = f"{i}\n".encode()
+        lines.append(f"M 100644 inline d.txt\ndata {len(data)}\n".encode() + data + b"\n")
+    r = subprocess.run(["git", "fast-import", "--quiet"], cwd=root, input=b"".join(lines), capture_output=True,
+                       timeout=120)
+    assert r.returncode == 0, r.stderr
+    _g(root, "reset", "-q", "--hard", branch)
+    return int(_g(root, "rev-list", "--count", "HEAD"))
+
+
 # ── the history ─────────────────────────────────────────────────────────────────────────────────────────────────────
 def test_g128_history_is_read_by_one_bounded_command_whatever_its_length(made, monkeypatch):
     root, _ = made
@@ -331,8 +351,20 @@ def test_g128_history_is_read_by_one_bounded_command_whatever_its_length(made, m
     assert len(whole) == 1 and [x for x in whole[0] if x.startswith("--max-count=")]
     assert all(k.get("timeout") for _c, k in calls)
     calls.clear()
-    P.build(ROOT)                                             # thousands of commits: not one command more
+    #  thousands of commits: not one command more. The long history is made up here (fast-import, one stream), so the
+    #  leg holds in any clone CI makes: the project's own history may be shallow, or (a PR's merge ref) carry the
+    #  licence change twice, and either is refused, which is the pack's honest answer and not a pass of this leg
+    deep = _deepen(root, 3000)
+    calls.clear()
+    out, _ = P.build(root)
     assert len(calls) == small < 12
+    assert out["licence_boundary"] and deep > 3000
+    calls.clear()
+    try:                                                      # the project's own history: built or refused, bounded
+        P.build(ROOT)
+        assert len(calls) == small
+    except P.Refused:
+        assert len(calls) <= small
 
 
 def test_g128_history_a_shallow_clone_or_two_first_people_is_refused(made, tmp_path):

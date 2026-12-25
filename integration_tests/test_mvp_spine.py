@@ -7361,6 +7361,11 @@ from agentic_core.app_mvp import app
 #  turns it off for the older guards in the test process and retention_drive.py in its own
 from agentic_core.auth import second_factor as _sf1900
 _sf1900.REQUIRED_ENFORCED = False
+#  G123 (P18.14 clause 4): the admin's register of alice and bob reads the un-held core's gate, refused while its rows
+#  are open; this child is one of the older guards, so the gate is off here as the conftest fixture turns it off for
+#  them (the child is its own process, so it does not inherit that fixture)
+from agentic_core import holds as _h123
+_h123.CORE_GATE_ENFORCED = False
 c = TestClient(app)
 out = {}
 
@@ -185427,6 +185432,12 @@ _W3101R2_RULE = "auth/owner_ids.py: the account-id rule itself, which reads the 
 _W3101R2_IDTOO = "the same test also requires the record's account id to equal the caller's user_id"
 _W3101R2_SELF = "a refusal of naming oneself: a match can only refuse more, never open a record"
 W3101R2_NAME_COMPARES_JUDGED = {
+    #  CHANGED ON PURPOSE (merged round G123 review 1, W3455, wave 4): whether an account about to be MADE under a name
+    #  is the Owner's own, by the configured single-user owner's name written exactly
+    ("agentic_core/auth/core.py", "is_owners_own_name", "str(username or '') == owner"): (
+        1, "G123 (P18.14 clause 4): no account and so no account id exists yet when an account is being made, and the "
+           "configured owner is named by W864's one reserved name, which only the Owner's own account (made by an "
+           "admin) may hold; the exact match only exempts that one name from the core's gate, so a near name is refused"),
     #  CHANGED ON PURPOSE (batch 3 review, merged round G82 W3443, FU-2925): a no one's record kept beside a name is
     #  offered only to the account that holds that name now (asked again at the confirmation)
     ("agentic_core/auth/record_returns.py", "_named_so", "view.get(st['owner']) == username"): (
@@ -195567,6 +195578,15 @@ def test_w2805_five_gates_by_rule_each_driven_red_and_a_skipped_configuration_is
     monkeypatch.setattr(H, "rows", lambda: table)
     monkeypatch.setattr(H, "_items", lambda p: lists["s"] if p == H.SCHOLAR_LIST else lists["o"])
     monkeypatch.setattr(H, "religious_delivery", lambda r: False)
+    #  CHANGED ON PURPOSE (merged round G123, W3455): the gate reads the release matrix too, so this made-up world has
+    #  its own matrix, every row the gate knows resolved; an unresolved row whose item is not listed refuses every hold
+    matrix = {rid: {"id": rid, "release_item": f"g02 row {rid}", "status": H.MATRIX_RESOLVED[1], "every": False,
+                    "holds": []} for rid in H.MATRIX_ROWS}
+    monkeypatch.setattr(H, "matrix_rows", lambda: matrix)
+    matrix[H.MATRIX_ROWS[0]] = {**matrix[H.MATRIX_ROWS[0]], "status": "open"}
+    assert ag.hold_release_refusals(["H1"]) == [f"the row {H.MATRIX_ROWS[0]} is unresolved and its release item is "
+                                                f"not on the list: every hold is refused"]
+    matrix[H.MATRIX_ROWS[0]] = {**matrix[H.MATRIX_ROWS[0]], "status": H.MATRIX_RESOLVED[1]}
     assert ag.hold_release_refusals(["H1"]) == [] and ag.hold_release_refusals(["H2"]) == ["H2's item is not signed off"]
     assert floor_of(release=None, manifest={"configurations": ["floor"], "holds": ["H1"]})[1]["state"].startswith(
         "eligible by rule")
