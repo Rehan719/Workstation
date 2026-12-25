@@ -74,7 +74,7 @@ def _bakery(client):
 
 
 # ══ FU-3162: the CBDO, its centre, the Board's oversight, Genesis's drafts ══════════════════════════════════════════
-def test_g108a_fu5500_the_cbdo_its_centre_and_the_boards_oversight_are_in_the_one_catalogue(client, stores):
+def test_g108a_fu3162_the_cbdo_its_centre_and_the_boards_oversight_are_in_the_one_catalogue(client, stores):
     from agentic_core.api import commissions as cm
     from agentic_core.api import people, swarm
     from agentic_core.org import bd, design
@@ -120,7 +120,7 @@ def test_g108a_fu5500_the_cbdo_its_centre_and_the_boards_oversight_are_in_the_on
 
 
 # ══ FU-3163: the seventeen steps on one commission, each move with its evidence ═════════════════════════════════════
-def test_g108a_fu5501_an_opportunity_is_a_commission_moving_through_the_seventeen_steps(client, stores):
+def test_g108a_fu3163_an_opportunity_is_a_commission_moving_through_the_seventeen_steps(client, stores):
     from agentic_core.api import commissions as cm
     from agentic_core.org import bd
     vid, cid = _bakery(client)
@@ -153,7 +153,7 @@ def test_g108a_fu5501_an_opportunity_is_a_commission_moving_through_the_seventee
 
 
 # ══ FU-3164: the owner's authorisation, a person's typed-back act; nothing after it without it ═════════════════════
-def test_g108a_fu5502_nothing_after_the_owners_authorisation_moves_without_a_persons_typed_back_act(client, stores):
+def test_g108a_fu3164_nothing_after_the_owners_authorisation_moves_without_a_persons_typed_back_act(client, stores):
     from agentic_core.api import commissions as cm
     from agentic_core.config import atomic_write_json
     from agentic_core.org import bd
@@ -203,7 +203,7 @@ def test_g108a_fu5502_nothing_after_the_owners_authorisation_moves_without_a_per
 
 
 # ══ FU-3165: the role split ═════════════════════════════════════════════════════════════════════════════════════════
-def test_g108a_fu5503_a_cmo_never_moves_a_business_development_step_and_a_latent_seat_moves_nothing(client, stores):
+def test_g108a_fu3165_a_cmo_never_moves_a_business_development_step_and_a_latent_seat_moves_nothing(client, stores):
     from agentic_core.api import commissions as cm
     from agentic_core.org import bd
     vid, cid = _bakery(client)
@@ -229,7 +229,7 @@ def test_g108a_fu5503_a_cmo_never_moves_a_business_development_step_and_a_latent
 
 
 # ══ FU-3166: no outbound act; made-up parties only ══════════════════════════════════════════════════════════════════
-def test_g108a_fu5504_nothing_contacts_anyone_and_a_real_party_is_refused(client, stores, monkeypatch):
+def test_g108a_fu3166_nothing_contacts_anyone_and_a_real_party_is_refused(client, stores, monkeypatch):
     from agentic_core.api import commissions as cm
     from agentic_core.customers import records as rc
     from agentic_core.org import bd

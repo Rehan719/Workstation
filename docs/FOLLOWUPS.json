@@ -53434,11 +53434,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3461",
       "note": "",
       "slot_source": "P18.2 is G108a's and G108b's item (chartered by G106); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G108a (W3461, landed 2026-12-25): built, reviews 1 and 2 passed (review 2's fixes landed); ACCEPT held by test_g108a_fu3162_the_cbdo_its_centre_and_the_boards_oversight_are_in_the_one_catalogue (blind B7 red) Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3163",
@@ -53454,11 +53459,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3461",
       "note": "",
       "slot_source": "P18.2 is G108a's and G108b's item (chartered by G106); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G108a (W3461, landed 2026-12-25): built, reviews 1 and 2 passed; ACCEPT held by test_g108a_fu3163_an_opportunity_is_a_commission_moving_through_the_seventeen_steps; review 1's erasure (test_g108ar1_an_opportunitys_path_is_erased_with_the_person_who_moved_it); what is not wired yet (a seat's job moving a step, the CBDO's standing duties) is said in the row and is G110b's / G108b's (test_g108a_review2_the_unwired_seat_jobs_are_said_on_a_row) Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3164",
@@ -53472,11 +53482,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3461",
       "note": "",
       "slot_source": "P18.2 is G108a's and G108b's item (chartered by G106); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G108a (W3461, landed 2026-12-25): built, reviews 1 and 2 passed; ACCEPT held by test_g108a_fu3164_nothing_after_the_owners_authorisation_moves_without_a_persons_typed_back_act (blinds B1, B5 red) Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3165",
@@ -53490,11 +53505,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3461",
       "note": "",
       "slot_source": "P18.2 is G108a's and G108b's item (chartered by G106); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G108a (W3461, landed 2026-12-25): built, reviews 1 and 2 passed; ACCEPT held by test_g108a_fu3165_a_cmo_never_moves_a_business_development_step_and_a_latent_seat_moves_nothing (blind B2 red) Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3166",
@@ -53508,11 +53528,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3461",
       "note": "",
       "slot_source": "P18.2 is G108a's and G108b's item (chartered by G106); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G108a (W3461, landed 2026-12-25): built, reviews 1 and 2 passed; ACCEPT held by test_g108a_fu3166_nothing_contacts_anyone_and_a_real_party_is_refused (blinds B3, B4, B6, B8 red), review 2's dated source kept in the same guard, and review 1's contact detail however written (test_g108ar1_a_contact_detail_is_refused_however_it_is_written) Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     }
   ],
   "routes": [
