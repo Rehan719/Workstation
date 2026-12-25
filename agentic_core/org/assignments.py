@@ -35,7 +35,7 @@ import pathlib
 import re
 import time
 import uuid
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 _log = logging.getLogger("agentic_core.org.assignments")
 
@@ -291,24 +291,25 @@ def _authority(vsb_id: str, me: str, here, cca_id: Optional[str], owner_word: Op
     raise Refused(409, NO_AUTHORITY)
 
 
-def create(vsb_id: str, me: str, here, *, objective: str, responsible_seat: str, expected_output: str,
+def _build(vsb_id: str, me: str, here, *, objective: str, responsible_seat: str, expected_output: str,
            acceptance_criterion: str, review_seat: str, owner_word: Optional[str] = None,
            cca_id: Optional[str] = None, ic_spec_digest: Optional[str] = None, dependencies: List[str] = (),
            evidence: List[Dict[str, str]] = (), uncertainty: Optional[str] = None, due: Optional[str] = None,
            from_meeting: Optional[Dict[str, str]] = None, standing_duty: Optional[Dict[str, Any]] = None,
-           from_hub: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
-    """A member makes an assignment (see the module's words); its commission is proposed in the one store.
-    G110b: `standing_duty` - a seat's recurring duty from the catalogue (agentic_core/org/role_duties.py), its authority
-    the catalogue's record and who filed it; `from_hub` - the Agent Hub work-order it was filed from (a link only)."""
-    from agentic_core.api import commissions as cm
+           from_hub: Optional[Dict[str, str]] = None, kinds: Optional[Dict[str, Any]] = None,
+           rows: Optional[List[Dict[str, Any]]] = None) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+    """create()'s checks and its record, its commission not yet proposed: (the assignment, propose()'s arguments).
+    G135 (review 2): `kinds` - seat_kinds() read once for a batch (the same answers as seat_kind); `rows` - the
+    entity's assignments read once."""
     objective = _clean(objective, "the objective")
     expected = _clean(expected_output, "the expected output")
     criterion = _clean(acceptance_criterion, "the acceptance criterion")
-    holder = seat_kind(vsb_id, here, responsible_seat)
+    kind_of = (lambda s: seat_kind(vsb_id, here, s)) if kinds is None else kinds.get
+    holder = kind_of(responsible_seat)
     if holder is None:
         raise Refused(422, f"'{responsible_seat}' names no seat of this entity that someone or an AI holds now; "
                            "nothing was written")
-    if seat_kind(vsb_id, here, review_seat) != "person":
+    if kind_of(review_seat) != "person":
         raise Refused(422, "the human review is a seat a person holds now (never an AI's seat); nothing was written")
     if review_seat == responsible_seat:                 # G110a (FU-3153) - never the seat that does the work
         raise Refused(422, "the seat that reviews is not the seat responsible; nothing was written")
@@ -334,19 +335,16 @@ def create(vsb_id: str, me: str, here, *, objective: str, responsible_seat: str,
     else:
         authority = _authority(vsb_id, me, here, cca_id, owner_word)
     deps = list(dict.fromkeys(dependencies))
-    known = {a.get("assignment_id") for a in read_all(vsb_id)}
+    known = {a.get("assignment_id") for a in (read_all(vsb_id) if rows is None else rows)} if deps else set()
     if len(deps) > DEPS_CAP or any(d not in known for d in deps):
         raise Refused(422, f"each dependency is an assignment of this entity (at most {DEPS_CAP}); nothing was written")
     aid = f"as-{uuid.uuid4().hex[:12]}"
-    try:
-        com = cm.propose(source_kind="organisation_assignment", source_ref={"entity": vsb_id, "assignment": aid},
-                         scope=vsb_id, need={"what": objective, "where": "organisation", "evidence": aid},
-                         criteria=[criterion], ic_spec_digest=ic_spec_digest, by_principal="a member",
-                         kind="organisation", opened_by=me,
-                         cca_id=authority.get("cca_id"), effective_tier=authority.get("tier"))
-    except cm.Refused as e:
-        raise Refused(409, e.said) from None
-    a = {"assignment_id": aid, "commission_id": com["id"], "objective": objective,
+    pk = dict(source_kind="organisation_assignment", source_ref={"entity": vsb_id, "assignment": aid},
+              scope=vsb_id, need={"what": objective, "where": "organisation", "evidence": aid},
+              criteria=[criterion], ic_spec_digest=ic_spec_digest, by_principal="a member",
+              kind="organisation", opened_by=me,
+              cca_id=authority.get("cca_id"), effective_tier=authority.get("tier"))
+    a = {"assignment_id": aid, "commission_id": None, "objective": objective,
          "responsible_seat": responsible_seat, "holder": holder, "authority": authority,
          "resources": {"seat": responsible_seat, "ai_role": responsible_seat if holder == "ai" else None,
                        "ic_spec_digest": ic_spec_digest},
@@ -357,11 +355,33 @@ def create(vsb_id: str, me: str, here, *, objective: str, responsible_seat: str,
          "created_by": me, "created_at": _now(),
          **({"from_duty": dict(standing_duty)} if standing_duty is not None else {}),
          **({"from_hub": dict(from_hub)} if from_hub is not None else {})}
+    return a, pk
+
+
+def create(vsb_id: str, me: str, here, *, objective: str, responsible_seat: str, expected_output: str,
+           acceptance_criterion: str, review_seat: str, owner_word: Optional[str] = None,
+           cca_id: Optional[str] = None, ic_spec_digest: Optional[str] = None, dependencies: List[str] = (),
+           evidence: List[Dict[str, str]] = (), uncertainty: Optional[str] = None, due: Optional[str] = None,
+           from_meeting: Optional[Dict[str, str]] = None, standing_duty: Optional[Dict[str, Any]] = None,
+           from_hub: Optional[Dict[str, str]] = None, kinds: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """A member makes an assignment (see the module's words); its commission is proposed in the one store.
+    G110b: `standing_duty` - a seat's recurring duty from the catalogue (agentic_core/org/role_duties.py), its authority
+    the catalogue's record and who filed it; `from_hub` - the Agent Hub work-order it was filed from (a link only)."""
+    from agentic_core.api import commissions as cm
+    a, pk = _build(vsb_id, me, here, objective=objective, responsible_seat=responsible_seat,
+                   expected_output=expected_output, acceptance_criterion=acceptance_criterion, review_seat=review_seat,
+                   owner_word=owner_word, cca_id=cca_id, ic_spec_digest=ic_spec_digest, dependencies=dependencies,
+                   evidence=evidence, uncertainty=uncertainty, due=due, from_meeting=from_meeting,
+                   standing_duty=standing_duty, from_hub=from_hub, kinds=kinds)
+    aid, holder = a["assignment_id"], a["holder"]
+    try:
+        com = cm.propose(**pk)
+    except cm.Refused as e:
+        raise Refused(409, e.said) from None
+    a["commission_id"] = com["id"]
     with _lock(vsb_id):
         rows = read_all(vsb_id)
-        if standing_duty is not None and any(
-                isinstance(x.get("from_duty"), dict) and x["from_duty"].get("duty_key") == standing_duty.get("duty_key")
-                and x["from_duty"].get("period") == standing_duty.get("period") for x in rows):
+        if standing_duty is not None and _filed_already(rows, standing_duty):
             raise Refused(409, "this duty was filed for this period already; nothing was written")
         if from_hub is not None and any((x.get("from_hub") or {}).get("handoff_id") == from_hub.get("handoff_id")
                                         for x in rows if isinstance(x.get("from_hub"), dict)):
@@ -379,6 +399,61 @@ def create(vsb_id: str, me: str, here, *, objective: str, responsible_seat: str,
         except notifications.Refused:
             pass
     return a
+
+
+def _filed_already(rows: List[Dict[str, Any]], standing_duty: Dict[str, Any]) -> bool:
+    return any(isinstance(x.get("from_duty"), dict) and x["from_duty"].get("duty_key") == standing_duty.get("duty_key")
+               and x["from_duty"].get("period") == standing_duty.get("period") for x in rows)
+
+
+def create_duties(vsb_id: str, me: str, here, specs: List[Dict[str, Any]], kinds: Optional[Dict[str, Any]] = None,
+                  rows: Optional[List[Dict[str, Any]]] = None) -> List[Any]:
+    """G135 (review 2) - several standing duties of ONE entity filed in one pass: each checked exactly as create()
+    checks it (`kinds` and `rows` read once for all of them), their commissions proposed with one read and one write of
+    the commission store (commissions.propose_many), the assignments written with one read and one write under the
+    entity's lock (a duty already filed for its period refused there, as create() refuses it). Returns, in order,
+    each assignment or the Refused that stopped it (nothing of that one written). A standing duty's holder is an AI
+    seat, so no person is notified (as create())."""
+    from agentic_core.api import commissions as cm
+    out: List[Any] = [None] * len(specs)
+    built = []
+    for i, spec in enumerate(specs):
+        if not isinstance(spec.get("standing_duty"), dict):
+            out[i] = Refused(422, "only a standing duty is filed in a batch; nothing was written")
+            continue
+        try:
+            a, pk = _build(vsb_id, me, here, kinds=kinds, rows=rows, **spec)
+        except Refused as e:
+            out[i] = e
+            continue
+        if a["holder"] != "ai":
+            out[i] = Refused(422, "a standing duty filed in a batch is an AI seat's (a person does their own work); "
+                                  "nothing was written")
+            continue
+        built.append((i, a, pk))
+    coms = cm.propose_many([pk for _i, _a, pk in built]) if built else []
+    ready = []
+    for (i, a, _pk), com in zip(built, coms):
+        if isinstance(com, dict):
+            a["commission_id"] = com["id"]
+            ready.append((i, a))
+        else:
+            out[i] = Refused(409, getattr(com, "said", None) or str(com))
+    if ready:
+        with _lock(vsb_id):
+            now_rows = read_all(vsb_id)
+            for i, a in ready:
+                if _filed_already(now_rows, a["from_duty"]):
+                    out[i] = Refused(409, "this duty was filed for this period already; nothing was written")
+                    continue
+                now_rows.append(a)
+                out[i] = a
+            if any(isinstance(out[i], dict) for i, _a in ready):
+                _write(vsb_id, now_rows)
+        for i, a in ready:
+            if isinstance(out[i], dict):
+                _log.info("org assignments: made %s/%s", vsb_id, a["assignment_id"])
+    return out
 
 
 def _change(vsb_id: str, assignment_id: str, me: str, here, act) -> Dict[str, Any]:

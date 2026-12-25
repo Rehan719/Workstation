@@ -176,9 +176,9 @@ def _day(at: Any) -> str:
     return str(at or "")[:10]
 
 
-def _seat_jobs(vsb_id: str, seat_id: str) -> List[Dict[str, Any]]:
+def _seat_jobs(vsb_id: str, seat_id: str, folded: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
     from agentic_core.organism import jobs as J
-    return [j for j in J.fold(J.read_rows()).values()
+    return [j for j in (J.fold(J.read_rows()) if folded is None else folded).values()
             if j.get("kind") == JOB_KIND and isinstance(j.get("payload"), dict)
             and j["payload"].get("vsb_id") == vsb_id and j["payload"].get("seat_id") == seat_id]
 
@@ -187,9 +187,10 @@ def _never_ran(j: Dict[str, Any]) -> bool:
     return j.get("state") == "failed" and str(j.get("reason") or "").startswith("refused")
 
 
-def reserved_today(vsb_id: str, seat_id: str, but: Optional[str] = None) -> int:
+def reserved_today(vsb_id: str, seat_id: str, but: Optional[str] = None,
+                   folded: Optional[Dict[str, Any]] = None) -> int:
     today = time.strftime("%Y-%m-%d", time.gmtime())
-    return sum(int(j["payload"].get("budget_tokens") or 0) for j in _seat_jobs(vsb_id, seat_id)
+    return sum(int(j["payload"].get("budget_tokens") or 0) for j in _seat_jobs(vsb_id, seat_id, folded)
                if j.get("id") != but and _day(j.get("enqueued_at")) == today and not _never_ran(j))
 
 
@@ -219,13 +220,19 @@ def bounds(vsb: Dict[str, Any], seat_id: str) -> Dict[str, Any]:
 
 
 def refusal(vsb: Dict[str, Any], seat_id: str, act: str, uses: List[str], budget_tokens: int,
-            job_id: Optional[str] = None) -> Optional[str]:
-    """Why this seat may not run this work now (its state, its permission, its budget), or None."""
+            job_id: Optional[str] = None, shared: Optional[Dict[str, Any]] = None) -> Optional[str]:
+    """Why this seat may not run this work now (its state, its permission, its budget), or None.
+    G135 (review 2): `shared` - what a caller reading many duties at once has read ONCE for all of them and hands in
+    (the same answers): "catalogue" (swarm.catalogue()), "census" (the census ids), "jobs" (the queue folded) and
+    "states" (role_states(); used only for an ACTIVE role, whose answer needs no pool)."""
     from agentic_core.api import swarm as _swarm
-    seat = _seat(seat_id)
+    shared = shared or {}
+    cat = shared.get("catalogue")
+    seat = _seat(seat_id) if cat is None else next((s for s in cat if s.get("seat_id") == seat_id), None)
     if seat is None:
         return "the seat is not in the catalogue, so it has no bounds and runs nothing"
-    st = role_state(vsb, seat_id)
+    st_now = (shared.get("states") or {}).get(seat_id)
+    st = {"state": ACTIVE} if st_now == ACTIVE else role_state(vsb, seat_id)
     if st["state"] == LATENT:
         return "the role is latent for this entity: defined, running nothing until a person activates it"
     if st["state"] not in (ACTIVE, POOLED):
@@ -241,7 +248,7 @@ def refusal(vsb: Dict[str, Any], seat_id: str, act: str, uses: List[str], budget
                 if j.get("id") != job_id and j.get("state") in ("queued", "leased")]
         if busy:
             return "the role is pooled beyond its bounds: its pool is serving another run now (one at a time)"
-    census = _swarm._census_ids()
+    census = _swarm._census_ids() if shared.get("census") is None else shared["census"]
     if not executable(seat, census):
         return ("the role has nothing executable in the census (it plays no capability that runs), so it may not be "
                 "active: it is latent or pooled until it does")
@@ -261,7 +268,7 @@ def refusal(vsb: Dict[str, Any], seat_id: str, act: str, uses: List[str], budget
     if budget_tokens > SEAT_BUDGET["tokens_per_run"]:
         return (f"over budget: {budget_tokens} tokens asked, more than the seat's {SEAT_BUDGET['tokens_per_run']} "
                 "per run")
-    left = SEAT_BUDGET["tokens_per_day"] - reserved_today(vid, seat_id, but=job_id)
+    left = SEAT_BUDGET["tokens_per_day"] - reserved_today(vid, seat_id, but=job_id, folded=shared.get("jobs"))
     if budget_tokens > left:
         return f"over budget: {budget_tokens} tokens asked, and the seat has {max(0, left)} left today"
     return None

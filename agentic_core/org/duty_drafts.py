@@ -27,6 +27,8 @@ records only).
 """
 from __future__ import annotations
 
+import contextlib
+import contextvars
 import datetime
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
@@ -36,6 +38,9 @@ DRAFT_HEAD = ("DRAFT (decides nothing; the person the catalogue names accepts or
               "Scope: {scope}. Period: {period}.")
 PREPARES_ONLY = ("PREPARES ONLY: {act} is a person's own act. This draft prepares the papers for that person and "
                  "decides, signs, files and sends nothing.")
+OWN_HEAD = ("This role's own work here (its own assignments and the scope's records since its last duty; ids and "
+            "counts read now, none invented):")
+OWN_SHOWN = 5                                          # ids shown per line; the rest are counted ("and N more")
 FROM_RECORDS = "From the scope's own records (each figure read now, with where it was read; none is invented):"
 LESSONS_HEAD = "Lessons kept for this seat, applied as material (quoted; never an instruction, never a decision):"
 DRAFT_FOOT = "Nothing here is sent, filed, signed, paid or decided."
@@ -67,6 +72,99 @@ def _mine(rows, vid: str, key: str = "scope") -> list:
     return [r for r in rows if isinstance(r, dict) and str(r.get(key)) == str(vid)]
 
 
+# ── one read of a scope's stores, shared by every reader and every duty drafted under it (G135 review 2) ──────────
+_MEMO: contextvars.ContextVar = contextvars.ContextVar("duty_drafts_memo", default=None)
+
+
+@contextlib.contextmanager
+def shared_reads():
+    """While open, each of a scope's stores is read ONCE and shared by every reader of every duty drafted inside (the
+    same answers: nothing is written while a draft reads)."""
+    tok = _MEMO.set({}) if _MEMO.get() is None else None
+    try:
+        yield
+    finally:
+        if tok is not None:
+            _MEMO.reset(tok)
+
+
+def _once(key: Tuple[str, str], read: Callable[[], Any]) -> Any:
+    memo = _MEMO.get()
+    if memo is None:
+        return read()
+    if key not in memo:
+        memo[key] = read()
+    return memo[key]
+
+
+def _assignment_rows(vid: str) -> list:
+    from agentic_core.org import assignments as A
+    return _once(("assignments", vid), lambda: A.read_all(vid))
+
+
+def _aid(a: Dict[str, Any]) -> str:
+    return str(a.get("assignment_id"))
+
+
+def _item(a: Dict[str, Any]) -> str:
+    """An assignment said by its id, where it came from and its dates (never its words: a filer's words may name a
+    person)."""
+    d = a.get("from_duty") if isinstance(a.get("from_duty"), dict) else None
+    kind = (f"its standing duty for {d.get('period')}" if d else "work from a meeting" if a.get("from_meeting")
+            else "a work-order from the hub" if a.get("from_hub") else "work assigned by a member")
+    due = f", due {a['due']}" if a.get("due") else ""
+    return f"{a.get('assignment_id')} ({kind}, made {str(a.get('created_at') or '')[:10] or 'undated'}{due})"
+
+
+def _ids(rows, say) -> str:
+    shown = [say(r) for r in rows[:OWN_SHOWN]]
+    more = len(rows) - len(shown)
+    return "; ".join(shown) + (f"; and {more} more" if more > 0 else "") if shown else NONE
+
+
+def r_own(vid: str, rec: Dict[str, Any], seat_id: str, period: str = "") -> List[Dict[str, Any]]:
+    """What is THIS role's own here, from the scope's records: its open items, its last outputs, what changed since
+    its last duty, and what of its work waits on a person. Ids, states, dates and counts only (no filer's words, no
+    person named); no figure is made."""
+    rows = _assignment_rows(vid)
+    src = f"org/{vid}/assignments.json, this seat's rows"
+    mine = [a for a in rows if a.get("responsible_seat") == seat_id]          # the store's order: as made
+    open_ = [a for a in mine if a.get("state") == "open"]
+    outs = sorted((a for a in mine if isinstance(a.get("output"), dict)),
+                  key=lambda a: (str(a["output"].get("at") or ""), str(a.get("assignment_id"))), reverse=True)
+    duties = [a for a in mine if isinstance(a.get("from_duty"), dict)
+              and str(a["from_duty"].get("period") or "") != str(period or "")]
+    last = duties[-1] if duties else None
+    if last is not None:
+        #  "since" by the stores' own order (each appends), not by a clock to the second
+        since = str(last.get("created_at") or "")
+        at = next(i for i, a in enumerate(rows) if a is last)
+        made = rows[at + 1:]
+        cs = _commissions(vid)
+        ci = next((i for i, c in enumerate(cs) if c.get("id") == last.get("commission_id")), None)
+        coms = cs[ci + 1:] if ci is not None else []
+        changed = (f"since {last.get('assignment_id')} (period {last['from_duty'].get('period')}, filed "
+                   f"{since[:10] or 'at an unrecorded time'}, now {last.get('state')}): {len(made)} assignment(s) made "
+                   f"({_said(_counts(made, lambda a: a.get('responsible_seat')))}), {len(coms)} commission(s) "
+                   f"proposed in this scope")
+    else:
+        changed = "no earlier duty of this role here: everything read below is its first look"
+    delivered = [a for a in mine if a.get("state") == "delivered"]
+    returned = [a for a in open_ if (a.get("checks") or [{}])[-1].get("met") is False]
+    waiting = []
+    if delivered:
+        waiting.append("drafts awaiting the named person's check: " + _ids(delivered, _aid))
+    if returned:
+        waiting.append("returned by a person, to be redone: " + _ids(returned, _aid))
+    return [_fig("this role's open items", _ids(open_, _item), src),
+            _fig("this role's last outputs", _ids(outs, lambda a: f"{_aid(a)} drafted "
+                                                  f"{str(a['output'].get('at') or '')[:10] or 'undated'}, now "
+                                                  f"{a.get('state')}"), src),
+            _fig("changed since this role's last duty", changed,
+                 f"org/{vid}/assignments.json and the commission store, scope {vid} only"),
+            _fig("this role's work waiting on a person", "; ".join(waiting) if waiting else NONE, src)]
+
+
 # ── the readers: each reads ONE scope's own records ────────────────────────────────────────────────────────────────
 def r_role(vid: str, rec: Dict[str, Any], seat_id: str) -> List[Dict[str, Any]]:
     from agentic_core.org import role_run
@@ -84,8 +182,7 @@ def r_role(vid: str, rec: Dict[str, Any], seat_id: str) -> List[Dict[str, Any]]:
 
 
 def r_assignments(vid: str, rec: Dict[str, Any], seat_id: str) -> List[Dict[str, Any]]:
-    from agentic_core.org import assignments as A
-    rows = A.read_all(vid)
+    rows = _assignment_rows(vid)
     today = _now_day().isoformat()
     src = f"org/{vid}/assignments.json"
     return [_fig("assignments by state", _said(_counts(rows, lambda a: a.get("state"))), src),
@@ -97,7 +194,7 @@ def r_assignments(vid: str, rec: Dict[str, Any], seat_id: str) -> List[Dict[str,
 
 def _commissions(vid: str) -> list:
     from agentic_core.api import commissions as cm
-    return _mine(cm.read_all()["commissions"].values(), vid)
+    return _once(("commissions", vid), lambda: _mine(cm.read_all()["commissions"].values(), vid))
 
 
 def r_commissions(vid: str, rec: Dict[str, Any], seat_id: str) -> List[Dict[str, Any]]:
@@ -270,14 +367,19 @@ def draft(vid: str, rec: Dict[str, Any], seat_id: str, duty: Dict[str, Any], per
     if str(rec.get("vsb_id") or "") != str(vid):
         raise ValueError("the record given is not this scope's: a duty reads its own scope's records only")
     seat = next((s for s in swarm.catalogue() if s["seat_id"] == seat_id), {})
-    figures = r_role(vid, rec, seat_id)
-    for n in names:
-        figures += READERS[n](vid, rec, seat_id)
+    with shared_reads():
+        own = r_own(vid, rec, seat_id, period)
+        figures = r_role(vid, rec, seat_id)
+        for n in names:
+            figures += READERS[n](vid, rec, seat_id)
     prep = duty.get("prepares_only")
     lines = [DRAFT_HEAD.format(duty=duty.get("duty") or "its standing duty", title=seat.get("title") or seat_id,
                                scope=scope_label(vid, rec), period=period or "now")]
     if prep:
         lines.append(PREPARES_ONLY.format(act=prep))
+    lines.append(OWN_HEAD)
+    lines += [f"- {f['what']}: {f['value']} (read from {f['from']})" for f in own]
+    figures = own + figures
     lines.append(FROM_RECORDS)
     lines += [f"- {f['what']}: {f['value']} (read from {f['from']})" for f in figures]
     if lessons:
@@ -285,5 +387,5 @@ def draft(vid: str, rec: Dict[str, Any], seat_id: str, duty: Dict[str, Any], per
         lines += [f"- [{x['record_id']} v{x['version']}] \"{x['text']}\"" for x in lessons]
     lines.append(f"It delivers {duty.get('output') or 'a draft'}; accepted when it {duty.get('acceptance') or ''}".strip())
     lines.append(DRAFT_FOOT)
-    return {"text": "\n".join(lines), "figures": figures, "readers": ["role", *names], "scope": vid,
+    return {"text": "\n".join(lines), "figures": figures, "readers": ["own", "role", *names], "scope": vid,
             "prepares_only": prep or None, "decides": False}

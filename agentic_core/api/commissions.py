@@ -257,6 +257,47 @@ def propose(*, source_kind: str, source_ref: Any, need: Dict[str, Any], criteria
     W3007 (OS-02b, P15.11; merged round G29): a commission may NAME a capability lead (lead_id); naming one is a
     proposal and nothing more. It never writes the leads (the register), the lifecycle module or a lock: a change record
     naming any of them is CRITICAL (docs/PROTECTED_PATHS.json), so a person decides it."""
+    from agentic_core.config import store_lock
+    args = dict(source_kind=source_kind, source_ref=source_ref, need=need, criteria=criteria, scope=scope,
+                cca_id=cca_id, effective_tier=effective_tier, ic_spec_digest=ic_spec_digest,
+                max_exposure=max_exposure, by_principal=by_principal, principal_id=principal_id, kind=kind,
+                opened_by=opened_by, lead_id=lead_id, bd=bd)
+    _proposal_valid(**args)
+    with store_lock(_store()):
+        d = read_all()
+        rec = _propose_into(d, **args)
+        _write(d)
+    return rec
+
+
+def propose_many(items: List[Dict[str, Any]]) -> List[Any]:
+    """G135 (review 2) - several proposals, each exactly as propose() makes it (the same checks, the same dedupe read
+    under the lock), with ONE read and ONE write of the store: an entity's due duties filed in one pass. Returns, in
+    order, each proposal's record or the Refused/ValueError that stopped it (that one written nothing)."""
+    from agentic_core.config import store_lock
+    out: List[Any] = [None] * len(items)
+    ok = []
+    for i, it in enumerate(items):
+        try:
+            _proposal_valid(**it)
+            ok.append(i)
+        except (Refused, ValueError) as e:
+            out[i] = e
+    if not ok:
+        return out
+    with store_lock(_store()):
+        d = read_all()
+        for i in ok:
+            try:
+                out[i] = _propose_into(d, **items[i])
+            except (Refused, ValueError) as e:
+                out[i] = e
+        if any(isinstance(out[i], dict) for i in ok):
+            _write(d)
+    return out
+
+
+def _proposal_valid(*, source_kind, lead_id=None, max_exposure=None, kind=None, scope="platform", **_):
     if source_kind not in SOURCE_KINDS:
         raise ValueError(f"source kind {source_kind!r} is not one of {SOURCE_KINDS}")
     if lead_id is not None and not re.fullmatch(r"lead_[a-z0-9_\-]{1,72}", str(lead_id)):
@@ -267,44 +308,49 @@ def propose(*, source_kind: str, source_ref: Any, need: Dict[str, Any], criteria
             kind == "organisation" and source_kind == "organisation_assignment"))):
         raise ValueError(f"a commission's kind is one of {KINDS}, and only for an entity's scope (or Workstation's own "
                          "organisation's assignment, G135)")
-    from agentic_core.config import store_lock
+
+
+def _propose_into(d: Dict[str, Any], *, source_kind: str, source_ref: Any, need: Dict[str, Any],
+                  criteria: Optional[List[Any]] = None, scope: str = "platform", cca_id: Optional[str] = None,
+                  effective_tier: Optional[str] = None, ic_spec_digest: Optional[str] = None,
+                  max_exposure: Optional[int] = None, by_principal: str = "system",
+                  principal_id: Optional[str] = None, kind: Optional[str] = None, opened_by: Optional[str] = None,
+                  lead_id: Optional[str] = None, bd: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """The proposal made in the store read under its lock (`d`); the caller writes it."""
     criteria = list(criteria or [])
     digest = digest_of(source_kind, need, criteria, str(scope or "platform"))
     at = _now()
-    with store_lock(_store()):
-        d = read_all()
-        held = _same_digest(d, digest)
-        if held:
-            raise dedupe_refusal(held)
-        cid = f"cm-{uuid.uuid4().hex[:12]}"
-        rec = {"id": cid, "scope": str(scope or "platform"), "source": {"kind": source_kind, "ref": source_ref},
-               "need": {"what": need.get("what"), "where": need.get("where"), "when": need.get("when") or at,
-                        "evidence": need.get("evidence")},
-               "authority": {"cca_id": cca_id, "effective_tier": effective_tier, "ratified": False},
-               "resources": {"ic_spec_digest": ic_spec_digest}, "outcome": {"criteria": criteria},
-               "verification": {"verify_run_id": None, "result": None}, "max_exposure": max_exposure,
-               "state": "proposed", "digest": digest,
-               "principals": ({"proposer": principal_id} if principal_id else {}),
-               "holds": NO_PERSON,
-               "history": [{"from": None, "to": "proposed", "by_principal": by_principal, "at": at,
-                            "evidence": {"source": {"kind": source_kind, "ref": source_ref}, "cca_id": cca_id}}]}
-        if lead_id is not None:                          # W3007 (OS-02b) - the lead it names: a proposal, no more
-            rec["lead_id"] = str(lead_id)
-            rec["lead_said"] = ("names a capability lead: a proposal; it never searches, screens, evaluates, promotes "
-                                "or retires, and a person decides")
-        if kind is not None:                             # W2208 (G17) - an organisation's commission says so
-            rec["kind"] = kind
-            rec["opened_by"] = opened_by
-            rec["works_on"] = ("a person decides it: the organisation's own record (W2208, W2215); never code, never an "
-                               "outside model")
-            rec["holds"] = ("the words of the member who opened it (the need) and their account id; erased with them, "
-                            "never deleted (W2208)")
-        if bd is not None:                               # G108a (FU-3163) - the opportunity's path, on this record
-            if source_kind != "bd_opportunity":
-                raise ValueError("only a bd_opportunity commission carries a business development path")
-            rec["bd"] = bd
-        d["commissions"][cid] = rec
-        _write(d)
+    held = _same_digest(d, digest)
+    if held:
+        raise dedupe_refusal(held)
+    cid = f"cm-{uuid.uuid4().hex[:12]}"
+    rec = {"id": cid, "scope": str(scope or "platform"), "source": {"kind": source_kind, "ref": source_ref},
+           "need": {"what": need.get("what"), "where": need.get("where"), "when": need.get("when") or at,
+                    "evidence": need.get("evidence")},
+           "authority": {"cca_id": cca_id, "effective_tier": effective_tier, "ratified": False},
+           "resources": {"ic_spec_digest": ic_spec_digest}, "outcome": {"criteria": criteria},
+           "verification": {"verify_run_id": None, "result": None}, "max_exposure": max_exposure,
+           "state": "proposed", "digest": digest,
+           "principals": ({"proposer": principal_id} if principal_id else {}),
+           "holds": NO_PERSON,
+           "history": [{"from": None, "to": "proposed", "by_principal": by_principal, "at": at,
+                        "evidence": {"source": {"kind": source_kind, "ref": source_ref}, "cca_id": cca_id}}]}
+    if lead_id is not None:                          # W3007 (OS-02b) - the lead it names: a proposal, no more
+        rec["lead_id"] = str(lead_id)
+        rec["lead_said"] = ("names a capability lead: a proposal; it never searches, screens, evaluates, promotes "
+                            "or retires, and a person decides")
+    if kind is not None:                             # W2208 (G17) - an organisation's commission says so
+        rec["kind"] = kind
+        rec["opened_by"] = opened_by
+        rec["works_on"] = ("a person decides it: the organisation's own record (W2208, W2215); never code, never an "
+                           "outside model")
+        rec["holds"] = ("the words of the member who opened it (the need) and their account id; erased with them, "
+                        "never deleted (W2208)")
+    if bd is not None:                               # G108a (FU-3163) - the opportunity's path, on this record
+        if source_kind != "bd_opportunity":
+            raise ValueError("only a bd_opportunity commission carries a business development path")
+        rec["bd"] = bd
+    d["commissions"][cid] = rec
     return rec
 
 

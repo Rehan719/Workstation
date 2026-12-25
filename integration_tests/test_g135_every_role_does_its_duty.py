@@ -337,3 +337,108 @@ def test_g135_fu3253_workstation_runs_duties_lessons_and_a_loop_on_its_own_recor
     assert client.get(f"/api/v1/org/{cust}/assignments/{duty['cascade_cpo']}", headers=H["ann"]).status_code == 404
     assert client.get(f"/api/v1/org/{P}/assignments/{duty['cascade_cpo']}", headers=H["ann"]).status_code == 404
     assert W["spy"] == []
+
+
+# ══ G135 review 2, defect 1: the duties job reads each scope ONCE, files in one pass, and names what it did not reach ═
+def test_g135_review2_the_duties_job_reads_each_scope_once_and_names_every_scope_it_did_not_reach(
+        client, scene, monkeypatch):
+    """Every role carries a duty now, so an entity files ~20 at once: the job once re-read due() for EVERY filing and
+    ran ~9 minutes against its 300 seconds with 45 entities in the data root (review 2). Red if due() is read more
+    than once for a scope in one run (the per-filing recomputation back), if the catalogue is built per duty, or if a scope the run did not reach is not named in its record and first in the next run."""
+    import collections
+    import itertools
+    from agentic_core.api import swarm
+    from agentic_core.org import assignments as A, role_duties as RD
+    W, jobs = scene
+    own = W["H"]["ann"]
+    E = [_establish(client, SHOP if i % 2 else COURSES, own) for i in range(3)]
+    seen: collections.Counter = collections.Counter()
+    census = collections.Counter()
+    real_due, real_census = RD.due, swarm._census_ids
+    monkeypatch.setattr(RD, "due", lambda v, *a, **k: (seen.update([str(v.get("vsb_id"))]), real_due(v, *a, **k))[1])
+    monkeypatch.setattr(swarm, "_census_ids", lambda: (census.update(["read"]), real_census())[1])
+    real_cat = swarm.catalogue
+    monkeypatch.setattr(swarm, "catalogue", lambda: (census.update(["catalogue"]), real_cat())[1])
+    said = json.loads(RD.scheduled(budget_seconds=10_000))
+    filed = {vid: [a for a in A.read_all(vid) if a.get("from_duty")] for vid in E}
+    assert all(len(filed[vid]) >= 15 for vid in E), {vid: len(x) for vid, x in filed.items()}
+    assert said["filed_count"] >= sum(len(x) for x in filed.values()) and said["not_reached"] == []
+    assert seen and max(seen.values()) == 1, seen                        # one due() per scope, never one per filing
+    assert all(seen[vid] == 1 for vid in E), seen
+    #  what every duty reads alike is read per scope at most (a few catalogue builds), never once per duty filed
+    assert census["catalogue"] <= 4 * len(seen) < said["filed_count"], (census, len(seen), said["filed_count"])
+    assert census["read"] <= 4 * census["catalogue"] + 1, census
+    for vid in E:                                                         # one assignment per seat, its commission
+        assert len({a["responsible_seat"] for a in filed[vid]}) == len(filed[vid])
+        assert all(a["commission_id"] and a["holder"] == "ai" for a in filed[vid])
+    assert json.loads(RD.scheduled(budget_seconds=10_000))["filed_count"] == 0     # nothing filed twice in a period
+
+    #  past its share of the job's seconds the run starts no new scope: the rest are NAMED, and come first next run
+    order = RD._order()
+    clock = itertools.count()
+    monkeypatch.setattr(RD.time, "monotonic", lambda: float(next(clock)))
+    seen.clear()
+    said = json.loads(RD.scheduled(budget_seconds=1.5))
+    assert said["not_reached"] == order[1:] and said["resume_at"] == order[1], said
+    assert list(seen) == [order[0]]
+    seen.clear()
+    RD.scheduled(budget_seconds=1.5, resume_at=said["resume_at"])
+    assert list(seen) == [order[1]], seen                                 # the first not reached is first now
+    monkeypatch.undo()
+
+    #  on the beat: a run that reaches nothing says so in the job's own record, and the next run starts there
+    from agentic_core.org import role_duties as RD2
+    monkeypatch.setattr(RD2, "RUN_SHARE", 0.0)
+    monkeypatch.setattr(RD2, "any_due", lambda: True)
+    _beat(jobs, DUTIES_ON)
+    done = [j for j in jobs.fold(jobs.read_rows()).values() if j["kind"] == RD2.JOB_KIND]
+    assert done and done[-1]["state"] == "done" and '"resume_at": "' in done[-1]["result"], done
+    assert RD2._last_resume() == RD2._order()[0]
+
+
+# ══ G135 review 2, defect 2: each role's draft says what is its own, from its own records ══════════════════════════
+def test_g135_review2_no_two_roles_drafts_are_alike_and_each_says_its_own_work(client, scene):
+    from agentic_core.org import assignments as A, duty_drafts as DD, role_duties as RD
+    W, jobs = scene
+    own = W["H"]["ann"]
+    vid = _establish(client, SHOP, own)
+    _got(client.put(f"/api/v1/people/{vid}/seats/dir_finance/fill", headers=own, json={
+        "kind": "person", "label": "Made-up owner", "account_id": W["N"]["ann_id"]}))
+    _got(client.post(f"/api/v1/vsb/{vid}/offer", headers=own, json={"items": [
+        {"name": "A made-up cake box", "kind": "product", "price": "12.00", "price_approved": False}]}))
+    #  varied records: every active role's duty filed (each its own assignment), and a member's work for the CFO
+    RD.scheduled(budget_seconds=10_000)
+    _got(client.post(f"/api/v1/org/{vid}/assignments", headers=own, json={
+        "objective": "a made-up note on this month's figures", "responsible_seat": "cascade_cfo",
+        "expected_output": "a short made-up note", "acceptance_criterion": "names the month and its three figures",
+        "review_seat": "dir_finance", "owner_word": "Draft it (made up)"}))
+    rows = A.read_all(vid)
+    duty_of = {a["responsible_seat"]: a["assignment_id"] for a in rows if a.get("from_duty")}
+    assert len(duty_of) >= 15
+    rec = _vsb(vid)
+    seats = {s["seat_id"]: s for s in _activatable()}
+    drafts = {}
+    for sid, aid in sorted(duty_of.items()):
+        d = RD.recurring(seats[sid])[0]
+        got = DD.draft(vid, rec, sid, d, "2099-W01")
+        assert got == DD.draft(vid, rec, sid, d, "2099-W01"), sid           # still deterministic
+        t = got["text"]
+        fig = {f["what"]: f["value"] for f in got["figures"]}
+        assert DD.OWN_HEAD in t and aid in fig["this role's open items"], (sid, fig)
+        assert f"since {aid} (period " in fig["changed since this role's last duty"], (sid, fig)
+        others = set(duty_of.values()) - {aid}
+        assert not any(o in t for o in others), sid                           # never another role's items
+        assert "£" not in t and "GBP" not in t
+        drafts[sid] = t
+    #  no two roles' drafts alike: whole, and with the head line (duty, title) taken off
+    assert len(set(drafts.values())) == len(drafts)
+    bodies = {sid: t.split("\n", 1)[1] for sid, t in drafts.items()}
+    assert len(set(bodies.values())) == len(bodies), [s for s in bodies if list(bodies.values()).count(bodies[s]) > 1]
+    cfo = {f["what"]: f["value"] for f in DD.draft(vid, rec, "cascade_cfo", RD.recurring(seats["cascade_cfo"])[0],
+                                                     "2099-W01")["figures"]}
+    assert "work assigned by a member" in cfo["this role's open items"]
+    assert "cascade_cfo 1" in cfo["changed since this role's last duty"]
+    #  with no earlier duty, a role says so (its first look), never a made-up history
+    now = next(a for a in rows if a.get("from_duty"))["from_duty"]["period"]
+    first = DD.draft(vid, rec, "cascade_cfo", RD.recurring(seats["cascade_cfo"])[0], now)
+    assert "no earlier duty of this role here" in first["text"]
