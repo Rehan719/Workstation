@@ -122153,7 +122153,10 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
     #  CHANGED ON PURPOSE (2026-12-24, PR 498): the Windows suite job rose with the suite again (100 -> 130; its step
     #  90 -> 120): about 2,750 tests, a run reached 99% with no failing test when the 90-minute step limit ended it
     #  CHANGED ON PURPOSE (2026-12-24, PR 499): the Linux suite job rose with the suite (60 -> 85; its step 50 -> 75)
-    limits = {"backend": 85, "backend-windows": 130, "import-integrity": 5, "browser-smoke": 20, "frontend": 15,
+    #  CHANGED ON PURPOSE (2026-12-25, PR 501): both suites rose with the suite again (about 3,390 tests): a Windows
+    #  run reached 99% with no failing test when its 120-minute step limit ended it; Linux 85 -> 100 (step 75 -> 90),
+    #  Windows 130 -> 170 (step 120 -> 160)
+    limits = {"backend": 100, "backend-windows": 170, "import-integrity": 5, "browser-smoke": 20, "frontend": 15,
               "lint-and-sync": 40, "release-image": 10,
               #  G100 (2026-12-23) - act 8 in CI, not yet measured on a runner: the install (about 10 minutes, as the
               #  backend job's), Twenty's start, ERPNext's 1.59 GB image, its site's creation and setup wizard; 90
@@ -122235,7 +122238,8 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
                     #  W1739 (merged round M23, 2026-11-29), ON PURPOSE: the suite step sets the stall watchdog's
                     #  folder and its own limit, and the upload of the stacks on a failure follows it (FU-301)
                     #  CHANGED ON PURPOSE (2026-12-24, PR 499): only the suite step's limit moved, 50 -> 75
-                    ("Integration suite (AI tests auto-skip without a key)", "41415b475db4"),
+                    #  CHANGED ON PURPOSE (2026-12-25, PR 501): only the suite step's limit moved, 75 -> 90
+                    ("Integration suite (AI tests auto-skip without a key)", "7ebea017c719"),
                     ("Upload the stall watchdog's stacks (Linux, only when the suite failed)", "48a65ac7b5f6")],
         "backend-windows": [("Keep line endings as committed (as on the Owner's machine)", "9917fbf02a02"),
                             ("actions/checkout@v4", "19a6bf0668d5"), ("actions/setup-python@v5", "ee8a8309fa42"),
@@ -122252,7 +122256,8 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
                             ("The sandbox block's fresh-copy refusal through a real shared library (FU-2421)",
                              "4a778349c8bc"),
                             #  CHANGED ON PURPOSE (2026-12-24, PR 498): only the suite step's limit moved, 90 -> 120
-                            ("Integration suite", "77e20eef6727"),
+                            #  CHANGED ON PURPOSE (2026-12-25, PR 501): only the suite step's limit moved, 120 -> 160
+                            ("Integration suite", "2dd0b1943d15"),
                             ("Upload the stall watchdog's stacks (Windows, only when the suite failed)",
                              "84ea232eb5c2")],
         "import-integrity": [("actions/checkout@v4", "766ebdf12b41"), ("actions/setup-python@v5", "ee8a8309fa42"),
@@ -151265,10 +151270,11 @@ def test_w1739_the_ci_record_closes_what_it_can_and_a_future_stall_names_its_sta
     assert var == "WORKSTATION_STALL_DUMP" and thr_var == "WORKSTATION_STALL_DUMP_S"
     #  (a)
     #  CHANGED ON PURPOSE (2026-12-24, PR 499): the Linux bound rose with the suite (about 3,000 tests), 60 -> 85
-    suites = {"backend": ("Integration suite (AI tests auto-skip without a key)", 85),
+    #  CHANGED ON PURPOSE (2026-12-25, PR 501): Linux 85 -> 100, Windows 130 -> 170 (about 3,390 tests)
+    suites = {"backend": ("Integration suite (AI tests auto-skip without a key)", 100),
               #  CHANGED ON PURPOSE (2026-12-13): the Windows bound rose with the suite (about 1,950 tests)
               #  CHANGED ON PURPOSE (2026-12-24, PR 498): and again (about 2,750 tests), 100 -> 130
-              "backend-windows": ("Integration suite", 130)}
+              "backend-windows": ("Integration suite", 170)}
     for jn, (step_name, bound) in suites.items():
         job = jobs[jn]
         assert job["timeout-minutes"] == bound, (jn, "(a) the job's bound moved", job["timeout-minutes"])
