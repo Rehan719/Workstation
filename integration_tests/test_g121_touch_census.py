@@ -286,3 +286,17 @@ def test_g121_c9_every_hold_has_its_facts_with_reasons_and_claims_nothing():
     h2 = copy.deepcopy(hreg)
     del _hold(h2, "H44")["census"]["not"]["children"]
     assert any(p.startswith("H44: its own words read as children") for p in _problems(reg, h2, bpr, fus))
+
+
+# ── C2 (review 1) ───────────────────────────────────────────────────────────────────────────────────────────────────
+def test_g121_c2_a_teachers_link_to_a_child_and_the_notice_of_anothers_words_are_on_the_online_safety_row():
+    """Review 1: H63 (a vetted teacher reaches one child's account: roster, progress, notes, feedback, marks) and H45
+    (a notice carries another person's title, announcement or mention) share between people as H17 does; neither's own
+    words read as sharing, so only its census puts it on the row, and the census saying no is red here."""
+    reg, hreg, bpr, fus = _world()
+    osa = _row(reg, "uk-osa-user-to-user")
+    for hid in ("H63", "H45"):
+        c = _hold(hreg, hid)["census"]
+        assert c["shares_between_people"] is True and c["why"]["shares_between_people"].strip(), hid
+        assert hid in osa["holds"], osa["holds"]
+    assert "H63" in _row(reg, "uk-childrens-code")["holds"] and "H63" in _row(reg, "uk-dp-dpia")["holds"]

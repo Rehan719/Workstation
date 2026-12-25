@@ -78,6 +78,11 @@
      "reason": "organisation channels and messages between an entity's members"
     },
     {
+     "hold": "H45",
+     "because": "shares_between_people",
+     "reason": "a notice carries what another person did and wrote: a meeting's or an assignment's title, an announcement posted and a mention in a channel (agentic_core/notifications.py's organisation kinds), shown to the person it names (whether that is user-to-user is the professional's question)"
+    },
+    {
      "hold": "H48",
      "because": "shares_between_people",
      "reason": "a review's named screeners each record decisions on the same review, read by the others once both are recorded"
@@ -106,6 +111,11 @@
      "hold": "H60",
      "because": "shares_between_people",
      "reason": "volunteers' proposed interface strings are approved by a reviewer and shown to everyone"
+    },
+    {
+     "hold": "H63",
+     "because": "shares_between_people",
+     "reason": "the link lets a vetted teacher reach one child's account: the circle's roster, the child's progress, word notes, attestations, feedback to the child and an event's marks (religious_domain/circle.reaches): an adult's words and a child's record shown between them (whether that is user-to-user is the professional's question)"
     },
     {
      "hold": "H64",
@@ -1454,10 +1464,11 @@
   },
   {
    "hold": "H45",
-   "shares_between_people": false,
+   "shares_between_people": true,
    "data_classes": [],
    "activities": [],
    "rows": [
+    "uk-osa-user-to-user",
     "uk-childrens-code",
     "uk-dp-fee",
     "uk-dp-complaints",
@@ -1751,12 +1762,13 @@
   },
   {
    "hold": "H63",
-   "shares_between_people": false,
+   "shares_between_people": true,
    "data_classes": [
     "children"
    ],
    "activities": [],
    "rows": [
+    "uk-osa-user-to-user",
     "uk-childrens-code",
     "uk-dp-fee",
     "uk-dp-dpia",
@@ -1914,12 +1926,14 @@
     "H35",
     "H38",
     "H44",
+    "H45",
     "H48",
     "H50",
     "H55",
     "H58",
     "H59",
     "H60",
+    "H63",
     "H64",
     "H65",
     "H67"
