@@ -51597,7 +51597,11 @@ def test_w655_eight_sentences_that_said_more_than_happened_now_say_what_did(clie
         _g = client.post(f"/api/v1/vsb/{_v}/{_route}")
         assert _g.status_code == 200, (_route, _g.status_code, _g.text[:200])
         _note = str(_g.json().get("note") or "")
-        assert "STANDARD TEMPLATE" in _note and "Bespoke" not in _note, (_route, _note[:200])
+        #  CHANGED ON PURPOSE (25 Dec 2026, G115a W3460): an entity whose archetype has a kit (this bakery: catalogue and
+        #  orders) now gets the kit's modules filled from its own record; the note must say exactly that and its limits
+        #  (client-side, installable, not a store app, not deployed), never "Bespoke"; without a kit it stays the template
+        _kit = "kit's modules, filled from its own record" in _note and "not a store app" in _note and "not deployed" in _note
+        assert ("STANDARD TEMPLATE" in _note or _kit) and "Bespoke" not in _note, (_route, _note[:200])
     _cc = _code_only((_src / "pages/enterprise/ChangeControlAgency.tsx").read_text(encoding="utf-8"))
     assert "every organism change is tier-gated" not in _cc and "autonomy levers are NOT governed here" in _cc, (
         "the Change Control header still claims every organism change is governed")
