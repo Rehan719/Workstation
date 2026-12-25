@@ -230,13 +230,15 @@ def _due_now(vid: str, shared: Dict[str, Any]):
 
 
 def _each_due(shared: Optional[Dict[str, Any]] = None):
+    from agentic_core.org import design as _design
     shared = shared if shared is not None else shared_reads()
     for vid in _order():
         try:
-            v, _here, _rows, _k, due_rows = _due_now(vid, shared)
-            yield vid, due_rows
+            with _design.read_once(shared.get("catalogue")):     # the run's one catalogue; the scope's design once
+                v, _here, _rows, _k, due_rows = _due_now(vid, shared)
         except Exception:                               # noqa: BLE001 - a scope not read has nothing due here
-            yield vid, []
+            due_rows = []
+        yield vid, due_rows
 
 
 def any_due() -> bool:
@@ -293,6 +295,7 @@ def scheduled(check: Any = None, budget_seconds: Optional[float] = None, resume_
     pass; what every scope reads alike (catalogue, census, queue) is read once per run. The run starts no new scope
     past RUN_SHARE of the job's seconds: the scopes it did not reach are NAMED in its record (not_reached, and
     resume_at, the first of them) and come FIRST in the next run - none is skipped in silence."""
+    from agentic_core.org import design as _design
     from agentic_core.org import observations
     from agentic_core.organism import jobs as J
     if budget_seconds is None:
@@ -312,10 +315,13 @@ def scheduled(check: Any = None, budget_seconds: Optional[float] = None, resume_
             not_reached = order[n:]
             break
         try:
-            v, here, rows, kinds, due_rows = _due_now(vid, shared)
-            if v is None:
-                continue
-            got = _file_scope(v, here, rows, kinds, due_rows)
+            #  PR 501 CI fix: every reader of the scope (its Here, members, seats, role states) takes the run's one
+            #  catalogue and reads the scope's design once (agentic_core/org/design.py read_once)
+            with _design.read_once(shared.get("catalogue")):
+                v, here, rows, kinds, due_rows = _due_now(vid, shared)
+                if v is None:
+                    continue
+                got = _file_scope(v, here, rows, kinds, due_rows)
         except Exception as e:                          # noqa: BLE001 - a scope not read files nothing; said
             out[vid] = {"unread": type(e).__name__}
             continue

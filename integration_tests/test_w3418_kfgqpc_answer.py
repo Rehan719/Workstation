@@ -13,7 +13,9 @@ public, so only a summary is recorded. What these tests hold:
      names it, so the fetch gate and the Owner's admission command have nothing to admit; red if the row were marked
      usable or the host admitted;
   K4 the letter's record and the follow-up register say a second letter went on 2026-11-29, the answer came on
-     2026-12-23 (summary only) and a reply is drafted for the Owner to send; the Owner's row FU-3039 is open and gated,
+     2026-12-23 (summary only) and a reply was drafted for the Owner to send; W3482 (the Owner's word "Close",
+     2026-12-25): the Owner sent it on 2026-12-23, the Complex's answer of 2026-12-24 is recorded as a summary only,
+     the Owner's row FU-3039 is closed (the Complex's fonts and recitations stay unused, nothing from it is used),
      and FU-1188 stays as it was;
   K5 nothing written carries an email address beyond the institution's own, nor any Arabic.
 Nothing here reaches outside the machine.
@@ -64,7 +66,14 @@ def test_w3418_k1_the_answer_and_the_site_read_are_recorded():
     for s in ("recitations are not mentioned", "no usage policy could be found", "paid services elsewhere",
               "a font may be installed on our server"):
         assert s in qs, ("an open question is not recorded", s)
-    assert "drafted, for the Owner to send" in a["owner_reply"] and "stay free" in a["owner_reply"]
+    #  CHANGED ON PURPOSE (W3482, the Owner's word "Close", 2026-12-25): the reply was drafted for the Owner to send
+    #  (W3418); the Owner sent it on 2026-12-23 and the Complex's answer of 2026-12-24 is recorded, a summary only
+    reply = a["owner_reply"]
+    assert reply.startswith("sent by the Owner on 2026-12-23") and "stay free" in reply, reply
+    assert "answered on 2026-12-24 (summary only: the email is confidential)" in reply, reply
+    assert "answered none of the questions" in reply and "not a refusal" in reply, reply
+    assert a["standing"].startswith("NOT TO BE USED") and "closed FU-3039 (W3482)" in a["standing"], a["standing"]
+    assert "permits stays empty" in a["standing"] and r["permits"] == [], a["standing"]
     assert "never the email's text, its sender or any person's address" in a["recorded_by"]
     says = _flat(r["says"])
     assert r["read_on"] == "2026-12-23" and "on 2026-11-22" in r["read_by"] and "nothing downloaded" in r["read_by"]
@@ -139,21 +148,30 @@ def test_w3418_k3_the_complexs_address_stays_refused(tmp_path, monkeypatch):
 
 def test_w3418_k4_the_letter_and_the_follow_up_rows():
     head = _flat(_read("docs/letters/KFGQPC_PERMISSION_REQUEST.md").split("\n\n---\n\n", 1)[0])
+    #  CHANGED ON PURPOSE (W3482, the Owner's word "Close", 2026-12-25): the note says the reply was sent, the Complex
+    #  answered on 2026-12-24, and FU-3039 is closed; nothing from the Complex is used (was: "Until then nothing ...")
     for s in ("a letter in Arabic on 2026-11-29", "answered it by email on 2026-12-23", "only a summary is recorded",
               "a conditional yes", "A reply is drafted for the Owner to send (no round sends it)", "FU-3039",
-              "Until then nothing from the Complex is used", "SENT BY THE OWNER ON 2026-11-27", "Until a written answer"):
+              "The Owner sent the reply on 2026-12-23", "The Complex answered on 2026-12-24",
+              "closed FU-3039 (W3482)", "Nothing from the Complex is used: the register row permits nothing",
+              "SENT BY THE OWNER ON 2026-11-27", "Until a written answer"):
         assert s in head, ("the letter's header does not say", s)
     items = {r["id"]: r for r in json.loads(_read("docs/FOLLOWUPS.json"))["items"]}
     r = items["FU-3039"]
-    assert (r["status"], r["slot"], r["owner_gated"], r["closed_by"]) == ("open", "OWNER", True, None)
+    #  CHANGED ON PURPOSE (W3482, 2026-12-25): the Owner's row is closed on the Owner's word (was open, gated)
+    assert (r["status"], r["slot"], r["owner_gated"], r["closed_by"]) == ("done", "OWNER", True, "W3482")
     assert r.get("slot_source", "").strip() and r["source"].startswith("W3418")
     for s in ("2026-11-29", "2026-12-23", "summary only", "drafted", "Sending is the Owner's", RID):
         assert s in r["why"], ("FU-3039 does not say", s)
+    for s in ("2026-12-24 (summary only", "answered none of the three questions", "'Close'",
+              "goes on permitting nothing", "the Quran tools stay free"):
+        assert s in r["close_note"], ("FU-3039's closing does not say", s)
     old = items["FU-1188"]
     assert (old["status"], old["closed_by"]) == ("done", "W1696") and "W3418" not in json.dumps(old)
     fable = _read("docs/FABLE_DELIVERY_PROMPT.md")
     still = _flat(fable.split("STILL WITH THE OWNER", 1)[1].split("THAT IS THE WHOLE LIST.", 1)[0])
-    assert "FU-3039 (W3418" in still and "FU-3039 (W3418" in _read("docs/RESUME_ON_MY_MACHINE.md")
+    #  CHANGED ON PURPOSE (W3482, 2026-12-25): a closed row is no longer on the Owner's list
+    assert "FU-3039" not in still and "FU-3039 (W3418" not in _read("docs/RESUME_ON_MY_MACHINE.md")
 
 
 def test_w3418_k5_no_address_no_arabic_in_what_was_written():

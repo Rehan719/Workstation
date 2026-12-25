@@ -195,6 +195,10 @@ def test_g136b_fu3183_an_app_missing_a_required_module_is_held_and_a_whole_kit_p
     whole = {"quality": {"qms_gate_passed": True}}
     assert gate_on_workflow_coverage(whole, _cov([])) is True and whole["quality"]["qms_gate_passed"] is True
     assert gate_on_workflow_coverage({"quality": {"qms_gate_passed": True}}, {}) is None
+    #  a content gate that was not assessable: the hold is said, and seals no verdict for it (W616 P2.22(a))
+    na = {"quality": {"qms_gate_passed": None, "qms_basis": "not assessable: templated by construction"}}
+    assert gate_on_workflow_coverage(na, _cov(["reporting"])) is False and na["quality"]["qms_gate_passed"] is None
+    assert na["quality"]["workflow_coverage_gate"]["held"] is True and "Reporting" in na["quality"]["qms_basis"], na
     #  through the generator: a whole kit is not held; the general archetype (no kit) is held, its modules named
     from test_g115b_kits import STUDIO, _establish, _gen
     kit = _gen(client, _establish(client, STUDIO), "webapp")
@@ -205,7 +209,10 @@ def test_g136b_fu3183_an_app_missing_a_required_module_is_held_and_a_whole_kit_p
                              "concept": "", "design": "", "commercialisation": ""})
     for surface in ("webapp", "mobile"):
         q = _gen(client, gv, surface)["quality_assurance"]["quality"]
-        assert q["qms_gate_passed"] is False and q["workflow_coverage_gate"]["held"] is True, (surface, q)
+        #  CHANGED ON PURPOSE (PR 501 CI fix, 2026-12-25): the app's content gate is over headings its template writes
+        #  (not assessable, W616 P2.22(a)), so the hold seals no verdict: the gate stays None, held, the hold in the basis
+        assert q["content_gate_passed"] is None and q["qms_gate_passed"] is None, (surface, q)
+        assert q["workflow_coverage_gate"]["held"] is True and "held by workflow coverage" in q["qms_basis"], (surface, q)
         assert all(w in q["workflow_coverage_gate"]["said"] for w in ("Records", "Reporting")), q
 
 
