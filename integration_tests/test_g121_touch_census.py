@@ -239,7 +239,9 @@ def test_g121_c7_h64_and_h65_name_the_online_safety_row():
     left = [h["id"] for h in hreg["holds"] if h["id"] in _row(reg, "uk-osa-user-to-user")["holds"]
             and "uk-osa-user-to-user" not in h["opens_to_the_public_when"]]
     if row["status"] == "open":
-        n = {20: "Twenty", 21: "Twenty-one", 22: "Twenty-two"}.get(len(left), str(len(left)))
+        #  CHANGED ON PURPOSE (wave 4 batch A landing): reviews 1 and 2 both worked on G121; with review 1's H45 and
+        #  H63 on the row, 23 holds are left, so the word for 23 is known too
+        n = {20: "Twenty", 21: "Twenty-one", 22: "Twenty-two", 23: "Twenty-three", 24: "Twenty-four"}.get(len(left), str(len(left)))
         assert row["title"].startswith(f"{n} user-to-user holds'"), (len(left), row["title"])
 
 

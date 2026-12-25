@@ -52202,7 +52202,7 @@
     {
       "id": "FU-3107",
       "title": "A regulatory row's intended purpose, customer group, data classes and decision owner are not yet fields of the row",
-      "why": "G121 made each row's touched holds data (holds, every, surfaces, basis; touches rendered from them, scripts/touch_census.py). Wave 4b's FU-4331 also asked for intended_purpose, customer_group, data_classes and decision_owner on each row, so that an entity's own rows (G130) can be matched to its archetype, data and customers. They are not written: each is a statement about the product's intended use that the Owner or a professional makes, and no round should guess one. ACCEPT: the four fields on every row, each from the Owner's word or a dated record, rendered into the release matrix, and a guard that a row lacking one is red.",
+      "why": "G121 made each row's touched holds data (holds, every, surfaces, basis; touches rendered from them, scripts/touch_census.py). Wave 4b's draft row 4331 (the re-plan's own numbering, never a register row) also asked for intended_purpose, customer_group, data_classes and decision_owner on each row, so that an entity's own rows (G130) can be matched to its archetype, data and customers. They are not written: each is a statement about the product's intended use that the Owner or a professional makes, and no round should guess one. ACCEPT: the four fields on every row, each from the Owner's word or a dated record, rendered into the release matrix, and a guard that a row lacking one is red.",
       "source": "G121 (P18.14 clauses 1-2, the touch census; 2026-12-24)",
       "found": "2026-12-24",
       "files": [
@@ -52211,17 +52211,17 @@
       ],
       "severity": "low",
       "owner_gated": false,
-      "slot": "P13.16",
+      "slot": "P18.14",
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "P13.16's register (P18.14 is chartered by G106, built beside this round; the landing re-slots to P18.14)",
+      "slot_source": "P18.14 (G121, W3450: the touch census, clauses 1-2); rode P13.16's register until G106 chartered P18.14, reslotted at the landing of wave 4 batch A (25 Dec 2026)",
       "tier": 2
     },
     {
       "id": "FU-3108",
       "title": "The touch census's checks are not yet registered as the assurance agency's checks",
-      "why": "Wave 4b's FU-4337 registers G121's checks (scripts/touch_census.py --check: the census facts, the derived rows, the rendered touches, the built agreement and the findings) as `ivva.check` entries on the Regulatory Applicability Analyst's seat. No such registry exists in this tree: G119 builds the agency. ACCEPT: when G119 lands, the census check is one registered check of that seat, run by a person's start, and its problems become rows; nothing it finds signs off or releases anything.",
+      "why": "Wave 4b's draft row 4337 (the re-plan's own numbering, never a register row) registers G121's checks (scripts/touch_census.py --check: the census facts, the derived rows, the rendered touches, the built agreement and the findings) as `ivva.check` entries on the Regulatory Applicability Analyst's seat. No such registry exists in this tree: G119 builds the agency. ACCEPT: when G119 lands, the census check is one registered check of that seat, run by a person's start, and its problems become rows; nothing it finds signs off or releases anything.",
       "source": "G121 (P18.14 clauses 1-2, the touch census; 2026-12-24)",
       "found": "2026-12-24",
       "files": [
@@ -52229,17 +52229,17 @@
       ],
       "severity": "low",
       "owner_gated": false,
-      "slot": "P13.16",
+      "slot": "P18.14",
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "P13.16's register (P18.14 is chartered by G106, built beside this round; the landing re-slots to P18.14)",
+      "slot_source": "P18.14 (G121, W3450: the touch census, clauses 1-2); rode P13.16's register until G106 chartered P18.14, reslotted at the landing of wave 4 batch A (25 Dec 2026)",
       "tier": 2
     },
     {
       "id": "FU-3109",
-      "title": "Twenty-one user-to-user holds' own release conditions do not name the Online Safety row",
-      "why": "G121's census puts 25 holds on uk-osa-user-to-user (each shares content between people: circles, channels, boards, events, moderation, live sessions, listings, a teacher's link to a child, notices of what others wrote, a review's screeners, an entity's library, the translator workflow). Only H64's and H65's own conditions now name the row (FU-4336). The others' conditions (opens_to_the_public_when) still read without it, so a release record read from a hold's own condition would not show the illegal-content and children's access assessments. Each row is still gated: every regulatory item names no hold and so gates every hold until G123. ACCEPT: each hold the census puts on the row names the row in its condition, the release list's condition and every page that quotes the condition (the navigation registry for H44) move with it, and a guard reads the census and fails for a hold that does not.",
+      "title": "Twenty-three user-to-user holds' own release conditions do not name the Online Safety row",
+      "why": "G121's census puts 25 holds on uk-osa-user-to-user (each shares content between people: circles, channels, boards, events, moderation, live sessions, listings, a teacher's link to a child, notices of what others wrote, a review's screeners, an entity's library, the translator workflow). Only H64's and H65's own conditions now name the row (the re-plan's draft row 4336). The others' conditions (opens_to_the_public_when) still read without it, so a release record read from a hold's own condition would not show the illegal-content and children's access assessments. Each row is still gated: every regulatory item names no hold and so gates every hold until G123. ACCEPT: each hold the census puts on the row names the row in its condition, the release list's condition and every page that quotes the condition (the navigation registry for H44) move with it, and a guard reads the census and fails for a hold that does not.",
       "source": "G121 (P18.14 clauses 1-2, the touch census; 2026-12-24)",
       "found": "2026-12-24",
       "files": [
@@ -52248,11 +52248,11 @@
       ],
       "severity": "low",
       "owner_gated": false,
-      "slot": "P13.16",
+      "slot": "P18.14",
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "P13.16's register (P18.14 is chartered by G106, built beside this round; the landing re-slots to P18.14)",
+      "slot_source": "P18.14 (G121, W3450: the touch census, clauses 1-2); rode P13.16's register until G106 chartered P18.14, reslotted at the landing of wave 4 batch A (25 Dec 2026)",
       "tier": 2
     },
     {
