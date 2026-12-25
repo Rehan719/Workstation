@@ -52567,11 +52567,16 @@
       "severity": "high",
       "owner_gated": false,
       "slot": "P18.5",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3453",
       "note": "",
       "slot_source": "P18.5 is G111's item (chartered by G106); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G111 (W3453, landed 2026-12-25): built, both reviews passed (review 2 PASS, no fixes); its ACCEPT held by test_g111_fu3123_fu3124_ and test_g111_fu3127_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3124",
@@ -52586,11 +52591,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.5",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3453",
       "note": "",
       "slot_source": "P18.5 is G111's item (chartered by G106); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G111 (W3453, landed 2026-12-25): built, both reviews passed (review 2 PASS, no fixes); its ACCEPT held by test_g111_fu3123_fu3124_ (the re-make after a revoke is FU-3130, open) Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3125",
@@ -52605,11 +52615,16 @@
       "severity": "high",
       "owner_gated": false,
       "slot": "P18.5",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3453",
       "note": "",
       "slot_source": "P18.5 is G111's item (chartered by G106); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G111 (W3453, landed 2026-12-25): built, both reviews passed (review 2 PASS, no fixes); its ACCEPT held by test_g111_fu3125_fu3126_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3126",
@@ -52624,11 +52639,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.5",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3453",
       "note": "",
       "slot_source": "P18.5 is G111's item (chartered by G106); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G111 (W3453, landed 2026-12-25): built, both reviews passed (review 2 PASS, no fixes); its ACCEPT held by test_g111_fu3125_fu3126_ and test_g111r1_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3127",
@@ -52642,11 +52662,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P18.5",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3453",
       "note": "",
       "slot_source": "P18.5 is G111's item (chartered by G106); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G111 (W3453, landed 2026-12-25): built, both reviews passed (review 2 PASS, no fixes); its ACCEPT held by test_g111_fu3127_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3128",
@@ -52663,11 +52688,16 @@
       "severity": "high",
       "owner_gated": false,
       "slot": "P18.5",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3453",
       "note": "",
       "slot_source": "P18.5 is G111's item (chartered by G106); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G111 (W3453, landed 2026-12-25): built, both reviews passed (review 2 PASS, no fixes); its ACCEPT held by test_g111_fu3128_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3129",
