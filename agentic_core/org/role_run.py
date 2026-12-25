@@ -66,8 +66,9 @@ NOT_OWNER = "Only the entity's owner, a person, opens an assignment's work. Noth
 MACHINE = ("A machine, a loop principal or a service identity never opens work: a person does. Nothing was queued.")
 AI_SEAT_ONLY = "Only an assignment held by an AI seat runs as a seat's job. Nothing was queued."
 EXECUTED = "executed: composed on the native floor over the entity's own records, as its service identity"
-RECORDED_ONLY = ("recorded only: the capabilities admitted for this run are the seat's bounds; a draft run does not "
-                 "call them")
+RECORDED_ONLY = ("recorded only, never called: the capability contracts admitted for this run (the seat's record "
+                 "names them) are read into its composition as material (G110b); a draft run does not call the "
+                 "resources themselves")
 QUEUED = ("queued: nothing has executed; it runs only while the Owner's switch auto_entity_commission is on (off by "
           "default)")
 DRAFT_LABEL = "AI draft from the seat's run: not accepted until the named person checks it against the criterion"
@@ -272,6 +273,11 @@ def open_work(vsb: Dict[str, Any], assignment_id: str, me: str, here, user: Any,
     seat_id = str(a.get("responsible_seat") or "")
     if A.seat_kind(vid, here, seat_id) != "ai":         # G110a review 1 - the seat's fill now, not at the assignment
         raise Refused(409, AI_SEAT_ONLY)
+    #  G110b (P18.4) - a standing duty works through the capability contracts its catalogue record names, no others
+    duty = a.get("from_duty") if isinstance(a.get("from_duty"), dict) else None
+    if duty and list(uses or []) != list(duty.get("uses") or []):
+        raise Refused(409, "Refused: a standing duty works through the capabilities its record names ("
+                           + ", ".join(duty.get("uses") or []) + "). Nothing was queued.")
     why = refusal(vsb, seat_id, act, list(uses or []), budget_tokens)
     if why:
         raise Refused(409, f"Refused: {why}. Nothing was queued.")
@@ -342,9 +348,15 @@ def opener_refusal(vid: str, seat_id: str, opener: str) -> Optional[str]:
 
 
 # ── at the claim and before running (FU-3150) ───────────────────────────────────────────────────────────────────────
+#  G110b (P18.4) - an Agent Hub work-order runs only as an assignment's opened work: a job whose payload names a hub
+#  record is a seat's job, so it is admitted only as the opened work of an assignment (no side door)
+HUB_KEYS = ("handoff_id", "hub", "hub_handoff")
+
+
 def is_seat_job(job: Any) -> bool:
     return isinstance(job, dict) and job.get("kind") == JOB_KIND and isinstance(job.get("payload"), dict) and \
-        bool(job["payload"].get("seat_id") or job["payload"].get("assignment_id"))
+        bool(job["payload"].get("seat_id") or job["payload"].get("assignment_id")
+             or any(k in job["payload"] for k in HUB_KEYS))
 
 
 def job_refusal(job: Dict[str, Any]) -> Optional[str]:
@@ -384,6 +396,36 @@ def ic_check(criterion: str, art: Dict[str, Any]) -> Dict[str, Any]:
     return {**a, "moves_nothing": "the check is kept with the assignment; only the named person accepts", "at": _now()}
 
 
+def composition(seat_id: Any, uses: List[str], a: Dict[str, Any]) -> tuple:
+    """G110b (P18.4; FU-4162) - SEAT-SPECIFIC COMPOSITION: the seat's own material for its run, from its catalogue
+    record (title, remit) and the capability contracts its work names (each read through the Instrument Cell: its
+    version, schema digest, side effect and what it is), and - for a standing duty - what the duty delivers and its
+    criterion. Platform text only: no entity record and no hub work-order's words enter it (LLM01: material, never
+    instructions). Nothing is called."""
+    from agentic_core.api import resource_fabric as _fab
+    seat = _seat(str(seat_id or "")) or {}
+    contracts, lines = [], []
+    for cid in uses:
+        c = capability(cid)
+        if not c.get("permitted"):
+            continue
+        what = ""
+        if cid.startswith("resource:"):
+            r = _fab._BY_ID.get(cid.split(":", 1)[1])
+            what = str(getattr(r, "description", None) or (r.get("description") if isinstance(r, dict) else "")
+                       or "")[:200]
+        contracts.append({k: c.get(k) for k in ("id", "contract_version", "schema_digest", "side_effect_class",
+                                                "trust_class")})
+        lines.append(f"- {cid} (contract {c.get('contract_version') or 'read route'}, side effect "
+                     f"{c.get('side_effect_class')}){': ' + what if what else ''}")
+    duty = a.get("from_duty") if isinstance(a.get("from_duty"), dict) else None
+    text = (f"The seat: {seat.get('title') or seat_id}. Its remit: {str(seat.get('remit') or '')[:300]}\n"
+            "The capability contracts its work goes through (read only, none called):\n" + "\n".join(lines)
+            + (f"\nThe standing duty: {a.get('objective')}; it delivers {a.get('expected_output')}; accepted when it "
+               f"{a.get('acceptance_criterion')}" if duty else ""))
+    return text[:1500], contracts
+
+
 def run_job(job: Dict[str, Any]) -> str:
     """The seat's run: the entity's commission job (run as its service identity), its draft recorded on the
     assignment with its provenance, a draft until the named person checks it."""
@@ -393,10 +435,14 @@ def run_job(job: Dict[str, Any]) -> str:
     why = job_refusal(job)
     if why:
         raise ValueError(why)
-    said = cm.run_entity_job(job)                       # composes on the native floor, as the identity; delivers
-    me = es.acting() or {}
     p = job["payload"]
     vid, aid = p["vsb_id"], p["assignment_id"]
+    opened = next((x for x in A.read_all(vid) if x.get("assignment_id") == aid), None) or {}
+    seat_mat, contracts = composition(p.get("seat_id"), [u.get("id") for u in (opened.get("run") or {}).get("uses")
+                                                         or []], opened)
+    #  composes on the native floor, as the identity, with the seat's own material (G110b); delivers
+    said = cm.run_entity_job({**job, "seat_material": seat_mat})
+    me = es.acting() or {}
     c = cm.read_all()["commissions"].get(job.get("commission_id")) or {}
     art = c.get("entity_artefact") or {}
     with A._lock(vid):
@@ -410,7 +456,8 @@ def run_job(job: Dict[str, Any]) -> str:
                                       "seat_id": p.get("seat_id"), "as": me.get("account_id"),
                                       "served_by": art.get("served_by"), "is_external": art.get("is_external"),
                                       "evidence_level": art.get("evidence_level"),
-                                      "bounds_digest": (a.get("run") or {}).get("bounds_digest")},
+                                      "bounds_digest": (a.get("run") or {}).get("bounds_digest"),
+                                      "composed_through": contracts},
                        "executed": EXECUTED, "recorded_only": RECORDED_ONLY}
         a["ic_check"] = ic_check(str(a.get("acceptance_criterion") or ""), art)
         a["state"] = "delivered"

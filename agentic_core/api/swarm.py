@@ -1770,6 +1770,20 @@ _C = {"inputs": ["its sponsor officer's priorities", "the entity's records"],
       "outputs": ["work products delivered through the BTO"]}
 _V = {"inputs": ["the organisation's outputs, read-only", "the plan's requirements (never completion claims)"],
       "outputs": ["findings filed as follow-up rows", "readiness reports", "prepared packs"]}
+#  G110b (P18.4 part 2) - A STANDING DUTY THAT RECURS: its cadence in words and as `every` (daily, weekly or monthly:
+#  agentic_core/org/role_duties.py files one assignment per period), what it delivers and its acceptance criterion, and
+#  the capability contracts it works through (`uses`, census ids the seat plays: its commission is composed through
+#  them). Who accepts it is the seat the record names (`review_seat`: a seat of the catalogue, or "owner" - the entity's
+#  owner, a person); never the seat that does the work. A duty never runs by itself while the Owner's switch
+#  auto_role_duties is off; a person files and opens it by hand.
+DUTY_EVERY = ("daily", "weekly", "monthly")
+
+
+def _duty(duty: str, every: str, output: str, acceptance: str, uses: list) -> dict:
+    return {"duty": duty, "cadence": f"{every}, filed as an assignment for a person to open", "every": every,
+            "output": output, "acceptance": acceptance, "uses": list(uses)}
+
+
 _ROLE_RECORDS: dict[str, dict] = {
     #  the Board
     "chief": {**_B, "tier": "board", "parent": "owner", "reporting_line": "owner", "state": "A",
@@ -1809,15 +1823,28 @@ _ROLE_RECORDS: dict[str, dict] = {
                                 "acceptance": "it assigns each priority to a C-suite seat"}]},
     #  the C-suite
     "cascade_cfo": {**_X, "tier": "csuite", "state": "A", "plays": ["route:GET /api/v1/fund/status", "resource:capital_fund"],
+                    "review_seat": "dir_finance",
+                    "duties": [_duty("the month's books, drafted", "monthly", "a draft of the month's books",
+                                     "names the month and each figure with its source record", ["resource:capital_fund"])],
                     "segregated_from": ["cascade_crao", "dir_finance"]},
     "cascade_cto": {**_X, "tier": "csuite", "state": "A", "plays": ["resource:sandbox"], "segregated_from": ["cascade_cqo"]},
     "cascade_cmo": {**_X, "tier": "csuite", "state": "A", "plays": ["resource:omnimedia"]},
     "cascade_coo": {**_X, "tier": "csuite", "state": "A", "plays": ["route:GET /api/v1/ops/alerts"],
                     "segregated_from": ["cascade_crao"]},
     "cascade_clo": {**_X, "tier": "csuite", "state": "A", "plays": ["route:GET /api/v1/law/boundaries"],
+                    "review_seat": "owner",
+                    "duties": [_duty("the terms register reviewed", "monthly", "a draft review of the terms register",
+                                     "names each term reviewed and what changed since the last review",
+                                     ["route:GET /api/v1/law/boundaries"])],
                     "segregated_from": ["cascade_cbdo"]},
-    "cascade_cso": {**_X, "tier": "csuite", "state": "A", "plays": ["resource:spi"]},
-    "cascade_cpo": {**_X, "tier": "csuite", "state": "A", "plays": ["resource:products_catalogue"]},
+    "cascade_cso": {**_X, "tier": "csuite", "state": "A", "plays": ["resource:spi"], "review_seat": "owner",
+                    "duties": [_duty("the plan reviewed", "weekly", "a draft review of the business plan",
+                                     "names each priority and its progress since the last review", ["resource:spi"])]},
+    "cascade_cpo": {**_X, "tier": "csuite", "state": "A", "plays": ["resource:products_catalogue"],
+                    "review_seat": "owner",
+                    "duties": [_duty("the backlog drawn from the commissions", "weekly", "a draft backlog",
+                                     "names each item with the commission it came from",
+                                     ["resource:products_catalogue"])]},
     "cascade_cio": {**_X, "tier": "csuite", "state": "P", "plays": ["route:GET /api/v1/interop/centre"],
                     "segregated_from": ["cascade_ciso"]},
     "cascade_forecasting": {**_X, "tier": "csuite", "state": "A", "plays": []},
@@ -1833,7 +1860,12 @@ _ROLE_RECORDS: dict[str, dict] = {
                     "plays": ["resource:form_law_research"]},
     "cascade_religion": {**_X, "tier": "csuite", "state": "L", "activation": "an entity of a faith community",
                          "plays": ["route:GET /api/v1/religion/schools"]},
-    "cascade_cbdo": {**_X, "tier": "csuite", "state": "A", "plays": ["resource:bdp"], "segregated_from": ["cascade_clo"]},
+    "cascade_cbdo": {**_X, "tier": "csuite", "state": "A", "plays": ["resource:bdp"], "segregated_from": ["cascade_clo"],
+                     "review_seat": "owner",
+                     "duties": [_duty("the weekly opportunity review", "weekly",
+                                      "a draft review of the opportunities: counts by stage and the stale ones",
+                                      "counts each stage and names each opportunity unchanged for a month",
+                                      ["resource:bdp"])]},
     "cascade_cro": {**_X, "tier": "csuite", "state": "L",
                     "activation": "sign-in on and the first real customer (the Owner's)",
                     "plays": ["route:GET /api/v1/economy/price"]},
@@ -2119,6 +2151,7 @@ def catalogue() -> list:
             "segregated_from": list(rec.get("segregated_from") or []),
             "plays": list(rec.get("plays") or []),
             "duties": list(rec.get("duties") or []), "duties_basis": None if rec.get("duties") else NO_DUTY_YET,
+            "review_seat": rec.get("review_seat"),                  # G110b - who accepts its work: a seat, or "owner"
             "default_state": state, "default_state_means": STATES.get(state),
             "activation": rec.get("activation"),
             "fill": rec.get("fill") or FILL, "engagement": None, "engagement_basis": ENGAGEMENT_NOT_BUILT,
@@ -2207,6 +2240,18 @@ def check_catalogue(seats: list | None = None, census: set | None = None) -> lis
         for d in s.get("duties") or []:
             if not all(isinstance(d, dict) and d.get(k) for k in ("cadence", "output", "acceptance")):
                 found.append(f"{sid}: a standing duty without its cadence, output and acceptance criterion")
+            #  G110b - a recurring duty: its period, the contracts it works through (ones the seat plays) and a review
+            #  seat that is a seat of the catalogue (or the owner, a person) and never the seat itself
+            elif d.get("every") is not None:
+                if d["every"] not in DUTY_EVERY:
+                    found.append(f"{sid}: a recurring duty whose period is not one of {', '.join(DUTY_EVERY)}")
+                if not d.get("uses") or any(u not in (s.get("plays") or []) for u in d["uses"]):
+                    found.append(f"{sid}: a recurring duty that works through a capability the seat does not play")
+                rv = d.get("review_seat") or s.get("review_seat")
+                if rv == sid:
+                    found.append(f"{sid}: a recurring duty reviewed by the seat that does the work")
+                elif rv != "owner" and rv not in by_id:
+                    found.append(f"{sid}: a recurring duty with no review seat of the catalogue")
         p = s.get("parent")
         if p not in by_id and p not in ("owner", "board", "owner_and_board"):
             found.append(f"{sid}: its parent {p} is no seat of the catalogue")

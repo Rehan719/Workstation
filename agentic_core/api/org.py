@@ -701,6 +701,82 @@ def assignment_open_work(vsb_id: str, assignment_id: str, body: OpenWorkIn,
     return {"assignment": _a_shown(a, vid, me, here), "status": got["status"], "bounds": got["bounds"]}
 
 
+#  ══ G110b (P18.4 part 2; FU-3167..) - STANDING DUTIES AND THE AGENT HUB, FED INTO THE ONE PATH ═══════════════════════
+#  agentic_core/org/role_duties.py: each active role's recurring duties (the catalogue's records) read for the entity
+#  now - due, filed, waiting (with why) or not active - and the Owner's switch auto_role_duties (OFF by default). The
+#  entity's owner (a person) files a due duty by hand as an assignment, whatever the switch says; it runs only when a
+#  person opens it (the route above). An Agent Hub work-order the owner can read becomes an assignment of the entity the
+#  same way: the hub runs nothing, and a filed work-order's status is its assignment's.
+def _owner_here(vsb_id: str, user):
+    from agentic_core.auth import entity_service as es
+    from agentic_core.org import design as _design
+    vid, u, me, here = _meeting_gate(vsb_id, user)
+    if _design.is_machine(u) or es.looks_like(u) or es.acting() is not None:
+        raise HTTPException(status_code=403, detail=("A machine, a loop principal or a service identity never files "
+                                                     "work: a person does. Nothing was written."))
+    if me != here.owner_id:
+        raise HTTPException(status_code=403, detail="Only the entity's owner, a person, does this. Nothing was written.")
+    return vid, u, me, here
+
+
+@router.get("/{vsb_id}/duties")
+def duties_read(vsb_id: str, user: dict | None = Depends(get_current_user)):
+    """G110b - the entity's owner reads each active role's recurring duties now (due, filed, waiting or not active)
+    and the Owner's switch. Reads only."""
+    from agentic_core.org import role_duties
+    vid, u, me, here = _owner_here(vsb_id, user)
+    return {"vsb_id": vid, "duties": _g17(role_duties.due, here.vsb or {}, here), "switch": role_duties.switch_said()}
+
+
+class DutyFileIn(_BM2207):
+    model_config = _CD2207(extra="forbid")
+    duty_key: str = _F2207(..., min_length=3, max_length=80)
+
+
+@router.post("/{vsb_id}/duties/file")
+def duty_file(vsb_id: str, body: DutyFileIn, user: dict | None = Depends(get_current_user)):
+    """G110b - the entity's owner files one due duty by hand as an assignment (its commission proposed). Opens
+    nothing: the work runs when a person opens it."""
+    from agentic_core.org import role_duties
+    vid, u, me, here = _owner_here(vsb_id, user)
+    a = _g17(role_duties.file, here.vsb or {}, body.duty_key, me, here, u)
+    return {"assignment": _a_shown(a, vid, me, here), "opened": False,
+            "said": "Filed: a person opens its work; the review seat the catalogue names accepts or returns it."}
+
+
+class HubAssignIn(_BM2207):
+    model_config = _CD2207(extra="forbid")
+    handoff_id: str = _F2207(..., min_length=1, max_length=64)
+    responsible_seat: str = _F2207(..., min_length=1, max_length=48)
+    review_seat: str = _F2207(..., min_length=1, max_length=48)
+    expected_output: str = _F2207(..., min_length=1, max_length=400)
+    acceptance_criterion: str = _F2207(..., min_length=1, max_length=400)
+    owner_word: str = _F2207(..., min_length=1, max_length=400)
+
+
+@router.post("/{vsb_id}/hub-handoffs/assign")
+def hub_handoff_assign(vsb_id: str, body: HubAssignIn, user: dict | None = Depends(get_current_user)):
+    """G110b (FU-4165) - the entity's owner files an Agent Hub work-order they can read as an assignment of the entity:
+    the work-order's title is its objective (its description is never composed from), and the work-order links it.
+    The hub executes nothing; the work runs only when a person opens the assignment."""
+    from agentic_core.api import agent_hub
+    from agentic_core.org import assignments
+    vid, u, me, here = _owner_here(vsb_id, user)
+    rec = agent_hub.handoff_for(body.handoff_id, u)
+    if rec is None:
+        raise HTTPException(status_code=404, detail="No work-order was found by that id.")
+    if rec.get("assignment"):
+        raise HTTPException(status_code=409, detail="This work-order was filed as an assignment already. Nothing was "
+                                                    "written.")
+    a = _g17(assignments.create, vid, me, here, objective=str(rec.get("task_title") or "")[:400],
+             responsible_seat=body.responsible_seat, expected_output=body.expected_output,
+             acceptance_criterion=body.acceptance_criterion, review_seat=body.review_seat, owner_word=body.owner_word,
+             from_hub={"handoff_id": str(rec.get("handoff_id"))})
+    agent_hub.link_assignment(str(rec.get("handoff_id")), u, vid, a["assignment_id"])
+    return {"assignment": _a_shown(a, vid, me, here), "opened": False,
+            "said": "Filed: the work-order's work is this assignment's; the hub runs nothing."}
+
+
 @router.post("/{vsb_id}/meetings/{meeting_id}/agenda/{item_id}/actions")
 def meeting_action(vsb_id: str, meeting_id: str, item_id: str, body: AssignmentFields,
                    user: dict | None = Depends(get_current_user)):

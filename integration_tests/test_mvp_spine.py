@@ -176577,7 +176577,10 @@ def test_w2204_a_members_message_is_kept_once_in_order_caught_up_after_a_drop_an
                   and not __import__("re").search(r"/design(/|$)", x["path"])
                   #  CHANGED ON PURPOSE (2026-12-25, G108a, P18.2): business development's routes are held by
                   #  integration_tests/test_g108a_bd.py (another person's 404, the platform's to an administrator)
-                  and not __import__("re").search(r"/bd(/|$)", x["path"])}
+                  and not __import__("re").search(r"/bd(/|$)", x["path"])
+                  #  CHANGED ON PURPOSE (2026-12-25, G110b): the standing duties' routes and the Agent Hub work-order's
+                  #  filing are the entity owner's, held by integration_tests/test_g110b_duties.py (another person's 404)
+                  and not __import__("re").search(r"/(duties|hub-handoffs)(/|$)", x["path"])}
         assert len(census) == len(ROUTES) + 2, sorted(census)
         assert {k for k, x in census.items() if x["class"] == ri.DRIVEN} == {
             ("PUT", "/api/v1/org/{vsb_id}/channels/{channel_id}/messages/{message_id}"),

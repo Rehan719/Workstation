@@ -137,6 +137,12 @@ JOB_KINDS: Dict[str, Dict[str, Any]] = {
     #  kinds), the draft delivered to the commission; its switch the Owner's, off by default
     "entity.commission": _kind("auto_entity_commission", "an entity's commission, composed on the native floor over "
                                "its own records (FU-2623)", _limits(300, 20000, 0, 16), phases=ALL_PHASES),
+    #  G110b (P18.4 part 2) - each active role's standing duties that are due, FILED as assignments of their entity on
+    #  G110a's one path (agentic_core/org/role_duties.py); periodic, enqueued on a beat only when one is due; it opens,
+    #  authorises and accepts nothing (a person opens each; the catalogue's review seat accepts); no model (tokens None);
+    #  its switch the Owner's, OFF by default (decision 5: anything on a schedule is built off until the Owner turns it on)
+    "org.role_duties": _kind("auto_role_duties", "each active role's due standing duties, filed as assignments for a "
+                             "person to open (G110b)", _limits(300, None, 0, 16), phases=ALL_PHASES, periodic=True),
     #  W2111 (merged round A06, P8.10) - the recovery lane: a recovery kind may use the reserve (admit() below); ATS's
     #  diagnosis (W2109) is registered here as ordinary work, refused the reserve. Both OFF, with no runner yet
     "ops.recover": _kind("auto_ops_recover", "a typed recovery action under a person's standing approval (W2111)",
@@ -1095,6 +1101,17 @@ async def _entity_commission(job: Dict[str, Any], check: Checkpoint) -> str:
     return await asyncio.to_thread(_c2623.run_entity_job, job)
 
 
+async def _role_duties(job: Dict[str, Any], check: Checkpoint) -> str:
+    #  G110b (P18.4) - the due standing duties filed as assignments, only while auto_role_duties is on (its claim)
+    from agentic_core.org import role_duties as _rd110
+    return await asyncio.to_thread(_rd110.scheduled, check)
+
+
+def _role_duties_due() -> bool:
+    from agentic_core.org import role_duties as _rd110
+    return _rd110.any_due()
+
+
 #  G86 (FU-2851, FU-2881, FU-2999) - the agent protocols' runners: each finds its admitted act by the delegation its job
 #  names, revalidates it through interop/admit.py before every side effect and keeps inside its chain's ceilings
 async def _a2a_task(job: Dict[str, Any], check: Checkpoint) -> str:
@@ -1118,11 +1135,13 @@ RUNNERS["acp.turn"] = _acp_turn
 RUNNERS["organisation_observation"] = _org_observation
 RUNNERS["notifications.digest"] = _digest
 RUNNERS["entity.commission"] = _entity_commission
+RUNNERS["org.role_duties"] = _role_duties
 #  W2105 - a periodic kind named here is enqueued only when its due() says so (one that raises is not due)
 DUE: Dict[str, Callable[[], bool]] = {"ops.morning_brief": _brief_due, "ops.snapshot": _snapshot_due,
                                       "science_observe": _observe_due,
                                       "organisation_observation": _org_observation_due,
-                                      "notifications.digest": _digest_due}
+                                      "notifications.digest": _digest_due,
+                                      "org.role_duties": _role_duties_due}
 
 
 #  FU-2540 (merged round G59; P8.8, P2.40) - A KIND THE BEAT FEEDS, with its switch on: each payload its feeder names

@@ -53538,6 +53538,68 @@
       "close_note": "G108a (W3461, landed 2026-12-25): built, reviews 1 and 2 passed; ACCEPT held by test_g108a_fu3166_nothing_contacts_anyone_and_a_real_party_is_refused (blinds B3, B4, B6, B8 red), review 2's dated source kept in the same guard, and review 1's contact detail however written (test_g108ar1_a_contact_detail_is_refused_however_it_is_written) Learned: nothing new was learned",
       "closed_on": "2026-12-25",
       "learned": "nothing new was learned"
+    },
+    {
+      "source": "G110b (P18.4 part 2, standing duties and the hub feeding that one path)",
+      "found": "2026-12-25",
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.4",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.4 is G110a's and G110b's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2,
+      "id": "FU-3167",
+      "title": "Each active role's recurring duties become due assignments on the one path, its switch off until the Owner turns it on",
+      "why": "G110b (P18.4 clause 3; wave4 FU-4163; decision 5): a seat's record in the catalogue names its recurring duties (every daily/weekly/monthly, output, criterion, the contracts it uses, its review seat); agentic_core/org/role_duties.py reads each due for an entity (active role, an AI's seat, within its bounds, the named review seat a person's, one per period, one at a time per role). The job kind org.role_duties (periodic, switch auto_role_duties, OFF, the Owner's) files each due duty as an assignment and opens, authorises and accepts nothing; with it off a person files each by hand (POST /api/v1/org/{vsb_id}/duties/file) and opens it. ACCEPT: off, beats file and queue nothing; on, each due duty is filed once per period and nothing is opened; red when the beat ignores the switch.",
+      "files": [
+        "agentic_core/org/role_duties.py",
+        "agentic_core/organism/jobs.py",
+        "agentic_core/api/swarm.py",
+        "agentic_core/api/org.py"
+      ]
+    },
+    {
+      "source": "G110b (P18.4 part 2, standing duties and the hub feeding that one path)",
+      "found": "2026-12-25",
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.4",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.4 is G110a's and G110b's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2,
+      "id": "FU-3168",
+      "title": "Every Agent Hub work-order becomes an assignment on the one path; the hub runs nothing and has no side door",
+      "why": "G110b (P18.4 clause 5; wave4 FU-4165): the entity's owner files a work-order they may read as an assignment of their entity (POST /api/v1/org/{vsb_id}/hub-handoffs/assign; its title the objective, its description never composed from); the work-order carries the link and the hub's status op refuses to move it; a job whose payload names a hub record is admitted only as an assignment's opened work (role_run.is_seat_job). ACCEPT: recording a work-order queues nothing; another person's is 404; red when the status op moves a filed one or a stray hub job is claimed. LAYER_STATE Respiratory is not re-measured here.",
+      "files": [
+        "agentic_core/api/agent_hub.py",
+        "agentic_core/org/role_run.py",
+        "agentic_core/api/org.py"
+      ]
+    },
+    {
+      "source": "G110b (P18.4 part 2, standing duties and the hub feeding that one path)",
+      "found": "2026-12-25",
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.4",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.4 is G110a's and G110b's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2,
+      "id": "FU-3169",
+      "title": "The review seat the catalogue names accepts or returns a duty's draft, and each seat composes through the contracts its record names",
+      "why": "G110b (P18.4 clauses 2 and 4; wave4 FU-4162, FU-4164): a duty's assignment is reviewed by the seat its record names (a seat of the catalogue, or the owner, a person), read again at the check; never the seat that did the work, a person holding it, its identity or a check made while a job runs. open_work refuses a duty opened through other capabilities than its record's; the run's material carries the seat's record and its contracts (role_run.composition, platform text only) and the draft's provenance names them. ACCEPT: the CFO's and the CBDO's runs compose through different contracts; red when the seat's material is dropped, when the maker accepts, or when the catalogue's review seat is not read.",
+      "files": [
+        "agentic_core/org/assignments.py",
+        "agentic_core/org/role_run.py",
+        "agentic_core/api/commissions.py",
+        "integration_tests/test_g110b_duties.py"
+      ]
     }
   ],
   "routes": [
