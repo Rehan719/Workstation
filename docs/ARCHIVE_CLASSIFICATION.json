@@ -33,10 +33,10 @@
  "counts": {
   "personal-or-confidential": 31,
   "active-and-required": 186,
-  "historical-but-referenced": 530,
+  "historical-but-referenced": 533,
   "duplicate": 83,
   "broken-or-misleading": 73,
-  "potentially-recoverable": 802,
+  "potentially-recoverable": 799,
   "superseded-and-unused": 943
  },
  "files_total": 2648,
@@ -1549,9 +1549,9 @@
   {"path": "_archive/ingest/sources/Religion/QuranEducation/legal_templates/safeguarding_policy_template.md", "class": "potentially-recoverable", "why": "source material a person wrote or gathered", "sha256": "e872307855ca24df92193ea09e5a2ffd9289645e8610505e14f45cc67c314fff", "bytes": 45},
   {"path": "_archive/ingest/sources/Religion/QuranEducation/teacher_cvs/sample_teacher_profile.json", "class": "personal-or-confidential", "why": "flagged; see the class's rule", "sha256": "1fceb25448d783dc58b7cad8d893b2ecf456ad1cfe423b6fb417a609f0a3639c"},
   {"path": "_archive/ingest/sources/docx/English.docx", "class": "personal-or-confidential", "why": "flagged; see the class's rule", "sha256": "7c35461256ad75096f529b2ca68a12bcfb41949552d8e7ee17e4972b604a05e5"},
-  {"path": "_archive/ingest/sources/urls/guide-pleasing-allah-qwen.md", "class": "potentially-recoverable", "why": "source material a person wrote or gathered", "sha256": "11be1572962c5ada1895002a7f5561361fbd4bd6e5ce879a08bebd78d1db80db", "bytes": 1971},
-  {"path": "_archive/ingest/sources/urls/spiritual-guidance-chatgpt-1.md", "class": "potentially-recoverable", "why": "source material a person wrote or gathered", "sha256": "9e95a6ead89741bf9f1318345005d2472d437e2305a9a1e2a2a853c334bc29cb", "bytes": 458},
-  {"path": "_archive/ingest/sources/urls/theological-content-chatgpt-2.md", "class": "potentially-recoverable", "why": "source material a person wrote or gathered", "sha256": "6fe5aeb39ac05d440c3d3cf42f01ce73e28b5476a943ff84be642a920a2dff97", "bytes": 438},
+  {"path": "_archive/ingest/sources/urls/guide-pleasing-allah-qwen.md", "class": "historical-but-referenced", "why": "named by 1 live file(s)", "sha256": "11be1572962c5ada1895002a7f5561361fbd4bd6e5ce879a08bebd78d1db80db", "refs": {"mention": {"test": ["integration_tests/test_mvp_spine.py"]}}, "bytes": 1971},
+  {"path": "_archive/ingest/sources/urls/spiritual-guidance-chatgpt-1.md", "class": "historical-but-referenced", "why": "named by 1 live file(s)", "sha256": "9e95a6ead89741bf9f1318345005d2472d437e2305a9a1e2a2a853c334bc29cb", "refs": {"mention": {"test": ["integration_tests/test_mvp_spine.py"]}}, "bytes": 458},
+  {"path": "_archive/ingest/sources/urls/theological-content-chatgpt-2.md", "class": "historical-but-referenced", "why": "named by 1 live file(s)", "sha256": "6fe5aeb39ac05d440c3d3cf42f01ce73e28b5476a943ff84be642a920a2dff97", "refs": {"mention": {"test": ["integration_tests/test_mvp_spine.py"]}}, "bytes": 438},
   {"path": "_archive/jules-phase2/.github/workflows/jules-auto-merge.yml", "class": "superseded-and-unused", "why": "nothing live names it: an old document, output or setting", "sha256": "2daa42ffe24db36c0cafa4e18a65c44c028bcffdcbbe1c459ea376b11a19c8aa", "bytes": 589},
   {"path": "_archive/jules-phase2/.github/workflows/jules-trigger.yml", "class": "superseded-and-unused", "why": "nothing live names it: an old document, output or setting", "sha256": "87ceacf062a33e683b7ae2ea1495fb7c7d77d2f3af6ebdd1c1c12320a0872c22", "bytes": 650},
   {"path": "_archive/jules-phase2/.github/workflows/release.yml", "class": "superseded-and-unused", "why": "nothing live names it: an old document, output or setting", "sha256": "b08b983bbcfd065e8ffef0ade28bb06d73e0d391c8933b2828c75eb1c99a93e1", "bytes": 553},
@@ -3816,7 +3816,7 @@
   ]
  },
  "measured": {
-  "seconds": 19.6,
+  "seconds": 15.6,
   "machine": "Linux, Python 3.12.3",
   "what": "one full run: the index once, every blob it needs once, the history once",
   "archived_modules_unnamed_live": 1011
