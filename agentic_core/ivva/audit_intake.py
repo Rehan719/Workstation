@@ -35,7 +35,7 @@ import sys
 from typing import Any, Callable, Dict, List, Optional
 
 from agentic_core.ivva import checks as C
-from agentic_core.ivva.evidence import COMMIT, MODEL_NONE
+from agentic_core.ivva.evidence import COMMIT, MODEL_NONE, model_line_for_record
 
 BY = "IVVA"
 NONE_YET = "no audit records yet"
@@ -220,8 +220,9 @@ def intake(root: pathlib.Path = C.ROOT, index: Optional[pathlib.Path] = None, wr
         if (r["pointer"], ei.digest_of(r["pointer"], root)) in have:
             continue
         try:
+            ml = model_line_for_record(r["record_kind"])   # G136b (FU-3211; review: the agents' records say so)
             added.append(ei.add(doc, r["record_kind"], r["pointer"], r["class"],
-                                (r["says"] + "; " + MODEL_NONE)[:300], BY, root=root)["id"])   # G136b (FU-3211)
+                                r["says"][:300 - len(ml) - 2] + "; " + ml, BY, root=root)["id"])
         except ei.Refused as x:
             refused.append(f"{r['pointer'][:90]}: {x}")
     invalidated = []

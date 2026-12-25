@@ -42,3 +42,17 @@ def model_line_problem(line: object) -> str:
     if line != MODEL_NONE and not any(line.startswith(f"model: {k} (") for k in MODEL_KINDS[1:]):
         return "the model line names no kind of model"
     return ""
+
+
+#  G136b review - the audit's own records (a counted run, a reproduction, a calibration's result, a tester pass) are
+#  made by the audit's agents (scripts/workflows/: the assessor, the refuter, the reproducer), a model outside the
+#  product; IVVA only reads them in by fixed rules. So an entry or an ingest naming one of them says an outside model
+#  made it, never "none" (FU-3211's ACCEPT: an honest line); every other record kind keeps MODEL_NONE.
+AGENT_MADE = ("fidelity_run_record", "reproduction", "calibration_result", "tester_pass_record")
+MODEL_AGENTS = ("model: an outside model (the audit's agents made the record, outside the product; IVVA read it in by "
+                "fixed rules; its kind only, no model id)")
+
+
+def model_line_for_record(record_kind: object) -> str:
+    """The honest line for an evidence record taken in: an outside model for what the audit's agents made, else none."""
+    return MODEL_AGENTS if record_kind in AGENT_MADE else MODEL_NONE

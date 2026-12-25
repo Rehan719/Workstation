@@ -286,7 +286,11 @@ def test_g136b_fu3211_every_ivva_record_carries_the_honest_model_line_and_no_mod
     got = AI.intake(root=tmp_path, index=idx, write=True, changed_since=lambda c, r: [])
     assert got["added"] and E.model_line_problem(got["model"]) == ""
     for e in json.loads(idx.read_text(encoding="utf-8"))["entries"]:
-        assert e["says"].endswith(E.MODEL_NONE), e["says"]
+        #  review: the audit's records were made by its agents (an outside model), so their entries never say none
+        want = E.MODEL_AGENTS if e["record_kind"] in E.AGENT_MADE else E.MODEL_NONE
+        assert e["says"].endswith("; " + want) and E.model_line_problem(want) == "", e["says"]
+    assert {e["record_kind"] for e in json.loads(idx.read_text(encoding="utf-8"))["entries"]} >= \
+        {"fidelity_run_record", "reproduction", "calibration_result"}
     later = AI.intake(root=tmp_path, index=idx, write=True, changed_since=lambda c, r: ["agentic_core/api/ivva.py"])
     assert later["invalidated"] and all(x["reason"].endswith(E.MODEL_NONE) for x in later["invalidated"])
     #  no model id anywhere in what IVVA recorded
@@ -305,3 +309,25 @@ def test_g136b_the_rows_and_nothing_outward():
     for f in ("agentic_core/plan_priority.py", "agentic_core/ivva/evidence.py", "agentic_core/vbs/quality.py"):
         src = (ROOT / f).read_text(encoding="utf-8")
         assert not re.search(r"\b(requests\.post|httpx|urllib\.request|socket\.)", src), f
+
+
+def test_g136b_review_a_record_the_audits_agents_made_never_says_no_model_served_it(monkeypatch, tmp_path):
+    """G136b review (FU-3211's ACCEPT: an honest line). Blind: an ingest or an intake entry of a reproduction, a counted
+    run or a calibration result saying "model: none", when the audit's agents (a model outside the product) made it."""
+    import hashlib
+    from agentic_core.ivva import evidence as E, worker
+    assert E.model_line_problem(E.MODEL_AGENTS) == "" and "none" not in E.MODEL_AGENTS
+    monkeypatch.setattr(worker, "returns_dir", lambda: tmp_path / "returns")
+    (tmp_path / "returns").mkdir()
+
+    def sealed(rec):
+        raw = json.dumps({**rec, "commit": "c" * 40}).encode()
+        dg = hashlib.sha256(raw).hexdigest()
+        (tmp_path / "returns" / f"{dg}.json").write_bytes(raw)
+        return dg
+    got = worker.ingest(sealed({"record_kind": "reproduction", "class": "E4"}))
+    assert got["model"] == E.MODEL_AGENTS, got
+    assert worker.ingest(sealed({"record_kind": "calibration_result", "class": "E5"}))["model"] == E.MODEL_AGENTS
+    #  a record no agent of the audit made (the Owner's outside document, an attack census) keeps none
+    assert worker.ingest(sealed({"record_kind": "attack_census", "class": "E2"}))["model"] == E.MODEL_NONE
+
