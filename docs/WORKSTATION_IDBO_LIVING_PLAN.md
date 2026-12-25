@@ -715,7 +715,7 @@ under a lockstep test, so the API dropped with it in the same commit.
 ## 8. Changelog (dated, append-only)
 - **2026-12-24 (G106; Phase 18 chartered)** — Phase 18, "the Living Organisation works, and IVVA runs in-house", is
   chartered after Phase 17 as waves 4 and 4b of the plan: P18.1-P18.21, each with its ACCEPT, from the re-plan of
-  that day (28 rounds, G106-G133) with G120, the IVVA evidence riders, restored as P18.13. By the Owner's ruling of
+  that day (29 rounds: G106-G133, with G120, the IVVA evidence riders, restored as P18.13). By the Owner's ruling of
   about 22:35 UTC ("start the wave 4 a and b i want these done before the audit") every item is built before the
   final audit, and the audit's code gate now refuses while any is open (AUDIT_GATE_ITEMS' key P18); the re-plan's
   closing re-assessment is not built. By the Owner's ruling of about 21:05 UTC ("Follow recommendations") the
