@@ -193,6 +193,20 @@ def test_g115b_review1_courses_ask_no_age_and_read_children_as_the_platform_does
     assert kits.offer_for(vsb._load_vsb(vid))["terms"] == ""
 
 
+def test_g115b_r2_an_offer_recorded_before_courses_were_confirmed_shows_no_childs_age_in_its_terms():
+    """G115b review 2: offer_for reads the offer again under today's rules. An offer recorded while the entity was
+    an appointments business, whose terms name children's ages, is not shown once its owner confirms courses (adults
+    only): its items were already re-read, its terms were not."""
+    from agentic_core.vbs import kits
+    v = _rec(STUDIO, vid="vsb-g115b-r2", name="G115b R2")
+    assert kits.proposed(v)["value"] == "appointments"
+    v["offer"] = kits.offer_record(v, [{"name": "Evening class", "kind": "service"}],
+                                   "Children welcome, ages 8 to 12", "made-up owner", "2026-12-25T00:00:00Z")
+    assert kits.offer_for(v)["terms"]
+    v["app_archetype"] = kits.confirmation_record(v, "courses", "made-up owner", "2026-12-25T00:01:00Z")
+    shown = kits.offer_for(v)
+    assert shown["terms"] == "" and shown["left_out"] >= 1, shown
+
 # ══ FU-3177: a care-type kit carries no clinical content and asks for no health field ════════════════════════════
 def test_g115b_fu5701_care_kits_carry_no_clinical_content_and_no_health_field(client):
     from agentic_core.api import vsb

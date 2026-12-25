@@ -89947,6 +89947,7 @@
     "file": "agentic_core/vbs/kits.py",
     "is": null,
     "imports": [
+     "agentic_core/ai/data_class.py",
      "agentic_core/api/vsb.py",
      "agentic_core/economy/not_for_sale.py",
      "agentic_core/org/design.py"
