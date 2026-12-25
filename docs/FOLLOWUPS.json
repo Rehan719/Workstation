@@ -49709,7 +49709,7 @@
       "slot": "P4.5",
       "status": "open",
       "closed_by": null,
-      "note": "BUILT (merged round G83, 2026-12-23) - to close at G83's landing under its round id. agentic_core/api/living_plan.py serves GET /api/v1/plan/followups and GET /api/v1/plan's counts from a copy kept per the SHA-256 digest of the register, the delivery prompt and the living plan (and of the plan module's attributes), at most READ_CACHE_SECONDS (600) old, one computation per digest at a time (a caller that leaves leaves no second copy of the work; the work it started finishes once and serves the next caller; it is not cancelled); every answer says in `read` whether it was the kept copy. Guard: test_g83_p45_ (blinds red). NOT done: the capped run (scripts/release_caps_measure.py under 1 GiB and 0.25 CPU) was not run again, so the bound on the release machine's share is not measured; the row's ACCEPT asks it.",
+      "note": "BUILT (merged round G83, 2026-12-23) - to close at G83's landing under its round id. agentic_core/api/living_plan.py serves GET /api/v1/plan/followups and GET /api/v1/plan's counts from a copy kept per the SHA-256 digest of the register, the delivery prompt and the living plan (and of the plan module's attributes), at most READ_CACHE_SECONDS (600) old, one computation per digest at a time (a caller that leaves leaves no second copy of the work; the work it started finishes once and serves the next caller; it is not cancelled); every answer says in `read` whether it was the kept copy. Guard: test_g83_p45_ (blinds red). NOT done: the capped run (scripts/release_caps_measure.py under 1 GiB and 0.25 CPU) was not run again, so the bound on the release machine's share is not measured; the row's ACCEPT asks it. BUILT (round fu2994, 2026-12-24) - to close at fu2994's landing under its round id; this row then leaves G127 (the re-plan's decision 3: it is built here, in the audit's fix round, not there). On what G83 left, in agentic_core/api/living_plan.py: the key holds the priority weights (docs/PRIORITY.json) as well as the three files; a copy is kept only for the bytes it was computed from, and a named file leaving the tree is seen at once; a computation that fails reaches every caller that waited, once; waiters hold no worker thread, and GET /api/v1/plan no longer computes on the event loop; a caller that leaves cancels nobody's computation; the bound is one body per route, two routes, 32 MiB each at the most. Guards: integration_tests/test_fu2994_plan_read.py (blinds red). Measured before and after on a round's machine, not the release machine, at a quarter duty cycle and not under a kernel's cap (docs/release_caps_2026-12-24.json): the register's read once computed, a median of 0.60 s before and 0.095 s after; 16 callers at once not refused, the slowest 9.8 s before and 0.9 s after; the first read of a server just started, four callers at once and one computation, 37 s before and 38 s after: not shorter, registered as FU-3131. For the landing: the ACCEPT's stated bound holds for the kept copy; the first read's is FU-3131's. LANDED (round fu2994, W3454, 2026-12-25), NOT closed: the ACCEPT asks the register's read on the release machine's share to answer within a stated bound, measured again by the capped run; the round measured on a round's machine at a quarter duty cycle with no kernel cap held, and the first read after a start (38 s) has no bound yet (FU-3131). Closes when the capped run states the bound for every read, or on the Owner's ruling the ACCEPT names.",
       "slot_source": "P4.5 (the release machine): found by its pre-flight measurement",
       "tier": 2
     },
@@ -51626,10 +51626,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3452",
       "note": "",
-      "slot_source": "G106 charters P18.1 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "G106 charters P18.1 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G107 (W3452, landed 2026-12-25): P18.1 delivered: every ACCEPT clause driven red by G107's guards with a blind seen red (its COMPLETION RECORD in the delivery plan); rows FU-3116..3122 closed under W3452. Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3077",
@@ -52238,8 +52243,8 @@
     },
     {
       "id": "FU-3109",
-      "title": "Twenty-three user-to-user holds' own release conditions do not name the Online Safety row",
-      "why": "G121's census puts 25 holds on uk-osa-user-to-user (each shares content between people: circles, channels, boards, events, moderation, live sessions, listings, a teacher's link to a child, notices of what others wrote, a review's screeners, an entity's library, the translator workflow). Only H64's and H65's own conditions now name the row (the re-plan's draft row 4336). The others' conditions (opens_to_the_public_when) still read without it, so a release record read from a hold's own condition would not show the illegal-content and children's access assessments. Each row is still gated: every regulatory item names no hold and so gates every hold until G123. ACCEPT: each hold the census puts on the row names the row in its condition, the release list's condition and every page that quotes the condition (the navigation registry for H44) move with it, and a guard reads the census and fails for a hold that does not.",
+      "title": "Twenty-four user-to-user holds' own release conditions do not name the Online Safety row",
+      "why": "G121's census puts 26 holds on uk-osa-user-to-user (each shares content between people: circles, channels, boards, events, moderation, live sessions, listings, a teacher's link to a child, notices of what others wrote, a review's screeners, an entity's library, the translator workflow; H22, Ask-a-Scholar, added at G123's landing: users' questions and scholars' answers shared between people). Only H64's and H65's own conditions now name the row (the re-plan's draft row 4336). The others' conditions (opens_to_the_public_when) still read without it, so a release record read from a hold's own condition would not show the illegal-content and children's access assessments. Each row is still gated: since G123 the Online Safety item is scoped to the row's holds and the holds they gate, and still refuses each of them while open. ACCEPT: each hold the census puts on the row names the row in its condition, the release list's condition and every page that quotes the condition (the navigation registry for H44) move with it, and a guard reads the census and fails for a hold that does not.",
       "source": "G121 (P18.14 clauses 1-2, the touch census; 2026-12-24)",
       "found": "2026-12-24",
       "files": [
@@ -52375,6 +52380,463 @@
       "status": "open",
       "closed_by": null,
       "note": "",
+      "tier": 2
+    },
+    {
+      "id": "FU-3116",
+      "title": "The catalogues grow to cover the coverage matrix: the C-suite's new seats, the centres and their units, the BTO's units, one source per fact",
+      "why": "G107 (P18.1; decision 11 of 24 Dec): swarm._AGENTS and facts.C_SUITE_REMITS gain CBDO, CRO, CCO, CISO, CDAO, CAIO, CRAO, CHRO and CQO, each an AI seat a person may fill; facts.COE_UNITS grows to the 19 centres of the matrix, with their twelve units and each centre's sponsor officer (swarm._COE_RECORDS); catalog/bto.py names BTO_UNITS (Programme Office, Procurement, Facilities (digital), Build-to-Order), and the BTO blueprint's C-suite and centres read the catalogue instead of lists of their own. ACCEPT: the capability census lists every role; a second copy of a remit is refused.",
+      "source": "G107 (P18.1, Organisation 4)",
+      "found": "2026-12-24",
+      "files": [
+        "agentic_core/api/swarm.py",
+        "agentic_core/facts.py",
+        "agentic_core/catalog/bto.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.1",
+      "status": "done",
+      "closed_by": "W3452",
+      "note": "",
+      "slot_source": "P18.1 is G107's item (chartered by G106, which lands first); placeholder id, renumbered at the landing",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G107 (W3452, landed 2026-12-25): built: the C-suite's nine new seats, the 19 centres with their units and sponsors, the BTO's units, the BTO blueprint reading the catalogue; held by test_g107_fu3116_the_catalogue_is_whole_and_covers_every_tier and test_g107_fu3116_a_second_copy_of_a_remit_is_refused (blinds B1, B2, B13, B16, B18 seen red). Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3117",
+      "title": "Each role's record beside its catalogue entry: remit, inputs and outputs, authority with every human-reserved act, reporting line, the seats kept apart, census ids played, standing duties, default state and activation",
+      "why": "G107 (P18.1 clause 2): swarm.catalogue() gives every seat its record, kept in swarm.py beside the entries (and catalog/bto.py for the BTO's units), never in a new file; what runs for a seat is measured from the code that engages it by its key (executes_now): runs, runs as the Board body, advises on request, or charter only. ACCEPT: a role claiming a resource absent from the census is refused; no remit names staff, hiring or a person; a duty without its cadence, output and acceptance is refused.",
+      "source": "G107 (P18.1, Organisation 4)",
+      "found": "2026-12-24",
+      "files": [
+        "agentic_core/api/swarm.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.1",
+      "status": "done",
+      "closed_by": "W3452",
+      "note": "",
+      "slot_source": "P18.1 is G107's item (chartered by G106, which lands first); placeholder id, renumbered at the landing",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G107 (W3452, landed 2026-12-25): built: each role's record beside its entry in swarm.py and catalog/bto.py, what runs measured by executes_now; held by test_g107_fu3117_every_record_holds_its_fields_and_reserves_every_human_act, ..._a_claimed_resource_absent_from_the_census_is_refused, ..._a_remit_naming_staff_hiring_or_a_person_is_refused, ..._a_duty_without_its_acceptance_and_a_one_sided_pair_are_refused, test_g107_what_runs_for_a_seat_is_measured_from_the_code and test_g107r_a_centre_whose_officer_runs_in_every_cascade_is_not_a_charter (blinds B3, B4, B6 seen red). Most seats carry no standing duty yet (G110). Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3118",
+      "title": "scripts/organisation_coverage.py renders docs/ORGANISATION_COVERAGE.json, the matrix's function rows, from the catalogue and the census, with --check",
+      "why": "G107 (P18.1): 55 function rows (the matrix's 54 and independent verification and validation), each with its owner seats, the code it names in the tree measured for existence and census rows, and a 'now' code computed, never typed (SEAT+RUN, SEAT, GAP, EXCL, H). The landing's regenerate list gains it. ACCEPT: the check is red on a stale file (a catalogue gaining a role it does not render), on an unowned function and on an EXCL row without its ruling.",
+      "source": "G107 (P18.1, Organisation 4)",
+      "found": "2026-12-24",
+      "files": [
+        "scripts/organisation_coverage.py",
+        "docs/ORGANISATION_COVERAGE.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.1",
+      "status": "done",
+      "closed_by": "W3452",
+      "note": "",
+      "slot_source": "P18.1 is G107's item (chartered by G106, which lands first); placeholder id, renumbered at the landing",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G107 (W3452, landed 2026-12-25): built: scripts/organisation_coverage.py and docs/ORGANISATION_COVERAGE.json (55 rows) with --check; held by test_g107_fu3118_ guards: red when stale, red when a catalogue gains a role it does not render, red on an unowned function and on an EXCL row without its ruling, examined nothing refused (blinds B7, B8, B9 seen red). Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3119",
+      "title": "Workstation's own roster read from the one catalogue under the platform scope; each change applied only with its ratified Change Control record",
+      "why": "G107 (P18.1): people.roster_seats(PLATFORM) and platform_roster_seats() read the catalogue; change_platform_roster (retire, restore, hold_with) needs a platform_roster change (HIGH in the tier map), approved by a person, ratified by the Board on the Owner's direction and naming the change; one AI may hold several seats except where duties stay apart (decision 11), and an IVVA seat is held with no seat outside the agency. No route changes it yet (G113's page). ACCEPT: a change without its record is refused and nothing is written.",
+      "source": "G107 (P18.1, Organisation 4)",
+      "found": "2026-12-24",
+      "files": [
+        "agentic_core/api/people.py",
+        "agentic_core/api/change_control.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.1",
+      "status": "done",
+      "closed_by": "W3452",
+      "note": "",
+      "slot_source": "P18.1 is G107's item (chartered by G106, which lands first); placeholder id, renumbered at the landing",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G107 (W3452, landed 2026-12-25): built: people.roster_seats(PLATFORM) reads the catalogue; change_platform_roster applies only with an approved, Board-ratified platform_roster record, holders followed through the chain; held by test_g107_fu3119_ guards, test_g107r_a_pair_kept_apart_is_not_joined_through_a_third_seat, test_g107r_a_record_filed_for_an_entity_does_not_change_workstations_roster and test_g107r_a_non_owner_and_a_child_cannot_approve_or_ratify_a_roster_change (blinds B10, B11, B15, B19 seen red). No route changes the roster yet (G113's page). Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3120",
+      "title": "The AI CEO's directive in the cascade names the CBDO and the centres, read from facts.PLAN_STRATEGY",
+      "why": "G107 (P18.1): the cascade's CEO prompt carries 'The organisation you direct:' with facts.PLAN_STRATEGY, which now names the CBDO and the Business Development Centre; no second copy of the line. ACCEPT: the existing chain guards and the fact census hold.",
+      "source": "G107 (P18.1, Organisation 4)",
+      "found": "2026-12-24",
+      "files": [
+        "agentic_core/api/swarm.py",
+        "agentic_core/facts.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.1",
+      "status": "done",
+      "closed_by": "W3452",
+      "note": "",
+      "slot_source": "P18.1 is G107's item (chartered by G106, which lands first); placeholder id, renumbered at the landing",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G107 (W3452, landed 2026-12-25): built: the cascade's CEO prompt reads facts.PLAN_STRATEGY, which names the CBDO and the Business Development Centre; held by test_g107_fu3120_the_ceo_directive_reads_the_one_strategy_line (blind B12 seen red) and the fact census. Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3121",
+      "title": "The registers: role rows in the capability census, GET /api/v1/org/catalogue (read only) in the route census, the retention register's platform roster store",
+      "why": "G107 (P18.1): scripts/capability_census.py gains kind role (every seat, with what runs for it); GET /api/v1/org/catalogue answers the catalogue, its findings and the platform roster, writes nothing and asks who is calling with sign-in on; people/platform_roster.json is in the retention register (it holds no person's data). ACCEPT: the census lists every seat; the route writes nothing.",
+      "source": "G107 (P18.1, Organisation 4)",
+      "found": "2026-12-24",
+      "files": [
+        "scripts/capability_census.py",
+        "agentic_core/api/org.py",
+        "docs/CAPABILITY_CENSUS.json",
+        "docs/RETENTION_REGISTER.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.1",
+      "status": "done",
+      "closed_by": "W3452",
+      "note": "",
+      "slot_source": "P18.1 is G107's item (chartered by G106, which lands first); placeholder id, renumbered at the landing",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G107 (W3452, landed 2026-12-25): built: the capability census's role kind, GET /api/v1/org/catalogue (read only), the platform roster store in the retention register; held by test_g107_fu3121_the_capability_census_lists_every_seat_as_a_role and test_g107_fu3121_the_catalogue_route_reads_and_writes_nothing (blinds B14, B16 seen red). Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3122",
+      "title": "The IVVA agency and its 11 seats in the one catalogue, at arm's length: reporting line independent_assurance to the Owner and the Board, sponsor dir_governance",
+      "why": "G107 (wave 4b's draft row 4137; decision 6 of 24 Dec): the agency and its eleven seats (Chief Verification Officer, Slice Assessor, Adversarial Refuter, Reproducer, Calibration and Holdout Steward, Evidence Integrity, Release Readiness, Outside Review Preparer, Regulatory Applicability Analyst, Supply Chain Verifier, Domain Verification), each record naming the P13 items it plays; none is in _AGENTS, so the AI CEO can neither delegate to nor cascade it; the coverage matrix's row 55. ACCEPT: an IVVA seat whose line runs through the AI CEO, a CoE or the BTO is refused.",
+      "source": "G107 (P18.1, Organisation 4)",
+      "found": "2026-12-24",
+      "files": [
+        "agentic_core/api/swarm.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.1",
+      "status": "done",
+      "closed_by": "W3452",
+      "note": "",
+      "slot_source": "P18.1 is G107's item (chartered by G106, which lands first); placeholder id, renumbered at the landing",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G107 (W3452, landed 2026-12-25): built: the IVVA agency and its eleven seats under owner_and_board, none in _AGENTS; held by test_g107_fu3122_ivva_reports_to_the_owner_and_the_board_and_the_ceo_cannot_instruct_it, test_g107r_the_ai_ceos_delegation_cannot_instruct_an_ivva_seat and test_g107r_the_ai_ceos_cascade_cannot_run_an_ivva_seat_as_a_centre (blinds B5, B17 seen red). Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3123",
+      "title": "An entity's service identity is an account of account_kind entity_service in the one users store: no password, no sign-in, never an administrator, never counted as a person",
+      "why": "G111 (P18.5 clause 1; decision 12; wave4.md's draft row 4171): agentic_core/auth/entity_service.py, modelled on loop_principals.py; core refuses to start a sign-in for it, to issue a token or to answer a token or key that names it (SIGN_IN_REFUSED); set_password refuses it; GET /api/v1/auth/users lists it as a service identity with counted_as_person false and counts people without it; owner_ids.NOT_PERSON_KINDS and person_refusal refuse it; the people register refuses it in a seat. ACCEPT: set_password refuses it; a planted password signs nothing in; no administrator check accepts it; it is never counted as a person.",
+      "source": "G111 (P18.5, each entity's service identity)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/auth/entity_service.py",
+        "agentic_core/auth/core.py",
+        "agentic_core/auth/set_password.py",
+        "agentic_core/auth/owner_ids.py",
+        "agentic_core/api/people.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P18.5",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.5 is G111's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-3124",
+      "title": "Made only by the entity owner's act, typed back; Workstation's by the Owner's command; one per entity",
+      "why": "G111 (wave4.md's draft row 4172): POST /api/v1/org/{vsb_id}/service-identity, the entity's owner (a person at their own session) typing the entity's id back; anyone else answered as for no entity; scope platform only by python -m agentic_core.auth.entity_service make platform. ACCEPT: a second make is refused, a revoked one included; a machine, a loop principal and another person are refused.",
+      "source": "G111 (P18.5, each entity's service identity)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/api/org.py",
+        "agentic_core/auth/entity_service.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.5",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.5 is G111's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-3125",
+      "title": "An entity's jobs carry its identity's account id and are validated at the claim and before running",
+      "why": "G111 (wave4.md's draft row 4173): jobs.IDENTITY_KINDS (entity.commission); the founder's route enqueues with the live identity or refuses NO_SERVICE_IDENTITY; claim() ends a job without one, naming another entity's, a person's or a revoked one, failed with the reason; run() reads it again and runs the job as it (entity_service.running_as); run_entity_job refuses unless it runs as the commission's own entity's identity. ACCEPT: a job naming another entity's identity is refused; so is a revoked one.",
+      "source": "G111 (P18.5, each entity's service identity)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/organism/jobs.py",
+        "agentic_core/api/commissions.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P18.5",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.5 is G111's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-3126",
+      "title": "Revocation stops the entity's jobs from their next claim; erasure and retention cover the account",
+      "why": "G111 (wave4.md's draft row 4174): the owner's POST /api/v1/org/{vsb_id}/service-identity/revoke (typed back), an administrator's revoke and the Owner's command each call core.revoke_access; the account is kept so what it did stays attributed; erase_person refuses it (not a person); docs/RETENTION_REGISTER.json names it. ACCEPT: the revoke guard; the erasure refusal.",
+      "source": "G111 (P18.5, each entity's service identity)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/auth/erase_person.py",
+        "docs/RETENTION_REGISTER.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.5",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.5 is G111's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-3127",
+      "title": "org/view.py lists the entity's service identities and the loop's principals by role, never as seats",
+      "why": "G111 (wave4.md's draft row 4175): view.service_identities() reads the one users store; the stale 'not built' sentence goes. ACCEPT: the view lists 'service identity: entity' and 'service identity: ivva', and no seat names the account.",
+      "source": "G111 (P18.5, each entity's service identity)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/org/view.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P18.5",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.5 is G111's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-3128",
+      "title": "Every deciding writer refuses a service identity, and the ivva identity per scope holds read-only grants",
+      "why": "G111 (wave4.md's draft rows 4176, 4177): entity_service.DECIDING_WRITERS - Change Control's decisions and the Board's ratifications (refuse_loop_principal), a standing approval and the console (ops/approvals.py), a person's act (owner_ids.person_refusal), the Owner's records (owner_records.record: every release and hold release) and a scholar's decision - each refuses the account and any act made while a job runs as it; the ivva identity (account_kind ivva_service, role ivva) reads only IVVA_GRANTS in its own scope and writes nothing. ACCEPT: a refusal per deciding writer; isolation by entity.",
+      "source": "G111 (P18.5, each entity's service identity)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/api/change_control.py",
+        "agentic_core/ops/approvals.py",
+        "agentic_core/owner_records.py",
+        "agentic_core/api/scholar_review.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P18.5",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.5 is G111's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-3129",
+      "title": "The Cockpit's one control for the owner's make act is not built",
+      "why": "G111 left wave4.md's pages/enterprise/VSBCockpit.tsx control out (back end only, the round's lane): the act is the route alone. ACCEPT: the Cockpit shows the entity's identity state and its make act, typed back, in light and dark.",
+      "source": "G111 (P18.5, each entity's service identity)",
+      "found": "2026-12-25",
+      "files": [
+        "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P18.5",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.5 is G111's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-3130",
+      "title": "A revoked entity service identity is never re-made, so that entity's jobs stop for good",
+      "why": "Found by G111's review 1 (landed W3453, 2026-12-25): entity_service.make refuses a second make for an entity, a revoked identity included (FU-3124's ACCEPT), and revocation keeps the account so what it did stays attributable (FU-3126); so once an entity's service identity is revoked, no act makes it a new one and the entity's jobs are refused for good. ACCEPT: the entity owner's typed-back act makes a new identity for an entity whose identity is revoked (the revoked account kept, never re-activated), and that entity's jobs run as the new one; a second live identity is still refused.",
+      "source": "G111 review 1 (W3453)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/auth/entity_service.py",
+        "agentic_core/api/org.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.5",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "P18.5 is G111's item (each entity's service identity); G111 review 1's gap, added at its landing (W3453)"
+    },
+    {
+      "id": "FU-3131",
+      "title": "The first read of the whole register after a start, a changed plan file or ten minutes still takes over half a minute at the release machine's CPU share",
+      "why": "Round fu2994 made the plan's two reads single flight and served them from the kept copy, which does not shorten the computation: measured 2026-12-24 on a round's machine at a quarter duty cycle (docs/release_caps_2026-12-24.json), the first GET /api/v1/plan/followups of a server just started took 38 s and the first GET /api/v1/plan 7.6 s (8.3 s and 2.2 s at a whole CPU). A profile of the register's read on that machine shows it scoring every row 15 times over (plan_followups.schedule is called by plan_now, forecast, batches, bundles and both renders inside check), and over half of that looking each file name a row's text cites through the list of 6,029 tracked files (plan_priority._resolve). ACCEPT: the register's first read answers within a stated bound at the release machine's share, for example by scoring the rows once per read and indexing the tracked files by name, the response's bytes unchanged (a guard compares them), measured again by the capped run.",
+      "source": "round fu2994 (FU-2994; 2026-12-24): its measurement",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/plan_followups.py",
+        "agentic_core/plan_priority.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.5",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.5 (the release machine): found by its measurement, beside FU-2994",
+      "tier": 2
+    },
+    {
+      "id": "FU-3132",
+      "title": "A non-UK regulatory row has no jurisdiction exit: the EU rows gate every hold even for a release with no audience there",
+      "why": "G123 scoped each regulatory item from the matrix and left the two EU rows (eu-ai-act, eu-cyber-resilience) gating every hold and the core, as their rows say (for an EU audience only). Wave 4b's draft row 4352 (decision D-W4b-1) adds an exit for non-UK rows only: a current release manifest of the Owner's naming no jurisdiction where the row applies. It is not built here: G123 only refuses, and an exit is the one change that lets an item stop refusing without a professional's answer. ACCEPT: holds.hold_release_refusals and core_release_refusals read a non-UK row as answered only when the Owner's current signed manifest names no jurisdiction of the row; never for a UK row or the children's code; a guard drives the manifest naming the EU and sees it refused, with a blind.",
+      "source": "G123 (P18.14 clauses 3-4, the gate reads the matrix; the un-held core under the gate; 2026-12-25)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/holds.py",
+        "docs/REGULATORY_APPLICABILITY.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P18.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.14 is G123's item (the gate that reads the matrix); placeholder row of G123, renumbered and reslotted P13.16 -> P18.14 at its landing (W3455), as G121's were",
+      "tier": 2
+    },
+    {
+      "id": "FU-3133",
+      "title": "The two activation items have no configuration exit: they gate every hold even when external AI is off in the image",
+      "why": "Wave 4b's draft row 4353 (decision D-W4b-1): the two activation items (the outside model's first live run, its runtime role) may stop gating a release whose manifest's configuration fingerprint proves the external-AI switch off, read from the image. G123 did not build it (the round only refuses; an exit loosens). Both items keep hold_ids empty and gate every hold. ACCEPT: the exit reads the fingerprint from the image's own configuration, not from the manifest's words; a manifest whose configuration has external AI on is refused; a guard and a blind.",
+      "source": "G123 (P18.14 clauses 3-4, the gate reads the matrix; the un-held core under the gate; 2026-12-25)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/holds.py",
+        "docs/BEFORE_PUBLIC_RELEASE.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P18.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.14 is G123's item (the gate that reads the matrix); placeholder row of G123, renumbered and reslotted P13.16 -> P18.14 at its landing (W3455), as G121's were",
+      "tier": 2
+    },
+    {
+      "id": "FU-3134",
+      "title": "An account written to the users store by hand on the machine is not asked by the core's gate",
+      "why": "G123 puts the routes that make an account under the core's gate: the administrator's register, the invitation and self-serve sign-up. The bootstrap administrator (core.py, from ADMIN_PASSWORD), the Owner's review_accounts command and a users store edited on the machine are not routes and are not asked: the first two are the Owner's own and the review accounts, the third is the Owner's machine (FU-2453's threat). ACCEPT: an account that is neither the Owner's, a review account, a loop principal nor made by a gated route is marked at its first sign-in and refused the core's tools while the core's gate refuses, or the Owner's record says why not; a guard plants one and sees it refused.",
+      "source": "G123 (P18.14 clauses 3-4, the gate reads the matrix; the un-held core under the gate; 2026-12-25)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/auth/core.py",
+        "agentic_core/holds.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.14 is G123's item (the gate that reads the matrix); placeholder row of G123, renumbered and reslotted P13.16 -> P18.14 at its landing (W3455), as G121's were",
+      "tier": 2
+    },
+    {
+      "id": "FU-3135",
+      "title": "The Owner's own account is known to the core's gate only by the configured single-user owner's name",
+      "why": "G123's register route lets the administrator make the Owner's own account while the core's gate refuses only when its name is the configured single-user owner's (WORKSTATION_OWNER_ID, W864's one name only the Owner's own account may hold). With that setting unset no name is the Owner's (the role word names no one), so the Owner's second account is refused until the gate clears. No record of the Owner's names the Owner's accounts. ACCEPT: the Owner's dated record (owner_records, on the machine) names the Owner's own accounts, the gate reads it, and a guard shows another name refused.",
+      "source": "G123 (P18.14 clauses 3-4, the gate reads the matrix; the un-held core under the gate; 2026-12-25)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/auth/core.py",
+        "agentic_core/owner_records.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P18.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.14 is G123's item (the gate that reads the matrix); placeholder row of G123, renumbered and reslotted P13.16 -> P18.14 at its landing (W3455), as G121's were",
+      "tier": 2
+    },
+    {
+      "id": "FU-3136",
+      "title": "The core's rows answered and a manifest naming the core, before the first real invitation",
+      "why": "The Owner's decisions 1 and 13 of the wave 4 replan: no real invitation (FU-1998) until G121 and G123 land, and the core comes under the gate. Now the gate refuses an ordinary account for someone else and sign-up while any of the core's rows (uk-dp-fee, uk-dp-dpia, uk-dp-complaints, uk-law-reserved, uk-consumer-terms, uk-osa-user-to-user, uk-childrens-code and the EU rows until FU-3132) is unresolved or its item not signed off, and while no current release manifest names the core ('core'). Each answer is a professional's, recorded by the Owner's dated record; nothing here decides one. ACCEPT: the Owner's records exist and the gate's answer reads clear on the release machine; review accounts are unaffected until then.",
+      "source": "G123 (P18.14 clauses 3-4, the gate reads the matrix; the un-held core under the gate; 2026-12-25)",
+      "found": "2026-12-25",
+      "files": [
+        "docs/REGULATORY_APPLICABILITY.json",
+        "docs/BEFORE_PUBLIC_RELEASE.json"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "each row's answer and the manifest are the Owner's dated records",
+      "tier": 3
+    },
+    {
+      "id": "FU-3137",
+      "title": "The consumer row reads one primary source: what a trader tells a consumer and cancellation are not read",
+      "why": "G123 added uk-consumer-terms so the core's gate names a consumer row (the Owner's instruction for the core's rows). Its one dated source is Part 2 of the Consumer Rights Act 2015 (unfair terms, docs/SOURCES.json cra-2015-part-2). What a trader must tell a consumer before a contract, the right to cancel a distance contract and digital content's rights are other instruments, not read in this tree (no network here). The row is unresolved and gates every hold and the core whatever its sources. ACCEPT: a reading round adds each instrument's source row with its read date, read whole, and the row names them; the solicitor's question list carries the row.",
+      "source": "G123 (P18.14 clauses 3-4, the gate reads the matrix; the un-held core under the gate; 2026-12-25)",
+      "found": "2026-12-25",
+      "files": [
+        "docs/REGULATORY_APPLICABILITY.json",
+        "docs/SOURCES.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P18.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.14 is G123's item (the gate that reads the matrix); placeholder row of G123, renumbered and reslotted P13.16 -> P18.14 at its landing (W3455), as G121's were",
       "tier": 2
     }
   ],

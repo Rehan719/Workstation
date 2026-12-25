@@ -382,10 +382,11 @@ PROCESS_MEMORY = {
     #  W2005 (P7.6) - the protected-path register's last reading, keyed on what the file is (path, inode, size, mtime, ctime)
     "agentic_core/api/change_control.py:_PROTECTED_CACHE": _pm(False, "the protected-path register's last reading; "
                                                                        "the platform's own file, no person's data"),
-    #  G83 (FU-2994) - the plan register's read, kept per the digest of the three plan files, and its per-digest locks
+    #  G83 (FU-2994) - the plan register's read, kept per the digest of the plan files, and the reads running now
     "agentic_core/api/living_plan.py:_READ_CACHE": _pm(False, "the follow-up register's read and the plan's counts, "
                                                               "the platform's own files; no person's data"),
-    "agentic_core/api/living_plan.py:_READ_LOCKS": _pm(False, "one lock per plan-file digest being read; no data"),
+    "agentic_core/api/living_plan.py:_READ_LOCKS": _pm(False, "the computation running per plan-file digest, while it runs; "
+                                                              "no person's data"),
     "agentic_core/api/native_ai.py:_BLOCKS_COUNTED": _pm(False, _COUNTS),
     "agentic_core/api/native_ai.py:_LEVEL_STATED": _pm(False, _COUNTS),
     "agentic_core/api/native_ai.py:_RIGOR_BY_ACCOUNT": _pm(False, "per account: a rigour setting, no words"),

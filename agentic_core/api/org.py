@@ -1,7 +1,11 @@
 """AN ENTITY'S ORGANISATION VIEW, SERVED (W2203, merged round R02; P9.3 clauses 4-5).
 
+    GET /api/v1/org/catalogue         G107: Workstation's one catalogue of seats, their records and its own roster
     GET /api/v1/org/{vsb_id}/view     the entity's seats and terms, its AI seats and what each can run, open
                                       assignments by seat, vacancies and service identities (agentic_core/org/view.py)
+    POST /api/v1/org/{vsb_id}/service-identity          G111: the entity's owner makes its service identity (or its
+                                                        ivva identity), typing the entity's id back
+    POST /api/v1/org/{vsb_id}/service-identity/revoke   G111: the entity's owner revokes it, typing the id back; kept
 
 MEMBERS ONLY (agentic_core/org/membership.py, W2202): the entity's owner and the holders of its appointed fills. Every
 other caller - another entity's owner, a person whose fill ended, and an administrator who holds no seat in it - is
@@ -17,6 +21,30 @@ from fastapi import APIRouter, Depends, HTTPException
 from agentic_core.auth.core import get_current_user
 
 router = APIRouter(prefix="/api/v1/org", tags=["organisation"])
+
+
+@router.get("/catalogue")
+async def organisation_catalogue(user: dict | None = Depends(get_current_user)):
+    """G107 (P18.1; FU-3121) - WORKSTATION'S ONE CATALOGUE, READ ONLY: every seat with its record (remit, inputs and
+    outputs, authority, reporting line, the seats it is kept apart from, the census ids it plays, its standing duties,
+    default state and activation, what runs for it measured from the code) and the catalogue's own findings, and the
+    platform's own roster (agentic_core/api/people.py platform_roster_seats). It names no person and writes nothing;
+    with sign-in on it asks who is calling (get_current_user). The coverage matrix is docs/ORGANISATION_COVERAGE.json."""
+    from agentic_core.api import people, swarm
+    from agentic_core.config import StoreUnavailable
+    seats = swarm.catalogue()
+    try:
+        roster = people.platform_roster_seats()
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"{e}. Nothing was written.")
+    return {"scope": swarm.CATALOGUE_SCOPE, "seats": seats, "total": len(seats),
+            "findings": swarm.check_catalogue(seats), "roster": roster,
+            "human_reserved": list(swarm.HUMAN_RESERVED), "states": swarm.STATES,
+            "coverage": "docs/ORGANISATION_COVERAGE.json (scripts/organisation_coverage.py renders it)",
+            "basis": ("read from the registries that hold each seat (the Board, the C-suite, the centres, the BTO's "
+                      "units and the IVVA agency, at arm's length); what runs for a seat is measured from the code "
+                      "that engages it, and a seat nothing engages says 'charter only'. Every seat is an AI seat a "
+                      "person may fill; none decides.")}
 
 
 @router.get("/{vsb_id}/view")
@@ -36,6 +64,71 @@ async def organisation_view(vsb_id: str, user: dict | None = Depends(get_current
         raise HTTPException(status_code=404, detail=people.NOT_YOURS.format(vsb_id=str(vsb_id)[:80]))
     people.gate_h26(u)
     return view.view(vid, vsb, people._viewer(vsb, u))
+
+
+#  ══ G111 (P18.5; FU-3124, FU-3126) - THE ENTITY OWNER'S ACT THAT MAKES (AND REVOKES) ITS SERVICE IDENTITY ═══════════
+#  agentic_core/auth/entity_service.py: one per entity, in the one users store, no password and no sign-in, never a
+#  person. Only the entity's owner, a person at their own session, typing the entity's id back (w1797's pattern);
+#  anyone else is answered as for an id that names no entity (404). Workstation's own ("platform") is the Owner's
+#  command on the machine, never this route. Nothing outward; no name, no secret.
+from pydantic import BaseModel as _BM111, ConfigDict as _CD111   # noqa: E402
+from typing import Literal as _Lit111                            # noqa: E402
+
+SERVICE_IDENTITY_NOT_FOUND = "No entity was found by that id."
+
+
+class ServiceIdentityIn(_BM111):
+    model_config = _CD111(extra="forbid")
+    kind: _Lit111["entity", "ivva"] = "entity"
+    typed: str
+
+
+def _service_identity_act(vsb_id: str, req: ServiceIdentityIn, user, act: str) -> dict:
+    from agentic_core.auth import entity_service as es
+    from agentic_core.config import StoreUnavailable
+    u = user if isinstance(user, dict) else None
+    vid = str(vsb_id)
+    if not es.SCOPE_RE.fullmatch(vid):
+        raise HTTPException(status_code=404, detail=SERVICE_IDENTITY_NOT_FOUND)
+    why = es.owner_refusal(vid, u)
+    if why == "not found" or (why and vid == es.PLATFORM):
+        raise HTTPException(status_code=404, detail=SERVICE_IDENTITY_NOT_FOUND)
+    if why:
+        raise HTTPException(status_code=403, detail=why)
+    if req.typed != vid:
+        raise HTTPException(status_code=422, detail=("Type the entity's id back to confirm: what was typed is not "
+                                                     "it. Nothing was changed."))
+    kind = es.IVVA_KIND if req.kind == "ivva" else es.ENTITY_KIND
+    from agentic_core.auth.owner_ids import account_id_of
+    try:
+        out, why = (es.make if act == "make" else es.revoke)(vid, kind, f"the entity's owner ({account_id_of(u) or 'the one person, sign-in off'})")
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"{e}. Nothing was written.")
+    if why:
+        raise HTTPException(status_code=409, detail=f"Refused: {why}. Nothing was changed.")
+    if act == "make":
+        return {"service_identity": {"said": es.SAID_AS[kind], "scope": vid, "made_at": out["made_at"],
+                                     "password": False, "sign_in": False, "counted_as_person": False,
+                                     **({"grants": out["grants"], "grants_are": "read only"}
+                                        if kind == es.IVVA_KIND else {})},
+                "said": f"Made: {es.SAID_AS[kind]}. No password, no sign-in, never a person; {es.DECIDE_RULE}."}
+    return {"revoked": {"said": es.SAID_AS[kind], "scope": vid, "at": out["revoked_at"]},
+            "said": "Revoked: the entity's jobs stop from their next claim. The account is kept, so what it did stays "
+                    "attributed to it."}
+
+
+@router.post("/{vsb_id}/service-identity")
+async def make_service_identity(vsb_id: str, req: ServiceIdentityIn, user: dict | None = Depends(get_current_user)):
+    """G111 (FU-3124) - the entity's owner makes its service identity (kind entity) or its ivva identity (kind ivva,
+    read-only grants), typing the entity's id back. One per kind per entity: a second make is refused (409)."""
+    return _service_identity_act(vsb_id, req, user, "make")
+
+
+@router.post("/{vsb_id}/service-identity/revoke")
+async def revoke_service_identity(vsb_id: str, req: ServiceIdentityIn, user: dict | None = Depends(get_current_user)):
+    """G111 (FU-3126) - the entity's owner revokes it (core.revoke_access), typing the entity's id back; the entity's
+    jobs stop from their next claim and the account is kept."""
+    return _service_identity_act(vsb_id, req, user, "revoke")
 
 
 

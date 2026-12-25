@@ -400,6 +400,7 @@ def _start_chain(user: dict) -> tuple[str, str]:
     """W1503 - a new chain on the account record (the caller holds the store's lock and writes the record): its id
     and its first refresh token's id. Chains that ran out are dropped, and past CHAINS_KEPT the chain renewed longest
     ago is ended."""
+    _refuse_a_service_identity(user)              # G111 - no sign-in is ever started for a service identity
     now = time.time()
     if _token_gen(user) is None:                  # a generation no token can match: started again, every chain ended
         end_every_sign_in(user)
@@ -413,10 +414,20 @@ def _start_chain(user: dict) -> tuple[str, str]:
     return chain, jti
 
 
+def _refuse_a_service_identity(user) -> None:
+    """G111 (P18.5; decision 12) - an entity's service identity and the ivva identity (agentic_core/auth/
+    entity_service.py) have no password and no sign-in: no chain is started, no token issued and no token or key that
+    names one is answered (403, the same sentence)."""
+    from agentic_core.auth import entity_service as _es111
+    if _es111.looks_like(user):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=_es111.SIGN_IN_REFUSED)
+
+
 def _pair(user: dict, chain: str, jti: str, second_factor: bool = False) -> "TokenResponse":
     """W1503 - a sign-in's two tokens: each carries the account's id and generation and its chain, the refresh token
     its own id too. W1900: a sign-in whose second factor was verified marks both (claim "sf"), and a refresh carries
     the mark on; no other token carries the claim."""
+    _refuse_a_service_identity(user)              # G111 - and no token is ever issued for one
     marks = {"gen": _token_gen(user), "chain": chain, **({"sf": True} if second_factor else {})}
     access = _make_token({**_claims(user, "access"), **marks}, _ACCESS_TTL)          # W1198b - each carries the id
     refresh = _make_token({**_claims(user, "refresh"), **marks, "jti": jti}, _REFRESH_TTL)
@@ -1249,6 +1260,7 @@ async def get_current_user(token: Optional[str] = Depends(_oauth2_scheme), reque
         if not user:
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="API key not recognised.",
                                 headers={"WWW-Authenticate": "Bearer"})
+        _refuse_a_service_identity(user)                # G111 - a key never names a service identity
         _why1950 = owner_tester_refusal(user) or guardian_refusal(user)   # review 1 of G103; W1950 - review 2: a child's keys end with its guardian's access
         if _why1950:
             raise _ended(_why1950)
@@ -1283,6 +1295,7 @@ async def get_current_user(token: Optional[str] = Depends(_oauth2_scheme), reque
     user = _get_user_strict(sub)                             # W1710 - fail closed on a store not read whole
     if not user or not _same_account(payload, user):        # W1198b - only the account it was issued to
         raise HTTPException(status_code=401, detail="User not found.")
+    _refuse_a_service_identity(user)                         # G111 - nor a token
     _why1503 = _sign_in_ended(payload, user)                 # W1503 - its sign-in ended by a replay or a password change
     if _why1503:
         raise _ended(_why1503)
@@ -1718,6 +1731,11 @@ async def register(req: RegisterRequest, _admin: dict = Depends(require_admin)):
     elif req.reviewer_days is not None or req.reviewer_scope is not None:
         raise HTTPException(status_code=422, detail="Only a reviewer's account takes an expiry and a scope; nothing "
                                                     "was created.")
+    #  G123 (P18.14 clause 4) - an account for someone other than the Owner, not a reviewer's, opens the un-held core:
+    #  it reads the release gate and is refused while the core's rows are open (it can only refuse)
+    _core123 = core_gate_refusal(review=req.role == REVIEWER_ROLE, owner_own=is_owners_own_name(req.username))
+    if _core123:
+        raise HTTPException(status_code=403, detail=_core123)
     with _users_mutation():                      # W369
         users = _load_users_strict()             # W1710 - never written over a store not read whole
         if req.username in users:
@@ -1749,6 +1767,26 @@ async def register(req: RegisterRequest, _admin: dict = Depends(require_admin)):
 #  W2702 review 1 - the field an account made by self-serve sign-up carries (holds.is_open: such an account is the
 #  public's, so a religious delivery never opens for it, even once sign-up is closed again)
 SELF_SERVE_MARK = "self_serve_signup"
+
+
+def is_owners_own_name(username) -> bool:
+    """G123 - whether an account under this name is the Owner's own: the configured single-user owner's name (W864:
+    the one name only the Owner's own account, made by an admin, may hold), written exactly as configured."""
+    from agentic_core.config import single_user_owner
+    who = single_user_owner()
+    if who.get("source") != "configured":        # the role word names no one: no name is the Owner's by it
+        return False
+    owner = str(who.get("owner_id") or "")
+    #  review 1 - the name exactly as configured: W864's folded match is a REFUSAL of others; as an exemption it let
+    #  "Owner" (or " owner ") through the gate as a second, ordinary account beside the Owner's own "owner"
+    return bool(owner) and str(username or "") == owner
+
+
+def core_gate_refusal(*, review: bool, owner_own: bool = False) -> str:
+    """G123 - the un-held core's gate (agentic_core/holds.py core_refusal, which reads release_gate()): the 403's words,
+    or "" when the account is a review account, the Owner's own, or the gate is clear. It only ever refuses."""
+    from agentic_core import holds as _holds123
+    return _holds123.core_refusal(review=review, owner_own=owner_own)
 
 
 def self_serve_signup_enabled() -> bool:
@@ -1785,6 +1823,12 @@ async def self_serve_signup(req: SignupRequest, request: Request = None):
         raise HTTPException(status_code=403,
                             detail="Self-serve signup is not enabled — accounts are Owner-curated. "
                                    "Ask the Owner for access.")
+    #  G123 (P18.14 clause 4) - the switch alone no longer opens the core: sign-up reads the release gate, and is
+    #  refused while the core's rows are open, whatever SELF_SERVE_SIGNUP_ENABLED says (never the Owner's, never a
+    #  reviewer's: a self-serve account is the public's)
+    _core123 = core_gate_refusal(review=False)
+    if _core123:
+        raise HTTPException(status_code=403, detail=_core123)
     _require_auth_deps()
     #  W865 (FU-1089) - signup counts the accounts created from an address: mass creation is what a limit stops
     _addr_su865 = "signup:addr:" + _attempt_address(request)
@@ -1948,6 +1992,7 @@ async def revoke_api_key(key_id: str, current_user: dict | None = Depends(get_cu
 @router.get("/users")
 async def list_users(_admin: dict = Depends(require_admin)):
     """List all users. Admin only."""
+    from agentic_core.auth import entity_service as _es111
     from agentic_core.auth import testers as _testers  # W1673
     users = _load_users_strict()                 # W1710 - an unreadable store is said, never listed as empty
     return {
@@ -1969,10 +2014,15 @@ async def list_users(_admin: dict = Depends(require_admin)):
                 **_name_held_said(u["username"]),
                 #  W1900 - a suspended account is said as one (no key on any other)
                 **({"suspended": True, "suspended_at": u.get("suspended_at")} if is_suspended(u) else {}),
+                #  G111 - a service identity is listed as one (its kind and scope), and never counted as a person
+                **({"service_identity": _es111.said(u), "counted_as_person": False} if _es111.looks_like(u) else {}),
             }
             for u in users.values()
         ],
         "total": len(users),
+        #  G111 (P18.5; decision 12) - the people among them: no service identity, loop principal or machine's account
+        "people": sum(1 for u in users.values() if _es111.is_person(u)),
+        "service_identities": sum(1 for u in users.values() if _es111.looks_like(u)),
     }
 
 

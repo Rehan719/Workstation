@@ -1114,7 +1114,12 @@ and against the variables `startup.sh` passes. This guide names these settings; 
 - `AUTH_ENABLED`: `startup.sh` passes the machine metadata's value. Read by `agentic_core/auth/core.py` and
   `agentic_core/config.py`. Unset, sign-in is off.
 - `SELF_SERVE_SIGNUP_ENABLED`: left unset by the image and by `startup.sh`, so self-serve sign-up is off. Read by
-  `agentic_core/auth/core.py`.
+  `agentic_core/auth/core.py`. Switched on, it still opens nothing while the release gate refuses the core (G123,
+  P18.14 clause 4): sign-up, and every account an administrator makes or invites for someone other than the Owner
+  that is not a review account, answer 403 until each row of `docs/REGULATORY_APPLICABILITY.json` that touches the
+  core is resolved by a professional's answer, its release item is signed off, and the Owner's current release
+  manifest names the core (`agentic_core/holds.py` core_gate, asked through release_gate). The gate only refuses;
+  the Owner's own account, the review accounts and the local preview are unaffected.
 - `WORKSTATION_WORK_BUDGET`: left unset by the image and by `startup.sh`, so the work budget reports and enforces
   nothing. Read by `agentic_core/molecular/work_budget.py`.
 - `WORKSTATION_REGULATION`: left unset by the image and by `startup.sh`, so the regulation applies no step to a money
@@ -1265,6 +1270,20 @@ and memory.memsw.limit_in_bytes 1073741824, cpu.cfs_quota_us 25000 over cpu.cfs_
 memory.swap.max 0, cpu.max "25000 100000"), write the launching shell's process id into each group's cgroup.procs, start
 uvicorn from that shell, and run the script with `--cgroup` and `--cpu-cgroup` naming the two groups. The release
 machine itself is still the Owner's run (the production brief's part 7 done line).
+
+THE PLAN'S TWO READS, MEASURED AGAIN (round fu2994, FU-2994), 2026-12-24: on a round's machine, not the release machine,
+with the instrument's own reading and ramp; the record is `docs/release_caps_2026-12-24.json` (the build, and under
+`before_the_build` the round's base measured the same way minutes earlier; the 22 December record is untouched). No control
+group could be made in that run, so no kernel cap was held: the platform's process was let run 25 ms of every 100 ms, a
+stand-in for 0.25 of one CPU, and memory was not capped or read. The times are not comparable figure for figure with
+the 22 December run (that machine was busy with other work); before and after are comparable with each other.
+- The register's read once computed, asked 5 times: a median of 0.5995 s before, 0.095 s after. The ramp's
+  16 callers at once: the slowest 9.7725 s before, 0.9034 s after; neither run was refused at any step.
+- The FIRST read of a server just started, asked by 4 callers at once, all answered from one computation: the
+  register's read took 37.2985 s before and 38.4327 s after, the plan's 6.7359 s and 7.6204 s. The build does not make the
+  computation itself shorter: whoever asks first after a start, a changed plan file or ten minutes waits for it (FU-3131).
+- `/health` asked while the plan's first read ran: one answer in 6.7347 s before (the computation held the event loop, so
+  nothing else was answered), the slowest of 13 answers 0.19 s after.
 
 ## The Owner's acts at the first deploy of the finished build (G101)
 

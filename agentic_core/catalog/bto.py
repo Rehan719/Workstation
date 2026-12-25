@@ -21,6 +21,38 @@ COMPONENT_ROUTES: Dict[str, str] = {
 }
 
 
+#  G107 (P18.1; FU-3116) - THE BTO AND ITS UNITS, each a seat of the one catalogue (agentic_core/api/swarm.py catalogue
+#  reads these records; no other file lists them). Every unit is an AI seat a person may fill, delivers what a CoE
+#  hands it, and decides nothing: a buy, a contract and a premises act are a person's. What runs is measured by the
+#  catalogue (runs_path is a census route the unit's own work goes through; with none it is "charter only").
+_BTO_IO = {"inputs": ["CoE work products", "the AI CEO's directive"], "outputs": ["programmes, blueprints and builds"]}
+BTO_UNITS: List[Dict[str, Any]] = [
+    {"seat_id": "bto", "title": "Business Transformation Office",
+     "remit": "Turns strategy and CoE input into a transformation programme and delivers it to Build-to-Order",
+     "parent": "cascade_coo", "sponsor": "dir_operations", "reporting_line": "executive", "state": "A", **_BTO_IO,
+     "plays": ["route:POST /api/v1/transformation/orchestrate"], "runs_path": "route:POST /api/v1/swarm/cascade",
+     "runs_basis": "the cascade's Business Transformation Office tier"},
+    {"seat_id": "bto_programme_office", "title": "Programme Office",
+     "remit": "Programmes and projects: the roadmap's milestones, their owners and their dependencies",
+     "parent": "bto", "reporting_line": "executive", "state": "A", **_BTO_IO,
+     "plays": ["route:GET /api/v1/business-plan/progress"]},
+    {"seat_id": "bto_procurement", "title": "Procurement unit",
+     "remit": "Vendors and libraries: the capability lifecycle's intake drafts; a buy is a human act",
+     "parent": "bto", "reporting_line": "executive", "state": "P", **_BTO_IO,
+     "plays": ["store:capability_proposals.json"]},
+    {"seat_id": "bto_facilities", "title": "Facilities (digital)",
+     "remit": "The Forge's digital facilities; physical premises and assets are a later line",
+     "parent": "bto", "reporting_line": "executive", "state": "A", **_BTO_IO,
+     "plays": ["route:GET /api/v1/forge/resources"], "runs_path": "route:POST /api/v1/forge/run",
+     "runs_basis": "the Forge's facility runs (POST /api/v1/forge/run)"},
+    {"seat_id": "bto_build_to_order", "title": "Build-to-Order",
+     "remit": "Produces the catalogue's products to order through the deliverables engine and says what it built",
+     "parent": "bto", "reporting_line": "executive", "state": "A", **_BTO_IO,
+     "plays": ["resource:build_to_order", "route:POST /api/v1/bto/build"], "runs_path": "route:POST /api/v1/bto/build",
+     "runs_basis": "its own route, POST /api/v1/bto/build, and the cascade's Build-to-Order tier"},
+]
+
+
 class BTOConfigureRequest(BaseModel):
     entity_name: str = "Unnamed Entity"
     components: List[str] = []
@@ -45,17 +77,15 @@ def _build_component(kind: str) -> Dict[str, Any]:
         return {"name": "Virtual Sovereign Business", "ai_ceo": "VSB AI CEO", "status": _SPEC,
                 "activated": False, "route": COMPONENT_ROUTES["vsb"]}
     if kind == "csuite":
+        #  G107 (FU-3116) - the one catalogue's C-suite and centres, not a list of this file's own
+        from agentic_core.api.swarm import _AGENTS
         return {
-            "members": [
-                {"role": "CFO", "status": _SPEC, "instantiated": False},
-                {"role": "CTO", "status": _SPEC, "instantiated": False},
-                {"role": "CMO", "status": _SPEC, "instantiated": False},
-                {"role": "COO", "status": _SPEC, "instantiated": False},
-            ],
+            "members": [{"role": k, "status": _SPEC, "instantiated": False} for k in _AGENTS if k != "CEO"],
             "route": COMPONENT_ROUTES["csuite"],
         }
     if kind == "coe":
-        return {"centers": ["Security", "AI Ethics", "Constitutional Compliance", "Quality Assurance"], "route": COMPONENT_ROUTES["coe"]}
+        from agentic_core.facts import COE_UNITS
+        return {"centers": list(COE_UNITS), "route": COMPONENT_ROUTES["coe"]}
     if kind == "domains":
         # §17.1 (W311) — the CANONICAL taxonomy, not a local variant
         from agentic_core.taxonomy import DOMAIN_LABELS

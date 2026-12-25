@@ -1148,7 +1148,7 @@
     "test_w1263_",
     "test_w1501_"
    ],
-   "open_rows": 2
+   "open_rows": 3
   },
   {
    "id": "P4.6",
@@ -4448,9 +4448,12 @@
   {
    "id": "P18.1",
    "phase": "P18",
-   "done_by": null,
-   "guards": [],
-   "open_rows": 1
+   "done_by": "W3452",
+   "guards": [
+    "test_w749_",
+    "test_w2000_"
+   ],
+   "open_rows": 0
   },
   {
    "id": "P18.2",
@@ -4478,7 +4481,7 @@
    "phase": "P18",
    "done_by": null,
    "guards": [],
-   "open_rows": 1
+   "open_rows": 9
   },
   {
    "id": "P18.6",
@@ -4541,7 +4544,7 @@
    "phase": "P18",
    "done_by": null,
    "guards": [],
-   "open_rows": 4
+   "open_rows": 9
   },
   {
    "id": "P18.15",
@@ -5010,7 +5013,7 @@
   }
  ],
  "release_lists": {
-  "docs/BEFORE_PUBLIC_RELEASE.json": 69,
+  "docs/BEFORE_PUBLIC_RELEASE.json": 70,
   "docs/SCHOLAR_REVIEW_LIST.json": 24
  },
  "slices": [
@@ -5116,7 +5119,7 @@
   },
   {
    "id": "organisation-and-generated-enterprise",
-   "routes": 70,
+   "routes": 73,
    "pages": 0
   },
   {
@@ -5166,7 +5169,7 @@
   }
  ],
  "census": {
-  "routes": 1301,
+  "routes": 1304,
   "pages": 75,
   "capability_kinds": {
    "agent_adapter": 5,
@@ -5187,10 +5190,11 @@
    "provider": 3,
    "realm": 4,
    "resource": 88,
-   "route": 1301,
+   "role": 81,
+   "route": 1304,
    "route_group": 149,
    "step": 29,
-   "store": 280,
+   "store": 281,
    "volume": 1
   }
  },
@@ -5212,12 +5216,12 @@
   },
   "docs/REGULATORY_APPLICABILITY.json": {
    "changed_by": "a value",
-   "rows": 17,
+   "rows": 18,
    "statuses": 3
   }
  },
  "retention": {
-  "rows": 280,
+  "rows": 281,
   "erasure_hooks": [
    "agent_registry",
    "agui_runs",
@@ -5227,6 +5231,7 @@
    "customers",
    "economy_funding",
    "economy_obligations",
+   "g111_service_identities",
    "ingestion_adapter",
    "interop_commerce",
    "mcp",
@@ -5504,7 +5509,8 @@
    "evidence": [
     "E2 guard test_w2808_",
     "E2 guard test_w1950_",
-    "E0 item P13.8"
+    "E0 item P13.8",
+    "E2 guard test_g123_"
    ]
   },
   {

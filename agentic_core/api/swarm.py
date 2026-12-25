@@ -28,6 +28,7 @@ from pydantic import BaseModel
 from agentic_core.ai.gateway import gateway
 from agentic_core.organism.biobus import biobus
 from agentic_core.vbs.quality import assure_delivery, gate_word
+from agentic_core import facts as _facts107        # G107 (FU-3120) - the chain the CEO directive names
 
 #  W676 - whether a quality-gate pass alone records a delivery's simulated tariff as revenue. False by the
 #  Owner's ruling of 2026-10-12; the recording code below is kept, and True restores it exactly.
@@ -79,6 +80,18 @@ _AGENTS: dict[str, dict] = {
     #  W659 (ledger v15 FU-709) - the role advertised "Islamic jurisprudence". No AI on this platform gives a
     #  religious ruling; what the role may do is say so and point to people who can.
     "religion": {"role": "Faith-Community Affairs Advisor", "expertise": "Faith-community needs, interfaith relations, pointing to qualified scholars and certified bodies; gives NO religious ruling"},
+    #  G107 (P18.1; FU-3116; the Owner's decision 11 of 24 Dec) - the seats the function matrix names. Each is an AI seat
+    #  a person may fill; it advises when a person names it (POST /delegate) and is in no cascade pool, so its record
+    #  below says what runs for it. Its remit is agentic_core/facts.py C_SUITE_REMITS, typed nowhere else
+    "CBDO":     {"role": "Chief Business Development Officer", "expertise": "Opportunity discovery, venture design, partnership options and bid drafting for a person to authorise"},
+    "CRO":      {"role": "Chief Revenue Officer",     "expertise": "Pipeline of the work, packaging, the price catalogue's terms; no money forecast"},
+    "CCO":      {"role": "Chief Customer Officer",    "expertise": "Support, service levels, satisfaction records and the community's needs"},
+    "CISO":     {"role": "Chief Information Security Officer", "expertise": "Threat modelling, attack surface, access control and incident drafting"},
+    "CDAO":     {"role": "Chief Data and Analytics Officer", "expertise": "Statistical method, data lineage, evidence quality and analysis design"},
+    "CAIO":     {"role": "Chief AI Officer",          "expertise": "Model tiers, the capability lifecycle, evaluation and the in-house-first posture"},
+    "CRAO":     {"role": "Chief Risk and Assurance Officer", "expertise": "Risk identification, controls, second-line checks and assurance planning (pooled)"},
+    "CHRO":     {"role": "Chief People Officer",      "expertise": "Seat design, onboarding to a seat, pathways and mentoring, internal communications"},
+    "CQO":      {"role": "Chief Quality Officer",     "expertise": "Quality management, delivery gates, nonconformity and corrective action records"},
 }
 
 
@@ -127,6 +140,9 @@ async def delegate_task(req: DelegateRequest, user: dict | None = Depends(get_cu
     #  W659 - a request for a religious ruling is refused at this door as it is at the engines', before anything runs
     from agentic_core.religious_domain.composed_text import refuse_faith_ruling
     refuse_faith_ruling(f"{req.task} {req.context}", "delegation")
+    #  G107 review (FU-3122) - THE AI CEO CANNOT INSTRUCT IVVA: a caller-named agent is no longer run under the CEO's
+    #  delegation when it names an IVVA seat (its id or its title), before anything runs
+    refuse_ivva_under_ceo(req.agent_ids, "delegation")
     #  W1744 (M18; FU-1906 part b) - AN ASK FOR A RESERVED DOCUMENT IS ANSWERED WITH WHERE HELP IS, before anything runs: no run is kept
     from agentic_core.legal import specialist as _sp1744
     _help1744 = _sp1744.reserved_help(("the task", req.task), ("the context", req.context))
@@ -688,6 +704,8 @@ async def cascade_orchestration(req: CascadeRequest,
     #  carried a jurisprudence role and nothing between the request and the tiers asked what was being asked.
     from agentic_core.religious_domain.composed_text import refuse_faith_ruling as _refuse_ruling659
     _refuse_ruling659(req.mission, "mission")
+    #  G107 review (FU-3122) - no IVVA seat runs as an officer or a centre under the AI CEO's cascade
+    refuse_ivva_under_ceo(list(req.csuite_roles or []) + list(req.coe_specialisms or []), "cascade")
     #  W1744 (M18; FU-1906 part b) - AN ASK FOR A RESERVED DOCUMENT IS ANSWERED WITH WHERE HELP IS, before anything runs: a route's
     #  call only (an in-code cascade passes no user, W829, and carries an entity's own mission)
     if user is None or isinstance(user, dict):
@@ -910,6 +928,9 @@ async def cascade_orchestration(req: CascadeRequest,
         f"You are the AI CEO of a VSB, accountable to the Board. The Board has resolved:\n\n"
         f"{board_resolution[:600]}\n\n"
         f"Mission: {req.mission}\nDomain: {req.domain}\nRealm: {req.realm}\n{_plan_ctx}\n"   # W631 (FU-555)
+        #  G107 (P18.1; FU-3120) - the chain the directive delegates through, the CBDO and the centres among it: one
+        #  source, agentic_core/facts.py PLAN_STRATEGY, which every opening plan carries too
+        f"The organisation you direct: {_facts107.PLAN_STRATEGY}\n"
         "Issue a CEO Mission Directive that honours the Board's guardrails:\n"
         "## Mission Statement (what we are achieving and why)\n"
         "## Strategic Priorities (top 3)\n"
@@ -1695,3 +1716,530 @@ async def cascade_orchestration(req: CascadeRequest,
         "duration_ms": duration_ms,
         "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
+
+
+#  ══ G107 (P18.1; FU-3116..FU-3122) - THE ONE CATALOGUE OF THE ORGANISATION ═══════════════════════════════════════════
+#  Every function the coverage matrix lists has an owner here, and every seat has its record beside its entry. The
+#  entries are the registries that already exist - the Board (agentic_core/api/board.py _BOARD, read, never copied), the
+#  AI CEO and the C-suite (_AGENTS above, each remit read from agentic_core/facts.py C_SUITE_REMITS where it is fixed),
+#  the Centres of Excellence (facts.COE_UNITS, with the records below), the BTO's units (agentic_core/catalog/bto.py
+#  BTO_UNITS) - and the IVVA agency's eleven seats, held at arm's length (the Owner's decision 6 of 24 Dec: it reports to
+#  the Owner and the Board; the AI CEO cannot instruct it, so no IVVA seat is in _AGENTS and none descends from the CEO,
+#  a CoE or the BTO). No second registry: the platform's own roster (agentic_core/api/people.py platform_roster_seats),
+#  the capability census's role rows and docs/ORGANISATION_COVERAGE.json (scripts/organisation_coverage.py) read this.
+#  WHAT RUNS IS MEASURED, never asserted (executes_now): a seat runs when the code engages it by its key on a path in the
+#  census, it advises on request when a person may name it, and otherwise it is "charter only". Every seat is an AI
+#  seat a person may fill (decision 11); a fill holds what agentic_core/api/people.py allows and nothing else about the
+#  person (decision 8: the one engagement word of G132 is not built here, so `engagement` is null). No seat decides.
+
+#  the acts no AI seat performs, on every record (an AI role drafts, checks, observes, counts and proposes)
+HUMAN_RESERVED = ("sign", "pay", "contact anyone outside", "file", "appoint or dismiss a person", "approve a change",
+                  "release a held feature", "make a religious or safeguarding decision")
+AI_MAY = ("draft", "check", "observe", "count", "propose")
+IVVA_MAY = ("find", "register", "hold", "prepare")             # it narrows only (P13 standing rule (b))
+FILL = "an AI seat a person may fill"
+CHIEF_FILL = "the Owner's standing charter: the platform plays it on the Owner's recorded instructions; no twin is trained"
+ENGAGEMENT_NOT_BUILT = ("no engagement word: G132 builds the fixed list (the Owner's decision 8 of 24 Dec); a fill holds "
+                        "nothing else about the person")
+NO_DUTY_YET = "no standing duty runs yet: G110 gives each active role its duties"
+#  words a remit never carries: no seat names staff, hiring or a person
+REMIT_REFUSED = ("staff", "hire", "hires", "hiring", "hired", "recruit", "recruits", "recruiting", "employee", "employees",
+                 "headcount", "person", "persons", "personnel")
+STATES = {"A": "active: its standing duties run", "L": "latent: defined, running nothing, until its activation",
+          "P": "pooled: the platform's shared role serves it on the entity's request"}
+CATALOGUE_SCOPE = "workstation"                                # the platform's own scope (the business plan's word)
+
+#  seat_id -> its record. Board seats read their title and mandate from board._BOARD; C-suite seats their title from
+#  _AGENTS and their remit from facts.C_SUITE_REMITS (or the agent's expertise where no fixed remit is stated).
+#  plays: census ids (docs/CAPABILITY_CENSUS.json) the seat's work uses; a claimed id absent from the census is refused.
+_B = {"inputs": ["the Chief's mandate", "Change Control's records", "the business plan"],
+      "outputs": ["resolutions", "ratifications on the Owner's direction"]}
+_X = {"inputs": ["the Board's resolution", "the AI CEO's directive"], "outputs": ["drafts, checks and proposals"]}
+_C = {"inputs": ["its sponsor officer's priorities", "the entity's records"],
+      "outputs": ["work products delivered through the BTO"]}
+_V = {"inputs": ["the organisation's outputs, read-only", "the plan's requirements (never completion claims)"],
+      "outputs": ["findings filed as follow-up rows", "readiness reports", "prepared packs"]}
+_ROLE_RECORDS: dict[str, dict] = {
+    #  the Board
+    "chief": {**_B, "tier": "board", "parent": "owner", "reporting_line": "owner", "state": "A",
+              "plays": ["route:POST /api/v1/board/chief/instruct", "route:GET /api/v1/board/charter"],
+              "duties": [{"duty": "the founding mandate of each cascade", "cadence": "each cascade a person starts",
+                          "output": "level_0_chief_of_board", "acceptance": "the mandate names the Board's guardrails"}]},
+    "dir_strategy": {**_B, "tier": "board", "parent": "chief", "reporting_line": "board", "state": "A",
+                     "plays": ["route:GET /api/v1/business-plan"], "segregated_from": ["dir_governance"]},
+    "dir_technology": {**_B, "tier": "board", "parent": "chief", "reporting_line": "board", "state": "A",
+                       "plays": ["route:GET /api/v1/board/status"]},
+    "dir_governance": {**_B, "tier": "board", "parent": "chief", "reporting_line": "board", "state": "A",
+                       "plays": ["route:GET /api/v1/board/ratifications", "resource:change_control", "resource:gaas_v5"],
+                       "segregated_from": ["dir_strategy"],
+                       "duties": [{"duty": "ratify or refuse a HIGH change on the Owner's direction",
+                                   "cadence": "each change waiting for the Board",
+                                   "output": "the change's board_ratification record",
+                                   "acceptance": "Change Control's record carries the decision and who recorded it"}]},
+    "dir_biomimetic": {**_B, "tier": "board", "parent": "chief", "reporting_line": "board", "state": "A",
+                       "plays": ["resource:immune", "resource:nervous_system"]},
+    "dir_operations": {**_B, "tier": "board", "parent": "chief", "reporting_line": "board", "state": "A",
+                       "plays": ["resource:build_to_order"]},
+    "dir_finance": {**_B, "tier": "board", "parent": "chief", "reporting_line": "board", "state": "A",
+                    "plays": ["resource:capital_fund"], "segregated_from": ["cascade_cfo"]},
+    "dir_evolution": {**_B, "tier": "board", "parent": "chief", "reporting_line": "board", "state": "A",
+                      "plays": ["resource:sovereign_evolution"]},
+    #  the AI CEO
+    "cascade_ceo": {"tier": "ceo", "parent": "board", "reporting_line": "board", "state": "A",
+                    "inputs": ["the Board's resolution", "the business plan"],
+                    "outputs": ["the CEO directive", "C-suite assignments"],
+                    "plays": ["resource:vsb_org_swarm", "route:POST /api/v1/swarm/cascade"],
+                    "duties": [{"duty": "the mission directive of each cascade", "cadence": "each cascade a person starts",
+                                "output": "level_1_ceo_directive",
+                                "acceptance": "it assigns each priority to a C-suite seat"}]},
+    #  the C-suite
+    "cascade_cfo": {**_X, "tier": "csuite", "state": "A", "plays": ["route:GET /api/v1/fund/status", "resource:capital_fund"],
+                    "segregated_from": ["cascade_crao", "dir_finance"]},
+    "cascade_cto": {**_X, "tier": "csuite", "state": "A", "plays": ["resource:sandbox"], "segregated_from": ["cascade_cqo"]},
+    "cascade_cmo": {**_X, "tier": "csuite", "state": "A", "plays": ["resource:omnimedia"]},
+    "cascade_coo": {**_X, "tier": "csuite", "state": "A", "plays": ["route:GET /api/v1/ops/alerts"],
+                    "segregated_from": ["cascade_crao"]},
+    "cascade_clo": {**_X, "tier": "csuite", "state": "A", "plays": ["route:GET /api/v1/law/boundaries"],
+                    "segregated_from": ["cascade_cbdo"]},
+    "cascade_cso": {**_X, "tier": "csuite", "state": "A", "plays": ["resource:spi"]},
+    "cascade_cpo": {**_X, "tier": "csuite", "state": "A", "plays": ["resource:products_catalogue"]},
+    "cascade_cio": {**_X, "tier": "csuite", "state": "P", "plays": ["route:GET /api/v1/interop/centre"],
+                    "segregated_from": ["cascade_ciso"]},
+    "cascade_forecasting": {**_X, "tier": "csuite", "state": "A", "plays": []},
+    "cascade_policy": {**_X, "tier": "csuite", "state": "L", "activation": "a policy question an entity's owner raises",
+                       "plays": ["route:GET /api/v1/compliance/frameworks"]},
+    "cascade_science": {**_X, "tier": "csuite", "state": "L", "activation": "an entity of the science domain",
+                        "plays": ["resource:science_enquiry"]},
+    "cascade_care": {**_X, "tier": "csuite", "state": "L", "activation": "an entity of the care domain",
+                     "plays": ["resource:form_care_plan"]},
+    "cascade_education": {**_X, "tier": "csuite", "state": "L", "activation": "an entity of the education domain",
+                          "plays": ["resource:form_edu_curriculum"]},
+    "cascade_law": {**_X, "tier": "csuite", "state": "L", "activation": "an entity of the law domain",
+                    "plays": ["resource:form_law_research"]},
+    "cascade_religion": {**_X, "tier": "csuite", "state": "L", "activation": "an entity of a faith community",
+                         "plays": ["route:GET /api/v1/religion/schools"]},
+    "cascade_cbdo": {**_X, "tier": "csuite", "state": "A", "plays": ["resource:bdp"], "segregated_from": ["cascade_clo"]},
+    "cascade_cro": {**_X, "tier": "csuite", "state": "L",
+                    "activation": "sign-in on and the first real customer (the Owner's)",
+                    "plays": ["route:GET /api/v1/economy/price"]},
+    "cascade_cco": {**_X, "tier": "csuite", "state": "A", "plays": ["route:GET /api/v1/support/tickets"]},
+    "cascade_ciso": {**_X, "tier": "csuite", "state": "L", "activation": "sign-in on for outside users",
+                     "plays": ["route:GET /api/v1/auth/status"], "segregated_from": ["cascade_cio"]},
+    "cascade_cdao": {**_X, "tier": "csuite", "state": "L", "activation": "the entity's first data records",
+                     "plays": ["resource:science_statistics"]},
+    "cascade_caio": {**_X, "tier": "csuite", "state": "A", "plays": ["resource:native_orchestrator"]},
+    "cascade_crao": {**_X, "tier": "csuite", "state": "P", "plays": ["resource:compliance"],
+                     "segregated_from": ["cascade_cfo", "cascade_coo"]},
+    "cascade_chro": {**_X, "tier": "csuite", "state": "L", "activation": "a person fills one of the entity's seats",
+                     "plays": ["route:GET /api/v1/people/{vsb_id}/seats"]},
+    "cascade_cqo": {**_X, "tier": "csuite", "state": "A", "plays": ["route:GET /api/v1/mgmt/standards"],
+                    "segregated_from": ["cascade_cto"]},
+}
+for _k, _r in _ROLE_RECORDS.items():
+    if _r["tier"] == "csuite":
+        _r.setdefault("parent", "cascade_ceo")
+        _r.setdefault("reporting_line", "executive")
+
+#  each centre: (seat id, name in facts.COE_UNITS, sponsor officer seat, state, activation, plays). Units: (seat id,
+#  name, parent centre seat, state, activation, plays). A centre delivers through the BTO (delivers_through).
+_COE_RECORDS: tuple = (
+    ("coe_business_development", "Business Development", "cascade_cbdo", "A", None, ["resource:bdp"]),
+    ("coe_revenue", "Revenue", "cascade_cro", "L", "sign-in on and the first real customer", ["route:GET /api/v1/economy/price"]),
+    ("coe_marketing", "Marketing", "cascade_cmo", "A", None, ["resource:omnimedia"]),
+    ("coe_customer", "Customer", "cascade_cco", "A", None, ["route:GET /api/v1/vsb/{vsb_id}/customers"]),
+    ("coe_product", "Product", "cascade_cpo", "A", None, ["resource:products_catalogue"]),
+    ("coe_design", "Design", "cascade_cpo", "A", None, ["route:GET /api/v1/appearance/hold"]),
+    ("coe_engineering", "Engineering", "cascade_cto", "A", None, ["resource:sandbox"]),
+    ("coe_quality", "Quality", "cascade_cqo", "A", None, ["route:GET /api/v1/mgmt/standards"]),
+    ("coe_operations", "Operations", "cascade_coo", "A", None, ["route:GET /api/v1/ops/alerts"]),
+    ("coe_security", "Security", "cascade_ciso", "L", "sign-in on for outside users", ["route:GET /api/v1/auth/status"]),
+    ("coe_data", "Data", "cascade_cdao", "L", "the entity's first data records", ["resource:science_statistics"]),
+    ("coe_native_ai", "Native AI", "cascade_caio", "A", None, ["resource:native_orchestrator"]),
+    ("coe_science", "Science", "cascade_science", "L", "an entity of the science domain", ["resource:science_enquiry"]),
+    ("coe_integration", "Integration", "cascade_cio", "P", None, ["route:GET /api/v1/interop/a2a/card"]),
+    ("coe_finance", "Finance", "cascade_cfo", "A", None, ["resource:capital_fund"]),
+    ("coe_legal", "Legal", "cascade_clo", "A", None, ["route:GET /api/v1/law/boundaries"]),
+    ("coe_compliance", "Compliance", "cascade_clo", "A", None, ["resource:compliance"]),
+    ("coe_people_operations", "People Operations", "cascade_chro", "L", "a person fills one of the entity's seats",
+     ["route:GET /api/v1/people/{vsb_id}/seats"]),
+    ("coe_knowledge", "Knowledge", "cascade_cio", "A", None, ["route:GET /api/v1/org/{vsb_id}/knowledge"]),
+)
+_COE_UNIT_RECORDS: tuple = (
+    ("coe_bd_market_intelligence", "Market Intelligence unit", "coe_business_development", "A", None, ["resource:bdp"]),
+    ("coe_bd_opportunity", "Opportunity unit", "coe_business_development", "A", None, ["resource:bdp"]),
+    ("coe_bd_venture", "Venture unit", "coe_business_development", "A", None, ["resource:genesis"]),
+    ("coe_bd_partnerships", "Partnerships unit (records only)", "coe_business_development", "L",
+     "the entity's owner records a possible partner", ["route:GET /api/partnerships/registry"]),
+    ("coe_bd_ecosystem", "Ecosystem unit", "coe_business_development", "L", "an outside agent asks for the agent card",
+     ["route:GET /api/v1/interop/a2a/card"]),
+    ("coe_bd_proposals", "Proposals unit (drafts)", "coe_business_development", "L", "the first qualified opportunity", []),
+    ("coe_bd_gtm", "Go-to-Market unit", "coe_business_development", "A", None, ["resource:bdp"]),
+    ("coe_customer_community", "Community unit", "coe_customer", "L", "the entity opens a community",
+     ["route:GET /api/v1/qep/moderation/queue"]),
+    ("coe_finance_tax", "Tax unit (the Owner's pack)", "coe_finance", "P", None, ["route:GET /api/v1/sole-trader/checklist"]),
+    ("coe_legal_privacy", "Privacy unit", "coe_legal", "A", None, ["route:GET /api/v1/compliance/privacy-exposure"]),
+    ("coe_compliance_ethics", "Ethics unit", "coe_compliance", "A", None, ["route:POST /api/v1/compliance/check"]),
+    ("coe_people_pathways", "Pathways unit", "coe_people_operations", "L", "a person fills one of the entity's seats",
+     ["route:GET /api/v1/org/{vsb_id}/pathways"]),
+)
+
+#  THE IVVA AGENCY, AT ARM'S LENGTH (wave 4b section 2; FU-3122): its line runs to the Owner and the Board, sponsored by
+#  the Director of Governance & Compliance. (seat id, title, what it does, the P13 items and check kinds it plays)
+IVVA_AGENCY = "ivva"
+IVVA_REPORTING_LINE = "independent_assurance"
+IVVA_SPONSOR = "dir_governance"
+_IVVA_SEATS: tuple = (
+    ("ivva_chief_verification_officer", "Chief Verification Officer",
+     "plans the agency's runs and owns its readiness reports", ["P13.5", "P13.8"]),
+    ("ivva_slice_assessor", "Slice Assessor (pooled, one per slice at run time)",
+     "assesses one audit slice against the plan's requirements; vision, security, architecture and AI-reasoning "
+     "fidelity are slices", ["P13.2", "P13.3"]),
+    ("ivva_adversarial_refuter", "Adversarial Refuter", "tries to refute each assessed pass", ["P13.3"]),
+    ("ivva_reproducer", "Reproducer", "re-runs a recorded check on its pinned commit and compares", ["P13.10"]),
+    ("ivva_calibration_steward", "Calibration and Holdout Steward",
+     "runs the calibration; never sees the seed, which is the Owner's alone", ["P13.1", "P13.11"]),
+    ("ivva_evidence_integrity", "Evidence Integrity",
+     "keeps the evidence index, its hashes, stale marks and the assurance graph; capacity is one of its checks",
+     ["P13.12"]),
+    ("ivva_release_readiness", "Release Readiness", "prepares per-hold readiness, packs and the manifest draft",
+     ["P13.8"]),
+    ("ivva_outside_review_preparer", "Outside Review Preparer",
+     "prepares questions, packs and the request states for an outside review; sends nothing", ["P13.18"]),
+    ("ivva_regulatory_analyst", "Regulatory Applicability Analyst",
+     "keeps the regulatory matrix census; never answers a row", ["P13.13"]),
+    ("ivva_supply_chain_verifier", "Supply Chain Verifier", "verifies the locks, licences and SBOM as checks",
+     ["P13.14"]),
+    ("ivva_domain_verification", "Domain Verification",
+     "prepares the professional's or scholar's pack for law, care, children and religion; never judges", ["P13.16"]),
+)
+#  pairs inside the agency whose duties stay apart (decision 11: one AI may hold several seats, except these)
+_IVVA_APART = {"ivva_adversarial_refuter": ["ivva_slice_assessor"], "ivva_reproducer": ["ivva_slice_assessor"],
+               "ivva_calibration_steward": ["ivva_slice_assessor", "ivva_adversarial_refuter"]}
+
+
+def names_ivva_seat(name) -> bool:
+    """G107 review (FU-3122): whether a caller-named agent or centre names the IVVA agency or one of its seats (its id,
+    or its title before any bracket, case and spacing ignored)."""
+    n = " ".join(str(name or "").replace("_", " ").split()).lower()
+    if not n:
+        return False
+    names = {IVVA_AGENCY}
+    for sid, title, _d, _i in _IVVA_SEATS:
+        names.add(sid.replace("_", " "))
+        names.add(" ".join(title.split(" (")[0].split()).lower())
+    return n in names or n.startswith(IVVA_AGENCY + " ")
+
+
+def refuse_ivva_under_ceo(names, where: str) -> None:
+    """The AI CEO cannot instruct IVVA (the Owner's decision 6 of 24 Dec): a delegation or a cascade that names an IVVA
+    seat is refused with 403 before anything runs."""
+    hit = next((str(x) for x in (names or []) if names_ivva_seat(x)), None)
+    if hit:
+        raise HTTPException(status_code=403, detail=(
+            f"'{hit[:60]}' names a seat of the IVVA agency, which reports to the Owner and the Board at arm's length: the "
+            f"AI CEO's {where} cannot instruct it. Nothing ran."))
+
+
+#  G107 review: WHAT A NEW ENTITY'S SWARM TEMPLATE CARRIES. The catalogue names 19 centres (facts.COE_UNITS); an entity
+#  is born with only the centres its template already gave it before G107 (Research is the Science centre and
+#  Commercial the Revenue centre), and every other centre of the catalogue LATENT: present, running nothing, until a
+#  person activates it (G109 designs each entity's organisation; pooled, latent and active roles). The repository
+#  cascade's re-run reads only the active list.
+ENTITY_TEMPLATE_COE: tuple = ("Science", "Design", "Engineering", "Revenue", "Compliance")
+ENTITY_LATENT_BASIS = ("latent: in the catalogue, running nothing for this entity until a person activates it (G109 "
+                       "designs each entity's organisation)")
+
+
+def entity_coe_template(units=None) -> dict:
+    """The CoE part of a new entity's swarm template, from the catalogue's centres (facts.COE_UNITS, which the caller
+    passes): the active centres and the catalogue's other centres, latent."""
+    from agentic_core import facts as _f
+    units = tuple(_f.COE_UNITS if units is None else units)
+    active = [c for c in ENTITY_TEMPLATE_COE if c in units]
+    return {"CoE": active, "CoE_latent": [c for c in units if c not in active],
+            "CoE_latent_basis": ENTITY_LATENT_BASIS}
+
+#  THE FUNCTIONS (the coverage matrix's rows): (n, function, group, owner seats, code in the tree, default, activation,
+#  ruling). The owner seats are the catalogue's; `code` names the tree's files, each measured for existence and for the
+#  census rows it owns. An EXCL row names no owner and carries its ruling; an H row is reserved to a person.
+_L, _G, _P, _M, _O, _D = ("Leadership and governance", "Growth", "Product and technology",
+                          "Money, law and compliance", "People and support functions", "Domain and reserved roles")
+FUNCTIONS: tuple = (
+    (1, "Board governance and oversight", _L, ["chief", "dir_strategy", "dir_governance"], ["agentic_core/api/board.py"], "A", None, None),
+    (2, "Executive leadership", _L, ["cascade_ceo"], ["agentic_core/api/swarm.py", "agentic_core/org/observations.py"], "A", None, None),
+    (3, "Corporate strategy and planning", _L, ["dir_strategy", "cascade_cso"], ["agentic_core/api/business_plan.py"], "A", None, None),
+    (4, "Programme and project management (PMO)", _L, ["bto_programme_office"], ["agentic_core/api/business_plan.py", "agentic_core/api/transformation_orchestration.py"], "A", None, None),
+    (5, "Transformation and change management", _L, ["bto", "dir_governance"], ["agentic_core/api/transformation.py", "agentic_core/api/change_control.py"], "A", None, None),
+    (6, "Risk and internal audit", _L, ["cascade_crao", "dir_governance"], ["agentic_core/assurance", "scripts/assurance_graph.py"], "P", None, None),
+    (7, "Evolution and continual improvement", _L, ["dir_evolution"], ["agentic_core/api/sovereign_evolution.py"], "A", None, None),
+    (8, "Biomimetic systems", _L, ["dir_biomimetic"], ["agentic_core/organism"], "A", None, None),
+    (9, "Business development", _G, ["cascade_cbdo", "coe_business_development"], ["agentic_core/api/intelligence.py"], "A", None, None),
+    (10, "Market intelligence", _G, ["coe_bd_market_intelligence"], ["agentic_core/api/intelligence.py", "agentic_core/science"], "A", None, None),
+    (11, "Opportunity and customer discovery", _G, ["coe_bd_opportunity"], ["agentic_core/api/intelligence.py"], "A", None, None),
+    (12, "Business model and new ventures", _G, ["coe_bd_venture"], ["agentic_core/api/intelligence.py", "agentic_core/api/genesis.py"], "A", None, None),
+    (13, "Partnerships and alliances", _G, ["coe_bd_partnerships"], ["agentic_core/api/partnerships.py"], "L", "the owner records a possible partner", None),
+    (14, "Channels and ecosystem / developer relations", _G, ["coe_bd_ecosystem"], ["agentic_core/interop", "agentic_core/mcp", "agentic_core/api/agent_card.py"], "L", "an outside agent asks for the agent card", None),
+    (15, "Proposals, bids and tenders", _G, ["coe_bd_proposals"], [], "L", "the first qualified opportunity", None),
+    (16, "Sales and revenue (pipeline, forecasting of the work, never of money)", _G, ["cascade_cro", "coe_revenue"], ["agentic_core/api/pricing.py", "agentic_core/economy/price_catalogue.py"], "L", "sign-in on and the first real customer (the Owner's)", None),
+    (17, "Go-to-market and launch", _G, ["cascade_cmo", "coe_bd_gtm"], ["agentic_core/api/intelligence.py"], "A", None, None),
+    (18, "Marketing, brand and content", _G, ["cascade_cmo", "coe_marketing"], ["agentic_core/omnimedia", "agentic_core/api/deliverables.py"], "A", None, None),
+    (19, "Customer success and support", _G, ["cascade_cco", "coe_customer"], ["agentic_core/customers", "agentic_core/api/support.py"], "A", None, None),
+    (20, "Community and moderation", _G, ["coe_customer_community"], ["agentic_core/api/qep_moderation.py", "agentic_core/api/qep_community.py"], "L", "the entity opens a community", None),
+    (21, "Pricing and packaging", _G, ["cascade_cfo", "cascade_cro"], ["agentic_core/economy/price_catalogue.py", "agentic_core/api/pricing.py"], "A", None, None),
+    (22, "Product management", _P, ["cascade_cpo", "coe_product"], ["agentic_core/api/products.py", "agentic_core/catalog/api.py"], "A", None, None),
+    (23, "Design, UX and accessibility", _P, ["coe_design"], ["agentic_core/design_tokens.py", "docs/APPEARANCE_CENSUS.json"], "A", None, None),
+    (24, "Engineering", _P, ["cascade_cto", "coe_engineering"], ["agentic_core/sandbox"], "A", None, None),
+    (25, "Architecture", _P, ["dir_technology", "cascade_cto"], ["docs/CAPABILITY_CENSUS.json"], "A", None, None),
+    (26, "Quality and testing (QMS)", _P, ["cascade_cqo", "coe_quality"], ["agentic_core/vbs/quality.py", "agentic_core/api/management_systems.py"], "A", None, None),
+    (27, "Operations, SRE and DevOps", _P, ["cascade_coo", "coe_operations"], ["agentic_core/api/ops.py"], "A", None, None),
+    (28, "Security", _P, ["cascade_ciso", "coe_security"], ["docs/THREAT_MODEL.json", "docs/ATTACK_CENSUS.json", "agentic_core/auth"], "L", "sign-in on for outside users", None),
+    (29, "Information systems and internal tools", _P, ["cascade_cio"], ["agentic_core/integrations", "agentic_core/mcp"], "P", None, None),
+    (30, "Data and analytics", _P, ["cascade_cdao", "coe_data"], ["agentic_core/statistics", "agentic_core/science"], "L", "the entity's first data records", None),
+    (31, "AI platform and models", _P, ["cascade_caio", "coe_native_ai"], ["agentic_core/ai/native", "agentic_core/capability_lifecycle.py"], "A", None, None),
+    (32, "Research and science", _P, ["cascade_science", "coe_science"], ["agentic_core/science", "agentic_core/api/science.py"], "L", "an entity of the science domain", None),
+    (33, "Interoperability and integration", _P, ["coe_integration"], ["agentic_core/interop", "agentic_core/mcp"], "P", None, None),
+    (34, "Finance, FP&A and the books (virtual)", _M, ["cascade_cfo", "coe_finance"], ["agentic_core/economy", "agentic_core/api/capital_fund.py", "agentic_core/api/economy.py"], "A", None, None),
+    (35, "Accounting and tax (the Owner's pack)", _M, ["coe_finance_tax"], ["agentic_core/api/sole_trader.py"], "P", None, None),
+    (36, "Treasury and capital", _M, ["dir_finance"], ["agentic_core/api/capital_fund.py"], "A", None, None),
+    (37, "Investor relations", _M, [], [], None, None, "EXCL: the Owner's ruling of 22 Nov (docs/business/COST_MODEL.md)"),
+    (38, "Corporate development, M&A and group structure", _M, [], [], None, None, "EXCL: R4, legal acts (lineage and mitosis are records only)"),
+    (39, "Legal", _M, ["cascade_clo", "coe_legal"], ["agentic_core/legal", "agentic_core/api/law.py"], "A", None, None),
+    (40, "Compliance and regulatory", _M, ["dir_governance", "coe_compliance"], ["agentic_core/compliance", "agentic_core/gaas"], "A", None, None),
+    (41, "Privacy and data protection", _M, ["coe_legal_privacy"], ["agentic_core/privacy_facts.py", "agentic_core/retention.py"], "A", None, None),
+    (42, "Ethics and responsible AI", _M, ["coe_compliance_ethics"], ["agentic_core/compliance/ethical_engine.py"], "A", None, None),
+    (43, "Public policy and public affairs", _M, ["cascade_policy"], ["agentic_core/api/swarm.py"], "L", "a policy question an entity's owner raises", None),
+    (44, "People operations (seats a person may fill; onboarding; membership)", _O, ["cascade_chro", "coe_people_operations"], ["agentic_core/api/people.py", "agentic_core/org/membership.py"], "L", "a person fills one of the entity's seats", None),
+    (45, "Learning and development", _O, ["coe_people_pathways", "cascade_education"], ["agentic_core/org/pathways.py", "agentic_core/org/mentoring.py"], "L", "a person fills one of the entity's seats", None),
+    (46, "Internal communications", _O, ["coe_people_operations"], ["agentic_core/org/comms.py", "agentic_core/notifications.py"], "A", None, None),
+    (47, "Knowledge management", _O, ["coe_knowledge"], ["agentic_core/org/knowledge.py"], "A", None, None),
+    (48, "Procurement, vendors and libraries", _O, ["bto_procurement"], ["agentic_core/capability_lifecycle.py"], "P", None, None),
+    (49, "Facilities (digital)", _O, ["bto_facilities"], ["docs/FORGE_FACILITIES.json", "agentic_core/api/forge.py"], "A", None, None),
+    (50, "Facilities (physical premises and assets)", _O, ["bto_facilities"], [], "L", "after the audit (a later line)", None),
+    (51, "Build-to-Order and production", _O, ["bto_build_to_order"], ["agentic_core/catalog/bto.py"], "A", None, None),
+    (52, "Safeguarding", _D, [], ["agentic_core/api/child_mode.py", "agentic_core/auth/child_accounts.py"], None, None, "H: the Owner, the named lead; no AI seat decides"),
+    (53, "Religious scholarship", _D, ["cascade_religion"], ["agentic_core/api/scholar_review.py"], "L", "an entity of a faith community", "H: a scholar; the advisor gives no religious ruling"),
+    (54, "Care, education and law domain leads", _D, ["cascade_care", "cascade_education", "cascade_law"], ["agentic_core/api/care.py", "agentic_core/api/education.py", "agentic_core/api/law.py"], "L", "an entity of that domain", None),
+    (55, "Independent verification and validation", _L, ["ivva"], ["docs/IVVA_ACCEPTANCE.json", "scripts/assurance_graph.py", "scripts/audit_reproduce.py"], "L", "a person starts an IVVA run (G119)", None),
+)
+
+
+def _census_ids() -> set:
+    """The capability census's ids, read from the tracked register (a file that cannot be read gives none)."""
+    import json as _j
+    from pathlib import Path as _P
+    try:
+        d = _j.loads((_P(__file__).resolve().parents[2] / "docs" / "CAPABILITY_CENSUS.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return set()
+    return {c.get("id") for c in d.get("capabilities") or [] if isinstance(c, dict)}
+
+
+def _remit_of(key: str) -> str:
+    from agentic_core import facts as _f
+    return _f.C_SUITE_REMITS.get(key) or str(_AGENTS[key].get("expertise") or "")
+
+
+def executes_now(seat: dict) -> dict:
+    """WHAT RUNS FOR A SEAT, measured from the code that engages it by its key (never from its record's claim):
+    the Board's seats and the AI CEO in every cascade's apex tiers; the C-suite seats of the cascade's default set in
+    every cascade that names no roles; any other _AGENTS seat when a person names it (cascade or delegation); a BTO unit
+    whose module's route is in the census; everything else "charter only"."""
+    from agentic_core.api import board as _board
+    sid, tier = seat["seat_id"], seat["tier"]
+    if tier == "board" and any(d.get("id") == sid for d in _board._BOARD):
+        if sid == "chief":
+            return {"runs": True, "how": "runs", "path": "route:POST /api/v1/swarm/cascade",
+                    "basis": "the cascade's Chief tier"}
+        return {"runs": False, "how": "runs as the Board body", "path": "route:POST /api/v1/swarm/cascade",
+                "basis": ("the cascade's Board tier speaks as the Board; no code engages this director as a seat of "
+                          "its own, so no work of its own runs")}
+    key = seat.get("agent_key")
+    if tier == "ceo" and key in _AGENTS:
+        return {"runs": True, "how": "runs", "path": "route:POST /api/v1/swarm/cascade",
+                "basis": "the cascade's AI CEO tier"}
+    if tier == "csuite" and key in _AGENTS:
+        if key in _DEFAULT_CSUITE:
+            return {"runs": True, "how": "runs", "path": "route:POST /api/v1/swarm/cascade",
+                    "basis": "in the cascade's default set: it and the CoE it drives run in every cascade naming no roles"}
+        return {"runs": False, "how": "advises on request", "path": "route:POST /api/v1/swarm/delegate",
+                "basis": "engaged only when a person names it in a cascade or a delegation; no standing work runs"}
+    #  G107 review - a centre's tier runs with its officer: the cascade's "Centre of Excellence reporting to" an officer
+    #  (_run_officer) speaks for that officer's centres, in every cascade for the default set and when a person names
+    #  any other officer; no code engages a centre by its own key, so its own work is not claimed
+    if tier == "coe":
+        okey = next((a for a in _AGENTS if f"cascade_{a.lower()}" == seat.get("sponsor")), None)
+        if okey in _DEFAULT_CSUITE:
+            return {"runs": False, "how": "runs as its officer's centre", "path": "route:POST /api/v1/swarm/cascade",
+                    "basis": (f"the cascade's CoE tier reporting to the {_AGENTS[okey]['role']} runs in every cascade "
+                              "naming no roles and speaks for that officer's centres; no code engages this centre by "
+                              "its own key, so no work of its own runs")}
+        if okey:
+            return {"runs": False, "how": "advises on request", "path": "route:POST /api/v1/swarm/cascade",
+                    "basis": (f"the CoE tier reporting to the {_AGENTS[okey]['role']} runs only when a person names "
+                              "that officer in a cascade; no code engages this centre by its own key")}
+    run = seat.get("runs_path")
+    if run and run in _census_ids():
+        return {"runs": True, "how": "runs", "path": run,
+                "basis": seat.get("runs_basis") or "its own module's route, in the census"}
+    return {"runs": False, "how": "charter only", "path": None,
+            "basis": "no code engages this seat by its key: it is a charter, defined and running nothing"}
+
+
+def catalogue() -> list:
+    """Every seat of Workstation's organisation, each with its record: the one catalogue (G107, P18.1 clause 2)."""
+    from agentic_core.api import board as _board
+    from agentic_core.catalog import bto as _bto
+    from agentic_core import facts as _f
+    out: list = []
+
+    def seat(sid: str, title: str, remit: str, rec: dict, **extra) -> None:
+        state = rec.get("state")
+        out.append({
+            "seat_id": sid, "tier": rec["tier"], "title": title, "remit": remit,
+            "parent": rec.get("parent"), "reporting_line": rec.get("reporting_line"),
+            "sponsor": rec.get("sponsor"), "delivers_through": rec.get("delivers_through"),
+            "inputs": list(rec.get("inputs") or []), "outputs": list(rec.get("outputs") or []),
+            "authority": {"may": list(rec.get("may") or AI_MAY), "never": list(HUMAN_RESERVED),
+                          "decides": False},
+            "segregated_from": list(rec.get("segregated_from") or []),
+            "plays": list(rec.get("plays") or []),
+            "duties": list(rec.get("duties") or []), "duties_basis": None if rec.get("duties") else NO_DUTY_YET,
+            "default_state": state, "default_state_means": STATES.get(state),
+            "activation": rec.get("activation"),
+            "fill": rec.get("fill") or FILL, "engagement": None, "engagement_basis": ENGAGEMENT_NOT_BUILT,
+            **extra})
+
+    for d in _board._BOARD:
+        rec = _ROLE_RECORDS.get(d["id"])
+        if rec:
+            seat(d["id"], str(d["title"]).split(" (")[0].split(" — ")[0].strip(), str(d["mandate"]), rec,
+                 **({"fill": CHIEF_FILL} if d["id"] == "chief" else {}))
+    for key, a in _AGENTS.items():
+        sid = f"cascade_{key.lower()}"
+        rec = _ROLE_RECORDS.get(sid)
+        if rec:
+            seat(sid, str(a["role"]), (f"AI CEO: {a['expertise']}" if key == "CEO" else _remit_of(key)), rec,
+                 agent_key=key)
+    names = set(_f.COE_UNITS)
+    for sid, name, sponsor, state, act, plays in _COE_RECORDS:
+        if name in names:
+            seat(sid, f"{name} Centre of Excellence", f"The {name} centre's work products, for its sponsor officer",
+                 {**_C, "tier": "coe", "parent": sponsor, "sponsor": sponsor, "reporting_line": "executive",
+                  "delivers_through": "bto", "state": state, "activation": act, "plays": plays})
+    for sid, name, parent, state, act, plays in _COE_UNIT_RECORDS:
+        seat(sid, name, f"The {name.split(' (')[0]} of its centre", {**_C, "tier": "coe_unit", "parent": parent,
+             "reporting_line": "executive", "delivers_through": "bto", "state": state, "activation": act,
+             "plays": plays})
+    for u in _bto.BTO_UNITS:
+        seat(u["seat_id"], u["title"], u["remit"], {**u, "tier": "bto" if u["seat_id"] == "bto" else "bto_unit"},
+             runs_path=u.get("runs_path"), runs_basis=u.get("runs_basis"))
+    seat(IVVA_AGENCY, "IVVA, the independent verification, validation and assurance agency",
+         "Finds, registers, holds and prepares; never approves, releases, signs off or decides",
+         {**_V, "tier": "ivva", "parent": "owner_and_board", "reporting_line": IVVA_REPORTING_LINE,
+          "sponsor": IVVA_SPONSOR, "state": "L", "activation": "a person starts an IVVA run (G119)", "may": IVVA_MAY,
+          "plays": ["route:GET /api/v1/evidence/graph"]})
+    for sid, title, does, items in _IVVA_SEATS:
+        seat(sid, title, does[0].upper() + does[1:],
+             {**_V, "tier": "ivva_seat", "parent": IVVA_AGENCY, "reporting_line": IVVA_REPORTING_LINE,
+              "sponsor": IVVA_SPONSOR, "state": "L", "activation": "a person starts an IVVA run (G119)",
+              "may": IVVA_MAY, "segregated_from": _IVVA_APART.get(sid, [])}, p13_items=list(items))
+    for s in out:
+        s["executes"] = executes_now(s)
+    return out
+
+
+def _ancestors(seat_id: str, by_id: dict) -> list:
+    seen: list = []
+    cur = (by_id.get(seat_id) or {}).get("parent")
+    while cur in by_id and cur not in seen:
+        seen.append(cur)
+        cur = by_id[cur].get("parent")
+    return seen + ([cur] if cur and cur not in seen else [])
+
+
+def check_catalogue(seats: list | None = None, census: set | None = None) -> list:
+    """The catalogue's findings (empty when whole): a record missing a field; a remit naming staff, hiring or a person;
+    a remit typed twice; a claimed resource absent from the census; a duty without its cadence, output or acceptance;
+    a parent that is no seat; an IVVA seat under the AI CEO, a CoE or the BTO, or in _AGENTS; a segregation pair that
+    is not mutual; a centre of facts.COE_UNITS with no record."""
+    import re as _re
+    from agentic_core import facts as _f
+    seats = catalogue() if seats is None else seats
+    census = _census_ids() if census is None else census
+    by_id = {s["seat_id"]: s for s in seats}
+    found: list = []
+    if len(by_id) != len(seats):
+        found.append("two seats share one id")
+    remits: dict = {}
+    for s in seats:
+        sid = s["seat_id"]
+        for k in ("title", "remit", "tier", "reporting_line", "fill", "default_state"):
+            if not s.get(k):
+                found.append(f"{sid}: its record has no {k}")
+        if s.get("default_state") == "L" and not s.get("activation"):
+            found.append(f"{sid}: latent with no activation condition")
+        words = set(_re.findall(r"[a-z]+", str(s.get("remit") or "").lower()))
+        bad = sorted(words & set(REMIT_REFUSED))
+        if bad:
+            found.append(f"{sid}: its remit names {bad[0]} (no seat names staff, hiring or a person)")
+        r = str(s.get("remit") or "").strip().lower()
+        if r in remits:
+            found.append(f"{sid}: its remit is a second copy of {remits[r]}'s")
+        remits.setdefault(r, sid)
+        for cid in s.get("plays") or []:
+            if cid not in census:
+                found.append(f"{sid}: claims {cid}, which the capability census does not hold")
+        for d in s.get("duties") or []:
+            if not all(isinstance(d, dict) and d.get(k) for k in ("cadence", "output", "acceptance")):
+                found.append(f"{sid}: a standing duty without its cadence, output and acceptance criterion")
+        p = s.get("parent")
+        if p not in by_id and p not in ("owner", "board", "owner_and_board"):
+            found.append(f"{sid}: its parent {p} is no seat of the catalogue")
+        if s["authority"].get("decides") or set(s["authority"].get("never") or []) != set(HUMAN_RESERVED):
+            found.append(f"{sid}: its authority does not reserve every human act")
+        for o in s.get("segregated_from") or []:
+            if o not in by_id:
+                found.append(f"{sid}: kept apart from {o}, which is no seat")
+            elif sid not in (by_id[o].get("segregated_from") or []) and not (
+                    s["tier"] == "ivva_seat" and by_id[o]["tier"] == "ivva_seat"):
+                found.append(f"{sid}: kept apart from {o}, but {o} is not kept apart from it")
+        if s["tier"] in ("ivva", "ivva_seat"):
+            line = _ancestors(sid, by_id)
+            for a in line:
+                t = (by_id.get(a) or {}).get("tier")
+                if a == "cascade_ceo" or t in ("ceo", "csuite", "coe", "coe_unit", "bto", "bto_unit"):
+                    found.append(f"{sid}: an IVVA seat whose line runs through {a} (the AI CEO cannot instruct IVVA)")
+                    break
+            if s.get("reporting_line") != IVVA_REPORTING_LINE:
+                found.append(f"{sid}: an IVVA seat whose reporting line is not {IVVA_REPORTING_LINE}")
+            if s.get("agent_key") or sid.replace("cascade_", "") in {k.lower() for k in _AGENTS}:
+                found.append(f"{sid}: an IVVA seat the AI CEO can delegate to")
+    for k in _AGENTS:
+        if k.lower().startswith("ivva") or "verification" in str(_AGENTS[k].get("role", "")).lower():
+            found.append(f"_AGENTS {k}: an IVVA seat the AI CEO can delegate to")
+    for name in _f.COE_UNITS:
+        if not any(s["tier"] == "coe" and s["title"].startswith(name + " Centre") for s in seats):
+            found.append(f"the centre {name} has no record")
+    return found
+
+
+def holders_apart(holders: dict, seats: list | None = None) -> list:
+    """Decision 11: one AI may hold several seats early, except where duties must stay apart. `holders` maps seat id
+    -> holder id; the findings name each holder that would hold two seats kept apart, or an IVVA seat with any seat
+    outside the agency."""
+    seats = catalogue() if seats is None else seats
+    by_id = {s["seat_id"]: s for s in seats}
+    groups: dict = {}
+    for sid, h in holders.items():
+        groups.setdefault(h, []).append(sid)
+    found: list = []
+    for h, sids in groups.items():
+        for a in sids:
+            for b in sids:
+                if a < b and (b in (by_id.get(a, {}).get("segregated_from") or [])
+                              or a in (by_id.get(b, {}).get("segregated_from") or [])):
+                    found.append(f"holder {h} would hold {a} and {b}, whose duties stay apart")
+        tiers = {(by_id.get(x) or {}).get("tier") in ("ivva", "ivva_seat") for x in sids}
+        if len(tiers) > 1:
+            found.append(f"holder {h} would hold an IVVA seat and a seat outside the agency")
+    return found

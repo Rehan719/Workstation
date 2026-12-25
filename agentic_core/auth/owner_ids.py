@@ -405,7 +405,10 @@ def may(user: Any, entity: Any) -> bool:
 
 def is_owner(user: Any, entity: Any) -> bool:
     """Whether this signed-in person is the entity's owner (an administrator only when they own it). With sign-in off,
-    the one person owns every entity."""
+    the one person owns every entity. G111: a service identity never owns one."""
+    from agentic_core.auth import entity_service as _es111
+    if _es111.looks_like(user):
+        return False
     if not _signed_in():
         return True
     b = bound(entity)
@@ -1146,7 +1149,8 @@ def request_logged() -> set:
 
 MACHINE_NAMES = ("biobus", "cca", "cca_ai", "cca_ai_model_marker", "system", "single-user-mode", "ops.approvals",
                  "mcp", "mcp_client", "loop", "model", "ai")
-NOT_PERSON_KINDS = ("loop_principal", "service", "mcp_client", "agent")
+NOT_PERSON_KINDS = ("loop_principal", "service", "mcp_client", "agent",
+                    "entity_service", "ivva_service")          # G111 - an entity's and the ivva service identities
 PERSON_ONLY = ("refused: this is a person's act, made by a signed-in person at their own session (never a model, a "
                "loop principal, the biobus, an MCP client or an issued key)")
 
@@ -1154,6 +1158,9 @@ PERSON_ONLY = ("refused: this is a person's act, made by a signed-in person at t
 def person_refusal(user: Any) -> Optional[str]:
     """None when the caller is a person who may make a person's act (a mandate, a consent, a break-glass, a review);
     else the fixed sentence. With sign-in off there is one person, the Owner (None)."""
+    from agentic_core.auth import entity_service as _es111
+    if _es111.refusal(user):                             # G111 - never a service identity, nor a job run as one
+        return PERSON_ONLY
     if not _signed_in():
         return None
     from agentic_core.auth import loop_principals

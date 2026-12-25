@@ -623,6 +623,9 @@ async def file_approval(payload: Dict[str, Any], principal: Optional[str], *, ra
     from agentic_core.auth import loop_principals
     if loop_principals.acting() is not None:
         raise Refused("loop_principal", loop_principals.LOOP_REFUSAL, 403)
+    from agentic_core.auth import entity_service as _es111
+    if _es111.acting() is not None:                     # G111 - nor a job running as a service identity
+        raise Refused("service_identity", _es111.DECIDE_REFUSAL, 403)
     a = action(payload.get("action_id"))
     change_type = a["filed_as"] if a["bound"] == "exact" else STANDING_TYPE
     req = CC.SubmitChangeRequest(
@@ -964,6 +967,9 @@ def console_refusal(env: Optional[Dict[str, str]] = None, isatty: Any = None, tt
         return "refused: a contained process never decides an approval"
     if loop_principals.acting() is not None:
         return "refused: a loop principal never decides an approval"
+    from agentic_core.auth import entity_service as _es111
+    if _es111.acting() is not None:                     # G111
+        return "refused: a service identity never decides an approval"
     why = grants.terminal_refusal(env, isatty, ttyname)
     return why.replace("a grant is never made", "an approval is never decided").replace(
         "a grant is made", "an approval is decided") if why else None

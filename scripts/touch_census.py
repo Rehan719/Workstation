@@ -17,9 +17,12 @@ THE RULES:
       health, law, money or religious (DETECT) is either a fact of its census or declined with a reason (`not`);
   (2) each row's `holds` is exactly what its rule derives (a disagreeing hand edit is red), and never less than the
       prose of 24 Dec named (FLOOR): the census only ever ADDS touches;
-  (3) each row's touches and its release item's words are the rendering; every regulatory, supply-chain and
-      activation item keeps hold_ids empty, so it still gates EVERY hold (B1, FU-2310): scoping a row to its holds is
-      G123's, after this census, on the Owner's word;
+  (3) each row's touches and its release item's words are the rendering. G123 (P18.14 clause 3, on the Owner's word,
+      decision 1 of the wave 4 replan): a regulatory item whose row does not touch every hold names, as its hold_ids,
+      the row's holds and every hold one of them gates (each hold's own items' hold_ids, to a fixed point: a hold that
+      releases only with another is held with it), and no hold escapes a row that touches it (escapes(), asked of
+      agentic_core/holds.py's own item_gates); an every-hold row's item, and every supply-chain and activation item,
+      keeps hold_ids empty, so it still gates EVERY hold (B1, FU-2310);
   (4) an item of docs/BEFORE_PUBLIC_RELEASE.json that carries a hold's `what` says built as that hold does (H15);
   (5) a supply-chain item whose package docs/DEPENDENCY_AUDIT.json records fixed is a finding with its open row of
       docs/FOLLOWUPS.json (FINDINGS); nothing is signed off or closed here: the sign-off is the Owner's;
@@ -41,6 +44,7 @@ DOCS = ROOT / "docs"
 HOLDS = DOCS / "HOLDS_REGISTER.json"
 REGISTER = DOCS / "REGULATORY_APPLICABILITY.json"
 RELEASE_LIST = DOCS / "BEFORE_PUBLIC_RELEASE.json"
+SCHOLAR = DOCS / "SCHOLAR_REVIEW_LIST.json"
 AUDIT = DOCS / "DEPENDENCY_AUDIT.json"
 FOLLOWUPS = DOCS / "FOLLOWUPS.json"
 CENSUS = DOCS / "TOUCH_CENSUS.json"
@@ -73,9 +77,10 @@ RULES: Dict[str, tuple] = {
     "uk-incorporation-trigger-1": ("money:real", "money:charging", "money:sale"),
     "eu-ai-act": (),
     "eu-cyber-resilience": (),
+    "uk-consumer-terms": (),        # G123 - the consumer row the core's gate names: any account under the terms
 }
 #  The rows that touch every hold: an outside person's data, a jurisdiction, any part a child is likely to use
-EVERY = ("uk-childrens-code", "uk-dp-fee", "uk-dp-complaints", "eu-ai-act", "eu-cyber-resilience")
+EVERY = ("uk-childrens-code", "uk-dp-fee", "uk-dp-complaints", "eu-ai-act", "eu-cyber-resilience", "uk-consumer-terms")
 #  What the prose of 24 Dec named (REGULATORY_APPLICABILITY.json before G121): the census never names less
 FLOOR: Dict[str, tuple] = {
     "uk-osa-user-to-user": ("H11", "H12", "H14", "H28", "H32", "H44"),
@@ -239,13 +244,15 @@ def census_record(reg: Dict[str, Any], holds: List[Dict[str, Any]], bpr: Dict[st
         if i.get("kind") in UNSCOPED_KINDS:
             rid = by_row.get(i["what"])
             unscoped.append({"what": i["what"], "kind": i["kind"], "hold_ids": list(i.get("hold_ids") or []),
-                             "gates_today": "every hold (hold_ids empty: B1, FU-2310)",
+                             "gates_today": ("its hold_ids (G123: the row's holds and the holds they gate)"
+                                             if i.get("hold_ids") else "every hold (hold_ids empty: B1, FU-2310)"),
                              "census_would_name": ("every hold" if rid is None or rid in EVERY else
                                                    [x["hold"] for x in d[rid]])})
     return {"about": ("G121 (P18.14 clauses 1-2): the touch census, rendered by scripts/touch_census.py from each "
                       "hold's census facts in docs/HOLDS_REGISTER.json and the rules of the script; not edited by "
                       "hand. A touch says a professional's answer is asked for that hold; it decides no legal "
-                      "question. Every unscoped item still gates every hold: scoping is G123's, after this census."),
+                      "question. G123: each regulatory item of a row that does not touch every hold is scoped to "
+                      "the row's holds and the holds they gate; every other unscoped item still gates every hold."),
             "rows": rows, "holds": per_hold, "unscoped_items": unscoped, "findings": findings(bpr)}
 
 
@@ -272,9 +279,10 @@ def matrix_md(rec: Dict[str, Any]) -> str:
     L = ["# The release matrix: what each regulatory row touches", "",
          "Rendered by `scripts/touch_census.py` from `docs/HOLDS_REGISTER.json` (each hold's census facts) and "
          "`docs/REGULATORY_APPLICABILITY.json`; not edited by hand. Information for the Owner, not advice: a touch "
-         "says a professional's answer is asked for that hold, never that an obligation applies or does not. Every "
-         "regulatory item of `docs/BEFORE_PUBLIC_RELEASE.json` still names no hold, so each still gates every hold "
-         "until a later round scopes it on the Owner's word.", "",
+         "says a professional's answer is asked for that hold, never that an obligation applies or does not. G123: "
+         "each regulatory item of `docs/BEFORE_PUBLIC_RELEASE.json` whose row does not touch every hold names the "
+         "row's holds and the holds they gate; an every-hold row's item names none and gates every hold, and the "
+         "gate (`agentic_core/holds.py`) reads the row again before it trusts an item's hold ids.", "",
          "## By row", "", "| Row | Jurisdiction | Status | Every hold | Holds | Also |", "| --- | --- | --- | --- | --- | --- |"]
     for r in rec["rows"]:
         L.append(f"| {r['id']} | {r['jurisdiction']} | {r['status']} | {'yes' if r['every'] else 'no'} | "
@@ -295,13 +303,68 @@ def matrix_md(rec: Dict[str, Any]) -> str:
     return "\n".join(L) + "\n"
 
 
+def own_gates(bpr_items: List[Dict[str, Any]], holds: List[Dict[str, Any]],
+              scholar_items: Optional[List[Dict[str, Any]]] = None) -> Dict[str, set]:
+    """Each hold's own items' hold_ids (the holds that release only with it)."""
+    by_what = {h.get("what"): h.get("id") for h in holds}
+    out: Dict[str, set] = {}
+    for i in list(bpr_items) + list(scholar_items or []):
+        hid = by_what.get(i.get("what"))
+        if hid is not None:
+            out.setdefault(hid, set()).update(i.get("hold_ids") or [])
+    return out
+
+
+def scoped(row: Dict[str, Any], own: Dict[str, set]) -> List[str]:
+    """G123 - a regulatory item's hold_ids: [] for an every-hold row, else its holds closed under the holds they gate."""
+    if row.get("every") is not False:
+        return []
+    got = set(row.get("holds") or [])
+    while True:
+        more = set(got)
+        for h in got:
+            more |= own.get(h, set())
+        if more == got:
+            return sorted(got, key=_num)
+        got = more
+
+
+def escapes(reg: Dict[str, Any], hold_ids: List[str], items: List[Dict[str, Any]],
+            derived: Dict[str, List[Dict[str, str]]]) -> List[str]:
+    """G123 - each (row, hold) the census DERIVES (from the holds' facts, not the row's own list), whose row's release
+    item, open, would NOT refuse the hold by the gate's own rule (agentic_core/holds.py item_gates over this matrix):
+    none may escape. A row the census places among the every-hold rows touches every hold."""
+    sys.path.insert(0, str(ROOT))
+    from agentic_core import holds as H
+    table = {h: {"id": h} for h in hold_ids}
+    matrix = {r["id"]: r for r in reg.get("rows") or [] if isinstance(r, dict) and "id" in r}
+    by_item = {i.get("what"): i for i in items}
+    out = []
+    for r in matrix.values():
+        it = by_item.get(r.get("release_item"))
+        if it is None:
+            if r.get("status") not in H.MATRIX_RESOLVED:
+                out.append(f"{r['id']}: unresolved and its release item is not on the list")
+            continue
+        g = H.item_gates({**it, "status": H.AWAITING}, table, matrix)
+        touched = set(hold_ids) if (r.get("every") is not False or r["id"] in EVERY) else (
+            {x["hold"] for x in derived.get(r["id"], [])} | set(r.get("holds") or []))
+        lost = sorted(touched - (set(hold_ids) if g is None else g), key=_num)
+        if lost:
+            out.append(f"{r['id']}: {', '.join(lost)} escape the row's release item")
+    return out
+
+
 def _dump(d: Any) -> str:
     return json.dumps(d, indent=1, ensure_ascii=False) + "\n"
 
 
 def problems(reg: Dict[str, Any], hreg: Dict[str, Any], bpr: Dict[str, Any],
-             fus: Optional[Dict[str, Any]] = None, rendered: Optional[Dict[str, str]] = None) -> List[str]:
+             fus: Optional[Dict[str, Any]] = None, rendered: Optional[Dict[str, str]] = None,
+             scholar: Optional[List[Dict[str, Any]]] = None) -> List[str]:
     holds = hreg.get("holds") or []
+    if scholar is None:
+        scholar = (_read(SCHOLAR) or {}).get("items") or []
     out = hold_problems(holds)
     ids = {h.get("id") for h in holds}
     d = derive([h for h in holds if isinstance(h.get("census"), dict)])
@@ -338,9 +401,17 @@ def problems(reg: Dict[str, Any], hreg: Dict[str, Any], bpr: Dict[str, Any],
         it = items.get(r.get("release_item"))
         if it is not None and it.get("holds") != r.get("touches"):
             out.append(f"{r.get('id')}: its release item's holds are not the row's touches")
+    own = own_gates(list(items.values()), holds, scholar)
+    by_item = {r.get("release_item"): r for r in rows.values()}
     for i in items.values():
-        if i.get("kind") in UNSCOPED_KINDS and i.get("hold_ids") != []:
-            out.append(f"{i['what']}: a {i['kind']} item names holds: scoping waits for G123 and the Owner's word")
+        r = by_item.get(i.get("what")) if i.get("kind") == "regulatory" else None
+        want = scoped(r, own) if r is not None else []
+        if i.get("kind") in UNSCOPED_KINDS and i.get("hold_ids") != want:
+            out.append(f"{i['what']}: its hold_ids are not "
+                       + (f"its row's holds and the holds they gate ({', '.join(want)})" if want else
+                          "empty (it gates every hold)"))
+    for p in escapes(reg, sorted(ids, key=lambda x: _num(str(x))), list(items.values()), d):
+        out.append(f"a hold escapes a row that touches it: {p}")
     by_what = {h.get("what"): h for h in holds}
     for i in items.values():
         h = by_what.get(i.get("what"))
@@ -371,9 +442,12 @@ def write() -> int:
         return 1
     reg = apply(reg, hreg["holds"])
     touches = {r["release_item"]: r["touches"] for r in reg["rows"]}
+    by_item = {r["release_item"]: r for r in reg["rows"]}
+    own = own_gates(bpr["items"], hreg["holds"], _read(SCHOLAR).get("items") or [])
     for i in bpr["items"]:
         if i.get("kind") == "regulatory" and i["what"] in touches:
             i["holds"] = touches[i["what"]]
+            i["hold_ids"] = scoped(by_item[i["what"]], own)        # G123 - the item gates its row's holds
     rec = census_record(reg, hreg["holds"], bpr)
     for p, text in ((REGISTER, _dump(reg)), (RELEASE_LIST, _dump(bpr)), (CENSUS, _dump(rec)), (MATRIX, matrix_md(rec))):
         p.write_bytes(text.encode("utf-8"))

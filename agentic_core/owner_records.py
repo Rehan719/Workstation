@@ -236,7 +236,9 @@ def _manifest_subject(action: str, given: Dict[str, Any]) -> Dict[str, Any]:
             return _withdrawn_subject(H, H.manifest_records, "manifest_hash", given, "release manifest")
         fields = H.manifest_fields(given)
         H.manifest_records()                                  # a store not read whole: nothing is added to it
-        unknown = sorted(set(fields["holds"]) - set(H.rows()))
+        #  G123 - besides the register's holds, a manifest may name the un-held core (holds.CORE_SCOPE): the one more
+        #  thing the core's gate asks before an account opens it; it releases no hold
+        unknown = sorted(set(fields["holds"]) - set(H.rows()) - {H.CORE_SCOPE})
         if unknown:
             raise Refused(f"the holds register holds no {', '.join(unknown)}")
         docs, today = H._latest(H.document_records(), "digest"), time.strftime("%Y-%m-%d", time.gmtime())
@@ -441,7 +443,10 @@ def record(kind: str, action: str, attestations: Optional[Dict[str, Any]] = None
     over the record's canonical fields, which the pinned key verifies (FU-2710). The AI-session refusal is the command's
     (main, before anything is read: FU-2605); this function is what the command calls, and what the guards drive."""
     from agentic_core import owner_signing
+    from agentic_core.auth import entity_service as _es111
     from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+    if _es111.acting() is not None:                     # G111 - never while a job runs as a service identity
+        raise Refused(_es111.DECIDE_REFUSAL)
     body = prepared(kind, action, attestations, confirmed, fields)
     k = KINDS[kind]()
     if signature is not None:

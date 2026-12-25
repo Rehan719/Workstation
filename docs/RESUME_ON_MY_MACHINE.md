@@ -691,6 +691,9 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-3115 (G133, 24 Dec 2026): 31 archived files flagged as personal or confidential, by path only, in
     docs/ARCHIVE_CLASSIFICATION.md; say of each whether it stays or goes to your private store
     (`scripts/move_to_private_store.py`). Default if you say nothing: each stays where it is.
+  - FU-3136 (G123, 25 Dec 2026): an ordinary account for someone else, and sign-up, are refused while the core's
+    regulatory rows are open. Before the first real invitation, record each row's professional answer and a release
+    manifest naming the core. Default if you say nothing: only your own and the review accounts can be made.
   - FU-3042 (G96, your word of 23 Dec 2026): at a sitting, if you choose, pin the SFTP client's and the PostgreSQL
     and MySQL/MariaDB drivers' own environments (`scripts/worker_lock.py`); a round then registers each adapter
     behind the worker runner. Default if you say nothing: no driver is installed and those pulls are refused.

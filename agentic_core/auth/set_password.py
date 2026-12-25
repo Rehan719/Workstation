@@ -129,6 +129,10 @@ def main(argv=None) -> int:
     from agentic_core.auth.loop_principals import LOOP_NO_PASSWORD, is_loop_principal
     if is_loop_principal(_acct):
         return _refuse(LOOP_NO_PASSWORD)
+    #  G111 (P18.5) - nor an entity's service identity or the ivva identity: no password, no sign-in
+    from agentic_core.auth import entity_service as _es111
+    if _es111.looks_like(_acct):
+        return _refuse(_es111.NO_PASSWORD)
     #  G47 (FU-2838, P6.19 clause 1) - a child is never given a password: it signs in only through its guardian
     if core.is_child_account(_acct):
         return _refuse(CHILD_NO_PASSWORD)
@@ -146,6 +150,8 @@ def main(argv=None) -> int:
                 return _refuse(why)
             if is_loop_principal(acct):                 # W2005 (N03 review 2) - again, under the lock
                 return _refuse(LOOP_NO_PASSWORD)
+            if _es111.looks_like(acct):                 # G111 - again, under the lock
+                return _refuse(_es111.NO_PASSWORD)
             if core.is_child_account(acct):             # G47 - again, under the lock
                 return _refuse(CHILD_NO_PASSWORD)
             acct["hashed_password"] = hashed

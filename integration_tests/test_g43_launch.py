@@ -429,8 +429,11 @@ def test_w2809_release_rows_for_children_money_and_religion_stay_gated_by_their_
     assert len(child_money_religion) >= 20
     assert all(H.released(h) is False for h in reg) and not any(r.get("released_on") for r in reg.values())
     refusals = ag.hold_release_refusals(child_money_religion)
-    for w in (rr.release_item(r)["what"] for r in _j("docs/REGULATORY_APPLICABILITY.json")["rows"]):
-        assert f"an item that names no hold is not signed off: {w}" in refusals, w
+    #  CHANGED ON PURPOSE (G123, P18.14 clause 3): a row that does not touch every hold has its item scoped to its
+    #  holds; only the every-hold rows' items still name no hold (the scoped items' refusals are each hold's own, below)
+    for r in _j("docs/REGULATORY_APPLICABILITY.json")["rows"]:
+        w = rr.release_item(r)["what"]
+        assert (f"an item that names no hold is not signed off: {w}" in refusals) is r["every"], w
     for h in child_money_religion:
         assert any(x.startswith(h) for x in refusals), h
     sch = _j("docs/SCHOLAR_REVIEW_LIST.json")

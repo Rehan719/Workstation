@@ -313,6 +313,15 @@ def hold_release_refusals(hold_ids: List[str]) -> List[str]:
     return H.hold_release_refusals(hold_ids)
 
 
+CORE_SCOPE = "core"                     # agentic_core/holds.py CORE_SCOPE (a guard holds the two equal)
+
+
+def core_release_refusals() -> List[str]:
+    """G123 - the un-held core's gate, the one agentic_core/holds.py core_gate and the account-making paths ask."""
+    from agentic_core import holds as H
+    return H.core_release_refusals()
+
+
 # ── E ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 def gate_e(computed: Dict[str, Any], run: Dict[str, Any], release: Optional[Dict[str, Any]],
            manifest: Optional[Dict[str, Any]]) -> Dict[str, Any]:
@@ -332,7 +341,11 @@ def gate_e(computed: Dict[str, Any], run: Dict[str, Any], release: Optional[Dict
             if release.get("refused") is not False:
                 reasons.append("the release gate refuses: " + str(release.get("said") or "the lists are not signed off"))
         else:
-            reasons += hold_release_refusals([str(h) for h in manifest.get("holds") or []])
+            named = [str(h) for h in manifest.get("holds") or []]
+            reasons += hold_release_refusals([h for h in named if h != CORE_SCOPE])
+            #  G123 (P18.14 clause 4) - a manifest that names the core is read against the core's own gate
+            if CORE_SCOPE in named:
+                reasons += ["the core: " + w for w in core_release_refusals()]
         for name in manifest.get("configurations") or []:
             hit = [c for c, g in computed["configurations"].items()
                    if name in (c, ((run.get("configurations") or {}).get(c) or {}).get("fingerprint", {}).get("digest"))]

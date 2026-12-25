@@ -3505,8 +3505,9 @@
     "$.*.unsuspended_at",
     "$.*.unsuspended_by"
    ],
+   "holds": "G111 (P18.5): beside the people's accounts, each entity's service identity and the ivva identity per scope (agentic_core/auth/entity_service.py, account_kind entity_service or ivva_service): its kind, role, scope (an entity id or platform), the account id of the owner who made it (or the Owner's command; taken out at that owner's erasure), when, the ivva identity's read-only grants and its revocation; no password, no name of a person, no contact detail. A service identity is not a person: it is never erased (erase_person refuses it); it is revoked and kept, so what it did stays attributed to it, and it goes with its entity (decision 19)",
    "erasure": {
-    "method": "agentic_core.retention.erase, last: remove_account.remove (the name recorded as removed in the names' history, W1711, and refused to anyone else)",
+    "method": "agentic_core.retention.erase, last: remove_account.remove (the name recorded as removed in the names' history, W1711, and refused to anyone else); before it, the hook table's row \"g111_service_identities\" (agentic_core/auth/erase_person.py HOOKS): the erased account's id taken out of each service identity's maker and revocation (\"an erased account\"), the identity kept (G111 review 1)",
     "key": "the account's name"
    },
    "period": {
@@ -6160,6 +6161,26 @@
     "method": "agentic_core.retention.erase, the hook table's row qep_trust/interest.json (agentic_core/auth/erase_person.py HOOKS): the account's invitations and words taken out whole; the invited adult can also erase their words themselves (POST /api/v1/qep/trust/interest/{invite_id} with words null)",
     "key": "the account's id"
    },
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "people/platform_roster.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/people.py:_platform_roster_path"
+   ],
+   "lives": [
+    "people/platform_roster.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows changes Workstation's own roster (its writer is named above); a change is applied only with its ratified Change Control record (G107)",
+   "holds": "Workstation's own roster changes (G107, FU-3119): a seat id of the catalogue, the change (retire, restore or hold_with), the holder seat, the Change Control record's id, 'the Owner' and when; no account id, label or other detail of a person",
+   "kept": "a roster change is the platform's record of its own organisation, beside the Change Control record that approved it: never removed; kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817)",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",

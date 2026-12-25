@@ -20,7 +20,7 @@
    "covers": [
     "children:online-safety"
    ],
-   "touches": "H04, H05, H06, H11, H12, H14, H15, H17, H21, H28, H32, H35, H38, H44, H45, H48, H50, H55, H58, H59, H60, H63, H64, H65, H67: held at launch (decision B2)",
+   "touches": "H04, H05, H06, H11, H12, H14, H15, H17, H21, H22, H28, H32, H35, H38, H44, H45, H48, H50, H55, H58, H59, H60, H63, H64, H65, H67: held at launch (decision B2)",
    "holds": [
     "H04",
     "H05",
@@ -31,6 +31,7 @@
     "H15",
     "H17",
     "H21",
+    "H22",
     "H28",
     "H32",
     "H35",
@@ -479,6 +480,27 @@
    "note": "The Regulation was read by the Owner's laptop session (reported 2026-12-22): its rules apply from 11 December 2027 (docs/SOURCES.json, eu-cyber-resilience-act-2024-2847). The row stays unresolved. Read again on 2026-12-23 (the Owner's laptop session): Article 71 applies it from 11 December 2027, Article 14 from 11 September 2026 and Chapter IV from 11 June 2026 (paraphrased). Which of them reaches this platform is the professional's answer. Recorded by G101 (W3426) on 2026-12-23, the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A17): this release opens nothing it touches (no EU audience is admitted at launch). The status stays unresolved until a professional answers; the row's release item stays open for the Owner's sign-off.",
    "trigger": "review before any EU audience",
    "release_item": "the applicability row eu-cyber-resilience resolved by a professional's answer"
+  },
+  {
+   "id": "uk-consumer-terms",
+   "activity": "the terms a person accepts to hold an account and use the platform's core (entities, Genesis, Business Development, the generated application, the Law pages' tools) as a consumer",
+   "jurisdiction": "UK",
+   "obligation_class": "consumer law: the fairness and transparency of the terms of a consumer contract, and what a trader tells a consumer before one is made",
+   "sources": [
+    "cra-2015-part-2"
+   ],
+   "professional": "a solicitor (the one engagement before launch, decision B3), within the scope the Owner engages",
+   "status": "unresolved",
+   "covers": [
+    "consumer:terms"
+   ],
+   "touches": "every hold: any account under the platform's terms",
+   "note": "Read so far: Part 2 of the Consumer Rights Act 2015 (unfair terms). What a trader tells a consumer before a contract, cancellation and refunds, and whether a free account is such a contract at all, are the solicitor's questions; no source for them is read here. Added by round G123 so that the core's gate (agentic_core/holds.py CORE_ROWS) names a consumer row.",
+   "release_item": "the applicability row uk-consumer-terms resolved by a professional's answer",
+   "holds": [],
+   "every": true,
+   "surfaces": [],
+   "basis": "any account under the platform's terms"
   }
  ]
 }

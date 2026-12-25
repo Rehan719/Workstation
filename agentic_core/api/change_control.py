@@ -569,6 +569,10 @@ _TIER_MAP: dict[str, ImpactTier] = {
     # sale, a refund, a signed AP2 mandate): HIGH (a person's approval, then the Board's ratification), and NO IMPLEMENT
     # STEP: the approval is a record the P17 code reads; /implement refuses it (COMMERCE_HIGH_NOT_IMPLEMENTED)
     "commerce_high":        "HIGH",
+    # G107 (P18.1; FU-3119) - a change to Workstation's own roster (a seat retired, restored or held with another):
+    # HIGH, a person's approval and then the Board's ratification on the Owner's direction; agentic_core/api/people.py
+    # change_platform_roster reads the record and applies nothing without it
+    "platform_roster":      "HIGH",
 }
 COMMERCE_HIGH_NOT_IMPLEMENTED = (
     "A commerce_high approval has no implement step: it is a record the agent-protocol code reads when the act it "
@@ -861,6 +865,9 @@ def refuse_loop_principal(user) -> None:
     from agentic_core.auth.loop_principals import LOOP_REFUSAL, is_loop_principal
     if is_loop_principal(user):
         raise HTTPException(status_code=403, detail=LOOP_REFUSAL)
+    #  G111 (P18.5) - nor a service identity (an entity's, or the ivva identity), nor a job running as one
+    from agentic_core.auth import entity_service as _es111
+    _es111.refuse(user)
 
 
 async def loop_principal_refused(user: dict | None = Depends(get_current_user)) -> None:
