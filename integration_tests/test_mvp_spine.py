@@ -185579,6 +185579,12 @@ W3101R2_NAME_COMPARES_JUDGED = {
         1, "G123 (P18.14 clause 4): no account and so no account id exists yet when an account is being made, and the "
            "configured owner is named by W864's one reserved name, which only the Owner's own account (made by an "
            "admin) may hold; the exact match only exempts that one name from the core's gate, so a near name is refused"),
+    #  CHANGED ON PURPOSE (batch H landing, G136a W3477, FU-3135): the Owner's signed own-accounts record read beside
+    #  G123's reserved name - an existing account matches only by its exact account id; the name narrows the entries
+    ("agentic_core/auth/owner_accounts.py", "is_owners_own", "e['username'] != str(username or '')"): (
+        1, "G136a (FU-3135): an entry is skipped unless it carries this exact name; an existing account then matches "
+           "only by the entry's exact user_id, and an account not yet made (no id exists) only by an entry with no id "
+           "under exactly that name - the same not-yet-made case as is_owners_own_name; anything unread is False"),
     #  CHANGED ON PURPOSE (batch 3 review, merged round G82 W3443, FU-2925): a no one's record kept beside a name is
     #  offered only to the account that holds that name now (asked again at the confirmation)
     ("agentic_core/auth/record_returns.py", "_named_so", "view.get(st['owner']) == username"): (

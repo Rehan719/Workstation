@@ -77,6 +77,9 @@ def _tree_with(tmp: pathlib.Path, change=None) -> pathlib.Path:
     (tmp / "scripts").mkdir(parents=True)
     (tmp / "docs").mkdir()
     shutil.copy(ROOT / "scripts" / "touch_census.py", tmp / "scripts" / "touch_census.py")
+    #  (batch H landing) G136a's FU-3110/FU-3111: the census renders a supply-chain item's words with the dependency
+    #  audit's own writer, imported from its scripts directory, so the copied tree carries that script too
+    shutil.copy(ROOT / "scripts" / "dependency_audit.py", tmp / "scripts" / "dependency_audit.py")
     for name in TOUCH_DOCS:
         shutil.copy(ROOT / "docs" / name, tmp / "docs" / name)
     if change:
