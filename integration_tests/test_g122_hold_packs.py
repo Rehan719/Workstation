@@ -194,6 +194,19 @@ def test_g122_fu3223_a_nameable_draft_validates_under_the_owners_writer_and_neve
         assert R.release_claims({"nameable": [{"hold": hid, "waits_for": ["the Owner's dated release"]}]})
 
 
+def test_g122_review1_a_hold_with_no_census_facts_is_never_nameable_in_the_draft(R, monkeypatch):
+    """G122 review 1: every item signed off, the gate no longer reads a hold's census, so a hold without census facts
+    passed the gate and the draft named it with data_classes short of what it touches. The draft refuses it."""
+    t = _signed(R)
+    _gate_reads(monkeypatch, R, t)
+    bare = next(x["hold"] for x in R.manifest_draft(COMMIT, tables=t)["nameable"])
+    t["table"][bare].pop("census", None)
+    d = R.manifest_draft(COMMIT, tables=t)
+    assert bare not in [x["hold"] for x in d["nameable"]], bare
+    assert R.CENSUS_MISSING in next(x for x in d["refused"] if x["hold"] == bare)["why"]
+    assert bare not in (d["fields"] or {}).get("holds", []) and d["released"] == []
+
+
 def test_g122_fu3223_the_preparation_imports_no_writer_and_the_gate_is_unchanged():
     for rel in ("agentic_core/ivva/readiness.py", "scripts/hold_readiness.py"):
         tree = ast.parse((ROOT / rel).read_text(encoding="utf-8"))

@@ -295,6 +295,8 @@ def build(index: Iterable[dict] = (), root: pathlib.Path = ROOT, commit: Optiona
 # ── the manifest draft for an exact clean commit ───────────────────────────────────────────────────────────────
 JURISDICTIONS = ["UK"]
 DRAFT_CONFIGURATION = {"ENVIRONMENT": "production"}       # every protected switch unset: off
+CENSUS_MISSING = ("the hold has no census facts (its data classes) in the register, so a manifest could not say what "
+                  "it touches")
 
 
 def owner_command(commit: str) -> str:
@@ -320,6 +322,11 @@ def manifest_draft(commit: str, readiness: Optional[dict] = None, tables: Option
             why.append("the hold is not built")
         why += (rd.get("gate_says_every_hold") or []) if p.get("gate_refuses") else []
         why += p["gate_says"]
+        #  G122 review 1 - a hold with no census facts would leave the draft's data_classes short of what it touches
+        #  (the gate refuses such a hold only while a scoped item is open): the draft never names it
+        cen = (t["table"].get(p["id"]) or {}).get("census")
+        if not (isinstance(cen, dict) and isinstance(cen.get("data_classes"), list)):
+            why.append(CENSUS_MISSING)
         if p["open_items"]["this hold"] or p["open_items"]["every hold"]:
             why.append(f"{p['open_items']['this hold']} item(s) open on this hold and {p['open_items']['every hold']} "
                        "open on every hold")
