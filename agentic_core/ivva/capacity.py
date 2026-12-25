@@ -13,7 +13,8 @@ pacing read. What this module adds is the drill around it, which the 22 December
   cgroup mount), NOTHING IS MEASURED and the check says so: a figure taken without the caps is never offered as one
   taken under them;
 - A SERVER OF ITS OWN: the tree's own uvicorn on the loopback literal 127.0.0.1 at a free port, in a fresh temporary
-  data root (the floor only: AI_DISABLE_LOCAL=1, sign-in as the environment has it, nothing outward), started inside the
+  data root (the floor only: AI_DISABLE_LOCAL=1, sign-in off and every one of the Owner's switches off, whatever this
+  process or a .env holds; nothing outward), started inside the
   groups and stopped at the end; the repository is read, never written; the data root is removed;
 - THE FIRST READ, TOGETHER (FU-3131): before anything else asks it, four callers at once on the register's read and
   then on the plan's read of a server just started, each caller's seconds and /health's answers meanwhile: the slow
@@ -70,7 +71,9 @@ REQUEST_TIMEOUT_S = 120.0
 BOOT_SECONDS = 240                       # the server answers /health within this, under the caps, or nothing is measured
 DEADLINE_S = 780                         # the whole run, inside ivva.check's 900 s (jobs.py)
 
-#  THE STATED BOUNDS (FU-2994's ACCEPT asks one; G127 states them; read against this machine's figures)
+#  THE STATED BOUNDS (FU-2994's ACCEPT asks "a stated bound" and names none; the release machine's caps imply none, Caddy
+#  holding no response timeout). These are G127's own, read against this machine's figures: they do not judge the row,
+#  whose bound is a person's to state (ACCEPT_UNJUDGED)
 BOUNDS: Dict[str, Dict[str, Any]] = {
     "kept_copy": {"seconds": 2.0, "says": "the register's read once computed (the kept copy) answers in a median of "
                                           "at most 2 s under the caps"},
@@ -86,6 +89,14 @@ BOUNDS: Dict[str, Dict[str, Any]] = {
                                                          "no caller gives up and leaves the worker busy (the 22 December "
                                                          "defect). Its tighter bound is FU-3131's"},
 }
+
+
+ACCEPT_UNJUDGED = ("every bound G127 stated held on this machine under the caps (the kept copy, 16 callers at once, the "
+                   "first read's one computation, four callers within twice the time of one, and its answer before "
+                   "the instrument's 120 s timeout). FU-2994's ACCEPT asks for \"a stated bound\" and names none, and "
+                   "the release machine's caps imply none, so these bounds are G127's own and do not judge the row: "
+                   "its ACCEPT is not judged met here. FU-2994 stays open with FU-3131 until a person states the "
+                   "register read's bound (the first read's own time read against it), or the Owner rules as its ACCEPT names")
 
 
 def _instrument():
@@ -162,13 +173,18 @@ def _free_port() -> int:
 
 def server_env(data: pathlib.Path) -> Dict[str, str]:
     """The server's environment: this one's, with a fresh data root, the floor only, and nothing of an IVVA run's or a
-    token's carried in."""
+    token's carried in. Every one of the Owner's switches (sandbox/contain.SWITCHES: the outside-model switch, real
+    money, sign-in, every outward lane) is set off here, so neither the Owner's shell nor a .env (load_dotenv never
+    overrides a value already set) turns the measured server outward."""
     env = {k: v for k, v in os.environ.items()
            if k not in ("WORKSTATION_IVVA_RUN", "RELEASE_CAPS_TOKEN") and not k.startswith("PYTEST")}
     for k in ("DATA_DIR", "WORKSTATION_DATA_DIR"):
         env[k] = str(data)
     env.update(WORKSTATION_UEG_PATH=str(data / "ueg.json"), LISTINGS_DIR=str(data / "l"),
                PROJECTS_DIR=str(data / "pj"), AI_DISABLE_LOCAL="1", PYTHONDONTWRITEBYTECODE="1")
+    from agentic_core.sandbox import contain as _contain
+    for k in _contain.SWITCHES:
+        env[k] = "false"
     return env
 
 
@@ -268,13 +284,11 @@ def verdict(rec: Dict[str, Any]) -> Dict[str, Any]:
     else:
         out["one_computation"] = out["first_read"] = out["four_within_twice_one"] = {
             "held": None, "figure": None, "said": "not measured"}
-    met = all(v.get("held") is True for v in out.values())
+    held = all(v.get("held") is True for v in out.values())
     out["fu2994_accept"] = {
-        "met": met,
-        "says": ("FU-2994's ACCEPT is met on this machine under the caps: every stated bound held for the register's "
-                 "read (the kept copy, 16 callers at once, the first read's one computation, four callers within "
-                 "twice the time of one, and its answer before the timeout); for the landing to close it, on a person's word. The first read's own time stays "
-                 "FU-3131's" if met else
+        #  never True: the bounds are G127's own, not the row's (ACCEPT_UNJUDGED); False where one of them did not hold
+        "met": None if held else False, "bounds_held": held,
+        "says": (ACCEPT_UNJUDGED if held else
                  "FU-2994's ACCEPT is not met by this run: " + ", ".join(k for k, v in out.items() if v.get("held")
                                                                         is not True) + " did not hold or was not "
                  "measured; the row stays open"),

@@ -125,7 +125,8 @@ def test_g127_fu3226_the_owner_starts_the_capacity_check_and_its_figures_land_on
     m = run["measured"]
     assert m["machine"].startswith("this machine") and "never the release machine" in m["machine"]
     assert m["caps"]["memory_limit_mib"] == 1024.0 and m["caps"]["cpu_share"] == 0.25
-    assert m["verdict"]["fu2994_accept"]["met"] is True and "a person" in m["verdict"]["fu2994_accept"]["decides"]
+    acc = m["verdict"]["fu2994_accept"]
+    assert acc["met"] is None and acc["bounds_held"] is True and "a person" in acc["decides"], acc
     assert "not independently verified" in run["said"]
     #  a machine never starts it (G119a's rule, read for this check too)
     monkeypatch.setenv("AUTH_ENABLED", "true")
@@ -150,7 +151,7 @@ def test_g127_fu3226_nothing_is_measured_without_the_caps_and_a_bound_not_held_i
     assert "nothing was measured" in str(e.value) and "never offered as one taken under them" in str(e.value)
     #  the bounds read against the figures
     v = K.verdict(_rec())
-    assert all(v[k]["held"] is True for k in K.BOUNDS) and v["fu2994_accept"]["met"] is True, v
+    assert all(v[k]["held"] is True for k in K.BOUNDS) and v["fu2994_accept"]["bounds_held"] is True, v
     for bad, key in ((_rec(median=3.0), "kept_copy"), (_rec(slowest16=12.0), "together"),
                      (_rec(refused_at=4), "together"), (_rec(four=(20.0, 50.0)), "one_computation"),
                      (_rec(one=20.0), "four_within_twice_one"), (_rec(four=(125.0, 126.0), one=125.0), "first_read")):
@@ -391,3 +392,33 @@ def test_g127_the_registers_hold_the_round():
     assert "agentic_core/economy/units.py" in prot and "docs/UNIT_PRICES.json" in prot
     dep = (ROOT / "docs/DEPLOYMENT.md").read_text(encoding="utf-8")
     assert "python -m agentic_core.ivva.capacity" in dep and "docs/UNIT_PRICES.json" in dep
+
+
+# ══ G127 review 2 ═════════════════════════════════════════════════════════════════════════════════════════════════
+def test_g127r2_fu2994_is_never_judged_met_by_the_bounds_g127_stated_itself():
+    """FU-2994's ACCEPT asks for "a stated bound" and names none: every bound G127 stated holding does not make the
+    row's ACCEPT met (the builder does not grade its own target). The verdict, the kept record, the row's note and
+    DEPLOYMENT.md say it stays open with FU-3131 until a person states the bound."""
+    from agentic_core.ivva import capacity as K
+    v = K.verdict(_rec())
+    acc = v["fu2994_accept"]
+    assert acc["bounds_held"] is True and acc["met"] is not True, acc
+    assert "names none" in acc["says"] and "stays open with FU-3131" in acc["says"], acc
+    rec = json.loads(RECORD.read_text(encoding="utf-8"))
+    assert rec["verdict"]["fu2994_accept"]["met"] is not True, rec["verdict"]["fu2994_accept"]
+    rows = {r["id"]: r for r in json.loads((ROOT / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]}
+    assert rows["FU-2994"]["status"] == "open" and rows["FU-3131"]["status"] == "open"
+    for text in (rows["FU-2994"]["note"], (ROOT / "docs" / "DEPLOYMENT.md").read_text(encoding="utf-8")):
+        assert not re.search(r"ACCEPT is met|fu2994_accept: met|landing may close it", text)
+
+
+def test_g127r2_the_measured_server_runs_with_every_owner_switch_off(monkeypatch, tmp_path):
+    """The capacity check's server is "the floor only, nothing outward" whatever the Owner's shell holds: every one of
+    the Owner's switches is set off in its environment (a .env cannot override a value already set)."""
+    from agentic_core.ivva import capacity as K
+    from agentic_core.sandbox import contain
+    for k in ("AI_ALLOW_EXTERNAL", "REAL_MONEY_ENABLED", "MCP_CLIENT", "PEER_OUTBOUND", "AUTH_ENABLED"):
+        monkeypatch.setenv(k, "true")
+    env = K.server_env(tmp_path)
+    assert all(env.get(k) == "false" for k in contain.SWITCHES), {k: env.get(k) for k in contain.SWITCHES}
+    assert env["AI_DISABLE_LOCAL"] == "1" and env["DATA_DIR"] == str(tmp_path)

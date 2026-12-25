@@ -348,10 +348,12 @@
    }
   },
   "fu2994_accept": {
-   "met": true,
-   "says": "FU-2994's ACCEPT is met on this machine under the caps: every stated bound held for the register's read (the kept copy, 16 callers at once, the first read's one computation, four callers within twice the time of one, and its answer before the timeout); for the landing to close it, on a person's word. The first read's own time stays FU-3131's",
+   "met": null,
+   "bounds_held": true,
+   "says": "every bound G127 stated held on this machine under the caps (the kept copy, 16 callers at once, the first read's one computation, four callers within twice the time of one, and its answer before the instrument's 120 s timeout). FU-2994's ACCEPT asks for \"a stated bound\" and names none, and the release machine's caps imply none, so these bounds are G127's own and do not judge the row: its ACCEPT is not judged met here. FU-2994 stays open with FU-3131 until a person states the register read's bound (the first read's own time read against it), or the Owner rules as its ACCEPT names",
    "decides": "nothing: IVVA records the figures; a person closes a row at its landing"
   }
  },
- "worktree": "tracked files changed since the commit: the measure is of the working tree on it"
+ "worktree": "tracked files changed since the commit: the measure is of the working tree on it",
+ "verdict_read_again": "G127 review 2 (2026-12-25): the verdict read again from the same figures (unchanged) by the corrected verdict(): the bounds are G127's own and do not judge FU-2994, so fu2994_accept.met is null, not true"
 }

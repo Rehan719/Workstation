@@ -1300,10 +1300,10 @@ no OOM kill; memory at most 339.8 MiB; the working tree of G127 on its base):
 - the register's read once computed: a median of 0.0675 s; 16 callers at once not refused, the slowest 1.1476 s;
 - the first read of a server just started: four callers at once 48.09 to 48.11 s (one computation), one caller alone
   48.59 s; the plan's 11.41 s and 9.11 s; /health answered all 86 asks meanwhile, the slowest 0.35 s;
-- every stated bound held (the kept copy within 2 s; 16 callers, none refused, within 10 s; one computation; four within
-  twice one; every first-read caller answered before the 120 s timeout): the verdict says FU-2994's ACCEPT is met on this
-  machine, for its landing to close on a person's word. The first read's 48 s is reported, not hidden: FU-3131 (its
-  tighter bound) stays open.
+- every bound G127 stated held (the kept copy within 2 s; 16 callers, none refused, within 10 s; one computation; four
+  within twice one; every first-read caller answered before the 120 s timeout). They are G127's own: FU-2994's ACCEPT
+  asks for "a stated bound" and names none, so the verdict does not judge it met, and FU-2994 stays open with FU-3131
+  until a person states the register read's bound. The first read's 48 s is reported, not hidden.
 
 COST PER ENTITY AND FAIR USE, IN UNITS (G127 with G129 merged; FU-3228..FU-3231): agentic_core/economy/units.py measures
 an entity's cost in units (tokens and model calls by provider class from the one tally, its jobs, its stored bytes) and
