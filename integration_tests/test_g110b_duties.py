@@ -304,3 +304,35 @@ def test_g110b_fu5600_fu5602_the_catalogue_names_each_duty_s_period_contracts_an
     for word in ("open_work(", ".check(", "transition(", "enqueue(", "smtplib", "requests.", "httpx", "urlopen",
                  "socket."):
         assert word not in src, word               # it files only: opens, authorises, accepts and queues nothing
+
+
+# ══ G110b review 1: a work-order is filed by the person who filed it, never by an administrator who may read it ═════
+def test_g110b_review1_an_administrator_s_entity_never_takes_another_person_s_work_order(client, monkeypatch, tmp_path):
+    """An administrator reads every hub record, and could file another person's work-order as an assignment of an
+    entity of their own: the work-order then moved into the administrator's entity, and its own filer could neither
+    move it nor file it in their own entity. A work-order is filed only by the person who filed it."""
+    import uuid
+    from agentic_core.api import board as _board
+    from agentic_core.api import vsb as _vsb
+    from agentic_core.org import assignments as A
+    W, jobs = _w(client, monkeypatch, tmp_path, "g110br1")
+    H, ea = W["H"], W["ea"]
+    av = f"vsb-g110br1-{uuid.uuid4().hex[:8]}"
+    _vsb._save_vsb({"vsb_id": av, "name": "made-up print shop co", "owner_id": "admin",
+                    "board": _board.board_for_owner("admin", "a made-up print shop")})
+    W["paths"] = tuple(W["paths"]) + (_vsb._vsb_path(av),)
+    try:
+        hid = _got(client.post("/api/v1/hub/claude-code-handoff", headers=H["ann"], json={
+            "from_agent": "made-up-agent", "task_title": "a made-up note", "task_description": "made up",
+            "acceptance_criteria": ["names the month"]}), 201)["handoff_id"]
+        body = {"handoff_id": hid, "responsible_seat": "cascade_cfo", "review_seat": "owner",
+                "expected_output": "a made-up note", "acceptance_criterion": "names the month",
+                "owner_word": "file it (made up)"}
+        r = client.post(f"/api/v1/org/{av}/hub-handoffs/assign", headers=H["adm"], json=body)
+        assert r.status_code == 404, r.text[:300]                      # as for a work-order that does not exist
+        assert not A.read_all(av)
+        assert "assignment" not in _got(client.get("/api/v1/hub/handoffs", headers=H["ann"]))["handoffs"][0]
+        #  its own filer still files it in their own entity
+        _got(client.post(f"/api/v1/org/{ea}/hub-handoffs/assign", headers=H["ann"], json=body))
+    finally:
+        _done(W)

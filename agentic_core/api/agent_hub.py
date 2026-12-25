@@ -1290,14 +1290,20 @@ def _handoff_file(handoff_id: str, user) -> Path | None:
         except (json.JSONDecodeError, OSError):
             continue
         if isinstance(rec, dict) and rec.get("handoff_id") == handoff_id:
-            if not _may_read(user, _hub_owner(rec.get("filed_by")), rec.get("created_at") or f.stat().st_mtime):
+            owner = _hub_owner(rec.get("filed_by"))
+            if not _may_read(user, owner, rec.get("created_at") or f.stat().st_mtime):
                 return None                      # another person's work-order is one that does not exist
+            #  G110b review 1 - an administrator reads every work-order, but files only their own as an assignment: one
+            #  another person filed (or a legacy record of sign-in off) is, to this op, one that does not exist
+            if auth_enabled() and (owner is None or not isinstance(user, dict) or owner != user.get("username")):
+                return None
             return f
     return None
 
 
 def handoff_for(handoff_id: str, user) -> dict | None:
-    """The work-order the caller may read, or None (unknown, or another person's)."""
+    """The caller's own work-order, or None (unknown, or another person's, whoever may read it)."""
+    _require_hub_user(user, "file a handoff as an assignment")     # G110b review 1 - before anything is written
     try:
         f = _handoff_file(handoff_id, user)
     except HTTPException:
