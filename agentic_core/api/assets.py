@@ -471,7 +471,8 @@ def import_asset(user, vsb_id: str, ws_id: str, what, kind, agreement_ws_id, own
 #  ENTITY-ISOLATED: the store is keyed by the entity's id and read only through it, after its owner check and the
 #  hold H26 of the entity's people and things (agentic_core/api/people.py _entity): one entity reads none of another's,
 #  and another person's entity is answered as an id naming none (404). The records hold no person's name, contact or
-#  account id (entered by "owner", a role), so they are the entity's records: kept and erased with the entity's own.
+#  account id (entered by "owner", a role), so they are the entity's records: kept with the entity's own. No route erases an entity or its records, so nothing
+#  erases these either (not built; the retention register says so).
 ENTITY_ASSETS = "entity_assets.json"
 ENTITY_KINDS = ("equipment", "machinery", "computers", "inventory", "property", "offices", "laboratories", "vehicles",
                 "production_facilities", "external_suppliers")

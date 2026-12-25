@@ -52915,7 +52915,7 @@
     {
       "id": "FU-3140",
       "title": "An entity's own physical assets, optional: kinds, how held and dated lifecycle records, virtual WST only, entity-isolated",
-      "why": "G132 (P18.20 clauses 4-5): api/assets.py lists an entity's assets (equipment, machinery, computers, inventory, property, offices, laboratories, vehicles, production facilities, external suppliers; owned, leased or supplied) and their records (acquisition, lease, maintenance, utilisation, depreciation, safety, insurance, disposal), read through the seats' reach and H26. ACCEPT: no entity needs one; a cost line entered by a machine is refused; a figure is virtual WST as entered or not stated, never summed, posted or paid; no tax, payroll or statutory figure is produced; one entity reads none of another's.",
+      "why": "G132 (P18.20 clauses 4-5): api/assets.py lists an entity's assets (equipment, machinery, computers, inventory, property, offices, laboratories, vehicles, production facilities, external suppliers; owned, leased or supplied) and their records (acquisition, lease, maintenance, utilisation, depreciation, safety, insurance, disposal), read through the seats' reach and H26. Not built: erasing them with the entity - no route erases an entity or its records (decision 19), so they are kept with the entity's own and nothing erases them. ACCEPT: no entity needs one; a cost line entered by a machine is refused; a figure is virtual WST as entered or not stated, never summed, posted or paid; no tax, payroll or statutory figure is produced; one entity reads none of another's.",
       "source": "G132 (P18.20, people and things, optional)",
       "found": "2026-12-25",
       "files": [

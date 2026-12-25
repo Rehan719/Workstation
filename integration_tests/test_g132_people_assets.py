@@ -339,3 +339,21 @@ def test_g132_the_assets_routes_are_in_the_census_and_reached_through_the_entity
         assert f"_entity_owner(vsb_id, user, write={write})" in src, fn.__name__
     src = inspect.getsource(_as._entity_owner)
     assert src.index("_machine(u)") < src.index("_people._entity("), "a machine is refused before the entity is read"
+
+
+def test_g132_review2_the_register_claims_no_erasure_of_an_entitys_assets_that_nothing_performs():
+    """G132 review 2: no route erases an entity or its records (decision 19), so the retention register's row for
+    entity_assets.json must not say the assets are erased with the entity, and FU-3140 says that part is not built."""
+    import re
+    rows = [r for r in json.loads((ROOT / "docs/RETENTION_REGISTER.json").read_text(encoding="utf-8"))["stores"]
+            if r.get("store") == "entity_assets.json"]
+    assert len(rows) == 1
+    erases = [p for p in (ROOT / "agentic_core").rglob("*.py")
+              if re.search(r"@router\.delete\(\s*[\"'][^\"']*(vsb|entit)", p.read_text(encoding="utf-8"))
+              or "entity_assets" in p.read_text(encoding="utf-8") and p.name != "assets.py"]
+    assert not erases, erases
+    assert "erased with the entity" not in rows[0]["kept"], rows[0]["kept"]
+    assert "not built" in rows[0]["kept"]
+    fu = [r for r in json.loads((ROOT / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+          if r.get("id") == "FU-3140"]
+    assert len(fu) == 1 and "Not built: erasing them with the entity" in fu[0]["why"]
