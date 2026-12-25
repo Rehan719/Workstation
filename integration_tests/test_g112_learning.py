@@ -258,3 +258,17 @@ def test_g112_nothing_outward_and_no_code_or_money_reached():
         for word in ("smtplib", "requests.", "httpx", "urlopen", "socket.", "subprocess", "design.act(", "owner_payments",
                      "spend_ledger", "atomic_write_json", "open("):
             assert word not in src, (rel, word)
+
+
+# ══ G112 review 1: the gate that applies a proposal is protected; the switch's register says what it now files ═════
+def test_g112_review1_the_proposal_gate_is_protected_and_the_switch_register_says_it_files_proposals():
+    """FU-3173's gate (design.act with proposal_id, and the re-read that files) lives in agentic_core/org/design.py: a
+    loop able to edit it could apply its own role changes, so it is a protected path beside learning.py. FU-3172 made
+    the Owner's switch auto_organisation_observation's run file the designer's proposals: its line in DEPLOYMENT.md
+    says so, and no longer says it files nothing."""
+    prot = {p["glob"] for p in json.loads((ROOT / "docs" / "PROTECTED_PATHS.json").read_text(encoding="utf-8"))["paths"]}
+    assert {"agentic_core/org/design.py", "agentic_core/org/learning.py"} <= prot, prot & {"agentic_core/org/design.py"}
+    dep = (ROOT / "docs" / "DEPLOYMENT.md").read_text(encoding="utf-8")
+    start = dep.index("- `auto_organisation_observation`")
+    line = " ".join(dep[start:dep.index("\n- `", start + 1)].split())
+    assert "files nothing" not in line and "proposals" in line and "Change Control" in line, line
