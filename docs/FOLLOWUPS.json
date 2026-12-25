@@ -53419,6 +53419,100 @@
       "note": "",
       "slot_source": "P18.16 is G128's item (the IP and licence pack); the coordinator's row, added at wave 4 batch C's landing",
       "tier": 2
+    },
+    {
+      "id": "FU-3162",
+      "title": "The CBDO active for Workstation and in each entity's design; the Business Development Centre's units as catalogue roles; the Board's oversight; Genesis drafts the path",
+      "why": "G108a (P18.2; wave4 FU-4141, FU-4142): the CBDO (cascade_cbdo, under the AI CEO) reads active on Workstation's own roster (G107) and in an entity's design by its record (G109), latent otherwise until the owner activates it with an approved record; the centre's seven units are catalogue roles; the Director of Strategy's record carries `oversees` (business development; it moves no step and authorises nothing; no new director); /establish saves `business_development` on the entity: the seventeen steps with each lead seat, its state in the design and a draft quoted from the record (not stated where silent), opening no commission. ACCEPT: bd.check() empty; the path read back after birth; red when Genesis skips it.",
+      "source": "G108a (P18.2 part 1, Business Development nested in the organisational cascade)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/org/bd.py",
+        "agentic_core/api/swarm.py",
+        "agentic_core/api/genesis.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.2 is G108a's and G108b's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-3163",
+      "title": "A business development opportunity is a commission moving through the seventeen steps, each move recorded with its evidence",
+      "why": "G108a (P18.2): an opportunity is a commission of source kind bd_opportunity (entity scope, or Workstation's platform scope) carrying a `bd` block: the step it is in and every move's evidence, a compare-and-set under the commission store's lock; next step only, or back / withdrawn by a person; no second pipeline, CRM or customer store. GET/POST /api/v1/org/{vsb_id}/bd and POST /api/v1/org/{vsb_id}/bd/{commission_id}/move ('platform': an administrator only). ACCEPT: a stale step 409 STATE_CHANGED, a skipped step 409, empty evidence 422, nothing written on a refusal; another person 404.",
+      "source": "G108a (P18.2 part 1, Business Development nested in the organisational cascade)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/org/bd.py",
+        "agentic_core/api/commissions.py",
+        "agentic_core/api/org.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.2 is G108a's and G108b's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-3164",
+      "title": "The owner's authorisation is a person's typed-back act, and nothing after it moves without it",
+      "why": "G108a (P18.2; decision 16): the twelfth step is made only by a person typing the commission's id back (a machine, an AI account, a loop principal or a service identity 403); it is bound to the digest of the path before it, and every later move reads the history now, never the step field: a forged step or a return before it leaves no authorisation standing. ACCEPT: a forged step 409 NOT_AUTHORISED; red when the check is removed.",
+      "source": "G108a (P18.2 part 1, Business Development nested in the organisational cascade)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/org/bd.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.2 is G108a's and G108b's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-3165",
+      "title": "The role split: each step moves only by its lead seat or that seat's officer, active or pooled here",
+      "why": "G108a (P18.2; the CMO/CBDO/CPO/CFO/COO/CLO split): each step names one lead seat of the catalogue (the BD centre's units and the CBDO; the CPO product design; the CFO pricing; the CMO acquisition; the COO onboarding; the CCO success and retention; the CLO reads and leads none); a move names the seat and is refused 403 ROLE_SPLIT for any other (a CMO never moves a business development step, the CBDO sets no price), and 409 SEAT_LATENT for a seat latent here. ACCEPT: red when the split is removed.",
+      "source": "G108a (P18.2 part 1, Business Development nested in the organisational cascade)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/org/bd.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.2 is G108a's and G108b's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-3166",
+      "title": "No outbound act: drafts only, no contact detail, made-up parties only until FU-2922 is ruled",
+      "why": "G108a (P18.2; decision 16): nothing contacts anyone outside (no send, post, mail or call; no 'contacted' or 'sent' step); every step's output, acquisition's included, is a draft with sent: false; evidence with an address, a telephone number or a link is refused 422; a customer named must be the entity's own made-up record and an inline party must say made_up: true (422 REAL_PARTY). ACCEPT: the whole path run with every connection refused connects nothing; red when an outward call or a real party is put back.",
+      "source": "G108a (P18.2 part 1, Business Development nested in the organisational cascade)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/org/bd.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.2 is G108a's and G108b's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2
     }
   ],
   "routes": [

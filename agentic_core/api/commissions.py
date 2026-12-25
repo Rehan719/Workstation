@@ -107,7 +107,10 @@ SOURCE_KINDS = ("appraisal", "seo_directive", "nonconformance", "register_row", 
                 "experiment_record", "founder_request",
                 #  W2208, W2215 (merged round G17; P9.7 clause 7, P9.13 clause 2) - a commission of kind "organisation":
                 #  an entity's assignment, and a proposal its AI CEO files from an observation for a person to decide
-                "organisation_assignment", "organisation_observation")
+                "organisation_assignment", "organisation_observation",
+                #  G108a (P18.2; FU-3163) - a business development opportunity: its seventeen steps are the `bd` block's
+                #  states (agentic_core/org/bd.py); the commission's own states are unchanged
+                "bd_opportunity")
 #  W2208 (G17) - the kind of a commission an organisation's record is (P9.7 clause 7: "a P7.5 commission of kind
 #  organisation"); a loop's commission carries no kind
 KINDS = ("organisation",)
@@ -234,7 +237,8 @@ def propose(*, source_kind: str, source_ref: Any, need: Dict[str, Any], criteria
             scope: str = "platform", cca_id: Optional[str] = None, effective_tier: Optional[str] = None,
             ic_spec_digest: Optional[str] = None, max_exposure: Optional[int] = None,
             by_principal: str = "system", principal_id: Optional[str] = None, kind: Optional[str] = None,
-            opened_by: Optional[str] = None, lead_id: Optional[str] = None) -> Dict[str, Any]:
+            opened_by: Optional[str] = None, lead_id: Optional[str] = None,
+            bd: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """A new commission in proposed, written under the store's lock after the dedupe is read there. Raises Refused
     (RESOLVED_ALREADY or OPEN_ALREADY) with nothing written. Called in-process by the actors; no route proposes.
     W3007 (OS-02b, P15.11; merged round G29): a commission may NAME a capability lead (lead_id); naming one is a
@@ -280,6 +284,10 @@ def propose(*, source_kind: str, source_ref: Any, need: Dict[str, Any], criteria
                                "outside model")
             rec["holds"] = ("the words of the member who opened it (the need) and their account id; erased with them, "
                             "never deleted (W2208)")
+        if bd is not None:                               # G108a (FU-3163) - the opportunity's path, on this record
+            if source_kind != "bd_opportunity":
+                raise ValueError("only a bd_opportunity commission carries a business development path")
+            rec["bd"] = bd
         d["commissions"][cid] = rec
         _write(d)
     return rec

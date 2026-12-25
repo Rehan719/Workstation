@@ -1777,7 +1777,11 @@ _ROLE_RECORDS: dict[str, dict] = {
               "duties": [{"duty": "the founding mandate of each cascade", "cadence": "each cascade a person starts",
                           "output": "level_0_chief_of_board", "acceptance": "the mandate names the Board's guardrails"}]},
     "dir_strategy": {**_B, "tier": "board", "parent": "chief", "reporting_line": "board", "state": "A",
-                     "plays": ["route:GET /api/v1/business-plan"], "segregated_from": ["dir_governance"]},
+                     "plays": ["route:GET /api/v1/business-plan"], "segregated_from": ["dir_governance"],
+                     #  G108a (P18.2; FU-3162) - the Board's oversight of business development: this director's
+                     #  recorded remit (no new director); it reads and asks, moves no step, authorises nothing
+                     "oversees": ["business development: each opportunity's path and its moves, read at the Board's "
+                                  "review (agentic_core/org/bd.py); it moves no step and authorises nothing"]},
     "dir_technology": {**_B, "tier": "board", "parent": "chief", "reporting_line": "board", "state": "A",
                        "plays": ["route:GET /api/v1/board/status"]},
     "dir_governance": {**_B, "tier": "board", "parent": "chief", "reporting_line": "board", "state": "A",
@@ -2118,7 +2122,7 @@ def catalogue() -> list:
             "default_state": state, "default_state_means": STATES.get(state),
             "activation": rec.get("activation"),
             "fill": rec.get("fill") or FILL, "engagement": None, "engagement_basis": ENGAGEMENT_NOT_BUILT,
-            **extra})
+            **({"oversees": list(rec["oversees"])} if rec.get("oversees") else {}), **extra})
 
     for d in _board._BOARD:
         rec = _ROLE_RECORDS.get(d["id"])

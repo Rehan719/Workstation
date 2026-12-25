@@ -9,6 +9,9 @@
     GET  /api/v1/org/{vsb_id}/design                   G109: the entity's organisation design now (org/design.py)
     POST /api/v1/org/{vsb_id}/design/roles/{seat_id}   G109: the owner activates, pools or makes a role latent
     POST /api/v1/org/{vsb_id}/design/reread            G109: the owner asks for a re-read; proposals only
+    GET  /api/v1/org/{vsb_id}/bd                       G108a: business development's seventeen steps and opportunities
+    POST /api/v1/org/{vsb_id}/bd                       G108a: a person opens an opportunity (a commission)
+    POST /api/v1/org/{vsb_id}/bd/{commission_id}/move  G108a: one move of its path ("platform": the administrator's)
 
 MEMBERS ONLY (agentic_core/org/membership.py, W2202): the entity's owner and the holders of its appointed fills. Every
 other caller - another entity's owner, a person whose fill ended, and an administrator who holds no seat in it - is
@@ -227,6 +230,88 @@ async def organisation_design_reread(vsb_id: str, body: RereadIn, user: dict | N
         raise HTTPException(status_code=503, detail=f"{e}. Nothing was written.")
     return {"proposed": filed, **_design_answer109(vsb)}
 
+
+
+#  ══ G108a (P18.2 part 1; FU-3162..FU-3166) - BUSINESS DEVELOPMENT ON THE EXISTING COMMISSIONS (agentic_core/org/bd.py) ═
+#  An opportunity is a commission carrying its seventeen steps. An entity's is seen and moved by its founder only (the
+#  commission's own rule, commissions.founder_of); Workstation's ("platform") by an administrator only (with sign-in off,
+#  the one person). Every other caller is answered exactly as for an id that names no entity (404). The owner's
+#  authorisation is a person's typed-back act; a machine is refused 403. Nothing here contacts anyone outside.
+class BdOpenIn(_BM109):
+    model_config = _CD109(extra="forbid")
+    what: str = _F109(..., min_length=1, max_length=500)
+    evidence: str = _F109(..., min_length=1, max_length=500)
+    customer_ids: list[str] = _F109(default_factory=list, max_length=20)
+    parties: list[dict] = _F109(default_factory=list, max_length=20)
+
+
+class BdMoveIn(_BM109):
+    model_config = _CD109(extra="forbid")
+    from_step: str = _F109(..., max_length=40)
+    to: str = _F109(..., max_length=40)
+    seat_id: str | None = _F109(None, max_length=64)
+    evidence: str = _F109(..., min_length=1, max_length=500)
+    typed: str | None = _F109(None, max_length=40)
+    customer_ids: list[str] = _F109(default_factory=list, max_length=20)
+    parties: list[dict] = _F109(default_factory=list, max_length=20)
+
+
+def _bd_scope108(vsb_id: str, user):
+    """(scope, entity or None, caller): Workstation's to an administrator; an entity's to its founder; else 404."""
+    from agentic_core.api import commissions as cm
+    from agentic_core.api import people
+    from agentic_core.org import bd
+    u = user if isinstance(user, dict) else None
+    vid = str(vsb_id)[:120]
+    if vid == bd.PLATFORM:
+        if cm._admin(u):
+            return bd.PLATFORM, None, u
+        raise HTTPException(status_code=404, detail=people.NOT_YOURS.format(vsb_id=vid[:80]))
+    from agentic_core.api.vsb import entity_for_caller
+    vsb = entity_for_caller(vid, u)
+    if not isinstance(vsb, dict) or not cm.founder_of(vid, u):
+        raise HTTPException(status_code=404, detail=people.NOT_YOURS.format(vsb_id=vid[:80]))
+    return vid, vsb, u
+
+
+def _bd108(fn, *a, **k):
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.org import bd
+    try:
+        return fn(*a, **k)
+    except bd.Refused as e:
+        raise HTTPException(status_code=e.status, detail=e.detail)
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"{e}. Nothing was written.")
+
+
+@router.get("/{vsb_id}/bd")
+async def business_development(vsb_id: str, user: dict | None = Depends(get_current_user)):
+    """G108a - the seventeen steps with their lead seats, the CBDO's state here, the Board's oversight, the scope's
+    opportunities and (for an entity) the path Genesis drafted. Reads; writes nothing."""
+    from agentic_core.org import bd
+    scope, vsb, _ = _bd_scope108(vsb_id, user)
+    return _bd108(bd.listing, scope, vsb)
+
+
+@router.post("/{vsb_id}/bd")
+async def business_development_open(vsb_id: str, body: BdOpenIn, user: dict | None = Depends(get_current_user)):
+    """G108a (FU-3163) - a person opens an opportunity: a commission at the first step, with its evidence."""
+    from agentic_core.org import bd
+    scope, vsb, u = _bd_scope108(vsb_id, user)
+    c = _bd108(bd.open_opportunity, scope, vsb, body.what, body.evidence, u, body.customer_ids, body.parties)
+    return {"opportunity": bd.shown(c), "said": bd.DRAFT_SAID}
+
+
+@router.post("/{vsb_id}/bd/{commission_id}/move")
+async def business_development_move(vsb_id: str, commission_id: str, body: BdMoveIn,
+                                    user: dict | None = Depends(get_current_user)):
+    """G108a (FU-3163..FU-3166) - one move of the path, by the step's lead seat or its officer, with its evidence; the
+    owner's authorisation by a person typing the id back; nothing after it without it; drafts only."""
+    from agentic_core.org import bd
+    scope, vsb, u = _bd_scope108(vsb_id, user)
+    return _bd108(bd.move, scope, vsb, str(commission_id)[:40], body.from_step, body.to, body.seat_id,
+                  body.evidence, u, body.typed, body.customer_ids, body.parties)
 
 
 #  ══ W2207 (merged round R04; P9.7) - AN ENTITY'S MEETINGS (agentic_core/org/meetings.py) ══════════════════════════════
