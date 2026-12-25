@@ -751,3 +751,28 @@ def test_g114_fu3182_the_designer_reads_the_owners_confirmed_archetype_and_never
     assert got["value"] == "general" and "requests_reports" in got["basis"] and "confirmed" not in got
     assert set(design.FROM_APP_ARCHETYPE) <= set(kits.ARCHETYPES)
     assert set(design.FROM_APP_ARCHETYPE.values()) <= {n for n, _r in design.ARCHETYPE_RULES}
+
+
+# ══ G114 review 2: a done P18 item's completion record cites, for EVERY clause of its ACCEPT, a blind seen red ════════
+_BLIND_CITED = re.compile(r"\bB\d+[a-z]?\b|\bG1\d\d[a-c]? \d+\b|\bR\d+\b|the landing's blind")
+
+
+def test_g114r2_every_done_p18_items_record_cites_a_blind_for_each_clause_of_its_accept():
+    import agentic_core.plan_followups as pf
+    fdp = (ROOT / "docs" / "FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
+    done = [it["slot"] for it in pf.plan_items(fdp) if it["phase"] == "P18" and it["done"]]
+    assert done, "no P18 item is marked done"
+    missing = []
+    for slot in done:
+        start = fdp.index(f"\n {slot} ")
+        nxt = re.search(r"\n P\d+\.\d+ ", fdp[start + 2:])
+        item = " ".join(fdp[start:start + 2 + (nxt.start() if nxt else len(fdp))].split())
+        accept = item[item.index("ACCEPT:"):item.index("Each clause is driven red")]
+        n = len(re.findall(r"\((\d+)\) ", accept))
+        rec = item[item.index("COMPLETION RECORD"):]
+        rec = rec[:rec.index(" The rows FU-")]
+        parts = re.split(r"\((\d+)\) ", rec)
+        segs = {int(parts[i]): parts[i + 1] for i in range(1, len(parts) - 1, 2)}
+        assert set(segs) >= set(range(1, n + 1)), (slot, n, sorted(segs))
+        missing += [f"{slot} ({c})" for c in range(1, n + 1) if not _BLIND_CITED.search(segs[c])]
+    assert not missing, f"a done item's clause with no blind cited in its completion record: {missing}"

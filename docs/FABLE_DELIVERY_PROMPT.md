@@ -16633,16 +16633,20 @@ PHASE P18 — THE LIVING ORGANISATION WORKS, AND IVVA RUNS IN-HOUSE (Tier 18; de
       and its review, W3470, landed 2026-12-25): each clause of the ACCEPT is held by a guard with a blind seen red
       (in the rounds' blinds notes): (1) test_g108c_fu3189_bdps_eight_stages_are_read_back_from_a_new_entitys_store
       and test_g108c_fu3189_a_stage_whose_concept_is_silent_says_not_stated (G108c: BDP's eight stages from the bdp
-      engine's own table, drafts quoted from the record with served_by, no model called); (2)
+      engine's own table, drafts quoted from the record with served_by, no model called; G108c B1-B6, B10); (2)
       test_g108c_a_cbdo_duty_moves_a_bd_step_it_leads_and_never_past_the_owners_authorisation and
-      test_g108b_fu3188_ (a seat's job, labelled, moves a step it leads); (3) test_g108a_isolation_another_person_
+      test_g108b_fu3188_ (a seat's job, labelled, moves a step it leads; G108c B8, B9, G108b B4); (3)
+      test_g108a_isolation_another_person_
       meets_an_unknown_ids_answer, test_g108c_fu3189_isolation_only_the_entitys_owner_reads_its_plan and
-      test_g108b_fu3184_ (another entity's 404); (4) test_g108a_fu3164_nothing_after_the_owners_authorisation_moves_
-      without_a_persons_typed_back_act and test_g108b_fu3188_a_forged_link_past_the_authorisation_runs_nothing; (5)
+      test_g108b_fu3184_ (another entity's 404; G108a B9, B10, G108c B7); (4)
+      test_g108a_fu3164_nothing_after_the_owners_authorisation_moves_
+      without_a_persons_typed_back_act and test_g108b_fu3188_a_forged_link_past_the_authorisation_runs_nothing
+      (G108a B1, B5, G108b B4c); (5)
       test_g108a_fu3166_nothing_contacts_anyone_and_a_real_party_is_refused and review 1's contact detail however
-      written (test_g108ar1_); (6) test_g108b_fu3185_every_measure_is_labelled_and_none_is_invented,
+      written (test_g108ar1_) (G108a B3, B8); (6) test_g108b_fu3185_every_measure_is_labelled_and_none_is_invented,
       test_g108b_fu3187_a_benchmark_carries_its_source_and_date_and_nothing_is_fetched and review 1's benchmark that
-      names one of the fifteen measures only (test_g108br1_). The rows FU-3162..3166 (W3461), FU-3184..3188
+      names one of the fifteen measures only (test_g108br1_) (G108b B1, B5; the blind ids cited by G114 review 2,
+      read from the rounds' blinds notes). The rows FU-3162..3166 (W3461), FU-3184..3188
       (W3465), FU-3189, FU-3212 and the charter row FU-3077 closed under W3470. The 22 Nov ruling (no investor material) holds in the bdp engine too, closed at
       the landing: test_g108c_landing_no_generated_bd_or_bdp_text_says_investor. The registers it joined: its
       routes with a second path parameter are named with their tests by test_w1207_. Marked done W3470.
@@ -16790,6 +16794,10 @@ PHASE P18 — THE LIVING ORGANISATION WORKS, AND IVVA RUNS IN-HOUSE (Tier 18; de
       dry-run manifest). Wave 4's found rows closed under the standing ruling of 23 Dec (FU-3252): FU-3130, FU-3181
       and FU-3182, each built here with its guard and blind; those left open are the Owner's, an unpublished
       reading, a licence reading, or larger than this round.
+      G114 REVIEW 2 (the fidelity of the marks): the done items' records now cite a blind for every clause of their
+      ACCEPT (test_g114r2_): P18.2's blind ids and P18.9's clause (6) were read from the rounds' blinds notes, and
+      P18.12's clauses (2), (5) and (6), which no blind had driven, were driven red at the review (R1-R3); no mark
+      is removed.
       G104 RIDER (G114, a note only, not built): the demo refresh gains an "organisation at work" stop - one made-up
       entity's roster with its states, a duty delivered and accepted by a person, and a lesson cited by the next run -
       read from the made-up demo store.
@@ -16823,7 +16831,8 @@ PHASE P18 — THE LIVING ORGANISATION WORKS, AND IVVA RUNS IN-HOUSE (Tier 18; de
       test_g115b_review1_courses_ask_no_age_and_read_children_as_the_platform_does and
       test_g115b_r2_an_offer_recorded_before_courses_were_confirmed_shows_no_childs_age_in_its_terms, and the
       rendered test's under-18 refusal (G115b 18); (6) EntityKits.test.ts, seven cases, one workflow per kit (run at
-      G115b's build with vitest; not re-run at the landing). The rows FU-3155..3159 (W3460), FU-3176..3180 and the
+      G115b's build with vitest; not re-run at the landing; G115b 19, 20: five of the seven red, cited by G114
+      review 2 from G115b's blinds notes). The rows FU-3155..3159 (W3460), FU-3176..3180 and the
       charter row FU-3084 closed under W3464. Said on rows, not built here: the website stating the offer (FU-3181),
       the designer reading the owner's confirmed archetype (FU-3182), workflow coverage as a gate of the content
       score rather than a line of the quality record (FU-3183). The registers it joined: its three owner routes
@@ -16883,14 +16892,17 @@ PHASE P18 — THE LIVING ORGANISATION WORKS, AND IVVA RUNS IN-HOUSE (Tier 18; de
       says_so_and_an_unregistered_check_is_refused and test_g119b_fu3204_off_nothing_files_itself_and_a_change_to_one_
       slice_files_that_slice_only (G119b B1); every wave 4 switch, auto_ivva and auto_ivva_cadence among them, turned
       on only at the Owner's own session (test_g119ar1_, test_g119b_fu3206_the_triggers_switches_, test_g119a_landing_
-      every_wave4_switch_, the landing's blind); (2) the same test_g119a_fu3200_ guard's unregistered check (422);
+      every_wave4_switch_, the landing's blind); (2) the same test_g119a_fu3200_ guard's unregistered check (422;
+      G114 review 2's R1, agency.start's registered-check refusal removed: red);
       (3) test_g119a_fu3202_the_ai_ceo_cannot_instruct_ivva_and_a_status_read_changes_nothing (G119a B1; no UI page
       offers an IVVA act: none is built); (4) test_g119a_fu3202_ivva_never_closes_a_row_or_a_finding_and_decides_
       nothing (G119a B2), test_g119a_fu3200_a_check_run_by_a_machine_runs_nothing (B3),
       test_g119a_fu3201_a_finding_without_its_commit_is_never_filed (B4) and test_g119b_fu3205_a_fix_is_re_verified_
       against_its_commit_and_ivva_closes_no_row (G119b B2), with review 1's re-verification of a failed
       re-verification's row (test_g119b_review1_); (5) test_g119b_fu3204_ (a change to one slice files that slice
-      only); (6) test_g119b_fu3206_the_cadence_is_off_behind_its_own_switch_and_only_files; (7)
+      only; G114 review 2's R2, worker.on_landing filing every checked slice: red); (6)
+      test_g119b_fu3206_the_cadence_is_off_behind_its_own_switch_and_only_files (G114 review 2's R3, cadence_due
+      without its armed() check: red); (7)
       test_g119b_fu3207_a_session_request_naming_the_builders_session_is_refused (G119b B3, review 1's case folding),
       test_g119b_fu3204_a_trigger_files_checks_only_never_a_request, and the packet's answer and completion-claim
       files refused (test_g119a_fu3200_a_request_refuses_an_answer_or_a_claim_, test_g119a_review2_a_packet_never_
