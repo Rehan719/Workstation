@@ -87394,6 +87394,7 @@
     "is": null,
     "imports": [
      "agentic_core/api/commissions.py",
+     "agentic_core/api/intelligence.py",
      "agentic_core/api/people.py",
      "agentic_core/api/swarm.py",
      "agentic_core/auth/owner_ids.py",

@@ -1523,7 +1523,8 @@ async def genesis_journey(req: JourneyRequest, request: Request = None,
         "quality_assurance": quality_assurance,
         "ai_provenance": {**provenance, "body_served_by": body_served_by(provenance)},
         # W479 (FU-121 refutation 2) — what RAN, never a literal: the lens names when the lens call ran,
-        # MJM when its call ran, the gaas.v5 gate (it ran above). DDPIE and BDP were listed and never called.
+        # MJM when its call ran, the gaas.v5 gate (it ran above). DDPIE was listed and never called; the journey calls no BDP
+        # pipeline either - BDP's eight stages are drafted at /establish from the record (G108c), never by a model.
         "engines_used": ([n.split(" (")[0].title() for (_e, n, _qq) in _selected_lenses(None)] if not _p_cog.get("failed") else [])
                         + (["MJM"] if not _p_mjm.get("failed") else []) + ["gaas.v5"],
         #  W707 - WHAT THOSE NAMES ARE. The solve route says it beside its own list; the journey showed bare
@@ -1657,6 +1658,14 @@ def _attach_delivery_swarm(entity: dict, vsb_id: str, name: str, problem: str,
             entity["business_development"] = _bd108.genesis_path(entity)
         except Exception as _e108:                       # noqa: BLE001 - said on the entity, never silent
             entity["business_development"] = {"error": f"{type(_e108).__name__}: the path was not drafted"[:200]}
+        #  G108c (P18.2 clause 1; FU-3189) - the Business Development Plan: BDP's eight stages (the bdp engine's own
+        #  stage table), each a draft read from this record ("not stated" where it is silent; no model is called, so
+        #  nothing is invented), kept on the entity and read back by its owner through the BD routes. No commission is
+        #  opened and no one is contacted. Said on the entity if it cannot be read, never silent.
+        try:
+            entity["business_development_plan"] = _bd108.genesis_bdp(entity)
+        except Exception as _e108c:                      # noqa: BLE001 - said on the entity, never silent
+            entity["business_development_plan"] = {"error": f"{type(_e108c).__name__}: the plan was not drafted"[:200]}
         # W492 (FU-188) - this tier list named the Chief as a trained twin model, which does not
         # exist; the Board's own wording is used everywhere now.
         org_tiers = ["Chief (the Owner's standing charter; no twin model is trained)", "AI CEO", "C-Suite", "Centre of Excellence",

@@ -54089,7 +54089,7 @@
       "slot": "P18.2",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G108c: BUILT, wholly met. /establish keeps `business_development_plan` on the entity: BDP's eight stages, read from the bdp engine's own stage table (intelligence._BDP_STAGES), each played by its Business Development Centre unit, a draft read word for word from the record ('not stated' where it is silent), served_by the deterministic rules (no model is called, so nothing is invented; no figure supposed), opening no commission and contacting no one; read back by the entity's owner through GET /api/v1/org/{vsb_id}/bd (another person, a Board member, an administrator 404). Clause 2 (a CBDO duty moving a step) is driven end to end. Guards: integration_tests/test_g108c_bdp.py (each blind seen red). To close at G108c's landing under its round id.",
       "slot_source": "P18.2's ACCEPT clause (1), left by G108a to G108b and built by neither",
       "tier": 2
     },

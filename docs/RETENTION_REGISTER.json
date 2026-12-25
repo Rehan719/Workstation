@@ -3603,6 +3603,7 @@
     "$.board.owner",
     "$.board.vision_summary",
     "$.business_development.path[*].draft.text",
+    "$.business_development_plan.stages[*].draft.text",
     "$.challenge",
     "$.genome_spec.problem",
     "$.name",
