@@ -259,7 +259,15 @@ _SPEAK = ("says", "said", "thinks", "thought", "wrote", "writes", "replied", "re
           "suggests", "explains", "believes", "feels", "considers", "warns", "doubts", "tells", "told", "confirms",
           "advises", "answers", "notes", "states")
 _WORD = re.compile(r"[A-Za-z][A-Za-z'\-]*|[.,;:!?()\[\]\-\u2013\u2014\n]")
-_CUE_LOWER = re.compile(r"(?i)\b(?:" + _DID + r")\s+([a-z][a-z'\-]+)(?:\s+([a-z][a-z'\-]+))?")
+#  G136a review 2 - the cues rule (3) names ("per", "from", "asked") and the ones a summary uses for who answered
+#  ("said", "told", "checked with", "consulted", "a call with"): lower-case only (rule (3) needs `known`)
+_CUE_ONLY_LOWER = (r"per|from|asked|said|told|consulted|"
+                   r"(?:checked|confirmed|agreed|discussed|call|meeting|spoke|talked|met)\s+with")
+#  and the professional's kind, which the Owner is asked to write in a name's place, is never read as a name
+_KINDS = frozenset(("counsel", "barrister", "barristers", "solicitor", "solicitors", "lawyer", "lawyers",
+                    "accountant", "accountants", "adviser", "advisers", "advisor", "advisors", "scholar", "scholars",
+                    "regulator", "regulators", "professional", "professionals", "auditor", "auditors"))
+_CUE_LOWER = re.compile(r"(?i)\b(?:" + _DID + r"|" + _CUE_ONLY_LOWER + r")\s+([a-z][a-z'\-]+)(?:\s+([a-z][a-z'\-]+))?")
 _INFLECTED = re.compile(r"(?:ed|ing|ly|tion|sion|ment|ness|ity|ous|ive|able|ible|ful|less|ise|ize|ance|ence)$")
 _POSSESSIVE = re.compile(r"(?i)\b([a-z][a-z\-]+)'s\b")
 
@@ -284,7 +292,7 @@ def person_name_shapes(text: Any, known: Optional[set] = None) -> List[str]:
             break
     if known is None:
         return found
-    kn = {w.lower() for w in known} | _SMALL
+    kn = {w.lower() for w in known} | _SMALL | _KINDS
 
     def unknown(w) -> bool:
         return bool(w) and w.lower() not in kn and w.lower() not in _SPEAK and w.isalpha()

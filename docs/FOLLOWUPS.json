@@ -55502,16 +55502,11 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P18.16",
-      "status": "done",
-      "closed_by": "W3477",
-      "note": "",
+      "status": "open",
+      "closed_by": null,
+      "note": "G136a (narrowed, 2026-12-25; unclosed by its review 2): the Owner's summary now passes the platform's shared name screen with the registers' own words as known (agentic_core/api/v200/contribute.py person_name_shapes): a lower-case name before a word of speaking, after a cue (spoke to, per, from, asked, said, told, checked with, a call with, ...), as a possessive, or standing alone as two unknown words is refused before anything is written; ordinary prose and a professional's kind pass (test_g136a_fu3248_*, test_g136a_review2_fu3248_*). STILL OPEN: a lower-case name inside a longer clause with no cue or word of speaking around it (e.g. 'i rang jane smith and it applies'), a name that is also a word the registers use, and an initial are not caught; without a census of people's names, which no tracked file may hold, the ACCEPT's 'a summary naming a person in lower case is refused' is not wholly met.",
       "slot_source": "P18.16's own: the Owner's recorded summary is part of the item's recorded state",
-      "tier": 2,
-      "because": "built",
-      "because_means": "the work this row asked for was done in this round, not found already done",
-      "close_note": "G136a: contribute.person_name_shapes (shared) with the registers' words as known: a lower-case name before a word of speaking, after a person-cue, as a possessive, or standing alone as two unknown words is refused; ordinary prose passes. It cannot catch a lower-case name inside a longer clause with no cue, a name that is also a register word, or an initial (said in the code). Learned: nothing new was learned",
-      "closed_on": "2026-12-25",
-      "learned": "nothing new was learned"
+      "tier": 2
     },
     {
       "id": "FU-3249",

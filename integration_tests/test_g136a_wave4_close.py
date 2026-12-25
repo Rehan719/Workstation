@@ -230,6 +230,22 @@ def test_g136a_fu3248_a_lower_case_name_in_the_owners_summary_is_refused_prose_p
         assert O.summary_problems(t, doc) == [], (t, O.summary_problems(t, doc))
 
 
+def test_g136a_review2_fu3248_a_lower_case_name_after_the_cues_the_screen_names_is_refused():
+    #  review 2: rule (3) named "per", "from" and "asked" as cues but did not read them, and a summary's usual "said",
+    #  "told", "checked with" and "a call with" let a lower-case name through; a professional's kind still passes
+    from agentic_core.ivva import outside_review as O
+    doc = O.build()
+    for t in ("i checked with jane smith and it applies", "the row applies per jane smith", "asked jane smith; applies",
+              "call with jane smith on monday: applies", "a dpia is needed, said jane smith",
+              "advice from jane smith: applies", "told jane smith it applies"):
+        assert any("a person's or a firm's name is never kept" in w for w in O.summary_problems(t, doc)), t
+    for t in ("applies from launch, reviewed yearly", "the answer from the solicitor was clear",
+              "checked with the regulator's guidance: applies", "per the guidance, applies",
+              "discussed with counsel, it applies", "the solicitor said it applies", "asked the solicitor; applies",
+              "agreed with the reading", "consulted the solicitor; it applies", "checked with a solicitor, fine"):
+        assert O.summary_problems(t, doc) == [], (t, O.summary_problems(t, doc))
+
+
 def test_g136a_fu3248_the_record_is_refused_before_anything_is_written(monkeypatch, tmp_path):
     from agentic_core import owner_records as W
     from agentic_core.ivva import outside_review as O
