@@ -1103,11 +1103,10 @@ STILL WITH THE OWNER (the plan marks each "OWNER RULING" — do not choose for t
     in CI and the cloud). the lab's other rows came
     with G09; the checklist names their acts. Nothing is released to the public, no switch is turned and no
     AI approves anything.)
-    From the twenty AI tester roles (G103, 2026-12-23), two, neither urgent before the final audit closes:
+    From the twenty AI tester roles (G103, 2026-12-23), one, not urgent before the final audit closes:
       - FU-3048: the Science reviewer role cannot do its main task until a qualified reviewer sets up the hazard
         screen. Either that is done first, or you rule that its composing steps are left out of the passes until then.
-      - FU-3049: the live pass's request limits were set for ten roles and fourteen may now run live. Recommended:
-        keep the hundred requests and lower a live role's own stop from eight to seven, or run it over two days.
+    (The live pass's request limits were RULED on 2026-12-25: raised by 14/10 for the fourteen live roles, G137b.)
     From the solicitor's pack (G128, 2026-12-24), one, wanted before the pack is handed over:
       - FU-3105: the pip record has not been made, so all 119 Python packages read "licence unknown" in the pack. At your
         next sitting: python scripts/dependency_audit.py --write-pip --online (only package names and versions leave
