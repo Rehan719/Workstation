@@ -52997,7 +52997,7 @@
     {
       "id": "FU-3143",
       "title": "The three states defined once, and one AI seat may pool several roles early but never a pair whose duties stay apart",
-      "why": "G109 (P18.3; decision 11): design.STATES defines active, latent and pooled once; a pooled role is held by a pool (one AI seat covering several roles on the entity's request), placed by swarm.holders_apart so no pool holds a segregated pair (the CFO and the risk officer, the CTO and the quality officer); the entity's IVVA seat-set is proportionate to its record and latent at birth. ACCEPT: every pool passes holders_apart; a latent role carries its condition; a pooled role names its pool.",
+      "why": "G109 (P18.3; decision 11): design.STATES defines active, latent and pooled once; a pooled role is held by a pool (one AI seat covering several roles on the entity's request), placed by swarm.holders_apart so no pool holds a segregated pair (the CFO and the risk officer, the CTO and the quality officer); the entity's IVVA seat-set is proportionate to its record and latent at birth. ACCEPT: every pool passes holders_apart; a latent role carries its condition; a pooled role names its pool. DEPARTURE (review 2): the item's ACCEPT that a pooled role's run writes only to the requesting entity is not built here: no pooled run exists until G110, whose ACCEPT it becomes.",
       "source": "G109 (P18.3, Organisation 5)",
       "found": "2026-12-25",
       "files": [
@@ -53055,7 +53055,7 @@
     {
       "id": "FU-3146",
       "title": "The growth re-read: on a recorded change the designer re-reads and files proposals; it never applies one",
-      "why": "G109 (P18.3): design.reread compares each latent role's condition with the entity's records (a person's appointed fill; sign-in on; customer records) and the record as it stands now, and files proposals in org/organisation_designs.json for the owner; a person filling a seat triggers it (people.fill_seat) and the owner may ask (POST /api/v1/org/{vsb_id}/design/reread). No job kind is added (agentic_core jobs untouched this round; the periodic job is G112's). ACCEPT: proposals only, the states unchanged; an open proposal is not filed twice.",
+      "why": "G109 (P18.3): design.reread compares each latent role's condition with the entity's records (a person's appointed fill; sign-in on; customer records) and the record as it stands now, and files proposals in org/organisation_designs.json for the owner; a person filling a seat triggers it (people.fill_seat) and the owner may ask (POST /api/v1/org/{vsb_id}/design/reread). No job kind is added (agentic_core jobs untouched this round; the periodic job is G112's). ACCEPT: proposals only, the states unchanged; an open proposal is not filed twice. DEPARTURE (review 2): a proposal is a record in the design store, not a commission (wave 4 asked for a commission filed by a periodic job kind); G112 owns the periodic job.",
       "source": "G109 (P18.3, Organisation 5)",
       "found": "2026-12-25",
       "files": [
@@ -53094,7 +53094,7 @@
     {
       "id": "FU-3148",
       "title": "A role made latent is kept with its history, never deleted; the registers hold the design's routes and store",
-      "why": "G109 (P18.3): no act removes a role from a design; the Board is the entity's own record and is not moved (A.8's executive board kept for a Religion-domain entity; the religion role advises and gives no ruling); the three routes are census rows and org/organisation_designs.json is in the retention register. ACCEPT: after active, pooled and latent the role is present with three history entries; the census and retention checks pass.",
+      "why": "G109 (P18.3): no act removes a role from a design; the Board is the entity's own record and is not moved (A.8's executive board kept for a Religion-domain entity; the religion role advises and gives no ruling); the three routes are census rows and org/organisation_designs.json is in the retention register. ACCEPT: after active, pooled and latent the role is present with three history entries; the census and retention checks pass. DEPARTURE (review 2): retiring a role through P3.26's turnover (wave 4's FU-4156) is not built here; a role is kept with its history instead.",
       "source": "G109 (P18.3, Organisation 5)",
       "found": "2026-12-25",
       "files": [

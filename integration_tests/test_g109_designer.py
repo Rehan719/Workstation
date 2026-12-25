@@ -426,3 +426,41 @@ def test_g109r1_an_issued_key_is_refused_403_even_the_owners(client, store, monk
     assert client.post(f"/api/v1/org/{vid}/design/reread", json={"change": "x"}, headers=K).status_code == 403
     assert not store.exists()
     assert client.post(f"/api/v1/org/{vid}/design/roles/cascade_chro", json=body, headers=H).status_code == 200
+
+
+# ══ review 2: each departure from the item's text is said on its own row, not only in the build notes ═════════════
+def test_g109_review2_each_departure_from_the_item_is_said_on_its_row():
+    rows = {r["id"]: r for r in json.loads((ROOT / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+            if r.get("id") in ("FU-3143", "FU-3146", "FU-3148")}
+    #  wave4 FU-4152's ACCEPT (a pooled role's run writes only to the requesting entity): no pooled run exists yet
+    assert "not built here" in rows["FU-3143"]["why"] and "G110" in rows["FU-3143"]["why"], rows["FU-3143"]["why"]
+    #  wave4 FU-4154: a proposal filed as a commission, by a periodic job kind
+    assert "not a commission" in rows["FU-3146"]["why"], rows["FU-3146"]["why"]
+    #  wave4 FU-4156: retiring a role through P3.26's turnover
+    assert "P3.26" in rows["FU-3148"]["why"] and "not built here" in rows["FU-3148"]["why"], rows["FU-3148"]["why"]
+
+
+def test_g109_review2_a_person_filling_a_seat_through_the_route_files_the_re_reads_proposals(client, store,
+                                                                                               monkeypatch, tmp_path):
+    """FU-3146 says a person's fill (people.fill_seat) triggers the re-read: driven through the route, not by calling
+    design.reread by hand. The proposals are filed; no state changes."""
+    from agentic_core.api import people
+    from agentic_core.auth import core, review_accounts as ra
+    from agentic_core.org import design
+    monkeypatch.setattr(people, "_seats_path", lambda: tmp_path / "seats.json")
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    pw = "w109 a made-up password"
+    acct, why = ra.make(f"g109-fill-{uuid.uuid4().hex[:6]}", mode=ra.ADULT, hashed=core._pwd_ctx.hash(pw))
+    assert why is None, why
+    t = client.post("/api/v1/auth/token", data={"username": acct["username"], "password": pw})
+    assert t.status_code == 200, t.text[:200]
+    h = {"Authorization": f"Bearer {t.json()['access_token']}"}
+    vid = _establish(client, BAKERY, headers=h)
+    before = _states(design.current(_load(vid)))
+    r = client.put(f"/api/v1/people/{vid}/seats/cascade_cfo/fill", json={"kind": "person", "label": "Made Up"},
+                   headers=h)
+    assert r.status_code == 200, r.text[:300]
+    now = design.current(_load(vid))
+    ids = {p["seat_id"] for p in now["proposals"] if "a person filled seat" in p["on"]}
+    assert {"cascade_chro", "coe_people_operations"} <= ids, now["proposals"]
+    assert _states(now) == before and now["history"] == []
