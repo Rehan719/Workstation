@@ -39,8 +39,10 @@ IVVA_LINE = "independent_assurance"
 IVVA_SAID = ("The independent assurance agency stands beside the Board, outside the AI CEO's line: it reports to the "
              "Owner and the Board, its sponsor is the Director of Governance & Compliance, and it is read here only. "
              "Nothing on this page directs, re-scopes or silences it.")
-IVVA_RUNS_SAID = ("No IVVA run, finding or readiness report is recorded here: IVVA's runner and its status read (G119) "
-                  "are not built on this base, so there is nothing to show yet.")
+#  wave 4 batch F landing: G119a's runner and its status read (GET /api/v1/ivva/status) landed before G113, so the
+#  sentence no longer says they are not built; this page still does not read them (FU-3217 (b))
+IVVA_RUNS_SAID = ("No IVVA run, finding or readiness report is shown here: this page does not read IVVA's runs yet; "
+                  "IVVA's own status read (G119, GET /api/v1/ivva/status) holds them.")
 OWNER_SAID = {PLATFORM: "the Owner, a person", "entity": "the entity's owner, a person"}
 CHARTER_ONLY_SAID = ("held {state}, but nothing in the code engages this seat (the catalogue's measured 'charter only'), "
                      "so it is shown charter only")

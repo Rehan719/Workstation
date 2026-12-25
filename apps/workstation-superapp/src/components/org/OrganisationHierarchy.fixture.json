@@ -889,7 +889,7 @@
    "read_only": true,
    "directs": false,
    "said": "The independent assurance agency stands beside the Board, outside the AI CEO's line: it reports to the Owner and the Board, its sponsor is the Director of Governance & Compliance, and it is read here only. Nothing on this page directs, re-scopes or silences it.",
-   "runs": "No IVVA run, finding or readiness report is recorded here: IVVA's runner and its status read (G119) are not built on this base, so there is nothing to show yet."
+   "runs": "No IVVA run, finding or readiness report is shown here: this page does not read IVVA's runs yet; IVVA's own status read (G119, GET /api/v1/ivva/status) holds them."
   },
   "left_out": [],
   "counts": {
@@ -1088,7 +1088,7 @@
    "basis": "the catalogue's standing duties of this seat (G107, G110b); Workstation files none as work"
   },
   "runs": [],
-  "runs_basis": "No IVVA run, finding or readiness report is recorded here: IVVA's runner and its status read (G119) are not built on this base, so there is nothing to show yet.",
+  "runs_basis": "No IVVA run, finding or readiness report is shown here: this page does not read IVVA's runs yet; IVVA's own status read (G119, GET /api/v1/ivva/status) holds them.",
   "outcomes": [],
   "lessons": [],
   "lessons_basis": "a returned draft's reason kept as material for this seat's next run, never instructions (G112); this entity's own store only",

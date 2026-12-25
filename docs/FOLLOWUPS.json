@@ -54656,8 +54656,8 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.7",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3471",
       "note": "",
       "slot_source": "P18.7 is G113's item (chartered by G106); placeholder id, renumbered at the landing",
       "tier": 2,
@@ -54670,7 +54670,12 @@
         "apps/workstation-superapp/src/components/org/OrganisationTree.tsx",
         "apps/workstation-superapp/src/pages/LivingOrganisationHub.tsx",
         "integration_tests/test_g113_org_pages.py"
-      ]
+      ],
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G113 (W3471, landed 2026-12-25): the organisation tree (GET /api/v1/org/{vsb_id}/tree, agentic_core/org/hierarchy.py, read only): Owner to BTO from the one catalogue, charter-only seats shown so, IVVA beside the Board on its own line; another entity's 404, a child 403; guards test_g113_fu3213_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "source": "G113 (P18.7, the hierarchy seen and operated: the organisation tree, each role's duties and runs, the coverage view, activation acts)",
@@ -54678,8 +54683,8 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.7",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3471",
       "note": "",
       "slot_source": "P18.7 is G113's item (chartered by G106); placeholder id, renumbered at the landing",
       "tier": 2,
@@ -54691,7 +54696,12 @@
         "agentic_core/api/org.py",
         "apps/workstation-superapp/src/components/org/RoleDetail.tsx",
         "integration_tests/test_g113_org_pages.py"
-      ]
+      ],
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G113 (W3471, landed 2026-12-25): each role's page (GET /api/v1/org/{vsb_id}/roles/{seat_id}): record, holder by one engagement word, duties, runs, outcomes, lessons; IVVA's seats read only; guards test_g113_fu3214_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "source": "G113 (P18.7, the hierarchy seen and operated: the organisation tree, each role's duties and runs, the coverage view, activation acts)",
@@ -54699,8 +54709,8 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.7",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3471",
       "note": "",
       "slot_source": "P18.7 is G113's item (chartered by G106); placeholder id, renumbered at the landing",
       "tier": 2,
@@ -54712,7 +54722,12 @@
         "agentic_core/api/org.py",
         "apps/workstation-superapp/src/components/org/CoverageMatrix.tsx",
         "integration_tests/test_g113_org_pages.py"
-      ]
+      ],
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G113 (W3471, landed 2026-12-25): the coverage view (GET /api/v1/org/coverage) serves docs/ORGANISATION_COVERAGE.json as generated, with filters by tier, state and code; guards test_g113_fu3215_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "source": "G113 (P18.7, the hierarchy seen and operated: the organisation tree, each role's duties and runs, the coverage view, activation acts)",
@@ -54720,8 +54735,8 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.7",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3471",
       "note": "",
       "slot_source": "P18.7 is G113's item (chartered by G106); placeholder id, renumbered at the landing",
       "tier": 2,
@@ -54732,7 +54747,12 @@
         "agentic_core/org/hierarchy.py",
         "apps/workstation-superapp/src/components/org/RoleActs.tsx",
         "integration_tests/test_g113_org_pages.py"
-      ]
+      ],
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G113 (W3471, landed 2026-12-25): the owner's acts file the existing Change Control request (/api/v1/cca/submit) and activate nothing; an entity's owner applies an approved record through G109's route (machine 403, an approval no person made 409); guards test_g113_fu3216_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "source": "G113 (P18.7, the hierarchy seen and operated: the organisation tree, each role's duties and runs, the coverage view, activation acts)",
@@ -54760,8 +54780,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P18.7",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3471",
       "note": "",
       "slot_source": "P18.7 is G113's item (chartered by G106); placeholder id, renumbered at the landing",
       "tier": 2,
@@ -54771,7 +54791,12 @@
       "files": [
         "agentic_core/api/change_control.py",
         "agentic_core/org/design.py"
-      ]
+      ],
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G113 (W3471, landed 2026-12-25): FIXED by G113's review, fail closed: change_control.machine_approval(c) is True unless the source is one of the five a person's decision path writes; awaiting_board_ratification holds every other source at every tier and design._activation_record reads it; guard test_g113_review_fu3218_ (seen red without the fix on the landed base, green with it); spine w1975 plants admin_override (changed on purpose) Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     }
   ],
   "routes": [
