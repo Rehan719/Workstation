@@ -55450,7 +55450,8 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "P18.16's own: the Owner's recorded summary is part of the item's recorded state"
+      "slot_source": "P18.16's own: the Owner's recorded summary is part of the item's recorded state",
+      "tier": 2
     }
   ],
   "routes": [

@@ -383,7 +383,7 @@ def test_g127_fu3228_the_entity_units_check_runs_for_the_owner_and_finds_a_pound
 # ══ the registers ═════════════════════════════════════════════════════════════════════════════════════════════════
 def test_g127_the_registers_hold_the_round():
     fu = {r["id"]: r for r in json.loads((ROOT / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]}
-    for i in range(6600, 6606):
+    for i in range(3226, 3232):                     # FU-6600..6605, numbered at the landing (W3473)
         assert f"FU-{i}" in fu, i
     assert fu["FU-3231"]["owner_gated"] is True, "the allowance's figures are the Owner's to rule"
     assert fu["FU-2994"]["status"] == "open" and "G127" in fu["FU-2994"]["note"], "FU-2994's note does not carry G127"
