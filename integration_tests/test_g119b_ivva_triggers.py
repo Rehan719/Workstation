@@ -295,6 +295,11 @@ def test_g119b_fu3208_the_audits_records_are_read_by_class_and_stop_counting_whe
     assert later["counted_by_class"] == {"E5": 1}, later["counted_by_class"]
     assert e3["id"] not in G.counted_records(tmp_path), "the graph still counts a record whose slice changed"
     assert AI.regrade(tmp_path, set(later["counted"]), case)["cases"][0]["now"] == "none"
+    #  G119b review 2 - read again after the change: the stale records are not read in (and invalidated) once more
+    n = len(json.loads(idx.read_text())["entries"])
+    again = AI.intake(root=tmp_path, index=idx, write=True, changed_since=lambda c, r: ["agentic_core/api/ivva.py"])
+    assert again["added"] == [] and again["invalidated"] == [], again
+    assert len(json.loads(idx.read_text())["entries"]) == n, "a stale record was appended to the index again"
     from scripts import evidence_index as ei
     assert ei.check(ei.load(idx), root=tmp_path, committed=[]) == []          # append-only, every rule kept
 
