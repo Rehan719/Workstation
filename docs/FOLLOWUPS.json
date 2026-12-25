@@ -54967,10 +54967,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3473",
       "note": "BUILT (G127, 2026-12-25) - to close at G127's landing under its round id. Guard: integration_tests/test_g127_capacity_units.py (blinds red).",
-      "slot_source": "P18.17 is G126's and G127's item (chartered by G106); placeholder id, renumbered at the landing"
+      "slot_source": "P18.17 is G126's and G127's item (chartered by G106); placeholder id, renumbered at the landing",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G127 (W3473, landed 2026-12-25): IVVA's capacity check (agentic_core/ivva/capacity.py, E3): the capped-run instrument against a server of its own under 1 GiB and 0.25 CPU, the stated bounds read and never self-graded against FU-2994 (review 2), the measured server with every Owner switch off (review 2); guards test_g127_fu3226_, test_g127r2_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3227",
@@ -54985,10 +54990,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3473",
       "note": "BUILT (G127, 2026-12-25) - to close at G127's landing under its round id. Guard: integration_tests/test_g127_capacity_units.py (blinds red).",
-      "slot_source": "P18.17 is G126's and G127's item (chartered by G106); placeholder id, renumbered at the landing"
+      "slot_source": "P18.17 is G126's and G127's item (chartered by G106); placeholder id, renumbered at the landing",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G127 (W3473, landed 2026-12-25): the capped run kept as docs/capacity_2026-12-25.json, labelled this machine's, never the release machine's; its verdict read again from its figures (review 2); guards test_g127_fu3227_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3228",
@@ -55003,10 +55013,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3473",
       "note": "BUILT (G127, 2026-12-25) - to close at G127's landing under its round id. Guard: integration_tests/test_g127_capacity_units.py (blinds red).",
-      "slot_source": "P18.17 (G127's item, chartered by G106): G129's work merged into G127 by the wave 4 re-plan; P5.2 itself is DONE (W1786), so its remainder rides G127's item; placeholder id, renumbered at the landing"
+      "slot_source": "P18.17 (G127's item, chartered by G106): G129's work merged into G127 by the wave 4 re-plan; P5.2 itself is DONE (W1786), so its remainder rides G127's item; placeholder id, renumbered at the landing",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G127 (W3473, landed 2026-12-25): units.cost_of: an entity's tokens and calls by provider class from the one tally, its jobs and stored bytes, unread never 0; the IVVA check entity_units; guards test_g127_fu3228_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3229",
@@ -55021,10 +55036,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3473",
       "note": "BUILT (G127, 2026-12-25) - to close at G127's landing under its round id. Guard: integration_tests/test_g127_capacity_units.py (blinds red).",
-      "slot_source": "P18.17 (G127's item, chartered by G106): G129's work merged into G127 by the wave 4 re-plan; P5.2 itself is DONE (W1786), so its remainder rides G127's item; placeholder id, renumbered at the landing"
+      "slot_source": "P18.17 (G127's item, chartered by G106): G129's work merged into G127 by the wave 4 re-plan; P5.2 itself is DONE (W1786), so its remainder rides G127's item; placeholder id, renumbered at the landing",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G127 (W3473, landed 2026-12-25): no pound without a dated source price a person recorded (docs/UNIT_PRICES.json, empty); guards test_g127_fu3229_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3230",
@@ -55039,10 +55059,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3473",
       "note": "BUILT (G127, 2026-12-25) - to close at G127's landing under its round id. Guard: integration_tests/test_g127_capacity_units.py (blinds red).",
-      "slot_source": "P18.17 (G127's item, chartered by G106): G129's work merged into G127 by the wave 4 re-plan; P5.2 itself is DONE (W1786), so its remainder rides G127's item; placeholder id, renumbered at the landing"
+      "slot_source": "P18.17 (G127's item, chartered by G106): G129's work merged into G127 by the wave 4 re-plan; P5.2 itself is DONE (W1786), so its remainder rides G127's item; placeholder id, renumbered at the landing",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G127 (W3473, landed 2026-12-25): fair use in units: past the allowance the entity's own work falls back to the native floor, said, never billed or blocked; guards test_g127_fu3230_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3231",

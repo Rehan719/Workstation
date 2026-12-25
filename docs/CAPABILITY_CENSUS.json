@@ -85522,7 +85522,8 @@
     "is": null,
     "imports": [
      "agentic_core/api/registers.py",
-     "agentic_core/ivva/checks.py"
+     "agentic_core/ivva/checks.py",
+     "agentic_core/sandbox/contain.py"
     ],
     "stores": []
    },
