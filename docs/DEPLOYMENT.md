@@ -1266,6 +1266,20 @@ memory.swap.max 0, cpu.max "25000 100000"), write the launching shell's process 
 uvicorn from that shell, and run the script with `--cgroup` and `--cpu-cgroup` naming the two groups. The release
 machine itself is still the Owner's run (the production brief's part 7 done line).
 
+THE PLAN'S TWO READS, MEASURED AGAIN (round fu2994, FU-2994), 2026-12-24: on a round's machine, not the release machine,
+with the instrument's own reading and ramp; the record is `docs/release_caps_2026-12-24.json` (the build, and under
+`before_the_build` the round's base measured the same way minutes earlier; the 22 December record is untouched). No control
+group could be made in that run, so no kernel cap was held: the platform's process was let run 25 ms of every 100 ms, a
+stand-in for 0.25 of one CPU, and memory was not capped or read. The times are not comparable figure for figure with
+the 22 December run (that machine was busy with other work); before and after are comparable with each other.
+- The register's read once computed, asked 5 times: a median of 0.5995 s before, 0.095 s after. The ramp's
+  16 callers at once: the slowest 9.7725 s before, 0.9034 s after; neither run was refused at any step.
+- The FIRST read of a server just started, asked by 4 callers at once, all answered from one computation: the
+  register's read took 37.2985 s before and 38.4327 s after, the plan's 6.7359 s and 7.6204 s. The build does not make the
+  computation itself shorter: whoever asks first after a start, a changed plan file or ten minutes waits for it (FU-4700).
+- `/health` asked while the plan's first read ran: one answer in 6.7347 s before (the computation held the event loop, so
+  nothing else was answered), the slowest of 13 answers 0.19 s after.
+
 ## The Owner's acts at the first deploy of the finished build (G101)
 
 Each is the Owner's own dated act on the release machine at the first deploy of the finished build; no round, script or

@@ -49709,7 +49709,7 @@
       "slot": "P4.5",
       "status": "open",
       "closed_by": null,
-      "note": "BUILT (merged round G83, 2026-12-23) - to close at G83's landing under its round id. agentic_core/api/living_plan.py serves GET /api/v1/plan/followups and GET /api/v1/plan's counts from a copy kept per the SHA-256 digest of the register, the delivery prompt and the living plan (and of the plan module's attributes), at most READ_CACHE_SECONDS (600) old, one computation per digest at a time (a caller that leaves leaves no second copy of the work; the work it started finishes once and serves the next caller; it is not cancelled); every answer says in `read` whether it was the kept copy. Guard: test_g83_p45_ (blinds red). NOT done: the capped run (scripts/release_caps_measure.py under 1 GiB and 0.25 CPU) was not run again, so the bound on the release machine's share is not measured; the row's ACCEPT asks it.",
+      "note": "BUILT (merged round G83, 2026-12-23) - to close at G83's landing under its round id. agentic_core/api/living_plan.py serves GET /api/v1/plan/followups and GET /api/v1/plan's counts from a copy kept per the SHA-256 digest of the register, the delivery prompt and the living plan (and of the plan module's attributes), at most READ_CACHE_SECONDS (600) old, one computation per digest at a time (a caller that leaves leaves no second copy of the work; the work it started finishes once and serves the next caller; it is not cancelled); every answer says in `read` whether it was the kept copy. Guard: test_g83_p45_ (blinds red). NOT done: the capped run (scripts/release_caps_measure.py under 1 GiB and 0.25 CPU) was not run again, so the bound on the release machine's share is not measured; the row's ACCEPT asks it. BUILT (round fu2994, 2026-12-24) - to close at fu2994's landing under its round id; this row then leaves G127 (the re-plan's decision 3: it is built here, in the audit's fix round, not there). On what G83 left, in agentic_core/api/living_plan.py: the key holds the priority weights (docs/PRIORITY.json) as well as the three files; a copy is kept only for the bytes it was computed from, and a named file leaving the tree is seen at once; a computation that fails reaches every caller that waited, once; waiters hold no worker thread, and GET /api/v1/plan no longer computes on the event loop; a caller that leaves cancels nobody's computation; the bound is one body per route, two routes, 32 MiB each at the most. Guards: integration_tests/test_fu2994_plan_read.py (blinds red). Measured before and after on a round's machine, not the release machine, at a quarter duty cycle and not under a kernel's cap (docs/release_caps_2026-12-24.json): the register's read once computed, a median of 0.60 s before and 0.095 s after; 16 callers at once not refused, the slowest 9.8 s before and 0.9 s after; the first read of a server just started, four callers at once and one computation, 37 s before and 38 s after: not shorter, registered as FU-4700. For the landing: the ACCEPT's stated bound holds for the kept copy; the first read's is FU-4700's.",
       "slot_source": "P4.5 (the release machine): found by its pre-flight measurement",
       "tier": 2
     },
@@ -51612,6 +51612,25 @@
       "closed_by": null,
       "note": "DROPPED at G99's landing (W3446, 2026-12-24): the same work as FU-3037, which stays open for it (the analysing and document doors).",
       "slot_source": "FU-3037's own slot, for the part of its ACCEPT its build left out",
+      "tier": 2
+    },
+    {
+      "id": "FU-4700",
+      "title": "The first read of the whole register after a start, a changed plan file or ten minutes still takes over half a minute at the release machine's CPU share",
+      "why": "Round fu2994 made the plan's two reads single flight and served them from the kept copy, which does not shorten the computation: measured 2026-12-24 on a round's machine at a quarter duty cycle (docs/release_caps_2026-12-24.json), the first GET /api/v1/plan/followups of a server just started took 38 s and the first GET /api/v1/plan 7.6 s (8.3 s and 2.2 s at a whole CPU). A profile of the register's read on that machine shows it scoring every row 15 times over (plan_followups.schedule is called by plan_now, forecast, batches, bundles and both renders inside check), and over half of that looking each file name a row's text cites through the list of 6,029 tracked files (plan_priority._resolve). ACCEPT: the register's first read answers within a stated bound at the release machine's share, for example by scoring the rows once per read and indexing the tracked files by name, the response's bytes unchanged (a guard compares them), measured again by the capped run.",
+      "source": "round fu2994 (FU-2994; 2026-12-24): its measurement",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/plan_followups.py",
+        "agentic_core/plan_priority.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.5",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.5 (the release machine): found by its measurement, beside FU-2994",
       "tier": 2
     }
   ],

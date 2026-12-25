@@ -70944,6 +70944,7 @@
      "check:immune",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/plan_followups.py",
+     "module:agentic_core/plan_priority.py",
      "module:agentic_core/route_inventory.py",
      "route_group:agentic_core/api/board.py",
      "route_group:agentic_core/api/resource_fabric.py",
@@ -78341,6 +78342,7 @@
      "agentic_core/auth/owner_ids.py",
      "agentic_core/organism/immune.py",
      "agentic_core/plan_followups.py",
+     "agentic_core/plan_priority.py",
      "agentic_core/route_inventory.py"
     ],
     "stores": []
