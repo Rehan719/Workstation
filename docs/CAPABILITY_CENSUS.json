@@ -77830,9 +77830,12 @@
     "health_contract": "none yet",
     "recovery_actions": "none: escalate",
     "depends_on": [
+     "module:agentic_core/auth/loop_principals.py",
+     "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/auth/review_accounts.py",
      "module:agentic_core/auth/testers.py",
      "module:agentic_core/config.py",
+     "module:agentic_core/ops/immune_approvals.py",
      "module:agentic_core/owner_signing.py",
      "module:agentic_core/preview/__init__.py",
      "module:agentic_core/sandbox/contain.py",
@@ -84718,9 +84721,12 @@
     "is": "check:holds",
     "imports": [
      "agentic_core/auth/core.py",
+     "agentic_core/auth/loop_principals.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/auth/review_accounts.py",
      "agentic_core/auth/testers.py",
      "agentic_core/config.py",
+     "agentic_core/ops/immune_approvals.py",
      "agentic_core/owner_signing.py",
      "agentic_core/preview/__init__.py",
      "agentic_core/sandbox/contain.py"

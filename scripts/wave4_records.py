@@ -202,7 +202,7 @@ WORK = {
     "FU-2994": ("hardware", 0.5), "FU-3131": ("AI", 1.0),
     "FU-3257": ("AI", 0), "FU-3258": ("AI", 0), "FU-3259": ("AI", 0), "FU-3260": ("AI", 0),
     "FU-3261": ("AI", 0.5), "FU-3262": ("AI", 0.5), "FU-3255": ("AI", 1.0), "FU-3263": ("AI", 1.0), "FU-3256": ("AI", 0.75),
-    "FU-3264": ("AI", 0.25),
+    "FU-3264": ("AI", 0.25), "FU-3265": ("AI", 0.75),
 }
 OWNERS = ("AI", "the Owner", "a professional", "hardware")
 #  G131 review: the Owner's pending acts that are not register rows (the coordinator's own reminders), said in the
