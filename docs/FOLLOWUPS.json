@@ -52868,6 +52868,26 @@
       "note": "",
       "slot_source": "P18.14 is G123's item (the gate that reads the matrix); placeholder row of G123, renumbered and reslotted P13.16 -> P18.14 at its landing (W3455), as G121's were",
       "tier": 2
+    },
+    {
+      "id": "FU-3138",
+      "title": "Four packages whose advisories reach live code paths were below their fixed releases: starlette 0.52.1, python-multipart 0.0.22, pypdf 6.19.0 and cryptography 42.0.8",
+      "why": "G126's review of FU-3102 (24 Dec 2026) traced, for the Owner's decision, which of the advisories a local pip-audit names reach the running product's call paths: starlette's request.url rebuilt from an unchecked Host header and path, and request.form() not holding its own limits (the interop listener's signature check, agentic_core/mcp/remote.py, the sole trader body cap, the served base href in agentic_core/api/vsb.py); python-multipart's denial of service in form and multipart parsing (every upload route); pypdf's crafted PDFs that loop forever or take large memory (ingestion and migration); cryptography's statically linked OpenSSL (every TLS and key use). The Owner's word of 25 Dec 2026, 'i want to go with your recommendations', allowed one lock change for these four and nothing else. ACCEPT: each of the four locked and pinned at a release outside every advisory pip-audit names for it, dated; FastAPI the one knock-on if starlette's fix needs it, said plainly; no other lock entry moved, shown by a diff; the lock files re-frozen with the Owner's word named; the full suite green as CI runs it.",
+      "source": "G134 (merged round; its round id is given at landing), from G126's review of FU-3102",
+      "found": "2026-12-25",
+      "files": [
+        "poetry.lock",
+        "requirements.txt",
+        "pyproject.toml"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P4.5",
+      "status": "open",
+      "closed_by": null,
+      "note": "BUILT 2026-12-25 (G134, on the Owner's word of 25 Dec 2026, \"i want to go with your recommendations\"): ONE lock change. pyproject.toml declares the fixed releases of three (and FastAPI ^0.133.0) and `poetry lock` (Poetry 2.4.3, keeping every other locked version) wrote poetry.lock; requirements.txt exported with `poetry export -f requirements.txt --without-hashes` (CRLF kept); .github/heavy/floor.requirements.txt remade by test_g102_heavy_ci.floor_requirements_text(). starlette 0.52.1 -> 1.3.1 (FastAPI's requirement, held by the lock and not declared: a new declaration in pyproject.toml is a library promotion, P15.23, test_g64b_p1523_), python-multipart 0.0.22 -> 0.0.31, pypdf 6.19.0 -> 7.2.0, cryptography 42.0.8 -> 50.0.0 (49.0.0, the release G126 named, is in the range of PYSEC-2026-3552 / CVE-2026-69247, PKCS#7 decryption, introduced in 44.0.0 and fixed in 50.0.0; nothing here calls PKCS#7, but 50.0.0 lands no known advisory). FastAPI 0.129.2 -> 0.133.1 is the one knock-on: every FastAPI before 0.133.0 requires starlette below 1.0, and 0.133.x adds no dependency. No other lock entry moved: 119 packages and 106 pins before and after, the rest byte-equal (integration_tests/test_g134_security_four.py S2). pip-audit 2.10.1 (-s pypi, the floor of 85 packages, markers read for the image) on 2026-12-25: before, 157 advisories in 18 packages, 36 of them in the four (starlette 5, python-multipart 5, pypdf 19, cryptography 7); after, none in the four or in FastAPI, 121 in the 14 others. The lock is re-frozen (test_g91_lock_round.py L4 and test_g60's pyproject digest, re-pinned with dated notes). For FU-3102 (G126, not in this round's base): its four-package part is met by version change on the Owner's word; FU-3102 itself stays open, since its ACCEPT also asks the Owner's Python record (scripts/dependency_audit.py --write-pip --online) and the 121 advisories in the other 14 packages (pillow 61, filelock 36, pyasn1 7, httpx2 3 and others) are neither fixed nor accepted. To close at G134's landing under its round id.",
+      "slot_source": "the Owner's word of 25 Dec 2026 to change the lockfile for these four packages ('i want to go with your recommendations'); the lock is what the release image installs, so the row rides P4.5's image, as FU-3052 did",
+      "tier": 1
     }
   ],
   "routes": [

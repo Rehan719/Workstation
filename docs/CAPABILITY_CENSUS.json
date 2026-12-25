@@ -55518,7 +55518,7 @@
    "id": "library:pypi:cryptography",
    "kind": "library",
    "owner": "poetry.lock",
-   "what": "cryptography (pypi), 42.0.8",
+   "what": "cryptography (pypi), 50.0.0",
    "sources": [
     "poetry.lock#cryptography"
    ],
@@ -55531,15 +55531,15 @@
    "nature": "not classified",
    "ecosystem": "pypi",
    "versions": [
-    "42.0.8"
+    "50.0.0"
    ],
    "declared": true,
    "scope": "runtime",
    "purl": [
-    "pkg:pypi/cryptography@42.0.8"
+    "pkg:pypi/cryptography@50.0.0"
    ],
    "hashes": [
-    "4a651f73ee8b835963b981df5c7b96988f716ed34d7c07b4f6dba3fc67bf4db1"
+    "af0d08822f4eacb5cde3f0512adae9f1965b49d989740d505bbbc3d249de1b99"
    ],
    "licence_declared": "unknown",
    "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
@@ -55904,7 +55904,7 @@
    "id": "library:pypi:fastapi",
    "kind": "library",
    "owner": "poetry.lock",
-   "what": "fastapi (pypi), 0.129.2",
+   "what": "fastapi (pypi), 0.133.1",
    "sources": [
     "poetry.lock#fastapi"
    ],
@@ -55917,15 +55917,15 @@
    "nature": "not classified",
    "ecosystem": "pypi",
    "versions": [
-    "0.129.2"
+    "0.133.1"
    ],
    "declared": true,
    "scope": "runtime",
    "purl": [
-    "pkg:pypi/fastapi@0.129.2"
+    "pkg:pypi/fastapi@0.133.1"
    ],
    "hashes": [
-    "1437ac16121b610bc31cd8baf12901313fcf036787143f9b3e5b3b240e0311b1"
+    "2ee890ace0cbbd94fbd101ec69da0d60d2158a55cf67c6562228398fb9abb595"
    ],
    "licence_declared": "unknown",
    "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
@@ -58515,7 +58515,7 @@
    "id": "library:pypi:pypdf",
    "kind": "library",
    "owner": "poetry.lock",
-   "what": "pypdf (pypi), 6.19.0",
+   "what": "pypdf (pypi), 7.2.0",
    "sources": [
     "poetry.lock#pypdf"
    ],
@@ -58528,15 +58528,15 @@
    "nature": "not classified",
    "ecosystem": "pypi",
    "versions": [
-    "6.19.0"
+    "7.2.0"
    ],
    "declared": true,
    "scope": "runtime",
    "purl": [
-    "pkg:pypi/pypdf@6.19.0"
+    "pkg:pypi/pypdf@7.2.0"
    ],
    "hashes": [
-    "7af47125d2d9f969e5195e6a637f1171376e011b8f625c5fc9703abf0f9ff57d"
+    "6990e6e843f7d0487e01f1d63e08139d7a090b41503b32f5977ee9a430fc48f5"
    ],
    "licence_declared": "unknown",
    "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
@@ -58793,7 +58793,7 @@
    "id": "library:pypi:python-multipart",
    "kind": "library",
    "owner": "poetry.lock",
-   "what": "python-multipart (pypi), 0.0.22",
+   "what": "python-multipart (pypi), 0.0.31",
    "sources": [
     "poetry.lock#python-multipart"
    ],
@@ -58806,15 +58806,15 @@
    "nature": "not classified",
    "ecosystem": "pypi",
    "versions": [
-    "0.0.22"
+    "0.0.31"
    ],
    "declared": true,
    "scope": "runtime",
    "purl": [
-    "pkg:pypi/python-multipart@0.0.22"
+    "pkg:pypi/python-multipart@0.0.31"
    ],
    "hashes": [
-    "d606faf4263dfa1fa9ee5f52d03fb815db6ac69498173dfb5f0b53218d53d3bd"
+    "9c01073fad6f5c4038628ab0654586edd9b5c983cf06dd4665bb794f19ccd223"
    ],
    "licence_declared": "unknown",
    "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
@@ -59297,7 +59297,7 @@
    "id": "library:pypi:starlette",
    "kind": "library",
    "owner": "poetry.lock",
-   "what": "starlette (pypi), 0.52.1",
+   "what": "starlette (pypi), 1.3.1",
    "sources": [
     "poetry.lock#starlette"
    ],
@@ -59310,15 +59310,15 @@
    "nature": "not classified",
    "ecosystem": "pypi",
    "versions": [
-    "0.52.1"
+    "1.3.1"
    ],
    "declared": false,
    "scope": "runtime",
    "purl": [
-    "pkg:pypi/starlette@0.52.1"
+    "pkg:pypi/starlette@1.3.1"
    ],
    "hashes": [
-    "d2e245aab8e534e39ccd9d4381653cfd51e863840feece20d52318cfe4113dfe"
+    "b0bd6d1f2ac03d766ed363991a7a0c53f03501535afeaaf36500ca99167c6233"
    ],
    "licence_declared": "unknown",
    "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
@@ -77947,7 +77947,7 @@
    },
    {
     "name": "cryptography",
-    "pin": "42.0.8",
+    "pin": "50.0.0",
     "pinned": "exact",
     "at": "requirements.txt:13"
    },
@@ -78007,7 +78007,7 @@
    },
    {
     "name": "fastapi",
-    "pin": "0.129.2",
+    "pin": "0.133.1",
     "pinned": "exact",
     "at": "requirements.txt:23"
    },
@@ -78319,7 +78319,7 @@
    },
    {
     "name": "pypdf",
-    "pin": "6.19.0",
+    "pin": "7.2.0",
     "pinned": "exact",
     "at": "requirements.txt:75"
    },
@@ -78349,7 +78349,7 @@
    },
    {
     "name": "python-multipart",
-    "pin": "0.0.22",
+    "pin": "0.0.31",
     "pinned": "exact",
     "at": "requirements.txt:80"
    },
@@ -78421,7 +78421,7 @@
    },
    {
     "name": "starlette",
-    "pin": "0.52.1",
+    "pin": "1.3.1",
     "pinned": "exact",
     "at": "requirements.txt:92"
    },
@@ -89533,7 +89533,7 @@
    "format": "CycloneDX 1.5, exported from these rows by --sbom (an export, not tracked)",
    "components": 592,
    "locks": {
-    "poetry.lock": "84ad2ab41c614c0e7720fa2758602fe92776987f64f5b9ddc79e12318f593f44",
+    "poetry.lock": "50a841a130e75c117956de2a021c3430c61b2dac8c174089df64f7e25d89c19e",
     "package-lock.json": "87c5db50e0fa051d7745aee9e45d3105b3808fc56bf7fc2962119c11450e50e4"
    },
    "basis": "generated from the two lock files in-house: nothing is fetched and no scanner is added (the Owner's decision OD-V6: none added)"

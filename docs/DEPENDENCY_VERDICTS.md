@@ -202,3 +202,20 @@ from 134 pins to 106. pandas stays pinned (mesa requires it); sympy stays (torch
 fresh venv built only from the new `requirements.txt`'s floor (the Dockerfile's filter, `--no-deps`), plus pytest
 and pytest-xdist, as CI installs it. `test_g91_lock_round` fails if any of the 28 is locked or pinned again, if live
 code imports one, or if any lock file changes again without the Owner's new word: the freeze is in force again.
+
+## G134 (FU-3138; FU-3102's four packages) — four security updates (2026-12-25)
+
+G126's review of FU-3102 traced which of the Python advisories reach the running product's call paths. The Owner's
+word of 25 Dec 2026 ("i want to go with your recommendations") allowed one lock change: the four packages whose
+advisories reach live code paths move to fixed releases, and nothing else in the lock changes. `pyproject.toml`
+declares python-multipart 0.0.31, pypdf 7.2.0 and cryptography 50.0.0, and the lock holds starlette 1.3.1 (FastAPI's
+requirement, not declared: a new declaration is a library promotion, P15.23); `poetry lock` (Poetry 2.4.3, every other locked version kept) wrote the lock and `requirements.txt` was
+exported with `poetry export -f requirements.txt --without-hashes` (CRLF kept). cryptography goes to 50.0.0, not the
+49.0.0 first named: 49.0.0 is in the range of PYSEC-2026-3552 (PKCS#7 decryption, introduced in 44.0.0, fixed in
+50.0.0). FastAPI 0.129.2 to 0.133.1 is the one knock-on: every FastAPI before 0.133.0 requires starlette below 1.0, and
+0.133.x adds no dependency. Nothing else moved: 119 locked packages and 106 pins before and after, the rest
+byte-equal. pip-audit 2.10.1 (`-s pypi`, the image's floor of 85 packages) on 2026-12-25: 157 advisories in 18
+packages before, 36 of them in the four; none in the four or in FastAPI after, and 121 remain in 14 other packages
+(FU-3102, the Owner's). The suite ran in a fresh venv built only from the new floor (the Dockerfile's filter,
+`--no-deps`), plus pytest and pytest-xdist, as CI installs it. `test_g134_security_four` holds the four at their fixed
+releases and the rest of the lock unmoved, and the freeze is in force again (`test_g91_lock_round` L4).
