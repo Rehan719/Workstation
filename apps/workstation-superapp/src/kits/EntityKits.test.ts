@@ -7,7 +7,7 @@
 // a made-up offer) in jsdom: the page's own data, the kit's own script, the browser's own storage. One workflow per
 // kit is completed through the page's own buttons, the page is loaded again, and what was entered is still there.
 // The page makes no network call (fetch and XMLHttpRequest are stood in, and never called); the offer shows a price
-// only where its owner approved one; the courses kit refuses an enrolment under 18 and keeps no age.
+// only where its owner approved one; the courses kit asks no age, refuses an enrolment not declared 18 or over and keeps no age.
 import { screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -119,23 +119,26 @@ describe('G115b: each kit page, as generated', () => {
     expect(calls).toEqual([]);
   });
 
-  it('courses: an enrolment under 18 is refused, an adult\'s is kept with no age, and survives a reload', async () => {
+  it('courses: an enrolment not declared 18 or over is refused, an adult\'s is kept with no age, and survives a reload', async () => {
     load('courses');
     await says('120 for ten evenings');
     press('Enrol on a course');
     await says('adults only');
+    //  G115b review 1 - no age and no date of birth is asked: the learner ticks "I am 18 or over" themselves
+    expect(document.querySelector('#app input[type="number"], #app input[type="date"], #en-age')).toBeNull();
+    expect((document.getElementById('en-adult') as HTMLInputElement).checked).toBe(false);
+    await says('I am 18 or over');
     type('en-who', 'A Made Up Learner');
-    type('en-age', '15');
     press('Ask to enrol');
     await says('Refused: this course is for adults only');
     expect(stored('courses')).toBeNull();
     type('en-who', 'A Made Up Adult');
-    type('en-age', '34');
+    (document.getElementById('en-adult') as HTMLInputElement).checked = true;
     press('Ask to enrol');
     await says('Enrolment requested.');
     const kept = stored('courses').db.enrolments;
     expect(kept).toHaveLength(1);
-    expect(Object.keys(kept[0]).sort()).toEqual(['adult', 'at', 'state', 'what', 'who']);
+    expect(Object.keys(kept[0]).sort()).toEqual(['at', 'state', 'what', 'who']);
     expect(JSON.stringify(kept)).not.toContain('"age"');
     reload('courses');
     tab('Scheduling');

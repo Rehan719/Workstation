@@ -14,8 +14,8 @@ G115b (P18.9 part 2; rows FU-3176..FU-3180):
 - THE FOUNDER CONFIRMS THE ARCHETYPE (FU-3176). The rules above PROPOSE (proposed()); the entity's owner, a person at
   their own session, confirms that archetype or chooses another (POST /api/v1/vsb/{id}/app-archetype, in
   agentic_core/api/vsb.py). archetype() reads the confirmed one in place of the proposal. Nothing here ever writes it.
-- THE THREE REMAINING KITS (FU-3177): courses (adults only: an enrolment for anyone under 18 is refused on the device
-  and no age is kept; no AI-composed Qur'an Arabic - a draft sentence in Arabic script is never shown),
+- THE THREE REMAINING KITS (FU-3177): courses (adults only: no age or date of birth is asked - an enrolment the learner
+  has not declared "I am 18 or over" is refused on the device, and nothing about the answer is kept; no AI-composed Qur'an Arabic - a draft sentence in Arabic script is never shown),
   intake-and-proposals and requests-and-reports, each with only its archetype's modules and the same rules as the
   first two. Every kit, the care-type ones above all, carries no clinical content and asks for no health field.
 - THE REAL OFFER (FU-3178): the entity's own products and services and its terms, from the offer its owner recorded
@@ -119,6 +119,9 @@ NO_CLINICAL = ("This app carries no clinical content and asks for no health info
 ADULT_AGE = 18
 ADULTS_ONLY = ("Courses here are for adults only (18 or over). An enrolment for anyone under 18 is refused, and no "
                "age is kept.")
+#  G115b review 1 - the enrolment asks no age and no date of birth: the learner ticks "I am 18 or over" themselves, the
+#  box starts unticked, and nothing about the answer is kept or sent (an enrolment holds who, what, when and its state)
+ADULT_DECLARATION = "I am 18 or over"
 CHILD_AGE = (r"\b(?:child|children|kids?|pupils?|toddlers?|teens?|teenagers?|juniors?|under[- ]1[0-8]s?|"
              r"under[- ]?(?:[1-9]|1[0-7])\b|year\s*(?:[1-9]|1[0-3])\b|key stage|ages?\s*(?:[1-9]|1[0-7])\b|"
              r"aged\s*(?:[1-9]|1[0-7])\b|(?:[1-9]|1[0-7])\s*(?:-|to)\s*(?:[1-9]|1[0-7])\s*(?:year|yr)s?)")
@@ -263,8 +266,15 @@ def clinical(text: str) -> List[str]:
 
 
 def child_age(text: str) -> Optional[str]:
+    """A child's age or children the text names, else None. G115b review 1 - the platform's own children's-stage rule
+    (agentic_core/ai/data_class.children_stage_named: the 11-plus, SATs, a school grade, schoolchildren, minors,
+    "12-year-olds", someone's son or daughter ...) is read too, so a kit never reads children more narrowly than the
+    platform does."""
     m = re.search(CHILD_AGE, text or "", re.I)
-    return m.group(0) if m else None
+    if m:
+        return m.group(0)
+    from agentic_core.ai.data_class import children_stage_named
+    return children_stage_named(text or "") or None
 
 
 def claims(text: str) -> Optional[str]:
@@ -282,6 +292,10 @@ def left_out(vsb: Dict[str, Any], text: str, status: str) -> Optional[str]:
     testimonial or a claimed figure."""
     if is_care(vsb) and clinical(text):
         return "clinical content"
+    if child_age(text) and archetype(vsb)["value"] == "courses":
+        #  G115b review 1 - an adults-only courses app never shows a sentence offering a course to children, whoever
+        #  wrote it (the offer refuses the same; the record's own prose is read the same way)
+        return "children named in an adults-only courses app"
     if status != APPROVED:
         if re.search(ARABIC_SCRIPT, text or ""):
             return "Arabic script in a draft no person approved"
@@ -420,7 +434,7 @@ def offer_for(vsb: Dict[str, Any]) -> Dict[str, Any]:
                       "description": _clean(it.get("description"), 600), "terms": _clean(it.get("terms"), 400),
                       "price": _clean(it["price"], 60) if ok else "", "price_note": "" if ok else PRICE_NOT_SHOWN})
     terms = _clean(rec.get("terms"), 1200)
-    if claims(terms) or (is_care(vsb) and clinical(terms)):
+    if claims(terms) or (is_care(vsb) and clinical(terms)) or (courses and child_age(terms)):
         terms, out_n = "", out_n + 1
     return {"items": shown, "terms": terms, "recorded": True, "recorded_at": rec.get("at"), "left_out": out_n,
             "basis": OFFER_BASIS, "payment": PAYMENT_NONE}
@@ -478,9 +492,10 @@ def _module(mid: str, vsb: Dict[str, Any], kit: str) -> Dict[str, Any]:
                                               "this device; nothing here is invented for the business."}
     if mid == "scheduling":
         if kit == "courses":
-            return {"note": "Choose a course and give your name and age. The business confirms each enrolment; "
-                            "until then it is requested.", "states": ["requested", "confirmed", "cancelled"],
-                    "adults_only": ADULTS_ONLY, "adult_age": ADULT_AGE, "mode": "enrol"}
+            return {"note": "Choose a course and give your name. The business confirms each enrolment; until then "
+                            "it is requested.", "states": ["requested", "confirmed", "cancelled"],
+                    "adults_only": ADULTS_ONLY, "adult_age": ADULT_AGE, "declaration": ADULT_DECLARATION,
+                    "mode": "enrol"}
         return {"note": "Choose a service, a day and a time. The business confirms each booking; until then it is "
                         "requested.", "states": ["requested", "confirmed", "cancelled"], "mode": "book"}
     if mid == "orders":
@@ -669,7 +684,7 @@ KIT_JS = r"""(function () {
     var m = M('scheduling');
     if (m.mode === 'enrol') {
       var en = db.enrolments.map(function (b, i) { return '<li>' + esc(b.what) + ' for ' + esc(b.who) + confirmable('enrolments', i, b) + '</li>'; }).join('');
-      return '<h2>Enrol</h2><p class="muted">' + esc(m.note) + '</p><p class="adults" id="adults-only">' + esc(m.adults_only) + '</p>' + choose() + '<label>Your name <input id="en-who"></label><label>Your age <input id="en-age" type="number" min="0"></label><button id="en-add">Ask to enrol</button><h3>Enrolments</h3><ul id="enrolments">' + (en || '<li class="muted">No enrolments yet.</li>') + '</ul>';
+      return '<h2>Enrol</h2><p class="muted">' + esc(m.note) + '</p><p class="adults" id="adults-only">' + esc(m.adults_only) + '</p>' + choose() + '<label>Your name <input id="en-who"></label><label><input id="en-adult" type="checkbox"> ' + esc(m.declaration || 'I am 18 or over') + '</label><button id="en-add">Ask to enrol</button><h3>Enrolments</h3><ul id="enrolments">' + (en || '<li class="muted">No enrolments yet.</li>') + '</ul>';
     }
     var rows = db.bookings.map(function (b, i) { return '<li>' + esc(b.day) + ' ' + esc(b.time) + ' - ' + esc(b.what) + ' for ' + esc(b.who) + confirmable('bookings', i, b) + '</li>'; }).join('');
     return '<h2>Scheduling</h2><p class="muted">' + esc(m.note) + '</p>' + choose() + '<label>Your name <input id="bk-who"></label><label>Day <input id="bk-day" type="date"></label><label>Time <input id="bk-time" type="time"></label><button id="bk-add">Request the booking</button><h3>Bookings</h3><ul id="bookings">' + (rows || '<li class="muted">No bookings yet.</li>') + '</ul>';
@@ -754,10 +769,10 @@ KIT_JS = r"""(function () {
     on('or-add', function () { var w = val('or-who'), p = val('pick'); if (!w || !p) return; db.orders.push({ who: w, what: p, qty: Math.max(1, parseInt(val('or-qty'), 10) || 1), state: 'requested', at: stamp() }); done('Order requested.'); });
     on('st-set', function () { var p = val('pick'); if (!p) return; db.stock = db.stock.filter(function (s) { return s.what !== p; }); db.stock.push({ what: p, qty: Math.max(0, parseInt(val('st-qty'), 10) || 0) }); done(); });
     on('en-add', function () {
-      var w = val('en-who'), p = val('pick'), age = parseInt(val('en-age'), 10), min = M('scheduling').adult_age || 18;
+      var w = val('en-who'), p = val('pick'), box = document.getElementById('en-adult'), min = M('scheduling').adult_age || 18;
       if (!w || !p) return;
-      if (!(age >= min)) { notice = 'Refused: this course is for adults only (' + min + ' or over), so nothing was kept.'; render(); return; }
-      db.enrolments.push({ who: w, what: p, adult: true, state: 'requested', at: stamp() }); done('Enrolment requested.');
+      if (!(box && box.checked === true)) { notice = 'Refused: this course is for adults only (' + min + ' or over), so nothing was kept.'; render(); return; }
+      db.enrolments.push({ who: w, what: p, state: 'requested', at: stamp() }); done('Enrolment requested.');
     });
     on('br-add', function () { var w = val('br-who'), t = val('br-what'); if (!w || !t) return; db.briefs.push({ who: w, what: t, state: 'received', at: stamp() }); done('Brief received.'); });
     on('rq-add', function () { var w = val('rq-who'), t = val('rq-what'); if (!w || !t) return; db.requests.push({ who: w, kind: val('rq-kind') || 'request', what: t, where: val('rq-where'), state: 'open', at: stamp() }); done('Kept as open.'); });

@@ -146,7 +146,7 @@ def test_g115b_fu5701_courses_are_for_adults_and_carry_no_ai_composed_arabic(cli
     assert sch["mode"] == "enrol" and sch["adult_age"] == 18 and sch["adults_only"] == kits.ADULTS_ONLY
     #  the device refuses an enrolment under the age, and keeps no age
     js = kits.KIT_JS
-    assert "if (!(age >= min))" in js and "adult: true" in js and "age: age" not in js
+    assert "box.checked === true" in js and "adult: true" not in js and "age: age" not in js  # review 1: no age asked
     #  a draft no person approved, in Arabic script, is never shown; the founder's own words are
     e = vsb._load_vsb(vid)
     e["genesis_blueprint"]["concept"] = "\u0628\u0633\u0645 \u0627\u0644\u0644\u0647 \u0627\u0644\u0631\u062d\u0645\u0646."
@@ -156,6 +156,41 @@ def test_g115b_fu5701_courses_are_for_adults_and_carry_no_ai_composed_arabic(cli
     assert not re.search(kits.ARABIC_SCRIPT, json.dumps(_page_data(vid, "mobile"), ensure_ascii=False))
     assert kits.left_out(e, e["genesis_blueprint"]["concept"], kits.DRAFT) and \
         kits.left_out(e, e["genesis_blueprint"]["concept"], kits.APPROVED) is None
+
+
+def test_g115b_review1_courses_ask_no_age_and_read_children_as_the_platform_does(client):
+    """G115b review 1. (a) The enrolment asked "Your age" (a number field): a generated business app collected an age.
+    It now asks the learner to tick "I am 18 or over" (unticked to start) and keeps nothing about the answer. (b) The
+    kit's own children detector read children more narrowly than the platform's rule (data_class.children_stage_named):
+    "Lessons for 12-year-olds", "11-plus revision", "SATs preparation" and "Tutoring for minors" were accepted as an
+    adults-only course. (c) The record's own sentences offering a course to children were shown in an adults-only
+    courses app, and the offer's terms naming children were shown when the archetype became courses later."""
+    from agentic_core.api import vsb
+    from agentic_core.vbs import kits
+    js = kits.KIT_JS
+    enrol = js[js.index("if (m.mode === 'enrol')"):js.index("var rows = db.bookings")]
+    assert 'id="en-adult" type="checkbox"' in enrol and "en-age" not in js
+    assert not re.search(r"age|birth|type=\"date\"", enrol.replace("adults_only", "").replace("Enrolments", "")
+                         .replace("enrolments", "")), enrol
+    add = js[js.index("on('en-add'"):js.index("on('br-add'")]
+    assert "db.enrolments.push({ who: w, what: p, state: 'requested', at: stamp() })" in add
+    sch = kits._module("scheduling", _rec(COURSES), "courses")
+    assert sch["declaration"] == "I am 18 or over" and "age" not in sch["note"].replace("Choose", "")
+    vid = _establish(client, COURSES, "Evening Ledger Two")
+    for bad in ("Lessons for 12-year-olds", "11-plus revision", "SATs preparation", "Tutoring for minors",
+                "Homework club for your son", "Grade 5 science"):
+        r = client.post(f"/api/v1/vsb/{vid}/offer", json={"items": [{"name": bad, "kind": "course"}]})
+        assert r.status_code == 422 and "adults only" in r.json()["detail"], (bad, r.text[:300])
+    e = vsb._load_vsb(vid)
+    e["genesis_blueprint"]["concept"] = "We also run maths tutoring for children aged 8 to 11 after school."
+    e["concept_source"] = "founder"
+    e["offer"] = {"items": [{"name": "Bookkeeping", "kind": "course"}], "terms": "Open to schoolchildren too.",
+                  "by_person": True, "at": "2026-12-25T00:00:00Z"}
+    vsb._save_vsb(e)
+    _gen(client, vid, "webapp")
+    page = json.dumps(_page_data(vid, "webapp"), ensure_ascii=False)
+    assert "tutoring for children" not in page and "schoolchildren" not in page, page[:400]
+    assert kits.offer_for(vsb._load_vsb(vid))["terms"] == ""
 
 
 # ══ FU-3177: a care-type kit carries no clinical content and asks for no health field ════════════════════════════
