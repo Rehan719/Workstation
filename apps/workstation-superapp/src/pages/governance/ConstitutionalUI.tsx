@@ -122,7 +122,7 @@ export const ConstitutionalUI: React.FC = () => {
 
       <div className="grid grid-cols-1 @[440px]:grid-cols-12 gap-10">
          <aside className="@[440px]:col-span-4 space-y-10">
-            <Card className="p-10 space-y-10 bg-accent/5 border-aura/20">
+            <Card className="p-10 space-y-10 bg-accent/5 border-accent/20">
                <div className="flex items-center gap-4 text-accent">
                   <Shield size={24} />
                   <h4 className="text-xl font-black uppercase tracking-tight">Adaptation Engine</h4>
@@ -133,7 +133,7 @@ export const ConstitutionalUI: React.FC = () => {
                   levers, which its reflex approves when an admin runs the immune reconfigure action or the heartbeat
                   reads a HIGH threat; a CRITICAL change is decided only by an explicit admin decision.
                </p>
-               <div className="space-y-4 pt-6 border-t border-aura/10">
+               <div className="space-y-4 pt-6 border-t border-accent/10">
                   {/* W411 — "Trust Score 0.96 (SOVEREIGN)" with a fixed w-[96%] bar used to be here.
                       Nothing computes trust, and a filled bar is a strong visual claim of a
                       measurement. There IS a real integrity signal for a governance page — the UEG
@@ -237,7 +237,7 @@ export const ConstitutionalUI: React.FC = () => {
                    nothing; the parser assigns every article the CORE category. Driven by what was
                    actually parsed, so a chip exists only if something carries it. */}
                {canon && canon.canon_present === false && (
-                 <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30" data-testid="canon-absent">
+                 <div className="p-3 rounded-xl bg-warn/10 border border-warn/30" data-testid="canon-absent">
                    <p className="text-xs font-semibold text-warn">
                      No constitution document is present
                    </p>
@@ -272,7 +272,7 @@ export const ConstitutionalUI: React.FC = () => {
                         reader must see that without diffing every card. A zero here is stated as a zero, never
                         as compliance: when no canon is present these lists are empty for that reason. */}
                     {articlesUnread && (
-                      <p data-testid="articles-unread" className="text-xs font-bold px-2 py-1 rounded bg-amber-500/20 text-warn">
+                      <p data-testid="articles-unread" className="text-xs font-bold px-2 py-1 rounded bg-warn/20 text-warn">
                         The constitution's articles could not be read, so none is shown. This is not an empty constitution.
                       </p>
                     )}
@@ -291,7 +291,7 @@ export const ConstitutionalUI: React.FC = () => {
                       </div>
                     )}
                     {filtered.map((art, i) => (
-                      <div key={art.id} className="p-10 rounded-[2.5rem] bg-overlay/80 border border-subtle group hover:border-aura/30 transition-all">
+                      <div key={art.id} className="p-10 rounded-[2.5rem] bg-overlay/80 border border-subtle group hover:border-accent/30 transition-all">
                          <div className="flex justify-between items-center mb-6">
                             <div className="flex items-center gap-4">
                                <div className="px-4 py-2 rounded-xl bg-surface border border-subtle text-xs font-black text-accent uppercase">Article {art.id}</div>
@@ -334,10 +334,10 @@ export const ConstitutionalUI: React.FC = () => {
                        <div className="space-y-8 relative before:absolute before:left-7 before:top-2 before:bottom-2 before:w-px before:bg-surface-raised">
                           {timeline.map((ev, i) => (
                             <div key={ev.id} className="relative pl-20">
-                               <div className="absolute left-4 top-1 w-6 h-6 rounded-full bg-overlay border-2 border-aura flex items-center justify-center z-10">
+                               <div className="absolute left-4 top-1 w-6 h-6 rounded-full bg-overlay border-2 border-accent flex items-center justify-center z-10">
                                   <div className="w-2 h-2 rounded-full bg-accent animate-pulse" />
                                </div>
-                               <div className="p-8 rounded-[2.5rem] bg-surface/50 border border-subtle group hover:border-aura/30 transition-all">
+                               <div className="p-8 rounded-[2.5rem] bg-surface/50 border border-subtle group hover:border-accent/30 transition-all">
                                   <div className="flex justify-between items-start mb-4">
                                      <div>
                                         <p className="text-lg font-black text-ink mb-1 uppercase tracking-widest">{ev.title}</p>
@@ -394,7 +394,7 @@ export const ConstitutionalUI: React.FC = () => {
                                // an Owner's recorded refusal rendered as adverse. A decision is neither.
                                const nat = node?.flag?.nature ?? (node?.flag?.level === 'flagged' ? 'fault'
                                  : node?.flag?.level === 'review' ? 'hold' : 'routine');
-                               const tone = nat === 'fault' ? 'text-danger' : nat === 'hold' ? 'text-highlight'
+                               const tone = nat === 'fault' ? 'text-danger' : nat === 'hold' ? 'text-accent-2'
                                  : nat === 'decision' ? 'text-accent' : 'text-ink-muted';
                                const why = typeof node?.flag?.why === 'string' ? node.flag.why : null;
                                return (

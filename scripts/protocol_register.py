@@ -32,8 +32,9 @@ file writes it with its example values that carry model-name shapes removed, rec
 (upstream_sha256) beside the stored file's (sha256) and what was removed, and refuses if any shape is left: the
 model-name rule is not loosened, and the published file is never written. `check --upstream FILE` re-derives the
 stored file from the published one handed in. A2A 1.0.1: `vendor A2A a2a.proto ... --index 1` vendors the proto
-(read whole by the standard-library reader agentic_core/interop/proto_schema.py) and writes a2a.json, generated from
-it by that pinned generator; check regenerates it every time. A generated file is never vendored by hand."""
+(read whole by the standard-library reader agentic_core/interop/proto_schema.py) and writes a2a_from_proto.json,
+generated from it by that pinned generator; check regenerates it every time. A generated file is never vendored by
+hand. (G93's landing, W3425: a2a.json, index 0, is the published bundle the Owner vendored, not generated; FU-2867.)"""
 from __future__ import annotations
 
 import argparse

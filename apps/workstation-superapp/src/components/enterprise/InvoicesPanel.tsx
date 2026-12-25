@@ -72,7 +72,7 @@ export const InvoicesPanel: React.FC<{ vsbId: string }> = ({ vsbId }) => {
   const button = 'text-xs font-semibold text-ink border border-subtle rounded-lg px-3 py-2';
   return (
     <div data-testid="entity-invoices" className="space-y-3">
-      <h4 className="text-xs font-semibold text-highlight">Invoices and bills (virtual WST)</h4>
+      <h4 className="text-xs font-semibold text-accent-2">Invoices and bills (virtual WST)</h4>
       {readError ? (
         <p data-testid="invoices-unread" role="alert" className="text-xs font-bold text-warn">
           Could not read this entity's invoices — {readError}

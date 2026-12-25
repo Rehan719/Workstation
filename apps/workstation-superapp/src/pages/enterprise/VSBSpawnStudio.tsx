@@ -66,7 +66,7 @@ const STAGE_META: Record<string, { icon: React.FC<any>; color: string }> = {
   cognitive:          { icon: Brain,       color: 'text-violet-400' },
   // W489 — not a tick: the cascade returns literals, so a green check would report a pass nothing earned
   cognitive_complete: { icon: ListTree,    color: 'text-slate-400' },
-  mjm:                { icon: ListTree,    color: 'text-highlight' },
+  mjm:                { icon: ListTree,    color: 'text-accent-2' },
   mjm_complete:       { icon: ListTree,    color: 'text-slate-400' },
   gaas:               { icon: ShieldCheck, color: 'text-info' },
   gaas_complete:      { icon: CheckCircle2,color: 'text-emerald-400' },
@@ -241,7 +241,7 @@ export const VSBSpawnStudio: React.FC = () => {
             onChange={e => setChallenge(e.target.value)}
             placeholder="Describe the business challenge or opportunity you want to address..."
             rows={4}
-            className="w-full bg-surface border border-subtle rounded-2xl p-4 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-aura/50 resize-none"
+            className="w-full bg-surface border border-subtle rounded-2xl p-4 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent/50 resize-none"
           />
         </div>
 
@@ -256,7 +256,7 @@ export const VSBSpawnStudio: React.FC = () => {
                   onClick={() => setDomain(d)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                     domain === d
-                      ? 'bg-accent/20 text-accent border border-aura/40'
+                      ? 'bg-accent/20 text-accent border border-accent/40'
                       : 'bg-surface text-ink-muted border border-subtle hover:text-ink'
                   }`}
                 >
@@ -276,7 +276,7 @@ export const VSBSpawnStudio: React.FC = () => {
                   onClick={() => setScope(s)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                     scope === s
-                      ? 'bg-highlight/20 text-highlight border border-highlight/40'
+                      ? 'bg-accent-2/20 text-accent-2 border border-accent-2/40'
                       : 'bg-surface text-ink-muted border border-subtle hover:text-ink'
                   }`}
                 >
@@ -410,7 +410,7 @@ export const VSBSpawnStudio: React.FC = () => {
               <React.Fragment key={e.vsb_id}>
               <div
                 onClick={() => openDetail(e.vsb_id)}
-                className="flex items-center justify-between p-4 rounded-xl bg-overlay/60 border border-subtle hover:border-aura/20 transition-all cursor-pointer"
+                className="flex items-center justify-between p-4 rounded-xl bg-overlay/60 border border-subtle hover:border-accent/20 transition-all cursor-pointer"
               >
                 <div className="flex items-center gap-4">
                   <div className="w-8 h-8 rounded-xl bg-accent/10 flex items-center justify-center">
@@ -429,7 +429,7 @@ export const VSBSpawnStudio: React.FC = () => {
                   {e.has_board && (
                     <button type="button"
                       onClick={(ev) => { ev.stopPropagation(); navigate(`/vsb-cockpit?vsb=${e.vsb_id}`); }}
-                      className="text-xs font-black uppercase px-2 py-1 rounded-lg bg-highlight/15 text-highlight hover:bg-highlight/25 transition-all"
+                      className="text-xs font-black uppercase px-2 py-1 rounded-lg bg-accent-2/15 text-accent-2 hover:bg-highlight/25 transition-all"
                       title="Open this entity in the Cockpit">
                       Open in Cockpit
                     </button>
@@ -442,9 +442,9 @@ export const VSBSpawnStudio: React.FC = () => {
                   )}
                   <span className={`text-xs font-black uppercase px-2 py-1 rounded-lg ${
                     e.status === 'operating'
-                      ? 'bg-emerald-500/10 text-ok'
+                      ? 'bg-ok/10 text-ok'
                       : String(e.status ?? '').startsWith('held')
-                      ? 'bg-vital/15 text-danger'
+                      ? 'bg-danger/15 text-danger'
                       : 'bg-surface-raised text-ink-muted'
                   }`}>
                     {e.status || 'spawned'}
@@ -532,7 +532,7 @@ const VSBDetailPanel: React.FC<{
     setSwarmBusy(false);
   };
   return (
-    <div className="ml-4 mb-2 p-4 rounded-xl bg-overlay border border-aura/15 space-y-4">
+    <div className="ml-4 mb-2 p-4 rounded-xl bg-overlay border border-accent/15 space-y-4">
       <ReadFailures failures={readFailures} />
       <div>
         <p className="text-xs font-semibold text-accent mb-1.5">Board of Directors (arms-length)</p>
@@ -553,7 +553,7 @@ const VSBDetailPanel: React.FC<{
           {d.no_company_formed && <p data-testid="spawn-no-company-formed" className="text-xs text-ink-muted mt-1 leading-relaxed">{d.no_company_formed}</p>}
         </div>
         <div>
-          <p className="text-xs font-semibold text-highlight mb-1">Living Business Plan</p>
+          <p className="text-xs font-semibold text-accent-2 mb-1">Living Business Plan</p>
           <a href={`/business-plan?scope=${d.business_plan_scope ?? d.vsb_id}`} className="text-xs text-accent font-bold underline">Open plan →</a>
         </div>
       </div>
@@ -568,7 +568,7 @@ const VSBDetailPanel: React.FC<{
               <span className="text-xs font-black uppercase text-ink-muted">
                 {orch.validation.verified_stages}/{orch.validation.assessable_stages ?? orch.validation.stages} assessable · gov {orch.governance.status} · twin projection {String(orch.digital_twin.projection?.projected ?? '—')}
               </span>
-              <span className={`text-xs font-black uppercase px-2 py-0.5 rounded ${orch.validation.validated === true ? 'bg-emerald-500/20 text-ok' : orch.validation.validated === false ? 'bg-vital/20 text-danger' : 'bg-surface-raised text-ink-muted'}`}
+              <span className={`text-xs font-black uppercase px-2 py-0.5 rounded ${orch.validation.validated === true ? 'bg-ok/20 text-ok' : orch.validation.validated === false ? 'bg-danger/20 text-danger' : 'bg-surface-raised text-ink-muted'}`}
                     title={orch.validation.validated_basis ?? ''}>
                 {orch.validation.validated === true ? 'VALIDATED' : orch.validation.validated === false ? 'NOT VALIDATED' : 'NOT ASSESSABLE'}
               </span>
@@ -617,7 +617,7 @@ const VSBDetailPanel: React.FC<{
 
       <div className="pt-1 border-t border-subtle">
         <div className="flex items-center justify-between mb-1 mt-3">
-          <p className="text-xs font-semibold text-highlight flex items-center gap-1.5"><FileText size={11} /> Living deliverables ({"this entity's deliverables" in readFailures ? 'not read' : deliverables.length})</p>
+          <p className="text-xs font-semibold text-accent-2 flex items-center gap-1.5"><FileText size={11} /> Living deliverables ({"this entity's deliverables" in readFailures ? 'not read' : deliverables.length})</p>
           <div className="flex items-center gap-1.5">
             <select aria-label="Deliverable type" value={delivType} onChange={e => setDelivType(e.target.value)}
               className="text-xs font-black uppercase bg-surface border border-subtle rounded text-ink-secondary px-1.5 py-0.5">
@@ -633,7 +633,7 @@ const VSBDetailPanel: React.FC<{
         {deliverables.length === 0 && !delivErr && !("this entity's deliverables" in readFailures) && <p className="text-xs text-ink-muted">None yet — produce one, or use the Deliverables page.</p>}
         <div className="space-y-1">
           {deliverables.map(dv => (
-            <a key={dv.id} href="/deliverables" className="flex items-center gap-2 text-xs p-1.5 rounded-lg bg-overlay border border-subtle hover:border-aura/30">
+            <a key={dv.id} href="/deliverables" className="flex items-center gap-2 text-xs p-1.5 rounded-lg bg-overlay border border-subtle hover:border-accent/30">
               <span className="font-bold text-ink truncate">{dv.title}</span>
               <span className="text-xs text-ink-muted uppercase">{dv.type}</span>
               {dv.served_by && (() => { const b = provenanceBadge(dv.served_by, (dv as any).is_external); return <span className={`ml-auto text-xs font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>; })()}

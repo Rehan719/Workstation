@@ -60,8 +60,19 @@ OWNER_GATES = ("P14.15", "P14.17", "P15.20", "P15.21", "P15.22", "P15.23", "P16.
 #  CHANGED ON PURPOSE (24 Dec 2026): G77 (W3420) closed FU-3001, so P17.37's gate is held open by FU-2804 alone.
 #  CHANGED ON PURPOSE (24 Dec 2026, G96's landing, W3431): G96 built P16.18's readers and switch and closed FU-3033;
 #  P16.27's gate is held open by FU-2382 (the Owner's) and FU-3043 (a named host is resolved once and pinned).
-G64B_OPEN = {"P16.27": ("FU-2382", "FU-3043"), "P17.37": ("FU-2804",),
-             "P17.38": ("FU-2805", "FU-2844", "FU-2875"), "P17.39": ("FU-2806", "FU-3034")}
+#  CHANGED ON PURPOSE (24 Dec 2026, review of batch 3's landing): G94 (W3437) built P17.39's gate (MESH_PRIVATE
+#  protected and off, refused at admission and before every side effect: test_fu3034_) and closed FU-3034; the gate
+#  stays open, unmarked, on FU-2806 (the Owner's act) and G94's own rows on it, FU-3056 (only a peer's and its keys'
+#  revocations survive a rolled-back ledger) and FU-3057 (no health exchange; public DNS names only).
+#  CHANGED ON PURPOSE (24 Dec 2026, G99's landing, W3446): G99 closed FU-3043 (a named host resolved once, every
+#  address checked, the checked one opened) and FU-3056 (ended grants and revocations survive an older ledger put
+#  back), so P16.27 is held open by FU-2382 alone and P17.39 by FU-2806, FU-3034 and FU-3057.
+G64B_OPEN = {"P16.27": ("FU-2382",), "P17.37": ("FU-2804",),
+             "P17.38": ("FU-2805", "FU-2844", "FU-2875"), "P17.39": ("FU-2806", "FU-3034", "FU-3057")}
+#  CHANGED ON PURPOSE (24 Dec 2026, the coordinator's word on the review of batch 3's landing): FU-3034 REOPENED. Its
+#  ACCEPT ends with P17.39 marked done by the round that builds the gate, and P17.39 was not marked; a row closes only
+#  when its ACCEPT is wholly met, so FU-3034 rides P17.39 open (above), its close by W3437 kept in its history.
+G64B_GATE_BUILT = {"FU-3034": "W3437"}          # a gate's row built, reopened because its gate's item is not yet marked
 
 
 def _flat(text: str) -> str:
@@ -120,6 +131,12 @@ def test_g64b_records_every_cited_guard_is_held_each_recorded_item_is_marked_and
             assert row["status"] == "open" and row["slot"] == slot, row
     #  CHANGED ON PURPOSE (24 Dec 2026, G96's landing, W3431): G96 built P16.18's readers (FU-2373 closed as built)
     assert next(r for r in rows if r["id"] == "FU-2373")["closed_by"] == "W3431"
+    for fid, by in G64B_GATE_BUILT.items():
+        row = next(r for r in rows if r["id"] == fid)
+        assert row["status"] == "open" and row["closed_by"] is None and row["slot"] == "P17.39", row
+        was = row.get("reopened") or []
+        assert was and was[-1]["closed_by"] == by and was[-1]["by"] == by and "not wholly met" in was[-1]["because"], was
+        assert "P17.39 was NOT marked" in row["note"] and "REOPENED" in row["note"], row["note"]
     assert set(G64B_OPEN) | {s for s in G64B_MARKED if s in OWNER_GATES} == set(OWNER_GATES)
 
 

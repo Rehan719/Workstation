@@ -38,7 +38,7 @@ export const OrganisationView: React.FC<{ vsbId: string }> = ({ vsbId }) => {
       .catch(e => { if (issuedFor === urlRef.current) setReadError(errorMessage(e)); });
   }, [url]);
 
-  const head = 'text-xs font-semibold text-highlight';
+  const head = 'text-xs font-semibold text-accent-2';
   const basis = 'text-xs text-ink-muted leading-relaxed';
   const cell = 'p-2 text-xs text-ink-secondary align-top';
   return (

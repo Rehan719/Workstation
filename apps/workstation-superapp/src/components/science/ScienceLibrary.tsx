@@ -8,6 +8,7 @@
 // be undone, so each is asked through AskPerson and held until its name, as drawn here, is typed back; the route asks
 // the same words again (confirm) and refuses (409, nothing changed) without them.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { HoldMark } from '../HoldMark';   // G81 - this section names its hold
 
 import { AskPerson } from '../AskPerson';
 import { ApiError, apiJson, bodyDetail, bodyOrNull, errorMessage } from '../../lib/api';
@@ -94,6 +95,7 @@ export const ScienceLibrary: React.FC = () => {
   const lib = read.data;
   return (
     <section data-testid="science-library" className="space-y-4">
+      <HoldMark id="H50" />
       <h4 className="text-sm font-black text-ink">Your library</h4>
       <p data-testid="library-rights" className="text-xs text-ink-muted">Your library is {lib.rights}.</p>
       {lib.document_limits && (

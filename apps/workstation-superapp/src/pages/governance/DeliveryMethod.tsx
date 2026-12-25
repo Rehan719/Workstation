@@ -150,10 +150,10 @@ export const DeliveryMethod: React.FC = () => {
 
         {/* THE HEADLINE IS THE HONEST ONE: how little of this a tool can catch. */}
         <div className="flex flex-wrap gap-2 mt-4" data-testid="method-enforcement">
-          <span className="text-xs font-black uppercase px-2 py-1 rounded bg-emerald-500/10 text-ok">
+          <span className="text-xs font-black uppercase px-2 py-1 rounded bg-ok/10 text-ok">
             {enf.mechanically_enforced} of {enf.lessons_total} mechanically enforced
           </span>
-          <span className="text-xs font-black uppercase px-2 py-1 rounded bg-amber-500/10 text-warn">
+          <span className="text-xs font-black uppercase px-2 py-1 rounded bg-warn/10 text-warn">
             {enf.judgement_only} judgement only
           </span>
         </div>
@@ -223,11 +223,11 @@ export const DeliveryMethod: React.FC = () => {
                 className="w-full text-left flex items-start justify-between gap-3">
                 <span className="text-[12px] font-bold text-ink leading-relaxed">{l.rule}</span>
                 {enforced ? (
-                  <span className="shrink-0 text-xs font-black uppercase px-2 py-0.5 rounded bg-emerald-500/10 text-ok flex items-center gap-1">
+                  <span className="shrink-0 text-xs font-black uppercase px-2 py-0.5 rounded bg-ok/10 text-ok flex items-center gap-1">
                     <ShieldCheck size={11} /> enforced
                   </span>
                 ) : (
-                  <span className="shrink-0 text-xs font-black uppercase px-2 py-0.5 rounded bg-amber-500/10 text-warn flex items-center gap-1">
+                  <span className="shrink-0 text-xs font-black uppercase px-2 py-0.5 rounded bg-warn/10 text-warn flex items-center gap-1">
                     <ShieldAlert size={11} /> judgement only
                   </span>
                 )}
@@ -312,7 +312,7 @@ export const DeliveryMethod: React.FC = () => {
                   <div key={b.lesson_id} data-testid="learning-breach"
                        className="flex items-start gap-2 text-xs leading-relaxed">
                     <span className={`font-black uppercase px-2 py-0.5 rounded shrink-0 ${
-                      b.at_or_over_threshold ? 'bg-vital/15 text-danger' : 'bg-amber-500/10 text-warn'}`}>
+                      b.at_or_over_threshold ? 'bg-danger/15 text-danger' : 'bg-warn/10 text-warn'}`}>
                       {b.breaches_recorded}×
                     </span>
                     <span className="min-w-0">

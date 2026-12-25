@@ -227,8 +227,8 @@ def test_g57_the_checklist_page_lists_every_hold_with_a_link_to_see_it_and_relea
         assert "ws_preview_view=adult" in see.headers["set-cookie"] and "HttpOnly" in see.headers["set-cookie"]
         kid = c.get(checklist.SEE + "H24", follow_redirects=False)
         assert kid.status_code == 303 and "ws_preview_view=child" in kid.headers["set-cookie"]
-        for k, said in (("H10", "never opens"), ("H25", "never opens"), ("H22", "not built yet"),
-                        ("H63", "no page")):
+        for k, said in (("H10", "never opens"), ("H25", "never opens"), ("H04", "not built yet"),
+                        ("H63", "no page")):      #  G81, ON PURPOSE: H22 was built by G54 and has its page now
             p = c.get(checklist.SEE + k, follow_redirects=False)
             assert p.status_code == 200 and said in p.text.lower(), (k, p.text[:400])
         assert c.get(checklist.SEE + "H999", follow_redirects=False).status_code == 404

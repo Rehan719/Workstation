@@ -122,10 +122,10 @@ const DECIDED_BY_WORDS: Record<string, string> = {
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 const TIER_COLORS: Record<Tier, string> = {
-  LOW:      'text-ok bg-green-500/10 border-green-500/20',
-  MEDIUM:   'text-warn bg-yellow-500/10 border-yellow-500/20',
+  LOW:      'text-ok bg-ok/10 border-ok/20',
+  MEDIUM:   'text-warn bg-warn/10 border-warn/20',
   HIGH:     'text-orange-400 bg-orange-500/10 border-orange-500/20',
-  CRITICAL: 'text-danger bg-red-500/10 border-red-500/20',
+  CRITICAL: 'text-danger bg-danger/10 border-danger/20',
 };
 
 const STATUS_COLORS: Record<Status, string> = {
@@ -232,7 +232,7 @@ function CCACard({ entry, onReview, onImplement, refreshing, actionError }: {
                 </p>
               )}
               {entry.decision === 'auto_approved' && (
-                <span className="text-xs px-2 py-0.5 rounded border text-ok bg-green-500/10 border-green-500/20">AUTO</span>
+                <span className="text-xs px-2 py-0.5 rounded border text-ok bg-ok/10 border-ok/20">AUTO</span>
               )}
               {/* W581 (FU-313) — the promise, and whether it was kept. A commitment with no outcome yet
                   shows the promise alone; once there is an outcome the variance shows beside it, and the
@@ -254,7 +254,7 @@ function CCACard({ entry, onReview, onImplement, refreshing, actionError }: {
                                 : 'capacity was NOT measured at submit',
                               entry.commitment.capacity_basis,
                               entry.variance?.derivation].filter(Boolean).join(' — ')}
-                      className="text-xs px-2 py-0.5 rounded border font-mono text-info bg-sky-500/10 border-sky-500/20">
+                      className="text-xs px-2 py-0.5 rounded border font-mono text-info bg-info/10 border-info/20">
                   {entry.commitment.committed_rounds != null
                     ? `${entry.commitment.committed_rounds}r promised`
                     : 'promised'}
@@ -271,9 +271,9 @@ function CCACard({ entry, onReview, onImplement, refreshing, actionError }: {
                       title={entry.variance.derivation ?? entry.variance_basis ?? undefined}
                       className={`text-xs px-2 py-0.5 rounded border font-mono ${
                         entry.variance.within_commitment === true
-                          ? 'text-ok bg-green-500/10 border-green-500/20'
+                          ? 'text-ok bg-ok/10 border-ok/20'
                           : entry.variance.within_commitment === false
-                            ? 'text-warn bg-amber-500/10 border-amber-500/20'
+                            ? 'text-warn bg-warn/10 border-warn/20'
                             : 'text-ink bg-white/5 border-subtle'}`}>
                   {entry.variance.rounds_equivalent != null
                     ? `${entry.variance.rounds_equivalent}r actual`
@@ -423,7 +423,7 @@ function CCACard({ entry, onReview, onImplement, refreshing, actionError }: {
                   <button
                     onClick={e => { e.stopPropagation(); onReview(entry.cca_id); }}
                     disabled={refreshing === entry.cca_id}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600/20 hover:bg-blue-600/35 text-info border border-blue-500/25 disabled:opacity-50"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600/20 hover:bg-blue-600/35 text-info border border-info/25 disabled:opacity-50"
                   >
                     {refreshing === entry.cca_id ? <Loader2 size={12} className="animate-spin" /> : <Shield size={12} />}
                     Request review
@@ -456,7 +456,7 @@ function CCACard({ entry, onReview, onImplement, refreshing, actionError }: {
                   <button
                     onClick={e => { e.stopPropagation(); onImplement(entry.cca_id); }}
                     disabled={refreshing === entry.cca_id}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-green-600/20 hover:bg-green-600/35 text-ok border border-green-500/25 disabled:opacity-50"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-green-600/20 hover:bg-green-600/35 text-ok border border-ok/25 disabled:opacity-50"
                   >
                     {refreshing === entry.cca_id ? <Loader2 size={12} className="animate-spin" /> : <Zap size={12} />}
                     Implement
@@ -556,7 +556,7 @@ function SubmitForm({ onSubmitted }: { onSubmitted: () => void }) {
     <div>
       <button
         onClick={() => setOpen(o => !o)}
-        className="flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600/25 hover:bg-blue-600/40 text-info border border-blue-500/25 font-semibold text-sm"
+        className="flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600/25 hover:bg-blue-600/40 text-info border border-info/25 font-semibold text-sm"
       >
         <Plus size={14} />
         Submit Change Request
@@ -669,7 +669,7 @@ function SubmitForm({ onSubmitted }: { onSubmitted: () => void }) {
                 <button
                   onClick={submit}
                   disabled={loading || !title.trim() || !desc.trim()}
-                  className="flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600/30 hover:bg-blue-600/50 text-info border border-blue-500/25 font-semibold text-sm disabled:opacity-50"
+                  className="flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600/30 hover:bg-blue-600/50 text-info border border-info/25 font-semibold text-sm disabled:opacity-50"
                 >
                   {loading ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
                   Submit

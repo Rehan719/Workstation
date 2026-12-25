@@ -6,6 +6,7 @@
 // no score, no traffic light, no percent, no recommendation of its own, and it has no control - links only. A session
 // that is not an administrator's (or not known to be one) is shown nothing and reads nothing.
 import React, { useEffect, useState } from 'react';
+import { HoldMark } from '../../components/HoldMark';   // G81 - this section names its hold
 
 import { apiJson, errorMessage } from '../../lib/api';
 import { whoami } from '../../lib/auth';
@@ -35,7 +36,7 @@ const Line: React.FC<{ line: BriefLine }> = ({ line }) => {
   return (
     <li data-testid="ops-today-line" data-record={`${line.record_kind}:${line.record_id}`} className="text-xs text-ink">
       {line.link
-        ? <a href={line.link} className="underline decoration-slate-600 hover:text-highlight">{line.text}</a>
+        ? <a href={line.link} className="underline decoration-slate-600 hover:text-accent-2">{line.text}</a>
         : <span>{line.text} <span className="text-xs text-ink-muted">({line.record_kind} {line.record_id})</span></span>}
     </li>
   );
@@ -71,6 +72,7 @@ export const OpsToday: React.FC = () => {
 
   return (
     <section data-testid="ops-today" className="p-4 rounded-2xl bg-surface border border-subtle space-y-3">
+      <HoldMark id="H39 H40" />
       <h2 className="text-xs font-black uppercase tracking-[0.3em] text-ink-muted">
         Today{brief ? ` - the morning brief for ${brief.day}` : ''}
       </h2>

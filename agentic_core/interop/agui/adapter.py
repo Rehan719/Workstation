@@ -11,8 +11,10 @@ own answer, the frames it always wrote. Two forms, chosen by the reader:
     route's frames byte for byte, each now carrying `id: N`. Nothing is kept: the run is tied to its connection as it
     always was (a reader that leaves stops it), so no page reads anything new.
   * AG-UI (the header `X-WS-Stream: ag-ui`, sent by the app's lib/agui.ts): the run is opened in the caller's own run log
-    (log.py: kept for that owner only), RUN_STARTED first, each frame a CUSTOM "ws.frame" event (a frame that is not
-    JSON a CUSTOM "ws.raw", which the client shows as an error, never drops), then RUN_FINISHED, or RUN_ERROR when the
+    (log.py: kept for that owner only), RUN_STARTED first, each frame its events (Projection, G86: FU-2882 - a frame that
+    is only text as TEXT_MESSAGE_START/CONTENT/END, a stage's frame inside STEP_STARTED/FINISHED, every other frame a
+    CUSTOM "ws.frame"; a frame that is not JSON a CUSTOM "ws.raw", which the client shows as an error, never drops),
+    then RUN_FINISHED, or RUN_ERROR when the
     route failed or the run was stopped. Every event carries `id:`. The run is the server's: it keeps running for
     GRACE seconds after its reader leaves, so a reader that comes back with Last-Event-ID (GET .../events) is given
     every event after that id exactly once; then, with no reader back, it is stopped. A stop (POST .../stop) ends it at
@@ -37,7 +39,7 @@ import datetime
 import json
 import secrets
 import time
-from typing import Any, AsyncIterator, Dict, Optional, Tuple
+from typing import Any, AsyncIterator, Dict, List, Optional, Tuple
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
@@ -142,6 +144,96 @@ def _without_thinking(v: Any, depth: int = 0) -> Any:
     return v
 
 
+# ── G86 (FU-2882): a route's own frames onto AG-UI's text and steps ───────────────────────────────────────────────
+WS_TEXT = "ws_text"
+STEP_BEGINS, STEP_ENDS = ("start", "started"), ("complete", "completed", "skipped", "failed")
+NO_STEP = ("done", "error")
+
+
+def text_of(frame: Any) -> Optional[str]:
+    """The text of a frame that is ONLY a piece of the answer's text, or None. Two such frames are written by the
+    platform's routes: {"token": t} (a line's end written as the two characters \\n, put back here as each page did)
+    and {"content": t, "done": false}. A frame that carries anything else is no text frame: nothing it says is lost."""
+    if not isinstance(frame, dict):
+        return None
+    if set(frame) == {"token"} and isinstance(frame["token"], str):
+        return frame["token"].replace("\\n", "\n")
+    if set(frame) == {"content", "done"} and frame["done"] is False and isinstance(frame["content"], str):
+        return frame["content"]
+    return None
+
+
+def step_of(frame: Any) -> Optional[Tuple[str, str]]:
+    """(the step's name, "begins", "ends" or "at") for a stage's frame, or None. The name is the frame's stage_key, or its
+    stage without its _start or _complete."""
+    stage = frame.get("stage") if isinstance(frame, dict) else None
+    if not isinstance(stage, str) or not stage or stage in NO_STEP:
+        return None
+    base, _, last = stage.rpartition("_")
+    said = last if base else stage
+    how = "begins" if said in STEP_BEGINS else "ends" if said in STEP_ENDS else "at"
+    key = frame.get("stage_key")
+    if not isinstance(key, str) or not key:
+        key = base if base and how != "at" else stage
+    return key[:200], how
+
+
+class Projection:
+    """One run's frames as AG-UI events, in the order the route wrote them. At most one message and one step are open at a
+    time. A stage's frame that carries text (its `content`) is sent with {"ws_text": the message's id} in that text's
+    place and the text itself as that message, so the text is sent once, as text; lib/agui.ts joins the two again."""
+
+    def __init__(self, run_id: str):
+        self.run_id, self.n = run_id, 0
+        self.message: Optional[str] = None
+        self.step: Optional[str] = None
+
+    def _id(self) -> str:
+        self.n += 1
+        return f"{self.run_id}-m{self.n}"
+
+    def _close_message(self) -> List[Tuple[str, Dict[str, Any]]]:
+        mid, self.message = self.message, None
+        return [("TEXT_MESSAGE_END", {"messageId": mid})] if mid else []
+
+    def _close_step(self) -> List[Tuple[str, Dict[str, Any]]]:
+        name, self.step = self.step, None
+        return [("STEP_FINISHED", {"stepName": name})] if name else []
+
+    def events(self, name: str, value: Any) -> List[Tuple[str, Dict[str, Any]]]:
+        text = text_of(value) if name == "ws.frame" else None
+        if text is not None:
+            if not text:
+                return []                                # AG-UI's delta is never empty; an empty piece adds nothing
+            out = []
+            if self.message is None:
+                self.message = self._id()
+                out.append(("TEXT_MESSAGE_START", {"messageId": self.message, "role": "assistant"}))
+            return out + [("TEXT_MESSAGE_CONTENT", {"messageId": self.message, "delta": text})]
+        out = self._close_message()
+        at = step_of(value) if name == "ws.frame" else None
+        if at is None:
+            return out + [("CUSTOM", {"name": name, "value": value})]
+        key, how = at
+        if self.step != key:
+            out += self._close_step() + [("STEP_STARTED", {"stepName": key})]
+            self.step = key
+        body = value.get("content")
+        if isinstance(body, str) and body:
+            mid = self._id()
+            out += [("CUSTOM", {"name": name, "value": {**value, "content": {WS_TEXT: mid}}}),
+                    ("TEXT_MESSAGE_START", {"messageId": mid, "role": "assistant"}),
+                    ("TEXT_MESSAGE_CONTENT", {"messageId": mid, "delta": body}),
+                    ("TEXT_MESSAGE_END", {"messageId": mid})]
+        else:
+            out.append(("CUSTOM", {"name": name, "value": value}))
+        return out + (self._close_step() if how == "ends" else [])
+
+    def ending(self) -> List[Tuple[str, Dict[str, Any]]]:
+        """What closes before the run's own ending: the open message, then the open step."""
+        return self._close_message() + self._close_step()
+
+
 # ── the pages' form ───────────────────────────────────────────────────────────────────────────────────────────────
 async def _pages_form(frames: Any) -> AsyncIterator[str]:
     """The route's frames as it wrote them, each data frame of a run now preceded by its id (sent as its own piece, so
@@ -183,15 +275,25 @@ async def _feed_form(frames: Any) -> AsyncIterator[str]:
 async def _produce(owner: str, run_id: str, thread_id: str, frames: Any) -> None:
     ended = False
     bs = blocks(frames)
+    seen = Projection(run_id)
     try:
         async for kind, text in bs:
             if kind == "comment":
                 continue
             name, value = _frame_event(text)
+            was = (seen.message, seen.step)
+            evs = seen.events(name, value)
             try:
-                L.append(owner, run_id, "CUSTOM", name=name, value=value)
+                for k, f in evs:
+                    E.make(k, **f)                       # the frame's events are written whole or not at all
             except E.Refused:
-                L.append(owner, run_id, "CUSTOM", name="ws.raw", value="a frame that could not be kept was withheld")
+                seen.message, seen.step = was            # nothing of this frame was written: what was open closes
+                evs = seen.ending() + [("CUSTOM", {"name": "ws.raw",
+                                                   "value": "a frame that could not be kept was withheld"})]
+            for k, f in evs:
+                L.append(owner, run_id, k, **f)
+        for k, f in seen.ending():
+            L.append(owner, run_id, k, **f)
         L.append(owner, run_id, "RUN_FINISHED", threadId=thread_id, runId=run_id, outcome={"type": "success"})
         ended = True
     except L.Full:

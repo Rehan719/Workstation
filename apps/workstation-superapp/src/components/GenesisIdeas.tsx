@@ -30,17 +30,17 @@ export const GenesisIdeas: React.FC = () => {
   if (!ideas || ideas.length === 0) return null;
   return (
     <section data-testid="genesis-ideas" aria-label="Your ideas so far" className="space-y-2 rounded-xl border border-subtle p-4">
-      <h2 className="text-xs font-semibold text-highlight">Your ideas so far</h2>
+      <h2 className="text-xs font-semibold text-accent-2">Your ideas so far</h2>
       <ul className="space-y-2">
         {ideas.map(i => {
           const id = encodeURIComponent(i.vsb_id);
           return (
             <li key={i.vsb_id} data-testid="genesis-idea" className="text-xs text-ink-secondary flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <span data-testid="genesis-idea-name" className="font-bold text-ink">{i.name || i.vsb_id}</span>
-              <Link data-testid="genesis-idea-plan" to={`/vsb-cockpit?vsb=${id}&tab=plan`} className="underline text-highlight">Its plan</Link>
-              <Link data-testid="genesis-idea-documents" to={`/vsb-cockpit?vsb=${id}&tab=deliverables`} className="underline text-highlight">Its documents</Link>
+              <Link data-testid="genesis-idea-plan" to={`/vsb-cockpit?vsb=${id}&tab=plan`} className="underline text-accent-2">Its plan</Link>
+              <Link data-testid="genesis-idea-documents" to={`/vsb-cockpit?vsb=${id}&tab=deliverables`} className="underline text-accent-2">Its documents</Link>
               {i.has_website ? (
-                <button type="button" data-testid="genesis-idea-website" className="underline text-highlight"
+                <button type="button" data-testid="genesis-idea-website" className="underline text-accent-2"
                   onClick={() => { setSiteErr(''); openExport(`/api/v1/vsb/${id}/website/page/index`).catch(e => setSiteErr(errorMessage(e))); }}>
                   Its website (a new tab)
                 </button>

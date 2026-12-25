@@ -20,7 +20,7 @@ export interface AssignmentRow {
   you_review: boolean; you_are_responsible: boolean;
 }
 
-const head = 'text-xs font-semibold text-highlight';
+const head = 'text-xs font-semibold text-accent-2';
 const small = 'text-xs text-ink-muted leading-relaxed';
 const field = 'bg-surface border border-subtle rounded-lg px-2 py-1 text-xs text-ink';
 const act = 'text-xs font-bold text-accent underline disabled:text-ink-muted disabled:no-underline';
@@ -62,7 +62,7 @@ export const Assignments: React.FC<{ vsbId: string }> = ({ vsbId }) => {
             {a.dependencies.map((d, i) => <p key={i} className={small}>Depends on: {d.assignment_id ? `${d.assignment_id} (${d.state})` : d.title}</p>)}
             {a.output && (
               <div className="border border-subtle rounded p-2">
-                <p className="text-xs font-bold text-highlight">{a.output.label}</p>
+                <p className="text-xs font-bold text-accent-2">{a.output.label}</p>
                 <p className="text-xs text-ink-secondary whitespace-pre-wrap">{a.output.text}</p>
               </div>
             )}

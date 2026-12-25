@@ -13,7 +13,7 @@ type Str = { key: string; english: string; approved: string | null };
 type Proposal = { id: string; key: string; text: string; by: string; on?: string; status: string; reviewed_by?: string | null; note?: string | null };
 type Work = { locale: string; as: string; strings: Str[]; proposals: Proposal[]; made_by: string };
 
-const head = 'text-xs font-semibold text-highlight';
+const head = 'text-xs font-semibold text-accent-2';
 const small = 'text-xs text-ink-muted leading-relaxed';
 const act = 'text-xs font-bold text-accent underline disabled:text-ink-muted disabled:no-underline';
 const field = 'bg-transparent border border-subtle rounded px-1 text-xs text-ink';

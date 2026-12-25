@@ -33,15 +33,15 @@ const MetricCard: React.FC<MetricCardProps> = ({ label, value, unit, borderClass
 const OrganismVitals: React.FC = () => {
     return (
         <div className="p-5 bg-black/90 text-ink rounded-xl">
-            <h2 className="mb-5 text-xs font-semibold border-l-4 border-green-400 pl-4">
+            <h2 className="mb-5 text-xs font-semibold border-l-4 border-ok pl-4">
                 Organism Health Vitals
             </h2>
             <div className="flex gap-5 flex-wrap">
                 <MetricCard label="System Sentience" value={null} unit="%" borderClass="border-cyan-400" />
-                <MetricCard label="Compliance"       value={null} unit="%" borderClass="border-green-400" />
+                <MetricCard label="Compliance"       value={null} unit="%" borderClass="border-ok" />
                 <MetricCard label="Throughput"       value={null} unit=" t/m" borderClass="border-fuchsia-500" />
                 <MetricCard label="Cognitive Load"   value={null} unit="%" borderClass="border-yellow-400" />
-                <MetricCard label="Stability"        value={null} unit="%" borderClass="border-green-400" />
+                <MetricCard label="Stability"        value={null} unit="%" borderClass="border-ok" />
             </div>
             <p className="mt-5 text-xs text-ink-muted font-semibold leading-relaxed max-w-2xl">
                 No telemetry source is connected to this panel. These five vitals were previously

@@ -45,9 +45,14 @@ NPM_GONE = ("@noble/post-quantum", "@radix-ui/react-scroll-area", "@radix-ui/rea
 NPM_GONE_FROM_LOCK = ("@noble/post-quantum", "@radix-ui/react-scroll-area", "class-variance-authority",
                       "tailwind-merge", "yjs")
 #  L4 - the lock files as W3423 wrote them (sha-256 of the bytes with CRLF read as LF, so a Windows checkout agrees)
+#  CHANGED ON PURPOSE (G105, 24 Dec 2026): package-lock.json re-pinned on the Owner's word of 23 Dec 2026, "yes approve
+#  axe-core for tests and allow the parse5 fix", which allowed this ONE lock change: axe-core 4.14.1 added as a root
+#  devDependency (FU-2241) and parse5 8.0.1 -> 8.1.1 with its requirement entities 8.1.0 -> 9.0.0 (FU-3052); no other
+#  lock entry moved (integration_tests/test_g105_axe_parse5.py P1). It was frozen at 38420db20a24 by W3423. poetry.lock
+#  and requirements.txt are unchanged. The lockfile is FROZEN again: the next change needs the Owner's new word.
 FROZEN = {"poetry.lock": "84ad2ab41c614c0e7720fa2758602fe92776987f64f5b9ddc79e12318f593f44",
           "requirements.txt": "ce707d537e174bd1cbbc511255846ea3c4d27461902ce18effbf393b4452c2b4",
-          "package-lock.json": "38420db20a24f219a8e8580346300d7ec052f111d31bd7c27911ca2a619be014"}
+          "package-lock.json": "87c5db50e0fa051d7745aee9e45d3105b3808fc56bf7fc2962119c11450e50e4"}
 LIVE = ("agentic_core", "scripts", "deploy")   # live code; the tests guard their own optional imports
 
 
@@ -183,7 +188,8 @@ def test_g91_l4_the_lockfile_is_frozen_again_after_the_owners_one_round_word(tmp
     requirements.txt or package-lock.json fails here until a new word is recorded and this pin is changed on
     purpose, naming it."""
     assert frozen_faults() == [], ("the lockfile is FROZEN (rounds v2, rule 5): the Owner's word of 23 Dec 2026 "
-                                   "opened it for round G91 only", frozen_faults())
+                                   "opened it for round G91 only, and a second word of that day allowed G105's one "
+                                   "change (axe-core for tests, the parse5 fix)", frozen_faults())
     #  the pin reads the bytes, and a Windows checkout's CRLF reads the same
     fake = tmp_path / "g91"
     for rel in FROZEN:

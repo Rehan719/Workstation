@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
+import { HoldMark } from '../HoldMark';   // G81 - this section names its hold
 import { ApiError, apiJson, errorMessage } from '../../lib/api';
 import { AskPerson } from '../AskPerson';   // G58 (FU-2703) - a delete asked by its words typed back
 import { NOTE_WORDS } from '../../lib/deleteWords';
 import { setCircleFound, setViewedCircle, useViewedCircle, viewedCircle, withCircle } from './circleFound';   // W2407 first-impression pass (D2): what this read found
 import { offerRecordingShare } from '../../lib/circleRecordingShare';   // G49 (FU-2140) - the take's share, where open
+import { SpotChecks } from './SpotChecks';   // G81 (FU-2936) - results kept for the teacher, and their optional spot-check
 import { CircleCoursework } from './CircleCoursework';   // G49 (W1909) - lessons, announcements, feedback; the board
 
 //  W1777 and W1778 (merged round M33; P5.17 clause 4) - THE TEACHING CIRCLE, on the Quran platform's studio (hold H28:
@@ -83,6 +85,7 @@ export const CirclePanel: React.FC<{ signedIn: boolean; onPractise: (ref: string
 
   return (
     <div data-testid="qep-circle" className="space-y-3">
+      <HoldMark id="H28" />
       {msg && <p role="status" data-testid="qep-circle-msg" className="text-xs text-warn">{msg}</p>}
       {circle?.as === 'educator' && (
         <section data-testid="qep-circle-educator" className="space-y-2">
@@ -90,7 +93,7 @@ export const CirclePanel: React.FC<{ signedIn: boolean; onPractise: (ref: string
           <p className="text-xs text-ink-muted">{circle.basis}</p>
           {(circle.circles?.length ?? 0) > 1 && (
             //  G51 (FU-2907) - more than one circle of their own (H11): the educator picks which one this page shows
-            <label className="block text-xs text-ink-muted">the circle shown
+            <label className="block text-xs text-ink-muted"><HoldMark id="H11" />the circle shown
               <select data-testid="qep-circle-pick" aria-label="the circle shown" value={circle.circle?.id ?? ''}
                 onChange={e => setViewedCircle(e.target.value || null)}>
                 {circle.circles!.map((x, i) => <option key={x.id} value={x.id}>{`circle ${i + 1} · made ${x.made_on} · ${x.learners} learner(s)`}</option>)}
@@ -138,6 +141,7 @@ export const CirclePanel: React.FC<{ signedIn: boolean; onPractise: (ref: string
         <CircleCoursework key={circle.circle?.id ?? ''} learners={learners.map(x => x.account)}
           shares={(circle.shared_with_you ?? []).map(s => ({ id: s.id, from: s.from, what: s.what }))} />
       )}
+      {circle?.circle && <SpotChecks key={`sc-${circle.circle?.id ?? ''}`} />}
       {circle?.as === 'learner' && circle.circle && (
         <section data-testid="qep-circle-learner" className="space-y-2">
           <p className="text-xs font-semibold text-ink-muted">your circle · educator {circle.circle?.educator}</p>

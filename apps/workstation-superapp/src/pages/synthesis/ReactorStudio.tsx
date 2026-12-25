@@ -73,15 +73,15 @@ const Chart: React.FC<{ result: StudioResult }> = ({ result }) => {
         const bw = Math.max(8, (W - 2 * PAD) / pts.length * 0.6);
         const bx = PAD + (i + 0.5) * ((W - 2 * PAD) / pts.length) - bw / 2;
         return <rect key={i} x={bx} y={y(p.value)} width={bw} height={(H - PAD) - y(p.value)}
-          className="fill-current text-highlight" rx={2} />;
+          className="fill-current text-accent-2" rx={2} />;
       })}
 
       {result.chart_type === 'line' && (
-        <polyline fill="none" className="stroke-current text-highlight" strokeWidth={2}
+        <polyline fill="none" className="stroke-current text-accent-2" strokeWidth={2}
           points={pts.map((p, i) => `${x(i)},${y(p.value)}`).join(' ')} />
       )}
       {result.chart_type === 'line' && pts.map((p, i) =>
-        <circle key={i} cx={x(i)} cy={y(p.value)} r={3} className="fill-current text-highlight" />)}
+        <circle key={i} cx={x(i)} cy={y(p.value)} r={3} className="fill-current text-accent-2" />)}
 
       {result.chart_type === 'scatter' && pts.map((p, i) => {
         const bx = PAD + (i + 0.5) * ((W - 2 * PAD) / pts.length);
@@ -151,11 +151,11 @@ export const ReactorStudio: React.FC = () => {
   return (
     <div className="space-y-8 pb-24">
       <header>
-        <p className="text-xs font-black uppercase tracking-[0.3em] text-highlight mb-2">IDBO · Reactor · Studio</p>
+        <p className="text-xs font-black uppercase tracking-[0.3em] text-accent-2 mb-2">IDBO · Reactor · Studio</p>
         <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-ink uppercase italic">Studio</h1>
         <p className="text-ink-muted font-bold mt-2 max-w-2xl leading-relaxed">
-          The Reactor's <span className="text-highlight">2D/3D visual analytics &amp; insight</span> — render bar, line, or
-          scatter charts over a <span className="text-highlight">real</span> data series, with computed statistics and an
+          The Reactor's <span className="text-accent-2">2D/3D visual analytics &amp; insight</span> — render bar, line, or
+          scatter charts over a <span className="text-accent-2">real</span> data series, with computed statistics and an
           in-house insight narrative. Visualises the data you provide; never invents numbers.
         </p>
       </header>

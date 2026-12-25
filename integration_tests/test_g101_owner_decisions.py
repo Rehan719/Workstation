@@ -147,9 +147,13 @@ def test_g101_each_row_is_closed_dropped_or_moved_as_its_decision_says_quoting_t
         r = rows[fid]
         assert r["status"] == "open" and r["slot"] == "OWNER" and r.get("owner_gated") is True, (fid, "R3")
         assert RULING.format(a=a) in r["note"] and "after launch" in r["note"], (fid, "R3")
+    #  CHANGED ON PURPOSE (review of batch 3's landing, 2026-12-24): A5 said FU-2868 closes when round G93 lands the
+    #  sitting's work; G93 landed as W3425 and closed it, so it is held closed by exactly that round, the ruling kept
+    LANDED_AS_RULED = {"FU-2868": "W3425"}
     for fid, a in NOTED.items():
         r = rows[fid]
-        assert r["status"] == "open" and RULING.format(a=a) in r["note"], (fid, "R4")
+        want = ("done", LANDED_AS_RULED[fid]) if fid in LANDED_AS_RULED else ("open", None)
+        assert (r["status"], r.get("closed_by")) == want and RULING.format(a=a) in r["note"], (fid, "R4")
     for fid, g in (("FU-2845", "G100"), ("FU-2962", "G100"), ("FU-2977", "G102"), ("FU-2763", "G102"),
                    ("FU-2978", "G102"), ("FU-2979", "G102"), ("FU-2868", "G93"), ("FU-2949", "G93"),
                    ("FU-2768", "G85")):

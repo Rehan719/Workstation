@@ -58,7 +58,7 @@ export const SetPassword: React.FC = () => {
   return (
     <div className="max-w-lg mx-auto space-y-8 pb-24 pt-10">
       <header>
-        <p className="text-xs font-black uppercase tracking-[0.3em] text-highlight mb-2">Workstation IDBO · Access</p>
+        <p className="text-xs font-black uppercase tracking-[0.3em] text-accent-2 mb-2">Workstation IDBO · Access</p>
         <h1 className="text-4xl font-black tracking-tight text-ink uppercase italic">Set your password</h1>
       </header>
 
@@ -68,7 +68,7 @@ export const SetPassword: React.FC = () => {
             Your password is set. Sign in with {setFor} and your new password.
           </p>
           <p className="text-xs text-ink-muted">This page signed you in to nothing, and the link no longer works.</p>
-          <Link to="/login" className="text-xs text-highlight font-bold underline">Go to the sign-in page</Link>
+          <Link to="/login" className="text-xs text-accent-2 font-bold underline">Go to the sign-in page</Link>
         </Card>
       ) : token === null ? (
         <p className="text-xs text-ink-muted">Reading the link…</p>

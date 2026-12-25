@@ -23,16 +23,10 @@
         {
           "path": "agentic_core/interop/schemas/a2a/1.0.1/a2a.json",
           "source_repo": "a2aproject/A2A",
-          "source_path": null,
-          "commit": null,
-          "sha256": null,
-          "read_on": null,
-          "derived_from": {
-            "rule": "proto_to_json_schema/1",
-            "from": "agentic_core/interop/schemas/a2a/1.0.1/a2a.proto",
-            "generator": "agentic_core/interop/proto_schema.py",
-            "generator_sha256": "281af1080f5e7fbe33d93827b64db42edc727a4b8f34127abb6bff93e5f8ec96"
-          }
+          "source_path": "v1.0.1/spec/a2a.json",
+          "commit": "6298693d1b905577c9d74b23d72c413ae019c332",
+          "sha256": "ba4b702b5edbdcbfe972c272484eb38e1fcd72af3c0b7eaa114b50e97455d8dd",
+          "read_on": "2026-12-23"
         },
         {
           "path": "agentic_core/interop/schemas/a2a/1.0.1/a2a.proto",
@@ -41,6 +35,20 @@
           "commit": null,
           "sha256": null,
           "read_on": null
+        },
+        {
+          "path": "agentic_core/interop/schemas/a2a/1.0.1/a2a_from_proto.json",
+          "source_repo": "a2aproject/A2A",
+          "source_path": null,
+          "commit": null,
+          "sha256": null,
+          "read_on": null,
+          "derived_from": {
+            "rule": "proto_to_json_schema/1",
+            "from": "agentic_core/interop/schemas/a2a/1.0.1/a2a.proto",
+            "generator": "agentic_core/interop/proto_schema.py",
+            "generator_sha256": "6fce395dc1ed6b031b53105d587ab0c4bc77755da16a135a865573dfbcdd2153"
+          }
         }
       ],
       "licence": "Apache-2.0",
@@ -50,7 +58,7 @@
         ],
         "environment": "locks/worker/a2a.txt",
         "role": "oracle and reference_peer",
-        "state": "pending: the Owner's sitting (1) installs it into its own worker environment (locks/worker/), never into the product's lock"
+        "state": "pinned: the Owner's Sitting 1 (2026-12-18) installed a2a-sdk 1.4.1 into its own worker environment (locks/worker/a2a.txt), never the product's lock or process; its conformance legs are not yet run (FU-2874)"
       },
       "refused_packages": [],
       "downgrade_policy": "A2A below 1.0 (0.3 and earlier) is refused; 1.0 and 1.0.1 are read by the 1.0 rules",
@@ -64,10 +72,13 @@
         "agentic_core/interop/a2a/client.py",
         "agentic_core/interop/a2a/stream.py",
         "agentic_core/interop/a2a/push.py",
-        "agentic_core/interop/a2a/entities.py"
+        "agentic_core/interop/a2a/entities.py",
+        "agentic_core/interop/mesh_private.py",
+        "agentic_core/interop/revocations.py",
+        "agentic_core/interop/ledger_ends.py"
       ],
-      "activation_item": "P17.37 (A2A_LISTEN), P17.38 (A2A_OUTBOUND, A2A_PUSH), the Owner's A2A_ENTITIES (in-instance entity lane)",
-      "note": "AP-07 and AP-08 built by merged round G26 (W3306, W3307): the core types and the JSON-RPC and HTTP+JSON bindings (written here from the published 1.0 shapes; gRPC binding not implemented), the internal Agent Card, and the server on the listener, OFF (A2A_LISTEN), where a peer only proposes. Every message also checked against the vendored schema, pending until the Owner's sitting (1): until then the server answers that it is pending. Merged round G32 built AP-09, AP-10 and AP-13 (W3308, W3309, W3312): the client, OFF (A2A_OUTBOUND), to operational peers only, through G19's PeerSender under an admission, sending only the admitted bytes; EVERY REDIRECT FROM A PEER IS REFUSED, on the row's own endpoint or off it (none is followed, FU-2842); the server's stream with event ids and resubscribe after a Last-Event-ID; push notifications, OFF (A2A_PUSH), to the peer row's own loopback endpoint only (127.0.0.1 or ::1), each signed (HMAC, time, nonce); and docs/A2A_CONFORMANCE.json, whose SDK legs are not recorded until the Owner's sitting installs the SDK's own environment (FU-2768) and whose stand-in legs are held by integration_tests/test_g32_a2a.py. G73 (FU-2853): the stream's events written through AG-UI's one writer (agui/log.py), no second log. Merged round G42 built AP-11 and AP-32 (W3310, W3331): each entity's internal card and one entity's task to another entity of THIS instance, in-process (no network, no peer), and two entities' own channel (held H67), through the one admission order's entity lane, OFF (A2A_ENTITIES), only under an MCP-C01 agreement naming the operation; QEP content never crosses"
+      "activation_item": "P17.37 (A2A_LISTEN), P17.38 (A2A_OUTBOUND, A2A_PUSH), P17.39 (MESH_PRIVATE), the Owner's A2A_ENTITIES (in-instance entity lane)",
+      "note": "AP-07 and AP-08 built by merged round G26 (W3306, W3307): the core types and the JSON-RPC and HTTP+JSON bindings (written here from the published 1.0 shapes; gRPC binding not implemented), the internal Agent Card, and the server on the listener, OFF (A2A_LISTEN), where a peer only proposes. Every message is also checked against the vendored schema. Merged round G32 built AP-09, AP-10 and AP-13 (W3308, W3309, W3312): the client, OFF (A2A_OUTBOUND), to operational peers only, through G19's PeerSender under an admission, sending only the admitted bytes; EVERY REDIRECT FROM A PEER IS REFUSED, on the row's own endpoint or off it (none is followed, FU-2842); the server's stream with event ids and resubscribe after a Last-Event-ID; push notifications, OFF (A2A_PUSH), to the peer row's own loopback endpoint only (127.0.0.1 or ::1), each signed (HMAC, time, nonce); and docs/A2A_CONFORMANCE.json, whose SDK legs are not recorded until the Owner's sitting installs the SDK's own environment (FU-2768) and whose stand-in legs are held by integration_tests/test_g32_a2a.py. G73 (FU-2853): the stream's events written through AG-UI's one writer (agui/log.py), no second log. Merged round G42 built AP-11 and AP-32 (W3310, W3331): each entity's internal card and one entity's task to another entity of THIS instance, in-process (no network, no peer), and two entities' own channel (held H67), through the one admission order's entity lane, OFF (A2A_ENTITIES), only under an MCP-C01 agreement naming the operation; QEP content never crosses. G93 (W3425): the schema was vendored at the Owner's sitting G (2026-12-23) from the project's published-site branch, tag v1.0.1; the project calls the file a non-normative artifact built from its proto. Its inner references name files (lf.a2a.v1.Part.jsonschema.json) that are its own definitions, resolved inside the file and never fetched; it marks no member required, so a2a/types.py REQUIRED enforces the published shapes' required members beside it. Read against it, a status update carries no final member and a push configuration is flat {taskId, url}. Merged round G94 built AP-12 (W3311): the private mesh between the Owner's own instances, OFF (MESH_PRIVATE, and refused still while no second instance's URL and key are configured): configured URLs only, never discovery; every request signed in the one sender over the admitted bytes with the instance's own Ed25519 key and the pre-shared key; and a peer's revocation kept in an append-only record that no older copy of the peer ledger undoes. G86 (FU-2851): the a2a.task job's runner and feeder (auto_a2a_task, the Owner's, off): a decided task taken up without its peer, each step revalidated, no model given peer material, so a run ends FAILED with the platform's own notice. G93 landing (W3425; the coordinator's resolution of G93 with G85, 2026-12-24): THE FILE THE OWNER VENDORED IS THE RECORD. a2a.json (index 0) is the PUBLISHED bundle the Owner vendored by hand at sitting G (23 Dec 2026; a2aproject/A2A v1.0.1/spec/a2a.json at 6298693d, its sha256 as vendored), which the project calls a non-normative artifact built from the proto; it is NOT generated here and carries no derived_from. a2a.proto (index 1) stays a pending Owner act: `vendor A2A <folder>/a2a.proto --index 1` at the Owner's terminal vendors it and writes a2a_from_proto.json (index 2) with G85's pinned generator (agentic_core/interop/proto_schema.py, proto_to_json_schema/1, kept); that generated schema is then checked against the vendored bundle (FU-2867, open until then). The A2A reader reads a2a.json."
     },
     {
       "namespace": "AG_UI",
@@ -106,7 +117,7 @@
         "agentic_core/interop/agui/remote.py"
       ],
       "activation_item": "P17.37 (AGUI_LISTEN)",
-      "note": "AP-14, AP-15 and AP-18 built by merged round G21 (W3313, W3314, W3317): the event families written here from the published 1.0 shapes (no reasoning event; S-4's delta rules), the per-owner run log with Last-Event-ID replay, the one adapter every streaming route answers through, the app's client (lib/agui.ts), and the remote endpoint on the listener, OFF (AGUI_LISTEN), loopback only, where a run starts only under a peer's delegation and an interrupt waits for a person. The oracle (ag-ui-protocol 1.0.0 in its own worker environment, and the vendored 1.0 schema) accepts every emitted family (P17.14 ACCEPT (1), run at the landing of G21). AP-16 (merged round G31) moves the remaining readers"
+      "note": "AP-14, AP-15 and AP-18 built by merged round G21 (W3313, W3314, W3317): the event families written here from the published 1.0 shapes (no reasoning event; S-4's delta rules), the per-owner run log with Last-Event-ID replay, the one adapter every streaming route answers through, the app's client (lib/agui.ts), and the remote endpoint on the listener, OFF (AGUI_LISTEN), loopback only, where a run starts only under a peer's delegation and an interrupt waits for a person. The oracle (ag-ui-protocol 1.0.0 in its own worker environment, and the vendored 1.0 schema) accepts every emitted family (P17.14 ACCEPT (1), run at the landing of G21). AP-16 (merged round G31) moves the remaining readers. G86 (FU-2881, FU-2882): the agui.run job's runner (auto_agui_run, the Owner's, off), its events written through the run log inside admit.run; every route's text on TEXT_MESSAGE_* and its stages on STEP_*."
     },
     {
       "namespace": "A2UI",
@@ -119,7 +130,96 @@
         "1.0"
       ],
       "floor": "0.9",
-      "schema_files": [],
+      "schema_files": [
+        {
+          "path": "agentic_core/interop/schemas/a2ui/1.0/agent_capabilities.json",
+          "source_repo": "google/A2UI",
+          "source_path": "specification/v1_0/json/agent_capabilities.json",
+          "commit": "64e7a9d541b549ea663b1bf57a92c2e36c04a9b1",
+          "sha256": "6a4282dfb26af95a73d960572a31b91c5d5c89d1f9e54cbb8d24c599afcbc3a2",
+          "read_on": "2026-12-23"
+        },
+        {
+          "path": "agentic_core/interop/schemas/a2ui/1.0/agent_to_renderer.json",
+          "source_repo": "google/A2UI",
+          "source_path": "specification/v1_0/json/agent_to_renderer.json",
+          "commit": "64e7a9d541b549ea663b1bf57a92c2e36c04a9b1",
+          "sha256": "d15e9233bffd8a73f7e5b043a2b095eb5418d5779364b45db30a2f9ce70c3b61",
+          "read_on": "2026-12-23"
+        },
+        {
+          "path": "agentic_core/interop/schemas/a2ui/1.0/agent_to_renderer_list.json",
+          "source_repo": "google/A2UI",
+          "source_path": "specification/v1_0/json/agent_to_renderer_list.json",
+          "commit": "64e7a9d541b549ea663b1bf57a92c2e36c04a9b1",
+          "sha256": "3d3fef882fe5cc22932d3a91713defaeeb329126200954c06bf9f2c56df51c56",
+          "read_on": "2026-12-23"
+        },
+        {
+          "path": "agentic_core/interop/schemas/a2ui/1.0/agent_to_renderer_list_wrapper.json",
+          "source_repo": "google/A2UI",
+          "source_path": "specification/v1_0/json/agent_to_renderer_list_wrapper.json",
+          "commit": "64e7a9d541b549ea663b1bf57a92c2e36c04a9b1",
+          "sha256": "e306af2521e731db673415115d55b3d0e66453945c071e34298b4cb1dff88014",
+          "read_on": "2026-12-23"
+        },
+        {
+          "path": "agentic_core/interop/schemas/a2ui/1.0/catalog_definition.json",
+          "source_repo": "google/A2UI",
+          "source_path": "specification/v1_0/json/catalog_definition.json",
+          "commit": "64e7a9d541b549ea663b1bf57a92c2e36c04a9b1",
+          "sha256": "3c5b18ba73249b8bfbf7c92bfd18f13b88eec367bc3164905ee4d9639ba982cc",
+          "read_on": "2026-12-23"
+        },
+        {
+          "path": "agentic_core/interop/schemas/a2ui/1.0/common_types.json",
+          "source_repo": "google/A2UI",
+          "source_path": "specification/v1_0/json/common_types.json",
+          "commit": "64e7a9d541b549ea663b1bf57a92c2e36c04a9b1",
+          "sha256": "a0b7eba6314bc286b7e97164a7c024a81c79f351abb56937074fb65bad515754",
+          "read_on": "2026-12-23"
+        },
+        {
+          "path": "agentic_core/interop/schemas/a2ui/1.0/renderer_capabilities.json",
+          "source_repo": "google/A2UI",
+          "source_path": "specification/v1_0/json/renderer_capabilities.json",
+          "commit": "64e7a9d541b549ea663b1bf57a92c2e36c04a9b1",
+          "sha256": "2a47c1220216840eef5424b1876ce1341a26d8b0525e5e6f86ee1a3fbcc09921",
+          "read_on": "2026-12-23"
+        },
+        {
+          "path": "agentic_core/interop/schemas/a2ui/1.0/renderer_data_model.json",
+          "source_repo": "google/A2UI",
+          "source_path": "specification/v1_0/json/renderer_data_model.json",
+          "commit": "64e7a9d541b549ea663b1bf57a92c2e36c04a9b1",
+          "sha256": "16f7d6a9aa31fed6fd3a1deb924db14a759ff6514bfe386a0dca8c48389cdbc8",
+          "read_on": "2026-12-23"
+        },
+        {
+          "path": "agentic_core/interop/schemas/a2ui/1.0/renderer_to_agent.json",
+          "source_repo": "google/A2UI",
+          "source_path": "specification/v1_0/json/renderer_to_agent.json",
+          "commit": "64e7a9d541b549ea663b1bf57a92c2e36c04a9b1",
+          "sha256": "37943270bac2435bf3c571ce88bf22d0905c0e3fd4a4bea7e5a1387759828931",
+          "read_on": "2026-12-23"
+        },
+        {
+          "path": "agentic_core/interop/schemas/a2ui/1.0/renderer_to_agent_list.json",
+          "source_repo": "google/A2UI",
+          "source_path": "specification/v1_0/json/renderer_to_agent_list.json",
+          "commit": "64e7a9d541b549ea663b1bf57a92c2e36c04a9b1",
+          "sha256": "98899d7d16222207af3bfd9aab12aa7b8f68dc8b5267dcf76d867236235ec5d8",
+          "read_on": "2026-12-23"
+        },
+        {
+          "path": "agentic_core/interop/schemas/a2ui/1.0/renderer_to_agent_list_wrapper.json",
+          "source_repo": "google/A2UI",
+          "source_path": "specification/v1_0/json/renderer_to_agent_list_wrapper.json",
+          "commit": "64e7a9d541b549ea663b1bf57a92c2e36c04a9b1",
+          "sha256": "a0dbcaf2340def4485c287c19888aa81041ddee75e5717129457d4a39fbcc593",
+          "read_on": "2026-12-23"
+        }
+      ],
       "schema_release": {
         "folder": "agentic_core/interop/schemas/a2ui/1.0/",
         "source_repo": "google/A2UI",
@@ -140,13 +240,16 @@
         "agentic_core/interop/a2ui/trusted.py",
         "agentic_core/interop/a2ui/compose.py",
         "agentic_core/interop/a2ui/generate.py",
+        "agentic_core/interop/a2ui/schema.py",
+        "agentic_core/interop/a2ui/remote.py",
+        "agentic_core/interop/a2ui/act.py",
         "agentic_core/interop/a2ui/rules.json",
         "agentic_core/api/a2ui.py",
         "packages/ui/src/catalogue.ts",
         "apps/workstation-superapp/src/components/a2ui/A2UISurface.tsx"
       ],
       "activation_item": "none of its own: rendered only inside the platform's own pages",
-      "note": "built by merged round G22 (AP-19 to AP-21; W3318, W3319, W3320): the catalogue on packages/ui primitives, one rules file read by the server's validator and the client's, the trusted-surface guard, the composition cascade and generation on the local model only through the AI gateway; rendered only inside the platform's own pages, written from the published 1.0 shapes by hand (no SDK). No outside party's A2UI is accepted: AP-22 (inside MCP Apps and over A2A) is after launch. The vendored-schema leg is pending until the Owner vendors the release"
+      "note": "built by merged round G22 (AP-19 to AP-21; W3318, W3319, W3320): the catalogue on packages/ui primitives, one rules file read by the server's validator and the client's, the trusted-surface guard, the composition cascade and generation on the local model only through the AI gateway; rendered only inside the platform's own pages, written from the published 1.0 shapes by hand (no SDK). Merged round G97 built AP-22 (W3321, P17.21): an outside party's A2UI from an A2A task or an admitted MCP tool's answer (remote.py), through the same validator and trusted-surface guard, drawn as inert HTML for an iframe with an empty sandbox attribute, only while A2A_LISTEN or MCP_APPS is \"true\"; the one action that acts (act.py) through the one admission order. The release was vendored whole at the Owner's sitting G (2026-12-23), eleven files from one commit; the repository's sample.json beside them is left out: it holds catalogue samples and is no schema (the Owner's ruling of 23 Dec 2026, decision sheet A5). The vendored-schema leg (schema.py, FU-2909) checks every surface against that release (G93's landing, W3425: the release's version \"1.0\", its patterns read with the regex module); while the release is not whole, EVERY OUTSIDE SURFACE IS REFUSED and the platform's own stand on the catalogue rules"
     },
     {
       "namespace": "MCP",
@@ -189,7 +292,7 @@
         "agentic_core/mcp/"
       ],
       "activation_item": "P14.15, P14.17 and the Owner's dated PERMITTED_USE rows (admission false)",
-      "note": "P14's pin. MCP-F01 (W2915, P14.14) recorded on 2026-12-22 (merged round G61) that the 2026-12-15 revision was not published, so the platform stays on 2026-07-28 (the Owner's ruling OD-R2, decision C22); when a newer revision is published, this row follows it",
+      "note": "P14's pin. MCP-F01 (W2915, P14.14) recorded on 2026-12-22 (merged round G61) that the 2026-12-15 revision was not published, so the platform stays on 2026-07-28 (the Owner's ruling OD-R2, decision C22); when a newer revision is published, this row follows it. G93 (W3425): the 2026-07-28 schema stays pending: at the Owner's sitting G (2026-12-23) the vendor command refused the published file (source_repo's tag 2026-07-28, commit 5f5440bb26a62e2cf3440b92da5a667efa03b267, path schema/2026-07-28/schema.json, sha256 ef70b61f99b6d2e5e3b46863822eab08dff6a45bedc7a08914e0e5b133f40203) because its examples carry model-name shapes; the refusal is not loosened, and round G85 builds the path that vendors it with its examples removed and the removal recorded (FU-2866)",
       "revision_watch": {
         "revision": "2026-12-15",
         "state": "not published",
@@ -199,7 +302,10 @@
         "next_expected_from": "the publisher's roadmap, as read on the Owner's laptop on 2026-12-20; a target, not a release",
         "ruling": "OD-R2 (decision C22, 11 Dec): move if published by about 21 Dec, otherwise stay on 2026-07-28, recorded",
         "recorded_by": "merged round G61 (MCP-F01, W2915; P14.14), on 2026-12-22",
-        "rides_the_next_release": ["FU-2946", "FU-2982"]
+        "rides_the_next_release": [
+          "FU-2946",
+          "FU-2982"
+        ]
       }
     },
     {
@@ -228,7 +334,7 @@
         ],
         "environment": "locks/worker/acp.txt",
         "role": "oracle",
-        "state": "pending: the Owner's sitting (1) installs it into its own worker environment (locks/worker/), never into the product's lock"
+        "state": "pinned: the Owner's Sitting 1 (2026-12-18) installed agent-client-protocol 1.1.0 into its own worker environment (locks/worker/acp.txt), never the product's lock or process"
       },
       "refused_packages": [],
       "downgrade_policy": "protocol version 1 only; version 2 is unstable upstream and refused",
@@ -242,7 +348,7 @@
         "agentic_core/adapters/agents/kit.py"
       ],
       "activation_item": "P17.40 (hosted agents); the ACP agent face is P17.37",
-      "note": "built by AP-23 (merged round G27) and AP-24 (merged round G34). AP-24 (W3323) built the ACP agent, a thin face over MCP-A03 over stdio, off (ACP_AGENT): version 1 only, written in the platform (no protocol library), every command one of MCP-A03's, every call through the one admission order. AP-23 (W3322, merged round G27) built the ACP client inside OS-03a: version 1 only (2 refused), the agent started by OS-03b's kit (transport acp) in the namespace layer's box against the stub local endpoint, fs/* and terminal/* served by the sandbox's policy, session/request_permission answered by policy or a person, never a model, a barred class never sent to a hosted agent, and the engineering cascade's legs recorded with the verifier's verdict, none promoted; each agent's switch off. G73 (FU-2872, FU-2873, FU-2952): every frame of the agent face held to the vendored schema; the face on its own PERMITTED_USE row (acp_editor_host_owner_machine); the client's acp.permission through the one approvals path (W2111), the session waiting for a person"
+      "note": "built by AP-23 (merged round G27) and AP-24 (merged round G34). AP-24 (W3323) built the ACP agent, a thin face over MCP-A03 over stdio, off (ACP_AGENT): version 1 only, written in the platform (no protocol library), every command one of MCP-A03's, every call through the one admission order. AP-23 (W3322, merged round G27) built the ACP client inside OS-03a: version 1 only (2 refused), the agent started by OS-03b's kit (transport acp) in the namespace layer's box against the stub local endpoint, fs/* and terminal/* served by the sandbox's policy, session/request_permission answered by policy or a person, never a model, a barred class never sent to a hosted agent, and the engineering cascade's legs recorded with the verifier's verdict, none promoted; each agent's switch off. G73 (FU-2872, FU-2873, FU-2952): every frame of the agent face held to the vendored schema; the face on its own PERMITTED_USE row (acp_editor_host_owner_machine); the client's acp.permission through the one approvals path (W2111), the session waiting for a person. G86 (FU-2999): each turn is the N04 job acp.turn (auto_acp_turn, the Owner's, off), admitted through the one order on a person's delegation of that exact turn, its side effects revalidated and counted."
     },
     {
       "namespace": "ACP_COMMERCE",
@@ -253,13 +359,16 @@
         "2026-04-17"
       ],
       "floor": "2026-04-17",
-      "schema_files": [],
-      "schema_release": {
-        "folder": "agentic_core/interop/schemas/acp_commerce/2026-04-17/",
-        "source_repo": "agentic-commerce-protocol/agentic-commerce-protocol",
-        "files_expected": 7,
-        "note": "G85 (FU-2869): the 2026-04-17 release publishes its schema as seven JSON files (found at Owner Sitting 1, act 6), so the register declares the release in the several-files form G22 built (FU-2868) and names no file before it is read: at the Owner's terminal each file is vendored by `python scripts/protocol_register.py vendor ACP_COMMERCE FILE --add NAME --sha256 HEX --commit COMMIT --source-path PATH` (NAME its name in this folder, one subfolder at most), all seven from one commit; the release is handed out only whole"
-      },
+      "schema_files": [
+        {
+          "path": "agentic_core/interop/schemas/acp_commerce/2026-04-17/schema.json",
+          "source_repo": "agentic-commerce-protocol/agentic-commerce-protocol",
+          "source_path": "spec/2026-04-17/json-schema/schema.agentic_checkout.json",
+          "commit": "17adf494cf8b4bcb41967a0386188b8103316d2f",
+          "sha256": "d0e4290617d66bf05d002b8ace388732be2b3eb9a92a1003db7a2daa1e0436f2",
+          "read_on": "2026-12-23"
+        }
+      ],
       "licence": "Apache-2.0 (the specification)",
       "sdk": null,
       "refused_packages": [
@@ -275,10 +384,11 @@
         "agentic_core/interop/commerce/disputes.py",
         "agentic_core/interop/commerce/feed.py",
         "agentic_core/interop/commerce/webhooks.py",
+        "agentic_core/adapters/processor_sandbox.py",
         "agentic_core/api/agent_commerce.py"
       ],
       "activation_item": "P17.41, P17.42 (outside engagements); real money is refused (P17.45, OD-P7)",
-      "note": "no official Python library exists; the third-party package of the same name is refused. Types are built from the vendored specification (AP-26, merged round G35); WST mode writes XWS, synthetic XTS, never WST in a currency field; built off by merged round G35 (W3325, W3326): the facade inside this instance only (WST through the marketplace's purchase, synthetic fixtures; real refused); the schema pending, so nothing is serialised to the wire. G73 (FU-2888): ACP_COMMERCE on the one list of peers; a webhook's peer trusted for ACP_COMMERCE and the event's type; receive mounted on the listener (POST /interop/v1/commerce/webhook) only while COMMERCE_WEBHOOKS is \"true\", behind the peer signature and the one admission order"
+      "note": "no official Python library exists; the third-party package of the same name is refused. Types are built from the vendored specification (AP-26, merged round G35); WST mode writes XWS, synthetic XTS, never WST in a currency field; built off by merged round G35 (W3325, W3326): the facade inside this instance only (WST through the marketplace's purchase, synthetic fixtures; real refused); nothing is serialised to the wire (types.wire refuses). G73 (FU-2888): ACP_COMMERCE on the one list of peers; a webhook's peer trusted for ACP_COMMERCE and the event's type; receive mounted on the listener (POST /interop/v1/commerce/webhook) only while COMMERCE_WEBHOOKS is \"true\", behind the peer signature and the one admission order. G93 (W3425; FU-2885): the checkout bundle was vendored at the Owner's sitting G (2026-12-23), the one file this row names; the release's six sibling files are not vendored (FU-2869). Its currency fields read: CheckoutSessionBase and CheckoutSessionCreateRequest take any string (ISO 4217 in words); Coupon and Adjustment hold ^[a-z]{3}$, so an upper-case XWS or XTS fails there and commerce/types.py gives those two the lower-case code, or refuses them in WST mode. Upstream changed this file on 1 May 2026 (its pull request 232) under the same version name, so a file of this version is told apart by its commit and sha256 only. Merged round G97 (W3327, P17.27): the processor sandbox (processor_sandbox.py), answered from hand-written recorded fixtures only, off (PROCESSOR_SANDBOX); no processor is chosen or called. G93 landing (W3425; the coordinator's resolution of G93 with G85, 2026-12-24): THE FILE THE OWNER VENDORED IS THE RECORD. The row names the one file the Owner vendored at sitting G (23 Dec 2026): schema.json, the release's checkout bundle (spec/2026-04-17/json-schema/schema.agentic_checkout.json at 17adf494). G85's declaration of the release as seven files (schema_release, files_expected 7) is the TARGET, not met, and is not declared on the row while it holds one file (a declared release is handed out only whole): the six files still to be vendored by the Owner are the release's cart, delegate_authentication, delegate_payment, discount, extension and feed schemas (named in the Owner's sitting G report); FU-2869 is open until they are."
     },
     {
       "namespace": "AP2",
@@ -294,11 +404,11 @@
       "licence": "Apache-2.0",
       "sdk": {
         "packages": [
-          "the repository's own SDK (code/sdk/python/ap2) at a pinned commit"
+          "the repository's own SDK (code/sdk/python/ap2) at commit b4587ac1d055888a73b4b21750973cffba961793"
         ],
         "environment": "AP-29's (merged round G35), from the repository at a pinned commit",
         "role": "oracle",
-        "state": "not made: no SDK environment is made in this tree (nothing is fetched); the oracle comparison waits for the Owner's sitting (FU row of G35); the package index's ap2 is third-party and refused"
+        "state": "pinned by commit, install pending: tag v0.2.0 is commit b4587ac1d055888a73b4b21750973cffba961793 (28 April 2026), also the last commit that changed code/sdk/python (read at the Owner's sitting G, 2026-12-23); no environment is made in this tree (nothing is fetched), and the oracle comparison waits for the install (FU-2886); the package index's ap2 is third-party and refused"
       },
       "refused_packages": [
         "ap2"

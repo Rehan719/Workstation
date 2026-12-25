@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { HoldMark } from '../../components/HoldMark';   // G81 - this section names its hold
 import { ApiError, apiJson, errorMessage } from '../../lib/api';
 
 // W1813 (P5.21 clause 4; the 2026-11-21 critic's piece) - THE SCREEN OF ONE CHILDREN'S TOOL, HELD BEHIND THE GATE.
@@ -71,6 +72,7 @@ export function ChildrenToolScreen<T extends Screened>({ read, children }: {
   const s = read.body.screen;
   return (
     <div data-testid="children-tool-open" className="p-6 space-y-3 max-w-2xl">
+      <HoldMark id="H01" />
       <h2 data-testid="children-tool-name" className="text-lg font-black text-ink">{s.name}</h2>
       <p data-testid="children-tool-run-by" className="text-xs text-ink-muted">{s.run_by}</p>
       <ol data-testid="children-tool-steps" className="list-decimal ml-5 text-xs text-ink-muted">

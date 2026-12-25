@@ -25,11 +25,13 @@ vision model the Owner names on the machine in OLLAMA_VISION_MODEL (no default: 
 owned, no external dependency — and only falls back to an external provider (OpenAI) if a key is
 configured. If neither is available the image is received but its contents are NOT analysed and this is
 stated honestly (never a fabricated description). The response reports `image_served_by` +
-`image_is_external` so vision provenance is explicit. Voice: the CLIENT uses browser-native Web
-Speech (STT) + speechSynthesis (TTS) as the in-house default (W325 — genuinely wired in
-useAvatarSession, no key needed); the `/transcribe` + `/speak` endpoints are the OPTIONAL external
-accelerant (the second provider's speech-to-text and text-to-speech, 503 without a working key — honestly labelled;
-W2002/W2003: each admitted in money before its client, and no model named in the tree).
+`image_is_external` so vision provenance is explicit. Voice: the CLIENT's own voice is heard
+only by this platform's LOCAL transcriber (FU-2915, G82: useAvatarSession posts a WAV to
+/api/v1/describe/voice, or says it does not listen) and replies are spoken by the browser's
+speechSynthesis (W325). `/transcribe`, which sent a recording to an outside provider, is RETIRED (G99, FU-3069: 410 to
+everyone, its code kept below its switch). `/speak` is the OPTIONAL external accelerant (the second provider's
+text-to-speech, 503 without a working key — honestly labelled; W2002/W2003: admitted in money before its client, and
+no model named in the tree).
 """
 import logging
 import os
@@ -884,6 +886,15 @@ async def list_sessions(user: dict | None = Depends(get_current_user)):
     return summaries
 
 
+#  G99 (FU-3069; W3446) - THIS DOOR IS RETIRED: no page has asked it since a voice is heard by this platform's own
+#  transcriber (FU-2915), and with the Owner's outside switch on it would have sent a recording off the platform. It
+#  answers 410 before the switch, a key or the form is read. The code below is kept; False restores it as it was.
+AVATAR_TRANSCRIBE_RETIRED = True
+AVATAR_TRANSCRIBE_RETIRED_REASON = (
+    "This door is retired: a voice is heard only by this platform's own transcriber (POST /api/v1/describe/voice). "
+    "The recording was not read, nothing was kept and nothing was sent externally.")
+
+
 @router.post("/transcribe", openapi_extra={"requestBody": {"content": {"multipart/form-data": {"schema": {
     "type": "object", "required": ["file"], "properties": {"file": {"type": "string", "format": "binary"}}}}}}})
 async def transcribe(request: _Request3100):
@@ -896,6 +907,8 @@ async def transcribe(request: _Request3100):
     and spooled to disk, before the handler ran, so a request this route then refused at its switch had still been
     stored. The form is now read last, bounded (the route's cap, agentic_core/body_cap.py), and a refusal reads
     nothing."""
+    if AVATAR_TRANSCRIBE_RETIRED:           # read at call time, before the switch, the key and the form
+        raise HTTPException(status_code=410, detail=AVATAR_TRANSCRIBE_RETIRED_REASON)
     from agentic_core.ai.native.model_resource import external_allowed
     openai_key = os.getenv("OPENAI_API_KEY")
     if not openai_key or not external_allowed():

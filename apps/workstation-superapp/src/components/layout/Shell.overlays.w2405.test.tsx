@@ -81,7 +81,7 @@ describe('the shell\'s four overlays (W2405 V1, V3)', () => {
     holdsFocus(drawer, menu);
   });
 
-  it('the phone\'s Output sheet: not modal - the composer below stays usable; Escape inside closes it, focus back on Output', () => {
+  it('the phone\'s Output sheet: not modal - focus in and Tab kept in, the composer below stays usable; Escape inside closes it, focus back on Output', () => {
     phone = true;
     mount();
     const out = screen.getByRole('button', { name: 'Output (2)' });
@@ -93,6 +93,19 @@ describe('the shell\'s four overlays (W2405 V1, V3)', () => {
     expect(sheet.getAttribute('aria-modal')).toBeNull();
     expect(sheet.className).toContain('bottom-24');                  // above the footer, as it was
     expect(within(sheet).getByText('structured floor — not model analysis')).toBeInTheDocument();
+    //  G79 (FU-3029, P11.9: tab never leaves an open dialog) - focus moved in as it opened, and Tab and Shift+Tab stay in
+    expect(sheet.getAttribute('data-holds-tab')).toBe('true');
+    expect(sheet.contains(document.activeElement)).toBe(true);
+    //  jsdom moves no focus on a Tab by itself, so each Tab is read as taken by the sheet (its default prevented: the
+    //  browser's own move out is cancelled) and focus as still inside it
+    for (let i = 0; i < 6; i += 1) {
+      expect(fireEvent.keyDown(document.activeElement!, { key: 'Tab' })).toBe(false);
+      expect(sheet.contains(document.activeElement)).toBe(true);
+    }
+    for (let i = 0; i < 3; i += 1) {
+      expect(fireEvent.keyDown(document.activeElement!, { key: 'Tab', shiftKey: true })).toBe(false);
+      expect(sheet.contains(document.activeElement)).toBe(true);
+    }
     const composer = screen.getAllByRole('textbox').find(el => !sheet.contains(el))!;
     composer.focus();
     expect(document.activeElement).toBe(composer);

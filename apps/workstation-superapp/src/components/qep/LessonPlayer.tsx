@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { HoldMark } from '../HoldMark';   // G81 - this section names its hold
 import { ApiError, apiJson, errorMessage } from '../../lib/api';
 import { ArabicLabel, passageWords } from './ArabicLabel';
 import { ReferencePlayer } from './ReferencePlayer';
@@ -188,6 +189,7 @@ const Badges: React.FC<{ asked: number }> = ({ asked }) => {
   if (!b) return null;
   return (
     <section data-testid="lesson-badges" aria-label="Your badges" className="space-y-1">
+      <HoldMark id="H61" />
       <p className="text-xs text-ink-muted">{b.said}</p>
       <ul>{b.badges.map(x => <li key={`${x.badge}-${x.of}`} className="text-xs text-ink-secondary">{x.badge} · {x.of} · {x.on}</li>)}</ul>
     </section>
@@ -217,6 +219,7 @@ export const LessonPlayer: React.FC<{ lessonId: string; onClose?: () => void }> 
   };
   return (
     <section data-testid="lesson-player" aria-label="Lesson player" className="space-y-2">
+      <HoldMark id="H37" />
       {err && <p data-testid="lesson-player-err" className="text-xs text-ink-muted">{err}</p>}
       {answer?.lesson && (
         <>

@@ -1146,7 +1146,9 @@ and against the variables `startup.sh` passes. This guide names these settings; 
   typed again, and writes only `admission` true and `admission_decision` {by the Owner, on today} in
   `docs/PERMITTED_USE.json`; it never reads or writes the key), and
   `python scripts/source_admission.py withdraw retrieval_sunnah_hisn` to withdraw it (admission false, dated). It refuses
-  in an AI agent's session and when its input is not typed at a terminal. The selector
+  in an AI agent's session and when its input is not typed at a terminal. G93: the same command, by the same rules,
+  takes a scholarly source that has an operating row (`admit retrieval_crossref`, `admit retrieval_europe_pmc`); that
+  sends nothing by itself (SCHOLARLY_RETRIEVAL, the source's terms row and the hold still stand). The selector
   (`python scripts/hisn_select.py --as <account>`, WS_LOOP_WORKER=on and SOURCE_FETCH=true for that one run) reads the
   list of topics in pages of 100. G67 (the same sitting, its second failure): Hisn al-Muslim is ONE book holding 132
   chapters, and the topics are those chapters; its entries are 1 to 267 and 75a. THE FIRST STEP OF THE OWNER'S NEXT
@@ -1363,6 +1365,18 @@ P16.27).
   would run in its own environment behind the worker runner, installed at a Sitting (FU-3042). Until then those pulls
   are refused after admission, saying so.
 
+## The evaluation harness added in G98: one switch, off until the Owner turns it on
+
+- `WORKER_INSPECT_AI` (P15.15): the evaluation harness's own environment (`locks/worker/inspect_ai.txt`, pending: the
+  library is not on the machine, and installing and pinning it is the Owner's act at a Sitting). A protected setting,
+  among `contain.SWITCHES`, read as exactly `true` and nothing else. With it on and the lock pinned,
+  `python -m agentic_core.lab harness calibration` (or `env:<set>`, `review:<discipline>`) runs on a development worker
+  only: through `ext_runner`, in its own process with the network none, over end states the platform already recorded.
+  Its result is a lead's evidence, never a promotion.
+
+The protocol lab (P17.34) has no switch: `python -m agentic_core.lab run E4` (E5, E6), `overhead` and `revision` are the
+Owner's commands on a development worker, and no route or job runs them.
+
 ## Payments & money safety (READ BEFORE LAUNCH)
 
 The payments rails (`agentic_core/api/v310/payments.py`) operate in modes
@@ -1496,6 +1510,12 @@ Actions minutes. `act8_live.yml` (G100, on the Owner's word of 2026-12-23, "act 
 by hand, never on a push or a pull request: it runs act 8 of `docs/OWNER_SITTINGS.md` (the two separate services,
 Twenty and ERPNext, from their releases' pinned images at 127.0.0.1 only, with made-up records) and says only the
 loader's and the live test's lines in its summary; once it is on `main`, `gh workflow run act8_live.yml --ref main`.
+`heavy_tools_live.yml` (G102, on the Owner's ruling of 2026-12-23, decision sheet A2 and A3) runs the same way, only
+when started by hand: six jobs, each tool in its own environment on its own runner (the Tika server and Debezium on
+Kafka Connect from their projects' pinned images at 127.0.0.1 only, PM4Py behind the kit's small service in its own
+hash-pinned environment, and Docling, the lineage library and DuckDB each in its own hash-pinned worker folder under
+the sandbox block with the network none), on made-up records, never touching the product's lock; it says only
+`scripts/heavy_ci.py`'s lines in its summary; once it is on `main`, `gh workflow run heavy_tools_live.yml --ref main`.
 
 Read on 2026-11-28 by the Owner's local session, on GitHub's own documentation pages, and cited here (W1696): a run
 started by hand is offered only once the workflow's `workflow_dispatch` trigger is on the default branch (`gh` can

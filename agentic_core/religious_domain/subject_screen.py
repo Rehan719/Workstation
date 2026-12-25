@@ -728,6 +728,167 @@ def _eid1721(text: Any) -> str:
     return _EID_RE1721.sub(" electronic identity ", str(text if text is not None else ""))
 
 
+#  G81 (FU-3004; found by G42's review 1) - A BARE REFERENCE. The list above held no hadith collection and no surah's
+#  name, so "Sahib Bukhari 1:1" and "Al-Fatiha" were answered as nothing found and could cross to another entity or an
+#  outside model. named_references() reads two things, over the text with its case and marks kept apart:
+#  1. A HADITH COLLECTION WITH A REFERENCE: "Sahih" (or a common spelling of it, "Sahib" included) before Bukhari or
+#     Muslim, whether or not a number follows; and Bukhari, Muslim, Abu Dawud, Tirmidhi, Nasa'i or Ibn Majah with a
+#     reference after it: chapter:number, "book", "hadith", "no." or "#" before a number, or a number that ends the
+#     phrase, or one of three or four digits within it ("see Bukhari 6018 there"). Each is also a person's name, or a word, so the name alone, a title before it ("Dr Bukhari 10:30"), an
+#     age after a comma, a count of something ("Muslim 40 families") and, after "Muslim", a year are not read as one.
+#  2. A SURAH'S NAME: with its article ("Al-Fatiha", "an-Nisa", "Albaqarah"), in the common spellings (_same81); a
+#     few without it that are no one's name and no common word ("Baqarah"); and any of them before its own number
+#     ("Maryam 19:16", never "Maryam 10:30"). LEFT OUT ON PURPOSE, as the row asks that no person's name is flagged: a
+#     surah named as a person is (Yusuf, Maryam, Ibrahim, Muhammad, Luqman, Yunus, Hud, Nuh, Taha, Yasin), without
+#     "surah", its article or its own number; and a name that is a surname too ("Karim Al-Nasr") after another name.
+#  The names are the published catalogue's, transliterated; nothing of any verse is here. This round's spellings, from
+#  no published list; no scholar has reviewed them. It can only flag: what it does not read is not cleared.
+_SURAH_NAMES_81 = {
+    1: "fatiha", 2: "baqarah", 3: "imran", 4: "nisa", 5: "maidah", 6: "anam", 7: "araf", 8: "anfal",
+    9: "tawbah taubah", 10: "yunus", 11: "hud", 12: "yusuf yousuf", 13: "rad", 14: "ibrahim", 15: "hijr",
+    16: "nahl", 17: "isra", 18: "kahf", 19: "maryam", 20: "taha", 21: "anbiya", 22: "hajj", 23: "muminun muminoon",
+    24: "nur noor", 25: "furqan", 26: "shuara", 27: "naml", 28: "qasas", 29: "ankabut", 30: "rum room", 31: "luqman",
+    32: "sajdah", 33: "ahzab", 34: "saba", 35: "fatir", 36: "yasin", 37: "saffat", 38: "sad", 39: "zumar", 40: "ghafir",
+    41: "fussilat", 42: "shura", 43: "zukhruf", 44: "dukhan", 45: "jathiyah", 46: "ahqaf", 47: "muhammad", 48: "fath",
+    49: "hujurat", 50: "qaf", 51: "dhariyat zariyat", 52: "tur", 53: "najm", 54: "qamar", 55: "rahman",
+    56: "waqiah", 57: "hadid", 58: "mujadilah mujadalah", 59: "hashr", 60: "mumtahanah", 61: "saff",
+    62: "jumuah jumah", 63: "munafiqun", 64: "taghabun", 65: "talaq", 66: "tahrim", 67: "mulk", 68: "qalam",
+    69: "haqqah", 70: "maarij", 71: "nuh", 72: "jinn", 73: "muzzammil", 74: "muddaththir muddathir mudassir",
+    75: "qiyamah", 76: "insan", 77: "mursalat", 78: "naba", 79: "naziat", 80: "abasa", 81: "takwir", 82: "infitar",
+    83: "mutaffifin", 84: "inshiqaq", 85: "buruj", 86: "tariq", 87: "ala", 88: "ghashiyah", 89: "fajr", 90: "balad",
+    91: "shams", 92: "layl lail", 93: "duha dhuha", 94: "sharh inshirah", 95: "tin", 96: "alaq", 97: "qadr",
+    98: "bayyinah", 99: "zalzalah zilzal", 100: "adiyat", 101: "qariah", 102: "takathur", 103: "asr", 104: "humazah",
+    105: "fil", 106: "quraysh quraish", 107: "maun", 108: "kawthar kauthar kausar", 109: "kafirun kafiroon", 110: "nasr",
+    111: "masad lahab", 112: "ikhlas", 113: "falaq", 114: "nas",
+}
+_ARTICLES_81 = frozenset("al el an ar as ash at ath ad adh az".split())
+#  no article in the catalogue: read alone only as one of _ALONE_81, or before their own number
+_NO_ARTICLE_81 = frozenset((10, 11, 12, 14, 19, 20, 31, 34, 35, 36, 38, 40, 41, 47, 50, 71, 80, 106))
+_ALONE_81 = frozenset((2, 26, 29, 33, 41, 43, 45, 49, 51, 56, 58, 60, 63, 64, 69, 70, 73, 74, 75, 77, 79, 80, 81, 82, 83,
+                       84, 88, 99, 100, 101, 102, 104, 109))
+#  a surname or a given name too when it carries the article: not read as a surah after another name or a title
+_SURNAME_TOO_81 = frozenset((3, 15, 21, 24, 25, 30, 44, 46, 48, 52, 53, 54, 55, 57, 59, 61, 67, 68, 76, 85, 86, 87, 89,
+                             90, 91, 92, 93, 95, 97, 103, 105, 108, 110, 112, 113, 114, 17, 18, 39, 6, 13, 16, 32, 8, 78))
+_TITLES_81 = frozenset("mr mrs ms miss dr prof professor sir abd abdul abdur abdel ibn bin bint abu umm et".split())
+_BEFORE_A_SURAH_81 = frozenset((
+    "surah sura surat surahs read reading recite reciting recited memorise memorising memorize memorizing study studying "
+    "learn learning teach teaching explain explaining on of from in and or the chapter verse verses is a our my to with "
+    "about for listen start starting begin after before then finish revise revising quote cite see summarise what why "
+    "translate copy write open").split())
+_TOKEN_81 = re.compile(r"[A-Za-z']+|[0-9]+|[^A-Za-z0-9']")
+_HADITH_NAMES_81 = r"(?:bukhari|muslim|ab[iu][ -]da(?:w?u|w?oo|wo|w)d|tirmi[dtz]h?i|nasa'?a?i|ibn[ -]majah?)"
+_SAHIH_81 = re.compile(r"(?<![a-z0-9])sah(?:ih|ib|eeh|eh|i|ee|iih)[ -]+(?:(?:al|ul)[ -]?)?(?:bukhari|muslim)(?![a-z0-9])")
+_HADITH_REF_81 = re.compile(
+    r"(?<![a-z0-9])(?P<t>(?:mr|mrs|ms|miss|dr|prof|professor|sir)\.? +)?(?:(?:al|at|an|ad|ul)[ -])?(?P<n>"
+    + _HADITH_NAMES_81 + r")(?![a-z0-9'])(?:"
+    r"[ ,;(\[-]*(?P<c>[0-9]{1,4}) ?: ?[0-9]{1,4}(?![0-9])"                                  # chapter:number
+    r"|[ ,;:(\[-]*(?:book|bk|hadith|hadeeth|no|num|number|nr|vol|volume)\.? ?[0-9]{1,4}(?![0-9])"   # book 1, no. 1
+    r"|[ ,;:(\[-]*# ?[0-9]{1,4}(?![0-9])"
+    r"|(?: |[ :]*[(\[] ?|: ?)(?P<e>[0-9]{1,4})(?= ?(?:[.)\];,!?](?![0-9])|\n|$))"            # a number ending the phrase
+    r"|(?: |: ?)(?P<l>[0-9]{3,4})(?![0-9:.])(?P<w> [a-z]+)?)")                              # a long number within one
+#  after "Muslim", a word as well as a name, a long number within a sentence is a reference only before one of these
+_AFTER_MUSLIM_81 = frozenset("there here says said narrates reports states mentions is was which where that about on".split())
+
+
+def _fold81(text: Any) -> str:
+    """The text with its marks dropped, look-alikes and styled letters read as Latin letters, the hamza and ayn signs an
+    apostrophe, a dash a hyphen and a character not seen dropped; its case and punctuation kept."""
+    import unicodedata
+    t = str(text if text is not None else "").translate(_LOOKALIKES_1720R2)
+    t = re.sub("[\u2019\u2018\u02bc\u02be\u02bf`\u00b4\u02bb\u201b\u2032\u02b9\u02bd\u02c0\u0294\u02c1\u02e4\u0295"
+               "\u02ca\u2035\ua78c]", "'", t)
+    t = "".join(c for c in unicodedata.normalize("NFKD", t)
+                if not unicodedata.combining(c) and unicodedata.category(c) != "Cf")
+    return re.sub(r"[^\S\n]+", " ", re.sub("[\u2010-\u2015\u2212_]", "-", t))
+
+
+def _same81(word: str) -> str:
+    """One spelling of a transliterated name: long vowels short, a doubled letter single, a last "h" dropped."""
+    w = word.lower().replace("'", "")
+    for a, b in (("aa", "a"), ("ee", "i"), ("oo", "u"), ("ou", "u")):
+        w = w.replace(a, b)
+    w = re.sub(r"(.)\1+", r"\1", w)
+    return w[:-1] if w.endswith("h") and len(w) > 4 else w
+
+
+_BY_NAME_81 = {_same81(w): n for n, ws in _SURAH_NAMES_81.items() for w in ws.split()}
+
+
+def _surahs_named81(text: str) -> List[str]:
+    toks = [(m.group(0), m.start()) for m in _TOKEN_81.finditer(text)]
+    out = set()
+
+    def before(i: int) -> str:
+        """The word one space (or a full stop and a space, after a title) before token i, or ""."""
+        j = i - 1
+        if j >= 1 and toks[j][0] == " " and toks[j - 1][0] == "." and j >= 2 and toks[j - 2][0].lower() in _TITLES_81:
+            return toks[j - 2][0]
+        return toks[j - 1][0] if j >= 1 and toks[j][0] in " -" and toks[j - 1][0][0].isalpha() else ""
+
+    def a_person(i: int) -> bool:
+        w = before(i)
+        return bool(w) and (w.lower() in _TITLES_81 or (w[0].isupper() and w.lower() not in _BEFORE_A_SURAH_81))
+
+    def own_number(i: int, n: int) -> bool:
+        after = "".join(t for t, _at in toks[i + 1:i + 8])
+        return bool(re.match(rf"[ ,(\[]*{n} ?: ?[0-9]", after))
+
+    for i, (tok, _at) in enumerate(toks):
+        if not tok[0].isalpha():
+            continue
+        n = _BY_NAME_81.get(_same81(tok))
+        if n is not None:
+            if own_number(i, n):
+                out.add(n)
+                continue
+            if n in _ALONE_81:
+                out.add(n)
+                continue
+            if i >= 2 and toks[i - 1][0] in "- " and toks[i - 2][0].lower() in _ARTICLES_81 and n not in _NO_ARTICLE_81:
+                art = toks[i - 2][0]
+                sure = toks[i - 1][0] == "-" or (art[0].isupper() and tok[0].isupper() and (
+                    art.lower() == "al" or len(tok) > 3)) or n in (1, 2, 112)
+                if sure and (n not in _SURNAME_TOO_81 or not a_person(i - 2)):
+                    out.add(n)
+                continue
+        low = tok.lower()
+        for art in ("al", "an", "ar", "as", "at", "el"):          # written as one word: "Albaqarah", "Alfatiha"
+            if low.startswith(art) and len(low) > len(art) + 4:
+                m = _BY_NAME_81.get(_same81(low[len(art):]))
+                if m is not None and (m in _ALONE_81 or m in (1, 9)):
+                    out.add(m)
+        nxt = "".join(t for t, _a in toks[i + 1:i + 5])
+        if low == "ya" and re.match(r"-[Ss](?:i|ee)n(?![A-Za-z])", nxt) or tok == "Ya" and re.match(
+                r" S(?:i|ee)n(?![A-Za-z])", nxt):
+            out.add(36)
+        if low == "ta" and re.match(r"-[Hh]a(?![A-Za-z])", nxt) or tok == "Ta" and re.match(r" Ha(?![A-Za-z])", nxt):
+            out.add(20)
+        if low in ("aal", "ale", "aali") and re.match(r"[ -](?:(?:e|i)[ -])?'?[Ii]mr(?:a|aa)n(?![A-Za-z])", nxt) \
+                or low == "al" and re.match(r"-[ei]-'?[Ii]mraa?n(?![A-Za-z])", nxt):
+            out.add(3)
+    return [f"a surah by its name ({n})" for n in sorted(out)]
+
+
+def named_references(text: Any) -> List[str]:
+    """G81 (FU-3004) - what this text names of the two kinds above, in fixed words (never the person's own)."""
+    t = _fold81(text)
+    low = t.lower()
+    out = []
+    if _SAHIH_81.search(low):
+        out.append("a hadith collection")
+    for m in _HADITH_REF_81.finditer(low):
+        if m.group("t"):
+            continue
+        said = m.group("e") or m.group("l")
+        if m.group("n") == "muslim" and said and 1900 <= int(said) <= 2099:
+            continue                        # "Muslim 2021": a year, unless "Sahih" is before it (above)
+        if m.group("n") == "muslim" and m.group("l") and (m.group("w") or "").strip() not in _AFTER_MUSLIM_81:
+            continue                        # "Muslim 400 families": a count
+        out.append("a hadith reference")
+        break
+    return out + _surahs_named81(t)
+
+
 def screen_religious_content(*parts: Any) -> Dict[str, Any]:
     """W1242c - may this text leave the platform in an external call? FLAG or DON'T KNOW, never 'no'.
 
@@ -745,6 +906,9 @@ def screen_religious_content(*parts: Any) -> Dict[str, Any]:
                           "served on the platform instead, and nothing is refused. " + CANNOT_CLEAR)}
     hay = _words(_eid1721(raw))          # W1721 - "eID", the electronic identity, read as that before the fold
     matched = sorted({t for t, rx in _TERM_RES if rx.search(hay)})
+    #  G81 (FU-3004) - and a bare reference: a hadith collection's with its number, a surah's name alone (above)
+    #  each part on its own line, so a number that ends one part ends it ("Muslim 2564", then the domain's words)
+    matched += [r for r in named_references("\n".join(str(p) for p in parts if p is not None)) if r not in matched]
     arabic = bool(_ARABIC_SCRIPT.search(raw)) or _arabic_named1720r2(raw)     # M10 review 2: any Arabic letter
     said = []
     if matched:

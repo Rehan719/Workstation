@@ -28,7 +28,7 @@ interface Checkpoint { pre_allowed?: boolean; post_checked?: boolean; post_compl
 interface SwarmRun { agent: string; stages: number; trace: SwarmStep[]; final: string; any_external: boolean; governance_checkpoint?: Checkpoint }
 // W619 (FU-496) — the governance checkpoint, shown where the result is read. No surface rendered it before.
 const CheckpointChip: React.FC<{ c?: Checkpoint }> = ({ c }) => !c ? null : (
-  <span data-testid="governance-checkpoint" className={`text-xs font-black uppercase px-2 py-0.5 rounded ${c.pre_allowed === false || c.post_compliant === false ? 'bg-vital/20 text-danger' : 'bg-surface text-ink-muted'}`}
+  <span data-testid="governance-checkpoint" className={`text-xs font-black uppercase px-2 py-0.5 rounded ${c.pre_allowed === false || c.post_compliant === false ? 'bg-danger/20 text-danger' : 'bg-surface text-ink-muted'}`}
         title={c.violations?.length ? `violations: ${c.violations.join(', ')}` : (c.refused_reason || '')}>
     {c.pre_allowed === false ? 'gate: refused' : c.post_compliant === false ? 'gate: output non-compliant' : 'gate: checked'}{c.recorded === false ? ' · NOT recorded' : ''}
   </span>
@@ -161,7 +161,7 @@ function TreeView({ run }: { run: TreeRun }) {
         <span className="text-xs font-black uppercase px-2 py-0.5 rounded bg-accent/15 text-accent">{run.node_count ?? nodes.length} nodes</span>
         <span className="text-xs font-black uppercase px-2 py-0.5 rounded bg-surface text-ink-muted">{levels.length} levels</span>
         <span className="text-xs font-black uppercase px-2 py-0.5 rounded bg-surface text-ink-muted">{run.parallel_levels} parallel · ≤{run.max_parallel}/level</span>
-        <span className={`text-xs font-black uppercase px-2 py-0.5 rounded ${run.immune_threat === 'NOMINAL' ? 'bg-emerald-500/15 text-ok' : 'bg-amber-500/20 text-warn'}`}>immune: {run.immune_threat}</span>
+        <span className={`text-xs font-black uppercase px-2 py-0.5 rounded ${run.immune_threat === 'NOMINAL' ? 'bg-ok/15 text-ok' : 'bg-warn/20 text-warn'}`}>immune: {run.immune_threat}</span>
         {/* W508 (P2.8(3)) — THE PLANNER, named. A tree planned by the deterministic keyword template
             and one planned by an owned model look identical on this page otherwise, and only one of
             them is the swarm's own intelligence deciding the decomposition. */}
@@ -243,14 +243,14 @@ function TreeView({ run }: { run: TreeRun }) {
       {run.consensus && (
         <div className="mt-2 p-2.5 rounded-xl bg-overlay border border-subtle flex items-center flex-wrap gap-2">
           <span className="text-xs font-semibold text-ink-muted">Swarm consensus</span>
-          <span className={`text-xs font-black uppercase px-2 py-0.5 rounded ${run.consensus.reached && run.consensus.choice === 'proceed' ? 'bg-emerald-500/15 text-ok' : run.consensus.reached ? 'bg-amber-500/20 text-warn' : 'bg-surface-raised text-ink-muted'}`}>{run.consensus.reached ? (run.consensus.choice || 'reached') : run.consensus.proceed_fraction == null ? 'not assessable' : 'no consensus'}</span>
+          <span className={`text-xs font-black uppercase px-2 py-0.5 rounded ${run.consensus.reached && run.consensus.choice === 'proceed' ? 'bg-ok/15 text-ok' : run.consensus.reached ? 'bg-warn/20 text-warn' : 'bg-surface-raised text-ink-muted'}`}>{run.consensus.reached ? (run.consensus.choice || 'reached') : run.consensus.proceed_fraction == null ? 'not assessable' : 'no consensus'}</span>
           <span className="text-xs font-bold uppercase text-ink-muted">{run.consensus.proceed_fraction == null ? (run.consensus.basis || 'the gate could not assess this run') : `${Math.round(run.consensus.proceed_fraction * 100)}% proceed`} · {Object.keys(run.consensus.votes).length} voters · ≥{Math.round(run.consensus.threshold * 100)}%</span>
         </div>
       )}
       {run.decision && (
-        <div className="mt-2 p-2.5 rounded-xl bg-highlight/5 border border-highlight/20 flex items-center flex-wrap gap-2">
-          <span className="text-xs font-semibold text-highlight">Minimax decision</span>
-          <span className={`text-xs font-black uppercase px-2 py-0.5 rounded ${run.decision.recommendation ? 'bg-highlight/15 text-highlight' : 'bg-surface-raised text-ink-muted'}`}>{run.decision.recommendation ?? 'not assessable'}</span>
+        <div className="mt-2 p-2.5 rounded-xl bg-accent-2/5 border border-accent-2/20 flex items-center flex-wrap gap-2">
+          <span className="text-xs font-semibold text-accent-2">Minimax decision</span>
+          <span className={`text-xs font-black uppercase px-2 py-0.5 rounded ${run.decision.recommendation ? 'bg-accent-2/15 text-accent-2' : 'bg-surface-raised text-ink-muted'}`}>{run.decision.recommendation ?? 'not assessable'}</span>
           <span className="text-xs font-bold uppercase text-ink-muted">{run.decision.consistency == null ? (run.decision.basis || 'the gate could not assess this run') : `consistency ${Math.round(run.decision.consistency * 100)}% · worst-case ${run.decision.worst_case_utility}`}</span>
           <span className="text-xs text-ink-muted">vs {run.decision.stressors.join(' · ')}</span>
         </div>
@@ -258,7 +258,7 @@ function TreeView({ run }: { run: TreeRun }) {
       {run.signal_response && (
         <div className="mt-2 p-2.5 rounded-xl bg-overlay border border-subtle flex items-center flex-wrap gap-2" title={run.signal_response.basis}>
           <span className="text-xs font-semibold text-ink-muted">Biomimetic signal</span>
-          <span className={`text-xs font-black uppercase px-2 py-0.5 rounded ${run.signal_response.supra_threshold ? 'bg-emerald-500/15 text-ok' : 'bg-surface-raised text-ink-muted'}`}>{run.signal_response.supra_threshold ? 'supra-threshold' : 'sub-threshold'}</span>
+          <span className={`text-xs font-black uppercase px-2 py-0.5 rounded ${run.signal_response.supra_threshold ? 'bg-ok/15 text-ok' : 'bg-surface-raised text-ink-muted'}`}>{run.signal_response.supra_threshold ? 'supra-threshold' : 'sub-threshold'}</span>
           <span data-testid="signal-response-figure" className="text-xs font-bold uppercase text-ink-muted">Hill response {Math.round(run.signal_response.activation * 100)}% · K50 {run.signal_response.k50} · Hill {run.signal_response.hill}</span>
           <span className="text-xs text-ink-muted">Hill transform of consensus strength — nothing timed. A function of the vote figure; no model was read to produce it.</span>
         </div>
@@ -266,13 +266,13 @@ function TreeView({ run }: { run: TreeRun }) {
       {run.ueg_hash && (
         <div className="mt-2 p-2.5 rounded-xl bg-overlay border border-subtle flex items-center flex-wrap gap-2">
           <span className="text-xs font-semibold text-ink-muted">UEG provenance</span>
-          <span className="text-xs font-black uppercase px-2 py-0.5 rounded bg-emerald-500/15 text-ok">chain-logged</span>
+          <span className="text-xs font-black uppercase px-2 py-0.5 rounded bg-ok/15 text-ok">chain-logged</span>
           <span className="text-xs text-ink-muted">{run.ueg_ledger}</span>
           <span className="text-xs font-mono text-ink-muted" title={run.ueg_hash}>{run.ueg_hash.slice(0, 16)}…</span>
         </div>
       )}
       {run.final && (
-        <div className="mt-3 p-3 rounded-xl bg-accent/5 border border-aura/20">
+        <div className="mt-3 p-3 rounded-xl bg-accent/5 border border-accent/20">
           <p className="text-xs font-semibold text-accent mb-1">Synthesised result</p>
           <p className="text-xs text-ink-secondary whitespace-pre-wrap line-clamp-6">{run.final}</p>
         </div>
@@ -372,7 +372,7 @@ function PrimValue({ k, v }: { k: string; v: unknown }) {
   // means "measured, nothing cleared", rigor.p_value null means "not measured". The basis line says
   // which; the chip only points there.
   if (v === null) return <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-surface-raised text-ink-muted">null — see basis</span>;
-  if (typeof v === 'boolean') return <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${v ? 'bg-emerald-500/15 text-ok' : 'bg-surface-raised text-ink-muted'}`}>{String(v)}</span>;
+  if (typeof v === 'boolean') return <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${v ? 'bg-ok/15 text-ok' : 'bg-surface-raised text-ink-muted'}`}>{String(v)}</span>;
   if (Array.isArray(v) && v.length > 12) return <span className="text-xs font-mono text-ink-muted">[{v.length} points]</span>;
   if (typeof v === 'object') return <span className="text-xs font-mono text-ink-muted break-all">{JSON.stringify(v)}</span>;
   return <span className={`text-xs font-bold ${k === 'seed' ? 'font-mono' : ''} text-ink-secondary break-all`}>{String(v)}</span>;
@@ -400,7 +400,7 @@ function PrimitiveConsole() {
   const rows = res ? Object.entries(res).filter(([k]) => k !== 'basis' && k !== 'method') : [];
 
   return (
-    <Card className="p-6 border-aura/30">
+    <Card className="p-6 border-accent/30">
       <h3 className="text-xs font-semibold text-accent mb-1 flex items-center gap-2"><Play size={14} /> Primitive console — run every owned capability live</h3>
       <p className="text-xs text-ink-muted mb-3 leading-relaxed">
         Each primitive below runs the REAL integrated module and renders its <span className="text-accent">whole</span> payload —
@@ -749,11 +749,11 @@ export const NativeAI: React.FC = () => {
     <div className="space-y-8 pb-24">
       <ReadFailures failures={readFailures} />
       <header>
-        <p className="text-xs font-black uppercase tracking-[0.3em] text-highlight mb-2">IDBO · Native AI Fabric</p>
+        <p className="text-xs font-black uppercase tracking-[0.3em] text-accent-2 mb-2">IDBO · Native AI Fabric</p>
         <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-ink uppercase italic">In-House AI Resources</h1>
         <p className="text-ink-muted font-bold mt-2 max-w-2xl leading-relaxed">
-          Workstation's <span className="text-highlight">own</span> AI Swarm · Models · Orchestration — not a façade over external
-          API calls. The platform produces a real result from its <span className="text-highlight">owned</span> resources with no
+          Workstation's <span className="text-accent-2">own</span> AI Swarm · Models · Orchestration — not a façade over external
+          API calls. The platform produces a real result from its <span className="text-accent-2">owned</span> resources with no
           external dependency; external providers are optional accelerants only.
         </p>
       </header>
@@ -767,7 +767,7 @@ export const NativeAI: React.FC = () => {
       {status && (
         <>
           {/* HONEST active-model resolution — is your AI a REAL model right now, or the deterministic floor? */}
-          <Card className={`p-4 ${status.floor_active ? 'border-amber-500/40 bg-amber-500/5' : 'border-emerald-500/40 bg-emerald-500/5'}`}>
+          <Card className={`p-4 ${status.floor_active ? 'border-warn/40 bg-warn/5' : 'border-ok/40 bg-ok/5'}`}>
             {/* W1257 - said first in plain words, with what a person can do next; the floor's label, what serves, the
                 server's note and its basis are technical labels, shown with "Show technical details" on */}
             <p data-testid="native-status-plain" className="text-[12px] font-bold text-ink leading-relaxed">
@@ -783,7 +783,7 @@ export const NativeAI: React.FC = () => {
             )}
             <div className="flex items-center gap-3 flex-wrap">
               <Technical>
-              <span className={`text-xs font-black uppercase px-2.5 py-1 rounded ${status.floor_active ? 'bg-amber-500/20 text-warn' : 'bg-emerald-500/20 text-ok'}`}>
+              <span className={`text-xs font-black uppercase px-2.5 py-1 rounded ${status.floor_active ? 'bg-warn/20 text-warn' : 'bg-ok/20 text-ok'}`}>
                 {status.floor_active ? 'Deterministic floor active' : `Real model: ${status.active_model_label || status.active_model}`}
               </span>
               <span className="text-xs font-bold uppercase text-ink-muted">serving: {status.active_model} · {status.mode}</span>
@@ -836,7 +836,7 @@ export const NativeAI: React.FC = () => {
                     <div key={key} className="p-2 rounded-lg bg-overlay border border-subtle" data-testid={`inventory-${key}`}>
                       <p className="text-xs font-bold text-ink flex items-center gap-2 flex-wrap">
                         {label}
-                        <span className={`text-xs font-black uppercase px-2 py-0.5 rounded ${b.basis_kind === 'measured' ? 'bg-emerald-500/15 text-ok' : b.basis_kind === 'simulated' || b.basis_kind === 'not_known' ? 'bg-amber-500/15 text-warn' : 'bg-surface-raised text-ink-secondary'}`}>
+                        <span className={`text-xs font-black uppercase px-2 py-0.5 rounded ${b.basis_kind === 'measured' ? 'bg-ok/15 text-ok' : b.basis_kind === 'simulated' || b.basis_kind === 'not_known' ? 'bg-warn/15 text-warn' : 'bg-surface-raised text-ink-secondary'}`}>
                           {String(b.basis_kind).replace('_', ' ')}
                         </span>
                         <span className="text-ink-muted font-semibold">{b.known === false ? 'not known' : headline(b.data)}</span>
@@ -964,10 +964,10 @@ export const NativeAI: React.FC = () => {
 
           {/* W437 — fabric integrity: the real import probe + live selection order, finally on a page */}
           {selfcheck && (
-            <Card className={`p-4 ${selfcheck.all_live ? 'border-emerald-500/30' : 'border-amber-500/40 bg-amber-500/5'}`}>
+            <Card className={`p-4 ${selfcheck.all_live ? 'border-ok/30' : 'border-warn/40 bg-warn/5'}`}>
               <div className="flex items-center gap-2 flex-wrap mb-2">
                 <h3 className="text-xs font-semibold text-ink-muted flex items-center gap-2"><ShieldCheck size={14} className={selfcheck.all_live ? 'text-ok' : 'text-warn'} /> Fabric integrity</h3>
-                <span className={`text-xs font-black uppercase px-2 py-0.5 rounded ${selfcheck.all_live ? 'bg-emerald-500/15 text-ok' : 'bg-amber-500/20 text-warn'}`}>
+                <span className={`text-xs font-black uppercase px-2 py-0.5 rounded ${selfcheck.all_live ? 'bg-ok/15 text-ok' : 'bg-warn/20 text-warn'}`}>
                   {selfcheck.live}/{selfcheck.total} backing modules import live
                 </span>
                 {fabricRes && <span className="text-xs font-bold uppercase text-ink-muted">selection: {fabricRes.selection_order.join(' → ')}</span>}
@@ -975,7 +975,7 @@ export const NativeAI: React.FC = () => {
               <div className="flex flex-wrap gap-1">
                 {selfcheck.modules.map(m => (
                   <span key={m.source} title={m.error || 'imports cleanly'}
-                    className={`text-xs font-mono px-1.5 py-0.5 rounded ${m.live ? 'bg-surface text-ink-muted' : 'bg-vital/15 text-danger'}`}>{m.source}{m.live ? '' : ' ✗'}</span>
+                    className={`text-xs font-mono px-1.5 py-0.5 rounded ${m.live ? 'bg-surface text-ink-muted' : 'bg-danger/15 text-danger'}`}>{m.source}{m.live ? '' : ' ✗'}</span>
                 ))}
               </div>
             </Card>
@@ -994,7 +994,7 @@ export const NativeAI: React.FC = () => {
                   <Card key={r.name} className="p-4">
                     <div className="flex items-center justify-between mb-1">
                       <p className="font-black text-ink text-sm flex items-center gap-2"><Icon size={14} className="text-accent" /> {r.name} {r.model && <span className="text-xs text-ink-muted font-bold">({r.model})</span>}</p>
-                      <span className={`text-xs font-black uppercase px-2 py-0.5 rounded ${r.available ? 'bg-emerald-500/20 text-ok' : 'bg-surface-raised text-ink-muted'}`}>{r.available ? 'available' : 'off'}</span>
+                      <span className={`text-xs font-black uppercase px-2 py-0.5 rounded ${r.available ? 'bg-ok/20 text-ok' : 'bg-surface-raised text-ink-muted'}`}>{r.available ? 'available' : 'off'}</span>
                     </div>
                     <div className="flex items-center gap-2 mb-1">
                       {(() => { const b = provenanceBadge(r.name, r.is_external); return <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`} title={b.title}>{r.is_external ? 'external (opt-in)' : r.name === 'native' ? 'owned · deterministic floor' : 'owned'}</span>; })()}
@@ -1008,7 +1008,7 @@ export const NativeAI: React.FC = () => {
           </div>
 
           {/* §6/§7 — native completion with a user-selected model tier */}
-          <Card className="p-6 border-aura/30">
+          <Card className="p-6 border-accent/30">
             <h3 className="text-xs font-semibold text-accent mb-1 flex items-center gap-2"><Cpu size={14} /> Native completion · choose the owned model tier</h3>
             <p className="text-xs text-ink-muted mb-3 leading-relaxed">Run a completion on Workstation's OWN AI and pick which owned tier serves — the result reports the resource that actually served (honest provenance).</p>
             <textarea value={cPrompt} onChange={e => setCPrompt(e.target.value)} rows={2}
@@ -1027,14 +1027,14 @@ export const NativeAI: React.FC = () => {
               </Button>
               <button type="button" onClick={runEnsemble} disabled={ensembling || !cPrompt.trim()}
                 title="Run across ALL owned models in parallel, then synthesise a consensus"
-                className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-aura/40 text-accent text-xs font-semibold hover:bg-accent/10 disabled:opacity-50">
+                className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-accent/40 text-accent text-xs font-semibold hover:bg-accent/10 disabled:opacity-50">
                 {ensembling ? <Loader2 size={12} className="animate-spin" /> : <Network size={12} />} Ensemble (all owned models)
               </button>
             </div>
             {completeErr && <p data-testid="native-complete-error" role="alert" className="text-xs font-bold text-danger mb-3">{completeErr}</p>}
             {ensembleErr && <p data-testid="native-ensemble-error" role="alert" className="text-xs font-bold text-danger mb-3">{ensembleErr}</p>}
             {ensRes && (
-              <div className="p-3 rounded-xl bg-overlay border border-aura/20 mb-3">
+              <div className="p-3 rounded-xl bg-overlay border border-accent/20 mb-3">
                 {/* W491 (sweep S7.12, C10) — this read "Ensemble · 1 owned models in parallel →
                     consensus" for a single member with synthesis null: no parallelism and no consensus.
                     `synthesis` is the field that tells the truth — null means none was computed, not
@@ -1060,13 +1060,13 @@ export const NativeAI: React.FC = () => {
                 })()}
                 <div className="flex flex-wrap gap-1.5 mb-2">
                   {ensRes.members.map((m, i) => (
-                    <span key={i} className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${m.error ? 'bg-vital/15 text-danger' : 'bg-surface text-ink-muted'}`} title={m.output ? m.output.slice(0, 200) : m.error}>
+                    <span key={i} className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${m.error ? 'bg-danger/15 text-danger' : 'bg-surface text-ink-muted'}`} title={m.output ? m.output.slice(0, 200) : m.error}>
                       {m.model} {m.served_by ? `· ${m.served_by}` : ''}{m.error ? ' · failed' : ''}
                     </span>
                   ))}
                 </div>
                 {ensRes.synthesis?.output && (
-                  <div className="border-t border-aura/10 pt-2">
+                  <div className="border-t border-accent/10 pt-2">
                     <p className="text-xs font-semibold text-accent mb-1">Consensus <span className="text-ink-muted normal-case">· synthesised by {ensRes.synthesis.served_by}</span></p>
                     <div className="text-xs text-ink-secondary leading-relaxed max-h-48 overflow-y-auto space-y-1"><RichText text={ensRes.synthesis.output} /></div>
                   </div>
@@ -1088,7 +1088,7 @@ export const NativeAI: React.FC = () => {
 
           {/* W276/W284 — the owned-model estate is MANAGED: evaluate · promote · retire · reinstate */}
           {lifecycle && (
-            <Card className="p-6 border-sky-500/30">
+            <Card className="p-6 border-info/30">
               <h3 className="text-xs font-semibold text-info mb-1">Owned-model lifecycle (§6 — the estate is managed, not enumerated)</h3>
               <p className="text-xs text-ink-muted mb-3 leading-relaxed">
                 {lifecycle.effective_default ? (
@@ -1122,7 +1122,7 @@ export const NativeAI: React.FC = () => {
               </p>
               {lifecycle.retired_is_incomplete && (
                 <p data-testid="lifecycle-retired-incomplete" title={lifecycle.retired_basis ?? undefined}
-                   className="text-xs font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-warn mb-2">
+                   className="text-xs font-bold px-1.5 py-0.5 rounded bg-warn/20 text-warn mb-2">
                   the retirement record could not be read whole — a model shown as active may be
                   retired, so the retire/reinstate control below may be the wrong way round
                 </p>
@@ -1134,18 +1134,18 @@ export const NativeAI: React.FC = () => {
                 {(lifecycle.discovered ?? []).map(m => (
                   <div key={m} className="flex flex-wrap items-center gap-1.5">
                     <span className="text-xs font-black text-ink">{m}</span>
-                    {lifecycle.effective_default === m && <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-sky-500/15 text-info">serving</span>}
+                    {lifecycle.effective_default === m && <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-info/15 text-info">serving</span>}
                     {(lifecycle.retired ?? []).includes(m) && <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-surface-raised text-ink-muted">retired</span>}
                     {(['evaluate', 'promote'] as const).map(a => (
                       <button key={a} type="button" onClick={() => lifecycleAction(a, m)} disabled={!!lcBusy}
-                        className="text-xs font-black uppercase text-ink-muted border border-subtle px-1.5 py-0.5 rounded hover:text-info hover:border-sky-500/40 transition-colors">
+                        className="text-xs font-black uppercase text-ink-muted border border-subtle px-1.5 py-0.5 rounded hover:text-info hover:border-info/40 transition-colors">
                         {lcBusy === `${a}:${m}` ? '…' : a}
                       </button>
                     ))}
                     <button type="button"
                       onClick={() => lifecycleAction((lifecycle.retired ?? []).includes(m) ? 'reinstate' : 'retire', m)}
                       disabled={!!lcBusy}
-                      className="text-xs font-black uppercase text-ink-muted border border-subtle px-1.5 py-0.5 rounded hover:text-warn hover:border-amber-500/40 transition-colors">
+                      className="text-xs font-black uppercase text-ink-muted border border-subtle px-1.5 py-0.5 rounded hover:text-warn hover:border-warn/40 transition-colors">
                       {(lifecycle.retired ?? []).includes(m) ? 'reinstate' : 'retire'}
                     </button>
                   </div>
@@ -1157,7 +1157,7 @@ export const NativeAI: React.FC = () => {
 
           {/* P3.32 (W745), FU-918 - what is installed, what is only a lead, what each statement rests on and the
               baseline sit OUTSIDE the lifecycle card: inside it, a failed lifecycle read drew none of them. */}
-          <Card className="p-6 border-sky-500/30">
+          <Card className="p-6 border-info/30">
             <h3 className="text-xs font-semibold text-info mb-1">What is installed, what is only a lead, and what each statement rests on</h3>
             {lcErr && <p role="alert" data-testid="lifecycle-error" className="text-xs font-bold text-danger mb-2">The model lifecycle could not be read ({lcErr}): the serving default, retirements and recent evaluations are not shown.</p>}
             <div data-testid="installed-models" className="space-y-1">
@@ -1311,11 +1311,11 @@ export const NativeAI: React.FC = () => {
           </Card>
 
           {/* Autonomous workflow-TREE orchestration (the living-organism cascade) */}
-          <Card className="p-6 border-highlight/30">
-            <h3 className="text-xs font-semibold text-highlight mb-1 flex items-center gap-2"><Network size={14} /> Autonomous workflow tree</h3>
+          <Card className="p-6 border-accent-2/30">
+            <h3 className="text-xs font-semibold text-accent-2 mb-1 flex items-center gap-2"><Network size={14} /> Autonomous workflow tree</h3>
             <p className="text-xs text-ink-muted mb-3 leading-relaxed">
-              Give a goal — the native swarm <span className="text-highlight">autonomously decomposes</span> it into a dependency
-              <span className="text-highlight"> tree</span> and runs it in-house-first with <span className="text-highlight">parallel branches</span>,
+              Give a goal — the native swarm <span className="text-accent-2">autonomously decomposes</span> it into a dependency
+              <span className="text-accent-2"> tree</span> and runs it in-house-first with <span className="text-accent-2">parallel branches</span>,
               biomimetically mediated (immune-throttled parallelism · nervous-system signals · the learning loop). Every node reports the owned resource that served it.
             </p>
             <textarea value={goal} onChange={e => setGoal(e.target.value)} rows={2}
@@ -1334,7 +1334,7 @@ export const NativeAI: React.FC = () => {
           {/* Design a bespoke cascade (user design control) */}
           {/* W460 (P1.12) — outside the status block: a failed status call used to hide the only real
               designer, which the retired Composer's routes now land on (#cascade-designer) */}
-          <Card className="p-6 border-aura/30" id="cascade-designer">
+          <Card className="p-6 border-accent/30" id="cascade-designer">
             <h3 className="text-xs font-semibold text-accent mb-1 flex items-center gap-2"><Cpu size={14} /> Design a bespoke swarm cascade</h3>
             <p className="text-xs text-ink-muted mb-3 leading-relaxed">Reconfigure the agent stages, name it, and save it as a reusable, re-runnable resource that runs on Workstation's <span className="text-accent">owned</span> resources. This is a first-class Resource-Fabric resource.</p>
             <input value={name} onChange={e => setName(e.target.value)}
@@ -1385,7 +1385,7 @@ export const NativeAI: React.FC = () => {
             <h3 className="text-xs font-semibold text-ink-muted mb-3 flex items-center gap-2"><Server size={14} /> Saved cascades ({cascades.length})
               {cascadeBasis?.truncated && (
                 <span data-testid="cascades-truncated" title={cascadeBasis.total_basis}
-                      className="normal-case tracking-normal text-xs font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-warn">
+                      className="normal-case tracking-normal text-xs font-bold px-1.5 py-0.5 rounded bg-warn/20 text-warn">
                   older ones dropped
                 </span>
               )}
@@ -1426,7 +1426,7 @@ export const NativeAI: React.FC = () => {
                   </div>
                   {runSavedErr?.id === c.id && <p data-testid="cascade-run-error" role="alert" className="text-xs font-bold text-danger mt-2">{runSavedErr.msg}</p>}
                   {confirmDelete === c.id && (
-                    <div className="mt-3 p-3 rounded-xl bg-vital/5 border border-vital/30" data-testid="cascade-delete-confirm">
+                    <div className="mt-3 p-3 rounded-xl bg-danger/5 border border-danger/30" data-testid="cascade-delete-confirm">
                       <p className="text-xs font-bold text-danger">
                         Retire &ldquo;{c.name}&rdquo;? This cannot be undone.
                         {c.vsb_id

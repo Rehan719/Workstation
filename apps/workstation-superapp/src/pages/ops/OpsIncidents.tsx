@@ -36,7 +36,7 @@ const FactLine: React.FC<{ name: string; fact?: Fact | null }> = ({ name, fact }
 
 const Row: React.FC<{ inc: Incident }> = ({ inc }) => (
   <li data-testid="ops-incident" data-incident={inc.id} className="space-y-0.5">
-    <a href={`${INCIDENTS}?incident_id=${inc.id}`} className="text-xs text-ink underline decoration-slate-600 hover:text-highlight">
+    <a href={`${INCIDENTS}?incident_id=${inc.id}`} className="text-xs text-ink underline decoration-slate-600 hover:text-accent-2">
       {inc.failure_class} on {inc.service}
     </a>
     <span className="ml-2 text-xs text-ink-muted">

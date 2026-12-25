@@ -386,6 +386,86 @@ def normalise(mandate_id: str, spec_doc: Dict[str, Any], *, object_name: Optiona
     return {"moved": moved, "held": held, "rule": rule}
 
 
+CHARSET_HELD = CHARSET_GUESSED.split("(", 1)[0]
+
+
+def state_charset(mandate_id: str, item_id: str, charset: str, *, by: Any) -> Dict[str, Any]:
+    """G99 (FU-3041; W3446) - A PERSON, the mandate's representative, states the charset of an upload whose text was read
+    under a guess: its file is read again from the raw zone (the bytes that landed: the same sha256) under it, and the
+    records the guess held are replaced, each by its own source reference, still in raw, with the rule recorded (the
+    charset and who stated it). They go no further by this: a spec and its rules take them on as any raw record.
+    Refused, with nothing changed: a rule, a machine or another person; a charset outside the fixed list, or one the
+    file's bytes are not text in; a reading that gives other records; an upload with no record held for its charset. A
+    record already past raw, or erased, is never touched; a file that states its own charset is not read as another."""
+    from agentic_core.migration.spec import person_refusal
+    from agentic_core.migration.sources import files as F
+    rec = M.current(mandate_id) if M.valid_id(mandate_id) else None
+    if rec is None or not M.is_representative(by, rec):
+        raise Refused("no such mandate", 404)
+    why = person_refusal(by)
+    if why:
+        raise Refused(why, 403)
+    _allowed(mandate_id, "stage")
+    who = _person_of(by)
+    if charset not in F.CHARSETS:
+        raise Refused(f"a charset is one of: {', '.join(F.CHARSETS)}")
+    rule = {"rule": "charset stated by a person", "charset": charset, "by": who}
+    with _lock(mandate_id):
+        doc = _read(mandate_id)
+        it = doc["items"].get(item_id) if isinstance(item_id, str) else None
+        if not isinstance(it, dict) or it.get("erased") or it.get("zone") != "raw":
+            raise Refused("no such upload in the raw zone", 404)
+        whole = M.zone_path(mandate_id, "raw", "files", item_id) / it["file"]
+        if not whole.is_file() or _sha256(whole) != it.get("sha256"):
+            raise Refused("this upload's bytes are not the bytes that landed and were screened (sha256)", 409)
+        raw = _zone_read(mandate_id, "raw")
+        #  the records still in raw that a guess (or an earlier statement) was read for, by the file each came from
+        held: Dict[str, Dict[str, Dict[str, Any]]] = {}
+        for ref, r in doc["records"].items():
+            row = raw.get(ref) or {}
+            if r.get("item") == item_id and r.get("zone") == "raw" and not r.get("erased") \
+                    and (row.get("charset_guess") or row.get("charset_stated")):
+                held.setdefault(str(row.get("file")), {})[ref] = row
+        if not held:
+            raise Refused("no record of this upload waits for its charset", 409)
+        read: Dict[str, Dict[str, Any]] = {}
+        for rel, rows in held.items():
+            p = M.zone_path(mandate_id, *pathlib.PurePosixPath(rel.replace("\\", "/")).parts)
+            if not p.is_file() or not F.decodes(p, charset):
+                raise Refused(f"the file's bytes are not text in {charset}, so nothing was changed", 422)
+            first = next(iter(rows))
+            with F.stated_charset(charset):
+                insp, recs = F.read_object(p, p.name, rows[first]["object"], None, first.rsplit(":", 1)[0])
+            if insp["inspected"] is not True or {r["source_ref"] for r in recs} != set(rows):
+                raise Refused(f"read as {charset} the file gives other records than the ones held, so nothing was "
+                              "changed: upload it again", 409)
+            for r in recs:
+                read[r["source_ref"]] = {**r, "file": rows[r["source_ref"]]["file"], "charset_stated": charset}
+        for ref, r in read.items():
+            raw[ref] = r
+            doc["records"][ref].setdefault("history", []).append({"zone": "raw", **rule, "at": _now()})
+        #  the guess's exceptions are answered: moved aside with who answered them, never dropped
+        answered = [e for e in doc["exceptions"] if e.get("source_ref") in read
+                    and str(e.get("why") or "").startswith(CHARSET_HELD)]
+        doc["exceptions"] = [e for e in doc["exceptions"] if e not in answered]
+        doc.setdefault("answered", []).extend({"source_ref": e["source_ref"], "at": _now(), **rule} for e in answered)
+        doc["moves"].append({"item": item_id, "zone": "raw", **rule, "records": len(read), "at": _now()})
+        _zone_write(mandate_id, "raw", raw)
+        _write(mandate_id, doc)
+    return {"item_id": item_id, "charset": charset, "records": len(read), "exceptions_answered": len(answered),
+            "zone": "raw"}
+
+
+def charset_waiting(mandate_id: str) -> Dict[str, int]:
+    """{item id: its records held in raw under a guessed charset} (counts only)."""
+    doc, raw = _read(mandate_id), _zone_read(mandate_id, "raw")
+    out: Dict[str, int] = {}
+    for ref, r in doc["records"].items():
+        if r.get("zone") == "raw" and not r.get("erased") and (raw.get(ref) or {}).get("charset_guess"):
+            out[str(r.get("item"))] = out.get(str(r.get("item")), 0) + 1
+    return out
+
+
 def validate(mandate_id: str, spec_doc: Dict[str, Any], *, object_name: Optional[str] = None) -> Dict[str, Any]:
     """normalised -> validated for every record (of one object, when named: merged round G39, so a named product's
     export is validated by its own spec only) that passes the spec's rules; a failing record stays normalised with

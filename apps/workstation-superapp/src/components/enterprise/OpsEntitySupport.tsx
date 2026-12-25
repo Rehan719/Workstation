@@ -72,7 +72,7 @@ export const OpsEntitySupport: React.FC<{ vsbId: string }> = ({ vsbId }) => {
   if (!panel) {
     return (
       <section data-testid="entity-support" className="space-y-2">
-        <h4 className="text-xs font-semibold text-highlight">Support</h4>
+        <h4 className="text-xs font-semibold text-accent-2">Support</h4>
         <p data-testid="entity-support-none" className="text-xs text-ink-muted">
           {said ? `This entity's support could not be read: ${said}` : 'Reading this entity\'s support…'}
         </p>
@@ -82,7 +82,7 @@ export const OpsEntitySupport: React.FC<{ vsbId: string }> = ({ vsbId }) => {
   const base = entitySupport(vsbId);
   return (
     <section data-testid="entity-support" className="space-y-3">
-      <h4 className="text-xs font-semibold text-highlight">Support</h4>
+      <h4 className="text-xs font-semibold text-accent-2">Support</h4>
       <p data-testid="entity-support-basis" className="text-xs text-ink-muted">{panel.basis}</p>
       {acted && <p role="alert" data-testid="entity-support-refused" className="text-xs text-danger">{acted}</p>}
 

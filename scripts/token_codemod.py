@@ -13,6 +13,8 @@ docs/DESIGN_TOKENS.json under "roles":
     role's table maps NAME: to ROLE-<semantic name>. Text drops its opacity modifier (a semantic text token is drawn
     whole, never under the legibility floor); a background keeps it; a border is mapped only without one or with the
     hairline's own /10 (border-subtle carries its own alpha);
+  - G79 (FU-2976): a status fill (ok, warn, danger, info) or the second brand colour's (accent-2) is mapped only as a
+    tint, an opacity of 20% or less (roles.tint_only); a status, accent or second-brand border keeps its opacity;
   - an arbitrary size under 12px, text-[8px] to text-[11px], to the type scale's text-xs (12px);
   - a label written `font-black uppercase tracking-widest` (the three in one class list, with no variant) to
     `font-semibold`: the weight calmer, the letters as written.
@@ -219,7 +221,6 @@ SKIPPED = {
     "components/layout/Header.tsx": "the shell (G62 opens it after G31: the shell rows, FU-2238 to FU-2240)",
     "components/layout/Shell.tsx": "G12 D04 (the shell)",
     "components/layout/Sidebar.tsx": "G12 D04 (the shell)",
-    "lib/api.ts": "no page: its provenance class maps are read by many pages and their tests (left for G62)",
     "packages/ui/src/index.tsx": "packages/ui, built on tokens in D03 (its variant names are adapters)",
     "packages/ui/src/states.tsx": "packages/ui, built on tokens in D03",
     "packages/ui/src/toaster.tsx": "packages/ui, built on tokens in D03",
@@ -335,6 +336,11 @@ WAVE_4 = (
     "pages/qep/AdminConsole.tsx",
 )
 
+#  G79 (FU-2975; P11.17) - lib/api.ts's provenance, compliance and gate class maps (no page: read by many pages, whose
+#  rendered tests compare a chip's class with the map's own answer). Its guards now read the semantic names (W460's
+#  verdict colours, the gate chip's neutral pass), so it is run with the waves and left out of SKIPPED.
+MAPS = ("lib/api.ts",)
+
 WAVES = {"1": WAVE_1, "2": WAVE_2, "3": WAVE_3, "4": WAVE_4}
 
 LITERAL = re.compile(r"'[^'\n]*'|\"[^\"\n]*\"|`[^`]*`")
@@ -412,7 +418,16 @@ def rewrite(lit: str, roles: dict, rx: re.Pattern) -> str:
         if role == "text":
             return f"{m.group('pre')}text-{to}"
         if role == "bg":
+            #  G79 (FU-2976) - a status or second-brand fill is mapped only as a tint (roles.tint_only): a fuller fill
+            #  has text drawn on it whose pair the semantic value was not measured for, so it is left as written
+            tint = roles.get("tint_only") or {}
+            if to in (tint.get("names") or ()) and not (alpha and alpha.isdigit()
+                                                         and int(alpha) <= int(tint.get("max_alpha", 30))):
+                return m.group(0)
             return f"{m.group('pre')}bg-{to}" + (f"/{alpha}" if alpha else "")
+        if to not in ("subtle", "strong"):
+            #  G79 (FU-2976) - a status, accent or second-brand edge keeps the opacity the page writes
+            return f"{m.group('pre')}border-{to}" + (f"/{alpha}" if alpha else "")
         if alpha not in (None, "10") or (name == "white" and alpha is None):
             return m.group(0)                  # a border with its own opacity, or a full white line: left as written
         return f"{m.group('pre')}border-{to}"
@@ -586,7 +601,7 @@ def main(argv=None) -> int:
     roles = table()
     rx = _colour_rx(roles)
     guards, pins, read = guard_strings(), pinned_lines(), tested_classes()
-    files = a.files or [f for w in a.wave for f in WAVES[w]] or [f for w in WAVES.values() for f in w]
+    files = a.files or [f for w in a.wave for f in WAVES[w]] or [f for w in WAVES.values() for f in w] + list(MAPS)
     total = 0
     for rel in files:
         if a.write and rel in SKIPPED:

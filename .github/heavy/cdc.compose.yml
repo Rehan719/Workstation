@@ -1,0 +1,56 @@
+#  G102 (FU-2977; the Owner's ruling of 23 Dec 2026, decision sheet A2: the three heavy services are test-run in the
+#  automatic test system with made-up records, as act 8 is). Database change capture as the kit names it (Debezium on
+#  Kafka Connect, service.HEAVY_SERVICES["cdc"]) over a loopback reference database of made-up records, for the cdc job
+#  of .github/workflows/heavy_tools_live.yml ONLY. Nothing here is part of the product: no product build file, lock or
+#  image names it (test_w3124_'s L1). Held by test_g102_:
+#  - every image is its project's own, pinned by its digest (the tag is kept for the reader): PostgreSQL 16 (the same
+#    digest act 8 pins), Apache Kafka 3.9.2 (one broker, KRaft) and Debezium's Kafka Connect image 3.0.0.Final (the last
+#    Debezium publishes on Docker Hub; later ones are on another registry, not read here);
+#  - ONE NETWORK NAMESPACE: kafka and connect join postgres's (network_mode "service:postgres"), so the database, the
+#    broker and Kafka Connect reach each other at the loopback literal 127.0.0.1 (cdc.config_refusal admits only that
+#    host), and nothing of the three is reachable from outside but the one published port, Kafka Connect's REST port,
+#    bound to 127.0.0.1 only, on the kit's port (8083);
+#  - the database's passwords come from the job's environment, made random in the job, with no default (":?"); the
+#    connector reads its reader's password from a file the job made (a configuration provider's reference,
+#    "${file:...}", so the connector's configuration never holds it in clear), mounted read only; the file holds none;
+#  - no restart policy ("no"), so nothing outlives the job.
+#  - DIGESTS: each tag's index digest as Docker Hub's tag API gave it on 24 Dec 2026, the tag it was read for, and where:
+#    postgres:16 sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084 (hub.docker.com/v2/repositories/library/postgres/tags/16, its "digest")
+#    apache/kafka:3.9.2 sha256:05b4616e0702ef2729327705d54ad6b50ea70b271c4b730fabd2320789fb7b02 (hub.docker.com/v2/repositories/apache/kafka/tags/3.9.2, its "digest")
+#    debezium/connect:3.0.0.Final sha256:039027b9fbe8f18545231806a3d05e292379d38953f0cafce35b90010e97fa8b (hub.docker.com/v2/repositories/debezium/connect/tags/3.0.0.Final, its "digest")
+name: heavy-cdc
+
+services:
+  postgres:
+    image: postgres:16@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084
+    command: ["postgres", "-c", "wal_level=logical", "-c", "listen_addresses=127.0.0.1"]
+    environment:
+      POSTGRES_DB: workstation_reference
+      POSTGRES_PASSWORD: ${HEAVY_PG_PASSWORD:?made in the job}
+      HEAVY_REF_PASSWORD: ${HEAVY_REF_PASSWORD:?made in the job}
+    volumes:
+      - ./cdc/init.sh:/docker-entrypoint-initdb.d/10-reference.sh:ro
+      - ./cdc/changes.sql:/changes.sql:ro
+    ports:
+      - "127.0.0.1:8083:8083"
+    restart: "no"
+  kafka:
+    image: apache/kafka:3.9.2@sha256:05b4616e0702ef2729327705d54ad6b50ea70b271c4b730fabd2320789fb7b02
+    network_mode: "service:postgres"
+    depends_on: [postgres]
+    restart: "no"
+  connect:
+    image: debezium/connect:3.0.0.Final@sha256:039027b9fbe8f18545231806a3d05e292379d38953f0cafce35b90010e97fa8b
+    network_mode: "service:postgres"
+    depends_on: [kafka]
+    environment:
+      BOOTSTRAP_SERVERS: 127.0.0.1:9092
+      GROUP_ID: "workstation-heavy"
+      CONFIG_STORAGE_TOPIC: connect_configs
+      OFFSET_STORAGE_TOPIC: connect_offsets
+      STATUS_STORAGE_TOPIC: connect_statuses
+      CONNECT_CONFIG_PROVIDERS: file
+      CONNECT_CONFIG_PROVIDERS_FILE_CLASS: org.apache.kafka.common.config.provider.FileConfigProvider
+    volumes:
+      - ${HEAVY_PRIVATE:?made in the job}/reference.properties:/run/secrets/reference.properties:ro
+    restart: "no"

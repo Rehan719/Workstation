@@ -1,0 +1,6 @@
+#  G102 (FU-2763): Docling's layout files for the docling job of .github/workflows/heavy_tools_live.yml ONLY, as the
+#  model's repository holds them at commit 8f39ad3c0b4c58e9c2d2c84a38465abf757272d8 (read 24 Dec 2026: the large file's
+#  sha256 from its LFS pointer, the two small files' from their bytes); the job's sha256sum --check --strict refuses any other.
+fdea30805ce2f5666b147fca941dcdd27ad468e27d6ed21902207d3da056a97d  docling-project--docling-layout-heron/config.json
+cd38cd59999e7a95d68e487fbe5132df3d4e5c32a0836add57e6126ba0c4eaf1  docling-project--docling-layout-heron/preprocessor_config.json
+00333a43451945aaf89db8ca9c0a17e75d1537c17db60fdb91aa95f4c7929e0c  docling-project--docling-layout-heron/model.safetensors

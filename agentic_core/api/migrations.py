@@ -46,6 +46,11 @@
                                               measure); POST /{id}/authority/{register|plan|advance|revert},
                                               /{id}/fidelity/account, /{id}/fidelity/reconcile,
                                               /{id}/equivalence/{propose|decide}, /{id}/sources/sql/resume
+  G99 (P16.23; W3446): POST /{id}/approvals (FU-3040: the representative files their own step's or upload's approval
+                                              request, its kind and arguments read from the mandate's own record; nothing
+                                              is decided by filing), /{id}/files/charset (FU-3041: the charset of an
+                                              upload read under a guess, stated by a person), /{id}/sources/resume
+                                              (FU-3044: a paused source, by the id the page was given)
   GET  /bundles/terms                         the fixed sentences the page shows beside export, exit and a person's own
                                               bundle (each bundle's answer carries its statement and omissions)
 Each bundle is handed to the person who asked, in the answer, and the server's copy is removed once sent: nothing is
@@ -493,6 +498,72 @@ async def mandate_approvals(mandate_id: str, user: dict | None = Depends(get_cur
     return _said(mandate_id, CC.pending(mandate_id), "approvals")
 
 
+@router.post("/{mandate_id}/approvals")
+async def file_approval(mandate_id: str, body: Dict[str, Any], user: dict | None = Depends(get_current_user)) -> dict:
+    """G99 (FU-3040): the representative files the approval REQUEST of one of their own mandate's acts, from a signed-in
+    session: {step_id} an A2 step of the plan (its own kind, MEDIUM or HIGH, bound to its digest), or {item_id} an upload
+    held in quarantine (migration.release, bound to its sha256). The kind and the arguments are read from the mandate's
+    record, never typed. Filing decides nothing: a MEDIUM step is then decided with its digest typed back, a HIGH one by
+    a person and the Board. The same request waiting already is answered as it stands, never filed twice."""
+    import datetime
+    from agentic_core.api import change_control as CCA
+    from agentic_core.auth.core import auth_enabled, request_owner_id
+    from agentic_core.migration import execute as X, mandate as M, staging as ST
+    from agentic_core.ops import approvals as A
+    b = _body(body, {"step_id", "item_id"}, set())
+    if len(b) != 1:
+        raise HTTPException(status_code=422, detail="the body is {step_id} or {item_id}, one of them")
+    rec = _g87_enter(user, mandate_id, act=True)
+    if not auth_enabled() or not isinstance(user, dict):
+        raise HTTPException(status_code=403, detail="a representative files a request at a signed-in session")
+    gone = M.lapsed(rec)
+    if gone:
+        raise HTTPException(status_code=409, detail=f"{gone}: nothing is filed for it")
+    if "step_id" in b:
+        st = (X.state(mandate_id).get("steps") or {}).get(b["step_id"]) if isinstance(b["step_id"], str) else None
+        if not isinstance(st, dict) or st.get("autonomy") != "A2":
+            raise HTTPException(status_code=404, detail="No such step waiting on an approval.")
+        if st.get("state") not in ("planned", "blocked", "stopped_by_authority"):
+            raise HTTPException(status_code=409, detail=f"the step is {st.get('state')}: it waits on no approval")
+        kind, args = st["kind"], X.execution_args(mandate_id, st)
+    else:
+        it = ST.item_view(mandate_id, b["item_id"]) if isinstance(b["item_id"], str) else {}
+        if it.get("zone") != "quarantine" or it.get("erased") or it.get("verdict") == "refused":
+            raise HTTPException(status_code=404, detail="No such upload held for a release.")
+        kind, args = ST.RELEASE_KIND, ST.release_args(mandate_id, b["item_id"])
+    #  review 2: a request past its own expiry waits on nothing (deciding it approves nothing), so it is asked again
+    now = datetime.datetime.now(datetime.timezone.utc).timestamp()
+    waiting = [r for r in CCA.migration_pending(mandate_id) if r["kind"] == kind and r["args"] == args
+               and (A.expiry_of(r["cca_id"]) or 0) > now]
+    if waiting:
+        r = waiting[0]
+        return _said(mandate_id, {"cca_id": r["cca_id"], "kind": kind, "tier": r["tier"], "filed": False,
+                                  "payload_sha256": r["payload_sha256"]}, "request")
+    at = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=A.EXACT_MAX_HOURS)
+    try:
+        p = A.payload_for(kind, [mandate_id], environment=A.machine_environment()[0],
+                          expires_at=(at - datetime.timedelta(minutes=1)).strftime("%Y-%m-%dT%H:%M:%SZ"), args=args)
+        out = await A.file_approval(p, request_owner_id(user), rationale="the mandate's representative asks for it")
+    except A.Refused as e:
+        raise _g87_refused(e) from None
+    return _said(mandate_id, {"cca_id": out["cca_id"], "kind": kind, "tier": A.action(kind)["tier"], "filed": True,
+                              "payload_sha256": out["payload_sha256"]}, "request")
+
+
+@router.post("/{mandate_id}/files/charset")
+async def state_charset(mandate_id: str, body: Dict[str, Any], user: dict | None = Depends(get_current_user)) -> dict:
+    """G99 (FU-3041): the representative states the charset of an upload read under a guess ({item_id, charset}); its
+    held records are read again under it (staging.state_charset) and stay in raw for the spec."""
+    from agentic_core.migration import staging as ST
+    b = _body(body, {"item_id", "charset"}, {"item_id", "charset"})
+    _g87_enter(user, mandate_id, act=True)
+    try:
+        return _said(mandate_id, ST.state_charset(mandate_id, b["item_id"], b["charset"], by=user), "item")
+    except ST.Refused as e:
+        #  an upload no record of this mandate names is said so; the mandate's own 404 was answered on entry
+        raise HTTPException(status_code=e.status, detail=str(e)) from None
+
+
 @router.post("/{mandate_id}/approvals/{cca_id}/decide")
 async def decide_approval(mandate_id: str, cca_id: str, body: Dict[str, Any],
                           user: dict | None = Depends(get_current_user)) -> dict:
@@ -701,6 +772,22 @@ async def sql_resume(mandate_id: str, body: Dict[str, Any], user: dict | None = 
                                            reason=str(b["reason"])), "source")
     except SQ.Refused as e:
         raise _g87_refused(e) from None
+
+
+@router.post("/{mandate_id}/sources/resume")
+async def source_resume(mandate_id: str, body: Dict[str, Any], user: dict | None = Depends(get_current_user)) -> dict:
+    """G99 (FU-3044): a paused source, pulled or SQLite, resumed by the representative ({paused_id, reason}, the reason
+    typed); its checkpoint is kept."""
+    from agentic_core.migration.sources import remote as RS
+    b = _body(body, {"paused_id", "reason"}, {"paused_id", "reason"})
+    _g87_enter(user, mandate_id, act=True)
+    if not isinstance(b["reason"], str) or not b["reason"].strip():
+        raise HTTPException(status_code=422, detail="a person types why the source is resumed")
+    try:
+        return _said(mandate_id, RS.resume_paused(mandate_id, b["paused_id"], by=user, reason=b["reason"].strip()),
+                     "source")
+    except RS.Refused as e:
+        raise HTTPException(status_code=e.status, detail=str(e)) from None
 
 
 # FU-2743 - export and exit offered on the page: the fixed sentences it shows before anything is made

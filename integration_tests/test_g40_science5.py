@@ -339,7 +339,7 @@ def test_w2327_the_science_engines_are_fabric_resources_the_cell_proposes_and_de
     from agentic_core.api import resource_fabric as F
     ids = ("science_enquiry", "science_verify", "science_review", "science_statistics", "science_modelling",
            "science_engine_discrete_event", "science_engine_optimisation", "science_engine_symbolic")
-    assert all(i in F._BY_ID for i in ids) and len(F._REGISTRY) == 85
+    assert all(i in F._BY_ID for i in ids) and len(F._REGISTRY) == 88  # CHANGED ON PURPOSE (G86): + the three protocol runs
     for i in ids:
         c = IC.contract(i)
         assert c["contract_version"] == 1 and c["data_class"] == "person_entered" and c["needs_declared"], (i, c)

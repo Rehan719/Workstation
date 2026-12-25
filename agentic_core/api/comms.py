@@ -14,6 +14,10 @@
     GET  /api/v1/org/{vsb_id}/channels/{channel_id}/marks                 the caller's own markers, to the caller
     GET  /api/v1/org/{vsb_id}/channels/stream                             new messages of the caller's channels (SSE)
     GET  /api/v1/org/{vsb_id}/messages/export                             every message the caller wrote here
+    POST /api/v1/org/{vsb_id}/channels/{channel_id}/repair {confirm_last} the entity's owner, the last number typed
+                                                                          back: a lost head written again (FU-3025)
+    GET  /api/v1/org/{vsb_id}/between/{other}?since_seq&limit             the channel shared with another entity, and
+    POST /api/v1/org/{vsb_id}/between/{other} {body, idempotency_key}     a message into it (FU-2987; held, H67)
 
 IN THIS ORDER, before anything is read or written: sign-in off answers 423 (SIGNED_OUT: nothing is kept for a person
 then); a child's account 403 (child mode's floor refuses it first; CHILD_NEVER says it again); a caller who is not a
@@ -128,6 +132,17 @@ class RemoveIn(BaseModel):
     confirm_seq: int = Field(..., description="the message's own number, typed back")
 
 
+class RepairIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    confirm_last: Optional[int] = Field(None, ge=0, description="the last message number the repair takes, typed back")
+
+
+class BetweenIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    body: str = Field(..., min_length=1, max_length=comms.BODY_CAP)
+    idempotency_key: str = Field(..., min_length=1, max_length=comms.KEY_CAP)
+
+
 class ReadIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     seq: int = Field(..., ge=0)
@@ -163,8 +178,10 @@ def _hold(u: Dict[str, Any]) -> None:
         raise HTTPException(status_code=423, detail=HELD)
 
 
-def _gate(vsb_id: str, user) -> tuple:
-    """(entity id, caller, caller's account id, Here) for a member of the entity, the hold open; else the refusal."""
+def _gate(vsb_id: str, user, hold=None) -> tuple:
+    """(entity id, caller, caller's account id, Here) for a member of the entity, the hold open; else the refusal.
+    `hold` is the hold asked in its place (default H44's)."""
+    _held = hold or _hold
     u = _caller(user)
     vid = str(vsb_id)[:120]
     try:
@@ -174,12 +191,12 @@ def _gate(vsb_id: str, user) -> tuple:
         #  are told it is broken (503); anyone else is answered exactly as for an id that names nothing
         if e.status == 503 and not comms.known_here(vid, u):
             raise HTTPException(status_code=404, detail=NOT_FOUND)
-        _hold(u)
+        _held(u)
         raise _refused(e)
     me = str(u["user_id"])
     if here.vsb is None or me not in here.ids:
         raise HTTPException(status_code=404, detail=NOT_FOUND)
-    _hold(u)
+    _held(u)
     return vid, u, me, here
 
 
@@ -252,6 +269,15 @@ def channel_archive(vsb_id: str, channel_id: str, user: dict | None = Depends(ge
     _channel(vid, channel_id, me, here)
     c = _run(comms.archive_channel, vid, str(channel_id), me, here)
     return comms.channel_shown(c, here, me, {}, None)
+
+
+@router.post("/{vsb_id}/channels/{channel_id}/repair")
+def channel_repair(vsb_id: str, channel_id: str, body: RepairIn, user: dict | None = Depends(get_current_user)):
+    """G82 (FU-3025) - the entity's owner, by their own act: a channel whose record of its last message was lost is given
+    one written from the messages present, the last number typed back (409 says it until then). Nothing is dropped."""
+    vid, u, me, here = _gate(vsb_id, user if isinstance(user, dict) else None)
+    took = _run(comms.repair_channel, vid, str(channel_id)[:40], me, here, body.confirm_last)
+    return {"channel_id": str(channel_id)[:40], "repaired": True, "took": took}
 
 
 @router.get("/{vsb_id}/channels/{channel_id}/messages")
@@ -670,7 +696,12 @@ def channel_ai_discard(vsb_id: str, channel_id: str, draft_id: str, user: dict |
 # ── G42 (W3331, AP-32, P17.31; FU-2734) - TWO ENTITIES' OWN CHANNEL: THE GATE BEFORE THE A2A CARRIER ────────────────────
 #  agentic_core/org/comms.py between_post / between_read carry it (the entity lane, the agreement, QEP never crosses).
 #  The gate is here, with the other channels' gates: sign-in on (nothing is kept with it off), never a child's account,
-#  and the hold H67 open for this account. No HTTP route serves it yet (FU-2987): these are its route's body.
+#  and the hold H67 open for this account.
+#  G82 (FU-2987; P9.4 clause 6) - SERVED: GET and POST /api/v1/org/{vsb_id}/between/{other}, in _gate's order with H67
+#  in H44's place (sign-in off 423, nobody 401, a child 403, not a member of vsb_id now NOT_FOUND, the hold 423), and
+#  then the other id: unless an agreement in force between the two names a2a.message, whatever the id is (another
+#  entity's, one that names nothing, the caller's own, or no id at all) it is answered NOT_FOUND, one same answer, before
+#  the body is looked at. Only then the carrier, whose refusals (the lane's switch off, QEP content) are said as they are.
 BETWEEN_HELD = ("Held: two entities' own channel is built and held (hold H67) until the Owner's dated release; it "
                 "is not open to this account. Nothing was read or written.")
 BETWEEN_SIGNED_OUT = "Sign-in is off, so nothing is kept here. Nothing was read or written."
@@ -698,3 +729,39 @@ def between_read(vsb_id: str, other: str, user: Any, since_seq: int = 0, limit: 
     """The gate, then org/comms.py between_read: the pair channel's messages after since_seq, oldest first."""
     between_gate(user)
     return comms.between_read(vsb_id, other, user, since_seq, limit)
+
+
+def _hold_between(u: Dict[str, Any]) -> None:
+    try:
+        between_gate(u)
+    except comms.Refused as e:
+        raise _refused(e)
+
+
+def _pair(vsb_id: str, other: str, user) -> tuple:
+    """(entity id, the other entity's id, caller) once this member may use the pair's channel; else the refusal."""
+    from agentic_core.mcp import federation
+    vid, u, _me, _here = _gate(vsb_id, user if isinstance(user, dict) else None, hold=_hold_between)
+    oid = str(other)[:120]
+    if federation.message_allows(vid, oid) is None:
+        raise HTTPException(status_code=404, detail=NOT_FOUND)
+    return vid, oid, u
+
+
+@router.get("/{vsb_id}/between/{other}")
+def between_messages(vsb_id: str, other: str, since_seq: int = Query(0, ge=0),
+                     limit: int = Query(comms.PAGE_DEFAULT, ge=1, le=comms.PAGE_MAX),
+                     user: dict | None = Depends(get_current_user)):
+    """The channel this entity shares with another, oldest first, each message fenced as material (see above)."""
+    vid, oid, u = _pair(vsb_id, other, user)
+    got = _run(between_read, vid, oid, u, int(since_seq), int(limit))
+    return {"vsb_id": vid, "other": oid, "messages": got, "more": len(got) == int(limit),
+            "fence": comms.BETWEEN_FENCE, "not_encrypted": comms.NOT_ENCRYPTED}
+
+
+@router.post("/{vsb_id}/between/{other}")
+def between_message(vsb_id: str, other: str, body: BetweenIn, user: dict | None = Depends(get_current_user)):
+    """A member's message into the channel this entity shares with another (see above)."""
+    vid, oid, u = _pair(vsb_id, other, user)
+    m, new = _run(between_post, vid, oid, u, body.body, body.idempotency_key)
+    return {"message": m, "said": None if new else comms.ALREADY}

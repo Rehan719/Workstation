@@ -64,9 +64,12 @@ QEP_TRUST_ID = "qep-trust"
 #  one Workstation ledger an approved, purpose-named grant to the trust or charge from it is posted in
 #  (agentic_core/economy/qep_movements.py), each posting naming the trust's. It takes those two sources and accounts
 #  alone, and no other ledger takes them, so nothing of the trust's is co-mingled with an entity's books.
+#  G82 (FU-2983) - and the books' own funding from a stated source (host_funding: Dr cash / Cr host_endowment), posted only
+#  by the Owner's act there. A grant above the books' virtual cash is refused here too, on the one function every
+#  posting passes, so no caller can put them below zero by a grant.
 QEP_HOST_ID = "workstation-host"
-QEP_HOST_SOURCES = ("host_grant_to_qep", "host_charge_from_qep")
-QEP_HOST_ACCOUNTS = ("qep_trust_grant", "qep_trust_charge")
+QEP_HOST_SOURCES = ("host_grant_to_qep", "host_charge_from_qep", "host_funding")
+QEP_HOST_ACCOUNTS = ("qep_trust_grant", "qep_trust_charge", "host_endowment")
 
 
 def posting_refusal(source: Optional[str], terms: Optional[Dict[str, Any]] = None) -> Optional[str]:
@@ -374,6 +377,7 @@ CHART: Dict[str, str] = {
     "qep_trust_grant":               "expense",   # G70 (FU-2921) - a grant to QEP's trust (the host books alone)
     "qep_trust_charge":              "income",    # G70 (FU-2921) - a charge QEP's trust paid (the host books alone)
     "retained_earnings":             "equity",
+    "host_endowment":                "equity",    # G82 (FU-2983) - what the host books were funded with (they alone)
 }
 _DEBIT_NORMAL = ("asset", "expense")
 
@@ -504,8 +508,13 @@ class VirtualLedger:
             _why = ("a grant to or charge from QEP's trust is posted in the Workstation's host books alone "
                     f"({QEP_HOST_ID}), never in an entity's; nothing was posted")
         if not _why and _host and source not in QEP_HOST_SOURCES:
-            _why = ("the Workstation's host books for QEP's trust take only an approved grant or charge "
-                    "(agentic_core/economy/qep_movements.py); nothing was posted")
+            _why = ("the Workstation's host books for QEP's trust take only an approved grant or charge, or their own "
+                    "stated funding (agentic_core/economy/qep_movements.py); nothing was posted")
+        if not _why and _host and debit == "qep_trust_grant" and credit == "cash":      # G82 (FU-2983)
+            _cash = round(float((self._data.get("accounts") or {}).get("cash") or 0.0), 2)
+            if float(amount) > _cash:
+                _why = (f"the Workstation's host books hold {_cash} WST of virtual cash, less than this grant; "
+                        "nothing was posted")
         if _why:
             raise PostingRefused(_why)
         #  §3 (W575, FU-354) — AN ACCOUNT THAT IS NOT IN THE CHART IS REFUSED. `CHART.get(name, "asset")`

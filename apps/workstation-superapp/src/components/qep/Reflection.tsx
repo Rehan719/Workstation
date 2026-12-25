@@ -6,6 +6,7 @@
 // everything). A sign-out drops everything shown. Built, held from the public (H51, H13). Semantic tokens only: reads
 // in light and dark.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { HoldMark } from '../HoldMark';   // G81 - this section names its hold
 import { ApiError, apiJson, errorMessage } from '../../lib/api';
 import { AskPerson } from '../AskPerson';
 import { ENTRY_WORDS } from '../../lib/deleteWords';   // G58 (FU-2703) - one entry's delete asked by its words
@@ -21,7 +22,7 @@ type Fitrah = { aspects: Aspect[]; said: string; empty: boolean; never: string; 
   yours: (Mine & { aspect_id: string })[]; by_aspect: Record<string, Mine[]>; drafts?: Draft[]; kept_here: boolean;
   sign_in: string | null; delivered?: string };
 
-const head = 'text-xs font-semibold text-highlight';
+const head = 'text-xs font-semibold text-accent-2';
 const small = 'text-xs text-ink-muted leading-relaxed';
 const field = 'w-full bg-surface border border-strong rounded px-2 py-1 text-xs text-ink';
 const act = 'text-xs font-bold text-accent underline disabled:text-ink-muted disabled:no-underline';
@@ -100,6 +101,7 @@ export const Reflection: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
   if (!signedIn) return null;
   return (
     <section data-testid="qep-reflection" aria-labelledby="qep-reflection-head" className="space-y-3 p-2 rounded border border-subtle">
+      <HoldMark id="H51 H13" />
       <h3 id="qep-reflection-head" className={head}>Reflection</h3>
       {prompts?.delivered && <p data-testid="reflection-delivered" className={small}>{prompts.delivered}</p>}
 

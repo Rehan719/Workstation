@@ -1,0 +1,15 @@
+#  G102 (the Owner's ruling of 23 Dec 2026, decision sheet A2/A3): pytest for the docling job of .github/workflows/heavy_tools_live.yml, ONLY.
+#  Installed on the runner beside the floor with pip --require-hashes --no-deps --only-binary :all: (packaging as the floor pins it); never the product's
+#  lock (poetry.lock, requirements.txt and pyproject.toml stay frozen). Every package pinned by version and by the sha256 of
+#  each wheel a CPython 3.12 manylinux x86_64 runner can install, as PyPI's JSON API gave them on 24 Dec 2026 (resolved
+#  with uv pip compile --generate-hashes for 3.12 on x86_64-manylinux_2_28). test_g102_ refuses a line without both.
+iniconfig==2.3.1 \
+    --hash=sha256:9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7
+packaging==24.2 \
+    --hash=sha256:09abb1bccd265c01f4a3aa3f7a7db064b36514d2cba19a2f694fe6150451a759
+pluggy==1.7.0 \
+    --hash=sha256:7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec
+pygments==2.21.1 \
+    --hash=sha256:25abec17e464ad42ce80606a0f2f9d9097c59868e168ec41f28620c1d74f15e6
+pytest==8.4.2 \
+    --hash=sha256:872f880de3fc3a5bdc88a11b39c9710c3497a547cfa9320bc3c5e62fbf272e79

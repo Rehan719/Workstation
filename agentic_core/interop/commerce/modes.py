@@ -5,10 +5,11 @@
                      sequence; the ledger write stays the marketplace's, never this package's). Its currency field
                      is XWS, never "WST" (S-14: WST is the international currency code of Samoa's tala; the code
                      standard keeps the X codes for private use). A WST session is never offered to an outside agent
-                     (OD-P8) and never serialised to the wire schema while that schema is pending (types.wire()).
+                     (OD-P8) and never serialised to the wire schema (types.wire()).
   synthetic          fixture balances held in this package's own store; no ledger is touched. Currency XTS, the
                      code standard's code for testing.
-  processor_sandbox  AP-28 (P17.27, after launch): not built here, and refused.
+  processor_sandbox  AP-28 (P17.27; G97): an adapter that answers recorded fixtures only (adapters/processor_sandbox.py, its
+                     switch PROCESSOR_SANDBOX off). NO CHECKOUT IS MADE IN IT: refused here whatever is set.
   real               ALWAYS REFUSED: "real money is not available" (OD-P7, P17.45), whatever any switch says. No
                      setting is read to decide it: the real-money switch is never read here, so no value of it, of any
                      environment variable or of any argument opens it.
@@ -37,8 +38,8 @@ FORBIDDEN_CURRENCY = "WST"
 MINOR_PER_UNIT = 100
 EXPONENT = 2
 REAL_REFUSED = "refused: real money is not available (OD-P7): no switch, setting or argument enables it"
-SANDBOX_REFUSED = ("refused: the processor sandbox (AP-28, P17.27) is after launch and not built; it would run only on "
-                   "recorded fixtures with its switch on")
+SANDBOX_REFUSED = ("refused: no checkout is made in the processor sandbox (AP-28, P17.27): its adapter answers recorded "
+                   "fixtures only, and no processor is called")
 UNKNOWN_MODE = "refused: a checkout's mode is one of wst or synthetic (real and the processor sandbox are refused)"
 CROSS_MODE = "refused: a record of one money mode never refers to a record of another ({a} and {b})"
 NOT_MINOR = "refused: an amount is a whole number of minor units (an integer), never a fraction or a float"

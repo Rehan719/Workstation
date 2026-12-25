@@ -21,10 +21,10 @@ interface SwarmRun {
 }
 
 const STATUS_COLOR: Record<string, string> = {
-  STABLE:   'border-green-400  text-ok',
+  STABLE:   'border-ok  text-ok',
   EVOLVING: 'border-yellow-400 text-warn',
   COMPLETE: 'border-blue-400   text-info',
-  FAILED:   'border-red-400    text-danger',
+  FAILED:   'border-danger    text-danger',
   default:  'border-white/20   text-ink',
 };
 
@@ -339,7 +339,7 @@ const SwarmIntelligence: React.FC = () => {
                   record of operation) and sends `operated_this_run` instead. Reading the removed field made
                   this chip vanish silently, so the honest list never reached the page. */}
               {Array.isArray(cascade.management_systems?.operated_this_run) && cascade.management_systems.operated_this_run.length > 0 && (
-                <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-sky-500/15 text-info"
+                <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-info/15 text-info"
                       title={cascade.management_systems.operated_basis}
                       data-testid="mgmt-operated-chip">mgmt operated: {cascade.management_systems.operated_this_run.join('·')}</span>
               )}
@@ -370,7 +370,7 @@ const SwarmIntelligence: React.FC = () => {
               )}
               {/* W280/W284 — the objective this run delivered on the living plan */}
               {cascade.plan_binding && (
-                <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${cascade.plan_binding.advanced ? 'bg-emerald-500/15 text-ok' : 'bg-surface-raised text-ink-muted'}`}>
+                <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${cascade.plan_binding.advanced ? 'bg-ok/15 text-ok' : 'bg-surface-raised text-ink-muted'}`}>
                   plan: {cascade.plan_binding.result}
                 </span>
               )}
@@ -430,7 +430,7 @@ const SwarmIntelligence: React.FC = () => {
                       <p className="text-xs font-semibold text-fuchsia-300">{role}</p>
                       <pre className="text-xs text-ink font-mono whitespace-pre-wrap leading-relaxed max-h-28 overflow-y-auto">{String(cascade.level_2_csuite?.[role] || '')}</pre>
                       {cascade.level_3_coe?.[`${role} CoE`] && (
-                        <pre className="mt-1 text-xs text-info font-mono whitespace-pre-wrap leading-relaxed max-h-24 overflow-y-auto border-l border-sky-500/20 pl-2">↳ CoE — {String(cascade.level_3_coe[`${role} CoE`])}</pre>
+                        <pre className="mt-1 text-xs text-info font-mono whitespace-pre-wrap leading-relaxed max-h-24 overflow-y-auto border-l border-info/20 pl-2">↳ CoE — {String(cascade.level_3_coe[`${role} CoE`])}</pre>
                       )}
                     </div>
                   ))}

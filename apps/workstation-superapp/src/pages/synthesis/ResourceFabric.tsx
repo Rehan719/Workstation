@@ -451,12 +451,12 @@ export const ResourceFabric: React.FC = () => {
       <ReadFailures failures={readFailures} />
       {actErr && <p className="text-danger text-xs font-bold">{actErr}</p>}
       <header>
-        <p className="text-xs font-black uppercase tracking-[0.3em] text-highlight mb-2">IDBO · Resource Fabric</p>
+        <p className="text-xs font-black uppercase tracking-[0.3em] text-accent-2 mb-2">IDBO · Resource Fabric</p>
         <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-ink uppercase italic">Resource Fabric</h1>
         <p className="text-ink-muted font-bold mt-2 max-w-2xl leading-relaxed">
           Every resource of the organism — process-intelligence engines, reactors, factories, incubators,
           labs, twins, organism systems, and the enterprise org — in one place to
-          <span className="text-highlight"> select, reconfigure, combine, and model before commit</span> across
+          <span className="text-accent-2"> select, reconfigure, combine, and model before commit</span> across
           Synthesis, Design, Development, Delivery, Build-to-Order, and the Forge.
         </p>
       </header>
@@ -468,17 +468,17 @@ export const ResourceFabric: React.FC = () => {
       {/* Process-intelligence studios — every engine, one click from the hub (keeps the nav lean) */}
       <div>
         <div className="flex items-center gap-3 mb-3">
-          <Cpu size={16} className="text-highlight" />
+          <Cpu size={16} className="text-accent-2" />
           <h3 className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted">Process-Intelligence Studios</h3>
           <span className="text-xs font-mono text-ink-muted">{STUDIOS.length} engines</span>
         </div>
         <div className="grid grid-cols-2 @[560px]:grid-cols-3 @[900px]:grid-cols-4 gap-3">
           {STUDIOS.map(s => (
             <button key={s.route} type="button" onClick={() => navigate(s.route)}
-              className="group text-left p-4 rounded-2xl bg-surface border border-subtle hover:border-highlight/50 transition-all">
+              className="group text-left p-4 rounded-2xl bg-surface border border-subtle hover:border-accent-2/50 transition-all">
               <div className="flex items-center justify-between mb-2">
-                <div className="w-8 h-8 rounded-xl bg-highlight/10 flex items-center justify-center"><s.icon size={14} className="text-highlight" /></div>
-                <ArrowRight size={13} className="text-ink-muted group-hover:text-highlight transition-colors" />
+                <div className="w-8 h-8 rounded-xl bg-accent-2/10 flex items-center justify-center"><s.icon size={14} className="text-accent-2" /></div>
+                <ArrowRight size={13} className="text-ink-muted group-hover:text-accent-2 transition-colors" />
               </div>
               <p className="font-black text-ink text-xs">{s.name}</p>
               <p className="text-xs text-ink-muted leading-snug mt-0.5">{s.desc}</p>
@@ -515,10 +515,10 @@ export const ResourceFabric: React.FC = () => {
             <div key={r.id} className="relative">
               {/* W810 (FU-900) - a spawner establishes an entity, and a composition cannot hold one */}
               <button type="button" onClick={() => { if (r.type !== 'spawner') toggle(r.id); }} disabled={r.type === 'spawner'}
-                className={`w-full h-full text-left p-5 rounded-2xl border transition-all ${sel ? 'bg-highlight/10 border-highlight/50' : 'bg-surface border-subtle hover:border-subtle'}`}>
+                className={`w-full h-full text-left p-5 rounded-2xl border transition-all ${sel ? 'bg-accent-2/10 border-accent-2/50' : 'bg-surface border-subtle hover:border-subtle'}`}>
                 <div className="flex items-start justify-between mb-2">
-                  <div className="w-9 h-9 rounded-xl bg-highlight/10 flex items-center justify-center"><Icon size={15} className="text-highlight" /></div>
-                  <div className={`w-5 h-5 rounded-md border flex items-center justify-center ${sel ? 'bg-highlight border-highlight' : 'border-subtle'}`}>
+                  <div className="w-9 h-9 rounded-xl bg-accent-2/10 flex items-center justify-center"><Icon size={15} className="text-accent-2" /></div>
+                  <div className={`w-5 h-5 rounded-md border flex items-center justify-center ${sel ? 'bg-highlight border-accent-2' : 'border-subtle'}`}>
                     {sel && <Check size={12} className="text-accent-ink" />}
                   </div>
                 </div>
@@ -572,7 +572,7 @@ export const ResourceFabric: React.FC = () => {
 
       {/* Inline run panel — run a surfaced resource on Workstation's OWN in-house engines */}
       {runningId && RUN_CONFIGS[runningId] && (
-        <Card className="p-6 border-aura/30 bg-accent/5">
+        <Card className="p-6 border-accent/30 bg-accent/5">
           <div className="flex items-center justify-between mb-5">
             <h3 className="font-black text-accent uppercase tracking-widest text-sm flex items-center gap-2">
               <Play size={14} /> Run · {resources.find(r => r.id === runningId)?.name ?? runningId}
@@ -584,17 +584,17 @@ export const ResourceFabric: React.FC = () => {
       )}
 
       {/* Compose tray */}
-      <Card className="p-6 border-highlight/30 bg-highlight/5 sticky bottom-4">
+      <Card className="p-6 border-accent-2/30 bg-accent-2/5 sticky bottom-4">
         <div className="flex items-center gap-3 mb-4">
-          <Layers size={16} className="text-highlight" />
-          <h3 className="font-black text-highlight uppercase tracking-widest text-sm">Compose Combination</h3>
+          <Layers size={16} className="text-accent-2" />
+          <h3 className="font-black text-accent-2 uppercase tracking-widest text-sm">Compose Combination</h3>
           <span className="text-xs font-mono text-ink-muted ml-auto">{selected.length} selected</span>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <input value={name} onChange={e => setName(e.target.value)} placeholder="Composition name…"
-            className="flex-1 min-w-[200px] bg-surface border border-subtle rounded-xl p-3 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-highlight/50" />
+            className="flex-1 min-w-[200px] bg-surface border border-subtle rounded-xl p-3 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent-2/50" />
           <select value={usageArea} onChange={e => { setUsageArea(e.target.value); setSim(null); }}
-            className="bg-surface border border-subtle rounded-xl p-3 text-sm text-ink focus:outline-none focus:border-highlight/50">
+            className="bg-surface border border-subtle rounded-xl p-3 text-sm text-ink focus:outline-none focus:border-accent-2/50">
             {usageAreas.map(a => <option key={a} value={a}>{a.replace(/_/g, ' ')}</option>)}
           </select>
           {/* W917 (FU-609) - an optional expiry: past it a run is refused, and the beat records when it expired */}
@@ -602,9 +602,9 @@ export const ResourceFabric: React.FC = () => {
             Expires (optional)
             <input type="datetime-local" data-testid="compose-expires-at" value={expiresAt}
               onChange={e => setExpiresAt(e.target.value)}
-              className="bg-surface border border-subtle rounded-xl p-2 text-xs text-ink focus:outline-none focus:border-highlight/50" />
+              className="bg-surface border border-subtle rounded-xl p-2 text-xs text-ink focus:outline-none focus:border-accent-2/50" />
           </label>
-          <Button onClick={simulate} disabled={simulating || selected.length === 0} className="flex items-center gap-2 bg-surface-raised text-highlight">
+          <Button onClick={simulate} disabled={simulating || selected.length === 0} className="flex items-center gap-2 bg-surface-raised text-accent-2">
             {simulating ? <Loader2 size={16} className="animate-spin" /> : <FlaskConical size={16} />}
             Model before commit
           </Button>
@@ -636,7 +636,7 @@ export const ResourceFabric: React.FC = () => {
                           <input key={key} value={(paramConfig[id] || {})[key] ?? ''}
                             onChange={e => setParam(id, key, e.target.value)}
                             placeholder={`${key} (${type})`}
-                            className="text-xs bg-surface border border-subtle rounded-lg px-2 py-1 text-ink placeholder:text-ink-muted min-w-[150px] focus:outline-none focus:border-highlight/50" />
+                            className="text-xs bg-surface border border-subtle rounded-lg px-2 py-1 text-ink placeholder:text-ink-muted min-w-[150px] focus:outline-none focus:border-accent-2/50" />
                         ))}
                       </div>
                     )}
@@ -652,12 +652,12 @@ export const ResourceFabric: React.FC = () => {
         {sim && sim.model && (
           <div className="mt-4 p-4 rounded-2xl bg-overlay border border-subtle space-y-3">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold text-highlight" title="A static reading of the selection. No resource was run or dry-run.">Modelled before commit — nothing was run</span>
-              <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${sim.commit_ready === null ? 'bg-surface-raised text-ink-muted' : sim.commit_ready ? 'bg-emerald-500/15 text-ok' : 'bg-vital/15 text-danger'}`} title={sim.commit_ready === null ? 'the gate could not assess this simulation — commit at your judgement' : undefined}>
+              <span className="text-xs font-semibold text-accent-2" title="A static reading of the selection. No resource was run or dry-run.">Modelled before commit — nothing was run</span>
+              <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${sim.commit_ready === null ? 'bg-surface-raised text-ink-muted' : sim.commit_ready ? 'bg-ok/15 text-ok' : 'bg-danger/15 text-danger'}`} title={sim.commit_ready === null ? 'the gate could not assess this simulation — commit at your judgement' : undefined}>
                 {sim.commit_ready === null ? 'gate could not assess — commit at your judgement' : sim.commit_ready ? 'commit-ready' : 'not commit-ready'}
               </span>
               {(sim.needs_with_this_configuration?.unmet ?? []).length > 0 && (
-                <span data-testid="fabric-sim-needs-unmet" className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-vital/15 text-danger" title={sim.needs_with_this_configuration!.basis}>
+                <span data-testid="fabric-sim-needs-unmet" className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-danger/15 text-danger" title={sim.needs_with_this_configuration!.basis}>
                   needs unmet with this configuration: {sim.needs_with_this_configuration!.unmet.map(u => `${u.resource} (${u.basis})`).join(' · ')}
                 </span>
               )}
@@ -734,12 +734,12 @@ export const ResourceFabric: React.FC = () => {
       {compositions.length > 0 && (
         <div className="space-y-3">
           <div className="flex items-center gap-3">
-            <Recycle size={16} className="text-highlight" />
+            <Recycle size={16} className="text-accent-2" />
             <h3 className="text-xs font-semibold text-ink-muted">Reusable Compositions</h3>
             {/* W274/W284 — 'rerunnable, reusable' includes the EVIDENCE of past runs */}
             <button type="button"
               onClick={() => { const o = !histOpen; setHistOpen(o); if (o) loadRunsHistory(); }}
-              className="text-xs font-black uppercase text-ink-muted border border-subtle px-2 py-0.5 rounded-lg hover:text-highlight hover:border-highlight/40 transition-colors">
+              className="text-xs font-black uppercase text-ink-muted border border-subtle px-2 py-0.5 rounded-lg hover:text-accent-2 hover:border-accent-2/40 transition-colors">
               {histOpen ? 'Hide run history' : 'Run history'}
             </button>
           </div>
@@ -748,7 +748,7 @@ export const ResourceFabric: React.FC = () => {
               <p className="text-xs font-semibold text-ink-muted">Persisted composition runs (newest first)</p>
               {histBasis?.incomplete && (
                 <p data-testid="fabric-runs-incomplete" title={histBasis.basis}
-                   className="text-xs font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-warn">
+                   className="text-xs font-bold px-1.5 py-0.5 rounded bg-warn/20 text-warn">
                   the run history could not be read whole — runs are missing from this list
                 </p>
               )}
@@ -764,8 +764,8 @@ export const ResourceFabric: React.FC = () => {
                   <span className="text-xs font-mono text-ink-muted">{h.run_id}</span>
                   <span className="text-xs font-black text-ink">{h.name}</span>
                   {h.specification?.specification_id && <span data-testid="fabric-history-from-spec" className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-accent/15 text-accent" title={h.specification.specification_digest}>from kept proposal {h.specification.specification_id}</span>}
-                  {h.refused && <span data-testid="fabric-history-refused" className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-vital/15 text-danger" title={h.refused_reason}>refused before anything ran</span>}
-                  {(h.needs_unmet_at_run ?? []).length > 0 && <span data-testid="fabric-history-needs-unmet" className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-vital/15 text-danger">run without what it needs: {h.needs_unmet_at_run!.join(' · ')}</span>}
+                  {h.refused && <span data-testid="fabric-history-refused" className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-danger/15 text-danger" title={h.refused_reason}>refused before anything ran</span>}
+                  {(h.needs_unmet_at_run ?? []).length > 0 && <span data-testid="fabric-history-needs-unmet" className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-danger/15 text-danger">run without what it needs: {h.needs_unmet_at_run!.join(' · ')}</span>}
                   {(() => { const c = qmsChip({ qms_gate_passed: h.qms_gate_passed }); return c && (
                     <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${c.cls}`} title={c.title}>{c.label}</span>
                   ); })()}
@@ -792,7 +792,7 @@ export const ResourceFabric: React.FC = () => {
                     </span>
                   ))}
                   {h.plan_binding?.result && (
-                    <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${h.plan_binding.advanced ? 'bg-emerald-500/15 text-ok' : 'bg-surface-raised text-ink-muted'}`}>plan: {h.plan_binding.result}</span>
+                    <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${h.plan_binding.advanced ? 'bg-ok/15 text-ok' : 'bg-surface-raised text-ink-muted'}`}>plan: {h.plan_binding.result}</span>
                   )}
                   <span className="text-xs text-ink-muted ml-auto">{h.created_at}</span>
                 </div>
@@ -811,9 +811,9 @@ export const ResourceFabric: React.FC = () => {
                     <div data-testid={`comp-lifecycle-${c.id}`} title={c.lifecycle.basis}
                       className="flex flex-wrap items-center gap-2 mt-1.5 text-xs font-black uppercase">
                       <span data-testid="comp-state" className={`px-2 py-0.5 rounded border ${
-                        c.lifecycle.state === 'expired' ? 'text-danger border-vital/40'
-                          : c.lifecycle.state === 'not known' ? 'text-warn border-amber-400/40'
-                            : 'text-highlight border-highlight/40'}`}>{c.lifecycle.state}</span>
+                        c.lifecycle.state === 'expired' ? 'text-danger border-danger/40'
+                          : c.lifecycle.state === 'not known' ? 'text-warn border-warn/40'
+                            : 'text-accent-2 border-accent-2/40'}`}>{c.lifecycle.state}</span>
                       {c.lifecycle.expires_at && (
                         <span data-testid="comp-expiry" className="text-ink-muted">
                           {c.lifecycle.expired ? 'expired at' : 'expires at'} {c.lifecycle.expires_at}
@@ -844,12 +844,12 @@ export const ResourceFabric: React.FC = () => {
                     title={c.lifecycle?.runnable === false
                       ? 'A run would be refused: renew the expiry below, or retire the design.' : undefined}
                     onClick={() => { setRunCompId(runCompId === c.id ? null : c.id); setRunResult(null); setRunParams({}); }}
-                    className="flex items-center gap-1.5 text-xs font-black uppercase text-highlight border border-highlight/40 px-2.5 py-1 rounded-lg hover:bg-highlight/10 transition-colors">
+                    className="flex items-center gap-1.5 text-xs font-black uppercase text-accent-2 border border-accent-2/40 px-2.5 py-1 rounded-lg hover:bg-accent-2/10 transition-colors">
                     <Play size={11} /> Run
                   </button>
                   {/* W273/W284 — retire a design (the lifecycle is complete: compose · reconfigure · run · retire) */}
                   <button type="button" onClick={() => setAskingRetire({ id: c.id, name: c.name || c.id })} title="Retire this design"
-                    className="text-xs font-black uppercase text-ink-muted border border-subtle px-2 py-1 rounded-lg hover:text-danger hover:border-vital/40 transition-colors">
+                    className="text-xs font-black uppercase text-ink-muted border border-subtle px-2 py-1 rounded-lg hover:text-danger hover:border-danger/40 transition-colors">
                     ✕
                   </button>
                 </div>
@@ -869,9 +869,9 @@ export const ResourceFabric: React.FC = () => {
                 <div data-testid={`comp-renew-${c.id}`} className="flex flex-wrap items-center gap-2 mt-3">
                   <input type="datetime-local" aria-label={`New expiry for ${c.name}`} value={renewAt[c.id] ?? ''}
                     onChange={e => setRenewAt(p => ({ ...p, [c.id]: e.target.value }))}
-                    className="bg-surface border border-subtle rounded-lg px-2 py-1 text-xs text-ink focus:outline-none focus:border-highlight/50" />
+                    className="bg-surface border border-subtle rounded-lg px-2 py-1 text-xs text-ink focus:outline-none focus:border-accent-2/50" />
                   <button type="button" onClick={() => changeExpiry(c.id, false)} disabled={!renewAt[c.id]}
-                    className="text-xs font-black uppercase text-highlight border border-highlight/40 px-2.5 py-1 rounded-lg disabled:opacity-40">
+                    className="text-xs font-black uppercase text-accent-2 border border-accent-2/40 px-2.5 py-1 rounded-lg disabled:opacity-40">
                     Renew
                   </button>
                   <button type="button" onClick={() => changeExpiry(c.id, true)}
@@ -884,11 +884,11 @@ export const ResourceFabric: React.FC = () => {
               {/* §7↔§6↔§5 — run this configuration end-to-end on Workstation's OWN native swarm */}
               {runCompId === c.id && (
                 <div className="mt-4 p-4 rounded-2xl bg-overlay border border-subtle space-y-3">
-                  <p className="text-xs font-semibold text-highlight">Run on the native swarm (§6)</p>
+                  <p className="text-xs font-semibold text-accent-2">Run on the native swarm (§6)</p>
                   <div className="flex flex-wrap items-center gap-2">
                     <input value={runObjective} onChange={e => setRunObjective(e.target.value)}
                       placeholder="Objective for this run (blank = default)…"
-                      className="flex-1 min-w-[200px] text-xs bg-surface border border-subtle rounded-lg px-3 py-2 text-ink placeholder:text-ink-muted focus:outline-none focus:border-highlight/50" />
+                      className="flex-1 min-w-[200px] text-xs bg-surface border border-subtle rounded-lg px-3 py-2 text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent-2/50" />
                     <Button onClick={() => runComposition(c.id)} disabled={runningComp} className="flex items-center gap-1.5 bg-highlight text-accent-ink text-xs">
                       {runningComp ? <Loader2 size={13} className="animate-spin" /> : <Play size={13} />} Run pipeline
                     </Button>
@@ -905,12 +905,12 @@ export const ResourceFabric: React.FC = () => {
                             <input key={p} value={runParams[rid]?.[p] ?? ''}
                               onChange={e => setRunParams(rp => ({ ...rp, [rid]: { ...(rp[rid] ?? {}), [p]: e.target.value } }))}
                               placeholder={p}
-                              className="w-28 text-xs bg-surface border border-subtle rounded px-2 py-1 text-ink placeholder:text-ink-muted focus:outline-none focus:border-highlight/50" />
+                              className="w-28 text-xs bg-surface border border-subtle rounded px-2 py-1 text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent-2/50" />
                           ))}
                         </div>
                       ))}
                       <button type="button" onClick={() => saveParamsToDesign(c.id)} disabled={savingParams}
-                        className="text-xs font-black uppercase text-accent border border-aura/40 px-2 py-0.5 rounded hover:bg-accent/10 transition-colors">
+                        className="text-xs font-black uppercase text-accent border border-accent/40 px-2 py-0.5 rounded hover:bg-accent/10 transition-colors">
                         {savingParams ? 'Saving…' : 'Save params to the design (re-simulates · version bumps)'}
                       </button>
                     </div>
@@ -919,7 +919,7 @@ export const ResourceFabric: React.FC = () => {
                     <div className="space-y-2">
                       {/* W273/W284 — run-time honesty surfaced: a failed pre-run simulation warns, never silently */}
                       {runResult.quality_warning && (
-                        <p className="text-xs text-warn border border-amber-500/30 bg-amber-500/5 rounded-lg px-2.5 py-1.5">{runResult.quality_warning}</p>
+                        <p className="text-xs text-warn border border-warn/30 bg-warn/5 rounded-lg px-2.5 py-1.5">{runResult.quality_warning}</p>
                       )}
                       <div className="flex flex-wrap items-center gap-1.5">
                         {(() => { const b = provenanceMapBadge(provenanceMapFromTrace(runResult.trace), runResult.any_external); return <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>; })()}
@@ -927,12 +927,12 @@ export const ResourceFabric: React.FC = () => {
                           <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-accent/15 text-accent">per-run params: {runResult.run_params_applied!.join(' · ')}</span>
                         )}
                         {(runResult.needs_at_run?.unmet ?? []).length > 0 && (
-                          <span data-testid="fabric-run-needs-unmet" className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-vital/15 text-danger" title={runResult.needs_at_run!.basis}>
+                          <span data-testid="fabric-run-needs-unmet" className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-danger/15 text-danger" title={runResult.needs_at_run!.basis}>
                             run without what it needs: {runResult.needs_at_run!.unmet.map(u => `${u.resource} (${u.basis})`).join(' · ')}
                           </span>
                         )}
                         {runResult.plan_binding && (
-                          <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${runResult.plan_binding.advanced ? 'bg-emerald-500/15 text-ok' : 'bg-surface-raised text-ink-muted'}`}>
+                          <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${runResult.plan_binding.advanced ? 'bg-ok/15 text-ok' : 'bg-surface-raised text-ink-muted'}`}>
                             plan: {runResult.plan_binding.result}
                           </span>
                         )}
@@ -948,8 +948,8 @@ export const ResourceFabric: React.FC = () => {
                       </div>
                       {/* §7→§5→§6→§8 — the real Chief→Build-to-Order cascade also ran (org resource present) */}
                       {runResult.org_cascade && (
-                        <div className="border border-highlight/30 bg-highlight/5 rounded-lg p-2.5 space-y-1">
-                          <p className="text-xs font-semibold text-highlight">§5 Living Organisation · real Chief→Build-to-Order cascade ran</p>
+                        <div className="border border-accent-2/30 bg-accent-2/5 rounded-lg p-2.5 space-y-1">
+                          <p className="text-xs font-semibold text-accent-2">§5 Living Organisation · real Chief→Build-to-Order cascade ran</p>
                           {runResult.org_cascade.csuite_engaged && (() => {
                             /* W495 (FU-123, S4.8) - "(your design)" was asserted on every run. The
                                cascade has its own default roster, and a config that set nothing (or set
@@ -983,7 +983,7 @@ export const ResourceFabric: React.FC = () => {
                               <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-surface-raised text-ink-muted" title="the gate screened the cascade's intent and a fixed attestation — not the delivered output">gov (intent only): {runResult.org_cascade.governance}</span>
                             )}
                             {runResult.org_cascade.ueg_hash && (
-                              <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-sky-500/15 text-info" title={runResult.org_cascade.ueg_hash}>§6 provenance sealed</span>
+                              <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-info/15 text-info" title={runResult.org_cascade.ueg_hash}>§6 provenance sealed</span>
                             )}
                           </div>
                           {runResult.org_cascade.appraisals && (
@@ -992,7 +992,7 @@ export const ResourceFabric: React.FC = () => {
                         </div>
                       )}
                       {(runResult.real_resource_runs || []).length > 0 && (
-                        <div className="border border-aura/30 bg-accent/5 rounded-lg p-2.5 space-y-2">
+                        <div className="border border-accent/30 bg-accent/5 rounded-lg p-2.5 space-y-2">
                           {/* W491 (refutation) — this said "N of M ran an engine, THE REST READ existing
                               state", so a resource whose handler raised was counted as having read
                               something, and a facility whose every call failed was counted as having run
@@ -1022,12 +1022,12 @@ export const ResourceFabric: React.FC = () => {
                             </p>
                           )}
                           {(runResult.real_resource_runs || []).map((rr, i) => (
-                            <div key={i} className="border-t border-aura/10 first:border-t-0 pt-1.5 first:pt-0">
+                            <div key={i} className="border-t border-accent/10 first:border-t-0 pt-1.5 first:pt-0">
                               <div className="flex flex-wrap items-center gap-1.5">
                                 <span className="text-xs font-black uppercase text-ink">{rr.resource}</span>
                                 {rr.alternative_for && (
                                   <span data-testid={`run-stand-in-${rr.resource}`}
-                                        className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-amber-500/15 text-warn">
+                                        className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-warn/15 text-warn">
                                     stand-in for {rr.alternative_for} — not composed by you
                                   </span>
                                 )}
@@ -1040,11 +1040,11 @@ export const ResourceFabric: React.FC = () => {
                                 )}
                                 {rr.endpoint && <span className="text-xs font-mono text-ink-muted">{rr.endpoint}</span>}
                                 {rr.error
-                                  ? <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-vital/15 text-danger">error</span>
+                                  ? <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-danger/15 text-danger">error</span>
                                   : (rr.calls && rr.failed_calls === rr.calls)
-                                  ? <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-vital/15 text-danger">did not run</span>
+                                  ? <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-danger/15 text-danger">did not run</span>
                                   : rr.failed_calls
-                                  ? <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-amber-500/15 text-warn">{rr.failed_calls} of {rr.calls} calls did not run</span>
+                                  ? <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-warn/15 text-warn">{rr.failed_calls} of {rr.calls} calls did not run</span>
                                   /* W491 — the chip reports the OUTCOME: a status read never earns the
                                      green "ran" chip, and neither does an attempt that raised. */
                                   : rr.outcome === 'read' || rr.outcome === 'assessed'
@@ -1055,14 +1055,14 @@ export const ResourceFabric: React.FC = () => {
                                           title={rr.outcome_phrase} data-testid={`run-kind-${rr.resource}`}>blueprint</span>
                                   : rr.outcome === 'narrated'
                                   /* W656 (ledger v15 R4.0) - 'narrated' matched no branch and fell to the emerald "ran" */
-                                  ? <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-amber-500/15 text-warn"
+                                  ? <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-warn/15 text-warn"
                                           title={rr.outcome_phrase} data-testid={`run-kind-${rr.resource}`}>narrative · no engine ran</span>
                                   : rr.outcome === 'refused' || rr.outcome === 'withheld'
                                   /* a form that refused, or whose answer was withheld, matched no branch and would have fallen to "ran" */
-                                  ? <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-amber-500/15 text-warn"
+                                  ? <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-warn/15 text-warn"
                                           title={rr.outcome_phrase} data-testid={`run-kind-${rr.resource}`}>{rr.outcome === 'refused' ? 'refused · nothing produced' : 'withheld · nothing offered'}</span>
                                   : rr.outcome === 'raised' || rr.outcome === 'no_calls_ran'
-                                  ? <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-vital/15 text-danger"
+                                  ? <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-danger/15 text-danger"
                                           title={rr.outcome_phrase} data-testid={`run-kind-${rr.resource}`}>did not run</span>
                                   : rr.outcome === 'not_composed'
                                   /* W1730 (FU-1829) - a form's answer no call served: its own chip, before the emerald "ran" */
@@ -1073,12 +1073,12 @@ export const ResourceFabric: React.FC = () => {
                                           title="what this resource did was not recorded on this run">not recorded</span>
                                   : rr.encoded === false
                                   /* W672 (ledger v16 R4.3) - an engine that ran and encoded nothing is not the green chip */
-                                  ? <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-amber-500/15 text-warn"
+                                  ? <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-warn/15 text-warn"
                                           title={rr.encoding_note || rr.fitness_provenance || rr.outcome_phrase} data-testid={`run-kind-${rr.resource}`}>ran · returned defaults (not encoded)</span>
-                                  : <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-emerald-500/15 text-ok"
+                                  : <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-ok/15 text-ok"
                                           title={rr.outcome_phrase} data-testid={`run-kind-${rr.resource}`}>ran</span>}
                                 {typeof rr.viable === 'boolean' ? (
-                                  <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${rr.viable ? 'bg-emerald-500/15 text-ok' : 'bg-amber-500/15 text-warn'}`}
+                                  <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${rr.viable ? 'bg-ok/15 text-ok' : 'bg-warn/15 text-warn'}`}
                                         title={rr.viable_basis} data-testid={`petri-viable-${rr.resource}`}>{rr.viable ? 'viable' : 'not viable'}{rr.passages ? ` · ${rr.passages}p` : ''}</span>
                                 ) : rr.viable === null ? (
                                   /* W494 (FU-109) — the verdict used to be "the words 'not viable' are absent",
@@ -1158,7 +1158,7 @@ export const ResourceFabric: React.FC = () => {
 
 const FilterChip: React.FC<{ active: boolean; onClick: () => void; label: string }> = ({ active, onClick, label }) => (
   <button type="button" onClick={onClick}
-    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${active ? 'bg-highlight/20 text-highlight border border-highlight/40' : 'bg-surface text-ink-muted border border-subtle hover:text-ink'}`}>
+    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${active ? 'bg-accent-2/20 text-accent-2 border border-accent-2/40' : 'bg-surface text-ink-muted border border-subtle hover:text-ink'}`}>
     {label}
   </button>
 );

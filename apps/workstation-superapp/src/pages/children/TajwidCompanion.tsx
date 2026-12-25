@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { HoldMark } from '../../components/HoldMark';   // G81 - this section names its hold
 import { useSearchParams } from 'react-router-dom';
 import { HearYourself } from '../../components/HearYourself';
 import { apiJson, errorMessage } from '../../lib/api';
@@ -58,7 +59,8 @@ export const TajwidCompanion: React.FC = () => {
         const w = c.screen.wording;
         const rule = c.rules[chosen] ?? c.rules[0];
         return (<>
-          <p className="text-sm text-ink">{w[0]}</p>
+          <p className="text-sm text-ink">
+            <HoldMark id="H02" />{w[0]}</p>
           {c.rules.length === 0 && <p data-testid="companion-no-rule" className="text-xs text-ink-muted">{c.not_shown_basis}</p>}
           <ul className="space-y-2">
             {c.rules.map((r, i) => (

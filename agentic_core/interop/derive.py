@@ -18,9 +18,10 @@ entry carries `derived_from`, which names the rule that made the stored file and
                            each value the rule changed (removed). The published file is never stored; the check
                            re-derives the stored file from it wherever the Owner hands it in (`protocol_register.py
                            check --upstream FILE`), and every check refuses a model-name shape in the stored file.
-  proto_to_json_schema/1   (A2A 1.0.1). The stored a2a.json is generated from the VENDORED a2a.proto by the named,
-                           pinned generator agentic_core/interop/proto_schema.py (its sha256 pinned in the entry); the
-                           check regenerates it from the vendored proto every time and compares.
+  proto_to_json_schema/1   (A2A 1.0.1). The stored a2a_from_proto.json is generated from the VENDORED a2a.proto by the
+                           named, pinned generator agentic_core/interop/proto_schema.py (its sha256 pinned in the
+                           entry); the check regenerates it from the vendored proto every time and compares. (G93's
+                           landing: a2a.json is the published bundle the Owner vendored, not generated; FU-2867.)
 
 This module reads bytes and returns bytes: it writes nothing and connects nowhere."""
 from __future__ import annotations

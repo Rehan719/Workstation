@@ -76,12 +76,12 @@ export const CognitionIntegration: React.FC = () => {
     <div className="space-y-10 pb-24">
       <ReadFailures failures={readFailures} />
       <header>
-        <p className="text-xs font-black uppercase tracking-[0.3em] text-highlight mb-2">IDBO · Integration</p>
+        <p className="text-xs font-black uppercase tracking-[0.3em] text-accent-2 mb-2">IDBO · Integration</p>
         <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-ink uppercase italic">Cognition &amp; Alignment</h1>
         <p className="text-ink-muted font-bold mt-2 max-w-2xl leading-relaxed">
           The knowledge system wired into every living tier — Chief · Board · AI CEO · C-Suite · CoE · BTO · swarm ·
           arms-length Change Control · heartbeat · evolution. It measures vision realisation and
-          <span className="text-highlight"> names the tier that owns each gap</span>.
+          <span className="text-accent-2"> names the tier that owns each gap</span>.
           {/* W493 (FU-176, sweep S7.5, C4) - this said the organism "self-aligns ... governed and
               continuous". The button posts execute:false, so nothing is sent to any tier, and the
               heartbeat's auto_align lever is off, so nothing does it on a beat either. */}
@@ -99,11 +99,11 @@ export const CognitionIntegration: React.FC = () => {
       </header>
 
       {/* §7 — Cognitive Cascade runner: reconfigure WHICH engines run, then run on the native fabric */}
-      <Card className="p-6 border-aura/30 bg-accent/5">
+      <Card className="p-6 border-accent/30 bg-accent/5">
         <h3 className="text-xs font-semibold text-accent mb-3 flex items-center gap-2"><Brain size={14} /> Cognitive Cascade · reconfigurable engines (§7)</h3>
         <textarea value={problem} onChange={e => setProblem(e.target.value)} rows={3}
           placeholder="Describe a problem to analyse through the cognitive engines…"
-          className="w-full bg-surface border border-subtle rounded-2xl p-4 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-aura/50 resize-none" />
+          className="w-full bg-surface border border-subtle rounded-2xl p-4 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent/50 resize-none" />
         {engineCat.length > 0 && (
           <div className="mt-3">
             <p className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted mb-2">Engines <span className="normal-case font-bold text-ink-muted">(none selected = all run)</span></p>
@@ -111,7 +111,7 @@ export const CognitionIntegration: React.FC = () => {
               {engineCat.map(e => (
                 <button key={e.id} type="button" onClick={() => toggleEngine(e.id)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                    selEngines.has(e.id) ? 'bg-accent/20 text-accent border border-aura/40' : 'bg-surface text-ink-muted border border-subtle hover:text-ink'}`}
+                    selEngines.has(e.id) ? 'bg-accent/20 text-accent border border-accent/40' : 'bg-surface text-ink-muted border border-subtle hover:text-ink'}`}
                   title={e.name}>
                   {e.id}
                 </button>
@@ -174,8 +174,8 @@ export const CognitionIntegration: React.FC = () => {
               </div>
             )}
             {solveRes.synthesis && (
-              <div className="p-3 rounded-xl bg-overlay border border-highlight/20">
-                <p className="text-xs font-semibold text-highlight mb-1 flex items-center gap-2">
+              <div className="p-3 rounded-xl bg-overlay border border-accent-2/20">
+                <p className="text-xs font-semibold text-accent-2 mb-1 flex items-center gap-2">
                   <StageMark data={solveRes.provenance?.synthesis as StageData} size={10} />
                   Synthesis <StageBadge data={solveRes.provenance?.synthesis as StageData} />
                 </p>
@@ -209,7 +209,7 @@ export const CognitionIntegration: React.FC = () => {
                 t: knowledge.code_live_state?.measure || undefined },
             ].map((l: { k: string; d: string; t?: string }) => (
               <div key={l.k} className="p-4 rounded-2xl bg-surface border border-subtle" title={l.t}>
-                <Brain size={14} className="text-highlight mb-2" />
+                <Brain size={14} className="text-accent-2 mb-2" />
                 <p className="text-xs font-black text-ink">{l.k}</p>
                 <p className="text-xs text-ink-muted mt-0.5" data-testid={`knowledge-layer-${l.k}`}>{l.d}</p>
                 {/* W574 (M1 R6.0) — the producer's own statement of WHAT was measured, carried to
@@ -260,9 +260,9 @@ export const CognitionIntegration: React.FC = () => {
       )}
 
       {/* Alignment */}
-      <Card className="p-6 border-highlight/30 bg-highlight/5">
+      <Card className="p-6 border-accent-2/30 bg-accent-2/5">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="font-black text-highlight uppercase tracking-widest text-sm flex items-center gap-2"><GitBranch size={16} /> Autonomous Alignment</h3>
+          <h3 className="font-black text-accent-2 uppercase tracking-widest text-sm flex items-center gap-2"><GitBranch size={16} /> Autonomous Alignment</h3>
           <Button onClick={runAlign} disabled={busy} className="flex items-center gap-2 bg-highlight text-accent-ink text-xs">
             {busy ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />} Route Gaps
           </Button>
@@ -293,7 +293,7 @@ export const CognitionIntegration: React.FC = () => {
                       <p className="text-sm text-ink-secondary font-bold truncate">{g.gap}</p>
                       <p className="text-xs text-ink-muted">{g.action}</p>
                     </div>
-                    <span className="text-xs font-black text-highlight uppercase shrink-0 ml-3">→ {g.routed_to}</span>
+                    <span className="text-xs font-black text-accent-2 uppercase shrink-0 ml-3">→ {g.routed_to}</span>
                   </div>
                 ))}
               </div>

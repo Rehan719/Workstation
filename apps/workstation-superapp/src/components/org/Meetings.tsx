@@ -25,7 +25,7 @@ export interface MeetingRow {
   counts?: { going: number; not_going: number; joined: number };
 }
 
-const head = 'text-xs font-semibold text-highlight';
+const head = 'text-xs font-semibold text-accent-2';
 const small = 'text-xs text-ink-muted leading-relaxed';
 const field = 'bg-surface border border-subtle rounded-lg px-2 py-1 text-xs text-ink';
 const act = 'text-xs font-bold text-accent underline disabled:text-ink-muted disabled:no-underline';
@@ -192,7 +192,7 @@ export const Meetings: React.FC<{ vsbId: string }> = ({ vsbId }) => {
             )}
             {m.drafts.map(d => (
               <div key={d.draft_id} className="border border-subtle rounded-lg p-2">
-                <p className="text-xs font-bold text-highlight">{d.label}</p>
+                <p className="text-xs font-bold text-accent-2">{d.label}</p>
                 <p className="text-xs text-ink-secondary whitespace-pre-wrap">{d.text}</p>
                 {(m.you_organise || m.you_take_notes) && (
                   <div className="flex gap-2 items-end mt-1">

@@ -100,7 +100,7 @@ export const OperationalExcellence: React.FC = () => {
   return (
     <div className="space-y-8 pb-24">
       <header>
-        <p className="text-xs font-black uppercase tracking-[0.3em] text-highlight mb-2">IDBO · Operational Excellence</p>
+        <p className="text-xs font-black uppercase tracking-[0.3em] text-accent-2 mb-2">IDBO · Operational Excellence</p>
         <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-ink uppercase italic">Learning Loop</h1>
         {/* W1762 (P3.30) - what this page shows is the server's sentence: the outcomes recorded, how an attempt that
             did not finish ended, and that a run which started and did not finish is listed below as such */}
@@ -240,14 +240,14 @@ export const OperationalExcellence: React.FC = () => {
                         : 'Below the 0.25 demotion floor — effectively dead, so it ranks behind the deterministic native floor. It earns one fresh attempt after 10 minutes untried (probation).'}>{pct(m.success_rate)}</span>
                       {m.success_rate_is_incomplete && (
                         <span data-testid="model-rate-incomplete" title={m.success_rate_basis}
-                              className="ml-1 text-xs font-black uppercase px-1 py-0.5 rounded bg-amber-500/20 text-warn">
+                              className="ml-1 text-xs font-black uppercase px-1 py-0.5 rounded bg-warn/20 text-warn">
                           may read worse than the truth
                         </span>
                       )}</td>
                     <td className="p-3 text-ink-muted">{m.avg_ms}</td>
                     <td className="p-3">{m.deprioritised
-                      ? <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-amber-500/20 text-warn">deprioritised</span>
-                      : <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-emerald-500/10 text-ok">preferred</span>}</td>
+                      ? <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-warn/20 text-warn">deprioritised</span>
+                      : <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-ok/10 text-ok">preferred</span>}</td>
                   </tr>
                 ))}
               </tbody>
@@ -276,13 +276,13 @@ export const OperationalExcellence: React.FC = () => {
           </h3>
           {failures.state === 'nothing_recorded_at_all' ? (
             <p data-testid="ops-failures-nothing-recorded"
-               className="text-xs font-bold text-warn leading-relaxed p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
+               className="text-xs font-bold text-warn leading-relaxed p-3 rounded-lg bg-warn/10 border border-warn/20">
               Nothing has been recorded at all — the outcome ledger is empty, so this is NOT a statement
               that nothing has failed. {failures.basis}
             </p>
           ) : failures.state === 'none_recorded' ? (
             <p data-testid="ops-failures-none"
-               className="text-xs font-bold text-ok leading-relaxed p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
+               className="text-xs font-bold text-ok leading-relaxed p-3 rounded-lg bg-ok/10 border border-ok/20">
               No failure recorded across {failures.ledger_rows} outcome row(s) — recording is working and
               nothing reached the handler
               {failures.recording_since ? `, with the record starting ${failures.recording_since}` : ''}.
@@ -331,7 +331,7 @@ export const OperationalExcellence: React.FC = () => {
               <span className="font-bold text-ink">{o.resource}</span>
               <span className="text-ink-muted uppercase">{o.kind}</span>
               {o.reported_by === 'caller' && (
-                <span data-testid="outcome-caller-reported" className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-amber-500/15 text-warn"
+                <span data-testid="outcome-caller-reported" className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-warn/15 text-warn"
                       title="written through POST /operations/record: what served this run is the caller's claim, not something the platform observed">caller-reported</span>
               )}
               {(() => { const b = provenanceBadge(o.served_by, o.is_external); return <span className={`ml-auto text-xs font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>; })()}

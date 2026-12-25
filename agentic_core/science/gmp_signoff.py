@@ -189,7 +189,8 @@ def sign(record_id: str, signatory_id: str, approve: bool, note: str = "",
         with store_lock(_p("roster")):
             entry = _load("roster").get(signatory_id)
             bound = entry.get("account") if isinstance(entry, dict) else None
-            if not bound:
+            from agentic_core.auth import owner_ids as _oi
+            if not bound or entry.get(_oi.RETURNED_NO_AUTHORITY):     # review 1 of G82: a returned place signs nothing
                 return {"ok": False, "record": None, "reason": NOT_BOUND,
                         "detail": f"the signatory id {signatory_id} is on the roster, but {UNBOUND_SAID}"}
             if bound != caller or (entry.get("account_id") is not None

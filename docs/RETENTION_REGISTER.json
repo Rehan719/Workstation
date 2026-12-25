@@ -551,7 +551,8 @@
    "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
    "erasure": {
     "method": "agentic_core.retention.erase, through children_practice's eraser: the adult's children's record whole (their numbered children's practice, their written feedback, their children's circle; M36 review 1)",
-    "key": "the account's name (the file is named by its digest)"
+    "key": "the account's name (the file is named by its digest)",
+    "persons_own": "the learner's own DELETE /api/v1/qep/learner/{uid} removes it, and appends a \"self_deleted\" line to the one erasure journal that a restore replays before serving (G81, FU-2926: erase_person.SELF_DELETE_HOOKS \"qep_learner\"): what a snapshot brings back of it from at or before the delete goes again, what the learner kept since stays"
    },
    "period": {
     "decided": false,
@@ -1533,7 +1534,8 @@
    ],
    "erasure": {
     "method": "agentic_core.retention.erase: the person's memorisation record, with any copy a corrupt read set aside (W1974)",
-    "key": "the account's name (the learner key derived from it: the file's name)"
+    "key": "the account's name (the learner key derived from it: the file's name)",
+    "persons_own": "the learner's own DELETE /api/v1/qep/learner/{uid} removes it, and appends a \"self_deleted\" line to the one erasure journal that a restore replays before serving (G81, FU-2926: erase_person.SELF_DELETE_HOOKS \"qep_learner\"): what a snapshot brings back of it from at or before the delete goes again, what the learner kept since stays"
    },
    "holds": "per learner key (the signed-in account's name, or a key derived from it): each verse's review schedule and every review session, with the day; verse references only, no verse text"
   },
@@ -1688,7 +1690,7 @@
     "sqlite pages"
    ],
    "erasure": {
-    "method": "agentic_core.retention.erase: the interaction log (deleted under secure_delete, then VACUUM)",
+    "method": "agentic_core.retention.erase: the interaction log (deleted under secure_delete, then VACUUM); a row returned to an account (G82, FU-2925: its account_id column, added at the first return and set by nothing else) is under the same name and goes with it",
     "key": "the account's name (owner_id)",
     "persons_own": "with sign-in on, the person's own: their questions on the Law page and on the Care, Education, Science, Employment and Religion pages are listed to them and deleted by them, one at a time or all (GET and DELETE /api/v1/law/kept and /api/v1/kept/{page}; agentic_core/api/kept.py, through agentic_core.ai.logger.delete_rows under secure_delete and VACUUM, and agentic_core.ai.memory.VectorMemory.forget), beside the administrator's erasure; a Law question is kept for no recall (W1745, W1758)"
    },
@@ -2494,7 +2496,8 @@
    "why_not_reached": "not reached by the drive: none of the drive's people is a named author or one of the Owner's review accounts, and no lesson track is open (W1905: a learner's requests for an explanation of a passage, one file per learner's key, kept only after the opt-in; erased by that key with the learner's record by DELETE /api/v1/qep/learner/{uid}, and in the learner's export)",
    "erasure": {
     "method": "agentic_core.retention.erase: a learner's requests for an explanation (W1905, held)",
-    "key": "the account's name (the learner key derived from it; owner_id)"
+    "key": "the account's name (the learner key derived from it; owner_id)",
+    "persons_own": "the learner's own DELETE /api/v1/qep/learner/{uid} removes it, and appends a \"self_deleted\" line to the one erasure journal that a restore replays before serving (G81, FU-2926: erase_person.SELF_DELETE_HOOKS \"qep_learner\"): what a snapshot brings back of it from at or before the delete goes again, what the learner kept since stays"
    },
    "period": {
     "decided": false,
@@ -2522,7 +2525,8 @@
    },
    "erasure": {
     "method": "agentic_core.retention.erase: the person's award record, with any copy a corrupt read set aside (W1974)",
-    "key": "the account's name (the learner key derived from it: the file's name)"
+    "key": "the account's name (the learner key derived from it: the file's name)",
+    "persons_own": "the learner's own DELETE /api/v1/qep/learner/{uid} removes it, and appends a \"self_deleted\" line to the one erasure journal that a restore replays before serving (G81, FU-2926: erase_person.SELF_DELETE_HOOKS \"qep_learner\"): what a snapshot brings back of it from at or before the delete goes again, what the learner kept since stays"
    },
    "holds": "per learner key: points, achievements and the days awards were given"
   },
@@ -2580,7 +2584,8 @@
    "why_not_reached": "not reached by the drive: none of the drive's people is one of the Owner's review accounts, and no track is open (W1906: a learner's completion facts, each a lesson version they said they finished, and their records of completion, one file per learner's key, kept only after the opt-in; erased by that key with the learner's record by DELETE /api/v1/qep/learner/{uid}, and in the learner's export)",
    "erasure": {
     "method": "agentic_core.retention.erase: a learner's lesson completions and records of completion (W1906, held)",
-    "key": "the account's name (the learner key derived from it; owner_id)"
+    "key": "the account's name (the learner key derived from it; owner_id)",
+    "persons_own": "the learner's own DELETE /api/v1/qep/learner/{uid} removes it, and appends a \"self_deleted\" line to the one erasure journal that a restore replays before serving (G81, FU-2926: erase_person.SELF_DELETE_HOOKS \"qep_learner\"): what a snapshot brings back of it from at or before the delete goes again, what the learner kept since stays"
    },
    "period": {
     "decided": false,
@@ -2602,7 +2607,8 @@
    "why_not_reached": "not reached by the drive: none of the drive's people is one of the Owner's review accounts, so hold H16 opens for none of them (W1918: a learner's memory palace, one entry per learner's key: the palace's id, its owner_id, the day made, and each passage placed at a fixed locus by its surah and ayah numbers with the day placed; no verse text, no score; kept only after the opt-in; erased by that key with the learner's record by DELETE /api/v1/qep/learner/{uid}, and in the learner's export)",
    "erasure": {
     "method": "agentic_core.retention.erase: the learner's memory palace whole (W1918, held: hold H16)",
-    "key": "the account's name (the learner key derived from it; owner_id)"
+    "key": "the account's name (the learner key derived from it; owner_id)",
+    "persons_own": "the learner's own DELETE /api/v1/qep/learner/{uid} removes it, and appends a \"self_deleted\" line to the one erasure journal that a restore replays before serving (G81, FU-2926: erase_person.SELF_DELETE_HOOKS \"qep_learner\"): what a snapshot brings back of it from at or before the delete goes again, what the learner kept since stays"
    },
    "period": {
     "decided": false,
@@ -2643,7 +2649,8 @@
    "why_not_reached": "not reached by the drive: none of the drive's flows imports a plan (W1908: the learner's own imported portion plan, one file per learner's key, kept only after the opt-in; erased by that key with the learner's record by DELETE /api/v1/qep/learner/{uid}, and in the learner's export)",
    "erasure": {
     "method": "agentic_core.retention.erase: the learner's imported portion plan (W1908, held: the memorisation extras' hold)",
-    "key": "the account's name (the learner key derived from it; owner_id)"
+    "key": "the account's name (the learner key derived from it; owner_id)",
+    "persons_own": "the learner's own DELETE /api/v1/qep/learner/{uid} removes it, and appends a \"self_deleted\" line to the one erasure journal that a restore replays before serving (G81, FU-2926: erase_person.SELF_DELETE_HOOKS \"qep_learner\"): what a snapshot brings back of it from at or before the delete goes again, what the learner kept since stays"
    },
    "period": {
     "decided": false,
@@ -3765,10 +3772,11 @@
    ],
    "reached": false,
    "why_not_reached": "held (hold H28, W1777 and W1778, merged round M33): every route answers 423 before any read or write until sign-in is on and the Owner's dated release or a review account opens it, so the retention drive's made-up person writes nothing here; W1778's guard opens it in its own process and drives the eraser below; M44's later parts are held as well (the circle extras' hold), and W1828's and W1829's guards drive their eraser in their own process",
-   "holds": "the named educator (account, id, the day named); the one circle (its educator, each learner's account and the day added); each assignment (passage id, the educator's own instruction, the days assigned, opened and marked done; no score, duration or rank field); each share (what, the days shared and until, with whom; a note's text); each private pinned note (passage id, text, the day pinned); M44 (W1828, W1829), its later parts: each note the educator pinned to a word (the assignment, the passage id, the word's number, the educator's words, the day, the educator and the learner); each attestation (the educator, the learner, the educator's words, the day given and the day recorded, the wording's review key); each personal challenge (the learner, the kind of fact, against what, the day set); each judged event (the organiser, the title, the criteria in the organiser's words, the judges, the days made and opened, the register row read, the entrants with the days entered, and each judge's mark per criterion per entrant); each circle's weekly tally of portions marked done (the circle, the week, the count, the fewest learners whose opt-in stood at a count and those learners' account ids: no name; a week that counted a learner who leaves, deletes their records or is erased is closed, its count dropped and their id taken out). No score of a recitation, rank or placing field; G49 (W1909, P6.5 clauses 1-3; FU-2141): each lesson or quiz assigned (the circle, the learner, the educator, the lesson's id, whether its quiz, the educator's own instruction, the days assigned and marked done; no score field); each announcement (the circle, the educator, their words, the day); each written feedback on a share (the circle, the share, the learner, the educator, their words, the day; no grade field); each place on a circle's board (the circle, the learner, the day chosen); an educator's naming's end (the day, the command) and a closed circle's former learners (their account, the day added, the sentence they were told)",
+   "holds": "the named educator (account, id, the day named); the one circle (its educator, each learner's account and the day added); each assignment (passage id, the educator's own instruction, the days assigned, opened and marked done; no score, duration or rank field); each share (what, the days shared and until, with whom; a note's text); each private pinned note (passage id, text, the day pinned); M44 (W1828, W1829), its later parts: each note the educator pinned to a word (the assignment, the passage id, the word's number, the educator's words, the day, the educator and the learner); each attestation (the educator, the learner, the educator's words, the day given and the day recorded, the wording's review key); each personal challenge (the learner, the kind of fact, against what, the day set); each judged event (the organiser, the title, the criteria in the organiser's words, the judges, the days made and opened, the register row read, the entrants with the days entered, and each judge's mark per criterion per entrant); each circle's weekly tally of portions marked done (the circle, the week, the count, the fewest learners whose opt-in stood at a count and those learners' account ids: no name; a week that counted a learner who leaves, deletes their records or is erased is closed, its count dropped and their id taken out). No score of a recitation, rank or placing field; G49 (W1909, P6.5 clauses 1-3; FU-2141): each lesson or quiz assigned (the circle, the learner, the educator, the lesson's id, whether its quiz, the educator's own instruction, the days assigned and marked done; no score field); each announcement (the circle, the educator, their words, the day); each written feedback on a share (the circle, the share, the learner, the educator, their words, the day; no grade field); each place on a circle's board (the circle, the learner, the day chosen); an educator's naming's end (the day, the command) and a closed circle's former learners (their account, the day added, the sentence they were told); G81 (FU-2936, FU-2939, FU-2926): each scoring result a learner chose to keep for their teacher (the circle, the learner, the verse, the day scored and the day of their consent, each finding by rule, word number, time and confidence, the seal; never the recording, never a mark) with the teacher's one optional look (their name, the day, agrees, differs or unsure, their words); the prize of a judged event as its organiser recorded the judges' award (the entrant, the judges, who recorded it, the day); and which learners' own deletes the file has had (a random word each, no person and no time) with the time the file began",
    "erasure": {
-    "method": "agentic_core.retention.erase: a person's notes, assignments, shares and recordings, their place in a circle, and a named educator's record and circle (W1777, W1778, held: hold H28); and the later parts (M44, W1828, W1829): every note pinned to a word, attestation, challenge, judged event entry and mark naming the person, a judge's marks and place, and an erased educator's events and tallies, and every weekly tally that counted the person closed, its count dropped (circle_extras/store.py, held: the circle extras' hold); G49: every lesson assignment, feedback and board place naming the person, an erased educator's announcements, and a closed circle's former-learner entry (circle_extras/store.py, circle.py)",
-    "key": "the account's name (learner; account; educator)"
+    "method": "agentic_core.retention.erase: a person's notes, assignments, shares and recordings, their place in a circle, and a named educator's record and circle (W1777, W1778, held: hold H28); and the later parts (M44, W1828, W1829): every note pinned to a word, attestation, challenge, judged event entry and mark naming the person, a judge's marks and place, and an erased educator's events and tallies, and every weekly tally that counted the person closed, its count dropped (circle_extras/store.py, held: the circle extras' hold); G49: every lesson assignment, feedback and board place naming the person, an erased educator's announcements, and a closed circle's former-learner entry (circle_extras/store.py, circle.py); G81: every kept scoring result and teacher's look naming the person, and a prize recorded for or by them",
+    "key": "the account's name (learner; account; educator)",
+    "persons_own": "the learner's own DELETE /api/v1/qep/learner/{uid} removes it, and appends a \"self_deleted\" line to the one erasure journal that a restore replays before serving (G81, FU-2926: erase_person.SELF_DELETE_HOOKS \"qep_learner\"): what a snapshot brings back of it from at or before the delete goes again, what the learner kept since stays (the file keeps which deletes it has had, by a random word)"
    },
    "period": {
     "decided": false,
@@ -4050,10 +4058,10 @@
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
    "erasure": {
-    "method": "agentic_core.retention.erase: in every segment of every channel, each body and every version the person wrote blanked, their account id and label taken out and \"removed: erased\" left where each message stood (the thread keeps its sequence and its replies); their acknowledgements taken out; their idempotency entries taken out of the key buckets; their own markers taken out of the head (W2204, held: hold H44; the segments FU-2816, merged round G71); a channel whose head is missing beside its segments (a first post cut off before its head) is walked too, by a head rebuilt in memory from the segments present and never written, so the erasure refuses nobody (W-ERASE, FU-3002)",
+    "method": "agentic_core.retention.erase: in every segment of every channel, each body and every version the person wrote blanked, their account id and label taken out and \"removed: erased\" left where each message stood (the thread keeps its sequence and its replies); their acknowledgements taken out; their idempotency entries taken out of the key buckets; their own markers taken out of the head (W2204, held: hold H44; the segments FU-2816, merged round G71); a channel whose head is missing beside its segments (a first post cut off before its head) is walked too, by a head rebuilt in memory from the segments present and never written, so the erasure refuses nobody (W-ERASE, FU-3002); and (G82, FU-3009) a torn id bucket is rebuilt from the segments, a torn key bucket emptied, and a torn head's bytes (they can hold a reader's account id) replaced by a marker that is no head, the channel walked as a headless one",
     "key": "the account's id (author; acks; marks)"
    },
-   "holds": "per channel: each message (its author's account id and their seat's display label, its body up to 4,000 characters and every earlier version with when it was written, what it replies to, its idempotency key, whether its author asked for an acknowledgement and who acknowledged with when, its links to records and, once removed, who removed it by role and when), the channel's sequence, and each reader's own \"read up to\" and \"delivered up to\" numbers, read by that reader alone; no read receipt, presence, typing or last-seen field; no AI reads it; since FU-2816 (merged round G71) in fixed-size segments per channel (seg/), with a head (the sequence and each reader's own markers, kept apart from the messages), message-id buckets (ids/: id to number) and idempotency buckets (keys/: the sha256 of the author's account id and the key, to the message's number and time, kept a day); a channel in the earlier one-document shape (org/{vsb_id}/messages/{channel_id}.json) is moved into its segments at its first read or write and the old document removed; and (G77, FU-3026) repairs.json: each torn segment an erasure rebuilt (when, which segment, how many messages were kept, how many bytes were lost and their sha256; never a word, an id or a key)"
+   "holds": "per channel: each message (its author's account id and their seat's display label, its body up to 4,000 characters and every earlier version with when it was written, what it replies to, its idempotency key, whether its author asked for an acknowledgement and who acknowledged with when, its links to records and, once removed, who removed it by role and when), the channel's sequence, and each reader's own \"read up to\" and \"delivered up to\" numbers, read by that reader alone; no read receipt, presence, typing or last-seen field; no AI reads it; since FU-2816 (merged round G71) in fixed-size segments per channel (seg/), with a head (the sequence and each reader's own markers, kept apart from the messages), message-id buckets (ids/: id to number) and idempotency buckets (keys/: the sha256 of the author's account id and the key, to the message's number and time, kept a day); a channel in the earlier one-document shape (org/{vsb_id}/messages/{channel_id}.json) is moved into its segments at its first read or write and the old document removed; and (G77, FU-3026) repairs.json: each torn segment an erasure rebuilt (when, which segment, how many messages were kept, how many bytes were lost and their sha256; never a word, an id or a key), each torn bucket or head one repaired (G82, FU-3009), and each repair the entity's owner made (G82, FU-3025: how many messages it took and the last number, never who)"
   },
   {
    "store": "org_between",
@@ -4065,7 +4073,7 @@
     "org_between/*"
    ],
    "reached": false,
-   "why_not_reached": "held (hold H67, W3331) and off (A2A_ENTITIES): no route serves it, sign-in off keeps nothing, and only a member of an entity under an agreement both owners made posts, so the retention drive's made-up person writes nothing here; W3331's guard opens it in its own process and drives the eraser below",
+   "why_not_reached": "held (hold H67, W3331) and off (A2A_ENTITIES): its routes (G82, FU-2987) answer 423 to every account that is not one of the Owner's review accounts, sign-in off keeps nothing, and only a member of an entity under an agreement both owners made posts, so the retention drive's made-up person writes nothing here; W3331's guard opens it in its own process and drives the eraser below",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
@@ -4492,7 +4500,7 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
-   "holds": "the one grant and delegation ledger (W2903, MCP-A03; integration I6): mcp/grants.json, each grant an MCP host on the Owner's machine was given at the platform machine's terminal: its id, kind, scope (the platform or one entity's id), the granting account's id (sign-in on; none with sign-in off), the sign-in mode, a digest of the data root (never the path), when it was made, when it expires, its projections and when it was revoked; no name, no password, no token. W3303-W3305 (merged round G19) add, as kinds of the same ledger: delegations (the principal's account id or the platform, the approving person's account id, the holder, the scope, the ceilings, the act's digest, the instants, the revocation), the scoped stops (their scope, instants and a role word for who made and lifted them), the revocation epoch, and on a peer's record its trust state and history (role words only), the approving person's account id, failure and health instants, its endpoint and what the peer said of itself (peer_material, at most ten entries of 8 KB). G58 (FU-2871): mcp/calls.json, the stdio server's record of its calls: per read or tool call, when, the grant's id, read or call, the projection's word and the outcome's word; the last 500 kept; never the URI as asked, an argument or a result's text, and no account (the grant's account id is the ledger's, erased by this row)",
+   "holds": "the one grant and delegation ledger (W2903, MCP-A03; integration I6): mcp/grants.json, each grant an MCP host on the Owner's machine was given at the platform machine's terminal: its id, kind, scope (the platform or one entity's id), the granting account's id (sign-in on; none with sign-in off), the sign-in mode, a digest of the data root (never the path), when it was made, when it expires, its projections and when it was revoked; no name, no password, no token. W3303-W3305 (merged round G19) add, as kinds of the same ledger: delegations (the principal's account id or the platform, the approving person's account id, the holder, the scope, the ceilings, the act's digest, the instants, the revocation), the scoped stops (their scope, instants and a role word for who made and lifted them), the revocation epoch, and on a peer's record its trust state and history (role words only), the approving person's account id, failure and health instants, its endpoint and what the peer said of itself (peer_material, at most ten entries of 8 KB). G58 (FU-2871): mcp/calls.json, the stdio server's record of its calls: per read or tool call, when, the grant's id, read or call, the projection's word and the outcome's word; the last 500 kept; never the URI as asked, an argument or a result's text, and no account (the grant's account id is the ledger's, erased by this row). G94 (W3311): on a mesh peer's record (another of the Owner's own instances) its pre-shared key SEALED (AES-GCM under this machine's push key) and when it was set; each revocation of a peer or key is also kept in interop/peer_revocations.jsonl; and beside it mcp/grants.ends.jsonl (G99, FU-3056), the append-only record of what ended in it: per line its number, the kind and id of the record, whether it ended, was stopped, lifted, held or freed, a stop's scope, when, and the chain's two digests; no account id, no person, no label and no address, so an erasure by account changes nothing in it",
    "erasure": {
     "method": "agentic_core.retention.erase, the hook table's row (agentic_core/auth/erase_person.py HOOKS): every grant of the person's account is revoked (if it was not) and its account id becomes \"an erased account\"; no grant is removed (W2903)",
     "key": "the account's id (account_id)"
@@ -5326,7 +5334,7 @@
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
-   "holds": "per owner, one folder named \"local\" (sign-in off), or \"a-\" and a digest of an account's id, or \"p-\" and a digest of a peer's id (never an id itself): each AG-UI run's first row (its id, owner folder, entity id or none, route, thread id, the state's declared keys, its data class) and its events (W3313, merged round G21): the frames of the route's own answer as streamed (a care or a children's page's answer included), a remote run's newest user message as taken (class peer_material), state snapshots and deltas, an interrupt's approval id and reason; and (merged round G73, FU-2853) each A2A task's stream events as CUSTOM ws.a2a (event id, kind, the A2A state and artifact id it named, and when; nothing of the peer's message), the task's run under the peer's folder; no reasoning, never a client's state; at most 10,000 events and 16 MB a run, removed 30 days after the run started",
+   "holds": "per owner, one folder named \"local\" (sign-in off), or \"a-\" and a digest of an account's id, or \"p-\" and a digest of a peer's id (never an id itself): each AG-UI run's first row (its id, owner folder, entity id or none, route, thread id, the state's declared keys, its data class) and its events (W3313, merged round G21): the frames of the route's own answer as streamed (a care or a children's page's answer included), a remote run's newest user message as taken (class peer_material), state snapshots and deltas, an interrupt's approval id and reason; and (merged round G73, FU-2853) each A2A task's stream events as CUSTOM ws.a2a (event id, kind, the A2A state and artifact id it named, and when; nothing of the peer's message), the task's run under the peer's folder; and (merged round G86) a remote run's client key and job id, and the platform's own fixed words when its job ends without an answer (a route's text is now its TEXT_MESSAGE events, the same text once); no reasoning, never a client's state; at most 10,000 events and 16 MB a run, removed 30 days after the run started",
    "erasure": {
     "method": "agentic_core.retention.erase, the hook table's row \"agui_runs\" (agentic_core/auth/erase_person.py HOOKS; agentic_core/interop/agui/log.py erase_hook): the person's folder removed whole (their runs are theirs alone); log.sweep removes every run 30 days after it started",
     "key": "the account's id (the folder is named by a digest of it)"
@@ -5373,6 +5381,48 @@
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
    "kept": "kept: this machine's push key, which seals each push configuration's key; made once on the data disk with mode 0600 in protected key storage (data/keys/), never in the repository, never exported, never in a snapshot (snapshots omit every *.key), read by no route and never logged"
+  },
+  {
+   "store": "computed:agentic_core/interop/mesh_private.py:key_path",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/interop/mesh_private.py:key_path"
+   ],
+   "lives": [
+    "keys/mesh_instance.key"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: only the Owner's terminal command (mesh identity) writes it. It holds 32 random bytes, this instance's own private mesh key (W3311, merged round G94), and no person's data",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "kept": "kept: this instance's own Ed25519 private key, which signs its requests to the Owner's other instances; made by the Owner's command on the data disk with mode 0600 in protected key storage (data/keys/), replaced only by that command, never in the repository, never shown, never in a snapshot (snapshots omit every *.key), read by no route and never logged"
+  },
+  {
+   "store": "computed:agentic_core/interop/revocations.py:store_path",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/interop/revocations.py:store_path"
+   ],
+   "lives": [
+    "interop/peer_revocations.jsonl"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "holds": "the append-only record of revoked protocol peers and keys (merged round G94): per line its number, the peer's id, the revoked key's id and the sha256 of its public bytes (none for a whole peer), when it was revoked and the chain's two digests; no account id, no person, no label, no address and no key",
+   "erasure": {
+    "method": "none needed by account: it holds no account id and no person's words; an erasure of the account that listed a peer adds that peer's revocation to it",
+    "key": "none"
+   }
   },
   {
    "store": "computed:agentic_core/mcp/ceilings.py:store_path",

@@ -214,7 +214,7 @@ export const CEOChat: React.FC = () => {
             onClick={() => navigate('/')}
             aria-label="Back to dashboard"
             title="Back to dashboard"
-            className="p-2.5 bg-surface/80 border border-subtle rounded-xl hover:border-aura/50 transition-colors text-ink-muted hover:text-accent shrink-0"
+            className="p-2.5 bg-surface/80 border border-subtle rounded-xl hover:border-accent/50 transition-colors text-ink-muted hover:text-accent shrink-0"
           >
             <ChevronLeft size={18} />
           </button>
@@ -254,7 +254,7 @@ export const CEOChat: React.FC = () => {
               onClick={() => navigate('/projects?realm=enterprise&domain=saas&new=1')}
               title="Create a project from this discussion"
               aria-label="Create project"
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-aura/40 text-accent hover:bg-accent/10 transition-colors"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-accent/40 text-accent hover:bg-accent/10 transition-colors"
             >
               <FolderPlus size={12} /> New Project
             </button>
@@ -273,7 +273,7 @@ export const CEOChat: React.FC = () => {
                   }}
               title="Retry connection"
               aria-label="Retry connection"
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-amber-500/30 text-warn hover:bg-amber-500/10 transition-colors"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-warn/30 text-warn hover:bg-warn/10 transition-colors"
             >
               <RefreshCw size={12} /> Retry
             </button>
@@ -283,7 +283,7 @@ export const CEOChat: React.FC = () => {
             aria-label="More options"
             title="More options"
             onClick={() => setShowMenu(prev => !prev)}
-            className="p-3 bg-surface/80 border border-subtle rounded-xl hover:border-aura/50 transition-colors text-ink-muted hover:text-accent"
+            className="p-3 bg-surface/80 border border-subtle rounded-xl hover:border-accent/50 transition-colors text-ink-muted hover:text-accent"
           >
              <MoreHorizontal size={18} />
           </button>
@@ -292,7 +292,7 @@ export const CEOChat: React.FC = () => {
             aria-label="Close CEO chat"
             title="Close"
             onClick={() => navigate('/')}
-            className="p-3 bg-surface/80 border border-subtle rounded-xl hover:border-vital/50 transition-colors text-ink-muted hover:text-danger"
+            className="p-3 bg-surface/80 border border-subtle rounded-xl hover:border-danger/50 transition-colors text-ink-muted hover:text-danger"
           >
             <X size={18} />
           </button>
@@ -328,14 +328,14 @@ export const CEOChat: React.FC = () => {
             >
               <div className={`flex gap-6 max-w-[80%] ${m.role === 'user' ? 'flex-row-reverse' : ''}`}>
                 <div className={`w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg ${
-                  m.role === 'user' ? 'bg-highlight/20 text-highlight' : 'bg-surface border border-white/5 text-accent'
+                  m.role === 'user' ? 'bg-accent-2/20 text-accent-2' : 'bg-surface border border-white/5 text-accent'
                 }`}>
                   {m.role === 'user' ? <User size={24} /> : <Bot size={24} />}
                 </div>
                 <div className="space-y-3">
                    <div data-testid="ceo-message" className={`p-6 rounded-[2rem] text-sm font-bold leading-relaxed shadow-xl ${
                      m.role === 'user'
-                       ? 'bg-highlight/10 border border-highlight/20 text-ink rounded-tr-none'
+                       ? 'bg-accent-2/10 border border-accent-2/20 text-ink rounded-tr-none'
                        : 'bg-surface/80 border border-subtle text-ink-secondary rounded-tl-none'
                    }`}>
                      {/* W1238 - a reply is rendered as formatted text: printed as {m.content}, the floor's frame reached the
@@ -352,7 +352,7 @@ export const CEOChat: React.FC = () => {
                            disclosure; the contradiction is named here, where the answer is. */}
                        {(m.groundingConflicts ?? []).map((c: any, ci: number) => (
                          <span key={ci} data-testid="ceo-grounding-conflict" title={c?.basis}
-                               className="text-xs font-semibold px-1.5 py-0.5 rounded bg-amber-500/20 text-warn">
+                               className="text-xs font-semibold px-1.5 py-0.5 rounded bg-warn/20 text-warn">
                            {c?.items} unrecorded {c?.section}
                          </span>
                        ))}
@@ -385,7 +385,7 @@ export const CEOChat: React.FC = () => {
           ))}
           {isThinking && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex justify-start">
-               <div className="flex gap-4 items-center p-6 bg-accent/5 border border-aura/10 rounded-[2rem] rounded-tl-none">
+               <div className="flex gap-4 items-center p-6 bg-accent/5 border border-accent/10 rounded-[2rem] rounded-tl-none">
                   <div className="flex gap-1">
                      <div className="w-1.5 h-1.5 bg-accent rounded-full animate-bounce"></div>
                      <div className="w-1.5 h-1.5 bg-accent rounded-full animate-bounce [animation-delay:0.2s]"></div>
@@ -410,7 +410,7 @@ export const CEOChat: React.FC = () => {
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSend()}
             placeholder="Ask the AI CEO — priorities, the plan, the C-Suite…"
-            className="w-full bg-canvas/80 border border-subtle rounded-[2rem] py-6 pl-8 pr-36 text-lg focus:outline-none focus:border-aura/50 transition-all shadow-2xl font-bold"
+            className="w-full bg-canvas/80 border border-subtle rounded-[2rem] py-6 pl-8 pr-36 text-lg focus:outline-none focus:border-accent/50 transition-all shadow-2xl font-bold"
           />
           <button
             type="button"
@@ -419,7 +419,7 @@ export const CEOChat: React.FC = () => {
             title={voice.said}
             data-testid="ceo-voice"
             aria-disabled={!voice.on}
-            className={`absolute right-20 top-1/2 -translate-y-1/2 p-4 rounded-2xl border transition-all ${voice.on ? 'border-aura/50 text-accent hover:bg-accent/10' : 'border-subtle text-ink-muted cursor-not-allowed'}`}
+            className={`absolute right-20 top-1/2 -translate-y-1/2 p-4 rounded-2xl border transition-all ${voice.on ? 'border-accent/50 text-accent hover:bg-accent/10' : 'border-subtle text-ink-muted cursor-not-allowed'}`}
           >
             {recording ? <Square size={20} /> : <Mic size={20} />}
           </button>

@@ -47,15 +47,15 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({ dropDirection = 'd
 
   const channels = [
     { id: 'avatar', name: 'Avatar', icon: User, color: 'text-accent', description: 'Real-time Interaction' },
-    { id: 'notification', name: 'Notification', icon: Bell, color: 'text-highlight', description: 'System Alerts' },
+    { id: 'notification', name: 'Notification', icon: Bell, color: 'text-accent-2', description: 'System Alerts' },
     { id: 'signal', name: 'Signal', icon: Radio, color: 'text-danger', description: 'Agent Pheromones' },
     { id: 'summary', name: 'Summary', icon: FileText, color: 'text-accent', description: 'AI Reports' },
-    { id: 'dashboard', name: 'Dashboard', icon: BarChart3, color: 'text-highlight', description: 'Live Metrics' },
+    { id: 'dashboard', name: 'Dashboard', icon: BarChart3, color: 'text-accent-2', description: 'Live Metrics' },
     { id: 'predictive', name: 'Predictive', icon: Sparkles, color: 'text-danger', description: 'Forecasting' },
     { id: 'neural', name: 'Neural Link', icon: Zap, color: 'text-danger', description: 'L13 Interface' },
     { id: 'spatio', name: 'Spatio-Temporal', icon: Clock, color: 'text-accent', description: 'L14 Mapping' },
     { id: 'forge', name: 'Swarm Designer', icon: Cpu, color: 'text-accent', description: 'Opens Native AI' },
-    { id: 'holo', name: 'Holo Forge', icon: Sparkles, color: 'text-highlight', description: '3D Immersion' },
+    { id: 'holo', name: 'Holo Forge', icon: Sparkles, color: 'text-accent-2', description: '3D Immersion' },
     { id: 'ethical', name: 'Ethical', icon: ShieldCheck, color: 'text-accent', description: 'Constitutional AI' },
   ];
 
@@ -133,7 +133,7 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({ dropDirection = 'd
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.9 }}
                 onClick={(e) => e.stopPropagation()}
-                className="w-[480px] bg-overlay/90 border border-aura/20 rounded-[3rem] shadow-2xl overflow-hidden backdrop-blur-3xl"
+                className="w-[480px] bg-overlay/90 border border-accent/20 rounded-[3rem] shadow-2xl overflow-hidden backdrop-blur-3xl"
               >
                 <div className="p-8 border-b border-white/5 bg-accent/5 flex justify-between items-center">
                   <div className="flex items-center gap-4">
@@ -235,7 +235,7 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({ dropDirection = 'd
                animate={{ opacity: 1, scale: 1 }}
                exit={{ opacity: 0, scale: 0.9 }}
                onClick={(e) => e.stopPropagation()}
-               className="w-[480px] bg-overlay/90 border border-aura/20 rounded-[3rem] shadow-2xl overflow-hidden backdrop-blur-3xl"
+               className="w-[480px] bg-overlay/90 border border-accent/20 rounded-[3rem] shadow-2xl overflow-hidden backdrop-blur-3xl"
             >
                <div className="p-8 border-b border-white/5 bg-accent/5 flex justify-between items-center">
                   <div className="flex items-center gap-4">
@@ -306,8 +306,8 @@ const ChannelContent = ({ id }: { id: string }) => {
       avatar: (
          <div className="space-y-6 text-center">
             <div className="relative mx-auto w-40 h-40">
-               <div className="absolute inset-0 rounded-full border-4 border-aura/20 animate-pulse-slow" />
-               <div className="w-full h-full rounded-full bg-surface border-2 border-aura flex items-center justify-center overflow-hidden">
+               <div className="absolute inset-0 rounded-full border-4 border-accent/20 animate-pulse-slow" />
+               <div className="w-full h-full rounded-full bg-surface border-2 border-accent flex items-center justify-center overflow-hidden">
                   <User size={80} className="text-accent opacity-30" />
                </div>
                <div className="absolute bottom-2 right-2 w-8 h-8 rounded-full bg-emerald-500 border-4 border-slate-950 flex items-center justify-center">
@@ -367,7 +367,7 @@ const ChannelContent = ({ id }: { id: string }) => {
                     {/* W496 (FU-112) — no reinforcement learner produces this; it is one fixed suggestion. */}
                     <h4 className="text-sm font-black text-ink uppercase tracking-widest">Suggestion (fixed — not learned)</h4>
                  </div>
-                 <div className="p-6 rounded-3xl bg-accent/5 border border-aura/10 border-dashed space-y-4">
+                 <div className="p-6 rounded-3xl bg-accent/5 border border-accent/10 border-dashed space-y-4">
                     <p className="text-xs text-ink-muted font-bold leading-relaxed italic">
                        {/* W496 (FU-112) — the previous sentence described an optimisation as being in
                            progress. The click sets a UI mode flag whose only effect is to grey this
@@ -395,7 +395,7 @@ const ChannelContent = ({ id }: { id: string }) => {
       ),
       holo: (
          <div className="p-8 text-center space-y-4">
-            <Sparkles size={32} className="text-highlight mx-auto opacity-50" />
+            <Sparkles size={32} className="text-accent-2 mx-auto opacity-50" />
             <p className="text-xs font-black text-ink-muted uppercase tracking-widest">3D holographic view — not built; nothing is loading</p>
          </div>
       ),
@@ -406,7 +406,7 @@ const ChannelContent = ({ id }: { id: string }) => {
       ),
       ethical: (
          <div className="space-y-6">
-            <div className="p-8 rounded-3xl bg-accent/5 border border-aura/20 relative overflow-hidden">
+            <div className="p-8 rounded-3xl bg-accent/5 border border-accent/20 relative overflow-hidden">
                <div className="absolute top-0 right-0 p-4 opacity-10">
                   <ShieldCheck size={60} className="text-accent" />
                </div>

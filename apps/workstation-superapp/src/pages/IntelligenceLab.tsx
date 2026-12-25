@@ -92,7 +92,7 @@ export const IntelligenceLab: React.FC = () => {
   return (
     <div className="space-y-10 pb-24">
       <header>
-        <p className="text-xs font-black uppercase tracking-[0.3em] text-highlight mb-2">
+        <p className="text-xs font-black uppercase tracking-[0.3em] text-accent-2 mb-2">
           Intelligence Engines
         </p>
         <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-ink uppercase italic">
@@ -112,7 +112,7 @@ export const IntelligenceLab: React.FC = () => {
           onClick={() => { setMode('bdp'); setEvents([]); setError(''); }}
           className={`flex items-center gap-2 px-5 py-3 rounded-2xl font-black text-sm uppercase tracking-wide transition-all ${
             isBDP
-              ? 'bg-highlight/20 text-highlight border border-highlight/40'
+              ? 'bg-accent-2/20 text-accent-2 border border-accent-2/40'
               : 'bg-surface text-ink-muted border border-subtle hover:text-ink'
           }`}
         >
@@ -124,7 +124,7 @@ export const IntelligenceLab: React.FC = () => {
           onClick={() => { setMode('spi'); setEvents([]); setError(''); }}
           className={`flex items-center gap-2 px-5 py-3 rounded-2xl font-black text-sm uppercase tracking-wide transition-all ${
             !isBDP
-              ? 'bg-highlight/20 text-highlight border border-highlight/40'
+              ? 'bg-accent-2/20 text-accent-2 border border-accent-2/40'
               : 'bg-surface text-ink-muted border border-subtle hover:text-ink'
           }`}
         >
@@ -140,7 +140,7 @@ export const IntelligenceLab: React.FC = () => {
             8-Stage Pipeline
           </h3>
           {running && (
-            <span className="text-xs font-black text-highlight uppercase tracking-widest">
+            <span className="text-xs font-black text-accent-2 uppercase tracking-widest">
               {progress}% returned
             </span>
           )}
@@ -190,7 +190,7 @@ export const IntelligenceLab: React.FC = () => {
                 : 'State your research question, hypothesis to investigate, or scientific problem...'
             }
             rows={4}
-            className="w-full bg-surface border border-subtle rounded-2xl p-4 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-highlight/50 resize-none"
+            className="w-full bg-surface border border-subtle rounded-2xl p-4 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent-2/50 resize-none"
           />
         </div>
 
@@ -204,7 +204,7 @@ export const IntelligenceLab: React.FC = () => {
                 onClick={() => setDomain(d)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                   domain === d
-                    ? 'bg-highlight/20 text-highlight border border-highlight/40'
+                    ? 'bg-accent-2/20 text-accent-2 border border-accent-2/40'
                     : 'bg-surface text-ink-muted border border-subtle hover:text-ink'
                 }`}
               >
@@ -222,7 +222,7 @@ export const IntelligenceLab: React.FC = () => {
               {(['standard', 'rigorous', 'exhaustive'] as const).map(r => (
                 <button key={r} type="button" onClick={() => setRigor(r)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                    rigor === r ? 'bg-highlight/20 text-highlight border border-highlight/40' : 'bg-surface text-ink-muted border border-subtle hover:text-ink'}`}>
+                    rigor === r ? 'bg-accent-2/20 text-accent-2 border border-accent-2/40' : 'bg-surface text-ink-muted border border-subtle hover:text-ink'}`}>
                   {r}
                 </button>
               ))}
@@ -232,7 +232,7 @@ export const IntelligenceLab: React.FC = () => {
             <label className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted mb-2 block">Focus lens <span className="text-ink-muted normal-case font-bold">(optional)</span></label>
             <input value={focus} onChange={e => setFocus(e.target.value)}
               placeholder="e.g. unit economics + compliance"
-              className="w-full bg-surface border border-subtle rounded-lg px-3 py-1.5 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-highlight/50" />
+              className="w-full bg-surface border border-subtle rounded-lg px-3 py-1.5 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent-2/50" />
           </div>
         </div>
 
@@ -303,7 +303,7 @@ export const IntelligenceLab: React.FC = () => {
 
           {/* Executive summary / complete */}
           {completeEvent && (
-            <Card className="p-6 border-aura/20 bg-accent/5">
+            <Card className="p-6 border-accent/20 bg-accent/5">
               <div className="flex items-center gap-3 mb-4">
                 <Zap size={18} className="text-accent" />
                 <h3 className="font-black text-accent uppercase tracking-widest text-sm">

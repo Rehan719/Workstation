@@ -30,8 +30,13 @@ served only the read-only method that names the caller to itself; G26 (W3307) ad
 (admit.PROPOSALS: A2A's message/send and message/stream propose a task that waits for a person; tasks/get, tasks/list
 and tasks/cancel read or end the caller's own).
 
-The server holds public keys only: it holds no secret that can sign as a caller. sign() is the caller's side (tests
-and the reference peers use it with a key the Owner's terminal printed); nothing in the product calls it."""
+The server holds public keys only: it holds no secret that can sign as a caller. sign() is the caller's side: the tests
+and the reference peers use it with a key the Owner's terminal printed, and in the product exactly one module calls it,
+interop/mesh_private.py (G94, W3311, FU-2876), with THIS instance's own key, for the one sender's requests to a mesh peer.
+
+G94 (P17.12): a MESH peer (another of the Owner's instances) proves two things: its Ed25519 signature, and the pre-shared
+key's mark over the same signature base (mesh_private.psk_verified). Without the second it gets the same fixed 401, before
+its rate or nonce is counted. Whether the mesh is on is the admission's question, never this check's."""
 from __future__ import annotations
 
 import base64
@@ -101,7 +106,7 @@ def signature_base(method: str, path: str, query: str, authority: str, digest: s
 
 def sign(private_pem: str, key_id: str, method: str, path: str, query: str, authority: str, body: bytes = b"",
          created: Optional[int] = None, nonce: Optional[str] = None) -> Dict[str, str]:
-    """The caller's side: the three headers for one request (tests and reference peers only)."""
+    """The caller's side: the three headers for one request (tests, the reference peers and mesh_private.py)."""
     from cryptography.hazmat.primitives import serialization
     import secrets
     key = serialization.load_pem_private_key(private_pem.encode("ascii"), password=None)
@@ -197,10 +202,14 @@ def verify(method: str, path: str, query: str, authority: str, body: bytes, head
     try:
         sig = base64.b64decode(m_sig.group(1), validate=True)
         params = signature_params(created, nonce, key_id)
-        ed25519.Ed25519PublicKey.from_public_bytes(raw).verify(
-            sig, signature_base(method, path, query, authority, cd or "", params))
+        base = signature_base(method, path, query, authority, cd or "", params)
+        ed25519.Ed25519PublicKey.from_public_bytes(raw).verify(sig, base)
     except (InvalidSignature, ValueError):
         raise PeerRefused(401, UNAUTHENTICATED) from None
+    if rec.get("mesh") is not None:                      # G94: a mesh peer's pre-shared key too
+        from agentic_core.interop import mesh_private
+        if not mesh_private.psk_verified(rec, base, _header(headers, mesh_private.PSK_HEADER)):
+            raise PeerRefused(401, UNAUTHENTICATED)
     if not _rate_ok(rec["id"], now):
         raise PeerRefused(429, TOO_MANY)
     _take_nonce(rec["id"], nonce, now)

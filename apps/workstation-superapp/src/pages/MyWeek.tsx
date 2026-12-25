@@ -4,6 +4,7 @@
 // and the Owner's dated release or a review account), it writes an entry, lists the person's own and shares one.
 // A failed read or write is said in the server's words, never as an empty list.
 import React, { useCallback, useEffect, useState } from 'react';
+import { HoldMark } from '../components/HoldMark';   // G81 - this section names its hold
 import { apiJson, ApiError, errorMessage } from '../lib/api';
 import { AskPerson } from '../components/AskPerson';   // G58 (FU-2703) - a delete asked by its words typed back
 import { ENTRY_WORDS } from '../lib/deleteWords';
@@ -48,6 +49,7 @@ export const MyWeek: React.FC = () => {
   return (
     <div className="p-6 space-y-3">
       <h1 className="text-lg font-bold">My week</h1>
+      <HoldMark id="H07" />
       <p data-testid="myweek-form-says" className="text-xs text-ink-muted">{mine.form_says}</p>
       <form data-testid="myweek-form" onSubmit={ev => {
         ev.preventDefault();

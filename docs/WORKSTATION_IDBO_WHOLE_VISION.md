@@ -1836,8 +1836,8 @@ Where each of A.6's fifteen features is built, by Phase 6 item, with each item's
 | 11. Collaborative learning insights | P6.5 | P6.5 complete (holds H11, H12) |
 | 12. Adaptive experience | P6.2 | P6.2 complete (holds H57, H58, H59, H60) |
 | 13. Access, languages and completion | P6.2, P6.3 | P6.2 complete (holds H57, H58, H59, H60); P6.3 complete (holds H09, H35, H37, H61) |
-| 14. Donations and stewardship | P6.11 | P6.11 not complete (holds H18, H20) |
-| 15. Administration and safeguards | P6.2, P6.20 | P6.2 complete (holds H57, H58, H59, H60); P6.20 not complete |
+| 14. Donations and stewardship | P6.11 | P6.11 complete (holds H18, H20) |
+| 15. Administration and safeguards | P6.2, P6.20 | P6.2 complete (holds H57, H58, H59, H60); P6.20 complete |
 
 <!-- G57: end of the rendering -->
 

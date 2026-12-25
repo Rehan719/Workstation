@@ -10,7 +10,7 @@ interface RecordRow { record_id: string; kind: string; title: string; version: n
 interface Sentence { text: string; label: string; rests_on: { record_id: string; version: number }[] }
 interface AnswerRow { derived_id: string; question: string; label: string; revoked: string | null; sentences: Sentence[]; refused_note: string | null }
 
-const head = 'text-xs font-semibold text-highlight';
+const head = 'text-xs font-semibold text-accent-2';
 const small = 'text-xs text-ink-muted leading-relaxed';
 const field = 'bg-surface border border-subtle rounded-lg px-2 py-1 text-xs text-ink';
 const act = 'text-xs font-bold text-accent underline disabled:text-ink-muted disabled:no-underline';
@@ -60,7 +60,7 @@ export const Knowledge: React.FC<{ vsbId: string }> = ({ vsbId }) => {
       </form>
       {answer && (
         <div className="rounded-lg border border-subtle p-2 space-y-1" data-testid="knowledge-answer">
-          <p className="text-xs font-bold text-highlight">{answer.label}</p>
+          <p className="text-xs font-bold text-accent-2">{answer.label}</p>
           {answer.revoked ? <p className={small}>{answer.revoked}</p> : (
             <ol className="space-y-1">
               {answer.sentences.map((s, i) => (

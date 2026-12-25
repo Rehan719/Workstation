@@ -23,7 +23,7 @@ export const ScienceRuns: React.FC = () => {
   const e = read.data.envelopes;
   return (
     <section data-testid="science-runs" className="space-y-2">
-      <h4 className="text-xs font-semibold text-highlight">Computations: manifests and envelopes</h4>
+      <h4 className="text-xs font-semibold text-accent-2">Computations: manifests and envelopes</h4>
       <ul className="text-xs text-ink-muted list-disc pl-4">
         {Object.entries(e.profiles || {}).map(([k, p]) => <li key={k} data-testid="science-envelope">{k}: {p.said}</li>)}
       </ul>

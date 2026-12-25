@@ -7,12 +7,16 @@ helper outside the repository.
     python scripts/source_admission.py admit retrieval_sunnah_hisn
     python scripts/source_admission.py withdraw retrieval_sunnah_hisn
 
+G93 (W3425, FU-2297; the Owner's decision of 23 Dec 2026): a source of the SCHOLARLY lane is taken too, by the same rules
+(`admit retrieval_crossref`, `admit retrieval_europe_pmc`): the same terminal, the same typing back, the same dated
+fields, nothing fetched. A scholarly service with no operating row in docs/SCHOLARLY_PROVIDERS.json is still refused.
+
 THE OWNER'S COMMAND ONLY; THE AI COORDINATOR NEVER INVOKES IT. Modelled on the Owner's commands that take the Owner's
 word at a terminal (agentic_core/owners_terminal.py, owner_records, rendering_fetch): admit and withdraw refuse a process
 carrying an AI agent session's markers before anything is read, refuse unless stdin is a terminal (a person typing, never
 a pipe or a script), show the row, and ask the Owner to type the source's name (its PERMITTED_USE row id) again; a
 mismatch writes nothing. Only a row of the type "retrieval, not a model" whose operating row in
-docs/SCHOLARLY_PROVIDERS.json is in the source-fetch lane is taken. It writes ONLY the admission fields of that one row:
+docs/SCHOLARLY_PROVIDERS.json is in the source-fetch lane or the scholarly lane is taken. It writes ONLY the admission fields of that one row:
 `admission` (true to admit, false to withdraw) and `admission_decision` {"by": "the Owner", "on": today}; nothing else
 in the file changes, and it never reads or writes a key (the key stays in the machine's environment). The file is
 checked whole by the register's own check (agentic_core/ai/use_register.py check_uses) before it is written, and is
@@ -39,8 +43,15 @@ BY = "the Owner"
 NOT_TYPED = ("refused, and nothing was written: the source's name is typed again at a terminal by the Owner, not piped in "
              "by another program")
 MISMATCH = "refused, and nothing was written: the name typed again is not the source's"
-NOT_A_SOURCE = ("refused, and nothing was written: {provider!r} is not a source of the source-fetch lane (a row of the type "
-                "'retrieval, not a model' in docs/PERMITTED_USE.json whose operating row is in that lane)")
+NOT_A_SOURCE = ("refused, and nothing was written: {provider!r} is not a source of the source-fetch lane or of the scholarly "
+                "lane (a row of the type 'retrieval, not a model' in docs/PERMITTED_USE.json with one operating row in "
+                "docs/SCHOLARLY_PROVIDERS.json)")
+#  G93 (FU-2297): what still stands between an admission and anything being sent, said by lane
+SENDS_NOTHING = {
+    "source_fetch": "Nothing is sent until SOURCE_FETCH=true is set for a run.",
+    "scholarly": ("Nothing is sent until the Owner switches SCHOLARLY_RETRIEVAL on for the machine, the source's terms row "
+                  "permits it and the hold on scholarly retrieval is released."),
+}
 
 
 class Refused(Exception):
@@ -53,15 +64,22 @@ def _path(path: Optional[pathlib.Path] = None) -> pathlib.Path:
 
 
 def _source_row(doc: Any, provider: str) -> Dict[str, Any]:
-    """The one PERMITTED_USE row of a source of the source-fetch lane, or Refused."""
-    from agentic_core.science import egress
+    """The one PERMITTED_USE row of a source of the source-fetch lane or (G93) the scholarly lane, or Refused."""
     rows = [r for r in (doc.get("rows") if isinstance(doc, dict) else None) or []
             if isinstance(r, dict) and r.get("id") == provider]
-    op = egress.operating_rows().get(provider) if isinstance(provider, str) else None
-    if len(rows) != 1 or rows[0].get("type") != RETRIEVAL or not isinstance(op, dict) \
-            or egress.lane_of(op) != egress.SOURCE_LANE:
+    if len(rows) != 1 or rows[0].get("type") != RETRIEVAL or _lane(provider) is None:
         raise Refused(NOT_A_SOURCE.format(provider=provider))
     return rows[0]
+
+
+def _lane(provider: Any) -> Optional[str]:
+    """The source's lane, read from its operating row; None when it has none or names a lane this command does not
+    know (egress.lane_of reads any unknown lane as the scholarly one: not here)."""
+    from agentic_core.science import egress
+    op = egress.operating_rows().get(provider) if isinstance(provider, str) else None
+    if not isinstance(op, dict) or op.get("lane", egress.SCHOLARLY_LANE) not in SENDS_NOTHING:
+        return None
+    return egress.lane_of(op)
 
 
 def state(provider: str, path: Optional[pathlib.Path] = None) -> Dict[str, Any]:
@@ -151,7 +169,7 @@ def main(argv: Optional[List[str]] = None) -> int:
               f"({e.__class__.__name__}).")
         return 2
     print(f"Written: {rec['id']} admission {str(rec['admission']).lower()}, the decision of {BY} on "
-          f"{rec['admission_decision']['on']}. Nothing is sent until SOURCE_FETCH=true is set for a run.")
+          f"{rec['admission_decision']['on']}. {SENDS_NOTHING[_lane(rec['id'])]}")
     return 0
 
 

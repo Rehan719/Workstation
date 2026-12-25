@@ -52,8 +52,8 @@ const pct = (v: number | null | undefined) => (v === null || v === undefined ? '
 const editText = (v: unknown): string => (v === null || v === undefined ? '' : isPlainValue(v) ? valueText(v) : JSON.stringify(v));
 
 function Chip({ tone, children, title }: { tone: 'ok' | 'warn' | 'dim' | 'gov'; children: React.ReactNode; title?: string }) {
-  const cls = tone === 'ok' ? 'bg-emerald-500/15 text-ok' : tone === 'warn' ? 'bg-amber-500/20 text-warn'
-    : tone === 'gov' ? 'bg-highlight/15 text-highlight' : 'bg-surface-raised text-ink-muted';
+  const cls = tone === 'ok' ? 'bg-ok/15 text-ok' : tone === 'warn' ? 'bg-warn/20 text-warn'
+    : tone === 'gov' ? 'bg-accent-2/15 text-accent-2' : 'bg-surface-raised text-ink-muted';
   return <span title={title} className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${cls}`}>{children}</span>;
 }
 
@@ -339,7 +339,7 @@ export const OrganismAnatomy: React.FC = () => {
                 {Object.entries(systems.nervous.total_signals).map(([k, v]) => <Chip key={k} tone="dim">{k} {v}</Chip>)}
               </div>
               <div className="flex items-center gap-1.5 mt-2">
-                <select value={stimType} onChange={e => setStimType(e.target.value as any)}
+                <select aria-label="Signal type to stimulate" value={stimType} onChange={e => setStimType(e.target.value as any)}
                   className="text-xs bg-surface border border-subtle rounded-lg p-1.5 text-ink-secondary">
                   {['sensory', 'motor', 'reflex', 'cognitive'].map(t => <option key={t} value={t}>{t}</option>)}
                 </select>
@@ -363,7 +363,7 @@ export const OrganismAnatomy: React.FC = () => {
           <div className="grid grid-cols-1 @[960px]:grid-cols-2 gap-3 mt-3">
             <div>
               <p className="text-xs font-semibold text-ink-muted mb-1">Signal feed (latest 25)</p>
-              <div className="max-h-36 overflow-y-auto space-y-0.5">
+              <div role="region" aria-label="Signal feed" tabIndex={0} className="max-h-36 overflow-y-auto space-y-0.5">
                 {signalsUnread && signals.length === 0 && (
                   <p className="text-xs text-warn italic" data-testid="anatomy-signals-unread">The signal feed could not be read, so this is not a feed of none.</p>
                 )}
@@ -378,7 +378,7 @@ export const OrganismAnatomy: React.FC = () => {
               <p className="text-xs font-semibold text-ink-muted mb-1">
                 Healing log {healLog && <span className="normal-case">· showing {healLog.events.length} of {healLog.events_ever} events ever (cap {healLog.capacity})</span>}
               </p>
-              <div className="max-h-36 overflow-y-auto space-y-0.5">
+              <div role="region" aria-label="Healing log" tabIndex={0} className="max-h-36 overflow-y-auto space-y-0.5">
                 {(healLog?.events || []).slice().reverse().map((e, i) => (
                   <p key={i} className="text-xs text-ink-muted truncate">{e.ts.slice(11, 19)} · {e.endpoint} → <span className="text-warn">{e.state}</span> — {e.reason}</p>
                 ))}
@@ -400,7 +400,7 @@ export const OrganismAnatomy: React.FC = () => {
           provenance — an unencoded genome says so instead of wearing a flat radar, and <span className="text-accent">no fitness here is ever evaluated</span> (there is no selection step; the labels say inherited, not earned).
         </p>
         {entGenomes?.basis && (
-          <p data-testid="entity-genomes-basis" className="text-xs text-warn mb-3 leading-relaxed border border-amber-500/30 rounded-lg p-2">
+          <p data-testid="entity-genomes-basis" className="text-xs text-warn mb-3 leading-relaxed border border-warn/30 rounded-lg p-2">
             {entGenomes.basis}
           </p>
         )}
@@ -417,7 +417,7 @@ export const OrganismAnatomy: React.FC = () => {
           <div className="max-h-56 overflow-y-auto space-y-1.5">
             {(genomes ?? []).map(g => (
               <button key={g.genome_id} type="button" onClick={() => openGenome(g.genome_id)}
-                className={`w-full text-left p-2 rounded-lg border transition-colors ${selGenome?.genome_id === g.genome_id ? 'border-aura/40 bg-accent/5' : 'border-subtle bg-overlay hover:border-subtle'}`}>
+                className={`w-full text-left p-2 rounded-lg border transition-colors ${selGenome?.genome_id === g.genome_id ? 'border-accent/40 bg-accent/5' : 'border-subtle bg-overlay hover:border-subtle'}`}>
                 <p className="text-xs font-bold text-ink truncate">{g.entity_name} <span className="text-ink-muted">g{g.generation}</span></p>
                 <p className="text-xs text-ink-muted truncate" title={g.fitness_provenance}>
                   fitness {g.fitness_score ?? 'not recorded'} · {g.fitness_provenance?.split(' ')[0] ?? 'unknown'}
@@ -507,7 +507,7 @@ export const OrganismAnatomy: React.FC = () => {
                   className="text-xs font-black uppercase px-2 py-1 rounded-lg border border-subtle text-ink-muted hover:text-ink flex items-center gap-1">
                   {busy === 'mutate' ? '…' : <><Play size={10} /> Mutate</>}
                 </button>
-                <select value={crossB} onChange={e => setCrossB(e.target.value)}
+                <select aria-label="Genome to cross with" value={crossB} onChange={e => setCrossB(e.target.value)}
                   className="text-xs bg-surface border border-subtle rounded-lg p-1 text-ink-muted max-w-36">
                   <option value="">× cross with…</option>
                   {(genomes ?? []).filter(g => g.genome_id !== selGenome.genome_id).map(g => <option key={g.genome_id} value={g.genome_id}>{g.entity_name}</option>)}
@@ -528,7 +528,7 @@ export const OrganismAnatomy: React.FC = () => {
           <h3 className="text-xs font-semibold text-ink-muted mb-1 flex items-center gap-2"><Settings2 size={14} /> Reconfiguration — the wiring truth</h3>
           <p className="text-xs text-ink-muted mb-3 leading-relaxed">
             Only <span className="text-accent">wired</span> keys change live behaviour; stored-only keys are displayed so a dead
-            switch can never pass as a control. The four live levers are <span className="text-highlight">CCA-governed</span> —
+            switch can never pass as a control. The four live levers are <span className="text-accent-2">CCA-governed</span> —
             proposing one submits an audited change request (review + apply happen on the Change Control surface, arms-length).
           </p>
           {config.store_unreadable && <p data-testid="config-store-unreadable" className="text-xs text-danger font-bold mb-3">{config.store_unreadable}</p>}
@@ -550,7 +550,7 @@ export const OrganismAnatomy: React.FC = () => {
                     {k.consumer_can_act === false && <span className="text-xs text-warn" data-testid="consumer-cannot-act">{k.consumer_can_act_basis}</span>}
                     {k.governed ? (
                       <button type="button" onClick={() => setProposal({ section: k.section, key: k.key, value: editText(val) })}
-                        className="text-xs font-black uppercase px-1.5 py-0.5 rounded border border-highlight/40 text-highlight hover:bg-highlight/10">propose</button>
+                        className="text-xs font-black uppercase px-1.5 py-0.5 rounded border border-accent-2/40 text-accent-2 hover:bg-accent-2/10">propose</button>
                     ) : (
                       /* W444 — ungoverned keys take the DIRECT path by design; only governed
                          levers must go through the CCA. The stored-only chip keeps this honest. */
@@ -563,7 +563,7 @@ export const OrganismAnatomy: React.FC = () => {
             })}
           </div>
           {proposal && (
-            <div className="p-3 rounded-xl bg-highlight/5 border border-highlight/20 mb-3 flex items-center gap-2 flex-wrap">
+            <div className="p-3 rounded-xl bg-accent-2/5 border border-accent-2/20 mb-3 flex items-center gap-2 flex-wrap">
               <p className="text-xs font-bold text-ink-secondary">Propose {proposal.section}.{proposal.key} =</p>
               <input value={proposal.value} onChange={e => setProposal({ ...proposal, value: e.target.value })}
                 className="w-24 text-xs bg-overlay border border-subtle rounded-lg p-1.5 text-ink" />
@@ -610,7 +610,7 @@ export const OrganismAnatomy: React.FC = () => {
             </button>
           </div>
           {resetRefusal && (
-            <div className="p-3 rounded-xl bg-amber-500/5 border border-amber-500/30 mb-3">
+            <div className="p-3 rounded-xl bg-warn/5 border border-warn/30 mb-3">
               <p className="text-xs font-bold text-warn">Refused (as designed): {String(resetRefusal.why || resetRefusal.refused || 'a reset is governed')}</p>
               <Button onClick={submitResetProposal} disabled={busy === 'resetcca'} className="flex items-center gap-1.5 bg-highlight text-accent-ink text-xs mt-2">
                 {busy === 'resetcca' ? <Loader2 size={11} className="animate-spin" /> : <Send size={11} />} Submit reset proposal to CCA
@@ -650,7 +650,7 @@ export const OrganismAnatomy: React.FC = () => {
                 <Chip tone={s.wired ? 'ok' : 'dim'}>{s.wired ? 'wired' : 'changes nothing'}</Chip>
                 {s.valid && s.governed && (
                   <button type="button" onClick={() => setProposal({ section: s.section, key: s.key, value: editText(s.coerced_value) })}
-                    className="text-xs font-black uppercase px-1.5 py-0.5 rounded border border-highlight/40 text-highlight hover:bg-highlight/10">propose</button>
+                    className="text-xs font-black uppercase px-1.5 py-0.5 rounded border border-accent-2/40 text-accent-2 hover:bg-accent-2/10">propose</button>
                 )}
               </div>
             </div>

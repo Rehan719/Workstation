@@ -68,10 +68,10 @@ export const ComplianceChecker: React.FC = () => {
     <div className="space-y-10 pb-24">
       <ReadFailures failures={readFailures} />
       <header>
-        <p className="text-xs font-black uppercase tracking-[0.3em] text-highlight mb-2">IDBO · Governance</p>
+        <p className="text-xs font-black uppercase tracking-[0.3em] text-accent-2 mb-2">IDBO · Governance</p>
         <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-ink uppercase italic">Compliance</h1>
         <p className="text-ink-muted font-bold mt-2 max-w-2xl leading-relaxed">
-          One federated screen across <span className="text-highlight">Sharia/Halal · UK Legal (London) · Regulatory · EHS · Ethical · Constitutional</span> —
+          One federated screen across <span className="text-accent-2">Sharia/Halal · UK Legal (London) · Regulatory · EHS · Ethical · Constitutional</span> —
           keyword and vocabulary screens plus engines where one exists. It flags; it does not certify. A pass is a pass of the screen;
           "review — no engine covers this area" means nothing here read the subject.
         </p>
@@ -109,7 +109,7 @@ export const ComplianceChecker: React.FC = () => {
       </Card>
 
       <Card className="p-8 space-y-5">
-        <textarea value={subject} onChange={e => setSubject(e.target.value)} rows={3} placeholder="Describe a product, intent, or content to check — e.g. 'A halal meal-prep subscription'" className="w-full bg-surface border border-subtle rounded-2xl p-4 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-highlight/50 resize-none" />
+        <textarea value={subject} onChange={e => setSubject(e.target.value)} rows={3} placeholder="Describe a product, intent, or content to check — e.g. 'A halal meal-prep subscription'" className="w-full bg-surface border border-subtle rounded-2xl p-4 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent-2/50 resize-none" />
         <div className="flex items-center gap-4">
           <Button onClick={check} disabled={running || !subject.trim()} className="flex items-center gap-2 bg-highlight text-accent-ink">
             {running ? <Loader2 size={16} className="animate-spin" /> : <ShieldCheck size={16} />}
@@ -128,7 +128,7 @@ export const ComplianceChecker: React.FC = () => {
             const _c = complianceChip(result);
             const _assessed = (result.assessed_by ?? []).length > 0;
             return (
-              <Card className={`p-5 border ${result.overall === 'fail' ? 'border-vital/40 bg-vital/5' : result.overall === 'review' ? 'border-amber-400/40 bg-amber-400/5' : (result.overall === 'pass' && _assessed) ? 'border-emerald-400/40 bg-emerald-400/5' : 'border-subtle'}`}>
+              <Card className={`p-5 border ${result.overall === 'fail' ? 'border-danger/40 bg-danger/5' : result.overall === 'review' ? 'border-warn/40 bg-warn/5' : (result.overall === 'pass' && _assessed) ? 'border-ok/40 bg-ok/5' : 'border-subtle'}`}>
                 <div className="flex items-center gap-3">
                   {result.overall === 'fail' ? <XCircle size={20} className="text-danger" /> : result.overall === 'review' ? <AlertTriangle size={20} className="text-warn" /> : (result.overall === 'pass' && _assessed) ? <CheckCircle2 size={20} className="text-ok" /> : <MinusCircle size={20} className="text-ink-muted" />}
                   <p className="font-black text-ink text-lg uppercase">{result.overall}</p>

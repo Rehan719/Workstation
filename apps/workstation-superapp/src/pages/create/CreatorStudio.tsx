@@ -218,7 +218,7 @@ export const CreatorStudio: React.FC = () => {
                     key={comp.id}
                     type="button"
                     onClick={() => addNode(comp)}
-                    className="w-full p-3 rounded-xl bg-surface/40 border border-white/5 hover:border-aura/30 transition-all flex items-center gap-3 group text-left"
+                    className="w-full p-3 rounded-xl bg-surface/40 border border-white/5 hover:border-accent/30 transition-all flex items-center gap-3 group text-left"
                   >
                     <Database size={12} className="text-ink-muted group-hover:text-accent transition-colors shrink-0" />
                     <span className="text-xs font-bold text-ink-secondary truncate">{comp.name}</span>
@@ -233,7 +233,7 @@ export const CreatorStudio: React.FC = () => {
         {/* Main canvas area */}
         <main className={`flex-1 flex flex-col gap-4 min-w-0 transition-all ${showDeliverable ? 'max-w-[54%]' : 'max-w-full'}`}>
           {/* Intent bar */}
-          <div className="shrink-0 p-4 rounded-2xl border border-aura/20 bg-accent/5 flex flex-col gap-3">
+          <div className="shrink-0 p-4 rounded-2xl border border-accent/20 bg-accent/5 flex flex-col gap-3">
             <div className="flex gap-3 items-center">
               <div className="p-2 bg-accent/20 text-accent rounded-xl shrink-0">
                 <Sparkles size={16} />
@@ -252,7 +252,7 @@ export const CreatorStudio: React.FC = () => {
                 value={realm}
                 onChange={e => setRealm(e.target.value)}
                 aria-label="Realm"
-                className="bg-surface border border-subtle rounded-xl px-3 py-1.5 text-xs font-black uppercase text-ink focus:outline-none focus:border-aura"
+                className="bg-surface border border-subtle rounded-xl px-3 py-1.5 text-xs font-black uppercase text-ink focus:outline-none focus:border-accent"
               >
                 {REALMS.map(r => <option key={r} value={r}>{r.charAt(0).toUpperCase()+r.slice(1)}</option>)}
               </select>
@@ -260,7 +260,7 @@ export const CreatorStudio: React.FC = () => {
                 value={stage}
                 onChange={e => setStage(e.target.value)}
                 aria-label="Stage"
-                className="bg-surface border border-subtle rounded-xl px-3 py-1.5 text-xs font-black uppercase text-ink focus:outline-none focus:border-aura"
+                className="bg-surface border border-subtle rounded-xl px-3 py-1.5 text-xs font-black uppercase text-ink focus:outline-none focus:border-accent"
               >
                 {STAGES.map(s => <option key={s} value={s}>{s.charAt(0).toUpperCase()+s.slice(1)}</option>)}
               </select>
@@ -356,7 +356,7 @@ export const CreatorStudio: React.FC = () => {
                 disabled={isGenerating || !intent.trim()}
                 title="Regenerates a blueprint from the intent text and replaces the canvas. It does not execute the graph — no pipeline runner exists yet."
                 data-testid="regenerate-blueprint"
-                className="flex items-center gap-2 px-5 py-2.5 bg-vital text-ink font-semibold rounded-xl hover:opacity-90 transition-opacity disabled:opacity-40 text-xs shadow-lg shadow-vital/20"
+                className="flex items-center gap-2 px-5 py-2.5 bg-vital text-accent-ink font-semibold rounded-xl hover:opacity-90 transition-opacity disabled:opacity-40 text-xs shadow-lg shadow-vital/20"
               >
                 <Play size={12} fill="currentColor" />
                 Regenerate blueprint

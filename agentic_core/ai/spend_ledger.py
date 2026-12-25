@@ -42,6 +42,7 @@ uncertain, the ceiling, the record's age and its two attestations. No route writ
 ledger. Neither store holds a person's data: the role names, amounts and instants of the platform's own calls."""
 from __future__ import annotations
 
+import contextvars
 import datetime
 import hashlib
 import json
@@ -869,6 +870,26 @@ def input_bound(*texts: Any) -> int:
     return sum(len(str(t or "").encode("utf-8")) for t in texts) + INPUT_OVERHEAD
 
 
+#  G99 (FU-3065; W3446) - WHOSE BUDGET A CALL IS WITHIN. The gateway's one way in (admit_call) named no commission, so a
+#  call made inside a protocol job was held by the Owner's period ceiling alone. The job runner (organism/jobs.run) marks
+#  every call made inside a job a protocol delegation commissioned; a mark is only ever a delegation's id, and an inner
+#  block never lifts it. Everything else reserve() checks (the Owner's ceiling and balance) still binds.
+_COMMISSIONED: contextvars.ContextVar[Optional[str]] = contextvars.ContextVar("g99_commissioned", default=None)
+
+
+@contextmanager
+def commissioned(commission: Any) -> Iterator[None]:
+    """Every call admitted inside is commissioned by this protocol delegation ("dlg-..."); any other id marks nothing."""
+    if not (isinstance(commission, str) and commission.startswith("dlg-")):
+        yield
+        return
+    token = _COMMISSIONED.set(commission)
+    try:
+        yield
+    finally:
+        _COMMISSIONED.reset(token)
+
+
 def admit_call(provider: str, *texts: Any, max_output: int, features: Tuple[str, ...] = ("messages",),
                role: str = "runtime_small", use_class: str = USE_RUNTIME,
                keyed: Optional[List[str]] = None, data_class: Optional[str] = None) -> Dict[str, Any]:
@@ -877,7 +898,8 @@ def admit_call(provider: str, *texts: Any, max_output: int, features: Tuple[str,
     from agentic_core.ai import model_roles
     a = model_roles.admit_provider(role, provider, keyed)
     ev: Dict[str, Any] = {"role": role, "provider": provider, "model_named": a["model_named"],
-                          "setting": a["setting"], "effort": a.get("effort"), "commission_id": None,
+                          "setting": a["setting"], "effort": a.get("effort"),
+                          "commission_id": _COMMISSIONED.get(),
                           "use_class": use_class, "reservation_id": None, "settled": None, "currency": None,
                           "provider_reported_model": None}
     if not a["send"]:
@@ -887,7 +909,7 @@ def admit_call(provider: str, *texts: Any, max_output: int, features: Tuple[str,
         why = ("not admitted in money: the call carries " + " and ".join(unbounded) + ", whose tokens its bytes do not "
                "bound, so the most it can cost is not known and nothing is reserved")
         return {"send": False, "why": why, "evidence": {**ev, "skipped_because": why}}
-    rid = reserve(None, use_class, role, input_bound(*texts), max_output, provider=provider, features=features,
+    rid = reserve(_COMMISSIONED.get(), use_class, role, input_bound(*texts), max_output, provider=provider, features=features,
                   model=a["model"], data_class=data_class)
     if isinstance(rid, Refused):
         why = "not admitted in money: " + str(rid)

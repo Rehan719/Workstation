@@ -5,6 +5,7 @@
 // held at Change Control whatever its size and posts nothing; its release is asked after a person's decision. Every
 // sentence and refusal is the server's; a failed read is said and never drawn as no runs.
 import React, { useEffect, useRef, useState } from 'react';
+import { HoldMark } from '../HoldMark';   // G81 - this section names its hold
 import { apiJson, errorMessage } from '../../lib/api';
 import type { Seat } from './SeatsPanel';
 
@@ -67,7 +68,8 @@ export const PayRunsPanel: React.FC<{ vsbId: string }> = ({ vsbId }) => {
   const field = 'bg-overlay border border-subtle rounded-lg p-2 text-xs text-ink';
   return (
     <div data-testid="entity-pay-runs" className="space-y-3">
-      <h4 className="text-xs font-semibold text-highlight">Virtual pay runs</h4>
+      <HoldMark id="H26" />
+      <h4 className="text-xs font-semibold text-accent-2">Virtual pay runs</h4>
       {readError ? (
         <p data-testid="pay-runs-unread" role="alert" className="text-xs font-bold text-warn leading-relaxed">
           Could not read this entity's pay runs — {readError}

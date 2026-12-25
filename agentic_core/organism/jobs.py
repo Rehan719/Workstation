@@ -163,8 +163,8 @@ JOB_KINDS: Dict[str, Dict[str, Any]] = {
     "mcp_task": _kind("auto_mcp_task", "one MCP task a person started, dispatched at most once (W2913)",
                       dict(_limits(120, None, 1, 16), retries=0), phases=ALL_PHASES),
     #  W3304 (AP-05, merged round G19; P17.5) - the agent protocols' work, each admitted by agentic_core/interop/admit.py
-    #  (the one admission order) and carrying its delegation id as its commission id. Every switch OFF, with no runner
-    #  in this round (each fails "no runner registered"); attempts capped at 3 (retries 2); no exactly-once claim: a
+    #  (the one admission order) and carrying its delegation id as its commission id. Every switch OFF. G86: a2a.task,
+    #  agui.run and acp.turn have their runners (below); the others have none and fail "no runner registered". Attempts capped at 3 (retries 2); no exactly-once claim: a
     #  protocol's effects are keyed upserts. A revocation or a scoped stop cancels them (cancel(), below)
     "a2a.task": _kind("auto_a2a_task", "an A2A task a person's root delegation admits (W3307)",
                       dict(_limits(600, None, 20, 64), retries=2), phases=ALL_PHASES),
@@ -339,6 +339,39 @@ def _append(row: Dict[str, Any]) -> None:
         os.close(fd)
 
 
+#  G99 (FU-3008; W3446) - WHAT A ROLL MUST NOT FORGET: the tool calls given to the jobs a protocol delegation commissioned
+#  (commission id "dlg-..."). The jobs' rows go to the history file; their units stay on the roll row, summed for each
+#  delegation, so a delegation still live after a roll is never given its units again. A delegation stands at most 24
+#  hours (interop/delegation.py MAX_HOURS), so a sum whose last job is older than GIVEN_KEEP belongs to an ended one.
+GIVEN_KEEP = datetime.timedelta(hours=48)
+
+
+def rolled_units(rows: List[Dict[str, Any]]) -> Dict[str, int]:
+    """{delegation id: the tool calls given to its jobs that earlier rolls moved out}, from the roll rows held. A roll
+    row carries what the rolls before it did, so only the last one is read. ValueError for one that is not whole."""
+    last = next((r for r in reversed(rows) if r["row"] == "roll"), None)
+    given = {} if last is None else last.get("given", {})
+    if not isinstance(given, dict) or not all(
+            isinstance(v, dict) and type(v.get("units")) is int and v["units"] >= 0 for v in given.values()):
+        raise ValueError("a roll row's given units are not whole")
+    return {k: v["units"] for k, v in given.items()}
+
+
+def _given_after(rows: List[Dict[str, Any]], live: set, at: datetime.datetime) -> Dict[str, Dict[str, Any]]:
+    """The roll row's `given`: the last roll's sums and those of the delegations' jobs this roll moves out."""
+    rolled_units(rows)                                # a sum that is not whole rolls nothing
+    last = next((r for r in reversed(rows) if r["row"] == "roll"), {})
+    out = {k: dict(v) for k, v in last.get("given", {}).items()}
+    for j in fold(rows).values():
+        cid = j.get("commission_id")
+        if j["id"] in live or not (isinstance(cid, str) and cid.startswith("dlg-")):
+            continue
+        was = out.get(cid) or {"units": 0, "last": ""}
+        out[cid] = {"units": was["units"] + int((j.get("limits") or {}).get("tool_calls") or 0),
+                    "last": max(str(was["last"]), str(j.get("enqueued_at") or ""))}
+    return {k: v for k, v in out.items() if at - instant(v["last"]) <= GIVEN_KEEP}
+
+
 def _roll_locked(rows: List[Dict[str, Any]], at: datetime.datetime, force: bool = False) -> List[Dict[str, Any]]:
     """Under the lock (N04's review): a store past ROLL_AT (or any, when forced) has its bytes copied whole into a
     dated history file beside it and is replaced by the rows of each job still queued or leased and a "roll" row.
@@ -350,7 +383,8 @@ def _roll_locked(rows: List[Dict[str, Any]], at: datetime.datetime, force: bool 
     live = {jid for jid, j in fold(rows).items() if j["state"] in ("queued", "leased")}
     kept = [r for r in rows if r["job"] in live]
     body = b"".join((json.dumps(r, sort_keys=True, ensure_ascii=True) + "\n").encode("utf-8") for r in kept)
-    if not force and len(body) > ROLL_AT // 2:
+    given = _given_after(rows, live, at)              # G99 (FU-3008) - the delegations' units, kept with the roll
+    if not force and len(body) + len(json.dumps(given)) > ROLL_AT // 2:
         return rows
     raw = p.read_bytes()
     aside = p.with_name(f"jobs.history-{at.strftime('%Y%m%dT%H%M%S%fZ')}.jsonl")
@@ -359,7 +393,7 @@ def _roll_locked(rows: List[Dict[str, Any]], at: datetime.datetime, force: bool 
         fh.flush()
         os.fsync(fh.fileno())
     row = {"row": "roll", "job": "-", "at": iso(at), "moved_to": aside.name, "bytes": len(raw), "rows": len(rows),
-           "kept": len(kept)}
+           "kept": len(kept), "given": given}
     tmp = p.with_name("jobs.jsonl.rolling")
     with open(tmp, "wb") as fh:
         fh.write(body + (json.dumps(row, sort_keys=True, ensure_ascii=True) + "\n").encode("utf-8"))
@@ -1031,6 +1065,26 @@ async def _entity_commission(job: Dict[str, Any], check: Checkpoint) -> str:
     return await asyncio.to_thread(_c2623.run_entity_job, job)
 
 
+#  G86 (FU-2851, FU-2881, FU-2999) - the agent protocols' runners: each finds its admitted act by the delegation its job
+#  names, revalidates it through interop/admit.py before every side effect and keeps inside its chain's ceilings
+async def _a2a_task(job: Dict[str, Any], check: Checkpoint) -> str:
+    from agentic_core.interop.a2a import tasks as _t2851
+    return await _t2851.run_job(job, check)
+
+
+async def _agui_run(job: Dict[str, Any], check: Checkpoint) -> str:
+    from agentic_core.interop.agui import remote as _r2881
+    return await _r2881.run_job(job, check)
+
+
+async def _acp_turn(job: Dict[str, Any], check: Checkpoint) -> str:
+    from agentic_core.interop.acp_client import cascade as _c2999
+    return await _c2999.run_job(job, check)
+
+
+RUNNERS["a2a.task"] = _a2a_task
+RUNNERS["agui.run"] = _agui_run
+RUNNERS["acp.turn"] = _acp_turn
 RUNNERS["organisation_observation"] = _org_observation
 RUNNERS["notifications.digest"] = _digest
 RUNNERS["entity.commission"] = _entity_commission
@@ -1050,7 +1104,14 @@ def _diagnose_feed() -> List[Dict[str, Any]]:
     return _dgn2540.waiting_for_native()
 
 
-FEEDERS: Dict[str, Callable[[], List[Dict[str, Any]]]] = {"ops.diagnose": _diagnose_feed}
+#  G86 (FU-2851): with its switch on, the beat takes up each A2A task a person has decided (the peer need not ask); its
+#  job is enqueued by the one admission order, with the delegation as its commission, so no payload is named here
+def _a2a_feed() -> List[Dict[str, Any]]:
+    from agentic_core.interop.a2a import tasks as _t2851
+    return _t2851.feed()
+
+
+FEEDERS: Dict[str, Callable[[], List[Dict[str, Any]]]] = {"ops.diagnose": _diagnose_feed, "a2a.task": _a2a_feed}
 
 
 def _feed(kind: str, current: Dict[str, Dict[str, Any]], now: Optional[datetime.datetime]) -> List[str]:
@@ -1080,7 +1141,11 @@ async def run(job: Dict[str, Any], holder: Optional[Dict[str, Any]] = None) -> D
         return fail(job, NO_RUNNER, who)
     check = Checkpoint(job, who)
     try:
-        result = await asyncio.wait_for(runner(job, check), timeout=job["limits"].get("seconds") or 0)
+        #  G99 (FU-3065; W3446) - every outside call made inside a job a protocol delegation commissioned names it to the
+        #  spend ledger, so it is held within that delegation's budget (none: refused), under the Owner's own ceilings
+        from agentic_core.ai import spend_ledger as _sl3065
+        with _sl3065.commissioned(job.get("commission_id")):
+            result = await asyncio.wait_for(runner(job, check), timeout=job["limits"].get("seconds") or 0)
         check()                                       # the tokens and the stop once more, after it returned
     except JobStopped as s:
         return fail(check.job, s.reason, who)

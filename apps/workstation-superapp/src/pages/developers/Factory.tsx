@@ -173,7 +173,7 @@ export const Factory: React.FC = () => {
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 onClick={() => setSelected(line.id)}
-                className={`p-4 rounded-2xl border cursor-pointer transition-all ${selected === line.id ? 'border-aura bg-accent/5' : 'border-subtle bg-overlay/50 hover:border-subtle'}`}
+                className={`p-4 rounded-2xl border cursor-pointer transition-all ${selected === line.id ? 'border-accent bg-accent/5' : 'border-subtle bg-overlay/50 hover:border-subtle'}`}
               >
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
@@ -211,7 +211,7 @@ export const Factory: React.FC = () => {
                 <div className="flex gap-2">
                   {selectedLine.status === 'running' ? (
                     <button type="button" onClick={() => handleStop(selectedLine.id)}
-                      className="flex items-center gap-1.5 px-3 py-1.5 bg-vital text-ink rounded-xl text-xs font-black uppercase tracking-widest">
+                      className="flex items-center gap-1.5 px-3 py-1.5 bg-vital text-accent-ink rounded-xl text-xs font-black uppercase tracking-widest">
                       <Square size={10} fill="currentColor" /> Stop
                     </button>
                   ) : (
@@ -222,7 +222,7 @@ export const Factory: React.FC = () => {
                   )}
                   {selectedLine.output && (
                     <button type="button" onClick={() => handleExport(selectedLine)}
-                      className="flex items-center gap-1.5 px-3 py-1.5 border border-subtle text-ink-muted rounded-xl text-xs font-semibold hover:text-ink hover:border-aura/50 transition-colors">
+                      className="flex items-center gap-1.5 px-3 py-1.5 border border-subtle text-ink-muted rounded-xl text-xs font-semibold hover:text-ink hover:border-accent/50 transition-colors">
                       <Download size={10} /> Export
                     </button>
                   )}
@@ -284,7 +284,7 @@ export const Factory: React.FC = () => {
                     onChange={e => setName(e.target.value)}
                     placeholder="e.g. Enterprise Growth Strategy"
                     aria-label="Production line name"
-                    className="w-full bg-surface border border-subtle rounded-xl px-4 py-2.5 text-sm text-ink focus:outline-none focus:border-aura"
+                    className="w-full bg-surface border border-subtle rounded-xl px-4 py-2.5 text-sm text-ink focus:outline-none focus:border-accent"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
@@ -294,7 +294,7 @@ export const Factory: React.FC = () => {
                       value={productType}
                       onChange={e => setProductType(e.target.value)}
                       aria-label="Product type"
-                      className="w-full bg-surface border border-subtle rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-aura"
+                      className="w-full bg-surface border border-subtle rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-accent"
                     >
                       {PRODUCT_TYPES.map(p => <option key={p.id} value={p.id}>{p.label}</option>)}
                     </select>
@@ -305,7 +305,7 @@ export const Factory: React.FC = () => {
                       value={domain}
                       onChange={e => setDomain(e.target.value)}
                       aria-label="Domain"
-                      className="w-full bg-surface border border-subtle rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-aura"
+                      className="w-full bg-surface border border-subtle rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-accent"
                     >
                       {DOMAINS.map(d => <option key={d} value={d}>{d.charAt(0).toUpperCase()+d.slice(1)}</option>)}
                     </select>
@@ -319,7 +319,7 @@ export const Factory: React.FC = () => {
                     placeholder="Briefly describe the subject or goals of this production line…"
                     rows={3}
                     aria-label="Production line description"
-                    className="w-full bg-surface border border-subtle rounded-xl px-4 py-2.5 text-xs text-ink focus:outline-none focus:border-aura resize-none"
+                    className="w-full bg-surface border border-subtle rounded-xl px-4 py-2.5 text-xs text-ink focus:outline-none focus:border-accent resize-none"
                   />
                 </div>
               </div>

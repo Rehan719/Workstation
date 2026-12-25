@@ -1,8 +1,8 @@
 {
  "about": "The workspace lock's npm audit (the root package-lock.json: the workspace root, apps/workstation-superapp and packages/*). Written by scripts/dependency_audit.py --write (online); --check reads it and the lock offline. runtime: a package the lock does not mark dev; imported: the pages' sources import it, or a package they import depends on it.",
- "audited_on": "2026-12-23",
+ "audited_on": "2026-12-24",
  "source": "npm audit --json on the workspace root's lock",
- "lock_fingerprint": "99b294aa425257a808ca5b56ba56db6c0a5ecc09066a6b94ca709dedf93cae6f",
+ "lock_fingerprint": "6565cb859bae2b06a02a753bc41fa1114373af2fced27c4a2f0232cf441788c6",
  "first_audit": {
   "on": "2026-12-06",
   "counts": {
@@ -18,38 +18,11 @@
   "info": 0,
   "low": 1,
   "moderate": 0,
-  "high": 1,
+  "high": 0,
   "critical": 0,
-  "total": 2
+  "total": 1
  },
  "entries": [
-  {
-   "package": "parse5",
-   "severity": "high",
-   "status": "open",
-   "runtime": false,
-   "imported": false,
-   "kind": "development only (build, test)",
-   "path": "apps/workstation-superapp > jsdom > parse5",
-   "installed": {
-    "node_modules/parse5": "8.0.1"
-   },
-   "advisories": [
-    {
-     "id": "GHSA-wp8c-jm64-5g84",
-     "severity": "high",
-     "range": ">=7.0.0 <8.1.1",
-     "title": "parse5: denial of service through incorrect low-surrogate pairing",
-     "url": "https://github.com/advisories/GHSA-wp8c-jm64-5g84"
-    }
-   ],
-   "through": [],
-   "fix": "yes, within the declared ranges (npm audit fix, without --force)",
-   "done": "",
-   "reachable": "development only: jsdom's HTML parser, run by `vitest run` on the developer's machine and in CI; the denial of service needs a page the tests parse to carry a crafted surrogate pair, and the tests parse only the pages' own renders and their captured fixtures",
-   "reason": "found by W3423's audit of 23 Dec 2026 (the advisory is newer than the record of 18 Dec; the lock held parse5 8.0.1 before this round too). The fix is parse5 8.1.1 or later, within jsdom's declared range, but the Owner's word of 23 Dec 2026 opened the lockfile for the thirteen rows of round G91 only, so it is not made here: it waits on the Owner's word for the next lock change (W3423's notes)",
-   "fix_said": ""
-  },
   {
    "package": "esbuild",
    "severity": "low",
@@ -838,6 +811,34 @@
    "reason": "",
    "fix_said": "",
    "fixed_on": "2026-12-06"
+  },
+  {
+   "package": "parse5",
+   "severity": "high",
+   "status": "fixed",
+   "runtime": false,
+   "imported": false,
+   "kind": "development only (build, test)",
+   "path": "apps/workstation-superapp > jsdom > parse5",
+   "installed": {
+    "node_modules/parse5": "8.1.1"
+   },
+   "advisories": [
+    {
+     "id": "GHSA-wp8c-jm64-5g84",
+     "severity": "high",
+     "range": ">=7.0.0 <8.1.1",
+     "title": "parse5: denial of service through incorrect low-surrogate pairing",
+     "url": "https://github.com/advisories/GHSA-wp8c-jm64-5g84"
+    }
+   ],
+   "through": [],
+   "fix": "yes, within the declared ranges (npm audit fix, without --force)",
+   "done": "G105, on the Owner's word of 23 Dec 2026 (\"yes approve axe-core for tests and allow the parse5 fix\"): parse5 8.0.1 -> 8.1.1 (the advisory's range >=7.0.0 <8.1.1; 8.1.1 is its first fixed version) and its one requirement entities 8.1.0 -> 9.0.0 (parse5 8.1.1 asks ^9.0.0; nothing else in the lock requires entities), by `npm update parse5 --package-lock-only` within jsdom 29.1.1's own range (^8.0.1): no manifest changed, no override, no jsdom bump; no other lock entry moved. FU-3052",
+   "reachable": "development only: jsdom's HTML parser, run by `vitest run` on the developer's machine and in CI; the denial of service needs a page the tests parse to carry a crafted surrogate pair, and the tests parse only the pages' own renders and their captured fixtures",
+   "reason": "found by W3423's audit of 23 Dec 2026 (the advisory is newer than the record of 18 Dec; the lock held parse5 8.0.1 before this round too). The fix is parse5 8.1.1 or later, within jsdom's declared range, but the Owner's word of 23 Dec 2026 opened the lockfile for the thirteen rows of round G91 only, so it is not made here: it waits on the Owner's word for the next lock change (W3423's notes)",
+   "fix_said": "",
+   "fixed_on": "2026-12-24"
   },
   {
    "package": "postcss",

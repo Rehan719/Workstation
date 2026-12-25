@@ -105,14 +105,14 @@ const ProposalsPanel: React.FC = () => {
             <div className="flex gap-2">
               <Button
                 onClick={() => setDeciding(deciding === p.id ? null : p.id)}
-                className="flex-1 bg-emerald-500 text-ink font-black text-xs py-1.5 flex items-center justify-center gap-1"
+                className="flex-1 bg-emerald-500 text-accent-ink font-black text-xs py-1.5 flex items-center justify-center gap-1"
               >
                 <ThumbsUp size={11} /> Approve
               </Button>
               <Button
                 onClick={() => setDeciding(deciding === p.id ? null : p.id)}
                 variant="outline"
-                className="flex-1 border-vital text-danger font-black text-xs py-1.5 flex items-center justify-center gap-1"
+                className="flex-1 border-danger text-danger font-black text-xs py-1.5 flex items-center justify-center gap-1"
               >
                 <ThumbsDown size={11} /> Reject
               </Button>
@@ -263,7 +263,7 @@ const AuditTab: React.FC = () => {
         <AuditStatCard label="Decisions recorded" value={events.filter(isDecision).length} icon={ShieldCheck} color="text-accent" />
         <AuditStatCard label="Root Hash"
           value={verify?.root_hash ? `${String(verify.root_hash).slice(0, 10)}…` : '—'}
-          icon={AlertCircle} color="text-highlight" />
+          icon={AlertCircle} color="text-accent-2" />
       </div>
 
       <div className="grid grid-cols-1 @[440px]:grid-cols-12 gap-8">
@@ -291,10 +291,10 @@ const AuditTab: React.FC = () => {
                 <p className="text-xs font-semibold text-ink-muted">Audit runs (this session — each recomputed the full chain)</p>
                 {auditRuns.map((r, i) => (
                   <div key={i} className={`p-3 rounded-xl border flex items-center justify-between text-xs font-black uppercase ${
-                    r.outcome === 'unreadable' ? 'bg-amber-500/5 border-amber-500/20 text-warn'
-                    : r.valid ? (r.anchorChecked ? 'bg-emerald-500/5 border-emerald-500/20 text-ok'
-                                                 : 'bg-amber-500/5 border-amber-500/20 text-warn')
-                    : 'bg-vital/5 border-vital/20 text-danger'}`}>
+                    r.outcome === 'unreadable' ? 'bg-warn/5 border-warn/20 text-warn'
+                    : r.valid ? (r.anchorChecked ? 'bg-ok/5 border-ok/20 text-ok'
+                                                 : 'bg-warn/5 border-warn/20 text-warn')
+                    : 'bg-danger/5 border-danger/20 text-danger'}`}>
                     <span>{r.at}</span>
                     <span>{r.outcome === 'unreadable' ? 'NOT ASSESSED — LEDGER UNREADABLE'
                       : r.valid ? (r.anchorChecked ? 'CHAIN VALID' : 'HASHES OK · ANCHOR NOT CHECKED')
@@ -318,9 +318,9 @@ const AuditTab: React.FC = () => {
               )}
               {filteredEvents.map((ev) => (
                 <motion.div key={ev.id} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}
-                  className="p-5 rounded-2xl bg-overlay border border-subtle flex items-center justify-between group hover:border-aura/30 transition-all">
+                  className="p-5 rounded-2xl bg-overlay border border-subtle flex items-center justify-between group hover:border-accent/30 transition-all">
                   <div className="flex items-center gap-5">
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${isDecision(ev) ? 'bg-accent/10 text-accent' : flagLevel(ev) === 'flagged' ? 'bg-vital/10 text-danger' : flagLevel(ev) === 'review' ? 'bg-highlight/10 text-highlight' : 'bg-surface-raised text-ink-muted'}`}>
+                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${isDecision(ev) ? 'bg-accent/10 text-accent' : flagLevel(ev) === 'flagged' ? 'bg-danger/10 text-danger' : flagLevel(ev) === 'review' ? 'bg-accent-2/10 text-accent-2' : 'bg-surface-raised text-ink-muted'}`}>
                       {isDecision(ev) ? <ShieldCheck size={20} /> : isFlagged(ev) ? <AlertCircle size={20} /> : <Activity size={20} />}
                     </div>
                     <div>
@@ -347,13 +347,13 @@ const AuditTab: React.FC = () => {
         </div>
 
         <div className="@[440px]:col-span-4 space-y-6">
-          <Card className="p-6 border-aura/20 bg-accent/5">
+          <Card className="p-6 border-accent/20 bg-accent/5">
             <h4 className="text-sm font-black text-ink mb-3 uppercase tracking-tight flex items-center gap-2">
               <Vote size={14} className="text-accent" /> Stage Proposals
             </h4>
             <ProposalsPanel />
           </Card>
-          <Card className="p-8 bg-accent/5 border-aura/20">
+          <Card className="p-8 bg-accent/5 border-accent/20">
             <h4 className="text-base font-black text-ink mb-4 uppercase tracking-tight">Audit Intelligence</h4>
             <p className="text-sm text-ink-muted font-bold leading-relaxed mb-6">
               {/* W492 (FU-196) - verify.valid alone drove all three claims on this page. An
@@ -472,7 +472,7 @@ const VaultTab: React.FC = () => {
           <p className="text-danger font-black uppercase text-xs tracking-[0.3em] mt-1">Demo surface — no real secrets backend; real credentials live in server-side env/config only</p>
         </div>
         <div className="flex gap-3 flex-wrap shrink-0">
-          <Button onClick={rotateAll} variant="outline" className="bg-vital/10 border-vital/30 text-danger"><RefreshCw size={16} /> Rotate All</Button>
+          <Button onClick={rotateAll} variant="outline" className="bg-danger/10 border-danger/30 text-danger"><RefreshCw size={16} /> Rotate All</Button>
           <Button onClick={() => toast('No vault backend exists yet — this tab is a demo surface. Real credentials are server-side env/config.')} className="bg-white text-accent-ink shadow-xl shadow-white/10"><Key size={16} /> Add Secret</Button>
         </div>
       </div>
@@ -480,9 +480,9 @@ const VaultTab: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {secrets.map((s, i) => (
           <motion.div key={s.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }}>
-            <Card className="group hover:border-vital/30 transition-all border-white/5 bg-overlay/40">
+            <Card className="group hover:border-danger/30 transition-all border-white/5 bg-overlay/40">
               <div className="flex justify-between items-start mb-5">
-                <div className="p-3 rounded-xl bg-vital/20 text-danger"><Lock size={18} /></div>
+                <div className="p-3 rounded-xl bg-danger/20 text-danger"><Lock size={18} /></div>
                 <Badge color={s.status === 'ACTIVE' ? 'emerald-500' : 'highlight'}>{s.status}</Badge>
               </div>
               <h3 className="text-base font-black text-ink mb-1.5 uppercase tracking-widest">{s.name}</h3>
@@ -511,7 +511,7 @@ const VaultTab: React.FC = () => {
         ))}
       </div>
 
-      <Card className="p-8 bg-vital/5 border-vital/10">
+      <Card className="p-8 bg-danger/5 border-danger/10">
         <div className="flex items-center gap-6">
           <div className="w-16 h-16 rounded-2xl bg-vital flex items-center justify-center text-accent-ink shadow-2xl shadow-vital/20">
             <Shield size={32} />
@@ -522,7 +522,7 @@ const VaultTab: React.FC = () => {
               Honest posture: this vault is a DEMO surface — there is no secrets backend, no PQC implementation, and no multi-sig council. Real credentials are held server-side in environment configuration; consequential changes route through the real Change Control Agency.
             </p>
           </div>
-          <Button onClick={() => navigate('/change-control')} variant="outline" className="border-vital/30 text-danger hover:bg-vital hover:text-ink transition-all px-8 shrink-0">Audit Logs</Button>
+          <Button onClick={() => navigate('/change-control')} variant="outline" className="border-danger/30 text-danger hover:bg-vital hover:text-ink transition-all px-8 shrink-0">Audit Logs</Button>
         </div>
       </Card>
     </div>
@@ -657,18 +657,18 @@ const SanctumTab: React.FC = () => {
               <Sparkles size={20} className="text-accent" /> Awaiting an explicit decision
             </h3>
             <button type="button" onClick={() => setShowProposalForm(v => !v)}
-              className="px-5 py-2 border border-aura/30 text-accent font-semibold rounded-xl text-xs hover:bg-accent/10 transition-all">
+              className="px-5 py-2 border border-accent/30 text-accent font-semibold rounded-xl text-xs hover:bg-accent/10 transition-all">
               {showProposalForm ? 'Cancel' : 'New Meta-Proposal'}
             </button>
           </div>
 
           {showProposalForm && (
-            <div className="p-6 bg-accent/5 border border-aura/20 rounded-2xl space-y-4">
+            <div className="p-6 bg-accent/5 border border-accent/20 rounded-2xl space-y-4">
               <input
                 value={proposalInput}
                 onChange={e => setProposalInput(e.target.value)}
                 placeholder="Amendment title (e.g. Evolve Article 1096: Post-Quantum Autonomy)..."
-                className="w-full bg-overlay border border-subtle rounded-xl px-4 py-3 text-sm text-ink placeholder-slate-700 focus:outline-none focus:border-aura/50"
+                className="w-full bg-overlay border border-subtle rounded-xl px-4 py-3 text-sm text-ink placeholder-slate-700 focus:outline-none focus:border-accent/50"
               />
               <button
                 type="button"
@@ -688,9 +688,9 @@ const SanctumTab: React.FC = () => {
 
           <div className="space-y-5">
             {proposals.map(p => (
-              <div key={p.id} className="p-7 glass-card border-aura/20 bg-accent/5 hover:bg-accent/10 transition-all">
+              <div key={p.id} className="p-7 glass-card border-accent/20 bg-accent/5 hover:bg-accent/10 transition-all">
                 <div className="flex justify-between items-start mb-5">
-                  <div className="text-xs font-black text-accent uppercase tracking-[0.2em] border border-aura/30 px-3 py-1 rounded-full">{p.status}</div>
+                  <div className="text-xs font-black text-accent uppercase tracking-[0.2em] border border-accent/30 px-3 py-1 rounded-full">{p.status}</div>
                   <span className="text-sm font-black text-danger">{p.tier ?? 'CRITICAL'} tier{p.change_type ? ` · ${String(p.change_type).replace(/_/g, ' ')}` : ''}</span>
                 </div>
                 <h4 className="text-xl font-black mb-4 leading-tight">{p.title}</h4>
@@ -711,7 +711,7 @@ const SanctumTab: React.FC = () => {
                     {votingId === p.id ? 'Recording…' : 'Sovereign Approve'}
                   </button>
                   <button type="button" onClick={() => castSovereignVote(p.id, 'rejected')} disabled={votingId === p.id}
-                    className="py-3 px-4 bg-vital/15 text-danger border border-vital/30 font-semibold rounded-xl text-xs disabled:opacity-50">
+                    className="py-3 px-4 bg-danger/15 text-danger border border-danger/30 font-semibold rounded-xl text-xs disabled:opacity-50">
                     Reject
                   </button>
                   <button type="button" onClick={() => setExpandedProposal(expandedProposal === p.id ? null : p.id)}
@@ -723,7 +723,7 @@ const SanctumTab: React.FC = () => {
                 <AnimatePresence>
                   {expandedProposal === p.id && (
                     <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}
-                      className="mt-4 pt-4 border-t border-aura/20 space-y-2 overflow-hidden">
+                      className="mt-4 pt-4 border-t border-accent/20 space-y-2 overflow-hidden">
                       <p className="text-xs text-ink-muted uppercase font-black tracking-widest">Proposal ID: {p.id}</p>
                       <p className="text-sm text-ink-secondary font-bold">{p.title}</p>
                       <p className="text-xs text-ink-muted uppercase font-black tracking-widest">Status: <span className="text-accent">{p.status}</span> • Submitted: <span className="text-accent">{p.submitted_at ?? 'unknown'}</span></p>
@@ -738,7 +738,7 @@ const SanctumTab: React.FC = () => {
         <aside className="space-y-6">
           <section className="p-7 glass-card border-white/5 bg-canvas/40">
             <h3 className="text-lg font-bold mb-5 flex items-center gap-3">
-              <Award size={18} className="text-highlight" /> Sovereign Authority
+              <Award size={18} className="text-accent-2" /> Sovereign Authority
             </h3>
             {/* Ledger cluster 3 — the old panel fabricated a "1,420 reputation / 2.42x voting
                 weight / 142 cross-realm contributions" persona. Workstation is Owner-sovereign:

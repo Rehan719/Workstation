@@ -199,11 +199,11 @@ export const TransformationDashboard: React.FC = () => {
     <div className="space-y-10 pb-24">
       <ReadFailures failures={readFailures} />
       <header>
-        <p className="text-xs font-black uppercase tracking-[0.3em] text-highlight mb-2">IDBO · Living Alignment</p>
+        <p className="text-xs font-black uppercase tracking-[0.3em] text-accent-2 mb-2">IDBO · Living Alignment</p>
         <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-ink uppercase italic">Vision · Realisation · Transformation</h1>
         <p className="text-ink-muted font-bold mt-2 max-w-2xl leading-relaxed">
-          One living picture — the realisation figure is API surface coverage (routers mounted, stores non-empty), not delivery: <span className="text-highlight">your vision</span>, how far the
-          <span className="text-highlight"> current state realises it</span>, and the <span className="text-highlight">transformation plan</span> to close the gap.
+          One living picture — the realisation figure is API surface coverage (routers mounted, stores non-empty), not delivery: <span className="text-accent-2">your vision</span>, how far the
+          <span className="text-accent-2"> current state realises it</span>, and the <span className="text-accent-2">transformation plan</span> to close the gap.
           Continuously self-introspecting.
         </p>
         {pic?.realisation.route_census?.basis && (
@@ -218,7 +218,7 @@ export const TransformationDashboard: React.FC = () => {
           {/* Overall realisation */}
           <Card className="p-8">
             <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-3"><Eye size={18} className="text-highlight" /><h3 className="text-sm font-black text-ink uppercase tracking-wide">Vision Realisation</h3></div>
+              <div className="flex items-center gap-3"><Eye size={18} className="text-accent-2" /><h3 className="text-sm font-black text-ink uppercase tracking-wide">Vision Realisation</h3></div>
               <div className="flex gap-2">
                 <Button onClick={orchestrate} disabled={orchestrating} className="flex items-center gap-2 bg-emerald-500 text-accent-ink text-xs">
                   {orchestrating ? <Loader2 size={14} className="animate-spin" /> : <Workflow size={14} />} Orchestrate
@@ -240,9 +240,9 @@ export const TransformationDashboard: React.FC = () => {
               <div className="h-full bg-gradient-to-r from-emerald-400 to-highlight transition-all duration-700" style={{ width: `${overall}%` }} />
             </div>
             {assessment && (
-              <div className="mt-5 p-4 rounded-2xl bg-overlay border border-highlight/20">
+              <div className="mt-5 p-4 rounded-2xl bg-overlay border border-accent-2/20">
                 <div className="flex items-center gap-2 flex-wrap mb-2">
-                  <p className="text-xs font-semibold text-highlight">Assessment</p>
+                  <p className="text-xs font-semibold text-accent-2">Assessment</p>
                   {/* W490 — what composed it. On the floor this is a scaffold of the headings the
                       prompt asked for, not an assessment of anything. */}
                   {(() => { const b = provenanceBadge(assessProv?.served_by, assessProv?.is_external);
@@ -257,13 +257,13 @@ export const TransformationDashboard: React.FC = () => {
 
           {/* Transformation cascade — Chief → Build-to-Order, through the VSB delivery org */}
           {orch && (
-            <Card className="p-6 border-emerald-500/30 bg-emerald-500/5">
+            <Card className="p-6 border-ok/30 bg-ok/5">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="font-black text-ok uppercase tracking-widest text-sm flex items-center gap-2">
                   <Workflow size={16} /> Transformation Cascade · Chief → Build-to-Order
                 </h3>
                 {/* W481 (FU-122) — three states: a run that checked only presence is NOT ASSESSABLE */}
-                <span className={`text-xs font-black uppercase px-2 py-1 rounded ${orch.validation.validated === true ? 'bg-emerald-500/20 text-ok' : orch.validation.validated === false ? 'bg-vital/20 text-danger' : 'bg-surface-raised text-ink-muted'}`}
+                <span className={`text-xs font-black uppercase px-2 py-1 rounded ${orch.validation.validated === true ? 'bg-ok/20 text-ok' : orch.validation.validated === false ? 'bg-danger/20 text-danger' : 'bg-surface-raised text-ink-muted'}`}
                       title={orch.validation.validated_basis ?? ''}>
                   {orch.validation.validated === true ? 'VALIDATED' : orch.validation.validated === false ? 'NOT VALIDATED' : 'NOT ASSESSABLE'}
                 </span>
@@ -345,8 +345,8 @@ export const TransformationDashboard: React.FC = () => {
           </div>
 
           {/* Transformation plan */}
-          <Card className="p-6 border-highlight/30 bg-highlight/5">
-            <h3 className="font-black text-highlight uppercase tracking-widest text-sm mb-4 flex items-center gap-2"><GitBranch size={16} /> Transformation Plan (gap → action)</h3>
+          <Card className="p-6 border-accent-2/30 bg-accent-2/5">
+            <h3 className="font-black text-accent-2 uppercase tracking-widest text-sm mb-4 flex items-center gap-2"><GitBranch size={16} /> Transformation Plan (gap → action)</h3>
             {/* W672 (ledger v16 R6.6) - shown with or without a list: an empty list is where it is most misread */}
             {pic.transformation_plan.immediate_gaps_basis && (
               <p className="text-xs text-ink-muted leading-relaxed mb-3" data-testid="immediate-gaps-basis">{pic.transformation_plan.immediate_gaps_basis}</p>
@@ -399,7 +399,7 @@ export const TransformationDashboard: React.FC = () => {
                   <p className="text-xs font-bold text-ink truncate">{r.objective}</p>
                   <p className="text-xs text-ink-muted">{r.scope} · {r.created_at ? new Date(r.created_at).toLocaleString() : '—'}</p>
                 </div>
-                <span className={`text-xs font-black uppercase px-2 py-0.5 rounded shrink-0 ${r.validated === true ? 'bg-emerald-500/20 text-ok' : r.validated === false ? 'bg-vital/20 text-danger' : 'bg-surface-raised text-ink-muted'}`}>
+                <span className={`text-xs font-black uppercase px-2 py-0.5 rounded shrink-0 ${r.validated === true ? 'bg-ok/20 text-ok' : r.validated === false ? 'bg-danger/20 text-danger' : 'bg-surface-raised text-ink-muted'}`}>
                   {r.validated === true ? 'VALIDATED' : r.validated === false ? 'NOT VALIDATED' : 'NOT ASSESSABLE'}
                 </span>
               </div>

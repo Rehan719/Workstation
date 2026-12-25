@@ -30,6 +30,8 @@ switch or reaches the network."""
 from __future__ import annotations
 
 import codecs
+import contextlib
+import contextvars
 import csv
 import datetime
 import email
@@ -118,6 +120,40 @@ def _record(ref: str, obj: str, values: Dict[str, Any], disposition: str = "read
 
 # ── delimited ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
+#  G99 (FU-3041; W3446) - THE CHARSETS A PERSON MAY STATE for a file read under a guess (staging.state_charset). Fixed:
+#  a name outside it is refused, so no other codec Python knows (an escape or a transport codec) is ever opened.
+CHARSETS = ("utf-8", "iso-8859-1", "iso-8859-2", "iso-8859-3", "iso-8859-4", "iso-8859-5", "iso-8859-6", "iso-8859-7",
+            "iso-8859-8", "iso-8859-9", "iso-8859-10", "iso-8859-13", "iso-8859-14", "iso-8859-15", "iso-8859-16",
+            "windows-1250", "windows-1251", "windows-1252", "windows-1253", "windows-1254", "windows-1255",
+            "windows-1256", "windows-1257", "windows-1258", "windows-874", "cp437", "cp850", "cp852", "cp858", "cp866",
+            "mac-roman", "koi8-r", "koi8-u", "gb18030", "big5", "shift_jis", "euc-jp", "euc-kr")
+_STATED: contextvars.ContextVar[Optional[str]] = contextvars.ContextVar("g99_stated_charset", default=None)
+
+
+@contextlib.contextmanager
+def stated_charset(name: str) -> Iterator[None]:
+    """Inside, a file whose charset would be a guess is read as the one a person stated. A file that states its own (a
+    BOM, or bytes that are UTF-8) is read as before."""
+    if name not in CHARSETS:
+        raise C.Refused(f"a charset is one of: {', '.join(CHARSETS)}")
+    token = _STATED.set(name)
+    try:
+        yield
+    finally:
+        _STATED.reset(token)
+
+
+def decodes(path: pathlib.Path, name: str) -> bool:
+    """Whether every byte of the file is text in that charset (nothing replaced)."""
+    try:
+        with open(path, "r", encoding=name, errors="strict", newline="") as f:
+            while f.read(SC.CHUNK):
+                pass
+        return True
+    except (UnicodeError, LookupError):
+        return False
+
+
 def _charset(path: pathlib.Path) -> str:
     return _charset_of(path)[0]
 
@@ -143,6 +179,8 @@ def _charset_of(path: pathlib.Path) -> Tuple[str, Optional[str]]:
         return "utf-8", None
     except UnicodeDecodeError:
         pass
+    if _STATED.get():                                   # G99 (FU-3041): a person stated it, so nothing is guessed
+        return str(_STATED.get()), None
     try:
         from charset_normalizer import from_bytes
         best = from_bytes(sample).best()

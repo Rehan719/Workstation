@@ -12,7 +12,7 @@ interface Observation { kind: string; count: number | string; said: string; may_
 interface Scheduled { kept: boolean; at?: string; counts?: Record<string, number>; said: string }
 interface ObservationsAnswer { by: string; observations: Observation[]; never: string[]; scheduled?: Scheduled }
 
-const head = 'text-xs font-semibold text-highlight';
+const head = 'text-xs font-semibold text-accent-2';
 const small = 'text-xs text-ink-muted leading-relaxed';
 const act = 'text-xs font-bold text-accent underline disabled:text-ink-muted disabled:no-underline';
 

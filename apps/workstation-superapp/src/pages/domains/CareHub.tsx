@@ -108,7 +108,7 @@ export const CareHub: React.FC = () => {
         </div>
         <div className="flex gap-4 flex-wrap shrink-0">
            <Button type="button" onClick={() => navigate('/reactor?domain=care')} variant="outline"><History size={18} /> Open the Reactor (care)</Button>
-           <Button type="button" onClick={() => navigate('/projects?realm=care&domain=service&new=1')} className="bg-vital text-ink shadow-xl shadow-vital/20">
+           <Button type="button" onClick={() => navigate('/projects?realm=care&domain=service&new=1')} className="bg-vital text-accent-ink shadow-xl shadow-vital/20">
               <HeartPulse size={18} /> Start a care project
            </Button>
         </div>
@@ -165,7 +165,7 @@ export const CareHub: React.FC = () => {
                 renderExtra={(r: any) => r.held ? (
                   // W1718 (FU-1887) - a score for someone's care is held: the server's 999 line first, then that it
                   // is held for a named reviewer; nothing of the score is in the answer, so nothing of it is drawn
-                  <div className="p-4 rounded-xl bg-overlay border border-vital/40 space-y-2" data-testid="care-held">
+                  <div className="p-4 rounded-xl bg-overlay border border-danger/40 space-y-2" data-testid="care-held">
                     <p className="text-xs text-danger font-bold" data-testid="care-held-said">{r.said}</p>
                     <p className="text-xs text-ink-secondary" data-testid="care-held-reason">{r.held_said}</p>
                   </div>
@@ -178,7 +178,7 @@ export const CareHub: React.FC = () => {
                       <p className="text-xs text-warn font-bold">{r.score.note}</p>
                     ) : (
                       <>
-                        <p className="text-sm font-black text-ink">{String(r.score.tool).toUpperCase().replace('_', ' ')} {r.score.tool === 'falls_risk' ? 'factor count ' : r.score.complete === false && r.score.total != null ? '≥ ' : ''}{r.score.total ?? '—'}{r.score.band ? <span className={`ml-2 text-xs uppercase tracking-widest px-1.5 py-0.5 rounded ${/high|very high|emergency/i.test(r.score.band) ? 'bg-vital/15 text-danger' : /medium|at risk|warranted/i.test(r.score.band) ? 'bg-amber-500/15 text-warn' : /not assessed|no trigger recorded|no band/i.test(r.score.band) ? 'bg-surface-raised text-ink-muted' : 'bg-emerald-500/15 text-ok'}`}>{r.score.band}</span> : null}</p>
+                        <p className="text-sm font-black text-ink">{String(r.score.tool).toUpperCase().replace('_', ' ')} {r.score.tool === 'falls_risk' ? 'factor count ' : r.score.complete === false && r.score.total != null ? '≥ ' : ''}{r.score.total ?? '—'}{r.score.band ? <span className={`ml-2 text-xs uppercase tracking-widest px-1.5 py-0.5 rounded ${/high|very high|emergency/i.test(r.score.band) ? 'bg-danger/15 text-danger' : /medium|at risk|warranted/i.test(r.score.band) ? 'bg-warn/15 text-warn' : /not assessed|no trigger recorded|no band/i.test(r.score.band) ? 'bg-surface-raised text-ink-muted' : 'bg-ok/15 text-ok'}`}>{r.score.band}</span> : null}</p>
                         {r.score.response && <p className="text-xs text-ink-secondary">{r.score.response}</p>}
                         <p className="text-xs text-ink-muted">{r.score.table} · {r.score.basis}</p>
                         {/* W1098 (FU-1275) - the acknowledgement the chart's owner requires, whole, where its score is read */}

@@ -48,7 +48,7 @@ export const FundingPanel: React.FC<{ vsbId: string }> = ({ vsbId }) => {
   const input = 'bg-overlay border border-subtle rounded-lg p-2 text-xs text-ink';
   return (
     <div data-testid="funding" className="space-y-3">
-      <h4 className="text-xs font-semibold text-highlight">What has been asked for</h4>
+      <h4 className="text-xs font-semibold text-accent-2">What has been asked for</h4>
       {readError ? (
         <p data-testid="funding-unread" role="alert" className="text-xs font-bold text-warn">
           Could not read this entity's funding records — {readError}</p>

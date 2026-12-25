@@ -18,7 +18,13 @@ ADMISSION, IN THIS ORDER (admit(mandate_id, host) -> the host as checked, or Ref
   4. in a test, or in a contained process, a host that is not a loopback literal (127.0.0.1 or ::1, exactly as written)
      is refused (LOOPBACK_ONLY): a test never reaches past the machine;
   5. the host is not on the mandate's own list: the "hosts" each source of the mandate's current version names, made by
-     its representative (a person), matched exactly (case aside). A host on no list is never opened.
+     its representative (a person), matched exactly (case aside). A host on no list is never opened;
+  6. G99 (FU-3043, W3446): the host's address (pinned_address). A name is resolved ONCE, every address it answers is
+     checked, and the connection is made to the first of them, never to a second lookup's (TLS is still checked against
+     the name). A loopback address is refused outside a test, an unspecified, multicast, link-local or reserved one and
+     a cloud machine's own metadata address always, and a private one unless the source that lists the host says
+     the system is on the customer's own network ("own_network": true, the representative's own word). One bad address
+     among several refuses the host (NOT_ITS_ADDRESS).
 Each refusal is one of the fixed sentences below and says nothing of what was asked: no address, no path, no value of
 a record and no credential.
 
@@ -34,6 +40,7 @@ the name only.
 
 THE DRIVERS. HTTP is the standard library's http.client (no added library). SFTP and the PostgreSQL and MySQL/MariaDB
 drivers are libraries the product's lock never holds (P16.17 clause 3: the product's lock is byte-identical): each
+is handed `address`, the one checked and pinned here, beside `host` (the name TLS and a host key are checked against),
 would run in its own environment behind agentic_core/lab/ext_runner.py, and no such environment is registered in this
 tree, so sftp_session() and sql_session() refuse after admission (NO_DRIVER) until one is (FU-3042). A test registers a
 stand-in (install_driver) that is reached only after admission, exactly where a driver would be.
@@ -42,9 +49,11 @@ Nothing here sets a switch, calls a model, writes a file or keeps what it read."
 from __future__ import annotations
 
 import http.client
+import ipaddress
 import json
 import os
 import re
+import socket
 import ssl
 import urllib.parse
 from typing import Any, Callable, Dict, List, Optional, Tuple
@@ -68,6 +77,8 @@ NOT_A_HOST = "the source does not name a plain host: nothing was opened"
 LOOPBACK_ONLY = ("a host that is not a loopback literal (127.0.0.1 or ::1) is refused in a test and in a contained "
                  "process: nothing was opened")
 OFF_LIST = "the host is not on the mandate's own list of hosts: nothing was opened"
+NOT_ITS_ADDRESS = ("the host's address is not one a pull may open (a private one needs the mandate's source to say the "
+                   "system is on the customer's own network): nothing was opened")
 REDIRECT_OFF_LIST = "the source redirected to a host not on the mandate's list, so the redirect was not followed"
 REDIRECT_SCHEME = "the source redirected to another kind of address, so the redirect was not followed"
 REDIRECTS_TOO_MANY = f"the source redirected more than {REDIRECTS_MOST} times, so the pull stopped"
@@ -104,8 +115,9 @@ def is_loopback(host: Any) -> bool:
     return isinstance(host, str) and host in LOOPBACK_LITERALS
 
 
-def mandate_hosts(mandate_id: Any) -> List[str]:
-    """The hosts the mandate's current version names: each source's "hosts" (a person's own list)."""
+def mandate_hosts(mandate_id: Any, own_network: bool = False) -> List[str]:
+    """The hosts the mandate's current version names: each source's "hosts" (a person's own list). With own_network, only
+    those of the sources that say the system is on the customer's own network ("own_network": true, exactly)."""
     from agentic_core.migration import mandate as M
     try:
         rec = M.current(mandate_id) if M.valid_id(mandate_id) else None
@@ -116,6 +128,8 @@ def mandate_hosts(mandate_id: Any) -> List[str]:
     out: List[str] = []
     for s in (rec["versions"][-1].get("doc") or {}).get("sources") or []:
         hosts = s.get("hosts") if isinstance(s, dict) else None
+        if own_network and not (isinstance(s, dict) and s.get("own_network") is True):
+            continue
         for h in hosts if isinstance(hosts, list) else []:
             if isinstance(h, str) and h:
                 out.append(h.lower())
@@ -144,6 +158,61 @@ def _admit_host(mandate_id: Any, host: Any) -> str:
     if host.lower() not in mandate_hosts(mandate_id):
         raise Refused(OFF_LIST)
     return host
+
+
+# ── the host's address: resolved once, every answer checked, the connection pinned to it (FU-3043) ───────────────
+
+_getaddrinfo = socket.getaddrinfo                #  the system's resolver (a test puts a fake here; no lookup in a test)
+#  where a cloud machine answers its own credentials: never a customer's system, whatever a source says. In IPv4 that is
+#  a link-local or a shared (carrier) address, refused below as a kind; in IPv6 it is this one block of private ones
+METADATA_V6 = ipaddress.ip_network((0xfd000ec2 << 96, 32))
+#  G99 review 1 - never a customer's system either, by their numbers: two other clouds' own IPv6 blocks (private in kind);
+#  the protocol assignments' /24, where one cloud answers its metadata; one cloud's host agent, on a public address; the
+#  old IPv6 site-local block and the benchmark, documentation and retired relay blocks, some of which Python calls public
+NEVER_OPENED = (METADATA_V6, *(ipaddress.ip_network(x) for x in (
+    (0xfd2000ce << 96, 32), (0xfd0000c1 << 96, 32), (0xc0000000, 24), (0xa83f8110, 32), (0xfec0 << 112, 10),
+    (0xc6120000, 15), (0xc0586300, 24), (0x20010db8 << 96, 32), (0x3fff << 112, 20))))
+#  what "the customer's own network" can mean: the three private IPv4 blocks and IPv6's unique local one, no other kind
+OWN_NETWORK = tuple(ipaddress.ip_network(x) for x in ((0x0a000000, 8), (0xac100000, 12), (0xc0a80000, 16),
+                                                      (0xfc << 120, 7)))
+
+
+def _address_allowed(a: Any, own: bool) -> bool:
+    if a.is_loopback:
+        return _loopback_only()                  # a test's or a contained process's own machine, and only there
+    if a.is_unspecified or a.is_multicast or a.is_link_local or a.is_reserved \
+            or any(a in n for n in NEVER_OPENED):
+        return False
+    if a.version == 6 and (a.sixtofour or a.teredo):
+        return False                             # an IPv4 address carried inside: its own kind would go unjudged
+    return a.is_global or (own and any(a in n for n in OWN_NETWORK))
+
+
+def pinned_address(mandate_id: Any, host: str, port: Optional[int] = None) -> str:
+    """The one address an admitted host is opened at (step 6), or Refused. The only lookup made for it."""
+    if is_loopback(host) and _loopback_only():
+        return host
+    own = host.lower() in mandate_hosts(mandate_id, own_network=True)
+    try:
+        found = [str(ipaddress.ip_address(host))]
+    except ValueError:
+        try:
+            found = [str(i[4][0]).split("%", 1)[0] for i in _getaddrinfo(host, port or 443, 0, socket.SOCK_STREAM)]
+        except (OSError, UnicodeError, IndexError, TypeError) as e:
+            raise Refused(UNREACHABLE.format(what=type(e).__name__), 502) from None
+    out: List[str] = []
+    for raw in found:
+        try:
+            a = ipaddress.ip_address(raw)
+        except ValueError:
+            raise Refused(NOT_ITS_ADDRESS) from None
+        a = getattr(a, "ipv4_mapped", None) or a
+        if not _address_allowed(a, own):
+            raise Refused(NOT_ITS_ADDRESS)
+        out.append(str(a))
+    if not out:
+        raise Refused(NOT_ITS_ADDRESS)
+    return out[0]
 
 
 # ── credentials, by name only ───────────────────────────────────────────────────────────────────────────────────
@@ -187,10 +256,17 @@ def _split(url: Any) -> Tuple[str, str, Optional[int], str]:
     return u.scheme, u.hostname, port, path
 
 
-def _connection(scheme: str, host: str, port: Optional[int]) -> http.client.HTTPConnection:
+def _connection(scheme: str, host: str, port: Optional[int], address: str) -> http.client.HTTPConnection:
+    """A connection for the name `host` whose socket is opened to `address` alone: http.client resolves nothing, and the
+    Host header, the certificate check and SNI keep the name."""
+    con: http.client.HTTPConnection
     if scheme == "https":
-        return http.client.HTTPSConnection(host, port, timeout=TIMEOUT_S, context=ssl.create_default_context())
-    return http.client.HTTPConnection(host, port, timeout=TIMEOUT_S)
+        con = http.client.HTTPSConnection(host, port, timeout=TIMEOUT_S, context=ssl.create_default_context())
+    else:
+        con = http.client.HTTPConnection(host, port, timeout=TIMEOUT_S)
+    con._create_connection = (                   # type: ignore[attr-defined]  # http.client's own seam for the socket
+        lambda at, *a, **k: socket.create_connection((address, at[1]), *a, **k))
+    return con
 
 
 def http_get(mandate_id: Any, url: Any, *, credential_ref: Optional[str] = None,
@@ -206,7 +282,7 @@ def http_get(mandate_id: Any, url: Any, *, credential_ref: Optional[str] = None,
         headers = {"Accept": "application/json", "User-Agent": "workstation-migration-pull"}
         if secret is not None and (scheme, host.lower(), port) == first:
             headers[header] = prefix + secret
-        con = _connection(scheme, host, port)
+        con = _connection(scheme, host, port, pinned_address(mandate_id, host, port))
         try:
             try:
                 con.request("GET", path, headers=headers)
@@ -276,12 +352,13 @@ def _driver(kind: str, mandate_id: Any, host: Any, port: Any, credential_ref: An
     admit(mandate_id, host)
     if not (port is None or (isinstance(port, int) and not isinstance(port, bool) and 0 < port < 65536)):
         raise Refused("a port is a whole number from 1 to 65535", 422)
+    address = pinned_address(mandate_id, host, port)       # G99 (FU-3043): the driver looks nothing up again
     secret = _credential(credential_ref)
     factory = _DRIVERS.get(kind)
     if factory is None:
         raise Refused(NO_DRIVER.format(kind=kind), 503)
     try:
-        return factory(host=host, port=port, secret=secret, **extra)
+        return factory(host=host, address=address, port=port, secret=secret, **extra)
     except Refused:
         raise
     except Exception as e:                              # noqa: BLE001 - said by its class only, never its text

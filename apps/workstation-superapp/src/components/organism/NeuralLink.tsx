@@ -34,7 +34,7 @@ const NeuralLink: React.FC = () => {
     }, []);
 
     return (
-        <div className="p-5 bg-black/90 text-ink rounded-xl border border-green-400/60">
+        <div className="p-5 bg-black/90 text-ink rounded-xl border border-ok/60">
             <div className="flex justify-between items-center mb-5">
                 <h2 className="text-xs font-semibold text-ok [text-shadow:0_0_10px_#4ade80]">
                     Neural Link Bridge (L13)
@@ -42,7 +42,7 @@ const NeuralLink: React.FC = () => {
                 <button
                     type="button"
                     onClick={() => setIsLinked(prev => !prev)}
-                    className={`border border-green-400 px-4 py-1.5 rounded-2xl text-xs font-semibold transition-colors ${isLinked ? 'bg-green-400 text-black' : 'bg-surface text-ok hover:bg-green-400/10'}`}
+                    className={`border border-ok px-4 py-1.5 rounded-2xl text-xs font-semibold transition-colors ${isLinked ? 'bg-green-400 text-black' : 'bg-surface text-ok hover:bg-ok/10'}`}
                 >
                     {isLinked ? 'SYNAPSE ACTIVE' : 'INITIALIZE LINK'}
                 </button>

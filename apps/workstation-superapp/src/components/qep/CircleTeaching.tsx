@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { HoldMark } from '../HoldMark';   // G81 - this section names its hold
 import { ApiError, apiJson, errorMessage } from '../../lib/api';
 import { AskPerson } from '../AskPerson';   // G58 (FU-2703) - a delete asked by its words typed back
 import { NOTE_WORDS } from '../../lib/deleteWords';
@@ -59,6 +60,7 @@ export const CircleTeaching: React.FC<{ signedIn: boolean }> = ({ signedIn }) =>
 
   return (
     <div data-testid="qep-teaching" className="space-y-2">
+      <HoldMark id="H32" />
       {msg && <p role="status" data-testid="qep-teaching-msg" className="text-xs text-warn">{msg}</p>}
       <p className="text-xs text-ink-muted">{t.basis}</p>
       {t.as === 'educator' && (

@@ -2,18 +2,27 @@
 // DRAWS NO MICROPHONE ON THE QURAN PAGES. Mounts the real AvatarWidget on the real hook (useAvatarSession). No fixture is
 // read: every route answers 404 here unless a case serves it, and a stand-in recogniser, recorder and microphone report
 // what was built, started and posted. Test Arabic is three plain letters from char codes, never a word of scripture.
+// CHANGED ON PURPOSE (G82, FU-2915): NO VOICE LEAVES THE PLATFORM. The browser offers its own recogniser in every case
+// here and none is ever built; the recording goes, as a WAV, to /api/v1/describe/voice and nowhere else, and only where
+// the platform's local transcriber is installed; elsewhere the companion says it does not listen and opens no microphone.
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import axios from 'axios';
 import React from 'react';
 import { MemoryRouter, useNavigate } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+vi.mock('../../lib/wav', () => ({ blobToWav: async () => new Blob(['RIFF made-up'], { type: 'audio/wav' }) }));   // jsdom decodes no audio
 import { AvatarWidget } from './AvatarWidget';
-import { useAvatarSession, voiceOffHere, VOICE_HEARD_ARABIC, VOICE_NOT_FOR_ARABIC, VOICE_OFF_HERE } from '../../hooks/useAvatarSession';
+import { useAvatarSession, voiceOffHere, VOICE_HEARD_ARABIC, VOICE_NOT_FOR_ARABIC, VOICE_NOT_INSTALLED, VOICE_OFF_HERE,
+  VOICE_UNCHECKED } from '../../hooks/useAvatarSession';
 import { clearPrefs, setPrefs } from '../../lib/userPrefs';
 
 const ARABIC = String.fromCharCode(0x627, 0x644, 0x628);
 const START = 'Start voice message to avatar';
+const STOP = 'Stop voice message to avatar';
+const VOICE = '/api/v1/describe/voice';
+const ENGINES = '/api/v1/describe/engines';
+const engines = (state: string) => ({ status: 200, data: { engines: { audio: [{ reads: 'the words spoken', state }] } } });
 const refused = (url: string) =>
   Object.assign(new Error('Request failed with status code 404'), { isAxiosError: true, response: { status: 404, data: { detail: `not served here: ${url}` } } });
 
@@ -33,12 +42,15 @@ class StandInRecorder {
   stop() { this.state = 'inactive'; this.ondataavailable?.({ data: new Blob(['made up'], { type: 'audio/webm' }) }); void this.onstop?.(); }
 }
 
-function serve(transcript = '') {
+function serve(transcript = '', transcriber: string | null = 'installed') {
   const posted: { url: string; body: any }[] = [];
-  vi.spyOn(axios, 'get').mockImplementation(async (url: string) => { throw refused(url); });
+  vi.spyOn(axios, 'get').mockImplementation(async (url: string) => {
+    if (url === ENGINES && transcriber) return engines(transcriber);
+    throw refused(url);
+  });
   vi.spyOn(axios, 'post').mockImplementation(async (url: string, body?: any) => {
     posted.push({ url, body });
-    if (url === '/api/v1/avatar/transcribe') return { status: 200, data: { text: transcript } };
+    if (url === VOICE) return { status: 200, data: { text: transcript } };
     throw refused(url);
   });
   vi.stubGlobal('fetch', vi.fn(async (url: string) =>
@@ -119,57 +131,81 @@ describe('the companion\'s voice input (F03, W1972)', () => {
     }
   });
 
-  it('never sends a transcript holding Arabic script from the browser\'s recogniser; Latin words still go', async () => {
+  it('posts the recording as a WAV to the local transcriber only, and never builds the browser\'s recogniser', async () => {
     vi.stubGlobal('SpeechRecognition', StandInRecogniser);
-    setPrefs({ dictationLanguage: 'en-GB' });
-    const posted = serve();
-    mount('/');
-    fireEvent.click(screen.getByRole('button', { name: START }));
-    await waitFor(() => expect(built.length).toBe(1));
-    expect(built[0].lang).toBe('en-GB');
-    expect(built[0].started).toBe(true);
-    built[0].onresult({ results: [[{ transcript: `hello ${ARABIC} there` }]] });
-    await waitFor(() => expect(screen.getByText(VOICE_HEARD_ARABIC)).toBeTruthy());
-    expect(chats(posted)).toEqual([]);
-    fireEvent.click(screen.getByRole('button', { name: START }));
-    await waitFor(() => expect(built.length).toBe(2));
-    built[1].onresult({ results: [[{ transcript: 'a made-up question about the bakery' }]] });
-    await waitFor(() => expect(chats(posted).length).toBe(1));
-    expect(chats(posted)[0].body.message).toBe('a made-up question about the bakery');
-  });
-
-  it('never sends a transcription holding Arabic script from the recorder\'s path', async () => {
-    vi.stubGlobal('SpeechRecognition', undefined);
-    vi.stubGlobal('webkitSpeechRecognition', undefined);
+    vi.stubGlobal('webkitSpeechRecognition', StandInRecogniser);
     vi.stubGlobal('MediaRecorder', StandInRecorder);
     setPrefs({ dictationLanguage: 'en-GB' });
-    const posted = serve(`${ARABIC} ${ARABIC}`);
+    const posted = serve('a made-up question about the bakery');
     mount('/');
     fireEvent.click(screen.getByRole('button', { name: START }));
     await waitFor(() => expect(recorders.length).toBe(1));
-    fireEvent.click(screen.getByRole('button', { name: 'Stop voice message to avatar' }));
-    await waitFor(() => expect(posted.some(p => p.url === '/api/v1/avatar/transcribe')).toBe(true));
+    fireEvent.click(await screen.findByRole('button', { name: STOP }));
+    await waitFor(() => expect(chats(posted).length).toBe(1));
+    expect(posted.map(p => p.url)).toEqual([VOICE, '/api/v1/avatar/chat']);
+    const file = (posted[0].body as FormData).get('file') as File;
+    expect([file.name, file.type]).toEqual(['voice.wav', 'audio/wav']);
+    expect(chats(posted)[0].body.message).toBe('a made-up question about the bakery');
+    expect(built).toEqual([]);
+  });
+
+  it('says it does not listen, and opens no microphone, where no local transcriber is installed or it cannot be read', async () => {
+    vi.stubGlobal('SpeechRecognition', StandInRecogniser);
+    vi.stubGlobal('MediaRecorder', StandInRecorder);
+    setPrefs({ dictationLanguage: 'en-GB' });
+    for (const [state, said] of [['not installed', VOICE_NOT_INSTALLED], [null, VOICE_UNCHECKED]] as [string | null, string][]) {
+      const posted = serve('', state);
+      const { unmount } = mount('/');
+      fireEvent.click(screen.getByRole('button', { name: START }));
+      await waitFor(() => expect(screen.getByText(said)).toBeTruthy());
+      expect(built).toEqual([]);
+      expect(recorders).toEqual([]);
+      expect(media).not.toHaveBeenCalled();
+      expect(posted).toEqual([]);
+      unmount();
+    }
+  });
+
+  it('two clicks while the transcriber is asked open one microphone', async () => {
+    vi.stubGlobal('MediaRecorder', StandInRecorder);
+    setPrefs({ dictationLanguage: 'en-GB' });
+    serve();
+    mount('/');
+    fireEvent.click(screen.getByRole('button', { name: START }));
+    fireEvent.click(screen.getByRole('button', { name: START }));
+    await screen.findByRole('button', { name: STOP });
+    expect(media).toHaveBeenCalledTimes(1);
+    expect(recorders.length).toBe(1);
+  });
+
+  it('never sends a transcription holding Arabic script', async () => {
+    vi.stubGlobal('MediaRecorder', StandInRecorder);
+    setPrefs({ dictationLanguage: 'en-GB' });
+    const posted = serve(`hello ${ARABIC} there`);
+    mount('/');
+    fireEvent.click(screen.getByRole('button', { name: START }));
+    await waitFor(() => expect(recorders.length).toBe(1));
+    fireEvent.click(await screen.findByRole('button', { name: STOP }));
+    await waitFor(() => expect(posted.some(p => p.url === VOICE)).toBe(true));
     await waitFor(() => expect(screen.getByText(VOICE_HEARD_ARABIC)).toBeTruthy());
     expect(chats(posted)).toEqual([]);
   });
 
   it('a recording whose transcription comes back after a move onto a Quran page is not sent (review 1)', async () => {
-    vi.stubGlobal('SpeechRecognition', undefined);
-    vi.stubGlobal('webkitSpeechRecognition', undefined);
     vi.stubGlobal('MediaRecorder', StandInRecorder);
     setPrefs({ dictationLanguage: 'en-GB' });
     const posted = serve();
     let answer: (v: any) => void = () => undefined;
     vi.spyOn(axios, 'post').mockImplementation(async (url: string, body?: any) => {
       posted.push({ url, body });
-      if (url === '/api/v1/avatar/transcribe') return new Promise(r => { answer = r; });
+      if (url === VOICE) return new Promise(r => { answer = r; });
       throw refused(url);
     });
     mount('/');
     fireEvent.click(screen.getByRole('button', { name: START }));
     await waitFor(() => expect(recorders.length).toBe(1));
-    fireEvent.click(screen.getByRole('button', { name: 'Stop voice message to avatar' }));
-    await waitFor(() => expect(posted.some(p => p.url === '/api/v1/avatar/transcribe')).toBe(true));
+    fireEvent.click(await screen.findByRole('button', { name: STOP }));
+    await waitFor(() => expect(posted.some(p => p.url === VOICE)).toBe(true));
     fireEvent.click(screen.getByRole('button', { name: 'go to the Quran platform' }));
     await waitFor(() => expect(screen.getByTestId('avatar-voice-off').textContent).toBe(VOICE_OFF_HERE));
     answer({ status: 200, data: { text: 'words transcribed after the move' } });
@@ -177,18 +213,20 @@ describe('the companion\'s voice input (F03, W1972)', () => {
     expect(chats(posted)).toEqual([]);
   });
 
-  it('a voice started on another page stops when the person moves onto a Quran page, and nothing heard is sent', async () => {
-    vi.stubGlobal('SpeechRecognition', StandInRecogniser);
+  it('a voice started on another page stops when the person moves onto a Quran page, and the recording is not posted', async () => {
+    const stopped = vi.fn();
+    media.mockImplementation(async () => ({ getTracks: () => [{ stop: stopped }] }));
+    vi.stubGlobal('MediaRecorder', StandInRecorder);
     setPrefs({ dictationLanguage: 'en-GB' });
-    const posted = serve();
+    const posted = serve('words heard after the move');
     mount('/');
     fireEvent.click(screen.getByRole('button', { name: START }));
-    await waitFor(() => expect(built.length).toBe(1));
+    await screen.findByRole('button', { name: STOP });
     fireEvent.click(screen.getByRole('button', { name: 'go to the Quran platform' }));
     await waitFor(() => expect(screen.getByTestId('avatar-voice-off').textContent).toBe(VOICE_OFF_HERE));
-    expect(built[0].stopped).toBe(true);
-    built[0].onresult({ results: [[{ transcript: 'words heard after the move' }]] });
+    await waitFor(() => expect(recorders[0].state).toBe('inactive'));
+    expect(stopped).toHaveBeenCalled();
     await new Promise(r => setTimeout(r, 20));
-    expect(chats(posted)).toEqual([]);
+    expect(posted).toEqual([]);
   });
 });

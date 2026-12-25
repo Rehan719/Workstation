@@ -33,7 +33,7 @@ export function everyCallFloorServed(served: ServedBy[]): number {
 
 /** The notice, said before anything the fallback produced: that no model answered, what is shown, how one is added. */
 export const NoModelNotice: React.FC<{ calls: number; what: string }> = ({ calls, what }) => (
-  <div role="status" data-testid="no-model-notice" className="p-4 rounded-xl border border-amber-500/40 bg-amber-500/5 space-y-1.5">
+  <div role="status" data-testid="no-model-notice" className="p-4 rounded-xl border border-warn/40 bg-warn/5 space-y-1.5">
     <p data-testid="no-model-said" className="text-sm font-bold text-warn leading-relaxed">
       {`No AI model answered: ${what} made ${calls} call${calls === 1 ? '' : 's'}, and the platform's fallback served every one, so nothing here was written by a model.`}
     </p>

@@ -4,6 +4,7 @@
 // off) in the server's own words with nothing drawn. A notice is shown in the platform only: nothing is sent outside.
 // No count of anyone else, no streak, no urgency. Keyboard: every control is a button or a link; the list is a list.
 import React, { useCallback, useEffect, useState } from 'react';
+import { HoldMark } from '../components/HoldMark';   // G81 - this section names its hold
 import { Link } from 'react-router-dom';
 import { apiJson, errorMessage } from '../lib/api';
 import { NotificationPreferencesForm } from '../components/NotificationPreferences';
@@ -14,7 +15,7 @@ export interface NoticeRow {
 }
 interface ListAnswer { notices: NoticeRow[]; in_app_only: string }
 
-const head = 'text-xs font-semibold text-highlight';
+const head = 'text-xs font-semibold text-accent-2';
 const small = 'text-xs text-ink-muted leading-relaxed';
 
 export const Notifications: React.FC = () => {
@@ -37,6 +38,7 @@ export const Notifications: React.FC = () => {
 
   return (
     <div className="max-w-3xl mx-auto p-6 space-y-6">
+      <HoldMark id="H45" />
       <h1 className="text-xl font-black text-ink">Notices</h1>
       {refused && <p role="alert" className="text-xs text-danger">{refused}</p>}
       {answer && (

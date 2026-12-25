@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { HoldMark } from '../HoldMark';   // G81 - this section names its hold
 import { ApiError, apiJson, errorMessage } from '../../lib/api';
 import {
   ARTICULATION_ROUTE, IMMERSIVE_HELD, glyphOf, readImmersive,
@@ -104,6 +105,7 @@ export const Articulation: React.FC<{ compact?: boolean }> = ({ compact }) => {
   const h = hold ?? IMMERSIVE_HELD;
   return (
     <section data-testid="articulation" aria-label="Where each letter is said" className="mt-2 space-y-2">
+      <HoldMark id="H16" />
       {hold && !h.open && <p data-testid="articulation-held" className="text-xs text-ink-muted">{h.said}</p>}
       {h.open && <p className="text-xs text-ink-muted">{h.said}</p>}
       {err && <p data-testid="articulation-err" className="text-xs text-warn">{err}</p>}
@@ -115,7 +117,7 @@ export const Articulation: React.FC<{ compact?: boolean }> = ({ compact }) => {
               <li key={l.letter_id}>
                 <button type="button" data-testid="articulation-letter" data-letter={l.letter_id} aria-pressed={l.letter_id === chosen}
                   onClick={() => setChosen(l.letter_id)}
-                  className={`px-1.5 py-0.5 rounded border text-xs ${l.letter_id === chosen ? 'border-amber-400 text-warn' : 'border-subtle text-ink-secondary'}`}>
+                  className={`px-1.5 py-0.5 rounded border text-xs ${l.letter_id === chosen ? 'border-warn text-warn' : 'border-subtle text-ink-secondary'}`}>
                   <span aria-hidden="true" lang="ar" dir="rtl" className="font-arabic text-sm">{glyphOf(l.code_point)}</span>
                   <span className="ms-1">{l.name}</span>
                 </button>

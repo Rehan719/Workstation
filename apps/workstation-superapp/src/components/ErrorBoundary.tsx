@@ -24,7 +24,7 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
     if (this.state.hasError) {
       return (
         <div className="flex flex-col items-center justify-center h-full p-16 text-center space-y-6">
-          <div className="w-16 h-16 rounded-2xl bg-vital/10 border border-vital/30 flex items-center justify-center">
+          <div className="w-16 h-16 rounded-2xl bg-danger/10 border border-danger/30 flex items-center justify-center">
             <span className="text-danger text-2xl font-black">!</span>
           </div>
           <div>

@@ -20,7 +20,7 @@ interface Pair {
 }
 interface Overview { offers: Offer[]; pairs: Pair[]; who_reads: string; meets: string; safeguarding: { lead: string; said: string } }
 
-const head = 'text-xs font-semibold text-highlight';
+const head = 'text-xs font-semibold text-accent-2';
 const small = 'text-xs text-ink-muted leading-relaxed';
 const field = 'bg-surface border border-subtle rounded-lg px-2 py-1 text-xs text-ink';
 const act = 'text-xs font-bold text-accent underline disabled:text-ink-muted disabled:no-underline';

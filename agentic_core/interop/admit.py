@@ -23,21 +23,23 @@ capability}. THE ORDER (STEPS), the first failure answering:
   peer_trust    the peer's state and its scoped trust (peers.trust_refusal): degraded, suspended or revoked take no new
                 work, and an approval names the protocols and operations it covers
   entity        the peer's listed entities; the principal's own (is_owner; never through an administrator's grant)
-  capability    a named capability is a fabric registration (none is named in this round)
+  capability    the fabric registration the op runs: a kind in RUNS always names its own (filled in here, and any other
+                refused), and any capability named is a registration that exists (G86)
   delegation    delegation.check at admission (and again at execution): the chain, the digest, the scope, the holder
   data_class    declared; outward, ai/data_class.preflight (a barred class, peer_material among them, is refused);
                 inward, peer_material only
   clearance     W2111 where the operation's kind needs one (CLEARANCE: no operation in this round)
   budget        the cost within the delegation's ceilings (budget_pence, work_units)
-  appraisal     the Instrument Cell's contract for a named capability (none named in this round)
+  appraisal     the Instrument Cell's contract of that registration: a version, the platform's own trust, and a data
+                class that is the very class the op carries (G86)
   backpressure  at most PER_PEER (64) live jobs a peer and PER_PROTOCOL (256) a protocol: over -> 429, Retry-After
   idempotency   the key (protocol, the peer or the principal, entity, client key) with the request's digest: the same
                 key with another digest -> 409; the same key and digest is the same admission (a replay); kept at
                 least KEEP (24 hours, the longest replay window)
   durable       the single-use delegation taken for this key; the N04 job enqueued (its switch off; commission id the
                 delegation id)
-then at EXECUTION: revalidate() (the perimeter's HEAD, the peer, the delegation and the approval read again; the peer presenting
-must be the peer admitted: a step admitted for peer A never runs with peer B's credential or scope), the step, and
+then at EXECUTION: revalidate() (the perimeter's HEAD, the peer, the delegation and the approval read again, and (G86)
+the registration and its contract; the peer presenting must be the peer admitted: a step admitted for peer A never runs with peer B's credential or scope), the step, and
 evidence() (one UEG fact: ids and digests only).
 
 G34 (W3323, AP-24, P17.23) - THE ACP AGENT'S FACE OVER STDIO (STDIO_FACE): an editor's reads and proposals through
@@ -111,7 +113,7 @@ PROPOSALS: Dict[str, Tuple[str, ...]] = {"A2A": ("message/send", "message/stream
                                                           "dispute.opened", "dispute.updated")}
 #  G21 (W3317, P17.17): the protocol acts a peer makes on the listener UNDER ITS DELEGATION (never a proposal): the whole
 #  order with the delegation step (a person's root, bound to the act's exact digest), the single-use delegation taken
-#  and the act's N04 job enqueued (agui.run: its switch off, no runner in this round)
+#  and the act's N04 job enqueued (agui.run: its switch off; its runner agui/remote.py run_job, G86)
 DELEGATED_ACTS: Dict[str, Tuple[str, ...]] = {"AG_UI": ("agui.run",)}
 PROPOSE_NEW = ("message/send", "message/stream")
 #  G42 (W3310, W3331): the entity lane's operations, in-process only (see the module), and its switch (off)
@@ -160,6 +162,10 @@ RUN_CLEARANCE: Tuple[Tuple[str, str, str], ...] = (
     ("acp.turn", "acp.permission", "agentic_core.interop.acp_client.session:through_approvals"),
     ("agui.run", "agui.interrupt", "agentic_core.interop.agui.adapter:recheck"),
     ("a2a.task", "a2a.input", "agentic_core.interop.a2a.tasks:give_input"))
+#  G86 (FU-2851, FU-2881, FU-2999): the fabric registration each protocol job kind runs (resource_fabric._REGISTRY). An op
+#  of the kind (or of the act of that name) always names it: the capability and appraisal steps read it
+RUNS: Dict[str, str] = {"a2a.task": "protocol_a2a_task", "agui.run": "protocol_agui_run",
+                        "acp.turn": "protocol_acp_turn"}
 PER_PEER = 64
 PER_PROTOCOL = 256
 RETRY_AFTER = 30
@@ -231,6 +237,45 @@ def idempotency_key(op: Dict[str, Any], who: str) -> str:
     the admissions store holds no account id and no client's words."""
     raw = json.dumps([op.get("protocol"), who, op.get("entity"), op.get("client_key")], separators=(",", ":"))
     return "sha256:" + hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def run_registration(op: Dict[str, Any]) -> Optional[str]:
+    """G86 - the registration this op must run (RUNS, by its job kind or its act), or None when it runs none of them. An
+    outbound act runs none: it asks a peer to do the work, and every runner here admits its own act again itself."""
+    if op.get("ingress") == "outbound":
+        return None
+    return RUNS.get(str(op.get("job_kind"))) or RUNS.get(str(op.get("operation")))
+
+
+def capability_refusal(op: Dict[str, Any]) -> Optional[str]:
+    """G86 - the capability step: the registration named is the one the act runs, and exists now."""
+    cap, must = op.get("capability"), run_registration(op)
+    if must is not None and cap != must:
+        return "the act names another registration than the one its job runs"
+    if cap is None:
+        return None
+    from agentic_core.api import resource_fabric as RF
+    if not any(r.get("id") == cap for r in RF._REGISTRY):
+        return "no fabric registration by that id"
+    return None
+
+
+def appraisal_refusal(op: Dict[str, Any]) -> Optional[str]:
+    """G86 - the appraisal step: the Instrument Cell's contract of the registration named, read now. An op that names
+    none is not appraised."""
+    cap = op.get("capability")
+    if cap is None:
+        return None
+    from agentic_core.api import instrument_cell as IC
+    try:
+        c = IC.contract(str(cap))
+    except Exception:                                    # noqa: BLE001 - a contract not read admits nothing
+        return "the registration's contract could not be read"
+    if not isinstance(c.get("contract_version"), int) or c.get("trust_class") != "platform":
+        return "the registration has no contract this platform vouches for"
+    if c.get("data_class") != op.get("data_class"):
+        return "the registration's contract carries another data class than the act does"
+    return None
 
 
 def live_counts(rows: List[Dict[str, Any]]) -> Dict[str, Dict[str, int]]:
@@ -337,11 +382,12 @@ def admit(op: Dict[str, Any]) -> Any:
             if why:
                 return no("entity", why)
     done.append("entity")
-    # capability
-    if op.get("capability") is not None:
-        from agentic_core.api import resource_fabric as RF
-        if not any(r.get("id") == op["capability"] for r in RF._REGISTRY):
-            return no("capability", "no fabric registration by that id")
+    # capability (G86: an act a protocol job runs names its registration, filled in here when the caller named none)
+    if op.get("capability") is None and run_registration(op) is not None:
+        op["capability"] = run_registration(op)
+    why = capability_refusal(op)
+    if why:
+        return no("capability", why)
     done.append("capability")
     if read_only:
         return Admitted(op=op, key=idempotency_key(op, _who(op)), digest=op.get("payload_digest"), steps=done)
@@ -422,7 +468,10 @@ def admit(op: Dict[str, Any]) -> Any:
         if isinstance(v, bool) or not isinstance(v, int) or v < 0 or v > int(cl.get(k) or 0):
             return no("budget", f"the op's {k} is over the delegation's ceiling")
     done.append("budget")
-    done.append("appraisal")                             # no capability is named in this round (see the module)
+    why = appraisal_refusal(op)
+    if why:
+        return no("appraisal", why)
+    done.append("appraisal")
     # backpressure, idempotency and durable admission: one locked read-then-write of the admissions store
     from agentic_core.config import atomic_write_json, store_lock
     key = idempotency_key(op, _who(op))
@@ -654,6 +703,9 @@ def revalidate(adm: Any, *, presented_peer: Any = None, payload_digest: Any = No
                                operation=op.get("operation"), entity=op.get("entity"),
                                data_class=op.get("data_class"),
                                holder=op.get("peer_id") if op.get("peer_id") is not None else None)
+        if why:
+            return Refused("revalidation", why)
+        why = capability_refusal(op) or appraisal_refusal(op)          # G86: the registration it runs, read again
         if why:
             return Refused("revalidation", why)
     return None

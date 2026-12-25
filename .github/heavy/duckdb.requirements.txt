@@ -1,0 +1,7 @@
+#  G102 (the Owner's ruling of 23 Dec 2026, decision sheet A2/A3): the duckdb environment of .github/workflows/heavy_tools_live.yml, ONLY.
+#  Installed on the runner into its own folder with pip --require-hashes --no-deps --only-binary :all:; never the product's
+#  lock (poetry.lock, requirements.txt and pyproject.toml stay frozen). Every package pinned by version and by the sha256 of
+#  each wheel a CPython 3.12 manylinux x86_64 runner can install, as PyPI's JSON API gave them on 24 Dec 2026 (resolved
+#  with uv pip compile --generate-hashes for 3.12 on x86_64-manylinux_2_28). test_g102_ refuses a line without both.
+duckdb==2.0.1 \
+    --hash=sha256:39ffeb136abed770a496e5592a464f18a07b1543e7ddb1ff6453215e179f1647

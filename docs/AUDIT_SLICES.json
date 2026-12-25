@@ -266,6 +266,7 @@
    "holds": "the domain pages and the review cell they show",
    "modules": [
     "agentic_core.api.review_options",
+    "agentic_core.api.review_checklist",
     "agentic_core.api.review_cell"
    ],
    "pages": [

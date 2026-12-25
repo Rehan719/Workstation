@@ -31,7 +31,7 @@ const WHY: Record<string, string> = {
   studios: 'the equipment and procedures viewer, below: simulated, not training certification',
 };
 
-const head = 'text-xs font-semibold text-highlight';
+const head = 'text-xs font-semibold text-accent-2';
 const small = 'text-xs text-ink-muted leading-relaxed';
 //  W959's rule: a silence is named with its reason. A linked record the member may not read now is left out of the
 //  texts: its part shows its title only, which is what that member may see

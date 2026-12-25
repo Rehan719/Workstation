@@ -182,6 +182,10 @@ async def ask(vsb_id: str, channel: Dict[str, Any], me: str, here, message_ids: 
     task = " ".join(str(task or "").split())[:TASK_CAP]
     if not task:
         raise Refused(422, "say what the draft is for (task); nothing was sent")
+    #  G99 review 2 (FU-3037; W3446) - an ask for a forecast figure is refused here by the one stated rule, before any model
+    from agentic_core.ai import forecast_rule
+    if forecast_rule.refusal(task):
+        raise Refused(422, forecast_rule.SAID)
     items = _material(vsb_id, channel, list(dict.fromkeys(message_ids)))
     env = envelope.make(scope={"vsb_id": vsb_id, "channel_id": channel["channel_id"]},
                         sender={"kind": "person", "label": here.label(me)}, audience=[here.label(me)],

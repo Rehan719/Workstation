@@ -44,15 +44,15 @@ export const DomainsHub: React.FC = () => {
 
       {/* The two ways Workstation IDBO serves you (§3A) */}
       <div className="grid grid-cols-1 @[760px]:grid-cols-2 gap-4">
-        <Card className="p-6 border-aura/40 bg-accent/5">
+        <Card className="p-6 border-accent/40 bg-accent/5">
           <div className="flex items-center gap-2 mb-2"><Sparkles size={16} className="text-accent" /><h3 className="text-xs font-semibold text-accent">{t('domains.off1.tag', 'Offering 1 · You are here')}</h3></div>
           <p className="text-sm font-black text-ink mb-1">{t('domains.off1.title', 'Work now with domain tools')}</p>
           <p className="text-xs text-ink-muted leading-relaxed">Use domain tools inside your domain — without building an enterprise. {TOTAL} tools across {DOMAINS.length} domains — counted from the one tool registry every hub mounts from.</p>
           <ServingNow />
         </Card>
-        <Card className="p-6 border-highlight/30 hover:border-highlight/60 transition-colors cursor-pointer" onClick={() => navigate('/genesis')}>
-          <div className="flex items-center gap-2 mb-2"><Rocket size={16} className="text-highlight" /><h3 className="text-xs font-semibold text-highlight">{t('domains.off2.tag', 'Offering 2')}</h3></div>
-          <p className="text-sm font-black text-ink mb-1 flex items-center gap-2">{t('domains.off2.title', 'Establish a living enterprise')} <ArrowRight size={14} className="text-highlight" /></p>
+        <Card className="p-6 border-accent-2/30 hover:border-accent-2/60 transition-colors cursor-pointer" onClick={() => navigate('/genesis')}>
+          <div className="flex items-center gap-2 mb-2"><Rocket size={16} className="text-accent-2" /><h3 className="text-xs font-semibold text-accent-2">{t('domains.off2.tag', 'Offering 2')}</h3></div>
+          <p className="text-sm font-black text-ink mb-1 flex items-center gap-2">{t('domains.off2.title', 'Establish a living enterprise')} <ArrowRight size={14} className="text-accent-2" /></p>
           <p className="text-xs text-ink-muted leading-relaxed">Go end-to-end — Concept → Commercialisation — and establish a VSB IDBO enterprise for a whole solution, run by the heartbeat levers you turn on.</p>
         </Card>
       </div>
@@ -65,10 +65,10 @@ export const DomainsHub: React.FC = () => {
         </div>
         <div className="grid grid-cols-1 @[560px]:grid-cols-2 @[900px]:grid-cols-3 gap-3">
           {DOMAINS.map(d => (
-            <Card key={d.route} className="p-5 hover:border-aura/40 transition-colors cursor-pointer group" onClick={() => navigate(d.route)}>
+            <Card key={d.route} className="p-5 hover:border-accent/40 transition-colors cursor-pointer group" onClick={() => navigate(d.route)}>
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-surface border border-subtle flex items-center justify-center group-hover:border-aura/40">
+                  <div className="w-9 h-9 rounded-xl bg-surface border border-subtle flex items-center justify-center group-hover:border-accent/40">
                     <d.icon size={16} className="text-accent" />
                   </div>
                   <p className="font-black text-ink text-sm uppercase tracking-wide">{t(`nav.${d.route.slice(1)}`, d.name)}</p>

@@ -3814,7 +3814,8 @@
    "says": "NOT READ. Named inside third-party protocol schemas vendored verbatim at the Owner's terminal (the date and time format the vendored schemas name for their date-time fields); nothing on this platform states what the standard says, and a round that relies on it reads the publisher's page first.",
    "used_by": [
     "agentic_core/interop/schemas/acp_client/1/schema.json",
-    "agentic_core/interop/schemas/ag_ui/1.0/ag_ui.json"
+    "agentic_core/interop/schemas/ag_ui/1.0/ag_ui.json",
+    "agentic_core/interop/schemas/a2a/1.0.1/a2a.json"
    ]
   },
   {
@@ -3836,7 +3837,30 @@
    "licence_named": "ISO's terms for its standards (not read)",
    "says": "NOT READ. Named inside third-party protocol schemas vendored verbatim at the Owner's terminal (the currency codes the vendored ACP client schema names); nothing on this platform states what the standard says, and a round that relies on it reads the publisher's page first.",
    "used_by": [
-    "agentic_core/interop/schemas/acp_client/1/schema.json"
+    "agentic_core/interop/schemas/acp_client/1/schema.json",
+    "agentic_core/interop/schemas/acp_commerce/2026-04-17/schema.json"
+   ]
+  },
+  {
+   "id": "iso-3166",
+   "names": [
+    "ISO 3166"
+   ],
+   "kind": "standard",
+   "nation": [
+    "any"
+   ],
+   "status": "named_not_read",
+   "page": null,
+   "read_on": null,
+   "read_by": "G93 (W3425), on 2026-12-24: named only, by the Agentic Commerce schema the Owner vendored at sitting G (agentic_core/interop/schemas/acp_commerce/2026-04-17/schema.json), which is the project's own file copied byte for byte and never edited here; the standard's page was NOT read",
+   "to_read": [
+    "the two-letter country codes (ISO 3166-1 alpha-2) the vendored schema names for an address and an acquirer"
+   ],
+   "licence_named": "ISO's terms for its standards (not read)",
+   "says": "NOT READ. Named inside a third-party protocol schema vendored verbatim at the Owner's terminal (the two-letter country codes it names for an address and an acquirer); nothing on this platform states what the standard says, and a round that relies on it reads the publisher's page first.",
+   "used_by": [
+    "agentic_core/interop/schemas/acp_commerce/2026-04-17/schema.json"
    ]
   },
   {

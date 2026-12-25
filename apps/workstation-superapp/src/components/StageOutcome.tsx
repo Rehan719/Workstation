@@ -43,7 +43,7 @@ export const StageMark: React.FC<{ data?: StageData | null; size?: number; class
 
 export const StageBadge: React.FC<{ data?: StageData | null }> = ({ data }) => {
   if (stageOutcome(data) === 'failed') {
-    return <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-vital/15 text-danger">did not run</span>;
+    return <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-danger/15 text-danger">did not run</span>;
   }
   const b = provenanceBadge(data?.served_by, data?.is_external);
   return <span title={b.title} className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`}>{b.label}</span>;

@@ -347,11 +347,11 @@ export const Support: React.FC = () => {
                 <p className="text-ink-muted text-xs font-bold italic">{ans.resolved_basis}</p>
                 <div className="flex gap-3">
                   <button type="button" onClick={() => confirm(true)}
-                          className="px-4 py-2 rounded-lg bg-emerald-500/15 text-ok font-black text-sm uppercase flex items-center gap-2">
+                          className="px-4 py-2 rounded-lg bg-ok/15 text-ok font-black text-sm uppercase flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4" /> This resolved it
                   </button>
                   <button type="button" onClick={() => confirm(false)}
-                          className="px-4 py-2 rounded-lg bg-rose-500/15 text-danger font-black text-sm uppercase flex items-center gap-2">
+                          className="px-4 py-2 rounded-lg bg-danger/15 text-danger font-black text-sm uppercase flex items-center gap-2">
                     <XCircle className="w-4 h-4" /> It did not
                   </button>
                 </div>
@@ -436,7 +436,7 @@ export const Support: React.FC = () => {
           <span className="text-ink-muted text-xs font-bold uppercase tracking-wider">rate this platform</span>
           {[1, 2, 3, 4, 5].map(n => (
             <button key={n} type="button" onClick={() => rate(n)} data-testid={`support-rate-${n}`}
-              className={`w-9 h-9 rounded-lg border font-black tabular-nums transition-colors ${rating === n ? 'border-aura/60 bg-accent/10 text-accent' : 'border-subtle bg-overlay text-ink-muted hover:border-strong'}`}>
+              className={`w-9 h-9 rounded-lg border font-black tabular-nums transition-colors ${rating === n ? 'border-accent/60 bg-accent/10 text-accent' : 'border-subtle bg-overlay text-ink-muted hover:border-strong'}`}>
               {n}
             </button>
           ))}

@@ -18,6 +18,7 @@
 // What the guardian was told at sign-up now says, for recitation scoring, whether it can act on this machine yet (not
 // installed, or no rule calibrated). The hand-over says first that the guardian signs in again to take the device back.
 import React, { useCallback, useEffect, useState } from 'react';
+import { HoldMark } from './HoldMark';   // G81 - this section names its hold
 import { apiJson, errorMessage } from '../lib/api';
 import { setRefreshToken, setToken } from '../lib/auth';
 
@@ -146,13 +147,14 @@ export function GuardianPanel() {
   };
   return (
     <div data-testid="guardian-panel" className="mt-3 space-y-4 text-ink-secondary">
+      <HoldMark id="H17" />
       <GuardianDigest />
       {page.children.map(c => (
         <section key={c.child} data-testid="guardian-child" className="p-3 rounded-lg border border-subtle space-y-2">
           <p className="font-bold">{c.display_name} (a made-up child, age band {c.age_band})</p>
           <p data-testid="guardian-consent">Consent recorded by {c.who} on {String(c.when).slice(0, 10)}; verified by {c.how_verified}. For: {c.what_for.join('; ')}.</p>
           {c.notice.map(n => (
-            <div key={n.feature} data-testid="guardian-feature" className="pl-2 border-l border-amber-500/40">
+            <div key={n.feature} data-testid="guardian-feature" className="pl-2 border-l border-warn/40">
               <p className="font-semibold">{n.name}: {n.on ? 'on' : 'off'} for this child</p>
               <p>{n.does}</p>
               {n.ai && <p data-testid="guardian-feature-ai">{n.ai}</p>}

@@ -69,6 +69,11 @@ from typing import Any, List, Optional, Tuple
 ENTITY_ACCOUNT = "owner_account_id"
 ENTITY_BASIS = "owner_account_basis"
 ENTITY_BOUND_AT = "owner_account_bound_at"
+#  review 1 of G82 (FU-2925) - a roster entry (a place: clinical reviewer, scholar, QA signatory) returned as a record
+#  (auth/record_returns.py) is bound to the account for its erasure and export, and carries this mark: it opens no
+#  place. The authority is granted afresh only by whoever grants it (engage, add_scholar, the QA roster's add), whose
+#  fresh entry carries no mark.
+RETURNED_NO_AUTHORITY = "returned_without_authority"
 
 HELD_BY = ("the account that held the owner's name when the entity was written (bound by its account id from W2703; "
            "the name is kept for display only)")
@@ -724,6 +729,8 @@ def entry_is_mine(user: Any, name: Any, entry: Any = None, id_key: str = "accoun
     words above. ENTRY is the mapping that may carry ID_KEY (a roster entry, a hold); MADE_AT the time it states."""
     if not isinstance(name, str) or not name:
         return False
+    if isinstance(entry, dict) and entry.get(RETURNED_NO_AUTHORITY):
+        return False                                    # review 1 of G82: a returned place opens nothing (see above)
     view = {"owner_id": name, "made_at": made_at}
     if isinstance(entry, dict) and id_key in entry:
         v = entry.get(id_key)

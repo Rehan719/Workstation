@@ -8,6 +8,7 @@
 // G70 (FU-2935; P6.7 clause 1's in-platform sharing) - the posts shared with the person (GET /shares/mine: only while
 // they may still read each one's board), listed with who shared each and when, each post shown as on its board.
 import React, { useCallback, useEffect, useState } from 'react';
+import { HoldMark } from '../HoldMark';   // G81 - this section names its hold
 import { ApiError, apiJson, errorMessage } from '../../lib/api';
 import { act, box, field, head, Legal, Passage, Passages, passagesOf, PostingLinks, ReportControl, small } from './CommunityLinks';
 import { Events } from './Events';
@@ -139,6 +140,7 @@ export const Boards: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
   };
   return (
     <section className="space-y-3" aria-label="Boards">
+      <HoldMark id="H64" />
       <p className={head}>Boards</p>
       <label className="block text-xs text-ink">Board
         <select aria-label="Board" value={board} onChange={e => setBoard(e.target.value)} className={field}>

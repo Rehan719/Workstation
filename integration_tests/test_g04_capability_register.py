@@ -109,7 +109,10 @@ def _supply_root(tmp_path, change_lock=None):
     r = tmp_path / "supply_root"
     for rel in ("poetry.lock", "package-lock.json", "pyproject.toml", "package.json",
                 "apps/workstation-superapp/package.json", "docs/DEPENDENCY_AUDIT.json", "docs/SOURCES.json",
-                "docs/FOLLOWUPS.json", "Dockerfile"):
+                "docs/FOLLOWUPS.json", "Dockerfile",
+                #  CHANGED ON PURPOSE (G105, FU-2241): the Owner's licence admissions are a source of the register's
+                #  licences section (axe-core, for tests only, on the Owner's word of 23 Dec 2026)
+                "docs/LICENCE_ADMISSIONS.json"):
         (r / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / rel, r / rel)
     for rel in ("agentic_core", "apps/workstation-superapp/src", "packages", "scripts"):

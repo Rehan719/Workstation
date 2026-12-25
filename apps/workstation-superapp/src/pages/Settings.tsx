@@ -349,13 +349,13 @@ export const Settings: React.FC = () => {
           )
           : profReadErr
             ? <p role="alert" data-testid="profile-unread"
-                 className="text-xs font-bold px-2 py-1 rounded bg-amber-500/20 text-warn">
+                 className="text-xs font-bold px-2 py-1 rounded bg-warn/20 text-warn">
                 Your stored profile could not be read — {profReadErr}. This form does not show what is saved, so
                 nothing here says whether a profile reaches your prompts, and saving now would replace it.
               </p>
           : profIncomplete !== null
             ? <p data-testid="profile-store-incomplete" title={profIncomplete || undefined}
-                 className="text-xs font-bold px-2 py-1 rounded bg-amber-500/20 text-warn">
+                 className="text-xs font-bold px-2 py-1 rounded bg-warn/20 text-warn">
                 Your stored profile could not be read in full, so this form may not show what you
                 saved. Saving now would replace it — reload before you edit.
               </p>

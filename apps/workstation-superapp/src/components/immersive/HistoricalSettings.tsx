@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { HoldMark } from '../HoldMark';   // G81 - this section names its hold
 import { ApiError, apiJson, errorMessage } from '../../lib/api';
 import { IMMERSIVE_HELD, readImmersive, SETTINGS_ROUTE, type ImmersiveHold, type SettingForm, type SettingItem, type SettingsAnswer } from '../../lib/immersive';
 import { Scene, type SceneDescription } from './Scene';
@@ -80,6 +81,7 @@ export const HistoricalSettings: React.FC = () => {
   const label = answer?.layout?.placeholder ? answer.layout.said : null;
   return (
     <section data-testid="historical-settings" aria-label="Historical settings and the virtual mosque" className="mt-2 space-y-2">
+      <HoldMark id="H16" />
       {hold && !(h.open && h.settings_open) && <p data-testid="settings-held" className="text-[9px] text-slate-400">{h.said}</p>}
       {err && <p data-testid="settings-err" className="text-[10px] text-amber-300">{err}</p>}
       {answer && (

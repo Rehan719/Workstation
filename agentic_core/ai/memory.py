@@ -181,6 +181,21 @@ class VectorMemory:
             return []
         return [m for m in self._load_strict() if self._mine(m, owner, agents, prompt)]
 
+    def bind_entries(self, owner: str, agents, prompt: str, binding: Dict[str, Any], only_if) -> int:
+        """G82 (FU-2925) - the entries made from one question that `only_if` passes, bound to the account the question was
+        returned to (api/kept.py returned_to), under the store's lock, from a strict read. Returns how many."""
+        from agentic_core.config import store_lock
+        with store_lock(self.storage_path):
+            if not os.path.exists(self.storage_path):
+                return 0
+            rows = self._load_strict()
+            hit = [m for m in rows if self._mine(m, owner, agents, prompt) and only_if(m)]
+            for m in hit:
+                m["metadata"].update(binding)
+            if hit:
+                self._write(rows)
+            return len(hit)
+
     def forget(self, owner: str, agents, prompt=None, keep_if=None) -> int:
         """The person's entries for the tools named (or those made from one prompt) taken out, under the store's
         lock, from a strict read. Returns how many. G58 (FU-2425): `keep_if(entry)` keeps an entry that matches but

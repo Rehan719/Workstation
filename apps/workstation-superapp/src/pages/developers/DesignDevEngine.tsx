@@ -109,7 +109,7 @@ export const DesignDevEngine: React.FC = () => {
     <div className="space-y-10 pb-24">
       {/* Header */}
       <header>
-        <p className="text-xs font-black uppercase tracking-[0.3em] text-highlight mb-2">
+        <p className="text-xs font-black uppercase tracking-[0.3em] text-accent-2 mb-2">
           Intelligence Engine · DDPIE
         </p>
         <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-ink uppercase italic">
@@ -130,7 +130,7 @@ export const DesignDevEngine: React.FC = () => {
             9-Stage Design & Development Pipeline
           </h3>
           {running && (
-            <span className="text-xs font-semibold text-highlight animate-pulse">
+            <span className="text-xs font-semibold text-accent-2 animate-pulse">
               {progress}% returned
             </span>
           )}
@@ -190,7 +190,7 @@ export const DesignDevEngine: React.FC = () => {
             onChange={e => setSystem(e.target.value)}
             placeholder="Describe the system or product to design and build — what it does, who it serves, and its key capabilities..."
             rows={4}
-            className="w-full bg-surface border border-subtle rounded-2xl p-4 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-highlight/50 resize-none font-mono"
+            className="w-full bg-surface border border-subtle rounded-2xl p-4 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent-2/50 resize-none font-mono"
           />
         </div>
 
@@ -208,7 +208,7 @@ export const DesignDevEngine: React.FC = () => {
                   onClick={() => setScale(s)}
                   className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
                     scale === s
-                      ? 'bg-highlight/20 text-highlight border border-highlight/40'
+                      ? 'bg-accent-2/20 text-accent-2 border border-accent-2/40'
                       : 'bg-surface text-ink-muted border border-subtle hover:text-ink'
                   }`}
                 >
@@ -230,7 +230,7 @@ export const DesignDevEngine: React.FC = () => {
                   onClick={() => setDeploymentTarget(dt)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                     deploymentTarget === dt
-                      ? 'bg-highlight/20 text-highlight border border-highlight/40'
+                      ? 'bg-accent-2/20 text-accent-2 border border-accent-2/40'
                       : 'bg-surface text-ink-muted border border-subtle hover:text-ink'
                   }`}
                 >
@@ -246,7 +246,7 @@ export const DesignDevEngine: React.FC = () => {
               {(['standard', 'rigorous', 'exhaustive'] as const).map(r => (
                 <button key={r} type="button" onClick={() => setRigor(r)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                    rigor === r ? 'bg-highlight/20 text-highlight border border-highlight/40' : 'bg-surface text-ink-muted border border-subtle hover:text-ink'}`}>
+                    rigor === r ? 'bg-accent-2/20 text-accent-2 border border-accent-2/40' : 'bg-surface text-ink-muted border border-subtle hover:text-ink'}`}>
                   {r}
                 </button>
               ))}
@@ -267,7 +267,7 @@ export const DesignDevEngine: React.FC = () => {
                 onClick={() => setDomain(d)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                   domain === d
-                    ? 'bg-highlight/20 text-highlight border border-highlight/40'
+                    ? 'bg-accent-2/20 text-accent-2 border border-accent-2/40'
                     : 'bg-surface text-ink-muted border border-subtle hover:text-ink'
                 }`}
               >
@@ -290,7 +290,7 @@ export const DesignDevEngine: React.FC = () => {
                 onClick={() => { setTechStack(ps); setCustomStack(''); }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all font-mono ${
                   techStack === ps && !customStack
-                    ? 'bg-highlight/20 text-highlight border border-highlight/40'
+                    ? 'bg-accent-2/20 text-accent-2 border border-accent-2/40'
                     : 'bg-surface text-ink-muted border border-subtle hover:text-ink'
                 }`}
               >
@@ -302,10 +302,10 @@ export const DesignDevEngine: React.FC = () => {
             value={customStack}
             onChange={e => setCustomStack(e.target.value)}
             placeholder="Or enter custom stack: e.g. Rust / Axum / SvelteKit / CockroachDB"
-            className="w-full bg-surface border border-subtle rounded-xl p-3 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-highlight/50 font-mono"
+            className="w-full bg-surface border border-subtle rounded-xl p-3 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent-2/50 font-mono"
           />
           {effectiveStack && (
-            <p className="text-xs font-mono text-highlight mt-1.5">
+            <p className="text-xs font-mono text-accent-2 mt-1.5">
               → {effectiveStack}
             </p>
           )}
@@ -362,8 +362,8 @@ export const DesignDevEngine: React.FC = () => {
                   className="w-full flex items-center justify-between p-5 text-left hover:bg-surface-raised/30 transition-all"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-xl bg-highlight/10 flex items-center justify-center shrink-0">
-                      <StageIcon size={14} className="text-highlight" />
+                    <div className="w-8 h-8 rounded-xl bg-accent-2/10 flex items-center justify-center shrink-0">
+                      <StageIcon size={14} className="text-accent-2" />
                     </div>
                     <div>
                       <p className="font-black text-ink text-sm">{ev.label}</p>
@@ -396,10 +396,10 @@ export const DesignDevEngine: React.FC = () => {
 
           {/* Complete banner */}
           {completeEvent && (
-            <Card className="p-6 border-highlight/30 bg-highlight/5">
+            <Card className="p-6 border-accent-2/30 bg-accent-2/5">
               <div className="flex items-center gap-3 mb-3">
-                <Zap size={18} className="text-highlight" />
-                <h3 className="font-black text-highlight uppercase tracking-widest text-sm">
+                <Zap size={18} className="text-accent-2" />
+                <h3 className="font-black text-accent-2 uppercase tracking-widest text-sm">
                   Design & Development Pipeline Finished
                 </h3>
               </div>
