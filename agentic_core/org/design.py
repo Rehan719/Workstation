@@ -200,7 +200,29 @@ def _stated(concept, *facets) -> Optional[Dict[str, str]]:
     return None
 
 
+#  G114 (FU-3182) - the owner's confirmed APPLICATION archetype (agentic_core/vbs/kits.py, G115b), read into the
+#  organisation's: the two vocabularies differ, so the mapping is stated here, and only where one follows from the
+#  other. An application archetype with no entry names no organisation archetype: the stated rules below stand.
+FROM_APP_ARCHETYPE = {"courses": "learning", "catalogue_orders": "physical_trade"}
+CONFIRMED_BASIS = ("confirmed by the entity's owner, a person, as the application archetype '{app}' (G115b); read "
+                   "into the organisation's by the stated mapping FROM_APP_ARCHETYPE; no model is called")
+CONFIRMED_NO_MAP = ("the owner confirmed the application archetype '{app}', which names no organisation archetype by "
+                    "the stated mapping FROM_APP_ARCHETYPE: the stated rules decide")
+
+
 def archetype(vsb: Dict[str, Any], concept: Dict[str, Dict[str, Any]]) -> Dict[str, str]:
+    from agentic_core.vbs import kits as _kits
+    conf = _kits.confirmation(vsb)                     # the owner's act only; a proposal is never read as confirmed
+    if conf and conf["value"] in FROM_APP_ARCHETYPE:
+        return {"value": FROM_APP_ARCHETYPE[conf["value"]], "rule": f"the owner confirmed '{conf['value']}'",
+                "basis": CONFIRMED_BASIS.format(app=conf["value"]), "confirmed": conf["value"]}
+    out = _derived_archetype(vsb, concept)
+    if conf:
+        out["basis"] = CONFIRMED_NO_MAP.format(app=conf["value"])
+    return out
+
+
+def _derived_archetype(vsb: Dict[str, Any], concept: Dict[str, Dict[str, Any]]) -> Dict[str, str]:
     dom = str(vsb.get("domain") or "").strip().lower()
     holds = {
         "faith_community": dom in ("religion", "religious"), "care_service": dom == "care",

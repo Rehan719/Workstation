@@ -156,7 +156,12 @@ def test_g106_the_owners_two_rulings_are_quoted_and_the_seventeen_decisions_stat
     assert "EXCLUDED by the Owner's ruling of 22 Nov" in head
     living = (ROOT / "docs/WORKSTATION_IDBO_LIVING_PLAN.md").read_text(encoding="utf-8")
     log = living.split("## 8. Changelog (dated, append-only)", 1)[1]
-    assert log.lstrip().startswith("- **2026-12-24 (G106; Phase 18 chartered)**")
+    #  CHANGED ON PURPOSE (G114, 2026-12-25): the changelog is newest first, so a later Phase 18 round's line stands
+    #  above G106's; G106's is the first line dated before the 25th
+    entries = [e for e in log.split("\n- **")[1:]]
+    first_24 = next(e for e in entries if not e.startswith("2026-12-25"))
+    assert first_24.startswith("2026-12-24 (G106; Phase 18 chartered)**"), first_24[:80]
+    assert all(e.startswith("2026-12-25 (G1") for e in entries[:entries.index(first_24)])
 
 
 def _written(fable: str) -> list:

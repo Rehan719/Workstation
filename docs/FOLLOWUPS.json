@@ -52750,11 +52750,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.5",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3476",
       "note": "",
       "tier": 2,
-      "slot_source": "P18.5 is G111's item (each entity's service identity); G111 review 1's gap, added at its landing (W3453)"
+      "slot_source": "P18.5 is G111's item (each entity's service identity); G111 review 1's gap, added at its landing (W3453)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "test_g114_fu3130_ (blinds B10, B11): the owner's typed-back make gives a new account after a revoke, the revoked one kept and never re-activated; jobs run as the new one; one live per scope still Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3131",
@@ -53298,7 +53303,7 @@
       "slot": "P18.4",
       "status": "open",
       "closed_by": null,
-      "note": "G110b landing (W3462, 2026-12-25): NARROWED. Landed by G110b (FU-3167..3169, closed as built): (b) standing duties filed by the beat under the Owner's switch auto_role_duties (off), filed as assignments, opened by a person; (c) the Agent Hub work-order filed by a person as an assignment, the hub running nothing; (f) the catalogue's review seat read again at the check; (a) in part, the seat composing through the contracts its record names (read, never called); (e) THREAT_MODEL's role-seat-run boundary with its LLM01 and LLM06 rows and its LOOP legs (G110b review 2). STILL OPEN here: (a)'s rest - the role's lessons as material (P7.9) and the fabric resources the seat plays called; (d) clause 6, an IVVA finding as an assignment to its owning role, which cannot close it; (g) the budget still a declared token reservation (role_run.SEAT_BUDGET); clause 1's 'with it on, every active role reaches delivered' reached only through a person's open (G110b departure 1); LAYER_STATE Respiratory not re-measured.",
+      "note": "G110b landing (W3462, 2026-12-25): NARROWED. Landed by G110b (FU-3167..3169, closed as built): (b) standing duties filed by the beat under the Owner's switch auto_role_duties (off), filed as assignments, opened by a person; (c) the Agent Hub work-order filed by a person as an assignment, the hub running nothing; (f) the catalogue's review seat read again at the check; (a) in part, the seat composing through the contracts its record names (read, never called); (e) THREAT_MODEL's role-seat-run boundary with its LLM01 and LLM06 rows and its LOOP legs (G110b review 2). STILL OPEN here: (a)'s rest - the role's lessons as material (P7.9) and the fabric resources the seat plays called; (d) clause 6, an IVVA finding as an assignment to its owning role, which cannot close it; (g) the budget still a declared token reservation (role_run.SEAT_BUDGET); clause 1's 'with it on, every active role reaches delivered' reached only through a person's open (G110b departure 1); LAYER_STATE Respiratory not re-measured. G114 records pass (2026-12-25): (a)'s 'the role's lessons as material' is built - G112 (W3463) quotes a returned draft's lesson into the seat's next run and cites it (test_g112_fu3174_; test_g114_fu3249_ drives it for two entities). Still open here: (a)'s fabric resources called, (d) clause 6, (g), clause 1's delivered-by-the-beat; every active role having a duty at all is FU-3254.",
       "slot_source": "P18.4 is G110a's and G110b's item (chartered by G106); placeholder id, renumbered at the landing",
       "tier": 2
     },
@@ -53906,11 +53911,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3476",
       "note": "",
       "slot_source": "P18.9 is marked done at G115b's landing (W3464; the coordinator's word: open one row per departure); this row rides P18.10, the item that next reads the generated entity's bytes",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "test_g114_fu3181_ (blind B9): the website's solution page states the offer read through kits.offer_for only Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3182",
@@ -53924,11 +53934,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.6",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3476",
       "note": "",
       "slot_source": "P18.9 is marked done at G115b's landing (W3464; the coordinator's word: open one row per departure); this row rides P18.6, whose growth re-read is the designer's next reading of an entity",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "test_g114_fu3182_ (blinds B12, B13): design.archetype reads the owner's confirmation by the stated mapping FROM_APP_ARCHETYPE; a proposal never Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3183",
@@ -55452,6 +55467,111 @@
       "note": "",
       "slot_source": "P18.16's own: the Owner's recorded summary is part of the item's recorded state",
       "tier": 2
+    },
+    {
+      "id": "FU-3249",
+      "title": "One scenario guard drives Workstation and two Owner-only entities end to end and reads each back from its stores",
+      "why": "G114 (P18.8 clause 1; wave 4's draft row 4201): Workstation's own organisation and two Owner-only entities of different archetypes - an adult courses business and a small catalogue shop, neither care nor religion - driven through the wave 4 rounds' own routes in one guard (test_g114_fu3249_), each stage read back from the stores and mapped to the outside text's A-L demonstration in the guard's docstring, saying which letters are only partly shown. ACCEPT: every summary figure computed from the stores; red on any stage that produced nothing; isolation driven in every direction between all three.",
+      "source": "G114 (P18.8, Workstation and two entities end to end; the records pass; 2026-12-25)",
+      "found": "2026-12-25",
+      "files": [
+        "integration_tests/test_g114_end_to_end.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.8",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G114 files it on P18.8, the item whose statement it reads"
+    },
+    {
+      "id": "FU-3250",
+      "title": "The scale ladder is stated in P18.8's record",
+      "why": "G114 (P18.8 clause 2; wave 4's draft row 4202): the five rungs (L1 Owner-only; L2 people fill seats, P9.3, People Operations activates; L3 several products; L4 parent and child, lineage; L5 multinational, the Owner's legal acts, after launch) stated in P18.8's record with the rung the scenario drives. ACCEPT: test_g114_fu3250_ reads the five rungs in the record.",
+      "source": "G114 (P18.8, Workstation and two entities end to end; the records pass; 2026-12-25)",
+      "found": "2026-12-25",
+      "files": [
+        "integration_tests/test_g114_end_to_end.py",
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.8",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G114 files it on P18.8, the item whose statement it reads"
+    },
+    {
+      "id": "FU-3251",
+      "title": "The records pass for P18.1-P18.21 (G64's method)",
+      "why": "G114 (wave 4's draft row 4203): each P18 item read clause by clause against its guards; a mark only where its ACCEPT is met with a guard and a blind and no row rides it, otherwise its open rows named in P18.8's record; WHOLE_VISION section 5's status line re-stated with the measurement; the living plan's changelog; readme_figures --fix. ACCEPT: the record names each item's state and the rows that hold it open; test_w3024_ and the gate guard (test_g106_) green.",
+      "source": "G114 (P18.8, Workstation and two entities end to end; the records pass; 2026-12-25)",
+      "found": "2026-12-25",
+      "files": [
+        "integration_tests/test_g114_end_to_end.py",
+        "docs/FABLE_DELIVERY_PROMPT.md",
+        "docs/WORKSTATION_IDBO_WHOLE_VISION.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.8",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G114 files it on P18.8, the item whose statement it reads"
+    },
+    {
+      "id": "FU-3252",
+      "title": "Wave 4's found rows closed under the 23 Dec standing ruling, G99's exceptions kept",
+      "why": "G114 (wave 4's draft row 4204): the rows wave 4's rounds found, closed where the standing ruling of 23 Dec allows (not the Owner's, a scholar's, an unpublished page's, a licence or model decision, or hardware): FU-3130 (a revoked identity replaced), FU-3181 (the website states the owner's offer) and FU-3182 (the designer reads the confirmed archetype), each with its guard and a blind. ACCEPT: each closed row's guard red with its blind; the rows left open named with why.",
+      "source": "G114 (P18.8, Workstation and two entities end to end; the records pass; 2026-12-25)",
+      "found": "2026-12-25",
+      "files": [
+        "integration_tests/test_g114_end_to_end.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.8",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G114 files it on P18.8, the item whose statement it reads"
+    },
+    {
+      "id": "FU-3253",
+      "title": "Workstation's own organisation runs no standing duty, keeps no lesson and has no loop proposing its role changes",
+      "why": "Found by G114's scenario (test_g114_fu3249_): P18.8's statement reads back, for Workstation as for each entity, every active role's duty delivered, one role change proposed by the loop and decided by a person, and a lesson read by a later run. The duties (agentic_core/org/role_duties.py), assignments, lessons (agentic_core/org/knowledge.py) and the AI CEO's observation (agentic_core/org/observations.py) are an entity's only: none reads the scope 'platform'. Workstation's role change is decided by a person through Change Control and the Board (people.change_platform_roster, called by no route), never proposed by a loop; its service identity is made by the Owner's command and no Workstation job exists to carry it. ACCEPT: Workstation's own active roles file their duties as Workstation's assignments (an administrator opens, a named person accepts), a returned draft's lesson is cited by its next run, and a loop files a roster proposal that only a person's ratified record applies; the scenario guard reads each back for Workstation; or the Owner rules that Workstation's own organisation stays governed by Change Control alone.",
+      "source": "G114 (P18.8, Workstation and two entities end to end; the records pass; 2026-12-25)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/org/role_duties.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.8",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G114 files it on P18.8, the item whose statement it reads"
+    },
+    {
+      "id": "FU-3254",
+      "title": "Most active roles carry no recurring duty: 17 of each entity's 21 active roles run nothing on their own",
+      "why": "Found by G114's scenario (test_g114_fu3249_, the adult courses business and the catalogue shop): of 21 active roles in each designed entity, only the CFO, CSO, CPO and CBDO have a recurring duty in the catalogue (agentic_core/api/swarm.py; the CLO's is the fifth, pooled in both), so 17 active roles - the Board's directors, the AI CEO, other officers, centres and the BTO - file and run no duty. P18.4's ACCEPT clause 1 reads 'every active role in a fresh Owner-only entity has a duty run that reaches delivered'. ACCEPT: every role a design may make active carries a recurring duty in its catalogue record (cadence, output, acceptance, uses, review seat), or the record says why it runs only on request, and check_catalogue refuses an activatable role with neither; the scenario reads a delivered duty for every active role.",
+      "source": "G114 (P18.8, Workstation and two entities end to end; the records pass; 2026-12-25)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/api/swarm.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.4",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G114 files it on P18.4, the item whose statement it reads"
     }
   ],
   "routes": [
