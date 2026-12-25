@@ -254,6 +254,12 @@ def test_g108a_fu5504_nothing_contacts_anyone_and_a_real_party_is_refused(client
     for ev in ("write to someone@example.org", "see https://example.org/x", "ring +44 20 7946 0000"):
         r = _open(client, vid, what=f"made-up {uuid.uuid4().hex[:4]}", evidence=ev)
         assert r.status_code == 422 and r.json()["detail"]["refused"] == "CONTACT_DETAIL", (ev, r.text[:200])
+    #  G108a review 2: a source's date is no telephone number (it was refused as one), and a number beside it still is
+    for ev in ("a made-up survey, 2026-11-03", "made-up notes 2026-11-03 to 2026-12-01T09:30Z"):
+        r = _open(client, vid, what=f"made-up {uuid.uuid4().hex[:4]}", evidence=ev)
+        assert r.status_code == 200, (ev, r.text[:200])
+    r = _open(client, vid, what=f"made-up {uuid.uuid4().hex[:4]}", evidence="2026-11-03 ring 020 7946 0000")
+    assert r.status_code == 422 and r.json()["detail"]["refused"] == "CONTACT_DETAIL", r.text[:200]
     #  the whole path in process with every outward connection refused: nothing connects
     spy = []
     _real_connect, _real_pair = socket.socket.connect, socket.socketpair
@@ -359,3 +365,12 @@ def test_g108ar1_a_contact_detail_is_refused_however_it_is_written(client, store
         r = _open(client, vid, what=f"made-up {uuid.uuid4().hex[:4]}", evidence=ev)
         assert r.status_code == 422 and r.json()["detail"]["refused"] == "CONTACT_DETAIL", (ev, r.text[:200])
     assert _open(client, vid).status_code == 200
+
+
+# ══ review 2: what G108a leaves unwired is said on its row, not only in the build notes ═══════════════════════════
+def test_g108a_review2_the_unwired_seat_jobs_are_said_on_a_row():
+    rows = {r["id"]: r for r in json.loads((ROOT / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+            if str(r.get("id", "")).startswith("FU-316")}
+    why = rows["FU-3163"]["why"]
+    #  a seat's job (G110a) does not yet move a business development step: G110b's and G108b's
+    assert "Not wired yet" in why and "G110b" in why and "G108b" in why, why

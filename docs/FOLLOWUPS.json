@@ -53443,7 +53443,7 @@
     {
       "id": "FU-3163",
       "title": "A business development opportunity is a commission moving through the seventeen steps, each move recorded with its evidence",
-      "why": "G108a (P18.2): an opportunity is a commission of source kind bd_opportunity (entity scope, or Workstation's platform scope) carrying a `bd` block: the step it is in and every move's evidence, a compare-and-set under the commission store's lock; next step only, or back / withdrawn by a person; no second pipeline, CRM or customer store. GET/POST /api/v1/org/{vsb_id}/bd and POST /api/v1/org/{vsb_id}/bd/{commission_id}/move ('platform': an administrator only). ACCEPT: a stale step 409 STATE_CHANGED, a skipped step 409, empty evidence 422, nothing written on a refusal; another person 404.",
+      "why": "G108a (P18.2): an opportunity is a commission of source kind bd_opportunity (entity scope, or Workstation's platform scope) carrying a `bd` block: the step it is in and every move's evidence, a compare-and-set under the commission store's lock; next step only, or back / withdrawn by a person; no second pipeline, CRM or customer store. Not wired yet: a seat's job (G110a) moves no step; a move names the seat whose work it records and is made by the scope's person, and wiring a seat's job and the CBDO's standing duties to the path is G110b's and G108b's. GET/POST /api/v1/org/{vsb_id}/bd and POST /api/v1/org/{vsb_id}/bd/{commission_id}/move ('platform': an administrator only). ACCEPT: a stale step 409 STATE_CHANGED, a skipped step 409, empty evidence 422, nothing written on a refusal; another person 404.",
       "source": "G108a (P18.2 part 1, Business Development nested in the organisational cascade)",
       "found": "2026-12-25",
       "files": [

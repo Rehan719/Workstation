@@ -107,6 +107,9 @@ TEXT_MOST = 500
 #  split by slashes is a telephone number, and a bare domain (with or without a path) is a link
 _CONTACT = re.compile(r"[^\s@]+@[^\s@]+\.[^\s@]+|https?://|www\.|\+?\d[\d\s()./-]{7,}\d"
                       r"|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|org|net|io|co|uk|info|biz|app|dev|ai|me)\b", re.I)
+#  G108a review 2 - a source's date (2026-11-03, or with its time) is no telephone number: it is set aside before the
+#  contact check, so a dated source is kept (G108b's benchmarks carry their source and date)
+_DATE = re.compile(r"(?<![\d+])\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2})?Z?)?(?![\d-])")
 
 
 class Refused(Exception):
@@ -197,7 +200,7 @@ def _text(v: Any, need: bool = True) -> Optional[str]:
     t = " ".join(str(v or "").split())
     if (need and not t) or len(t) > TEXT_MOST:
         raise Refused(422, "EVIDENCE", f"Evidence of 1 to {TEXT_MOST} characters is needed. Nothing was written.")
-    if _CONTACT.search(unicodedata.normalize("NFKC", t)):
+    if _CONTACT.search(_DATE.sub(" ", unicodedata.normalize("NFKC", t))):   # review 1 folds, review 2 sets dates aside
         raise Refused(422, "CONTACT_DETAIL", NO_CONTACT)
     return t or None
 
