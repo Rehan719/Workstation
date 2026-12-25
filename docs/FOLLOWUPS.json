@@ -55101,10 +55101,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.18",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3474",
       "note": "",
-      "slot_source": "P18.18 is G130's item (chartered by G106); placeholder id, renumbered at the landing"
+      "slot_source": "P18.18 is G130's item (chartered by G106); placeholder id, renumbered at the landing",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G130 (W3474, landed 2026-12-25): the entity's IVVA seat-set from G109's designer, latent until it has records; checks started by its owner only and run as that entity's own ivva identity on its own records (in_scope refuses another entity's); review 2: the set is proportionate by measurement (a plain and a care record give different sets); guards test_g130_fu3232_, test_g130_review2_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3233",
@@ -55119,10 +55124,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.18",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3474",
       "note": "",
-      "slot_source": "P18.18 is G130's item (chartered by G106); placeholder id, renumbered at the landing"
+      "slot_source": "P18.18 is G130's item (chartered by G106); placeholder id, renumbered at the landing",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G130 (W3474, landed 2026-12-25): the entity's evidence E0-E3 only, E2 only when the plant turned the check red, else E1; guards test_g130_fu3233_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3234",
@@ -55137,10 +55147,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.18",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3474",
       "note": "",
-      "slot_source": "P18.18 is G130's item (chartered by G106); placeholder id, renumbered at the landing"
+      "slot_source": "P18.18 is G130's item (chartered by G106); placeholder id, renumbered at the landing",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G130 (W3474, landed 2026-12-25): the entity's holds by construction read from the kits' own rules (payment not available, adults only, no sharing between visitors, connect-src 'none'); the entity_holds check; guards test_g130_fu3235_ (the section of FU-3234 and FU-3235) Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3235",
@@ -55156,10 +55171,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.18",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3474",
       "note": "",
-      "slot_source": "P18.18 is G130's item (chartered by G106); placeholder id, renumbered at the landing"
+      "slot_source": "P18.18 is G130's item (chartered by G106); placeholder id, renumbered at the landing",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G130 (W3474, landed 2026-12-25): what MAY apply from the entity's own facts (ROW_FACT, HOLD_FACT), never a status, never applies or exempt; guards test_g130_fu3235_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3236",
@@ -55174,10 +55194,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.18",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3474",
       "note": "",
-      "slot_source": "P18.18 is G130's item (chartered by G106); placeholder id, renumbered at the landing"
+      "slot_source": "P18.18 is G130's item (chartered by G106); placeholder id, renumbered at the landing",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G130 (W3474, landed 2026-12-25): review requests prepared for the entity's owner; sent, answered and recorded only by its owner, an AI seat or a service identity refused; no personal data, no DPIA request; guards test_g130_fu3236_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3237",
@@ -55192,10 +55217,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.18",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3474",
       "note": "",
-      "slot_source": "P18.18 is G130's item (chartered by G106); placeholder id, renumbered at the landing"
+      "slot_source": "P18.18 is G130's item (chartered by G106); placeholder id, renumbered at the landing",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G130 (W3474, landed 2026-12-25): the entity's IVVA card (GET /api/v1/org/{vsb_id}/ivva), its owner's only, others 404; guards test_g130_fu3232_ (another person, another owner and an administrator 404 on the card) Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3238",
@@ -55210,10 +55240,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.18",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3474",
       "note": "",
-      "slot_source": "P18.18 is G130's item (chartered by G106); placeholder id, renumbered at the landing"
+      "slot_source": "P18.18 is G130's item (chartered by G106); placeholder id, renumbered at the landing",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G130 (W3474, landed 2026-12-25): the entity's own switch, OFF until its owner sets it in person; a change files runs only while on, read again at the claim; guards test_g130_fu3238_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3239",
@@ -55229,10 +55264,32 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.18",
+      "status": "done",
+      "closed_by": "W3474",
+      "note": "",
+      "slot_source": "P18.18 is G130's item (chartered by G106); placeholder id, renumbered at the landing",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G130 (W3474, landed 2026-12-25): the job kind ivva.entity_check under auto_ivva, agency.ALL_KINDS, the worker's runner, the erasure of an owner's account id on request acts, the route census, retention and PROTECTED_PATHS; guards test_g130_fu3239_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3240",
+      "title": "P18.18's remainder after G130: the entity's repository tests in the box and a blind per archetype kit, the card on the entity's own pages, its requests in G124's schema",
+      "why": "Found at G130's landing (W3474): P18.18's statement asks that the entity's IVVA seat-set run 'its repository's tests in the box (P18.10)' and show 'a readiness card'; G130 runs three in-process checks on the entity's records with their own plants (FU-3232's departure: the repository's tests in G116's box and a blind per archetype kit are not run), serves the card at GET /api/v1/org/{vsb_id}/ivva only (not on the entity's record route nor drawn in its organisation tree, FU-3237's departure), and prepares the entity's review requests in fields of its own because G124's REVIEW_REQUESTS schema had not landed (FU-3236's departure; G124 lands in the same batch). So P18.18 is not marked done. ACCEPT: the entity's IVVA runs its repository's tests in the box with a blind per archetype kit seen red; its owner sees the card on the entity's own page; the prepared requests carry G124's question fields; P18.18's ACCEPT (1)-(5) still held.",
+      "source": "wave 4 batch F landing (G130, W3474)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/ivva/entity_ivva.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.18",
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "P18.18 is G130's item (chartered by G106); placeholder id, renumbered at the landing"
+      "slot_source": "P18.18's own remainder after G130; the item stays open until it is met"
     }
   ],
   "routes": [
