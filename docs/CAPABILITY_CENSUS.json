@@ -11299,6 +11299,28 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/vsb/{vsb_id}/app-kit",
+   "kind": "route",
+   "owner": "agentic_core.api.vsb",
+   "sources": [
+    "agentic_core/api/vsb.py#GET /api/v1/vsb/{vsb_id}/app-kit",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/vsb/{vsb_id}/app-kit",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/vsb/{vsb_id}/board",
    "kind": "route",
    "owner": "agentic_core.api.vsb",
@@ -24218,6 +24240,26 @@
    "nature_basis": "the endpoint of resource:vsb_spawn: the fabric has no handler branch for it: composing it adds a prompt stage to the swarm and does not run its engine (instrument_cell.availability, prompt_stage_only)"
   },
   {
+   "id": "route:POST /api/v1/vsb/{vsb_id}/app-archetype",
+   "kind": "route",
+   "owner": "agentic_core.api.vsb",
+   "sources": [
+    "agentic_core/api/vsb.py#POST /api/v1/vsb/{vsb_id}/app-archetype",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/vsb/{vsb_id}/app-archetype",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/vsb/{vsb_id}/board-pack",
    "kind": "route",
    "owner": "agentic_core.api.vsb",
@@ -24488,6 +24530,26 @@
    ],
    "exists": true,
    "reached": "POST /api/v1/vsb/{vsb_id}/name",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/vsb/{vsb_id}/offer",
+   "kind": "route",
+   "owner": "agentic_core.api.vsb",
+   "sources": [
+    "agentic_core/api/vsb.py#POST /api/v1/vsb/{vsb_id}/offer",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/vsb/{vsb_id}/offer",
    "executes": "not run here",
    "verified": [
     "test_w1075_"
@@ -41983,7 +42045,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 416 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 417 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -42187,6 +42249,7 @@
     "apps/workstation-superapp/src/hooks/useResilientWebSocket.w2704.test.ts",
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2704.test.tsx",
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2708.test.tsx",
+    "apps/workstation-superapp/src/kits/EntityKits.test.ts",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
     "apps/workstation-superapp/src/lib/pageSignIn.test.tsx",
@@ -54532,7 +54595,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 434 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 435 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -54741,6 +54804,7 @@
     "apps/workstation-superapp/src/hooks/useResilientWebSocket.w2704.test.ts",
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2704.test.tsx",
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2708.test.tsx",
+    "apps/workstation-superapp/src/kits/EntityKits.test.ts",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
     "apps/workstation-superapp/src/lib/agui.test.ts",
@@ -75458,7 +75522,7 @@
    "id": "route_group:agentic_core/api/vsb.py",
    "kind": "route_group",
    "owner": "agentic_core.api.vsb",
-   "what": "34 route path(s) whose handlers are written in agentic_core/api/vsb.py",
+   "what": "37 route path(s) whose handlers are written in agentic_core/api/vsb.py",
    "sources": [
     "agentic_core/api/vsb.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -75513,6 +75577,7 @@
      "route_group:agentic_core/api/deliverables.py",
      "route_group:agentic_core/api/genesis.py",
      "route_group:agentic_core/api/law.py",
+     "route_group:agentic_core/api/people.py",
      "route_group:agentic_core/api/resource_fabric.py",
      "route_group:agentic_core/api/review_options.py",
      "route_group:agentic_core/api/swarm.py",
@@ -81656,6 +81721,7 @@
      "agentic_core/api/deliverables.py",
      "agentic_core/api/genesis.py",
      "agentic_core/api/law.py",
+     "agentic_core/api/people.py",
      "agentic_core/api/resource_fabric.py",
      "agentic_core/api/review_options.py",
      "agentic_core/api/swarm.py",
@@ -89882,6 +89948,7 @@
     "is": null,
     "imports": [
      "agentic_core/api/vsb.py",
+     "agentic_core/economy/not_for_sale.py",
      "agentic_core/org/design.py"
     ],
     "stores": []

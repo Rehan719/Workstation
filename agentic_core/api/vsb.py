@@ -1969,7 +1969,7 @@ def _kit_appdata(vsb: dict) -> dict:
         out["template_note"] = (f"This app is {vsb.get('name') or vsb.get('vsb_id')}'s own: its "
                                 f"{kit['archetype']['value'].replace('_', ' ')} modules, filled from the business's "
                                 f"own record (a sentence its owner has not approved is marked as a draft). "
-                                + _kits.STORE_STATEMENT)
+                                + kit["archetype_note"] + " " + _kits.STORE_STATEMENT)
         out["footer_note"] = (f"Entity status when this app was generated — {_autonomy_phrase(vsb)}. Generated "
                               f"in-house from this business's record · its coverage record is in the entity "
                               f"repository.")
@@ -2001,6 +2001,20 @@ def _kit_written(vsb: dict, vsb_id: str, root, surface: str) -> dict:
     _REPO_STORE.mkdir(parents=True, exist_ok=True)
     atomic_write_json(_p, _all)
     return cov
+
+
+def _kit_qa_coverage(manifest: dict) -> None:
+    """G115b (FU-3180) - the app's quality record carries its workflow coverage as measured from the written page: it
+    passes only when every module its archetype requires exists in the page. Said, never assumed: the content gate's
+    own score is not changed by it."""
+    cov = manifest.get("coverage") or {}
+    qa = manifest.get("quality_assurance")
+    if isinstance(qa, dict) and cov:
+        qa["workflow_coverage"] = {"covered": cov.get("covered"), "missing": list(cov.get("missing") or []),
+                                   "passed": bool(cov.get("required")) and not cov.get("missing"),
+                                   "archetype": cov.get("archetype"), "measured_by": cov.get("measured_by"),
+                                   "basis": ("measured from the bytes written (agentic_core/vbs/kits.py measure); "
+                                             "an archetype with no kit, or a kit missing a module, does not pass")}
 
 
 def _refuse_kit_outbound(files: dict) -> None:
@@ -2107,6 +2121,7 @@ async def generate_vsb_webapp(vsb_id: str, user: dict | None = Depends(get_curre
     manifest["archetype"] = (_kit.get("archetype") or {}).get("value")
     manifest["kit"] = _kit.get("kit")
     manifest["coverage"] = _kit_written(vsb, vsb_id, root, "webapp")
+    _kit_qa_coverage(manifest)            # G115b (FU-3180) - the quality record carries the coverage measured
     if _kit.get("built"):
         manifest["features"] = [f"{(_kit['modules'][m] or {}).get('label', m)} module" for m in _kit["modules"]] + [
             "kept on this device, with export and import", "no network call (connect-src 'none')"] + (
@@ -2285,6 +2300,7 @@ async def generate_vsb_mobile(vsb_id: str, user: dict | None = Depends(get_curre
     manifest["archetype"] = (_kit.get("archetype") or {}).get("value")
     manifest["kit"] = _kit.get("kit")
     manifest["coverage"] = _kit_written(vsb, vsb_id, root, "mobile")
+    _kit_qa_coverage(manifest)            # G115b (FU-3180) - the quality record carries the coverage measured
     if _kit.get("built"):
         manifest["features"] = [f"{(_kit['modules'][m] or {}).get('label', m)} module" for m in _kit["modules"]] + [
             "kept on this device, with export and import", "no network call (connect-src 'none')"] + (
@@ -2554,6 +2570,112 @@ async def record_vsb_body_section(vsb_id: str, section: str, req: BodySectionReq
             "status": vsb.get("status"), "status_basis": vsb.get("status_basis"),
             "stage": vsb.get("stage"), "stage_basis": vsb.get("stage_basis"),
             "plan_record": _plan_note}
+
+
+# ═══ G115b (P18.9 part 2; FU-3176, FU-3178) - THE OWNER CONFIRMS THE APP'S ARCHETYPE AND RECORDS THE REAL OFFER ═════
+#  agentic_core/vbs/kits.py proposes an archetype by stated rules; only the entity's owner, a person at their own
+#  session, confirms it or chooses another. The offer the app shows is the one the owner recorded here: a price only
+#  where they approved it; never the platform's pricing; no payment, no checkout. A machine (an issued key, a loop, a
+#  service identity, an AI tester) is refused 403 once the entity is reached; anyone else is answered as for no
+#  entity (404). The record is written whole by the one entity writer; a shipped app is marked stale. Nothing is
+#  generated, published or sent here.
+from pydantic import ConfigDict as _CD115b, Field as _F115b      # noqa: E402
+from typing import List as _L115b, Optional as _O115b           # noqa: E402
+
+
+class AppArchetypeRequest(BaseModel):
+    model_config = _CD115b(extra="forbid")
+    archetype: str = _F115b(..., min_length=1, max_length=40)
+
+
+class OfferItem(BaseModel):
+    model_config = _CD115b(extra="forbid")
+    name: str = _F115b(..., min_length=1, max_length=120)
+    kind: str = "service"
+    description: str = _F115b("", max_length=600)
+    price: str = _F115b("", max_length=60)
+    price_approved: bool = False
+    terms: str = _F115b("", max_length=400)
+
+
+class OfferRequest(BaseModel):
+    model_config = _CD115b(extra="forbid")
+    items: _L115b[OfferItem] = _F115b(default_factory=list, max_length=40)
+    terms: str = _F115b("", max_length=1200)
+
+
+def _app_kit_owner(vsb_id: str, user) -> tuple:
+    """The entity, for its owner acting in person; 404 as for no entity for anyone else, 403 for a machine."""
+    from agentic_core.api import people
+    from agentic_core.org import design
+    u = user if isinstance(user, dict) else None
+    vsb = entity_for_caller(str(vsb_id)[:120], u)
+    if not isinstance(vsb, dict):
+        raise HTTPException(status_code=404, detail=f"VSB {str(vsb_id)[:80]} not found.")
+    if design.is_machine(u):
+        raise HTTPException(status_code=403, detail=(
+            "A machine, a loop principal or an entity's service identity never confirms an app's archetype or "
+            "records its offer: the entity's owner does. Nothing was written."))
+    try:
+        people._owner_only(vsb, u)
+    except HTTPException:
+        raise HTTPException(status_code=404, detail=f"VSB {str(vsb_id)[:80]} not found.")
+    from agentic_core.auth.owner_ids import account_id_of
+    return vsb, (account_id_of(u) or "the operator of this single-user deployment")
+
+
+def _app_kit_view(vsb: dict) -> dict:
+    from agentic_core.vbs import kits as _kits
+    a = _kits.archetype(vsb)
+    return {"vsb_id": vsb.get("vsb_id"), "archetype": a, "proposed": _kits.proposed(vsb),
+            "confirmation": _kits.confirmation(vsb), "kit_built": a["value"] in _kits.KITS_BUILT,
+            "archetypes": {k: list(v) for k, v in _kits.ARCHETYPES.items()},
+            "rules": [{"archetype": k, "rule": r} for k, r in _kits.ARCHETYPE_RULES],
+            "offer_recorded": vsb.get("offer") if isinstance(vsb.get("offer"), dict) else None,
+            "offer_shown": _kits.offer_for(vsb), "proposes_only": _kits.PROPOSES_ONLY,
+            "level": "L1: the owner's record, read; the app shows it when next generated"}
+
+
+@router.get("/{vsb_id}/app-kit")
+async def vsb_app_kit(vsb_id: str, user: dict | None = Depends(get_current_user)):
+    """G115b - the app's archetype (proposed, and confirmed if the owner has), the kits, and the offer the owner
+    recorded with what the app shows of it. Reads only."""
+    return _app_kit_view(_require_vsb_access(vsb_id, user))
+
+
+@router.post("/{vsb_id}/app-archetype")
+async def confirm_vsb_app_archetype(vsb_id: str, req: AppArchetypeRequest,
+                                    user: dict | None = Depends(get_current_user)):
+    """G115b (FU-3176) - the owner confirms the archetype the rules proposed, or chooses another. A person's act."""
+    from agentic_core.vbs import kits as _kits
+    vsb, by = _app_kit_owner(vsb_id, user)
+    at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    try:
+        vsb["app_archetype"] = _kits.confirmation_record(vsb, req.archetype, by, at)
+    except _kits.Refused as _r:
+        raise HTTPException(status_code=_r.status, detail=_r.detail)
+    _save_vsb(vsb)
+    mark_repo_stale(str(vsb["vsb_id"]), "the owner confirmed the app's archetype after this body was shipped")
+    return dict(_app_kit_view(vsb), confirmed=True,
+                note="Confirmed. The web app and the phone app follow it when they are next generated.")
+
+
+@router.post("/{vsb_id}/offer")
+async def record_vsb_offer(vsb_id: str, req: OfferRequest, user: dict | None = Depends(get_current_user)):
+    """G115b (FU-3178) - the owner records the business's real offer: its products, services and courses, a price
+    only where they approve it, and its terms. Replaces the offer whole; the earlier one is kept as history."""
+    from agentic_core.vbs import kits as _kits
+    vsb, by = _app_kit_owner(vsb_id, user)
+    at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    try:
+        vsb["offer"] = _kits.offer_record(vsb, [i.model_dump() for i in req.items], req.terms, by, at)
+    except _kits.Refused as _r:
+        raise HTTPException(status_code=_r.status, detail=_r.detail)
+    _save_vsb(vsb)
+    mark_repo_stale(str(vsb["vsb_id"]), "the owner recorded the offer after this body was shipped")
+    return dict(_app_kit_view(vsb), recorded=True,
+                note=("Recorded. No payment is taken and nothing is published: the apps show it when they are next "
+                      "generated."))
 
 
 # ═══ W1767 AND W1768 (merged round M31, P5.1) - THE ENTITY COCKPIT: PENDING SECTIONS, THE DOMAINS TAB ═════════════════

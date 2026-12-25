@@ -53758,6 +53758,101 @@
       "files": [
         "agentic_core/org/learning.py"
       ]
+    },
+    {
+      "id": "FU-3176",
+      "title": "The founder confirms the application's archetype: the stated rules propose, the entity's owner confirms or chooses another",
+      "why": "G115b (P18.9; wave4.md G115 FU-3087's second half): agentic_core/vbs/kits.py proposed() is the rules' proposal and archetype() reads the owner's confirmation in its place; POST /api/v1/vsb/{vsb_id}/app-archetype {archetype} is the owner's act, kept on the entity with who, when, the proposal it answered and the history; GET /api/v1/vsb/{vsb_id}/app-kit reads it. A machine (an issued key, a loop, a service identity, an AI tester) is refused 403 once the entity is reached; another person 404 as for no entity; an unknown archetype 422; nothing written. Generating an app never writes a confirmation. DEPARTURE: G109's designer (agentic_core/org/design.py) keeps its own organisation archetype, a different vocabulary; the app's kit reads the confirmed one. ACCEPT: proposed and unconfirmed after generation; 403 for an issued key, 404 for another person; the owner's choice is the kit next generated, the proposal kept beside it.",
+      "source": "G115b (P18.9 part 2)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/vbs/kits.py",
+        "agentic_core/api/vsb.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.9",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.9 is G115b's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-3177",
+      "title": "The three remaining kits: courses (adults only), intake-and-proposals and requests-and-reports, each with only its archetype's modules",
+      "why": "G115b (P18.9; wave4.md G115 FU-3090, FU-3091, FU-3092): KITS_BUILT now holds every archetype but general, which names no business shape. New renderers in KIT_JS: documents, projects_workflows (briefs received -> proposal drafted -> accepted/declined; requests open -> in progress -> done -> closed) and support; scheduling enrols in the courses kit. Courses are for adults only: the device refuses an enrolment under 18 and keeps no age, and an offer naming a child's age or children is refused 422. A draft no person approved is never shown in Arabic script (no AI-composed Qur'an Arabic), nor with a testimonial or a claimed figure. A care-type entity's app (domain care or health, or design care_service) shows no clinical sentence, the founder's included, and no kit asks for a health field. A kit's page now carries inline only what its script renders (kits.page_data). ACCEPT: three concepts give three kits, each with exactly its archetype's modules, measured whole on both surfaces; a child's age and a clinical offer are refused; the page carries no Arabic draft and no clinical sentence.",
+      "source": "G115b (P18.9 part 2)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/vbs/kits.py",
+        "agentic_core/api/vsb.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.9",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.9 is G115b's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-3178",
+      "title": "The real offer: the business's own products, services and terms in its app, a price only where its owner approved it, no payment",
+      "why": "G115b (P18.9; wave4.md G115 FU-3094): POST /api/v1/vsb/{vsb_id}/offer {items: [{name, kind, description, price, price_approved, terms}], terms} is the owner's act (as FU-3176's route: 403 a machine, 404 another person), replacing the offer whole with the earlier one counted in its history. kits.offer_record refuses (422, nothing written) a testimonial or a claimed figure, clinical content in a care-type entity's offer, a course for children, and a price on anything not_for_sale.py's register names (faith content, a real-money rail); a price not approved is not kept. kits.offer_for shows it in every kit's customer portal and products module, read again under today's rules. Nothing reads the platform's pricing; no payment and no checkout; REAL_MONEY_ENABLED is not read. DEPARTURE: the website (FU-3094 names it) does not yet show the offer; the apps do. ACCEPT: an approved price is on the page and an unapproved one is not; five planted claims refused with nothing written; one entity's offer is in no other entity's app.",
+      "source": "G115b (P18.9 part 2)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/vbs/kits.py",
+        "agentic_core/api/vsb.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.9",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.9 is G115b's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-3179",
+      "title": "The rendered test: each kit's page, as the generator wrote it, completes one workflow in jsdom and survives a reload",
+      "why": "G115b (P18.9; wave4.md G115 FU-3095's rendered half; G115a left it): apps/workstation-superapp/src/kits/EntityKits.test.ts runs each of the five kits' captured pages (EntityKits.fixture.json, captured by scripts/round_tools/captures/g115b_capture.py from made-up entities with made-up offers) with the kit's own script: a booking, an order with no payment, an adult's enrolment (a 15-year-old's refused, no age kept), a brief moved to a proposal with a document, and a report moved on, each surviving a reload; fetch and XMLHttpRequest are stood in and never called; each kit's records stay under its own key. integration_tests/test_g115b_kits.py holds that the captured script is the generator's. ACCEPT: seven rendered cases green; a capture that is not the generator's fails.",
+      "source": "G115b (P18.9 part 2)",
+      "found": "2026-12-25",
+      "files": [
+        "apps/workstation-superapp/src/kits/EntityKits.test.ts",
+        "scripts/round_tools/captures/g115b_capture.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.9",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.9 is G115b's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-3180",
+      "title": "Workflow coverage in the app's quality record: passed only when every module its archetype requires exists in the written page",
+      "why": "G115b (P18.9; wave4.md G115 FU-3095's gate half): after each web-app and phone-app generation the manifest's quality_assurance carries workflow_coverage {covered, missing, passed} from kits.measure (read from the written page's own data, G115a review 2). DEPARTURE: it is recorded in the quality record and does not change the content gate's score (agentic_core/vbs/quality.py untouched). ACCEPT: every kit passes n of n on both surfaces; a general entity records 0 of 3, not passed.",
+      "source": "G115b (P18.9 part 2)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/api/vsb.py",
+        "agentic_core/vbs/kits.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.9",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.9 is G115b's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2
     }
   ],
   "routes": [

@@ -88,8 +88,9 @@ def test_g115a_fu3155_archetypes_differ_and_name_only_their_modules():
     #  a built kit carries exactly its archetype's modules; an unbuilt archetype carries none and says so
     k = kits.kit_for(_rec(STUDIO))
     assert k["built"] and list(k["modules"]) == list(kits.ARCHETYPES["appointments"]), list(k["modules"])
-    c = kits.kit_for(_rec(COURSES))
-    assert not c["built"] and c["modules"] == {} and "G115b" in c["not_built"]
+    #  G115b built the courses kit; "general" is the one archetype with no kit, and says so
+    c = kits.kit_for(_rec(TOOLS))
+    assert not c["built"] and c["modules"] == {} and "no solution kit" in c["not_built"]
 
 
 # ══ FU-3156 / FU-3158: the appointments kit, generated client-side, installable, no network call ══════════════════
@@ -255,7 +256,8 @@ def test_g115a_review2_coverage_reads_the_pages_own_data_which_stays_json(tmp_pa
     idx = (tmp_path / "webapp" / "index.html").read_text(encoding="utf-8")
     raw = re.search(r'<script type="application/json" id="appdata">(.*?)</script>', idx, re.S).group(1)
     assert "</script" not in raw and "<!--" not in raw
-    assert json.loads(raw) == json.loads(files["webapp/data.json"])     # what JSON.parse reads: the data, whole
+    #  what JSON.parse reads: the data the kit renders, whole (G115b: only that part of data.json - kits.page_data)
+    assert json.loads(raw) == kits.page_data(json.loads(files["webapp/data.json"]))
     assert kits.measure(tmp_path, "webapp", rec)["covered"] == "6 of 6"
     #  the page's data lost a module: the app no longer renders it, so coverage says so (data.json is not read)
     d = json.loads(raw)
