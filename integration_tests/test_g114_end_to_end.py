@@ -252,6 +252,14 @@ def test_g114_fu3249_workstation_and_two_entities_driven_end_to_end_and_read_bac
         c, n_drafts, n_auth = _bd_figures(opp[k])
         assert c["scope"] == vid and c["bd"]["step"] == "acquisition"
         fig[k]["bd_proposal_drafts"], fig[k]["bd_authorised_by_a_person"] = n_drafts, n_auth
+    #  (review 1) a second opportunity of the courses, walked to the step before the owner's authorisation and left
+    #  there: the authorisation is tried by machines at the end (_review1_every_direction)
+    fresh = _got(client.post(f"/api/v1/org/{E['courses']}/bd", headers=own, json={
+        "what": "a made-up signal: a second evening class", "evidence": "made-up notes"}))["opportunity"]["commission_id"]
+    frm = "signals"
+    for to, seat in WALK:
+        _got(_mv(client, own, E["courses"], fresh, frm, to, seat))
+        frm = to
 
     # ── E: each entity's service identity, made by its owner's act; the Owner's review seat held by the Owner ──
     for vid in E.values():
@@ -466,6 +474,7 @@ def test_g114_fu3249_workstation_and_two_entities_driven_end_to_end_and_read_bac
             assert client.post(f"/api/v1/org/{vid}/ivva/start", headers=H[who],
                                json={"check": "entity_holds"}).status_code == 404
             assert client.get(f"/api/v1/vsb/{vid}/app-kit", headers=H[who]).status_code == 404
+    _review1_every_direction(client, H, N, E, opp, fresh, duty_rows, pc, jobs, es, core, W["spy"])
     assert W["spy"] == [], "the scenario connected outward"
 
     # ── the summary: every figure from the stores; red on any stage that produced nothing ──
@@ -479,6 +488,137 @@ def test_g114_fu3249_workstation_and_two_entities_driven_end_to_end_and_read_bac
             if a["state"] == "accepted":
                 assert a["checks"][-1]["met"] is True and a["checks"][-1].get("by") == N["ann_id"], a["checks"]
     assert core._load_users_strict()                                 # the users store is whole
+
+
+def _issued_key(core, username):
+    """A key held by a job or a script, put on an account's record (as test_g109r1_ does): never a person."""
+    import secrets
+    raw = f"{core.API_KEY_MARK}{secrets.token_hex(24)}"
+    users = core._load_users()
+    users[username].setdefault("api_keys", []).append({
+        "key_id": uuid.uuid4().hex[:8], "key_prefix": raw[:core.API_KEY_PREFIX_LEN],
+        "hashed_key": core._pwd_ctx.hash(raw), "created_at": "2026-12-25T00:00:00Z"})
+    core._save_users(users)
+    return {"Authorization": f"Bearer {raw}"}
+
+
+def _review1_every_direction(client, H, N, E, opp, fresh, duty_rows, pc, jobs, es, core, spy):
+    """G114 review 1: the directions the scenario left undriven. (a) every listing, search, export and aggregate route
+    (each GET with no path parameter) read by another entity's owner, a reviewer, a seatless person and each
+    service identity (entity and ivva, each entity's and Workstation's, by a key put on its record) carries neither
+    entity's id nor its distinctive words, nor Workstation's opportunity; (b) every single-scope GET answers each of
+    them for an entity exactly as for an id that names nothing; (c) each entity's records named under the other
+    entity's scope - a lesson, an assignment, an opportunity - are not found by reads or writes, and nothing changes;
+    (d) every person-only step (the owner's authorisation, a draft's acceptance, a role change, the identity's own
+    making and revoking, Change Control's review and the Board's ratification) is refused to the owner's and the
+    administrator's issued keys and to every service identity, and nothing changes."""
+    from agentic_core.api import commissions as cm
+    from agentic_core.api import change_control as cca
+    from agentic_core.org import assignments as A, knowledge
+    from test_g112_learning import _cca as _cca112
+    none = "vsb-g114-names-nothing"
+    marks = {E["courses"]: (E["courses"], "bookkeeping to adult learners", "evening bookkeeping"),
+             E["shop"]: (E["shop"], "bread and cake boxes", "cake boxes")}
+    plat = ("schools ask for a term plan",)
+    EVIDENCE = {"kind": "evidence", "text": "made-up: three asks", "source": "made-up notes", "dated": "2026-12-24"}
+    K = {}
+    for k, vid in E.items():
+        for kind in (es.ENTITY_KIND, es.IVVA_KIND):
+            K[(vid, kind)] = _issued_key(core, es.live(vid, kind)["username"])
+    K[("platform", es.ENTITY_KIND)] = _issued_key(core, es.live(es.PLATFORM)["username"])
+    people_ = {("other", "q"): H["q"], ("other", "r"): H["r"], ("other", "bo"): H["bo"]}
+    readers = {**people_, **K}
+
+    def get(path, h):
+        """A read; a status read that tries this machine's own local model port is refused by the spy (nothing left
+        the machine). Anything but this machine's loopback stays in the spy and fails the scenario's outward check."""
+        n = len(spy)
+        r = client.get(path, headers=h)
+        spy[n:] = [a for a in spy[n:] if not (a and isinstance(a[0], tuple) and a[0][0] in ("127.0.0.1", "::1",
+                                                                                              "localhost"))]
+        return r
+    #  (a) listings, search, export, aggregates
+    for r in client.app.routes:
+        p = getattr(r, "path", "")
+        if "GET" not in (getattr(r, "methods", None) or ()) or "{" in p or any(
+                x in p for x in ("stream", "sse", "events", "/ws", "websocket")):
+            continue
+        for who, h in readers.items():
+            body = get(p, h).text
+            for vid, words in marks.items():
+                if who[0] != vid:
+                    assert not any(w in body for w in words), (who, p, vid)
+            assert not any(w in body for w in plat), (who, p)
+    #  (b) every single-scope GET: as for an id that names nothing
+    for r in client.app.routes:
+        p = getattr(r, "path", "")
+        ps = re.findall(r"{([^}]+)}", p)
+        if "GET" not in (getattr(r, "methods", None) or ()) or ps != ["vsb_id"] or any(
+                x in p for x in ("stream", "sse", "events")):
+            continue
+        for who, h in readers.items():
+            for vid in E.values():
+                if who[0] == vid:
+                    continue
+                got, nothing = (get(p.replace("{vsb_id}", x), h) for x in (vid, none))
+                assert got.status_code == nothing.status_code, (who, p, got.status_code, nothing.status_code)
+                assert not any(w in got.text for w in marks[vid][1:]), (who, p)
+    #  (c) one entity's records named under the other's scope: not found, nothing changes
+    snap = lambda: json.dumps([A.read_all(v) for v in E.values()] + [knowledge._read(v) for v in E.values()]  # noqa
+                              + [cm.read_all()], sort_keys=True, default=str)
+    before = snap()
+    for va, vb in ((E["courses"], E["shop"]), (E["shop"], E["courses"])):
+        kb = "courses" if vb == E["courses"] else "shop"
+        les_b = next(r["record_id"] for r in knowledge._read(vb)["records"] if r.get("kind") == "lesson")
+        aid_b = duty_rows[kb]["cascade_cso"]
+        own = H["ann"]
+        for r in (client.get(f"/api/v1/org/{va}/knowledge/{les_b}", headers=own),
+                  client.post(f"/api/v1/org/{va}/knowledge/{les_b}/withdraw", headers=own, json={"reason": "made-up"}),
+                  client.post(f"/api/v1/org/{va}/assignments/{aid_b}/run", headers=own,
+                              json={"act": "draft", "uses": ["resource:capital_fund"], "budget_tokens": 8000}),
+                  client.post(f"/api/v1/org/{va}/assignments/{aid_b}/failed", headers=own, json={"error": "made-up"}),
+                  client.post(f"/api/v1/org/{va}/bd/{opp[kb]}/records", headers=own,
+                              json=EVIDENCE),
+                  client.post(f"/api/v1/org/{va}/bd/{pc}/records", headers=own, json=EVIDENCE)):
+            assert r.status_code == 404, (va, r.request.url.path, r.status_code, r.text[:200])
+    assert snap() == before
+    #  (d) the person-only steps, refused to keys and service identities; nothing changes
+    vid, frm = E["courses"], WALK[-1][0]
+    machines = {"the owner's key": _issued_key(core, N["ann"]), **{w: h for w, h in K.items() if w[0] == vid}}
+    machines["the shop's identity"] = K[(E["shop"], es.ENTITY_KIND)]
+    adm_key = _issued_key(core, "admin")
+    names = "organisation_design:cascade_cso:latent"
+    cid_role = _cca112(vid, names)
+    aid = duty_rows["courses"]["cascade_cso"]
+    before = snap() + json.dumps(core._load_users_strict(), sort_keys=True, default=str)
+    for who, h in machines.items():
+        steps = (_mv(client, h, vid, fresh, frm, "owner_authorisation", typed=fresh),
+                 client.post(f"/api/v1/org/{vid}/assignments/{aid}/check", headers=h,
+                             json={"met": True, "note": "made-up"}),
+                 client.post(f"/api/v1/org/{vid}/design/roles/cascade_cso", headers=h,
+                             json={"to": "latent", "reason": "made-up", "cca_id": cid_role}),
+                 client.post(f"/api/v1/org/{vid}/service-identity/revoke", headers=h, json={"typed": vid}),
+                 client.post(f"/api/v1/org/{vid}/bd/{fresh}/records", headers=h, json=EVIDENCE),
+                 client.post(f"/api/v1/org/{E['shop']}/design/roles/cascade_cso", headers=h,
+                             json={"to": "latent", "reason": "made-up", "cca_id": _cca112(E["shop"], names)}))
+        for r in steps:
+            assert r.status_code in (403, 404), (who, r.request.url.path, r.status_code, r.text[:200])
+    assert snap() + json.dumps(core._load_users_strict(), sort_keys=True, default=str) == before
+    assert A.read_all(vid) and next(a for a in A.read_all(vid) if a["assignment_id"] == aid)["state"] == "delivered"
+    #  Workstation's person-only steps: Change Control's review and the Board's ratification, refused to the
+    #  administrator's issued key and to every service identity
+    c2 = _got(client.post("/api/v1/cca/submit", headers=H["adm"], json={
+        "title": "made-up roster change 2", "change_type": "platform_roster", "description": "made-up",
+        "affected_systems": ["platform_roster:coe_design:pooled"]}))["cca_id"]
+    for h in (adm_key, *K.values()):
+        r = client.post(f"/api/v1/cca/{c2}/review", headers=h, json={
+            "override_decision": "approved", "reviewer_notes": "made-up", "board_ratification_requested": True})
+        assert r.status_code == 403 if h is adm_key else r.status_code in (403, 404), (r.status_code, r.text[:200])
+        r = client.post(f"/api/v1/board/ratifications/{c2}", headers=h,
+                        json={"decision": "ratify", "notes": "made-up", "on_owner_direction": True})
+        assert r.status_code == 403, (r.status_code, r.text[:200])
+    rec = cca._load_change(c2)
+    assert rec["status"] not in ("approved", "ratified") and not rec.get("board_ratification"), rec
 
 
 # ══ FU-3250: the scale ladder is stated in P18.8's record ═══════════════════════════════════════════════════════
