@@ -115,7 +115,10 @@ def _supply_root(tmp_path, change_lock=None):
                 "docs/LICENCE_ADMISSIONS.json"):
         (r / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / rel, r / rel)
-    for rel in ("agentic_core", "apps/workstation-superapp/src", "packages", "scripts"):
+    #  CHANGED ON PURPOSE (batch H landing, G136b W3478, FU-3106): the separate worker environments' pin files under
+    #  locks/worker and the CI heavy tools' under .github/heavy are a source of the licences section (outside_product),
+    #  so the root links them as well
+    for rel in ("agentic_core", "apps/workstation-superapp/src", "packages", "scripts", "locks", ".github/heavy"):
         (r / rel).parent.mkdir(parents=True, exist_ok=True)
         (r / rel).symlink_to(ROOT / rel, target_is_directory=True)
     if change_lock:
