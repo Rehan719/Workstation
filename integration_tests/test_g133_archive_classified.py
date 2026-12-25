@@ -190,7 +190,7 @@ def test_g133_the_manifest_is_a_dry_run_of_what_nothing_live_names(ac, repo):
 
 
 CHILD = r'''
-import json, os, sys
+import json, os, shlex, sys
 sys.path[:0] = [sys.argv[1], os.path.join(sys.argv[1], "scripts")]
 import platform; platform.system(); platform.python_version()
 import archive_classify as ac
@@ -209,7 +209,13 @@ def hook(event, args):
                    "os.chown", "os.utime") or event.startswith("shutil."):
         seen["changed"].append(event)
     elif event == "subprocess.Popen":
-        seen["git"].append([os.fsdecode(a) for a in args[1]])
+        argv = args[1]
+        #  on Windows Popen audits the command line list2cmdline made of the list (one string), not the list: it is
+        #  split back here, so the same guard reads the same argv on every OS
+        if isinstance(argv, (str, bytes)):
+            argv = [t[1:-1] if len(t) > 1 and t[0] == t[-1] == '"' else t
+                    for t in shlex.split(os.fsdecode(argv), posix=False)]
+        seen["git"].append([os.fsdecode(a) for a in argv])
     elif event == "os.system":
         seen["changed"].append(event)
 sys.addaudithook(hook)
