@@ -55494,10 +55494,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.16",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3483",
       "note": "BUILT (G137c, 2026-12-25, on the Owner's ruling of that day: the six drafts written as clearly marked drafts) - to close at G137c's landing under its round id. docs/compliance/DPIA_CORE_DRAFT.md, ONLINE_SAFETY_NOTES_DRAFT.md, PROCESSORS_AND_DPO_QUESTIONS_DRAFT.md, CONSUMER_INFORMATION_QUESTIONS_DRAFT.md, CARE_INTENDED_PURPOSE_DRAFT.md and LAW_BOUNDARY_DRAFT.md: each headed DRAFT - not advice, not a professional's view and the page line (not legal advice, not in force); each fact cites a file of the tree and each law a dated row of docs/SOURCES.json; each carries the 28 Nov rule, FU-1817's and FU-2752's notes and its source reads still needed (FU-2754). Screened by outside_review.draft_problems (the packs' screen and claim words) and included in the solicitor's pack, whose render refuses whole on a draft's problem. The ACCEPT is the drafts existing, not their approval: none is reviewed or in force. Guard: test_g137c_fu3245_ (blinds red). A bare person's name is not screened: FU-3264.",
-      "slot_source": "P18.16 is G124's and G128's item (chartered by G106); placeholder id, renumbered at the landing"
+      "slot_source": "P18.16 is G124's and G128's item (chartered by G106); placeholder id, renumbered at the landing",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G137c (W3483, landed 2026-12-25, on the Owner's ruling of that day: the six written as clearly marked drafts): docs/compliance/DPIA_CORE_DRAFT.md, ONLINE_SAFETY_NOTES_DRAFT.md, PROCESSORS_AND_DPO_QUESTIONS_DRAFT.md, CONSUMER_INFORMATION_QUESTIONS_DRAFT.md, CARE_INTENDED_PURPOSE_DRAFT.md and LAW_BOUNDARY_DRAFT.md, each headed DRAFT - not advice, not a professional's view, citing files of the tree and dated rows of docs/SOURCES.json, screened by outside_review.draft_problems and listed in the solicitor's pack (whose render refuses whole on a draft's problem). The review corrected 19 sentences their citations did not support (guarded). The ACCEPT is the drafts existing, not their approval: none is reviewed or in force. Guard: test_g137c_fu3245_. A bare person's name is not screened: FU-3264 (open). Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3246",
