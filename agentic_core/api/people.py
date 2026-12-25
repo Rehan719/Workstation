@@ -410,7 +410,12 @@ def roster_seats(vsb: Dict[str, Any]) -> List[Dict[str, Any]]:
         if isinstance(x, dict) and x.get("id") and x.get("division"):
             out.append({"seat_id": str(x["id"]), "title": f"{x['division']} division",
                         "mandate": str(x.get("mandate") or ""), "source": "executive_board", "default": "none"})
-    for key in ["CEO"] + [k for k in _swarm._DEFAULT_CSUITE if k != "CEO"]:
+    #  G109 (P18.3; FU-3144) - an entity whose organisation was designed at birth holds the AI CEO and the officers its
+    #  design has active or pooled now (agentic_core/org/design.py); a latent officer holds no seat until a person
+    #  activates it. An entity born before the designer reads as before: the CEO and the cascade's default set.
+    from agentic_core.org import design as _design109
+    _serving109 = _design109.serving_agent_keys(vsb)
+    for key in ["CEO"] + [k for k in (_swarm._DEFAULT_CSUITE if _serving109 is None else _serving109) if k != "CEO"]:
         a = _swarm._AGENTS.get(key)
         if isinstance(a, dict) and a.get("role"):
             out.append({"seat_id": f"cascade_{key.lower()}", "title": str(a["role"]),
@@ -616,6 +621,15 @@ async def fill_seat(vsb_id: str, seat_id: str, body: Any = Body(None),
         if not fills:
             data.pop(vsb_id, None)
         _write(path, data)
+    if want["kind"] == "person":
+        #  G109 (P18.3; FU-3146) - A RECORDED CHANGE THE DESIGNER RE-READS: a person now fills a seat, so the
+        #  organisation designer files its proposals (People Operations among them) for the owner; it applies nothing.
+        #  Best-effort: the fill is written whatever the re-read finds.
+        try:
+            from agentic_core.org import design as _design109
+            _design109.reread(vsb, f"a person filled seat {seat_id}")
+        except Exception:                               # noqa: BLE001 - a re-read never fails the fill
+            pass
     return _seat_answer(seats[seat_id], (data.get(vsb_id) or {}).get(seat_id), _viewer(vsb, u))
 
 

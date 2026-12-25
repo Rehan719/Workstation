@@ -47565,7 +47565,10 @@ def test_w617_p223_a_partial_surface_says_what_it_does_not_do(client):
 
     # ── FU-498: a fixed template is reported as one ──────────────────────────────────────────────────
     _vs = _string_constants((_root / "agentic_core/api/vsb.py").read_text(encoding="utf-8"))
+    #  CHANGED ON PURPOSE (round G109, P18.3, 2026-12-25): the spawn door's organisation is designed for the entity
+    #  (agentic_core/org/design.py), and the fixed template is said as one only where the designer could not run
     assert "Agent hierarchy set for " not in _vs and "Swarm Configured (fixed template)" in _vs
+    assert "Organisation Designed (for this entity)" in _vs
 
 
 def test_w618_p223_the_floor_reads_what_the_tool_was_given(client):
@@ -48229,7 +48232,11 @@ def test_w627_p225_material_chief_gates_overclaims_and_surfaces(client, monkeypa
     assert "fixed template every VSB" in _note627 and "not synthesised or optimised" in _note627, (
         "the cockpit's swarm line does not say it starts from the fixed template")
     from agentic_core.api.genesis import _attach_delivery_swarm
-    assert (_attach_delivery_swarm.__doc__ or "").lstrip().startswith("Give the VSB its own COPY of the platform's fixed")
+    #  CHANGED ON PURPOSE (round G109, P18.3, 2026-12-25): the delivery swarm is composed for the entity from its own
+    #  record by the organisation designer; the fixed four are the fallback only, and the docstring says both
+    _doc109 = " ".join((_attach_delivery_swarm.__doc__ or "").split())
+    assert _doc109.startswith("Give the VSB its own delivery swarm, COMPOSED FOR IT from its own record")
+    assert "platform's fixed four stages" in _doc109
 
     # ── FU-536: floor output in every domain says what was NOT done ───────────────────────────────────
     _law = client.post("/api/v1/law/research", json={"question": "Can my landlord keep my deposit?",
@@ -54047,7 +54054,10 @@ def test_w670_an_established_entity_says_what_it_is_and_what_its_hold_refuses(cl
     assert _ceo1["data"]["composed"] is True and _ceo1["label"] == "CEO Strategy Complete", _ceo1
     _gn = _ev(_floor_events, "genome_complete")
     assert _gn["data"]["encoded"] is ("encoded in epigenetic registry" in _gn["content"]), _gn
-    assert _ev(_floor_events, "swarm_complete")["data"]["swarm_is_template"] is True
+    #  CHANGED ON PURPOSE (round G109, P18.3, 2026-12-25): the spawn door designs this entity's organisation from
+    #  its own record (agentic_core/org/design.py), so its event no longer reads as the fixed template
+    _sw109 = _ev(_floor_events, "swarm_complete")
+    assert _sw109["data"]["swarm_is_template"] is False and _sw109["data"]["design_digest"], _sw109
     _strip = lambda s: re.sub(r"(?m)^\s*//[^\n]*", "", _slash_star_restored(re.sub(r"\{/\*.*?\*/\}", "", _slash_star_masked(s), flags=re.S)))
     _ss = _strip((_SRC / "pages" / "enterprise" / "VSBSpawnStudio.tsx").read_text(encoding="utf-8"))
     _ck = _strip((_SRC / "pages" / "enterprise" / "VSBCockpit.tsx").read_text(encoding="utf-8"))
@@ -54075,10 +54085,13 @@ def test_w670_an_established_entity_says_what_it_is_and_what_its_hold_refuses(cl
         assert len(_rows) == 1, ("the probe entity does not have exactly its one delivery cascade", len(_rows))
         return _rows[0]
     _row = _listed()
-    assert [(s["role"], s["instruction"]) for s in _row["stages"]] == _std_stages, "Genesis attaches something else"
-    assert _row["template"] == "platform-default" and "same for every enterprise" in _row["template_basis"], _row
+    #  CHANGED ON PURPOSE (round G109, P18.3, 2026-12-25): Genesis attaches the stages the organisation designer
+    #  composed for this entity (agentic_core/org/design.py), so the listing reads them as set, not the platform's
+    #  four; putting the four back still lists the default (below)
+    assert [(s["role"], s["instruction"]) for s in _row["stages"]] != _std_stages, "Genesis attached the fixed four"
+    assert _row["template"] is None and "differ" in _row["template_basis"], _row
     _sid = _row["id"]
-    assert client.get(f"/api/v1/resources/swarm/{_sid}").json()["template"] == "platform-default"
+    assert client.get(f"/api/v1/resources/swarm/{_sid}").json()["template"] is None
     _own = [{"role": "ai-ceo", "instruction": "Frame the objective for an adult study circle."}] + [
         dict(s) for s in _rf.PLATFORM_DELIVERY_STAGES[1:]]
     assert client.put(f"/api/v1/resources/swarm/{_sid}", json={"stages": _own}).status_code == 200
@@ -66383,8 +66396,11 @@ def test_w707_the_journey_the_stream_and_the_change_record_say_what_their_siblin
         events = [json.loads(line[6:]) for line in r.iter_lines() if line.startswith("data: ") and line[6:].strip().startswith("{")]
     swarm = [e for e in events if e.get("stage") == "swarm"]
     assert len(swarm) == 1, [e.get("stage") for e in events]
-    assert swarm[0]["data"]["swarm_is_template"] is True and swarm[0]["data"]["cascade_id"], swarm[0]
-    assert "the same for every entity" in swarm[0]["content"] and "nothing was designed for this entity" in swarm[0]["content"]
+    #  CHANGED ON PURPOSE (round G109, P18.3, 2026-12-25): the stream's swarm is composed for the entity now, and its
+    #  event says so; the fixed-stages sentence stays for a birth the designer could not read (test_g109_fu5103_)
+    assert swarm[0]["data"]["swarm_is_template"] is False and swarm[0]["data"]["cascade_id"], swarm[0]
+    assert "composed for this entity from its own record" in swarm[0]["content"], swarm[0]["content"]
+    assert swarm[0]["data"]["design_digest"]
 
     #  3. WHY A CHANGE CARRIES NO PRE-VALIDATION VERDICT, on the record that shows one when there is one
     low, high, done = f"cca-w707low{tag}", f"cca-w707high{tag}", f"cca-w707done{tag}"
@@ -105070,8 +105086,11 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
     #  CHANGED ON PURPOSE (2026-12-25, round G132, P18.20): a record of an entity's own asset, whose second id is an
     #  asset of that entity only (test_g132_ drives another entity's asset id and another person's entity to 404)
     HELD_G132 = {("POST", "/api/v1/assets/entities/{vsb_id}/{asset_id}/records"): ("test_g132",)}
+    #  CHANGED ON PURPOSE (2026-12-25, round G109, P18.3): the owner's act on one role of an entity's organisation
+    #  design, behind the entity's owner check (test_g109_fu5105_ drives another person's 404 and a machine's 403)
+    HELD_G109 = {("POST", "/api/v1/org/{vsb_id}/design/roles/{seat_id}"): ("test_g109_fu5105",)}
     HELD_ALL = (set(HELD) | set(HELD_M11) | set(HELD_R03) | set(HELD_R04) | set(HELD_G17) | set(HELD_G18)
-                | set(HELD_G28) | set(HELD_G30) | set(HELD_G56) | set(HELD_G82) | set(HELD_G132))
+                | set(HELD_G28) | set(HELD_G30) | set(HELD_G56) | set(HELD_G82) | set(HELD_G132) | set(HELD_G109))
     assert mixed == HELD_ALL, (
         "an entity route with a second path parameter is not named with the test that holds it, or a named one is "
         "gone", sorted(mixed ^ HELD_ALL))
@@ -105083,11 +105102,12 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
                                                            here.with_name("test_g56_trust_customers.py"),
                                                            here.with_name("test_g71_org_voice.py"),
                                                            here.with_name("test_g82_organisation3.py"),
-                                                           here.with_name("test_g132_people_assets.py")))
+                                                           here.with_name("test_g132_people_assets.py"),
+                                                           here.with_name("test_g109_designer.py")))
     assert all(f"\ndef {t}_" in suite for ts in (*HELD.values(), *HELD_M11.values(), *HELD_R03.values(),
                                                   *HELD_R04.values(), *HELD_G17.values(), *HELD_G18.values(),
                                                   *HELD_G28.values(), *HELD_G30.values(), *HELD_G56.values(),
-                                                  *HELD_G82.values(), *HELD_G132.values())
+                                                  *HELD_G82.values(), *HELD_G132.values(), *HELD_G109.values())
                for t in ts), (
         "a test named for a route is not in the suite")
     SLASH = ("GET", V + "/mobile/page/")                 # the phone app's own address: no second parameter, same handler
@@ -107302,7 +107322,10 @@ def test_w1209_the_fabric_preview_says_how_a_composition_runs_not_that_it_is_ove
     assert _sw.cascade_demand(None, None) == (["CSO", "CFO", "CTO", "COO", "CLO"], 22, 4)
     assert _sw.cascade_demand(["CEO", "w1209-nobody"], ["A", "B", "C", "D"])[1:] == (25, 4)
     _src = inspect.getsource(_sw.cascade_orchestration)
-    assert "cascade_demand(req.csuite_roles, req.coe_specialisms)" in _src and "3 + 2 * len(" not in _src, (
+    #  CHANGED ON PURPOSE (round G109, P18.3, 2026-12-25): the roles are the caller's, else (for a cascade scoped to a
+    #  designed entity) the officers its design names; the formula is still cascade_demand's, the one the preview reads
+    assert "_roles_in109 = req.csuite_roles" in _src and "3 + 2 * len(" not in _src
+    assert "cascade_demand(_roles_in109, req.coe_specialisms)" in _src, (
         "the cascade does not run on the formula the preview projects")
     assert "= homeostasis.project(" not in inspect.getsource(_rf._model_configuration), "the preview still projects a fit"
 
@@ -145056,6 +145079,14 @@ def test_w1800_an_entitys_seats_come_from_its_own_rosters_and_a_vacant_seat_is_s
         assert tuple(a) == _pp.SEATS_ANSWER_KEYS and a["boundary"] == _pp.BOUNDARY, sorted(a)
         by = {s["seat_id"]: s for s in a["seats"]}
         want_cascade = ["cascade_ceo"] + [f"cascade_{k.lower()}" for k in _sw._DEFAULT_CSUITE if k != "CEO"]
+        #  CHANGED ON PURPOSE (round G109, P18.3, 2026-12-25): an entity established through Genesis is designed at
+        #  birth, so its cascade seats are the five and then each other officer its design has active
+        #  (agentic_core/org/design.py cascade_keys); a latent officer holds no seat
+        from agentic_core.api.vsb import _load_vsb as _lv109
+        from agentic_core.org import design as _dz109
+        _keys109 = _dz109.serving_agent_keys(_lv109(ea))
+        assert _keys109[:5] == list(_sw._DEFAULT_CSUITE)
+        want_cascade = ["cascade_ceo"] + [f"cascade_{k.lower()}" for k in _keys109]
         assert [s for s in by if s.startswith("cascade_")] == want_cascade, list(by)
         assert {"chief", "dir_strategy", "dir_finance"} <= set(by) and by["chief"]["title"] == "Chief of the Board", by
         for s in a["seats"]:
@@ -176517,7 +176548,10 @@ def test_w2204_a_members_message_is_kept_once_in_order_caught_up_after_a_drop_an
                   and not __import__("re").search(r"/(assignments|knowledge|knowledge-answers|observations|ai|between)(/|$)",
                                                   x["path"])
                   and not __import__("re").search(r"/(communities|mentoring|challenges|pathways|inheritance)(/|$)",
-                                                  x["path"])}
+                                                  x["path"])
+                  #  CHANGED ON PURPOSE (2026-12-25, G109): an entity's organisation design's routes are held by
+                  #  integration_tests/test_g109_designer.py (another person's 404, a machine's 403)
+                  and not __import__("re").search(r"/design(/|$)", x["path"])}
         assert len(census) == len(ROUTES) + 2, sorted(census)
         assert {k for k, x in census.items() if x["class"] == ri.DRIVEN} == {
             ("PUT", "/api/v1/org/{vsb_id}/channels/{channel_id}/messages/{message_id}"),

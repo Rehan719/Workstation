@@ -1,0 +1,674 @@
+"""EACH ENTITY'S ORGANISATION, DESIGNED FOR IT FROM ITS OWN RECORD (G109, P18.3; rows FU-3142..FU-3148).
+
+THE DESIGNER (FU-3142) is deterministic and calls no model. It reads the entity's recorded concept - the problem its
+founder stated, its domain, and the concept, design, commercialisation, research and operations the journey recorded -
+against thirteen facets (objectives, customers, industry, geography, model, products, operations, risk, compliance,
+resources, human involvement, physical assets, scale). A facet is "stated" only by a sentence of the record, quoted
+word for word with the field it came from; where the record is silent the facet says "not stated" and nothing is
+supposed. It then reads the one catalogue (agentic_core/api/swarm.py catalogue, G107) and proposes the entity's
+organisation: each role ACTIVE, LATENT or POOLED, with its reason from the entity's own record, each latent role's
+activation condition, and the delivery stages composed for the entity (FU-3145: the fixed four of
+resource_fabric.PLATFORM_DELIVERY_STAGES are no longer what a new entity is given). The same record gives the same
+design and the same digest; two different records give measurably different structures.
+
+THE THREE STATES (FU-3143), defined once (STATES): active - its standing duties are this entity's (G110 runs them);
+latent - in the catalogue for this entity, defined, running nothing until its condition is met and a person activates
+it; pooled - no seat of its own yet: one AI seat (a pool) covers several roles early, on the entity's request, and a
+pool never holds two roles whose duties stay apart (swarm.holders_apart, the Owner's decision 11).
+
+BIRTH (FU-3144) writes the design on the entity as `organisation_design`; its swarm_config, its roster
+(people.roster_seats) and its cascades (swarm.cascade_orchestration) read it. An entity born before reads as before:
+no design, the same roster, the same default cascade.
+
+THE GROWTH RE-READ (FU-3146) re-reads the record on a recorded change (a person filling a seat, the owner's ask) and
+files PROPOSALS only. It never changes a state.
+
+ACTIVATION IS A PERSON'S ACT (FU-3147): the entity's owner moves a role to active, pooled or latent with a reason, kept
+in the design's history; a move to ACTIVE also needs an approved Change Control record of the entity's existing tier
+(vsb_evolution, MEDIUM: a person's approval) naming organisation_design:{seat_id}:active. A machine, a loop principal
+and an entity's service identity are refused. Nothing here becomes active by itself. Workstation's own roster is not
+designed here: it changes only through people.change_platform_roster and its HIGH platform_roster record (G107).
+
+KEPT, NEVER DELETED (FU-3148): a role made latent stays in the design with its history; no act removes a role.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import time
+from typing import Any, Dict, List, Optional, Tuple
+
+DESIGNER = "agentic_core/org/design.py"
+VERSION = 1
+NOT_STATED = "not stated"
+ACTIVE, LATENT, POOLED = "active", "latent", "pooled"
+STATES = {ACTIVE: "its standing duties are this entity's: G110 runs them",
+          LATENT: "in the catalogue for this entity and defined, running nothing until its condition is met and the "
+                  "entity's owner activates it",
+          POOLED: "no seat of its own yet: one AI seat (a pool) covers several roles early, on the entity's request; "
+                  "never two roles whose duties stay apart"}
+NO_MODEL = "deterministic rules over the entity's own record; no model is called"
+APPLIES_NOTHING = ("a design proposes; a role becomes active only by the entity's owner's act, and a re-read files "
+                   "proposals and changes nothing")
+SCALE_LEVEL = "L1"
+SCALE_BASIS = "L1, Owner-only, at birth: no person fills a seat until the owner puts one there"
+ARCHETYPE_BASIS = "derived by the stated rules of ARCHETYPE_RULES until G115's archetypes land; the founder confirms"
+ACTIVATE_CHANGE_TYPE = "vsb_evolution"          # the entity's existing Change Control tier (MEDIUM: a person approves)
+MACHINE_REFUSED = ("A machine, a loop principal or an entity's service identity never changes an organisation's "
+                   "design: the entity's owner does. Nothing was written.")
+ACTIVATION_RECORD_NEEDED = ("A role is made active only with the owner's approved Change Control record: a "
+                            "vsb_evolution change for this entity, approved by a person, whose affected_systems names "
+                            "'organisation_design:{seat_id}:active'. {why} Nothing was written.")
+
+#  where the concept is read from: (record path, what it is)
+SOURCES: Tuple[Tuple[str, str], ...] = (
+    ("challenge", "the problem the founder stated"),
+    ("genesis_blueprint.concept", "the concept recorded at birth"),
+    ("genesis_blueprint.design", "the design recorded at birth"),
+    ("genesis_blueprint.commercialisation", "the commercialisation recorded at birth"),
+    ("genesis_journey.research", "the research the journey recorded"),
+    ("genesis_journey.operations", "the operations the journey recorded"),
+)
+FACETS: Tuple[str, ...] = ("objectives", "customers", "industry", "geography", "model", "products", "operations",
+                           "risk", "compliance", "resources", "human_involvement", "physical_assets", "scale")
+#  the words that make a sentence state a facet (whole words, a plural "s" allowed). "objectives" is the founder's
+#  stated problem itself; "industry" is also the record's domain when it is one of taxonomy.DOMAINS.
+FACET_WORDS: Dict[str, Tuple[str, ...]] = {
+    "objectives": ("aim", "goal", "objective", "mission", "purpose", "solve", "help", "reduce", "improve"),
+    "customers": ("customer", "client", "patient", "student", "learner", "member", "subscriber", "resident",
+                  "family", "families", "visitor", "guest", "buyer", "parent", "household", "business", "user"),
+    "industry": ("bakery", "farm", "farming", "retail", "software", "health", "healthcare", "food", "hospitality",
+                 "manufacturing", "construction", "logistics", "tutoring", "fintech", "agriculture", "craft"),
+    "geography": ("local", "regional", "national", "international", "global", "city", "town", "village", "rural",
+                  "urban", "country", "countries", "export", "neighbourhood", "nationwide", "worldwide"),
+    "model": ("subscription", "fee", "membership", "donation", "grant", "marketplace", "licence", "license", "sale",
+              "sell", "retail", "wholesale", "commission", "advertising", "freemium", "contract", "price", "pricing"),
+    "products": ("product", "service", "app", "platform", "software", "course", "kit", "bread", "device", "website",
+                 "tool", "box", "meal", "lesson", "booking", "dashboard", "hardware"),
+    "operations": ("delivery", "deliver", "logistics", "supply", "production", "produce", "manufacture", "schedule",
+                   "scheduling", "dispatch", "rota", "maintenance", "fulfilment", "bake", "baking", "routing"),
+    "risk": ("risk", "safety", "hazard", "fraud", "liability", "insurance", "injury", "security", "breach", "allergen"),
+    "compliance": ("regulation", "regulated", "regulator", "licensing", "compliance", "gdpr", "privacy",
+                   "safeguarding", "hygiene", "certification", "certified", "audit", "consent", "inspection"),
+    "resources": ("funding", "capital", "budget", "loan", "savings", "investment", "investor", "cash", "grant"),
+    "human_involvement": ("volunteer", "staff", "team", "employee", "contractor", "carer", "teacher", "tutor",
+                          "founder", "myself", "alone", "partner", "baker", "driver"),
+    "physical_assets": ("premises", "shop", "kitchen", "warehouse", "vehicle", "van", "building", "site", "oven",
+                        "equipment", "machine", "machinery", "land", "workshop", "studio", "store", "bike", "bikes"),
+    "scale": ("small", "single", "thousand", "thousands", "million", "millions", "scale", "growth", "grow",
+              "franchise", "expand", "nationwide", "worldwide", "hundreds"),
+}
+DIGITAL_WORDS = ("app", "software", "platform", "online", "website", "digital", "api", "dashboard", "code", "web")
+AI_WORDS = ("ai", "model", "automation", "automated", "chatbot", "assistant", "prediction")
+DATA_WORDS = ("data", "analytics", "statistics", "measurement", "measurements", "sensor", "sensors", "dataset")
+QUALITY_WORDS = ("hygiene", "standard", "standards", "certification", "certified", "quality", "safety", "allergen")
+SUPPLY_WORDS = ("supplier", "suppliers", "supply", "ingredient", "ingredients", "materials", "stock", "equipment",
+                "flour", "parts")
+INTEGRATION_WORDS = ("integration", "integrate", "interoperable", "api", "systems", "booking")
+GROWTH_WORDS = ("growth", "grow", "forecast", "demand", "seasonal", "expand", "scale")
+DOMAIN_SEATS = {"science": "cascade_science", "care": "cascade_care", "education": "cascade_education",
+                "law": "cascade_law", "religion": "cascade_religion"}
+
+#  ARCHETYPES until G115 lands: the first rule that holds names it, else "general"
+ARCHETYPE_RULES: Tuple[Tuple[str, str], ...] = (
+    ("faith_community", "the record's domain is religion"),
+    ("care_service", "the record's domain is care"),
+    ("learning", "the record's domain is education"),
+    ("research", "the record's domain is science"),
+    ("legal_service", "the record's domain is law"),
+    ("digital_product", "its products are stated in digital words (app, software, platform, online, website)"),
+    ("physical_trade", "it states physical assets and products that are not digital"),
+    ("community_nonprofit", "its model is stated as donations or grants"),
+    ("general", "no rule above holds"),
+)
+
+
+class Refused(Exception):
+    """An act refused, with its status and the sentence that says why (nothing is written)."""
+
+    def __init__(self, status: int, detail: str):
+        super().__init__(detail)
+        self.status = status
+        self.detail = detail
+
+
+# ── reading the record ─────────────────────────────────────────────────────────────────────────────────────────────
+def _field(vsb: Dict[str, Any], path: str) -> str:
+    cur: Any = vsb
+    for part in path.split("."):
+        cur = cur.get(part) if isinstance(cur, dict) else None
+    return cur if isinstance(cur, str) else ""
+
+
+def _sentences(text: str) -> List[str]:
+    return [s.strip() for s in re.split(r"(?<=[.!?])\s+|\n+", text or "") if s.strip()]
+
+
+def _has(sentence: str, words) -> List[str]:
+    low = sentence.lower()
+    return [w for w in words if re.search(r"\b" + re.escape(w) + r"s?\b", low)]
+
+
+def read_concept(vsb: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
+    """Each facet: stated (with the record's own sentences, quoted word for word, and the field each came from) or
+    "not stated". Nothing is supposed where the record is silent."""
+    from agentic_core.taxonomy import DOMAINS
+    texts = [(path, _field(vsb, path)) for path, _ in SOURCES]
+    out: Dict[str, Dict[str, Any]] = {}
+    for facet in FACETS:
+        ev: List[Dict[str, str]] = []
+        words: List[str] = []
+        #  the founder's problem states the objectives first; every other facet reads the recorded body first
+        for path, text in (texts if facet == "objectives" else texts[1:] + texts[:1]):
+            for s in _sentences(text):
+                hit = (["the stated problem"] if facet == "objectives" and path == "challenge"
+                       else _has(s, FACET_WORDS[facet]))
+                if hit:
+                    ev.append({"field": path, "quote": s[:240]})
+                    words += [w for w in hit if w not in words]
+                if len(ev) >= 3:
+                    break
+            if len(ev) >= 3:
+                break
+        if facet == "industry" and str(vsb.get("domain") or "").strip().lower() in DOMAINS:
+            ev.insert(0, {"field": "domain", "quote": str(vsb["domain"]).strip()})
+        out[facet] = ({"stated": True, "evidence": ev, "words": words} if ev else
+                      {"stated": False, "says": NOT_STATED})
+    return out
+
+
+def _words_in(concept: Dict[str, Dict[str, Any]], facets, words) -> Optional[Dict[str, str]]:
+    """The first quoted sentence of these facets that holds one of these words, or None."""
+    for f in facets:
+        for e in concept.get(f, {}).get("evidence") or []:
+            if e["field"] != "domain" and _has(e["quote"], words):
+                return e
+    return None
+
+
+def _stated(concept, *facets) -> Optional[Dict[str, str]]:
+    for f in facets:
+        ev = concept.get(f, {}).get("evidence") or []
+        if ev:
+            return ev[0]
+    return None
+
+
+def archetype(vsb: Dict[str, Any], concept: Dict[str, Dict[str, Any]]) -> Dict[str, str]:
+    dom = str(vsb.get("domain") or "").strip().lower()
+    holds = {
+        "faith_community": dom in ("religion", "religious"), "care_service": dom == "care",
+        "learning": dom == "education", "research": dom == "science", "legal_service": dom == "law",
+        "digital_product": _words_in(concept, ("products",), DIGITAL_WORDS) is not None,
+        "physical_trade": bool(concept["physical_assets"]["stated"] and concept["products"]["stated"]),
+        "community_nonprofit": _words_in(concept, ("model", "resources"), ("donation", "grant")) is not None,
+        "general": True,
+    }
+    for name, rule in ARCHETYPE_RULES:
+        if holds[name]:
+            return {"value": name, "rule": rule, "basis": ARCHETYPE_BASIS}
+    return {"value": "general", "rule": ARCHETYPE_RULES[-1][1], "basis": ARCHETYPE_BASIS}
+
+
+# ── the rules for each role ────────────────────────────────────────────────────────────────────────────────────────
+def _q(e: Optional[Dict[str, str]]) -> str:
+    return f"{e['field']} states \"{e['quote'][:160]}\"" if e else ""
+
+
+#  C-suite seats: (seat id, a test of the concept -> the evidence that makes it active or None, the state otherwise,
+#  the condition when that state is latent). The cascade's five (CSO, CFO, CTO, COO, CLO) are never latent: every
+#  cascade engages them, so a silent record pools them.
+def _csuite_rules(c: Dict[str, Dict[str, Any]], dom: str):
+    return {
+        "cascade_cso": (_stated(c, "objectives"), POOLED, None),
+        "cascade_cfo": (_stated(c, "model", "resources"), POOLED, None),
+        "cascade_cto": (_words_in(c, ("products", "operations"), DIGITAL_WORDS), POOLED, None),
+        "cascade_coo": (_stated(c, "operations", "physical_assets"), POOLED, None),
+        "cascade_clo": (_stated(c, "compliance"), POOLED, None),
+        "cascade_cmo": (_stated(c, "customers"), LATENT, "the entity records whom it serves"),
+        "cascade_cpo": (_stated(c, "products"), LATENT, "the entity records its first product or service"),
+        "cascade_cbdo": ((_stated(c, "model") if c["customers"]["stated"] else None), LATENT,
+                         "a revenue model and a customer group are both recorded"),
+        "cascade_cco": (_stated(c, "customers"), LATENT, "the entity records whom it serves"),
+        "cascade_crao": (_stated(c, "risk", "compliance"), POOLED, None),
+        "cascade_cqo": ((_words_in(c, ("compliance", "risk", "products", "operations"), QUALITY_WORDS)), POOLED, None),
+        "cascade_caio": (_words_in(c, ("products", "operations"), AI_WORDS), POOLED, None),
+        "cascade_cio": (_words_in(c, ("products", "operations"), INTEGRATION_WORDS), POOLED, None),
+        "cascade_forecasting": (_words_in(c, ("scale", "operations", "model"), GROWTH_WORDS), POOLED, None),
+        "cascade_cdao": (_words_in(c, ("products", "operations", "objectives"), DATA_WORDS), LATENT,
+                         "the entity's first data records"),
+        "cascade_cro": (None, LATENT, "sign-in on and the entity's first real customer"),
+        "cascade_ciso": (None, LATENT, "sign-in on for outside users"),
+        "cascade_chro": (None, LATENT, "a person fills one of the entity's seats"),
+        "cascade_policy": (None, LATENT, "a policy question the entity's owner raises"),
+        **{sid: (({"field": "domain", "quote": dom} if d == dom or (d == "religion" and dom == "religious") else None),
+                 LATENT, f"an entity of the {d} domain") for d, sid in DOMAIN_SEATS.items()},
+    }
+
+
+#  a BTO unit: (seat id -> (evidence test, otherwise, condition))
+def _bto_rules(c):
+    return {
+        "bto": ({"field": "catalogue", "quote": "every centre delivers through the BTO"}, POOLED, None),
+        "bto_programme_office": (_stated(c, "objectives"), POOLED, None),
+        "bto_build_to_order": (_stated(c, "products"), LATENT, "the entity records a product or service to build"),
+        "bto_procurement": (_words_in(c, ("operations", "physical_assets", "resources", "products"), SUPPLY_WORDS),
+                            POOLED, None),
+        "bto_facilities": (_words_in(c, ("products",), DIGITAL_WORDS), POOLED, None),
+    }
+
+
+#  the proportionate IVVA seat-set: every entity's, and those its record calls for; all latent until it has records
+IVVA_CORE = ("ivva_chief_verification_officer", "ivva_slice_assessor", "ivva_adversarial_refuter",
+             "ivva_evidence_integrity", "ivva_release_readiness")
+IVVA_CONDITION = "the entity's first records, and a person starting an IVVA run (G119)"
+
+
+def _role(seat: Dict[str, Any], state: str, reason: str, evidence=None, condition=None) -> Dict[str, Any]:
+    r = {"seat_id": seat["seat_id"], "title": seat["title"], "tier": seat["tier"], "state": state, "reason": reason,
+         "evidence": [evidence] if evidence else [], "authority": {"decides": False}}
+    if state == LATENT:
+        r["condition"] = condition or seat.get("activation") or "the entity's owner activates it"
+    if seat.get("agent_key"):
+        r["agent_key"] = seat["agent_key"]
+    return r
+
+
+def _because(e, state, otherwise_why: str) -> str:
+    if state == ACTIVE:
+        return f"active: {_q(e)}" if e and e.get("field") not in ("catalogue",) else \
+            "active: every centre of an entity delivers through its Business Transformation Office"
+    return otherwise_why
+
+
+def _pool(roles: List[Dict[str, Any]], seats: List[Dict[str, Any]]) -> Dict[str, List[str]]:
+    """Give each pooled role a pool: the first pool it can join without two roles whose duties stay apart, else a new
+    one (swarm.holders_apart, decision 11)."""
+    from agentic_core.api import swarm as _swarm
+    pools: Dict[str, List[str]] = {}
+    for r in roles:
+        if r["state"] != POOLED:
+            continue
+        placed = None
+        for pid, members in pools.items():
+            trial = {m: pid for m in members + [r["seat_id"]]}
+            if not _swarm.holders_apart(trial, seats):
+                placed = pid
+                break
+        if placed is None:
+            placed = f"pool_{len(pools) + 1}"
+            pools[placed] = []
+        pools[placed].append(r["seat_id"])
+        r["held_by"] = placed
+    return pools
+
+
+def design(vsb: Dict[str, Any], seats: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
+    """The entity's organisation, proposed from its own record and the one catalogue. Deterministic: the same record
+    gives the same design and digest."""
+    from agentic_core.api import swarm as _swarm
+    seats = _swarm.catalogue() if seats is None else seats
+    by_id = {s["seat_id"]: s for s in seats}
+    concept = read_concept(vsb)
+    dom = str(vsb.get("domain") or "").strip().lower()
+    arch = archetype(vsb, concept)
+    rules = _csuite_rules(concept, dom)
+    bto_rules = _bto_rules(concept)
+    template_coe = tuple(getattr(_swarm, "ENTITY_TEMPLATE_COE", ()) or ())
+    roles: List[Dict[str, Any]] = []
+    not_in_set: List[Dict[str, str]] = []
+    state_of: Dict[str, str] = {}
+    ivva_set = list(IVVA_CORE)
+    if concept["compliance"]["stated"]:
+        ivva_set.append("ivva_regulatory_analyst")
+    if dom in ("law", "care", "religion", "religious", "education"):
+        ivva_set.append("ivva_domain_verification")
+    if _words_in(concept, ("products",), DIGITAL_WORDS):
+        ivva_set.append("ivva_supply_chain_verifier")
+    for s in seats:
+        sid, tier = s["seat_id"], s["tier"]
+        if tier == "board":
+            r = _role(s, ACTIVE, "active: the entity's own Board, composed for it at birth (board.board_for_owner); "
+                                 "the designer reads it and changes nothing of it")
+        elif tier == "ceo":
+            e = _stated(concept, "objectives")
+            r = _role(s, ACTIVE, "active: every entity's apex; it frames the objective" +
+                      (f" - {_q(e)}" if e else f" - the objective is {NOT_STATED}"), e)
+        elif tier == "csuite":
+            e, otherwise, cond = rules.get(sid, (None, {"A": ACTIVE, "P": POOLED}.get(s.get("default_state"), LATENT),
+                                                 s.get("activation")))
+            if e:
+                r = _role(s, ACTIVE, f"active: {_q(e)}", e)
+            elif otherwise == POOLED:
+                r = _role(s, POOLED, "pooled: the record states nothing that needs a seat of its own yet, and every "
+                                     "cascade engages this officer, so a shared AI seat covers it early")
+            else:
+                r = _role(s, LATENT, f"latent: the record states nothing that calls for it ({NOT_STATED})", None, cond)
+            if sid == "cascade_religion" and r["state"] == ACTIVE:
+                r["reason"] += ("; it advises on the community's own affairs and gives no religious ruling (a religious "
+                                "decision is reserved to a person)")
+        elif tier == "coe":
+            sp = state_of.get(s.get("sponsor") or "", LATENT)
+            sp_title = (by_id.get(s.get("sponsor") or "") or {}).get("title", s.get("sponsor"))
+            name = s["title"].replace(" Centre of Excellence", "")
+            if name not in template_coe:
+                #  G107 review: a new entity is born with the centres its template gave it before G107; the
+                #  catalogue's others are latent until a person activates one. Where the record calls for it (its
+                #  sponsor is active here) the design says so, and a re-read proposes it.
+                r = _role(s, LATENT, "latent: not among the centres a new entity is born with "
+                                     f"({', '.join(template_coe)}); its sponsor, the {sp_title}, is {sp} here", None,
+                          s.get("activation") or "the entity's owner activates it")
+                if sp == ACTIVE:
+                    r["calls_for"] = f"its sponsor, the {sp_title}, is active for this entity's record"
+            elif s.get("default_state") == "L" and sp != ACTIVE:
+                r = _role(s, LATENT, f"latent: its sponsor, the {sp_title}, is {sp}", None, s.get("activation"))
+            else:
+                r = _role(s, sp, f"{sp}: it follows its sponsor officer, the {sp_title}, which is {sp} here",
+                          None, f"its sponsor, the {sp_title}, is activated")
+        elif tier == "coe_unit":
+            pc = state_of.get(s.get("parent") or "", LATENT)
+            if s.get("default_state") == "L":
+                r = _role(s, LATENT, "latent: the catalogue holds this unit until its own condition is met", None,
+                          s.get("activation"))
+            elif pc == LATENT:
+                r = _role(s, LATENT, "latent: its centre is latent here", None, "its centre is activated")
+            elif s.get("default_state") == "P" or pc == POOLED:
+                r = _role(s, POOLED, f"pooled: its centre is {pc} and the catalogue serves this unit from a shared "
+                                     "seat early")
+            else:
+                r = _role(s, ACTIVE, "active: its centre is active here")
+        elif tier in ("bto", "bto_unit"):
+            e, otherwise, cond = bto_rules.get(sid, (None, LATENT, s.get("activation")))
+            if e:
+                r = _role(s, ACTIVE, _because(e, ACTIVE, ""), e if e.get("field") != "catalogue" else None)
+            elif otherwise == POOLED:
+                r = _role(s, POOLED, "pooled: the record states nothing that needs this unit's own seat yet")
+            else:
+                r = _role(s, LATENT, f"latent: {NOT_STATED} in the record", None, cond)
+        elif tier == "ivva":
+            r = _role(s, LATENT, "latent: the entity's assurance agency, at arm's length; it has no records to "
+                                 "verify at birth", None, IVVA_CONDITION)
+        elif tier == "ivva_seat":
+            if sid not in ivva_set:
+                not_in_set.append({"seat_id": sid, "why": "not in this entity's proportionate IVVA seat-set: its "
+                                                          "record states nothing that calls for it"})
+                continue
+            r = _role(s, LATENT, "latent: in this entity's proportionate IVVA seat-set, with no records yet", None,
+                      IVVA_CONDITION)
+        else:
+            continue
+        state_of[sid] = r["state"]
+        roles.append(r)
+    pools = _pool(roles, seats)
+    rec: Dict[str, Any] = {
+        "designer": DESIGNER, "version": VERSION, "model": None, "how": NO_MODEL,
+        "scale_level": SCALE_LEVEL, "scale_basis": SCALE_BASIS, "archetype": arch, "concept": concept,
+        "roles": roles, "pools": pools, "not_in_set": not_in_set, "stages": compose_stages(concept, roles),
+        "states": dict(STATES), "applies_nothing": APPLIES_NOTHING,
+    }
+    rec["digest"] = digest(rec)
+    return rec
+
+
+def digest(rec: Dict[str, Any]) -> str:
+    body = {k: rec.get(k) for k in ("version", "archetype", "concept", "roles", "pools", "not_in_set", "stages")}
+    return hashlib.sha256(json.dumps(body, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+
+
+# ── the delivery stages composed for the entity (FU-3145) ──────────────────────────────────────────────────────────
+_STAGE_FACET = {"cascade_cso": "objectives", "cascade_cfo": "model", "cascade_cto": "products",
+                "cascade_coo": "operations", "cascade_clo": "compliance", "cascade_cmo": "customers",
+                "cascade_cpo": "products", "cascade_cbdo": "model", "cascade_cco": "customers",
+                "cascade_crao": "risk", "cascade_cqo": "compliance", "cascade_caio": "products",
+                "cascade_cio": "operations", "cascade_forecasting": "scale", "cascade_cdao": "operations"}
+MAX_OFFICER_STAGES = 6
+
+
+def compose_stages(concept: Dict[str, Dict[str, Any]], roles: List[Dict[str, Any]]) -> List[Dict[str, str]]:
+    """The entity's delivery stages: its AI CEO, one stage per active officer (at most six, in the catalogue's
+    order), its active centres and its Build-to-Order, each instruction read from the entity's own record."""
+    officers = [r for r in roles if r["tier"] == "csuite" and r["state"] == ACTIVE]
+    centres = [r["title"].replace(" Centre of Excellence", "") for r in roles if r["tier"] == "coe"
+               and r["state"] == ACTIVE]
+    obj = _stated(concept, "objectives")
+    out = [{"role": "ai-ceo", "instruction": (
+        "Frame the objective the record states" + (f" (\"{obj['quote'][:160]}\")" if obj else f" ({NOT_STATED})")
+        + " and set the directive for this entity's active officers: "
+        + (", ".join(r["title"] for r in officers) or "none is active yet; its pooled seats advise") + ".")}]
+    for r in officers[:MAX_OFFICER_STAGES]:
+        e = (r.get("evidence") or [None])[0]
+        out.append({"role": f"c-suite: {r['title']}", "instruction": (
+            f"Plan this entity's {_STAGE_FACET.get(r['seat_id'], 'specialist').replace('_', ' ')} workstream from "
+            "what its record states" + (f": \"{e['quote'][:160]}\"" if e else f" ({NOT_STATED})") + ".")})
+    if centres:
+        out.append({"role": "centre-of-excellence", "instruction": (
+            "Produce the specialist deliverables through this entity's active centres: " + ", ".join(centres) + ".")})
+    prod = _stated(concept, "products")
+    out.append({"role": "build-to-order", "instruction": (
+        "Integrate the workstreams into a Build-to-Order delivery plan for what the record states it offers"
+        + (f": \"{prod['quote'][:160]}\"" if prod else f" ({NOT_STATED})") + ".")})
+    return out
+
+
+def cascade_keys(rec: Dict[str, Any]) -> List[str]:
+    """The officers a cascade for this entity engages, and the officers its roster seats: the cascade's five (never
+    latent; active or pooled, every cascade engages them), then every other active officer, in the catalogue's order.
+    A latent officer is never engaged; a pooled one beyond the five serves only when a person names it."""
+    from agentic_core.api import swarm as _swarm
+    st = {r.get("agent_key"): r["state"] for r in rec["roles"] if r["tier"] == "csuite" and r.get("agent_key")}
+    five = [k for k in _swarm._DEFAULT_CSUITE if st.get(k) in (ACTIVE, POOLED)]
+    return five + [k for k, v in st.items() if v == ACTIVE and k not in five and k != "CEO"]
+
+
+def swarm_config(rec: Dict[str, Any], name: str) -> Dict[str, Any]:
+    """The entity's swarm_config, derived from its design: its AI CEO, each officer its cascade engages (its remit
+    read from the one source, never typed here), its active centres and, latent, the catalogue's others."""
+    from agentic_core.api import swarm as _swarm
+    out: Dict[str, Any] = {"CEO": f"AI CEO — {name}"}
+    for k in cascade_keys(rec):
+        out[k] = _swarm._remit_of(k)
+    centres = [r for r in rec["roles"] if r["tier"] == "coe"]
+    out["CoE"] = [r["title"].replace(" Centre of Excellence", "") for r in centres if r["state"] == ACTIVE]
+    out["CoE_latent"] = [r["title"].replace(" Centre of Excellence", "") for r in centres if r["state"] != ACTIVE]
+    out["CoE_latent_basis"] = getattr(_swarm, "ENTITY_LATENT_BASIS", LATENT)
+    return out
+
+
+def at_birth(entity: Dict[str, Any], name: str) -> Dict[str, Any]:
+    """Birth (FU-3144): the design on the entity, and its swarm_config derived from it."""
+    rec = design(entity)
+    entity["organisation_design"] = rec
+    entity["swarm_config"] = swarm_config(rec, name)
+    return rec
+
+
+# ── the design now: birth's, with the owner's acts applied (FU-3147) ───────────────────────────────────────────────
+def _path():
+    from agentic_core.config import data_path
+    return data_path("org", "organisation_designs.json")
+
+
+def _store() -> Dict[str, Any]:
+    from agentic_core.config import read_json_strict
+    return read_json_strict(_path(), dict, expect=dict)
+
+
+def _now() -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def designed(vsb: Any) -> bool:
+    return isinstance(vsb, dict) and isinstance(vsb.get("organisation_design"), dict) and \
+        isinstance(vsb["organisation_design"].get("roles"), list)
+
+
+def current(vsb: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """The entity's design now: its birth design with its history's acts applied in order, its proposals beside it.
+    None for an entity born before the designer (it reads as before)."""
+    if not designed(vsb):
+        return None
+    import copy
+    rec = copy.deepcopy(vsb["organisation_design"])
+    kept = (_store().get(str(vsb.get("vsb_id"))) or {}) if vsb.get("vsb_id") else {}
+    by = {r["seat_id"]: r for r in rec["roles"]}
+    for h in kept.get("history") or []:
+        r = by.get(h.get("seat_id"))
+        if r:
+            r["state"] = h["to"]
+            r["reason"] = f"{h['to']}: the entity's owner's act of {h['at']}: {h['reason']}"
+            r.pop("held_by", None)
+            if h["to"] == LATENT:
+                r.setdefault("condition", "the entity's owner activates it")
+    from agentic_core.api import swarm as _swarm
+    rec["pools"] = _pool(rec["roles"], _swarm.catalogue())
+    rec["history"] = list(kept.get("history") or [])
+    rec["proposals"] = list(kept.get("proposals") or [])
+    rec["birth_digest"] = rec.get("digest")
+    return rec
+
+
+def serving_agent_keys(vsb: Dict[str, Any]) -> Optional[List[str]]:
+    """The officers this entity's cascade engages and its roster seats now (cascade_keys over its current design), or
+    None for an entity born before the designer."""
+    rec = current(vsb)
+    return None if rec is None else cascade_keys(rec)
+
+
+def is_machine(user: Any) -> bool:
+    """A machine acting: a loop principal, an AI tester's made-up account, a caller marked as an AI, or a service
+    identity (an entity's own, G111's, or the loop's)."""
+    if not isinstance(user, dict):
+        return False
+    from agentic_core.org.meetings import is_ai
+    return bool(is_ai(user) or user.get("service_identity") is True
+                or str(user.get("account_kind") or "") in ("service_identity", "entity_service_identity"))
+
+
+def _activation_record(vsb_id: str, seat_id: str, cca_id: Optional[str]) -> None:
+    from agentic_core.api import change_control as _cca
+    c = _cca._load_change(str(cca_id)) if cca_id and _cca._valid_cca_id(str(cca_id)) else None
+    why = None
+    if not isinstance(c, dict):
+        why = f"No Change Control record '{str(cca_id or '')[:40]}' is kept."
+    elif c.get("change_type") != ACTIVATE_CHANGE_TYPE:
+        why = f"Record {cca_id} is a {c.get('change_type')} change, not a {ACTIVATE_CHANGE_TYPE} change."
+    elif str(c.get("vsb_id") or "") != vsb_id:
+        why = f"Record {cca_id} is not this entity's."
+    elif c.get("status") not in ("approved", "implemented"):
+        why = f"Record {cca_id} is {c.get('status')}, not approved by a person."
+    elif f"organisation_design:{seat_id}:active" not in [str(a) for a in (c.get("affected_systems") or [])]:
+        why = f"Record {cca_id} does not name this change (organisation_design:{seat_id}:active)."
+    if why:
+        raise Refused(409, ACTIVATION_RECORD_NEEDED.format(seat_id=seat_id, why=why))
+
+
+def act(vsb: Dict[str, Any], seat_id: str, to: str, reason: str, user: Any = None,
+        cca_id: Optional[str] = None) -> Dict[str, Any]:
+    """The owner's act on one role: active (with its approved record), pooled or latent, with a reason; kept in the
+    design's history. The caller has already found the entity and its owner."""
+    from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+    if is_machine(user):
+        raise Refused(403, MACHINE_REFUSED)
+    if not designed(vsb):
+        raise Refused(409, "This entity was made before the organisation designer, so it has no design to change. "
+                           "Nothing was written.")
+    if to not in STATES:
+        raise Refused(422, f"'{str(to)[:20]}' is not a state ({', '.join(STATES)}). Nothing was written.")
+    why = " ".join(str(reason or "").split())
+    if not why or len(why) > 300:
+        raise Refused(422, "A reason of 1 to 300 characters is needed. Nothing was written.")
+    vid = str(vsb.get("vsb_id") or "")
+    now = current(vsb)
+    role = next((r for r in now["roles"] if r["seat_id"] == seat_id), None)
+    if role is None:
+        raise Refused(404, f"No role '{str(seat_id)[:60]}' is in this entity's design. Nothing was written.")
+    if role["tier"] == "board":
+        raise Refused(409, "The Board is the entity's own record, composed at birth; the designer does not move it. "
+                           "Nothing was written.")
+    if role["state"] == to:
+        raise Refused(409, f"The role is {to} already. Nothing was written.")
+    if to == ACTIVE:
+        _activation_record(vid, seat_id, cca_id)
+    path = _path()
+    with store_lock(path):
+        doc = read_json_strict(path, dict, expect=dict)
+        mine = doc.setdefault(vid, {"history": [], "proposals": []})
+        if to == ACTIVE and any(h.get("cca_id") == cca_id for h in mine.get("history") or []):
+            raise Refused(409, f"Record {cca_id} was already applied. Nothing was written.")
+        rec = {"seat_id": seat_id, "from": role["state"], "to": to, "reason": why[:300], "by": "the entity's owner",
+               "at": _now(), "cca_id": cca_id if to == ACTIVE else None}
+        mine.setdefault("history", []).append(rec)
+        for p in mine.get("proposals") or []:
+            if p.get("seat_id") == seat_id and p.get("state") == "proposed":
+                p["state"] = "acted on by the owner"
+        atomic_write_json(path, doc)
+    return rec
+
+
+# ── the growth re-read (FU-3146): proposals only ───────────────────────────────────────────────────────────────────
+def _signals(vsb: Dict[str, Any]) -> Dict[str, str]:
+    """The recorded facts a latent role's condition is compared with, each with where it was read."""
+    vid = str(vsb.get("vsb_id") or "")
+    out: Dict[str, str] = {}
+    try:
+        from agentic_core.api import people
+        from agentic_core.config import read_json_strict
+        seats = (read_json_strict(people._seats_path(), dict, expect=dict).get(vid) or {})
+        if any(isinstance(v, dict) and v.get("kind") == "person" and people.state_of(v) == people.APPOINTED
+               for v in seats.values()):
+            out["a person fills one of the entity's seats"] = "people/seats.json holds a person's appointed fill"
+    except Exception:                                   # noqa: BLE001 - a store not read gives no signal
+        pass
+    try:
+        from agentic_core.auth.core import auth_enabled
+        if auth_enabled():
+            out["sign-in on for outside users"] = "sign-in is on"
+    except Exception:                                   # noqa: BLE001
+        pass
+    if vsb.get("customers"):
+        out["the entity's first data records"] = "the entity's record holds customer records"
+    return out
+
+
+def reread(vsb: Dict[str, Any], change: str) -> List[Dict[str, Any]]:
+    """Re-read the record on a recorded change and file proposals for the owner (never applied): a latent role whose
+    condition the records now meet, and a role the record as it stands now designs differently."""
+    from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+    if not designed(vsb):
+        return []
+    now = current(vsb)
+    fresh = {r["seat_id"]: r for r in design(vsb)["roles"]}
+    sig = _signals(vsb)
+    found: List[Dict[str, Any]] = []
+    for r in now["roles"]:
+        if r["state"] == LATENT and r.get("calls_for") and not any(h.get("seat_id") == r["seat_id"]
+                                                                    for h in now["history"]):
+            found.append({"seat_id": r["seat_id"], "propose": ACTIVE, "why": f"the record calls for it: {r['calls_for']}"})
+            continue
+        if r["state"] == LATENT and r.get("condition") in sig:
+            found.append({"seat_id": r["seat_id"], "propose": ACTIVE,
+                          "why": f"its condition, {r['condition']}, is met: {sig[r['condition']]}"})
+        f = fresh.get(r["seat_id"])
+        if f and f["state"] != r["state"] and not any(x["seat_id"] == r["seat_id"] for x in found) \
+                and not any(h.get("seat_id") == r["seat_id"] for h in now["history"]):
+            found.append({"seat_id": r["seat_id"], "propose": f["state"], "why": f"the record now reads: {f['reason']}"})
+    if not found:
+        return []
+    vid = str(vsb.get("vsb_id") or "")
+    path = _path()
+    with store_lock(path):
+        doc = read_json_strict(path, dict, expect=dict)
+        mine = doc.setdefault(vid, {"history": [], "proposals": []})
+        open_ = {(p.get("seat_id"), p.get("propose")) for p in mine.get("proposals") or []
+                 if p.get("state") == "proposed"}
+        filed = []
+        for p in found:
+            if (p["seat_id"], p["propose"]) in open_:
+                continue
+            filed.append({**p, "state": "proposed", "on": " ".join(str(change or "").split())[:160], "at": _now(),
+                          "applies": "nothing: the entity's owner decides"})
+        if filed:
+            mine.setdefault("proposals", []).extend(filed)
+            atomic_write_json(path, doc)
+    return filed

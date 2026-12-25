@@ -52975,6 +52975,140 @@
       "note": "",
       "slot_source": "P18.20 is G132's item (people and things, optional); review 1's residual, added at its landing (W3457)",
       "tier": 2
+    },
+    {
+      "id": "FU-3142",
+      "title": "The organisation designer: each entity's organisation proposed from its own record and the one catalogue, with no model",
+      "why": "G109 (P18.3; the outside mandate's ask that generation compose bespoke structures from the concept): agentic_core/org/design.py reads the entity's recorded concept against thirteen facets (objectives, customers, industry, geography, model, products, operations, risk, compliance, resources, human involvement, physical assets, scale), each stated only by a sentence of the record quoted word for word with its field, else \"not stated\"; derives the archetype by stated rules (or general) until G115; and proposes each catalogue role active, latent or pooled with its reason from the record and each latent role's condition, at scale level L1 (Owner-only). ACCEPT: two different made-up concepts give measurably different structures and stages; the same record gives the same digest; red when the designer returns the cascade's default set; every quoted reason is a substring of its named field.",
+      "source": "G109 (P18.3, Organisation 5)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/org/design.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.3",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.3 is G109's item (chartered by G106, which lands first); placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-3143",
+      "title": "The three states defined once, and one AI seat may pool several roles early but never a pair whose duties stay apart",
+      "why": "G109 (P18.3; decision 11): design.STATES defines active, latent and pooled once; a pooled role is held by a pool (one AI seat covering several roles on the entity's request), placed by swarm.holders_apart so no pool holds a segregated pair (the CFO and the risk officer, the CTO and the quality officer); the entity's IVVA seat-set is proportionate to its record and latent at birth. ACCEPT: every pool passes holders_apart; a latent role carries its condition; a pooled role names its pool.",
+      "source": "G109 (P18.3, Organisation 5)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/org/design.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.3",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.3 is G109's item (chartered by G106, which lands first); placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-3144",
+      "title": "Birth writes the organisation design; swarm_config, the roster and the entity's cascade read it; an entity made before reads unchanged",
+      "why": "G109 (P18.3): both Genesis doors (POST /genesis/establish and its stream, through _attach_delivery_swarm) and the spawn door write organisation_design on the entity and derive swarm_config from it; people.roster_seats holds the AI CEO and the officers active or pooled now (a latent officer holds no seat); a cascade scoped to a designed entity with no roles asked engages its active officers. ACCEPT: a birth guard; an entity without a design reads the CEO and the default five as before; Workstation's own roster is the catalogue's, unchanged.",
+      "source": "G109 (P18.3, Organisation 5)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/api/genesis.py",
+        "agentic_core/api/vsb.py",
+        "agentic_core/api/people.py",
+        "agentic_core/api/swarm.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.3",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.3 is G109's item (chartered by G106, which lands first); placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-3145",
+      "title": "The fixed four delivery stages are replaced, for a new entity, by stages composed for it from its own record",
+      "why": "G109 (P18.3; the re-plan's finding 5: resource_fabric.PLATFORM_DELIVERY_STAGES was attached to every entity): a new entity's delivery cascade is its AI CEO, a stage per active officer (at most six), its active centres and its Build-to-Order, each instruction read from its record; the platform's four remain the fallback when no design is made (said as organisation_design_error) and for entities made before. The stream event and the Cockpit's line say which. ACCEPT: an established entity's cascade is not the fixed four and its listing reads template None; two concepts' stages differ.",
+      "source": "G109 (P18.3, Organisation 5)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/api/genesis.py",
+        "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.3",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.3 is G109's item (chartered by G106, which lands first); placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-3146",
+      "title": "The growth re-read: on a recorded change the designer re-reads and files proposals; it never applies one",
+      "why": "G109 (P18.3): design.reread compares each latent role's condition with the entity's records (a person's appointed fill; sign-in on; customer records) and the record as it stands now, and files proposals in org/organisation_designs.json for the owner; a person filling a seat triggers it (people.fill_seat) and the owner may ask (POST /api/v1/org/{vsb_id}/design/reread). No job kind is added (agentic_core jobs untouched this round; the periodic job is G112's). ACCEPT: proposals only, the states unchanged; an open proposal is not filed twice.",
+      "source": "G109 (P18.3, Organisation 5)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/org/design.py",
+        "agentic_core/api/org.py",
+        "agentic_core/api/people.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.3",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.3 is G109's item (chartered by G106, which lands first); placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-3147",
+      "title": "Activation by a person: the owner's act, with a reason and, for active, the entity's approved Change Control record",
+      "why": "G109 (P18.3): POST /api/v1/org/{vsb_id}/design/roles/{seat_id} {to, reason, cca_id} moves a role to active, pooled or latent, kept in the design's history; a move to active needs an approved vsb_evolution record (the entity's existing MEDIUM tier: a person approves) of this entity naming organisation_design:{seat_id}:active, applied once. A machine, a loop principal and a service identity are refused 403 once the entity is reached; anyone else 404 as for no entity. ACCEPT: 403 for a machine; 404 for another person's entity; 409 and nothing written without the record.",
+      "source": "G109 (P18.3, Organisation 5)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/org/design.py",
+        "agentic_core/api/org.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.3",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.3 is G109's item (chartered by G106, which lands first); placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-3148",
+      "title": "A role made latent is kept with its history, never deleted; the registers hold the design's routes and store",
+      "why": "G109 (P18.3): no act removes a role from a design; the Board is the entity's own record and is not moved (A.8's executive board kept for a Religion-domain entity; the religion role advises and gives no ruling); the three routes are census rows and org/organisation_designs.json is in the retention register. ACCEPT: after active, pooled and latent the role is present with three history entries; the census and retention checks pass.",
+      "source": "G109 (P18.3, Organisation 5)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/org/design.py",
+        "docs/RETENTION_REGISTER.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.3",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.3 is G109's item (chartered by G106, which lands first); placeholder id, renumbered at the landing",
+      "tier": 2
     }
   ],
   "routes": [

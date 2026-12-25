@@ -4645,22 +4645,40 @@ async def spawn_vsb(req: SpawnRequest, user: dict | None = Depends(get_current_u
                      {"encoded": genome_encoded})          # W670 (R2.7) - the page ticks this row from the flag
 
         # ── Stage 6: Agent Swarm Config ───────────────────────────────────────
-        yield _event("swarm", "Agent Swarm Config", "Configuring CEO + C-Suite + CoE for this domain...")
-        swarm_config = {
-            "CEO":  f"AI CEO — strategic direction for {req.domain} challenge",
-            "CFO":  _facts1830.C_SUITE_REMITS["CFO"],                       # W1830 (G14): one source per fact
-            "CTO":  _facts1830.C_SUITE_REMITS["CTO"],
-            "CMO":  f"Marketing strategy for {req.domain} solution",
-            "CLO":  _facts1830.C_SUITE_REMITS["CLO"],
-            #  G107 review - the centres it was born with, and the catalogue's others LATENT (swarm.entity_coe_template)
-            **_entity_coe107(_facts1830.COE_UNITS),
-        }
-        # W617 (FU-498, M2 v8 R4.5) — the hierarchy is a FIXED TEMPLATE with the domain name substituted, and
-        # the event now says so, as the cascade's "(fixed markers)" event beside it already does.
-        yield _event("swarm_complete", "Swarm Configured (fixed template)",
-                     f"A fixed CEO + C-Suite + CoE template, with the {req.domain} domain named in two roles - "
-                     f"nothing was designed for this entity at this step.",
-                     {"swarm": swarm_config, "swarm_is_template": True})
+        yield _event("swarm", "Agent Swarm Config", "Designing this entity's organisation from its own record...")
+        #  G109 (P18.3; FU-3144, FU-3145) - THE ORGANISATION IS DESIGNED FOR THIS ENTITY, from what its record states
+        #  (agentic_core/org/design.py, no model): which roles are active, latent or pooled, each with its reason, and
+        #  the swarm_config derived from it. W617 (FU-498) said honestly that this step was a fixed template with the
+        #  domain substituted; it is no longer one. A design that cannot be made falls back to that template, and says so.
+        _design109 = None
+        try:
+            from agentic_core.org import design as _org_design109
+            _design109 = _org_design109.design({"challenge": req.challenge, "domain": req.domain, "realm": req.realm})
+            swarm_config = _org_design109.swarm_config(_design109, (req.name or "").strip() or req.domain)
+        except Exception:                                   # noqa: BLE001 - the fallback is said in the event below
+            swarm_config = {
+                "CEO":  f"AI CEO — strategic direction for {req.domain} challenge",
+                "CFO":  _facts1830.C_SUITE_REMITS["CFO"],                       # W1830 (G14): one source per fact
+                "CTO":  _facts1830.C_SUITE_REMITS["CTO"],
+                "CMO":  f"Marketing strategy for {req.domain} solution",
+                "CLO":  _facts1830.C_SUITE_REMITS["CLO"],
+                #  G107 review - the centres it was born with, and the catalogue's others LATENT (swarm.entity_coe_template)
+                **_entity_coe107(_facts1830.COE_UNITS),
+            }
+        if _design109 is not None:
+            _act109 = [r["title"] for r in _design109["roles"] if r["tier"] == "csuite" and r["state"] == "active"]
+            yield _event("swarm_complete", "Organisation Designed (for this entity)",
+                         f"Designed from this entity's own record, with no model: {len(_act109)} officer(s) active "
+                         f"({', '.join(_act109) or 'none'}); the others latent or pooled, each with its reason. "
+                         "A person activates a role; nothing becomes active by itself.",
+                         {"swarm": swarm_config, "swarm_is_template": False, "design_digest": _design109["digest"]})
+        else:
+            # W617 (FU-498, M2 v8 R4.5) — the fallback is a FIXED TEMPLATE with the domain name substituted, and
+            # the event says so, as the cascade's "(fixed markers)" event beside it already does.
+            yield _event("swarm_complete", "Swarm Configured (fixed template)",
+                         f"A fixed CEO + C-Suite + CoE template, with the {req.domain} domain named in two roles - "
+                         f"nothing was designed for this entity at this step.",
+                         {"swarm": swarm_config, "swarm_is_template": True})
 
         # ── Persist VSB Entity ────────────────────────────────────────────────
         # W450 (refuter F1) — never `VSB — {challenge[:60]}`: the founder's name, else a pending slug
@@ -4694,6 +4712,7 @@ async def spawn_vsb(req: SpawnRequest, user: dict | None = Depends(get_current_u
                 ("model:" + str(_spawn_prov["served_by_agent"]["vsb_ceo"]))
                 if (_spawn_prov.get("served_by_agent") or {}).get("vsb_ceo") else "not recorded"),
             "swarm_config": swarm_config,
+            **({"organisation_design": _design109} if _design109 is not None else {}),   # G109 (FU-3144)
             #  W672 (OWNER RULING 2026-10-11) - WHICH DOOR MADE THIS ENTITY, on its own record. This route is
             #  kept as a test and API door: no page calls it, and it asks for none of what Genesis asks for.
             "established_through": "spawn_route",

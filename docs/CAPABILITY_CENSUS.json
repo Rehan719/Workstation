@@ -5604,6 +5604,28 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/org/{vsb_id}/design",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#GET /api/v1/org/{vsb_id}/design",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/org/{vsb_id}/design",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/org/{vsb_id}/inheritance",
    "kind": "route",
    "owner": "agentic_core.api.org",
@@ -18803,6 +18825,46 @@
    ],
    "exists": true,
    "reached": "POST /api/v1/org/{vsb_id}/communities/{channel_id}/leave",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/org/{vsb_id}/design/reread",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#POST /api/v1/org/{vsb_id}/design/reread",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/design/reread",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/org/{vsb_id}/design/roles/{seat_id}",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#POST /api/v1/org/{vsb_id}/design/roles/{seat_id}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/design/roles/{seat_id}",
    "executes": "not run here",
    "verified": [
     "test_w1075_"
@@ -67512,6 +67574,37 @@
    "nature": "not classified"
   },
   {
+   "id": "store:org/organisation_designs.json",
+   "kind": "store",
+   "owner": "agentic_core/org/design.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#org/organisation_designs.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/org/design.py:_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:org_between",
    "kind": "store",
    "owner": "agentic_core/org/comms.py",
@@ -72425,6 +72518,7 @@
      "module:agentic_core/migration/mandate.py",
      "module:agentic_core/migration/spec.py",
      "module:agentic_core/molecular/work_budget.py",
+     "module:agentic_core/org/design.py",
      "module:agentic_core/org/genesis_hook.py",
      "module:agentic_core/organism/biobus.py",
      "module:agentic_core/religious_domain/subject_screen.py",
@@ -73289,7 +73383,7 @@
    "id": "route_group:agentic_core/api/org.py",
    "kind": "route_group",
    "owner": "agentic_core.api.org",
-   "what": "55 route path(s) whose handlers are written in agentic_core/api/org.py",
+   "what": "58 route path(s) whose handlers are written in agentic_core/api/org.py",
    "sources": [
     "agentic_core/api/org.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -73310,6 +73404,7 @@
      "module:agentic_core/org/assignments.py",
      "module:agentic_core/org/challenges.py",
      "module:agentic_core/org/comms.py",
+     "module:agentic_core/org/design.py",
      "module:agentic_core/org/envelope.py",
      "module:agentic_core/org/genesis_hook.py",
      "module:agentic_core/org/knowledge.py",
@@ -73324,6 +73419,7 @@
      "route_group:agentic_core/api/comms.py",
      "route_group:agentic_core/api/people.py",
      "route_group:agentic_core/api/swarm.py",
+     "route_group:agentic_core/api/vsb.py",
      "route_group:agentic_core/auth/core.py",
      "route_group:agentic_core/live/share_routes.py"
     ],
@@ -73449,6 +73545,7 @@
      "module:agentic_core/economy/ledger.py",
      "module:agentic_core/economy/living_vsbs.py",
      "module:agentic_core/notifications.py",
+     "module:agentic_core/org/design.py",
      "module:agentic_core/org/imported_people.py",
      "module:agentic_core/org/membership.py",
      "route_group:agentic_core/api/board.py",
@@ -74517,6 +74614,7 @@
      "module:agentic_core/facts.py",
      "module:agentic_core/gaas/v5/__init__.py",
      "module:agentic_core/legal/specialist.py",
+     "module:agentic_core/org/design.py",
      "module:agentic_core/organism/biobus.py",
      "module:agentic_core/religious_domain/composed_text.py",
      "module:agentic_core/ueg/registry.py",
@@ -75246,6 +75344,7 @@
      "module:agentic_core/legal/specialist.py",
      "module:agentic_core/mjm/mjm.py",
      "module:agentic_core/molecular/work_budget.py",
+     "module:agentic_core/org/design.py",
      "module:agentic_core/org/meetings.py",
      "module:agentic_core/organism/biobus.py",
      "module:agentic_core/organism/cadence.py",
@@ -80011,6 +80110,7 @@
      "agentic_core/migration/mandate.py",
      "agentic_core/migration/spec.py",
      "agentic_core/molecular/work_budget.py",
+     "agentic_core/org/design.py",
      "agentic_core/org/genesis_hook.py",
      "agentic_core/organism/biobus.py",
      "agentic_core/organism/heartbeat.py",
@@ -80442,6 +80542,7 @@
      "agentic_core/api/comms.py",
      "agentic_core/api/people.py",
      "agentic_core/api/swarm.py",
+     "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/entity_service.py",
      "agentic_core/auth/owner_ids.py",
@@ -80453,6 +80554,7 @@
      "agentic_core/org/assignments.py",
      "agentic_core/org/challenges.py",
      "agentic_core/org/comms.py",
+     "agentic_core/org/design.py",
      "agentic_core/org/envelope.py",
      "agentic_core/org/genesis_hook.py",
      "agentic_core/org/knowledge.py",
@@ -80526,6 +80628,7 @@
      "agentic_core/economy/living_vsbs.py",
      "agentic_core/holds.py",
      "agentic_core/notifications.py",
+     "agentic_core/org/design.py",
      "agentic_core/org/imported_people.py",
      "agentic_core/org/membership.py"
     ],
@@ -81051,6 +81154,7 @@
      "agentic_core/facts.py",
      "agentic_core/gaas/v5/__init__.py",
      "agentic_core/legal/specialist.py",
+     "agentic_core/org/design.py",
      "agentic_core/organism/biobus.py",
      "agentic_core/religious_domain/composed_text.py",
      "agentic_core/ueg/registry.py",
@@ -81417,6 +81521,7 @@
      "agentic_core/legal/specialist.py",
      "agentic_core/mjm/mjm.py",
      "agentic_core/molecular/work_budget.py",
+     "agentic_core/org/design.py",
      "agentic_core/org/meetings.py",
      "agentic_core/organism/biobus.py",
      "agentic_core/organism/cadence.py",
@@ -86681,6 +86786,22 @@
      "store:computed:agentic_core/org/comms.py:_channels_path",
      "store:computed:agentic_core/org/comms.py:_messages_path",
      "store:org_between"
+    ]
+   },
+   {
+    "file": "agentic_core/org/design.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/change_control.py",
+     "agentic_core/api/people.py",
+     "agentic_core/api/swarm.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/config.py",
+     "agentic_core/org/meetings.py",
+     "agentic_core/taxonomy.py"
+    ],
+    "stores": [
+     "store:org/organisation_designs.json"
     ]
    },
    {

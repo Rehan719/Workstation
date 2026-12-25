@@ -6,6 +6,9 @@
     POST /api/v1/org/{vsb_id}/service-identity          G111: the entity's owner makes its service identity (or its
                                                         ivva identity), typing the entity's id back
     POST /api/v1/org/{vsb_id}/service-identity/revoke   G111: the entity's owner revokes it, typing the id back; kept
+    GET  /api/v1/org/{vsb_id}/design                   G109: the entity's organisation design now (org/design.py)
+    POST /api/v1/org/{vsb_id}/design/roles/{seat_id}   G109: the owner activates, pools or makes a role latent
+    POST /api/v1/org/{vsb_id}/design/reread            G109: the owner asks for a re-read; proposals only
 
 MEMBERS ONLY (agentic_core/org/membership.py, W2202): the entity's owner and the holders of its appointed fills. Every
 other caller - another entity's owner, a person whose fill ended, and an administrator who holds no seat in it - is
@@ -129,6 +132,100 @@ async def revoke_service_identity(vsb_id: str, req: ServiceIdentityIn, user: dic
     """G111 (FU-3126) - the entity's owner revokes it (core.revoke_access), typing the entity's id back; the entity's
     jobs stop from their next claim and the account is kept."""
     return _service_identity_act(vsb_id, req, user, "revoke")
+
+
+#  ══ G109 (P18.3; FU-3142..FU-3148) - AN ENTITY'S ORGANISATION, DESIGNED FOR IT (agentic_core/org/design.py) ═════════
+#  The design is read by whoever may reach the entity (entity_for_caller: its owner, or an administrator); every other
+#  caller is answered exactly as for an id that names nothing (404). A role changes only by the entity's owner, a
+#  person: a machine, a loop principal or a service identity is refused 403 once the entity is reached, anyone else
+#  404. A move to active also needs the owner's approved vsb_evolution Change Control record naming it. A re-read
+#  files proposals and applies nothing. The design names no person.
+from pydantic import BaseModel as _BM109, ConfigDict as _CD109, Field as _F109   # noqa: E402
+
+
+class DesignActIn(_BM109):
+    model_config = _CD109(extra="forbid")
+    to: str = _F109(..., max_length=12)
+    reason: str = _F109(..., min_length=1, max_length=300)
+    cca_id: str | None = _F109(None, max_length=40)
+
+
+class RereadIn(_BM109):
+    model_config = _CD109(extra="forbid")
+    change: str = _F109(..., min_length=1, max_length=160)
+
+
+def _design_entity109(vsb_id: str, user):
+    from agentic_core.api import people
+    from agentic_core.api.vsb import entity_for_caller
+    u = user if isinstance(user, dict) else None
+    vsb = entity_for_caller(str(vsb_id)[:120], u)
+    if not isinstance(vsb, dict):
+        raise HTTPException(status_code=404, detail=people.NOT_YOURS.format(vsb_id=str(vsb_id)[:80]))
+    return vsb, u
+
+
+def _design_owner109(vsb_id: str, user):
+    from agentic_core.api import people
+    from agentic_core.org import design
+    vsb, u = _design_entity109(vsb_id, user)
+    if design.is_machine(u):
+        raise HTTPException(status_code=403, detail=design.MACHINE_REFUSED)
+    people._owner_only(vsb, u)
+    return vsb, u
+
+
+def _design_answer109(vsb):
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.org import design
+    try:
+        rec = design.current(vsb)
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"{e}. Nothing was written.")
+    if rec is None:
+        return {"vsb_id": vsb.get("vsb_id"), "designed": False,
+                "basis": ("this entity was made before the organisation designer (G109): it reads as before, with "
+                          "the AI CEO and the cascade's default officers")}
+    return {"vsb_id": vsb.get("vsb_id"), "designed": True, "design": rec, "applies_nothing": design.APPLIES_NOTHING}
+
+
+@router.get("/{vsb_id}/design")
+async def organisation_design(vsb_id: str, user: dict | None = Depends(get_current_user)):
+    """G109 - the entity's organisation design now: each role active, latent or pooled with its reason, the record's
+    facets, the composed stages, the owner's acts and the open proposals. Reads; writes nothing."""
+    vsb, _ = _design_entity109(vsb_id, user)
+    return _design_answer109(vsb)
+
+
+@router.post("/{vsb_id}/design/roles/{seat_id}")
+async def organisation_design_act(vsb_id: str, seat_id: str, body: DesignActIn,
+                                  user: dict | None = Depends(get_current_user)):
+    """G109 (FU-3147) - the entity's owner moves one role to active (with its approved Change Control record), pooled
+    or latent, with a reason; kept in the design's history, never deleted."""
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.org import design
+    vsb, u = _design_owner109(vsb_id, user)
+    try:
+        rec = design.act(vsb, str(seat_id)[:64], body.to, body.reason, u, body.cca_id)
+    except design.Refused as e:
+        raise HTTPException(status_code=e.status, detail=e.detail)
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"{e}. Nothing was written.")
+    return {"recorded": rec, **_design_answer109(vsb)}
+
+
+@router.post("/{vsb_id}/design/reread")
+async def organisation_design_reread(vsb_id: str, body: RereadIn, user: dict | None = Depends(get_current_user)):
+    """G109 (FU-3146) - the owner asks the designer to re-read the record on a change they name; it files proposals
+    for the owner and applies nothing."""
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.org import design
+    vsb, _ = _design_owner109(vsb_id, user)
+    try:
+        filed = design.reread(vsb, body.change)
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"{e}. Nothing was written.")
+    return {"proposed": filed, **_design_answer109(vsb)}
 
 
 

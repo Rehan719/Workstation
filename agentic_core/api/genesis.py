@@ -1629,13 +1629,26 @@ class EstablishRequest(BaseModel):
 
 def _attach_delivery_swarm(entity: dict, vsb_id: str, name: str, problem: str,
                            domain: str, concept: str = "") -> None:
-    """Give the VSB its own COPY of the platform's fixed four-stage delivery swarm — reconfigurable, but NOT
-    synthesised for its solution (W627, FU-532: this said "OWN bespoke"; every VSB gets the same stages and
-    instructions, and nothing optimises them) — its in-house delivery org
-    (Chief → AI CEO → C-Suite → CoE → BTO) as a runnable, owned Resource-Fabric resource. Shared by
-    the blocking /establish and the SSE /establish/stream. Best-effort (never blocks establishment)."""
+    """Give the VSB its own delivery swarm, COMPOSED FOR IT from its own record by the organisation designer (G109,
+    P18.3; FU-3145, agentic_core/org/design.py): its AI CEO, a stage per active officer, its active centres and its
+    Build-to-Order, each instruction read from the entity's recorded concept ("not stated" where it is silent). Birth
+    writes the design on the entity (organisation_design) and derives its swarm_config from it (FU-3144). Until G109
+    every VSB was given a copy of the platform's fixed four stages (W627, FU-532); an entity whose design cannot be
+    made is still given those, and says so (organisation_design_error). The delivery org (Chief → AI CEO → C-Suite →
+    CoE → BTO) is a runnable, owned Resource-Fabric resource. Shared by the blocking /establish and the SSE
+    /establish/stream. Best-effort (never blocks establishment)."""
     try:
         from agentic_core.api import resource_fabric as rf
+        stages = [dict(s) for s in rf.PLATFORM_DELIVERY_STAGES]     # W670 (R4.5) - the fallback, one definition
+        composed = False
+        try:
+            from agentic_core.org import design as _design109
+            stages = [dict(s) for s in _design109.at_birth(entity, name)["stages"]]
+            composed = True
+        except Exception as _e109:                       # noqa: BLE001 - said on the entity, never silent
+            entity["organisation_design_error"] = (f"{type(_e109).__name__}: the organisation designer could not "
+                                                   "read this record, so the platform's fixed four stages were "
+                                                   "given")[:200]
         # W492 (FU-188) - this tier list named the Chief as a trained twin model, which does not
         # exist; the Board's own wording is used everywhere now.
         org_tiers = ["Chief (the Owner's standing charter; no twin model is trained)", "AI CEO", "C-Suite", "Centre of Excellence",
@@ -1646,12 +1659,15 @@ def _attach_delivery_swarm(entity: dict, vsb_id: str, name: str, problem: str,
                      f"Concept: {(concept or problem)[:600]}"),
             usage_area="delivery", vsb_id=vsb_id, org=org_tiers,
             owner_id=entity.get("owner_id"),   # §14 (W324) — the cascade belongs to the entity's owner
-            stages=[dict(s) for s in rf.PLATFORM_DELIVERY_STAGES],     # W670 (R4.5) - one definition, read by the listing
+            stages=stages,
         )
         entity["native_swarm"] = {
             "cascade_id": cascade["id"], "name": cascade["name"], "org": org_tiers,
             "stages": [s["role"] for s in cascade["stages"]],
             "run": "/api/v1/resources/swarm/run", "posture": "in-house-first",
+            #  G109 (FU-3145) - whether the stages were composed for this entity, and by what
+            "composed_by": "the organisation designer (agentic_core/org/design.py), from this entity's record"
+                           if composed else None,
         }
     except Exception:
         pass
@@ -2762,13 +2778,20 @@ async def genesis_establish_stream(req: EstablishRequest, request: Request,
         # 5 — the bespoke in-house delivery swarm
         _attach_delivery_swarm(entity, vsb_id, name, req.problem, req.domain, req.concept)
         if entity.get("native_swarm"):
-            #  W707 - the stages are the platform's fixed ones, the same for every entity; the spawn path's
-            #  event has said so since W617 and this one did not
-            yield _event("swarm", "Delivery Swarm Registered (the platform's fixed stages)",
-                         "Chief → AI CEO → C-Suite → CoE → Build-to-Order, runnable on the owned fabric. These are "
-                         "the platform's fixed delivery stages, the same for every entity - nothing was designed "
-                         "for this entity at this step.",
-                         {"cascade_id": entity["native_swarm"].get("cascade_id"), "swarm_is_template": True})
+            #  W707 - the event says what the stages are. G109 (FU-3145): composed for this entity by the
+            #  organisation designer from its own record; the platform's fixed four only when no design was made
+            _composed109 = bool(entity["native_swarm"].get("composed_by"))
+            yield _event("swarm", ("Delivery Swarm Registered (composed for this entity)" if _composed109 else
+                                   "Delivery Swarm Registered (the platform's fixed stages)"),
+                         ("Chief → AI CEO → C-Suite → CoE → Build-to-Order, runnable on the owned fabric. " +
+                          (f"Its {len(entity['native_swarm'].get('stages') or [])} stages were composed for this "
+                           "entity from its own record by the organisation designer (no model), which also "
+                           "proposed which roles are active, latent or pooled; a person activates a role."
+                           if _composed109 else
+                           "These are the platform's fixed delivery stages, the same for every entity - nothing was "
+                           "designed for this entity at this step.")),
+                         {"cascade_id": entity["native_swarm"].get("cascade_id"), "swarm_is_template": not _composed109,
+                          "design_digest": (entity.get("organisation_design") or {}).get("digest")})
 
         # 6 — persist, with the status derived from the facts (W496, FU-100)
         _st, _st_basis = vsb_mod._derived_status(entity)
