@@ -32,6 +32,10 @@ FILE_CAP = 5
 RUN_ENV = "WORKSTATION_IVVA_RUN"           # the row writer refuses every act but add while this is set
 ADD_SECONDS = 180
 FALLBACK_SLOT = "P18.12"
+#  Wave 4 batch E landing (W3469) - P18.12 is DONE, and the row writer refuses a row on a done item: a finding the
+#  router names no item for rides the first of these still open (the agency's item, then its evidence item P18.13,
+#  then the final audit's gate item P5.22), and with none open waits on the Owner (OWNER)
+FALLBACK_SLOTS = (FALLBACK_SLOT, "P18.13", "P5.22", "OWNER")
 
 
 class FindingRefused(ValueError):
@@ -96,10 +100,13 @@ def file_finding(run_id: str, check_id: str, finding: Dict[str, Any], commit: An
         base = ["--title", f"IVVA {check_id}: {title}"[:200], "--why", why,
                 "--source", f"IVVA check {check_id} (run {run_id})", "--severity", "medium", "--tier", "2"]
         done = _add(base, run_id)
-        if done.returncode != 0:
-            done = _add(base + ["--slot", FALLBACK_SLOT, "--slot-source",
+        for slot in FALLBACK_SLOTS:
+            if done.returncode == 0 and re.search(r"added (FU-\d+)", done.stdout or ""):
+                break
+            done = _add(base + ["--slot", slot, "--slot-source",
                                 "found by IVVA; the router named no item for it, so it rides the agency's own item "
-                                "until the owning role takes it"], run_id)
+                                "(or, that one done, the next open item of IVVA's) until the owning role takes it"],
+                        run_id)
         m = re.search(r"added (FU-\d+)", done.stdout or "")
         if done.returncode != 0 or not m:
             raise FindingRefused("the row writer refused the finding: "

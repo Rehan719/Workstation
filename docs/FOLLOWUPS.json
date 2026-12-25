@@ -54613,7 +54613,7 @@
       "id": "FU-3211",
       "title": "The honest model line in every IVVA record, with no model id",
       "why": "P18.13's statement (the Owner's ruling of 2026-12-24, about 22:35) asks for the honest model line in every IVVA record, with no model id; no row carried it. G119a's runs (ivva/runs.json), its findings' rows and QMS records, and G119b's requests, re-verifications and audit-intake entries record the commit, the check and the evidence class but not what model, if any, produced or read them. ACCEPT: every IVVA run, finding, request and intake entry carries one honest line saying which kind of model served it (or that none did: a script's check), never a model id or a vendor's name; red when a record omits it or names a model id. (opened at G119b's landing, W3469, on the coordinator's word)",
-      "source": "G119b (P18.12/P18.13 landing, W3469)",
+      "source": "wave 4 batch E landing (G119b, W3469; P18.13, the coordinator's word)",
       "found": "2026-12-25",
       "files": [
         "agentic_core/ivva/agency.py"
