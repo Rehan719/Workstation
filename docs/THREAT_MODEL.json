@@ -225,6 +225,44 @@
    ]
   },
   {
+   "id": "role-seat-run",
+   "from": "an AI seat's run (an assignment opened by a person; a standing duty filed by the beat; an Agent Hub work-order filed by a person)",
+   "to": "the entity's assignments, its commission and the person the catalogue names to accept",
+   "crosses": "P18.4's one path (G110a, G110b): one entity.commission job naming the seat, its composed material (the seat's record and the contracts it names) and its draft; the job kind org.role_duties (the Owner's switch auto_role_duties, off); POST /api/v1/org/{vsb_id}/assignments/{assignment_id}/run, /duties/file and /hub-handoffs/assign",
+   "threats": [
+    "a work-order's or a record's words read as instructions by the seat's run (prompt injection)",
+    "a seat acting beyond its permission, its contracts or its budget, or a duty run through capabilities its record does not name",
+    "the beat opening, authorising or accepting work by itself, or running with its switch off",
+    "a draft accepted by the seat that made it, its identity, a machine or a reviewer the catalogue does not name",
+    "a hub record executed, or marked done, outside the one path"
+   ],
+   "controls": [
+    "agentic_core/org/role_run.py (bounds, refusal and job_refusal at the act, the claim and the run; composition: platform text only, contracts read, none called; is_seat_job)",
+    "agentic_core/org/role_duties.py (files only, while auto_role_duties is on; opens, authorises and accepts nothing)",
+    "agentic_core/org/assignments.py (check: a person, never the maker; the catalogue's review seat read again)",
+    "agentic_core/api/agent_hub.py (a filed work-order's status is its assignment's)"
+   ],
+   "guards": [
+    "test_g110a_",
+    "test_g110b_"
+   ],
+   "attack_census": {
+    "partition": "LOOP_ATTACKS",
+    "built_in": "G07 (N06)",
+    "legs": [
+     "LOOP-06",
+     "LOOP-11",
+     "LOOP-12",
+     "LOOP-13",
+     "LOOP-16"
+    ]
+   },
+   "crosswalk": [
+    "OWASP Top 10 for LLM Applications (2025): LLM01 Prompt Injection",
+    "OWASP Top 10 for LLM Applications (2025): LLM06 Excessive Agency"
+   ]
+  },
+  {
    "id": "mcp-client-server",
    "from": "an MCP client or server",
    "to": "the platform",

@@ -4,8 +4,8 @@ default, and with it off nothing is filed or run by itself; a person files and o
 Hub work-order becomes an assignment of an entity its owner can read; the hub runs nothing and moves nothing of a filed
 one; a job naming a hub record runs only as an assignment's opened work), FU-3169 (the review seat the catalogue names
 accepts or returns a duty's draft - never the seat that did the work, its identity or its maker; a person where the
-catalogue says a person) and FU-5603 (seat-specific composition: each seat's run is composed through the capability
-contracts its record names).
+catalogue says a person; and seat-specific composition: each seat's run is composed through the capability contracts
+its record names).
 
 Made-up records only, in this test's own data root; sign-in is set by monkeypatch in this process only. Nothing
 connects outward, decides, releases a hold, spends money or deletes an entity. No switch is flipped: the jobs' switches
@@ -202,8 +202,8 @@ def test_g110b_fu5600_a_person_files_a_due_duty_by_hand_and_a_latent_role_is_nev
         _done(W)
 
 
-# ══ FU-5603: each seat's run is composed through the contracts its record names ═══════════════════════════════════
-def test_g110b_fu5603_the_cfo_and_the_cbdo_compose_through_their_own_contracts(client, monkeypatch, tmp_path):
+# ══ FU-3169: each seat's run is composed through the contracts its record names ═══════════════════════════════════
+def test_g110b_fu5602_the_cfo_and_the_cbdo_compose_through_their_own_contracts(client, monkeypatch, tmp_path):
     from agentic_core.ai.native import native_engine
     from agentic_core.org import assignments as A
     W, jobs = _w(client, monkeypatch, tmp_path, "g110b3")
@@ -336,3 +336,24 @@ def test_g110b_review1_an_administrator_s_entity_never_takes_another_person_s_wo
         _got(client.post(f"/api/v1/org/{ea}/hub-handoffs/assign", headers=H["ann"], json=body))
     finally:
         _done(W)
+
+
+# ══ G110b review 2: P18.4's path has its own trust boundary, with its LLM01 and LLM06 rows ═══════════════════════════
+def test_g110b_review2_the_threat_model_holds_the_seat_run_boundary_with_llm01_and_llm06():
+    """P18.4's statement: THREAT_MODEL holds this path's LLM01 and LLM06 rows. One row per trust boundary (W2806): an AI
+    seat's run, the beat that files duties (the Owner's switch auto_role_duties) and a hub work-order crossing into an
+    entity's assignments; its controls name the path's files, its guards these rounds' tests, its legs the attack
+    census's entity-commission rows (the seat's run is an entity.commission job). Red without the row."""
+    import json
+    from scripts import threat_model_check as tmc
+    model = json.loads((ROOT / "docs/THREAT_MODEL.json").read_text(encoding="utf-8"))
+    cen = json.loads((ROOT / "docs/ATTACK_CENSUS.json").read_text(encoding="utf-8"))
+    assert tmc.problems(model, cen, tmc._test_names(ROOT)) == []
+    rows = [b for b in model["boundaries"] if {"agentic_core/org/role_run.py", "agentic_core/org/role_duties.py"}
+            <= {c.split(" (")[0] for c in b["controls"]}]
+    assert len(rows) == 1, "P18.4's path has no trust boundary of its own in docs/THREAT_MODEL.json"
+    b = rows[0]
+    assert any("LLM01" in x for x in b["crosswalk"]) and any("LLM06" in x for x in b["crosswalk"]), b["crosswalk"]
+    assert {"test_g110a_", "test_g110b_"} <= set(b["guards"]), b["guards"]
+    assert "auto_role_duties" in b["crosses"] and "org.role_duties" in b["crosses"]
+    assert isinstance(b["attack_census"]["legs"], list) and b["attack_census"]["legs"]
