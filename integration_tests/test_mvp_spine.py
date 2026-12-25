@@ -90816,9 +90816,11 @@ def test_w1082_p519_an_asset_is_a_record_held_under_an_agreement_and_its_six_fac
     #  CHANGED ON PURPOSE (round G132, P18.20): an entity's own assets read the entity through the seats' reach
     #  (agentic_core.api.people), refuse a machine (agentic_core.auth.loop_principals) and keep their store by the
     #  one strict reader and whole-file writer (agentic_core.config): each in this process, none opens a connection
+    #  CHANGED ON PURPOSE (G132's landing, W3457): the entity assets' free text is read by the platform's one privacy
+    #  screen (agentic_core.api.v200.contribute personal_shapes: patterns and the Owner's marker file, in this process)
     assert mods <= {"uuid", "re", "datetime", "typing", "fastapi", "agentic_core.api.agreements",
                     "agentic_core.auth.core", "json", "pathlib", "agentic_core.api", "agentic_core.config",
-                    "agentic_core.auth.loop_principals"}, mods
+                    "agentic_core.auth.loop_principals", "agentic_core.api.v200.contribute"}, mods
     assert "digital_twin" not in src and "integration_surface" not in src and "socket" not in src
 
 

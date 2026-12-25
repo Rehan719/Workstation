@@ -357,3 +357,35 @@ def test_g132_review2_the_register_claims_no_erasure_of_an_entitys_assets_that_n
     fu = [r for r in json.loads((ROOT / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
           if r.get("id") == "FU-3140"]
     assert len(fu) == 1 and "Not built: erasing them with the entity" in fu[0]["why"]
+
+
+# ══ G132's landing (W3457; review 1's residual): an asset's free text holds no person's data ═════════════════════════
+def test_g132_landing_an_assets_free_text_is_screened_for_personal_data(client, monkeypatch, tmp_path):
+    """The asset's "what" and a record's "note" go through the platform's one privacy screen (contribute.personal_shapes):
+    a UK postcode's and a National Insurance number's shape, and a name on the Owner's private-marker list, are refused
+    422 (the shape named, never the text) and nothing is written; an email and a phone number stay refused as before;
+    a plain description is kept. A person's name on no list has no screen yet (FU-3160, open)."""
+    markers = tmp_path / "markers.txt"
+    markers.write_text("Zarqa Madeupname\n", encoding="utf-8")
+    monkeypatch.setenv("WORKSTATION_PRIVATE_MARKERS", str(markers))
+    W = _world(client, monkeypatch, tmp_path, "g132p")
+    A = f"/api/v1/assets/entities/{W['ea']}"
+    try:
+        ok = client.post(A, headers=W["H"]["ann"], json={"what": "made-up laptop", "kind": "computers", "held": "owned"})
+        assert ok.status_code == 200, ok.text[:200]
+        aid = ok.json()["asset_id"]
+        before = W["store"].read_text(encoding="utf-8")
+        for text in ("kept at SW1A 1AA", "issued to QQ 12 34 56 C", "the laptop Zarqa Madeupname uses",
+                     "a.person@realmail.co.uk", "ring 07700 900123"):
+            r = client.post(A, headers=W["H"]["ann"], json={"what": text, "kind": "computers", "held": "owned"})
+            assert r.status_code == 422, (text, r.status_code, r.text[:200])
+            assert text not in r.text, "the refusal echoes the text"
+            r = client.post(f"{A}/{aid}/records", headers=W["H"]["ann"],
+                            json={"kind": "maintenance", "on": "2026-12-01", "note": text})
+            assert r.status_code == 422, (text, r.status_code, r.text[:200])
+        assert W["store"].read_text(encoding="utf-8") == before, "a refused text was written"
+        r = client.post(f"{A}/{aid}/records", headers=W["H"]["ann"],
+                        json={"kind": "maintenance", "on": "2026-12-01", "note": "screen replaced"})
+        assert r.status_code == 200, r.text[:200]
+    finally:
+        _done(W)

@@ -51956,7 +51956,7 @@
       "slot": "P18.20",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G132's landing (W3457, 2026-12-25): every ACCEPT clause (1)-(5) is driven red by test_g132_people_assets.py's guards with a blind seen red (S/plan/G132.blinds.md B1-B8), and FU-3139/FU-3140 are closed. P18.20 is NOT marked done and this row stays open: two rows still ride the item with no route to another (FU-3141, the cockpit half; FU-3160, a person's name in an asset's free text), and followups.py done refuses to move them. For the coordinator: mark P18.20 done when those two are closed or re-slotted.",
       "slot_source": "G106 charters P18.20 and registers this row so the plan's tooling measures it; the item's own round closes it"
     },
     {
@@ -52906,11 +52906,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.20",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3457",
       "note": "",
       "slot_source": "P18.20 is G132's item (chartered by G106); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G132 (W3457, landed 2026-12-25): built, review 1 and review 2 passed; its ACCEPT held by test_g132_a_seat_states_one_engagement_word_from_the_fixed_list_and_nothing_else_about_the_person and test_g132_an_ai_seat_with_an_engagement_word_is_refused_and_an_ai_is_never_counted_as_employed (blinds seen red, S/plan/G132.blinds.md) Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3140",
@@ -52924,11 +52929,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.20",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3457",
       "note": "",
       "slot_source": "P18.20 is G132's item (chartered by G106); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G132 (W3457, landed 2026-12-25): built, review 1 and review 2 passed; its ACCEPT held by test_g132_a_cost_line_entered_by_a_machine_is_refused_and_writes_nothing, test_g132_no_tax_payroll_or_statutory_figure_is_produced_for_a_word_or_an_asset and test_g132_an_entitys_physical_assets_are_optional_isolated_and_held_as_the_entitys_records; review 1's free-text residual screened at the landing (test_g132_landing_), a person's name on no list left as FU-3160 Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3141",
@@ -52946,6 +52956,24 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P18.20 is G132's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-3160",
+      "title": "An entity asset's free text is screened for contact shapes and the Owner's listed names, but not for a person's name on no list",
+      "why": "Found by G132's review 1 (landed W3457, 2026-12-25): an asset's 'what' and a record's 'note' are free text. At the landing they go through the platform's one privacy screen (contribute.personal_shapes: an email, a phone number's, a UK postcode's, a National Insurance number's or a card's shape, a credential, and the names on the Owner's private-marker list), held by test_g132_landing_an_assets_free_text_is_screened_for_personal_data. The platform has no screen for a person's name shape that is on no list (privacy_exposure's name check reads only the Owner's markers), so a note such as 'serviced by a named person' is kept. ACCEPT: a person's name in an asset's 'what' or a record's 'note' is refused 422 with its shape named and nothing written, by a screen the platform shares (not one of this module's own), without refusing an ordinary description of a thing (a make or model name).",
+      "source": "G132 review 1 (W3457)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/api/assets.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.20",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.20 is G132's item (people and things, optional); review 1's residual, added at its landing (W3457)",
       "tier": 2
     }
   ],

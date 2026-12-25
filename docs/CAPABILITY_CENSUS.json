@@ -71344,6 +71344,7 @@
      "module:agentic_core/config.py",
      "route_group:agentic_core/api/agreements.py",
      "route_group:agentic_core/api/people.py",
+     "route_group:agentic_core/api/v200/contribute.py",
      "route_group:agentic_core/auth/core.py",
      "store:entity_assets.json"
     ],
@@ -79453,6 +79454,7 @@
     "imports": [
      "agentic_core/api/agreements.py",
      "agentic_core/api/people.py",
+     "agentic_core/api/v200/contribute.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/loop_principals.py",
      "agentic_core/config.py"

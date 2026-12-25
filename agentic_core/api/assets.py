@@ -528,6 +528,17 @@ def _plain(value, field: str) -> str:
         raise HTTPException(status_code=422, detail=(
             f"Field '{field}' says what the thing is; no contact detail, web address or long number is kept. Nothing "
             f"was written."))
+    #  G132's landing (W3457; review 1's residual): the platform's one privacy screen (contribute.personal_shapes, as
+    #  the feedback export and the testers' rows use it) reads the text too - an email, a phone number's, a UK
+    #  postcode's, a National Insurance number's or a card's shape, a credential, and the Owner's private markers (the
+    #  names on the Owner's list, read when that list is present). The shape is named, never the text. A person's name
+    #  that is on no list has no screen here (FU-3160, open).
+    from agentic_core.api.v200.contribute import personal_shapes
+    shapes = personal_shapes(s)
+    if shapes:
+        raise HTTPException(status_code=422, detail=(
+            f"Field '{field}' says what the thing is, and holds no person's data: it carries {shapes[0]}. Nothing "
+            f"was written."))
     return " ".join(s.split())
 
 
