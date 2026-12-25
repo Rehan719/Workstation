@@ -429,11 +429,11 @@ def _erase_bd(c: Dict[str, Any], keys: set) -> bool:
     pr = c.get("principals") if isinstance(c.get("principals"), dict) else {}
     founder = c.get("opened_by") in keys
     changed = False
-    for role, pid in list(pr.items()):
+    for seat, pid in list(pr.items()):     # a commission's principal slot (proposer, ...), never an account's role
         if pid in keys:
-            if role == "proposer" and c.get("scope") == "platform":
+            if seat == "proposer" and c.get("scope") == "platform":
                 c["need"] = dict(c.get("need") or {}, what="[erased]", evidence="[erased]")
-            pr[role] = ERASED
+            pr[seat] = ERASED
             changed = True
     for h in bd.get("history") or []:
         if isinstance(h, dict) and (founder or h.get("principal_id") in keys):

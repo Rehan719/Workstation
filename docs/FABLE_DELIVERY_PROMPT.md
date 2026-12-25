@@ -16747,8 +16747,8 @@ PHASE P18 — THE LIVING ORGANISATION WORKS, AND IVVA RUNS IN-HOUSE (Tier 18; de
       line of G106).
       ROUNDS: G115a (two reviews), G115b (one review).
       COMPLETION RECORD (merged rounds G115a, W3460, and G115b and its two reviews, W3464, landed 2026-12-25): each
-      clause of the ACCEPT is held by a guard with a blind seen red (S/plan/G115a.blinds.md, 11 blinds;
-      S/plan/G115b.blinds.md, 20 blinds): (1) test_g115a_fu3155_archetypes_differ_and_name_only_their_modules (B1,
+      clause of the ACCEPT is held by a guard with a blind seen red (G115a's 11 blinds and
+      G115b's 20, in their rounds' blinds notes): (1) test_g115a_fu3155_archetypes_differ_and_name_only_their_modules (B1,
       B11) and test_g115b_fu3177_three_kits_each_with_only_its_modules_and_measured_whole (G115b 1, 2); (2) the
       rendered test apps/workstation-superapp/src/kits/EntityKits.test.ts, each kit's workflow surviving a reload
       (G115b 19), its script held to the generator's by test_g115b_fu3179_the_rendered_test_reads_each_kits_page_as_
