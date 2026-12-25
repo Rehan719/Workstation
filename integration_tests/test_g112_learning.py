@@ -104,6 +104,9 @@ def test_g112_fu5900_each_outcome_is_kept_against_its_seat_and_never_claimed_ver
         #  IVVA's evidence absent (G119a): every outcome reads "not independently verified", saying why
         assert all(o["independent"] == {"verified": False, "said": learning.NOT_VERIFIED,
                                         "basis": learning.IVVA_ABSENT} for o in rows)
+        #  review 2: the reason names the reader and its row, and stays true once G119a (which builds no such reader) lands
+        assert learning.IVVA_MODULE.replace(".", "/") + ".py" in learning.IVVA_ABSENT and "FU-3175" in learning.IVVA_ABSENT
+        assert "has not landed" not in learning.IVVA_ABSENT
         assert [o["kind"] for o in shown["outcomes"]] == ["delivered", "accepted"]
         assert shown["outcomes"][-1]["independent"]["said"] == "not independently verified"
         #  a person's acceptance is never independent verification, nor is IVVA evidence below E2 or without a digest

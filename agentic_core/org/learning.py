@@ -45,8 +45,11 @@ MIN_DECIDED = 3                     # outcomes a seat needs in the window before
 NOT_VERIFIED = "not independently verified"
 IVVA_CLASSES = ("E2", "E3", "E4", "E5", "E6", "E7")
 IVVA_MODULE = "agentic_core.ivva.evidence"
-IVVA_ABSENT = ("IVVA's evidence reader is not present here (P18.12; G119a has not landed), so no outcome is "
-               "independently verified")
+#  G112 review 2 - G119a (P18.12 part 1) builds IVVA's agency, runs, checks, findings and sealed-return ingest (by
+#  digest), but no reader of evidence by commission: the reader named here is still to be built (FU-3175 (b)), so the
+#  reason says that, true before and after G119a lands, never "G119a has not landed".
+IVVA_ABSENT = ("IVVA's evidence reader by commission (agentic_core/ivva/evidence.py records_for) is not present here "
+               "(P18.12; G119a builds the agency, not this reader: FU-3175), so no outcome is independently verified")
 IVVA_NONE = "IVVA recorded no evidence at E2 or above for this commission"
 CLASS_OF = {
     "delivered": (None, "a draft: nobody has checked it yet"),
