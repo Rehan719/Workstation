@@ -270,6 +270,8 @@ def open_work(vsb: Dict[str, Any], assignment_id: str, me: str, here, user: Any,
     if isinstance(a.get("run"), dict) and a["run"].get("job_id"):
         raise Refused(409, "This assignment's work was opened already (one run per assignment). Nothing was queued.")
     seat_id = str(a.get("responsible_seat") or "")
+    if A.seat_kind(vid, here, seat_id) != "ai":         # G110a review 1 - the seat's fill now, not at the assignment
+        raise Refused(409, AI_SEAT_ONLY)
     why = refusal(vsb, seat_id, act, list(uses or []), budget_tokens)
     if why:
         raise Refused(409, f"Refused: {why}. Nothing was queued.")
@@ -317,6 +319,28 @@ def _commissions_path():
     return cm._store()
 
 
+def opener_refusal(vid: str, seat_id: str, opener: str) -> Optional[str]:
+    """G110a review 1 - why the work, opened earlier, may not run now: its seat is no longer an AI seat of this entity,
+    or the person who opened it is no longer its owner or had their access revoked; else None."""
+    from agentic_core.auth import core as _core
+    from agentic_core.org import assignments as A
+    from agentic_core.org import comms as _comms
+    try:
+        here = _comms.Here(vid)
+    except Exception:                                   # noqa: BLE001 - members not read whole: nothing runs
+        return "the entity's members could not be read whole, so the opener's authority is not checked"
+    if A.seat_kind(vid, here, seat_id) != "ai":
+        return "the seat is not an AI seat of this entity now (its fill changed after the work was opened)"
+    if not opener or opener != here.owner_id:
+        return "the person who opened the work is not the entity's owner now"
+    if _core.auth_enabled():
+        from agentic_core.auth import owner_ids
+        acct = owner_ids.account_by_id(opener)
+        if acct is None or _core.access_revoked(acct):
+            return "the access of the person who opened the work was revoked"
+    return None
+
+
 # ── at the claim and before running (FU-3150) ───────────────────────────────────────────────────────────────────────
 def is_seat_job(job: Any) -> bool:
     return isinstance(job, dict) and job.get("kind") == JOB_KIND and isinstance(job.get("payload"), dict) and \
@@ -344,6 +368,9 @@ def job_refusal(job: Dict[str, Any]) -> Optional[str]:
         return f"refused: the assignment is {a.get('state')}, so its work does not run"
     why = refusal(vsb, seat_id, str(p.get("act") or ""), [u.get("id") for u in (a["run"].get("uses") or [])],
                   p.get("budget_tokens"), job_id=job.get("id"))
+    #  G110a review 1 - read again now: the seat still an AI seat (a fill changed to a person, or vacated, after the
+    #  work was opened runs nothing), and the person who opened it still the entity's owner, with access not revoked
+    why = why or opener_refusal(vid, seat_id, str((a.get("run") or {}).get("opened_by") or ""))
     return f"refused: {why}" if why else None
 
 

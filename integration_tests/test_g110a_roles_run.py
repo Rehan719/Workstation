@@ -262,3 +262,46 @@ def test_g110a_fu5304_the_seat_that_works_never_reviews_and_nothing_goes_outward
             assert word not in src, word                    # nothing outward; the job path never activates a role
     finally:
         _done(W)
+
+
+
+# ══ G110a review 1: read again at the claim - the seat's fill now, and the opener still the owner with access ══════
+def test_g110ar1_a_seat_refilled_with_a_person_after_the_open_runs_nothing(client, monkeypatch, tmp_path):
+    from agentic_core.org import assignments as A
+    W, jobs = _w(client, monkeypatch, tmp_path, "g110ar1a")
+    H, ea, N = W["H"], W["ea"], W["N"]
+    try:
+        a1, a2 = (_assign(client, W, n=str(i)) for i in range(2))
+        j1 = _got(_open(client, W, a1["assignment_id"], budget=100))["assignment"]["run"]["job_id"]
+        _got(client.put(f"/api/v1/people/{ea}/seats/{SEAT}/fill", headers=H["ann"],
+                        json={"kind": "person", "label": "Made-up Q", "account_id": N["q_id"]}))
+        assert jobs.claim(["entity.commission"], **ON) is None
+        j = jobs.fold(jobs.read_rows())[j1]
+        assert j["state"] == "failed" and "not an AI seat" in j["reason"], j
+        assert all(x["output"] is None for x in A.read_all(ea))
+        #  the open reads the fill now too, not the holder recorded when the assignment was made
+        assert [x for x in A.read_all(ea) if x["assignment_id"] == a2["assignment_id"]][0]["holder"] == "ai"
+        r = _open(client, W, a2["assignment_id"], budget=100)
+        assert r.status_code == 409 and "AI seat" in r.text, r.text[:300]
+        assert len(jobs.fold(jobs.read_rows())) == 1
+    finally:
+        _done(W)
+
+
+def test_g110ar1_an_opener_whose_access_is_revoked_after_the_open_runs_nothing(client, monkeypatch, tmp_path):
+    from agentic_core.auth import core
+    from agentic_core.org import assignments as A
+    W, jobs = _w(client, monkeypatch, tmp_path, "g110ar1b")
+    ea, N = W["ea"], W["N"]
+    try:
+        a1 = _assign(client, W)
+        j1 = _got(_open(client, W, a1["assignment_id"], budget=100))["assignment"]["run"]["job_id"]
+        users = core._load_users()
+        core.revoke_access(users[N["ann"]], "made-up")
+        core._save_users(users)
+        assert jobs.claim(["entity.commission"], **ON) is None
+        j = jobs.fold(jobs.read_rows())[j1]
+        assert j["state"] == "failed" and "revoked" in j["reason"], j
+        assert A.read_all(ea)[0]["output"] is None
+    finally:
+        _done(W)
