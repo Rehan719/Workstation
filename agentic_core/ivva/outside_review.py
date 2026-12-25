@@ -303,6 +303,20 @@ def questions(t: Dict[str, Any]) -> Tuple[List[dict], List[dict]]:
 
 
 # ── the packs: P13.18's dossier generator, once ────────────────────────────────────────────────────────────────
+def ip_gaps(ip: dict) -> List[str]:
+    """G124 review (FU-3161) - what the included IP and licence pack is known not to say, stated in the solicitor's pack
+    while it is so: G128's generator reads one LICENSE boundary, while the history the product ships from has two
+    commits that changed LICENSE (6c3080b0 and 30b00b38, both of 28 Nov 2026)."""
+    lb = (ip or {}).get("licence_boundary") or {}
+    if isinstance(lb.get("commit"), str):
+        return [f"FU-3161 (open): the IP and licence pack included here reads one LICENSE boundary "
+                f"({lb['commit'][:8]}, {lb.get('date')}) from the history it was generated on. On the main branch "
+                "two commits changed LICENSE (6c3080b0 and 30b00b38, both 2026-11-28), and the generator does not "
+                "yet report both: the licence questions are asked with that gap known, and the pack is to be "
+                "generated again when FU-3161 is done."]
+    return []
+
+
 def packs(qs: List[dict], t: Dict[str, Any]) -> List[dict]:
     by: Dict[str, List[dict]] = {}
     for q in qs:
@@ -344,6 +358,7 @@ def packs(qs: List[dict], t: Dict[str, Any]) -> List[dict]:
                                           else len(q["unblocks"]["holds"])} for q in mine]},
             "cites": cites + [i for i in includes if i not in cites], "includes": includes,
             "holds_named": hold_ids, "deficiencies": deficiencies,
+            "known_gaps": ip_gaps(t["ip"]) if role == "a solicitor" else [],
             "requested_work": "a written answer to each question, on what is established here; nothing more",
             "retest": ("after the answer, IVVA prepares again at the exact commit, and the Owner records each "
                        "question's outcome; the row or the hold moves only by the Owner's existing paths"),
@@ -472,6 +487,8 @@ def pack_md(p: dict, by_id: Dict[str, dict]) -> str:
             out.append(f"| {e['class']} | {e['pointer']} | {str(e['says'] or '').replace('|', '/')} |")
         out.append("")
     out += ["## Deficiencies", ""] + [f"- {d['question']}: {d['missing']}" for d in p["deficiencies"]] + [""]
+    if p.get("known_gaps"):
+        out += ["## Known gaps in what is included", ""] + [f"- {g}" for g in p["known_gaps"]] + [""]
     out += ["## What it cites (each bound by its sha256 at an exact commit by `python scripts/dossier.py pack "
             f"{p['id']} --commit SHA`)", ""] + [f"- {c}" for c in p["cites"]] + [""]
     return "\n".join(out)
@@ -581,9 +598,46 @@ def product_complete(prompt_text: Optional[str] = None) -> Tuple[bool, List[str]
     return (not still), still
 
 
-def summary_problems(text: str) -> List[str]:
+#  G124 review: the professional's own voice (a firm writes "we", "our view"); the Owner's summary speaks of them
+VOICE = re.compile(r"(?i)\b(?:we|us|our|ours)\b")
+_CAPS = re.compile(r"(?:^|(?<=[^A-Za-z0-9'\-]))([A-Z][A-Za-z'\-]*)")
+OPENERS = ("Yes", "No", "It", "They", "The", "A", "An", "Not", "None", "Nothing", "Both", "Each", "Every")
+_STARTS = re.compile(r"(?:^|[.!?:;]\s+|\n\s*)$")
+
+
+def unknown_proper_words(text: str, doc: dict) -> List[str]:
+    """G124 review - the capitalised words of a summary that the prepared questions and packs never use: a person's or
+    a firm's name, typed bare ("Jane Smith", "Smith & Partners"). The Owner's summary uses the register's own proper
+    words (the Act, the regulator, DPIA); a sentence's first word passes when the render uses it in lower case."""
+    words = [json.dumps(doc, ensure_ascii=False)]
+    for rel in INPUTS.values():                     # the registers' own words: the Act, the regulator, the source
+        try:
+            words.append((ROOT / rel).read_text(encoding="utf-8"))
+        except OSError as e:
+            raise NotRead(f"{rel} could not be read whole ({e.__class__.__name__}): {NOTHING}")
+    vocab = set(re.findall(r"[A-Za-z][A-Za-z'\-]*", "\n".join(words))) | set(OPENERS)
+    lower = {w.lower() for w in vocab}
+    out = []
+    for m in _CAPS.finditer(text):
+        w = re.sub(r"'s$", "", m.group(1))
+        if w in vocab or (_STARTS.search(text[:m.start()]) and w.lower() in lower):
+            continue
+        out.append(w)
+    return out
+
+
+def summary_problems(text: str, doc: Optional[dict] = None) -> List[str]:
     """The Owner's summary of an answer: the Owner's own words, short; never the professional's text or name."""
     out = []
+    if VOICE.search(text):
+        out.append("the summary speaks as the professional (we, us, our): the Owner's own words about the answer, "
+                   "never the professional's text")
+    if doc is not None:
+        odd = unknown_proper_words(text, doc)
+        if odd:
+            out.append(f"the summary names {', '.join(sorted(set(odd))[:3])}, a capitalised word the prepared "
+                       "questions and the registers never use: a person's or a firm's name is never kept (write the professional's "
+                       "kind, in lower case)")
     if not text.strip():
         out.append("the summary is empty")
     if len(text) > SUMMARY_MOST:
@@ -648,7 +702,7 @@ def state_fields(given: Dict[str, Any], doc: Optional[dict] = None, records: Opt
         outcomes = ROW_OUTCOMES if q["kind"] == "regulatory row" else HOLD_OUTCOMES
         if body["outcome"] not in outcomes:
             raise ValueError(f"the outcome is one of {', '.join(outcomes)}")
-        bad = summary_problems(str(body["summary"]))
+        bad = summary_problems(str(body["summary"]), doc)
         if bad:
             raise ValueError("the summary is refused: " + "; ".join(bad))
         if any(r.get("state") == "recorded" and r.get("request") == q["id"] for r in recs):

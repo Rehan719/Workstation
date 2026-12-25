@@ -920,6 +920,10 @@ Established in-house (classes are labels, never scores; below E4 is not independ
 - Q-IP-S8: a professional's answer
 - Q-IP-S9: a professional's answer
 
+## Known gaps in what is included
+
+- FU-3161 (open): the IP and licence pack included here reads one LICENSE boundary (30b00b38, 2026-11-28) from the history it was generated on. On the main branch two commits changed LICENSE (6c3080b0 and 30b00b38, both 2026-11-28), and the generator does not yet report both: the licence questions are asked with that gap known, and the pack is to be generated again when FU-3161 is done.
+
 ## What it cites (each bound by its sha256 at an exact commit by `python scripts/dossier.py pack pack-solicitor --commit SHA`)
 
 - agentic_core/api/comms.py

@@ -284,3 +284,38 @@ def test_g124_fu3244_the_preparer_seat_plays_one_registered_check():
     c = C.CHECKS["outside_review"]
     assert c["seat"] == "ivva_outside_review_preparer" and c["class"] == "E1"
     assert c["script"] == ("scripts/dossier.py", ("check",))
+
+
+def test_g124_review_a_bare_name_or_the_professionals_voice_is_never_kept_in_a_summary(O, store, monkeypatch):
+    """G124 review: a summary naming the professional bare ("Jane Smith", "Smith & Partners", "J Smith") or copying
+    their text in their own voice ("it is our view") was stored; the register's proper words still pass."""
+    from agentic_core import owner_records as W
+    monkeypatch.setattr(O, "product_complete", lambda *a: (True, []))
+    sol = O.rendered()["packs"][0]
+    W.record("outside-review", "release", ATTEST, fields={"state": "sent", "pack": sol["id"],
+                                                           "pack_digest": sol["digest"]})
+    W.record("outside-review", "release", ATTEST, fields={"state": "answered", "pack": sol["id"],
+                                                           "document_digest": "2" * 64})
+    q = "Q-uk-dp-dpia"
+    for words in ("Jane Smith found the draft DPIA sound", "the solicitor, Jane Smith of Smith & Partners, agreed",
+                  "advised by J Smith", "From: Jane Smith", "Jane advised it applies",
+                  "It is our view that the obligation applies and registration is needed",
+                  "we advise that no further assessment is asked"):
+        with pytest.raises(W.Refused):
+            W.record("outside-review", "release", ATTEST, fields={"state": "recorded", "request": q,
+                                                                   "outcome": "resolved-by-professional",
+                                                                   "summary": words})
+    assert not store.exists() or "Smith" not in store.read_text(encoding="utf-8")
+    W.record("outside-review", "release", ATTEST, fields={
+        "state": "recorded", "request": q, "outcome": "resolved-by-professional",
+        "summary": "Yes. The DPIA draft is sound and the ICO's guidance read in-house is enough before launch"})
+
+
+def test_g124_review_the_solicitors_pack_states_fu3161s_two_licence_commits(O, doc):
+    """G124 review: the solicitor's pack includes G128's IP pack, which reads one LICENSE boundary; the gap FU-3161
+    names (two commits changed LICENSE on main) is stated in the pack while it is so, and in no other pack."""
+    sol = next(p for p in doc["packs"] if p["id"] == "pack-solicitor")
+    assert any("FU-3161" in g and "6c3080b0" in g and "30b00b38" in g for g in sol["known_gaps"])
+    assert all(not p["known_gaps"] for p in doc["packs"] if p["id"] != "pack-solicitor")
+    md = (ROOT / O.PACKS_DIR / "pack-solicitor.md").read_text(encoding="utf-8")
+    assert "## Known gaps in what is included" in md and "FU-3161 (open)" in md
