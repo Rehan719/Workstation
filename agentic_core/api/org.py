@@ -582,6 +582,40 @@ def assignment_failed(vsb_id: str, assignment_id: str, body: FailIn, user: dict 
     return _a_shown(_g17(assignments.fail, vid, str(assignment_id), me, here, body.error), vid, me, here)
 
 
+#  ══ G110a (P18.4; FU-3149..FU-3153) - AN AI SEAT'S ASSIGNMENT RUNS: THE OWNER OPENS THE WORK ═══════════════════════
+#  agentic_core/org/role_run.py: the entity's owner (a person; a machine or a service identity 403) opens an AI seat's
+#  open assignment. The seat's bounds are read now - its state (latent, or pooled beyond its bounds, runs nothing), its
+#  permission (the act within its authority; each capability it needs one it plays, executable and permitted by its
+#  Instrument Cell contract) and its budget (tokens, per run and per day; never money). Admitted: its commission is
+#  authorised as the entity's Board and moved to in_progress naming ONE job of the existing kind entity.commission,
+#  carrying the entity's service identity (G111). The job runs only while the Owner's switch is on (off by default).
+class OpenWorkIn(_BM2207):
+    model_config = _CD2207(extra="forbid")
+    act: str = _F2207(..., min_length=1, max_length=20)
+    uses: _List2207[str] = _F2207(..., min_length=1, max_length=4)
+    budget_tokens: int = _F2207(..., ge=1, le=1_000_000)
+
+
+@router.post("/{vsb_id}/assignments/{assignment_id}/run")
+def assignment_open_work(vsb_id: str, assignment_id: str, body: OpenWorkIn,
+                         user: dict | None = Depends(get_current_user)):
+    """G110a (FU-3150) - the entity's owner opens an AI seat's assignment's work: admitted within the seat's permission
+    and budget, one entity.commission job is queued, running as the entity's service identity. Decides nothing."""
+    from agentic_core.org import assignments, role_run
+    vid, u, me, here = _meeting_gate(vsb_id, user)
+    _g17(assignments.find, vid, str(assignment_id)[:20], me, here)
+    try:
+        got = role_run.open_work(here.vsb or {}, str(assignment_id)[:20], me, here, u, body.act,
+                                 [str(x)[:120] for x in body.uses], body.budget_tokens)
+    except role_run.Refused as e:
+        raise HTTPException(status_code=e.status, detail=e.detail)
+    except assignments.NotYours:
+        from agentic_core.api import comms as comms_api
+        raise HTTPException(status_code=404, detail=comms_api.NOT_FOUND)
+    a = _g17(assignments.find, vid, str(assignment_id)[:20], me, here)
+    return {"assignment": _a_shown(a, vid, me, here), "status": got["status"], "bounds": got["bounds"]}
+
+
 @router.post("/{vsb_id}/meetings/{meeting_id}/agenda/{item_id}/actions")
 def meeting_action(vsb_id: str, meeting_id: str, item_id: str, body: AssignmentFields,
                    user: dict | None = Depends(get_current_user)):

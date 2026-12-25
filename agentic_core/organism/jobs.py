@@ -610,6 +610,16 @@ def claim(kinds: Iterable[str], now: Optional[datetime.datetime] = None, *, phas
                     _append(row)
                     rows.append(row)
                     continue
+                #  G110a (P18.4; FU-3150) - a seat's run is admitted again at its claim: the role's state now (latent,
+                #  or pooled beyond its bounds, runs nothing), its permission and its budget (agentic_core/org/
+                #  role_run.py). Refused: ended with the reason, never run.
+                from agentic_core.org import role_run as _rr110
+                refused = _rr110.job_refusal(j)
+                if refused:
+                    row = {"row": "cancel", "job": j["id"], "at": iso(at), "reason": refused}
+                    _append(row)
+                    rows.append(row)
+                    continue
             why = None
             if k["loop"]:
                 if stopped is None:
@@ -1078,6 +1088,10 @@ async def _entity_commission(job: Dict[str, Any], check: Checkpoint) -> str:
     #  FU-2623 (merged round G59) - an entity's commission composed on the native floor over its own records only
     from agentic_core.api import commissions as _c2623
     check()
+    from agentic_core.org import role_run as _rr110
+    if _rr110.is_seat_job(job):
+        #  G110a (FU-3151) - a seat's run: the same composition, its draft recorded on the assignment with provenance
+        return await asyncio.to_thread(_rr110.run_job, job)
     return await asyncio.to_thread(_c2623.run_entity_job, job)
 
 
@@ -1160,6 +1174,10 @@ async def run(job: Dict[str, Any], holder: Optional[Dict[str, Any]] = None) -> D
     if job.get("kind") in IDENTITY_KINDS:
         from agentic_core.auth import entity_service as _es111
         refused, as_identity = _es111.job_refusal(job)          # G111 - read again, now, before anything runs
+        if refused:
+            return fail(job, refused, who)
+        from agentic_core.org import role_run as _rr110
+        refused = _rr110.job_refusal(job)                       # G110a - the seat's bounds, read again now
         if refused:
             return fail(job, refused, who)
     try:

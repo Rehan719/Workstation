@@ -53149,6 +53149,100 @@
       "close_note": "G109 (W3458, landed 2026-12-25): built, both reviews in; its ACCEPT held by test_g109_fu3147_a_role_is_activated_only_by_the_owners_act_with_its_record (blind B14) and the census and retention checks Learned: nothing new was learned",
       "closed_on": "2026-12-25",
       "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3149",
+      "title": "A seat's bounds: its state, its permission from the catalogue's authority and the Instrument Cell's contracts, its budget",
+      "why": "G110a (P18.4; the re-plan's Instrument Cell residual): agentic_core/org/role_run.py bounds() and refusal() read the role's state now (the entity's design, G109; else the catalogue default), its authority (may/never, G107's catalogue), each capability it plays read through instrument_cell.contract (side effect at most S3, trust platform or reference) or a read route in the census, and a token budget per run and per seat per UTC day (declared policy; never money, the spend ledger untouched). ACCEPT: an act outside may, a capability the seat does not play or one beyond its contract, and a run past the per-run or the day's budget are each refused with nothing queued; red when the budget check is removed.",
+      "source": "G110a (P18.4 part 1, Every active role runs)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/org/role_run.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.4",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.4 is G110a's and G110b's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-3150",
+      "title": "The owner opens an AI seat's assignment: one job of the existing kind entity.commission, admitted at the act, the claim and the run",
+      "why": "G110a (P18.4 clause 3; wave4 FU-4161): POST /api/v1/org/{vsb_id}/assignments/{assignment_id}/run, the entity's owner only (a machine or a service identity 403, anyone else 404): the assignment's commission is authorised as the entity's Board and moved to in_progress naming one entity.commission job (no new kind, no second queue, its switch the Owner's and off) carrying the entity's service identity (G111), the seat, the act, the capabilities and the budget. jobs.claim and jobs.run read role_run.job_refusal beside G111's identity check. ACCEPT: the switch off runs nothing; a role made latent after the act, a budget lowered after it, and another entity's identity are each refused at the claim or the run and never run; red when the latent or the identity check is removed.",
+      "source": "G110a (P18.4 part 1, Every active role runs)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/org/role_run.py",
+        "agentic_core/organism/jobs.py",
+        "agentic_core/api/org.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.4",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.4 is G110a's and G110b's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-3151",
+      "title": "The seat's run: on the native floor as the entity's identity, its draft on the assignment with provenance and the Instrument Cell's check; honest status",
+      "why": "G110a (P18.4; wave4 FU-4162 in part, FU-4164): role_run.run_job runs commissions.run_entity_job (native floor, the entity's own records, as its service identity), then records the draft on the assignment with its provenance (job, commission, seat, identity account id, served_by, is_external, evidence level, bounds digest) and instrument_cell.assess's check against the criterion (free text is not assessed, never met; the check moves nothing). The assignment's run status says what executed apart from what was only recorded (the admitted capabilities, which a draft run does not call). ACCEPT: the outside switch on in-process still gives served_by native and is_external false; the state is delivered, never accepted; the status reads queued, never executed, or executed from the job store.",
+      "source": "G110a (P18.4 part 1, Every active role runs)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/org/role_run.py",
+        "agentic_core/org/assignments.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.4",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.4 is G110a's and G110b's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-3152",
+      "title": "An active role with nothing executable is refused: at its run, and at the owner's activation",
+      "why": "G110a (P18.4 clause 2; wave4 FU-4166): role_run.refusal refuses a role whose plays hold nothing executable in the census; design.act refuses a move to active for such a role (it stays latent or pooled). A pooled role runs only within its pool's bounds (a pool holds it, no two roles kept apart, one run of the pool at a time); a latent one never. ACCEPT: red when the design.act check is removed (ivva_chief_verification_officer, which plays nothing).",
+      "source": "G110a (P18.4 part 1, Every active role runs)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/org/role_run.py",
+        "agentic_core/org/design.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.4",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.4 is G110a's and G110b's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-3153",
+      "title": "Only the named person accepts a seat's draft: never the seat that did the work, its identity, a machine or an AI",
+      "why": "G110a (P18.4; the outside mandate's human acceptance and segregation of duties): assignments.check refuses a machine, a loop principal, a service identity and any check made while a job runs as one (design.is_machine, entity_service.refusal), and the seat that did the work or the identity it ran as; an assignment's review seat is never its responsible seat (422). ACCEPT: the identity that ran it and the owner who is not the named reviewer are refused; the named person accepts; red when the machine check is removed.",
+      "source": "G110a (P18.4 part 1, Every active role runs)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/org/assignments.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.4",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.4 is G110a's and G110b's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2
     }
   ],
   "routes": [

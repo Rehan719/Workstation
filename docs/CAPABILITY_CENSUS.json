@@ -18495,6 +18495,26 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/org/{vsb_id}/assignments/{assignment_id}/run",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#POST /api/v1/org/{vsb_id}/assignments/{assignment_id}/run",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/assignments/{assignment_id}/run",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/org/{vsb_id}/between/{other}",
    "kind": "route",
    "owner": "agentic_core.api.comms",
@@ -73383,7 +73403,7 @@
    "id": "route_group:agentic_core/api/org.py",
    "kind": "route_group",
    "owner": "agentic_core.api.org",
-   "what": "58 route path(s) whose handlers are written in agentic_core/api/org.py",
+   "what": "59 route path(s) whose handlers are written in agentic_core/api/org.py",
    "sources": [
     "agentic_core/api/org.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -73415,6 +73435,7 @@
      "module:agentic_core/org/mentoring.py",
      "module:agentic_core/org/observations.py",
      "module:agentic_core/org/pathways.py",
+     "module:agentic_core/org/role_run.py",
      "module:agentic_core/org/view.py",
      "route_group:agentic_core/api/comms.py",
      "route_group:agentic_core/api/people.py",
@@ -80565,6 +80586,7 @@
      "agentic_core/org/mentoring.py",
      "agentic_core/org/observations.py",
      "agentic_core/org/pathways.py",
+     "agentic_core/org/role_run.py",
      "agentic_core/org/view.py"
     ],
     "stores": []
@@ -86744,11 +86766,14 @@
      "agentic_core/api/change_control.py",
      "agentic_core/api/commissions.py",
      "agentic_core/api/people.py",
+     "agentic_core/auth/entity_service.py",
      "agentic_core/config.py",
      "agentic_core/notifications.py",
      "agentic_core/org/comms.py",
+     "agentic_core/org/design.py",
      "agentic_core/org/envelope.py",
-     "agentic_core/org/meetings.py"
+     "agentic_core/org/meetings.py",
+     "agentic_core/org/role_run.py"
     ],
     "stores": [
      "store:computed:agentic_core/org/assignments.py:_path"
@@ -86799,6 +86824,7 @@
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/org/meetings.py",
+     "agentic_core/org/role_run.py",
      "agentic_core/taxonomy.py"
     ],
     "stores": [
@@ -86963,6 +86989,23 @@
     ]
    },
    {
+    "file": "agentic_core/org/role_run.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/commissions.py",
+     "agentic_core/api/instrument_cell.py",
+     "agentic_core/api/resource_fabric.py",
+     "agentic_core/api/swarm.py",
+     "agentic_core/api/vsb.py",
+     "agentic_core/auth/entity_service.py",
+     "agentic_core/config.py",
+     "agentic_core/org/assignments.py",
+     "agentic_core/org/design.py",
+     "agentic_core/organism/jobs.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/org/view.py",
     "is": null,
     "imports": [
@@ -87098,6 +87141,7 @@
      "agentic_core/ops/run.py",
      "agentic_core/ops/snapshots.py",
      "agentic_core/org/observations.py",
+     "agentic_core/org/role_run.py",
      "agentic_core/organism/heartbeat.py",
      "agentic_core/organism/loop_stop.py",
      "agentic_core/sandbox/replay.py",

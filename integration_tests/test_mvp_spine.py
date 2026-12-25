@@ -105089,8 +105089,12 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
     #  CHANGED ON PURPOSE (2026-12-25, round G109, P18.3): the owner's act on one role of an entity's organisation
     #  design, behind the entity's owner check (test_g109_fu3147_ drives another person's 404 and a machine's 403)
     HELD_G109 = {("POST", "/api/v1/org/{vsb_id}/design/roles/{seat_id}"): ("test_g109_fu3147",)}
+    #  CHANGED ON PURPOSE (2026-12-25, round G110a, P18.4): the owner opens an AI seat's assignment's work, behind the
+    #  channels' gate and the assignment's readers (test_g110a_fu5301_ drives another entity's owner's 404)
+    HELD_G110A = {("POST", AS + "/run"): ("test_g110a_fu5301",)}
     HELD_ALL = (set(HELD) | set(HELD_M11) | set(HELD_R03) | set(HELD_R04) | set(HELD_G17) | set(HELD_G18)
-                | set(HELD_G28) | set(HELD_G30) | set(HELD_G56) | set(HELD_G82) | set(HELD_G132) | set(HELD_G109))
+                | set(HELD_G28) | set(HELD_G30) | set(HELD_G56) | set(HELD_G82) | set(HELD_G132) | set(HELD_G109)
+                | set(HELD_G110A))
     assert mixed == HELD_ALL, (
         "an entity route with a second path parameter is not named with the test that holds it, or a named one is "
         "gone", sorted(mixed ^ HELD_ALL))
@@ -105103,11 +105107,13 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
                                                            here.with_name("test_g71_org_voice.py"),
                                                            here.with_name("test_g82_organisation3.py"),
                                                            here.with_name("test_g132_people_assets.py"),
-                                                           here.with_name("test_g109_designer.py")))
+                                                           here.with_name("test_g109_designer.py"),
+                                                           here.with_name("test_g110a_roles_run.py")))
     assert all(f"\ndef {t}_" in suite for ts in (*HELD.values(), *HELD_M11.values(), *HELD_R03.values(),
                                                   *HELD_R04.values(), *HELD_G17.values(), *HELD_G18.values(),
                                                   *HELD_G28.values(), *HELD_G30.values(), *HELD_G56.values(),
-                                                  *HELD_G82.values(), *HELD_G132.values(), *HELD_G109.values())
+                                                  *HELD_G82.values(), *HELD_G132.values(), *HELD_G109.values(),
+                                                  *HELD_G110A.values())
                for t in ts), (
         "a test named for a route is not in the suite")
     SLASH = ("GET", V + "/mobile/page/")                 # the phone app's own address: no second parameter, same handler

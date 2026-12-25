@@ -601,6 +601,14 @@ def act(vsb: Dict[str, Any], seat_id: str, to: str, reason: str, user: Any = Non
     if role["state"] == to:
         raise Refused(409, f"The role is {to} already. Nothing was written.")
     if to == ACTIVE:
+        #  G110a (P18.4; FU-3152) - an active role runs, so a role with nothing executable in the census (it plays no
+        #  capability that runs) is not made active: it stays latent or pooled (agentic_core/org/role_run.py)
+        from agentic_core.api import swarm as _swarm110
+        from agentic_core.org import role_run as _rr110
+        seat110 = next((x for x in _swarm110.catalogue() if x.get("seat_id") == seat_id), None)
+        if seat110 is None or not _rr110.executable(seat110):
+            raise Refused(409, "This role has nothing executable in the capability census (it plays no capability "
+                               "that runs), so it is not made active: it stays latent or pooled. Nothing was written.")
         _activation_record(vid, seat_id, cca_id)
     path = _path()
     with store_lock(path):
