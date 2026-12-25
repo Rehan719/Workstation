@@ -55480,10 +55480,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.8",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3476",
       "note": "",
-      "slot_source": "G114 files it on P18.8, the item whose statement it reads"
+      "slot_source": "G114 files it on P18.8, the item whose statement it reads",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G114 (W3476, landed 2026-12-25): test_g114_fu3249_ (the scenario guard, with review 1's isolation sweeps in every direction and the issued-key refusal of a Change Control decision and a Board ratification, seen red without the fix on the landed base) Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3250",
@@ -55498,10 +55503,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.8",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3476",
       "note": "",
-      "slot_source": "G114 files it on P18.8, the item whose statement it reads"
+      "slot_source": "G114 files it on P18.8, the item whose statement it reads",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G114 (W3476, landed 2026-12-25): test_g114_fu3250_ reads P18.8's SCALE LADDER line and each open P18 item's records-pass statement Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3251",
@@ -55517,10 +55527,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.8",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3476",
       "note": "",
-      "slot_source": "G114 files it on P18.8, the item whose statement it reads"
+      "slot_source": "G114 files it on P18.8, the item whose statement it reads",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G114 (W3476, landed 2026-12-25): P18.8's RECORDS PASS line (no item newly marked); review 2's test_g114r2_ holds a blind cited for each ACCEPT clause of every done P18 item (ten citations added, R1-R4 seen red) Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3252",
@@ -55534,10 +55549,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.8",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3476",
       "note": "",
-      "slot_source": "G114 files it on P18.8, the item whose statement it reads"
+      "slot_source": "G114 files it on P18.8, the item whose statement it reads",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G114 (W3476, landed 2026-12-25): FU-3130, FU-3181, FU-3182 closed as built under W3476 (test_g114_fu3130_, _fu3181_, _fu3182_); review 2 confirmed the closes truthful Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3253",
