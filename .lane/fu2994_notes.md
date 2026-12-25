@@ -55,3 +55,38 @@ is from before G83.
 - At the landing: FU-4700 is numbered in the register, both rendered plans, docs/DEPLOYMENT.md, the commit message and here.
 - The attack census, holds register, protected paths and privacy facts needed no change.
 - No guard was found red on the base among those run. The full spine was not run (the lane runs it).
+
+## Review
+Base: 543434ff (the round's notes on 8a648a85). Fix commit: "fu2994 review: a copy is kept only for what its read began from ...".
+"Fixed" means: confirmed by a guard red on 8a648a85's code, then fixed, the guard green.
+
+| Probe | Finding | Result |
+| --- | --- | --- |
+| 1 | each of the four key files changed after a read, and as a read ends (both routes): the next read is computed afresh | held; the second is now guarded |
+| 1 | a file an open row names left the tree while the read ran: its state was noted AFTER the read, so "in the tree" was kept and served for up to 600 s | CONFIRMED, fixed |
+| 1 | the same file away and back while the read ran: the answer saying it is gone could be kept | CONFIRMED (blind R2), fixed |
+| 1 | a plan file changed between the digest and the start of the read: the new bytes' answer kept under the old digest, and served when the old bytes came back | CONFIRMED, fixed |
+| 1 | whoever asked after a named file left, or after bytes changed and came back, joined the read begun before it | CONFIRMED, fixed: they share one new read |
+| 2 | 16 callers, the one computation raising, none / the first / two of them cancelled: one run, each other caller the failure once, none hangs, the next is answered afresh | held; guarded with 16 |
+| 2 | the computation raising StopIteration: asyncio refuses to hand it on, and every waiter hung | CONFIRMED, fixed (a RuntimeError saying the read was stopped). Reach is small: the two reads catch Exception almost everywhere |
+| 3 | a planted body of 33,554,810 bytes (over 32 MiB) on both routes: served, not kept; one of 32,506,235 is kept; a name that is not one of the two is never kept | held |
+| 4 | both routes, first and kept read, the base's module and this one over the same tree: same bytes and headers (computed_at and digest masked: the time, and a digest that now covers a fourth file); the OpenAPI text the same | held, with that exception |
+| 5 | a server on loopback, 16 first reads at once, whole CPU: /health slowest 0.272 s of 90 during the register's read (8.35 s), 0.238 s of 16 during the plan's (1.65 s) | held |
+| 6 | both halves of docs/release_caps_2026-12-24.json and docs/DEPLOYMENT.md say a round's machine, not the release machine, no kernel's cap; the 22 December file has no difference from 21f50540 | held |
+| 7 | FU-4700: schedule runs 15 times in one read (counted); _resolve is 12.6 of 23.0 profiled seconds; 6,035 tracked files now, 6,029 said; about 8 s at a whole CPU | held |
+
+Said, not changed:
+- `read.basis` still says "a changed byte in any of the three is read afresh": there are four (docs/PRIORITY.json). It understates.
+  Changing it would change the response's bytes, which probe 4 holds to the base's. For the coordinator.
+- The build's notes say `git ls-files` is the ONE input seen only after 600 s. Two more are: a route's file prefix becoming a
+  directory, and a top-level folder an image does not hold appearing. All matter in a checkout only.
+- Editing a named file while a read runs means that read's answer is served and not kept (its stat is compared): one more read.
+- The measurement was not made again on the fixed code: the fix adds one parse of the register and two rounds of stat to a
+  computation. Kept reads on loopback at a whole CPU: 0.019 s and 0.013 s, one each.
+
+Tests on the fixed code, each command -n 1: the round's file 32 passed; plan and follow-up spine tests by -k 106 passed (53 and
+53); register guards of the spine by -k (w1746, w1716, w2000, w2005, w2102, w1950, w1251, w2702_built) 8 passed; g83 and g63b 11
+passed; g04, g29 and g43 32 passed; g86, g21, g17, g13 and g52 by -k (plan, register, census ...) 9 passed. The spine's 106 and
+g83/g63b ran before the last amend, which changed the round's test file only. followups check, capability census --check-supply,
+assurance graph --check and the privacy check: ok (the last had no private marker list to read). The full spine was not run.
+Departure: independent test commands ran side by side (up to four), not one at a time, to shorten the run.
