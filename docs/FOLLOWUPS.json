@@ -54811,10 +54811,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.15",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3472",
       "note": "",
-      "slot_source": "P18.15 is G122's item (chartered by G106; G125 merged in by the wave 4 replan); placeholder id, renumbered at the landing"
+      "slot_source": "P18.15 is G122's item (chartered by G106; G125 merged in by the wave 4 replan); placeholder id, renumbered at the landing",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G122 (W3472, landed 2026-12-25): each hold's readiness (agentic_core/ivva/readiness.py, the Release Readiness seat) from the one register, the two lists, the release matrix and the evidence index: items, evidence by class, gaps and who acts (roles only), the gate's refusals, ready_for_owner never while an item is open; review 1: the draft never names a hold with no census facts; review 2: a pack quotes its hold's condition whole; guards test_g122_fu3219_, test_g122_review1_, test_g122_review2_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3220",
@@ -54829,10 +54834,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.15",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3472",
       "note": "",
-      "slot_source": "P18.15 is G122's item (chartered by G106; G125 merged in by the wave 4 replan); placeholder id, renumbered at the landing"
+      "slot_source": "P18.15 is G122's item (chartered by G106; G125 merged in by the wave 4 replan); placeholder id, renumbered at the landing",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G122 (W3472, landed 2026-12-25): the per-hold packs rendered by scripts/hold_readiness.py with no conclusion; an assertion of approval, compliance, sign-off or release refused before anything is written; guards test_g122_fu3220_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3221",
@@ -54847,10 +54857,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.15",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3472",
       "note": "",
-      "slot_source": "P18.15 is G122's item (chartered by G106; G125 merged in by the wave 4 replan); placeholder id, renumbered at the landing"
+      "slot_source": "P18.15 is G122's item (chartered by G106; G125 merged in by the wave 4 replan); placeholder id, renumbered at the landing",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G122 (W3472, landed 2026-12-25): the 24 scholar items as packs SR01-SR24, each bound to its exact text's sha256, awaiting a roster scholar; guards test_g122_fu3221_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3222",
@@ -54865,10 +54880,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.15",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3472",
       "note": "",
-      "slot_source": "P18.15 is G122's item (chartered by G106; G125 merged in by the wave 4 replan); placeholder id, renumbered at the landing"
+      "slot_source": "P18.15 is G122's item (chartered by G106; G125 merged in by the wave 4 replan); placeholder id, renumbered at the landing",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G122 (W3472, landed 2026-12-25): GET /api/v1/ivva/readiness, the Board's and the Chief's report: information only, acts and released empty; guards test_g122_fu3222_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3223",
@@ -54883,10 +54903,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.15",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3472",
       "note": "",
-      "slot_source": "P18.15 is G122's item (chartered by G106; G125 merged in by the wave 4 replan); placeholder id, renumbered at the landing"
+      "slot_source": "P18.15 is G122's item (chartered by G106; G125 merged in by the wave 4 replan); placeholder id, renumbered at the landing",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G122 (W3472, landed 2026-12-25): the manifest draft for an exact clean commit (scripts/hold_readiness.py draft --commit): nameable and refused holds with reasons, fields checked by holds.manifest_fields, released empty, signs and imports no writer; review 2: refused for any other commit or a dirty tree; guards test_g122_fu3223_, test_g122_review2_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3224",
@@ -54918,10 +54943,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.15",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3472",
       "note": "",
-      "slot_source": "P18.15 is G122's item (chartered by G106; G125 merged in by the wave 4 replan); placeholder id, renumbered at the landing"
+      "slot_source": "P18.15 is G122's item (chartered by G106; G125 merged in by the wave 4 replan); placeholder id, renumbered at the landing",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G122 (W3472, landed 2026-12-25): IVVA's two Release Readiness checks hold_readiness and holds_below_e1 registered; PROTECTED_PATHS lists the script and renders; guards test_g122_fu3225_ (renamed from the preview's id by review 2) Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     }
   ],
   "routes": [
