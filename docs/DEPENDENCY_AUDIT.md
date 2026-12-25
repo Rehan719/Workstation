@@ -42,6 +42,46 @@ shared, ui). The record is `docs/DEPENDENCY_AUDIT.json`; the table below is writ
   lock or the lock no longer agrees on whether it is runtime, when the record holds fewer entries than its first
   audit counted, or when a fixed one's vulnerable range holds a version the lock installs again.
 
+## A local scan, 24 Dec 2026 (G126; not the Owner's record)
+
+<!-- g126:local-scan -->
+Run on 2026-12-24 by merged round G126, on the tree, with no lockfile change. It is evidence for the Owner, not a
+record: the npm record above is unchanged, and the Python side stays the Owner's step (sitting (1),
+`scripts/dependency_audit.py --write-pip --online`), so nothing here is written into `docs/DEPENDENCY_AUDIT.json`.
+
+- **npm.** `npm audit --json --package-lock-only` on the workspace root's lock: 1 vulnerable package (esbuild 0.27.7,
+  low), the same as the record. tinypool, vitest and parse5 stay fixed. The two release items for tinypool and vitest
+  in `docs/BEFORE_PUBLIC_RELEASE.json` are marked "fixed in the tree, awaiting the Owner's sign-off" with this record
+  as evidence; they stay open until the Owner signs them off.
+- **Python.** The record's own source for advisories (OSV) was not reachable from the session, so the scan used
+  pip-audit 2.10.1 against PyPI's advisory data: `pip-audit -r requirements.txt --no-deps --disable-pip -s pypi`
+  (the 106 pins, environment markers dropped). It names 158 distinct advisories in 19 packages. PyPI gives no
+  severity, so none is stated here. Each needs a version change in `poetry.lock` and `requirements.txt`, which waits
+  on the Owner's word on the lock (FU-3102).
+
+| Package | Advisories | Highest fixed version named | In the image |
+|---|---|---|---|
+| anyio 4.13.0 | 2 | 4.14.2 | yes |
+| certifi 2026.2.25 | 1 | 2026.10.18 | yes |
+| cryptography 42.0.8 | 7 | 49.0.0 | yes |
+| ecdsa 0.19.2 | 1 | none named | yes |
+| filelock 3.25.2 | 36 | 4.3.0 | yes |
+| fpdf2 2.8.7 | 2 | 2.8.8 | yes |
+| fsspec 2026.2.0 | 1 | 2026.6.0 | yes |
+| httpcore2 2.3.0 | 1 | 2.10.0 | yes |
+| httpx2 2.3.0 | 3 | 2.12.0 | yes |
+| idna 3.11 | 1 | 3.15 | yes |
+| opentelemetry-api 1.40.0 | 2 | 1.45.2 | yes |
+| pillow 12.1.1 | 61 | 13.0.0 | yes |
+| pyasn1 0.6.3 | 7 | 0.6.5 | yes |
+| pypdf 6.19.0 | 19 | 7.2.0 | yes |
+| python-jose 3.5.0 | 1 | none named | yes |
+| python-multipart 0.0.22 | 5 | 0.0.31 | yes |
+| setuptools 81.0.0 | 2 | 84.1.0 | yes |
+| starlette 0.52.1 | 5 | 1.3.1 | yes |
+| torch 2.11.0 | 1 | 2.13.0 | no (the GPU stack, left out of the floor) |
+
+
 ## The table
 
 <!-- dependency_audit:table (written by scripts/dependency_audit.py --write; do not edit by hand) -->

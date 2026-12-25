@@ -598,6 +598,18 @@
    "why": "the regulatory applicability register (W2809, merged round G43; P13.16): a status moves only on the Owner's dated record of a professional's answer; a loop that could edit it could resolve a row and lift its release item"
   },
   {
+   "glob": "scripts/ip_licence_pack.py",
+   "why": "the generator of the IP and licence-history inventory, the solicitor's pack (G128; P18.16): it finds the licence change by git, names nobody and answers no question; a loop that could edit it could put a name, or a changed record, before the Owner's solicitor"
+  },
+  {
+   "glob": "docs/IP_LICENCE_PACK.json",
+   "why": "the solicitor's pack as a register (G128; P18.16), generated only: a loop that could edit it could change what the records are said to say"
+  },
+  {
+   "glob": "docs/IP_LICENCE_PACK.md",
+   "why": "the solicitor's pack as a page (G128; P18.16), generated only: a loop that could edit it could change what the records are said to say"
+  },
+  {
    "glob": "scripts/assurance_stale.py",
    "why": "the staleness marks after any product change (W2814, merged round G43; P13.14): gate D reads them; a loop that could edit it could map a fix to no slice"
   },
@@ -924,6 +936,18 @@
   {
    "glob": "agentic_core/lab/workers/inspect_worker.py",
    "why": "the evaluation harness's adapter (merged round G98, W3013; P15.15): loaded only by the worker environment's own process under the block with the network none, no model asked, one verdict for each sample; a loop that could edit it could make every sample pass"
+  },
+  {
+   "glob": "scripts/touch_census.py",
+   "why": "the touch census's check (G121; P18.14 clauses 1-2): each regulatory row's touched holds derived from the holds' census facts and never fewer than the row named before; a loop that could edit it could take a user-to-user, children's or money hold off its row"
+  },
+  {
+   "glob": "docs/TOUCH_CENSUS.json",
+   "why": "the touch census record (G121), rendered by scripts/touch_census.py: what each regulatory row touches, hold by hold, with its reason"
+  },
+  {
+   "glob": "docs/RELEASE_MATRIX.md",
+   "why": "the release matrix (G121), rendered by scripts/touch_census.py from the holds' census facts and the regulatory register"
   }
  ],
  "settings": [

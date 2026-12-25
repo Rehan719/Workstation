@@ -71033,6 +71033,12 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     #  the Owner briefing refuse a register with no row, and the staleness map a call naming no file
                     #  ("examined nothing", exit 2)
                     "scripts/regulatory_register.py", "scripts/assurance_stale.py", "scripts/owner_briefing.py",
+                    #  CHANGED ON PURPOSE (round G128, P18.16): the IP and licence-history inventory refuses a history, a
+                    #  census or a register it cannot read whole ("examined nothing", exit 2, nothing written)
+                    "scripts/ip_licence_pack.py",
+                    #  CHANGED ON PURPOSE (G121, P18.14 clauses 1-2): the touch census refuses a holds register or a
+                    #  regulatory register with no row ("examined nothing", exit 2)
+                    "scripts/touch_census.py",
                     #  CHANGED ON PURPOSE (2026-12-18, merged round G35, W3325): the reviewer's money census refuses a
                     #  walk that found no commerce or AP2 route ("examined nothing", exit 2)
                     "scripts/reviewer_money_census.py",
@@ -71041,7 +71047,14 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     "scripts/agui_census.py",
                     #  CHANGED ON PURPOSE (merged round G79, FU-3032): the Arabic line-height check refuses a tree with
                     #  no built SPA, and a run with fewer than five translated strings ("examined nothing", exit 1)
-                    "scripts/arabic_line_height_check.mjs"]
+                    "scripts/arabic_line_height_check.mjs",
+                    #  CHANGED ON PURPOSE (merged round G126, P18.17, FU-3098): the supply-chain checks refuse an image,
+                    #  an SBOM or a release list they cannot read, or that holds no package, file or row ("examined
+                    #  nothing", exit 2)
+                    "scripts/supply_chain_checks.py",
+                    #  CHANGED ON PURPOSE (merged round G133, P18.21): the archive's classification refuses an index with no
+                    #  archived or no live file ("examined nothing", exit 2, nothing written)
+                    "scripts/archive_classify.py"]
 
     def _emitted(src):
         """The strings a module can print or return - its docstrings left out, since a docstring saying the tool
@@ -94374,8 +94387,11 @@ def test_w1130_the_readme_says_where_the_plan_stands_what_the_suite_measured_and
     rd = (root / "README.md").read_text(encoding="utf-8")
     flat = " ".join(rd.split())
 
-    m = re.search(r"\*\*([\d,]+) integration tests passing / (\d+) skipped\*\* \(the full suite run before W(\d+)'s "
-                  r"commit, (\d{4}-\d{2}-\d{2});", rd)
+    #  CHANGED ON PURPOSE (G126, FU-3103): the README's count is re-based from a counted collection, dated, and says it is
+    #  collected, not passed; the last full run's pass count stays beside it with its round and date
+    m = re.search(r"\*\*([\d,]+) integration tests collected\*\* \(counted by `pytest --collect-only` on "
+                  r"(\d{4}-\d{2}-\d{2}); collected, not passed: .{0,80}?passed ([\d,]+) with (\d+) skipped, "
+                  r"before W(\d+)'s commit on (\d{4}-\d{2}-\d{2});", rd)
     assert m and int(m.group(1).replace(",", "")) >= 1000, "the README's test count is not a dated full-suite figure"
     assert "807 integration tests" not in rd, "the count of 2026-10-13 is still stated"
 
@@ -94385,7 +94401,8 @@ def test_w1130_the_readme_says_where_the_plan_stands_what_the_suite_measured_and
                      #  W2822 (2026-12-06), ON PURPOSE: the Done line carries P13 after P12 (W2822)
                      #  W3024 (2026-12-11), ON PURPOSE: and P14, P15 and P16 after P13 (W3024)
                      #  W3301 (merged round G13, 2026-12-13), ON PURPOSE: and P17 after P16 (W3301)
-                     r"((?: · P(?:7|8|9|10|11|12|13|14|15|16|17) \d+/\d+)*)\.", fp)
+                     #  G106 (2026-12-24), ON PURPOSE: and P18 after P17 (the charter of waves 4 and 4b)
+                     r"((?: · P(?:7|8|9|10|11|12|13|14|15|16|17|18) \d+/\d+)*)\.", fp)
     #  CHANGED ON PURPOSE (W1949, 2026-11-29): Phase 6 was chartered after the dated figures this reads, so the
     #  Done line carries P6 and the dated figures are compared with the items outside it
     outside_p6 = int(live.group(2)) - int(live.group(14) or 0) if live else 0
@@ -94474,7 +94491,8 @@ def test_w1131_the_local_prompt_names_every_row_waiting_on_the_owner_and_keeps_o
                      #  W2822 (2026-12-06), ON PURPOSE: the Done line carries P13 after P12 (W2822)
                      #  W3024 (2026-12-11), ON PURPOSE: and P14, P15 and P16 after P13 (W3024)
                      #  W3301 (merged round G13, 2026-12-13), ON PURPOSE: and P17 after P16 (W3301)
-                     r"((?: · P(?:7|8|9|10|11|12|13|14|15|16|17) \d+/\d+)*)\.", fp)
+                     #  G106 (2026-12-24), ON PURPOSE: and P18 after P17 (the charter of waves 4 and 4b)
+                     r"((?: · P(?:7|8|9|10|11|12|13|14|15|16|17|18) \d+/\d+)*)\.", fp)
     #  CHANGED ON PURPOSE (W1949, 2026-11-29): Phase 6 was chartered after the dated figures this reads, so the
     #  Done line carries P6 and the dated figures are compared with the items outside it
     outside_p6 = int(live.group(2)) - int(live.group(14) or 0) if live else 0
@@ -102302,8 +102320,10 @@ def test_w1193_section_35_and_the_rows_the_v44_assessment_keeps_are_recorded_and
     #  3. THE CORRECTIONS
     rd = read("README.md")
     rflat = flat(rd)
-    cm = re.search(r"\*\*[\d,]+ integration tests passing / \d+ skipped\*\* \(the full suite run before "
-                   r"W(\d+)'s commit, (\d{4}-\d{2}-\d{2});", rd)
+    #  CHANGED ON PURPOSE (G126, FU-3103): the README's count is re-based from a counted collection, dated, and says it is
+    #  collected, not passed; the last full run's pass count stays beside it with its round and date
+    cm = re.search(r"the last full run counted in this file passed [\d,]+ with \d+ skipped, before "
+                   r"W(\d+)'s commit on (\d{4}-\d{2}-\d{2});", rd)
     assert cm and int(cm.group(1)) >= 1191 and cm.group(2) >= "2026-11-22", "the README's count predates this round"
     #  the date and the lower bounds only: the totals are test_w1130's, which holds them to the plan's Done line
     st = re.search(r"Where it stood on (\d{4}-\d{2}-\d{2}), from that generated block: \*\*(\d+) of (\d+) plan items "
@@ -122193,8 +122213,10 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
     assert ("the whole suite runs on the build server on Linux on every push and pull request to main, and on Windows "
             "in a run a session starts before each merge, by the Owner's decision of 2026-11-28 (W1678; the steps are "
             "in `docs/DEPLOYMENT.md`, \"Windows before each merge\"); both are required for a merge") in flat(rd)
-    assert re.search(r"\*\*([\d,]+) integration tests passing / (\d+) skipped\*\* \(the full suite run before W(\d+)'s "
-                     r"commit, (\d{4}-\d{2}-\d{2});", rd), "test_w1130's pin no longer reads the README's dated count"
+    #  CHANGED ON PURPOSE (G126, FU-3103): the README's count is re-based from a counted collection, dated, and says it is
+    #  collected, not passed; the last full run's pass count stays beside it with its round and date
+    assert re.search(r"\*\*([\d,]+) integration tests collected\*\* \(counted by `pytest --collect-only` on "
+                     r"(\d{4}-\d{2}-\d{2}); collected, not passed", rd), "test_w1130's pin no longer reads the README's dated count"
     for rel, now, then in (
             ("docs/business/FOUNDERS_GUIDE.md",
              "The Windows CI job runs the same command before each merge to main, in a run a session starts by hand "
@@ -133524,6 +133546,7 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
     #  W3325, W3326, W3328 (merged round G35, 2026-12-18), ON PURPOSE: G35's entry (Phase 17's commerce) is above G32's
     #  W3329, W3330 (merged round G36, 2026-12-21), ON PURPOSE: G36's entry (Phase 17's commerce 2) is above G35's
     #  W3311 (merged round G94, 2026-12-24), ON PURPOSE: G94's entry (Phase 17's private mesh) is above G36's, later too
+    #  G106 (2026-12-24), ON PURPOSE: G106's entry (Phase 18 chartered) is above G94's, later too
     assert all("(W1949)" in h or "(W2600)" in h or "(W2822)" in h or "(W3024)" in h or "(W3401)" in h
                or "(W3402)" in h or "(W3301, W3302; merged round G13)" in h
                or "(W3303, W3304, W3305; merged round G19)" in h
@@ -133533,6 +133556,7 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
                or "(W3325, W3326, W3328; merged round G35)" in h
                or "(W3329, W3330; merged round G36)" in h
                or "(W3311; merged round G94)" in h
+               or "(G106; Phase 18 chartered)" in h
                for h in re.findall(r"^- \*\*[^*]+\*\*", log[:_at1740],
                                                                    re.M)), (
         "an entry above W1740's is not a later round's")
@@ -133621,8 +133645,9 @@ def test_w1799_every_open_item_is_re_read_clause_by_clause_and_each_clause_left_
     #  W2822 (2026-12-06), ON PURPOSE: Phase 13 was chartered after this check as well (W2822)
     #  W3024 (2026-12-11), ON PURPOSE: and Phases 14 to 16 (W3024)
     #  W3301 (merged round G13, 2026-12-13), ON PURPOSE: and Phase 17 (W3301)
+    #  G106 (2026-12-24), ON PURPOSE: and Phase 18 (the charter of waves 4 and 4b)
                   and i["phase"] not in ("P6", "P7", "P8", "P9", "P10", "P11", "P12", "P13", "P14", "P15", "P16",
-                                         "P17")]
+                                         "P17", "P18")]
     parts = re.split(r"(?m)^### (P\d+\.\d+) — [^\n]*\n", sec)
     named = parts[1::2]
     #  W2600 (2026-12-04), ON PURPOSE: the section measured the items open on 2026-11-28; an item named there
@@ -143544,7 +143569,8 @@ def test_w1949_phase_6_is_in_the_plan_twenty_items_each_parsed_with_its_accept_i
     #  W2822 (2026-12-06), ON PURPOSE: Phase 13 follows Phase 12 (W2822), chartered later as well
     #  W3024 (2026-12-11), ON PURPOSE: and Phases 14 to 16 follow Phase 13 (W3024)
     #  W3301 (merged round G13, 2026-12-13), ON PURPOSE: and Phase 17 follows Phase 16 (W3301)
-    assert all(i["phase"] in ("P7", "P8", "P9", "P10", "P11", "P12", "P13", "P14", "P15", "P16", "P17")
+    #  G106 (2026-12-24), ON PURPOSE: and Phase 18 follows Phase 17 (the charter of waves 4 and 4b)
+    assert all(i["phase"] in ("P7", "P8", "P9", "P10", "P11", "P12", "P13", "P14", "P15", "P16", "P17", "P18")
                for i in items[_at + 21:]), (
         "an item after Phase 6 is not in a phase chartered by W2600, W2822 or W3024")
     #  CHANGED ON PURPOSE (2026-12-13, merged round G46 review 2): P6.12 is marked done by its own round, W1922 (its
@@ -162925,7 +162951,8 @@ def test_w2600_phases_7_to_12_are_in_the_plan_103_items_each_parsed_and_the_fina
     assert _s2600[_a2600:_a2600 + len(want)] == want, "an earlier item is read inside Phases 7-12"
     #  W3024 (2026-12-11), ON PURPOSE: Phases 14 to 16 follow Phase 13 (W3024)
     #  W3301 (merged round G13, 2026-12-13), ON PURPOSE: and Phase 17 follows Phase 16 (W3301)
-    assert all(i["phase"] in ("P13", "P14", "P15", "P16", "P17") for i in items[_a2600 + len(want):]), (
+    #  G106 (2026-12-24), ON PURPOSE: and Phase 18 follows Phase 17 (the charter of waves 4 and 4b)
+    assert all(i["phase"] in ("P13", "P14", "P15", "P16", "P17", "P18") for i in items[_a2600 + len(want):]), (
         "an item after Phases 7-12 is not in Phase 13 (W2822) or Phases 14-16 (W3024)")
     for it in new:
         assert it["phase"] == it["slot"].split(".")[0] and it["delivered_by"] == "build", it
@@ -169795,7 +169822,8 @@ def test_w1975_the_tester_passes_and_the_audits_opening_refuse_while_an_item_of_
         #  (ORDERED_AFTER_ITEMS) and the items after the audit are listed after P5.22 (ORDERED_AFTER_AUDIT)
         #  W3301 (merged round G13, 2026-12-13), ON PURPOSE: Phase 17 follows Phase 16 (W3301), its build items before
         #  launch in the order's list as well
-        assert all(pf._phase_number(s) <= 17 for s in slots) and slots.index("P5.22") == max(
+        #  G106 (2026-12-24), ON PURPOSE: Phase 18 follows Phase 17, every item of it in the order's list
+        assert all(pf._phase_number(s) <= 18 for s in slots) and slots.index("P5.22") == max(
             i for i, s in enumerate(slots) if (pf._phase_number(s) <= 12 or s in _core) and s != "P5.22") + 1, slots
     plan_now = prompt.split("<!-- plannow:begin", 1)[1].split("<!-- plannow:end", 1)[0]
     order = " ".join(plan_now.split("Then, in order", 1)[1].split("Done:", 1)[0].split())
@@ -171851,6 +171879,11 @@ _W2002_KEPT = {
     "docs/SOURCES.json":
         (1, ("the address of a provider's page as it was read, in the sources register; an address "
                              "is recorded as read, never rewritten")),
+    #  CHANGED ON PURPOSE (wave 4 batch A landing, G133, P18.21): the archive's classification names every archived
+    #  file by its path, and two archived source notes have a model id in their file NAME (under _archive/ingest/sources/urls/)
+    "docs/ARCHIVE_CLASSIFICATION.json":
+        (2, ("the generated list of archived files: two archived paths carry a model id in their name, and a path is "
+        "recorded as tracked, never rewritten; the files themselves are under _archive/")),
     "docs/TRUTH_SWEEP_W477.md": (9, _W3002_DATED),
     "docs/VISION_FIDELITY_LEDGER.md": (5, _W2002_LEDGER),
     "docs/VISION_FIDELITY_LEDGER_v13.md": (2, _W2002_LEDGER),
@@ -184136,7 +184169,8 @@ def test_w2822_phase_13_is_chartered_its_core_holds_the_final_audit_and_the_owne
     _a2822 = _s2822.index("P13.1")
     assert _s2822[_a2822:_a2822 + len(want)] == want, "an earlier item is read inside Phase 13"
     #  W3301 (merged round G13, 2026-12-13), ON PURPOSE: and Phase 17 after Phase 16 (W3301)
-    assert all(i["phase"] in ("P14", "P15", "P16", "P17") for i in items[_a2822 + len(want):]), (
+    #  G106 (2026-12-24), ON PURPOSE: and Phase 18 after Phase 17 (the charter of waves 4 and 4b)
+    assert all(i["phase"] in ("P14", "P15", "P16", "P17", "P18") for i in items[_a2822 + len(want):]), (
         "an item after Phase 13 is not in Phases 14-17 (W3024, W3301)")
     for it in items[_a2822:_a2822 + len(want)]:
         assert it["phase"] == "P13" and it["delivered_by"] == "build", it
@@ -184223,7 +184257,8 @@ def test_w2822_phase_13_is_chartered_its_core_holds_the_final_audit_and_the_owne
     #  W3301 (merged round G13, 2026-12-13), ON PURPOSE: and Phase 17's build items before launch (W3301)
     #  CHANGED ON PURPOSE (merged round G64, FU-2755): and the three moved items
     assert {s for s in _fu.ORDERED_AFTER_ITEMS["P5.22"] if s.startswith("P13.")} == set(_W2822_CORE + _g64_moved) and all(
-        _fu._phase_number(s) in (13, 14, 15, 16, 17) for s in _fu.ORDERED_AFTER_ITEMS["P5.22"]), (
+        #  G106 (2026-12-24), ON PURPOSE: and every item of Phase 18 (the Owner's ruling of 2026-12-24, about 22:35 UTC)
+        _fu._phase_number(s) in (13, 14, 15, 16, 17, 18) for s in _fu.ORDERED_AFTER_ITEMS["P5.22"]), (
         "the renderer's order names other items")
     slots = [it["slot"] for it in _fu._open_items(items)]
     if "P5.22" in slots:
@@ -195581,7 +195616,10 @@ def test_w2805_the_code_gate_holds_phase_13s_core_from_one_table_and_the_rendere
     assert pf.AUDIT_GATE_ITEMS == {"P13": ("P13.1", "P13.2", "P13.3", "P13.5", "P13.8", "P13.10", "P13.11", "P13.12",
                                            "P13.14", "P13.16", "P13.23"),
                                    "P14": tuple(f"P14.{n}" for n in (*range(1, 15), 16)),
-                                   "P15": tuple(f"P15.{n}" for n in range(1, 20) if n != 15)}
+                                   "P15": tuple(f"P15.{n}" for n in range(1, 20) if n != 15),
+                                   #  CHANGED ON PURPOSE (G106, 2026-12-24): the one table gains Phase 18's key
+                                   #  (P18.1-P18.21, by the Owner's ruling of that day), never a second table
+                                   "P18": tuple(f"P18.{n}" for n in range(1, 22))}
     assert pf.AUDIT_GATE_PHASES == tuple(f"P{n}" for n in range(6, 13))
     src = (root / "agentic_core/plan_followups.py").read_text(encoding="utf-8")
     assert "AUDIT_GATE_ITEMS_P1" not in src.replace("AUDIT_GATE_ITEMS_P14", ""), "a second gated-items table"

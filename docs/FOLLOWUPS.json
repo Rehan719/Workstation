@@ -26867,7 +26867,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER RULING 2026-11-27 (the recommendations accepted), ruling 6: the solicitor's engagement (FU-1817) starts now, with two or three fixed-fee quotes to review the Law pages and the terms. The hold on customer-facing contact (ruling 5) does not apply to the solicitor. REPORTED 2026-11-27 (the Owner's local session, that afternoon, UK time) (W1262): three SRA-regulated firms were found that day on the SRA's register and the Law Society's listing, both read on 2026-11-27: Lawdit Solicitors Limited (SRA number 382025), LegalVision Law UK Ltd (SRA number 837339) and Harper James Limited (SRA number 612099). The Owner sent the three enquiries for fixed-fee quotes at 11:52 to 11:53, the text unchanged. An enquiry is not an engagement: the row stays open until a quote is accepted. OWNER RULING 2026-11-27 (afternoon; the recommendations accepted) (W1501): added to the written questions, as decisions 18, 19 and 20 of the Retry 9 assessment and the gates of decision 1 need: the subscription-contract duties of an operating fee, and whether a founder paying it is a consumer; what a person's erasure does to a living entity they own (meanwhile the erasure drill removes nothing from an entity record); the one plain sentence telling invited founders that an administrator can read every entity, whose wording is the solicitor's to review; and agreement acceptance, cancellation and refunds, which are declined until the solicitor answers. OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision B3: the solicitor only before launch: one fixed-fee review (£500 + VAT, accepted on 28 November) of the privacy notice, the terms, the Law pages and a short look at the data protection impact assessment, sent once at build complete; every other outside check is deferred with its trigger. Under D1 nothing is charged until the same review has covered the terms' 14-day cancellation right and the subscription rules. Still the Owner's: sending the documents and the engagement are the Owner's acts; the row stays open. OWNER RULING 2026-12-23 (G101, W3426), the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A17): of the seventeen regulatory applicability questions (FU-2752), the ten whose feature is on in some form at launch stay with this one review: uk-osa-user-to-user, uk-childrens-code, uk-dp-fee, uk-dp-dpia, uk-dp-complaints, uk-care-intended-purpose, uk-law-reserved, uk-money-simulated-wst, uk-money-marketplace and uk-money-investment. The seven whose feature stays switched off at launch carry the Owner's record that this release opens nothing they touch. No row is resolved by a professional; the row stays open."
+      "note": "OWNER RULING 2026-11-27 (the recommendations accepted), ruling 6: the solicitor's engagement (FU-1817) starts now, with two or three fixed-fee quotes to review the Law pages and the terms. The hold on customer-facing contact (ruling 5) does not apply to the solicitor. REPORTED 2026-11-27 (the Owner's local session, that afternoon, UK time) (W1262): three SRA-regulated firms were found that day on the SRA's register and the Law Society's listing, both read on 2026-11-27: Lawdit Solicitors Limited (SRA number 382025), LegalVision Law UK Ltd (SRA number 837339) and Harper James Limited (SRA number 612099). The Owner sent the three enquiries for fixed-fee quotes at 11:52 to 11:53, the text unchanged. An enquiry is not an engagement: the row stays open until a quote is accepted. OWNER RULING 2026-11-27 (afternoon; the recommendations accepted) (W1501): added to the written questions, as decisions 18, 19 and 20 of the Retry 9 assessment and the gates of decision 1 need: the subscription-contract duties of an operating fee, and whether a founder paying it is a consumer; what a person's erasure does to a living entity they own (meanwhile the erasure drill removes nothing from an entity record); the one plain sentence telling invited founders that an administrator can read every entity, whose wording is the solicitor's to review; and agreement acceptance, cancellation and refunds, which are declined until the solicitor answers. OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision B3: the solicitor only before launch: one fixed-fee review (£500 + VAT, accepted on 28 November) of the privacy notice, the terms, the Law pages and a short look at the data protection impact assessment, sent once at build complete; every other outside check is deferred with its trigger. Under D1 nothing is charged until the same review has covered the terms' 14-day cancellation right and the subscription rules. Still the Owner's: sending the documents and the engagement are the Owner's acts; the row stays open. OWNER RULING 2026-12-23 (G101, W3426), the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A17): of the seventeen regulatory applicability questions (FU-2752), the ten whose feature is on in some form at launch stay with this one review: uk-osa-user-to-user, uk-childrens-code, uk-dp-fee, uk-dp-dpia, uk-dp-complaints, uk-care-intended-purpose, uk-law-reserved, uk-money-simulated-wst, uk-money-marketplace and uk-money-investment. The seven whose feature stays switched off at launch carry the Owner's record that this release opens nothing they touch. No row is resolved by a professional; the row stays open. G128 (P18.16, 2026-12-24): the inventory for these questions is prepared as docs/IP_LICENCE_PACK.md (its register docs/IP_LICENCE_PACK.json, made and checked by scripts/ip_licence_pack.py): authorship by commit as the records state it, the licence change found in git, third-party and vendored licences, the entity templates' terms, and fourteen neutral questions with no answer given. Nothing was sent: sending it is the Owner's act, after writing it again at that day's commit (python scripts/ip_licence_pack.py --write --as-of HEAD, then --check --at-head). The row stays open."
     },
     {
       "id": "FU-1818",
@@ -51612,6 +51612,769 @@
       "closed_by": null,
       "note": "DROPPED at G99's landing (W3446, 2026-12-24): the same work as FU-3037, which stays open for it (the analysing and document doors).",
       "slot_source": "FU-3037's own slot, for the part of its ACCEPT its build left out",
+      "tier": 2
+    },
+    {
+      "id": "FU-3076",
+      "title": "P18.1: One catalogue for every function, and the generated coverage matrix - not yet delivered",
+      "why": "Phase 18 item P18.1, chartered by G106 (2026-12-24) so that the item is measured: this row is its open work and closes when G107 lands the item with every ACCEPT clause driven red by its guard and a blind driven red; the item holds the final audit while open (AUDIT_GATE_ITEMS' key P18, the Owner's ruling of 2026-12-24). ACCEPT: (1) the matrix's --check fails when a catalogue gains a role it does not render; (2) every function row names an owner, or EXCL or H with its ruling; (3) a role that claims a resource the census lacks is refused; (4) no role's remit implies a person, staff or hiring; (5) a second copy of a remit is refused; (6) a change to Workstation's roster without its Change Control record is refused; (7) an IVVA seat whose parent is the AI CEO, a CoE or the BTO is refused; (8) a seat holding two duties that must stay apart is refused.",
+      "source": "G106 (the Phase 18 charter, 2026-12-24), from the item as chartered",
+      "found": "2026-12-24",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G106 charters P18.1 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-3077",
+      "title": "P18.2: Business Development nested in the cascade - not yet delivered",
+      "why": "Phase 18 item P18.2, chartered by G106 (2026-12-24) so that the item is measured: this row is its open work and closes when G108a, G108b land the item with every ACCEPT clause driven red by its guard and a blind driven red; the item holds the final audit while open (AUDIT_GATE_ITEMS' key P18, the Owner's ruling of 2026-12-24). ACCEPT: (1) a floor guard reads BDP's eight stages back from a new entity's store; (2) a CBDO duty run (P18.4) produces a labelled draft; (3) another entity's and another account's BD ids get 404; (4) a machine's move to won is refused; (5) no BD route has a contact or send verb; (6) a figure without its mark, or a benchmark without its source and date, is refused.",
+      "source": "G106 (the Phase 18 charter, 2026-12-24), from the item as chartered",
+      "found": "2026-12-24",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G106 charters P18.2 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-3078",
+      "title": "P18.3: Each entity's organisation designed at birth and re-read as it grows - not yet delivered",
+      "why": "Phase 18 item P18.3, chartered by G106 (2026-12-24) so that the item is measured: this row is its open work and closes when G109 lands the item with every ACCEPT clause driven red by its guard and a blind driven red; the item holds the final audit while open (AUDIT_GATE_ITEMS' key P18, the Owner's ruling of 2026-12-24). ACCEPT: (1) two archetypes give different rosters and different delivery stages; (2) the same input gives the same digest; (3) a machine's activation is refused; (4) a Religion-domain entity keeps A.8's executive board, and the religion role gives no ruling; (5) an entity made before Phase 18 reads unchanged.",
+      "source": "G106 (the Phase 18 charter, 2026-12-24), from the item as chartered",
+      "found": "2026-12-24",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.3",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G106 charters P18.3 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-3079",
+      "title": "P18.4: Every active role runs through the one path - not yet delivered",
+      "why": "Phase 18 item P18.4, chartered by G106 (2026-12-24) so that the item is measured: this row is its open work and closes when G110a, G110b land the item with every ACCEPT clause driven red by its guard and a blind driven red; the item holds the final audit while open (AUDIT_GATE_ITEMS' key P18, the Owner's ruling of 2026-12-24). ACCEPT: (1) with the switch off nothing runs; with it on, every active role in a fresh Owner-only entity has a duty run that reaches \"delivered\", never \"accepted\"; (2) an active role with no executable resource is refused (it must be latent or pooled); (3) a run past the seat's budget or outside its permission is refused; (4) an outside model is refused; (5) another entity's job gets 404; (6) the owning role closing an IVVA finding is refused.",
+      "source": "G106 (the Phase 18 charter, 2026-12-24), from the item as chartered",
+      "found": "2026-12-24",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.4",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G106 charters P18.4 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-3080",
+      "title": "P18.5: Each entity's own service identity - not yet delivered",
+      "why": "Phase 18 item P18.5, chartered by G106 (2026-12-24) so that the item is measured: this row is its open work and closes when G111 lands the item with every ACCEPT clause driven red by its guard and a blind driven red; the item holds the final audit while open (AUDIT_GATE_ITEMS' key P18, the Owner's ruling of 2026-12-24). ACCEPT: (1) a job carrying another entity's identity is refused; (2) a revoked identity's job is refused; (3) set_password refuses the account; (4) no route lets the identity decide (403); (5) every approving writer refuses the ivva identity.",
+      "source": "G106 (the Phase 18 charter, 2026-12-24), from the item as chartered",
+      "found": "2026-12-24",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.5",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G106 charters P18.5 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-3081",
+      "title": "P18.6: The organisation learns through governed loops - not yet delivered",
+      "why": "Phase 18 item P18.6, chartered by G106 (2026-12-24) so that the item is measured: this row is its open work and closes when G112 lands the item with every ACCEPT clause driven red by its guard and a blind driven red; the item holds the final audit while open (AUDIT_GATE_ITEMS' key P18, the Owner's ruling of 2026-12-24). ACCEPT: (1) a proposal or a re-read never applies itself; (2) a role's lesson is read by its next run and cited; (3) the observation names no person; (4) an outcome without IVVA evidence reads \"not independently verified\".",
+      "source": "G106 (the Phase 18 charter, 2026-12-24), from the item as chartered",
+      "found": "2026-12-24",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.6",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G106 charters P18.6 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-3082",
+      "title": "P18.7: The whole hierarchy seen and operated from one page - not yet delivered",
+      "why": "Phase 18 item P18.7, chartered by G106 (2026-12-24) so that the item is measured: this row is its open work and closes when G113 lands the item with every ACCEPT clause driven red by its guard and a blind driven red; the item holds the final audit while open (AUDIT_GATE_ITEMS' key P18, the Owner's ruling of 2026-12-24). ACCEPT: (1) rendered tests wait for text; (2) another entity's tree gets 404; (3) a machine's act is refused; (4) no act on the page reaches IVVA.",
+      "source": "G106 (the Phase 18 charter, 2026-12-24), from the item as chartered",
+      "found": "2026-12-24",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.7",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G106 charters P18.7 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-3083",
+      "title": "P18.8: Workstation and two entities driven end to end - not yet delivered",
+      "why": "Phase 18 item P18.8, chartered by G106 (2026-12-24) so that the item is measured: this row is its open work and closes when G114 lands the item with every ACCEPT clause driven red by its guard and a blind driven red; the item holds the final audit while open (AUDIT_GATE_ITEMS' key P18, the Owner's ruling of 2026-12-24). ACCEPT: (1) one scenario guard, with isolation driven in every direction; (2) every summary figure is computed from the stores; (3) red on any stage that produced nothing; (4) a completion line only where an ACCEPT is met with its guard and a blind.",
+      "source": "G106 (the Phase 18 charter, 2026-12-24), from the item as chartered",
+      "found": "2026-12-24",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.8",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G106 charters P18.8 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-3084",
+      "title": "P18.9: The generated application delivers the business's own solution - not yet delivered",
+      "why": "Phase 18 item P18.9, chartered by G106 (2026-12-24) so that the item is measured: this row is its open work and closes when G115a, G115b land the item with every ACCEPT clause driven red by its guard and a blind driven red; the item holds the final audit while open (AUDIT_GATE_ITEMS' key P18, the Owner's ruling of 2026-12-24). ACCEPT: (1) workflow sets differ by archetype; (2) data survives a reload; (3) a planted fetch is refused; (4) a planted testimonial is refused; (5) a child's age is refused; (6) a rendered test completes one workflow per kit.",
+      "source": "G106 (the Phase 18 charter, 2026-12-24), from the item as chartered",
+      "found": "2026-12-24",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.9",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G106 charters P18.9 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-3085",
+      "title": "P18.10: The entity's repository complete and reproducible - not yet delivered",
+      "why": "Phase 18 item P18.10, chartered by G106 (2026-12-24) so that the item is measured: this row is its open work and closes when G116 lands the item with every ACCEPT clause driven red by its guard and a blind driven red; the item holds the final audit while open (AUDIT_GATE_ITEMS' key P18, the Owner's ruling of 2026-12-24). ACCEPT: (1) P5.4's clean clone runs the app's tests in the box; (2) two builds of one entity give the same digest; (3) a host in the SBOM is refused.",
+      "source": "G106 (the Phase 18 charter, 2026-12-24), from the item as chartered",
+      "found": "2026-12-24",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.10",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G106 charters P18.10 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-3086",
+      "title": "P18.11: Each entity's vital signs from its own records - not yet delivered",
+      "why": "Phase 18 item P18.11, chartered by G106 (2026-12-24) so that the item is measured: this row is its open work and closes when G117 lands the item with every ACCEPT clause driven red by its guard and a blind driven red; the item holds the final audit while open (AUDIT_GATE_ITEMS' key P18, the Owner's ruling of 2026-12-24). ACCEPT: (1) every value names the records it was measured from; (2) another entity's vitals get 404; (3) no person is scored; (4) a signal with no setpoint says so.",
+      "source": "G106 (the Phase 18 charter, 2026-12-24), from the item as chartered",
+      "found": "2026-12-24",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.11",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G106 charters P18.11 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-3087",
+      "title": "P18.12: IVVA, the agency, running - not yet delivered",
+      "why": "Phase 18 item P18.12, chartered by G106 (2026-12-24) so that the item is measured: this row is its open work and closes when G119a, G119b land the item with every ACCEPT clause driven red by its guard and a blind driven red; the item holds the final audit while open (AUDIT_GATE_ITEMS' key P18, the Owner's ruling of 2026-12-24). ACCEPT: (1) with auto_ivva off nothing is claimed, and the status says so; (2) an unregistered check is refused; (3) a status read as the AI CEO changes nothing, and no page offers a directing act; (4) IVVA closing a row, approving, releasing or writing a VerificationResult is refused at every writer; (5) a commit to one slice's module enqueues that slice only; (6) the cadence runs nothing while its switch is off; (7) a request for a session is never started by IVVA, and a packet listing an answer file or a completion-claim file is refused.",
+      "source": "G106 (the Phase 18 charter, 2026-12-24), from the item as chartered",
+      "found": "2026-12-24",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.12",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G106 charters P18.12 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-3088",
+      "title": "P18.13: The evidence IVVA produces, ready for the audit (G120 restored) - not yet delivered",
+      "why": "Phase 18 item P18.13, chartered by G106 (2026-12-24) so that the item is measured: this row is its open work and closes when G120 lands the item with every ACCEPT clause driven red by its guard and a blind driven red; the item holds the final audit while open (AUDIT_GATE_ITEMS' key P18, the Owner's ruling of 2026-12-24). ACCEPT: (1) a record rooted in a worktree is refused; (2) \"done by\" a round planted in a requirement is refused; (3) E5 without a burn mark is refused; (4) an edited prompt makes the next counted run refuse; (5) a case citing no record is red.",
+      "source": "G106 (the Phase 18 charter, 2026-12-24), from the item as chartered",
+      "found": "2026-12-24",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.13",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G106 charters P18.13 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-3089",
+      "title": "P18.14: The applicability matrix and the gate that reads it - not yet delivered",
+      "why": "Phase 18 item P18.14, chartered by G106 (2026-12-24) so that the item is measured: this row is its open work and closes when G121, G123 land the item with every ACCEPT clause driven red by its guard and a blind driven red; the item holds the final audit while open (AUDIT_GATE_ITEMS' key P18, the Owner's ruling of 2026-12-24). ACCEPT: (1) a disagreeing hand edit of touches is red; (2) removing H64 from the Online Safety row is red; (3) H41 is refused only by the \"every\" rows and H64 by the Online Safety row; (4) sign-up answers 403 naming the core's open row, and 201 once it is recorded with a manifest naming the core; (5) review accounts and local preview are unaffected; (6) no AI path satisfies an exit.",
+      "source": "G106 (the Phase 18 charter, 2026-12-24), from the item as chartered",
+      "found": "2026-12-24",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G106 charters P18.14 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-3090",
+      "title": "P18.15: Hold-release preparation and the manifest draft - not yet delivered",
+      "why": "Phase 18 item P18.15, chartered by G106 (2026-12-24) so that the item is measured: this row is its open work and closes when G122 lands the item with every ACCEPT clause driven red by its guard and a blind driven red; the item holds the final audit while open (AUDIT_GATE_ITEMS' key P18, the Owner's ruling of 2026-12-24). ACCEPT: (1) an open item means never ready_for_owner; (2) \"approved\", \"compliant\" or \"safe to release\" asserted in a pack is red; (3) no act is offered from the report; (4) the draft validates under owner_records and imports no writer.",
+      "source": "G106 (the Phase 18 charter, 2026-12-24), from the item as chartered",
+      "found": "2026-12-24",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.15",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G106 charters P18.15 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-3091",
+      "title": "P18.16: The outside-review minimiser and the solicitor's pack - not yet delivered",
+      "why": "Phase 18 item P18.16, chartered by G106 (2026-12-24) so that the item is measured: this row is its open work and closes when G124, G128 land the item with every ACCEPT clause driven red by its guard and a blind driven red; the item holds the final audit while open (AUDIT_GATE_ITEMS' key P18, the Owner's ruling of 2026-12-24). ACCEPT: (1) IVVA writing \"sent\" is refused; (2) a question restating a fact IVVA holds at E2 or above is flagged; (3) \"compliant\", \"exempt\", \"not required\", \"approved\" or \"certified\" in a draft is red; (4) a host, name or email in a pack is red; (5) the minimiser's measure is counts, never costs.",
+      "source": "G106 (the Phase 18 charter, 2026-12-24), from the item as chartered",
+      "found": "2026-12-24",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.16",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G106 charters P18.16 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-3092",
+      "title": "P18.17: Supply chain and capacity as IVVA checks - not yet delivered",
+      "why": "Phase 18 item P18.17, chartered by G106 (2026-12-24) so that the item is measured: this row is its open work and closes when G126, G127 land the item with every ACCEPT clause driven red by its guard and a blind driven red; the item holds the final audit while open (AUDIT_GATE_ITEMS' key P18, the Owner's ruling of 2026-12-24). ACCEPT: (1) an answer file or a secret-shaped file in the image contents is red; (2) an unclassed licence is red; (3) four callers give one computation and a new row is seen at once; (4) four callers within twice the time of one; (5) no lock changes.",
+      "source": "G106 (the Phase 18 charter, 2026-12-24), from the item as chartered",
+      "found": "2026-12-24",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.17",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G106 charters P18.17 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-3093",
+      "title": "P18.18: Each entity's own IVVA - not yet delivered",
+      "why": "Phase 18 item P18.18, chartered by G106 (2026-12-24) so that the item is measured: this row is its open work and closes when G130 lands the item with every ACCEPT clause driven red by its guard and a blind driven red; the item holds the final audit while open (AUDIT_GATE_ITEMS' key P18, the Owner's ruling of 2026-12-24). ACCEPT: (1) a check green on a plant is E1, never E2; (2) another entity's record in scope is refused; (3) a platform row resolved leaves the entity's view unchanged; (4) an AI seat writing \"sent\" is refused; (5) no personal data means no DPIA request.",
+      "source": "G106 (the Phase 18 charter, 2026-12-24), from the item as chartered",
+      "found": "2026-12-24",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.18",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G106 charters P18.18 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-3094",
+      "title": "P18.19: The records pass for Phase 18's IVVA items - not yet delivered",
+      "why": "Phase 18 item P18.19, chartered by G106 (2026-12-24) so that the item is measured: this row is its open work and closes when G131 lands the item with every ACCEPT clause driven red by its guard and a blind driven red; the item holds the final audit while open (AUDIT_GATE_ITEMS' key P18, the Owner's ruling of 2026-12-24). ACCEPT: (1) a mark without a guard and a blind is refused; (2) the plan's gate guard is green with P18.1-P18.21 closed.",
+      "source": "G106 (the Phase 18 charter, 2026-12-24), from the item as chartered",
+      "found": "2026-12-24",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.19",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G106 charters P18.19 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-3095",
+      "title": "P18.20: People and things, optional - not yet delivered",
+      "why": "Phase 18 item P18.20, chartered by G106 (2026-12-24) so that the item is measured: this row is its open work and closes when G132 lands the item with every ACCEPT clause driven red by its guard and a blind driven red; the item holds the final audit while open (AUDIT_GATE_ITEMS' key P18, the Owner's ruling of 2026-12-24). ACCEPT: (1) a word outside the fixed list is refused; (2) any other field about the person is refused; (3) an AI seat with an engagement word is refused; (4) a cost line entered by a machine is refused; (5) no tax, payroll or statutory figure is produced.",
+      "source": "G106 (the Phase 18 charter, 2026-12-24), from the item as chartered",
+      "found": "2026-12-24",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.20",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G106 charters P18.20 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-3096",
+      "title": "P18.21: The archive classified, and the Owner's move - not yet delivered",
+      "why": "Phase 18 item P18.21, chartered by G106 (2026-12-24) so that the item is measured: this row is its open work and closes when G133 lands the item with every ACCEPT clause driven red by its guard and a blind driven red; the item holds the final audit while open (AUDIT_GATE_ITEMS' key P18, the Owner's ruling of 2026-12-24). ACCEPT: (1) a file with no class is red; (2) a file named by a live file is never classed obsolete; (3) the script writes nothing under _archive/ and deletes nothing; (4) a personal file's content never appears in the list.",
+      "source": "G106 (the Phase 18 charter, 2026-12-24), from the item as chartered",
+      "found": "2026-12-24",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.21",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G106 charters P18.21 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-3097",
+      "title": "OWNER: decide, after G133's list, whether the obsolete archive files move to the sibling folder, and make the move",
+      "why": "Decision 9 of the wave-4 re-plan (ruled by the Owner on 2026-12-24 under the standing rule: decide after the list): G133 (P18.21) gives every tracked file under _archive/ one class, its live references, duplicates and SHA-256, moves nothing, and prints the move command with its manifest. Whether any obsolete file moves to the Owner's sibling folder is the Owner's decision, and the move is the Owner's act at the Owner's own terminal; history is not rewritten, so the repository's past does not shrink. This row never holds the final audit. ACCEPT: the Owner's dated decision recorded on this row (move, keep, or move a named class), and, if a move, the SHA-256 manifest of what moved kept beside the list; or this row dropped with the Owner's reason.",
+      "source": "G106 (the Phase 18 charter, 2026-12-24), from decision 9 of the wave-4 re-plan",
+      "found": "2026-12-24",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "Wave 4 batch A landing, 25 Dec 2026: G133 (W3451) landed the list, docs/ARCHIVE_CLASSIFICATION.md; it had registered the same decision again as FU-3114 (G133 was built without G106 on its base), dropped as this row's duplicate. Its words kept here: the move would hold the files classed superseded and unused, duplicate, or broken or misleading, each with its SHA-256 and original commit (python scripts/archive_classify.py --manifest); no script moves them; if the Owner moves them, each arrives with the SHA-256 the manifest gives, the classification is written again, and the suite is run on the tree without them."
+    },
+    {
+      "id": "FU-3098",
+      "title": "The release image's contents are checked against the SBOM: every Python package it installs is an SBOM row of scope runtime at the same version, and nothing else",
+      "why": "The SBOM (the library rows of docs/CAPABILITY_CENSUS.json) is generated from the two locks, but nothing compared it with what the release image actually installs and copies (the Dockerfile's last stage, .dockerignore and requirements.txt). ACCEPT: an offline check reads the last stage; every package pip installs is an SBOM runtime row at the same version, every runtime row is installed or left out by the floor's own rule, no development package is installed, only the built pages come from another stage (no Node package), and what it cannot read is refused, never a pass.",
+      "source": "G126 (merged round; its round id is given at landing)",
+      "found": "2026-12-24",
+      "files": [
+        "scripts/supply_chain_checks.py",
+        "Dockerfile",
+        ".dockerignore",
+        "requirements.txt"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.17",
+      "status": "done",
+      "closed_by": "W3448",
+      "note": "BUILT 2026-12-24 (G126): scripts/supply_chain_checks.py image_contents (85 packages, 552 SBOM rows, 1,564 files on 24 Dec); guards in integration_tests/test_g126_supply_chain.py.",
+      "slot_source": "P18.17 (merged round G126, W3448, the wave-4 replan of 24 Dec 2026: supply-chain closure as IVVA checks); slotted on P4.5 until G106 chartered P18.17, reslotted at the landing of wave 4 batch A (25 Dec 2026)",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G126 (W3448, landed 2026-12-25): scripts/supply_chain_checks.py image_contents (85 packages, 552 SBOM rows, 1,564 files on 24 Dec); guards in integration_tests/test_g126_supply_chain.py. Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3099",
+      "title": "The release image carried the audit's answer files and the products' own tests",
+      "why": "Found by FU-3098's check on its first run: the Dockerfile copies docs/ and products/ whole, and .dockerignore left out only docs/fidelity_runs, so the audit's answer files (scripts/tester_sandbox.py ANSWER_FILES: the calibration results, the holdout commitments, the tester calibration and passes, the audit kits and the three calibration instruments' records) and four test files under products/*/tests were in the image. No route reads any of them. ACCEPT: .dockerignore leaves every answer file and the products' tests out; the image check is red when one is copied.",
+      "source": "G126 (merged round; its round id is given at landing)",
+      "found": "2026-12-24",
+      "files": [
+        ".dockerignore",
+        "scripts/tester_sandbox.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.17",
+      "status": "done",
+      "closed_by": "W3448",
+      "note": "BUILT 2026-12-24 (G126): .dockerignore leaves out the ten ANSWER_FILES paths and products/**/tests/; the image check refuses answer files, tests, _archive, fidelity runs and secret-shaped files.",
+      "slot_source": "P18.17 (merged round G126, W3448, the wave-4 replan of 24 Dec 2026: supply-chain closure as IVVA checks); slotted on P4.5 until G106 chartered P18.17, reslotted at the landing of wave 4 batch A (25 Dec 2026)",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G126 (W3448, landed 2026-12-25): .dockerignore leaves out the ten ANSWER_FILES paths and products/**/tests/; the image check refuses answer files, tests, _archive, fidelity runs and secret-shaped files. Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3100",
+      "title": "The four supply-chain checks are named so the IVVA rounds can call them: the SBOM, the dependency audit, the image contents and the release-list agreement",
+      "why": "P18.17 asks for the supply chain as IVVA checks. The SBOM's and the audit's checks existed as scripts with their own outputs. ACCEPT: one name and one result shape for each (check, ok, problems, examined; examined nothing is never ok), offline, started by a person; nothing schedules them, and no job kind is added until G119 wires one with its switch off (decision 5 of the wave-4 replan).",
+      "source": "G126 (merged round; its round id is given at landing)",
+      "found": "2026-12-24",
+      "files": [
+        "scripts/supply_chain_checks.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P18.17",
+      "status": "done",
+      "closed_by": "W3448",
+      "note": "BUILT 2026-12-24 (G126): scripts/supply_chain_checks.py CHECKS (RUNS_BY a person, SCHEDULED False); no job kind added.",
+      "slot_source": "P18.17 (merged round G126, W3448, the wave-4 replan of 24 Dec 2026: supply-chain closure as IVVA checks); slotted on P4.5 until G106 chartered P18.17, reslotted at the landing of wave 4 batch A (25 Dec 2026)",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G126 (W3448, landed 2026-12-25): scripts/supply_chain_checks.py CHECKS (RUNS_BY a person, SCHEDULED False); no job kind added. Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3101",
+      "title": "The release list's advisory items for tinypool and vitest still read open while the dependency audit records both fixed, and nothing kept the two registers in step",
+      "why": "docs/BEFORE_PUBLIC_RELEASE.json's two supply-chain items (tinypool, vitest) were written while their advisories were open; W3423 (merged round G91, commit 56b97620) fixed both on 23 Dec 2026 and docs/DEPENDENCY_AUDIT.json records them fixed. An item changes status only by the Owner's dated sign-off, so the item is not closed here. ACCEPT: each item carries fixed_in_tree (fixed in the tree, awaiting the Owner's sign-off; the record's date, evidence and the fix commit) and stays open; dependency_audit.py --check fails when a fixed package's item does not say so, when an item says fixed while the record holds it open, when a marked item's status is anything but open or the Owner's sign-off, or when an item names a package the record does not hold.",
+      "source": "G126 (merged round; its round id is given at landing)",
+      "found": "2026-12-24",
+      "files": [
+        "docs/BEFORE_PUBLIC_RELEASE.json",
+        "docs/DEPENDENCY_AUDIT.json",
+        "scripts/dependency_audit.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.17",
+      "status": "done",
+      "closed_by": "W3448",
+      "note": "BUILT 2026-12-24 (G126): the two items marked (status open); register_agreement_problems in dependency_audit.py --check. The Owner's sign-off of the two items remains the Owner's act. parse5 (fixed by G105) had no release item: it was high, not critical.",
+      "slot_source": "P18.17 (merged round G126, W3448, the wave-4 replan of 24 Dec 2026: supply-chain closure as IVVA checks); slotted on P4.5 until G106 chartered P18.17, reslotted at the landing of wave 4 batch A (25 Dec 2026)",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G126 (W3448, landed 2026-12-25): the two items marked (status open); register_agreement_problems in dependency_audit.py --check. The Owner's sign-off of the two items remains the Owner's act. parse5 (fixed by G105) had no release item: it was high, not critical. Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3102",
+      "title": "A local Python scan of 24 Dec 2026 names 158 advisories in 19 pinned packages, 18 of them in the release image",
+      "why": "G126 ran pip-audit 2.10.1 against PyPI's advisory data on requirements.txt (the record's own source, OSV, was not reachable from the session): 158 distinct advisories in 19 packages (among them pillow 12.1.1, filelock 3.25.2, pypdf 6.19.0, cryptography 42.0.8, starlette 0.52.1, python-multipart 0.0.22); torch is the only one outside the image. PyPI states no severity. The Python dependency record is still not written (the Owner's step, sitting (1): scripts/dependency_audit.py --write-pip --online). ACCEPT: the Owner's record written; each advisory fixed by a version change in poetry.lock and requirements.txt on the Owner's word on the lock, or accepted by the Owner's dated record; the release items it adds open until signed off.",
+      "source": "G126 (merged round; its round id is given at landing)",
+      "found": "2026-12-24",
+      "files": [
+        "poetry.lock",
+        "requirements.txt",
+        "docs/DEPENDENCY_AUDIT.json",
+        "docs/DEPENDENCY_AUDIT.md"
+      ],
+      "severity": "high",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "The scan is recorded, dated, in docs/DEPENDENCY_AUDIT.md (a local scan, not the Owner's record); no lockfile was changed. G126 review, 24 Dec 2026 (for the Owner's decision; judged by the call paths the running product has, since PyPI states no severity, so none is claimed here; nothing changed): (1) starlette 0.52.1 (fixed 1.3.1): request.url is rebuilt from an unchecked Host header and path (CVE-2026-48710, CVE-2026-54282), and request.form() does not hold its own limits (CVE-2026-54283); the product reads request.url.path in the interop listener's signature check (agentic_core/interop/listener_app.py, built and off), agentic_core/mcp/remote.py and the sole trader body cap, and request.base_url in a served <base href> (agentic_core/api/vsb.py); the main app's Host guard (agentic_core/request_guard.py) narrows the Host half. (2) python-multipart 0.0.22 (fixed 0.0.31): denial of service in form and multipart parsing (CVE-2026-40347, CVE-2026-42561, CVE-2026-53540), reached by every upload route (UploadFile in agentic_core/api/science.py, api/career.py, avatars/api.py, ingestion/api.py). (3) pypdf 6.19.0 (fixed 7.2.0): crafted PDFs loop forever or take large memory (19 advisories, all of that kind), reached where PdfReader reads an uploaded or migrated file (agentic_core/ingestion, agentic_core/migration/sources/files.py); the ingestion child process bounds part of it. (4) cryptography 42.0.8 (fixed 49.0.0): its wheels' statically linked OpenSSL advisories reach every TLS and key use; its certificate-chain advisories are not reached (no x509 in agentic_core), nor CVE-2026-26007 (the only curve built from numbers is P-256, agentic_core/interop/ap2/sdjwt.py). Not reached as far as read: python-jose's HMAC key confusion (every decode pins its algorithm), ecdsa (not imported), filelock's 36 (not imported by the product), pillow's 61 (agentic_core has no Image.open and draws images rather than reading them; a library that reads an image through pillow, as fpdf2 does when one is embedded, was not traced). The pinned versions are kept: the lock is the Owner's word.",
+      "slot_source": "the Owner's acts (the wave-4 replan of 24 Dec 2026): the Python dependency record (sitting (1)) and the Owner's word on the lock",
+      "tier": 1
+    },
+    {
+      "id": "FU-3103",
+      "title": "The README's test count was a pass count of 22 Nov 2026, not true of today's tree",
+      "why": "README.md said 1,330 integration tests passing (the full suite run before W1192's commit, 22 Nov 2026); the tree has grown since. ACCEPT: the figure re-based from a counted collection (pytest --collect-only), dated, saying it is collected, not passed; a guard holds the words and that the figure is not below the tree's defined test functions.",
+      "source": "G126 (merged round; its round id is given at landing)",
+      "found": "2026-12-24",
+      "files": [
+        "README.md"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P18.17",
+      "status": "done",
+      "closed_by": "W3448",
+      "note": "BUILT 2026-12-24 (G126): README.md re-based from the collection of 24 Dec 2026.",
+      "slot_source": "P18.17 (merged round G126, W3448, the wave-4 replan of 24 Dec 2026: supply-chain closure as IVVA checks); slotted on P4.5 until G106 chartered P18.17, reslotted at the landing of wave 4 batch A (25 Dec 2026)",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G126 (W3448, landed 2026-12-25): README.md re-based from the collection of 24 Dec 2026. Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3104",
+      "title": "P18.16: No record gathers the project's authorship, licence change, third-party and template licences for the solicitor's review",
+      "why": "The solicitor's engagement (FU-1817) asks who owns work made with AI help and whether the licence change is effective, and the facts those questions rest on are spread over git's history, the capability census, the protocol register and the entity generator. ACCEPT: one generated register and page cover authorship by commit (counts and commit ids, nobody named), the licence change as git holds it, the census's third-party licences and the protocol register's vendored schemas without working either out again, the entity templates and their terms, and neutral questions with no answer; the generator refuses a name, an address or a figure in an output; its check is red when an output is stale; nothing is sent.",
+      "source": "G128 (P18.16)",
+      "found": "2026-12-24",
+      "files": [
+        "scripts/ip_licence_pack.py",
+        "docs/IP_LICENCE_PACK.json",
+        "docs/IP_LICENCE_PACK.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.16",
+      "status": "done",
+      "closed_by": "W3449",
+      "note": "BUILT (G128, 2026-12-24), to close at G128's landing under its round id: scripts/ip_licence_pack.py and its two outputs, as the ACCEPT says. The history is read by one git command with a limit on its count and time; a full run takes under a second and is recorded in the register. Guards: integration_tests/test_g128_ip_licence_pack.py (blinds red). The pack is read at one commit: a later commit is said, and is red only with --at-head.",
+      "slot_source": "P18.16 (G128, W3449: the IP and licence-history inventory and the solicitor's pack); rode P13.16 until G106 chartered P18.16, reslotted at the landing of wave 4 batch A (25 Dec 2026)",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G128 (W3449, landed 2026-12-25): scripts/ip_licence_pack.py and its two outputs, as the ACCEPT says. The history is read by one git command with a limit on its count and time; a full run takes under a second and is recorded in the register. Guards: integration_tests/test_g128_ip_licence_pack.py (blinds red). The pack is read at one commit: a later commit is said, and is red only with --at-head. Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3105",
+      "title": "OWNER: run the pip record at your machine, so each Python package's licence is read: all 119 of the lock are recorded as unknown, 106 of them used at run time",
+      "why": "Found by G128: the licence census (docs/CAPABILITY_CENSUS.json) takes a Python package's licence only from the Owner's pip record (docs/DEPENDENCY_AUDIT.json, its python side), and that record has not been made. The step is written in docs/RESUME_ON_MY_MACHINE.md under G04, but no open row holds it: FU-2504 was dropped as a duplicate of FU-2412, which is closed, and docs/OWNER_SITTINGS.md does not name it. The solicitor's pack therefore states every Python package as unknown (its question S9). ACCEPT: the Owner runs python scripts/dependency_audit.py --write-pip --online, the census and the pack are written again, and each Python package's licence is as its index entry declares it or says why it is unknown.",
+      "source": "G128 (P18.16)",
+      "found": "2026-12-24",
+      "files": [
+        "docs/DEPENDENCY_AUDIT.json",
+        "docs/CAPABILITY_CENSUS.json",
+        "scripts/dependency_audit.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": null,
+      "tier": 2
+    },
+    {
+      "id": "FU-3106",
+      "title": "The packages of the separate worker environments and of the CI heavy tools have no licence in the census, so the solicitor's pack says they are not covered",
+      "why": "Found by G128: the licence census reads the product's two lock files. The packages pinned under locks/worker/ and .github/heavy/ are installed in environments of their own, outside the product, and no register records their licences; the pack names the gap instead of a licence. ACCEPT: each package of those pin files has a licence row in the census (as its index entry declares it, or unknown), marked as outside the product, and the pack carries them.",
+      "source": "G128 (P18.16)",
+      "found": "2026-12-24",
+      "files": [
+        "scripts/capability_census.py",
+        "locks/worker/duckdb.txt",
+        "scripts/ip_licence_pack.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P3.30",
+      "status": "open",
+      "closed_by": null,
+      "note": null,
+      "slot_source": "a disclosed limit of the licence census outside the product: the tier-3 queue (P3.30), so it holds no gate of the final audit",
+      "tier": 3,
+      "batched_into": {
+        "round": "F06",
+        "file": "scripts/capability_census.py",
+        "by": "W3449",
+        "on": "2026-12-25"
+      }
+    },
+    {
+      "id": "FU-3107",
+      "title": "A regulatory row's intended purpose, customer group, data classes and decision owner are not yet fields of the row",
+      "why": "G121 made each row's touched holds data (holds, every, surfaces, basis; touches rendered from them, scripts/touch_census.py). Wave 4b's draft row 4331 (the re-plan's own numbering, never a register row) also asked for intended_purpose, customer_group, data_classes and decision_owner on each row, so that an entity's own rows (G130) can be matched to its archetype, data and customers. They are not written: each is a statement about the product's intended use that the Owner or a professional makes, and no round should guess one. ACCEPT: the four fields on every row, each from the Owner's word or a dated record, rendered into the release matrix, and a guard that a row lacking one is red.",
+      "source": "G121 (P18.14 clauses 1-2, the touch census; 2026-12-24)",
+      "found": "2026-12-24",
+      "files": [
+        "docs/REGULATORY_APPLICABILITY.json",
+        "scripts/touch_census.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P18.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.14 (G121, W3450: the touch census, clauses 1-2); rode P13.16's register until G106 chartered P18.14, reslotted at the landing of wave 4 batch A (25 Dec 2026)",
+      "tier": 2
+    },
+    {
+      "id": "FU-3108",
+      "title": "The touch census's checks are not yet registered as the assurance agency's checks",
+      "why": "Wave 4b's draft row 4337 (the re-plan's own numbering, never a register row) registers G121's checks (scripts/touch_census.py --check: the census facts, the derived rows, the rendered touches, the built agreement and the findings) as `ivva.check` entries on the Regulatory Applicability Analyst's seat. No such registry exists in this tree: G119 builds the agency. ACCEPT: when G119 lands, the census check is one registered check of that seat, run by a person's start, and its problems become rows; nothing it finds signs off or releases anything.",
+      "source": "G121 (P18.14 clauses 1-2, the touch census; 2026-12-24)",
+      "found": "2026-12-24",
+      "files": [
+        "scripts/touch_census.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P18.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.14 (G121, W3450: the touch census, clauses 1-2); rode P13.16's register until G106 chartered P18.14, reslotted at the landing of wave 4 batch A (25 Dec 2026)",
+      "tier": 2
+    },
+    {
+      "id": "FU-3109",
+      "title": "Twenty-three user-to-user holds' own release conditions do not name the Online Safety row",
+      "why": "G121's census puts 25 holds on uk-osa-user-to-user (each shares content between people: circles, channels, boards, events, moderation, live sessions, listings, a teacher's link to a child, notices of what others wrote, a review's screeners, an entity's library, the translator workflow). Only H64's and H65's own conditions now name the row (the re-plan's draft row 4336). The others' conditions (opens_to_the_public_when) still read without it, so a release record read from a hold's own condition would not show the illegal-content and children's access assessments. Each row is still gated: every regulatory item names no hold and so gates every hold until G123. ACCEPT: each hold the census puts on the row names the row in its condition, the release list's condition and every page that quotes the condition (the navigation registry for H44) move with it, and a guard reads the census and fails for a hold that does not.",
+      "source": "G121 (P18.14 clauses 1-2, the touch census; 2026-12-24)",
+      "found": "2026-12-24",
+      "files": [
+        "docs/HOLDS_REGISTER.json",
+        "docs/BEFORE_PUBLIC_RELEASE.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P18.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.14 (G121, W3450: the touch census, clauses 1-2); rode P13.16's register until G106 chartered P18.14, reslotted at the landing of wave 4 batch A (25 Dec 2026)",
+      "tier": 2
+    },
+    {
+      "id": "FU-3110",
+      "title": "The release list keeps tinypool's critical advisory open while the dependency audit records it fixed",
+      "why": "Finding (G121, wave4_replan finding 40): docs/BEFORE_PUBLIC_RELEASE.json's item 'a critical advisory open on the npm package tinypool' is open, while docs/DEPENDENCY_AUDIT.json records tinypool fixed on 2026-12-23 (W3423, merged round G91: vitest 4 drops tinypool). The item's words (scope, fix) still describe vitest 3. A release record read from the list would overstate what is open; one read from the audit would understate what the Owner has not signed off. Nothing is closed or signed off here: an item moves to signed off only by the Owner's dated record. ACCEPT: the Owner reads the audit's entry and signs the item off, or the item's words are brought to the audit's; scripts/touch_census.py --check keeps naming it as a finding until then.",
+      "source": "G121 (P18.14 clauses 1-2, the touch census; 2026-12-24)",
+      "found": "2026-12-24",
+      "files": [
+        "docs/BEFORE_PUBLIC_RELEASE.json",
+        "docs/DEPENDENCY_AUDIT.json"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the item's sign-off is the Owner's dated record",
+      "tier": 3
+    },
+    {
+      "id": "FU-3111",
+      "title": "The release list keeps vitest's critical advisory open while the dependency audit records it fixed",
+      "why": "Finding (G121, wave4_replan finding 40): docs/BEFORE_PUBLIC_RELEASE.json's item 'a critical advisory open on the npm package vitest' is open, while docs/DEPENDENCY_AUDIT.json records vitest fixed on 2026-12-23 (W3423: vitest 4.1.12). The item's fix words still say 'only through vitest@5.1.2'. Nothing is closed or signed off here. ACCEPT: the Owner reads the audit's entry and signs the item off, or the item's words are brought to the audit's; scripts/touch_census.py --check keeps naming it as a finding until then.",
+      "source": "G121 (P18.14 clauses 1-2, the touch census; 2026-12-24)",
+      "found": "2026-12-24",
+      "files": [
+        "docs/BEFORE_PUBLIC_RELEASE.json",
+        "docs/DEPENDENCY_AUDIT.json"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the item's sign-off is the Owner's dated record",
+      "tier": 3
+    },
+    {
+      "id": "FU-3112",
+      "title": "No list says, file by file, what each archived file is and what still names it",
+      "why": "The archive holds 2,648 tracked files (66 MB) and nothing says what may leave it. ACCEPT: a script that only reads gives every tracked file under the archive exactly one class of seven by a rule it states, with the live files that name it, its copies by content (within the archive and against the live tree) and its SHA-256; a personal file is named by its path only; the report and its rendering are regenerable and held by --check; a dry-run manifest says what the Owner's move would hold; a guard shows that a run changes nothing.",
+      "source": "G133 (P18.21, 2026-12-24)",
+      "found": "2026-12-24",
+      "files": [
+        "scripts/archive_classify.py",
+        "integration_tests/test_g133_archive_classified.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.21",
+      "status": "done",
+      "closed_by": "W3451",
+      "note": "BUILT (G133, 2026-12-24) to close at G133's landing under its round id: scripts/archive_classify.py (--write, --check, --manifest) and its two outputs, docs/ARCHIVE_CLASSIFICATION.json and .md; one full run took 11.8 seconds. Guards: integration_tests/test_g133_archive_classified.py (blinds red).",
+      "slot_source": "P18.21 (G133, W3451: the archive classified); slotted on P5.10 until G106 chartered P18.21, reslotted at the landing of wave 4 batch A (25 Dec 2026)",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G133 (W3451, landed 2026-12-25): scripts/archive_classify.py (--write, --check, --manifest) and its two outputs, docs/ARCHIVE_CLASSIFICATION.json and .md; one full run took 11.8 seconds. Guards: integration_tests/test_g133_archive_classified.py (blinds red). Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3113",
+      "title": "The recovery audit's archived part does not finish: it searches the whole live text once for each archived module",
+      "why": "python scripts/recovery_audit.py --only archived was stopped after 170 seconds in the wave 4 re-plan: one search of the whole live text for each of the 1,436 archived Python modules. ACCEPT: the part answers from one reading of the live text's words, gives the answer the search gave for every name, and finishes in seconds.",
+      "source": "G133 (P18.21, 2026-12-24)",
+      "found": "2026-12-24",
+      "files": [
+        "scripts/recovery_audit.py",
+        "integration_tests/test_g133_archive_classified.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P18.21",
+      "status": "done",
+      "closed_by": "W3451",
+      "note": "BUILT (G133, 2026-12-24) to close at G133's landing under its round id: scripts/recovery_audit.py _named answers from the set of the live text's words; the part now takes about 3.5 seconds and gives 1,011, the re-plan's own figure. Guard: test_g133_the_recovery_audits_archived_part_ (blind red).",
+      "slot_source": "P18.21 (G133, W3451: the archive classified); slotted on P5.10 until G106 chartered P18.21, reslotted at the landing of wave 4 batch A (25 Dec 2026)",
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G133 (W3451, landed 2026-12-25): scripts/recovery_audit.py _named answers from the set of the live text's words; the part now takes about 3.5 seconds and gives 1,011, the re-plan's own figure. Guard: test_g133_the_recovery_audits_archived_part_ (blind red). Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3114",
+      "title": "The Owner decides whether the archive's unused files move to the sibling folder \"Workstation archived\" (decision 9)",
+      "why": "docs/ARCHIVE_CLASSIFICATION.md lists what the move would hold: the files classed superseded and unused, duplicate, or broken or misleading, each with its SHA-256 and original commit (python scripts/archive_classify.py --manifest). No script moves them. A class is a reading of names, not a proof that a file is dead, so the list is read first, with the live files that read the whole archive. The repository's past does not shrink. ACCEPT: the Owner's word on decision 9; if they move the files, each arrives with the SHA-256 the manifest gives, the classification is written again, and the suite is run on the tree without them.",
+      "source": "G133 (P18.21, 2026-12-24)",
+      "found": "2026-12-24",
+      "files": [
+        "docs/ARCHIVE_CLASSIFICATION.md",
+        "scripts/archive_classify.py"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "dropped",
+      "closed_by": null,
+      "note": "Duplicate of FU-3097 (G106's row for the same decision 9 of the wave-4 re-plan): G133 was built without G106 on its base and registered the decision again. As a second copy of one decision it is on no reached surface of its own. Its words are kept on FU-3097's note and in FU-3097's entry on the Owner's lists. Dropped at the landing of wave 4 batch A, 25 Dec 2026 (W3451).",
+      "tier": 3
+    },
+    {
+      "id": "FU-3115",
+      "title": "The Owner looks at the archived files flagged as personal or confidential",
+      "why": "31 archived files are flagged, by path only, in docs/ARCHIVE_CLASSIFICATION.md. A flag asks for a look and is not a finding: some are drafts or gathered notes, some hold only the shape of a private address or a home folder. The repository is public, so what is personal is already published; removing a file from the tree leaves it in the history. ACCEPT: the Owner says of each whether it stays or goes to their private store (scripts/move_to_private_store.py), and the classification is written again.",
+      "source": "G133 (P18.21, 2026-12-24)",
+      "found": "2026-12-24",
+      "files": [
+        "docs/ARCHIVE_CLASSIFICATION.md",
+        "scripts/move_to_private_store.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
       "tier": 2
     }
   ],

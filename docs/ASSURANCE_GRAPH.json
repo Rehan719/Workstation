@@ -1033,7 +1033,7 @@
    "guards": [
     "test_w639_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P3.31",
@@ -4444,6 +4444,153 @@
     "test_w3303_"
    ],
    "open_rows": 0
+  },
+  {
+   "id": "P18.1",
+   "phase": "P18",
+   "done_by": null,
+   "guards": [],
+   "open_rows": 1
+  },
+  {
+   "id": "P18.2",
+   "phase": "P18",
+   "done_by": null,
+   "guards": [],
+   "open_rows": 1
+  },
+  {
+   "id": "P18.3",
+   "phase": "P18",
+   "done_by": null,
+   "guards": [],
+   "open_rows": 1
+  },
+  {
+   "id": "P18.4",
+   "phase": "P18",
+   "done_by": null,
+   "guards": [],
+   "open_rows": 1
+  },
+  {
+   "id": "P18.5",
+   "phase": "P18",
+   "done_by": null,
+   "guards": [],
+   "open_rows": 1
+  },
+  {
+   "id": "P18.6",
+   "phase": "P18",
+   "done_by": null,
+   "guards": [],
+   "open_rows": 1
+  },
+  {
+   "id": "P18.7",
+   "phase": "P18",
+   "done_by": null,
+   "guards": [],
+   "open_rows": 1
+  },
+  {
+   "id": "P18.8",
+   "phase": "P18",
+   "done_by": null,
+   "guards": [],
+   "open_rows": 1
+  },
+  {
+   "id": "P18.9",
+   "phase": "P18",
+   "done_by": null,
+   "guards": [],
+   "open_rows": 1
+  },
+  {
+   "id": "P18.10",
+   "phase": "P18",
+   "done_by": null,
+   "guards": [],
+   "open_rows": 1
+  },
+  {
+   "id": "P18.11",
+   "phase": "P18",
+   "done_by": null,
+   "guards": [],
+   "open_rows": 1
+  },
+  {
+   "id": "P18.12",
+   "phase": "P18",
+   "done_by": null,
+   "guards": [],
+   "open_rows": 1
+  },
+  {
+   "id": "P18.13",
+   "phase": "P18",
+   "done_by": null,
+   "guards": [],
+   "open_rows": 1
+  },
+  {
+   "id": "P18.14",
+   "phase": "P18",
+   "done_by": null,
+   "guards": [],
+   "open_rows": 4
+  },
+  {
+   "id": "P18.15",
+   "phase": "P18",
+   "done_by": null,
+   "guards": [],
+   "open_rows": 1
+  },
+  {
+   "id": "P18.16",
+   "phase": "P18",
+   "done_by": null,
+   "guards": [],
+   "open_rows": 1
+  },
+  {
+   "id": "P18.17",
+   "phase": "P18",
+   "done_by": null,
+   "guards": [],
+   "open_rows": 1
+  },
+  {
+   "id": "P18.18",
+   "phase": "P18",
+   "done_by": null,
+   "guards": [],
+   "open_rows": 1
+  },
+  {
+   "id": "P18.19",
+   "phase": "P18",
+   "done_by": null,
+   "guards": [],
+   "open_rows": 1
+  },
+  {
+   "id": "P18.20",
+   "phase": "P18",
+   "done_by": null,
+   "guards": [],
+   "open_rows": 1
+  },
+  {
+   "id": "P18.21",
+   "phase": "P18",
+   "done_by": null,
+   "guards": [],
+   "open_rows": 1
   }
  ],
  "holds": [
@@ -4884,7 +5031,7 @@
   },
   {
    "id": "catalogue-and-integration",
-   "routes": 37,
+   "routes": 34,
    "pages": 0
   },
   {
@@ -4909,7 +5056,7 @@
   },
   {
    "id": "economy",
-   "routes": 160,
+   "routes": 93,
    "pages": 0
   },
   {
@@ -4965,6 +5112,11 @@
   {
    "id": "native-ai",
    "routes": 39,
+   "pages": 0
+  },
+  {
+   "id": "organisation-and-generated-enterprise",
+   "routes": 70,
    "pages": 0
   },
   {
@@ -5796,6 +5948,14 @@
   },
   {
    "slice": "platform",
+   "requirements": [],
+   "configurations": {
+    "floor": "E3: not run (no counted audit run record)",
+    "local_model": "E3: not run (no counted audit run record)"
+   }
+  },
+  {
+   "slice": "organisation-and-generated-enterprise",
    "requirements": [],
    "configurations": {
     "floor": "E3: not run (no counted audit run record)",

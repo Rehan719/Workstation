@@ -15,8 +15,9 @@ THE RULES (P13.16 ACCEPT):
   (2) the coverage: every money kind, Care's medical-purpose question, children's online safety, data protection and
       Law's reserved activities have a row (REQUIRED_COVERS);
   (3) each row not resolved keeps an item of kind "regulatory" open in docs/BEFORE_PUBLIC_RELEASE.json for the
-      features it touches; `items` only ever adds such an item (a signed-off item while its row is unresolved is a
-      problem: only the Owner's records move a status).
+      features it touches (G121: a row's `holds`, `every`, `surfaces` and `basis` are that as data, derived from the
+      holds' census facts by scripts/touch_census.py, which renders `touches` from them); `items` only ever adds such an item (a signed-off item while its
+      row is unresolved is a problem: only the Owner's records move a status).
 No rule decides a legal question, nothing here sets a switch or a hold, and nothing is sent anywhere; no row claims
 compliance, certification or lawfulness (CLAIM).
 """
@@ -43,7 +44,9 @@ REQUIRED_COVERS = tuple(f"money:{k}" for k in MONEY_KINDS) + (
     "care:medical-purpose", "children:online-safety", "data-protection", "law:reserved-activities")
 ROW_KEYS = ("id", "activity", "jurisdiction", "obligation_class", "sources", "professional", "status", "covers",
             "touches", "note", "release_item")
-OPTIONAL_KEYS = ("trigger", "owner_record")
+OPTIONAL_KEYS = ("trigger", "owner_record",
+                 #  G121 (P18.14 clauses 1-2): the touched holds as data; scripts/touch_census.py derives and checks them
+                 "holds", "every", "surfaces", "basis")
 REFUSED_WORDS = re.compile(r"(?i)\bnot[\s-]+(?:required|applicable)\b")
 CLAIM = re.compile(r"(?i)\b(?:complian(?:t|ce)|complies|certified|certification|lawful|accredited|"
                    r"meets (?:the|all) (?:requirements|obligations))\b")
