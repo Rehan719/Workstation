@@ -74,7 +74,7 @@
   {
     "tag": "the Owner's extractor ruling is undeclared again",
     "file": "requirements.txt",
-    "old": "pypdf==6.19.0 ; python_version >= \"3.11\" and python_version < \"3.13\"",
+    "old": "pypdf==7.2.0 ; python_version >= \"3.11\" and python_version < \"3.13\"",
     "new": "# pypdf removed by the W552 blind",
     "selector": "w552",
     "expect": "BLIND(red)",

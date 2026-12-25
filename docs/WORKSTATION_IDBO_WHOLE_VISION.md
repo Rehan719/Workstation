@@ -249,6 +249,20 @@ AI-mediated.
 > instructed through the instruction box (`POST /api/v1/board/chief/instruct`); no avatar and no navigation
 > path calls that route.
 
+> **STATUS AS BUILT, re-stated by G114 (P18.8, 25 Dec 2026), measured on the tree.** The note above still holds for
+> the twin: nothing models or simulates the organisation. What Phase 18 built beside it, counted from the code: one
+> catalogue of 81 seats (the Board's 8, the AI CEO, 24 C-suite officers, 19 centres and 12 of their units, the BTO
+> and its 4 units, and the IVVA agency with its 11 seats), each seat's record measured for what it runs now (`executes`
+> in `agentic_core/api/swarm.py`): 10 run, 7 run as the Board body, 5 as their officer's centre, 33 advise on
+> request and 26 are charter only. Each new entity's organisation is designed at birth from its own record (active,
+> latent or pooled, with a reason; `agentic_core/org/design.py`); 5 seats carry a recurring duty that runs through
+> the one path as the entity's own service identity once a person opens it, and only a named person accepts the
+> draft; a returned draft's reason is kept as a lesson its seat's next run cites; the AI CEO's observation files role
+> changes that only the owner applies with a person's Change Control record. `test_g114_fu3249_` drives Workstation
+> and two Owner-only entities through all of it and reads each back from the stores. Not yet: most active roles carry
+> no recurring duty, and Workstation's own roles run no duty, keep no lesson and have no loop proposing their changes
+> (rows on P18.4 and P18.8); every switch that would run any of it by itself is off.
+
 ## 6. ★ THE CRITICAL MANDATE — Workstation's OWN AI Swarm · Models · Orchestration (native resources)
 
 > This is the decisive direction the Owner has now made explicit, and it reshapes the architecture.

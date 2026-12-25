@@ -42,6 +42,10 @@ from scripts import dependency_audit as da  # noqa: E402
 SAID = "yes approve axe-core for tests and allow the parse5 fix"
 APP = "apps/workstation-superapp"
 TEST_FILE = APP + "/src/a11y/axe.test.tsx"
+#  CHANGED ON PURPOSE (G113, W3471): the Organisation tab's rendered tests (P18.7) run the same engine on their own
+#  renders, for tests only as the Owner's word allows; each must hold the step's rules exactly (checked in a3)
+ORG_TESTS = tuple(APP + "/src/components/org/" + n + ".test.tsx"
+                  for n in ("CoverageMatrix", "OrganisationTree", "RoleActs", "RoleDetail"))
 #  the lock entries G105's one change moved; every other entry is as W3423 (G91) wrote it
 MOVED = ("", "node_modules/axe-core", "node_modules/parse5", "node_modules/entities")
 REST_SHA = "c26a3c9308f8488f5361335b1cbc4b3956bce0d001d192c4930aaa4af9d6c24d"
@@ -204,13 +208,18 @@ def test_g105_a3_axe_core_is_a_pinned_dev_dependency_used_by_the_tests_and_the_a
             if p.is_file() and p.suffix in (".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs") and "node_modules" not in p.parts:
                 if "axe-core" in p.read_text(encoding="utf-8", errors="replace"):
                     hits.append(p.relative_to(ROOT).as_posix())
-    assert sorted(hits) == sorted([TEST_FILE, "scripts/a11y_axe.mjs", "scripts/appearance_smoke.mjs"]), hits
+    assert sorted(hits) == sorted([TEST_FILE, *ORG_TESTS, "scripts/a11y_axe.mjs", "scripts/appearance_smoke.mjs"]), hits
     assert "a11y_axe" not in (ROOT / "Dockerfile").read_text(encoding="utf-8")
     test = (ROOT / TEST_FILE).read_text(encoding="utf-8")
     engine = (ROOT / "scripts/a11y_axe.mjs").read_text(encoding="utf-8")
     look = (ROOT / "scripts/appearance_smoke.mjs").read_text(encoding="utf-8")
     tags = re.search(r"AXE_TAGS = (\[[^\]]*\])", engine).group(1)
     assert f"const AXE_TAGS = {tags};" in test, "the rendered suite's rules are not the step's"
+    for rel in ORG_TESTS:
+        org = (ROOT / rel).read_text(encoding="utf-8")
+        assert f"runOnly: {{ type: 'tag', values: {tags} }}" in org, ("an org test's rules are not the step's", rel)
+        assert "rules: { 'color-contrast': { enabled: false } }" in org and "toEqual([])" in org, rel
+        assert "rules: {" not in org.replace("rules: { 'color-contrast': { enabled: false } }", ""), rel
     for held in ("rules: { 'color-contrast': { enabled: false } }", "toEqual(['label (critical): #planted-unlabelled'])",
                  "<DecisionCard ", "<AskPerson ", "<AppearanceToggle />", SAID):
         assert held in test, ("the rendered suite's leg does not hold", held)

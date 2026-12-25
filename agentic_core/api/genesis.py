@@ -1523,7 +1523,8 @@ async def genesis_journey(req: JourneyRequest, request: Request = None,
         "quality_assurance": quality_assurance,
         "ai_provenance": {**provenance, "body_served_by": body_served_by(provenance)},
         # W479 (FU-121 refutation 2) — what RAN, never a literal: the lens names when the lens call ran,
-        # MJM when its call ran, the gaas.v5 gate (it ran above). DDPIE and BDP were listed and never called.
+        # MJM when its call ran, the gaas.v5 gate (it ran above). DDPIE was listed and never called; the journey calls no BDP
+        # pipeline either - BDP's eight stages are drafted at /establish from the record (G108c), never by a model.
         "engines_used": ([n.split(" (")[0].title() for (_e, n, _qq) in _selected_lenses(None)] if not _p_cog.get("failed") else [])
                         + (["MJM"] if not _p_mjm.get("failed") else []) + ["gaas.v5"],
         #  W707 - WHAT THOSE NAMES ARE. The solve route says it beside its own list; the journey showed bare
@@ -1629,13 +1630,42 @@ class EstablishRequest(BaseModel):
 
 def _attach_delivery_swarm(entity: dict, vsb_id: str, name: str, problem: str,
                            domain: str, concept: str = "") -> None:
-    """Give the VSB its own COPY of the platform's fixed four-stage delivery swarm — reconfigurable, but NOT
-    synthesised for its solution (W627, FU-532: this said "OWN bespoke"; every VSB gets the same stages and
-    instructions, and nothing optimises them) — its in-house delivery org
-    (Chief → AI CEO → C-Suite → CoE → BTO) as a runnable, owned Resource-Fabric resource. Shared by
-    the blocking /establish and the SSE /establish/stream. Best-effort (never blocks establishment)."""
+    """Give the VSB its own delivery swarm, COMPOSED FOR IT from its own record by the organisation designer (G109,
+    P18.3; FU-3145, agentic_core/org/design.py): its AI CEO, a stage per active officer, its active centres and its
+    Build-to-Order, each instruction read from the entity's recorded concept ("not stated" where it is silent). Birth
+    writes the design on the entity (organisation_design) and derives its swarm_config from it (FU-3144). Until G109
+    every VSB was given a copy of the platform's fixed four stages (W627, FU-532); an entity whose design cannot be
+    made is still given those, and says so (organisation_design_error). The delivery org (Chief → AI CEO → C-Suite →
+    CoE → BTO) is a runnable, owned Resource-Fabric resource. Shared by the blocking /establish and the SSE
+    /establish/stream. Best-effort (never blocks establishment)."""
     try:
         from agentic_core.api import resource_fabric as rf
+        stages = [dict(s) for s in rf.PLATFORM_DELIVERY_STAGES]     # W670 (R4.5) - the fallback, one definition
+        composed = False
+        try:
+            from agentic_core.org import design as _design109
+            stages = [dict(s) for s in _design109.at_birth(entity, name)["stages"]]
+            composed = True
+        except Exception as _e109:                       # noqa: BLE001 - said on the entity, never silent
+            entity["organisation_design_error"] = (f"{type(_e109).__name__}: the organisation designer could not "
+                                                   "read this record, so the platform's fixed four stages were "
+                                                   "given")[:200]
+        #  G108a (P18.2; FU-3162) - the business development path for this concept, as drafts read from its own
+        #  record (agentic_core/org/bd.py): each step's lead seat and its state in the design; no commission is
+        #  opened and nothing is sent. Said on the entity if it cannot be read, never silent.
+        try:
+            from agentic_core.org import bd as _bd108
+            entity["business_development"] = _bd108.genesis_path(entity)
+        except Exception as _e108:                       # noqa: BLE001 - said on the entity, never silent
+            entity["business_development"] = {"error": f"{type(_e108).__name__}: the path was not drafted"[:200]}
+        #  G108c (P18.2 clause 1; FU-3189) - the Business Development Plan: BDP's eight stages (the bdp engine's own
+        #  stage table), each a draft read from this record ("not stated" where it is silent; no model is called, so
+        #  nothing is invented), kept on the entity and read back by its owner through the BD routes. No commission is
+        #  opened and no one is contacted. Said on the entity if it cannot be read, never silent.
+        try:
+            entity["business_development_plan"] = _bd108.genesis_bdp(entity)
+        except Exception as _e108c:                      # noqa: BLE001 - said on the entity, never silent
+            entity["business_development_plan"] = {"error": f"{type(_e108c).__name__}: the plan was not drafted"[:200]}
         # W492 (FU-188) - this tier list named the Chief as a trained twin model, which does not
         # exist; the Board's own wording is used everywhere now.
         org_tiers = ["Chief (the Owner's standing charter; no twin model is trained)", "AI CEO", "C-Suite", "Centre of Excellence",
@@ -1646,12 +1676,15 @@ def _attach_delivery_swarm(entity: dict, vsb_id: str, name: str, problem: str,
                      f"Concept: {(concept or problem)[:600]}"),
             usage_area="delivery", vsb_id=vsb_id, org=org_tiers,
             owner_id=entity.get("owner_id"),   # §14 (W324) — the cascade belongs to the entity's owner
-            stages=[dict(s) for s in rf.PLATFORM_DELIVERY_STAGES],     # W670 (R4.5) - one definition, read by the listing
+            stages=stages,
         )
         entity["native_swarm"] = {
             "cascade_id": cascade["id"], "name": cascade["name"], "org": org_tiers,
             "stages": [s["role"] for s in cascade["stages"]],
             "run": "/api/v1/resources/swarm/run", "posture": "in-house-first",
+            #  G109 (FU-3145) - whether the stages were composed for this entity, and by what
+            "composed_by": "the organisation designer (agentic_core/org/design.py), from this entity's record"
+                           if composed else None,
         }
     except Exception:
         pass
@@ -2459,7 +2492,8 @@ async def genesis_establish(req: EstablishRequest, user: dict | None = Depends(g
             "CTO": _facts1830.C_SUITE_REMITS["CTO"],
             "CMO": "Go-to-market and demand generation",
             "CLO": _facts1830.C_SUITE_REMITS["CLO"],
-            "CoE": list(_facts1830.COE_UNITS),
+            #  G107 review - the centres it was born with, and the catalogue's others LATENT (swarm.entity_coe_template)
+            **_entity_coe107(_facts1830.COE_UNITS),
         },
         "genesis_blueprint": {
             "concept": req.concept,
@@ -2761,13 +2795,20 @@ async def genesis_establish_stream(req: EstablishRequest, request: Request,
         # 5 — the bespoke in-house delivery swarm
         _attach_delivery_swarm(entity, vsb_id, name, req.problem, req.domain, req.concept)
         if entity.get("native_swarm"):
-            #  W707 - the stages are the platform's fixed ones, the same for every entity; the spawn path's
-            #  event has said so since W617 and this one did not
-            yield _event("swarm", "Delivery Swarm Registered (the platform's fixed stages)",
-                         "Chief → AI CEO → C-Suite → CoE → Build-to-Order, runnable on the owned fabric. These are "
-                         "the platform's fixed delivery stages, the same for every entity - nothing was designed "
-                         "for this entity at this step.",
-                         {"cascade_id": entity["native_swarm"].get("cascade_id"), "swarm_is_template": True})
+            #  W707 - the event says what the stages are. G109 (FU-3145): composed for this entity by the
+            #  organisation designer from its own record; the platform's fixed four only when no design was made
+            _composed109 = bool(entity["native_swarm"].get("composed_by"))
+            yield _event("swarm", ("Delivery Swarm Registered (composed for this entity)" if _composed109 else
+                                   "Delivery Swarm Registered (the platform's fixed stages)"),
+                         ("Chief → AI CEO → C-Suite → CoE → Build-to-Order, runnable on the owned fabric. " +
+                          (f"Its {len(entity['native_swarm'].get('stages') or [])} stages were composed for this "
+                           "entity from its own record by the organisation designer (no model), which also "
+                           "proposed which roles are active, latent or pooled; a person activates a role."
+                           if _composed109 else
+                           "These are the platform's fixed delivery stages, the same for every entity - nothing was "
+                           "designed for this entity at this step.")),
+                         {"cascade_id": entity["native_swarm"].get("cascade_id"), "swarm_is_template": not _composed109,
+                          "design_digest": (entity.get("organisation_design") or {}).get("digest")})
 
         # 6 — persist, with the status derived from the facts (W496, FU-100)
         _st, _st_basis = vsb_mod._derived_status(entity)
@@ -3366,3 +3407,9 @@ async def genesis_established_activate(req: ActivateRequest, user: dict | None =
         if e.status == 404:
             raise HTTPException(status_code=404, detail=ESTABLISHED_NOT_FOUND) from None
         raise HTTPException(status_code=e.status, detail=str(e)) from None
+
+
+def _entity_coe107(units) -> dict:
+    """G107 review: a new entity's centres - the active ones its template gave it, the catalogue's others latent."""
+    from agentic_core.api.swarm import entity_coe_template
+    return entity_coe_template(units)

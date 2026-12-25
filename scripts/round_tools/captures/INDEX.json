@@ -503,6 +503,14 @@
     "w1687_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/components/org/OrganisationHierarchy.fixture.json": {
+   "written_by": [
+    "W3471"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/g113_org_capture.py"
+   ]
+  },
   "apps/workstation-superapp/src/components/org/OrganisationView.fixture.json": {
    "written_by": [
     "W2202"
@@ -2026,6 +2034,14 @@
     "G83"
    ],
    "how": "integration_tests/test_g83_records.py::test_g83_p514_a16_ (G83, FU-3028, A16) captures the currency block of GET /api/v1/method/learning with the history unreadable, and compares the fixture with it on every run (G83_CAPTURE=1 writes it again)."
+  },
+  "apps/workstation-superapp/src/kits/EntityKits.fixture.json": {
+   "written_by": [
+    "G115b"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/g115b_capture.py"
+   ]
   }
  },
  "not_kept": {

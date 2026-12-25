@@ -251,10 +251,54 @@ class QualityManagementSystem:
         _refused = self._save_or_refuse("open_reported_defect")
         return {**d, "write_refused": _refused} if _refused else d
 
+    #  G119a (P18.12; FU-3201) - AN IVVA FINDING'S NONCONFORMITY RECORD, citing the follow-up row the one row writer
+    #  filed for it (agentic_core/ivva/findings.py). Not a gate run: no gate counter moves and the non-conformance rate
+    #  is unchanged; counted apart (ivva_total) and marked found_by IVVA, with its evidence class and the exact commit
+    #  it measured. One open record per row: the same row found again cites the record it has.
+    IVVA_LABEL = "ivva-finding"
+
+    def open_ivva_finding(self, *, row: str, check: str, seat: str, commit: str, evidence_class: str, title: str,
+                          run_id: str, verified: str) -> Dict[str, Any]:
+        st = self._load_state()
+        for d in st["defects"]:
+            if (d.get("label") == self.IVVA_LABEL and (d.get("meta") or {}).get("row") == row
+                    and d.get("status") in ("open", "corrected")):
+                return d
+        st["ivva_total"] = int(st.get("ivva_total", 0)) + 1
+        d = {
+            "id": f"DEF-{uuid.uuid4().hex[:8]}",
+            "label": self.IVVA_LABEL,
+            "owner_id": None,
+            "delivery_ref": None,
+            "meta": {"severity": "medium", "row": str(row)[:20], "check": str(check)[:60], "seat": str(seat)[:60],
+                     "commit": str(commit)[:40], "evidence_class": str(evidence_class)[:2],
+                     "verified": str(verified)[:40], "run": str(run_id)[:40], "description": str(title)[:600]},
+            "found_by": "IVVA",
+            "person_reported": False,
+            "what_if": False,
+            "status": "open",
+            "opened_at": _now(),
+            "correction": None,
+            "reverified": False,
+        }
+        st["defects"].append(d)
+        st["defects"] = st["defects"][-500:]
+        _refused = self._save_or_refuse("open_ivva_finding")
+        return {**d, "write_refused": _refused} if _refused else d
+
+    @staticmethod
+    def _closer_refusal() -> None:
+        """G119a (P18.12; reusing G111's refusal) - no defect is corrected, re-verified or disposed of while a job
+        runs as a service identity (the ivva identity included): IVVA never closes its own finding or any record."""
+        from agentic_core.auth import entity_service as _es119
+        if _es119.refusal(None):
+            raise PermissionError(_es119.DECIDE_REFUSAL + " IVVA never closes a finding: the owning role does.")
+
     # ── §10 (W307) — the defect → correction → re-verify loop (ISO 9001 §8.7 / §10.2) ──
     def correct_defect(self, defect_id: str, correction: str, actor: str = "owner") -> Optional[Dict[str, Any]]:
         """Record the correction taken for an OPEN defect. The defect is not closed here —
         closure requires re-verification against real metrics."""
+        self._closer_refusal()
         st = self._load_state()
         for d in st["defects"]:
             if d["id"] == defect_id and d["status"] == "open":
@@ -269,6 +313,7 @@ class QualityManagementSystem:
     def reverify_defect(self, defect_id: str, metadata: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         """Re-run the SAME gate on the corrected delivery's REAL metrics. Closes only on a genuine
         pass; a failed re-verification REOPENS the defect (the correction did not hold)."""
+        self._closer_refusal()
         st = self._load_state()
         for d in st["defects"]:
             if d["id"] == defect_id and d["status"] == "corrected":
@@ -314,6 +359,7 @@ class QualityManagementSystem:
     def dispose_defect(self, defect_id: str, how: str, reason: str, by: str, by_verified: bool,
                        source_check: Optional[str] = None,
                        retired_route: Optional[str] = None) -> Optional[Dict[str, Any]]:
+        self._closer_refusal()
         if how not in DISPOSITIONS:
             raise ValueError(f"not a disposition: {how!r}")
         st = self._load_state()

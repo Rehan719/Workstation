@@ -1114,7 +1114,12 @@ and against the variables `startup.sh` passes. This guide names these settings; 
 - `AUTH_ENABLED`: `startup.sh` passes the machine metadata's value. Read by `agentic_core/auth/core.py` and
   `agentic_core/config.py`. Unset, sign-in is off.
 - `SELF_SERVE_SIGNUP_ENABLED`: left unset by the image and by `startup.sh`, so self-serve sign-up is off. Read by
-  `agentic_core/auth/core.py`.
+  `agentic_core/auth/core.py`. Switched on, it still opens nothing while the release gate refuses the core (G123,
+  P18.14 clause 4): sign-up, and every account an administrator makes or invites for someone other than the Owner
+  that is not a review account, answer 403 until each row of `docs/REGULATORY_APPLICABILITY.json` that touches the
+  core is resolved by a professional's answer, its release item is signed off, and the Owner's current release
+  manifest names the core (`agentic_core/holds.py` core_gate, asked through release_gate). The gate only refuses;
+  the Owner's own account, the review accounts and the local preview are unaffected.
 - `WORKSTATION_WORK_BUDGET`: left unset by the image and by `startup.sh`, so the work budget reports and enforces
   nothing. Read by `agentic_core/molecular/work_budget.py`.
 - `WORKSTATION_REGULATION`: left unset by the image and by `startup.sh`, so the regulation applies no step to a money
@@ -1266,6 +1271,47 @@ memory.swap.max 0, cpu.max "25000 100000"), write the launching shell's process 
 uvicorn from that shell, and run the script with `--cgroup` and `--cpu-cgroup` naming the two groups. The release
 machine itself is still the Owner's run (the production brief's part 7 done line).
 
+THE PLAN'S TWO READS, MEASURED AGAIN (round fu2994, FU-2994), 2026-12-24: on a round's machine, not the release machine,
+with the instrument's own reading and ramp; the record is `docs/release_caps_2026-12-24.json` (the build, and under
+`before_the_build` the round's base measured the same way minutes earlier; the 22 December record is untouched). No control
+group could be made in that run, so no kernel cap was held: the platform's process was let run 25 ms of every 100 ms, a
+stand-in for 0.25 of one CPU, and memory was not capped or read. The times are not comparable figure for figure with
+the 22 December run (that machine was busy with other work); before and after are comparable with each other.
+- The register's read once computed, asked 5 times: a median of 0.5995 s before, 0.095 s after. The ramp's
+  16 callers at once: the slowest 9.7725 s before, 0.9034 s after; neither run was refused at any step.
+- The FIRST read of a server just started, asked by 4 callers at once, all answered from one computation: the
+  register's read took 37.2985 s before and 38.4327 s after, the plan's 6.7359 s and 7.6204 s. The build does not make the
+  computation itself shorter: whoever asks first after a start, a changed plan file or ten minutes waits for it (FU-3131).
+- `/health` asked while the plan's first read ran: one answer in 6.7347 s before (the computation held the event loop, so
+  nothing else was answered), the slowest of 13 answers 0.19 s after.
+
+CAPACITY AS AN IVVA CHECK (G127, P18.17 clause 4; FU-3226, FU-3227), 2026-12-25: the capped run is now IVVA's check
+`capacity` (agentic_core/ivva/capacity.py; class E3, seat ivva_release_readiness), started only by the Owner
+(POST /api/v1/ivva/start {"kind": "check", "check": "capacity"}, then the worker, `python -m agentic_core.ivva.worker`),
+or run directly: `python -m agentic_core.ivva.capacity --out docs/capacity_<date>.json` (as root on Linux). It reuses
+`scripts/release_caps_measure.py` and adds the drill: it makes a memory group of 1 GiB with no swap beyond it and a CPU
+group of 0.25 of one CPU, starts the tree's own uvicorn on the local loopback address inside them in a fresh temporary data root (the
+floor only), asks four callers at once on the first read of the register and of the plan, runs the instrument (the
+routes five times each, the ramp 1/2/4/8/16), starts the server again and asks one caller alone on each first read,
+then removes the groups and the root. Where no group can be made nothing is measured, and it says so. Its figures are
+THIS MACHINE's, never the release machine's: every record says so, and the release machine's own run stays the Owner's.
+The record `docs/capacity_2026-12-25.json` (a round's machine; real kernel caps, cgroup v1, read back 1024 MiB and 0.25;
+no OOM kill; memory at most 339.8 MiB; the working tree of G127 on its base):
+- the register's read once computed: a median of 0.0675 s; 16 callers at once not refused, the slowest 1.1476 s;
+- the first read of a server just started: four callers at once 48.09 to 48.11 s (one computation), one caller alone
+  48.59 s; the plan's 11.41 s and 9.11 s; /health answered all 86 asks meanwhile, the slowest 0.35 s;
+- every bound G127 stated held (the kept copy within 2 s; 16 callers, none refused, within 10 s; one computation; four
+  within twice one; every first-read caller answered before the 120 s timeout). They are G127's own: FU-2994's ACCEPT
+  asks for "a stated bound" and names none, so the verdict does not judge it met, and FU-2994 stays open with FU-3131
+  until a person states the register read's bound. The first read's 48 s is reported, not hidden.
+
+COST PER ENTITY AND FAIR USE, IN UNITS (G127 with G129 merged; FU-3228..FU-3231): agentic_core/economy/units.py measures
+an entity's cost in units (tokens and model calls by provider class from the one tally, its jobs, its stored bytes) and
+never in pounds unless a person recorded a dated source price in `docs/UNIT_PRICES.json` (empty: no price is recorded).
+Fair use: an entity's included outside-model work a UTC month (units.ALLOWANCE, 100 calls and 250,000 tokens, UNRULED:
+the Owner rules them, FU-3231); past it, with the Owner's outside-model switch on, its own work falls back to the native
+floor with the sentence; nothing is billed, nothing owed, nothing blocked. IVVA's check `entity_units` reads both.
+
 ## The Owner's acts at the first deploy of the finished build (G101)
 
 Each is the Owner's own dated act on the release machine at the first deploy of the finished build; no round, script or
@@ -1312,7 +1358,27 @@ never in the environment. Each is off by default, and no round turns one on.
   is composed on the native floor over the entity's own records and delivered as a draft; never an outside model,
   never code.
 - `auto_organisation_observation` (job kind `organisation_observation`, FU-2717): the AI CEO's observations, counted
-  for each entity once a UK day; it files nothing and stops with the loop's suspension record.
+  for each entity once a UK day; it files no commission and stops with the loop's suspension record. From G112
+  (FU-3172) the same run re-reads each designed entity and files the designer's proposals (a role change read from its
+  seats' outcomes, or a latent role whose condition is met): proposals only, each applied by nobody but the entity's
+  owner with a person's approved Change Control record.
+- `auto_role_duties` (job kind `org.role_duties`, G110b, FU-3167): each active role's recurring duties that are due,
+  filed as assignments of their entity; it opens, authorises and accepts nothing (a person opens each, and the
+  review seat the catalogue names accepts or returns it). Off, a person files and opens each due duty by hand.
+- `auto_ivva` (job kinds `ivva.check`, `ivva.request`, `ivva.ingest`, G119a, FU-3200): IVVA's runs, each started
+  by the Owner (POST /api/v1/ivva/start) and run as the platform's ivva identity, read-only; nothing schedules one.
+  They run only by the Owner's command on a development machine (`python -m agentic_core.ivva.worker [--once]`);
+  the server's beat never claims one.
+  Off, a started run waits queued and the agency's status says so. The ivva identity is made by the Owner's command
+  (`python -m agentic_core.auth.entity_service make platform --ivva`).
+- `auto_ivva` also arms IVVA's triggers (G119b, FU-3204, FU-3205; decision 5): on a change, the Owner's landing
+  command (`python -m agentic_core.ivva.worker triggers --since <old HEAD>`) FILES one slice check for each slice a
+  landed commit touched that IVVA has checked; on a fix, it FILES the re-verification of each row IVVA found that the
+  owning role closed as fixed, against the commit that fixed it. Each only files a check (a run record and its one job);
+  off, nothing files itself. A trigger never files a request for a verification session: the Owner starts one.
+- `auto_ivva_cadence` (job kind `ivva.cadence`, G119b, FU-3206): IVVA's cadence, behind auto_ivva as well; with both on
+  the beat enqueues one cadence every `IVVA_CADENCE` days (7 by default), which the Owner's worker claims and which only
+  files each registered whole-repository check as a run. Off (the default), nothing is filed on a schedule.
 - `auto_ops_diagnose` (job kind `ops.diagnose`, FU-2540): with it on, the beat enqueues one native diagnosis for each
   open incident whose diagnosis reads "cause not established".
 - `auto_ops_recover` (job kind `ops.recover`, W2110): a typed recovery action a job names, run only under a person's

@@ -1087,7 +1087,7 @@ export const VSBCockpit: React.FC = () => {
                   ))}
                 </div>
                 {swarm.org && (
-                  <p className="text-xs text-ink-muted mt-4" data-testid="vsb-swarm-template-note">Native delivery swarm: <span className="text-accent font-bold">{swarm.name || swarm.cascade_id}</span> · {(swarm.stages || []).length} stages · posture {swarm.posture || 'in-house'} · {/* W627 (FU-532) */}started from the same fixed template every VSB receives — not synthesised or optimised for this solution; edit its stages to make it this entity's own</p>
+                  <p className="text-xs text-ink-muted mt-4" data-testid="vsb-swarm-template-note">Native delivery swarm: <span className="text-accent font-bold">{swarm.name || swarm.cascade_id}</span> · {(swarm.stages || []).length} stages · posture {swarm.posture || 'in-house'} · {/* W627 (FU-532); G109 (FU-3145): composed for an entity the designer read, else the fixed template */}{swarm.composed_by ? <>composed for this entity from its own record by the organisation designer (no model); edit its stages to change them</> : <>started from the same fixed template every VSB receives — not synthesised or optimised for this solution; edit its stages to make it this entity's own</>}</p>
                 )}
                 {/* W508 (P2.8(2)) — EDIT CASCADE. The Cockpit showed the entity's delivery swarm and offered
                     no way to reconfigure it, while PUT /resources/swarm/{id} has done exactly that since

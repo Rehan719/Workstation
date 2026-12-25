@@ -62,8 +62,19 @@ members are read from these fills at every call (agentic_core/org/membership.py)
 appointed fill in a seat its rosters hold now. A member who is not the owner reads the seats (the holder sees their own
 fill's facts; the owner sees every seat's history); only the owner changes a seat, a reviewer's account never changes a
 state (REVIEWER_REFUSED), and a suspended or ended seat is paid in no run. The Owner's question HQ2 (an engagement kind,
-start, review-by and end dates and the owner's dated attestation on a fill) is not answered, so a fill carries none of
-them: it stays a display label and an account id, with its state.
+start, review-by and end dates and the owner's dated attestation on a fill) is answered in part by decision 8 (below);
+the dates and the attestation stay unanswered, so a fill carries none of them.
+
+THE KIND OF ENGAGEMENT (G132, P18.20; the Owner's decision 8 of 24 Dec 2026: "a person's seat may state one word from a
+fixed list for the kind of engagement, and nothing else about the person"). A person's fill gains exactly one field,
+engagement: one word of ENGAGEMENTS, or not stated (None). Any word outside the list is refused 422 by its value, and
+any other field about the person is refused as before by its name. A seat a platform resource fills is an AI's, and an
+AI is never shown as employed: an engagement given with no person in the seat (kind none), or for an account that is a
+service identity, is refused 422, and a platform resource's fill carries no engagement at all. The default stays zero
+employees: an entity needs no person, every seat reads a platform resource or vacant until its owner puts a person in
+it, and the seats' answer counts the people whose word is employee (0 by default; an AI is never counted). The word
+pays, computes and files nothing: a pay run's lines are still the amounts a person entered, and no tax, payroll,
+pension, national insurance or other statutory figure is produced for any word.
 """
 from __future__ import annotations
 
@@ -87,7 +98,7 @@ HELD = ("Held from the public: an entity's seats and its virtual pay runs are bu
 BOUNDARY = ("No record of a real person other than the Owner is kept before sign-in is on. With sign-in off a seat is "
             "never filled by a person: it shows what its roster says fills it, or vacant. With sign-in on the entity's "
             "owner may put a person in a seat as a display label and, where the person holds an account, its account "
-            "id, and nothing else about them.")
+            "id, and one word for the kind of engagement, and nothing else about them.")
 PERSON_REFUSED_SIGNED_OUT = ("A person was not put in this seat, and nothing was written: sign-in is off, and until it "
                              "is on no record of a real person other than the Owner is kept.")
 PLATFORM_RESOURCE = "Workstation's AI {title}, a platform resource: it advises; every act is the founder's."
@@ -97,7 +108,8 @@ SEATS_BASIS = ("Each seat is read from this entity's own rosters when it is aske
                "chief and directors its record holds), its executive board where its record carries one, and the "
                "delivery cascade's roles. The Board and the cascade are played by the platform's agents; the executive "
                "board's divisions are played by no one and are shown vacant. A seat says only what fills it: nothing "
-               "here measures, ranks or pays a person.")
+               "here measures, ranks or pays a person. An entity needs no person: employees counts the people whose "
+               "seat states the word employee, 0 until an owner says so, and an AI is never counted.")
 PAYS_NOBODY = ("Virtual WST only: a pay run's amount leaves the simulation and pays nobody; no real money moves.")
 NOTHING_COMPUTED = ("Nothing here computes a tax, pension, national insurance or other statutory figure: each line's "
                     "amount is the figure the person composing the run entered.")
@@ -122,16 +134,24 @@ LEFT = "You left this seat: it is kept as the seat's history, ended by the perso
 #  pension, national insurance, gross, net or statutory field on a run)
 SEAT_KEYS = ("seat_id", "title", "mandate", "source", "fill", "past")
 FILL_KEYS = {"platform_resource": ("kind", "said"), "none": ("kind", "said"),
-             "person": ("kind", "label", "account_id", "entered_by", "entered_at", "verified", "said", "state",
-                        "history")}
-PAST_KEYS = ("label", "account_id", "entered_by", "entered_at", "state", "history")
+             "person": ("kind", "label", "account_id", "engagement", "entered_by", "entered_at", "verified", "said",
+                        "state", "history")}
+PAST_KEYS = ("label", "account_id", "engagement", "entered_by", "entered_at", "state", "history")
 FACT_KEYS = ("fact", "on", "by", "reason_kind")
-SEATS_ANSWER_KEYS = ("vsb_id", "seats", "vacant", "basis", "boundary")
+SEATS_ANSWER_KEYS = ("vsb_id", "seats", "vacant", "employees", "basis", "boundary")
 LINE_KEYS = ("seat_id", "title", "label", "amount_wst")
 RUN_KEYS = ("run_id", "vsb_id", "lines", "total_wst", "currency", "status", "cca_id", "composed_by", "composed_at",
             "postings", "released_at", "note", "real_money_moved")
 RUNS_ANSWER_KEYS = ("vsb_id", "runs", "payable_seats", "said", "approver")
-FILL_FIELDS = ("kind", "label", "account_id")
+FILL_FIELDS = ("kind", "label", "account_id", "engagement")
+#  G132 (P18.20; decision 8) - the one word a person's seat may state for the kind of engagement, and the only one: the
+#  list the item names, kept short. EMPLOYEE is the word the seats' answer counts; an AI is never counted.
+ENGAGEMENTS = ("employee", "contractor", "adviser", "volunteer")
+EMPLOYEE = "employee"
+ENGAGEMENT_REFUSED = ("Field 'engagement' must be one word of: {words}, or left out; '{got}' is not one. A seat states "
+                      "the kind of engagement in one word and nothing else about the person. Nothing was written.")
+AI_NEVER_EMPLOYED = ("An AI is never shown as employed: a seat with no person in it, or an account that is a service "
+                     "identity, carries no engagement word. Nothing was written.")
 #  merged round G38 fix (W3113): a label's shape and the migration's writer of imported people live in
 #  agentic_core/org/imported_people.py, a module with no pay run and no economy import, so migration/ reaches them
 #  without importing this module (W3113's static census forbids it); they are re-exported here unchanged.
@@ -242,10 +262,136 @@ def _write(path, data: Dict[str, Any]) -> None:
             f"{path.name} could not be written ({type(e).__name__}); nothing was changed."))
 
 
+#  G107 (P18.1; FU-3119) - WORKSTATION'S OWN ROSTER. Under the platform scope the roster is read from the one catalogue
+#  (agentic_core/api/swarm.py catalogue: the platform Board, the AI CEO, the C-suite, the centres and their units, the
+#  BTO's units and the IVVA agency's seats), never typed here. A change to it - a seat retired or restored, or a seat
+#  held by the same AI as another (the Owner's decision 11: one AI may hold several seats early, except where duties
+#  stay apart) - is applied only with its Change Control record: a platform_roster change (HIGH), approved by a person
+#  and ratified by the Board on the Owner's direction, that names exactly this change. Without it nothing is written.
+PLATFORM = {"scope": "workstation", "platform": True}
+ROSTER_OPS = ("retire", "restore", "hold_with")
+ROSTER_CHANGE_TYPE = "platform_roster"
+ROSTER_RECORD_NEEDED = ("A change to Workstation's own roster is applied only with its Change Control record: a "
+                        "platform_roster change (HIGH), approved by a person and ratified by the Board on the Owner's "
+                        "direction, whose affected_systems names 'platform_roster:{{seat_id}}:{{op}}'. {why} Nothing was "
+                        "written.")
+
+
+class RosterRefused(Exception):
+    """A platform roster change refused, with the sentence that says why (nothing is written)."""
+
+
+def _platform_roster_path():
+    from agentic_core.config import data_path
+    return data_path("people", "platform_roster.json")
+
+
+def _roster_changes() -> List[Dict[str, Any]]:
+    from agentic_core.config import read_json_strict
+    return [c for c in read_json_strict(_platform_roster_path(), list, expect=list) if isinstance(c, dict)]
+
+
+def _resolve_holder(raw: Dict[str, str], seat_id: str) -> str:
+    """G107 review: the AI that finally holds a seat - a seat held with another seat is held by whoever holds that one
+    (A held with B, B held with C: one AI holds A, B and C), followed until it stops or repeats."""
+    cur, seen = seat_id, {seat_id}
+    while raw.get(cur) and raw[cur] not in seen:
+        cur = raw[cur]
+        seen.add(cur)
+    return cur
+
+
+def _raw_holders() -> Dict[str, str]:
+    holder: Dict[str, str] = {}
+    for c in _roster_changes():
+        if c.get("op") == "hold_with" and c.get("holder"):
+            holder[str(c.get("seat_id") or "")] = str(c["holder"])
+    return holder
+
+
+def platform_roster_seats() -> List[Dict[str, Any]]:
+    """Workstation's own seats, read now from the one catalogue with the recorded roster changes applied in order:
+    (seat_id, title, mandate, source, default kind, holder, state, executes)."""
+    from agentic_core.api import swarm as _swarm
+    retired: set = set()
+    for c in _roster_changes():
+        sid = str(c.get("seat_id") or "")
+        if c.get("op") == "retire":
+            retired.add(sid)
+        elif c.get("op") == "restore":
+            retired.discard(sid)
+    holder = _raw_holders()
+    return [{"seat_id": s["seat_id"], "title": s["title"], "mandate": s["remit"], "source": "catalogue",
+             "default": "platform_resource", "tier": s["tier"], "reporting_line": s["reporting_line"],
+             "holder": _resolve_holder(holder, s["seat_id"]),
+             "state": "retired" if s["seat_id"] in retired else s["default_state"],
+             "executes": s["executes"]["how"]} for s in _swarm.catalogue()]
+
+
+def _ratified_record(cca_id: str, seat_id: str, op: str) -> Dict[str, Any]:
+    from agentic_core.api import change_control as _cca
+    c = _cca._load_change(str(cca_id)) if _cca._valid_cca_id(str(cca_id or "")) else None
+    why = None
+    if not isinstance(c, dict):
+        why = f"No Change Control record '{str(cca_id)[:40]}' is kept."
+    elif c.get("vsb_id"):
+        why = f"Record {cca_id} is filed for the entity {str(c.get('vsb_id'))[:40]}, not for Workstation itself."
+    elif c.get("change_type") != ROSTER_CHANGE_TYPE:
+        why = f"Record {cca_id} is a {c.get('change_type')} change, not a platform_roster change."
+    elif _cca.effective_tier(c) not in ("HIGH", "CRITICAL"):
+        why = f"Record {cca_id} is decided under {_cca.effective_tier(c)}, not HIGH."
+    elif c.get("status") not in ("approved", "implemented"):
+        why = f"Record {cca_id} is {c.get('status')}, not approved by a person."
+    elif _cca._ratification_decision(c) != "ratified":
+        why = f"Record {cca_id} is not ratified by the Board on the Owner's direction."
+    elif f"platform_roster:{seat_id}:{op}" not in [str(a) for a in (c.get("affected_systems") or [])]:
+        why = f"Record {cca_id} does not name this change (platform_roster:{seat_id}:{op})."
+    if why:
+        raise RosterRefused(ROSTER_RECORD_NEEDED.format(why=why))
+    return c
+
+
+def change_platform_roster(seat_id: str, op: str, cca_id: str, holder: Optional[str] = None,
+                           by: str = "the Owner") -> Dict[str, Any]:
+    """Apply one change to Workstation's own roster, with its ratified Change Control record; refused otherwise."""
+    from agentic_core.api import swarm as _swarm
+    from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+    seats = _swarm.catalogue()
+    ids = {s["seat_id"] for s in seats}
+    if op not in ROSTER_OPS:
+        raise RosterRefused(f"'{str(op)[:20]}' is not a roster change ({', '.join(ROSTER_OPS)}). Nothing was written.")
+    if seat_id not in ids or (op == "hold_with" and holder not in ids):
+        raise RosterRefused("The seat named is not a seat of the catalogue. Nothing was written.")
+    _ratified_record(cca_id, seat_id, op)
+    path = _platform_roster_path()
+    with store_lock(path):
+        changes = [c for c in read_json_strict(path, list, expect=list) if isinstance(c, dict)]
+        if any(c.get("cca_id") == cca_id for c in changes):
+            raise RosterRefused(f"Record {cca_id} was already applied to the roster. Nothing was written.")
+        if op == "hold_with":
+            #  G107 review - the whole chain: every seat whoever finally holds it, with this change made (a seat already
+            #  holding others brings them along), so a pair kept apart is never joined through a third seat
+            raw = _raw_holders()
+            if _resolve_holder(raw, holder) == seat_id:
+                raise RosterRefused(f"{holder} is already held with {seat_id}. Nothing was written.")
+            raw[seat_id] = holder
+            now = {i: _resolve_holder(raw, i) for i in ids}
+            apart = _swarm.holders_apart(now, seats)
+            if apart:
+                raise RosterRefused(f"{apart[0]}. Nothing was written.")
+        rec = {"seat_id": seat_id, "op": op, "holder": holder if op == "hold_with" else None, "cca_id": cca_id,
+               "by": by, "at": _now()}
+        atomic_write_json(path, changes + [rec])
+    return rec
+
+
 def roster_seats(vsb: Dict[str, Any]) -> List[Dict[str, Any]]:
-    """The seats this entity's own rosters hold, read now: (seat_id, title, mandate, source, default kind)."""
+    """The seats this entity's own rosters hold, read now: (seat_id, title, mandate, source, default kind). Under the
+    platform scope (PLATFORM), Workstation's own roster, read from the one catalogue (G107)."""
     from agentic_core.api import board as _board
     from agentic_core.api import swarm as _swarm
+    if isinstance(vsb, dict) and vsb.get("platform") is True and vsb.get("scope") == PLATFORM["scope"]:
+        return platform_roster_seats()
     out: List[Dict[str, Any]] = []
     b = vsb.get("board") if isinstance(vsb.get("board"), dict) else {}
     chief = b.get("chief") if isinstance(b.get("chief"), dict) else None
@@ -264,7 +410,12 @@ def roster_seats(vsb: Dict[str, Any]) -> List[Dict[str, Any]]:
         if isinstance(x, dict) and x.get("id") and x.get("division"):
             out.append({"seat_id": str(x["id"]), "title": f"{x['division']} division",
                         "mandate": str(x.get("mandate") or ""), "source": "executive_board", "default": "none"})
-    for key in ["CEO"] + [k for k in _swarm._DEFAULT_CSUITE if k != "CEO"]:
+    #  G109 (P18.3; FU-3144) - an entity whose organisation was designed at birth holds the AI CEO and the officers its
+    #  design has active or pooled now (agentic_core/org/design.py); a latent officer holds no seat until a person
+    #  activates it. An entity born before the designer reads as before: the CEO and the cascade's default set.
+    from agentic_core.org import design as _design109
+    _serving109 = _design109.serving_agent_keys(vsb)
+    for key in ["CEO"] + [k for k in (_swarm._DEFAULT_CSUITE if _serving109 is None else _serving109) if k != "CEO"]:
         a = _swarm._AGENTS.get(key)
         if isinstance(a, dict) and a.get("role"):
             out.append({"seat_id": f"cascade_{key.lower()}", "title": str(a["role"]),
@@ -296,7 +447,8 @@ def _past_of(stored: Any) -> List[Dict[str, Any]]:
     past = [p for p in (stored.get("past") or []) if isinstance(p, dict)]
     if state_of(stored) == ENDED:
         past = past + [stored]
-    return [{"label": p.get("label"), "account_id": p.get("account_id"), "entered_by": p.get("entered_by"),
+    return [{"label": p.get("label"), "account_id": p.get("account_id"), "engagement": p.get("engagement"),
+             "entered_by": p.get("entered_by"),
              "entered_at": p.get("entered_at"), "state": ENDED, "history": _facts(p)} for p in past]
 
 
@@ -308,6 +460,7 @@ def _fill(seat: Dict[str, Any], stored: Optional[Dict[str, Any]], viewer: Option
         see = bool(v.get("owner")) or mine        # review 1 - another person's fill: its label and state only
         return {"kind": "person", "label": stored.get("label"),
                 "account_id": stored.get("account_id") if see else None,
+                "engagement": _engagement_of(stored) if see else None,
                 "entered_by": stored.get("entered_by") if see else None,
                 "entered_at": stored.get("entered_at") if see else None, "verified": False,
                 "said": NOT_VERIFIED, "state": state_of(stored),
@@ -329,8 +482,24 @@ def seats_now(vsb_id: str, vsb: Dict[str, Any], viewer: Optional[Dict[str, Any]]
     return [_seat_answer(s, fills.get(s["seat_id"]), viewer) for s in roster_seats(vsb)]
 
 
-def _seats_answer(vsb_id: str, seats: List[Dict[str, Any]]) -> Dict[str, Any]:
+def _engagement_of(stored: Any) -> Optional[str]:
+    """G132 - a person's fill's one word, or None (not stated, or a record kept before G132)."""
+    w = stored.get("engagement") if isinstance(stored, dict) and stored.get("kind") == "person" else None
+    return w if w in ENGAGEMENTS else None
+
+
+def employees_of(vsb_id: str, vsb: Dict[str, Any]) -> int:
+    """G132 - the people holding one of this entity's seats now (appointed or suspended) whose word is employee: 0 by
+    default. A platform resource's seat is never counted, whatever its roster says."""
+    fills = _read(_seats_path()).get(vsb_id) or {}
+    return sum(1 for s in roster_seats(vsb) if state_of(fills.get(s["seat_id"])) in (APPOINTED, SUSPENDED)
+               and _engagement_of(fills.get(s["seat_id"])) == EMPLOYEE)
+
+
+def _seats_answer(vsb_id: str, seats: List[Dict[str, Any]], vsb: Optional[Dict[str, Any]] = None
+                  ) -> Dict[str, Any]:
     return {"vsb_id": vsb_id, "seats": seats, "vacant": sum(1 for s in seats if s["fill"]["kind"] == "none"),
+            "employees": employees_of(vsb_id, vsb) if isinstance(vsb, dict) else 0,
             "basis": SEATS_BASIS, "boundary": BOUNDARY}
 
 
@@ -339,7 +508,7 @@ async def entity_seats(vsb_id: str, user: dict | None = Depends(get_current_user
     """Every seat this entity's rosters hold, and what fills it (a platform resource, a person, or vacant)."""
     u = user if isinstance(user, dict) else None
     vsb = _entity(vsb_id, u, members_read=True)        # W2202 - a member reads the seats too
-    return _seats_answer(vsb_id, seats_now(vsb_id, vsb, _viewer(vsb, u)))
+    return _seats_answer(vsb_id, seats_now(vsb_id, vsb, _viewer(vsb, u)), vsb)
 
 
 def _fill_body(body: Any, caller: str = "route") -> Dict[str, Any]:
@@ -354,13 +523,21 @@ def _fill_body(body: Any, caller: str = "route") -> Dict[str, Any]:
     for k in body:
         if k not in FILL_FIELDS:
             raise HTTPException(status_code=422, detail=(
-                f"Field '{str(k)[:40]}' is not kept: a seat holds a display label and an account id only, and "
-                f"nothing else about a person."))
+                f"Field '{str(k)[:40]}' is not kept: a seat holds a display label, an account id and one word for "
+                f"the kind of engagement, and nothing else about a person."))
     kind = body.get("kind")
     if kind not in ("person", "none"):
         raise HTTPException(status_code=422, detail=(
             "Field 'kind' must be 'person' or 'none': a platform resource fills a seat only as its roster says."))
+    word = body.get("engagement")
+    if word in (None, ""):
+        word = None
+    elif not isinstance(word, str) or word not in ENGAGEMENTS:
+        raise HTTPException(status_code=422, detail=ENGAGEMENT_REFUSED.format(
+            words=", ".join(ENGAGEMENTS), got=str(word)[:40]))
     if kind == "none":
+        if word is not None:                       # G132 - no person in the seat: an AI's, never employed
+            raise HTTPException(status_code=422, detail=AI_NEVER_EMPLOYED)
         if body.get("label") not in (None, "") or body.get("account_id") not in (None, ""):
             raise HTTPException(status_code=422, detail="Field 'label' is not taken when a fill is cleared.")
         return {"kind": "none"}
@@ -378,7 +555,22 @@ def _fill_body(body: Any, caller: str = "route") -> Dict[str, Any]:
         raise HTTPException(status_code=422, detail=(
             "Field 'account_id' must be an account id as the platform gives one (a lower-case UUID), or left out: "
             "no contact detail, date or reference number is kept."))
-    return {"kind": "person", "label": " ".join(label.split()), "account_id": acct}
+    if word is not None and acct is not None and _service_identity(acct):
+        raise HTTPException(status_code=422, detail=AI_NEVER_EMPLOYED)
+    return {"kind": "person", "label": " ".join(label.split()), "account_id": acct, "engagement": word}
+
+
+def _service_identity(account_id: str) -> bool:
+    """G132 - whether an account id names a service identity (an account no person signs in to: the loop's principals,
+    an entity's own service identity), read from the stored account, never from its name."""
+    from agentic_core.auth import core as _core
+    from agentic_core.auth.loop_principals import is_loop_principal
+    try:
+        users = _core._load_users_strict()
+    except Exception:                                   # noqa: BLE001 - unreadable: never read as a person's
+        return True
+    return any(isinstance(a, dict) and a.get("user_id") == account_id
+               and (a.get("service_identity") or is_loop_principal(a)) for a in users.values())
 
 
 @router.put("/{vsb_id}/seats/{seat_id}/fill")
@@ -397,6 +589,12 @@ async def fill_seat(vsb_id: str, seat_id: str, body: Any = Body(None),
     want = _fill_body(body)
     if want["kind"] == "person" and not _signed_in():
         raise HTTPException(status_code=409, detail=PERSON_REFUSED_SIGNED_OUT)
+    if want["kind"] == "person" and want.get("account_id"):
+        #  G111 (P18.5; decision 12) - a service identity is never a person, so never a person in a seat
+        from agentic_core.auth import core as _core111, entity_service as _es111
+        if any(_es111.looks_like(a) and a.get("user_id") == want["account_id"]
+               for a in _core111._load_users_strict().values() if isinstance(a, dict)):
+            raise HTTPException(status_code=422, detail=_es111.NOT_A_SEAT)
     path = _seats_path()
     with store_lock(path):
         data = _read(path)
@@ -416,12 +614,22 @@ async def fill_seat(vsb_id: str, seat_id: str, body: Any = Body(None),
                 past.append({k: v for k, v in held.items() if k != "past"})
             fills[seat_id] = review_mark({
                 "kind": "person", "label": want["label"], "account_id": want["account_id"],
+                "engagement": want["engagement"],
                 "entered_by": request_owner_id(u, "single-user-mode"), "entered_at": _now(),
                 "owner_id": vsb.get("owner_id"), "verified": False, "state": APPOINTED,
                 "history": [_fact("appointed", "owner")], "past": past})
         if not fills:
             data.pop(vsb_id, None)
         _write(path, data)
+    if want["kind"] == "person":
+        #  G109 (P18.3; FU-3146) - A RECORDED CHANGE THE DESIGNER RE-READS: a person now fills a seat, so the
+        #  organisation designer files its proposals (People Operations among them) for the owner; it applies nothing.
+        #  Best-effort: the fill is written whatever the re-read finds.
+        try:
+            from agentic_core.org import design as _design109
+            _design109.reread(vsb, f"a person filled seat {seat_id}")
+        except Exception:                               # noqa: BLE001 - a re-read never fails the fill
+            pass
     return _seat_answer(seats[seat_id], (data.get(vsb_id) or {}).get(seat_id), _viewer(vsb, u))
 
 

@@ -1,0 +1,699 @@
+"""G128 (P18.16) - THE IP AND LICENCE-HISTORY INVENTORY: THE SOLICITOR'S PACK, PREPARED ONLY.
+
+    python scripts/ip_licence_pack.py                        # print the summary; writes nothing
+    python scripts/ip_licence_pack.py --write [--as-of REV]  # write docs/IP_LICENCE_PACK.json and docs/IP_LICENCE_PACK.md
+    python scripts/ip_licence_pack.py --check                # exit 1: the outputs are stale, or carry what they may not
+    python scripts/ip_licence_pack.py --check --at-head      # the same, and exit 1 when a commit is later than the pack
+
+Six parts, each READ from the record that holds it: (1) first-party authorship by commit, from git's own history;
+(2) the licence boundary, FOUND by git (the commit whose LICENSE says all rights reserved and whose parent's gives the
+Apache License), never typed here; (3) third-party packages, carried from the licence census
+(docs/CAPABILITY_CENSUS.json; its own check is scripts/capability_census.py --check-supply) and never scanned again;
+(4) vendored schemas, from the protocol register's records (docs/PROTOCOL_REGISTER.json); (5) the templates the
+platform writes into an entity's repository and the terms statement they carry, read from the generator's source;
+(6) questions for the solicitor, with no answer given.
+
+IT STATES RECORDS, NEVER A LEGAL OPINION, AND NOTHING IS SENT: no network, no outside account, no letter. NOBODY IS
+NAMED: identities are compared in memory only; an output holds counts and commit ids, "the Owner", and "AI-assisted
+(trailer)". Before a write, and at every check, the outputs are refused (exit 1) if they carry a name or an email that
+git's history holds, or an email, web address, IP address, pound figure, model id or credential shape.
+
+THE PACK IS READ AT ONE COMMIT (as_of). It cannot count the commit that carries it, so --check reads the history again
+at as_of and is red when as_of is not in this branch's history, when LICENSE has changed since, or when any part
+differs; later commits are said, and are red only with --at-head (for the day the pack is handed over). --write keeps
+the recorded as_of unless --as-of moves it: a commit that is about to be amended or rebased is never picked silently.
+Exit 2 when the history cannot be read whole (no git, a shallow clone): it examined nothing, which is never a pass.
+"""
+from __future__ import annotations
+
+import argparse
+import ast
+import collections
+import json
+import os
+import pathlib
+import re
+import subprocess
+import sys
+import time
+from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+OUT_JSON = "docs/IP_LICENCE_PACK.json"
+OUT_MD = "docs/IP_LICENCE_PACK.md"
+CENSUS = "docs/CAPABILITY_CENSUS.json"
+GENERATOR = "agentic_core/api/vsb.py"
+LICENCE_FILE = "LICENSE"
+MOST_COMMITS = 100_000
+SECONDS = 120                     # every git command's limit
+SHOWN = 12                        # characters of a commit id in the outputs
+OWNER, AI = "the Owner", "AI-assisted (trailer)"
+AUTHORS = {
+    "owner": "the Owner's author identity",
+    "ai_or_bot": "an AI assistant's or an automated account's author identity",
+    "local_build": "a local build identity on a reserved or local address, which identifies no person",
+    "unresolved": "an identity this inventory does not resolve",
+}
+#  the words that make an identity or a trailer an AI assistant's; compared in memory, never written out
+_AI = re.compile(r"(?i)\b(?:claude|anthropic|jules|qwen|copilot|gemini|codex|cursor|devin|chatgpt|openai|llama)\b|\[bot\]")
+_LOCAL = re.compile(r"(?i)@(?:[a-z0-9.-]+\.)?(?:example\.(?:com|org|net)|localhost|local|invalid|test)$")
+_TRAILER = re.compile(r"(?im)^(?:co-authored-by|co-developed-by|assisted-by|generated-by)[ \t]*:[ \t]*(.+)$")
+_RESERVED = re.compile(r"(?i)\ball rights reserved\b")
+_APACHE = re.compile(r"(?i)\bapache license\b")
+_STATED = re.compile(r"(?i)versions published before (\d{4}-\d{2}-\d{2}) were released under the apache license")
+
+
+class Refused(Exception):
+    """The pack could not be made, in words. code 2: nothing was examined; 1: what was found cannot be written."""
+
+    def __init__(self, said: str, code: int = 2):
+        super().__init__(said)
+        self.code = code
+
+
+def _git(root: pathlib.Path, *args: str, data: Optional[bytes] = None) -> bytes:
+    #  no transport is allowed: in a partial clone git would otherwise fetch a missing object from the remote by itself
+    env = {**os.environ, "GIT_ALLOW_PROTOCOL": "none"}
+    try:
+        r = subprocess.run(["git", "-c", "log.showSignature=false", "-c", "core.quotePath=false", *args], cwd=str(root),
+                           input=data, capture_output=True, timeout=SECONDS, env=env)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        raise Refused(f"git could not be run ({type(e).__name__}): examined nothing") from None
+    if r.returncode:
+        raise Refused(f"git {args[0]} did not answer: examined nothing")
+    return r.stdout
+
+
+def _json(root: pathlib.Path, rel: str) -> Any:
+    try:
+        return json.loads((root / rel).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        raise Refused(f"{rel} could not be read ({type(e).__name__}): examined nothing") from None
+
+
+# ── the history: one bounded command ────────────────────────────────────────────────────────────────────────────────
+def _whole(root: pathlib.Path) -> None:
+    if _git(root, "rev-parse", "--is-shallow-repository").strip() != b"false":
+        raise Refused("this clone is shallow, so its history is not whole: examined nothing")
+
+
+def read_history(root: pathlib.Path, rev: str) -> List[Dict[str, Any]]:
+    """Every commit reachable from REV, newest first, by ONE git command with a limit on its count and its time."""
+    _whole(root)
+    raw = _git(root, "log", "-z", f"--max-count={MOST_COMMITS + 1}", "--no-notes", "--no-mailmap", "--date-order",
+               "--format=%H%x1f%P%x1f%cs%x1f%an%x1f%ae%x1f%cn%x1f%ce%x1f%B", rev, "--")
+    out = []
+    for rec in raw.decode("utf-8", "replace").split("\0"):
+        if not rec.strip():
+            continue
+        h, parents, day, an, ae, cn, ce, body = rec.lstrip("\n").split("\x1f", 7)
+        out.append({"id": h, "parents": parents.split(), "day": day, "author": (an, ae), "committer": (cn, ce),
+                    "trailers": [t.strip() for t in _TRAILER.findall(body)]})
+    if not out:
+        raise Refused("git listed no commit: examined nothing")
+    if len(out) > MOST_COMMITS:
+        raise Refused(f"the history holds more than {MOST_COMMITS} commits, this command's limit: nothing was written")
+    return out
+
+
+def _kind(identity: Tuple[str, str]) -> Optional[str]:
+    name, email = identity
+    if _AI.search(name) or _AI.search(email):
+        return "ai_or_bot"
+    return "local_build" if _LOCAL.search(email) else None
+
+
+def owner_identity(history: List[Dict[str, Any]]) -> Tuple[str, str]:
+    """The one identity that began the history: of the commits with no parent, the author that is neither an AI
+    assistant's nor a local build's. Found, never typed; refused when it is not exactly one."""
+    roots = {c["author"] for c in history if not c["parents"] and _kind(c["author"]) is None}
+    if len(roots) != 1:
+        raise Refused(f"the Owner's identity is not one identity among the first commits ({len(roots)} found): "
+                      "nothing was written")
+    return roots.pop()
+
+
+def _trailer_name(t: str) -> str:
+    return t.split("<", 1)[0].strip()
+
+
+def forbidden_names(history: List[Dict[str, Any]]) -> Set[str]:
+    """What no output may hold: every email of the history, and every person's name (an author, committer or
+    co-author that is not an AI assistant's or a local build's) and the part of their address before the @, each
+    whole and by its parts of four letters or more."""
+    out: Set[str] = set()
+    for c in history:
+        ids = [c["author"], c["committer"]]
+        for t in c["trailers"]:
+            m = re.search(r"<([^>]*)>", t)
+            ids.append((_trailer_name(t), m.group(1) if m else ""))
+        for name, email in ids:
+            if "@" in email:
+                out.add(email.lower())
+            if _kind((name, email)) is None and name.lower() != "github":     # the host's own web committer
+                at = email.split("@", 1)[0]                # an address can hold a surname that no name field does
+                out |= {p.strip().lower() for p in (name, at, *re.findall(r"[^\W\d_]+", f"{name} {at}"))
+                        if len(p.strip()) >= 4}
+    return out
+
+
+def _ids(commits: Iterable[Dict[str, Any]]) -> Dict[str, Any]:
+    """A group as a count, its first and last commit with their days, and every id, oldest first."""
+    rows = list(commits)[::-1]
+
+    def end(c: Dict[str, Any]) -> Dict[str, str]:
+        return {"commit": c["id"][:SHOWN], "date": c["day"]}
+    return {"count": len(rows), "first": end(rows[0]) if rows else None, "last": end(rows[-1]) if rows else None,
+            "commits": [c["id"][:SHOWN] for c in rows]}
+
+
+def _sort(history: List[Dict[str, Any]]) -> Dict[str, Tuple[str, bool, bool, bool]]:
+    """commit id -> (author kind, an AI co-author trailer, the Owner's co-author trailer, another's)."""
+    owner = owner_identity(history)
+    out = {}
+    for c in history:
+        ai = own = other = False
+        for t in c["trailers"]:
+            if _AI.search(t):
+                ai = True
+            elif _trailer_name(t) == owner[0]:
+                own = True
+            else:
+                other = True
+        who = "owner" if c["author"][0] == owner[0] else (_kind(c["author"]) or "unresolved")
+        out[c["id"]] = (who, ai, own, other)
+    return out
+
+
+def _table(ids: Iterable[str], sort: Dict[str, Tuple[str, bool, bool, bool]]) -> Dict[str, int]:
+    n = collections.Counter(f"{sort[i][0]}, {'with' if sort[i][1] else 'no'} AI trailer" for i in ids)
+    return dict(sorted(n.items()))
+
+
+def authorship(history: List[Dict[str, Any]], sort: Dict[str, Tuple[str, bool, bool, bool]]) -> Dict[str, Any]:
+    return {
+        "basis": ("each commit's author field and its co-author lines (Co-Authored-By and similar, at the start of a "
+                  "line anywhere in the message). The Owner is the one identity, not an assistant's, that authored "
+                  "the history's first commit. This is what the records say: a commit with no trailer says nothing "
+                  "either way about AI help, and no line of code is attributed to anyone here"),
+        "commits": len(history),
+        "merges": sum(1 for c in history if len(c["parents"]) > 1),
+        "author_kinds": AUTHORS,
+        "groups": {f"{k}, {w} AI trailer": _ids(c for c in history if sort[c["id"]][0] == k
+                                                and sort[c["id"]][1] == (w == "with"))
+                   for k in AUTHORS for w in ("with", "no")},
+        "trailers": {AI: sum(1 for s in sort.values() if s[1]),
+                     f"{OWNER} (trailer)": sum(1 for s in sort.values() if s[2]),
+                     "another co-author (trailer)": sum(1 for s in sort.values() if s[3])},
+        "ai_recorded_by_author_or_trailer": sum(1 for s in sort.values() if s[0] == "ai_or_bot" or s[1]),
+        "owner_recorded_by_author_or_trailer": sum(1 for s in sort.values() if s[0] == "owner" or s[2]),
+    }
+
+
+# ── the licence boundary, found by git ──────────────────────────────────────────────────────────────────────────────
+def _objects(root: pathlib.Path, names: List[str]) -> Dict[str, Optional[str]]:
+    """Each `commit:path` as text (None: not there), all by one git command."""
+    raw = _git(root, "cat-file", "--batch", data="".join(n + "\n" for n in names).encode())
+    out: Dict[str, Optional[str]] = {}
+    at = 0
+    for n in names:
+        end = raw.index(b"\n", at)
+        head = raw[at:end].decode("utf-8", "replace")
+        if head.endswith(" missing"):
+            out[n], at = None, end + 1
+            continue
+        size = int(head.rsplit(" ", 1)[1])
+        out[n] = raw[end + 1:end + 1 + size].decode("utf-8", "replace")
+        at = end + 1 + size + 1
+    return out
+
+
+def licence_changes(root: pathlib.Path, rev: str, history: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """The commits that touched LICENSE, the ones that first added it, and THE commit that changed its terms: its own
+    text says all rights reserved, no parent's does, and a parent's gives the Apache License. Refused unless one."""
+    by = {c["id"]: c for c in history}
+    touched = _git(root, "log", "--full-history", "--format=%H", rev, "--", LICENCE_FILE).decode().split()
+    if not touched:
+        raise Refused("no commit of this history touches LICENSE: examined nothing")
+    names = [f"{x}:{LICENCE_FILE}" for h in touched for x in (h, *by[h]["parents"])]
+    text = _objects(root, list(dict.fromkeys(names)))
+
+    def said(c: str) -> str:
+        return text[f"{c}:{LICENCE_FILE}"] or ""
+    changed = [h for h in touched if _RESERVED.search(said(h))
+               and not any(_RESERVED.search(said(p)) for p in by[h]["parents"])
+               and any(_APACHE.search(said(p)) for p in by[h]["parents"])]
+    if len(changed) != 1:
+        raise Refused(f"the commit that changed LICENSE from the Apache License to all rights reserved is not one "
+                      f"commit ({len(changed)} found): nothing was written")
+    added = [h for h in touched if said(h) and not any(said(p) for p in by[h]["parents"])]
+    day = _STATED.search(said(changed[0]))
+    return {"touched": touched, "added": added, "changed": changed[0], "stated": day.group(1) if day else None}
+
+
+def _ancestors(start: Iterable[str], by: Dict[str, Dict[str, Any]]) -> Set[str]:
+    seen, todo = set(), list(start)
+    while todo:
+        h = todo.pop()
+        if h not in seen:
+            seen.add(h)
+            todo.extend(by[h]["parents"])
+    return seen
+
+
+def _descendants(start: str, history: List[Dict[str, Any]]) -> Set[str]:
+    kids: Dict[str, List[str]] = collections.defaultdict(list)
+    for c in history:
+        for p in c["parents"]:
+            kids[p].append(c["id"])
+    seen, todo = set(), [start]
+    while todo:
+        h = todo.pop()
+        if h not in seen:
+            seen.add(h)
+            todo.extend(kids[h])
+    return seen
+
+
+def _tree(root: pathlib.Path, rev: str) -> Dict[str, str]:
+    out = {}
+    for e in _git(root, "ls-tree", "-r", "-z", rev).decode("utf-8", "replace").split("\0"):
+        if e:
+            meta, path = e.split("\t", 1)
+            out[path] = meta.split()[2]
+    return out
+
+
+def boundary(root: pathlib.Path, rev: str, history: List[Dict[str, Any]],
+             sort: Dict[str, Tuple[str, bool, bool, bool]]) -> Dict[str, Any]:
+    by = {c["id"]: c for c in history}
+    ch = licence_changes(root, rev, history)
+    at = by[ch["changed"]]
+    before = _ancestors(at["parents"], by)
+    after = _descendants(at["id"], history)
+    beside = set(by) - before - after
+    held = set().union(*(_descendants(h, history) for h in ch["added"]))
+
+    def side(ids: Set[str]) -> Dict[str, Any]:
+        g = _ids(c for c in history if c["id"] in ids)
+        return {"count": g["count"], "first": g["first"], "last": g["last"], "by_author": _table(ids, sort)}
+    was, now = _tree(root, at["parents"][0]), _tree(root, rev)
+
+    def files(prefixes: Tuple[str, ...]) -> Dict[str, int]:
+        a = {p: x for p, x in was.items() if p.startswith(prefixes)}
+        b = {p: x for p, x in now.items() if p.startswith(prefixes)}
+        return {"at_the_last_commit_before": len(a), "of_those_the_same_now": sum(1 for p in a if b.get(p) == a[p]),
+                "of_those_changed_since": sum(1 for p in a if p in b and b[p] != a[p]),
+                "of_those_no_longer_at_that_path": sum(1 for p in a if p not in b),
+                "added_since": sum(1 for p in b if p not in a), "now": len(b)}
+    return {
+        "fact": ("LICENSE says all rights reserved from the commit below on. It also says that versions published before "
+                 "the day it states were released under the Apache License 2.0 and remain under it for those who obtained "
+                 "them"),
+        "found_by": ("git: the one commit whose LICENSE says all rights reserved, whose parent's does not and gives the "
+                     "Apache License"),
+        "commit": at["id"], "date": at["day"], "day_stated_in_licence": ch["stated"],
+        "days_agree": ch["stated"] == at["day"],
+        "licence_file_first_added": [{"commit": h[:SHOWN], "date": by[h]["day"]} for h in reversed(ch["added"])],
+        "commits_touching_licence": len(ch["touched"]),
+        "before": {"range": f"every ancestor of {at['id'][:SHOWN]}", **side(before)},
+        "before_with_no_licence_file_yet": side(before - held),
+        "after": {"range": f"{at['id'][:SHOWN]} and every descendant, to as_of", **side(after)},
+        "neither": side(beside),
+        "files": {"basis": ("tracked files by path and content at the last commit before the change and at as_of; a file "
+                            "moved to another path counts as no longer at that path and as added"),
+                  "whole tree": files(("",)),
+                  "product code (agentic_core, apps, packages)": files(("agentic_core/", "apps/", "packages/"))},
+        "publication": ("git records commits, not publications: which versions were published, where and when is not "
+                        "in this record"),
+    }
+
+
+# ── the parts other registers hold: carried, never worked out again ─────────────────────────────────────────────────
+def third_party(census: Dict[str, Any]) -> Dict[str, Any]:
+    """The licence census's own rows and counts. This function is handed the census and opens nothing."""
+    caps = census.get("capabilities") or []
+    lib = [c for c in caps if c.get("kind") == "library"]
+    supply = census.get("supply_chain") or {}
+    if not lib or not supply.get("licences"):
+        raise Refused(f"{CENSUS} holds no library row or no licence section: examined nothing")
+    lic = supply["licences"]
+    n = collections.Counter((c["ecosystem"], c["scope"], c["licence_class"]) for c in lib)
+    return {
+        "source": f"{CENSUS} (its own check: scripts/capability_census.py --check-supply)",
+        "basis": lic["basis"],
+        "packages": len(lib), "components": supply["sbom"]["components"], "locks": supply["sbom"]["locks"],
+        "class_counts": lic["counts"],
+        "by_scope": [{"ecosystem": e, "scope": s, "class": k, "packages": v} for (e, s, k), v in sorted(n.items())],
+        "licence_words": dict(sorted(collections.Counter(c["licence_declared"] for c in lib).items())),
+        "not_permissive_or_unknown": [
+            {"package": c["id"].split(":", 2)[2], "ecosystem": c["ecosystem"], "scope": c["scope"],
+             "declared": c["declared"], "licence": c["licence_declared"], "class": c["licence_class"]}
+            for c in lib if c["licence_class"] != "permissive"],
+        "admissions": [{k: a[k] for k in ("ecosystem", "package", "licence", "licence_class", "scope", "decided_by", "on")}
+                       for a in lic["admissions"]],
+        "tracked_font_files": len(lic["fonts"]["files"]),
+        "separate_programs": [{"id": c["id"], "licence": c["licence_declared"], "class": c["licence_class"]}
+                              for c in caps if c.get("kind") != "library" and "licence_declared" in c],
+        "separate_programs_basis": ("programs the platform may talk to, as the census records them, none in the "
+                                    "product's lock files"),
+        "data_and_model_terms": dict(sorted(collections.Counter(
+            f"{d['kind']}, {'a permitted use recorded' if d['permits_recorded'] else 'no permitted use recorded'}"
+            for d in lic["datasets"]).items())),
+        "data_and_model_terms_basis": "the census's rows of docs/SOURCES.json, by kind; each row's terms are read there",
+        "not_covered": ("the census reads the product's two lock files; the separate worker environments under "
+                        "locks/worker/ and the retired code under _archive/ are not in it"),
+    }
+
+
+def vendored(root: pathlib.Path) -> Dict[str, Any]:
+    """The protocol register's own records of each vendored schema, through its one reader."""
+    from agentic_core.interop import versions as V
+    try:
+        rows = V.rows(root)
+    except V.Refused as e:
+        raise Refused(f"the protocol register was refused ({e}): examined nothing") from None
+    files, pending, own = [], [], []
+    for ns, r in sorted(rows.items()):
+        for f in r["schema_files"]:
+            if f["source_repo"] == "this repository":
+                #  named by the register's row, never by the file's path: a legacy sketch's old path is spoken only by
+                #  the register itself (W3300), so the pack points at the row that holds it
+                own.append({"protocol": ns, "recorded_in": f"{V.REGISTER_REL}, row {ns}"})
+            elif f["sha256"] is None:
+                pending.append({"protocol": ns, "path": f["path"], "licence": r["licence"]})
+            else:
+                files.append({"protocol": ns, "version": r["pinned_version"], "path": f["path"], "licence": r["licence"],
+                              "source_repository": f["source_repo"], "source_path": f["source_path"],
+                              "source_commit": f["commit"], "sha256": f["sha256"], "read_on": f["read_on"]})
+    if not files:
+        raise Refused("the protocol register names no vendored schema: examined nothing")
+    folder = root / "agentic_core" / "interop" / "schemas"
+    notices = [p for p in folder.rglob("*") if re.match(r"(?i)(?:licen[cs]e|notice|copying)", p.name)]
+    return {"source": f"{V.REGISTER_REL} (its own check: scripts/protocol_register.py check)",
+            "basis": "the licence is the register's word for the protocol; no licence is read again here",
+            "files": files, "by_licence": dict(sorted(collections.Counter(f["licence"] for f in files).items())),
+            "licence_or_notice_files_beside_them": len(notices), "pending": pending, "written_here": own}
+
+
+def templates(root: pathlib.Path) -> Dict[str, Any]:
+    """The files the entity repository generators write and the terms statement they carry, read from the source of
+    agentic_core/api/vsb.py as text (it is not run)."""
+    try:
+        tree = ast.parse((root / GENERATOR).read_text(encoding="utf-8"))
+    except (OSError, SyntaxError, ValueError) as e:
+        raise Refused(f"{GENERATOR} could not be read ({type(e).__name__}): examined nothing") from None
+    statement = None
+    for n in tree.body:
+        if isinstance(n, ast.Assign) and len(n.targets) == 1 and isinstance(n.targets[0], ast.Name) \
+                and n.targets[0].id == "_REPO_TERMS":
+            statement = ast.literal_eval(n.value)
+    paths: Dict[str, bool] = {}
+    writers: Set[str] = set()
+    for fn in (n for n in tree.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))):
+        for n in ast.walk(fn):
+            #  f["README.md"] = ... : the generators' one way of naming a file of the repository
+            if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Subscript) \
+                    and isinstance(n.targets[0].value, ast.Name) and n.targets[0].value.id in ("f", "files") \
+                    and isinstance(n.targets[0].slice, ast.Constant) and isinstance(n.targets[0].slice.value, str) \
+                    and re.search(r"\.[a-z]+$|^[A-Z]+$", n.targets[0].slice.value):
+                p = n.targets[0].slice.value
+                terms = any(isinstance(x, ast.Name) and x.id == "_REPO_TERMS" for x in ast.walk(n.value))
+                paths[p] = paths.get(p, False) or terms
+                writers.add(fn.name)
+    if not statement or not paths:
+        raise Refused(f"{GENERATOR} holds no terms statement or writes no file: examined nothing")
+    return {"source": f"{GENERATOR} (_REPO_TERMS; {', '.join(sorted(writers))})",
+            "basis": ("the files the generators write under a fixed name; records written beside them (the manifest, the "
+                      "version, the change log, the run instruction, the board pack) are not listed"),
+            "files": sorted(paths), "statement": statement,
+            "statement_is_in": sorted(p for p, t in paths.items() if t),
+            "licence_files_written": sorted(p for p in paths if re.match(r"(?i)(?:.*/)?(?:licen[cs]e|copying|notice)", p))}
+
+
+# ── the questions: asked, never answered ────────────────────────────────────────────────────────────────────────────
+def questions(d: Dict[str, Any]) -> List[Dict[str, str]]:
+    a, b, t, v = (d[k] for k in ("authorship", "licence_boundary", "third_party", "vendored"))
+    unknown = [r for r in t["not_permissive_or_unknown"] if r["class"] == "unknown"]
+    local = sum(a["groups"][f"local_build, {w} AI trailer"]["count"] for w in ("with", "no"))
+    rows = [
+        ("authorship", f"{a['ai_recorded_by_author_or_trailer']} of {a['commits']} commits record an AI assistant as "
+         "author or co-author. For code and documents made that way at the Owner's direction, does copyright subsist, "
+         "and if so who is the author and first owner?"),
+        ("authorship", "What record of the arrangements for making that work, beyond the commit record listed here, "
+         "should the Owner keep?"),
+        ("authorship", f"{local} commits carry a local build identity that identifies no person. Is a further record of "
+         "who made them needed, and in what form?"),
+        ("licence_boundary", f"LICENSE changed at commit {b['commit'][:SHOWN]}, dated {b['date']}. Is the change to all "
+         "rights reserved effective for versions published from that day, as LICENSE words it?"),
+        ("licence_boundary", "What may a person who obtained an earlier version under the Apache License 2.0 still do "
+         "with it, and with the same files where a later version contains them unchanged "
+         f"({b['files']['whole tree']['of_those_the_same_now']} files)?"),
+        ("licence_boundary", f"{b['before_with_no_licence_file_yet']['count']} commits before the change are not later "
+         "than any LICENSE file. On what terms, if any, does a person hold a version published from one of them?"),
+        ("licence_boundary", "What evidence of which versions were published, and when, should be kept, given that git "
+         "dates commits and not publications?"),
+        ("licence_boundary", "LICENSE names its holder as the owner of the project, and the earlier text named a "
+         "business name. What should the notice name as the holder?"),
+        ("third_party", f"The licence of {len(unknown)} packages ({sum(r['scope'] == 'runtime' for r in unknown)} of them "
+         "used at run time) is recorded as unknown. Which of them need their licence read before the product is "
+         "distributed or offered as a service?"),
+        ("third_party", "For the packages recorded as permissive, what notices must accompany the product, and does "
+         "serving it over a network rather than distributing it change that?"),
+        ("third_party", "Some separate programs are recorded under the GPL or the AGPL, each run as its own process. "
+         "Does the way the platform talks to them place any duty on the platform's own code?"),
+        ("vendored", f"{len(v['files'])} published schema files are kept in the repository, and "
+         f"{v['licence_or_notice_files_beside_them']} licence or notice files are kept beside them. What notice, if any, "
+         "must accompany each?"),
+        ("templates", "Each entity repository's README carries the terms statement quoted in part 5. On what terms "
+         "should a founder receive the files the platform writes, and the parts of them that are the platform's own "
+         "templates?"),
+        ("templates", "Until terms are chosen, what may a founder who has already received such a repository do "
+         "with it?"),
+    ]
+    return [{"id": f"S{i}", "part": p, "question": q} for i, (p, q) in enumerate(rows, 1)]
+
+
+def build(root: pathlib.Path = ROOT, rev: str = "HEAD") -> Tuple[Dict[str, Any], Set[str]]:
+    """The pack at REV, and what no output of it may hold."""
+    t0 = time.monotonic()
+    full = _git(root, "rev-parse", "--verify", "--end-of-options", f"{rev}^{{commit}}").decode().strip()
+    history = read_history(root, full)
+    t1 = time.monotonic()
+    sort = _sort(history)
+    doc: Dict[str, Any] = {
+        "about": ("G128 (P18.16): the IP and licence-history inventory, prepared for the solicitor's review and sent to "
+                  "nobody. Generated by scripts/ip_licence_pack.py and never typed by hand; --check generates it again. "
+                  "It states what the records say, as counts and commit ids. It is not legal advice and gives no "
+                  "opinion; no person is named in it."),
+        "as_of": {"commit": full, "date": next(c["day"] for c in history if c["id"] == full)},
+        "authorship": authorship(history, sort),
+        "licence_boundary": boundary(root, full, history, sort),
+        "third_party": third_party(_json(root, CENSUS)),
+        "vendored": vendored(root),
+        "templates": templates(root),
+    }
+    doc["questions"] = questions(doc)
+    doc["timing"] = {"full_run_seconds": round(time.monotonic() - t0, 1), "history_read_seconds": round(t1 - t0, 1),
+                     "basis": "one run on the machine that wrote this file; not compared by --check"}
+    return doc, forbidden_names(history)
+
+
+# ── the rendered pack ───────────────────────────────────────────────────────────────────────────────────────────────
+def _md_table(head: List[str], rows: List[List[Any]]) -> List[str]:
+    def cell(x: Any) -> str:
+        return str(x).replace("|", "\\|").replace("\n", " ")
+    return ["| " + " | ".join(head) + " |", "|" + " --- |" * len(head),
+            *("| " + " | ".join(cell(x) for x in r) + " |" for r in rows), ""]
+
+
+def _ends(g: Dict[str, Any]) -> List[str]:
+    return [f"`{g[k]['commit']}` ({g[k]['date']})" if g[k] else "none" for k in ("first", "last")]
+
+
+def render(d: Dict[str, Any]) -> str:
+    a, b, t, v, g = (d[k] for k in ("authorship", "licence_boundary", "third_party", "vendored", "templates"))
+    o = ["# The IP and licence-history inventory: the solicitor's pack", "",
+         f"_Generated by `scripts/ip_licence_pack.py` from `{OUT_JSON}`; do not edit by hand._", "",
+         "Prepared for the solicitor's review. Nothing here has been sent to anyone. It states what the project's records "
+         "say, as counts and commit ids; it is not legal advice and gives no opinion. No person is named: \"the Owner\" "
+         "is the project's owner, and \"AI-assisted (trailer)\" is a commit whose message credits an AI assistant.", "",
+         f"Read at commit `{d['as_of']['commit'][:SHOWN]}` ({d['as_of']['date']}). Every commit id of each group in part 1 "
+         f"is in `{OUT_JSON}`.", "",
+         "## 1. First-party authorship, by commit", "", f"Basis: {a['basis']}.", "",
+         f"{a['commits']} commits, {a['merges']} of them merges.", ""]
+    o += _md_table(["Author field", AI, "Commits", "First", "Last"],
+                   [[AUTHORS[k.split(",")[0]], "yes" if ", with " in k else "no", x["count"], *_ends(x)]
+                    for k, x in a["groups"].items() if x["count"]])
+    o += _md_table(["Co-author lines", "Commits"], [[k, n] for k, n in a["trailers"].items()])
+    o += [f"An AI assistant is recorded as author or co-author on {a['ai_recorded_by_author_or_trailer']} commits, and "
+          f"the Owner on {a['owner_recorded_by_author_or_trailer']}; a commit can be in both.", "",
+          "## 2. The licence boundary", "", f"{b['fact']}.", ""]
+    o += _md_table(["Record", "Value"], [
+        ["The commit that changed LICENSE", f"`{b['commit']}`"], ["Its date in git", b["date"]],
+        ["The day LICENSE states", b["day_stated_in_licence"] or "none"],
+        ["The two days agree", "yes" if b["days_agree"] else "NO"],
+        ["LICENSE first added at", ", ".join(f"`{x['commit']}` ({x['date']})" for x in b["licence_file_first_added"])]])
+    o += [f"Found by {b['found_by']}.", ""]
+    o += _md_table(["Commits", "Count", "First", "Last"], [
+        ["Before the change", b["before"]["count"], *_ends(b["before"])],
+        ["- of those, not later than any LICENSE file", b["before_with_no_licence_file_yet"]["count"],
+         *_ends(b["before_with_no_licence_file_yet"])],
+        ["The change and after it", b["after"]["count"], *_ends(b["after"])],
+        ["Neither (a line of work beside the change)", b["neither"]["count"], *_ends(b["neither"])]])
+    kinds = sorted(set(b["before"]["by_author"]) | set(b["after"]["by_author"]))
+    o += _md_table(["Author field and AI trailer", "Before", "From the change on"], [
+        [f"{AUTHORS[k.split(',')[0]]},{k.split(',')[1]}", b["before"]["by_author"].get(k, 0),
+         b["after"]["by_author"].get(k, 0)] for k in kinds])
+    scopes = [k for k in b["files"] if k != "basis"]
+    o += _md_table(["Files", *scopes],
+                   [[k.replace("_", " "), *(b["files"][s][k] for s in scopes)] for k in b["files"]["whole tree"]])
+    o += [f"Basis: {b['files']['basis']}.", "", f"{b['publication'][0].upper()}{b['publication'][1:]}.", "",
+          "## 3. Third-party packages and their licences", "", f"Carried from {t['source']}. The census's basis: "
+          f"{t['basis']}.", "", f"{t['packages']} packages, {t['components']} components.", ""]
+    o += _md_table(["Ecosystem", "Scope", "Licence class", "Packages"],
+                   [[r["ecosystem"], r["scope"], r["class"].replace("_", " "), r["packages"]] for r in t["by_scope"]])
+    o += _md_table(["Licence, as declared", "Packages"], [[k, n] for k, n in t["licence_words"].items()])
+    o += ["Recorded with a licence class other than permissive or unknown:", ""]
+    o += _md_table(["Package", "Scope", "Licence", "Class"],
+                   [[r["package"], r["scope"], r["licence"], r["class"].replace("_", " ")]
+                    for r in t["not_permissive_or_unknown"] if r["class"] != "unknown"])
+    o += ["The Owner's admissions of such a package:", ""]
+    o += _md_table(["Package", "Licence", "For", "On"], [[x["package"], x["licence"], x["scope"], x["on"]]
+                                                        for x in t["admissions"]])
+    direct = [r["package"] for r in t["not_permissive_or_unknown"] if r["class"] == "unknown" and r["declared"]]
+    o += [f"Licence recorded as unknown and declared directly by the product ({len(direct)}): "
+          f"{', '.join(direct) or 'none'}. Every other one recorded as unknown is listed in `{OUT_JSON}`.", "",
+          f"Separate programs: {t['separate_programs_basis']}.", ""]
+    o += _md_table(["Program", "Licence", "Class"], [[r["id"], r["licence"], r["class"].replace("_", " ")]
+                                                    for r in t["separate_programs"]])
+    o += [f"Data and model terms: {t['data_and_model_terms_basis']}.", ""]
+    o += _md_table(["Kind", "Rows"], [[k, n] for k, n in t["data_and_model_terms"].items()])
+    o += [f"Font files tracked: {t['tracked_font_files']}. Not covered: {t['not_covered']}.", "",
+          "## 4. Vendored schemas and their source licences", "", f"Carried from {v['source']}; {v['basis']}.", ""]
+    o += _md_table(["Protocol", "Version", "File", "Licence", "Source repository", "Source commit", "Read on"],
+                   [[f["protocol"], f["version"], f["path"].rsplit("/", 1)[1], f["licence"], f["source_repository"],
+                     f"`{f['source_commit'][:SHOWN]}`" if f["source_commit"] else "not recorded", f["read_on"]]
+                    for f in v["files"]])
+    o += [f"Licence or notice files kept beside them: {v['licence_or_notice_files_beside_them']}. Named in the register "
+          f"but not yet in the tree: {len(v['pending'])}. Written in this project, not vendored: "
+          f"{len(v['written_here'])}.", "",
+          "## 5. Templates the platform writes into an entity's repository", "", f"Read from {g['source']}; {g['basis']}.", "",
+          *(f"- `{p}`" for p in g["files"]), "",
+          f"The terms statement, carried in {', '.join(f'`{p}`' for p in g['statement_is_in']) or 'no file'}:", "",
+          *(f"> {x}".rstrip() for x in g["statement"].strip().splitlines()), "",
+          f"Licence files written into an entity's repository: {', '.join(g['licence_files_written']) or 'none'}.", "",
+          "## 6. Questions for the solicitor", "",
+          "Raised by the parts above. No answer is given or suggested here.", ""]
+    title = {"authorship": 1, "licence_boundary": 2, "third_party": 3, "vendored": 4, "templates": 5}
+    o += [f"{i}. {q['question']} (part {title[q['part']]})" for i, q in enumerate(d["questions"], 1)]
+    return "\n".join(o) + "\n"
+
+
+def texts(doc: Dict[str, Any]) -> Dict[str, str]:
+    return {OUT_JSON: json.dumps(doc, indent=1, ensure_ascii=False) + "\n", OUT_MD: render(doc)}
+
+
+# ── what no output may hold ─────────────────────────────────────────────────────────────────────────────────────────
+def refusals(rel: str, text: str, names: Iterable[str]) -> List[str]:
+    """Why TEXT may not stand as an output: by kind and line, never the matched text."""
+    from agentic_core import privacy_exposure as pe
+    out = [f"{rel}:{f['line']}: {f['what']}" for f in pe.screen_bytes(rel, text.encode("utf-8"), pe.load_markers())]
+    low = text.lower()
+
+    def line(at: int) -> int:
+        return text.count("\n", 0, at) + 1
+    for n in sorted(names):
+        m = re.search(r"(?<![^\W\d_])" + re.escape(n) + r"(?![^\W\d_])", low)
+        if m:
+            out.append(f"{rel}:{line(m.start())}: a name or an address git's history holds")
+    for what, rx in (("a web address", r"(?i)\b(?:https?|ftp)://|\bwww\."), ("a pound figure", r"\u00a3|\bGBP\b")):
+        m = re.search(rx, text)
+        if m:
+            out.append(f"{rel}:{line(m.start())}: {what}")
+    return out
+
+
+def _same(doc: Dict[str, Any]) -> Dict[str, Any]:
+    return {k: x for k, x in doc.items() if k != "timing"}
+
+
+def problems(root: pathlib.Path = ROOT, at_head: bool = False) -> Tuple[List[str], int]:
+    """Every reason the tracked outputs may not stand, and the number of commits later than the pack."""
+    have = _json(root, OUT_JSON)
+    rev = (have.get("as_of") or {}).get("commit") if isinstance(have, dict) else None
+    if not isinstance(rev, str) or not re.fullmatch(r"[0-9a-f]{40}", rev):
+        return [f"{OUT_JSON} does not say the commit it was read at"], 0
+    _whole(root)
+    if rev not in set(_git(root, "rev-list", "HEAD").decode().split()):
+        return [f"the pack was read at {rev[:SHOWN]}, which is not in this branch's history: write it again with "
+                "--as-of"], 0
+    later = int(_git(root, "rev-list", "--count", f"{rev}..HEAD"))
+    doc, names = build(root, rev)
+    out = [f"{OUT_JSON}: {k} is stale" for k in dict.fromkeys([*_same(doc), *_same(have)]) if doc.get(k) != have.get(k)]
+    #  the page is the stored register rendered: its text must follow from the register beside it and from the records
+    try:
+        shown = (root / OUT_MD).read_text(encoding="utf-8")
+    except OSError:
+        shown = ""
+    if shown != render(doc):
+        out.append(f"{OUT_MD} is stale")
+    try:
+        licence_now = (root / LICENCE_FILE).read_text(encoding="utf-8")
+    except OSError:
+        licence_now = None
+    if licence_now != _objects(root, [f"{rev}:{LICENCE_FILE}"])[f"{rev}:{LICENCE_FILE}"]:
+        out.append("LICENSE has changed since the commit the pack was read at")
+    out += refusals(OUT_JSON, (root / OUT_JSON).read_text(encoding="utf-8"), names)
+    out += refusals(OUT_MD, shown, names)
+    if at_head and later:
+        out.append(f"{later} commit(s) are later than the pack: write it again with --as-of HEAD")
+    return out, later
+
+
+def write(root: pathlib.Path = ROOT, as_of: Optional[str] = None) -> Dict[str, Any]:
+    rev = as_of
+    if rev is None:
+        rev = _json(root, OUT_JSON)["as_of"]["commit"] if (root / OUT_JSON).exists() else "HEAD"
+    doc, names = build(root, rev)
+    made = texts(doc)
+    bad = [p for rel, text in made.items() for p in refusals(rel, text, names)]
+    if bad:
+        raise Refused("nothing was written: " + "; ".join(bad), code=1)
+    for rel, text in made.items():
+        (root / rel).write_bytes(text.encode("utf-8"))
+    return doc
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    ap = argparse.ArgumentParser(description="the IP and licence-history inventory (G128)")
+    ap.add_argument("--write", action="store_true")
+    ap.add_argument("--check", action="store_true")
+    ap.add_argument("--at-head", action="store_true", help="with --check: red when a commit is later than the pack")
+    ap.add_argument("--as-of", help="the commit to read the history at (with --write, or to print)")
+    a = ap.parse_args(argv)
+    try:
+        if a.check:
+            bad, later = problems(ROOT, a.at_head)
+            for p in bad:
+                print(f"PROBLEM - {p}")
+            print(f"{len(bad)} problem(s)" if bad else
+                  f"ok - the pack is what the records say; {later} commit(s) are later than it")
+            return 1 if bad else 0
+        doc = write(ROOT, a.as_of) if a.write else build(ROOT, a.as_of or "HEAD")[0]
+    except Refused as e:
+        print(f"ip_licence_pack: REFUSED - {e}")
+        return e.code
+    b, t = doc["licence_boundary"], doc["timing"]
+    print(f"{'written' if a.write else 'read'} at {doc['as_of']['commit'][:SHOWN]}: {doc['authorship']['commits']} commits; "
+          f"LICENSE changed at {b['commit'][:SHOWN]} ({b['date']}), {b['before']['count']} before, {b['after']['count']} "
+          f"from it on; {doc['third_party']['packages']} packages; {len(doc['vendored']['files'])} vendored schemas; "
+          f"{len(doc['questions'])} questions; {t['full_run_seconds']} s ({t['history_read_seconds']} s of it the history)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

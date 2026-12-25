@@ -67,8 +67,8 @@ NOT_AN_ADMINS_ACT = ("An administrator's account is not {what} here: the Owner s
 NOT_ONESELF = "An administrator does not suspend their own account. Nothing was changed."
 ROLE_REFUSED = ("{role!r} is not a role the console gives: it gives user, viewer or reviewer; an administrator is made on "
                 "the machine. Nothing was changed.")
-ROLE_IS_THE_COMMANDS = ("This account's role is the command's that made it (a review account, a made-up child's or a "
-                        "synthetic tester's), so it is not changed here. Nothing was changed.")
+ROLE_IS_THE_COMMANDS = ("This account's role is the command's that made it (a review account, a made-up child's, a "
+                        "synthetic tester's or a service identity's), so it is not changed here. Nothing was changed.")
 NO_SUCH_SETTING = ("{key!r} is not a setting the console keeps. It keeps only: {keys}. The five switches, a hold's "
                    "release and every key a tree default reads are set on the machine, never here. Nothing was changed.")
 BAD_VALUE = "That value is not one the setting takes ({why}). Nothing was changed."
@@ -218,6 +218,7 @@ def _account_row(u: dict, factors: Optional[dict]) -> dict:
     held = (factors or {}).get(uid) if isinstance(uid, str) else None
     on = isinstance(held, dict) and not held.get("pending") and isinstance(held.get("secret"), str)
     from agentic_core.auth import second_factor as sf
+    from agentic_core.auth import entity_service as _es111
     return {"username": u.get("username"), "role": u.get("role"),
             "review_kind": core._review_kind_of(u), "review_mode": u.get("review_mode") if core._review_kind_of(u)
             else None,
@@ -226,7 +227,9 @@ def _account_row(u: dict, factors: Optional[dict]) -> dict:
             "access_revoked": core.access_revoked(u),
             "second_factor_enrolled": (None if factors is None else on),
             "second_factor_required": bool(sf.required(u)),
-            "created_at": u.get("created_at")}
+            "created_at": u.get("created_at"),
+            #  G111 review 1 - a service identity is listed as one, never as a person (no key on any other row)
+            **({"service_identity": _es111.said(u), "counted_as_person": False} if _es111.looks_like(u) else {})}
 
 
 def _console_said(user) -> dict:
@@ -250,7 +253,11 @@ async def console_accounts(user: dict | None = Depends(require_console_admin)) -
     except sf.Unread:
         factors = None
     rows = [_account_row(u, factors) for _n, u in sorted(users.items()) if isinstance(u, dict)]
+    from agentic_core.auth import entity_service as _es111
     return {**_console_said(user), "accounts": rows, "total": len(rows),
+            #  G111 review 1 - the people among them (core's GET /api/v1/auth/users counts them the same way)
+            "people": sum(1 for u in users.values() if _es111.is_person(u)),
+            "service_identities": sum(1 for u in users.values() if _es111.looks_like(u)),
             "assignable_roles": list(ASSIGNABLE_ROLES),
             **({"second_factor_store": sf.STORE_UNREAD} if factors is None else {})}
 
@@ -387,9 +394,18 @@ async def console_set_role(username: str, req: RoleRequest, admin: dict = Depend
             raise HTTPException(status_code=409, detail=NOT_AN_ADMINS_ACT.format(what="given another role"))
         if core._review_kind_of(acct) or core.is_child_account(acct) or testers.is_synthetic(acct):
             raise HTTPException(status_code=409, detail=ROLE_IS_THE_COMMANDS)
+        from agentic_core.auth import entity_service as _es111
+        if _es111.looks_like(acct):      # G111 review 1 - a service identity is never given a person's role
+            raise HTTPException(status_code=409, detail=ROLE_IS_THE_COMMANDS)
         was = acct.get("role")
         if was == req.role:
             return None, was, was, {"already": True}, False
+        #  G123 review 1 - a reviewer's account made an ordinary one is an account for someone other than the Owner
+        #  made past the core's gate (register and invite let a reviewer's through): it reads the same gate
+        if was == core.REVIEWER_ROLE:
+            why = core.core_gate_refusal(review=False, owner_own=core.is_owners_own_name(username))
+            if why:
+                raise HTTPException(status_code=403, detail=why)
         acct["role"] = req.role
         return "role changed", {"role": was}, {"role": req.role}, {"already": False}, True
     acct, line, extra = _act_on_account(username, admin, mutate)

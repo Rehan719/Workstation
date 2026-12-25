@@ -281,8 +281,9 @@ def add(doc: Dict[str, Any], record_kind: str, pointer: str, cls: str, says: str
     for why in (pointer_problem(pointer), class_problem(record_kind, cls, pointer, root)):
         if why:
             raise Refused(why)
-    if not re.fullmatch(r"(W\d{3,}[a-z]?|G\d{2})", str(by or "")):
-        raise Refused("an entry names the round that added it (W#### or G##)")
+    #  G119b (FU-3208): or IVVA, whose intake reads the audit's records in (agentic_core/ivva/audit_intake.py)
+    if not re.fullmatch(r"(W\d{3,}[a-z]?|G\d{2}|IVVA)", str(by or "")):
+        raise Refused("an entry names the round that added it (W#### or G##), or IVVA")
     says = str(says or "").strip()
     if not says or len(says) > 300:
         raise Refused("an entry says in one line (at most 300 characters) what it evidences")

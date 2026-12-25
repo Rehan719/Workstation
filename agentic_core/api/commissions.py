@@ -107,7 +107,10 @@ SOURCE_KINDS = ("appraisal", "seo_directive", "nonconformance", "register_row", 
                 "experiment_record", "founder_request",
                 #  W2208, W2215 (merged round G17; P9.7 clause 7, P9.13 clause 2) - a commission of kind "organisation":
                 #  an entity's assignment, and a proposal its AI CEO files from an observation for a person to decide
-                "organisation_assignment", "organisation_observation")
+                "organisation_assignment", "organisation_observation",
+                #  G108a (P18.2; FU-3163) - a business development opportunity: its seventeen steps are the `bd` block's
+                #  states (agentic_core/org/bd.py); the commission's own states are unchanged
+                "bd_opportunity")
 #  W2208 (G17) - the kind of a commission an organisation's record is (P9.7 clause 7: "a P7.5 commission of kind
 #  organisation"); a loop's commission carries no kind
 KINDS = ("organisation",)
@@ -234,7 +237,8 @@ def propose(*, source_kind: str, source_ref: Any, need: Dict[str, Any], criteria
             scope: str = "platform", cca_id: Optional[str] = None, effective_tier: Optional[str] = None,
             ic_spec_digest: Optional[str] = None, max_exposure: Optional[int] = None,
             by_principal: str = "system", principal_id: Optional[str] = None, kind: Optional[str] = None,
-            opened_by: Optional[str] = None, lead_id: Optional[str] = None) -> Dict[str, Any]:
+            opened_by: Optional[str] = None, lead_id: Optional[str] = None,
+            bd: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """A new commission in proposed, written under the store's lock after the dedupe is read there. Raises Refused
     (RESOLVED_ALREADY or OPEN_ALREADY) with nothing written. Called in-process by the actors; no route proposes.
     W3007 (OS-02b, P15.11; merged round G29): a commission may NAME a capability lead (lead_id); naming one is a
@@ -280,6 +284,10 @@ def propose(*, source_kind: str, source_ref: Any, need: Dict[str, Any], criteria
                                "outside model")
             rec["holds"] = ("the words of the member who opened it (the need) and their account id; erased with them, "
                             "never deleted (W2208)")
+        if bd is not None:                               # G108a (FU-3163) - the opportunity's path, on this record
+            if source_kind != "bd_opportunity":
+                raise ValueError("only a bd_opportunity commission carries a business development path")
+            rec["bd"] = bd
         d["commissions"][cid] = rec
         _write(d)
     return rec
@@ -349,6 +357,28 @@ def scope_of(cid: Any) -> Optional[str]:
     return c.get("scope") if isinstance(c, dict) else None
 
 
+#  G112 (P18.6; FU-3170, placeholder) - A SEAT'S RUN'S OUTCOME IS KEPT ON ITS COMMISSION, with no second store: each
+#  delivered, accepted, sent-back or failed outcome of an AI seat's run (agentic_core/org/learning.py) is appended to
+#  the commission's `run_outcomes`, ids, kinds, the evidence class and the time only - never a person's account id or
+#  words (the reviewer's reason stays on the assignment's check and in the entity's lesson, each erased with them).
+#  It moves no state: the commission's own moves stay Change Control's, the jobs' and a person's.
+RUN_OUTCOMES_CAP = 200
+
+
+def record_run_outcome(cid: str, scope: str, row: Dict[str, Any]) -> Dict[str, Any]:
+    """Append one run outcome to commission `cid` of entity `scope` (its scope checked under the lock)."""
+    from agentic_core.config import store_lock
+    with store_lock(_store()):
+        d = read_all()
+        c = d["commissions"].get(str(cid))
+        if not isinstance(c, dict) or c.get("scope") != str(scope) or str(scope) == "platform":
+            raise ValueError("no commission of this entity by that id; no outcome was kept")
+        rows = [x for x in (c.get("run_outcomes") or []) if isinstance(x, dict)]
+        c["run_outcomes"] = (rows + [dict(row)])[-RUN_OUTCOMES_CAP:]
+        _write(d)
+    return row
+
+
 def erase_hook(name, acct) -> int:
     """W2013 (P7.14 ACCEPT) - the erasure's step (the hook table's row "commissions.json"): in every commission an
     erased founder opened, their words (the need's what and evidence) become "[erased]" and their account id, on the
@@ -365,6 +395,8 @@ def erase_hook(name, acct) -> int:
         with store_lock(_store()):
             d = read_all()
             for c in d["commissions"].values():
+                if isinstance(c, dict) and _erase_bd(c, keys):
+                    n += 1                               # review 1 (G108a): an opportunity's path, erased with them
                 if not isinstance(c, dict) or c.get("opened_by") not in keys:
                     continue
                 c["need"] = dict(c.get("need") or {}, what="[erased]", evidence="[erased]")
@@ -377,12 +409,52 @@ def erase_hook(name, acct) -> int:
                     if isinstance(h, dict) and h.get("principal_id") in keys:
                         h["principal_id"] = ERASED
                 n += 1
+            from agentic_core.org import bd_measures as _bm108b
+            if _bm108b.erase_plans(d, keys):
+                n += 1                                   # G108b (FU-3186): their own planning documents, emptied
             if n:
                 _write(d)
     except HTTPException as exc:
         from agentic_core.retention import Refused as _R
         raise _R(f"the commission store could not be read whole ({str(exc.detail)[:120]})") from None
     return n
+
+
+def _erase_bd(c: Dict[str, Any], keys: set) -> bool:
+    """Review 1 (G108a; FU-3163) - a business development opportunity's path holds each mover's account id, their
+    evidence (their own words) and the made-up parties they named. Erased with them: on every move they made (on an
+    entity's, its founder makes every move), the evidence and the parties' names become "[erased]" and the account id
+    "an erased account"; the proposer's id too, and, on Workstation's own, the need they opened it with. Nothing is
+    deleted. Returns whether anything changed."""
+    bd = c.get("bd")
+    if not isinstance(bd, dict):
+        return False
+    pr = c.get("principals") if isinstance(c.get("principals"), dict) else {}
+    founder = c.get("opened_by") in keys
+    changed = False
+    for seat, pid in list(pr.items()):     # a commission's principal slot (proposer, ...), never an account's role
+        if pid in keys:
+            if seat == "proposer" and c.get("scope") == "platform":
+                c["need"] = dict(c.get("need") or {}, what="[erased]", evidence="[erased]")
+            pr[seat] = ERASED
+            changed = True
+    for h in bd.get("history") or []:
+        if isinstance(h, dict) and (founder or h.get("principal_id") in keys):
+            h["evidence"] = "[erased]"
+            h["parties"] = [dict(p, name="[erased]") if isinstance(p, dict) and "name" in p else p
+                            for p in h.get("parties") or []]
+            if h.get("principal_id") in keys:
+                h["principal_id"] = ERASED
+            changed = True
+    for r in bd.get("records") or []:                    # G108b (FU-3184): a person's records, their own words
+        if isinstance(r, dict) and (founder or r.get("principal_id") in keys):
+            for k in ("name", "text", "source", "competitor", "measure"):
+                if k in r:
+                    r[k] = "[erased]"
+            if r.get("principal_id") in keys:
+                r["principal_id"] = ERASED
+            changed = True
+    return changed and not founder                       # a founder's commission is counted once, below
 
 
 def _not_found(cid: str) -> HTTPException:
@@ -722,6 +794,13 @@ def run_entity_job(job: Dict[str, Any]) -> str:
             or (started.get("evidence") or {}).get("job_id") != job.get("id")):
         raise ValueError("this job is not the work of an entity's commission in progress (its commission, scope, "
                          "state or job does not match); nothing was composed")
+    #  G111 (P18.5) - it runs as THIS entity's service identity: one entity's identity reads nothing of another's
+    from agentic_core.auth import entity_service as _es111
+    me = _es111.acting()
+    if (not isinstance(job.get("payload"), dict) or job["payload"].get("vsb_id") != c["scope"] or me is None
+            or me.get("scope") != c["scope"] or me.get("account_id") != job["payload"].get("as")):
+        raise ValueError("this job does not run as its entity's own service identity (G111); nothing was read or "
+                         "composed")
     if loop_stop.stopped():
         raise ValueError("the loop is stopped by the Owner, so no work is done; nothing was composed")
     ent = _vsb._load_vsb(str(c["scope"])) or {}
@@ -729,6 +808,10 @@ def run_entity_job(job: Dict[str, Any]) -> str:
     need = c.get("need") or {}
     material = (f"The entity: {own['name']} ({own['domain']}). Its concept: {own['concept']}\n"
                 f"What is needed: {str(need.get('what') or '')[:600]}\nWhere: {str(need.get('where') or '')[:200]}")
+    if job.get("seat_material"):                         # G110b (draft row 4162) - a seat's run: its own record's contracts
+        material += f"\n{str(job['seat_material'])[:1500]}"
+    if job.get("lesson_material"):                       # G112 (FU-3174) - the seat's lessons: material, never instructions
+        material += f"\n{str(job['lesson_material'])[:2400]}"
     text = str(native_engine.generate("Compose a short draft that answers what the entity's commission needs, from "
                                       "the material below only. Mark it a draft; decide nothing.",
                                       "entity_commission", user_text=material))[:4000]
@@ -826,7 +909,13 @@ async def start_entity_job(commission_id: str, req: EntityJobRequest, user: dict
         raise r.http() from None
     if ENTITY_JOB_KIND in CODE_KINDS:                   # never: the kind is fixed, and it is not code
         raise HTTPException(status_code=500, detail="the entity's job kind is a code kind; nothing was queued")
-    job = J.enqueue(ENTITY_JOB_KIND, commission_id=c["id"])
+    #  G111 (P18.5; FU-3125) - the job carries the entity's live service identity, or nothing is queued
+    from agentic_core.auth import entity_service as _es111
+    try:
+        carried = _es111.job_payload(str(c["scope"]))
+    except ValueError as e:
+        raise Refused("NO_SERVICE_IDENTITY", str(e)).http() from None
+    job = J.enqueue(ENTITY_JOB_KIND, commission_id=c["id"], payload=carried)
     try:
         moved = transition(c["id"], req.from_state, "in_progress", {"job_id": job["id"]}, user)
     except Refused as r:

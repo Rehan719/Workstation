@@ -1274,6 +1274,62 @@ def _handoffs_listing(limit: int, user) -> dict:
     return out
 
 
+#  G110b (P18.4; draft row 4165) - A WORK-ORDER BECOMES AN ASSIGNMENT ON THE ONE PATH, never work run by the hub. The entity's
+#  owner files a work-order they may read as an assignment of their entity (agentic_core/api/org.py
+#  /{vsb_id}/hub-handoffs/assign); the work-order then carries the link, and its status is its assignment's: the status
+#  op refuses to move it (no side door marks hub work done outside the path). Nothing here runs, composes or enqueues.
+FILED_AS_ASSIGNMENT = ("filed as an assignment of an entity: its work runs only on the one path (a person opens the "
+                       "assignment), and its state is the assignment's")
+
+
+def _handoff_file(handoff_id: str, user) -> Path | None:
+    _safe_id(handoff_id, "handoff_id")
+    for f in _HANDOFF_DIR.glob("*.json"):
+        try:
+            rec = json.loads(f.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError):
+            continue
+        if isinstance(rec, dict) and rec.get("handoff_id") == handoff_id:
+            owner = _hub_owner(rec.get("filed_by"))
+            if not _may_read(user, owner, rec.get("created_at") or f.stat().st_mtime):
+                return None                      # another person's work-order is one that does not exist
+            #  G110b review 1 - an administrator reads every work-order, but files only their own as an assignment: one
+            #  another person filed (or a legacy record of sign-in off) is, to this op, one that does not exist
+            #  PR 500 (W3101 H1): the filer is read by account id from the name the record carries, at the time it was
+            #  made (auth/owner_ids.py), never by comparing the name by hand
+            from agentic_core.auth.owner_ids import account_for_name, account_id_of
+            _filer = account_for_name(owner, rec.get("created_at") or f.stat().st_mtime)[0] if owner else None
+            if auth_enabled() and (_filer is None or not isinstance(user, dict) or _filer != account_id_of(user)):
+                return None
+            return f
+    return None
+
+
+def handoff_for(handoff_id: str, user) -> dict | None:
+    """The caller's own work-order, or None (unknown, or another person's, whoever may read it)."""
+    _require_hub_user(user, "file a handoff as an assignment")     # G110b review 1 - before anything is written
+    try:
+        f = _handoff_file(handoff_id, user)
+    except HTTPException:
+        return None
+    return read_json_strict(f, None, expect=dict) if f is not None else None
+
+
+def link_assignment(handoff_id: str, user, vsb_id: str, assignment_id: str) -> dict:
+    f = _handoff_file(handoff_id, user)
+    if f is None:
+        raise HTTPException(status_code=404, detail="No work-order was found by that id.")
+    principal = _require_hub_user(user, "file a handoff as an assignment")
+    with store_lock(f):
+        rec = read_json_strict(f, None, expect=dict)
+        rec["assignment"] = {"vsb_id": vsb_id, "assignment_id": assignment_id, "at": _iso_now()}
+        rec["status_note"] = FILED_AS_ASSIGNMENT
+        rec.setdefault("status_history", []).append({"status": rec.get("status"), "at": _iso_now(), "by": principal,
+                                                     "note": f"filed as assignment {assignment_id}"})
+        atomic_write_json(f, rec)
+    return rec
+
+
 @router.post("/handoffs/{handoff_id}/status")
 async def update_handoff_status(handoff_id: str, req: HandoffStatusRequest,
                                 user: dict | None = Depends(get_current_user)) -> dict:
@@ -1315,6 +1371,9 @@ async def update_handoff_status(handoff_id: str, req: HandoffStatusRequest,
                                f"on it was overwritten") from None
                 if not isinstance(rec, dict) or rec.get("handoff_id") != handoff_id:
                     continue
+                if rec.get("assignment"):        # G110b - its work is an assignment's: the hub moves nothing
+                    raise HTTPException(status_code=409, detail=(
+                        f"This work-order was {FILED_AS_ASSIGNMENT}. Its status was not changed."))
                 rec["status"] = req.status
                 #  W1066 - the default note names who moved it. It credited an executor, and none is subscribed: a
                 #  person moved it (the panel says so). With sign-in off that is this deployment's single operator,

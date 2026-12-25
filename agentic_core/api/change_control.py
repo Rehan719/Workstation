@@ -569,6 +569,10 @@ _TIER_MAP: dict[str, ImpactTier] = {
     # sale, a refund, a signed AP2 mandate): HIGH (a person's approval, then the Board's ratification), and NO IMPLEMENT
     # STEP: the approval is a record the P17 code reads; /implement refuses it (COMMERCE_HIGH_NOT_IMPLEMENTED)
     "commerce_high":        "HIGH",
+    # G107 (P18.1; FU-3119) - a change to Workstation's own roster (a seat retired, restored or held with another):
+    # HIGH, a person's approval and then the Board's ratification on the Owner's direction; agentic_core/api/people.py
+    # change_platform_roster reads the record and applies nothing without it
+    "platform_roster":      "HIGH",
 }
 COMMERCE_HIGH_NOT_IMPLEMENTED = (
     "A commerce_high approval has no implement step: it is a record the agent-protocol code reads when the act it "
@@ -861,6 +865,18 @@ def refuse_loop_principal(user) -> None:
     from agentic_core.auth.loop_principals import LOOP_REFUSAL, is_loop_principal
     if is_loop_principal(user):
         raise HTTPException(status_code=403, detail=LOOP_REFUSAL)
+    #  G111 (P18.5) - nor a service identity (an entity's, or the ivva identity), nor a job running as one
+    from agentic_core.auth import entity_service as _es111
+    _es111.refuse(user)
+
+
+def refuse_issued_key() -> None:
+    """G114 review 1 - an override (a decision) or a Board ratification is a person's act at their own session: a request
+    made with an issued key (a job or a script holding an administrator's key) is refused 403 with the person-only
+    sentence, before anything is written. A review that only holds, and every read, stay open to a key."""
+    from agentic_core.auth import owner_ids as _oi
+    if _oi.request_via_key():
+        raise HTTPException(status_code=403, detail=_oi.PERSON_ONLY)
 
 
 async def loop_principal_refused(user: dict | None = Depends(get_current_user)) -> None:
@@ -878,6 +894,21 @@ REVIEW_DECISION_SOURCES = ("model_decision_marker", "health_threshold_rule")
 #  approved for itself waits for a person, as every other machine's approval does.
 MACHINE_APPROVAL_SOURCES = REVIEW_DECISION_SOURCES + ("low_tier_auto_approval", "unrecorded_decision",
                                                       "immune_defence_reflex")
+#  G113 review (FU-3218) - FAIL CLOSED. The list above names the machines it knows; a source it does not know (a word
+#  no writer here sets, a record written by hand or by a later writer, a typo) used to read as a PERSON'S approval at
+#  every reader (the implement gate, G109's activation, G112's apply, commissions, the VSB claim). Only these sources -
+#  each written by a person's own decision path - count as a person's: an override (admin_override), the Owner's
+#  console (owner_console), the Owner's day list at the console or signed in (ops/immune_approvals, its two sources,
+#  named there and read from there: that module stays their one writer) and a mandate's representative
+#  (mandate_representative). Anything else, missing or unknown, is not a person's approval.
+def person_approval_sources() -> tuple:
+    from agentic_core.ops import immune_approvals as _ia
+    return ("admin_override", CONSOLE_DECISION_SOURCE, _ia.SOURCE, _ia.SIGNED_IN_SOURCE, REPRESENTATIVE_SOURCE)
+
+
+def machine_approval(c: dict) -> bool:
+    """G113 review (FU-3218) - True unless the record's approval_source is one a person's decision writes."""
+    return approval_source(c) not in person_approval_sources()
 
 
 def effective_tier(c: dict) -> str:
@@ -990,7 +1021,7 @@ def awaiting_board_ratification(c: dict) -> bool:
     #  is; nothing acts on it until a person (the Board, on the Owner's direction) ratifies it or refuses it.
     #  FU-2476 (G59): the immune-defence reflex's own approval is in this list now (the Owner's decision C1).
     if (_TIER_RANK[effective_tier(c)] < _TIER_RANK["HIGH"]
-            and approval_source(c) not in MACHINE_APPROVAL_SOURCES):
+            and not machine_approval(c)):                          # G113 review (FU-3218) - unknown: not a person
         return False
     #  W2101 (P8.2; ATS Q5) - a change to ATS's mode waits for the Board whatever approved it, the Owner's override too:
     #  a stop needs no approval, and a resume needs a Board-ratified change
@@ -999,6 +1030,8 @@ def awaiting_board_ratification(c: dict) -> bool:
         return True
     _src = approval_source(c)
     if _src in MACHINE_APPROVAL_SOURCES:       # W3000 review 2 - the LOW-tier auto-approval too, at any tier
+        return True
+    if machine_approval(c):                    # G113 review (FU-3218) - a source no person's path writes: held
         return True
     #  W2111 item 10 - a HIGH record the Owner approved at the console waits for the Board's ratification (a second
     #  console act, ops/approvals.py console_ratify) before anything acts on it
@@ -2556,6 +2589,7 @@ async def review_change(cca_id: str, req: ReviewDecision,
             f"Nothing was changed."))
     if req.override_decision:
         u = _principal(user)
+        refuse_issued_key()                              # G114 review 1 - a decision is a person's act, never a key's
         if auth_enabled() and (not u or u.get("role") != "admin"):
             raise HTTPException(status_code=403,
                                 detail="Only an admin may override a Change Control decision.")

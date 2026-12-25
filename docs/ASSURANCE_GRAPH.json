@@ -1033,7 +1033,7 @@
    "guards": [
     "test_w639_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P3.31",
@@ -1148,7 +1148,7 @@
     "test_w1263_",
     "test_w1501_"
    ],
-   "open_rows": 2
+   "open_rows": 3
   },
   {
    "id": "P4.6",
@@ -3111,7 +3111,7 @@
    "guards": [
     "test_w2822_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P13.19",
@@ -4444,6 +4444,166 @@
     "test_w3303_"
    ],
    "open_rows": 0
+  },
+  {
+   "id": "P18.1",
+   "phase": "P18",
+   "done_by": "W3452",
+   "guards": [
+    "test_w749_",
+    "test_w2000_"
+   ],
+   "open_rows": 0
+  },
+  {
+   "id": "P18.2",
+   "phase": "P18",
+   "done_by": "W3470",
+   "guards": [
+    "test_w1207_"
+   ],
+   "open_rows": 0
+  },
+  {
+   "id": "P18.3",
+   "phase": "P18",
+   "done_by": "W3458",
+   "guards": [
+    "test_w1207_",
+    "test_w1800_"
+   ],
+   "open_rows": 0
+  },
+  {
+   "id": "P18.4",
+   "phase": "P18",
+   "done_by": null,
+   "guards": [],
+   "open_rows": 3
+  },
+  {
+   "id": "P18.5",
+   "phase": "P18",
+   "done_by": null,
+   "guards": [],
+   "open_rows": 2
+  },
+  {
+   "id": "P18.6",
+   "phase": "P18",
+   "done_by": null,
+   "guards": [],
+   "open_rows": 2
+  },
+  {
+   "id": "P18.7",
+   "phase": "P18",
+   "done_by": null,
+   "guards": [],
+   "open_rows": 2
+  },
+  {
+   "id": "P18.8",
+   "phase": "P18",
+   "done_by": null,
+   "guards": [],
+   "open_rows": 2
+  },
+  {
+   "id": "P18.9",
+   "phase": "P18",
+   "done_by": "W3464",
+   "guards": [
+    "test_w1075_"
+   ],
+   "open_rows": 0
+  },
+  {
+   "id": "P18.10",
+   "phase": "P18",
+   "done_by": null,
+   "guards": [],
+   "open_rows": 2
+  },
+  {
+   "id": "P18.11",
+   "phase": "P18",
+   "done_by": null,
+   "guards": [],
+   "open_rows": 2
+  },
+  {
+   "id": "P18.12",
+   "phase": "P18",
+   "done_by": "W3469",
+   "guards": [
+    "test_w1502_",
+    "test_w2006_"
+   ],
+   "open_rows": 0
+  },
+  {
+   "id": "P18.13",
+   "phase": "P18",
+   "done_by": null,
+   "guards": [],
+   "open_rows": 2
+  },
+  {
+   "id": "P18.14",
+   "phase": "P18",
+   "done_by": null,
+   "guards": [],
+   "open_rows": 9
+  },
+  {
+   "id": "P18.15",
+   "phase": "P18",
+   "done_by": null,
+   "guards": [],
+   "open_rows": 3
+  },
+  {
+   "id": "P18.16",
+   "phase": "P18",
+   "done_by": null,
+   "guards": [],
+   "open_rows": 4
+  },
+  {
+   "id": "P18.17",
+   "phase": "P18",
+   "done_by": null,
+   "guards": [],
+   "open_rows": 1
+  },
+  {
+   "id": "P18.18",
+   "phase": "P18",
+   "done_by": null,
+   "guards": [],
+   "open_rows": 2
+  },
+  {
+   "id": "P18.19",
+   "phase": "P18",
+   "done_by": null,
+   "guards": [],
+   "open_rows": 1
+  },
+  {
+   "id": "P18.20",
+   "phase": "P18",
+   "done_by": null,
+   "guards": [],
+   "open_rows": 3
+  },
+  {
+   "id": "P18.21",
+   "phase": "P18",
+   "done_by": null,
+   "guards": [],
+   "open_rows": 1
   }
  ],
  "holds": [
@@ -4863,7 +5023,7 @@
   }
  ],
  "release_lists": {
-  "docs/BEFORE_PUBLIC_RELEASE.json": 69,
+  "docs/BEFORE_PUBLIC_RELEASE.json": 70,
   "docs/SCHOLAR_REVIEW_LIST.json": 24
  },
  "slices": [
@@ -4884,7 +5044,7 @@
   },
   {
    "id": "catalogue-and-integration",
-   "routes": 37,
+   "routes": 34,
    "pages": 0
   },
   {
@@ -4909,7 +5069,7 @@
   },
   {
    "id": "economy",
-   "routes": 160,
+   "routes": 93,
    "pages": 0
   },
   {
@@ -4924,7 +5084,7 @@
   },
   {
    "id": "entities",
-   "routes": 105,
+   "routes": 108,
    "pages": 7
   },
   {
@@ -4939,7 +5099,7 @@
   },
   {
    "id": "governance",
-   "routes": 40,
+   "routes": 44,
    "pages": 3
   },
   {
@@ -4949,7 +5109,7 @@
   },
   {
    "id": "law",
-   "routes": 45,
+   "routes": 48,
    "pages": 0
   },
   {
@@ -4965,6 +5125,11 @@
   {
    "id": "native-ai",
    "routes": 39,
+   "pages": 0
+  },
+  {
+   "id": "organisation-and-generated-enterprise",
+   "routes": 95,
    "pages": 0
   },
   {
@@ -5014,7 +5179,7 @@
   }
  ],
  "census": {
-  "routes": 1301,
+  "routes": 1336,
   "pages": 75,
   "capability_kinds": {
    "agent_adapter": 5,
@@ -5035,10 +5200,11 @@
    "provider": 3,
    "realm": 4,
    "resource": 88,
-   "route": 1301,
-   "route_group": 149,
+   "role": 81,
+   "route": 1336,
+   "route_group": 150,
    "step": 29,
-   "store": 280,
+   "store": 287,
    "volume": 1
   }
  },
@@ -5053,19 +5219,19 @@
    "facts": 7
   },
   "docs/THREAT_MODEL.json": {
-   "boundaries": 45,
+   "boundaries": 47,
    "census": "a value",
    "crosswalk_basis": "a value",
    "partitions_planned": 15
   },
   "docs/REGULATORY_APPLICABILITY.json": {
    "changed_by": "a value",
-   "rows": 17,
+   "rows": 18,
    "statuses": 3
   }
  },
  "retention": {
-  "rows": 280,
+  "rows": 287,
   "erasure_hooks": [
    "agent_registry",
    "agui_runs",
@@ -5075,8 +5241,10 @@
    "customers",
    "economy_funding",
    "economy_obligations",
+   "g111_service_identities",
    "ingestion_adapter",
    "interop_commerce",
+   "ivva/runs.json",
    "mcp",
    "migration_bundles",
    "ops_action_runs.json",
@@ -5352,7 +5520,8 @@
    "evidence": [
     "E2 guard test_w2808_",
     "E2 guard test_w1950_",
-    "E0 item P13.8"
+    "E0 item P13.8",
+    "E2 guard test_g123_"
    ]
   },
   {
@@ -5796,6 +5965,14 @@
   },
   {
    "slice": "platform",
+   "requirements": [],
+   "configurations": {
+    "floor": "E3: not run (no counted audit run record)",
+    "local_model": "E3: not run (no counted audit run record)"
+   }
+  },
+  {
+   "slice": "organisation-and-generated-enterprise",
    "requirements": [],
    "configurations": {
     "floor": "E3: not run (no counted audit run record)",

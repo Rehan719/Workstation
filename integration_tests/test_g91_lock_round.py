@@ -50,8 +50,15 @@ NPM_GONE_FROM_LOCK = ("@noble/post-quantum", "@radix-ui/react-scroll-area", "cla
 #  devDependency (FU-2241) and parse5 8.0.1 -> 8.1.1 with its requirement entities 8.1.0 -> 9.0.0 (FU-3052); no other
 #  lock entry moved (integration_tests/test_g105_axe_parse5.py P1). It was frozen at 38420db20a24 by W3423. poetry.lock
 #  and requirements.txt are unchanged. The lockfile is FROZEN again: the next change needs the Owner's new word.
-FROZEN = {"poetry.lock": "84ad2ab41c614c0e7720fa2758602fe92776987f64f5b9ddc79e12318f593f44",
-          "requirements.txt": "ce707d537e174bd1cbbc511255846ea3c4d27461902ce18effbf393b4452c2b4",
+#  CHANGED ON PURPOSE (G134, 25 Dec 2026): poetry.lock and requirements.txt re-pinned on the Owner's word of 25 Dec 2026,
+#  "i want to go with your recommendations", which allowed this ONE lock change: the four packages whose advisories reach
+#  live code paths move to their fixed releases (starlette 0.52.1 -> 1.3.1, python-multipart 0.0.22 -> 0.0.31, pypdf
+#  6.19.0 -> 7.2.0, cryptography 42.0.8 -> 50.0.0), with FastAPI 0.129.2 -> 0.133.1 as the one knock-on (every FastAPI
+#  before 0.133.0 requires starlette below 1.0); no other lock entry moved (integration_tests/test_g134_security_four.py
+#  S2). They were frozen at 84ad2ab41c61 (poetry.lock) and ce707d537e17 (requirements.txt) by W3423. package-lock.json
+#  is unchanged. The lockfile is FROZEN again: the next change needs the Owner's new word.
+FROZEN = {"poetry.lock": "50a841a130e75c117956de2a021c3430c61b2dac8c174089df64f7e25d89c19e",
+          "requirements.txt": "3380181f3f85ed63d362829b28435eed2aa40a550d97a2c79d94e0ac9c2f08a3",
           "package-lock.json": "87c5db50e0fa051d7745aee9e45d3105b3808fc56bf7fc2962119c11450e50e4"}
 LIVE = ("agentic_core", "scripts", "deploy")   # live code; the tests guard their own optional imports
 
@@ -188,8 +195,9 @@ def test_g91_l4_the_lockfile_is_frozen_again_after_the_owners_one_round_word(tmp
     requirements.txt or package-lock.json fails here until a new word is recorded and this pin is changed on
     purpose, naming it."""
     assert frozen_faults() == [], ("the lockfile is FROZEN (rounds v2, rule 5): the Owner's word of 23 Dec 2026 "
-                                   "opened it for round G91 only, and a second word of that day allowed G105's one "
-                                   "change (axe-core for tests, the parse5 fix)", frozen_faults())
+                                   "opened it for round G91 only, a second word of that day allowed G105's one "
+                                   "change (axe-core for tests, the parse5 fix), and the word of 25 Dec 2026 allowed "
+                                   "G134's (the four security updates)", frozen_faults())
     #  the pin reads the bytes, and a Windows checkout's CRLF reads the same
     fake = tmp_path / "g91"
     for rel in FROZEN:

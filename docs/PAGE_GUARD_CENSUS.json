@@ -13,13 +13,13 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 43,
-  "pages": 299,
-  "rendered_test_files": 417,
-  "testids_declared": 2834,
-  "testids_exercised": 2004,
-  "testids_not_exercised": 830,
-  "testid_templates": 171,
-  "testid_templates_exercised": 112
+  "pages": 304,
+  "rendered_test_files": 422,
+  "testids_declared": 2871,
+  "testids_exercised": 2031,
+  "testids_not_exercised": 840,
+  "testid_templates": 177,
+  "testid_templates_exercised": 118
  },
  "overrides": {
   "test_w3400_pr479_a_page_served_without_preview_asks_nothing_of_preview": {
@@ -7012,6 +7012,16 @@
    "testids": 1,
    "testids_exercised": 0
   },
+  "apps/workstation-superapp/src/components/org/CoverageMatrix.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 4,
+   "testids_exercised": 4
+  },
   "apps/workstation-superapp/src/components/org/Headquarters.tsx": {
    "tests": 0,
    "seen": 0,
@@ -7062,6 +7072,26 @@
    "testids": 1,
    "testids_exercised": 1
   },
+  "apps/workstation-superapp/src/components/org/OrganisationHierarchy.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 4,
+   "testids_exercised": 0
+  },
+  "apps/workstation-superapp/src/components/org/OrganisationTree.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 8,
+   "testids_exercised": 6
+  },
   "apps/workstation-superapp/src/components/org/OrganisationView.tsx": {
    "tests": 1,
    "seen": 0,
@@ -7071,6 +7101,26 @@
    "rendered_tests": 1,
    "testids": 10,
    "testids_exercised": 8
+  },
+  "apps/workstation-superapp/src/components/org/RoleActs.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 9,
+   "testids_exercised": 6
+  },
+  "apps/workstation-superapp/src/components/org/RoleDetail.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 12,
+   "testids_exercised": 11
   },
   "apps/workstation-superapp/src/components/organism/AgentHubPanel.tsx": {
    "tests": 11,
@@ -28871,6 +28921,42 @@
    "exercised": false,
    "queried_by": []
   },
+  "coverage-count": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/CoverageMatrix.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/CoverageMatrix.test.tsx"
+   ]
+  },
+  "coverage-matrix": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/CoverageMatrix.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/OrganisationHierarchy.test.tsx"
+   ]
+  },
+  "coverage-table": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/CoverageMatrix.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/CoverageMatrix.test.tsx"
+   ]
+  },
+  "coverage-unread": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/CoverageMatrix.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/CoverageMatrix.test.tsx"
+   ]
+  },
   "creator-nodes-template": {
    "pages": [
     "apps/workstation-superapp/src/pages/create/CreatorStudio.tsx"
@@ -37306,9 +37392,30 @@
    "exercised": false,
    "queried_by": []
   },
+  "org-entities-unread": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationHierarchy.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "org-mgmt-catalogue": {
    "pages": [
     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "org-no-scope": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationHierarchy.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "org-scope": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationHierarchy.tsx"
    ],
    "exercised": false,
    "queried_by": []
@@ -37331,6 +37438,31 @@
     "apps/workstation-superapp/src/components/org/OrganisationView.test.tsx"
    ]
   },
+  "org-tree-basis": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationTree.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "org-tree-counts": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationTree.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/OrganisationTree.test.tsx"
+   ]
+  },
+  "org-tree-unread": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationTree.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/OrganisationTree.test.tsx"
+   ]
+  },
   "org-vacancies": {
    "pages": [
     "apps/workstation-superapp/src/components/org/OrganisationView.tsx"
@@ -37347,6 +37479,23 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/components/org/OrganisationView.test.tsx"
+   ]
+  },
+  "organisation-hierarchy": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationHierarchy.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "organisation-tree": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationTree.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/OrganisationHierarchy.test.tsx",
+    "apps/workstation-superapp/src/components/org/OrganisationTree.test.tsx"
    ]
   },
   "organisation-view": {
@@ -42709,6 +42858,188 @@
    "exercised": false,
    "queried_by": []
   },
+  "role-act-apply": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/RoleActs.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/RoleActs.test.tsx"
+   ]
+  },
+  "role-act-file": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/RoleActs.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/RoleActs.test.tsx"
+   ]
+  },
+  "role-act-needs": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/RoleActs.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/RoleActs.test.tsx"
+   ]
+  },
+  "role-act-reason": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/RoleActs.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "role-act-record": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/RoleActs.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "role-act-refused": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/RoleActs.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/RoleActs.test.tsx"
+   ]
+  },
+  "role-act-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/RoleActs.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/RoleActs.test.tsx"
+   ]
+  },
+  "role-act-typed": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/RoleActs.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "role-acts": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/RoleActs.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/RoleDetail.test.tsx"
+   ]
+  },
+  "role-acts-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/RoleDetail.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/RoleDetail.test.tsx"
+   ]
+  },
+  "role-back": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/RoleDetail.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/OrganisationHierarchy.test.tsx",
+    "apps/workstation-superapp/src/components/org/RoleDetail.test.tsx"
+   ]
+  },
+  "role-detail": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/RoleDetail.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/OrganisationHierarchy.test.tsx"
+   ]
+  },
+  "role-duties": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/RoleDetail.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "role-holder": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/RoleDetail.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/RoleDetail.test.tsx"
+   ]
+  },
+  "role-lessons": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/RoleDetail.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/RoleDetail.test.tsx"
+   ]
+  },
+  "role-no-runs": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/RoleDetail.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/RoleDetail.test.tsx"
+   ]
+  },
+  "role-remit": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/RoleDetail.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/RoleDetail.test.tsx"
+   ]
+  },
+  "role-reserved": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/RoleDetail.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/RoleDetail.test.tsx"
+   ]
+  },
+  "role-runs": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/RoleDetail.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/RoleDetail.test.tsx"
+   ]
+  },
+  "role-runs-basis": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/RoleDetail.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/RoleDetail.test.tsx"
+   ]
+  },
+  "role-unread": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/RoleDetail.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/RoleDetail.test.tsx"
+   ]
+  },
   "roster-unavailable": {
    "pages": [
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.tsx"
@@ -45746,6 +46077,40 @@
    "exercised": false,
    "queried_by": []
   },
+  "tree-ivva": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationTree.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/OrganisationTree.test.tsx"
+   ]
+  },
+  "tree-ivva-runs": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationTree.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/OrganisationTree.test.tsx"
+   ]
+  },
+  "tree-ivva-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationTree.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "tree-owner": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationTree.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/OrganisationTree.test.tsx"
+   ]
+  },
   "tree-planner": {
    "pages": [
     "apps/workstation-superapp/src/pages/developers/NativeAI.tsx"
@@ -47203,6 +47568,12 @@
    ],
    "exercised": true
   },
+  "coverage-row-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/CoverageMatrix.tsx"
+   ],
+   "exercised": true
+  },
   "customer-": {
    "pages": [
     "apps/workstation-superapp/src/components/enterprise/CustomersPanel.tsx"
@@ -47473,6 +47844,12 @@
    ],
    "exercised": true
   },
+  "org-view-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationHierarchy.tsx"
+   ],
+   "exercised": true
+  },
   "pack-layer-": {
    "pages": [
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx"
@@ -47713,6 +48090,18 @@
    ],
    "exercised": false
   },
+  "role-act-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/RoleActs.tsx"
+   ],
+   "exercised": true
+  },
+  "role-run-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/RoleDetail.tsx"
+   ],
+   "exercised": true
+  },
   "roster-cycles-": {
    "pages": [
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.tsx"
@@ -47872,6 +48261,18 @@
   "support-rate-": {
    "pages": [
     "apps/workstation-superapp/src/pages/support/Support.tsx"
+   ],
+   "exercised": true
+  },
+  "tree-level-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationTree.tsx"
+   ],
+   "exercised": true
+  },
+  "tree-seat-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationTree.tsx"
    ],
    "exercised": true
   },

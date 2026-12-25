@@ -127,6 +127,20 @@ public release reads also carry the Owner's signature (G58, FU-2710): the digest
 Owner's laptop by the one key kept there (python -m agentic_core.owner_signing sign), the signature is typed back, and
 agentic_core/holds.py names nothing from a release whose signature the pinned public key (docs/OWNER_SIGNING_KEY.json)
 does not verify. Until the Owner pins the key (Sitting 1, FU-2453), no release of either kind can be written or read.
+
+G124 (P18.16, decisions 2 and 15) adds the kind "outside-review": the Owner's record of an outside review's state. IVVA
+prepares the questions and the packs (agentic_core/ivva/outside_review.py, scripts/dossier.py); sent, answered and
+recorded are the Owner's acts only. The platform sends nothing: "sent" records that the Owner sent a pack outside the
+platform, bound to the pack's digest, and is refused before every Phase 18 item is done (nothing leaves before the
+product is complete); "answered" records the sha256 of the answer the Owner holds; "recorded" one question's outcome
+and the Owner's own summary, never the professional's text or name. A record names no person (no field takes one):
+
+    python -m agentic_core.owner_records outside-review release --state sent --pack pack-solicitor \
+        --pack-digest SHA256 --attest the_owners_own_act=yes:2027-02-01
+    python -m agentic_core.owner_records outside-review release --state answered --pack pack-solicitor \
+        --answer-file /path/on/the/machine/answer.pdf --attest the_owners_own_act=yes:2027-03-01
+    python -m agentic_core.owner_records outside-review release --state recorded --request Q-uk-dp-dpia \
+        --outcome resolved-by-professional --summary "the Owner's words" --attest the_owners_own_act=yes:2027-03-02
 """
 from __future__ import annotations
 
@@ -236,7 +250,9 @@ def _manifest_subject(action: str, given: Dict[str, Any]) -> Dict[str, Any]:
             return _withdrawn_subject(H, H.manifest_records, "manifest_hash", given, "release manifest")
         fields = H.manifest_fields(given)
         H.manifest_records()                                  # a store not read whole: nothing is added to it
-        unknown = sorted(set(fields["holds"]) - set(H.rows()))
+        #  G123 - besides the register's holds, a manifest may name the un-held core (holds.CORE_SCOPE): the one more
+        #  thing the core's gate asks before an account opens it; it releases no hold
+        unknown = sorted(set(fields["holds"]) - set(H.rows()) - {H.CORE_SCOPE})
         if unknown:
             raise Refused(f"the holds register holds no {', '.join(unknown)}")
         docs, today = H._latest(H.document_records(), "digest"), time.strftime("%Y-%m-%d", time.gmtime())
@@ -341,6 +357,30 @@ def _customer_import_kind() -> Dict[str, Any]:
             "fingerprint": "subject", "subject": lambda action: {"subject": "P16.26 real customer records imported"}}
 
 
+def _outside_review_subject(action: str, given: Dict[str, Any]) -> Dict[str, Any]:
+    """G124 (P18.16, decision 15) - a state of an outside review, the Owner's act only: sent (the Owner sent the pack
+    OUTSIDE the platform, bound to its digest; refused before the product is complete, so nothing leaves), answered
+    (the sha256 of the answer the Owner holds; the file never enters the platform) or recorded (one question's outcome
+    and the Owner's own summary; never the professional's text or name). agentic_core/ivva/outside_review.py checks it
+    whole (state_fields) and reads the store; this command alone writes it, and no job running as a service identity,
+    IVVA's among them, ever does (record() refuses it)."""
+    from agentic_core import holds as H
+    from agentic_core.ivva import outside_review as OR
+    if action == "withdraw":
+        return _withdrawn_subject(H, OR.state_records, OR.FINGERPRINT, given, "outside-review state")
+    try:
+        return OR.state_fields(given)
+    except (ValueError, OR.NotRead) as why:
+        raise Refused(str(why)) from None
+
+
+def _outside_review_kind() -> Dict[str, Any]:
+    """G124 (P18.16) - the Owner's record of an outside review's state (sent, answered, recorded)."""
+    from agentic_core.ivva import outside_review as OR
+    return {"path": OR.store_path, "record_kind": OR.RECORD_KIND, "attestations": dict(OR.ATTESTATIONS),
+            "fingerprint": OR.FINGERPRINT, "fields": _outside_review_subject}
+
+
 KINDS: Dict[str, Callable[[], Dict[str, Any]]] = {
     "children-release": _children_kind,
     "customer-import-release": _customer_import_kind,  # W3129 (P16.26; C28)
@@ -350,6 +390,7 @@ KINDS: Dict[str, Callable[[], Dict[str, Any]]] = {
     "external-document": _document_kind,              # W2808
     "instrument-clearance": _clearance_kind,          # W2324 (SC13, G11)
     "science-held-source": _held_kind,                # G33 (W2322, P10.17)
+    "outside-review": _outside_review_kind,           # G124 (P18.16): sent, answered, recorded - the Owner's acts
 }
 
 
@@ -441,7 +482,10 @@ def record(kind: str, action: str, attestations: Optional[Dict[str, Any]] = None
     over the record's canonical fields, which the pinned key verifies (FU-2710). The AI-session refusal is the command's
     (main, before anything is read: FU-2605); this function is what the command calls, and what the guards drive."""
     from agentic_core import owner_signing
+    from agentic_core.auth import entity_service as _es111
     from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+    if _es111.acting() is not None:                     # G111 - never while a job runs as a service identity
+        raise Refused(_es111.DECIDE_REFUSAL)
     body = prepared(kind, action, attestations, confirmed, fields)
     k = KINDS[kind]()
     if signature is not None:
@@ -476,7 +520,8 @@ def record(kind: str, action: str, attestations: Optional[Dict[str, Any]] = None
 def _what(k: Dict[str, Any]) -> str:
     """W1729 - what a kind's fingerprint is the fingerprint of, in the command's words."""
     return {"wording_hash": "wording", "subject": "subject", "manifest_hash": "manifest",
-            "digest": "document", "design_digest": "design record", "held_digest": "held copy"}.get(k.get("fingerprint", "pack_hash"), "pack")
+            "digest": "document", "design_digest": "design record", "held_digest": "held copy",
+            "state_digest": "outside-review state"}.get(k.get("fingerprint", "pack_hash"), "pack")
 
 
 def _parse_attest(items: List[str]) -> Dict[str, Dict[str, str]]:
@@ -494,7 +539,8 @@ def _stated(args: Any, k: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     """W2808 - the subject the Owner states on the command line for a kind that takes one; refused for any other."""
     named = {n: getattr(args, n, None) for n in ("manifest", "file", "doc_kind", "issuer", "issued", "expiry",
                                                  "fingerprint", "instrument", "change", "provider", "held",
-                                                 "licence")
+                                                 "licence", "state", "pack", "pack_digest", "answer_file",
+                                                 "request", "outcome", "summary")
              if getattr(args, n, None) is not None}
     if "fields" not in k:
         if named:
@@ -505,6 +551,24 @@ def _stated(args: Any, k: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         if set(named) != {"fingerprint"}:
             raise Refused("a withdrawal names --fingerprint and nothing else")
         return {fp: args.fingerprint.strip()}
+    if fp == "state_digest":                                     # G124 - an outside review's state
+        want = {"sent": {"state", "pack", "pack_digest"}, "answered": {"state", "pack", "answer_file"},
+                "recorded": {"state", "request", "outcome", "summary"}}.get(str(args.state or ""))
+        if want is None or set(named) != want:
+            raise Refused("an outside-review state is --state sent --pack PACK --pack-digest SHA256, --state answered "
+                          "--pack PACK --answer-file FILE (read for its digest only), or --state recorded --request "
+                          "QUESTION --outcome WORD --summary WORDS, and nothing else")
+        out = {k: str(named[k]).strip() for k in want if k != "answer_file"}
+        if "answer_file" in want:
+            digest = hashlib.sha256()
+            try:
+                with open(args.answer_file, "rb") as fh:
+                    for chunk in iter(lambda: fh.read(1 << 20), b""):
+                        digest.update(chunk)
+            except OSError as why:
+                raise Refused(f"the answer's file could not be read ({type(why).__name__})") from None
+            out["document_digest"] = digest.hexdigest()
+        return out
     if fp == "held_digest":                                      # G33 (W2322) - a held copy, by its file
         if set(named) != {"provider", "held", "licence"}:
             raise Refused("a held copy is given as --provider NAME, --held FILE and --licence WORDS and nothing else")
@@ -926,6 +990,16 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap_.add_argument("--held", metavar="FILE", help="science-held-source release: the file's name in "
                                                     "science/held/<provider>/ under the data root")
     ap_.add_argument("--licence", help="science-held-source release: the licence as the Owner read it")
+    #  G124 (P18.16) - what the Owner states for an outside-review state (no other kind takes these)
+    ap_.add_argument("--state", help="outside-review release: sent, answered or recorded")
+    ap_.add_argument("--pack", help="outside-review sent or answered: the pack's id (pack-solicitor, ...)")
+    ap_.add_argument("--pack-digest", help="outside-review sent: the sha256 of the pack as prepared and sent")
+    ap_.add_argument("--answer-file", metavar="FILE", help="outside-review answered: the answer, read for its digest "
+                                                           "only; neither the file nor its path is kept")
+    ap_.add_argument("--request", help="outside-review recorded: the question's id (Q-...)")
+    ap_.add_argument("--outcome", help="outside-review recorded: the outcome, in the Owner's word")
+    ap_.add_argument("--summary", help="outside-review recorded: the Owner's own summary (never the professional's "
+                                       "text or name)")
     args = ap_.parse_args(argv)
     from agentic_core.config import StoreUnavailable
     try:

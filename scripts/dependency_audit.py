@@ -586,6 +586,63 @@ def release_problems(record: dict, bpr: dict) -> list:
             for eco, pkg, ids in criticals_unaccepted(record) if release_item(eco, pkg, ids)["what"] not in items]
 
 
+#  G126 (P18.17, FU-3098) - THE TWO REGISTERS AGREE, OR SAY WHY NOT. An advisory the record marks fixed keeps its
+#  release item open (only the Owner's dated sign-off changes an item's status); the item carries the record's fix as
+#  FIXED_IN_TREE (its date and evidence, and that it waits on the Owner), so neither register disagrees silently
+FIXED_IN_TREE = "fixed_in_tree"
+AWAITING = "fixed in the tree, awaiting the Owner's sign-off"
+_ITEM_WHAT = re.compile(r"^a critical advisory open on the (npm|pypi) package (\S+)$")
+
+
+def _any_entry(record: dict, eco: str, package: str) -> Optional[dict]:
+    entries = record.get("entries") if eco == "npm" else (record.get("python") or {}).get("entries")
+    return next((x for x in entries or [] if isinstance(x, dict) and x.get("package") == package), None)
+
+
+def fixed_in_tree_note(entry: dict) -> dict:
+    """What an advisory's release item says once the record marks its package fixed: the date, the record's own
+    evidence, and that the item waits on the Owner's sign-off (it is never closed here)."""
+    return {"state": AWAITING, "on": str(entry.get("fixed_on") or ""),
+            "evidence": f"{RECORD} (npm entries: {entry.get('package')}, status fixed on {entry.get('fixed_on')}): "
+                        + str(entry.get("done") or "").strip()[:400]}
+
+
+def register_agreement_problems(record: dict, bpr: dict) -> list:
+    """Where docs/BEFORE_PUBLIC_RELEASE.json's advisory items and this record disagree without saying so: a fixed
+    package whose open item does not carry FIXED_IN_TREE with the record's date, an item that says fixed while the
+    record holds the package open, an item marked fixed whose status is not open (a sign-off is the Owner's own
+    record), or an item naming a package the record does not hold."""
+    out = []
+    for it in bpr.get("items") or []:
+        if not isinstance(it, dict) or it.get("kind") != "supply_chain":
+            continue
+        m = _ITEM_WHAT.match(str(it.get("what") or ""))
+        if not m:
+            continue
+        eco, pkg = m.group(1), m.group(2)
+        e = _any_entry(record, eco, pkg)
+        note = it.get(FIXED_IN_TREE)
+        if e is None:
+            if (eco == "npm") or record.get("python") is not None:
+                out.append(f"{eco} {pkg}: {RELEASE_LIST} holds an item for it, and {RECORD} records no such package")
+            continue
+        if e.get("status") == "fixed":
+            if it.get("status") == "signed off":
+                continue
+            if not isinstance(note, dict) or note.get("state") != AWAITING or note.get("on") != e.get("fixed_on") \
+                    or RECORD not in str(note.get("evidence") or ""):
+                out.append(f"{eco} {pkg}: {RECORD} records it fixed on {e.get('fixed_on')}, and its item in "
+                           f"{RELEASE_LIST} does not say so ({FIXED_IN_TREE}: {AWAITING!r}, that date and the "
+                           f"record's evidence)")
+            elif it.get("status") != "open":
+                out.append(f"{eco} {pkg}: its item is marked {AWAITING!r} with status {it.get('status')!r}: only the "
+                           f"Owner's dated sign-off changes it")
+        elif note is not None:
+            out.append(f"{eco} {pkg}: its item in {RELEASE_LIST} says {FIXED_IN_TREE}, and {RECORD} holds the "
+                       f"package {e.get('status')!r}")
+    return out
+
+
 def add_release_items(record: dict, bpr_path: pathlib.Path) -> int:
     """Appends the missing items (narrowing only: none is removed or changed). Returns how many were added."""
     text = bpr_path.read_text(encoding="utf-8")
@@ -605,6 +662,17 @@ def add_release_items(record: dict, bpr_path: pathlib.Path) -> int:
 
 def accept(record: dict, eco: str, package: str, advisory: str, reason: str, today: str, typed: str) -> dict:
     """The Owner's acceptance of one advisory, recorded on its entry; refused unless the id is typed again."""
+    #  G119a (P18.12) - never inside an IVVA run (it prepares, it never accepts), nor while a job runs as a service
+    #  identity (G111's rule)
+    import os as _os119
+    if _os119.environ.get("WORKSTATION_IVVA_RUN"):
+        raise Refused("refused: IVVA never accepts an advisory; the Owner does (G119a). Nothing was written")
+    try:
+        from agentic_core.auth import entity_service as _es119
+        if _es119.refusal(None):
+            raise Refused("refused: " + _es119.DECIDE_REFUSAL)
+    except ImportError:
+        pass
     if typed.strip() != advisory:
         raise Refused("refused: the advisory id typed again does not match; nothing was written")
     if not reason.strip():
@@ -697,6 +765,7 @@ def main(argv=None) -> int:
             raise Refused(f"{RELEASE_LIST} could not be read, so whether each critical advisory has its release item "
                           f"is not known: that is not a pass")
         found += release_problems(record, bpr)
+        found += register_agreement_problems(record, bpr)
     except Refused as r:
         print(f"dependency audit: {r}")
         return 2

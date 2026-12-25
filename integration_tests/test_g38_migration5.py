@@ -30,13 +30,21 @@ G38_MODULES = ("migration/blueprint.py", "migration/assimilate.py")
 NEW_BUSINESS_PINS = {
     "agentic_core/api/genesis.py": {
         "JourneyRequest": "bec1ed17afd3be45", "genesis_status": "96bd142ebb7f2012",
-        "genesis_journey": "a93f11c4d4668ea9", "EstablishRequest": "727e9a1b12246a20",
-        "_save_claimed1736": "344c0d43b8a39485", "genesis_establish": "1dbe3e61a389cc20",
+        "genesis_journey": "39a10a102233b0d2", "EstablishRequest": "727e9a1b12246a20",
+        "_save_claimed1736": "344c0d43b8a39485", "genesis_establish": "5f75475c6c6e59c0",
+        #  CHANGED ON PURPOSE (merged round G108c, P18.2 clause 1, W3470, 2026-12-25): genesis_journey's engines_used
+        #  comment says the journey calls no BDP pipeline (BDP's eight stages are drafted at /establish from the record);
+        #  a comment only - the journey's stages, guards and machinery are unchanged; was a93f11c4d4668ea9
+        #  CHANGED ON PURPOSE (merged round G107 review, wave 4, 2026-12-25): a new entity's swarm template carries the
+        #  centres it was born with and the catalogue's others latent (_entity_coe107); the journey's stages are unchanged
         #  CHANGED ON PURPOSE (merged round G31, AP-16 W3315, 2026-12-21): the establish stream answers through the one
         #  AG-UI adapter (agui_respond with the request); the journey's stages and machinery are unchanged
         #  CHANGED ON PURPOSE (merged round G62, FU-2089, landed 2026-12-23): both establish paths record the id they
         #  minted on the request (_g62_vsb_id), so an unsaved entity's roster entry is undone; the stages are unchanged
-        "genesis_establish_stream": "2438000522d225a4", "journey_summary1825": "11aa0d368000c6e3"},
+        #  CHANGED ON PURPOSE (merged round G109, P18.3, landed W3458, 2026-12-25): the establish stream's event says
+        #  whether the entity's delivery swarm is composed for it by its organisation design or the fixed four
+        #  (organisation_design_error); was 2438000522d225a4
+        "genesis_establish_stream": "db74b5175ebc4edb", "journey_summary1825": "11aa0d368000c6e3"},
     "agentic_core/api/vsb.py": {"_CONCEPT_TO_COMMERCIALISE_STAGES": "183a0fc842d14a4b"},
 }
 REAL_STAGES = ("intake", "research", "design", "build", "validate", "commercialise", "genome", "launch")

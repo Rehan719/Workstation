@@ -52,6 +52,8 @@ router = APIRouter(prefix="/api/v1/intelligence", tags=["intelligence-engines"])
 
 # ── BDP Engine stages ─────────────────────────────────────────────────────────
 
+#  Wave 4 batch E landing (W3470; FU-3212) - the Owner's ruling of 22 Nov excludes investor material: no stage, prompt
+#  or heading of the bdp engine asks for an investor's document, a raise, a use of funds or a figure "if funded"
 _BDP_STAGES = [
     ("market_analysis",    "Market Analysis",          "Analyse target market, size, segments, and competitive landscape"),
     ("value_proposition",  "Value Proposition",        "Define the unique value proposition and differentiation"),
@@ -60,13 +62,13 @@ _BDP_STAGES = [
     ("go_to_market",       "Go-to-Market Strategy",    "Build acquisition, distribution, and sales strategy"),
     ("financial_model",    "Financial Modelling",      "Project revenue, costs, cash flow, and break-even"),
     ("risk_assessment",    "Risk & Resilience",        "Identify and mitigate key business risks"),
-    ("executive_summary",  "Executive Summary",        "Synthesise into investor-ready executive summary"),
+    ("executive_summary",  "Executive Summary",        "Synthesise into a complete executive summary"),
 ]
 
 _BDP_PROMPTS = {
     "market_analysis": (
         "You are the CMO and Chief Strategy Officer of Workstation IDBO. "
-        "Deliver a rigorous, investor-grade market analysis:\n\n"
+        "Deliver a rigorous, complete market analysis:\n\n"
         "Challenge: {challenge}\nDomain: {domain}\nContext: {context}\n\n"
         "## Market Size (TAM / SAM / SOM with specific £/$ estimates and methodology)\n"
         "## Market Segmentation (3-5 distinct segments ranked by opportunity)\n"
@@ -133,7 +135,7 @@ _BDP_PROMPTS = {
         "## Cost Breakdown (headcount, infrastructure, sales & marketing, G&A — phased)\n"
         "## Monthly Cash Burn Rate (by phase: pre-product, MVP, growth)\n"
         "## Break-Even Analysis (revenue and customer count to reach cash-flow positive)\n"
-        "## Funding Requirements (total raise, use of funds, runway, key milestones unlocked)\n"
+        "## Cash Needs (what running the plan costs, runway, the milestones each step needs)\n"
         "## Key Assumptions & Sensitivities (top 5 assumptions; bull/base/bear scenarios)\n"
     ),
     "risk_assessment": (
@@ -149,7 +151,7 @@ _BDP_PROMPTS = {
         "## Risk Mitigation Roadmap (priority order and timeline for risk reduction)\n"
     ),
     "executive_summary": (
-        "You are the AI CEO synthesising a compelling investor-ready executive summary.\n\n"
+        "You are the AI CEO synthesising a complete executive summary.\n\n"
         "Challenge: {challenge}\nDomain: {domain}\n"
         "Full analysis: {context}\n\n"
         "## The Opportunity (the problem, why it matters, why now)\n"
@@ -159,8 +161,8 @@ _BDP_PROMPTS = {
         "## Traction & Validation (early evidence, customers, metrics)\n"
         "## Competitive Advantage (the moat — what makes this defensible)\n"
         "## Team (key people, relevant experience, unfair advantages)\n"
-        "## The Ask & Use of Funds (amount, milestones, runway)\n"
-        "## 12-Month Vision (where this is in 12 months if funded)\n"
+        "## Next Steps (the milestones and what each needs)\n"
+        "## 12-Month Vision (where this is in 12 months)\n"
     ),
 }
 

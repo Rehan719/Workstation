@@ -2,7 +2,7 @@
 // clause 3): one source per fact. Do not edit: change the fact in agentic_core/facts.py and render again;
 // scripts/fact_census.py --check fails while this copy differs.
 export const FACTS = {
-  "PLAN_STRATEGY": "Concept → Design → Commercialisation, governed by the Board (Chief — the Owner's standing charter; no twin model is trained) → AI CEO → C-Suite → CoE → BTO.",
+  "PLAN_STRATEGY": "Concept → Design → Commercialisation, governed by the Board (Chief — the Owner's standing charter; no twin model is trained) → AI CEO → C-Suite (the CBDO among them) → CoE (the Business Development Centre and its units among them) → BTO.",
   "SEEDED_OBJECTIVES": [
     "Validate the concept",
     "Deliver the design",
@@ -11,15 +11,37 @@ export const FACTS = {
   "C_SUITE_REMITS": {
     "CFO": "Financial modelling and capital allocation",
     "CTO": "Technical architecture and system health",
-    "CLO": "Legal and regulatory compliance"
+    "CLO": "Legal and regulatory compliance",
+    "CBDO": "Business development: market intelligence, opportunities, ventures, partnership records, proposal drafts and go-to-market, through the Business Development Centre",
+    "CRO": "Revenue: the pipeline of the work and, with the CFO, its pricing and packaging; never a forecast of money",
+    "CCO": "Customer success and support, and the community the entity serves",
+    "CISO": "Security: the threat model, the attack census and the sign-in perimeter",
+    "CDAO": "Data and analytics: statistics, lineage and the evidence the entity's records hold",
+    "CAIO": "The AI platform and its models: a model is a resource of the platform, never a member of the organisation",
+    "CRAO": "Risk and assurance, pooled: the risk register and the second-line checks; independent assurance stays outside its line",
+    "CHRO": "People operations: the organisation's seats, onboarding to a seat, membership, learning pathways and internal communications; it appoints and dismisses no one",
+    "CQO": "Quality: the quality management system, the gates every delivery passes and its nonconformity records"
   },
   "COE_UNITS": [
-    "Research",
+    "Business Development",
+    "Revenue",
+    "Marketing",
+    "Customer",
+    "Product",
     "Design",
     "Engineering",
+    "Quality",
+    "Operations",
+    "Security",
+    "Data",
+    "Native AI",
     "Science",
-    "Commercial",
-    "Compliance"
+    "Integration",
+    "Finance",
+    "Legal",
+    "Compliance",
+    "People Operations",
+    "Knowledge"
   ],
   "NOT_ON_ROSTER_NOTE": "not registered on the living roster — the organism does not tend this entity until the roster reads whole and it is registered",
   "CONCEPT_SECTIONS": [

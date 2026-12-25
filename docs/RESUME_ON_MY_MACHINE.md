@@ -682,12 +682,32 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     (under Docling) load at their own import, so neither worker environment starts under the block on Linux. Decide
     whether a pinned worker environment's own library may load it, or whether these two tools stay out. Default if you
     say nothing: the block is unchanged and the CI run's DuckDB and Docling jobs stay red.
+  - FU-3102 (G126, 24 Dec 2026): a local Python scan names 158 advisories in 19 pinned packages (18 in the release
+    image). Write the Python dependency record (sitting (1), `scripts/dependency_audit.py --write-pip --online`) and
+    decide on the lock. Default if you say nothing: no lock change; the scan stays a dated note.
+  - FU-3110 and FU-3111 (G121, 24 Dec 2026): the release list keeps tinypool's and vitest's critical advisories open
+    while the dependency audit records both fixed (23 Dec, vitest 4). Read the audit's entries and sign the two items
+    off, or have a round bring their words to the audit's. Default if you say nothing: both stay open.
+  - FU-3115 (G133, 24 Dec 2026): 31 archived files flagged as personal or confidential, by path only, in
+    docs/ARCHIVE_CLASSIFICATION.md; say of each whether it stays or goes to your private store
+    (`scripts/move_to_private_store.py`). Default if you say nothing: each stays where it is.
+  - FU-3136 (G123, 25 Dec 2026): an ordinary account for someone else, and sign-up, are refused while the core's
+    regulatory rows are open. Before the first real invitation, record each row's professional answer and a release
+    manifest naming the core. Default if you say nothing: only your own and the review accounts can be made.
+  - FU-3231 (G127, 25 Dec 2026): fair use in units - an entity's included outside-model work a month is set at 100
+    calls and 250,000 tokens (`agentic_core/economy/units.py` ALLOWANCE), unruled; past it the entity's own work falls
+    back to the native floor, never billed. Rule the two figures. Default if you say nothing: they stay as set, unruled.
   - FU-3042 (G96, your word of 23 Dec 2026): at a sitting, if you choose, pin the SFTP client's and the PostgreSQL
     and MySQL/MariaDB drivers' own environments (`scripts/worker_lock.py`); a round then registers each adapter
     behind the worker runner. Default if you say nothing: no driver is installed and those pulls are refused.
   - FU-3012 and FU-3015 (G76, the reads of 22 Dec 2026): prayer-time differences for a scholar, never changed by AI:
     Canada 13 and 13 (the Fiqh Council of North America; the platform has 15 and 15), and Umm al-Qura's Isha in
     Ramadan 120 minutes (secondary sites; the platform has 90). Default if you say nothing: no parameter changes.
+  - FU-3097 (G106, decision 9 of 24 Dec 2026): G133 has listed every archived file with its class in
+    docs/ARCHIVE_CLASSIFICATION.md (a class is a reading of names, not a proof that a file is dead); decide whether
+    the unused ones move to your sibling folder "Workstation archived". The move is yours, at your terminal, with
+    its SHA-256 manifest (`scripts/archive_classify.py --manifest`), and history is not rewritten. Default if you
+    say nothing: nothing moves, and the audit is not held.
   - FU-3039 (W3418, 23 Dec 2026): send the King Fahd Complex the reply you drafted to its conditional yes, and hold
     its answers to the open questions (recitations, its usage policy, paid services elsewhere, a font on our server).
     Default if you say nothing: its source row permits nothing, and nothing from the Complex is used.
@@ -770,6 +790,10 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-3049 (G103): the live pass's request limits were set for ten roles, and fourteen may now run live. Recommended:
     keep the hundred requests and lower a live role's own stop from eight to seven, or run it over two days. Default if
     you say nothing: the limits stay, and the live pass may stop before its last roles.
+  - FU-3105 (G128): the pip record has not been made, so all 119 Python packages read "licence unknown" in the
+    solicitor's pack (docs/IP_LICENCE_PACK.md). At your next sitting run `python scripts/dependency_audit.py --write-pip
+    --online` (G04's step above; only package names and versions leave this machine). Default if you say nothing: they
+    stay unknown, and the pack says so.
   - The two sittings (docs/OWNER_SITTINGS.md, W3402), as you ruled on 12 December: Sitting 1 about Tuesday 22
     December (the E1 lab run, FU-2683, and the agent environments' live run, FU-2684, G09 having landed; the MCP protocol
     test runs, OD-M3; the signing key, FU-2453; installing Docling, FU-2687), and Sitting 2 at build complete, about

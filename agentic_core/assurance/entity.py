@@ -472,6 +472,10 @@ def on_write(entity: Any) -> Dict[str, Any]:
             doc["profiles"].append(e)
             return {"appended": True, "written": e["written"]}
         return {"appended": False, "why": "the profile is current"}
+    #  G130 (P18.18; FU-3232) - the entity's own IVVA files its checks on a change only while the entity's switch, set
+    #  by its owner in person, is on (agentic_core/ivva/entity_ivva.py on_change: off by default, never raises)
+    from agentic_core.ivva import entity_ivva as _e130
+    _e130.on_change(entity)
     try:
         return _write(vid, change)
     except Exception as exc:                                # noqa: BLE001 - see the docstring

@@ -182,9 +182,33 @@ def shown(a: Dict[str, Any], vsb_id: str, me: str, here) -> Dict[str, Any]:
                    for c in a.get("checks") or []],
         "failure": ({"error": a["failure"].get("error"), "at": a["failure"].get("at"),
                      "by_label": here.label(a["failure"].get("by"))} if isinstance(a.get("failure"), dict) else None),
+        #  G110a (FU-3151) - a seat's run: its honest status read now, its draft's provenance, the Instrument Cell's
+        #  check of it (kept; it moves nothing)
+        "run": _run_status(a), "ic_check": a.get("ic_check"),
+        #  G110b - where it came from: a seat's standing duty (the catalogue's) or an Agent Hub work-order
+        "from_duty": a.get("from_duty"), "from_hub": a.get("from_hub"),
+        "provenance": (out.get("provenance") if out else None),
+        #  G112 (FU-3170) - the seat's run's outcomes kept on its commission, each saying whether it is independently
+        #  verified (only IVVA's evidence at E2 or above makes it so)
+        "outcomes": _outcomes(vsb_id, a),
         "you_review": here.account_for_seat(a.get("review_seat") or "") == me,
         "you_are_responsible": here.account_for_seat(a.get("responsible_seat") or "") == me,
     }
+
+
+def _outcomes(vsb_id: str, a: Dict[str, Any]) -> List[Dict[str, Any]]:
+    if not isinstance(a.get("run"), dict):
+        return []
+    from agentic_core.org import learning
+    try:
+        return learning.of_assignment(vsb_id, a["assignment_id"])
+    except Exception as e:                              # noqa: BLE001 - said, never guessed
+        return [{"kind": None, "said": f"the outcomes could not be read ({type(e).__name__})"}]
+
+
+def _run_status(a: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    from agentic_core.org import role_run
+    return role_run.status(a)
 
 
 def by_seat(vsb_id: str) -> Dict[str, Dict[str, int]]:
@@ -231,8 +255,11 @@ def create(vsb_id: str, me: str, here, *, objective: str, responsible_seat: str,
            acceptance_criterion: str, review_seat: str, owner_word: Optional[str] = None,
            cca_id: Optional[str] = None, ic_spec_digest: Optional[str] = None, dependencies: List[str] = (),
            evidence: List[Dict[str, str]] = (), uncertainty: Optional[str] = None, due: Optional[str] = None,
-           from_meeting: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
-    """A member makes an assignment (see the module's words); its commission is proposed in the one store."""
+           from_meeting: Optional[Dict[str, str]] = None, standing_duty: Optional[Dict[str, Any]] = None,
+           from_hub: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
+    """A member makes an assignment (see the module's words); its commission is proposed in the one store.
+    G110b: `standing_duty` - a seat's recurring duty from the catalogue (agentic_core/org/role_duties.py), its authority
+    the catalogue's record and who filed it; `from_hub` - the Agent Hub work-order it was filed from (a link only)."""
     from agentic_core.api import commissions as cm
     objective = _clean(objective, "the objective")
     expected = _clean(expected_output, "the expected output")
@@ -243,6 +270,8 @@ def create(vsb_id: str, me: str, here, *, objective: str, responsible_seat: str,
                            "nothing was written")
     if seat_kind(vsb_id, here, review_seat) != "person":
         raise Refused(422, "the human review is a seat a person holds now (never an AI's seat); nothing was written")
+    if review_seat == responsible_seat:                 # G110a (FU-3153) - never the seat that does the work
+        raise Refused(422, "the seat that reviews is not the seat responsible; nothing was written")
     if holder == "person" and here.account_for_seat(review_seat) == here.account_for_seat(responsible_seat):
         raise Refused(422, "the person who reviews is not the person responsible; nothing was written")
     if ic_spec_digest is not None and not _HEX.match(str(ic_spec_digest)):
@@ -255,7 +284,15 @@ def create(vsb_id: str, me: str, here, *, objective: str, responsible_seat: str,
                                            for x in evidence):
         raise Refused(422, f"evidence is at most {EVIDENCE_CAP} links {{kind, id}} with kind one of "
                            f"{', '.join(LINK_KINDS)}; nothing was written")
-    authority = _authority(vsb_id, me, here, cca_id, owner_word)
+    if standing_duty is not None:
+        #  G110b (P18.4) - the authority is the role's standing duty in the one catalogue, filed by the entity's owner by
+        #  hand or on the Owner's switch; it authorises nothing by itself (a person opens the work)
+        authority = {"kind": "standing_duty", "duty_key": standing_duty.get("duty_key"),
+                     "period": standing_duty.get("period"), "filed_by": standing_duty.get("filed_by"),
+                     "said": "a standing duty of the seat's record in the catalogue (G107); a person opens its work",
+                     "at": _now()}
+    else:
+        authority = _authority(vsb_id, me, here, cca_id, owner_word)
     deps = list(dict.fromkeys(dependencies))
     known = {a.get("assignment_id") for a in read_all(vsb_id)}
     if len(deps) > DEPS_CAP or any(d not in known for d in deps):
@@ -277,9 +314,18 @@ def create(vsb_id: str, me: str, here, *, objective: str, responsible_seat: str,
          "dependencies": deps, "evidence": [{"kind": x["kind"], "id": str(x["id"])[:120]} for x in evidence],
          "uncertainty": _clean(uncertainty, "the uncertainty", required=False) or NOT_STATED, "due": due,
          "from_meeting": from_meeting, "state": "open", "output": None, "checks": [], "failure": None,
-         "created_by": me, "created_at": _now()}
+         "created_by": me, "created_at": _now(),
+         **({"from_duty": dict(standing_duty)} if standing_duty is not None else {}),
+         **({"from_hub": dict(from_hub)} if from_hub is not None else {})}
     with _lock(vsb_id):
         rows = read_all(vsb_id)
+        if standing_duty is not None and any(
+                isinstance(x.get("from_duty"), dict) and x["from_duty"].get("duty_key") == standing_duty.get("duty_key")
+                and x["from_duty"].get("period") == standing_duty.get("period") for x in rows):
+            raise Refused(409, "this duty was filed for this period already; nothing was written")
+        if from_hub is not None and any((x.get("from_hub") or {}).get("handoff_id") == from_hub.get("handoff_id")
+                                        for x in rows if isinstance(x.get("from_hub"), dict)):
+            raise Refused(409, "this work-order was filed as an assignment already; nothing was written")
         rows.append(a)
         _write(vsb_id, rows)
     _log.info("org assignments: made %s/%s", vsb_id, aid)
@@ -362,6 +408,12 @@ def check(vsb_id: str, assignment_id: str, me: str, here, user: Any, met: bool, 
     from agentic_core.org.meetings import is_ai
     if is_ai(user):
         raise Refused(403, AI_NEVER)
+    #  G110a (P18.4; FU-3153) - never a machine, a loop principal or a service identity, nor a check made while a job
+    #  runs as one: acceptance is a person's (agentic_core/org/role_run.py)
+    from agentic_core.auth import entity_service as _es110
+    from agentic_core.org import design as _dz110
+    if _dz110.is_machine(user) or _es110.refusal(user):
+        raise Refused(403, AI_NEVER)
     note = _clean(note, "the check's note against the criterion")
 
     def act(a):
@@ -372,10 +424,31 @@ def check(vsb_id: str, assignment_id: str, me: str, here, user: Any, met: bool, 
             raise Refused(403, NOT_REVIEWER)
         if (a.get("output") or {}).get("by") == me:
             raise Refused(403, "The person who handed in the output does not check it. Nothing was written.")
+        out = a.get("output") or {}
+        if out.get("seat") and (out["seat"] == a.get("review_seat")
+                                or (out.get("provenance") or {}).get("as") == me):
+            raise Refused(403, "The seat that did the work, or the identity it ran as, does not check it. Nothing was "
+                               "written.")
+        #  G110b (P18.4) - never its maker: the person who holds the seat that did the work does not check it either
+        if a.get("holder") == "ai" and here.account_for_seat(a.get("responsible_seat") or "") == me:
+            raise Refused(403, "The seat that did the work does not check it. Nothing was written.")
+        #  G110b - a standing duty is accepted or returned by the review seat its catalogue record names, read now
+        duty = a.get("from_duty") if isinstance(a.get("from_duty"), dict) else None
+        if duty:
+            from agentic_core.org import role_duties as _rd110
+            named = _rd110.review_seat_now(duty)
+            if named is None or named != a.get("review_seat") or named == a.get("responsible_seat"):
+                raise Refused(409, "The review seat this duty's catalogue record names now is not this assignment's, "
+                                   "so it is not checked here. Nothing was written.")
         a.setdefault("checks", []).append({"met": bool(met), "note": note, "by": me, "at": _now(),
                                            "criterion": a.get("acceptance_criterion")})
         a["state"] = "accepted" if met else "open"
-    return _change(vsb_id, assignment_id, me, here, act)
+    done = _change(vsb_id, assignment_id, me, here, act)
+    #  G112 (P18.6; FU-3170, FU-3174) - a seat's draft accepted or sent back is an outcome on its commission, and a
+    #  reason for sending it back is kept as the entity's lesson for that seat (agentic_core/org/learning.py)
+    from agentic_core.org import learning as _l112
+    _l112.on_check(vsb_id, done, me, bool(met), note)
+    return done
 
 
 def fail(vsb_id: str, assignment_id: str, me: str, here, error: str) -> Dict[str, Any]:

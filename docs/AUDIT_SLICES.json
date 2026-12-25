@@ -37,13 +37,11 @@
   },
   {
    "id": "economy",
-   "holds": "the economy's cycles, ledgers, transfers and contracts, and an entity's seats and its virtual pay runs",
+   "holds": "the economy's cycles, ledgers, transfers and contracts (an entity's seats and its virtual pay runs moved to organisation-and-generated-enterprise, G106)",
    "modules": [
     "agentic_core.api.economy",
     "agentic_core.api.v310.fund",
     "agentic_core.api.v310.business",
-    "agentic_core.api.people",
-    "agentic_core.api.org",
     "agentic_core.api.comms",
     "agentic_core.api.notifications"
    ],
@@ -308,7 +306,8 @@
     "agentic_core.api.attestation",
     "agentic_core.api.ueg",
     "agentic_core.api.compliance",
-    "agentic_core.api.release_lists"
+    "agentic_core.api.release_lists",
+    "agentic_core.api.ivva"
    ],
    "pages": [
     "./pages/governance"
@@ -483,12 +482,11 @@
   },
   {
    "id": "catalogue-and-integration",
-   "holds": "the catalogue, build-to-order, products and the integration surface",
+   "holds": "the catalogue, products and the integration surface (build-to-order moved to organisation-and-generated-enterprise, G106)",
    "modules": [
     "agentic_core.api.integration_surface",
     "agentic_core.api.products",
-    "agentic_core.catalog.api",
-    "agentic_core.catalog.bto"
+    "agentic_core.catalog.api"
    ],
    "pages": [],
    "tester_roles": [
@@ -522,6 +520,22 @@
     "disabled-user",
     "misuse-tester",
     "support-moderation"
+   ]
+  },
+  {
+   "id": "organisation-and-generated-enterprise",
+   "holds": "Phase 18's surfaces (G106, 2026-12-24): the Living Organisation's seats, roster and organisation records with an entity's virtual pay runs (agentic_core.api.org and agentic_core.api.people, from economy) and Build-to-Order's blueprint (agentic_core.catalog.bto, from catalogue-and-integration); the routes Phase 18's rounds add join this slice by their modules",
+   "modules": [
+    "agentic_core.api.org",
+    "agentic_core.api.people",
+    "agentic_core.catalog.bto"
+   ],
+   "pages": [],
+   "tester_roles": [
+    "owner-administrator",
+    "commercial",
+    "developer",
+    "prospective-customer"
    ]
   }
  ],

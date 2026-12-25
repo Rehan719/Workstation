@@ -441,7 +441,7 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
-   "kept": "the loop's record of what it was asked to do, on what authority and with what outcome (W2004): platform state, the loop's role names and, on each move, the account id of the account that made it (an administrator written as \"administrator\", never by name), kept as the record of who moved it; no person's name. An entity's commission (W2013, merged round G07) also holds the words its founder wrote (the need's what and evidence) and the founder's account id (opened_by, and on each move they made): erased with them by the erasure's hook table (row \"commissions.json\"), never deleted, as the entity is never deleted",
+   "kept": "G108b (FU-3184, FU-3186): a business development opportunity's records (made-up parties, interaction drafts, evidence and benchmarks with source and date: the words of the person who typed them, and their account id) and, under the store's bd_plans key, each person's own planning figures by their account id: erased with them by the same hook row (records' words become \"[erased]\", a planning document emptied), never deleted otherwise. the loop's record of what it was asked to do, on what authority and with what outcome (W2004): platform state, the loop's role names and, on each move, the account id of the account that made it (an administrator written as \"administrator\", never by name), kept as the record of who moved it; no person's name. An entity's commission (W2013, merged round G07) also holds the words its founder wrote (the need's what and evidence) and the founder's account id (opened_by, and on each move they made): erased with them by the erasure's hook table (row \"commissions.json\"), never deleted, as the entity is never deleted G112 (P18.6, FU-3170): an entity's commission also keeps its AI seat's run outcomes (run_outcomes: the kind, the seat id, the assignment, job and lesson ids, the evidence level and class, a failed run's error in the platform's words, when; never an account id or a person's words)",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
@@ -3233,7 +3233,8 @@
     "$[*].context",
     "$[*].name",
     "$[*].owner_account_id",
-    "$[*].owner_id"
+    "$[*].owner_id",
+    "$[*].stages[*].instruction"
    ],
    "kept": "an entity record of the entity the person founded: kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817); the drill removes nothing from an entity record. OWNER RULING 2026-11-27 (W1501, decision 19): what a person's erasure does to a living entity they own goes to the solicitor (FU-1817); meanwhile the erasure drill reports and removes nothing from an entity record. (the entity's cascades)",
    "period": {
@@ -3505,8 +3506,9 @@
     "$.*.unsuspended_at",
     "$.*.unsuspended_by"
    ],
+   "holds": "G111 (P18.5): beside the people's accounts, each entity's service identity and the ivva identity per scope (agentic_core/auth/entity_service.py, account_kind entity_service or ivva_service): its kind, role, scope (an entity id or platform), the account id of the owner who made it (or the Owner's command; taken out at that owner's erasure), when, the ivva identity's read-only grants and its revocation; no password, no name of a person, no contact detail. A service identity is not a person: it is never erased (erase_person refuses it); it is revoked and kept, so what it did stays attributed to it, and it goes with its entity (decision 19)",
    "erasure": {
-    "method": "agentic_core.retention.erase, last: remove_account.remove (the name recorded as removed in the names' history, W1711, and refused to anyone else)",
+    "method": "agentic_core.retention.erase, last: remove_account.remove (the name recorded as removed in the names' history, W1711, and refused to anyone else); before it, the hook table's row \"g111_service_identities\" (agentic_core/auth/erase_person.py HOOKS): the erased account's id taken out of each service identity's maker and revocation (\"an erased account\"), the identity kept (G111 review 1)",
     "key": "the account's name"
    },
    "period": {
@@ -3600,10 +3602,16 @@
     "$.board.chief.title",
     "$.board.owner",
     "$.board.vision_summary",
+    "$.business_development.path[*].draft.text",
+    "$.business_development_plan.stages[*].draft.text",
     "$.challenge",
     "$.genome_spec.problem",
     "$.name",
     "$.native_swarm.name",
+    "$.organisation_design.concept.objectives.evidence[*].quote",
+    "$.organisation_design.roles[*].evidence[*].quote",
+    "$.organisation_design.roles[*].reason",
+    "$.organisation_design.stages[*].instruction",
     "$.owner_account_id",
     "$.owner_id",
     "$.swarm_config.CEO"
@@ -4390,6 +4398,26 @@
    },
    "kept": "kept by rule: the Owner's release manifests, an additional refusal only, written only by the Owner's command on the machine (agentic_core/owner_records.py), appended and never edited, a withdrawal a later record naming the fingerprint, and read by agentic_core/holds.py's release gate (W2808, P13.8); no route, page, tester, reviewer or AI account writes it; each record holds the platform's release facts and the Owner's attestation, never an account or a person's data, so no erasure of an account reaches it",
    "holds": "per record: the commit, the configuration fingerprints, the hold ids, the audience, the jurisdictions, the integrations, the data classes, the outside documents by digest with the holds relying on each, the manifest's fingerprint, the Owner's attestation, release or withdrawal, when, and \"the Owner's command\"; no account"
+  },
+  {
+   "store": "owner_outside_review_states.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/ivva/outside_review.py:store_path"
+   ],
+   "lives": [
+    "owner_outside_review_states.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "kept": "kept by rule: the Owner's records of an outside review's state (sent, answered, recorded), written only by the Owner's command on the machine (agentic_core/owner_records.py, kind outside-review), appended and never edited, a withdrawal a later record naming the fingerprint, and read by agentic_core/ivva/outside_review.py (G124, P18.16); no route, page, tester, reviewer, AI account or IVVA job writes it; a record holds a pack's or a question's id, digests and the Owner's own summary, never an account, a person's name or the professional's text, so no erasure of an account reaches it",
+   "holds": "per record: the state (sent, answered or recorded), the pack's id and its digest, or the answer's sha256 (the file stays on the Owner's machine), or the question's id, its outcome and the Owner's own summary; the record's fingerprint, the Owner's attestation, release or withdrawal, when, and \"the Owner's command\"; no account, no name"
   },
   {
    "store": "request_log.jsonl",
@@ -5537,7 +5565,7 @@
     "method": "agentic_core.retention.erase, the hook table's row \"org_g17\" (agentic_core/auth/erase_person.py HOOKS; agentic_core/org/__init__.py erase_hook): every version the person wrote blanked (the count kept), their account id taken out of every record, the answers they asked for blanked, and every answer resting on an erased version revoked (W2209)",
     "key": "the account's id (author; versions' by; derived answers' asked_by)"
    },
-   "holds": "per entity: each knowledge record (kind, title, every version's body with who wrote it and when, author, scope - the entity or a channel - review-by date, source, and whether withdrawn by whom and when) and each answer the organisation's AI composed for a person (the question, the account id of who asked, its labelled sentences, the record ids and versions it rests on, the call envelope, whether revoked); no vector index"
+   "holds": "per entity: each knowledge record (kind, title, every version's body with who wrote it and when, author, scope - the entity or a channel - review-by date, source, and whether withdrawn by whom and when) and each answer the organisation's AI composed for a person (the question, the account id of who asked, its labelled sentences, the record ids and versions it rests on, the call envelope, whether revoked); no vector index G112 (P18.6, FU-3174): a lesson is a record of kind lesson authored by the reviewer who sent a seat's draft back - its one version is their reason as typed, and its lesson field the seat id and the assignment's and commission's ids; the erasure blanks it with their other versions"
   },
   {
    "store": "computed:agentic_core/org/meeting_store.py:_path",
@@ -6160,6 +6188,132 @@
     "method": "agentic_core.retention.erase, the hook table's row qep_trust/interest.json (agentic_core/auth/erase_person.py HOOKS): the account's invitations and words taken out whole; the invited adult can also erase their words themselves (POST /api/v1/qep/trust/interest/{invite_id} with words null)",
     "key": "the account's id"
    },
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "people/platform_roster.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/people.py:_platform_roster_path"
+   ],
+   "lives": [
+    "people/platform_roster.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows changes Workstation's own roster (its writer is named above); a change is applied only with its ratified Change Control record (G107)",
+   "holds": "Workstation's own roster changes (G107, FU-3119): a seat id of the catalogue, the change (retire, restore or hold_with), the holder seat, the Change Control record's id, 'the Owner' and when; no account id, label or other detail of a person",
+   "kept": "a roster change is the platform's record of its own organisation, beside the Change Control record that approved it: never removed; kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817)",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "entity_assets.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/assets.py:_entity_store"
+   ],
+   "lives": [
+    "entity_assets.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows lists an entity's physical assets (its writer is named above); test_g132_ writes it through the platform's routes for made-up entities",
+   "holds": "an entity's own physical assets (G132, P18.20), keyed by the entity's id: what each is as a person typed it (no contact detail, web address or long number), its kind, how it is held, and its dated records (kind, date, a short note, a figure in virtual WST or none); entered by 'owner', a role: no account id, label or other detail of a person",
+   "kept": "an entity's records, kept with the entity's own (decision 19): no person's data is held, so a person's erasure removes nothing here; nothing erases them with the entity either, as no route erases an entity or its records (not built); kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817)",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "org/organisation_designs.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/org/design.py:_path"
+   ],
+   "lives": [
+    "org/organisation_designs.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows acts on an entity's organisation design or files a re-read (its writer is named above); G109's guards drive it on their own roots",
+   "holds": "each entity's organisation design acts and proposals (G109, FU-3146/FU-3147): a seat id of the catalogue, the state it moved from and to, the owner's reason as typed, 'the entity's owner', when, and the Change Control record's id; a proposal's seat id, state, why and the change it was filed on; no account id, label or other detail of a person G112 (P18.6, FU-3171..FU-3173): a proposal also carries its id, its source (a re-read or the AI CEO's role observation, with that observation's counts of work by seat), the Change Control record it needs, and - once the owner applies it - the record's id",
+   "kept": "an act is the entity's record of its own organisation, beside the Change Control record that approved an activation: never removed; kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817)",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "ivva/runs.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/ivva/agency.py:store_path"
+   ],
+   "lives": [
+    "ivva/runs.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: the drive's made-up person is not an administrator, and only the Owner (an administrator) starts an IVVA run (the ivva router's mount); G119a's guard drives the store and the hook",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row \"ivva/runs.json\" (agentic_core/auth/erase_person.py HOOKS; agentic_core/ivva/agency.py erase_hook): the starting person's account id taken out (\"an erased account\"), and G130's: an entity owner's account id on its review requests' acts; every run is kept (G119a, G130)",
+    "key": "the account's id (started_by.account; acts[].by.account)"
+   },
+   "holds": "IVVA's runs (G119a, P18.12): per run its id, kind (check, request, ingest), the check's name, the person who started it (an account id only), when, its job id, the commit it measured, its findings' row and QMS ids, classes and commits, a request's commit, slices and packet digest (digests only, never the packet), an ingested record's digest and class. G130 (P18.18): each entity's own IVVA keeps here, scoped by the entity's id, its runs (check, class E1 or E2, the entity owner's account id), its switch records (on or off, set by its owner) and its prepared review requests (the professional kind, the platform rows' ids, the questions, the owner's acts sent, answered with the answer's sha256, recorded). No name, no text a person typed, no secret"
+  },
+  {
+   "store": "ivva/returns",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/ivva/worker.py:returns_dir"
+   ],
+   "lives": [
+    "ivva/returns/"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: nothing a person does on a page writes here; a sealed record is placed by the Owner from a separate verification session (decision 7), and IVVA only reads it by its digest",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "none needed: a sealed verification record names a commit, its record kind, its class and its findings of the platform's code, never a person",
+    "key": "none: no person's data"
+   },
+   "holds": "sealed verification records returned from a separate session (G119a): each named by its sha256 digest; a commit, a record kind and a class; no person's data"
+  },
+  {
+   "store": "computed:agentic_core/organism/vitals.py:_setpoints_path",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/organism/vitals.py:_setpoints_path"
+   ],
+   "lives": [
+    "org/{vsb_id}/vital_setpoints.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows states an entity's vital-sign setpoint (its writer is named above); G117's guards drive it on their own roots",
+   "holds": "each entity's stated vital-sign setpoints (G117, FU-3191): a sign's name, the low and high ends, the owner's reason as typed, 'the entity's owner' and when, with the history of each statement; no account id, label or other detail of a person",
+   "kept": "a setpoint is the entity's record of the range its owner stated; a cleared one stays in the history: never removed; kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817)",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",

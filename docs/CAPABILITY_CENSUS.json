@@ -8,6 +8,7 @@
   "effective": "\"not measured\": no source read here holds a measure with its denominator",
   "native": "fully native / optional external / needs external / blocked, about model calls only, read from the data-class rule (agentic_core/ai/data_class.py) and what each resource declares it needs; \"not classified\" where no source says (a route whose own module reaches no model call: calls into other modules are not followed). No source read here holds a capability that needs an outside service or is blocked today, so those two words are not used yet",
   "operations": "W2102 (P8.3), on each service row (the data volume, a store, a route group, a check, the heartbeat and its named steps, the gateway and its providers, a page): its kind; its criticality, joined from docs/SERVICE_CRITICALITY.json (\"not declared\" where no row names it; never defaulted, never inherited); health_contract, the probe of agentic_core/ops/probes.py that reads it, or \"none yet\"; recovery_actions (\"none: escalate\" until A06); depends_on, read statically (the module's imports by ast, the stores it names through agentic_core/retention.py's walk, the providers the gateway's circuits name, the API paths a page's own file names); guards (the census's guard column for its routes or page, else \"none\"); a store says whether the retention register holds it. Its blast radius is computed on read (GET /api/v1/ops/services)",
+  "role": "G107 (P18.1), on each role row (a seat of agentic_core/api/swarm.py's one catalogue): its tier, its reporting_line, its default_state and role_executes, what runs for it as the catalogue measures it from the code that engages it by its key: runs, runs as the Board body, advises on request, or charter only",
   "lab": "W2500 (P12.1), on each resource row: the registry's own five fields, copied - hardware {cpu, gpu: none | optional | required, memory_floor_mb with its basis}, determinism (deterministic | seeded | nondeterministic), licence_ref (a PERMITTED_USE row id or \"not checked\"), data_class and verification (the Instrument Cell criterion kinds a run of it is assessed on)",
   "nature": "real / modelled / narrative / simulated, copied from the fabric's own reading of a resource (its handler's kind, whether it runs its engine) and quality.py's layer state; a route carries the nature of the resource whose endpoint it is; \"not classified\" elsewhere. No source read here calls anything simulated today, so that word is not used yet"
  },
@@ -1044,6 +1045,28 @@
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
    "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/assets/entities/{vsb_id}",
+   "kind": "route",
+   "owner": "agentic_core.api.assets",
+   "sources": [
+    "agentic_core/api/assets.py#GET /api/v1/assets/entities/{vsb_id}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/assets/entities/{vsb_id}",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1075_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -3783,6 +3806,63 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/ivva/agency",
+   "kind": "route",
+   "owner": "agentic_core.api.ivva",
+   "sources": [
+    "agentic_core/api/ivva.py#GET /api/v1/ivva/agency",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/ivva/agency",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/ivva/readiness",
+   "kind": "route",
+   "owner": "agentic_core.api.ivva",
+   "sources": [
+    "agentic_core/api/ivva.py#GET /api/v1/ivva/readiness",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/ivva/readiness",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/ivva/status",
+   "kind": "route",
+   "owner": "agentic_core.api.ivva",
+   "sources": [
+    "agentic_core/api/ivva.py#GET /api/v1/ivva/status",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/ivva/status",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/kept/{page}",
    "kind": "route",
    "owner": "agentic_core.api.kept",
@@ -5300,6 +5380,44 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/org/catalogue",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#GET /api/v1/org/catalogue",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/org/catalogue",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/org/coverage",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#GET /api/v1/org/coverage",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/org/coverage",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/org/{vsb_id}/assignments",
    "kind": "route",
    "owner": "agentic_core.api.org",
@@ -5333,6 +5451,50 @@
    ],
    "exists": true,
    "reached": "GET /api/v1/org/{vsb_id}/assignments/{assignment_id}",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/org/{vsb_id}/bd",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#GET /api/v1/org/{vsb_id}/bd",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/org/{vsb_id}/bd",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/org/{vsb_id}/bd/measures",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#GET /api/v1/org/{vsb_id}/bd/measures",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/org/{vsb_id}/bd/measures",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
    "verified": [
@@ -5562,6 +5724,50 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/org/{vsb_id}/design",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#GET /api/v1/org/{vsb_id}/design",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/org/{vsb_id}/design",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/org/{vsb_id}/duties",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#GET /api/v1/org/{vsb_id}/duties",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/org/{vsb_id}/duties",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/org/{vsb_id}/inheritance",
    "kind": "route",
    "owner": "agentic_core.api.org",
@@ -5573,6 +5779,28 @@
    ],
    "exists": true,
    "reached": "GET /api/v1/org/{vsb_id}/inheritance",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/org/{vsb_id}/ivva",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#GET /api/v1/org/{vsb_id}/ivva",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/org/{vsb_id}/ivva",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
    "verified": [
@@ -5930,6 +6158,50 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/org/{vsb_id}/roles/{seat_id}",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#GET /api/v1/org/{vsb_id}/roles/{seat_id}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/org/{vsb_id}/roles/{seat_id}",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/org/{vsb_id}/tree",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#GET /api/v1/org/{vsb_id}/tree",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/org/{vsb_id}/tree",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/org/{vsb_id}/view",
    "kind": "route",
    "owner": "agentic_core.api.org",
@@ -5941,6 +6213,28 @@
    ],
    "exists": true,
    "reached": "GET /api/v1/org/{vsb_id}/view",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/org/{vsb_id}/vitals",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#GET /api/v1/org/{vsb_id}/vitals",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/org/{vsb_id}/vitals",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
    "verified": [
@@ -11191,6 +11485,28 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/vsb/{vsb_id}/app-kit",
+   "kind": "route",
+   "owner": "agentic_core.api.vsb",
+   "sources": [
+    "agentic_core/api/vsb.py#GET /api/v1/vsb/{vsb_id}/app-kit",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/vsb/{vsb_id}/app-kit",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/vsb/{vsb_id}/board",
    "kind": "route",
    "owner": "agentic_core.api.vsb",
@@ -13123,6 +13439,46 @@
    "executes": "not run here",
    "verified": [
     "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/assets/entities/{vsb_id}",
+   "kind": "route",
+   "owner": "agentic_core.api.assets",
+   "sources": [
+    "agentic_core/api/assets.py#POST /api/v1/assets/entities/{vsb_id}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/assets/entities/{vsb_id}",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/assets/entities/{vsb_id}/{asset_id}/records",
+   "kind": "route",
+   "owner": "agentic_core.api.assets",
+   "sources": [
+    "agentic_core/api/assets.py#POST /api/v1/assets/entities/{vsb_id}/{asset_id}/records",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/assets/entities/{vsb_id}/{asset_id}/records",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
    ],
    "effective": "not measured",
    "native": "not classified",
@@ -16569,6 +16925,23 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/ivva/start",
+   "kind": "route",
+   "owner": "agentic_core.api.ivva",
+   "sources": [
+    "agentic_core/api/ivva.py#POST /api/v1/ivva/start",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/ivva/start",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/law/analyse",
    "kind": "route",
    "owner": "agentic_core.api.law",
@@ -18391,6 +18764,106 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/org/{vsb_id}/assignments/{assignment_id}/run",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#POST /api/v1/org/{vsb_id}/assignments/{assignment_id}/run",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/assignments/{assignment_id}/run",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/org/{vsb_id}/bd",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#POST /api/v1/org/{vsb_id}/bd",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/bd",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/org/{vsb_id}/bd/plan",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#POST /api/v1/org/{vsb_id}/bd/plan",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/bd/plan",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/org/{vsb_id}/bd/{commission_id}/move",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#POST /api/v1/org/{vsb_id}/bd/{commission_id}/move",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/bd/{commission_id}/move",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/org/{vsb_id}/bd/{commission_id}/records",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#POST /api/v1/org/{vsb_id}/bd/{commission_id}/records",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/bd/{commission_id}/records",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/org/{vsb_id}/between/{other}",
    "kind": "route",
    "owner": "agentic_core.api.comms",
@@ -18721,6 +19194,146 @@
    ],
    "exists": true,
    "reached": "POST /api/v1/org/{vsb_id}/communities/{channel_id}/leave",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/org/{vsb_id}/design/reread",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#POST /api/v1/org/{vsb_id}/design/reread",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/design/reread",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/org/{vsb_id}/design/roles/{seat_id}",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#POST /api/v1/org/{vsb_id}/design/roles/{seat_id}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/design/roles/{seat_id}",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/org/{vsb_id}/duties/file",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#POST /api/v1/org/{vsb_id}/duties/file",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/duties/file",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/org/{vsb_id}/hub-handoffs/assign",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#POST /api/v1/org/{vsb_id}/hub-handoffs/assign",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/hub-handoffs/assign",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/org/{vsb_id}/ivva/requests/{request_id}",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#POST /api/v1/org/{vsb_id}/ivva/requests/{request_id}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/ivva/requests/{request_id}",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/org/{vsb_id}/ivva/start",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#POST /api/v1/org/{vsb_id}/ivva/start",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/ivva/start",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/org/{vsb_id}/ivva/switch",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#POST /api/v1/org/{vsb_id}/ivva/switch",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/ivva/switch",
    "executes": "not run here",
    "verified": [
     "test_w1075_"
@@ -19309,6 +19922,66 @@
    ],
    "exists": true,
    "reached": "POST /api/v1/org/{vsb_id}/pathways/{pathway_id}/acts",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/org/{vsb_id}/service-identity",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#POST /api/v1/org/{vsb_id}/service-identity",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/service-identity",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/org/{vsb_id}/service-identity/revoke",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#POST /api/v1/org/{vsb_id}/service-identity/revoke",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/service-identity/revoke",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/org/{vsb_id}/vitals/setpoints",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#POST /api/v1/org/{vsb_id}/vitals/setpoints",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/vitals/setpoints",
    "executes": "not run here",
    "verified": [
     "test_w1075_"
@@ -23890,6 +24563,26 @@
    "nature_basis": "the endpoint of resource:vsb_spawn: the fabric has no handler branch for it: composing it adds a prompt stage to the swarm and does not run its engine (instrument_cell.availability, prompt_stage_only)"
   },
   {
+   "id": "route:POST /api/v1/vsb/{vsb_id}/app-archetype",
+   "kind": "route",
+   "owner": "agentic_core.api.vsb",
+   "sources": [
+    "agentic_core/api/vsb.py#POST /api/v1/vsb/{vsb_id}/app-archetype",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/vsb/{vsb_id}/app-archetype",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/vsb/{vsb_id}/board-pack",
    "kind": "route",
    "owner": "agentic_core.api.vsb",
@@ -24160,6 +24853,26 @@
    ],
    "exists": true,
    "reached": "POST /api/v1/vsb/{vsb_id}/name",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/vsb/{vsb_id}/offer",
+   "kind": "route",
+   "owner": "agentic_core.api.vsb",
+   "sources": [
+    "agentic_core/api/vsb.py#POST /api/v1/vsb/{vsb_id}/offer",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/vsb/{vsb_id}/offer",
    "executes": "not run here",
    "verified": [
     "test_w1075_"
@@ -41655,7 +42368,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 416 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 422 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -41796,13 +42509,18 @@
     "apps/workstation-superapp/src/components/org/Assignments.test.tsx",
     "apps/workstation-superapp/src/components/org/BetweenChannel.test.tsx",
     "apps/workstation-superapp/src/components/org/Community.test.tsx",
+    "apps/workstation-superapp/src/components/org/CoverageMatrix.test.tsx",
     "apps/workstation-superapp/src/components/org/Headquarters.test.tsx",
     "apps/workstation-superapp/src/components/org/Knowledge.test.tsx",
     "apps/workstation-superapp/src/components/org/LiveMeeting.test.tsx",
     "apps/workstation-superapp/src/components/org/Meetings.test.tsx",
     "apps/workstation-superapp/src/components/org/Mentoring.test.tsx",
     "apps/workstation-superapp/src/components/org/Observations.test.tsx",
+    "apps/workstation-superapp/src/components/org/OrganisationHierarchy.test.tsx",
+    "apps/workstation-superapp/src/components/org/OrganisationTree.test.tsx",
     "apps/workstation-superapp/src/components/org/OrganisationView.test.tsx",
+    "apps/workstation-superapp/src/components/org/RoleActs.test.tsx",
+    "apps/workstation-superapp/src/components/org/RoleDetail.test.tsx",
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.test.tsx",
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.withheld.test.tsx",
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.development.test.tsx",
@@ -41859,6 +42577,7 @@
     "apps/workstation-superapp/src/hooks/useResilientWebSocket.w2704.test.ts",
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2704.test.tsx",
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2708.test.tsx",
+    "apps/workstation-superapp/src/kits/EntityKits.test.ts",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
     "apps/workstation-superapp/src/lib/pageSignIn.test.tsx",
@@ -44486,7 +45205,7 @@
     "package-lock.json#axe-core"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/org/CoverageMatrix.test.tsx, apps/workstation-superapp/src/components/org/OrganisationTree.test.tsx and 2 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -44510,7 +45229,11 @@
    "commercial_use": "permitted",
    "advisories": [],
    "imported_by": [
-    "apps/workstation-superapp/src/a11y/axe.test.tsx"
+    "apps/workstation-superapp/src/a11y/axe.test.tsx",
+    "apps/workstation-superapp/src/components/org/CoverageMatrix.test.tsx",
+    "apps/workstation-superapp/src/components/org/OrganisationTree.test.tsx",
+    "apps/workstation-superapp/src/components/org/RoleActs.test.tsx",
+    "apps/workstation-superapp/src/components/org/RoleDetail.test.tsx"
    ],
    "function": "not one of the 25 functions: a part the platform is built from",
    "lifecycle": "not tracked",
@@ -50575,7 +51298,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 727 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 737 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -50846,6 +51569,8 @@
     "apps/workstation-superapp/src/components/org/BetweenChannel.tsx",
     "apps/workstation-superapp/src/components/org/Community.test.tsx",
     "apps/workstation-superapp/src/components/org/Community.tsx",
+    "apps/workstation-superapp/src/components/org/CoverageMatrix.test.tsx",
+    "apps/workstation-superapp/src/components/org/CoverageMatrix.tsx",
     "apps/workstation-superapp/src/components/org/Headquarters.test.tsx",
     "apps/workstation-superapp/src/components/org/Headquarters.tsx",
     "apps/workstation-superapp/src/components/org/Knowledge.test.tsx",
@@ -50858,8 +51583,16 @@
     "apps/workstation-superapp/src/components/org/Mentoring.tsx",
     "apps/workstation-superapp/src/components/org/Observations.test.tsx",
     "apps/workstation-superapp/src/components/org/Observations.tsx",
+    "apps/workstation-superapp/src/components/org/OrganisationHierarchy.test.tsx",
+    "apps/workstation-superapp/src/components/org/OrganisationHierarchy.tsx",
+    "apps/workstation-superapp/src/components/org/OrganisationTree.test.tsx",
+    "apps/workstation-superapp/src/components/org/OrganisationTree.tsx",
     "apps/workstation-superapp/src/components/org/OrganisationView.test.tsx",
     "apps/workstation-superapp/src/components/org/OrganisationView.tsx",
+    "apps/workstation-superapp/src/components/org/RoleActs.test.tsx",
+    "apps/workstation-superapp/src/components/org/RoleActs.tsx",
+    "apps/workstation-superapp/src/components/org/RoleDetail.test.tsx",
+    "apps/workstation-superapp/src/components/org/RoleDetail.tsx",
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.test.tsx",
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.tsx",
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.withheld.test.tsx",
@@ -54204,7 +54937,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 434 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 440 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -54350,13 +55083,18 @@
     "apps/workstation-superapp/src/components/org/Assignments.test.tsx",
     "apps/workstation-superapp/src/components/org/BetweenChannel.test.tsx",
     "apps/workstation-superapp/src/components/org/Community.test.tsx",
+    "apps/workstation-superapp/src/components/org/CoverageMatrix.test.tsx",
     "apps/workstation-superapp/src/components/org/Headquarters.test.tsx",
     "apps/workstation-superapp/src/components/org/Knowledge.test.tsx",
     "apps/workstation-superapp/src/components/org/LiveMeeting.test.tsx",
     "apps/workstation-superapp/src/components/org/Meetings.test.tsx",
     "apps/workstation-superapp/src/components/org/Mentoring.test.tsx",
     "apps/workstation-superapp/src/components/org/Observations.test.tsx",
+    "apps/workstation-superapp/src/components/org/OrganisationHierarchy.test.tsx",
+    "apps/workstation-superapp/src/components/org/OrganisationTree.test.tsx",
     "apps/workstation-superapp/src/components/org/OrganisationView.test.tsx",
+    "apps/workstation-superapp/src/components/org/RoleActs.test.tsx",
+    "apps/workstation-superapp/src/components/org/RoleDetail.test.tsx",
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.test.tsx",
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.withheld.test.tsx",
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.development.test.tsx",
@@ -54413,6 +55151,7 @@
     "apps/workstation-superapp/src/hooks/useResilientWebSocket.w2704.test.ts",
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2704.test.tsx",
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2708.test.tsx",
+    "apps/workstation-superapp/src/kits/EntityKits.test.ts",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
     "apps/workstation-superapp/src/lib/agui.test.ts",
@@ -55458,7 +56197,7 @@
    "id": "library:pypi:cryptography",
    "kind": "library",
    "owner": "poetry.lock",
-   "what": "cryptography (pypi), 42.0.8",
+   "what": "cryptography (pypi), 50.0.0",
    "sources": [
     "poetry.lock#cryptography"
    ],
@@ -55471,15 +56210,15 @@
    "nature": "not classified",
    "ecosystem": "pypi",
    "versions": [
-    "42.0.8"
+    "50.0.0"
    ],
    "declared": true,
    "scope": "runtime",
    "purl": [
-    "pkg:pypi/cryptography@42.0.8"
+    "pkg:pypi/cryptography@50.0.0"
    ],
    "hashes": [
-    "4a651f73ee8b835963b981df5c7b96988f716ed34d7c07b4f6dba3fc67bf4db1"
+    "af0d08822f4eacb5cde3f0512adae9f1965b49d989740d505bbbc3d249de1b99"
    ],
    "licence_declared": "unknown",
    "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
@@ -55844,12 +56583,12 @@
    "id": "library:pypi:fastapi",
    "kind": "library",
    "owner": "poetry.lock",
-   "what": "fastapi (pypi), 0.129.2",
+   "what": "fastapi (pypi), 0.133.1",
    "sources": [
     "poetry.lock#fastapi"
    ],
    "exists": true,
-   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_irreversible.py and 173 more",
+   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_irreversible.py and 175 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -55857,15 +56596,15 @@
    "nature": "not classified",
    "ecosystem": "pypi",
    "versions": [
-    "0.129.2"
+    "0.133.1"
    ],
    "declared": true,
    "scope": "runtime",
    "purl": [
-    "pkg:pypi/fastapi@0.129.2"
+    "pkg:pypi/fastapi@0.133.1"
    ],
    "hashes": [
-    "1437ac16121b610bc31cd8baf12901313fcf036787143f9b3e5b3b240e0311b1"
+    "2ee890ace0cbbd94fbd101ec69da0d60d2158a55cf67c6562228398fb9abb595"
    ],
    "licence_declared": "unknown",
    "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
@@ -55920,6 +56659,7 @@
     "agentic_core/api/instrument_cell.py",
     "agentic_core/api/integration_surface.py",
     "agentic_core/api/intelligence.py",
+    "agentic_core/api/ivva.py",
     "agentic_core/api/kept.py",
     "agentic_core/api/law.py",
     "agentic_core/api/living_plan.py",
@@ -55990,6 +56730,7 @@
     "agentic_core/api/where_help.py",
     "agentic_core/app_mvp.py",
     "agentic_core/auth/core.py",
+    "agentic_core/auth/entity_service.py",
     "agentic_core/auth/invite.py",
     "agentic_core/auth/names.py",
     "agentic_core/auth/outside_signin.py",
@@ -58454,7 +59195,7 @@
    "id": "library:pypi:pypdf",
    "kind": "library",
    "owner": "poetry.lock",
-   "what": "pypdf (pypi), 6.19.0",
+   "what": "pypdf (pypi), 7.2.0",
    "sources": [
     "poetry.lock#pypdf"
    ],
@@ -58467,15 +59208,15 @@
    "nature": "not classified",
    "ecosystem": "pypi",
    "versions": [
-    "6.19.0"
+    "7.2.0"
    ],
    "declared": true,
    "scope": "runtime",
    "purl": [
-    "pkg:pypi/pypdf@6.19.0"
+    "pkg:pypi/pypdf@7.2.0"
    ],
    "hashes": [
-    "7af47125d2d9f969e5195e6a637f1171376e011b8f625c5fc9703abf0f9ff57d"
+    "6990e6e843f7d0487e01f1d63e08139d7a090b41503b32f5977ee9a430fc48f5"
    ],
    "licence_declared": "unknown",
    "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
@@ -58732,7 +59473,7 @@
    "id": "library:pypi:python-multipart",
    "kind": "library",
    "owner": "poetry.lock",
-   "what": "python-multipart (pypi), 0.0.22",
+   "what": "python-multipart (pypi), 0.0.31",
    "sources": [
     "poetry.lock#python-multipart"
    ],
@@ -58745,15 +59486,15 @@
    "nature": "not classified",
    "ecosystem": "pypi",
    "versions": [
-    "0.0.22"
+    "0.0.31"
    ],
    "declared": true,
    "scope": "runtime",
    "purl": [
-    "pkg:pypi/python-multipart@0.0.22"
+    "pkg:pypi/python-multipart@0.0.31"
    ],
    "hashes": [
-    "d606faf4263dfa1fa9ee5f52d03fb815db6ac69498173dfb5f0b53218d53d3bd"
+    "9c01073fad6f5c4038628ab0654586edd9b5c983cf06dd4665bb794f19ccd223"
    ],
    "licence_declared": "unknown",
    "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
@@ -59236,7 +59977,7 @@
    "id": "library:pypi:starlette",
    "kind": "library",
    "owner": "poetry.lock",
-   "what": "starlette (pypi), 0.52.1",
+   "what": "starlette (pypi), 1.3.1",
    "sources": [
     "poetry.lock#starlette"
    ],
@@ -59249,15 +59990,15 @@
    "nature": "not classified",
    "ecosystem": "pypi",
    "versions": [
-    "0.52.1"
+    "1.3.1"
    ],
    "declared": false,
    "scope": "runtime",
    "purl": [
-    "pkg:pypi/starlette@0.52.1"
+    "pkg:pypi/starlette@1.3.1"
    ],
    "hashes": [
-    "d2e245aab8e534e39ccd9d4381653cfd51e863840feece20d52318cfe4113dfe"
+    "b0bd6d1f2ac03d766ed363991a7a0c53f03501535afeaaf36500ca99167c6233"
    ],
    "licence_declared": "unknown",
    "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
@@ -60341,6 +61082,1639 @@
    "switch_default": "off",
    "use_row": null,
    "state": "lead: not promoted"
+  },
+  {
+   "id": "role:bto",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Business Transformation Office",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue bto",
+    "agentic_core/catalog/bto.py#BTO_UNITS bto"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "bto",
+   "reporting_line": "executive",
+   "role_executes": "runs",
+   "default_state": "A"
+  },
+  {
+   "id": "role:bto_build_to_order",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Build-to-Order",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue bto_build_to_order",
+    "agentic_core/catalog/bto.py#BTO_UNITS bto_build_to_order"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/bto/build",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "bto_unit",
+   "reporting_line": "executive",
+   "role_executes": "runs",
+   "default_state": "A"
+  },
+  {
+   "id": "role:bto_facilities",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Facilities (digital)",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue bto_facilities",
+    "agentic_core/catalog/bto.py#BTO_UNITS bto_facilities"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/forge/run",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "bto_unit",
+   "reporting_line": "executive",
+   "role_executes": "runs",
+   "default_state": "A"
+  },
+  {
+   "id": "role:bto_procurement",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Procurement unit",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue bto_procurement",
+    "agentic_core/catalog/bto.py#BTO_UNITS bto_procurement"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "bto_unit",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "P"
+  },
+  {
+   "id": "role:bto_programme_office",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Programme Office",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue bto_programme_office",
+    "agentic_core/catalog/bto.py#BTO_UNITS bto_programme_office"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "bto_unit",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "A"
+  },
+  {
+   "id": "role:cascade_caio",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief AI Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_caio"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/delegate",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "A"
+  },
+  {
+   "id": "role:cascade_care",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief Care Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_care"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/delegate",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "L"
+  },
+  {
+   "id": "role:cascade_cbdo",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief Business Development Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_cbdo"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/delegate",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "A"
+  },
+  {
+   "id": "role:cascade_cco",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief Customer Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_cco"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/delegate",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "A"
+  },
+  {
+   "id": "role:cascade_cdao",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief Data and Analytics Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_cdao"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/delegate",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "L"
+  },
+  {
+   "id": "role:cascade_ceo",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief Executive Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_ceo"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "ceo",
+   "reporting_line": "board",
+   "role_executes": "runs",
+   "default_state": "A"
+  },
+  {
+   "id": "role:cascade_cfo",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief Financial Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_cfo"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "runs",
+   "default_state": "A"
+  },
+  {
+   "id": "role:cascade_chro",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief People Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_chro"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/delegate",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "L"
+  },
+  {
+   "id": "role:cascade_cio",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief Information Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_cio"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/delegate",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "P"
+  },
+  {
+   "id": "role:cascade_ciso",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief Information Security Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_ciso"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/delegate",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "L"
+  },
+  {
+   "id": "role:cascade_clo",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief Legal Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_clo"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "runs",
+   "default_state": "A"
+  },
+  {
+   "id": "role:cascade_cmo",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief Marketing Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_cmo"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/delegate",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "A"
+  },
+  {
+   "id": "role:cascade_coo",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief Operating Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_coo"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "runs",
+   "default_state": "A"
+  },
+  {
+   "id": "role:cascade_cpo",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief Product Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_cpo"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/delegate",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "A"
+  },
+  {
+   "id": "role:cascade_cqo",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief Quality Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_cqo"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/delegate",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "A"
+  },
+  {
+   "id": "role:cascade_crao",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief Risk and Assurance Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_crao"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/delegate",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "P"
+  },
+  {
+   "id": "role:cascade_cro",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief Revenue Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_cro"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/delegate",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "L"
+  },
+  {
+   "id": "role:cascade_cso",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief Strategy Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_cso"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "runs",
+   "default_state": "A"
+  },
+  {
+   "id": "role:cascade_cto",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief Technology Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_cto"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "runs",
+   "default_state": "A"
+  },
+  {
+   "id": "role:cascade_education",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief Learning Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_education"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/delegate",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "L"
+  },
+  {
+   "id": "role:cascade_forecasting",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief Forecasting Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_forecasting"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/delegate",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "A"
+  },
+  {
+   "id": "role:cascade_law",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Legal Domain Expert",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_law"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/delegate",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "L"
+  },
+  {
+   "id": "role:cascade_policy",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief Policy Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_policy"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/delegate",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "L"
+  },
+  {
+   "id": "role:cascade_religion",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Faith-Community Affairs Advisor",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_religion"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/delegate",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "L"
+  },
+  {
+   "id": "role:cascade_science",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief Science Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_science"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/delegate",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "L"
+  },
+  {
+   "id": "role:chief",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief of the Board",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue chief",
+    "agentic_core/api/board.py#_BOARD chief"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "board",
+   "reporting_line": "owner",
+   "role_executes": "runs",
+   "default_state": "A"
+  },
+  {
+   "id": "role:coe_bd_ecosystem",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Ecosystem unit",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_bd_ecosystem"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe_unit",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "L"
+  },
+  {
+   "id": "role:coe_bd_gtm",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Go-to-Market unit",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_bd_gtm"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe_unit",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "A"
+  },
+  {
+   "id": "role:coe_bd_market_intelligence",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Market Intelligence unit",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_bd_market_intelligence"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe_unit",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "A"
+  },
+  {
+   "id": "role:coe_bd_opportunity",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Opportunity unit",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_bd_opportunity"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe_unit",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "A"
+  },
+  {
+   "id": "role:coe_bd_partnerships",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Partnerships unit (records only)",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_bd_partnerships"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe_unit",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "L"
+  },
+  {
+   "id": "role:coe_bd_proposals",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Proposals unit (drafts)",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_bd_proposals"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe_unit",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "L"
+  },
+  {
+   "id": "role:coe_bd_venture",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Venture unit",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_bd_venture"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe_unit",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "A"
+  },
+  {
+   "id": "role:coe_business_development",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Business Development Centre of Excellence",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_business_development"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "A"
+  },
+  {
+   "id": "role:coe_compliance",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Compliance Centre of Excellence",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_compliance"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe",
+   "reporting_line": "executive",
+   "role_executes": "runs as its officer's centre",
+   "default_state": "A"
+  },
+  {
+   "id": "role:coe_compliance_ethics",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Ethics unit",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_compliance_ethics"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe_unit",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "A"
+  },
+  {
+   "id": "role:coe_customer",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Customer Centre of Excellence",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_customer"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "A"
+  },
+  {
+   "id": "role:coe_customer_community",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Community unit",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_customer_community"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe_unit",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "L"
+  },
+  {
+   "id": "role:coe_data",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Data Centre of Excellence",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_data"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "L"
+  },
+  {
+   "id": "role:coe_design",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Design Centre of Excellence",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_design"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "A"
+  },
+  {
+   "id": "role:coe_engineering",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Engineering Centre of Excellence",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_engineering"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe",
+   "reporting_line": "executive",
+   "role_executes": "runs as its officer's centre",
+   "default_state": "A"
+  },
+  {
+   "id": "role:coe_finance",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Finance Centre of Excellence",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_finance"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe",
+   "reporting_line": "executive",
+   "role_executes": "runs as its officer's centre",
+   "default_state": "A"
+  },
+  {
+   "id": "role:coe_finance_tax",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Tax unit (the Owner's pack)",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_finance_tax"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe_unit",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "P"
+  },
+  {
+   "id": "role:coe_integration",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Integration Centre of Excellence",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_integration"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "P"
+  },
+  {
+   "id": "role:coe_knowledge",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Knowledge Centre of Excellence",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_knowledge"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "A"
+  },
+  {
+   "id": "role:coe_legal",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Legal Centre of Excellence",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_legal"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe",
+   "reporting_line": "executive",
+   "role_executes": "runs as its officer's centre",
+   "default_state": "A"
+  },
+  {
+   "id": "role:coe_legal_privacy",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Privacy unit",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_legal_privacy"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe_unit",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "A"
+  },
+  {
+   "id": "role:coe_marketing",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Marketing Centre of Excellence",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_marketing"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "A"
+  },
+  {
+   "id": "role:coe_native_ai",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Native AI Centre of Excellence",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_native_ai"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "A"
+  },
+  {
+   "id": "role:coe_operations",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Operations Centre of Excellence",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_operations"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe",
+   "reporting_line": "executive",
+   "role_executes": "runs as its officer's centre",
+   "default_state": "A"
+  },
+  {
+   "id": "role:coe_people_operations",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "People Operations Centre of Excellence",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_people_operations"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "L"
+  },
+  {
+   "id": "role:coe_people_pathways",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Pathways unit",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_people_pathways"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe_unit",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "L"
+  },
+  {
+   "id": "role:coe_product",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Product Centre of Excellence",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_product"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "A"
+  },
+  {
+   "id": "role:coe_quality",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Quality Centre of Excellence",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_quality"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "A"
+  },
+  {
+   "id": "role:coe_revenue",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Revenue Centre of Excellence",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_revenue"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "L"
+  },
+  {
+   "id": "role:coe_science",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Science Centre of Excellence",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_science"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "L"
+  },
+  {
+   "id": "role:coe_security",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Security Centre of Excellence",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_security"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "L"
+  },
+  {
+   "id": "role:dir_biomimetic",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Director of Biomimetic Systems",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue dir_biomimetic",
+    "agentic_core/api/board.py#_BOARD dir_biomimetic"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "board",
+   "reporting_line": "board",
+   "role_executes": "runs as the Board body",
+   "default_state": "A"
+  },
+  {
+   "id": "role:dir_evolution",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Director of Evolution & Learning",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue dir_evolution",
+    "agentic_core/api/board.py#_BOARD dir_evolution"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "board",
+   "reporting_line": "board",
+   "role_executes": "runs as the Board body",
+   "default_state": "A"
+  },
+  {
+   "id": "role:dir_finance",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Director of Finance & Capital",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue dir_finance",
+    "agentic_core/api/board.py#_BOARD dir_finance"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "board",
+   "reporting_line": "board",
+   "role_executes": "runs as the Board body",
+   "default_state": "A"
+  },
+  {
+   "id": "role:dir_governance",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Director of Governance & Compliance",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue dir_governance",
+    "agentic_core/api/board.py#_BOARD dir_governance"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "board",
+   "reporting_line": "board",
+   "role_executes": "runs as the Board body",
+   "default_state": "A"
+  },
+  {
+   "id": "role:dir_operations",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Director of Operations & Delivery",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue dir_operations",
+    "agentic_core/api/board.py#_BOARD dir_operations"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "board",
+   "reporting_line": "board",
+   "role_executes": "runs as the Board body",
+   "default_state": "A"
+  },
+  {
+   "id": "role:dir_strategy",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Director of Strategy & Vision",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue dir_strategy",
+    "agentic_core/api/board.py#_BOARD dir_strategy"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "board",
+   "reporting_line": "board",
+   "role_executes": "runs as the Board body",
+   "default_state": "A"
+  },
+  {
+   "id": "role:dir_technology",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Director of Technology & Architecture",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue dir_technology",
+    "agentic_core/api/board.py#_BOARD dir_technology"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "board",
+   "reporting_line": "board",
+   "role_executes": "runs as the Board body",
+   "default_state": "A"
+  },
+  {
+   "id": "role:ivva",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "IVVA, the independent verification, validation and assurance agency",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue ivva"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "ivva",
+   "reporting_line": "independent_assurance",
+   "role_executes": "charter only",
+   "default_state": "L"
+  },
+  {
+   "id": "role:ivva_adversarial_refuter",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Adversarial Refuter",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue ivva_adversarial_refuter"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "ivva_seat",
+   "reporting_line": "independent_assurance",
+   "role_executes": "charter only",
+   "default_state": "L"
+  },
+  {
+   "id": "role:ivva_calibration_steward",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Calibration and Holdout Steward",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue ivva_calibration_steward"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "ivva_seat",
+   "reporting_line": "independent_assurance",
+   "role_executes": "charter only",
+   "default_state": "L"
+  },
+  {
+   "id": "role:ivva_chief_verification_officer",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief Verification Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue ivva_chief_verification_officer"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "ivva_seat",
+   "reporting_line": "independent_assurance",
+   "role_executes": "charter only",
+   "default_state": "L"
+  },
+  {
+   "id": "role:ivva_domain_verification",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Domain Verification",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue ivva_domain_verification"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "ivva_seat",
+   "reporting_line": "independent_assurance",
+   "role_executes": "charter only",
+   "default_state": "L"
+  },
+  {
+   "id": "role:ivva_evidence_integrity",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Evidence Integrity",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue ivva_evidence_integrity"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "ivva_seat",
+   "reporting_line": "independent_assurance",
+   "role_executes": "charter only",
+   "default_state": "L"
+  },
+  {
+   "id": "role:ivva_outside_review_preparer",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Outside Review Preparer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue ivva_outside_review_preparer"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "ivva_seat",
+   "reporting_line": "independent_assurance",
+   "role_executes": "charter only",
+   "default_state": "L"
+  },
+  {
+   "id": "role:ivva_regulatory_analyst",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Regulatory Applicability Analyst",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue ivva_regulatory_analyst"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "ivva_seat",
+   "reporting_line": "independent_assurance",
+   "role_executes": "charter only",
+   "default_state": "L"
+  },
+  {
+   "id": "role:ivva_release_readiness",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Release Readiness",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue ivva_release_readiness"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "ivva_seat",
+   "reporting_line": "independent_assurance",
+   "role_executes": "charter only",
+   "default_state": "L"
+  },
+  {
+   "id": "role:ivva_reproducer",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Reproducer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue ivva_reproducer"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "ivva_seat",
+   "reporting_line": "independent_assurance",
+   "role_executes": "charter only",
+   "default_state": "L"
+  },
+  {
+   "id": "role:ivva_slice_assessor",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Slice Assessor (pooled, one per slice at run time)",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue ivva_slice_assessor"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "ivva_seat",
+   "reporting_line": "independent_assurance",
+   "role_executes": "charter only",
+   "default_state": "L"
+  },
+  {
+   "id": "role:ivva_supply_chain_verifier",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Supply Chain Verifier",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue ivva_supply_chain_verifier"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "ivva_seat",
+   "reporting_line": "independent_assurance",
+   "role_executes": "charter only",
+   "default_state": "L"
   },
   {
    "id": "volume:data",
@@ -62583,6 +64957,37 @@
    "nature": "not classified"
   },
   {
+   "id": "store:computed:agentic_core/organism/vitals.py:_setpoints_path",
+   "kind": "store",
+   "owner": "agentic_core/organism/vitals.py",
+   "what": "a store under the data root (computed)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#computed:agentic_core/organism/vitals.py:_setpoints_path"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/organism/vitals.py:_setpoints_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:computed:agentic_core/religious_domain/consent.py:_path",
    "kind": "store",
    "owner": "agentic_core/religious_domain/consent.py",
@@ -63607,6 +66012,37 @@
    "nature": "not classified"
   },
   {
+   "id": "store:entity_assets.json",
+   "kind": "store",
+   "owner": "agentic_core/api/assets.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#entity_assets.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/api/assets.py:_entity_store"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:entity_signatures.json",
    "kind": "store",
    "owner": "agentic_core/api/entity_specialists.py",
@@ -64375,6 +66811,68 @@
     "writers": [
      "agentic_core/store_paths.py:<module>",
      "agentic_core/store_paths.py:INTERACTIONS_DB"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:ivva/returns",
+   "kind": "store",
+   "owner": "agentic_core/ivva/worker.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#ivva/returns"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/ivva/worker.py:returns_dir"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:ivva/runs.json",
+   "kind": "store",
+   "owner": "agentic_core/ivva/agency.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#ivva/runs.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/ivva/agency.py:store_path"
     ]
    },
    "exists": true,
@@ -65725,6 +68223,37 @@
    "nature": "not classified"
   },
   {
+   "id": "store:org/organisation_designs.json",
+   "kind": "store",
+   "owner": "agentic_core/org/design.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#org/organisation_designs.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/org/design.py:_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:org_between",
    "kind": "store",
    "owner": "agentic_core/org/comms.py",
@@ -66012,6 +68541,37 @@
    "nature": "not classified"
   },
   {
+   "id": "store:owner_outside_review_states.json",
+   "kind": "store",
+   "owner": "agentic_core/ivva/outside_review.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#owner_outside_review_states.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/ivva/outside_review.py:store_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:owner_release_manifests.json",
    "kind": "store",
    "owner": "agentic_core/holds.py",
@@ -66125,6 +68685,37 @@
     "register": "not in the register",
     "writers": [
      "agentic_core/api/people.py:_runs_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:people/platform_roster.json",
+   "kind": "store",
+   "owner": "agentic_core/api/people.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#people/platform_roster.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/api/people.py:_platform_roster_path"
     ]
    },
    "exists": true,
@@ -69510,7 +72101,7 @@
    "id": "route_group:agentic_core/api/assets.py",
    "kind": "route_group",
    "owner": "agentic_core.api.assets",
-   "what": "4 route path(s) whose handlers are written in agentic_core/api/assets.py",
+   "what": "6 route path(s) whose handlers are written in agentic_core/api/assets.py",
    "sources": [
     "agentic_core/api/assets.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -69522,10 +72113,16 @@
     "health_contract": "none yet",
     "recovery_actions": "none: escalate",
     "depends_on": [
+     "module:agentic_core/auth/loop_principals.py",
+     "module:agentic_core/config.py",
      "route_group:agentic_core/api/agreements.py",
-     "route_group:agentic_core/auth/core.py"
+     "route_group:agentic_core/api/people.py",
+     "route_group:agentic_core/api/v200/contribute.py",
+     "route_group:agentic_core/auth/core.py",
+     "store:entity_assets.json"
     ],
     "guards": [
+     "test_w1075_",
      "test_w1719_"
     ]
    },
@@ -69839,6 +72436,7 @@
      "module:agentic_core/ai/data_class.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/api/_strict_models.py",
+     "module:agentic_core/auth/entity_service.py",
      "module:agentic_core/auth/loop_principals.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/auth/testers.py",
@@ -70055,10 +72653,12 @@
      "module:agentic_core/ai/native/__init__.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/api/_strict_models.py",
+     "module:agentic_core/auth/entity_service.py",
      "module:agentic_core/auth/loop_principals.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/interop/acp_client/cascade.py",
+     "module:agentic_core/org/bd_measures.py",
      "module:agentic_core/organism/jobs.py",
      "module:agentic_core/organism/loop_stop.py",
      "module:agentic_core/retention.py",
@@ -70599,6 +73199,8 @@
      "module:agentic_core/migration/mandate.py",
      "module:agentic_core/migration/spec.py",
      "module:agentic_core/molecular/work_budget.py",
+     "module:agentic_core/org/bd.py",
+     "module:agentic_core/org/design.py",
      "module:agentic_core/org/genesis_hook.py",
      "module:agentic_core/organism/biobus.py",
      "module:agentic_core/religious_domain/subject_screen.py",
@@ -70614,6 +73216,7 @@
      "route_group:agentic_core/api/intelligence.py",
      "route_group:agentic_core/api/pricing.py",
      "route_group:agentic_core/api/resource_fabric.py",
+     "route_group:agentic_core/api/swarm.py",
      "route_group:agentic_core/api/vsb.py",
      "route_group:agentic_core/auth/core.py",
      "route_group:agentic_core/interop/agui/adapter.py",
@@ -70651,6 +73254,7 @@
     "depends_on": [
      "heartbeat",
      "module:agentic_core/api/_strict_models.py",
+     "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/gaas/v5/__init__.py",
      "module:agentic_core/organism/jobs.py",
      "module:agentic_core/organism/loop_stop.py",
@@ -70840,6 +73444,36 @@
    "nature": "not classified"
   },
   {
+   "id": "route_group:agentic_core/api/ivva.py",
+   "kind": "route_group",
+   "owner": "agentic_core.api.ivva",
+   "what": "4 route path(s) whose handlers are written in agentic_core/api/ivva.py",
+   "sources": [
+    "agentic_core/api/ivva.py#the routes whose handlers are written here",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "operations": {
+    "kind": "route_group",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every route_group",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "module:agentic_core/ivva/agency.py",
+     "module:agentic_core/ivva/readiness.py",
+     "route_group:agentic_core/auth/core.py"
+    ],
+    "guards": "none"
+   },
+   "exists": true,
+   "reached": "the routes whose handlers are written in agentic_core/api/ivva.py",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "route_group:agentic_core/api/kept.py",
    "kind": "route_group",
    "owner": "agentic_core.api.kept",
@@ -70944,6 +73578,7 @@
      "check:immune",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/plan_followups.py",
+     "module:agentic_core/plan_priority.py",
      "module:agentic_core/route_inventory.py",
      "route_group:agentic_core/api/board.py",
      "route_group:agentic_core/api/resource_fabric.py",
@@ -71461,7 +74096,7 @@
    "id": "route_group:agentic_core/api/org.py",
    "kind": "route_group",
    "owner": "agentic_core.api.org",
-   "what": "52 route path(s) whose handlers are written in agentic_core/api/org.py",
+   "what": "76 route path(s) whose handlers are written in agentic_core/api/org.py",
    "sources": [
     "agentic_core/api/org.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -71474,14 +74109,21 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "check:holds",
+     "module:agentic_core/auth/entity_service.py",
+     "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
+     "module:agentic_core/ivva/entity_ivva.py",
      "module:agentic_core/live/rooms.py",
      "module:agentic_core/org/ai_participant.py",
      "module:agentic_core/org/assignments.py",
+     "module:agentic_core/org/bd.py",
+     "module:agentic_core/org/bd_measures.py",
      "module:agentic_core/org/challenges.py",
      "module:agentic_core/org/comms.py",
+     "module:agentic_core/org/design.py",
      "module:agentic_core/org/envelope.py",
      "module:agentic_core/org/genesis_hook.py",
+     "module:agentic_core/org/hierarchy.py",
      "module:agentic_core/org/knowledge.py",
      "module:agentic_core/org/live_meetings.py",
      "module:agentic_core/org/meeting_store.py",
@@ -71490,9 +74132,16 @@
      "module:agentic_core/org/mentoring.py",
      "module:agentic_core/org/observations.py",
      "module:agentic_core/org/pathways.py",
+     "module:agentic_core/org/role_duties.py",
+     "module:agentic_core/org/role_run.py",
      "module:agentic_core/org/view.py",
+     "module:agentic_core/organism/vitals.py",
+     "route_group:agentic_core/api/agent_hub.py",
+     "route_group:agentic_core/api/commissions.py",
      "route_group:agentic_core/api/comms.py",
      "route_group:agentic_core/api/people.py",
+     "route_group:agentic_core/api/swarm.py",
+     "route_group:agentic_core/api/vsb.py",
      "route_group:agentic_core/auth/core.py",
      "route_group:agentic_core/live/share_routes.py"
     ],
@@ -71610,12 +74259,15 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "check:holds",
+     "module:agentic_core/auth/entity_service.py",
+     "module:agentic_core/auth/loop_principals.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/economy/governance.py",
      "module:agentic_core/economy/ledger.py",
      "module:agentic_core/economy/living_vsbs.py",
      "module:agentic_core/notifications.py",
+     "module:agentic_core/org/design.py",
      "module:agentic_core/org/imported_people.py",
      "module:agentic_core/org/membership.py",
      "route_group:agentic_core/api/board.py",
@@ -71624,6 +74276,7 @@
      "route_group:agentic_core/api/vsb.py",
      "route_group:agentic_core/auth/core.py",
      "store:people/pay_runs.json",
+     "store:people/platform_roster.json",
      "store:people/seats.json"
     ],
     "guards": [
@@ -71740,6 +74393,7 @@
     "health_contract": "none yet",
     "recovery_actions": "none: escalate",
     "depends_on": [
+     "module:agentic_core/auth/entity_service.py",
      "module:agentic_core/auth/names.py",
      "module:agentic_core/auth/testers.py",
      "module:agentic_core/config.py",
@@ -72378,6 +75032,7 @@
     "health_contract": "none yet",
     "recovery_actions": "none: escalate",
     "depends_on": [
+     "module:agentic_core/auth/entity_service.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/auth/testers.py",
      "module:agentic_core/config.py",
@@ -72678,8 +75333,10 @@
      "module:agentic_core/config.py",
      "module:agentic_core/economy/revenue.py",
      "module:agentic_core/economy/usage.py",
+     "module:agentic_core/facts.py",
      "module:agentic_core/gaas/v5/__init__.py",
      "module:agentic_core/legal/specialist.py",
+     "module:agentic_core/org/design.py",
      "module:agentic_core/organism/biobus.py",
      "module:agentic_core/religious_domain/composed_text.py",
      "module:agentic_core/ueg/registry.py",
@@ -72695,6 +75352,7 @@
      "route_group:agentic_core/api/ueg.py",
      "route_group:agentic_core/api/vsb.py",
      "route_group:agentic_core/auth/core.py",
+     "route_group:agentic_core/catalog/bto.py",
      "store:delivery_acceptances.json",
      "store:org_cascade_runs.json",
      "store:proposed_catalogue.json",
@@ -73372,7 +76030,7 @@
    "id": "route_group:agentic_core/api/vsb.py",
    "kind": "route_group",
    "owner": "agentic_core.api.vsb",
-   "what": "34 route path(s) whose handlers are written in agentic_core/api/vsb.py",
+   "what": "37 route path(s) whose handlers are written in agentic_core/api/vsb.py",
    "sources": [
     "agentic_core/api/vsb.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -73408,6 +76066,7 @@
      "module:agentic_core/legal/specialist.py",
      "module:agentic_core/mjm/mjm.py",
      "module:agentic_core/molecular/work_budget.py",
+     "module:agentic_core/org/design.py",
      "module:agentic_core/org/meetings.py",
      "module:agentic_core/organism/biobus.py",
      "module:agentic_core/organism/cadence.py",
@@ -73415,6 +76074,8 @@
      "module:agentic_core/science/gmp_signoff.py",
      "module:agentic_core/taxonomy.py",
      "module:agentic_core/vbs/dcms.py",
+     "module:agentic_core/vbs/entity_repo.py",
+     "module:agentic_core/vbs/kits.py",
      "module:agentic_core/vbs/quality.py",
      "module:agentic_core/vbs/registry.py",
      "route_group:agentic_core/api/agreements.py",
@@ -73425,6 +76086,7 @@
      "route_group:agentic_core/api/deliverables.py",
      "route_group:agentic_core/api/genesis.py",
      "route_group:agentic_core/api/law.py",
+     "route_group:agentic_core/api/people.py",
      "route_group:agentic_core/api/resource_fabric.py",
      "route_group:agentic_core/api/review_options.py",
      "route_group:agentic_core/api/swarm.py",
@@ -73651,6 +76313,7 @@
      "route_group:agentic_core/api/instrument_cell.py",
      "route_group:agentic_core/api/integration_surface.py",
      "route_group:agentic_core/api/intelligence.py",
+     "route_group:agentic_core/api/ivva.py",
      "route_group:agentic_core/api/kept.py",
      "route_group:agentic_core/api/law.py",
      "route_group:agentic_core/api/living_plan.py",
@@ -73768,6 +76431,7 @@
     "depends_on": [
      "check:holds",
      "module:agentic_core/auth/child_accounts.py",
+     "module:agentic_core/auth/entity_service.py",
      "module:agentic_core/auth/loop_principals.py",
      "module:agentic_core/auth/names.py",
      "module:agentic_core/auth/owner_ids.py",
@@ -74033,9 +76697,11 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "module:agentic_core/api/_ai_provenance.py",
+     "module:agentic_core/facts.py",
      "module:agentic_core/organism/biobus.py",
      "module:agentic_core/taxonomy.py",
      "route_group:agentic_core/api/deliverables.py",
+     "route_group:agentic_core/api/swarm.py",
      "route_group:agentic_core/catalog/api.py"
     ],
     "guards": "none"
@@ -76206,7 +78872,7 @@
    },
    {
     "name": "cryptography",
-    "pin": "42.0.8",
+    "pin": "50.0.0",
     "pinned": "exact",
     "at": "requirements.txt:13"
    },
@@ -76266,7 +78932,7 @@
    },
    {
     "name": "fastapi",
-    "pin": "0.129.2",
+    "pin": "0.133.1",
     "pinned": "exact",
     "at": "requirements.txt:23"
    },
@@ -76578,7 +79244,7 @@
    },
    {
     "name": "pypdf",
-    "pin": "6.19.0",
+    "pin": "7.2.0",
     "pinned": "exact",
     "at": "requirements.txt:75"
    },
@@ -76608,7 +79274,7 @@
    },
    {
     "name": "python-multipart",
-    "pin": "0.0.22",
+    "pin": "0.0.31",
     "pinned": "exact",
     "at": "requirements.txt:80"
    },
@@ -76680,7 +79346,7 @@
    },
    {
     "name": "starlette",
-    "pin": "0.52.1",
+    "pin": "1.3.1",
     "pinned": "exact",
     "at": "requirements.txt:92"
    },
@@ -77612,9 +80278,15 @@
     "is": "route_group:agentic_core/api/assets.py",
     "imports": [
      "agentic_core/api/agreements.py",
-     "agentic_core/auth/core.py"
+     "agentic_core/api/people.py",
+     "agentic_core/api/v200/contribute.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/loop_principals.py",
+     "agentic_core/config.py"
     ],
-    "stores": []
+    "stores": [
+     "store:entity_assets.json"
+    ]
    },
    {
     "file": "agentic_core/api/attestation.py",
@@ -77774,6 +80446,7 @@
      "agentic_core/api/registers.py",
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/entity_service.py",
      "agentic_core/auth/loop_principals.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/auth/testers.py",
@@ -77866,10 +80539,12 @@
      "agentic_core/api/instrument_cell.py",
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/entity_service.py",
      "agentic_core/auth/loop_principals.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/interop/acp_client/cascade.py",
+     "agentic_core/org/bd_measures.py",
      "agentic_core/organism/jobs.py",
      "agentic_core/organism/loop_stop.py",
      "agentic_core/retention.py"
@@ -78138,6 +80813,7 @@
      "agentic_core/api/intelligence.py",
      "agentic_core/api/pricing.py",
      "agentic_core/api/resource_fabric.py",
+     "agentic_core/api/swarm.py",
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
@@ -78161,6 +80837,8 @@
      "agentic_core/migration/mandate.py",
      "agentic_core/migration/spec.py",
      "agentic_core/molecular/work_budget.py",
+     "agentic_core/org/bd.py",
+     "agentic_core/org/design.py",
      "agentic_core/org/genesis_hook.py",
      "agentic_core/organism/biobus.py",
      "agentic_core/organism/heartbeat.py",
@@ -78182,6 +80860,7 @@
     "imports": [
      "agentic_core/api/_strict_models.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/gaas/v5/__init__.py",
      "agentic_core/organism/heartbeat.py",
      "agentic_core/organism/jobs.py",
@@ -78279,6 +80958,16 @@
     "stores": []
    },
    {
+    "file": "agentic_core/api/ivva.py",
+    "is": "route_group:agentic_core/api/ivva.py",
+    "imports": [
+     "agentic_core/auth/core.py",
+     "agentic_core/ivva/agency.py",
+     "agentic_core/ivva/readiness.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/api/kept.py",
     "is": "route_group:agentic_core/api/kept.py",
     "imports": [
@@ -78341,6 +81030,7 @@
      "agentic_core/auth/owner_ids.py",
      "agentic_core/organism/immune.py",
      "agentic_core/plan_followups.py",
+     "agentic_core/plan_priority.py",
      "agentic_core/route_inventory.py"
     ],
     "stores": []
@@ -78588,19 +81278,30 @@
     "file": "agentic_core/api/org.py",
     "is": "route_group:agentic_core/api/org.py",
     "imports": [
+     "agentic_core/api/agent_hub.py",
+     "agentic_core/api/commissions.py",
      "agentic_core/api/comms.py",
      "agentic_core/api/people.py",
+     "agentic_core/api/swarm.py",
+     "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/entity_service.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/holds.py",
+     "agentic_core/ivva/entity_ivva.py",
      "agentic_core/live/rooms.py",
      "agentic_core/live/share_routes.py",
      "agentic_core/org/ai_participant.py",
      "agentic_core/org/assignments.py",
+     "agentic_core/org/bd.py",
+     "agentic_core/org/bd_measures.py",
      "agentic_core/org/challenges.py",
      "agentic_core/org/comms.py",
+     "agentic_core/org/design.py",
      "agentic_core/org/envelope.py",
      "agentic_core/org/genesis_hook.py",
+     "agentic_core/org/hierarchy.py",
      "agentic_core/org/knowledge.py",
      "agentic_core/org/live_meetings.py",
      "agentic_core/org/meeting_store.py",
@@ -78609,7 +81310,10 @@
      "agentic_core/org/mentoring.py",
      "agentic_core/org/observations.py",
      "agentic_core/org/pathways.py",
-     "agentic_core/org/view.py"
+     "agentic_core/org/role_duties.py",
+     "agentic_core/org/role_run.py",
+     "agentic_core/org/view.py",
+     "agentic_core/organism/vitals.py"
     ],
     "stores": []
    },
@@ -78663,6 +81367,8 @@
      "agentic_core/api/swarm.py",
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/entity_service.py",
+     "agentic_core/auth/loop_principals.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/economy/governance.py",
@@ -78670,11 +81376,13 @@
      "agentic_core/economy/living_vsbs.py",
      "agentic_core/holds.py",
      "agentic_core/notifications.py",
+     "agentic_core/org/design.py",
      "agentic_core/org/imported_people.py",
      "agentic_core/org/membership.py"
     ],
     "stores": [
      "store:people/pay_runs.json",
+     "store:people/platform_roster.json",
      "store:people/seats.json"
     ]
    },
@@ -78726,6 +81434,7 @@
     "is": "route_group:agentic_core/api/qep_admin.py",
     "imports": [
      "agentic_core/auth/core.py",
+     "agentic_core/auth/entity_service.py",
      "agentic_core/auth/names.py",
      "agentic_core/auth/second_factor.py",
      "agentic_core/auth/testers.py",
@@ -79018,6 +81727,7 @@
     "imports": [
      "agentic_core/api/waiting.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/entity_service.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/auth/testers.py",
      "agentic_core/config.py",
@@ -79185,11 +81895,14 @@
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
+     "agentic_core/catalog/bto.py",
      "agentic_core/config.py",
      "agentic_core/economy/revenue.py",
      "agentic_core/economy/usage.py",
+     "agentic_core/facts.py",
      "agentic_core/gaas/v5/__init__.py",
      "agentic_core/legal/specialist.py",
+     "agentic_core/org/design.py",
      "agentic_core/organism/biobus.py",
      "agentic_core/religious_domain/composed_text.py",
      "agentic_core/ueg/registry.py",
@@ -79534,6 +82247,7 @@
      "agentic_core/api/deliverables.py",
      "agentic_core/api/genesis.py",
      "agentic_core/api/law.py",
+     "agentic_core/api/people.py",
      "agentic_core/api/resource_fabric.py",
      "agentic_core/api/review_options.py",
      "agentic_core/api/swarm.py",
@@ -79556,6 +82270,7 @@
      "agentic_core/legal/specialist.py",
      "agentic_core/mjm/mjm.py",
      "agentic_core/molecular/work_budget.py",
+     "agentic_core/org/design.py",
      "agentic_core/org/meetings.py",
      "agentic_core/organism/biobus.py",
      "agentic_core/organism/cadence.py",
@@ -79564,6 +82279,8 @@
      "agentic_core/science/gmp_signoff.py",
      "agentic_core/taxonomy.py",
      "agentic_core/vbs/dcms.py",
+     "agentic_core/vbs/entity_repo.py",
+     "agentic_core/vbs/kits.py",
      "agentic_core/vbs/quality.py",
      "agentic_core/vbs/registry.py"
     ],
@@ -79685,6 +82402,7 @@
      "agentic_core/api/instrument_cell.py",
      "agentic_core/api/integration_surface.py",
      "agentic_core/api/intelligence.py",
+     "agentic_core/api/ivva.py",
      "agentic_core/api/kept.py",
      "agentic_core/api/law.py",
      "agentic_core/api/living_plan.py",
@@ -79846,6 +82564,7 @@
      "agentic_core/design_tokens.py",
      "agentic_core/economy/living_vsbs.py",
      "agentic_core/interop/coverage.py",
+     "agentic_core/ivva/entity_ivva.py",
      "agentic_core/mcp/grants.py"
     ],
     "stores": [
@@ -79909,6 +82628,7 @@
     "is": "route_group:agentic_core/auth/core.py",
     "imports": [
      "agentic_core/auth/child_accounts.py",
+     "agentic_core/auth/entity_service.py",
      "agentic_core/auth/loop_principals.py",
      "agentic_core/auth/names.py",
      "agentic_core/auth/owner_ids.py",
@@ -79927,11 +82647,24 @@
     ]
    },
    {
+    "file": "agentic_core/auth/entity_service.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/vsb.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/loop_principals.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/auth/review_accounts.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/auth/erase_person.py",
     "is": null,
     "imports": [
      "agentic_core/auth/access_grants.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/entity_service.py",
      "agentic_core/auth/names.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/auth/remove_account.py",
@@ -80007,6 +82740,7 @@
      "agentic_core/api/vsb.py",
      "agentic_core/auth/access_grants.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/entity_service.py",
      "agentic_core/auth/loop_principals.py",
      "agentic_core/auth/names.py",
      "agentic_core/config.py",
@@ -80111,6 +82845,7 @@
     "is": null,
     "imports": [
      "agentic_core/auth/core.py",
+     "agentic_core/auth/entity_service.py",
      "agentic_core/auth/invite.py",
      "agentic_core/auth/loop_principals.py",
      "agentic_core/config.py"
@@ -80619,7 +83354,9 @@
     "imports": [
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/api/deliverables.py",
+     "agentic_core/api/swarm.py",
      "agentic_core/catalog/api.py",
+     "agentic_core/facts.py",
      "agentic_core/organism/biobus.py",
      "agentic_core/taxonomy.py"
     ],
@@ -81396,12 +84133,24 @@
     ]
    },
    {
+    "file": "agentic_core/economy/units.py",
+    "is": null,
+    "imports": [
+     "agentic_core/config.py",
+     "agentic_core/economy/price_catalogue.py",
+     "agentic_core/economy/usage.py",
+     "agentic_core/organism/jobs.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/economy/usage.py",
     "is": null,
     "imports": [
      "agentic_core/ai/native/model_resource.py",
      "agentic_core/config.py",
      "agentic_core/economy/price_catalogue.py",
+     "agentic_core/economy/units.py",
      "agentic_core/taxonomy.py"
     ],
     "stores": [
@@ -82849,6 +85598,163 @@
     "stores": []
    },
    {
+    "file": "agentic_core/ivva/__init__.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/ivva/agency.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/swarm.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/entity_service.py",
+     "agentic_core/auth/loop_principals.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/config.py",
+     "agentic_core/ivva/checks.py",
+     "agentic_core/ivva/entity_ivva.py",
+     "agentic_core/ivva/evidence.py",
+     "agentic_core/ivva/requests.py",
+     "agentic_core/ivva/triggers.py",
+     "agentic_core/organism/heartbeat.py",
+     "agentic_core/organism/jobs.py"
+    ],
+    "stores": [
+     "store:ivva/runs.json"
+    ]
+   },
+   {
+    "file": "agentic_core/ivva/audit_intake.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ivva/checks.py",
+     "agentic_core/ivva/evidence.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/ivva/capacity.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/registers.py",
+     "agentic_core/ivva/checks.py",
+     "agentic_core/sandbox/contain.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/ivva/checks.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/ivva/entity_ivva.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/vsb.py",
+     "agentic_core/assurance/entity.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/entity_service.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/ivva/agency.py",
+     "agentic_core/org/design.py",
+     "agentic_core/organism/jobs.py",
+     "agentic_core/vbs/kits.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/ivva/evidence.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/ivva/findings.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ivva/checks.py",
+     "agentic_core/ivva/evidence.py",
+     "agentic_core/vbs/registry.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/ivva/outside_review.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/v200/contribute.py",
+     "agentic_core/config.py",
+     "agentic_core/holds.py",
+     "agentic_core/ivva/readiness.py",
+     "agentic_core/plan_followups.py"
+    ],
+    "stores": [
+     "store:owner_outside_review_states.json"
+    ]
+   },
+   {
+    "file": "agentic_core/ivva/readiness.py",
+    "is": null,
+    "imports": [
+     "agentic_core/holds.py",
+     "agentic_core/ivva/evidence.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/ivva/requests.py",
+    "is": null,
+    "imports": [
+     "agentic_core/auth/entity_service.py",
+     "agentic_core/auth/loop_principals.py",
+     "agentic_core/ivva/agency.py",
+     "agentic_core/ivva/checks.py",
+     "agentic_core/ivva/evidence.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/ivva/triggers.py",
+    "is": null,
+    "imports": [
+     "agentic_core/auth/entity_service.py",
+     "agentic_core/ivva/agency.py",
+     "agentic_core/ivva/checks.py",
+     "agentic_core/ivva/evidence.py",
+     "agentic_core/organism/heartbeat.py",
+     "agentic_core/organism/jobs.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/ivva/worker.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/registers.py",
+     "agentic_core/auth/entity_service.py",
+     "agentic_core/config.py",
+     "agentic_core/economy/units.py",
+     "agentic_core/economy/usage.py",
+     "agentic_core/ivva/agency.py",
+     "agentic_core/ivva/audit_intake.py",
+     "agentic_core/ivva/capacity.py",
+     "agentic_core/ivva/checks.py",
+     "agentic_core/ivva/entity_ivva.py",
+     "agentic_core/ivva/evidence.py",
+     "agentic_core/ivva/findings.py",
+     "agentic_core/ivva/requests.py",
+     "agentic_core/ivva/triggers.py",
+     "agentic_core/organism/jobs.py"
+    ],
+    "stores": [
+     "store:ivva/returns"
+    ]
+   },
+   {
     "file": "agentic_core/lab/__init__.py",
     "is": null,
     "imports": [],
@@ -84294,6 +87200,7 @@
      "agentic_core/ai/use_register.py",
      "agentic_core/api/change_control.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/entity_service.py",
      "agentic_core/auth/loop_principals.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
@@ -84759,15 +87666,49 @@
      "agentic_core/api/change_control.py",
      "agentic_core/api/commissions.py",
      "agentic_core/api/people.py",
+     "agentic_core/auth/entity_service.py",
      "agentic_core/config.py",
      "agentic_core/notifications.py",
      "agentic_core/org/comms.py",
+     "agentic_core/org/design.py",
      "agentic_core/org/envelope.py",
-     "agentic_core/org/meetings.py"
+     "agentic_core/org/learning.py",
+     "agentic_core/org/meetings.py",
+     "agentic_core/org/role_duties.py",
+     "agentic_core/org/role_run.py"
     ],
     "stores": [
      "store:computed:agentic_core/org/assignments.py:_path"
     ]
+   },
+   {
+    "file": "agentic_core/org/bd.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/commissions.py",
+     "agentic_core/api/intelligence.py",
+     "agentic_core/api/people.py",
+     "agentic_core/api/swarm.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/config.py",
+     "agentic_core/customers/records.py",
+     "agentic_core/economy/price_catalogue.py",
+     "agentic_core/org/bd_measures.py",
+     "agentic_core/org/design.py",
+     "agentic_core/org/role_run.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/org/bd_measures.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/commissions.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/config.py",
+     "agentic_core/org/bd.py"
+    ],
+    "stores": []
    },
    {
     "file": "agentic_core/org/challenges.py",
@@ -84804,6 +87745,26 @@
     ]
    },
    {
+    "file": "agentic_core/org/design.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/change_control.py",
+     "agentic_core/api/people.py",
+     "agentic_core/api/swarm.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/config.py",
+     "agentic_core/org/learning.py",
+     "agentic_core/org/meetings.py",
+     "agentic_core/org/role_run.py",
+     "agentic_core/taxonomy.py",
+     "agentic_core/vbs/kits.py"
+    ],
+    "stores": [
+     "store:org/organisation_designs.json"
+    ]
+   },
+   {
     "file": "agentic_core/org/envelope.py",
     "is": null,
     "imports": [
@@ -84831,6 +87792,21 @@
     "stores": []
    },
    {
+    "file": "agentic_core/org/hierarchy.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/people.py",
+     "agentic_core/api/swarm.py",
+     "agentic_core/org/assignments.py",
+     "agentic_core/org/comms.py",
+     "agentic_core/org/design.py",
+     "agentic_core/org/knowledge.py",
+     "agentic_core/org/learning.py",
+     "agentic_core/org/role_duties.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/org/imported_people.py",
     "is": null,
     "imports": [
@@ -84854,6 +87830,17 @@
     "stores": [
      "store:computed:agentic_core/org/knowledge.py:_path"
     ]
+   },
+   {
+    "file": "agentic_core/org/learning.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/commissions.py",
+     "agentic_core/api/vsb.py",
+     "agentic_core/org/design.py",
+     "agentic_core/org/knowledge.py"
+    ],
+    "stores": []
    },
    {
     "file": "agentic_core/org/live_meetings.py",
@@ -84939,7 +87926,9 @@
      "agentic_core/ops/alerts.py",
      "agentic_core/org/assignments.py",
      "agentic_core/org/comms.py",
+     "agentic_core/org/design.py",
      "agentic_core/org/knowledge.py",
+     "agentic_core/org/learning.py",
      "agentic_core/org/meetings.py",
      "agentic_core/organism/jobs.py",
      "agentic_core/organism/loop_stop.py"
@@ -84961,12 +87950,55 @@
     ]
    },
    {
+    "file": "agentic_core/org/role_duties.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/swarm.py",
+     "agentic_core/api/vsb.py",
+     "agentic_core/auth/entity_service.py",
+     "agentic_core/org/assignments.py",
+     "agentic_core/org/comms.py",
+     "agentic_core/org/design.py",
+     "agentic_core/org/observations.py",
+     "agentic_core/org/role_run.py",
+     "agentic_core/organism/heartbeat.py",
+     "agentic_core/organism/jobs.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/org/role_run.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/commissions.py",
+     "agentic_core/api/instrument_cell.py",
+     "agentic_core/api/resource_fabric.py",
+     "agentic_core/api/swarm.py",
+     "agentic_core/api/vsb.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/entity_service.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/config.py",
+     "agentic_core/org/assignments.py",
+     "agentic_core/org/bd.py",
+     "agentic_core/org/comms.py",
+     "agentic_core/org/design.py",
+     "agentic_core/org/knowledge.py",
+     "agentic_core/org/learning.py",
+     "agentic_core/organism/jobs.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/org/view.py",
     "is": null,
     "imports": [
      "agentic_core/api/people.py",
      "agentic_core/api/resource_fabric.py",
      "agentic_core/api/swarm.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/entity_service.py",
+     "agentic_core/auth/loop_principals.py",
      "agentic_core/org/assignments.py"
     ],
     "stores": []
@@ -85076,11 +88108,13 @@
     "imports": [
      "agentic_core/ai/spend_ledger.py",
      "agentic_core/api/commissions.py",
+     "agentic_core/auth/entity_service.py",
      "agentic_core/config.py",
      "agentic_core/interop/a2a/tasks.py",
      "agentic_core/interop/acp_client/cascade.py",
      "agentic_core/interop/agui/remote.py",
      "agentic_core/interop/delegation.py",
+     "agentic_core/ivva/agency.py",
      "agentic_core/mcp/perimeter.py",
      "agentic_core/mcp/tasks.py",
      "agentic_core/migration/execute.py",
@@ -85092,6 +88126,8 @@
      "agentic_core/ops/run.py",
      "agentic_core/ops/snapshots.py",
      "agentic_core/org/observations.py",
+     "agentic_core/org/role_duties.py",
+     "agentic_core/org/role_run.py",
      "agentic_core/organism/heartbeat.py",
      "agentic_core/organism/loop_stop.py",
      "agentic_core/sandbox/replay.py",
@@ -85164,13 +88200,29 @@
     "stores": []
    },
    {
+    "file": "agentic_core/organism/vitals.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/commissions.py",
+     "agentic_core/config.py",
+     "agentic_core/org/assignments.py",
+     "agentic_core/org/design.py",
+     "agentic_core/organism/jobs.py"
+    ],
+    "stores": [
+     "store:computed:agentic_core/organism/vitals.py:_setpoints_path"
+    ]
+   },
+   {
     "file": "agentic_core/owner_records.py",
     "is": null,
     "imports": [
      "agentic_core/ai/transcript_client.py",
      "agentic_core/api/_review_calibration.py",
+     "agentic_core/auth/entity_service.py",
      "agentic_core/config.py",
      "agentic_core/holds.py",
+     "agentic_core/ivva/outside_review.py",
      "agentic_core/migration/mandate.py",
      "agentic_core/owner_signing.py",
      "agentic_core/owners_terminal.py",
@@ -87636,9 +90688,31 @@
     "stores": []
    },
    {
+    "file": "agentic_core/vbs/entity_repo.py",
+    "is": null,
+    "imports": [
+     "agentic_core/sandbox/contain.py",
+     "agentic_core/sandbox/namespace.py",
+     "agentic_core/store_paths.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/vbs/kits.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/data_class.py",
+     "agentic_core/api/vsb.py",
+     "agentic_core/economy/not_for_sale.py",
+     "agentic_core/org/design.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/vbs/qms.py",
     "is": null,
     "imports": [
+     "agentic_core/auth/entity_service.py",
      "agentic_core/config.py",
      "agentic_core/vbs/dcms.py"
     ],
@@ -87755,7 +90829,7 @@
    "format": "CycloneDX 1.5, exported from these rows by --sbom (an export, not tracked)",
    "components": 592,
    "locks": {
-    "poetry.lock": "84ad2ab41c614c0e7720fa2758602fe92776987f64f5b9ddc79e12318f593f44",
+    "poetry.lock": "50a841a130e75c117956de2a021c3430c61b2dac8c174089df64f7e25d89c19e",
     "package-lock.json": "87c5db50e0fa051d7745aee9e45d3105b3808fc56bf7fc2962119c11450e50e4"
    },
    "basis": "generated from the two lock files in-house: nothing is fetched and no scanner is added (the Owner's decision OD-V6: none added)"

@@ -193,7 +193,7 @@ proxy sends /api to :8000), and `npm run build` produces the static `dist/`.
 
 ```
 agentic_core/          — FastAPI backend (the real code)
-  app_mvp.py           — entrypoint; 1300 API operations (method+path; 1191 distinct paths, /api/ only — the SPA catch-all mounts only when the frontend is built), boots clean
+  app_mvp.py           — entrypoint; 1335 API operations (method+path; 1224 distinct paths, /api/ only — the SPA catch-all mounts only when the frontend is built), boots clean
   ai/                  — the NATIVE fabric: owned models, orchestration, swarm, memory, homeostasis
   ai/gateway.py        — in-house-first routing (native fabric → optional external providers)
   gaas/v5/             — constitutional interceptor engine + hash-chained UEG audit log
@@ -220,7 +220,7 @@ apps/workstation-superapp/  — Vite + React 18 + TypeScript frontend
                          + domain hubs + all product pages
 ```
 
-> Verified in CI on every push: backend boots clean; **1,330 integration tests passing / 16 skipped** (the full suite run before W1192's commit, 2026-11-22; the whole suite runs on the build server on Linux on every push and pull request to main, and on Windows in a run a session starts before each merge, by the Owner's decision of 2026-11-28 (W1678; the steps are in `docs/DEPLOYMENT.md`, "Windows before each merge"); both are required for a merge, and the local full run is retired by the Owner's ruling of 2026-10-13; the figures above it are recomputed by `scripts/readme_figures.py` and asserted by the suite, so they cannot drift again — this one is dated because a test count is only true of a tree); production
+> Verified in CI on every push: backend boots clean; **3,008 integration tests collected** (counted by `pytest --collect-only` on 2026-12-24; collected, not passed: this count was not run here, and the last full run counted in this file passed 1,330 with 16 skipped, before W1192's commit on 2026-11-22; the whole suite runs on the build server on Linux on every push and pull request to main, and on Windows in a run a session starts before each merge, by the Owner's decision of 2026-11-28 (W1678; the steps are in `docs/DEPLOYMENT.md`, "Windows before each merge"); both are required for a merge, and the local full run is retired by the Owner's ruling of 2026-10-13; the figures above it are recomputed by `scripts/readme_figures.py` and asserted by the suite, so they cannot drift again — this one is dated because a test count is only true of a tree); production
 > build (`tsc && vite build`) succeeds.
 
 Data persists under `data/` as atomically-written JSON files. Each write holds an operating-system file lock

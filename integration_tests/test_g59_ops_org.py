@@ -581,9 +581,16 @@ def test_fu2717_fu2623_fu2277_fu2276_fu2279_the_organisations_jobs_notices_minut
                              json={"what": "a made-up summary of our own seats", "where": "plan"}))["commission"]
         _got(client.post(f"/api/v1/organism/commissions/{c['id']}/transition", headers=H["ann"], json={
             "from_state": "proposed", "to": "authorised", "evidence": {"board_ratified": True}}))
-        job = jobs.enqueue(cm.ENTITY_JOB_KIND, commission_id=c["id"])
+        #  CHANGED ON PURPOSE (round G111, P18.5, 2026-12-25): an entity's job carries its service identity and runs
+        #  as it (agentic_core/auth/entity_service.py); the job is enqueued with it and run_entity_job is driven as it
+        from agentic_core.auth import entity_service as _es111
+        sid, _why111 = _es111.make(ea)
+        assert sid, _why111
+        job = jobs.enqueue(cm.ENTITY_JOB_KIND, commission_id=c["id"], payload=_es111.job_payload(ea))
         _got(client.post(f"/api/v1/organism/commissions/{c['id']}/transition", headers=H["ann"], json={
             "from_state": "authorised", "to": "in_progress", "evidence": {"job_id": job["id"]}}))
+        _as111 = _es111.running_as(sid)
+        _as111.__enter__()
         from agentic_core.ai.native import native_engine
         seen = {}
         real_gen = native_engine.generate
@@ -602,6 +609,7 @@ def test_fu2717_fu2623_fu2277_fu2276_fu2279_the_organisations_jobs_notices_minut
         assert "a made-up summary of our own seats" in seen["text"] and N["bo"] not in seen["text"]
         with pytest.raises(ValueError):
             cm.run_entity_job(job)                                     # delivered already: nothing composed twice
+        _as111.__exit__(None, None, None)
         #  FU-2277 - seat_state_changed
         for who in ("bo", "q"):
             nt.set_preferences(N[who + "_id"], {"kinds": {"seat_state_changed": True, "mention": True}})
@@ -674,6 +682,12 @@ def test_fu2205_the_self_report_route_tells_an_account_its_own_sockets_only(clie
     P, H = _people(client, monkeypatch, tmp_path, owners=("a", "b"), admins=("adm1",), plain=())
     full = {k: v["username"] for k, v in P.items()}
     socks = [object(), object(), object()]
+    #  the app's vitals loop broadcasts every 5 s on the client's loop; a stand-in cannot be sent to, so a tick that
+    #  fell inside this test dropped all three as dead and the counts read 0 on some runs. The stand-ins are only
+    #  counted here, so the broadcast is held off them for the test (the count is what is checked, not the stream).
+    async def _no_broadcast(payload, for_listener=None):
+        return None
+    monkeypatch.setattr(A._ws, "broadcast", _no_broadcast)
     monkeypatch.setattr(A._ws, "connections", list(socks))
     monkeypatch.setattr(A._ws, "_held", {id(socks[0]): {"sub": full["a"]}, id(socks[1]): {"sub": full["a"]},
                                          id(socks[2]): {"sub": "someone-else"}})

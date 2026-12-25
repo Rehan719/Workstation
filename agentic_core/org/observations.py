@@ -19,7 +19,8 @@ scope) for a person to decide. Nothing else changes.
 IT NEVER ACTS ON A PERSON (clause 3): it never hires, dismisses, disciplines, suspends, ends a seat, fills a seat with a
 person, changes pay, or makes an AI seat for itself; each is refused (FORBIDDEN). Filling a seat with a platform
 resource is a Change Control change a person decides (RESOURCE_SEAT). It holds no writer of seats, pay or
-membership: its only write is the commission's proposal.
+membership: its only write is the commission's proposal (and, G112, its scheduled run's growth re-read files the
+designer's proposals - agentic_core/org/learning.py growth - which apply nothing).
 IT STOPS WITH THE LOOP (clause 5): while the one suspension record's "loop" scope is stopped
 (agentic_core/organism/loop_stop.py), it observes and proposes nothing (STOPPED).
 """
@@ -32,7 +33,11 @@ KINDS = ("vacant_seats", "seats_ending_soon", "assignments_blocked", "assignment
          "announcements_unacknowledged", "meetings_without_minutes", "knowledge_past_review")
 INPUTS = {
     "agentic_core/api/people.py seats_now": ("seat_id", "fill.kind"),
-    "agentic_core/org/assignments.py read_all": ("assignment_id", "state", "due", "dependencies"),
+    "agentic_core/org/assignments.py read_all": ("assignment_id", "state", "due", "dependencies", "responsible_seat",
+                                                 "holder"),
+    #  G112 (FU-3171) - the seats' run outcomes kept on the entity's commissions (agentic_core/org/learning.py)
+    "agentic_core/org/learning.py by_seat": ("run_outcomes: kind, seat_id, at", "independent (verified or not)"),
+    "agentic_core/org/design.py pending": ("the latent roles a re-read would propose (seat ids)",),
     "agentic_core/org/comms.py read_channels": ("channel_id", "kind"),
     "agentic_core/org/comms.py read_messages": ("needs_ack", "acks (counted)", "tombstone"),
     "agentic_core/org/meetings.py _read": ("state", "minutes (present or not)"),
@@ -102,7 +107,8 @@ def observe(vsb_id: str, here, today: str = "") -> Dict[str, Any]:
     seats = people.seats_now(vsb_id, here.vsb or {}, {"owner": False, "account_id": None})
     counts["vacant_seats"] = sum(1 for s in seats if _only(_only(s, ("fill",))["fill"], ("kind",))["kind"] == "none")
     counts["seats_ending_soon"] = NOT_MEASURED
-    rows = [_only(a, ("assignment_id", "state", "due", "dependencies")) for a in assignments.read_all(vsb_id)]
+    rows = [_only(a, ("assignment_id", "state", "due", "dependencies", "responsible_seat", "holder"))
+            for a in assignments.read_all(vsb_id)]
     state = {a["assignment_id"]: a["state"] for a in rows}
     live = [a for a in rows if a["state"] in ("open", "delivered")]
     counts["assignments_blocked"] = sum(1 for a in live if any(state.get(d) != "accepted"
@@ -131,8 +137,48 @@ def observe(vsb_id: str, here, today: str = "") -> Dict[str, Any]:
                               "may_propose": isinstance(counts[k], int) and counts[k] > 0 and k in PROPOSALS}
                              for k in KINDS],
             "inputs": {k: list(v) for k, v in INPUTS.items()},
+            "roles": roles(vsb_id, here, rows, day),
             "scheduled": latest_scheduled(vsb_id),
             "never": sorted(FORBIDDEN.values())}
+
+
+#  G112 (P18.6; FU-3171, placeholder) - THE AI CEO'S ROLE OBSERVATIONS: counts by SEAT, never by person - each AI
+#  seat's duties overdue, and over the window its work sent back, failed, accepted and not independently verified
+#  (agentic_core/org/learning.py by_seat: the outcomes kept on the entity's commissions), and the latent roles whose
+#  condition a re-read finds met (agentic_core/org/design.py pending). It proposes a role change only through G109's
+#  re-read (learning.role_findings), and applies none: the owner applies a proposal with a person's Change Control
+#  decision (design.act). FORBIDDEN above stands: no seat is ended, filled or changed here.
+ROLE_SAID = ("seat {seat}: {overdue} overdue; over the last {days} days {returned} sent back, {failed} failed, "
+             "{accepted} accepted ({unverified} of them not independently verified)")
+ROLES_UNREAD = "not read: the seats' outcomes could not be read ({why}); nothing was written"
+
+
+def roles(vsb_id: str, here, rows: List[Dict[str, Any]], day: str) -> Dict[str, Any]:
+    from agentic_core.org import design, learning
+    seats: Dict[str, Dict[str, int]] = {}
+    for a in rows:
+        if a["holder"] != "ai":
+            continue
+        r = seats.setdefault(str(a["responsible_seat"]), {"overdue": 0})
+        if a["state"] in ("open", "delivered") and a["due"] and str(a["due"]) < day:
+            r["overdue"] += 1
+    try:
+        out = learning.by_seat(vsb_id, learning.WINDOW_DAYS, day)
+        latent = design.pending(here.vsb or {}) if design.designed(here.vsb) else []
+    except Exception as e:                              # noqa: BLE001 - said, never guessed
+        return {"by_seat": [], "said": ROLES_UNREAD.format(why=type(e).__name__), "by": AI_CEO}
+    for seat, n in out.items():
+        seats.setdefault(seat, {"overdue": 0}).update(n)
+    by = []
+    for seat in sorted(seats):
+        n = {"overdue": 0, "delivered": 0, "accepted": 0, "returned": 0, "failed": 0,
+             "not_independently_verified": 0, **seats[seat]}
+        by.append({"seat_id": seat, **n, "said": ROLE_SAID.format(
+            seat=seat, overdue=n["overdue"], days=learning.WINDOW_DAYS, returned=n["returned"], failed=n["failed"],
+            accepted=n["accepted"], unverified=n["not_independently_verified"])})
+    return {"by_seat": by, "window_days": learning.WINDOW_DAYS, "latent_condition_met": len(latent),
+            "latent_condition_met_seats": latent, "by": AI_CEO,
+            "proposes": "a role change only through the designer's re-read; a person decides and the owner applies it"}
 
 
 #  FU-2717 (merged round G59; P9.13, consolidated 4 Dec: the AI CEO's observations are scheduled through the one job
@@ -153,6 +199,7 @@ def scheduled(check: Any = None) -> str:
     import json as _json
     from agentic_core.org import comms
     out: Dict[str, Dict[str, Any]] = {}
+    proposed: Dict[str, Any] = {"filed": 0, "where": "the design store's proposals; nothing applied"}
     for vid in _entities():
         if _stopped():
             from agentic_core.organism import jobs
@@ -165,11 +212,18 @@ def scheduled(check: Any = None) -> str:
             out[vid] = {"unread": type(e).__name__}
             continue
         out[vid] = {o["kind"]: o["count"] for o in got["observations"] if isinstance(o["count"], int)}
+        #  G112 (FU-3172) - the growth re-read on this run: G109's re-read with the role findings, proposals only
+        #  (the design store's; no commission is filed and nothing is applied)
+        try:
+            from agentic_core.org import learning as _l112
+            proposed["filed"] += _l112.growth(vid)
+        except Exception as e:                          # noqa: BLE001 - said in the result, never skipped silently
+            out[vid]["re_read"] = f"not re-read ({type(e).__name__})"
         try:
             keep_scheduled(vid, out[vid])               # FU-2945 (G71): kept in the entity's own store, counts only
         except Exception as e:                          # noqa: BLE001 - a reading not kept is said in the result
             out[vid]["kept"] = f"not kept ({type(e).__name__})"
-    return _json.dumps({"observed": out, "filed": 0}, sort_keys=True)[:2000]
+    return _json.dumps({"observed": out, "filed": 0, "proposed": proposed}, sort_keys=True)[:2000]
 
 
 #  FU-2945 (merged round G71; P9.13) - THE LATEST SCHEDULED READING IS KEPT PER ENTITY, in the entity's own

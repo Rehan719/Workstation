@@ -340,6 +340,9 @@ def decide(content_key: str, reviewer_id: str, approve: bool, note: str = "",
     facts, and telling a caller "your id is wrong" when in truth NO scholar has ever been engaged would
     send them hunting for a typo.
     """
+    from agentic_core.auth import entity_service as _es111
+    if _es111.acting() is not None:                     # G111 - a service identity never decides for a scholar
+        return {"ok": False, "record": None, "reason": "service_identity", "detail": _es111.DECIDE_REFUSAL}
     r = roster()
     if not r:
         return {"ok": False, "record": None, "reason": "no_scholar_engaged",

@@ -55,6 +55,8 @@ It removes the account only: their records in the platform's other stores stay, 
 
 ## What stays as it is
 
-Self-serve sign-up stays off. The reviewer reaches no administrator page, no other person's records, no Owner
+Self-serve sign-up stays off. Even switched on, it is refused while the release gate refuses the core (G123), as is
+an account you make or invite for anyone but you that is not a reviewer's; the reviewer's is a review account, which
+that gate does not ask. The reviewer reaches no administrator page, no other person's records, no Owner
 record, no entity deletion, no real money or payment, no switch and no outside key. Nothing in this checklist turns
 a switch on.

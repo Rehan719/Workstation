@@ -68,7 +68,10 @@ KINDS = ("route", "resource", "engine", "layer", "page", "hold", "realm", "domai
          "outside_service",
          #  merged round G27 (OS-03b W3010, OS-03c W3011, AP-23 W3322; P15.14; I3): each coding-agent adapter of the kit,
          #  read from agentic_core/adapters/agents/kit.py AGENTS: a lead, not promoted, its switch off
-         "agent_adapter")
+         "agent_adapter",
+         #  G107 (P18.1; FU-3121): each seat of the one catalogue (agentic_core/api/swarm.py catalogue): its tier, its
+         #  reporting line and what runs for it, measured by the catalogue (executes_now), never a claim of its own
+         "role")
 #  W2102 (P8.3; merged round A02) - the services ATS watches are rows of this census too, each with an operations block
 SERVICE_KINDS = ("volume", "store", "route_group", "check", "heartbeat", "step", "gateway", "provider")
 NOT_REACHED = "not reached"
@@ -119,6 +122,9 @@ COLUMNS = {
                    "providers the gateway's circuits name, the API paths a page's own file names); guards (the "
                    "census's guard column for its routes or page, else \"none\"); a store says whether the retention "
                    "register holds it. Its blast radius is computed on read (GET /api/v1/ops/services)"),
+    "role": ("G107 (P18.1), on each role row (a seat of agentic_core/api/swarm.py's one catalogue): its tier, its "
+             "reporting_line, its default_state and role_executes, what runs for it as the catalogue measures it from "
+             "the code that engages it by its key: runs, runs as the Board body, advises on request, or charter only"),
     "lab": ("W2500 (P12.1), on each resource row: the registry's own five fields, copied - hardware {cpu, gpu: none | "
             "optional | required, memory_floor_mb with its basis}, determinism (deterministic | seeded | "
             "nondeterministic), licence_ref (a PERMITTED_USE row id or \"not checked\"), data_class and verification "
@@ -718,6 +724,22 @@ def _build() -> Dict[str, Any]:
         e.update({"transport": ag.transport, "hosted": ag.hosted, "licence_declared": ag.licence,
                   "licence_class": lic["class"], "switch": ag.switch, "switch_default": "off",
                   "use_row": ag.use_row, "state": "lead: not promoted"})
+        caps.append(e)
+
+    #  G107 (P18.1; FU-3121) - EVERY SEAT OF THE ONE CATALOGUE IS A ROW, kind role: the registry that holds it, its
+    #  tier and reporting line, and what runs for it as the catalogue measures it (a seat nothing engages reads
+    #  "charter only"); the census records no run of its own, so executes stays "not run here"
+    from agentic_core.api import swarm as _swarm107
+    _src107 = {"board": "agentic_core/api/board.py#_BOARD ", "bto": "agentic_core/catalog/bto.py#BTO_UNITS ",
+               "bto_unit": "agentic_core/catalog/bto.py#BTO_UNITS "}
+    for st in _swarm107.catalogue():
+        ex = st["executes"]
+        e = _entry(f"role:{st['seat_id']}", "role", "agentic_core.api.swarm",
+                   ["agentic_core/api/swarm.py#catalogue " + st["seat_id"]]
+                   + ([_src107[st["tier"]] + st["seat_id"]] if st["tier"] in _src107 else []),
+                   what=st["title"], reached=(ex["path"].split(":", 1)[1] if ex.get("path") else NOT_REACHED))
+        e.update({"tier": st["tier"], "reporting_line": st["reporting_line"], "role_executes": ex["how"],
+                  "default_state": st["default_state"]})
         caps.append(e)
 
     services = _services(caps, route_rows, unread)

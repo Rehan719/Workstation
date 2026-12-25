@@ -3269,7 +3269,11 @@ def test_vsb_webapp_generation(client):
     m = client.post(f"/api/v1/vsb/{vid}/webapp").json()
     assert m["kind"] == "client_web_app" and m["interactive"] is True
     paths = {f["path"] for f in m["files"]}
-    assert {"webapp/index.html", "webapp/app.js", "webapp/data.json", "webapp/styles.css"} <= paths
+    #  G115a (FU-3155): a care entity's archetype is appointments, so its web app is that kit (kit.js, data inline);
+    #  the template's app.js is what an entity of an archetype with no kit built gets
+    _js_name = "kit.js" if m["kit"] else "app.js"
+    assert m["kit"] == "appointments" and m["archetype"] == "appointments", (m.get("kit"), m.get("archetype"))
+    assert {"webapp/index.html", f"webapp/{_js_name}", "webapp/data.json", "webapp/styles.css"} <= paths
     q = m["quality_assurance"]["quality"]
     # W475 (ledger v4 R2.1) — this entity was established with no concept / design / commercialisation, so the document
     # is the generator's scaffold: the gate records 'not assessable' (it used to pass the generator's own headings)
@@ -3277,10 +3281,10 @@ def test_vsb_webapp_generation(client):
     assert q["compliance"]["overall"] in ("pass", "review", "fail")
     # served as real, runnable client-side files; data-driven; known files only (no traversal)
     idx = client.get(f"/api/v1/vsb/{vid}/webapp/page/index")
-    assert idx.status_code == 200 and 'src="app.js"' in idx.text
-    js = client.get(f"/api/v1/vsb/{vid}/webapp/page/app.js")
+    assert idx.status_code == 200 and f'src="{_js_name}"' in idx.text and 'id="appdata"' in idx.text
+    js = client.get(f"/api/v1/vsb/{vid}/webapp/page/{_js_name}")
     assert js.status_code == 200 and js.headers["content-type"].startswith("text/javascript")
-    assert "function render" in js.text and "data.json" in js.text
+    assert "function render" in js.text and "appdata" in js.text
     dj = client.get(f"/api/v1/vsb/{vid}/webapp/page/data.json").json()
     assert dj["name"] and "business_plan" in dj and isinstance(dj["resources"], list)
     assert client.get(f"/api/v1/vsb/{vid}/webapp/page/evil").status_code == 404
@@ -3299,7 +3303,8 @@ def test_vsb_mobile_pwa_generation(client):
     m = client.post(f"/api/v1/vsb/{vid}/mobile").json()
     assert m["kind"] == "installable_pwa" and m["installable"] is True and m["offline_capable"] is True
     paths = {f["path"] for f in m["files"]}
-    assert {"mobile/index.html", "mobile/app.js", "mobile/manifest.webmanifest", "mobile/sw.js",
+    assert m["kit"] == "appointments"          # G115a (FU-3155): the care entity's kit replaces the template's app.js
+    assert {"mobile/index.html", "mobile/kit.js", "mobile/manifest.webmanifest", "mobile/sw.js",
             "mobile/icon.svg", "mobile/styles.css", "mobile/data.json"} <= paths
     q = m["quality_assurance"]["quality"]
     # W475 (ledger v4 R2.1) — this entity was established with no concept / design / commercialisation, so the document
@@ -7361,6 +7366,11 @@ from agentic_core.app_mvp import app
 #  turns it off for the older guards in the test process and retention_drive.py in its own
 from agentic_core.auth import second_factor as _sf1900
 _sf1900.REQUIRED_ENFORCED = False
+#  G123 (P18.14 clause 4): the admin's register of alice and bob reads the un-held core's gate, refused while its rows
+#  are open; this child is one of the older guards, so the gate is off here as the conftest fixture turns it off for
+#  them (the child is its own process, so it does not inherit that fixture)
+from agentic_core import holds as _h123
+_h123.CORE_GATE_ENFORCED = False
 c = TestClient(app)
 out = {}
 
@@ -47565,7 +47575,10 @@ def test_w617_p223_a_partial_surface_says_what_it_does_not_do(client):
 
     # ── FU-498: a fixed template is reported as one ──────────────────────────────────────────────────
     _vs = _string_constants((_root / "agentic_core/api/vsb.py").read_text(encoding="utf-8"))
+    #  CHANGED ON PURPOSE (round G109, P18.3, 2026-12-25): the spawn door's organisation is designed for the entity
+    #  (agentic_core/org/design.py), and the fixed template is said as one only where the designer could not run
     assert "Agent hierarchy set for " not in _vs and "Swarm Configured (fixed template)" in _vs
+    assert "Organisation Designed (for this entity)" in _vs
 
 
 def test_w618_p223_the_floor_reads_what_the_tool_was_given(client):
@@ -48229,7 +48242,11 @@ def test_w627_p225_material_chief_gates_overclaims_and_surfaces(client, monkeypa
     assert "fixed template every VSB" in _note627 and "not synthesised or optimised" in _note627, (
         "the cockpit's swarm line does not say it starts from the fixed template")
     from agentic_core.api.genesis import _attach_delivery_swarm
-    assert (_attach_delivery_swarm.__doc__ or "").lstrip().startswith("Give the VSB its own COPY of the platform's fixed")
+    #  CHANGED ON PURPOSE (round G109, P18.3, 2026-12-25): the delivery swarm is composed for the entity from its own
+    #  record by the organisation designer; the fixed four are the fallback only, and the docstring says both
+    _doc109 = " ".join((_attach_delivery_swarm.__doc__ or "").split())
+    assert _doc109.startswith("Give the VSB its own delivery swarm, COMPOSED FOR IT from its own record")
+    assert "platform's fixed four stages" in _doc109
 
     # ── FU-536: floor output in every domain says what was NOT done ───────────────────────────────────
     _law = client.post("/api/v1/law/research", json={"question": "Can my landlord keep my deposit?",
@@ -51580,7 +51597,11 @@ def test_w655_eight_sentences_that_said_more_than_happened_now_say_what_did(clie
         _g = client.post(f"/api/v1/vsb/{_v}/{_route}")
         assert _g.status_code == 200, (_route, _g.status_code, _g.text[:200])
         _note = str(_g.json().get("note") or "")
-        assert "STANDARD TEMPLATE" in _note and "Bespoke" not in _note, (_route, _note[:200])
+        #  CHANGED ON PURPOSE (25 Dec 2026, G115a W3460): an entity whose archetype has a kit (this bakery: catalogue and
+        #  orders) now gets the kit's modules filled from its own record; the note must say exactly that and its limits
+        #  (client-side, installable, not a store app, not deployed), never "Bespoke"; without a kit it stays the template
+        _kit = "kit's modules, filled from its own record" in _note and "not a store app" in _note and "not deployed" in _note
+        assert ("STANDARD TEMPLATE" in _note or _kit) and "Bespoke" not in _note, (_route, _note[:200])
     _cc = _code_only((_src / "pages/enterprise/ChangeControlAgency.tsx").read_text(encoding="utf-8"))
     assert "every organism change is tier-gated" not in _cc and "autonomy levers are NOT governed here" in _cc, (
         "the Change Control header still claims every organism change is governed")
@@ -54047,7 +54068,10 @@ def test_w670_an_established_entity_says_what_it_is_and_what_its_hold_refuses(cl
     assert _ceo1["data"]["composed"] is True and _ceo1["label"] == "CEO Strategy Complete", _ceo1
     _gn = _ev(_floor_events, "genome_complete")
     assert _gn["data"]["encoded"] is ("encoded in epigenetic registry" in _gn["content"]), _gn
-    assert _ev(_floor_events, "swarm_complete")["data"]["swarm_is_template"] is True
+    #  CHANGED ON PURPOSE (round G109, P18.3, 2026-12-25): the spawn door designs this entity's organisation from
+    #  its own record (agentic_core/org/design.py), so its event no longer reads as the fixed template
+    _sw109 = _ev(_floor_events, "swarm_complete")
+    assert _sw109["data"]["swarm_is_template"] is False and _sw109["data"]["design_digest"], _sw109
     _strip = lambda s: re.sub(r"(?m)^\s*//[^\n]*", "", _slash_star_restored(re.sub(r"\{/\*.*?\*/\}", "", _slash_star_masked(s), flags=re.S)))
     _ss = _strip((_SRC / "pages" / "enterprise" / "VSBSpawnStudio.tsx").read_text(encoding="utf-8"))
     _ck = _strip((_SRC / "pages" / "enterprise" / "VSBCockpit.tsx").read_text(encoding="utf-8"))
@@ -54075,10 +54099,13 @@ def test_w670_an_established_entity_says_what_it_is_and_what_its_hold_refuses(cl
         assert len(_rows) == 1, ("the probe entity does not have exactly its one delivery cascade", len(_rows))
         return _rows[0]
     _row = _listed()
-    assert [(s["role"], s["instruction"]) for s in _row["stages"]] == _std_stages, "Genesis attaches something else"
-    assert _row["template"] == "platform-default" and "same for every enterprise" in _row["template_basis"], _row
+    #  CHANGED ON PURPOSE (round G109, P18.3, 2026-12-25): Genesis attaches the stages the organisation designer
+    #  composed for this entity (agentic_core/org/design.py), so the listing reads them as set, not the platform's
+    #  four; putting the four back still lists the default (below)
+    assert [(s["role"], s["instruction"]) for s in _row["stages"]] != _std_stages, "Genesis attached the fixed four"
+    assert _row["template"] is None and "differ" in _row["template_basis"], _row
     _sid = _row["id"]
-    assert client.get(f"/api/v1/resources/swarm/{_sid}").json()["template"] == "platform-default"
+    assert client.get(f"/api/v1/resources/swarm/{_sid}").json()["template"] is None
     _own = [{"role": "ai-ceo", "instruction": "Frame the objective for an adult study circle."}] + [
         dict(s) for s in _rf.PLATFORM_DELIVERY_STAGES[1:]]
     assert client.put(f"/api/v1/resources/swarm/{_sid}", json={"stages": _own}).status_code == 200
@@ -66383,8 +66410,11 @@ def test_w707_the_journey_the_stream_and_the_change_record_say_what_their_siblin
         events = [json.loads(line[6:]) for line in r.iter_lines() if line.startswith("data: ") and line[6:].strip().startswith("{")]
     swarm = [e for e in events if e.get("stage") == "swarm"]
     assert len(swarm) == 1, [e.get("stage") for e in events]
-    assert swarm[0]["data"]["swarm_is_template"] is True and swarm[0]["data"]["cascade_id"], swarm[0]
-    assert "the same for every entity" in swarm[0]["content"] and "nothing was designed for this entity" in swarm[0]["content"]
+    #  CHANGED ON PURPOSE (round G109, P18.3, 2026-12-25): the stream's swarm is composed for the entity now, and its
+    #  event says so; the fixed-stages sentence stays for a birth the designer could not read (test_g109_fu3145_)
+    assert swarm[0]["data"]["swarm_is_template"] is False and swarm[0]["data"]["cascade_id"], swarm[0]
+    assert "composed for this entity from its own record" in swarm[0]["content"], swarm[0]["content"]
+    assert swarm[0]["data"]["design_digest"]
 
     #  3. WHY A CHANGE CARRIES NO PRE-VALIDATION VERDICT, on the record that shows one when there is one
     low, high, done = f"cca-w707low{tag}", f"cca-w707high{tag}", f"cca-w707done{tag}"
@@ -71033,6 +71063,18 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     #  the Owner briefing refuse a register with no row, and the staleness map a call naming no file
                     #  ("examined nothing", exit 2)
                     "scripts/regulatory_register.py", "scripts/assurance_stale.py", "scripts/owner_briefing.py",
+                    #  CHANGED ON PURPOSE (round G128, P18.16): the IP and licence-history inventory refuses a history, a
+                    #  census or a register it cannot read whole ("examined nothing", exit 2, nothing written)
+                    "scripts/ip_licence_pack.py",
+                    #  CHANGED ON PURPOSE (G121, P18.14 clauses 1-2): the touch census refuses a holds register or a
+                    #  regulatory register with no row ("examined nothing", exit 2)
+                    "scripts/touch_census.py",
+                    #  CHANGED ON PURPOSE (G122, P18.15): IVVA's hold-release preparation refuses a holds register or a
+                    #  list before public release it cannot read whole, or that holds no row ("examined nothing", exit 2)
+                    "scripts/hold_readiness.py",
+                    #  CHANGED ON PURPOSE (G124, P18.16 and P13.18): the dossier generator refuses a register or a
+                    #  render it cannot read whole, or that holds no row ("examined nothing", exit 2)
+                    "scripts/dossier.py",
                     #  CHANGED ON PURPOSE (2026-12-18, merged round G35, W3325): the reviewer's money census refuses a
                     #  walk that found no commerce or AP2 route ("examined nothing", exit 2)
                     "scripts/reviewer_money_census.py",
@@ -71041,7 +71083,20 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     "scripts/agui_census.py",
                     #  CHANGED ON PURPOSE (merged round G79, FU-3032): the Arabic line-height check refuses a tree with
                     #  no built SPA, and a run with fewer than five translated strings ("examined nothing", exit 1)
-                    "scripts/arabic_line_height_check.mjs"]
+                    "scripts/arabic_line_height_check.mjs",
+                    #  CHANGED ON PURPOSE (merged round G126, P18.17, FU-3098): the supply-chain checks refuse an image,
+                    #  an SBOM or a release list they cannot read, or that holds no package, file or row ("examined
+                    #  nothing", exit 2)
+                    "scripts/supply_chain_checks.py",
+                    #  CHANGED ON PURPOSE (merged round G133, P18.21): the archive's classification refuses an index with no
+                    #  archived or no live file ("examined nothing", exit 2, nothing written)
+                    "scripts/archive_classify.py",
+                    #  CHANGED ON PURPOSE (round G107, P18.1, 2026-12-24): the coverage matrix refuses a reading with no
+                    #  function row or no seat ("examined nothing", exit 2, nothing written)
+                    "scripts/organisation_coverage.py",
+                    #  CHANGED ON PURPOSE (round G117, P18.11, 2026-12-25): the unused regulators' archive refuses a walk
+                    #  that reached nothing past its roots ("examined nothing", exit 2, nothing written)
+                    "scripts/unused_regulators_archive.py"]
 
     def _emitted(src):
         """The strings a module can print or return - its docstrings left out, since a docstring saying the tool
@@ -81140,7 +81195,9 @@ def test_w936_p54_the_entity_repository_carries_a_version_a_changelog_and_the_ma
         "concept": "c", "design": "d", "commercialisation": "m", "ship_output": False})
     assert est.status_code == 200, est.text[:300]
     vid = est.json()["vsb_id"]
-    m1 = client.post(f"/api/v1/vsb/{vid}/repo").json()
+    _r = client.post(f"/api/v1/vsb/{vid}/repo")  # PR 500: say what the route answered, on any OS
+    assert _r.status_code == 200, (_r.status_code, _r.text[:1500])
+    m1 = _r.json()
     root = pathlib.Path(m1["repo_root"])
     records = {"manifest.json", "VERSION", "CHANGELOG.md", "compliance/QUALITY.md"}
     assert (m1["version"], m1["version_moved"]) == (1, True), (m1.get("version"), m1.get("version_moved"))
@@ -81176,10 +81233,11 @@ def test_w936_p54_the_entity_repository_carries_a_version_a_changelog_and_the_ma
         r = subprocess.run(["git", "clone", "-q", str(root), str(clone)], capture_output=True, text=True, timeout=120)
         assert r.returncode == 0, r.stderr[:300]
         carried = json.loads((clone / "manifest.json").read_text(encoding="utf-8"))
-        assert carried == {k: v for k, v in m3.items() if k != "version_control"}, (
+        #  G116 (FU-3198): the repository's copy names no folder of the platform's own, so repo_root is the platform's only
+        assert carried == {k: v for k, v in m3.items() if k not in ("version_control", "repo_root")}, (
             "the clone's manifest is not the one the platform holds for this generation",
             sorted(k for k in set(carried) | set(m3) if carried.get(k) != m3.get(k)))
-        assert "version_control" not in carried and "cannot be written inside that commit" in carried["version_control_basis"]
+        assert "repo_root" not in carried and "version_control" not in carried and "cannot be written inside that commit" in carried["version_control_basis"]
         assert (clone / "VERSION").read_text(encoding="utf-8") == "2\n"
         assert (clone / "CHANGELOG.md").read_text(encoding="utf-8") == cl3
 
@@ -81206,7 +81264,9 @@ def test_w937_p54_the_board_pack_is_in_the_repository_and_the_manifest_says_whic
         return r.json()["vsb_id"]
 
     vid = entity("W937 Pack", concept="a tool library that lends to one street", design="d", commercialisation="m")
-    m0 = client.post(f"/api/v1/vsb/{vid}/repo").json()
+    _r = client.post(f"/api/v1/vsb/{vid}/repo")  # PR 500: say what the route answered, on any OS
+    assert _r.status_code == 200, (_r.status_code, _r.text[:1500])
+    m0 = _r.json()
     assert m0["board_pack"]["in_repository"] is False and "no board pack has been assembled" in m0["board_pack"]["says"]
     assert not any(p["path"].startswith("board/") for p in m0["parts"])
     pack = client.post(f"/api/v1/vsb/{vid}/board-pack").json()
@@ -90797,8 +90857,14 @@ def test_w1082_p519_an_asset_is_a_record_held_under_an_agreement_and_its_six_fac
             mods.add(node.module or "")
     #  W1084 - json and pathlib read the register of sources (docs/SOURCES.json) from this tree; nothing opens a
     #  connection
+    #  CHANGED ON PURPOSE (round G132, P18.20): an entity's own assets read the entity through the seats' reach
+    #  (agentic_core.api.people), refuse a machine (agentic_core.auth.loop_principals) and keep their store by the
+    #  one strict reader and whole-file writer (agentic_core.config): each in this process, none opens a connection
+    #  CHANGED ON PURPOSE (G132's landing, W3457): the entity assets' free text is read by the platform's one privacy
+    #  screen (agentic_core.api.v200.contribute personal_shapes: patterns and the Owner's marker file, in this process)
     assert mods <= {"uuid", "re", "datetime", "typing", "fastapi", "agentic_core.api.agreements",
-                    "agentic_core.auth.core", "json", "pathlib"}, mods
+                    "agentic_core.auth.core", "json", "pathlib", "agentic_core.api", "agentic_core.config",
+                    "agentic_core.auth.loop_principals", "agentic_core.api.v200.contribute"}, mods
     assert "digital_twin" not in src and "integration_surface" not in src and "socket" not in src
 
 
@@ -94374,8 +94440,11 @@ def test_w1130_the_readme_says_where_the_plan_stands_what_the_suite_measured_and
     rd = (root / "README.md").read_text(encoding="utf-8")
     flat = " ".join(rd.split())
 
-    m = re.search(r"\*\*([\d,]+) integration tests passing / (\d+) skipped\*\* \(the full suite run before W(\d+)'s "
-                  r"commit, (\d{4}-\d{2}-\d{2});", rd)
+    #  CHANGED ON PURPOSE (G126, FU-3103): the README's count is re-based from a counted collection, dated, and says it is
+    #  collected, not passed; the last full run's pass count stays beside it with its round and date
+    m = re.search(r"\*\*([\d,]+) integration tests collected\*\* \(counted by `pytest --collect-only` on "
+                  r"(\d{4}-\d{2}-\d{2}); collected, not passed: .{0,80}?passed ([\d,]+) with (\d+) skipped, "
+                  r"before W(\d+)'s commit on (\d{4}-\d{2}-\d{2});", rd)
     assert m and int(m.group(1).replace(",", "")) >= 1000, "the README's test count is not a dated full-suite figure"
     assert "807 integration tests" not in rd, "the count of 2026-10-13 is still stated"
 
@@ -94385,7 +94454,8 @@ def test_w1130_the_readme_says_where_the_plan_stands_what_the_suite_measured_and
                      #  W2822 (2026-12-06), ON PURPOSE: the Done line carries P13 after P12 (W2822)
                      #  W3024 (2026-12-11), ON PURPOSE: and P14, P15 and P16 after P13 (W3024)
                      #  W3301 (merged round G13, 2026-12-13), ON PURPOSE: and P17 after P16 (W3301)
-                     r"((?: · P(?:7|8|9|10|11|12|13|14|15|16|17) \d+/\d+)*)\.", fp)
+                     #  G106 (2026-12-24), ON PURPOSE: and P18 after P17 (the charter of waves 4 and 4b)
+                     r"((?: · P(?:7|8|9|10|11|12|13|14|15|16|17|18) \d+/\d+)*)\.", fp)
     #  CHANGED ON PURPOSE (W1949, 2026-11-29): Phase 6 was chartered after the dated figures this reads, so the
     #  Done line carries P6 and the dated figures are compared with the items outside it
     outside_p6 = int(live.group(2)) - int(live.group(14) or 0) if live else 0
@@ -94474,7 +94544,8 @@ def test_w1131_the_local_prompt_names_every_row_waiting_on_the_owner_and_keeps_o
                      #  W2822 (2026-12-06), ON PURPOSE: the Done line carries P13 after P12 (W2822)
                      #  W3024 (2026-12-11), ON PURPOSE: and P14, P15 and P16 after P13 (W3024)
                      #  W3301 (merged round G13, 2026-12-13), ON PURPOSE: and P17 after P16 (W3301)
-                     r"((?: · P(?:7|8|9|10|11|12|13|14|15|16|17) \d+/\d+)*)\.", fp)
+                     #  G106 (2026-12-24), ON PURPOSE: and P18 after P17 (the charter of waves 4 and 4b)
+                     r"((?: · P(?:7|8|9|10|11|12|13|14|15|16|17|18) \d+/\d+)*)\.", fp)
     #  CHANGED ON PURPOSE (W1949, 2026-11-29): Phase 6 was chartered after the dated figures this reads, so the
     #  Done line carries P6 and the dated figures are compared with the items outside it
     outside_p6 = int(live.group(2)) - int(live.group(14) or 0) if live else 0
@@ -102302,8 +102373,10 @@ def test_w1193_section_35_and_the_rows_the_v44_assessment_keeps_are_recorded_and
     #  3. THE CORRECTIONS
     rd = read("README.md")
     rflat = flat(rd)
-    cm = re.search(r"\*\*[\d,]+ integration tests passing / \d+ skipped\*\* \(the full suite run before "
-                   r"W(\d+)'s commit, (\d{4}-\d{2}-\d{2});", rd)
+    #  CHANGED ON PURPOSE (G126, FU-3103): the README's count is re-based from a counted collection, dated, and says it is
+    #  collected, not passed; the last full run's pass count stays beside it with its round and date
+    cm = re.search(r"the last full run counted in this file passed [\d,]+ with \d+ skipped, before "
+                   r"W(\d+)'s commit on (\d{4}-\d{2}-\d{2});", rd)
     assert cm and int(cm.group(1)) >= 1191 and cm.group(2) >= "2026-11-22", "the README's count predates this round"
     #  the date and the lower bounds only: the totals are test_w1130's, which holds them to the plan's Done line
     st = re.search(r"Where it stood on (\d{4}-\d{2}-\d{2}), from that generated block: \*\*(\d+) of (\d+) plan items "
@@ -105038,8 +105111,34 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
     HELD_G82 = {("GET", "/api/v1/org/{vsb_id}/between/{other}"): ("test_fu2987",),
                 ("POST", "/api/v1/org/{vsb_id}/between/{other}"): ("test_fu2987",),
                 ("POST", C + "/repair"): ("test_fu3025", "test_w2204")}
+    #  CHANGED ON PURPOSE (2026-12-25, round G132, P18.20): a record of an entity's own asset, whose second id is an
+    #  asset of that entity only (test_g132_ drives another entity's asset id and another person's entity to 404)
+    HELD_G132 = {("POST", "/api/v1/assets/entities/{vsb_id}/{asset_id}/records"): ("test_g132",)}
+    #  CHANGED ON PURPOSE (2026-12-25, round G109, P18.3): the owner's act on one role of an entity's organisation
+    #  design, behind the entity's owner check (test_g109_fu3147_ drives another person's 404 and a machine's 403)
+    HELD_G109 = {("POST", "/api/v1/org/{vsb_id}/design/roles/{seat_id}"): ("test_g109_fu3147",)}
+    #  CHANGED ON PURPOSE (2026-12-25, round G110a, P18.4): the owner opens an AI seat's assignment's work, behind the
+    #  channels' gate and the assignment's readers (test_g110a_fu3150_ drives another entity's owner's 404)
+    HELD_G110A = {("POST", AS + "/run"): ("test_g110a_fu3150",)}
+    #  CHANGED ON PURPOSE (2026-12-25, round G108a, P18.2): one move of a business development opportunity, behind the
+    #  commission's founder check (test_g108a_isolation_ drives another person's, a seat holder's and an administrator's
+    #  404, and another scope's commission id)
+    HELD_G108A = {("POST", "/api/v1/org/{vsb_id}/bd/{commission_id}/move"): ("test_g108a_isolation",)}
+    #  CHANGED ON PURPOSE (2026-12-25, round G108b, P18.2): a person's record on a business development opportunity,
+    #  behind the same founder check (test_g108b_fu3184_ drives another entity's 404 for the commission id)
+    HELD_G108B = {("POST", "/api/v1/org/{vsb_id}/bd/{commission_id}/records"): ("test_g108b_fu3184",)}
+    #  CHANGED ON PURPOSE (2026-12-25, round G113, P18.7): one role's page of an organisation's tree, behind the
+    #  entity's owner check ("platform": an administrator); test_g113_fu3214_ drives another person's, an
+    #  administrator's and a member's 404 and a seat not in the tree
+    HELD_G113 = {("GET", "/api/v1/org/{vsb_id}/roles/{seat_id}"): ("test_g113_fu3214",)}
+    #  CHANGED ON PURPOSE (2026-12-25, round G130, P18.18): the entity owner's act on one of its own IVVA's prepared
+    #  review requests, behind the owner check (test_g130_fu3236_ drives another person's, another entity's owner's and
+    #  an administrator's 404, and an AI seat's refusal)
+    HELD_G130 = {("POST", "/api/v1/org/{vsb_id}/ivva/requests/{request_id}"): ("test_g130_fu3236",)}
     HELD_ALL = (set(HELD) | set(HELD_M11) | set(HELD_R03) | set(HELD_R04) | set(HELD_G17) | set(HELD_G18)
-                | set(HELD_G28) | set(HELD_G30) | set(HELD_G56) | set(HELD_G82))
+                | set(HELD_G28) | set(HELD_G30) | set(HELD_G56) | set(HELD_G82) | set(HELD_G132) | set(HELD_G109)
+                | set(HELD_G110A) | set(HELD_G108A) | set(HELD_G108B) | set(HELD_G113)
+                | set(HELD_G130))
     assert mixed == HELD_ALL, (
         "an entity route with a second path parameter is not named with the test that holds it, or a named one is "
         "gone", sorted(mixed ^ HELD_ALL))
@@ -105050,11 +105149,20 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
                                                            here.with_name("test_g30_books.py"),
                                                            here.with_name("test_g56_trust_customers.py"),
                                                            here.with_name("test_g71_org_voice.py"),
-                                                           here.with_name("test_g82_organisation3.py")))
+                                                           here.with_name("test_g82_organisation3.py"),
+                                                           here.with_name("test_g132_people_assets.py"),
+                                                           here.with_name("test_g109_designer.py"),
+                                                           here.with_name("test_g110a_roles_run.py"),
+                                                           here.with_name("test_g108a_bd.py"),
+                                                           here.with_name("test_g108b_bd_measures.py"),
+                                                           here.with_name("test_g113_org_pages.py"),
+                                                           here.with_name("test_g130_entity_ivva.py")))
     assert all(f"\ndef {t}_" in suite for ts in (*HELD.values(), *HELD_M11.values(), *HELD_R03.values(),
                                                   *HELD_R04.values(), *HELD_G17.values(), *HELD_G18.values(),
                                                   *HELD_G28.values(), *HELD_G30.values(), *HELD_G56.values(),
-                                                  *HELD_G82.values())
+                                                  *HELD_G82.values(), *HELD_G132.values(), *HELD_G109.values(),
+                                                  *HELD_G110A.values(), *HELD_G108A.values(), *HELD_G108B.values(),
+                                                  *HELD_G113.values(), *HELD_G130.values())
                for t in ts), (
         "a test named for a route is not in the suite")
     SLASH = ("GET", V + "/mobile/page/")                 # the phone app's own address: no second parameter, same handler
@@ -107269,7 +107377,10 @@ def test_w1209_the_fabric_preview_says_how_a_composition_runs_not_that_it_is_ove
     assert _sw.cascade_demand(None, None) == (["CSO", "CFO", "CTO", "COO", "CLO"], 22, 4)
     assert _sw.cascade_demand(["CEO", "w1209-nobody"], ["A", "B", "C", "D"])[1:] == (25, 4)
     _src = inspect.getsource(_sw.cascade_orchestration)
-    assert "cascade_demand(req.csuite_roles, req.coe_specialisms)" in _src and "3 + 2 * len(" not in _src, (
+    #  CHANGED ON PURPOSE (round G109, P18.3, 2026-12-25): the roles are the caller's, else (for a cascade scoped to a
+    #  designed entity) the officers its design names; the formula is still cascade_demand's, the one the preview reads
+    assert "_roles_in109 = req.csuite_roles" in _src and "3 + 2 * len(" not in _src
+    assert "cascade_demand(_roles_in109, req.coe_specialisms)" in _src, (
         "the cascade does not run on the formula the preview projects")
     assert "= homeostasis.project(" not in inspect.getsource(_rf._model_configuration), "the preview still projects a fit"
 
@@ -116508,6 +116619,14 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
         #  root, inside it or above it (as the image's /app is) is not read and is not a demo, and a missing or
         #  unreadable manifest is read as no demo (it fails closed), so nothing it reaches need be held
         "agentic_core/api/waiting.py::demo_store": [],
+        #  CHANGED ON PURPOSE (G116, P18.10, 2026-12-25): the entity repository's scan names the tree's own root and the
+        #  data root as strings to look for in the files it will write (agentic_core/vbs/entity_repo.py foreign); it
+        #  opens nothing there, so nothing it names need be held
+        "agentic_core/vbs/entity_repo.py::_platform_paths": [],
+        #  CHANGED ON PURPOSE (2026-12-25, round G130, P18.18): an entity's own IVVA reads two tracked registers under
+        #  docs/, which the image copies whole (entity_ivva.DOCS); a register not read is an empty list, said as such
+        "agentic_core/ivva/entity_ivva.py::_doc": [t for t in __import__("agentic_core.ivva.entity_ivva",
+                                                                         fromlist=["DOCS"]).DOCS if not held(t)],
         #  CHANGED ON PURPOSE (G04, W3001, 2026-12-11): the model tag's key and sidecar refuse a place git would track:
         #  git check-ignore runs in the tree's root on a path under the data root; it opens no file of the tree, and
         #  no route reaches it (only the Owner's search on the Owner's machine)
@@ -119468,6 +119587,11 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
             "the entity's owner withdraws an entry of its own calendar of what is owed by a second record naming it "
             "(W1805); it moves no money, setting or account, and anyone but the owner is answered as for an unknown "
             "entity"),
+        #  CHANGED ON PURPOSE (2026-12-25, round G130, P18.18): the entity owner's own IVVA schedule, for that entity only
+        ("POST", "/api/v1/org/{vsb_id}/ivva/switch"): (
+            "the entity's owner turns its own IVVA's schedule on or off, typing its id back (G130); it moves no money, "
+            "no platform setting and no account, its jobs still wait on the Owner's auto_ivva, and anyone but the "
+            "owner is answered as for an unknown entity"),
     }
     unclassified = []
     for (method, path), r in sorted(ops.items()):
@@ -120135,7 +120259,9 @@ def test_w1517_the_nine_stores_w1235_found_written_in_place_are_written_whole_by
                     ("generate_vsb_board_pack", "root / f{ts.replace(:, -)}-{uuid.uuid4().hex[:6]}.json"),
                     ("generate_vsb_board_pack", "root / latest.json"),
                     ("ship_vsb_repo", "_REPO_STORE / f{vsb_id}.ship.json"), ("mark_repo_stale", "p"),
-                    ("run_repo_cascade", "runs_dir / f{summary[run_id]}.json"), ("evolve_vsb", "_ship_p")},
+                    ("run_repo_cascade", "runs_dir / f{summary[run_id]}.json"), ("evolve_vsb", "_ship_p"),
+                    #  G115a (FU-3159) - the generated app's coverage record, beside the app and per entity
+                    ("_kit_written", "root / surface / coverage.json"), ("_kit_written", "_p")},
         "FU-1917": {("_save_run", "_RUNS / f{run[transformation_id]}.json")},
         "FU-1918": {("_save_registry", "self.registry_path")},
         "FU-1919": {("_save", "_path(project.id)"), ("_save_proposal", "_PROPOSALS_DIR / f{p.id}.json")},
@@ -122193,8 +122319,10 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
     assert ("the whole suite runs on the build server on Linux on every push and pull request to main, and on Windows "
             "in a run a session starts before each merge, by the Owner's decision of 2026-11-28 (W1678; the steps are "
             "in `docs/DEPLOYMENT.md`, \"Windows before each merge\"); both are required for a merge") in flat(rd)
-    assert re.search(r"\*\*([\d,]+) integration tests passing / (\d+) skipped\*\* \(the full suite run before W(\d+)'s "
-                     r"commit, (\d{4}-\d{2}-\d{2});", rd), "test_w1130's pin no longer reads the README's dated count"
+    #  CHANGED ON PURPOSE (G126, FU-3103): the README's count is re-based from a counted collection, dated, and says it is
+    #  collected, not passed; the last full run's pass count stays beside it with its round and date
+    assert re.search(r"\*\*([\d,]+) integration tests collected\*\* \(counted by `pytest --collect-only` on "
+                     r"(\d{4}-\d{2}-\d{2}); collected, not passed", rd), "test_w1130's pin no longer reads the README's dated count"
     for rel, now, then in (
             ("docs/business/FOUNDERS_GUIDE.md",
              "The Windows CI job runs the same command before each merge to main, in a run a session starts by hand "
@@ -133524,6 +133652,8 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
     #  W3325, W3326, W3328 (merged round G35, 2026-12-18), ON PURPOSE: G35's entry (Phase 17's commerce) is above G32's
     #  W3329, W3330 (merged round G36, 2026-12-21), ON PURPOSE: G36's entry (Phase 17's commerce 2) is above G35's
     #  W3311 (merged round G94, 2026-12-24), ON PURPOSE: G94's entry (Phase 17's private mesh) is above G36's, later too
+    #  G106 (2026-12-24), ON PURPOSE: G106's entry (Phase 18 chartered) is above G94's, later too
+    #  G114 (W3476, 2026-12-25), ON PURPOSE: G114's entry (P18.8, wave 4's last round) is above G106's, later too
     assert all("(W1949)" in h or "(W2600)" in h or "(W2822)" in h or "(W3024)" in h or "(W3401)" in h
                or "(W3402)" in h or "(W3301, W3302; merged round G13)" in h
                or "(W3303, W3304, W3305; merged round G19)" in h
@@ -133533,6 +133663,8 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
                or "(W3325, W3326, W3328; merged round G35)" in h
                or "(W3329, W3330; merged round G36)" in h
                or "(W3311; merged round G94)" in h
+               or "(G106; Phase 18 chartered)" in h
+               or "(G114; P18.8, the last round of wave 4)" in h
                for h in re.findall(r"^- \*\*[^*]+\*\*", log[:_at1740],
                                                                    re.M)), (
         "an entry above W1740's is not a later round's")
@@ -133621,8 +133753,9 @@ def test_w1799_every_open_item_is_re_read_clause_by_clause_and_each_clause_left_
     #  W2822 (2026-12-06), ON PURPOSE: Phase 13 was chartered after this check as well (W2822)
     #  W3024 (2026-12-11), ON PURPOSE: and Phases 14 to 16 (W3024)
     #  W3301 (merged round G13, 2026-12-13), ON PURPOSE: and Phase 17 (W3301)
+    #  G106 (2026-12-24), ON PURPOSE: and Phase 18 (the charter of waves 4 and 4b)
                   and i["phase"] not in ("P6", "P7", "P8", "P9", "P10", "P11", "P12", "P13", "P14", "P15", "P16",
-                                         "P17")]
+                                         "P17", "P18")]
     parts = re.split(r"(?m)^### (P\d+\.\d+) — [^\n]*\n", sec)
     named = parts[1::2]
     #  W2600 (2026-12-04), ON PURPOSE: the section measured the items open on 2026-11-28; an item named there
@@ -143544,7 +143677,8 @@ def test_w1949_phase_6_is_in_the_plan_twenty_items_each_parsed_with_its_accept_i
     #  W2822 (2026-12-06), ON PURPOSE: Phase 13 follows Phase 12 (W2822), chartered later as well
     #  W3024 (2026-12-11), ON PURPOSE: and Phases 14 to 16 follow Phase 13 (W3024)
     #  W3301 (merged round G13, 2026-12-13), ON PURPOSE: and Phase 17 follows Phase 16 (W3301)
-    assert all(i["phase"] in ("P7", "P8", "P9", "P10", "P11", "P12", "P13", "P14", "P15", "P16", "P17")
+    #  G106 (2026-12-24), ON PURPOSE: and Phase 18 follows Phase 17 (the charter of waves 4 and 4b)
+    assert all(i["phase"] in ("P7", "P8", "P9", "P10", "P11", "P12", "P13", "P14", "P15", "P16", "P17", "P18")
                for i in items[_at + 21:]), (
         "an item after Phase 6 is not in a phase chartered by W2600, W2822 or W3024")
     #  CHANGED ON PURPOSE (2026-12-13, merged round G46 review 2): P6.12 is marked done by its own round, W1922 (its
@@ -145017,6 +145151,14 @@ def test_w1800_an_entitys_seats_come_from_its_own_rosters_and_a_vacant_seat_is_s
         assert tuple(a) == _pp.SEATS_ANSWER_KEYS and a["boundary"] == _pp.BOUNDARY, sorted(a)
         by = {s["seat_id"]: s for s in a["seats"]}
         want_cascade = ["cascade_ceo"] + [f"cascade_{k.lower()}" for k in _sw._DEFAULT_CSUITE if k != "CEO"]
+        #  CHANGED ON PURPOSE (round G109, P18.3, 2026-12-25): an entity established through Genesis is designed at
+        #  birth, so its cascade seats are the five and then each other officer its design has active
+        #  (agentic_core/org/design.py cascade_keys); a latent officer holds no seat
+        from agentic_core.api.vsb import _load_vsb as _lv109
+        from agentic_core.org import design as _dz109
+        _keys109 = _dz109.serving_agent_keys(_lv109(ea))
+        assert _keys109[:5] == list(_sw._DEFAULT_CSUITE)
+        want_cascade = ["cascade_ceo"] + [f"cascade_{k.lower()}" for k in _keys109]
         assert [s for s in by if s.startswith("cascade_")] == want_cascade, list(by)
         assert {"chief", "dir_strategy", "dir_finance"} <= set(by) and by["chief"]["title"] == "Chief of the Board", by
         for s in a["seats"]:
@@ -145042,8 +145184,10 @@ def test_w1800_an_entitys_seats_come_from_its_own_rosters_and_a_vacant_seat_is_s
         assert fill["entered_at"], fill
         kept = json.loads(seats_p.read_text(encoding="utf-8"))[ea]["dir_finance"]
         #  moved on purpose 2026-12-05: W2202 (merged round R02, P9.3): a fill keeps its state, its dated facts and the seat's past
+        #  CHANGED ON PURPOSE (round G132, P18.20; the Owner's decision 8 of 24 Dec 2026): a fill gains exactly one
+        #  field, engagement (one word of people.ENGAGEMENTS, or none), and nothing else about the person
         assert set(kept) <= {"kind", "label", "account_id", "entered_by", "entered_at", "owner_id", "verified",
-                             "review_account", "state", "history", "past"}, kept
+                             "review_account", "state", "history", "past", "engagement"}, kept
         assert kept.get("review_account") == "owner-review", "a review account's record is not marked as one"
         nobody = client.get("/api/v1/people/vsb-m11-names-none/seats", headers=H["bo"])
         #  moved on purpose 2026-12-05: W2202 (merged round R02, P9.3): bo holds the fill just made (its account id),
@@ -162925,7 +163069,8 @@ def test_w2600_phases_7_to_12_are_in_the_plan_103_items_each_parsed_and_the_fina
     assert _s2600[_a2600:_a2600 + len(want)] == want, "an earlier item is read inside Phases 7-12"
     #  W3024 (2026-12-11), ON PURPOSE: Phases 14 to 16 follow Phase 13 (W3024)
     #  W3301 (merged round G13, 2026-12-13), ON PURPOSE: and Phase 17 follows Phase 16 (W3301)
-    assert all(i["phase"] in ("P13", "P14", "P15", "P16", "P17") for i in items[_a2600 + len(want):]), (
+    #  G106 (2026-12-24), ON PURPOSE: and Phase 18 follows Phase 17 (the charter of waves 4 and 4b)
+    assert all(i["phase"] in ("P13", "P14", "P15", "P16", "P17", "P18") for i in items[_a2600 + len(want):]), (
         "an item after Phases 7-12 is not in Phase 13 (W2822) or Phases 14-16 (W3024)")
     for it in new:
         assert it["phase"] == it["slot"].split(".")[0] and it["delivered_by"] == "build", it
@@ -165503,7 +165648,10 @@ def test_w2000_the_capability_census_holds_only_what_its_sources_hold_and_says_w
              "outside_service",
              #  CHANGED ON PURPOSE (merged round G27, W3010/W3011/W3322, integration I3): each coding-agent adapter, a
              #  lead not promoted with its switch off, is a row of the ONE capability register (test_w3010_)
-             "agent_adapter")
+             "agent_adapter",
+             #  CHANGED ON PURPOSE (round G107, P18.1, 2026-12-24): each seat of the one catalogue is a role row, with
+             #  what runs for it as the catalogue measures it (test_g107_fu3121_)
+             "role")
 
     #  L1 - sources are the tree's files, never data/; every value reads back from them
     spine = pathlib.Path(__file__).read_text(encoding="utf-8")
@@ -169261,8 +169409,9 @@ def test_w2202_a_seats_holder_is_a_member_only_while_the_seat_says_and_authority
             "appointed", ["appointed"], []), seat
         assert set(seat["fill"]["history"][0]) == set(_pp.FACT_KEYS) and seat["fill"]["history"][0]["by"] == "owner"
         kept = json.loads(seats_p.read_text(encoding="utf-8"))[ea]["dir_finance"]
+        #  CHANGED ON PURPOSE (round G132, P18.20; decision 8): the one field a fill gains, engagement
         assert set(kept) <= {"kind", "label", "account_id", "entered_by", "entered_at", "owner_id", "verified",
-                             "review_account", "state", "history", "past"}, sorted(kept)
+                             "review_account", "state", "history", "past", "engagement"}, sorted(kept)
         for body, field in (({"kind": "person", "label": "Made-up", "phone": "07700900123"}, "'phone'"),
                             ({"kind": "person", "label": "Made-up", "rating": 5}, "'rating'"),
                             ({"kind": "person", "label": "Made-up", "engagement_kind": "employee"}, "'engagement_kind'"),
@@ -169795,7 +169944,8 @@ def test_w1975_the_tester_passes_and_the_audits_opening_refuse_while_an_item_of_
         #  (ORDERED_AFTER_ITEMS) and the items after the audit are listed after P5.22 (ORDERED_AFTER_AUDIT)
         #  W3301 (merged round G13, 2026-12-13), ON PURPOSE: Phase 17 follows Phase 16 (W3301), its build items before
         #  launch in the order's list as well
-        assert all(pf._phase_number(s) <= 17 for s in slots) and slots.index("P5.22") == max(
+        #  G106 (2026-12-24), ON PURPOSE: Phase 18 follows Phase 17, every item of it in the order's list
+        assert all(pf._phase_number(s) <= 18 for s in slots) and slots.index("P5.22") == max(
             i for i, s in enumerate(slots) if (pf._phase_number(s) <= 12 or s in _core) and s != "P5.22") + 1, slots
     plan_now = prompt.split("<!-- plannow:begin", 1)[1].split("<!-- plannow:end", 1)[0]
     order = " ".join(plan_now.split("Then, in order", 1)[1].split("Done:", 1)[0].split())
@@ -170312,7 +170462,9 @@ def test_w1975_a_read_of_the_evolution_proposals_mirrors_a_decided_change_in_its
     tag = uuid.uuid4().hex[:6]
     ids = {k: f"ep-w1975{k}{tag}" for k in ("ok", "no", "held")}
     ccas = {k: f"cca-w1975{k}{tag}" for k in ids}
-    for k, (status, tier, src) in {"ok": ("approved", "LOW", "owner_decision"), "no": ("rejected", "LOW", "owner_decision"),
+    #  G113 review (FU-3218): a person's decision is a source a person's path writes (admin_override); a made-up word
+    #  ("owner_decision", which nothing writes) reads as no person's now and waits, as it must
+    for k, (status, tier, src) in {"ok": ("approved", "LOW", "admin_override"), "no": ("rejected", "LOW", "admin_override"),
                                    "held": ("approved", "HIGH", "model_decision_marker")}.items():
         atomic_write_json(CC._cca_path(ccas[k]), {
             "cca_id": ccas[k], "title": f"W1975 made-up change {k}", "change_type": "capability_add",
@@ -171851,6 +172003,11 @@ _W2002_KEPT = {
     "docs/SOURCES.json":
         (1, ("the address of a provider's page as it was read, in the sources register; an address "
                              "is recorded as read, never rewritten")),
+    #  CHANGED ON PURPOSE (wave 4 batch A landing, G133, P18.21): the archive's classification names every archived
+    #  file by its path, and two archived source notes have a model id in their file NAME (under _archive/ingest/sources/urls/)
+    "docs/ARCHIVE_CLASSIFICATION.json":
+        (2, ("the generated list of archived files: two archived paths carry a model id in their name, and a path is "
+        "recorded as tracked, never rewritten; the files themselves are under _archive/")),
     "docs/TRUTH_SWEEP_W477.md": (9, _W3002_DATED),
     "docs/VISION_FIDELITY_LEDGER.md": (5, _W2002_LEDGER),
     "docs/VISION_FIDELITY_LEDGER_v13.md": (2, _W2002_LEDGER),
@@ -176458,12 +176615,34 @@ def test_w2204_a_members_message_is_kept_once_in_order_caught_up_after_a_drop_an
         #  drives each as another entity's owner) and test_w1207_'s second-person leg; this census counts the channels'
         #  CHANGED ON PURPOSE (2026-12-24, G82, FU-2987): the routes of the channel two entities share (/between/) are
         #  held by integration_tests/test_g82_organisation3.py; the owner's repair of a channel is one of ROUTES above
+        #  CHANGED ON PURPOSE (2026-12-25, G111, P18.5): the owner's make and revoke of the entity's service identity are
+        #  under the same prefix and are held by integration_tests/test_g111_service_identity.py
         census = {(x["method"], x["path"]): x for x in ri.id_census(client.app) if x["path"].startswith("/api/v1/org/")
-                  and "/view" not in x["path"] and "/meetings" not in x["path"]
+                  and "/view" not in x["path"] and "/meetings" not in x["path"] and "/service-identity" not in x["path"]
                   and not __import__("re").search(r"/(assignments|knowledge|knowledge-answers|observations|ai|between)(/|$)",
                                                   x["path"])
                   and not __import__("re").search(r"/(communities|mentoring|challenges|pathways|inheritance)(/|$)",
-                                                  x["path"])}
+                                                  x["path"])
+                  #  CHANGED ON PURPOSE (2026-12-25, G109): an entity's organisation design's routes are held by
+                  #  integration_tests/test_g109_designer.py (another person's 404, a machine's 403)
+                  and not __import__("re").search(r"/design(/|$)", x["path"])
+                  #  CHANGED ON PURPOSE (2026-12-25, G108a, P18.2): business development's routes are held by
+                  #  integration_tests/test_g108a_bd.py (another person's 404, the platform's to an administrator)
+                  and not __import__("re").search(r"/bd(/|$)", x["path"])
+                  #  CHANGED ON PURPOSE (2026-12-25, G110b): the standing duties' routes and the Agent Hub work-order's
+                  #  filing are the entity owner's, held by integration_tests/test_g110b_duties.py (another person's 404)
+                  and not __import__("re").search(r"/(duties|hub-handoffs)(/|$)", x["path"])
+                  #  CHANGED ON PURPOSE (2026-12-25, G117): an entity's vital signs and its owner's setpoints are held
+                  #  by integration_tests/test_g117_vital_signs.py (another entity's owner and a person with no seat 404)
+                  and not __import__("re").search(r"/vitals(/|$)", x["path"])
+                  #  CHANGED ON PURPOSE (2026-12-25, G113, P18.7): the organisation tree's and a role's page's reads
+                  #  are the entity owner's ("platform": an administrator's), held by
+                  #  integration_tests/test_g113_org_pages.py (another person's, an administrator's and a member's 404)
+                  and not __import__("re").search(r"/(tree|roles)(/|$)", x["path"])
+                  #  CHANGED ON PURPOSE (2026-12-25, G130, P18.18): the entity's own IVVA's routes are its owner's,
+                  #  held by integration_tests/test_g130_entity_ivva.py (another person's, another entity's owner's and
+                  #  an administrator's 404; a machine's 403)
+                  and not __import__("re").search(r"/ivva(/|$)", x["path"])}
         assert len(census) == len(ROUTES) + 2, sorted(census)
         assert {k for k, x in census.items() if x["class"] == ri.DRIVEN} == {
             ("PUT", "/api/v1/org/{vsb_id}/channels/{channel_id}/messages/{message_id}"),
@@ -177816,9 +177995,11 @@ def test_w2702_built_holds_are_delivered_for_review_and_the_lists_before_public_
     gate = H.release_gate()
     assert gate == {"scholar_review": sch["items"], "before_public_release": oth["items"] + supply,
                     "open": len(reg) + len(held_sch) + len(supply),
-                    "not_listed": [], "refused": True,
+                    "not_listed": [], "no_census": [], "refused": True,
                     "said": H.GATE_REFUSED.format(n=len(reg) + len(held_sch) + len(supply), m=0),
-                    "basis": H.GATE_BASIS}, json.dumps(gate)[:300]
+                    "basis": H.GATE_BASIS, "core": H.core_gate()}, json.dumps(gate)[:300]  # G123: and the core's gate
+    #  CHANGED ON PURPOSE (wave 4 batch E landing, bfe55296): the gate also names each hold with no census facts
+    #  (no_census, refused while any); every hold of the register has census facts, so the list is empty
     prot = [p["glob"] for p in json.loads((root / "docs/PROTECTED_PATHS.json").read_text(encoding="utf-8"))["paths"]]
     assert {"docs/SCHOLAR_REVIEW_LIST.json", "docs/BEFORE_PUBLIC_RELEASE.json", "docs/HOLDS_REGISTER.json"} <= set(prot)
     #  released(): the Owner's dated release AND nothing open; a list not read whole releases nothing
@@ -177832,7 +178013,9 @@ def test_w2702_built_holds_are_delivered_for_review_and_the_lists_before_public_
     monkeypatch.setattr(H, "RELEASE_LIST", root / "docs/BEFORE_PUBLIC_RELEASE.json")
     hid = [k for k, r in H.rows().items() if r["what"] == target][0]
     assert H.released(hid) is False, "released with items open"
-    for name, d in (("s.json", sch), ("o.json", oth)):
+    #  CHANGED ON PURPOSE (G123, P18.14 clause 3): the gate reads the matrix, so a copy of the list without the
+    #  regulatory items (an unresolved row's item gone) refuses every hold; the copy keeps them, signed off
+    for name, d in (("s.json", sch), ("o.json", {**oth, "items": oth["items"] + supply})):
         d2 = {**d, "items": [{**i, "status": H.SIGNED_OFF} for i in d["items"]]}
         (tmp_path / name).write_text(json.dumps(d2), encoding="utf-8")
     monkeypatch.setattr(H, "SCHOLAR_LIST", tmp_path / "s.json")
@@ -178086,8 +178269,10 @@ def test_w2702_review2_religious_items_listed_whole_said_on_the_page_and_safety_
     monkeypatch.setattr(H, "RELEASE_LIST", tmp_path / "o.json")
     g = H.release_gate()
     assert g == {"scholar_review": s2["items"], "before_public_release": o2["items"], "open": 0,
-                 "not_listed": ["the search of the sourced text"], "refused": True,
-                 "said": H.GATE_REFUSED.format(n=0, m=1), "basis": H.GATE_BASIS}, json.dumps(g)[:200]
+                 "not_listed": ["the search of the sourced text"], "no_census": [], "refused": True,
+                 "said": H.GATE_REFUSED.format(n=0, m=1), "basis": H.GATE_BASIS,
+                 "core": H.core_gate()}, json.dumps(g)[:200]                  # G123: and the core's gate
+    #  CHANGED ON PURPOSE (wave 4 batch E landing, bfe55296): the gate also names each hold with no census facts
     hid = [k for k, r in H.rows().items() if r["what"] == "the search of the sourced text"][0]
     assert H.released(hid) is False
     monkeypatch.setattr(H, "REGISTER", root / "docs/HOLDS_REGISTER.json")
@@ -184136,7 +184321,8 @@ def test_w2822_phase_13_is_chartered_its_core_holds_the_final_audit_and_the_owne
     _a2822 = _s2822.index("P13.1")
     assert _s2822[_a2822:_a2822 + len(want)] == want, "an earlier item is read inside Phase 13"
     #  W3301 (merged round G13, 2026-12-13), ON PURPOSE: and Phase 17 after Phase 16 (W3301)
-    assert all(i["phase"] in ("P14", "P15", "P16", "P17") for i in items[_a2822 + len(want):]), (
+    #  G106 (2026-12-24), ON PURPOSE: and Phase 18 after Phase 17 (the charter of waves 4 and 4b)
+    assert all(i["phase"] in ("P14", "P15", "P16", "P17", "P18") for i in items[_a2822 + len(want):]), (
         "an item after Phase 13 is not in Phases 14-17 (W3024, W3301)")
     for it in items[_a2822:_a2822 + len(want)]:
         assert it["phase"] == "P13" and it["delivered_by"] == "build", it
@@ -184223,7 +184409,8 @@ def test_w2822_phase_13_is_chartered_its_core_holds_the_final_audit_and_the_owne
     #  W3301 (merged round G13, 2026-12-13), ON PURPOSE: and Phase 17's build items before launch (W3301)
     #  CHANGED ON PURPOSE (merged round G64, FU-2755): and the three moved items
     assert {s for s in _fu.ORDERED_AFTER_ITEMS["P5.22"] if s.startswith("P13.")} == set(_W2822_CORE + _g64_moved) and all(
-        _fu._phase_number(s) in (13, 14, 15, 16, 17) for s in _fu.ORDERED_AFTER_ITEMS["P5.22"]), (
+        #  G106 (2026-12-24), ON PURPOSE: and every item of Phase 18 (the Owner's ruling of 2026-12-24, about 22:35 UTC)
+        _fu._phase_number(s) in (13, 14, 15, 16, 17, 18) for s in _fu.ORDERED_AFTER_ITEMS["P5.22"]), (
         "the renderer's order names other items")
     slots = [it["slot"] for it in _fu._open_items(items)]
     if "P5.22" in slots:
@@ -185381,6 +185568,12 @@ _W3101R2_RULE = "auth/owner_ids.py: the account-id rule itself, which reads the 
 _W3101R2_IDTOO = "the same test also requires the record's account id to equal the caller's user_id"
 _W3101R2_SELF = "a refusal of naming oneself: a match can only refuse more, never open a record"
 W3101R2_NAME_COMPARES_JUDGED = {
+    #  CHANGED ON PURPOSE (merged round G123 review 1, W3455, wave 4): whether an account about to be MADE under a name
+    #  is the Owner's own, by the configured single-user owner's name written exactly
+    ("agentic_core/auth/core.py", "is_owners_own_name", "str(username or '') == owner"): (
+        1, "G123 (P18.14 clause 4): no account and so no account id exists yet when an account is being made, and the "
+           "configured owner is named by W864's one reserved name, which only the Owner's own account (made by an "
+           "admin) may hold; the exact match only exempts that one name from the core's gate, so a near name is refused"),
     #  CHANGED ON PURPOSE (batch 3 review, merged round G82 W3443, FU-2925): a no one's record kept beside a name is
     #  offered only to the account that holds that name now (asked again at the confirmation)
     ("agentic_core/auth/record_returns.py", "_named_so", "view.get(st['owner']) == username"): (
@@ -191112,14 +191305,20 @@ def test_w2808_b1_each_item_names_its_holds_and_children_money_religion_stay_loc
         assert isinstance(i.get(H.ITEM_HOLDS), list) and set(i[H.ITEM_HOLDS]) <= set(table), i["what"]
         own = by_what.get(i["what"])
         if own is None:
-            assert i.get("kind") in ("supply_chain", "regulatory", "activation") and i[H.ITEM_HOLDS] == [], i["what"]
-            assert H.item_gates(i, table) is None, i["what"]
+            #  CHANGED ON PURPOSE (G123, P18.14 clause 3): a regulatory item of a row that does not touch every hold
+            #  names its row's holds (and the holds they gate); the gate reads the row again, and trusts them only then
+            assert i.get("kind") in ("supply_chain", "regulatory", "activation"), i["what"]
+            if i[H.ITEM_HOLDS]:
+                assert i["kind"] == "regulatory" and H.item_gates(i, table) is None, i["what"]
+                assert H.item_gates(i, table, H.matrix_rows()) == set(i[H.ITEM_HOLDS]), i["what"]
+            else:
+                assert H.item_gates(i, table) is None, i["what"]
         else:
             assert i.get("kind") is None and own in i[H.ITEM_HOLDS], i["what"]
-        g = H.item_gates(i, table) or set(table)
+        g = H.item_gates(i, table, H.matrix_rows()) or set(table)
         if g & set(_B1_CHILDREN):
             assert set(_B1_CHILDREN) <= g, i["what"]
-    gated = lambda h: {i["what"] for i in items if h in (H.item_gates(i, table) or set(table))}  # noqa: E731
+    gated = lambda h: {i["what"] for i in items if h in (H.item_gates(i, table, H.matrix_rows()) or set(table))}  # noqa: E731
     for h in ("H18", "H26", "H31", "H36", "H38"):
         assert gated(h) <= gated("H25"), h
     for src, dst in (("H28", "H32"), ("H04", "H28"), ("H05", "H32"), ("H06", "H32"), ("H09", "H01"),
@@ -195510,11 +195709,23 @@ def test_w2805_five_gates_by_rule_each_driven_red_and_a_skipped_configuration_is
     #  E hold by hold (the Owner's ruling B1, OD-V11, FU-2310): an unsigned item on ANOTHER hold does not refuse this
     #  one; its own unsigned item, an item naming no hold, or an unreadable list does
     from agentic_core import holds as H
-    table = {"H1": {"what": "g02 one"}, "H2": {"what": "g02 two"}}
+    #  CHANGED ON PURPOSE (wave 4 batch E landing, 25 Dec 2026): a hold with no census facts is refused itself, so the
+    #  made-up holds carry census facts (empty ones)
+    cen = {"shares_between_people": False, "data_classes": [], "activities": []}
+    table = {"H1": {"what": "g02 one", "census": cen}, "H2": {"what": "g02 two", "census": cen}}
     lists = {"s": [], "o": [{"what": "g02 one", "status": H.SIGNED_OFF}, {"what": "g02 two", "status": "open"}]}
     monkeypatch.setattr(H, "rows", lambda: table)
     monkeypatch.setattr(H, "_items", lambda p: lists["s"] if p == H.SCHOLAR_LIST else lists["o"])
     monkeypatch.setattr(H, "religious_delivery", lambda r: False)
+    #  CHANGED ON PURPOSE (merged round G123, W3455): the gate reads the release matrix too, so this made-up world has
+    #  its own matrix, every row the gate knows resolved; an unresolved row whose item is not listed refuses every hold
+    matrix = {rid: {"id": rid, "release_item": f"g02 row {rid}", "status": H.MATRIX_RESOLVED[1], "every": False,
+                    "holds": []} for rid in H.MATRIX_ROWS}
+    monkeypatch.setattr(H, "matrix_rows", lambda: matrix)
+    matrix[H.MATRIX_ROWS[0]] = {**matrix[H.MATRIX_ROWS[0]], "status": "open"}
+    assert ag.hold_release_refusals(["H1"]) == [f"the row {H.MATRIX_ROWS[0]} is unresolved and its release item is "
+                                                f"not on the list: every hold is refused"]
+    matrix[H.MATRIX_ROWS[0]] = {**matrix[H.MATRIX_ROWS[0]], "status": H.MATRIX_RESOLVED[1]}
     assert ag.hold_release_refusals(["H1"]) == [] and ag.hold_release_refusals(["H2"]) == ["H2's item is not signed off"]
     assert floor_of(release=None, manifest={"configurations": ["floor"], "holds": ["H1"]})[1]["state"].startswith(
         "eligible by rule")
@@ -195581,7 +195792,10 @@ def test_w2805_the_code_gate_holds_phase_13s_core_from_one_table_and_the_rendere
     assert pf.AUDIT_GATE_ITEMS == {"P13": ("P13.1", "P13.2", "P13.3", "P13.5", "P13.8", "P13.10", "P13.11", "P13.12",
                                            "P13.14", "P13.16", "P13.23"),
                                    "P14": tuple(f"P14.{n}" for n in (*range(1, 15), 16)),
-                                   "P15": tuple(f"P15.{n}" for n in range(1, 20) if n != 15)}
+                                   "P15": tuple(f"P15.{n}" for n in range(1, 20) if n != 15),
+                                   #  CHANGED ON PURPOSE (G106, 2026-12-24): the one table gains Phase 18's key
+                                   #  (P18.1-P18.21, by the Owner's ruling of that day), never a second table
+                                   "P18": tuple(f"P18.{n}" for n in range(1, 22))}
     assert pf.AUDIT_GATE_PHASES == tuple(f"P{n}" for n in range(6, 13))
     src = (root / "agentic_core/plan_followups.py").read_text(encoding="utf-8")
     assert "AUDIT_GATE_ITEMS_P1" not in src.replace("AUDIT_GATE_ITEMS_P14", ""), "a second gated-items table"
