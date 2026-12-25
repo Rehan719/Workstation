@@ -541,8 +541,14 @@ def is_machine(user: Any) -> bool:
     if not isinstance(user, dict):
         return False
     from agentic_core.org.meetings import is_ai
-    return bool(is_ai(user) or user.get("service_identity") is True
-                or str(user.get("account_kind") or "") in ("service_identity", "entity_service_identity"))
+    if is_ai(user) or user.get("service_identity") is True \
+            or str(user.get("account_kind") or "") in ("service_identity", "entity_service_identity"):
+        return True
+    #  G109 review 1 - an issued key (a job or a script holding the owner's key), an MCP client, an agent account, a
+    #  machine's name or a loop run acting in this process is no person either: the one person check
+    #  (owner_ids.person_refusal; with sign-in off there is one person, the Owner)
+    from agentic_core.auth import owner_ids
+    return owner_ids.person_refusal(user) is not None
 
 
 def _activation_record(vsb_id: str, seat_id: str, cca_id: Optional[str]) -> None:
@@ -557,6 +563,12 @@ def _activation_record(vsb_id: str, seat_id: str, cca_id: Optional[str]) -> None
         why = f"Record {cca_id} is not this entity's."
     elif c.get("status") not in ("approved", "implemented"):
         why = f"Record {cca_id} is {c.get('status')}, not approved by a person."
+    elif _cca.awaiting_board_ratification(c) or (_cca.approval_source(c) in _cca.MACHINE_APPROVAL_SOURCES
+                                                 and _cca._ratification_decision(c) != "ratified"):
+        #  G109 review 1 - an approval no person made (a model's marker, the health rule, the LOW-tier rule, an
+        #  unrecorded decision) waits for a person, as Change Control holds it, and activates nothing
+        why = (f"Record {cca_id} was approved by {_cca.approval_source(c)}, not by a person; it waits for a "
+               "person's decision.")
     elif f"organisation_design:{seat_id}:active" not in [str(a) for a in (c.get("affected_systems") or [])]:
         why = f"Record {cca_id} does not name this change (organisation_design:{seat_id}:active)."
     if why:

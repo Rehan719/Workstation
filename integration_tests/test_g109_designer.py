@@ -276,15 +276,16 @@ def test_g109_fu5104_a_reread_on_a_recorded_change_proposes_and_applies_nothing(
 
 
 # ══ FU-3147 / FU-3148: activation is the owner's act, with its record; kept, never deleted ══════════════════════
-def _cca(vid, seat, change_type="vsb_evolution", status="approved", entity=None):
+def _cca(vid, seat, change_type="vsb_evolution", status="approved", entity=None, source="admin_override"):
     from agentic_core.api import change_control as cca
     cid = "CCA-" + uuid.uuid4().hex[:8].upper()
     if not cca._valid_cca_id(cid):
         pytest.skip("the change id pattern changed")
+    #  G109 review 1 - decided by a person's explicit decision (admin_override) unless a test names another source
     cca._save_change({"cca_id": cid, "title": "made-up activation", "change_type": change_type,
                       "impact_tier": "MEDIUM", "status": status, "description": "made-up",
                       "vsb_id": entity or vid, "affected_systems": [f"organisation_design:{seat}:active"],
-                      "submitted_by": "made-up"})
+                      "submitted_by": "made-up", **({"decision_source": source} if source else {})})
     return cid
 
 
@@ -387,3 +388,41 @@ def test_g109_a_religion_domain_entity_keeps_a8s_executive_board_and_its_role_gi
     from agentic_core.api import people
     titles = [s["source"] for s in people.roster_seats({**rec, "organisation_design": d})]
     assert titles.count("executive_board") == len(rec["board"]["executive_board"])   # A.8's board still seats
+
+
+# ══ G109 review 1: a person's act only - never an issued key's, never on an approval no person made ═══════════════
+def test_g109r1_a_machine_approved_record_never_activates_a_role(client, store):
+    vid = _establish(client, BAKERY)
+    url = f"/api/v1/org/{vid}/design/roles/cascade_chro"
+    for src in ("model_decision_marker", "health_threshold_rule", "low_tier_auto_approval", None):
+        cid = _cca(vid, "cascade_chro", source=src)          # None: an unrecorded decision
+        r = client.post(url, json={"to": "active", "reason": "w109r1 a machine approved it", "cca_id": cid})
+        assert r.status_code == 409 and "not by a person" in r.json()["detail"], (src, r.text[:300])
+        assert not store.exists()                                           # nothing written
+
+
+def test_g109r1_an_issued_key_is_refused_403_even_the_owners(client, store, monkeypatch):
+    import secrets
+    from agentic_core.auth import core, review_accounts as ra
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    pw = "w109r1 a made-up password"
+    acct, why = ra.make(f"g109r1-own-{uuid.uuid4().hex[:6]}", mode=ra.ADULT, hashed=core._pwd_ctx.hash(pw))
+    assert why is None, why
+    t = client.post("/api/v1/auth/token", data={"username": acct["username"], "password": pw})
+    assert t.status_code == 200, t.text[:200]
+    H = {"Authorization": f"Bearer {t.json()['access_token']}"}
+    vid = _establish(client, BAKERY, headers=H)
+    raw = f"{core.API_KEY_MARK}{secrets.token_hex(24)}"            # a key the owner issued, held by a job or a script
+    users = core._load_users()
+    users[acct["username"]].setdefault("api_keys", []).append({
+        "key_id": uuid.uuid4().hex[:8], "key_prefix": raw[:core.API_KEY_PREFIX_LEN],
+        "hashed_key": core._pwd_ctx.hash(raw), "created_at": "2026-12-25T00:00:00Z"})
+    core._save_users(users)
+    K = {"Authorization": f"Bearer {raw}"}
+    assert client.get(f"/api/v1/org/{vid}/design", headers=K).status_code == 200      # it may read
+    body = {"to": "pooled", "reason": "w109r1 a job"}
+    r = client.post(f"/api/v1/org/{vid}/design/roles/cascade_chro", json=body, headers=K)
+    assert r.status_code == 403 and "never changes an organisation's design" in r.json()["detail"], r.text[:300]
+    assert client.post(f"/api/v1/org/{vid}/design/reread", json={"change": "x"}, headers=K).status_code == 403
+    assert not store.exists()
+    assert client.post(f"/api/v1/org/{vid}/design/roles/cascade_chro", json=body, headers=H).status_code == 200
