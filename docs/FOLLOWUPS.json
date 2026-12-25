@@ -53283,7 +53283,7 @@
       "slot": "P18.4",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G110b landing (W3462, 2026-12-25): NARROWED. Landed by G110b (FU-3167..3169, closed as built): (b) standing duties filed by the beat under the Owner's switch auto_role_duties (off), filed as assignments, opened by a person; (c) the Agent Hub work-order filed by a person as an assignment, the hub running nothing; (f) the catalogue's review seat read again at the check; (a) in part, the seat composing through the contracts its record names (read, never called); (e) THREAT_MODEL's role-seat-run boundary with its LLM01 and LLM06 rows and its LOOP legs (G110b review 2). STILL OPEN here: (a)'s rest - the role's lessons as material (P7.9) and the fabric resources the seat plays called; (d) clause 6, an IVVA finding as an assignment to its owning role, which cannot close it; (g) the budget still a declared token reservation (role_run.SEAT_BUDGET); clause 1's 'with it on, every active role reaches delivered' reached only through a person's open (G110b departure 1); LAYER_STATE Respiratory not re-measured.",
       "slot_source": "P18.4 is G110a's and G110b's item (chartered by G106); placeholder id, renumbered at the landing",
       "tier": 2
     },
@@ -53545,8 +53545,8 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.4",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3462",
       "note": "",
       "slot_source": "P18.4 is G110a's and G110b's item (chartered by G106); placeholder id, renumbered at the landing",
       "tier": 2,
@@ -53558,7 +53558,12 @@
         "agentic_core/organism/jobs.py",
         "agentic_core/api/swarm.py",
         "agentic_core/api/org.py"
-      ]
+      ],
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G110b (W3462, landed 2026-12-25): built, reviews 1 and 2 passed; ACCEPT held by test_g110b_fu3167_fu3169_standing_duties_are_off_by_default_and_the_named_review_seat_accepts and test_g110b_fu3167_a_person_files_a_due_duty_by_hand_and_a_latent_role_is_never_filed (blinds B1, B1b, B6 red); with the switch on the beat files and opens nothing (a person opens: departure 1, P18.4 clause 1 stays with FU-3079) Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "source": "G110b (P18.4 part 2, standing duties and the hub feeding that one path)",
@@ -53566,8 +53571,8 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.4",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3462",
       "note": "",
       "slot_source": "P18.4 is G110a's and G110b's item (chartered by G106); placeholder id, renumbered at the landing",
       "tier": 2,
@@ -53578,7 +53583,12 @@
         "agentic_core/api/agent_hub.py",
         "agentic_core/org/role_run.py",
         "agentic_core/api/org.py"
-      ]
+      ],
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G110b (W3462, landed 2026-12-25): built, reviews 1 and 2 passed (review 1: an administrator's entity never takes another person's work-order, test_g110b_review1_); ACCEPT held by test_g110b_fu3168_a_hub_work_order_runs_only_as_an_assignment_on_the_one_path (blinds B2, B2b red); LAYER_STATE Respiratory not re-measured (FU-3154) Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "source": "G110b (P18.4 part 2, standing duties and the hub feeding that one path)",
@@ -53586,8 +53596,8 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.4",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3462",
       "note": "",
       "slot_source": "P18.4 is G110a's and G110b's item (chartered by G106); placeholder id, renumbered at the landing",
       "tier": 2,
@@ -53599,7 +53609,12 @@
         "agentic_core/org/role_run.py",
         "agentic_core/api/commissions.py",
         "integration_tests/test_g110b_duties.py"
-      ]
+      ],
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G110b (W3462, landed 2026-12-25): built, reviews 1 and 2 passed (review 2 renamed the composition guard to this row); ACCEPT held by test_g110b_fu3169_the_cfo_and_the_cbdo_compose_through_their_own_contracts and test_g110b_fu3167_fu3169_ (blinds B3, B3b, B4, B5, B7, B8 red) Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     }
   ],
   "routes": [

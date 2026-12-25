@@ -89,7 +89,7 @@ def _run_one(jobs):
 
 
 # ══ FU-3167, FU-3169: a duty runs nothing by itself while the switch is off; filed on the beat only when it is on ════
-def test_g110b_fu5600_fu5602_standing_duties_are_off_by_default_and_the_named_review_seat_accepts(
+def test_g110b_fu3167_fu3169_standing_duties_are_off_by_default_and_the_named_review_seat_accepts(
         client, monkeypatch, tmp_path):
     from agentic_core.auth import entity_service as es
     from agentic_core.api import commissions as cm
@@ -172,7 +172,7 @@ def test_g110b_fu5600_fu5602_standing_duties_are_off_by_default_and_the_named_re
 
 
 # ══ FU-3167: by hand with the switch off; a latent role is never filed; one at a time per role ═════════════════════
-def test_g110b_fu5600_a_person_files_a_due_duty_by_hand_and_a_latent_role_is_never_filed(
+def test_g110b_fu3167_a_person_files_a_due_duty_by_hand_and_a_latent_role_is_never_filed(
         client, monkeypatch, tmp_path):
     from agentic_core.org import assignments as A, role_run
     W, jobs = _w(client, monkeypatch, tmp_path, "g110b2")
@@ -203,7 +203,7 @@ def test_g110b_fu5600_a_person_files_a_due_duty_by_hand_and_a_latent_role_is_nev
 
 
 # ══ FU-3169: each seat's run is composed through the contracts its record names ═══════════════════════════════════
-def test_g110b_fu5602_the_cfo_and_the_cbdo_compose_through_their_own_contracts(client, monkeypatch, tmp_path):
+def test_g110b_fu3169_the_cfo_and_the_cbdo_compose_through_their_own_contracts(client, monkeypatch, tmp_path):
     from agentic_core.ai.native import native_engine
     from agentic_core.org import assignments as A
     W, jobs = _w(client, monkeypatch, tmp_path, "g110b3")
@@ -239,7 +239,7 @@ def test_g110b_fu5602_the_cfo_and_the_cbdo_compose_through_their_own_contracts(c
 
 
 # ══ FU-3168: an Agent Hub work-order becomes an assignment; the hub runs nothing and has no side door ═════════════
-def test_g110b_fu5601_a_hub_work_order_runs_only_as_an_assignment_on_the_one_path(client, monkeypatch, tmp_path):
+def test_g110b_fu3168_a_hub_work_order_runs_only_as_an_assignment_on_the_one_path(client, monkeypatch, tmp_path):
     from agentic_core.api import commissions as cm
     from agentic_core.org import assignments as A
     W, jobs = _w(client, monkeypatch, tmp_path, "g110b4")
@@ -284,7 +284,7 @@ def test_g110b_fu5601_a_hub_work_order_runs_only_as_an_assignment_on_the_one_pat
 
 
 # ══ FU-3167, FU-3169: the catalogue's recurring duties are whole ════════════════════════════════════════════════════
-def test_g110b_fu5600_fu5602_the_catalogue_names_each_duty_s_period_contracts_and_review_seat():
+def test_g110b_fu3167_fu3169_the_catalogue_names_each_duty_s_period_contracts_and_review_seat():
     from agentic_core.api import swarm
     from agentic_core.org import role_duties
     seats = swarm.catalogue()
