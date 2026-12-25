@@ -51828,10 +51828,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.12",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3469",
       "note": "",
-      "slot_source": "G106 charters P18.12 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "G106 charters P18.12 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G119a+G119b (W3469, landed 2026-12-25): P18.12's seven ACCEPT clauses held by G119a's and G119b's guards with blinds seen red (both reviews of each landed); P18.12 marked done W3469 with its completion record Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3088",
@@ -53967,7 +53972,7 @@
     {
       "id": "FU-3185",
       "title": "The fifteen measures computed only from recorded facts, each figure labelled actual, forecast, assumed or simulated, or not measured",
-      "why": "G108b (P18.2; the commercial-evidence measures): GET /api/v1/org/{vsb_id}/bd/measures computes qualified opportunities, conversion, pipeline quality and outcomes as actual (counted from the scope's opportunities, read from each path's history), adoption and partner contribution as simulated (counted over made-up parties, FU-2922), and acquisition cost, lifetime value, retention, churn, revenue per customer, recurring revenue, gross margin, payback and international performance as not measured, with no figure (no money moves; no revenue, cost, renewal or country is recorded). A figure without a label is never shown (bd_measures.unlabelled; 500). No valuation, no investor material, no pound figure of a model's. ACCEPT: red when a figure loses its label or a money measure is invented.",
+      "why": "G108b (P18.2; the commercial-evidence measures): GET /api/v1/org/{vsb_id}/bd/measures computes qualified opportunities, conversion, pipeline quality and outcomes as actual (counted from the scope's opportunities, read from each path's history), adoption and partner contribution as simulated (counted over made-up parties, FU-2922), and acquisition cost, lifetime value, retention, churn, revenue per customer, recurring revenue, gross margin, payback and international performance as not measured, with no figure (no money moves; no revenue, cost, renewal or country is recorded). A figure without a label is never shown (bd_measures.unlabelled; 500). EXCLUDED by the Owner's ruling of 22 Nov: valuation and investor material; no pound figure of a model's. ACCEPT: red when a figure loses its label or a money measure is invented.",
       "source": "G108b (P18.2 part 2, BD records and measures)",
       "found": "2026-12-25",
       "files": [
@@ -54463,10 +54468,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.12",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3469",
       "note": "",
-      "slot_source": "P18.12 is G119a's and G119b's item (chartered by G106); placeholder id, renumbered at the landing"
+      "slot_source": "P18.12 is G119a's and G119b's item (chartered by G106); placeholder id, renumbered at the landing",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G119b (W3469, landed 2026-12-25): the on-change trigger: a landing files a check for each touched slice IVVA has checked, only while auto_ivva is on; a trigger never files a request; guards test_g119b_fu3204_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3205",
@@ -54482,10 +54492,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.12",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3469",
       "note": "",
-      "slot_source": "P18.12 is G119a's and G119b's item (chartered by G106); placeholder id, renumbered at the landing"
+      "slot_source": "P18.12 is G119a's and G119b's item (chartered by G106); placeholder id, renumbered at the landing",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G119b (W3469, landed 2026-12-25): the on-fix trigger: a closed IVVA row re-verified against the first commit that reads it closed; a failure files a new row; IVVA closes no row; review 1: a failed re-verification's row is re-verified against the original finding, and a reverify start names IVVA's own row and key; guards test_g119b_fu3205_, test_g119b_review1_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3206",
@@ -54502,10 +54517,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.12",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3469",
       "note": "",
-      "slot_source": "P18.12 is G119a's and G119b's item (chartered by G106); placeholder id, renumbered at the landing"
+      "slot_source": "P18.12 is G119a's and G119b's item (chartered by G106); placeholder id, renumbered at the landing",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G119b (W3469, landed 2026-12-25): ivva.cadence behind auto_ivva_cadence (off), periodic, only the registered checks; both switches turned on only at the Owner's session; guards test_g119b_fu3206_, test_g119a_landing_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3207",
@@ -54521,10 +54541,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.12",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3469",
       "note": "",
-      "slot_source": "P18.12 is G119a's and G119b's item (chartered by G106); placeholder id, renumbered at the landing"
+      "slot_source": "P18.12 is G119a's and G119b's item (chartered by G106); placeholder id, renumbered at the landing",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G119b (W3469, landed 2026-12-25): a session request prepared by IVVA, started by the Owner, refused when it names the builder's session (case folded, review 1); guards test_g119b_fu3207_, test_g119b_review1_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3208",
@@ -54540,10 +54565,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.13",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3469",
       "note": "",
-      "slot_source": "P18.13 (G120, merged into G119b by the re-plan of 24 Dec 2026: only reading the audit's records afterwards remains); placeholder id, renumbered at the landing"
+      "slot_source": "P18.13 (G120, merged into G119b by the re-plan of 24 Dec 2026: only reading the audit's records afterwards remains); placeholder id, renumbered at the landing",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G119b (W3469, landed 2026-12-25): the audit intake: E3/E4/E5 records read by class, invalidated when their digest or slice moves, never re-added (reviews 1 and 2, one fix); the graph counts a record only while counted; guards test_g119b_fu3208_, test_g119b_review1_an_invalidated_audit_record_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3209",
@@ -54559,10 +54589,33 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.12",
+      "status": "done",
+      "closed_by": "W3469",
+      "note": "",
+      "slot_source": "P18.12 is G119a's and G119b's item (chartered by G106); placeholder id, renumbered at the landing",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G119b (W3469, landed 2026-12-25): the registers: DEPLOYMENT.md, IVVA_SESSION.md, worker-only modules, census and graph; guard test_g119b_fu3209_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3211",
+      "title": "The honest model line in every IVVA record, with no model id",
+      "why": "P18.13's statement (the Owner's ruling of 2026-12-24, about 22:35) asks for the honest model line in every IVVA record, with no model id; no row carried it. G119a's runs (ivva/runs.json), its findings' rows and QMS records, and G119b's requests, re-verifications and audit-intake entries record the commit, the check and the evidence class but not what model, if any, produced or read them. ACCEPT: every IVVA run, finding, request and intake entry carries one honest line saying which kind of model served it (or that none did: a script's check), never a model id or a vendor's name; red when a record omits it or names a model id. (opened at G119b's landing, W3469, on the coordinator's word)",
+      "source": "G119b (P18.12/P18.13 landing, W3469)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/ivva/agency.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.13",
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "P18.12 is G119a's and G119b's item (chartered by G106); placeholder id, renumbered at the landing"
+      "slot_source": "P18.13's statement names it; P18.13 (G120, reshaped into G119b) is the item that holds the IVVA evidence riders",
+      "tier": 2
     }
   ],
   "routes": [

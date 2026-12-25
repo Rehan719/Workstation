@@ -91,9 +91,9 @@ _LEVERS = ("interval_seconds", "auto_evolve", "auto_economy", "auto_align", "aut
            "auto_metabolic", "metabolic_every", "circadian_to_atp", "auto_loop", "job_switches")
 
 
-#  Wave 4 batch E landing (W3468) - the job switches wave 4 landed, each turned ON only by the Owner, a person at their own
-#  session (G119a review 1's rule for auto_ivva): G110b's standing duties, the organisation's observation that G112's
-#  growth re-reads ride, G119a's IVVA and G119b's IVVA cadence. A wave that lands a switch adds it here;
+#  Wave 4 batch E landing (W3468) - the job switches wave 4 landed, each turned ON only by the Owner, a person at
+#  their own session (G119a review 1's rule for auto_ivva): G110b's standing duties, the organisation's observation
+#  that G112's growth re-reads ride, G119a's IVVA and G119b's IVVA cadence. A wave that lands a switch adds it here;
 #  test_g119a_landing_ lists them
 PERSON_ONLY_SWITCHES = ("auto_role_duties", "auto_organisation_observation", "auto_ivva", "auto_ivva_cadence")
 
@@ -115,8 +115,9 @@ async def configure(req: ConfigureRequest, user: dict | None = Depends(get_curre
         from agentic_core.auth import owner_ids as _oi119
         if _oi119.person_refusal(user):
             raise HTTPException(status_code=403, detail=(
-                f"Refused: {', '.join(_on)} is turned on only by the Owner, a person at their own session - never an "
-                "issued key, a loop principal, a service identity or a job running as one (G119a). Nothing was changed."))
+                f"Refused: {', '.join(_on)} is turned on only by the Owner, a person at their own session - never "
+                "an issued key, a loop principal, a service identity or a job running as one (G119a). Nothing was "
+                "changed."))
     _before = {k: (dict(getattr(hb, k)) if isinstance(getattr(hb, k, None), dict) else getattr(hb, k, None))
                for k in _LEVERS}
     try:
