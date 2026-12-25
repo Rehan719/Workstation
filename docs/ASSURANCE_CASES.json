@@ -73,7 +73,8 @@
    ],
    "defeaters": [
     "a process running as the platform's user writes a release record (FU-2453)",
-    "a child reaches an adult account by declaring 18 or over"
+    "a child reaches an adult account by declaring 18 or over",
+    "a regulatory item scoped to fewer holds than its row touches lets a children's hold escape the children's code (the gate reads the matrix and then gates every hold, G123; the census check refuses it)"
    ],
    "residual_uncertainty": "The age at sign-up is declared, not verified; the DPIA for children and the safeguarding review are not done.",
    "scope": {
