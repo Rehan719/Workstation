@@ -105124,9 +105124,14 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
     #  entity's owner check ("platform": an administrator); test_g113_fu3214_ drives another person's, an
     #  administrator's and a member's 404 and a seat not in the tree
     HELD_G113 = {("GET", "/api/v1/org/{vsb_id}/roles/{seat_id}"): ("test_g113_fu3214",)}
+    #  CHANGED ON PURPOSE (2026-12-25, round G130, P18.18): the entity owner's act on one of its own IVVA's prepared
+    #  review requests, behind the owner check (test_g130_fu3236_ drives another person's, another entity's owner's and
+    #  an administrator's 404, and an AI seat's refusal)
+    HELD_G130 = {("POST", "/api/v1/org/{vsb_id}/ivva/requests/{request_id}"): ("test_g130_fu3236",)}
     HELD_ALL = (set(HELD) | set(HELD_M11) | set(HELD_R03) | set(HELD_R04) | set(HELD_G17) | set(HELD_G18)
                 | set(HELD_G28) | set(HELD_G30) | set(HELD_G56) | set(HELD_G82) | set(HELD_G132) | set(HELD_G109)
-                | set(HELD_G110A) | set(HELD_G108A) | set(HELD_G108B) | set(HELD_G113))
+                | set(HELD_G110A) | set(HELD_G108A) | set(HELD_G108B) | set(HELD_G113)
+                | set(HELD_G130))
     assert mixed == HELD_ALL, (
         "an entity route with a second path parameter is not named with the test that holds it, or a named one is "
         "gone", sorted(mixed ^ HELD_ALL))
@@ -105143,13 +105148,14 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
                                                            here.with_name("test_g110a_roles_run.py"),
                                                            here.with_name("test_g108a_bd.py"),
                                                            here.with_name("test_g108b_bd_measures.py"),
-                                                           here.with_name("test_g113_org_pages.py")))
+                                                           here.with_name("test_g113_org_pages.py"),
+                                                           here.with_name("test_g130_entity_ivva.py")))
     assert all(f"\ndef {t}_" in suite for ts in (*HELD.values(), *HELD_M11.values(), *HELD_R03.values(),
                                                   *HELD_R04.values(), *HELD_G17.values(), *HELD_G18.values(),
                                                   *HELD_G28.values(), *HELD_G30.values(), *HELD_G56.values(),
                                                   *HELD_G82.values(), *HELD_G132.values(), *HELD_G109.values(),
                                                   *HELD_G110A.values(), *HELD_G108A.values(), *HELD_G108B.values(),
-                                                  *HELD_G113.values())
+                                                  *HELD_G113.values(), *HELD_G130.values())
                for t in ts), (
         "a test named for a route is not in the suite")
     SLASH = ("GET", V + "/mobile/page/")                 # the phone app's own address: no second parameter, same handler
@@ -116610,6 +116616,10 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
         #  data root as strings to look for in the files it will write (agentic_core/vbs/entity_repo.py foreign); it
         #  opens nothing there, so nothing it names need be held
         "agentic_core/vbs/entity_repo.py::_platform_paths": [],
+        #  CHANGED ON PURPOSE (2026-12-25, round G130, P18.18): an entity's own IVVA reads two tracked registers under
+        #  docs/, which the image copies whole (entity_ivva.DOCS); a register not read is an empty list, said as such
+        "agentic_core/ivva/entity_ivva.py::_doc": [t for t in __import__("agentic_core.ivva.entity_ivva",
+                                                                         fromlist=["DOCS"]).DOCS if not held(t)],
         #  CHANGED ON PURPOSE (G04, W3001, 2026-12-11): the model tag's key and sidecar refuse a place git would track:
         #  git check-ignore runs in the tree's root on a path under the data root; it opens no file of the tree, and
         #  no route reaches it (only the Owner's search on the Owner's machine)
@@ -119570,6 +119580,11 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
             "the entity's owner withdraws an entry of its own calendar of what is owed by a second record naming it "
             "(W1805); it moves no money, setting or account, and anyone but the owner is answered as for an unknown "
             "entity"),
+        #  CHANGED ON PURPOSE (2026-12-25, round G130, P18.18): the entity owner's own IVVA schedule, for that entity only
+        ("POST", "/api/v1/org/{vsb_id}/ivva/switch"): (
+            "the entity's owner turns its own IVVA's schedule on or off, typing its id back (G130); it moves no money, "
+            "no platform setting and no account, its jobs still wait on the Owner's auto_ivva, and anyone but the "
+            "owner is answered as for an unknown entity"),
     }
     unclassified = []
     for (method, path), r in sorted(ops.items()):
@@ -176614,7 +176629,11 @@ def test_w2204_a_members_message_is_kept_once_in_order_caught_up_after_a_drop_an
                   #  CHANGED ON PURPOSE (2026-12-25, G113, P18.7): the organisation tree's and a role's page's reads
                   #  are the entity owner's ("platform": an administrator's), held by
                   #  integration_tests/test_g113_org_pages.py (another person's, an administrator's and a member's 404)
-                  and not __import__("re").search(r"/(tree|roles)(/|$)", x["path"])}
+                  and not __import__("re").search(r"/(tree|roles)(/|$)", x["path"])
+                  #  CHANGED ON PURPOSE (2026-12-25, G130, P18.18): the entity's own IVVA's routes are its owner's,
+                  #  held by integration_tests/test_g130_entity_ivva.py (another person's, another entity's owner's and
+                  #  an administrator's 404; a machine's 403)
+                  and not __import__("re").search(r"/ivva(/|$)", x["path"])}
         assert len(census) == len(ROUTES) + 2, sorted(census)
         assert {k for k, x in census.items() if x["class"] == ri.DRIVEN} == {
             ("PUT", "/api/v1/org/{vsb_id}/channels/{channel_id}/messages/{message_id}"),

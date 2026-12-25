@@ -40,7 +40,8 @@ from agentic_core.ivva import requests as R
 SWITCH = "auto_ivva"
 KIND_OF = {"check": "ivva.check", "request": "ivva.request", "ingest": "ivva.ingest"}
 IVVA_KINDS = tuple(KIND_OF.values())
-ALL_KINDS = IVVA_KINDS + ("ivva.cadence",)     # G119b - the cadence's own job, which only files checks
+ALL_KINDS = IVVA_KINDS + ("ivva.cadence",      # G119b - the cadence's own job, which only files checks
+                          "ivva.entity_check")   # G130 - an entity's own check (agentic_core/ivva/entity_ivva.py)
 REPORTS_TO = ("owner", "board")
 MAY = ("find", "register", "hold", "prepare")
 NEVER = ("approve", "release", "sign", "decide", "close")
@@ -123,6 +124,11 @@ def erase(account_id: Optional[str]) -> int:
             if sb.get("account") == account_id:
                 sb["account"] = ERASED
                 n[0] += 1
+            for act in r.get("acts") or []:          # G130 - an entity owner's acts on its review requests
+                by = act.get("by") if isinstance(act, dict) else None
+                if isinstance(by, dict) and by.get("account") == account_id:
+                    by["account"] = ERASED
+                    n[0] += 1
     _write(ch)
     return n[0]
 
@@ -280,6 +286,9 @@ def job_refusal(job: Dict[str, Any]) -> Tuple[Optional[str], Optional[dict]]:
     """(why, None) when this IVVA job may not run; else (None, the platform's ivva account to run as)."""
     from agentic_core.auth import core, entity_service as es
     p = job.get("payload") if isinstance(job, dict) else None
+    if isinstance(job, dict) and job.get("kind") == "ivva.entity_check":   # G130 - an entity's own, as its own identity
+        from agentic_core.ivva import entity_ivva as _e130
+        return _e130.job_refusal(job)
     if isinstance(job, dict) and job.get("kind") == "ivva.cadence":        # G119b - the cadence: both switches on
         from agentic_core.ivva import triggers as T
         why = T.cadence_job_refusal(job)

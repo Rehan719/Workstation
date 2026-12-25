@@ -158,6 +158,12 @@ JOB_KINDS: Dict[str, Dict[str, Any]] = {
     #  until the Owner turns it on): periodic, enqueued by the beat only when due (DUE below: auto_ivva AND
     #  auto_ivva_cadence on, and no cadence filed within IVVA_CADENCE days); never claimed by the beat (IVVA_KINDS); its
     #  runner, in the Owner's worker, only FILES the registered checks as runs (agentic_core/ivva/triggers.py)
+    #  G130 (P18.18; FU-3232) - EACH ENTITY'S OWN IVVA (agentic_core/ivva/entity_ivva.py): one check of one entity,
+    #  started by THAT entity's owner (or filed by a change while the entity's own switch, set by its owner in person, is
+    #  on); runs as the entity's own ivva identity, read-only on its own records; under the Owner's auto_ivva, OFF; never
+    #  claimed by the beat (IVVA_KINDS); no model (tokens None); no retry
+    "ivva.entity_check": _kind("auto_ivva", "one check of one entity's own records, its owner's run, as its own ivva "
+                               "identity (G130)", dict(_limits(120, None, 0, 16), retries=0), phases=ALL_PHASES),
     "ivva.cadence": _kind("auto_ivva_cadence", "IVVA's cadence: files its registered checks as runs, nothing else "
                           "(G119b)", dict(_limits(120, None, 0, 16), retries=0), phases=ALL_PHASES, periodic=True),
     #  W2111 (merged round A06, P8.10) - the recovery lane: a recovery kind may use the reserve (admit() below); ATS's
@@ -218,7 +224,8 @@ IDENTITY_KINDS = ("entity.commission",)
 #  Owner's command on a development machine runs them, and registers their runners): at the claim and before running,
 #  agentic_core/ivva/agency.py job_refusal() reads the run's record (a person started it, and is still the Owner with
 #  access) and the identity (the platform's ivva, live); a job a machine queued is ended with the reason and runs nothing
-IVVA_KINDS = ("ivva.check", "ivva.request", "ivva.ingest", "ivva.cadence")      # G119b - and its cadence
+IVVA_KINDS = ("ivva.check", "ivva.request", "ivva.ingest", "ivva.cadence",      # G119b - and its cadence
+              "ivva.entity_check")                                         # G130 - an entity's own
 _LOCK = threading.Lock()                   # this process's own, inside the file lock every process takes
 
 

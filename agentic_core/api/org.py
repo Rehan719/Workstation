@@ -18,6 +18,10 @@
     GET  /api/v1/org/coverage                          G113: the measured coverage matrix, as generated
     GET  /api/v1/org/{vsb_id}/tree                     G113: the organisation tree ("platform": the administrator's)
     GET  /api/v1/org/{vsb_id}/roles/{seat_id}          G113: one role's page (read only)
+    GET  /api/v1/org/{vsb_id}/ivva                     G130: the entity's own IVVA, for its owner (read-only)
+    POST /api/v1/org/{vsb_id}/ivva/start               G130: the entity's owner starts one of its checks
+    POST /api/v1/org/{vsb_id}/ivva/switch              G130: the entity's owner sets its schedule, typing its id back
+    POST /api/v1/org/{vsb_id}/ivva/requests/{request_id}   G130: the owner records a request sent, answered, recorded
 
 MEMBERS ONLY (agentic_core/org/membership.py, W2202): the entity's owner and the holders of its appointed fills. Every
 other caller - another entity's owner, a person whose fill ended, and an administrator who holds no seat in it - is
@@ -1453,6 +1457,25 @@ def _hierarchy113(fn, *a):
         raise HTTPException(status_code=503, detail=f"{e}. Nothing was written.")
 
 
+# ══ G130 (P18.18; FU-3232..FU-3239) - EACH ENTITY'S OWN IVVA (agentic_core/ivva/entity_ivva.py) ══════════════════════
+#  Its owner only, a person at their own session: anyone else is answered as for an id that names no entity (404), a
+#  machine, a loop principal or a service identity that reached it 403. Nothing here is sent, decided or released.
+from typing import Any as _Any130, Dict as _Dict130   # noqa: E402
+
+from fastapi import Body as _Body130   # noqa: E402
+
+
+def _g130(fn, *args):
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.ivva import entity_ivva as E
+    try:
+        return fn(*args)
+    except E.Refused as e:
+        raise HTTPException(status_code=e.status, detail=e.detail)
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"{e}. Nothing was written.")
+
+
 @router.get("/coverage")
 async def organisation_coverage_view(user: dict | None = Depends(get_current_user)):
     """G113 (FU-3215) - G107's measured coverage matrix as generated (docs/ORGANISATION_COVERAGE.json), with the
@@ -1484,3 +1507,36 @@ async def organisation_role(vsb_id: str, seat_id: str, user: dict | None = Depen
         return _hierarchy113(hierarchy.role, scope, vsb, str(seat_id)[:64])
     except hierarchy.NotFound:
         raise HTTPException(status_code=404, detail=f"No role '{str(seat_id)[:64]}' is in this organisation's tree.")
+
+
+@router.get("/{vsb_id}/ivva")
+def entity_ivva_card(vsb_id: str, user: dict | None = Depends(get_current_user)):
+    """The entity's own IVVA for its owner: its seat-set, records, switch, runs, its evidence (E0-E3, labelled), its
+    holds by construction, what may apply and its prepared review requests. Read-only; it changes nothing."""
+    from agentic_core.ivva import entity_ivva as E
+    return _g130(E.card, str(vsb_id)[:120], user)
+
+
+@router.post("/{vsb_id}/ivva/start")
+def entity_ivva_start(vsb_id: str, body: _Dict130[str, _Any130] = _Body130(...),
+                      user: dict | None = Depends(get_current_user)):
+    """The entity's owner starts one of its checks ({"check": ...}); queued, run as its own ivva identity."""
+    from agentic_core.ivva import entity_ivva as E
+    return _g130(E.start, str(vsb_id)[:120], user, body)
+
+
+@router.post("/{vsb_id}/ivva/switch")
+def entity_ivva_switch(vsb_id: str, body: _Dict130[str, _Any130] = _Body130(...),
+                       user: dict | None = Depends(get_current_user)):
+    """The entity's owner, in person, turns its schedule on or off ({"on": bool, "typed": its id}); OFF by default."""
+    from agentic_core.ivva import entity_ivva as E
+    return _g130(E.set_switch, str(vsb_id)[:120], user, body)
+
+
+@router.post("/{vsb_id}/ivva/requests/{request_id}")
+def entity_ivva_request_act(vsb_id: str, request_id: str, body: _Dict130[str, _Any130] = _Body130(...),
+                            user: dict | None = Depends(get_current_user)):
+    """The entity's owner records that they sent a prepared request themselves, that it was answered (the answer's
+    sha256), or that the answer is recorded ({"state": ...}). Workstation sends nothing."""
+    from agentic_core.ivva import entity_ivva as E
+    return _g130(E.request_act, str(vsb_id)[:120], str(request_id)[:40], user, body)

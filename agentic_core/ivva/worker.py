@@ -404,7 +404,15 @@ async def run_job(job: Dict[str, Any], check) -> str:
     piece of work; it writes only its own run record, rows through the one writer and QMS records."""
     from agentic_core.auth import entity_service as es
     a = es.acting()
-    if not a or a.get("kind") != es.IVVA_KIND:
+    if job.get("kind") == "ivva.entity_check":            # G130 - an entity's own check, as that entity's ivva identity
+        from agentic_core.ivva import entity_ivva as E
+        run = A.run_of((job.get("payload") or {}).get("run"))
+        if run is None or run.get("kind") != E.RUN_KIND:
+            raise RuntimeError("its run record is gone")
+        out = await asyncio.to_thread(E.run, run)
+        A._update(run["id"], finished_at=A._now(), **out)
+        return f"{run['id']}: {out.get('state')}"
+    if not a or a.get("kind") != es.IVVA_KIND or a.get("scope") != es.PLATFORM:
         raise RuntimeError("an IVVA job runs only as the platform's ivva identity")
     if job.get("kind") == T.CADENCE_KIND:                 # G119b - the cadence only files checks
         out = T.cadence()

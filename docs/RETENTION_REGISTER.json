@@ -6253,10 +6253,10 @@
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
    "erasure": {
-    "method": "agentic_core.retention.erase, the hook table's row \"ivva/runs.json\" (agentic_core/auth/erase_person.py HOOKS; agentic_core/ivva/agency.py erase_hook): the starting person's account id taken out (\"an erased account\"); every run is kept (G119a)",
-    "key": "the account's id (started_by.account)"
+    "method": "agentic_core.retention.erase, the hook table's row \"ivva/runs.json\" (agentic_core/auth/erase_person.py HOOKS; agentic_core/ivva/agency.py erase_hook): the starting person's account id taken out (\"an erased account\"), and G130's: an entity owner's account id on its review requests' acts; every run is kept (G119a, G130)",
+    "key": "the account's id (started_by.account; acts[].by.account)"
    },
-   "holds": "IVVA's runs (G119a, P18.12): per run its id, kind (check, request, ingest), the check's name, the person who started it (an account id only), when, its job id, the commit it measured, its findings' row and QMS ids, classes and commits, a request's commit, slices and packet digest (digests only, never the packet), an ingested record's digest and class. No name, no text a person typed, no secret"
+   "holds": "IVVA's runs (G119a, P18.12): per run its id, kind (check, request, ingest), the check's name, the person who started it (an account id only), when, its job id, the commit it measured, its findings' row and QMS ids, classes and commits, a request's commit, slices and packet digest (digests only, never the packet), an ingested record's digest and class. G130 (P18.18): each entity's own IVVA keeps here, scoped by the entity's id, its runs (check, class E1 or E2, the entity owner's account id), its switch records (on or off, set by its owner) and its prepared review requests (the professional kind, the platform rows' ids, the questions, the owner's acts sent, answered with the answer's sha256, recorded). No name, no text a person typed, no secret"
   },
   {
    "store": "ivva/returns",

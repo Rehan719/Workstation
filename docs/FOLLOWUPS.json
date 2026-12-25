@@ -55085,6 +55085,154 @@
       "closed_by": null,
       "note": "",
       "slot_source": "the Owner's ruling on a figure (decision); placeholder id, renumbered at the landing"
+    },
+    {
+      "id": "FU-3232",
+      "title": "The entity's own IVVA seat-set, latent until it has records, its checks started by its owner and run as its own ivva identity on its own records only",
+      "why": "G130 (P18.18; wave4's draft row 4421): agentic_core/ivva/entity_ivva.py seat_set() reads the entity's IVVA seat-set from G109's designer (its design's ivva and ivva_seat roles, proportionate to its record), latent until records_of() finds a record of its own (an archetype or an offer its owner recorded, its own checks); start() (POST /api/v1/org/{vsb_id}/ivva/start) is the entity owner's act only (404 to anyone else, 403 to a machine); a check whose seat is not in its set is refused; its job ivva.entity_check runs as THAT entity's G111 ivva identity, read again at its claim and before it runs (job_refusal); own_records() reads only that entity's records and in_scope() refuses a record of any other entity. Departure: the repository's tests in the box (G116) and a blind per archetype kit are not run; the checks read the entity's records and the kits' rules in process. ACCEPT: another entity's record in scope is refused (P18.18 ACCEPT 2).",
+      "source": "G130 (P18.18, each entity's own IVVA)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/ivva/entity_ivva.py",
+        "agentic_core/ivva/agency.py",
+        "agentic_core/organism/jobs.py",
+        "agentic_core/api/org.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.18",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.18 is G130's item (chartered by G106); placeholder id, renumbered at the landing"
+    },
+    {
+      "id": "FU-3233",
+      "title": "The entity's own evidence E0-E3 only, with honest labels: a check green on its plant is E1, never E2",
+      "why": "G130 (P18.18; wave4's draft row 4421): each check plants its defect in a copy of the entity's records; grade() gives E2 only when the plant turned it red, else E1; record_evidence() refuses any class above E3 before the entity's store (assurance/entity.py append_evidence) refuses it too; LABELS says each class honestly and NOT_INDEPENDENT says none is independently verified. ACCEPT: a check green on a plant is E1, never E2 (P18.18 ACCEPT 1).",
+      "source": "G130 (P18.18, each entity's own IVVA)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/ivva/entity_ivva.py",
+        "agentic_core/assurance/entity.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.18",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.18 is G130's item (chartered by G106); placeholder id, renumbered at the landing"
+    },
+    {
+      "id": "FU-3234",
+      "title": "The entity's holds by construction, read from the kits' own rules",
+      "why": "G130 (P18.18; wave4's draft row 4422): holds_by_construction() and the entity_holds check read agentic_core/vbs/kits.py's own rules: payment not available, a child's enrolment refused (adults only), each visitor's entries on their own device (no sharing between visitors), connect-src 'none'. ACCEPT: connect-src planted away turns the check red.",
+      "source": "G130 (P18.18, each entity's own IVVA)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/ivva/entity_ivva.py",
+        "agentic_core/vbs/kits.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.18",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.18 is G130's item (chartered by G106); placeholder id, renumbered at the landing"
+    },
+    {
+      "id": "FU-3235",
+      "title": "What MAY apply to the entity's business, from its own recorded activity: a prepared list, never the platform's status or a conclusion",
+      "why": "G130 (P18.18; wave4's draft row 4423): may_apply() matches docs/REGULATORY_APPLICABILITY.json's rows (ROW_FACT) and G121's docs/TOUCH_CENSUS.json holds (HOLD_FACT) to the entity's facts (entity_facts: its archetype, domain, offer, geography; the kits' holds by construction), giving the obligation class and the professional kind; it never reads a row's status and never says applies, exempt or compliant. A row with no rule for an entity is said as not assessed. ACCEPT: a platform row resolved leaves the entity's view unchanged (P18.18 ACCEPT 3).",
+      "source": "G130 (P18.18, each entity's own IVVA)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/ivva/entity_ivva.py",
+        "docs/REGULATORY_APPLICABILITY.json",
+        "docs/TOUCH_CENSUS.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.18",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.18 is G130's item (chartered by G106); placeholder id, renumbered at the landing"
+    },
+    {
+      "id": "FU-3236",
+      "title": "Review requests prepared for the entity's owner, nothing sent; sent, answered and recorded are its owner's acts only",
+      "why": "G130 (P18.18; wave4's draft row 4424): the entity_may_apply check prepares one pack per professional kind (prepare_requests: headed DRAFT - not advice, not a professional's view; its questions; what its own IVVA established; no reviewer named), kept in the one runs store; request_act() (POST /api/v1/org/{vsb_id}/ivva/requests/{id}) records sent, answered (the answer's sha256) and recorded, in order, by the entity's owner only; an AI seat, a machine or a job running as a service identity is refused. Workstation sends nothing. Departure: G124's REVIEW_REQUESTS schema is not landed, so the pack's fields are G130's own. ACCEPT: an AI seat writing sent is refused (ACCEPT 4); no personal data means no DPIA request (ACCEPT 5).",
+      "source": "G130 (P18.18, each entity's own IVVA)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/ivva/entity_ivva.py",
+        "agentic_core/api/org.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.18",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.18 is G130's item (chartered by G106); placeholder id, renumbered at the landing"
+    },
+    {
+      "id": "FU-3237",
+      "title": "The entity's IVVA card for its owner",
+      "why": "G130 (P18.18; wave4's draft row 4425): GET /api/v1/org/{vsb_id}/ivva (card()) gives its owner the seat-set, records, switch, runs, evidence with labels, holds, what may apply and the prepared requests; anyone else is answered as for no entity (404). Departure: the card is not on the entity's record route (agentic_core/api/vsb.py is not edited in this round) nor drawn in its organisation tree; it is served beside the entity's organisation routes. ACCEPT: another person, another entity's owner and an administrator are answered 404.",
+      "source": "G130 (P18.18, each entity's own IVVA)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/ivva/entity_ivva.py",
+        "agentic_core/api/org.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.18",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.18 is G130's item (chartered by G106); placeholder id, renumbered at the landing"
+    },
+    {
+      "id": "FU-3238",
+      "title": "The entity's own IVVA switch: no schedule unless its owner sets it, in person",
+      "why": "G130 (P18.18; wave4's draft row 4421, draft row 4426): set_switch() (POST /api/v1/org/{vsb_id}/ivva/switch, the entity's id typed back) is the owner's act only, kept as a record of the one runs store, OFF until set; while it is on a change to the entity (assurance/entity.py on_write calls on_change) files each check of its seat-set as a run, read again at its claim (the switch still on, its setter still the owner); the platform's auto_ivva still gates every claim. Checks and seats are proportionate: a check whose seat is not in its set is never filed. ACCEPT: with the switch off a change files nothing; a filed run whose switch was turned off runs nothing.",
+      "source": "G130 (P18.18, each entity's own IVVA)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/ivva/entity_ivva.py",
+        "agentic_core/assurance/entity.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.18",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.18 is G130's item (chartered by G106); placeholder id, renumbered at the landing"
+    },
+    {
+      "id": "FU-3239",
+      "title": "G130's registers: the job kind, the census, retention, erasure and the protected paths",
+      "why": "G130 (P18.18; wave4's draft row 4427, draft row 4428): ivva.entity_check in jobs.py under auto_ivva and IVVA_KINDS; agency.ALL_KINDS; the worker's runner; the erasure of an owner's account id on a request's acts (agency.erase); the route census, retention and PROTECTED_PATHS. The inheritance guard (draft row 4427): what is inherited is the mechanism, never the platform's evidence, status or answers (may_apply reads no status; in_scope refuses another entity's records).",
+      "source": "G130 (P18.18, each entity's own IVVA)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/ivva/entity_ivva.py",
+        "agentic_core/organism/jobs.py",
+        "agentic_core/ivva/worker.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.18",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.18 is G130's item (chartered by G106); placeholder id, renumbered at the landing"
     }
   ],
   "routes": [
