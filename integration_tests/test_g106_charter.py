@@ -81,7 +81,10 @@ def test_g106_every_p18_item_is_parsed_with_its_accept_after_phase_17():
 def test_g106_every_p18_item_has_its_open_row_and_the_archive_move_waits_on_the_owner():
     reg = _register()["items"]
     for slot in P18:
-        rows = [r for r in reg if r.get("slot") == slot]
+        #  CHANGED ON PURPOSE (wave 4 batch A landing, 25 Dec 2026): the rounds' own rows now ride their P18 items
+        #  (G126's on P18.17, G128's on P18.16, G121's on P18.14, G133's on P18.21), so each item has exactly one
+        #  CHARTER row - G106's, by its source - beside any number of its rounds' rows
+        rows = [r for r in reg if r.get("slot") == slot and str(r.get("source", "")).startswith("G106 (the Phase 18 charter")]
         assert len(rows) == 1, (slot, [r["id"] for r in rows])
         r = rows[0]
         assert r["status"] == "open" and r["title"].startswith(f"{slot}: ") and "not yet delivered" in r["title"], r

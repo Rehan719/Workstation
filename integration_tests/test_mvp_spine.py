@@ -171879,6 +171879,11 @@ _W2002_KEPT = {
     "docs/SOURCES.json":
         (1, ("the address of a provider's page as it was read, in the sources register; an address "
                              "is recorded as read, never rewritten")),
+    #  CHANGED ON PURPOSE (wave 4 batch A landing, G133, P18.21): the archive's classification names every archived
+    #  file by its path, and two archived source notes have a model id in their file NAME (under _archive/ingest/sources/urls/)
+    "docs/ARCHIVE_CLASSIFICATION.json":
+        (2, ("the generated list of archived files: two archived paths carry a model id in their name, and a path is "
+        "recorded as tracked, never rewritten; the files themselves are under _archive/")),
     "docs/TRUTH_SWEEP_W477.md": (9, _W3002_DATED),
     "docs/VISION_FIDELITY_LEDGER.md": (5, _W2002_LEDGER),
     "docs/VISION_FIDELITY_LEDGER_v13.md": (2, _W2002_LEDGER),
