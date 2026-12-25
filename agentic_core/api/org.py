@@ -12,6 +12,9 @@
     GET  /api/v1/org/{vsb_id}/bd                       G108a: business development's seventeen steps and opportunities
     POST /api/v1/org/{vsb_id}/bd                       G108a: a person opens an opportunity (a commission)
     POST /api/v1/org/{vsb_id}/bd/{commission_id}/move  G108a: one move of its path ("platform": the administrator's)
+    GET  /api/v1/org/{vsb_id}/vitals                   G117: the entity's vital signs from its own records, each with
+                                                       its source and setpoint (agentic_core/organism/vitals.py)
+    POST /api/v1/org/{vsb_id}/vitals/setpoints         G117: the owner states one sign's target range, with a reason
 
 MEMBERS ONLY (agentic_core/org/membership.py, W2202): the entity's owner and the holders of its appointed fills. Every
 other caller - another entity's owner, a person whose fill ended, and an administrator who holds no seat in it - is
@@ -377,6 +380,44 @@ async def business_development_plan(vsb_id: str, body: BdPlanIn, user: dict | No
     from agentic_core.org import bd_measures as bm
     scope, _vsb, u = _bd_scope108(vsb_id, user)
     return {"figure": _bd108(bm.add_plan_figure, scope, body.model_dump(), u), "said": bm.YOURS}
+
+#  ══ G117 (P18.11; FU-3190..FU-3192) - AN ENTITY'S VITAL SIGNS FROM ITS OWN RECORDS (agentic_core/organism/vitals.py) ═
+#  Read by whoever may reach the entity (G109's entity_for_caller: its owner, or an administrator who reaches it); every
+#  other caller is answered exactly as for an id that names nothing (404). A setpoint is stated only by the entity's
+#  owner, a person: a machine, a loop principal or a service identity 403 once the entity is reached. Reads the
+#  entity's own records only; writes nothing but the owner's stated setpoint; decides and triggers nothing.
+class SetpointIn(_BM109):
+    model_config = _CD109(extra="forbid")
+    sign: str = _F109(..., min_length=1, max_length=40)
+    low: float | None = None
+    high: float | None = None
+    reason: str = _F109(..., min_length=1, max_length=300)
+
+
+@router.get("/{vsb_id}/vitals")
+async def organisation_vitals(vsb_id: str, user: dict | None = Depends(get_current_user)):
+    """G117 (FU-3190, FU-3191) - the entity's vital signs, each from its own records with its source, "not measured"
+    where no record measures it, its stated setpoint or "not set". Reads; writes nothing."""
+    from agentic_core.organism import vitals
+    vsb, _ = _design_entity109(vsb_id, user)
+    return vitals.vitals(str(vsb.get("vsb_id")))
+
+
+@router.post("/{vsb_id}/vitals/setpoints")
+async def organisation_vitals_setpoint(vsb_id: str, body: SetpointIn, user: dict | None = Depends(get_current_user)):
+    """G117 (FU-3191) - the entity's owner states one vital sign's target range (both ends nothing: "not set" again),
+    with a reason; kept in the setpoints' history, never deleted, never inferred."""
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.organism import vitals
+    vsb, u = _design_owner109(vsb_id, user)
+    try:
+        rec = vitals.state_setpoint(vsb, body.sign, body.low, body.high, body.reason, u)
+    except vitals.Refused as e:
+        raise HTTPException(status_code=e.status, detail=e.detail)
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"{e}. Nothing was written.")
+    return {"recorded": rec, **vitals.vitals(str(vsb.get("vsb_id")))}
+
 
 
 #  ══ W2207 (merged round R04; P9.7) - AN ENTITY'S MEETINGS (agentic_core/org/meetings.py) ══════════════════════════════

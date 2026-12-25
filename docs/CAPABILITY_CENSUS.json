@@ -6082,6 +6082,28 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/org/{vsb_id}/vitals",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#GET /api/v1/org/{vsb_id}/vitals",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/org/{vsb_id}/vitals",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/organism/cadence",
    "kind": "route",
    "owner": "agentic_core.api.organism_status",
@@ -19721,6 +19743,26 @@
    ],
    "exists": true,
    "reached": "POST /api/v1/org/{vsb_id}/service-identity/revoke",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/org/{vsb_id}/vitals/setpoints",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#POST /api/v1/org/{vsb_id}/vitals/setpoints",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/vitals/setpoints",
    "executes": "not run here",
    "verified": [
     "test_w1075_"
@@ -64671,6 +64713,37 @@
    "nature": "not classified"
   },
   {
+   "id": "store:computed:agentic_core/organism/vitals.py:_setpoints_path",
+   "kind": "store",
+   "owner": "agentic_core/organism/vitals.py",
+   "what": "a store under the data root (computed)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#computed:agentic_core/organism/vitals.py:_setpoints_path"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/organism/vitals.py:_setpoints_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:computed:agentic_core/religious_domain/consent.py:_path",
    "kind": "store",
    "owner": "agentic_core/religious_domain/consent.py",
@@ -73655,7 +73728,7 @@
    "id": "route_group:agentic_core/api/org.py",
    "kind": "route_group",
    "owner": "agentic_core.api.org",
-   "what": "67 route path(s) whose handlers are written in agentic_core/api/org.py",
+   "what": "69 route path(s) whose handlers are written in agentic_core/api/org.py",
    "sources": [
     "agentic_core/api/org.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -73692,6 +73765,7 @@
      "module:agentic_core/org/role_duties.py",
      "module:agentic_core/org/role_run.py",
      "module:agentic_core/org/view.py",
+     "module:agentic_core/organism/vitals.py",
      "route_group:agentic_core/api/agent_hub.py",
      "route_group:agentic_core/api/commissions.py",
      "route_group:agentic_core/api/comms.py",
@@ -80853,7 +80927,8 @@
      "agentic_core/org/pathways.py",
      "agentic_core/org/role_duties.py",
      "agentic_core/org/role_run.py",
-     "agentic_core/org/view.py"
+     "agentic_core/org/view.py",
+     "agentic_core/organism/vitals.py"
     ],
     "stores": []
    },
@@ -87548,6 +87623,20 @@
      "agentic_core/organism/reconfiguration.py"
     ],
     "stores": []
+   },
+   {
+    "file": "agentic_core/organism/vitals.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/commissions.py",
+     "agentic_core/config.py",
+     "agentic_core/org/assignments.py",
+     "agentic_core/org/design.py",
+     "agentic_core/organism/jobs.py"
+    ],
+    "stores": [
+     "store:computed:agentic_core/organism/vitals.py:_setpoints_path"
+    ]
    },
    {
     "file": "agentic_core/owner_records.py",

@@ -54087,6 +54087,85 @@
       "note": "",
       "slot_source": "P18.2's ACCEPT clause (1), left by G108a to G108b and built by neither",
       "tier": 2
+    },
+    {
+      "source": "G117 (P18.11, an entity's vital signs from its own records)",
+      "found": "2026-12-25",
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.11",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.11 is G117's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2,
+      "id": "FU-3190",
+      "title": "Each vital sign of an entity is read from its own records only, with its source, and says 'not measured' where none measures it",
+      "why": "G117 (P18.11; FU-3086 ACCEPT 1-3; the W438 honesty rule): agentic_core/organism/vitals.py reads seven signs of one entity - assignments open, overdue and the share accepted; commissions by state and the share verified; the share of its jobs ending failed; the errors recorded - from its assignments (org/{vsb_id}/assignments.json), its commissions (commissions.for_entity: its scope only) and the jobs of those commissions (the job store's live rows), each {assessable, value, measured_from, basis}. No record that measures a sign: assessable false, value null, 'not measured: <why>'; a recorded zero is a measurement; a store not read whole is 'not measured', never zero. GET /api/v1/org/{vsb_id}/vitals answers whoever reaches the entity (its owner, an administrator who reaches it), anyone else as for no entity (404). No composite, score or rank (not a second health system: organism status, biobus, heartbeat and self-healing unchanged); no person is a subject. Departures: the route is under /api/v1/org, not /api/v1/vsb (vsb.py is G115b's in this wave); economy, screen, tickets, requests, BD by stage and role duties by outcome are not read here (role duties arrive as assignments; the rest are named for a later round: their stores are not the entity's per-entity records today). ACCEPT: another entity's records never reach a sign; an entity with no record reads no figure; red when either is undone.",
+      "files": [
+        "agentic_core/organism/vitals.py",
+        "agentic_core/api/org.py"
+      ]
+    },
+    {
+      "source": "G117 (P18.11, an entity's vital signs from its own records)",
+      "found": "2026-12-25",
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.11",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.11 is G117's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2,
+      "id": "FU-3191",
+      "title": "Each vital sign's setpoint is stated by the entity's owner, with who set it, 'not set' by default, never inferred",
+      "why": "G117 (P18.11; FU-3086 ACCEPT 4): POST /api/v1/org/{vsb_id}/vitals/setpoints {sign, low, high, reason}: the entity's owner, a person (a machine, a loop principal or a service identity 403; anyone else 404), states one sign's target range; kept in the entity's own org/{vsb_id}/vital_setpoints.json (store_lock, whole-file replace) with set_by 'the entity's owner' (no name, no address) and the time, its history kept; both ends null clears it to 'not set'. Every sign reads its setpoint or 'not set'; a reading is compared (within, below, above) only where both exist, and the comparison moves and triggers nothing. Departure: regulation.py reading the vitals behind WORKSTATION_REGULATION (wave4's draft row 4233) is not built (the re-plan's 4 rows). ACCEPT: red when a setpoint is inferred or another entity's setpoint is read.",
+      "files": [
+        "agentic_core/organism/vitals.py",
+        "agentic_core/api/org.py",
+        "docs/RETENTION_REGISTER.json"
+      ]
+    },
+    {
+      "source": "G117 (P18.11, an entity's vital signs from its own records)",
+      "found": "2026-12-25",
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.11",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.11 is G117's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2,
+      "id": "FU-3192",
+      "title": "The unused regulators' archive: every regulator and layer module no live path reaches, listed with its reason, moved nowhere",
+      "why": "G117 (P18.11; wave4's draft row 4234; the outside mandate's ask: never claim a working subsystem because a module exists): scripts/unused_regulators_archive.py walks scripts/regulator_reach.py's static import graph from app_mvp.py and the heartbeat over the organism's layers (organism/, biomimicry/, molecular/) and every *regulator* module, and lists each unreached one with its reason ('nothing imports it' or 'cannot be imported') and its SHA-256 in docs/UNUSED_REGULATORS_ARCHIVE.json (--write; --check holds it), plus regulator_reach's latent census rows (the Ziegler-Nichols method). Nothing is moved: moving files is the Owner's act, out of scope. Departure: LAYER_STATE is not re-measured (the re-plan: the layer labels are already honest). ACCEPT: red when an unreached regulator is not listed or the record is stale.",
+      "files": [
+        "scripts/unused_regulators_archive.py",
+        "docs/UNUSED_REGULATORS_ARCHIVE.json"
+      ]
+    },
+    {
+      "source": "G117 (P18.11, an entity's vital signs from its own records)",
+      "found": "2026-12-25",
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.11",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.11 is G117's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2,
+      "id": "FU-3193",
+      "title": "The registers hold G117's routes and store",
+      "why": "G117 (P18.11): the two routes in the capability census, the assurance graph and the entity census; the setpoints store in the retention register; vitals.py in PROTECTED_PATHS; no hold added (none needed: H290 unused); nothing outward, no switch flipped. Departure: the Cockpit panel (wave4's draft row 4235) is not built (the re-plan's 4 rows).",
+      "files": [
+        "docs/CAPABILITY_CENSUS.json",
+        "docs/ASSURANCE_GRAPH.json",
+        "docs/RETENTION_REGISTER.json",
+        "docs/PROTECTED_PATHS.json"
+      ]
     }
   ],
   "routes": [

@@ -71087,7 +71087,10 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     "scripts/archive_classify.py",
                     #  CHANGED ON PURPOSE (round G107, P18.1, 2026-12-24): the coverage matrix refuses a reading with no
                     #  function row or no seat ("examined nothing", exit 2, nothing written)
-                    "scripts/organisation_coverage.py"]
+                    "scripts/organisation_coverage.py",
+                    #  CHANGED ON PURPOSE (round G117, P18.11, 2026-12-25): the unused regulators' archive refuses a walk
+                    #  that reached nothing past its roots ("examined nothing", exit 2, nothing written)
+                    "scripts/unused_regulators_archive.py"]
 
     def _emitted(src):
         """The strings a module can print or return - its docstrings left out, since a docstring saying the tool
@@ -176588,7 +176591,10 @@ def test_w2204_a_members_message_is_kept_once_in_order_caught_up_after_a_drop_an
                   and not __import__("re").search(r"/bd(/|$)", x["path"])
                   #  CHANGED ON PURPOSE (2026-12-25, G110b): the standing duties' routes and the Agent Hub work-order's
                   #  filing are the entity owner's, held by integration_tests/test_g110b_duties.py (another person's 404)
-                  and not __import__("re").search(r"/(duties|hub-handoffs)(/|$)", x["path"])}
+                  and not __import__("re").search(r"/(duties|hub-handoffs)(/|$)", x["path"])
+                  #  CHANGED ON PURPOSE (2026-12-25, G117): an entity's vital signs and its owner's setpoints are held
+                  #  by integration_tests/test_g117_vital_signs.py (another entity's owner and a person with no seat 404)
+                  and not __import__("re").search(r"/vitals(/|$)", x["path"])}
         assert len(census) == len(ROUTES) + 2, sorted(census)
         assert {k for k, x in census.items() if x["class"] == ri.DRIVEN} == {
             ("PUT", "/api/v1/org/{vsb_id}/channels/{channel_id}/messages/{message_id}"),
