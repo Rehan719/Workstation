@@ -4460,7 +4460,7 @@
    "phase": "P18",
    "done_by": null,
    "guards": [],
-   "open_rows": 6
+   "open_rows": 7
   },
   {
    "id": "P18.3",

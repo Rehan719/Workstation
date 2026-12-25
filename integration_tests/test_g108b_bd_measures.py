@@ -322,3 +322,16 @@ def test_g108br1_a_benchmark_is_never_a_valuation(client, stores):
     r = _rec(client, vid, cid, kind="benchmark", competitor="a made-up bakery", measure="churn", figure=3,
              unit="percent", source="a made-up trade note", dated=DAY)
     assert r.status_code == 200 and r.json()["record"]["measure"] == "churn", r.text[:200]
+
+
+# ══ review 2 (G108b): what P18.2 still lacks after G108a and G108b is an open row of the item ══════════════════════
+def test_g108b_review2_bdps_eight_stages_unbuilt_are_said_on_an_open_row_of_p18_2():
+    #  P18.2's ACCEPT (1): a floor guard reads BDP's eight stages back from a new entity's store. G108a left the bdp
+    #  composition to G108b (its departure 4); while Genesis never calls BDP, an open row of P18.2 must say so
+    gen = (ROOT / "agentic_core/api/genesis.py").read_text(encoding="utf-8")
+    if "DDPIE and BDP were listed and never called" not in gen:
+        return                                          # built: the row's own ACCEPT guard holds it then
+    rows = json.loads((ROOT / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+    open_ = [r for r in rows if r.get("slot") == "P18.2" and r.get("status") == "open"
+             and "eight stages" in r.get("why", "") and "bdp" in r.get("why", "")]
+    assert open_, "BDP's eight stages are not composed by Genesis, and no open row of P18.2 says so"

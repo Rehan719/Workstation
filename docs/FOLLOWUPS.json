@@ -54043,6 +54043,25 @@
       "note": "",
       "slot_source": "P18.2 is G108a's and G108b's item (chartered by G106); placeholder id, renumbered at the landing",
       "tier": 2
+    },
+    {
+      "id": "FU-3189",
+      "title": "P18.2's remainder after G108a and G108b: Genesis's commercialisation composed through BDP's eight stages, kept on the entity and read back",
+      "why": "G108b review 2: G108a's departure 4 left wave 4's draft row 4142 (Genesis's commercialisation composed through the bdp resource, each stage with served_by and a floor stage a labelled scaffold, kept on the entity) to G108b, and G108b neither built it nor said so. Genesis still never calls BDP (agentic_core/api/genesis.py: 'DDPIE and BDP were listed and never called'); /establish keeps the seventeen-step path (bd.genesis_path), not BDP's eight stages. So P18.2's ACCEPT clause (1) is unmet and P18.2 stays open after G108a and G108b; clauses (2)-(6) are held (clause 2 by G110b's CBDO duty composed through resource:bdp). ACCEPT: a floor guard reads BDP's eight stages, each with served_by, back from a new entity's store; red when Genesis skips bdp.",
+      "source": "G108b review 2",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/api/genesis.py",
+        "agentic_core/org/bd.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.2's ACCEPT clause (1), left by G108a to G108b and built by neither",
+      "tier": 2
     }
   ],
   "routes": [
