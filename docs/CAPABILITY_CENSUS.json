@@ -5380,6 +5380,25 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/org/coverage",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#GET /api/v1/org/coverage",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/org/coverage",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/org/{vsb_id}/assignments",
    "kind": "route",
    "owner": "agentic_core.api.org",
@@ -6087,6 +6106,50 @@
    ],
    "exists": true,
    "reached": "GET /api/v1/org/{vsb_id}/pathways/{pathway_id}/progress",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/org/{vsb_id}/roles/{seat_id}",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#GET /api/v1/org/{vsb_id}/roles/{seat_id}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/org/{vsb_id}/roles/{seat_id}",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/org/{vsb_id}/tree",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#GET /api/v1/org/{vsb_id}/tree",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/org/{vsb_id}/tree",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
    "verified": [
@@ -42204,7 +42267,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 417 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 422 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -42345,13 +42408,18 @@
     "apps/workstation-superapp/src/components/org/Assignments.test.tsx",
     "apps/workstation-superapp/src/components/org/BetweenChannel.test.tsx",
     "apps/workstation-superapp/src/components/org/Community.test.tsx",
+    "apps/workstation-superapp/src/components/org/CoverageMatrix.test.tsx",
     "apps/workstation-superapp/src/components/org/Headquarters.test.tsx",
     "apps/workstation-superapp/src/components/org/Knowledge.test.tsx",
     "apps/workstation-superapp/src/components/org/LiveMeeting.test.tsx",
     "apps/workstation-superapp/src/components/org/Meetings.test.tsx",
     "apps/workstation-superapp/src/components/org/Mentoring.test.tsx",
     "apps/workstation-superapp/src/components/org/Observations.test.tsx",
+    "apps/workstation-superapp/src/components/org/OrganisationHierarchy.test.tsx",
+    "apps/workstation-superapp/src/components/org/OrganisationTree.test.tsx",
     "apps/workstation-superapp/src/components/org/OrganisationView.test.tsx",
+    "apps/workstation-superapp/src/components/org/RoleActs.test.tsx",
+    "apps/workstation-superapp/src/components/org/RoleDetail.test.tsx",
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.test.tsx",
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.withheld.test.tsx",
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.development.test.tsx",
@@ -45036,7 +45104,7 @@
     "package-lock.json#axe-core"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/org/CoverageMatrix.test.tsx, apps/workstation-superapp/src/components/org/OrganisationTree.test.tsx and 2 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -45060,7 +45128,11 @@
    "commercial_use": "permitted",
    "advisories": [],
    "imported_by": [
-    "apps/workstation-superapp/src/a11y/axe.test.tsx"
+    "apps/workstation-superapp/src/a11y/axe.test.tsx",
+    "apps/workstation-superapp/src/components/org/CoverageMatrix.test.tsx",
+    "apps/workstation-superapp/src/components/org/OrganisationTree.test.tsx",
+    "apps/workstation-superapp/src/components/org/RoleActs.test.tsx",
+    "apps/workstation-superapp/src/components/org/RoleDetail.test.tsx"
    ],
    "function": "not one of the 25 functions: a part the platform is built from",
    "lifecycle": "not tracked",
@@ -51125,7 +51197,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 727 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 737 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -51396,6 +51468,8 @@
     "apps/workstation-superapp/src/components/org/BetweenChannel.tsx",
     "apps/workstation-superapp/src/components/org/Community.test.tsx",
     "apps/workstation-superapp/src/components/org/Community.tsx",
+    "apps/workstation-superapp/src/components/org/CoverageMatrix.test.tsx",
+    "apps/workstation-superapp/src/components/org/CoverageMatrix.tsx",
     "apps/workstation-superapp/src/components/org/Headquarters.test.tsx",
     "apps/workstation-superapp/src/components/org/Headquarters.tsx",
     "apps/workstation-superapp/src/components/org/Knowledge.test.tsx",
@@ -51408,8 +51482,16 @@
     "apps/workstation-superapp/src/components/org/Mentoring.tsx",
     "apps/workstation-superapp/src/components/org/Observations.test.tsx",
     "apps/workstation-superapp/src/components/org/Observations.tsx",
+    "apps/workstation-superapp/src/components/org/OrganisationHierarchy.test.tsx",
+    "apps/workstation-superapp/src/components/org/OrganisationHierarchy.tsx",
+    "apps/workstation-superapp/src/components/org/OrganisationTree.test.tsx",
+    "apps/workstation-superapp/src/components/org/OrganisationTree.tsx",
     "apps/workstation-superapp/src/components/org/OrganisationView.test.tsx",
     "apps/workstation-superapp/src/components/org/OrganisationView.tsx",
+    "apps/workstation-superapp/src/components/org/RoleActs.test.tsx",
+    "apps/workstation-superapp/src/components/org/RoleActs.tsx",
+    "apps/workstation-superapp/src/components/org/RoleDetail.test.tsx",
+    "apps/workstation-superapp/src/components/org/RoleDetail.tsx",
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.test.tsx",
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.tsx",
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.withheld.test.tsx",
@@ -54754,7 +54836,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 435 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 440 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -54900,13 +54982,18 @@
     "apps/workstation-superapp/src/components/org/Assignments.test.tsx",
     "apps/workstation-superapp/src/components/org/BetweenChannel.test.tsx",
     "apps/workstation-superapp/src/components/org/Community.test.tsx",
+    "apps/workstation-superapp/src/components/org/CoverageMatrix.test.tsx",
     "apps/workstation-superapp/src/components/org/Headquarters.test.tsx",
     "apps/workstation-superapp/src/components/org/Knowledge.test.tsx",
     "apps/workstation-superapp/src/components/org/LiveMeeting.test.tsx",
     "apps/workstation-superapp/src/components/org/Meetings.test.tsx",
     "apps/workstation-superapp/src/components/org/Mentoring.test.tsx",
     "apps/workstation-superapp/src/components/org/Observations.test.tsx",
+    "apps/workstation-superapp/src/components/org/OrganisationHierarchy.test.tsx",
+    "apps/workstation-superapp/src/components/org/OrganisationTree.test.tsx",
     "apps/workstation-superapp/src/components/org/OrganisationView.test.tsx",
+    "apps/workstation-superapp/src/components/org/RoleActs.test.tsx",
+    "apps/workstation-superapp/src/components/org/RoleDetail.test.tsx",
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.test.tsx",
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.withheld.test.tsx",
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.development.test.tsx",
@@ -73876,7 +73963,7 @@
    "id": "route_group:agentic_core/api/org.py",
    "kind": "route_group",
    "owner": "agentic_core.api.org",
-   "what": "69 route path(s) whose handlers are written in agentic_core/api/org.py",
+   "what": "72 route path(s) whose handlers are written in agentic_core/api/org.py",
    "sources": [
     "agentic_core/api/org.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -73902,6 +73989,7 @@
      "module:agentic_core/org/design.py",
      "module:agentic_core/org/envelope.py",
      "module:agentic_core/org/genesis_hook.py",
+     "module:agentic_core/org/hierarchy.py",
      "module:agentic_core/org/knowledge.py",
      "module:agentic_core/org/live_meetings.py",
      "module:agentic_core/org/meeting_store.py",
@@ -81077,6 +81165,7 @@
      "agentic_core/org/design.py",
      "agentic_core/org/envelope.py",
      "agentic_core/org/genesis_hook.py",
+     "agentic_core/org/hierarchy.py",
      "agentic_core/org/knowledge.py",
      "agentic_core/org/live_meetings.py",
      "agentic_core/org/meeting_store.py",
@@ -87495,6 +87584,21 @@
      "agentic_core/mcp/grants.py",
      "agentic_core/org/comms.py",
      "agentic_core/science/evidence.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/org/hierarchy.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/people.py",
+     "agentic_core/api/swarm.py",
+     "agentic_core/org/assignments.py",
+     "agentic_core/org/comms.py",
+     "agentic_core/org/design.py",
+     "agentic_core/org/knowledge.py",
+     "agentic_core/org/learning.py",
+     "agentic_core/org/role_duties.py"
     ],
     "stores": []
    },

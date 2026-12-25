@@ -54649,6 +54649,129 @@
       "close_note": "G108c (W3470, landed 2026-12-25): at the landing (the coordinator's word, the Owner's ruling of 22 Nov): the bdp engine's stage table and prompts no longer ask for an investor-ready summary, an investor-grade analysis, a raise, a use of funds or a figure if funded; the BD measures say no investor; the Intelligence Lab's captured stream re-captured; guard test_g108c_landing_no_generated_bd_or_bdp_text_says_investor Learned: nothing new was learned",
       "closed_on": "2026-12-25",
       "learned": "nothing new was learned"
+    },
+    {
+      "source": "G113 (P18.7, the hierarchy seen and operated: the organisation tree, each role's duties and runs, the coverage view, activation acts)",
+      "found": "2026-12-25",
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.7",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.7 is G113's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2,
+      "id": "FU-3213",
+      "title": "The organisation tree: Owner, Chief, Board, AI CEO, C-suite, centres, BTO, each seat's state said honestly, IVVA beside the Board",
+      "why": "G113 (P18.7 clause 1; wave4's draft rows 4191 and 4195): GET /api/v1/org/{vsb_id}/tree (\"platform\": Workstation's own, an administrator's; an entity's, its owner's; anyone else 404 as for no entity, then H26) draws the levels Owner -> Chief -> Board -> AI CEO -> C-suite -> centres (with their units) -> BTO (with its units) from the one catalogue, each seat with the state the design (G109) or the roster (G107) holds - active, latent, pooled or retired - and a seat held active or pooled that nothing engages (the catalogue's measured 'charter only') SHOWN charter only, never active. The IVVA agency and its seats stand beside the Board on their own line to the Owner and the Board, read only, nothing directing them; its runs, findings and readiness reports are said to be unrecorded until G119's status read exists. The Living Organisation hub's Organisation tab draws it (components/org/OrganisationTree.tsx). ACCEPT: rendered (vitest, waits for text); another entity's, an administrator's who does not own it and a member's 404; a child's account 403; red when a charter-only seat reads active or IVVA is drawn under the AI CEO.",
+      "files": [
+        "agentic_core/org/hierarchy.py",
+        "agentic_core/api/org.py",
+        "apps/workstation-superapp/src/components/org/OrganisationTree.tsx",
+        "apps/workstation-superapp/src/pages/LivingOrganisationHub.tsx",
+        "integration_tests/test_g113_org_pages.py"
+      ]
+    },
+    {
+      "source": "G113 (P18.7, the hierarchy seen and operated: the organisation tree, each role's duties and runs, the coverage view, activation acts)",
+      "found": "2026-12-25",
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.7",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.7 is G113's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2,
+      "id": "FU-3214",
+      "title": "Each role's page: its record, holder by one engagement word, duties, runs and drafts, outcomes and lessons",
+      "why": "G113 (P18.7 clause 2; wave4's draft row 4192): GET /api/v1/org/{vsb_id}/roles/{seat_id} gives the role's record (remit, authority, the acts reserved to a person), its state, its holder (an AI seat, or a person by their one engagement word only, G132 - never a label, name or account id), its standing duties read now (G110b), its assignments with each run's honest status and its draft (G110a), its outcomes with their evidence class and 'not independently verified' (G112) and its lessons (this entity's store only). An IVVA seat's page is read only and offers no act. components/org/RoleDetail.tsx draws it. ACCEPT: rendered; a person's seat shows the word and no name or account id; red when a person's label reaches the answer.",
+      "files": [
+        "agentic_core/org/hierarchy.py",
+        "agentic_core/api/org.py",
+        "apps/workstation-superapp/src/components/org/RoleDetail.tsx",
+        "integration_tests/test_g113_org_pages.py"
+      ]
+    },
+    {
+      "source": "G113 (P18.7, the hierarchy seen and operated: the organisation tree, each role's duties and runs, the coverage view, activation acts)",
+      "found": "2026-12-25",
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.7",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.7 is G113's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2,
+      "id": "FU-3215",
+      "title": "The coverage view: G107's measured matrix with filters by tier, state and code",
+      "why": "G113 (P18.7 clause 3; wave4's draft row 4193): GET /api/v1/org/coverage serves docs/ORGANISATION_COVERAGE.json as scripts/organisation_coverage.py generated it (never recomputed), each row with its owners' tiers and its default state in words; components/org/CoverageMatrix.tsx draws one captioned table with three labelled filters (tier, state, the code measured now) and the count as rows of the whole, never a score. ACCEPT: rendered from the generated JSON; red when a row differs from the file.",
+      "files": [
+        "agentic_core/org/hierarchy.py",
+        "agentic_core/api/org.py",
+        "apps/workstation-superapp/src/components/org/CoverageMatrix.tsx",
+        "integration_tests/test_g113_org_pages.py"
+      ]
+    },
+    {
+      "source": "G113 (P18.7, the hierarchy seen and operated: the organisation tree, each role's duties and runs, the coverage view, activation acts)",
+      "found": "2026-12-25",
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.7",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.7 is G113's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2,
+      "id": "FU-3216",
+      "title": "The owner's acts on a role start the existing Change Control path; the page activates nothing; a machine is refused",
+      "why": "G113 (P18.7 clause 4; wave4's draft row 4194): each act on the role's page (an entity: make it active, pooled or latent; Workstation: retire or restore) is a person's click behind the seat's id typed back that files a Change Control request (POST /api/v1/cca/submit: vsb_evolution naming organisation_design:{seat}:{to}, MEDIUM; platform_roster naming platform_roster:{seat}:{op}, HIGH). Nothing is active after it; an entity's owner then applies an approved record through G109's design route, which refuses a machine (403) and an approval no person made (409). The pages make no other write and never call implement, review or approve. components/org/RoleActs.tsx. ACCEPT: a machine is refused; a filed but undecided record and a machine's approval activate nothing; light and dark at their contrast floor; every control keyboard-reached and named.",
+      "files": [
+        "agentic_core/org/hierarchy.py",
+        "apps/workstation-superapp/src/components/org/RoleActs.tsx",
+        "integration_tests/test_g113_org_pages.py"
+      ]
+    },
+    {
+      "source": "G113 (P18.7, the hierarchy seen and operated: the organisation tree, each role's duties and runs, the coverage view, activation acts)",
+      "found": "2026-12-25",
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.7",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.7 is G113's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2,
+      "id": "FU-3217",
+      "title": "P18.7's remainder after G113: Workstation's roster change applied from the page, IVVA's runs on the tree, server-side typed-back on the design act, a latent platform seat's activation, 320px",
+      "why": "G113 departures, named so that a round takes them: (a) a ratified platform_roster record is applied only by agentic_core/api/people.py change_platform_roster, which no route calls: the page files the request and says so; (b) IVVA's runs, findings and readiness reports show once G119's status read (GET /api/v1/ivva/status, wave4's draft row 4311) exists - the tree's IVVA node reads it then; (c) the seat's id is typed back on the page; G109's design route does not read a typed field, so the server's guard is the approved record alone; (d) Workstation's roster has no op that activates a latent seat (ROSTER_OPS: retire, restore, hold_with), so its latent seats offer only retire; (e) wave4's draft row 4194's 'file an assignment, open the work, accept' acts are the existing assignment pages', not repeated here; (f) the 320px check of the appearance step was not run in a browser here (vitest and the contrast census were).",
+      "files": [
+        "agentic_core/api/people.py",
+        "agentic_core/org/hierarchy.py",
+        "apps/workstation-superapp/src/components/org/RoleActs.tsx"
+      ]
+    },
+    {
+      "source": "G113 (P18.7, the hierarchy seen and operated: the organisation tree, each role's duties and runs, the coverage view, activation acts)",
+      "found": "2026-12-25",
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P18.7",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.7 is G113's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2,
+      "id": "FU-3218",
+      "title": "An approval whose decision_source is a word Change Control does not know is read as a person's",
+      "why": "Found while writing G113's guard: design._activation_record refuses an approval whose approval_source is in change_control.MACHINE_APPROVAL_SOURCES; a record carrying any other decision_source (a word no writer uses, e.g. a misspelt source) passes as a person's. Only Change Control's own writers set the field (the submit model is strict), so no caller can plant one today; fail closed instead: read only the known person sources (admin_override and the Owner's recorded decisions) as a person's. ACCEPT: a record with an unknown decision_source activates nothing; red when it does.",
+      "files": [
+        "agentic_core/api/change_control.py",
+        "agentic_core/org/design.py"
+      ]
     }
   ],
   "routes": [

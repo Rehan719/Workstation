@@ -1,0 +1,1444 @@
+{
+ "about": "G113: captured from agentic_core/org/hierarchy.py on a fresh store (no person, no entity); the coverage rows are the first six and the IVVA row of the generated matrix, its total the whole matrix",
+ "tree": {
+  "scope": "platform",
+  "designed": null,
+  "basis": "Workstation's own roster now (the one catalogue with its recorded roster changes, G107)",
+  "levels": [
+   {
+    "level": "owner",
+    "label": "Owner",
+    "nodes": [
+     {
+      "seat_id": null,
+      "title": "Owner",
+      "tier": "owner",
+      "parent": null,
+      "said": "the Owner, a person",
+      "state": null,
+      "shown": "a person",
+      "runs": "a person; no AI seat"
+     }
+    ]
+   },
+   {
+    "level": "chief",
+    "label": "Chief",
+    "nodes": [
+     {
+      "seat_id": "chief",
+      "title": "Chief of the Board",
+      "tier": "board",
+      "parent": "owner",
+      "reporting_line": "owner",
+      "state": "active",
+      "shown": "active",
+      "runs": "runs"
+     }
+    ]
+   },
+   {
+    "level": "board",
+    "label": "Board",
+    "nodes": [
+     {
+      "seat_id": "dir_strategy",
+      "title": "Director of Strategy & Vision",
+      "tier": "board",
+      "parent": "chief",
+      "reporting_line": "board",
+      "state": "active",
+      "shown": "active",
+      "runs": "runs as the Board body"
+     },
+     {
+      "seat_id": "dir_technology",
+      "title": "Director of Technology & Architecture",
+      "tier": "board",
+      "parent": "chief",
+      "reporting_line": "board",
+      "state": "active",
+      "shown": "active",
+      "runs": "runs as the Board body"
+     },
+     {
+      "seat_id": "dir_governance",
+      "title": "Director of Governance & Compliance",
+      "tier": "board",
+      "parent": "chief",
+      "reporting_line": "board",
+      "state": "active",
+      "shown": "active",
+      "runs": "runs as the Board body"
+     },
+     {
+      "seat_id": "dir_biomimetic",
+      "title": "Director of Biomimetic Systems",
+      "tier": "board",
+      "parent": "chief",
+      "reporting_line": "board",
+      "state": "active",
+      "shown": "active",
+      "runs": "runs as the Board body"
+     },
+     {
+      "seat_id": "dir_operations",
+      "title": "Director of Operations & Delivery",
+      "tier": "board",
+      "parent": "chief",
+      "reporting_line": "board",
+      "state": "active",
+      "shown": "active",
+      "runs": "runs as the Board body"
+     },
+     {
+      "seat_id": "dir_finance",
+      "title": "Director of Finance & Capital",
+      "tier": "board",
+      "parent": "chief",
+      "reporting_line": "board",
+      "state": "active",
+      "shown": "active",
+      "runs": "runs as the Board body"
+     },
+     {
+      "seat_id": "dir_evolution",
+      "title": "Director of Evolution & Learning",
+      "tier": "board",
+      "parent": "chief",
+      "reporting_line": "board",
+      "state": "active",
+      "shown": "active",
+      "runs": "runs as the Board body"
+     }
+    ]
+   },
+   {
+    "level": "ceo",
+    "label": "AI CEO",
+    "nodes": [
+     {
+      "seat_id": "cascade_ceo",
+      "title": "Chief Executive Officer",
+      "tier": "ceo",
+      "parent": "board",
+      "reporting_line": "board",
+      "state": "active",
+      "shown": "active",
+      "runs": "runs"
+     }
+    ]
+   },
+   {
+    "level": "csuite",
+    "label": "C-suite",
+    "nodes": [
+     {
+      "seat_id": "cascade_cfo",
+      "title": "Chief Financial Officer",
+      "tier": "csuite",
+      "parent": "cascade_ceo",
+      "reporting_line": "executive",
+      "state": "active",
+      "shown": "active",
+      "runs": "runs"
+     },
+     {
+      "seat_id": "cascade_cto",
+      "title": "Chief Technology Officer",
+      "tier": "csuite",
+      "parent": "cascade_ceo",
+      "reporting_line": "executive",
+      "state": "active",
+      "shown": "active",
+      "runs": "runs"
+     },
+     {
+      "seat_id": "cascade_cmo",
+      "title": "Chief Marketing Officer",
+      "tier": "csuite",
+      "parent": "cascade_ceo",
+      "reporting_line": "executive",
+      "state": "active",
+      "shown": "active",
+      "runs": "advises on request"
+     },
+     {
+      "seat_id": "cascade_coo",
+      "title": "Chief Operating Officer",
+      "tier": "csuite",
+      "parent": "cascade_ceo",
+      "reporting_line": "executive",
+      "state": "active",
+      "shown": "active",
+      "runs": "runs"
+     },
+     {
+      "seat_id": "cascade_clo",
+      "title": "Chief Legal Officer",
+      "tier": "csuite",
+      "parent": "cascade_ceo",
+      "reporting_line": "executive",
+      "state": "active",
+      "shown": "active",
+      "runs": "runs"
+     },
+     {
+      "seat_id": "cascade_cso",
+      "title": "Chief Strategy Officer",
+      "tier": "csuite",
+      "parent": "cascade_ceo",
+      "reporting_line": "executive",
+      "state": "active",
+      "shown": "active",
+      "runs": "runs"
+     },
+     {
+      "seat_id": "cascade_cpo",
+      "title": "Chief Product Officer",
+      "tier": "csuite",
+      "parent": "cascade_ceo",
+      "reporting_line": "executive",
+      "state": "active",
+      "shown": "active",
+      "runs": "advises on request"
+     },
+     {
+      "seat_id": "cascade_cio",
+      "title": "Chief Information Officer",
+      "tier": "csuite",
+      "parent": "cascade_ceo",
+      "reporting_line": "executive",
+      "state": "pooled",
+      "shown": "pooled",
+      "runs": "advises on request"
+     },
+     {
+      "seat_id": "cascade_forecasting",
+      "title": "Chief Forecasting Officer",
+      "tier": "csuite",
+      "parent": "cascade_ceo",
+      "reporting_line": "executive",
+      "state": "active",
+      "shown": "active",
+      "runs": "advises on request"
+     },
+     {
+      "seat_id": "cascade_policy",
+      "title": "Chief Policy Officer",
+      "tier": "csuite",
+      "parent": "cascade_ceo",
+      "reporting_line": "executive",
+      "state": "latent",
+      "shown": "latent",
+      "runs": "advises on request"
+     },
+     {
+      "seat_id": "cascade_science",
+      "title": "Chief Science Officer",
+      "tier": "csuite",
+      "parent": "cascade_ceo",
+      "reporting_line": "executive",
+      "state": "latent",
+      "shown": "latent",
+      "runs": "advises on request"
+     },
+     {
+      "seat_id": "cascade_care",
+      "title": "Chief Care Officer",
+      "tier": "csuite",
+      "parent": "cascade_ceo",
+      "reporting_line": "executive",
+      "state": "latent",
+      "shown": "latent",
+      "runs": "advises on request"
+     },
+     {
+      "seat_id": "cascade_education",
+      "title": "Chief Learning Officer",
+      "tier": "csuite",
+      "parent": "cascade_ceo",
+      "reporting_line": "executive",
+      "state": "latent",
+      "shown": "latent",
+      "runs": "advises on request"
+     },
+     {
+      "seat_id": "cascade_law",
+      "title": "Legal Domain Expert",
+      "tier": "csuite",
+      "parent": "cascade_ceo",
+      "reporting_line": "executive",
+      "state": "latent",
+      "shown": "latent",
+      "runs": "advises on request"
+     },
+     {
+      "seat_id": "cascade_religion",
+      "title": "Faith-Community Affairs Advisor",
+      "tier": "csuite",
+      "parent": "cascade_ceo",
+      "reporting_line": "executive",
+      "state": "latent",
+      "shown": "latent",
+      "runs": "advises on request"
+     },
+     {
+      "seat_id": "cascade_cbdo",
+      "title": "Chief Business Development Officer",
+      "tier": "csuite",
+      "parent": "cascade_ceo",
+      "reporting_line": "executive",
+      "state": "active",
+      "shown": "active",
+      "runs": "advises on request"
+     },
+     {
+      "seat_id": "cascade_cro",
+      "title": "Chief Revenue Officer",
+      "tier": "csuite",
+      "parent": "cascade_ceo",
+      "reporting_line": "executive",
+      "state": "latent",
+      "shown": "latent",
+      "runs": "advises on request"
+     },
+     {
+      "seat_id": "cascade_cco",
+      "title": "Chief Customer Officer",
+      "tier": "csuite",
+      "parent": "cascade_ceo",
+      "reporting_line": "executive",
+      "state": "active",
+      "shown": "active",
+      "runs": "advises on request"
+     },
+     {
+      "seat_id": "cascade_ciso",
+      "title": "Chief Information Security Officer",
+      "tier": "csuite",
+      "parent": "cascade_ceo",
+      "reporting_line": "executive",
+      "state": "latent",
+      "shown": "latent",
+      "runs": "advises on request"
+     },
+     {
+      "seat_id": "cascade_cdao",
+      "title": "Chief Data and Analytics Officer",
+      "tier": "csuite",
+      "parent": "cascade_ceo",
+      "reporting_line": "executive",
+      "state": "latent",
+      "shown": "latent",
+      "runs": "advises on request"
+     },
+     {
+      "seat_id": "cascade_caio",
+      "title": "Chief AI Officer",
+      "tier": "csuite",
+      "parent": "cascade_ceo",
+      "reporting_line": "executive",
+      "state": "active",
+      "shown": "active",
+      "runs": "advises on request"
+     },
+     {
+      "seat_id": "cascade_crao",
+      "title": "Chief Risk and Assurance Officer",
+      "tier": "csuite",
+      "parent": "cascade_ceo",
+      "reporting_line": "executive",
+      "state": "pooled",
+      "shown": "pooled",
+      "runs": "advises on request"
+     },
+     {
+      "seat_id": "cascade_chro",
+      "title": "Chief People Officer",
+      "tier": "csuite",
+      "parent": "cascade_ceo",
+      "reporting_line": "executive",
+      "state": "latent",
+      "shown": "latent",
+      "runs": "advises on request"
+     },
+     {
+      "seat_id": "cascade_cqo",
+      "title": "Chief Quality Officer",
+      "tier": "csuite",
+      "parent": "cascade_ceo",
+      "reporting_line": "executive",
+      "state": "active",
+      "shown": "active",
+      "runs": "advises on request"
+     }
+    ]
+   },
+   {
+    "level": "coe",
+    "label": "Centres of excellence",
+    "nodes": [
+     {
+      "seat_id": "coe_business_development",
+      "title": "Business Development Centre of Excellence",
+      "tier": "coe",
+      "parent": "cascade_cbdo",
+      "reporting_line": "executive",
+      "state": "active",
+      "shown": "active",
+      "runs": "advises on request"
+     },
+     {
+      "seat_id": "coe_revenue",
+      "title": "Revenue Centre of Excellence",
+      "tier": "coe",
+      "parent": "cascade_cro",
+      "reporting_line": "executive",
+      "state": "latent",
+      "shown": "latent",
+      "runs": "advises on request"
+     },
+     {
+      "seat_id": "coe_marketing",
+      "title": "Marketing Centre of Excellence",
+      "tier": "coe",
+      "parent": "cascade_cmo",
+      "reporting_line": "executive",
+      "state": "active",
+      "shown": "active",
+      "runs": "advises on request"
+     },
+     {
+      "seat_id": "coe_customer",
+      "title": "Customer Centre of Excellence",
+      "tier": "coe",
+      "parent": "cascade_cco",
+      "reporting_line": "executive",
+      "state": "active",
+      "shown": "active",
+      "runs": "advises on request"
+     },
+     {
+      "seat_id": "coe_product",
+      "title": "Product Centre of Excellence",
+      "tier": "coe",
+      "parent": "cascade_cpo",
+      "reporting_line": "executive",
+      "state": "active",
+      "shown": "active",
+      "runs": "advises on request"
+     },
+     {
+      "seat_id": "coe_design",
+      "title": "Design Centre of Excellence",
+      "tier": "coe",
+      "parent": "cascade_cpo",
+      "reporting_line": "executive",
+      "state": "active",
+      "shown": "active",
+      "runs": "advises on request"
+     },
+     {
+      "seat_id": "coe_engineering",
+      "title": "Engineering Centre of Excellence",
+      "tier": "coe",
+      "parent": "cascade_cto",
+      "reporting_line": "executive",
+      "state": "active",
+      "shown": "active",
+      "runs": "runs as its officer's centre"
+     },
+     {
+      "seat_id": "coe_quality",
+      "title": "Quality Centre of Excellence",
+      "tier": "coe",
+      "parent": "cascade_cqo",
+      "reporting_line": "executive",
+      "state": "active",
+      "shown": "active",
+      "runs": "advises on request"
+     },
+     {
+      "seat_id": "coe_operations",
+      "title": "Operations Centre of Excellence",
+      "tier": "coe",
+      "parent": "cascade_coo",
+      "reporting_line": "executive",
+      "state": "active",
+      "shown": "active",
+      "runs": "runs as its officer's centre"
+     },
+     {
+      "seat_id": "coe_security",
+      "title": "Security Centre of Excellence",
+      "tier": "coe",
+      "parent": "cascade_ciso",
+      "reporting_line": "executive",
+      "state": "latent",
+      "shown": "latent",
+      "runs": "advises on request"
+     },
+     {
+      "seat_id": "coe_data",
+      "title": "Data Centre of Excellence",
+      "tier": "coe",
+      "parent": "cascade_cdao",
+      "reporting_line": "executive",
+      "state": "latent",
+      "shown": "latent",
+      "runs": "advises on request"
+     },
+     {
+      "seat_id": "coe_native_ai",
+      "title": "Native AI Centre of Excellence",
+      "tier": "coe",
+      "parent": "cascade_caio",
+      "reporting_line": "executive",
+      "state": "active",
+      "shown": "active",
+      "runs": "advises on request"
+     },
+     {
+      "seat_id": "coe_science",
+      "title": "Science Centre of Excellence",
+      "tier": "coe",
+      "parent": "cascade_science",
+      "reporting_line": "executive",
+      "state": "latent",
+      "shown": "latent",
+      "runs": "advises on request"
+     },
+     {
+      "seat_id": "coe_integration",
+      "title": "Integration Centre of Excellence",
+      "tier": "coe",
+      "parent": "cascade_cio",
+      "reporting_line": "executive",
+      "state": "pooled",
+      "shown": "pooled",
+      "runs": "advises on request"
+     },
+     {
+      "seat_id": "coe_finance",
+      "title": "Finance Centre of Excellence",
+      "tier": "coe",
+      "parent": "cascade_cfo",
+      "reporting_line": "executive",
+      "state": "active",
+      "shown": "active",
+      "runs": "runs as its officer's centre"
+     },
+     {
+      "seat_id": "coe_legal",
+      "title": "Legal Centre of Excellence",
+      "tier": "coe",
+      "parent": "cascade_clo",
+      "reporting_line": "executive",
+      "state": "active",
+      "shown": "active",
+      "runs": "runs as its officer's centre"
+     },
+     {
+      "seat_id": "coe_compliance",
+      "title": "Compliance Centre of Excellence",
+      "tier": "coe",
+      "parent": "cascade_clo",
+      "reporting_line": "executive",
+      "state": "active",
+      "shown": "active",
+      "runs": "runs as its officer's centre"
+     },
+     {
+      "seat_id": "coe_people_operations",
+      "title": "People Operations Centre of Excellence",
+      "tier": "coe",
+      "parent": "cascade_chro",
+      "reporting_line": "executive",
+      "state": "latent",
+      "shown": "latent",
+      "runs": "advises on request"
+     },
+     {
+      "seat_id": "coe_knowledge",
+      "title": "Knowledge Centre of Excellence",
+      "tier": "coe",
+      "parent": "cascade_cio",
+      "reporting_line": "executive",
+      "state": "active",
+      "shown": "active",
+      "runs": "advises on request"
+     },
+     {
+      "seat_id": "coe_bd_market_intelligence",
+      "title": "Market Intelligence unit",
+      "tier": "coe_unit",
+      "parent": "coe_business_development",
+      "reporting_line": "executive",
+      "state": "active",
+      "shown": "charter only",
+      "runs": "charter only",
+      "shown_because": "held active, but nothing in the code engages this seat (the catalogue's measured 'charter only'), so it is shown charter only"
+     },
+     {
+      "seat_id": "coe_bd_opportunity",
+      "title": "Opportunity unit",
+      "tier": "coe_unit",
+      "parent": "coe_business_development",
+      "reporting_line": "executive",
+      "state": "active",
+      "shown": "charter only",
+      "runs": "charter only",
+      "shown_because": "held active, but nothing in the code engages this seat (the catalogue's measured 'charter only'), so it is shown charter only"
+     },
+     {
+      "seat_id": "coe_bd_venture",
+      "title": "Venture unit",
+      "tier": "coe_unit",
+      "parent": "coe_business_development",
+      "reporting_line": "executive",
+      "state": "active",
+      "shown": "charter only",
+      "runs": "charter only",
+      "shown_because": "held active, but nothing in the code engages this seat (the catalogue's measured 'charter only'), so it is shown charter only"
+     },
+     {
+      "seat_id": "coe_bd_partnerships",
+      "title": "Partnerships unit (records only)",
+      "tier": "coe_unit",
+      "parent": "coe_business_development",
+      "reporting_line": "executive",
+      "state": "latent",
+      "shown": "latent",
+      "runs": "charter only"
+     },
+     {
+      "seat_id": "coe_bd_ecosystem",
+      "title": "Ecosystem unit",
+      "tier": "coe_unit",
+      "parent": "coe_business_development",
+      "reporting_line": "executive",
+      "state": "latent",
+      "shown": "latent",
+      "runs": "charter only"
+     },
+     {
+      "seat_id": "coe_bd_proposals",
+      "title": "Proposals unit (drafts)",
+      "tier": "coe_unit",
+      "parent": "coe_business_development",
+      "reporting_line": "executive",
+      "state": "latent",
+      "shown": "latent",
+      "runs": "charter only"
+     },
+     {
+      "seat_id": "coe_bd_gtm",
+      "title": "Go-to-Market unit",
+      "tier": "coe_unit",
+      "parent": "coe_business_development",
+      "reporting_line": "executive",
+      "state": "active",
+      "shown": "charter only",
+      "runs": "charter only",
+      "shown_because": "held active, but nothing in the code engages this seat (the catalogue's measured 'charter only'), so it is shown charter only"
+     },
+     {
+      "seat_id": "coe_customer_community",
+      "title": "Community unit",
+      "tier": "coe_unit",
+      "parent": "coe_customer",
+      "reporting_line": "executive",
+      "state": "latent",
+      "shown": "latent",
+      "runs": "charter only"
+     },
+     {
+      "seat_id": "coe_finance_tax",
+      "title": "Tax unit (the Owner's pack)",
+      "tier": "coe_unit",
+      "parent": "coe_finance",
+      "reporting_line": "executive",
+      "state": "pooled",
+      "shown": "charter only",
+      "runs": "charter only",
+      "shown_because": "held pooled, but nothing in the code engages this seat (the catalogue's measured 'charter only'), so it is shown charter only"
+     },
+     {
+      "seat_id": "coe_legal_privacy",
+      "title": "Privacy unit",
+      "tier": "coe_unit",
+      "parent": "coe_legal",
+      "reporting_line": "executive",
+      "state": "active",
+      "shown": "charter only",
+      "runs": "charter only",
+      "shown_because": "held active, but nothing in the code engages this seat (the catalogue's measured 'charter only'), so it is shown charter only"
+     },
+     {
+      "seat_id": "coe_compliance_ethics",
+      "title": "Ethics unit",
+      "tier": "coe_unit",
+      "parent": "coe_compliance",
+      "reporting_line": "executive",
+      "state": "active",
+      "shown": "charter only",
+      "runs": "charter only",
+      "shown_because": "held active, but nothing in the code engages this seat (the catalogue's measured 'charter only'), so it is shown charter only"
+     },
+     {
+      "seat_id": "coe_people_pathways",
+      "title": "Pathways unit",
+      "tier": "coe_unit",
+      "parent": "coe_people_operations",
+      "reporting_line": "executive",
+      "state": "latent",
+      "shown": "latent",
+      "runs": "charter only"
+     }
+    ]
+   },
+   {
+    "level": "bto",
+    "label": "Business Transformation Office",
+    "nodes": [
+     {
+      "seat_id": "bto",
+      "title": "Business Transformation Office",
+      "tier": "bto",
+      "parent": "cascade_coo",
+      "reporting_line": "executive",
+      "state": "active",
+      "shown": "active",
+      "runs": "runs"
+     },
+     {
+      "seat_id": "bto_programme_office",
+      "title": "Programme Office",
+      "tier": "bto_unit",
+      "parent": "bto",
+      "reporting_line": "executive",
+      "state": "active",
+      "shown": "charter only",
+      "runs": "charter only",
+      "shown_because": "held active, but nothing in the code engages this seat (the catalogue's measured 'charter only'), so it is shown charter only"
+     },
+     {
+      "seat_id": "bto_procurement",
+      "title": "Procurement unit",
+      "tier": "bto_unit",
+      "parent": "bto",
+      "reporting_line": "executive",
+      "state": "pooled",
+      "shown": "charter only",
+      "runs": "charter only",
+      "shown_because": "held pooled, but nothing in the code engages this seat (the catalogue's measured 'charter only'), so it is shown charter only"
+     },
+     {
+      "seat_id": "bto_facilities",
+      "title": "Facilities (digital)",
+      "tier": "bto_unit",
+      "parent": "bto",
+      "reporting_line": "executive",
+      "state": "active",
+      "shown": "active",
+      "runs": "runs"
+     },
+     {
+      "seat_id": "bto_build_to_order",
+      "title": "Build-to-Order",
+      "tier": "bto_unit",
+      "parent": "bto",
+      "reporting_line": "executive",
+      "state": "active",
+      "shown": "active",
+      "runs": "runs"
+     }
+    ]
+   }
+  ],
+  "beside_the_board": {
+   "agency": {
+    "seat_id": "ivva",
+    "title": "IVVA, the independent verification, validation and assurance agency",
+    "tier": "ivva",
+    "parent": "owner_and_board",
+    "reporting_line": "independent_assurance",
+    "state": "latent",
+    "shown": "latent",
+    "runs": "charter only"
+   },
+   "seats": [
+    {
+     "seat_id": "ivva_chief_verification_officer",
+     "title": "Chief Verification Officer",
+     "tier": "ivva_seat",
+     "parent": "ivva",
+     "reporting_line": "independent_assurance",
+     "state": "latent",
+     "shown": "latent",
+     "runs": "charter only"
+    },
+    {
+     "seat_id": "ivva_slice_assessor",
+     "title": "Slice Assessor (pooled, one per slice at run time)",
+     "tier": "ivva_seat",
+     "parent": "ivva",
+     "reporting_line": "independent_assurance",
+     "state": "latent",
+     "shown": "latent",
+     "runs": "charter only"
+    },
+    {
+     "seat_id": "ivva_adversarial_refuter",
+     "title": "Adversarial Refuter",
+     "tier": "ivva_seat",
+     "parent": "ivva",
+     "reporting_line": "independent_assurance",
+     "state": "latent",
+     "shown": "latent",
+     "runs": "charter only"
+    },
+    {
+     "seat_id": "ivva_reproducer",
+     "title": "Reproducer",
+     "tier": "ivva_seat",
+     "parent": "ivva",
+     "reporting_line": "independent_assurance",
+     "state": "latent",
+     "shown": "latent",
+     "runs": "charter only"
+    },
+    {
+     "seat_id": "ivva_calibration_steward",
+     "title": "Calibration and Holdout Steward",
+     "tier": "ivva_seat",
+     "parent": "ivva",
+     "reporting_line": "independent_assurance",
+     "state": "latent",
+     "shown": "latent",
+     "runs": "charter only"
+    },
+    {
+     "seat_id": "ivva_evidence_integrity",
+     "title": "Evidence Integrity",
+     "tier": "ivva_seat",
+     "parent": "ivva",
+     "reporting_line": "independent_assurance",
+     "state": "latent",
+     "shown": "latent",
+     "runs": "charter only"
+    },
+    {
+     "seat_id": "ivva_release_readiness",
+     "title": "Release Readiness",
+     "tier": "ivva_seat",
+     "parent": "ivva",
+     "reporting_line": "independent_assurance",
+     "state": "latent",
+     "shown": "latent",
+     "runs": "charter only"
+    },
+    {
+     "seat_id": "ivva_outside_review_preparer",
+     "title": "Outside Review Preparer",
+     "tier": "ivva_seat",
+     "parent": "ivva",
+     "reporting_line": "independent_assurance",
+     "state": "latent",
+     "shown": "latent",
+     "runs": "charter only"
+    },
+    {
+     "seat_id": "ivva_regulatory_analyst",
+     "title": "Regulatory Applicability Analyst",
+     "tier": "ivva_seat",
+     "parent": "ivva",
+     "reporting_line": "independent_assurance",
+     "state": "latent",
+     "shown": "latent",
+     "runs": "charter only"
+    },
+    {
+     "seat_id": "ivva_supply_chain_verifier",
+     "title": "Supply Chain Verifier",
+     "tier": "ivva_seat",
+     "parent": "ivva",
+     "reporting_line": "independent_assurance",
+     "state": "latent",
+     "shown": "latent",
+     "runs": "charter only"
+    },
+    {
+     "seat_id": "ivva_domain_verification",
+     "title": "Domain Verification",
+     "tier": "ivva_seat",
+     "parent": "ivva",
+     "reporting_line": "independent_assurance",
+     "state": "latent",
+     "shown": "latent",
+     "runs": "charter only"
+    }
+   ],
+   "line": "independent_assurance",
+   "reports_to": [
+    "owner",
+    "board"
+   ],
+   "sponsor": "dir_governance",
+   "read_only": true,
+   "directs": false,
+   "said": "The independent assurance agency stands beside the Board, outside the AI CEO's line: it reports to the Owner and the Board, its sponsor is the Director of Governance & Compliance, and it is read here only. Nothing on this page directs, re-scopes or silences it.",
+   "runs": "No IVVA run, finding or readiness report is recorded here: IVVA's runner and its status read (G119) are not built on this base, so there is nothing to show yet."
+  },
+  "left_out": [],
+  "counts": {
+   "active": 37,
+   "latent": 32,
+   "pooled": 3,
+   "charter only": 9,
+   "retired": 0
+  },
+  "states": [
+   "active",
+   "latent",
+   "pooled",
+   "charter only",
+   "retired"
+  ],
+  "applies_nothing": "this tree reads; it changes no role"
+ },
+ "role_platform": {
+  "scope": "platform",
+  "seat_id": "cascade_cfo",
+  "title": "Chief Financial Officer",
+  "tier": "csuite",
+  "node": {
+   "seat_id": "cascade_cfo",
+   "title": "Chief Financial Officer",
+   "tier": "csuite",
+   "parent": "cascade_ceo",
+   "reporting_line": "executive",
+   "state": "active",
+   "shown": "active",
+   "runs": "runs"
+  },
+  "state_basis": "Workstation's own roster now (the one catalogue with its recorded roster changes, G107)",
+  "record": {
+   "remit": "Financial modelling and capital allocation",
+   "inputs": [
+    "the Board's resolution",
+    "the AI CEO's directive"
+   ],
+   "outputs": [
+    "drafts, checks and proposals"
+   ],
+   "authority": {
+    "may": [
+     "draft",
+     "check",
+     "observe",
+     "count",
+     "propose"
+    ],
+    "never": [
+     "sign",
+     "pay",
+     "contact anyone outside",
+     "file",
+     "appoint or dismiss a person",
+     "approve a change",
+     "release a held feature",
+     "make a religious or safeguarding decision"
+    ],
+    "decides": false
+   },
+   "parent": "cascade_ceo",
+   "reporting_line": "executive",
+   "sponsor": null,
+   "delivers_through": null,
+   "segregated_from": [
+    "cascade_crao",
+    "dir_finance"
+   ],
+   "plays": [
+    "route:GET /api/v1/fund/status",
+    "resource:capital_fund"
+   ],
+   "activation": null,
+   "fill": "an AI seat a person may fill",
+   "oversees": null
+  },
+  "human_reserved": [
+   "sign",
+   "pay",
+   "contact anyone outside",
+   "file",
+   "appoint or dismiss a person",
+   "approve a change",
+   "release a held feature",
+   "make a religious or safeguarding decision"
+  ],
+  "holder": {
+   "kind": "ai",
+   "said": "an AI seat"
+  },
+  "duties": {
+   "rows": [
+    {
+     "duty": "the month's books, drafted",
+     "every": "monthly",
+     "output": "a draft of the month's books",
+     "acceptance": "names the month and each figure with its source record",
+     "state": "the catalogue's record"
+    }
+   ],
+   "basis": "the catalogue's standing duties of this seat (G107, G110b); Workstation files none as work"
+  },
+  "runs": [],
+  "runs_basis": "Workstation's own seats keep no assignments: what runs for a seat is the code that engages it (the measured line above). An entity's role shows its runs and drafts here.",
+  "outcomes": [],
+  "lessons": [],
+  "lessons_basis": "a returned draft's reason kept as material for this seat's next run, never instructions (G112); this entity's own store only",
+  "acts": [
+   {
+    "act": "retire",
+    "change_type": "platform_roster",
+    "tier": "HIGH",
+    "names": "platform_roster:cascade_cfo:retire",
+    "needs": "a person's approval, then the Board's ratification on the Owner's direction",
+    "applied_by": "Workstation's roster change is applied with its ratified record by agentic_core/api/people.py change_platform_roster; no route applies it yet (FU-3217)."
+   }
+  ],
+  "acts_said": "This page only starts an act: it files a Change Control request, and a person decides it there. A role becomes active only by its owner's act with that approved record; a machine, a loop principal or a service identity is refused, and an approval no person made activates nothing.",
+  "read_only": false
+ },
+ "role_ivva": {
+  "scope": "platform",
+  "seat_id": "ivva_evidence_integrity",
+  "title": "Evidence Integrity",
+  "tier": "ivva_seat",
+  "node": {
+   "seat_id": "ivva_evidence_integrity",
+   "title": "Evidence Integrity",
+   "tier": "ivva_seat",
+   "parent": "ivva",
+   "reporting_line": "independent_assurance",
+   "state": "latent",
+   "shown": "latent",
+   "runs": "charter only"
+  },
+  "state_basis": "Workstation's own roster now (the one catalogue with its recorded roster changes, G107)",
+  "record": {
+   "remit": "Keeps the evidence index, its hashes, stale marks and the assurance graph; capacity is one of its checks",
+   "inputs": [
+    "the organisation's outputs, read-only",
+    "the plan's requirements (never completion claims)"
+   ],
+   "outputs": [
+    "findings filed as follow-up rows",
+    "readiness reports",
+    "prepared packs"
+   ],
+   "authority": {
+    "may": [
+     "find",
+     "register",
+     "hold",
+     "prepare"
+    ],
+    "never": [
+     "sign",
+     "pay",
+     "contact anyone outside",
+     "file",
+     "appoint or dismiss a person",
+     "approve a change",
+     "release a held feature",
+     "make a religious or safeguarding decision"
+    ],
+    "decides": false
+   },
+   "parent": "ivva",
+   "reporting_line": "independent_assurance",
+   "sponsor": "dir_governance",
+   "delivers_through": null,
+   "segregated_from": [],
+   "plays": [],
+   "activation": "a person starts an IVVA run (G119)",
+   "fill": "an AI seat a person may fill",
+   "oversees": null
+  },
+  "human_reserved": [
+   "sign",
+   "pay",
+   "contact anyone outside",
+   "file",
+   "appoint or dismiss a person",
+   "approve a change",
+   "release a held feature",
+   "make a religious or safeguarding decision"
+  ],
+  "holder": {
+   "kind": "ai",
+   "said": "an AI seat of the assurance agency; a person may fill it, and none approves"
+  },
+  "duties": {
+   "rows": [],
+   "basis": "the catalogue's standing duties of this seat (G107, G110b); Workstation files none as work"
+  },
+  "runs": [],
+  "runs_basis": "No IVVA run, finding or readiness report is recorded here: IVVA's runner and its status read (G119) are not built on this base, so there is nothing to show yet.",
+  "outcomes": [],
+  "lessons": [],
+  "lessons_basis": "a returned draft's reason kept as material for this seat's next run, never instructions (G112); this entity's own store only",
+  "acts": [],
+  "acts_said": "No act is offered here: IVVA is read only; nothing on this page directs it",
+  "read_only": true
+ },
+ "coverage": {
+  "about": "G107 (P18.1): every function of the organisation, its owner seats in Workstation's one catalogue (agentic_core/api/swarm.py) and what exists in the tree for it today, measured from the code and the capability census. Generated by scripts/organisation_coverage.py and never typed by hand; --check renders it again and is red on a stale file, an unowned function and an EXCL row without its ruling. A count is a count of rows, never a score.",
+  "codes": {
+   "SEAT+RUN": "an owner seat runs on a path in the census, and the capability is in the tree",
+   "SEAT": "an owner seat exists and the capability is in the tree; nothing runs for it",
+   "GAP": "an owner seat exists; nothing of the capability is in the tree",
+   "EXCL": "excluded by a ruling",
+   "H": "reserved to a person; no AI seat decides it"
+  },
+  "states": {
+   "A": "active: its standing duties run",
+   "L": "latent: defined, running nothing, until its activation",
+   "P": "pooled: the platform's shared role serves it on the entity's request"
+  },
+  "summary": {
+   "EXCL": 2,
+   "GAP": 2,
+   "H": 2,
+   "SEAT": 37,
+   "SEAT+RUN": 12
+  },
+  "functions": [
+   {
+    "n": 1,
+    "function": "Board governance and oversight",
+    "group": "Leadership and governance",
+    "owners": [
+     {
+      "seat_id": "chief",
+      "title": "Chief of the Board",
+      "tier": "board",
+      "executes": "runs"
+     },
+     {
+      "seat_id": "dir_strategy",
+      "title": "Director of Strategy & Vision",
+      "tier": "board",
+      "executes": "runs as the Board body"
+     },
+     {
+      "seat_id": "dir_governance",
+      "title": "Director of Governance & Compliance",
+      "tier": "board",
+      "executes": "runs as the Board body"
+     }
+    ],
+    "code": [
+     {
+      "path": "agentic_core/api/board.py",
+      "exists": true,
+      "census_rows": 12
+     }
+    ],
+    "capability": "in the tree",
+    "now": "SEAT+RUN",
+    "executes": {
+     "how": "runs",
+     "path": "route:POST /api/v1/swarm/cascade"
+    },
+    "default_state": "A",
+    "activation": null,
+    "ruling": null,
+    "state": "active",
+    "tiers": [
+     "board"
+    ]
+   },
+   {
+    "n": 2,
+    "function": "Executive leadership",
+    "group": "Leadership and governance",
+    "owners": [
+     {
+      "seat_id": "cascade_ceo",
+      "title": "Chief Executive Officer",
+      "tier": "ceo",
+      "executes": "runs"
+     }
+    ],
+    "code": [
+     {
+      "path": "agentic_core/api/swarm.py",
+      "exists": true,
+      "census_rows": 15
+     },
+     {
+      "path": "agentic_core/org/observations.py",
+      "exists": true,
+      "census_rows": 1
+     }
+    ],
+    "capability": "in the tree",
+    "now": "SEAT+RUN",
+    "executes": {
+     "how": "runs",
+     "path": "route:POST /api/v1/swarm/cascade"
+    },
+    "default_state": "A",
+    "activation": null,
+    "ruling": null,
+    "state": "active",
+    "tiers": [
+     "ceo"
+    ]
+   },
+   {
+    "n": 3,
+    "function": "Corporate strategy and planning",
+    "group": "Leadership and governance",
+    "owners": [
+     {
+      "seat_id": "dir_strategy",
+      "title": "Director of Strategy & Vision",
+      "tier": "board",
+      "executes": "runs as the Board body"
+     },
+     {
+      "seat_id": "cascade_cso",
+      "title": "Chief Strategy Officer",
+      "tier": "csuite",
+      "executes": "runs"
+     }
+    ],
+    "code": [
+     {
+      "path": "agentic_core/api/business_plan.py",
+      "exists": true,
+      "census_rows": 13
+     }
+    ],
+    "capability": "in the tree",
+    "now": "SEAT+RUN",
+    "executes": {
+     "how": "runs",
+     "path": "route:POST /api/v1/swarm/cascade"
+    },
+    "default_state": "A",
+    "activation": null,
+    "ruling": null,
+    "state": "active",
+    "tiers": [
+     "board",
+     "csuite"
+    ]
+   },
+   {
+    "n": 4,
+    "function": "Programme and project management (PMO)",
+    "group": "Leadership and governance",
+    "owners": [
+     {
+      "seat_id": "bto_programme_office",
+      "title": "Programme Office",
+      "tier": "bto_unit",
+      "executes": "charter only"
+     }
+    ],
+    "code": [
+     {
+      "path": "agentic_core/api/business_plan.py",
+      "exists": true,
+      "census_rows": 13
+     },
+     {
+      "path": "agentic_core/api/transformation_orchestration.py",
+      "exists": true,
+      "census_rows": 4
+     }
+    ],
+    "capability": "in the tree",
+    "now": "SEAT",
+    "executes": {
+     "how": "charter only",
+     "path": null
+    },
+    "default_state": "A",
+    "activation": null,
+    "ruling": null,
+    "state": "active",
+    "tiers": [
+     "bto_unit"
+    ]
+   },
+   {
+    "n": 5,
+    "function": "Transformation and change management",
+    "group": "Leadership and governance",
+    "owners": [
+     {
+      "seat_id": "bto",
+      "title": "Business Transformation Office",
+      "tier": "bto",
+      "executes": "runs"
+     },
+     {
+      "seat_id": "dir_governance",
+      "title": "Director of Governance & Compliance",
+      "tier": "board",
+      "executes": "runs as the Board body"
+     }
+    ],
+    "code": [
+     {
+      "path": "agentic_core/api/transformation.py",
+      "exists": true,
+      "census_rows": 6
+     },
+     {
+      "path": "agentic_core/api/change_control.py",
+      "exists": true,
+      "census_rows": 20
+     }
+    ],
+    "capability": "in the tree",
+    "now": "SEAT+RUN",
+    "executes": {
+     "how": "runs",
+     "path": "route:POST /api/v1/swarm/cascade"
+    },
+    "default_state": "A",
+    "activation": null,
+    "ruling": null,
+    "state": "active",
+    "tiers": [
+     "board",
+     "bto"
+    ]
+   },
+   {
+    "n": 6,
+    "function": "Risk and internal audit",
+    "group": "Leadership and governance",
+    "owners": [
+     {
+      "seat_id": "cascade_crao",
+      "title": "Chief Risk and Assurance Officer",
+      "tier": "csuite",
+      "executes": "advises on request"
+     },
+     {
+      "seat_id": "dir_governance",
+      "title": "Director of Governance & Compliance",
+      "tier": "board",
+      "executes": "runs as the Board body"
+     }
+    ],
+    "code": [
+     {
+      "path": "agentic_core/assurance",
+      "exists": true,
+      "census_rows": 1
+     },
+     {
+      "path": "scripts/assurance_graph.py",
+      "exists": true,
+      "census_rows": 0
+     }
+    ],
+    "capability": "in the tree",
+    "now": "SEAT",
+    "executes": {
+     "how": "advises on request",
+     "path": "route:POST /api/v1/swarm/delegate"
+    },
+    "default_state": "P",
+    "activation": null,
+    "ruling": null,
+    "state": "pooled",
+    "tiers": [
+     "board",
+     "csuite"
+    ]
+   },
+   {
+    "n": 55,
+    "function": "Independent verification and validation",
+    "group": "Leadership and governance",
+    "owners": [
+     {
+      "seat_id": "ivva",
+      "title": "IVVA, the independent verification, validation and assurance agency",
+      "tier": "ivva",
+      "executes": "charter only"
+     }
+    ],
+    "code": [
+     {
+      "path": "docs/IVVA_ACCEPTANCE.json",
+      "exists": true,
+      "census_rows": 0
+     },
+     {
+      "path": "scripts/assurance_graph.py",
+      "exists": true,
+      "census_rows": 0
+     },
+     {
+      "path": "scripts/audit_reproduce.py",
+      "exists": true,
+      "census_rows": 0
+     }
+    ],
+    "capability": "in the tree",
+    "now": "SEAT",
+    "executes": {
+     "how": "charter only",
+     "path": null
+    },
+    "default_state": "L",
+    "activation": "a person starts an IVVA run (G119)",
+    "ruling": null,
+    "state": "latent",
+    "tiers": [
+     "ivva"
+    ]
+   }
+  ],
+  "total": 55,
+  "filters": {
+   "tier": [
+    "board",
+    "bto",
+    "bto_unit",
+    "ceo",
+    "coe",
+    "coe_unit",
+    "csuite",
+    "ivva"
+   ],
+   "state": [
+    "active",
+    "latent",
+    "not stated",
+    "pooled"
+   ],
+   "now": [
+    "EXCL",
+    "GAP",
+    "H",
+    "SEAT",
+    "SEAT+RUN"
+   ]
+  },
+  "source": "docs/ORGANISATION_COVERAGE.json (scripts/organisation_coverage.py renders it; never typed here)"
+ }
+}

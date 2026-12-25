@@ -15,6 +15,8 @@ vi.mock('./CEOChat', () => ({ CEOChat: () => <p>stub: ceo</p> }));
 vi.mock('./enterprise/BoardForAccount', () => ({ BoardForAccount: () => <p>stub: board</p> }));
 vi.mock('../components/organism/SwarmIntelligence', () => ({ default: () => <p>stub: swarm</p> }));
 vi.mock('../components/organism/AgentHubPanel', () => ({ default: () => <p>stub: hub</p> }));
+//  G113 (P18.7) - the Organisation tab: the tree, a role's page and the coverage view, each with its own rendered test
+vi.mock('../components/org/OrganisationHierarchy', () => ({ OrganisationHierarchy: () => <p>stub: organisation</p> }));
 
 import { LivingOrganisationHub } from './LivingOrganisationHub';
 
@@ -40,6 +42,7 @@ describe('LivingOrganisationHub, rendered: the tab shown is the tab the address 
     ['board', 'Board'],
     ['swarm', 'Swarm'],
     ['hub', 'Agent Hub'],
+    ['organisation', 'Organisation'],
   ])('the address ?tab=%s shows that tab', (id, _name) => {
     mount(id === 'ceo' ? '/' : `/?tab=${id}`);
     expect(screen.getByText(`stub: ${id}`)).toBeTruthy();

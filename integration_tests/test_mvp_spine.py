@@ -105117,9 +105117,13 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
     #  CHANGED ON PURPOSE (2026-12-25, round G108b, P18.2): a person's record on a business development opportunity,
     #  behind the same founder check (test_g108b_fu3184_ drives another entity's 404 for the commission id)
     HELD_G108B = {("POST", "/api/v1/org/{vsb_id}/bd/{commission_id}/records"): ("test_g108b_fu3184",)}
+    #  CHANGED ON PURPOSE (2026-12-25, round G113, P18.7): one role's page of an organisation's tree, behind the
+    #  entity's owner check ("platform": an administrator); test_g113_fu3214_ drives another person's, an
+    #  administrator's and a member's 404 and a seat not in the tree
+    HELD_G113 = {("GET", "/api/v1/org/{vsb_id}/roles/{seat_id}"): ("test_g113_fu3214",)}
     HELD_ALL = (set(HELD) | set(HELD_M11) | set(HELD_R03) | set(HELD_R04) | set(HELD_G17) | set(HELD_G18)
                 | set(HELD_G28) | set(HELD_G30) | set(HELD_G56) | set(HELD_G82) | set(HELD_G132) | set(HELD_G109)
-                | set(HELD_G110A) | set(HELD_G108A) | set(HELD_G108B))
+                | set(HELD_G110A) | set(HELD_G108A) | set(HELD_G108B) | set(HELD_G113))
     assert mixed == HELD_ALL, (
         "an entity route with a second path parameter is not named with the test that holds it, or a named one is "
         "gone", sorted(mixed ^ HELD_ALL))
@@ -105135,12 +105139,14 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
                                                            here.with_name("test_g109_designer.py"),
                                                            here.with_name("test_g110a_roles_run.py"),
                                                            here.with_name("test_g108a_bd.py"),
-                                                           here.with_name("test_g108b_bd_measures.py")))
+                                                           here.with_name("test_g108b_bd_measures.py"),
+                                                           here.with_name("test_g113_org_pages.py")))
     assert all(f"\ndef {t}_" in suite for ts in (*HELD.values(), *HELD_M11.values(), *HELD_R03.values(),
                                                   *HELD_R04.values(), *HELD_G17.values(), *HELD_G18.values(),
                                                   *HELD_G28.values(), *HELD_G30.values(), *HELD_G56.values(),
                                                   *HELD_G82.values(), *HELD_G132.values(), *HELD_G109.values(),
-                                                  *HELD_G110A.values(), *HELD_G108A.values(), *HELD_G108B.values())
+                                                  *HELD_G110A.values(), *HELD_G108A.values(), *HELD_G108B.values(),
+                                                  *HELD_G113.values())
                for t in ts), (
         "a test named for a route is not in the suite")
     SLASH = ("GET", V + "/mobile/page/")                 # the phone app's own address: no second parameter, same handler
@@ -176599,7 +176605,11 @@ def test_w2204_a_members_message_is_kept_once_in_order_caught_up_after_a_drop_an
                   and not __import__("re").search(r"/(duties|hub-handoffs)(/|$)", x["path"])
                   #  CHANGED ON PURPOSE (2026-12-25, G117): an entity's vital signs and its owner's setpoints are held
                   #  by integration_tests/test_g117_vital_signs.py (another entity's owner and a person with no seat 404)
-                  and not __import__("re").search(r"/vitals(/|$)", x["path"])}
+                  and not __import__("re").search(r"/vitals(/|$)", x["path"])
+                  #  CHANGED ON PURPOSE (2026-12-25, G113, P18.7): the organisation tree's and a role's page's reads
+                  #  are the entity owner's ("platform": an administrator's), held by
+                  #  integration_tests/test_g113_org_pages.py (another person's, an administrator's and a member's 404)
+                  and not __import__("re").search(r"/(tree|roles)(/|$)", x["path"])}
         assert len(census) == len(ROUTES) + 2, sorted(census)
         assert {k for k, x in census.items() if x["class"] == ri.DRIVEN} == {
             ("PUT", "/api/v1/org/{vsb_id}/channels/{channel_id}/messages/{message_id}"),
