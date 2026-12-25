@@ -401,7 +401,9 @@ def test_w3126_process_mining_is_never_imported_and_runs_on_synthetic_event_logs
 #  pyproject.toml declares three of the four security updates' fixed releases (python-multipart 0.0.31, pypdf 7.2.0,
 #  cryptography 50.0.0) and FastAPI ^0.133.0, the one knock-on, which lets the lock hold starlette 1.3.1; the digest is pyproject.toml as G134 wrote it (it
 #  was 403fd2a4f3f2 as G91 wrote it). The three lock files follow test_g91_lock_round.FROZEN, re-pinned the same way.
-PYPROJECT_AS_LAST_SANCTIONED = "5e6b45aa077339ee94efb8376649938433798afb68358d79a6e4b8a4f0ff99b1"
+#  CHANGED ON PURPOSE (G134's landing, W3456): the comment's placeholder id FU-4604 reads FU-3102 (its landed id), so the
+#  digest moved with it (5e6b45aa0773 as the round wrote it); no declaration changed.
+PYPROJECT_AS_LAST_SANCTIONED = "51c6d681e14fdc7744a2a9e57271bd444f63b4fee9ef6748afb0777cfe463f55"
 
 
 def _lock_unchanged(root: pathlib.Path = ROOT):
