@@ -36,7 +36,7 @@ from agentic_core.ivva import checks as C
 from agentic_core.ivva import findings as F
 from agentic_core.ivva import requests as R
 from agentic_core.ivva import triggers as T
-from agentic_core.ivva.evidence import CLASSES, COMMIT, verified_word
+from agentic_core.ivva.evidence import CLASSES, COMMIT, MODEL_NONE, model_line_for_record, verified_word
 
 SCRIPT_SECONDS = 240                       # one script's check, at most (the job's own seconds bound the run)
 FINDINGS_READ = 40                         # at most this many lines of one check's output are read as findings
@@ -246,7 +246,7 @@ def _reverify(run: Dict[str, Any], spec: Dict[str, Any], tick) -> Dict[str, Any]
     result = {"row": rv["row"], "fixed_at": rv["fixed_at"], "check": run["check"],
               "result": "still found at the fixing commit" if still else "not found again at the fixing commit",
               "closes": "nothing: the owning role closes the row, citing this re-verification (run "
-                        f"{run['id']}); IVVA changes no row's status"}
+                        f"{run['id']}); IVVA changes no row's status", "model": MODEL_NONE}
     if still:
         try:
             got = F.file_finding(run["id"], run["check"], {
@@ -285,7 +285,7 @@ def prepare(req: Dict[str, Any]) -> Dict[str, Any]:
     if v.get("verifier_session_digest") and (not read or v["verifier_session_digest"] in built):
         raise R.RequestRefused(R.BUILDER if read else R.BUILDERS_UNREAD)
     return {"kind": v["kind"], "commit": v["commit"], "slices": v["slices"], "packet_digest": digest,
-            "packet_files": len(v["packet"]), "state": "prepared", "built_in": sorted(built), "built_in_read": read,
+            "packet_files": len(v["packet"]), "state": "prepared", "model": MODEL_NONE, "built_in": sorted(built), "built_in_read": read,
             **({"checks": v["checks"]} if v.get("checks") else {}),
             **({"verifier_session_digest": v["verifier_session_digest"]} if v.get("verifier_session_digest") else {}),
             "started_by": "the Owner starts the session; IVVA never does",
@@ -352,6 +352,7 @@ def ingest(digest: Any) -> Dict[str, Any]:
     if not isinstance(at, str) or not COMMIT.fullmatch(at):
         raise R.RequestRefused("a sealed record names the exact commit it measured")
     return {"digest": digest, "record_kind": kind, "class": cls, "commit": at, "verified": verified_word(cls),
+            "model": model_line_for_record(kind),          # G136b review: the audit's agents made it, else none
             "decides": "nothing: IVVA records the evidence; a person decides"}
 
 

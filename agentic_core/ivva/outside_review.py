@@ -605,17 +605,22 @@ OPENERS = ("Yes", "No", "It", "They", "The", "A", "An", "Not", "None", "Nothing"
 _STARTS = re.compile(r"(?:^|[.!?:;]\s+|\n\s*)$")
 
 
-def unknown_proper_words(text: str, doc: dict) -> List[str]:
-    """G124 review - the capitalised words of a summary that the prepared questions and packs never use: a person's or
-    a firm's name, typed bare ("Jane Smith", "Smith & Partners"). The Owner's summary uses the register's own proper
-    words (the Act, the regulator, DPIA); a sentence's first word passes when the render uses it in lower case."""
+def register_vocabulary(doc: dict) -> set:
+    """The words the prepared questions and the registers use (as written): the summary's own vocabulary."""
     words = [json.dumps(doc, ensure_ascii=False)]
     for rel in INPUTS.values():                     # the registers' own words: the Act, the regulator, the source
         try:
             words.append((ROOT / rel).read_text(encoding="utf-8"))
         except OSError as e:
             raise NotRead(f"{rel} could not be read whole ({e.__class__.__name__}): {NOTHING}")
-    vocab = set(re.findall(r"[A-Za-z][A-Za-z'\-]*", "\n".join(words))) | set(OPENERS)
+    return set(re.findall(r"[A-Za-z][A-Za-z'\-]*", "\n".join(words))) | set(OPENERS)
+
+
+def unknown_proper_words(text: str, doc: dict) -> List[str]:
+    """G124 review - the capitalised words of a summary that the prepared questions and packs never use: a person's or
+    a firm's name, typed bare ("Jane Smith", "Smith & Partners"). The Owner's summary uses the register's own proper
+    words (the Act, the regulator, DPIA); a sentence's first word passes when the render uses it in lower case."""
+    vocab = register_vocabulary(doc)
     lower = {w.lower() for w in vocab}
     out = []
     for m in _CAPS.finditer(text):
@@ -646,10 +651,17 @@ def summary_problems(text: str, doc: Optional[dict] = None) -> List[str]:
         out.append("the summary quotes a passage: the Owner's own words only, never the professional's text")
     out += screen(text)
     try:
-        from agentic_core.api.v200.contribute import personal_shapes
+        from agentic_core.api.v200.contribute import person_name_shapes, personal_shapes
         out += personal_shapes(text)
+        #  G136a (FU-3248) - the platform's shared name screen, with the registers' own words as what is known: a
+        #  person's name typed wholly in lower case ("jane smith says ...") is refused before anything is written
+        out += [f"the summary holds {w}: a person's or a firm's name is never kept (write the professional's kind, "
+                "in lower case)" for w in person_name_shapes(text, {w.lower() for w in register_vocabulary(
+                    doc if doc is not None else rendered())})]
     except ImportError:                     # pragma: no cover - the platform's screen is always there
         out.append("the privacy screen could not be loaded")
+    except NotRead:                         # the registers not read whole: the name screen cannot pass it
+        out.append("the registers could not be read whole, so the summary could not be screened for a name")
     return out
 
 

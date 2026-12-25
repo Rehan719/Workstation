@@ -381,6 +381,28 @@ def _outside_review_kind() -> Dict[str, Any]:
             "fingerprint": OR.FINGERPRINT, "fields": _outside_review_subject}
 
 
+def _owner_accounts_subject(action: str, given: Dict[str, Any]) -> Dict[str, Any]:
+    """G136a (FU-3135) - the Owner's own accounts, which the core's gate does not ask (agentic_core/auth/
+    owner_accounts.py checks the fields whole and reads the store; this command alone writes it)."""
+    from agentic_core import holds as H
+    from agentic_core.auth import owner_accounts as OA
+    try:
+        if action == "withdraw":
+            return _withdrawn_subject(H, OA.records, OA.FINGERPRINT, given, "record of the Owner's own accounts")
+        f = OA.fields(given)
+        OA.records()                                          # a store not read whole: nothing is added to it
+    except ValueError as why:
+        raise Refused(str(why)) from None
+    return {OA.FINGERPRINT: OA.digest(f), **f}
+
+
+def _owner_accounts_kind() -> Dict[str, Any]:
+    """G136a (FU-3135) - the Owner's dated record naming the Owner's own accounts (by account id once made)."""
+    from agentic_core.auth import owner_accounts as OA
+    return {"path": OA.store_path, "record_kind": OA.RECORD_KIND, "attestations": dict(OA.ATTESTATIONS),
+            "fingerprint": OA.FINGERPRINT, "fields": _owner_accounts_subject}
+
+
 KINDS: Dict[str, Callable[[], Dict[str, Any]]] = {
     "children-release": _children_kind,
     "customer-import-release": _customer_import_kind,  # W3129 (P16.26; C28)
@@ -391,6 +413,7 @@ KINDS: Dict[str, Callable[[], Dict[str, Any]]] = {
     "instrument-clearance": _clearance_kind,          # W2324 (SC13, G11)
     "science-held-source": _held_kind,                # G33 (W2322, P10.17)
     "outside-review": _outside_review_kind,           # G124 (P18.16): sent, answered, recorded - the Owner's acts
+    "owner-own-accounts": _owner_accounts_kind,       # G136a (FU-3135): the Owner's own accounts, for the core's gate
 }
 
 
@@ -540,7 +563,7 @@ def _stated(args: Any, k: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     named = {n: getattr(args, n, None) for n in ("manifest", "file", "doc_kind", "issuer", "issued", "expiry",
                                                  "fingerprint", "instrument", "change", "provider", "held",
                                                  "licence", "state", "pack", "pack_digest", "answer_file",
-                                                 "request", "outcome", "summary")
+                                                 "request", "outcome", "summary", "account")
              if getattr(args, n, None) is not None}
     if "fields" not in k:
         if named:
@@ -551,6 +574,12 @@ def _stated(args: Any, k: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         if set(named) != {"fingerprint"}:
             raise Refused("a withdrawal names --fingerprint and nothing else")
         return {fp: args.fingerprint.strip()}
+    if fp == "accounts_digest":                                  # G136a (FU-3135) - the Owner's own accounts
+        if set(named) != {"account"}:
+            raise Refused("the Owner's own accounts are given as --account NAME=ACCOUNT_ID (an account that exists) "
+                          "or --account NAME (one about to be made), once each, and nothing else")
+        return {"accounts": [{"username": a.split("=", 1)[0].strip(),
+                              "user_id": a.split("=", 1)[1].strip() if "=" in a else ""} for a in args.account]}
     if fp == "state_digest":                                     # G124 - an outside review's state
         want = {"sent": {"state", "pack", "pack_digest"}, "answered": {"state", "pack", "answer_file"},
                 "recorded": {"state", "request", "outcome", "summary"}}.get(str(args.state or ""))
@@ -1000,6 +1029,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap_.add_argument("--outcome", help="outside-review recorded: the outcome, in the Owner's word")
     ap_.add_argument("--summary", help="outside-review recorded: the Owner's own summary (never the professional's "
                                        "text or name)")
+    #  G136a (FU-3135) - what the Owner states for owner-own-accounts (no other kind takes it)
+    ap_.add_argument("--account", action="append", metavar="NAME[=ACCOUNT_ID]",
+                     help="owner-own-accounts release: one of the Owner's own accounts, by its id once it exists")
     args = ap_.parse_args(argv)
     from agentic_core.config import StoreUnavailable
     try:

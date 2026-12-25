@@ -1784,6 +1784,149 @@ def _duty(duty: str, every: str, output: str, acceptance: str, uses: list) -> di
             "output": output, "acceptance": acceptance, "uses": list(uses)}
 
 
+#  G135 (P18.4; FU-3254) - EVERY ROLE THAT CAN BE ACTIVE DOES A STANDING DUTY. Each seat of the catalogue
+#  but IVVA's (at arm's length: its seats run only as IVVA runs, under IVVA's own identity) carries one recurring duty:
+#  (what, period, what it delivers, the capability it works through - one the seat plays and a seat may use, and the
+#  person's own act it only PREPARES for, or None). Its draft is deterministic, from the scope's own records through
+#  the readers agentic_core/org/duty_drafts.py DRAFTERS names for the seat; the entity's owner (a person) accepts or
+#  returns it. A seat whose record already names a recurring duty (G110b's five) keeps its own.
+DUTY_ACCEPTANCE = "names each figure with the record it was read from, invents none and decides nothing"
+DUTY_DRAFTER = "agentic_core/org/duty_drafts.py"
+IVVA_NO_DUTY = ("no standing duty of the organisation: IVVA's seats run only as IVVA runs, under IVVA's own identity, "
+                "at arm's length (G119, G130)")
+_BOARD_ACT = "a Board resolution or ratification"
+STANDING_DUTIES: dict = {
+    "chief": ("the Board's agenda, prepared from the records", "monthly", "a draft agenda for the Board",
+              "route:GET /api/v1/board/charter", _BOARD_ACT),
+    "dir_strategy": ("the opportunities read for the Board's review", "monthly", "a draft strategy note for the Board",
+                     "route:GET /api/v1/business-plan", _BOARD_ACT),
+    "dir_technology": ("the platform's work read for the Board", "monthly", "a draft technology note for the Board",
+                       "route:GET /api/v1/board/status", _BOARD_ACT),
+    "dir_governance": ("the changes waiting for the Board, listed", "weekly", "a draft list of changes for ratification",
+                       "resource:change_control", _BOARD_ACT),
+    "dir_biomimetic": ("the organisation's vital work read for the Board", "monthly", "a draft vital-signs note",
+                       "resource:nervous_system", _BOARD_ACT),
+    "dir_operations": ("the operations read for the Board", "monthly", "a draft operations note for the Board",
+                       "resource:build_to_order", _BOARD_ACT),
+    "dir_finance": ("the treasury position read for the Board", "monthly", "a draft treasury note for the Board",
+                    "resource:capital_fund", _BOARD_ACT),
+    "dir_evolution": ("the organisation's changes read for the Board", "monthly", "a draft evolution note for the Board",
+                      "resource:sovereign_evolution", _BOARD_ACT),
+    "cascade_ceo": ("the week's work across the seats, summarised", "weekly", "a draft summary of the seats' work",
+                    "resource:vsb_org_swarm", None),
+    "cascade_cto": ("the technical work reviewed", "weekly", "a draft review of the jobs and commissions",
+                    "resource:sandbox", None),
+    "cascade_cmo": ("the offer and audience reviewed", "monthly", "a draft marketing review", "resource:omnimedia", None),
+    "cascade_coo": ("the operations reviewed", "weekly", "a draft operations review", "route:GET /api/v1/ops/alerts",
+                    None),
+    "cascade_cio": ("the information systems reviewed", "monthly", "a draft systems review",
+                    "route:GET /api/v1/interop/centre", None),
+    "cascade_forecasting": ("the work ahead counted", "weekly", "a draft count of the work ahead (never of money)",
+                            "route:GET /api/v1/business-plan/progress", None),
+    "cascade_policy": ("the policy questions listed", "monthly", "a draft list of policy questions",
+                       "route:GET /api/v1/compliance/frameworks", "a policy position the owner takes"),
+    "cascade_science": ("the science records reviewed", "monthly", "a draft science review", "resource:science_enquiry",
+                        None),
+    "cascade_care": ("the care records prepared for the person who decides", "weekly", "a draft care pack",
+                     "resource:form_care_plan", "a care or safeguarding decision"),
+    "cascade_education": ("the learning records prepared for the person who decides", "weekly", "a draft learning pack",
+                          "resource:form_edu_curriculum", "a safeguarding decision"),
+    "cascade_law": ("the legal questions prepared for a solicitor", "monthly", "a draft pack for a solicitor",
+                    "resource:form_law_research", "legal advice, which is a solicitor's"),
+    "cascade_religion": ("the community's questions prepared for a scholar", "monthly", "a draft pack for a scholar",
+                         "route:GET /api/v1/religion/schools", "a religious ruling, which is a scholar's"),
+    "cascade_cro": ("the offer and pipeline of work reviewed", "weekly", "a draft revenue review (never a forecast of "
+                    "money)", "route:GET /api/v1/economy/price", None),
+    "cascade_cco": ("the customers' records reviewed", "weekly", "a draft customer review",
+                    "route:GET /api/v1/support/tickets", None),
+    "cascade_ciso": ("the access and changes reviewed", "weekly", "a draft security review",
+                     "route:GET /api/v1/auth/status", None),
+    "cascade_cdao": ("the data records reviewed", "monthly", "a draft data review", "resource:science_statistics", None),
+    "cascade_caio": ("the AI work reviewed", "weekly", "a draft review of the AI work", "resource:native_orchestrator",
+                     None),
+    "cascade_crao": ("the risks read from the records", "monthly", "a draft risk register review", "resource:compliance",
+                     None),
+    "cascade_chro": ("the seats prepared for the owner's review", "monthly", "a draft seats review",
+                     "route:GET /api/v1/people/{vsb_id}/seats", "appointing or dismissing a person"),
+    "cascade_cqo": ("the quality of the work reviewed", "weekly", "a draft quality review",
+                    "route:GET /api/v1/mgmt/standards", None),
+    "coe_business_development": ("the centre's opportunities reviewed", "weekly", "a draft centre review",
+                                 "resource:bdp", None),
+    "coe_revenue": ("the offer's prices reviewed", "monthly", "a draft price review", "route:GET /api/v1/economy/price",
+                    None),
+    "coe_marketing": ("the marketing material reviewed", "monthly", "a draft marketing material review",
+                      "resource:omnimedia", None),
+    "coe_customer": ("the customer work reviewed", "weekly", "a draft customer work review",
+                     "route:GET /api/v1/vsb/{vsb_id}/customers", None),
+    "coe_product": ("the products reviewed", "monthly", "a draft product review", "resource:products_catalogue", None),
+    "coe_design": ("the design of the offer reviewed", "monthly", "a draft design review",
+                   "route:GET /api/v1/appearance/hold", None),
+    "coe_engineering": ("the engineering jobs reviewed", "weekly", "a draft engineering review", "resource:sandbox",
+                        None),
+    "coe_quality": ("the outcomes checked against their criteria", "weekly", "a draft quality check",
+                    "route:GET /api/v1/mgmt/standards", None),
+    "coe_operations": ("the open work reviewed", "weekly", "a draft review of the open work",
+                       "route:GET /api/v1/ops/alerts", None),
+    "coe_security": ("the seats' access reviewed", "monthly", "a draft access review", "route:GET /api/v1/auth/status",
+                     None),
+    "coe_data": ("the records' coverage reviewed", "monthly", "a draft data coverage review",
+                 "resource:science_statistics", None),
+    "coe_native_ai": ("the native floor's work reviewed", "weekly", "a draft review of the native floor's jobs",
+                      "resource:native_orchestrator", None),
+    "coe_science": ("the enquiries reviewed", "monthly", "a draft enquiry review", "resource:science_enquiry", None),
+    "coe_integration": ("the integrations' jobs reviewed", "monthly", "a draft integration review",
+                        "route:GET /api/v1/interop/a2a/card", None),
+    "coe_finance": ("the commissions' books read", "monthly", "a draft of the books by commission",
+                    "resource:capital_fund", None),
+    "coe_legal": ("the legal records prepared for a solicitor", "monthly", "a draft legal pack",
+                  "route:GET /api/v1/law/boundaries", "legal advice or signing an agreement"),
+    "coe_compliance": ("the compliance records prepared", "monthly", "a draft compliance pack", "resource:compliance",
+                       "a filing with a regulator"),
+    "coe_people_operations": ("the seats' records prepared", "monthly", "a draft people pack",
+                              "route:GET /api/v1/people/{vsb_id}/seats", "appointing or dismissing a person"),
+    "coe_knowledge": ("the knowledge records reviewed", "weekly", "a draft knowledge review",
+                      "route:GET /api/v1/org/{vsb_id}/knowledge", None),
+    "coe_bd_market_intelligence": ("the market signals read", "weekly", "a draft market note", "resource:bdp", None),
+    "coe_bd_opportunity": ("the opportunities' next steps listed", "weekly", "a draft list of next steps",
+                           "resource:bdp", None),
+    "coe_bd_venture": ("the venture ideas read against the concept", "monthly", "a draft venture note",
+                       "resource:genesis", None),
+    "coe_bd_partnerships": ("the possible partners prepared", "monthly", "a draft partners pack",
+                            "route:GET /api/partnerships/registry", "an agreement with a partner, signed by a person"),
+    "coe_bd_ecosystem": ("the ecosystem's asks read", "monthly", "a draft ecosystem note",
+                         "route:GET /api/v1/interop/a2a/card", None),
+    "coe_bd_proposals": ("the proposals prepared", "weekly", "a draft proposals pack", "resource:bdp",
+                         "sending a proposal, which a person does"),
+    "coe_bd_gtm": ("the launch readiness read", "weekly", "a draft go-to-market note", "resource:bdp", None),
+    "coe_customer_community": ("the community's records prepared", "weekly", "a draft community pack",
+                               "route:GET /api/v1/qep/moderation/queue", "a moderation or safeguarding decision"),
+    "coe_finance_tax": ("the tax records prepared for the owner", "monthly", "a draft tax pack",
+                        "route:GET /api/v1/sole-trader/checklist", "a tax filing, which is the owner's"),
+    "coe_legal_privacy": ("the privacy records prepared", "monthly", "a draft privacy pack",
+                          "route:GET /api/v1/compliance/privacy-exposure", "a data protection decision"),
+    "coe_compliance_ethics": ("the outcomes read for ethics", "monthly", "a draft ethics review",
+                              "route:GET /api/v1/compliance/frameworks", None),
+    "coe_people_pathways": ("the pathways reviewed", "monthly", "a draft pathways review",
+                            "route:GET /api/v1/org/{vsb_id}/pathways", None),
+    "bto": ("the transformation work reviewed", "weekly", "a draft transformation review",
+            "route:GET /api/v1/transformation", None),
+    "bto_programme_office": ("the programme's work reviewed", "weekly", "a draft programme review",
+                             "route:GET /api/v1/business-plan/progress", None),
+    "bto_procurement": ("the resources in use reviewed", "monthly", "a draft procurement review",
+                        "route:GET /api/v1/forge/resources", None),
+    "bto_facilities": ("the digital facilities reviewed", "monthly", "a draft facilities review",
+                       "route:GET /api/v1/forge/resources", None),
+    "bto_build_to_order": ("the builds to order reviewed", "weekly", "a draft builds review", "resource:build_to_order",
+                           None),
+}
+
+
+def _standing(sid: str) -> dict:
+    duty, every, output, use, prep = STANDING_DUTIES[sid]
+    return {**_duty(duty, every, output, DUTY_ACCEPTANCE, [use]), "review_seat": "owner",
+            "prepares_only": prep, "drafted_by": DUTY_DRAFTER}
+
+
 _ROLE_RECORDS: dict[str, dict] = {
     #  the Board
     "chief": {**_B, "tier": "board", "parent": "owner", "reporting_line": "owner", "state": "A",
@@ -1833,9 +1976,10 @@ _ROLE_RECORDS: dict[str, dict] = {
                     "segregated_from": ["cascade_crao"]},
     "cascade_clo": {**_X, "tier": "csuite", "state": "A", "plays": ["route:GET /api/v1/law/boundaries"],
                     "review_seat": "owner",
-                    "duties": [_duty("the terms register reviewed", "monthly", "a draft review of the terms register",
-                                     "names each term reviewed and what changed since the last review",
-                                     ["route:GET /api/v1/law/boundaries"])],
+                    "duties": [{**_duty("the terms register reviewed", "monthly", "a draft review of the terms register",
+                                        "names each term reviewed and what changed since the last review",
+                                        ["route:GET /api/v1/law/boundaries"]),
+                                "prepares_only": "legal advice or agreeing a term, which a person does"}],
                     "segregated_from": ["cascade_cbdo"]},
     "cascade_cso": {**_X, "tier": "csuite", "state": "A", "plays": ["resource:spi"], "review_seat": "owner",
                     "duties": [_duty("the plan reviewed", "weekly", "a draft review of the business plan",
@@ -1847,7 +1991,8 @@ _ROLE_RECORDS: dict[str, dict] = {
                                      ["resource:products_catalogue"])]},
     "cascade_cio": {**_X, "tier": "csuite", "state": "P", "plays": ["route:GET /api/v1/interop/centre"],
                     "segregated_from": ["cascade_ciso"]},
-    "cascade_forecasting": {**_X, "tier": "csuite", "state": "A", "plays": []},
+    "cascade_forecasting": {**_X, "tier": "csuite", "state": "A",
+                            "plays": ["route:GET /api/v1/business-plan/progress"]},      # G135: what its duty reads
     "cascade_policy": {**_X, "tier": "csuite", "state": "L", "activation": "a policy question an entity's owner raises",
                        "plays": ["route:GET /api/v1/compliance/frameworks"]},
     "cascade_science": {**_X, "tier": "csuite", "state": "L", "activation": "an entity of the science domain",
@@ -1919,13 +2064,15 @@ _COE_UNIT_RECORDS: tuple = (
      "the entity's owner records a possible partner", ["route:GET /api/partnerships/registry"]),
     ("coe_bd_ecosystem", "Ecosystem unit", "coe_business_development", "L", "an outside agent asks for the agent card",
      ["route:GET /api/v1/interop/a2a/card"]),
-    ("coe_bd_proposals", "Proposals unit (drafts)", "coe_business_development", "L", "the first qualified opportunity", []),
+    ("coe_bd_proposals", "Proposals unit (drafts)", "coe_business_development", "L", "the first qualified opportunity",
+     ["resource:bdp"]),                                                                 # G135: what its duty reads
     ("coe_bd_gtm", "Go-to-Market unit", "coe_business_development", "A", None, ["resource:bdp"]),
     ("coe_customer_community", "Community unit", "coe_customer", "L", "the entity opens a community",
      ["route:GET /api/v1/qep/moderation/queue"]),
     ("coe_finance_tax", "Tax unit (the Owner's pack)", "coe_finance", "P", None, ["route:GET /api/v1/sole-trader/checklist"]),
     ("coe_legal_privacy", "Privacy unit", "coe_legal", "A", None, ["route:GET /api/v1/compliance/privacy-exposure"]),
-    ("coe_compliance_ethics", "Ethics unit", "coe_compliance", "A", None, ["route:POST /api/v1/compliance/check"]),
+    ("coe_compliance_ethics", "Ethics unit", "coe_compliance", "A", None, ["route:POST /api/v1/compliance/check",
+                                                                           "route:GET /api/v1/compliance/frameworks"]),
     ("coe_people_pathways", "Pathways unit", "coe_people_operations", "L", "a person fills one of the entity's seats",
      ["route:GET /api/v1/org/{vsb_id}/pathways"]),
 )
@@ -2141,6 +2288,9 @@ def catalogue() -> list:
 
     def seat(sid: str, title: str, remit: str, rec: dict, **extra) -> None:
         state = rec.get("state")
+        duties = list(rec.get("duties") or [])
+        if sid in STANDING_DUTIES and not any(isinstance(d, dict) and d.get("every") for d in duties):
+            duties.append(_standing(sid))                       # G135 (FU-3254) - every role that can be active
         out.append({
             "seat_id": sid, "tier": rec["tier"], "title": title, "remit": remit,
             "parent": rec.get("parent"), "reporting_line": rec.get("reporting_line"),
@@ -2150,7 +2300,8 @@ def catalogue() -> list:
                           "decides": False},
             "segregated_from": list(rec.get("segregated_from") or []),
             "plays": list(rec.get("plays") or []),
-            "duties": list(rec.get("duties") or []), "duties_basis": None if rec.get("duties") else NO_DUTY_YET,
+            "duties": duties, "duties_basis": None if duties else (IVVA_NO_DUTY if rec["tier"] in ("ivva", "ivva_seat")
+                                                                     else NO_DUTY_YET),
             "review_seat": rec.get("review_seat"),                  # G110b - who accepts its work: a seat, or "owner"
             "default_state": state, "default_state_means": STATES.get(state),
             "activation": rec.get("activation"),
@@ -2252,6 +2403,14 @@ def check_catalogue(seats: list | None = None, census: set | None = None) -> lis
                     found.append(f"{sid}: a recurring duty reviewed by the seat that does the work")
                 elif rv != "owner" and rv not in by_id:
                     found.append(f"{sid}: a recurring duty with no review seat of the catalogue")
+        #  G135 (FU-3254) - every seat that can be active has a recurring duty, and a drafter that reads its records
+        if s["tier"] not in ("ivva", "ivva_seat"):
+            from agentic_core.org import duty_drafts as _dd135
+            if not any(isinstance(d, dict) and d.get("every") for d in s.get("duties") or []):
+                found.append(f"{sid}: a role that can be active with no recurring duty (P18.4: every active role does "
+                             "its duty)")
+            elif sid not in _dd135.DRAFTERS or any(n not in _dd135.READERS for n in _dd135.DRAFTERS[sid]):
+                found.append(f"{sid}: a recurring duty with no drafter that reads the scope's records")
         p = s.get("parent")
         if p not in by_id and p not in ("owner", "board", "owner_and_board"):
             found.append(f"{sid}: its parent {p} is no seat of the catalogue")

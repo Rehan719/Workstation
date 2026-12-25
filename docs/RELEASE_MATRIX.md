@@ -101,5 +101,4 @@ Rendered by `scripts/touch_census.py` from `docs/HOLDS_REGISTER.json` (each hold
 
 ## Findings
 
-- a critical advisory open on the npm package tinypool: the list says open, the dependency audit says fixed (2026-12-23) (FU-3110); the Owner's sign-off of the item; nothing is closed here.
-- a critical advisory open on the npm package vitest: the list says open, the dependency audit says fixed (2026-12-23) (FU-3111); the Owner's sign-off of the item; nothing is closed here.
+- none

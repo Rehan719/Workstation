@@ -4,6 +4,8 @@
 // charter only, never active. The IVVA agency stands beside the Board on its own line to the Owner and the Board: read
 // only, with no control that could direct it. Each seat is a button that opens its role's page; every level is a named
 // region. A refusal is said in the server's own words and nothing is drawn.
+// G136c (FU-3217 (b)) - the IVVA node draws IVVA's runs, findings and readiness reports as the server read them (G119's
+// status read for Workstation, an entity's own IVVA for an entity): a list, read only, with no control on it.
 import React, { useEffect, useRef, useState } from 'react';
 import { apiJson, errorMessage } from '../../lib/api';
 
@@ -11,11 +13,17 @@ export interface TreeNode {
   seat_id: string | null; title: string; tier: string; parent: string | null; reporting_line?: string;
   state: string | null; shown: string; runs: string; said?: string; shown_because?: string;
 }
+export interface IvvaRuns {
+  read_from: string | null; switch_on: boolean | null; open_requests: number; rows_filed: string[];
+  runs: { check: string | null; state: string | null; finished_at: string | null; said: string | null }[];
+  readiness_reports: { read_from: string; counts?: Record<string, unknown> | null; said?: string }[];
+  read_only: boolean; directs: boolean; said: string;
+}
 export interface TreeAnswer {
   scope: string; designed: boolean | null; basis: string;
   levels: { level: string; label: string; nodes: TreeNode[] }[];
   beside_the_board: { agency: TreeNode | null; seats: TreeNode[]; line: string; reports_to: string[];
-    read_only: boolean; directs: boolean; said: string; runs: string };
+    read_only: boolean; directs: boolean; said: string; runs: string; ivva_runs?: IvvaRuns };
   left_out: { seat_id: string; title: string; why: string }[];
   counts: Record<string, number>; states: string[];
 }
@@ -105,6 +113,29 @@ export const OrganisationTree: React.FC<{ scope: string; onOpen: (seatId: string
             {bb.seats.map(n => <Seat key={n.seat_id!} n={n} onOpen={onOpen} />)}
           </ul>
           <p data-testid="tree-ivva-runs" className="text-xs text-ink-muted leading-relaxed">{bb.runs}</p>
+          {bb.ivva_runs && (
+            <div data-testid="tree-ivva-run-list" className="space-y-1">
+              <p className="text-xs text-ink-secondary">
+                Read from {bb.ivva_runs.read_from ?? 'nowhere'}{bb.ivva_runs.switch_on === null ? '' : `; its switch is ${bb.ivva_runs.switch_on ? 'on' : 'off'}`}; {bb.ivva_runs.open_requests} open request{bb.ivva_runs.open_requests === 1 ? '' : 's'}
+              </p>
+              {bb.ivva_runs.runs.length > 0 ? (
+                <ul aria-label="IVVA's runs" className="text-xs text-ink-muted list-disc pl-4">
+                  {bb.ivva_runs.runs.map((r, i) => (
+                    <li key={i}>{r.check}: {r.state}{r.finished_at ? `, ${r.finished_at}` : ''}{r.said ? ` — ${r.said}` : ''}</li>
+                  ))}
+                </ul>
+              ) : <p className="text-xs text-ink-muted">No run is recorded.</p>}
+              {bb.ivva_runs.rows_filed.length > 0 && (
+                <p className="text-xs text-ink-muted">Findings filed as rows: {bb.ivva_runs.rows_filed.join(', ')}</p>
+              )}
+              {bb.ivva_runs.readiness_reports.map((x, i) => (
+                <p key={i} className="text-xs text-ink-muted">
+                  Readiness report ({x.read_from}): {x.counts ? Object.entries(x.counts).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(' ') : String(v)}`).join(', ') : x.said}
+                </p>
+              ))}
+              {bb.ivva_runs.said !== bb.runs && <p className="text-xs text-ink-muted">{bb.ivva_runs.said}</p>}
+            </div>
+          )}
         </aside>
       </div>
       {tree.left_out.length > 0 && (

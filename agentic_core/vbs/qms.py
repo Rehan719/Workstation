@@ -258,7 +258,7 @@ class QualityManagementSystem:
     IVVA_LABEL = "ivva-finding"
 
     def open_ivva_finding(self, *, row: str, check: str, seat: str, commit: str, evidence_class: str, title: str,
-                          run_id: str, verified: str) -> Dict[str, Any]:
+                          run_id: str, verified: str, model: str = "") -> Dict[str, Any]:
         st = self._load_state()
         for d in st["defects"]:
             if (d.get("label") == self.IVVA_LABEL and (d.get("meta") or {}).get("row") == row
@@ -272,7 +272,9 @@ class QualityManagementSystem:
             "delivery_ref": None,
             "meta": {"severity": "medium", "row": str(row)[:20], "check": str(check)[:60], "seat": str(seat)[:60],
                      "commit": str(commit)[:40], "evidence_class": str(evidence_class)[:2],
-                     "verified": str(verified)[:40], "run": str(run_id)[:40], "description": str(title)[:600]},
+                     "verified": str(verified)[:40], "run": str(run_id)[:40], "description": str(title)[:600],
+                     #  G136b (FU-3211) - which kind of model served the finding (none: fixed rules); never an id
+                     "model": str(model)[:160]},
             "found_by": "IVVA",
             "person_reported": False,
             "what_if": False,

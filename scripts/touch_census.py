@@ -24,8 +24,9 @@ THE RULES:
       agentic_core/holds.py's own item_gates); an every-hold row's item, and every supply-chain and activation item,
       keeps hold_ids empty, so it still gates EVERY hold (B1, FU-2310);
   (4) an item of docs/BEFORE_PUBLIC_RELEASE.json that carries a hold's `what` says built as that hold does (H15);
-  (5) a supply-chain item whose package docs/DEPENDENCY_AUDIT.json records fixed is a finding with its open row of
-      docs/FOLLOWUPS.json (FINDINGS); nothing is signed off or closed here: the sign-off is the Owner's;
+  (5) a supply-chain item that names an npm package of docs/DEPENDENCY_AUDIT.json carries the audit's words
+      (AUDIT_WORDS, G136a: one source); one whose words are not the audit's is a finding, with its row of
+      docs/FOLLOWUPS.json (FINDINGS) when it has one; nothing is signed off or closed here: the sign-off is the Owner's;
   (6) docs/TOUCH_CENSUS.json and docs/RELEASE_MATRIX.md are this script's rendering, never edited by hand.
 No rule here decides a legal question: a touch says a professional's answer is asked for that hold, never that an
 obligation applies or does not. Nothing sets a switch, releases a hold or sends anything anywhere.
@@ -256,22 +257,58 @@ def census_record(reg: Dict[str, Any], holds: List[Dict[str, Any]], bpr: Dict[st
             "rows": rows, "holds": per_hold, "unscoped_items": unscoped, "findings": findings(bpr)}
 
 
-def findings(bpr: Dict[str, Any]) -> List[Dict[str, str]]:
+#  G136a (FU-3110, FU-3111) - ONE SOURCE: a supply-chain item that names an npm package of docs/DEPENDENCY_AUDIT.json
+#  carries the audit's words, rendered here (AUDIT_WORDS: its advisories, its scope, its fix and the audit's status), so
+#  the list can no longer say "open through vitest 5" while the audit says fixed. A finding is now an item whose words
+#  are not the audit's rendering (write brings them; --check is red until then). The item's own status is untouched:
+#  it moves to signed off only by the Owner's dated record.
+AUDIT_WORDS = ("advisories", "scope", "fix", "audit_status")
+NPM_ITEM = re.compile(r"a critical advisory open on the npm package (\S+)$")
+
+
+def audit_words(e: Dict[str, Any]) -> Dict[str, Any]:
+    """The words an item carries for its audit entry `e`, the audit's own, rendered by the audit's own writer
+    (scripts/dependency_audit.py release_item: the scope and the fix it names); a package the audit records fixed says
+    so, with the audit's date and its own evidence (`done`). Nothing is added that the audit lacks."""
+    if str(ROOT / "scripts") not in sys.path:
+        sys.path.insert(0, str(ROOT / "scripts"))
+    import dependency_audit as da                       # the audit's writer: one rendering of an item's words
+    ids = [str(a.get("id")) for a in e.get("advisories") or [] if isinstance(a, dict)]
+    base = da.release_item("npm", str(e.get("package")), ids, e)
+    fixed = e.get("status") == "fixed"
+    return {"advisories": ids, "scope": base["scope"],
+            "fix": (f"fixed in the lock ({e.get('fixed_on')}): " + str(e.get("done") or "").strip() if fixed
+                    else base["fix"]),
+            "audit_status": str(e.get("status") or "")}
+
+
+def _audit_entries() -> Optional[Dict[str, Dict[str, Any]]]:
     try:
         audit = _read(AUDIT)
     except (OSError, ValueError):
+        return None
+    return {e.get("package"): e for e in audit.get("entries") or [] if isinstance(e, dict)}
+
+
+def findings(bpr: Dict[str, Any]) -> List[Dict[str, str]]:
+    entries = _audit_entries()
+    if entries is None:
         return [{"what": "docs/DEPENDENCY_AUDIT.json could not be read whole", "row": ""}]
-    fixed = {e.get("package"): e for e in audit.get("entries") or [] if e.get("status") == "fixed"}
     out = []
     for i in bpr.get("items") or []:
         if i.get("kind") != "supply_chain" or i.get("status") == "signed off":
             continue
-        m = re.match(r"a critical advisory open on the npm package (\S+)$", str(i.get("what")))
-        if m and m.group(1) in fixed:
-            e = fixed[m.group(1)]
-            out.append({"what": i["what"], "list_says": "open", "audit_says": f"fixed ({e.get('fixed_on')})",
+        m = NPM_ITEM.match(str(i.get("what")))
+        e = entries.get(m.group(1)) if m else None
+        if e is None:
+            continue
+        want = audit_words(e)
+        if any(i.get(k) != want[k] for k in AUDIT_WORDS):
+            out.append({"what": i["what"], "list_says": str(i.get("audit_status") or "open"),
+                        "audit_says": f"{e.get('status')} ({e.get('fixed_on')})",
                         "done": str(e.get("done") or "")[:120], "row": FINDINGS.get(i["what"], ""),
-                        "left_to": "the Owner's sign-off of the item; nothing is closed here"})
+                        "left_to": "scripts/touch_census.py write brings the item's words to the audit's; the "
+                                   "Owner's sign-off of the item; nothing is closed here"})
     return out
 
 
@@ -448,6 +485,11 @@ def write() -> int:
         if i.get("kind") == "regulatory" and i["what"] in touches:
             i["holds"] = touches[i["what"]]
             i["hold_ids"] = scoped(by_item[i["what"]], own)        # G123 - the item gates its row's holds
+    entries = _audit_entries() or {}
+    for i in bpr["items"]:                                      # G136a - the audit's words, one source
+        m = NPM_ITEM.match(str(i.get("what"))) if i.get("kind") == "supply_chain" else None
+        if m and m.group(1) in entries:
+            i.update(audit_words(entries[m.group(1)]))
     rec = census_record(reg, hreg["holds"], bpr)
     for p, text in ((REGISTER, _dump(reg)), (RELEASE_LIST, _dump(bpr)), (CENSUS, _dump(rec)), (MATRIX, matrix_md(rec))):
         p.write_bytes(text.encode("utf-8"))

@@ -71096,7 +71096,11 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     "scripts/organisation_coverage.py",
                     #  CHANGED ON PURPOSE (round G117, P18.11, 2026-12-25): the unused regulators' archive refuses a walk
                     #  that reached nothing past its roots ("examined nothing", exit 2, nothing written)
-                    "scripts/unused_regulators_archive.py"]
+                    "scripts/unused_regulators_archive.py",
+                    #  CHANGED ON PURPOSE (round G131, P18.19, 2026-12-25): the records pass, the worklist and the
+                    #  briefing refuse a plan with no Phase 18 item or a register with no row ("examined nothing",
+                    #  exit 2, nothing written)
+                    "scripts/wave4_records.py"]
 
     def _emitted(src):
         """The strings a module can print or return - its docstrings left out, since a docstring saying the tool
@@ -116625,6 +116629,11 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
         "agentic_core/vbs/entity_repo.py::_platform_paths": [],
         #  CHANGED ON PURPOSE (2026-12-25, round G130, P18.18): an entity's own IVVA reads two tracked registers under
         #  docs/, which the image copies whole (entity_ivva.DOCS); a register not read is an empty list, said as such
+        #  CHANGED ON PURPOSE (2026-12-25, round G136a, FU-3248): the Owner's outside-review summary is screened for a
+        #  name against the registers' own words: outside_review.INPUTS, tracked files under docs/ (the image copies
+        #  docs/ whole); one not read whole is NotRead, and the summary is refused (fail closed)
+        "agentic_core/ivva/outside_review.py::register_vocabulary": [t for t in __import__(
+            "agentic_core.ivva.outside_review", fromlist=["INPUTS"]).INPUTS.values() if not held(t)],
         "agentic_core/ivva/entity_ivva.py::_doc": [t for t in __import__("agentic_core.ivva.entity_ivva",
                                                                          fromlist=["DOCS"]).DOCS if not held(t)],
         #  CHANGED ON PURPOSE (G04, W3001, 2026-12-11): the model tag's key and sidecar refuse a place git would track:
@@ -133654,6 +133663,8 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
     #  W3311 (merged round G94, 2026-12-24), ON PURPOSE: G94's entry (Phase 17's private mesh) is above G36's, later too
     #  G106 (2026-12-24), ON PURPOSE: G106's entry (Phase 18 chartered) is above G94's, later too
     #  G114 (W3476, 2026-12-25), ON PURPOSE: G114's entry (P18.8, wave 4's last round) is above G106's, later too
+    #  G131 (2026-12-25), ON PURPOSE: G131's entry (P18.19, wave 4b's last round) is above G114's, later too
+    #  G135 (2026-12-25), ON PURPOSE (merged with G131 on the closing rounds' tree): G135's entry is above G114's too
     assert all("(W1949)" in h or "(W2600)" in h or "(W2822)" in h or "(W3024)" in h or "(W3401)" in h
                or "(W3402)" in h or "(W3301, W3302; merged round G13)" in h
                or "(W3303, W3304, W3305; merged round G19)" in h
@@ -133665,6 +133676,8 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
                or "(W3311; merged round G94)" in h
                or "(G106; Phase 18 chartered)" in h
                or "(G114; P18.8, the last round of wave 4)" in h
+               or "(G131; P18.19, the records pass for Phase 18's IVVA items, the last round of wave 4b)" in h
+               or "(G135; P18.4 and P18.8, a wave 4 gap round)" in h
                for h in re.findall(r"^- \*\*[^*]+\*\*", log[:_at1740],
                                                                    re.M)), (
         "an entry above W1740's is not a later round's")
@@ -176642,7 +176655,11 @@ def test_w2204_a_members_message_is_kept_once_in_order_caught_up_after_a_drop_an
                   #  CHANGED ON PURPOSE (2026-12-25, G130, P18.18): the entity's own IVVA's routes are its owner's,
                   #  held by integration_tests/test_g130_entity_ivva.py (another person's, another entity's owner's and
                   #  an administrator's 404; a machine's 403)
-                  and not __import__("re").search(r"/ivva(/|$)", x["path"])}
+                  and not __import__("re").search(r"/ivva(/|$)", x["path"])
+                  #  CHANGED ON PURPOSE (2026-12-25, G136c, FU-3217 (a)): Workstation's own roster applied by the
+                  #  Owner, held by integration_tests/test_g136c_cockpit_org.py (every account but an administrator 404;
+                  #  an issued key, a machine and a service identity 403)
+                  and not x["path"].startswith("/api/v1/org/platform/roster/")}
         assert len(census) == len(ROUTES) + 2, sorted(census)
         assert {k for k, x in census.items() if x["class"] == ri.DRIVEN} == {
             ("PUT", "/api/v1/org/{vsb_id}/channels/{channel_id}/messages/{message_id}"),
@@ -185574,6 +185591,12 @@ W3101R2_NAME_COMPARES_JUDGED = {
         1, "G123 (P18.14 clause 4): no account and so no account id exists yet when an account is being made, and the "
            "configured owner is named by W864's one reserved name, which only the Owner's own account (made by an "
            "admin) may hold; the exact match only exempts that one name from the core's gate, so a near name is refused"),
+    #  CHANGED ON PURPOSE (batch H landing, G136a W3477, FU-3135): the Owner's signed own-accounts record read beside
+    #  G123's reserved name - an existing account matches only by its exact account id; the name narrows the entries
+    ("agentic_core/auth/owner_accounts.py", "is_owners_own", "e['username'] != str(username or '')"): (
+        1, "G136a (FU-3135): an entry is skipped unless it carries this exact name; an existing account then matches "
+           "only by the entry's exact user_id, and an account not yet made (no id exists) only by an entry with no id "
+           "under exactly that name - the same not-yet-made case as is_owners_own_name; anything unread is False"),
     #  CHANGED ON PURPOSE (batch 3 review, merged round G82 W3443, FU-2925): a no one's record kept beside a name is
     #  offered only to the account that holds that name now (asked again at the confirmation)
     ("agentic_core/auth/record_returns.py", "_named_so", "view.get(st['owner']) == username"): (

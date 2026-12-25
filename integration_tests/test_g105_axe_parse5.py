@@ -45,7 +45,9 @@ TEST_FILE = APP + "/src/a11y/axe.test.tsx"
 #  CHANGED ON PURPOSE (G113, W3471): the Organisation tab's rendered tests (P18.7) run the same engine on their own
 #  renders, for tests only as the Owner's word allows; each must hold the step's rules exactly (checked in a3)
 ORG_TESTS = tuple(APP + "/src/components/org/" + n + ".test.tsx"
-                  for n in ("CoverageMatrix", "OrganisationTree", "RoleActs", "RoleDetail"))
+                  for n in ("CoverageMatrix", "OrganisationTree", "RoleActs", "RoleDetail")) + tuple(
+    #  CHANGED ON PURPOSE (G136c): the Cockpit's make control and an entity's assets run the same engine, tests only
+    APP + "/src/components/enterprise/" + n + ".test.tsx" for n in ("ServiceIdentityPanel", "EntityAssetsPanel"))
 #  the lock entries G105's one change moved; every other entry is as W3423 (G91) wrote it
 MOVED = ("", "node_modules/axe-core", "node_modules/parse5", "node_modules/entities")
 REST_SHA = "c26a3c9308f8488f5361335b1cbc4b3956bce0d001d192c4930aaa4af9d6c24d"

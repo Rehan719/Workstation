@@ -15,10 +15,12 @@ export interface OrgSeat {
 }
 export interface OrgRun { capability: string; registered: boolean | string; executable: boolean | string; basis: string }
 export interface OrgAi { seat_id: string; role_key: string; said: string; what_it_can_run: OrgRun[] }
+//  G136c (FU-3217) - each row as G111's view says it ("service identity: entity", "... ivva", "... {role}"), never a seat
+export interface OrgIdentity { said: string; kind?: string; revoked?: boolean; seat?: boolean; counted_as_person?: boolean }
 export interface OrgView {
   vsb_id: string; seats: OrgSeat[]; ai_resources: OrgAi[];
   assignments_by_seat: string | Record<string, { open: number; overdue: number }>;
-  vacancies: number; service_identities: { role: string }[]; basis: Record<string, string>;
+  vacancies: number; service_identities: OrgIdentity[]; basis: Record<string, string>;
 }
 
 const said = (v: boolean | string) => (typeof v === 'boolean' ? (v ? 'yes' : 'no') : v);
@@ -136,7 +138,7 @@ export const OrganisationView: React.FC<{ vsbId: string }> = ({ vsbId }) => {
             <h5 id="org-service-h" className={head}>Service identities</h5>
             {view.service_identities.length > 0 && (
               <ul className="text-xs text-ink-secondary list-disc pl-4">
-                {view.service_identities.map((p, i) => <li key={i}>service identity: {p.role}</li>)}
+                {view.service_identities.map((p, i) => <li key={i}>{p.said}{p.revoked ? ' (revoked)' : ''}</li>)}
               </ul>
             )}
             <p className={basis}>{view.basis.service_identities}</p>

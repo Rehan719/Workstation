@@ -6,7 +6,7 @@ while an item is open (ACCEPT 1). FU-3220 the generated packs assert no approval
 2). FU-3221 the 24 scholar packs, each bound to its exact text's sha256, awaiting a roster scholar. FU-3222 the report
 offers no act (ACCEPT 3). FU-3223 the manifest draft: nameable and refused holds with reasons, fields checked by the
 Owner's writer's own check, nothing signed or recorded, no writer imported (ACCEPT 4); H25, H39, H40 and H69 never
-nameable. FU-3225 the checks and registers. (FU-3224, the preview, is not built: no guard here claims it.)
+nameable. FU-3225 the checks and registers. (FU-3224, the preview's readiness, is G136a's: test_g136a_wave4_close.py.)
 
 Blinds (S/plan/G122.blinds.md): a pack claiming release; a manifest marking a hold released; a pack naming a person; H25
 shown as releasable; an open item left out of ready_for_owner - each seen red.
@@ -76,7 +76,9 @@ def test_g122_fu3219_every_hold_has_a_pack_with_evidence_gaps_and_roles_and_none
         assert p["evidence"][0]["class"] == "E0" and all(e["class"] in R.H_CLASSES for e in p["evidence"])
         assert p["gaps"] and all(set(g["who"]) <= set(R.ROLES) for g in p["gaps"])
         assert any(g["kind"] == "the Owner's dated release" for g in p["gaps"])
-        assert p["state"] == "held" and p["requests"] == []
+        #  G136a (FU-3246): requests carries the outside-review question ids that unblock the hold (held in
+        #  test_g136a_wave4_close.py); the state is still held
+        assert p["state"] == "held" and isinstance(p["requests"], list)
     assert doc["released"] == [] and doc["counts"]["ready_for_owner"] == 0
     assert R.release_claims(doc) == [] and R.person_problems(doc) == []
     shown = R.build(commit=COMMIT)                               # `show`: each piece of evidence at the exact commit

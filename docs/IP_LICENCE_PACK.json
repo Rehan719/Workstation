@@ -4521,7 +4521,1900 @@
    "translation of the meanings, no permitted use recorded": 1
   },
   "data_and_model_terms_basis": "the census's rows of docs/SOURCES.json, by kind; each row's terms are read there",
-  "not_covered": "the census reads the product's two lock files; the separate worker environments under locks/worker/ and the retired code under _archive/ are not in it"
+  "outside_product": [
+   {
+    "environment": "locks/worker/a2a.txt",
+    "package": "a2a-sdk",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": "locks/worker/a2ui.txt",
+    "package": "a2ui-agent-sdk",
+    "pinned": false,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": "locks/worker/a2ui.txt",
+    "package": "a2ui-a2a",
+    "pinned": false,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": "locks/worker/acp.txt",
+    "package": "agent-client-protocol",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": "locks/worker/agui.txt",
+    "package": "ag-ui-protocol",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": "locks/worker/docling.txt",
+    "package": "docling",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": "locks/worker/docling.txt",
+    "package": "docling-core",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": "locks/worker/docling.txt",
+    "package": "docling-parse",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": "locks/worker/docling.txt",
+    "package": "docling-ibm-models",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": "locks/worker/duckdb.txt",
+    "package": "duckdb",
+    "pinned": false,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": "locks/worker/inspect_ai.txt",
+    "package": "inspect-ai",
+    "pinned": false,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": "locks/worker/mcp_types.txt",
+    "package": "mcp-types",
+    "pinned": false,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": "locks/worker/openhands.txt",
+    "package": "openhands-sdk",
+    "pinned": false,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": "locks/worker/openlineage.txt",
+    "package": "openlineage-python",
+    "pinned": false,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": "locks/worker/ortools.txt",
+    "package": "ortools",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": "locks/worker/simpy.txt",
+    "package": "simpy",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "accelerate",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "annotated-doc",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "annotated-types",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "anyio",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "attrs",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "beautifulsoup4",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "certifi",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "charset-normalizer",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "click",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "colorlog",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "cuda-bindings",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "cuda-pathfinder",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "cuda-toolkit",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "defusedxml",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "dill",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "doclang",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "docling",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "docling-core",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "docling-ibm-models",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "docling-parse",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "docling-slim",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "et-xmlfile",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "faker",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "filelock",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "filetype",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "fsspec",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "h11",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "hf-xet",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "httpcore",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "httpcore2",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "httpx",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "httpx2",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "huggingface-hub",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "idna",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "jinja2",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "jsonref",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "jsonschema",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "jsonschema-specifications",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "kernels",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "langcodes",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "latex2mathml",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "lxml",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "mail-parser",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "markdown-it-py",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "marko",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "markupsafe",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "mdurl",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "mpire",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "mpmath",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "multiprocess",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "networkx",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "numpy",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "nvidia-cublas",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "nvidia-cuda-cccl",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "nvidia-cuda-cupti",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "nvidia-cuda-nvrtc",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "nvidia-cuda-runtime",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "nvidia-cudnn-cu13",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "nvidia-cufft",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "nvidia-cufile",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "nvidia-cusolver",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "nvidia-cusparse",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "nvidia-cusparselt-cu13",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "nvidia-nccl-cu13",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "nvidia-nvjitlink",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "nvidia-nvshmem-cu13",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "nvidia-nvtx",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "olefile",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "omegaconf",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "opencv-python-headless",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "openpyxl",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "packaging",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "pandas",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "pillow",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "pluggy",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "polyfactory",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "psutil",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "pyclipper",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "pydantic",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "pydantic-core",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "pydantic-settings",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "pygments",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "pylatexenc",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "pypdfium2",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "python-dateutil",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "python-docx",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "python-dotenv",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "python-oxmsg",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "python-pptx",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "pyyaml",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "rapidocr",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "referencing",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "regex",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "requests",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "rich",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "rpds-py",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "rtree",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "safetensors",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "scipy",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "semchunk",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "setuptools",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "shapely",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "shellingham",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "six",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "soupsieve",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "sympy",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "tabulate",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "tokenizers",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "tomlkit",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "torch",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "torchvision",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "tqdm",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "transformers",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "tree-sitter",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "tree-sitter-c",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "tree-sitter-javascript",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "tree-sitter-python",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "tree-sitter-typescript",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "triton",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "truststore",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "typer",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "typing-extensions",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "typing-inspection",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "tzdata",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "urllib3",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "websockets",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/docling.requirements.txt",
+    "package": "xlsxwriter",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/duckdb.requirements.txt",
+    "package": "duckdb",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "annotated-doc",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "annotated-types",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "anthropic",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "anyio",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "attrs",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "bcrypt",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "certifi",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "cffi",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "charset-normalizer",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "click",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "contourpy",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "cryptography",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "cycler",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "defusedxml",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "distro",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "docstring-parser",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "ecdsa",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "et-xmlfile",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "fastapi",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "filelock",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "fonttools",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "fpdf2",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "fsspec",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "h11",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "httpcore2",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "httpcore",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "httpx2",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "httpx",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "idna",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "importlib-metadata",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "jinja2",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "jiter",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "jsonschema-specifications",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "jsonschema",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "kiwisolver",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "lxml",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "markupsafe",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "matplotlib",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "mesa",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "mpmath",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "networkx",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "numpy",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "openai",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "openpyxl",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "opentelemetry-api",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "packaging",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "pandas",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "passlib",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "pillow",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "psutil",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "pyasn1",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "pycparser",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "pydantic-core",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "pydantic",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "pyparsing",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "pypdf",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "python-dateutil",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "python-docx",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "python-dotenv",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "python-jose",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "python-multipart",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "python-pptx",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "pytz",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "pyyaml",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "referencing",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "regex",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "rpds-py",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "rsa",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "scipy",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "setuptools",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "six",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "sniffio",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "starlette",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "sympy",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "tqdm",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "trampoline",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "truststore",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "typing-extensions",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "typing-inspection",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "tzdata",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "uvicorn",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "websockets",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "xlsxwriter",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/floor.requirements.txt",
+    "package": "zipp",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/openlineage.requirements.txt",
+    "package": "anyio",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/openlineage.requirements.txt",
+    "package": "attrs",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/openlineage.requirements.txt",
+    "package": "certifi",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/openlineage.requirements.txt",
+    "package": "charset-normalizer",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/openlineage.requirements.txt",
+    "package": "h11",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/openlineage.requirements.txt",
+    "package": "httpcore2",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/openlineage.requirements.txt",
+    "package": "httpx2",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/openlineage.requirements.txt",
+    "package": "idna",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/openlineage.requirements.txt",
+    "package": "openlineage-python",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/openlineage.requirements.txt",
+    "package": "packaging",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/openlineage.requirements.txt",
+    "package": "python-dateutil",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/openlineage.requirements.txt",
+    "package": "pyyaml",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/openlineage.requirements.txt",
+    "package": "requests",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/openlineage.requirements.txt",
+    "package": "truststore",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/openlineage.requirements.txt",
+    "package": "typing-extensions",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/openlineage.requirements.txt",
+    "package": "tzdata",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/openlineage.requirements.txt",
+    "package": "urllib3",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/pm4py.requirements.txt",
+    "package": "contourpy",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/pm4py.requirements.txt",
+    "package": "cvxopt",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/pm4py.requirements.txt",
+    "package": "cycler",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/pm4py.requirements.txt",
+    "package": "fonttools",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/pm4py.requirements.txt",
+    "package": "graphviz",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/pm4py.requirements.txt",
+    "package": "kiwisolver",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/pm4py.requirements.txt",
+    "package": "lxml",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/pm4py.requirements.txt",
+    "package": "matplotlib",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/pm4py.requirements.txt",
+    "package": "networkx",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/pm4py.requirements.txt",
+    "package": "numpy",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/pm4py.requirements.txt",
+    "package": "packaging",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/pm4py.requirements.txt",
+    "package": "pandas",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/pm4py.requirements.txt",
+    "package": "pillow",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/pm4py.requirements.txt",
+    "package": "pm4py",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/pm4py.requirements.txt",
+    "package": "pyparsing",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/pm4py.requirements.txt",
+    "package": "python-dateutil",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/pm4py.requirements.txt",
+    "package": "pytz",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/pm4py.requirements.txt",
+    "package": "scipy",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/pm4py.requirements.txt",
+    "package": "tqdm",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/pm4py.requirements.txt",
+    "package": "tzdata",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/pytest.requirements.txt",
+    "package": "iniconfig",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/pytest.requirements.txt",
+    "package": "packaging",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/pytest.requirements.txt",
+    "package": "pluggy",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/pytest.requirements.txt",
+    "package": "pygments",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/pytest.requirements.txt",
+    "package": "pytest",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   }
+  ],
+  "outside_product_basis": "the packages pinned for the separate worker environments (locks/worker/) and the CI heavy tools (.github/heavy/), and the worker modules still pending, each installed in an environment of its own and never in the product: as the census's licence rows hold them (the Owner's pip record's word, else unknown)",
+  "not_covered": "the retired code under _archive/ is not in the census"
  },
  "vendored": {
   "source": "docs/PROTOCOL_REGISTER.json (its own check: scripts/protocol_register.py check)",

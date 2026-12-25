@@ -889,7 +889,36 @@
    "read_only": true,
    "directs": false,
    "said": "The independent assurance agency stands beside the Board, outside the AI CEO's line: it reports to the Owner and the Board, its sponsor is the Director of Governance & Compliance, and it is read here only. Nothing on this page directs, re-scopes or silences it.",
-   "runs": "No IVVA run, finding or readiness report is shown here: this page does not read IVVA's runs yet; IVVA's own status read (G119, GET /api/v1/ivva/status) holds them."
+   "runs": "IVVA's runs, findings and readiness reports are shown on the tree's IVVA node as IVVA's own status read holds them (G119, GET /api/v1/ivva/status; an entity's own IVVA, G130, for an entity): read only, and nothing on this page directs a run.",
+   "ivva_runs": {
+    "read_from": "GET /api/v1/ivva/status (G119)",
+    "switch_on": false,
+    "runs": [],
+    "open_requests": 0,
+    "rows_filed": [],
+    "readiness_reports": [
+     {
+      "read_from": "GET /api/v1/ivva/readiness (G122)",
+      "counts": {
+       "holds": 69,
+       "ready_for_owner": 0,
+       "restricted": [
+        "H25",
+        "H39",
+        "H40",
+        "H69"
+       ],
+       "scholar_items": 24,
+       "below_E2": 69
+      },
+      "information_only": true,
+      "acts": []
+     }
+    ],
+    "read_only": true,
+    "directs": false,
+    "said": "IVVA's runs, findings and readiness reports are shown on the tree's IVVA node as IVVA's own status read holds them (G119, GET /api/v1/ivva/status; an entity's own IVVA, G130, for an entity): read only, and nothing on this page directs a run."
+   }
   },
   "left_out": [],
   "counts": {
@@ -1007,7 +1036,7 @@
     "tier": "HIGH",
     "names": "platform_roster:cascade_cfo:retire",
     "needs": "a person's approval, then the Board's ratification on the Owner's direction",
-    "applied_by": "Workstation's roster change is applied with its ratified record by agentic_core/api/people.py change_platform_roster; no route applies it yet (FU-3217)."
+    "applied_by": "Once the record is approved by a person and ratified by the Board on the Owner's direction, the Owner applies it here, typing the seat's id back (POST /api/v1/org/platform/roster/{seat_id}); a machine, a service identity or an issued key is refused, and the record applies once."
    }
   ],
   "acts_said": "This page only starts an act: it files a Change Control request, and a person decides it there. A role becomes active only by its owner's act with that approved record; a machine, a loop principal or a service identity is refused, and an approval no person made activates nothing.",
@@ -1088,7 +1117,7 @@
    "basis": "the catalogue's standing duties of this seat (G107, G110b); Workstation files none as work"
   },
   "runs": [],
-  "runs_basis": "No IVVA run, finding or readiness report is shown here: this page does not read IVVA's runs yet; IVVA's own status read (G119, GET /api/v1/ivva/status) holds them.",
+  "runs_basis": "IVVA's runs, findings and readiness reports are shown on the tree's IVVA node as IVVA's own status read holds them (G119, GET /api/v1/ivva/status; an entity's own IVVA, G130, for an entity): read only, and nothing on this page directs a run.",
   "outcomes": [],
   "lessons": [],
   "lessons_basis": "a returned draft's reason kept as material for this seat's next run, never instructions (G112); this entity's own store only",

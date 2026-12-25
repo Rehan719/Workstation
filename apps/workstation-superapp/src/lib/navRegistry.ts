@@ -94,10 +94,10 @@ const H36: NavHold = { id: 'H36',
   what: "the commercial terms stated from the backend: the pricing page and estimator, the entity's terms and its month's AI usage against its allowance",
   opensWhen: "sign-in on for the public, both reviews of M34 passed and the Owner's dated release", signInOff: 'open' };
 const H44: NavHold = { id: 'H44', what: 'organisation channels and messages',
-  opensWhen: "the solicitor has given a view on it (HQ9), a post no longer costs more as its channel grows, and the Owner's dated release",
+  opensWhen: "the solicitor has given a view on it (HQ9), a post no longer costs more as its channel grows, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
   signInOff: 'held' };   // W2204 (merged round R03): its row found by its `what`
 const H45: NavHold = { id: 'H45', what: 'the notification centre',
-  opensWhen: "every registered kind's wording has been read aloud and reviewed (no nudge, guilt, urgency or comparison) and the Owner's dated release",
+  opensWhen: "every registered kind's wording has been read aloud and reviewed (no nudge, guilt, urgency or comparison), the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
   signInOff: 'held' };   // W2205 (merged round R04): its row found by its `what`
 const H66: NavHold = { id: 'H66',
   what: 'the one Centre page: the Command Centre\'s migration states, the Collaboration Centre\'s protocol states and the coverage matrix, as ids, counts and three-valued words',

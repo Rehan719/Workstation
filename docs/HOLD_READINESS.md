@@ -123,21 +123,21 @@ Each gates every hold while it is open.
 
 | Pack | Holds | Status | sha256 |
 |---|---|---|---|
-| SR01 | H05, H32 | awaiting scholar | `b9d6bc9eac0e9e4d` |
-| SR02 | H06, H32 | awaiting scholar | `29bb10c7318deda8` |
+| SR01 | H05, H32 | awaiting scholar | `481348bd7176ce74` |
+| SR02 | H06, H32 | awaiting scholar | `0ef445e8c14bc4f2` |
 | SR03 | H01, H02, H03, H09, H16, H17, H24, H29, H35, H37, H63 | awaiting scholar | `131820daafa3caf0` |
 | SR04 | H13 | awaiting scholar | `e3e97303065af8de` |
-| SR05 | H14 | awaiting scholar | `b43bedad473319d8` |
+| SR05 | H14 | awaiting scholar | `c88cae9b8b49a349` |
 | SR06 | H16 | awaiting scholar | `f7472a77637578a5` |
-| SR07 | H21 | awaiting scholar | `a036334bde39bd46` |
-| SR08 | H22 | awaiting scholar | `0d14699236a4a32e` |
+| SR07 | H21 | awaiting scholar | `88dd5231a510ea86` |
+| SR08 | H22 | awaiting scholar | `ec7ac4ae5bbbdac9` |
 | SR09 | H23 | awaiting scholar | `7e4b4e3b84a19a58` |
 | SR10 | H27 | awaiting scholar | `823557acc34c6595` |
 | SR11 | H29 | awaiting scholar | `781a7528dc516fbf` |
 | SR12 | H30 | awaiting scholar | `5b1e14e3b59a756d` |
-| SR13 | H32 | awaiting scholar | `8dc9f7d4de244444` |
+| SR13 | H32 | awaiting scholar | `6ccbb21fe57fa383` |
 | SR14 | H34 | awaiting scholar | `81b63bd98cf078d3` |
-| SR15 | H23, H35, H37 | awaiting scholar | `e7793f2703e0d337` |
+| SR15 | H23, H35, H37 | awaiting scholar | `e7169c0b5e2e0d3f` |
 | SR16 | H37 | awaiting scholar | `cda0c5621ed681f9` |
 | SR17 | H42 | awaiting scholar | `511af50e1ee760b3` |
 | SR18 | H43 | awaiting scholar | `2f1ba05e42b959e6` |

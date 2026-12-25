@@ -15,16 +15,17 @@ mapped to its letter, and a letter only partly shown says so:
      proposal drafts, stopped at the owner's authorisation and authorised by a person (G108a, G108b) - SHOWN for both
      entities and for Workstation (BDP in Genesis is the entities' only: Workstation was not born through Genesis).
   D  real agent execution: duty -> assignment -> commission -> durable job -> claim -> service-identity check ->
-     bounded run on the native floor -> the Instrument Cell's check (G110a, G110b) - SHOWN for every active role the
-     catalogue gives a recurring duty; PARTLY: most active roles carry no recurring duty in the catalogue (counted
-     here, never claimed), the Agent Hub's leg is G110b's guard, not driven here, and Workstation's own roles run no
-     duty (the duties, assignments and lessons are an entity's: FU-3254).
+     bounded run on the native floor -> the Instrument Cell's check (G110a, G110b) - SHOWN for every active role of
+     both entities (G135, FU-3254: every role that can be active carries a duty drafted from the scope's own records;
+     the Board's finance seat, held by the Owner, is a person's own work) and for Workstation's own active roles (G135,
+     FU-3253); PARTLY: the Agent Hub's leg is G110b's guard, not driven here.
   E  each entity's service identity on every job (G111) - SHOWN for every job the scenario queues; Workstation's
-     identity is made by the Owner's command, and no Workstation job is queued here (FU-3254).
+     identity is made by the Owner's command, and every Workstation job runs as it (G135), never as its IVVA.
   F  only a named person accepts; never the seat, its identity or a machine (G110a) - SHOWN.
   G  the operational and governed-evolution loops: a returned draft's lesson cited by the seat's next run, the AI
-     CEO's observation filing a role change that a person decides (G112) - SHOWN for both entities; Workstation's
-     role change is decided by a person through Change Control and the Board, but no loop proposes it (FU-3254).
+     CEO's observation filing a role change that a person decides (G112) - SHOWN for both entities and for
+     Workstation (G135: its CFO's lesson cited, and the loop's roster proposal applied only with a person's ratified
+     Change Control record).
   H  biomimetic operation: the entity's vital signs from its own records (G117) - PARTLY: the signs are read and
      checked against the stores; the regulator behind WORKSTATION_REGULATION stays off and no turnover is driven.
   I  a bespoke application delivering the business's own solution (G115a, G115b) - PARTLY: the archetype is
@@ -91,7 +92,8 @@ STAGES = ("roster", "bdp_in_genesis", "bd_proposal_drafts", "bd_authorised_by_a_
           "accepted_by_a_person", "role_change_decided", "lesson_cited", "jobs_as_its_identity", "vital_signs",
           "app_kit_modules", "repository", "ivva_check")
 PLATFORM_STAGES = ("roster", "bd_proposal_drafts", "bd_authorised_by_a_person", "role_change_decided",
-                   "service_identity")
+                   "service_identity", "duties_delivered", "accepted_by_a_person", "lesson_cited",
+                   "loop_proposal_decided")         # G135 (FU-3253): Workstation runs the same machinery
 
 
 def _stage(scope, figures, names):
@@ -171,6 +173,11 @@ def _jobs_run(jobs, kinds=("entity.commission",)):
 def _open(client, H, vid, aid, uses):
     return _got(client.post(f"/api/v1/org/{vid}/assignments/{aid}/run", headers=H,
                             json={"act": "draft", "uses": uses, "budget_tokens": 8000}))
+
+
+def _open_raw(client, H, vid, aid, uses):
+    return client.post(f"/api/v1/org/{vid}/assignments/{aid}/run", headers=H,
+                       json={"act": "draft", "uses": uses, "budget_tokens": 8000})
 
 
 def _check(client, H, vid, aid, met, note):
@@ -277,15 +284,21 @@ def test_g114_fu3249_workstation_and_two_entities_driven_end_to_end_and_read_bac
         assert not out["enqueued"] and not out["claimed"]
     assert all(A.read_all(vid) == [] for vid in E.values())
     due = {k: _got(client.get(f"/api/v1/org/{vid}/duties", headers=own))["duties"] for k, vid in E.items()}
-    with_duty = {k: {r["seat_id"] for r in due[k] if r["role_state"] == "active"} for k in E}
+    #  G135 (FU-3254) - CHANGED ON PURPOSE: every active role carries a duty now; each is due, but the Board's finance
+    #  seat, which the Owner holds here (a person does their own work)
+    with_duty = {k: {r["seat_id"] for r in due[k] if r["role_state"] == "active" and r["state"] == "due"} for k in E}
     for k in E:
-        assert with_duty[k] and all(r["state"] == "due" for r in due[k] if r["seat_id"] in with_duty[k]), due[k]
-        fig[k]["active_roles_without_a_recurring_duty"] = len(act[k] - with_duty[k])
+        rows = [r for r in due[k] if r["role_state"] == "active"]
+        assert with_duty[k] and all(r["state"] == "due" or (r["seat_id"] == "dir_finance" and r["state"] == "not an AI's")
+                                    for r in rows), [(r["seat_id"], r["state"]) for r in rows if r["state"] != "due"]
+        fig[k]["active_roles_without_a_recurring_duty"] = len(act[k] - {r["seat_id"] for r in rows})
+        assert fig[k]["active_roles_without_a_recurring_duty"] == 0, (k, act[k] - {r["seat_id"] for r in rows})
     _beat(jobs, DUTIES_ON)
     duty_rows = {}
     for k, vid in E.items():
         filed = [a for a in A.read_all(vid) if a.get("from_duty")]
         assert {a["from_duty"]["seat_id"] for a in filed} == with_duty[k], (k, filed)
+        assert len(filed) >= 19, (k, len(filed))                       # G135: not four of them
         assert all(a["state"] == "open" and a.get("run") is None for a in filed)
         for a in filed:
             _open(client, own, vid, a["assignment_id"], a["from_duty"]["uses"])
@@ -424,6 +437,61 @@ def test_g114_fu3249_workstation_and_two_entities_driven_end_to_end_and_read_bac
     acct = es.live(es.PLATFORM)
     assert acct and "hashed_password" not in acct and acct["role"] != "admin"
     P["service_identity"] = 1
+    #  G135 (FU-3253) - Workstation's own roles' duties: filed by the beat above (the switch passed ON as a value),
+    #  opened by an administrator (a person), run as Workstation's own identity on its own records, delivered; one
+    #  accepted; the CFO's returned, its lesson cited by its next run; the loop's proposal decided by a person
+    from agentic_core.org import platform_org as PO
+    adm, WS = H["adm"], "platform"
+    wfiled = [a for a in A.read_all(WS) if a.get("from_duty")]
+    live_roles = {s["seat_id"] for s in people.platform_roster_seats() if s["state"] == "A"}
+    for a in wfiled:
+        r = _open_raw(client, adm, WS, a["assignment_id"], a["from_duty"]["uses"])
+        if a["from_duty"]["seat_id"] in live_roles:
+            assert r.status_code == 200, (a["from_duty"]["seat_id"], r.text[:300])
+        else:                                                         # the role retired above runs nothing
+            assert r.status_code == 409 and a["from_duty"]["seat_id"] == "coe_design", r.text[:300]
+    wran = _jobs_run(jobs)
+    assert wran and all(j["payload"]["vsb_id"] == WS and j["payload"]["as"] == acct["user_id"] for j in wran)
+    wrows = {a["assignment_id"]: a for a in A.read_all(WS)}
+    wdone = [wrows[a["assignment_id"]] for a in wfiled if wrows[a["assignment_id"]]["state"] == "delivered"]
+    assert {a["responsible_seat"] for a in wdone} == {a["from_duty"]["seat_id"] for a in wfiled} - {"coe_design"}
+    assert all("Workstation's own organisation" in a["output"]["text"] and not any(v in a["output"]["text"]
+                                                                                   for v in E.values()) for a in wdone)
+    P["duties_delivered"] = len(wdone)
+    wduty = {a["responsible_seat"]: a["assignment_id"] for a in wdone}
+    _check(client, adm, WS, wduty["cascade_cpo"], True, "made-up: names its items")
+    _check(client, adm, WS, wduty["cascade_cfo"], False, f"{REASON} (Workstation)")
+    wles = [r for r in knowledge._read(WS)["records"] if r.get("kind") == "lesson"]
+    assert len(wles) == 1 and all(not knowledge.lessons_for(v, "cascade_cfo") or wles[0]["record_id"] not in
+                                  {x["record_id"] for x in knowledge.lessons_for(v, "cascade_cfo")} for v in E.values())
+    w2 = _assign(client, adm, WS, "W2")
+    _open(client, adm, WS, w2["assignment_id"], ["resource:capital_fund"])
+    _jobs_run(jobs)
+    wprov = _got(client.get(f"/api/v1/org/{WS}/assignments/{w2['assignment_id']}", headers=adm))["provenance"]
+    assert wprov["lessons_cited"] == [{"record_id": wles[0]["record_id"], "version": 1}], wprov
+    P["lesson_cited"] = len(wprov["lessons_cited"])
+    _check(client, adm, WS, w2["assignment_id"], False, f"{REASON} again (Workstation)")
+    w3 = _assign(client, adm, WS, "W3")
+    _open(client, adm, WS, w3["assignment_id"], ["resource:capital_fund"])
+    _jobs_run(jobs)
+    _check(client, adm, WS, w3["assignment_id"], True, "made-up: fine")
+    P["accepted_by_a_person"] = sum(1 for a in A.read_all(WS) if a["state"] == "accepted")
+    monkeypatch.setattr(obs, "_entities", lambda: [])
+    assert json.loads(obs.scheduled())["proposed"]["workstation"] == 1
+    wprop = next(p for p in PO.proposals() if p["seat_id"] == "cascade_cfo" and p["state"] == "proposed")
+    assert next(s for s in people.platform_roster_seats() if s["seat_id"] == "cascade_cfo")["state"] == "A"
+    wcid = _got(client.post("/api/v1/cca/submit", headers=adm, json={
+        "title": "made-up roster change", "change_type": "platform_roster", "description": "made-up",
+        "affected_systems": [wprop["needs"]["names"]]}))["cca_id"]
+    _got(client.post(f"/api/v1/cca/{wcid}/review", headers=adm, json={
+        "override_decision": "approved", "reviewer_notes": "made-up", "board_ratification_requested": True}))
+    _got(client.post(f"/api/v1/board/ratifications/{wcid}", headers=adm,
+                     json={"decision": "ratify", "notes": "made-up", "on_owner_direction": True}))
+    PO.apply(wprop["proposal_id"], wcid, {**core._load_users()["admin"], "username": "admin"})
+    assert next(s for s in people.platform_roster_seats() if s["seat_id"] == "cascade_cfo")["state"] == "retired"
+    P["loop_proposal_decided"] = sum(1 for p in PO.proposals() if p["state"] == "applied")
+    #  its IVVA stays the separate identity: no Workstation job ran as it
+    assert all(j["payload"]["as"] != (es.live(es.PLATFORM, es.IVVA_KIND) or {}).get("user_id") for j in wran)
     _stage("Workstation", P, PLATFORM_STAGES)
 
     # ── isolation, driven in every direction between all three ──
