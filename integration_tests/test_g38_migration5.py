@@ -30,8 +30,11 @@ G38_MODULES = ("migration/blueprint.py", "migration/assimilate.py")
 NEW_BUSINESS_PINS = {
     "agentic_core/api/genesis.py": {
         "JourneyRequest": "bec1ed17afd3be45", "genesis_status": "96bd142ebb7f2012",
-        "genesis_journey": "a93f11c4d4668ea9", "EstablishRequest": "727e9a1b12246a20",
+        "genesis_journey": "39a10a102233b0d2", "EstablishRequest": "727e9a1b12246a20",
         "_save_claimed1736": "344c0d43b8a39485", "genesis_establish": "5f75475c6c6e59c0",
+        #  CHANGED ON PURPOSE (merged round G108c, P18.2 clause 1, W3470, 2026-12-25): genesis_journey's engines_used
+        #  comment says the journey calls no BDP pipeline (BDP's eight stages are drafted at /establish from the record);
+        #  a comment only - the journey's stages, guards and machinery are unchanged; was a93f11c4d4668ea9
         #  CHANGED ON PURPOSE (merged round G107 review, wave 4, 2026-12-25): a new entity's swarm template carries the
         #  centres it was born with and the catalogue's others latent (_entity_coe107); the journey's stages are unchanged
         #  CHANGED ON PURPOSE (merged round G31, AP-16 W3315, 2026-12-21): the establish stream answers through the one

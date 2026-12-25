@@ -177952,9 +177952,11 @@ def test_w2702_built_holds_are_delivered_for_review_and_the_lists_before_public_
     gate = H.release_gate()
     assert gate == {"scholar_review": sch["items"], "before_public_release": oth["items"] + supply,
                     "open": len(reg) + len(held_sch) + len(supply),
-                    "not_listed": [], "refused": True,
+                    "not_listed": [], "no_census": [], "refused": True,
                     "said": H.GATE_REFUSED.format(n=len(reg) + len(held_sch) + len(supply), m=0),
                     "basis": H.GATE_BASIS, "core": H.core_gate()}, json.dumps(gate)[:300]  # G123: and the core's gate
+    #  CHANGED ON PURPOSE (wave 4 batch E landing, bfe55296): the gate also names each hold with no census facts
+    #  (no_census, refused while any); every hold of the register has census facts, so the list is empty
     prot = [p["glob"] for p in json.loads((root / "docs/PROTECTED_PATHS.json").read_text(encoding="utf-8"))["paths"]]
     assert {"docs/SCHOLAR_REVIEW_LIST.json", "docs/BEFORE_PUBLIC_RELEASE.json", "docs/HOLDS_REGISTER.json"} <= set(prot)
     #  released(): the Owner's dated release AND nothing open; a list not read whole releases nothing
@@ -178224,9 +178226,10 @@ def test_w2702_review2_religious_items_listed_whole_said_on_the_page_and_safety_
     monkeypatch.setattr(H, "RELEASE_LIST", tmp_path / "o.json")
     g = H.release_gate()
     assert g == {"scholar_review": s2["items"], "before_public_release": o2["items"], "open": 0,
-                 "not_listed": ["the search of the sourced text"], "refused": True,
+                 "not_listed": ["the search of the sourced text"], "no_census": [], "refused": True,
                  "said": H.GATE_REFUSED.format(n=0, m=1), "basis": H.GATE_BASIS,
                  "core": H.core_gate()}, json.dumps(g)[:200]                  # G123: and the core's gate
+    #  CHANGED ON PURPOSE (wave 4 batch E landing, bfe55296): the gate also names each hold with no census facts
     hid = [k for k, r in H.rows().items() if r["what"] == "the search of the sourced text"][0]
     assert H.released(hid) is False
     monkeypatch.setattr(H, "REGISTER", root / "docs/HOLDS_REGISTER.json")

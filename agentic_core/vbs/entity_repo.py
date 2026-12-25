@@ -270,7 +270,9 @@ def run_tests_in_box(repo, work, timeout: float = 120) -> Dict[str, Any]:
         raise Refused(503, "not evaluable here: Node.js is absent, so the repository's tests cannot be run")
     node = os.path.realpath(node)
     env = contain.scrubbed_env(str(work), None)
-    argv = namespace.wrap([node, "--test", *TEST_FILES], copy=pathlib.Path(repo), work=pathlib.Path(work), env=env,
+    #  the TAP reporter named, not left to Node's default: Node 23 and later print the spec reporter ("ℹ pass 9") even
+    #  when stdout is not a terminal, and the counts below are read from TAP's "# pass 9" lines
+    argv = namespace.wrap([node, "--test", "--test-reporter=tap", *TEST_FILES], copy=pathlib.Path(repo), work=pathlib.Path(work), env=env,
                           bwrap=a["bwrap"], extra_ro=[str(pathlib.Path(node).parents[1])])
     r = contain.run_argv(argv, str(repo), env, timeout, cpu_seconds=int(timeout), address_mb=8192)
     counts = {k: int(v) for k, v in re.findall(r"(?m)^# (pass|fail|tests) (\d+)$", r.get("stdout") or "")}

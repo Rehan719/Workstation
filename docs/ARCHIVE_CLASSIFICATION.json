@@ -54,7 +54,8 @@
   "scripts/regulator_reach.py",
   "scripts/supply_chain_checks.py",
   "scripts/tester_sandbox.py",
-  "scripts/truth_sweep_inventory.py"
+  "scripts/truth_sweep_inventory.py",
+  "scripts/unused_regulators_archive.py"
  ],
  "not_checked": [
   "the Owner's private marker list (it is outside the repository)",
@@ -3816,7 +3817,7 @@
   ]
  },
  "measured": {
-  "seconds": 15.6,
+  "seconds": 12.5,
   "machine": "Linux, Python 3.12.3",
   "what": "one full run: the index once, every blob it needs once, the history once",
   "archived_modules_unnamed_live": 1011
