@@ -54,8 +54,12 @@ def test_g106_every_p18_item_is_parsed_with_its_accept_after_phase_17():
     items = pf.plan_items(fable)
     p18 = [it for it in items if it["phase"] == "P18"]
     assert [it["slot"] for it in p18] == P18, [it["slot"] for it in p18]
-    assert all(it["delivered_by"] == "build" and not it["done"] and not it["malformed_done"]
+    #  CHANGED ON PURPOSE (wave 4 batch B landing, 25 Dec 2026): P18.1 is marked done by G107 (W3452), with its
+    #  COMPLETION RECORD; every other item is still a charter that claims nothing built
+    DONE = {"P18.1": "W3452"}
+    assert all(it["delivered_by"] == "build" and bool(it["done"]) == (it["slot"] in DONE) and not it["malformed_done"]
                and it["held_until"] is None and it["title"] for it in p18), p18
+    assert {it["slot"]: it["done_by"] for it in p18 if it["done"]} == DONE
     slots = [it["slot"] for it in items]
     assert slots.index("P18.1") > max(i for i, s in enumerate(slots) if s.startswith("P17.")), "Phase 18 not after 17"
     blocks = _blocks(fable)
@@ -69,9 +73,12 @@ def test_g106_every_p18_item_is_parsed_with_its_accept_after_phase_17():
         nums = [int(n) for n in re.findall(r"\((\d+)\) ", accept)]
         assert nums and nums == list(range(1, len(nums) + 1)), (slot, nums)
         assert "Each clause is driven red by its round's guard, with a blind driven red." in accept, slot
+        if slot in DONE:
+            assert f"COMPLETION RECORD" in flat and f"Marked done {DONE[slot]}." in flat, slot
+            continue
         assert not re.search(r"\b(BUILT|COMPLETION RECORD|PROGRESS)\b", flat), (slot, "a charter claims nothing built")
     #  the phase's own items named in its heading's round list, each once
-    head = " ".join(_phase_18(fable).split(" P18.1 ONE CATALOGUE", 1)[0].split())
+    head = " ".join(_phase_18(fable).split(" P18.1 ", 1)[0].split())
     for n in range(1, 22):
         assert f"(P18.{n})" in head or f"(P18.{n});" in head, n
     assert "G120 (P18.13)" in head and "returns as P18.13" in head, "G120 is not restored as an item"
@@ -87,7 +94,9 @@ def test_g106_every_p18_item_has_its_open_row_and_the_archive_move_waits_on_the_
         rows = [r for r in reg if r.get("slot") == slot and str(r.get("source", "")).startswith("G106 (the Phase 18 charter")]
         assert len(rows) == 1, (slot, [r["id"] for r in rows])
         r = rows[0]
-        assert r["status"] == "open" and r["title"].startswith(f"{slot}: ") and "not yet delivered" in r["title"], r
+        #  CHANGED ON PURPOSE (wave 4 batch B landing): a done item's charter row is closed by the round that did it
+        want = ("done", "W3452") if slot == "P18.1" else ("open", None)
+        assert (r["status"], r["closed_by"]) == want and r["title"].startswith(f"{slot}: ") and "not yet delivered" in r["title"], r
         assert r["source"].startswith("G106 (the Phase 18 charter, 2026-12-24)") and not r["owner_gated"], r["id"]
         assert "ACCEPT: (1) " in r["why"] and "AUDIT_GATE_ITEMS' key P18" in r["why"], r["id"]
         assert r.get("slot_source", "").startswith(f"G106 charters {slot}"), r["id"]
@@ -104,8 +113,9 @@ def test_g106_the_audit_gate_refuses_while_any_p18_item_is_open_and_not_once_all
     fable, reg = _fable(), {"items": []}
     named = lambda plan: {r.split(" ", 1)[0] for r in pf.audit_gate_refusals(plan, reg)  # noqa: E731
                           if r.startswith("P18.")}
-    assert named(fable) == set(P18), named(fable)
-    marked = re.sub(r"\n (P18\.\d+) ", r"\n \1 ✅ DONE W9999 ", fable)
+    #  CHANGED ON PURPOSE (wave 4 batch B landing): P18.1 is done (W3452), so the gate names the other twenty
+    assert named(fable) == set(P18) - {"P18.1"}, named(fable)
+    marked = re.sub(r"\n (P18\.\d+) (?!✅)", r"\n \1 ✅ DONE W9999 ", fable)
     assert pf.plan_items(marked) and all(it["done"] for it in pf.plan_items(marked) if it["phase"] == "P18")
     assert named(marked) == set(), named(marked)
     one = marked.replace("\n P18.13 ✅ DONE W9999 ", "\n P18.13 ")
@@ -113,13 +123,13 @@ def test_g106_the_audit_gate_refuses_while_any_p18_item_is_open_and_not_once_all
     #  the renderer lists P5.22 after every open P18 item
     order = [it["slot"] for it in pf._open_items(pf.plan_items(fable))]
     if "P5.22" in order:
-        assert all(order.index(s) < order.index("P5.22") for s in P18), order[-30:]
+        assert all(order.index(s) < order.index("P5.22") for s in P18 if s != "P18.1"), order[-30:]
     assert "AUDIT_GATE_ITEMS (in\n      agentic_core/plan_followups.py) gains the key P18" in _p522_line(fable)
 
 
 def test_g106_the_owners_two_rulings_are_quoted_and_the_seventeen_decisions_stated():
     fable = _fable()
-    head = " ".join(_phase_18(fable).split(" P18.1 ONE CATALOGUE", 1)[0].split())
+    head = " ".join(_phase_18(fable).split(" P18.1 ", 1)[0].split())
     p522 = " ".join(_p522_line(fable).split())
     assert f"OWNER RULING 2026-12-24 (about 22:35 UTC), in the Owner's words: {RULING_2235}" in head
     assert f"OWNER RULING 2026-12-24 (about 21:05 UTC), in the Owner's words: {RULING_2105}" in head

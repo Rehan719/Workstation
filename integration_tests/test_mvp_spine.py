@@ -165535,7 +165535,7 @@ def test_w2000_the_capability_census_holds_only_what_its_sources_hold_and_says_w
              #  lead not promoted with its switch off, is a row of the ONE capability register (test_w3010_)
              "agent_adapter",
              #  CHANGED ON PURPOSE (round G107, P18.1, 2026-12-24): each seat of the one catalogue is a role row, with
-             #  what runs for it as the catalogue measures it (test_g107_fu4405_)
+             #  what runs for it as the catalogue measures it (test_g107_fu3121_)
              "role")
 
     #  L1 - sources are the tree's files, never data/; every value reads back from them

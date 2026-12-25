@@ -4448,9 +4448,12 @@
   {
    "id": "P18.1",
    "phase": "P18",
-   "done_by": null,
-   "guards": [],
-   "open_rows": 8
+   "done_by": "W3452",
+   "guards": [
+    "test_w749_",
+    "test_w2000_"
+   ],
+   "open_rows": 0
   },
   {
    "id": "P18.2",

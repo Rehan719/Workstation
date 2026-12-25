@@ -33,7 +33,7 @@ def _cat():
 
 
 # ══ FU-3116: the one catalogue covers the matrix ══════════════════════════════════════════════════════════════════
-def test_g107_fu4400_the_catalogue_is_whole_and_covers_every_tier():
+def test_g107_fu3116_the_catalogue_is_whole_and_covers_every_tier():
     swarm, seats = _cat()
     from agentic_core import facts
     from agentic_core.api import board
@@ -59,7 +59,7 @@ def test_g107_fu4400_the_catalogue_is_whole_and_covers_every_tier():
     assert "gives NO religious ruling" in swarm._AGENTS["religion"]["expertise"]
 
 
-def test_g107_fu4400_a_second_copy_of_a_remit_is_refused():
+def test_g107_fu3116_a_second_copy_of_a_remit_is_refused():
     swarm, seats = _cat()
     from agentic_core import facts
     planted = copy.deepcopy(seats)
@@ -78,7 +78,7 @@ def test_g107_fu4400_a_second_copy_of_a_remit_is_refused():
 
 
 # ══ FU-3117: each role's record ═══════════════════════════════════════════════════════════════════════════════════
-def test_g107_fu4401_every_record_holds_its_fields_and_reserves_every_human_act():
+def test_g107_fu3117_every_record_holds_its_fields_and_reserves_every_human_act():
     swarm, seats = _cat()
     for s in seats:
         for k in ("remit", "inputs", "outputs", "authority", "reporting_line", "segregated_from", "plays", "duties",
@@ -94,14 +94,14 @@ def test_g107_fu4401_every_record_holds_its_fields_and_reserves_every_human_act(
     assert not re.search(r"[\w.]+@[\w.]+|\b\d{1,3}(\.\d{1,3}){3}\b|claude-|gpt-", text)
 
 
-def test_g107_fu4401_a_claimed_resource_absent_from_the_census_is_refused():
+def test_g107_fu3117_a_claimed_resource_absent_from_the_census_is_refused():
     swarm, seats = _cat()
     planted = copy.deepcopy(seats)
     planted[3]["plays"] = planted[3]["plays"] + ["route:GET /api/v1/no/such/route"]
     assert any("does not hold" in f for f in swarm.check_catalogue(planted))
 
 
-def test_g107_fu4401_a_remit_naming_staff_hiring_or_a_person_is_refused():
+def test_g107_fu3117_a_remit_naming_staff_hiring_or_a_person_is_refused():
     swarm, seats = _cat()
     for word in ("staff", "hiring", "person"):
         planted = copy.deepcopy(seats)
@@ -109,7 +109,7 @@ def test_g107_fu4401_a_remit_naming_staff_hiring_or_a_person_is_refused():
         assert any(f"names {word}" in f for f in swarm.check_catalogue(planted)), word
 
 
-def test_g107_fu4401_a_duty_without_its_acceptance_and_a_one_sided_pair_are_refused():
+def test_g107_fu3117_a_duty_without_its_acceptance_and_a_one_sided_pair_are_refused():
     swarm, seats = _cat()
     planted = copy.deepcopy(seats)
     planted[0]["duties"] = [{"duty": "x", "cadence": "weekly", "output": "a draft"}]
@@ -121,7 +121,7 @@ def test_g107_fu4401_a_duty_without_its_acceptance_and_a_one_sided_pair_are_refu
 
 
 # ══ FU-3122: the IVVA agency, at arm's length ═════════════════════════════════════════════════════════════════════
-def test_g107_fu4406_ivva_reports_to_the_owner_and_the_board_and_the_ceo_cannot_instruct_it():
+def test_g107_fu3122_ivva_reports_to_the_owner_and_the_board_and_the_ceo_cannot_instruct_it():
     swarm, seats = _cat()
     iv = [s for s in seats if s["tier"] == "ivva_seat"]
     agency = next(s for s in seats if s["seat_id"] == swarm.IVVA_AGENCY)
@@ -166,7 +166,7 @@ def _cov(*args):
                           text=True, timeout=300)
 
 
-def test_g107_fu4402_the_coverage_file_is_what_its_sources_render_and_red_when_stale(tmp_path):
+def test_g107_fu3118_the_coverage_file_is_what_its_sources_render_and_red_when_stale(tmp_path):
     r = _cov("--check")
     assert r.returncode == 0, r.stdout + r.stderr
     doc = json.loads((ROOT / "docs/ORGANISATION_COVERAGE.json").read_text(encoding="utf-8"))
@@ -183,7 +183,7 @@ def test_g107_fu4402_the_coverage_file_is_what_its_sources_render_and_red_when_s
     assert r.returncode == 1 and "is stale" in r.stdout, r.stdout
 
 
-def test_g107_fu4402_red_on_an_unowned_function_and_on_an_excl_row_without_its_ruling(monkeypatch):
+def test_g107_fu3118_red_on_an_unowned_function_and_on_an_excl_row_without_its_ruling(monkeypatch):
     sys.path.insert(0, str(ROOT / "scripts"))
     import organisation_coverage as oc
     from agentic_core.api import swarm
@@ -198,7 +198,7 @@ def test_g107_fu4402_red_on_an_unowned_function_and_on_an_excl_row_without_its_r
 
 
 # ══ FU-3121: the capability census lists every role ═══════════════════════════════════════════════════════════════
-def test_g107_fu4405_the_capability_census_lists_every_seat_as_a_role():
+def test_g107_fu3121_the_capability_census_lists_every_seat_as_a_role():
     _, seats = _cat()
     census = json.loads((ROOT / "docs/CAPABILITY_CENSUS.json").read_text(encoding="utf-8"))
     roles = {c["id"]: c for c in census["capabilities"] if c["kind"] == "role"}
@@ -208,7 +208,7 @@ def test_g107_fu4405_the_capability_census_lists_every_seat_as_a_role():
     assert "route:GET /api/v1/org/catalogue" in {c["id"] for c in census["capabilities"]}
 
 
-def test_g107_fu4405_the_catalogue_route_reads_and_writes_nothing(client, monkeypatch, tmp_path):
+def test_g107_fu3121_the_catalogue_route_reads_and_writes_nothing(client, monkeypatch, tmp_path):
     from agentic_core.api import people
     monkeypatch.setattr(people, "_platform_roster_path", lambda: tmp_path / "platform_roster.json")
     r = client.get("/api/v1/org/catalogue")
@@ -234,7 +234,7 @@ def _record(tmp, change_type="platform_roster", status="approved", ratified=True
     return cid
 
 
-def test_g107_fu4403_the_platform_roster_is_read_from_the_catalogue():
+def test_g107_fu3119_the_platform_roster_is_read_from_the_catalogue():
     from agentic_core.api import people
     _, seats = _cat()
     got = people.roster_seats(people.PLATFORM)
@@ -244,7 +244,7 @@ def test_g107_fu4403_the_platform_roster_is_read_from_the_catalogue():
     assert people.roster_seats({"platform": "yes", "board": {}}) == people.roster_seats({"board": {}})
 
 
-def test_g107_fu4403_a_roster_change_without_its_record_is_refused(monkeypatch, tmp_path):
+def test_g107_fu3119_a_roster_change_without_its_record_is_refused(monkeypatch, tmp_path):
     from agentic_core.api import people
     path = tmp_path / "platform_roster.json"
     monkeypatch.setattr(people, "_platform_roster_path", lambda: path)
@@ -268,7 +268,7 @@ def test_g107_fu4403_a_roster_change_without_its_record_is_refused(monkeypatch, 
         people.change_platform_roster("coe_design", "retire", ok)             # a record applies once
 
 
-def test_g107_fu4403_one_ai_may_hold_several_seats_except_where_duties_stay_apart(monkeypatch, tmp_path):
+def test_g107_fu3119_one_ai_may_hold_several_seats_except_where_duties_stay_apart(monkeypatch, tmp_path):
     from agentic_core.api import people
     monkeypatch.setattr(people, "_platform_roster_path", lambda: tmp_path / "platform_roster.json")
     ok = _record(tmp_path, names=["platform_roster:coe_bd_opportunity:hold_with"])
@@ -285,7 +285,7 @@ def test_g107_fu4403_one_ai_may_hold_several_seats_except_where_duties_stay_apar
 
 
 # ══ FU-3120: the AI CEO's directive names the CBDO and the centres ════════════════════════════════════════════════
-def test_g107_fu4404_the_ceo_directive_reads_the_one_strategy_line():
+def test_g107_fu3120_the_ceo_directive_reads_the_one_strategy_line():
     from agentic_core import facts
     assert "the CBDO among them" in facts.PLAN_STRATEGY and "Business Development Centre" in facts.PLAN_STRATEGY
     assert "no twin model is trained) → AI CEO" in facts.PLAN_STRATEGY      # the fact census's marker holds
@@ -298,7 +298,7 @@ def test_g107_fu4404_the_ceo_directive_reads_the_one_strategy_line():
     assert r.returncode == 0, r.stdout + r.stderr
 
 
-def test_g107_fu4402_the_check_is_red_when_a_catalogue_gains_a_role_it_does_not_render(monkeypatch):
+def test_g107_fu3118_the_check_is_red_when_a_catalogue_gains_a_role_it_does_not_render(monkeypatch):
     sys.path.insert(0, str(ROOT / "scripts"))
     import organisation_coverage as oc
     from agentic_core.api import swarm
@@ -309,7 +309,7 @@ def test_g107_fu4402_the_check_is_red_when_a_catalogue_gains_a_role_it_does_not_
     assert oc._text(oc.render()[0]) != held                               # the file no longer renders the catalogue
 
 
-def test_g107_fu4402_a_reading_that_examined_nothing_is_refused(monkeypatch, capsys):
+def test_g107_fu3118_a_reading_that_examined_nothing_is_refused(monkeypatch, capsys):
     sys.path.insert(0, str(ROOT / "scripts"))
     import organisation_coverage as oc
     from agentic_core.api import swarm
