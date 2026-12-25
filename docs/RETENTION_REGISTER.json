@@ -3505,6 +3505,7 @@
     "$.*.unsuspended_at",
     "$.*.unsuspended_by"
    ],
+   "holds": "G111 (P18.5): beside the people's accounts, each entity's service identity and the ivva identity per scope (agentic_core/auth/entity_service.py, account_kind entity_service or ivva_service): its kind, role, scope (an entity id or platform), the account id of the owner who made it (or the Owner's command), when, the ivva identity's read-only grants and its revocation; no password, no name of a person, no contact detail. A service identity is not a person: it is never erased (erase_person refuses it); it is revoked and kept, so what it did stays attributed to it, and it goes with its entity (decision 19)",
    "erasure": {
     "method": "agentic_core.retention.erase, last: remove_account.remove (the name recorded as removed in the names' history, W1711, and refused to anyone else)",
     "key": "the account's name"

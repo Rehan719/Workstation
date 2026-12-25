@@ -341,6 +341,11 @@ def test_fu2944_the_founder_starts_the_entity_commission_job_and_reads_the_draft
             a, b = (client.post(u, headers=H[who], json={"from_state": "authorised"}) for u in (url, none))
             assert a.status_code == b.status_code == 404 and a.json() == b.json(), (who, a.text[:200])
         assert not jobs.fold(jobs.read_rows()), "another person's attempt queued a job"
+        #  CHANGED ON PURPOSE (round G111, P18.5, 2026-12-25): the job carries the entity's service identity, made by
+        #  its owner's act first, and runs as it (agentic_core/auth/entity_service.py)
+        from agentic_core.auth import entity_service as _es111
+        assert client.post(f"/api/v1/org/{ea}/service-identity", headers=H["ann"],
+                           json={"typed": ea}).status_code == 200
         got = _got(client.post(url, headers=H["ann"], json={"from_state": "authorised"}))
         q = jobs.fold(jobs.read_rows())
         assert list(q) == [got["job"]["id"]] and q[got["job"]["id"]]["kind"] == cm.ENTITY_JOB_KIND == "entity.commission"
@@ -351,7 +356,8 @@ def test_fu2944_the_founder_starts_the_entity_commission_job_and_reads_the_draft
         assert client.post(url, headers=H["ann"], json={"from_state": "authorised"}).status_code == 409
         drafts = f"/api/v1/organism/commissions/entity/{ea}/drafts"
         assert _got(client.get(drafts, headers=H["ann"]))["drafts"] == []
-        cm.run_entity_job(q[got["job"]["id"]])
+        with _es111.running_as(_es111.live(ea)):
+            cm.run_entity_job(q[got["job"]["id"]])
         d = _got(client.get(drafts, headers=H["ann"]))["drafts"]
         assert len(d) == 1 and d[0]["commission_id"] == c["id"] and d[0]["draft"]["label"] == cm.ENTITY_DRAFT_LABEL
         assert d[0]["draft"]["text"] and d[0]["draft"]["is_external"] is False

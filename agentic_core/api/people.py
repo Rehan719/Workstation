@@ -523,6 +523,12 @@ async def fill_seat(vsb_id: str, seat_id: str, body: Any = Body(None),
     want = _fill_body(body)
     if want["kind"] == "person" and not _signed_in():
         raise HTTPException(status_code=409, detail=PERSON_REFUSED_SIGNED_OUT)
+    if want["kind"] == "person" and want.get("account_id"):
+        #  G111 (P18.5; decision 12) - a service identity is never a person, so never a person in a seat
+        from agentic_core.auth import core as _core111, entity_service as _es111
+        if any(_es111.looks_like(a) and a.get("user_id") == want["account_id"]
+               for a in _core111._load_users_strict().values() if isinstance(a, dict)):
+            raise HTTPException(status_code=422, detail=_es111.NOT_A_SEAT)
     path = _seats_path()
     with store_lock(path):
         data = _read(path)

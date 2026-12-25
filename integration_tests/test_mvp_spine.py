@@ -176497,8 +176497,10 @@ def test_w2204_a_members_message_is_kept_once_in_order_caught_up_after_a_drop_an
         #  drives each as another entity's owner) and test_w1207_'s second-person leg; this census counts the channels'
         #  CHANGED ON PURPOSE (2026-12-24, G82, FU-2987): the routes of the channel two entities share (/between/) are
         #  held by integration_tests/test_g82_organisation3.py; the owner's repair of a channel is one of ROUTES above
+        #  CHANGED ON PURPOSE (2026-12-25, G111, P18.5): the owner's make and revoke of the entity's service identity are
+        #  under the same prefix and are held by integration_tests/test_g111_service_identity.py
         census = {(x["method"], x["path"]): x for x in ri.id_census(client.app) if x["path"].startswith("/api/v1/org/")
-                  and "/view" not in x["path"] and "/meetings" not in x["path"]
+                  and "/view" not in x["path"] and "/meetings" not in x["path"] and "/service-identity" not in x["path"]
                   and not __import__("re").search(r"/(assignments|knowledge|knowledge-answers|observations|ai|between)(/|$)",
                                                   x["path"])
                   and not __import__("re").search(r"/(communities|mentoring|challenges|pathways|inheritance)(/|$)",

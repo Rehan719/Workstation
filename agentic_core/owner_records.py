@@ -441,7 +441,10 @@ def record(kind: str, action: str, attestations: Optional[Dict[str, Any]] = None
     over the record's canonical fields, which the pinned key verifies (FU-2710). The AI-session refusal is the command's
     (main, before anything is read: FU-2605); this function is what the command calls, and what the guards drive."""
     from agentic_core import owner_signing
+    from agentic_core.auth import entity_service as _es111
     from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+    if _es111.acting() is not None:                     # G111 - never while a job runs as a service identity
+        raise Refused(_es111.DECIDE_REFUSAL)
     body = prepared(kind, action, attestations, confirmed, fields)
     k = KINDS[kind]()
     if signature is not None:

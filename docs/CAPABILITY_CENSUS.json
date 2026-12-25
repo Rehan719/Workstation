@@ -19339,6 +19339,46 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/org/{vsb_id}/service-identity",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#POST /api/v1/org/{vsb_id}/service-identity",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/service-identity",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/org/{vsb_id}/service-identity/revoke",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#POST /api/v1/org/{vsb_id}/service-identity/revoke",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/service-identity/revoke",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/organism/cadence/refresh",
    "kind": "route",
    "owner": "agentic_core.api.organism_status",
@@ -55869,7 +55909,7 @@
     "poetry.lock#fastapi"
    ],
    "exists": true,
-   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_irreversible.py and 173 more",
+   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_irreversible.py and 174 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -56010,6 +56050,7 @@
     "agentic_core/api/where_help.py",
     "agentic_core/app_mvp.py",
     "agentic_core/auth/core.py",
+    "agentic_core/auth/entity_service.py",
     "agentic_core/auth/invite.py",
     "agentic_core/auth/names.py",
     "agentic_core/auth/outside_signin.py",
@@ -71523,6 +71564,7 @@
      "module:agentic_core/ai/data_class.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/api/_strict_models.py",
+     "module:agentic_core/auth/entity_service.py",
      "module:agentic_core/auth/loop_principals.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/auth/testers.py",
@@ -71739,6 +71781,7 @@
      "module:agentic_core/ai/native/__init__.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/api/_strict_models.py",
+     "module:agentic_core/auth/entity_service.py",
      "module:agentic_core/auth/loop_principals.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
@@ -73146,7 +73189,7 @@
    "id": "route_group:agentic_core/api/org.py",
    "kind": "route_group",
    "owner": "agentic_core.api.org",
-   "what": "53 route path(s) whose handlers are written in agentic_core/api/org.py",
+   "what": "55 route path(s) whose handlers are written in agentic_core/api/org.py",
    "sources": [
     "agentic_core/api/org.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -73159,6 +73202,8 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "check:holds",
+     "module:agentic_core/auth/entity_service.py",
+     "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/live/rooms.py",
      "module:agentic_core/org/ai_participant.py",
@@ -73296,6 +73341,7 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "check:holds",
+     "module:agentic_core/auth/entity_service.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/economy/governance.py",
@@ -74065,6 +74111,7 @@
     "health_contract": "none yet",
     "recovery_actions": "none: escalate",
     "depends_on": [
+     "module:agentic_core/auth/entity_service.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/auth/testers.py",
      "module:agentic_core/config.py",
@@ -75457,6 +75504,7 @@
     "depends_on": [
      "check:holds",
      "module:agentic_core/auth/child_accounts.py",
+     "module:agentic_core/auth/entity_service.py",
      "module:agentic_core/auth/loop_principals.py",
      "module:agentic_core/auth/names.py",
      "module:agentic_core/auth/owner_ids.py",
@@ -79465,6 +79513,7 @@
      "agentic_core/api/registers.py",
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/entity_service.py",
      "agentic_core/auth/loop_principals.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/auth/testers.py",
@@ -79557,6 +79606,7 @@
      "agentic_core/api/instrument_cell.py",
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/entity_service.py",
      "agentic_core/auth/loop_principals.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
@@ -80284,6 +80334,8 @@
      "agentic_core/api/people.py",
      "agentic_core/api/swarm.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/entity_service.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/holds.py",
      "agentic_core/live/rooms.py",
@@ -80356,6 +80408,7 @@
      "agentic_core/api/swarm.py",
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/entity_service.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/economy/governance.py",
@@ -80712,6 +80765,7 @@
     "imports": [
      "agentic_core/api/waiting.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/entity_service.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/auth/testers.py",
      "agentic_core/config.py",
@@ -81605,6 +81659,7 @@
     "is": "route_group:agentic_core/auth/core.py",
     "imports": [
      "agentic_core/auth/child_accounts.py",
+     "agentic_core/auth/entity_service.py",
      "agentic_core/auth/loop_principals.py",
      "agentic_core/auth/names.py",
      "agentic_core/auth/owner_ids.py",
@@ -81623,11 +81678,24 @@
     ]
    },
    {
+    "file": "agentic_core/auth/entity_service.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/vsb.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/loop_principals.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/auth/review_accounts.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/auth/erase_person.py",
     "is": null,
     "imports": [
      "agentic_core/auth/access_grants.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/entity_service.py",
      "agentic_core/auth/names.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/auth/remove_account.py",
@@ -81703,6 +81771,7 @@
      "agentic_core/api/vsb.py",
      "agentic_core/auth/access_grants.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/entity_service.py",
      "agentic_core/auth/loop_principals.py",
      "agentic_core/auth/names.py",
      "agentic_core/config.py",
@@ -81807,6 +81876,7 @@
     "is": null,
     "imports": [
      "agentic_core/auth/core.py",
+     "agentic_core/auth/entity_service.py",
      "agentic_core/auth/invite.py",
      "agentic_core/auth/loop_principals.py",
      "agentic_core/config.py"
@@ -85992,6 +86062,7 @@
      "agentic_core/ai/use_register.py",
      "agentic_core/api/change_control.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/entity_service.py",
      "agentic_core/auth/loop_principals.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
@@ -86665,6 +86736,9 @@
      "agentic_core/api/people.py",
      "agentic_core/api/resource_fabric.py",
      "agentic_core/api/swarm.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/entity_service.py",
+     "agentic_core/auth/loop_principals.py",
      "agentic_core/org/assignments.py"
     ],
     "stores": []
@@ -86774,6 +86848,7 @@
     "imports": [
      "agentic_core/ai/spend_ledger.py",
      "agentic_core/api/commissions.py",
+     "agentic_core/auth/entity_service.py",
      "agentic_core/config.py",
      "agentic_core/interop/a2a/tasks.py",
      "agentic_core/interop/acp_client/cascade.py",
@@ -86867,6 +86942,7 @@
     "imports": [
      "agentic_core/ai/transcript_client.py",
      "agentic_core/api/_review_calibration.py",
+     "agentic_core/auth/entity_service.py",
      "agentic_core/config.py",
      "agentic_core/holds.py",
      "agentic_core/migration/mandate.py",

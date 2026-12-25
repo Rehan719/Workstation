@@ -60,6 +60,7 @@ import shutil
 import socket
 import threading
 import uuid
+import contextlib
 from contextlib import contextmanager
 from typing import Any, Callable, Dict, Iterable, Iterator, List, Optional, Tuple
 
@@ -183,6 +184,13 @@ JOB_KINDS: Dict[str, Dict[str, Any]] = {
 PROTOCOL_KINDS = {"a2a.task": "A2A", "a2a.push": "A2A", "agui.run": "AG_UI", "acp.turn": "ACP_CLIENT",
                   "commerce.op": "ACP_COMMERCE", "ap2.flow": "AP2"}
 SWITCHES = tuple(sorted({k["switch"] for k in JOB_KINDS.values()}))
+#  G111 (P18.5; FU-4173, FU-4174) - THE KINDS THAT RUN AS AN ENTITY'S SERVICE IDENTITY (agentic_core/auth/
+#  entity_service.py): each job carries the identity's account id and its entity in its payload ("as", "vsb_id"); at its
+#  claim and again before it runs, the identity is read from the users store whole and must be that entity's own and
+#  live. A job without one, or naming another entity's, a person's or a revoked one, ends failed with the reason and
+#  runs nothing (so a revocation stops the entity's jobs from their next claim). It runs as that identity (acting()):
+#  every deciding writer refuses what it would decide.
+IDENTITY_KINDS = ("entity.commission",)
 _LOCK = threading.Lock()                   # this process's own, inside the file lock every process takes
 
 
@@ -594,6 +602,14 @@ def claim(kinds: Iterable[str], now: Optional[datetime.datetime] = None, *, phas
                 continue                             # never claimed with its switch off; nothing written
             if phase is not None and phase not in k["phases"]:
                 continue
+            if j["kind"] in IDENTITY_KINDS:
+                from agentic_core.auth import entity_service as _es111
+                refused, _acct111 = _es111.job_refusal(j)
+                if refused:                          # G111 - ended at its claim, with the reason; never run
+                    row = {"row": "cancel", "job": j["id"], "at": iso(at), "reason": refused}
+                    _append(row)
+                    rows.append(row)
+                    continue
             why = None
             if k["loop"]:
                 if stopped is None:
@@ -1140,11 +1156,19 @@ async def run(job: Dict[str, Any], holder: Optional[Dict[str, Any]] = None) -> D
     if runner is None:
         return fail(job, NO_RUNNER, who)
     check = Checkpoint(job, who)
+    as_identity = None
+    if job.get("kind") in IDENTITY_KINDS:
+        from agentic_core.auth import entity_service as _es111
+        refused, as_identity = _es111.job_refusal(job)          # G111 - read again, now, before anything runs
+        if refused:
+            return fail(job, refused, who)
     try:
         #  G99 (FU-3065; W3446) - every outside call made inside a job a protocol delegation commissioned names it to the
         #  spend ledger, so it is held within that delegation's budget (none: refused), under the Owner's own ceilings
         from agentic_core.ai import spend_ledger as _sl3065
-        with _sl3065.commissioned(job.get("commission_id")):
+        from agentic_core.auth import entity_service as _es111
+        with _sl3065.commissioned(job.get("commission_id")), \
+                (_es111.running_as(as_identity) if as_identity else contextlib.nullcontext()):
             result = await asyncio.wait_for(runner(job, check), timeout=job["limits"].get("seconds") or 0)
         check()                                       # the tokens and the stop once more, after it returned
     except JobStopped as s:

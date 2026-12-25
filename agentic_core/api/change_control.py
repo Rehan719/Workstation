@@ -865,6 +865,9 @@ def refuse_loop_principal(user) -> None:
     from agentic_core.auth.loop_principals import LOOP_REFUSAL, is_loop_principal
     if is_loop_principal(user):
         raise HTTPException(status_code=403, detail=LOOP_REFUSAL)
+    #  G111 (P18.5) - nor a service identity (an entity's, or the ivva identity), nor a job running as one
+    from agentic_core.auth import entity_service as _es111
+    _es111.refuse(user)
 
 
 async def loop_principal_refused(user: dict | None = Depends(get_current_user)) -> None:

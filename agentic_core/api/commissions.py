@@ -722,6 +722,13 @@ def run_entity_job(job: Dict[str, Any]) -> str:
             or (started.get("evidence") or {}).get("job_id") != job.get("id")):
         raise ValueError("this job is not the work of an entity's commission in progress (its commission, scope, "
                          "state or job does not match); nothing was composed")
+    #  G111 (P18.5) - it runs as THIS entity's service identity: one entity's identity reads nothing of another's
+    from agentic_core.auth import entity_service as _es111
+    me = _es111.acting()
+    if (not isinstance(job.get("payload"), dict) or job["payload"].get("vsb_id") != c["scope"] or me is None
+            or me.get("scope") != c["scope"] or me.get("account_id") != job["payload"].get("as")):
+        raise ValueError("this job does not run as its entity's own service identity (G111); nothing was read or "
+                         "composed")
     if loop_stop.stopped():
         raise ValueError("the loop is stopped by the Owner, so no work is done; nothing was composed")
     ent = _vsb._load_vsb(str(c["scope"])) or {}
@@ -826,7 +833,13 @@ async def start_entity_job(commission_id: str, req: EntityJobRequest, user: dict
         raise r.http() from None
     if ENTITY_JOB_KIND in CODE_KINDS:                   # never: the kind is fixed, and it is not code
         raise HTTPException(status_code=500, detail="the entity's job kind is a code kind; nothing was queued")
-    job = J.enqueue(ENTITY_JOB_KIND, commission_id=c["id"])
+    #  G111 (P18.5; FU-4173) - the job carries the entity's live service identity, or nothing is queued
+    from agentic_core.auth import entity_service as _es111
+    try:
+        carried = _es111.job_payload(str(c["scope"]))
+    except ValueError as e:
+        raise Refused("NO_SERVICE_IDENTITY", str(e)).http() from None
+    job = J.enqueue(ENTITY_JOB_KIND, commission_id=c["id"], payload=carried)
     try:
         moved = transition(c["id"], req.from_state, "in_progress", {"job_id": job["id"]}, user)
     except Refused as r:

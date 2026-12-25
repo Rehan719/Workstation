@@ -56,8 +56,11 @@ BASIS = {
                             "nothing to count, so no figure is shown. Once one exists, open and overdue are counted by "
                             "seat, never by person."),
     "vacancies": "Counted from the seats above: each seat its roster plays by no one and no person holds.",
-    "service_identities": ("No loop principal is built yet (W2005 builds them): one that exists for this entity is "
-                           "listed here as \"service identity: {role}\", never as a seat."),
+    "service_identities": ("Read now from the one users store (G111, agentic_core/auth/entity_service.py): this "
+                           "entity's own service identity and its ivva identity, each listed as \"service identity: "
+                           "entity\" or \"service identity: ivva\", and the loop's principals (the platform's, "
+                           "W2005) by their role as \"service identity: {role}\"; never as a seat and never counted "
+                           "as a person. A service identity has no password and no sign-in, and never decides."),
 }
 
 
@@ -111,6 +114,26 @@ def _role_key(seat: Dict[str, Any]) -> str:
     return seat["seat_id"]
 
 
+def service_identities(vsb_id: str) -> List[Dict[str, Any]]:
+    """G111 (FU-4175) - the entity's service identities and the loop's principals, by kind or role, never a seat: no
+    name, no account id. A users store not read whole lists none and says so."""
+    from agentic_core.auth import core, entity_service as es, loop_principals as lp
+    try:
+        users = core._load_users_strict()
+    except Exception:                                    # noqa: BLE001 - said, never guessed
+        return [{"said": "the users store could not be read whole, so no service identity is listed"}]
+    out: List[Dict[str, Any]] = []
+    for acct in users.values():
+        k = es.kind_of(acct)
+        if k and acct.get("vsb_id") == vsb_id:
+            out.append({"said": es.SAID_AS[k], "kind": k, "revoked": core.access_revoked(acct), "seat": False,
+                        "counted_as_person": False})
+        elif lp.is_loop_principal(acct):
+            out.append({"said": f"service identity: {acct['loop_role']}", "kind": lp.ACCOUNT_KIND,
+                        "revoked": core.access_revoked(acct), "seat": False, "counted_as_person": False})
+    return sorted(out, key=lambda r: (r["kind"], r["said"]))
+
+
 def view(vsb_id: str, vsb: Dict[str, Any], viewer: Dict[str, Any]) -> Dict[str, Any]:
     """The organisation view of one entity for one reader (viewer: {owner, account_id}, people._viewer's)."""
     from agentic_core.api import people
@@ -148,5 +171,5 @@ def view(vsb_id: str, vsb: Dict[str, Any], viewer: Dict[str, Any]) -> Dict[str, 
                                         "W2208): open (open or delivered, not yet accepted) and overdue (past the due "
                                         "date), counted by seat, never by person.")
     return {"vsb_id": vsb_id, "seats": rows, "ai_resources": ai, "assignments_by_seat": counted or NO_ASSIGNMENTS,
-            "vacancies": sum(1 for r in rows if r["filled_by"] == "vacant"), "service_identities": [],
+            "vacancies": sum(1 for r in rows if r["filled_by"] == "vacant"), "service_identities": service_identities(vsb_id),
             "basis": basis}

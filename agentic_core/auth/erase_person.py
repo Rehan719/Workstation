@@ -56,6 +56,9 @@ def main(argv=None) -> int:
         return _ra._refuse(why if isinstance(why, _ra._Said) else str(why).replace(repr(username), "that name"))
     if acct.get("role") == "admin":
         return _ra._refuse("an administrator's account is never erased")
+    from agentic_core.auth import entity_service as _es111
+    if _es111.looks_like(acct):                                # G111 - not a person: revoked and kept, never erased
+        return _ra._refuse(_es111.NOT_ERASED)
     try:
         typed = input(f"{username}: role {acct.get('role', '-')}, made {acct.get('created_at', '-')}"
                       f"{' (removed before; its records stayed under the name)' if removed_before else ''}. Its "
