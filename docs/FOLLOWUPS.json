@@ -53953,11 +53953,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3465",
       "note": "",
       "slot_source": "P18.2 is G108a's and G108b's item (chartered by G106); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G108b (W3465, landed 2026-12-25): an opportunity's records (made-up parties, draft interactions, dated evidence, benchmarks) on G108a's commission; guard test_g108b_fu3184_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3185",
@@ -53974,11 +53979,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3465",
       "note": "",
       "slot_source": "P18.2 is G108a's and G108b's item (chartered by G106); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G108b (W3465, landed 2026-12-25): the fifteen measures from recorded facts only, each figure labelled; guard test_g108b_fu3185_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3186",
@@ -53995,11 +54005,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3465",
       "note": "",
       "slot_source": "P18.2 is G108a's and G108b's item (chartered by G106); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G108b (W3465, landed 2026-12-25): a person's own assumed figures shown only to them; no platform forecast; guard test_g108b_fu3186_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3187",
@@ -54016,11 +54031,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3465",
       "note": "",
       "slot_source": "P18.2 is G108a's and G108b's item (chartered by G106); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G108b (W3465, landed 2026-12-25): benchmarks typed by a person with source and date, never fetched; review 1: never a valuation; guards test_g108b_fu3187_, test_g108br1_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3188",
@@ -54038,11 +54058,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3465",
       "note": "",
       "slot_source": "P18.2 is G108a's and G108b's item (chartered by G106); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G108b (W3465, landed 2026-12-25): a seat's job moves a step its seat leads, never the owner's authorisation or past it; guards test_g108b_fu3188_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3189",
