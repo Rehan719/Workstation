@@ -1,0 +1,444 @@
+"""AN ACTIVE ROLE RUNS: SEAT -> ASSIGNMENT -> COMMISSION -> JOB, WITH A PERMISSION AND A BUDGET (G110a, P18.4 part 1;
+rows FU-3149..FU-3153, placeholders; the Instrument Cell residual of the wave 4 re-plan).
+
+No second engine. The path is the one the platform has: an entity's ASSIGNMENT to an AI seat (agentic_core/org/
+assignments.py) already proposes its P7.5 COMMISSION of kind "organisation" (agentic_core/api/commissions.py); the
+owner's act here ("open the work", a person's click) authorises that commission as the entity's Board (W2013), queues
+ONE job of the existing kind entity.commission (agentic_core/organism/jobs.py; no new kind, no second queue, its switch
+auto_entity_commission the Owner's and off by default) carrying the entity's service identity (G111), the seat, the
+assignment and the budget granted, and moves the commission to in_progress naming that job.
+
+THE SEAT'S BOUNDS (FU-3149), read from the one catalogue (agentic_core/api/swarm.py catalogue, G107) and the Instrument
+Cell's 88 contracts (agentic_core/api/instrument_cell.py contract; docs/FABRIC_CONTRACTS.json), never typed here:
+    the state now - the entity's organisation design (agentic_core/org/design.py current, G109); an entity made before
+        the designer reads its catalogue default. ACTIVE runs. LATENT never runs anything. POOLED runs only within its
+        pool's bounds: a pool it is placed in, holding no two roles whose duties stay apart (swarm.holders_apart), one
+        run of the pool at a time. Anything else is "pooled beyond bounds" and runs nothing;
+    the PERMISSION - the act asked is one the seat's authority `may` names and never one its `never` reserves to a
+        person; every capability the work needs is one the seat plays AND executable AND permitted: a census id the
+        seat's record plays, a resource with an Instrument Cell contract of trust class platform or reference and a
+        side-effect class of at most S3 (an entity's own record), or a read route (GET) in the census. S4 (money, a
+        contract, a filing, an outward send) and S5 (deletion, delegation, admission, a flag) are never permitted to a
+        seat, and an outside trust class never;
+    the BUDGET - tokens on the native floor, reserved per run and per seat per UTC day (SEAT_BUDGET, a declared policy:
+        no money, no credits, the spend ledger untouched). A run asking more than the per-run bound, or more than the
+        seat's day has left, is refused.
+    An active role with NOTHING executable is refused here (FU-3152) and at the owner's activation (design.act).
+
+ADMISSION IS READ THREE TIMES (FU-3150): at the owner's act, at the job's claim and again just before it runs
+(jobs.claim / jobs.run call job_refusal beside G111's identity check). A refusal ends the job failed with the reason and
+runs nothing; nothing of the entity is read.
+
+THE RUN (FU-3151) is the entity's commission job, run as the entity's own service identity (G111): it composes on the
+native floor over the entity's own records only (commissions.run_entity_job; never an outside model, never code, never
+an outward tool), delivers the commission, and records the draft on the assignment WITH ITS PROVENANCE (the job, the
+commission, the seat, the identity's account id, what served it, the evidence level, the bounds' digest). The draft
+stays a DRAFT. The Instrument Cell checks it against its criterion (instrument_cell.assess): a criterion in free text
+is "not assessed", never met, and the check never moves a state. HONEST STATUS: what executed (the composition on the
+native floor) is said apart from what was only recorded (the capabilities admitted, which a draft run does not call).
+
+ACCEPTANCE IS A PERSON'S (FU-3153): only the person who holds the assignment's named review seat checks it (met
+accepts; not met returns it to open, the check kept) - never an AI, never a machine, never a service identity, never
+the seat that did the work and never the account that ran it (assignments.check). Nothing here decides, pays, sends or
+publishes; no person's name, address or model id is written.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import logging
+import time
+from typing import Any, Dict, List, Optional
+
+_log = logging.getLogger("agentic_core.org.role_run")
+
+JOB_KIND = "entity.commission"                        # the existing kind; never a new one
+ACTIVE, LATENT, POOLED = "active", "latent", "pooled"
+DEFAULT_STATE = {"A": ACTIVE, "L": LATENT, "P": POOLED}
+PERMITTED_SIDE_EFFECTS = ("S0", "S1", "S2", "S3")
+PERMITTED_TRUST = ("platform", "reference")
+#  declared policy (G110a): tokens reserved on the native floor; never money, never the Owner's credits
+SEAT_BUDGET = {"tokens_per_run": 20000, "tokens_per_day": 60000}
+BUDGET_BASIS = ("declared policy (G110a): tokens reserved for a seat's runs on the native floor, per run and per seat "
+                "per UTC day; not money and not credits - the spend ledger is untouched and no outside model is used")
+USES_CAP = 4
+NOT_OWNER = "Only the entity's owner, a person, opens an assignment's work. Nothing was queued."
+MACHINE = ("A machine, a loop principal or a service identity never opens work: a person does. Nothing was queued.")
+AI_SEAT_ONLY = "Only an assignment held by an AI seat runs as a seat's job. Nothing was queued."
+EXECUTED = "executed: composed on the native floor over the entity's own records, as its service identity"
+RECORDED_ONLY = ("recorded only: the capabilities admitted for this run are the seat's bounds; a draft run does not "
+                 "call them")
+QUEUED = ("queued: nothing has executed; it runs only while the Owner's switch auto_entity_commission is on (off by "
+          "default)")
+DRAFT_LABEL = "AI draft from the seat's run: not accepted until the named person checks it against the criterion"
+
+
+class Refused(Exception):
+    def __init__(self, status: int, detail: str):
+        super().__init__(detail)
+        self.status, self.detail = status, detail
+
+
+def _now() -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+# ── the seat's bounds (FU-3149) ─────────────────────────────────────────────────────────────────────────────────────
+def _seat(seat_id: str) -> Optional[Dict[str, Any]]:
+    from agentic_core.api import swarm as _swarm
+    return next((s for s in _swarm.catalogue() if s.get("seat_id") == seat_id), None)
+
+
+def capability(cid: str, census: Optional[set] = None) -> Dict[str, Any]:
+    """One census id a seat plays, read as the Instrument Cell reads it: executable or not, permitted or not, why."""
+    from agentic_core.api import swarm as _swarm
+    census = _swarm._census_ids() if census is None else census
+    row: Dict[str, Any] = {"id": cid, "in_census": cid in census, "executable": False, "permitted": False}
+    if cid not in census:
+        row["basis"] = "not in the capability census: nothing executable is known by that id"
+        return row
+    if cid.startswith("resource:"):
+        from agentic_core.api import instrument_cell as _ic
+        from agentic_core.api import resource_fabric as _fab
+        rid = cid.split(":", 1)[1]
+        if rid not in _fab._BY_ID:
+            row["basis"] = "a census resource with no fabric registration, so no Instrument Cell contract"
+            return row
+        c = _ic.contract(rid)
+        row.update(executable=True, contract_version=c.get("contract_version"), schema_digest=c.get("schema_digest"),
+                   side_effect_class=c.get("side_effect_class"), trust_class=c.get("trust_class"))
+        ok = c.get("side_effect_class") in PERMITTED_SIDE_EFFECTS and c.get("trust_class") in PERMITTED_TRUST
+        row["permitted"] = ok
+        row["basis"] = ("its Instrument Cell contract: side effect " + str(c.get("side_effect_class")) + ", trust "
+                        + str(c.get("trust_class"))
+                        + ("" if ok else " - beyond a seat's permission (S4 money, a contract, a filing or an outward "
+                                         "send; S5 deletion, delegation, admission or a flag; or an outside trust "
+                                         "class)"))
+        return row
+    if cid.startswith("route:GET "):
+        row.update(executable=True, permitted=True, side_effect_class="S0",
+                   basis="a read route in the census: it changes nothing")
+        return row
+    if cid.startswith("route:"):
+        row.update(executable=True, permitted=False,
+                   basis="a route that writes: a seat's run never calls it (a person's act)")
+        return row
+    row.update(executable=False, basis="a store, not something that runs")
+    return row
+
+
+def executable(seat: Dict[str, Any], census: Optional[set] = None) -> List[str]:
+    """The census ids this seat plays that something can execute (FU-3152's test: none means the role cannot be
+    active)."""
+    return [c for c in seat.get("plays") or [] if capability(c, census)["executable"]]
+
+
+def role_state(vsb: Dict[str, Any], seat_id: str) -> Dict[str, Any]:
+    """The role's state for this entity now: its design's (G109), or its catalogue default for an entity made before
+    the designer; with the pool it is held by, when pooled."""
+    from agentic_core.org import design as _design
+    rec = _design.current(vsb) if isinstance(vsb, dict) else None
+    if rec is not None:
+        r = next((x for x in rec.get("roles") or [] if x.get("seat_id") == seat_id), None)
+        if r is None:
+            return {"state": None, "basis": "not a role of this entity's design"}
+        out = {"state": r.get("state"), "basis": "the entity's organisation design now (G109)"}
+        if r.get("state") == POOLED:
+            out["held_by"] = r.get("held_by")
+            out["pool"] = list((rec.get("pools") or {}).get(r.get("held_by")) or [])
+        return out
+    seat = _seat(seat_id)
+    if seat is None:
+        return {"state": None, "basis": "not a seat of the catalogue"}
+    return {"state": DEFAULT_STATE.get(seat.get("default_state")), "held_by": None, "pool": [],
+            "basis": "the catalogue's default state (this entity was made before the organisation designer)"}
+
+
+def _day(at: Any) -> str:
+    return str(at or "")[:10]
+
+
+def _seat_jobs(vsb_id: str, seat_id: str) -> List[Dict[str, Any]]:
+    from agentic_core.organism import jobs as J
+    return [j for j in J.fold(J.read_rows()).values()
+            if j.get("kind") == JOB_KIND and isinstance(j.get("payload"), dict)
+            and j["payload"].get("vsb_id") == vsb_id and j["payload"].get("seat_id") == seat_id]
+
+
+def _never_ran(j: Dict[str, Any]) -> bool:
+    return j.get("state") == "failed" and str(j.get("reason") or "").startswith("refused")
+
+
+def reserved_today(vsb_id: str, seat_id: str, but: Optional[str] = None) -> int:
+    today = time.strftime("%Y-%m-%d", time.gmtime())
+    return sum(int(j["payload"].get("budget_tokens") or 0) for j in _seat_jobs(vsb_id, seat_id)
+               if j.get("id") != but and _day(j.get("enqueued_at")) == today and not _never_ran(j))
+
+
+def bounds(vsb: Dict[str, Any], seat_id: str) -> Dict[str, Any]:
+    """The seat's permission and budget for this entity, read now (nothing written)."""
+    from agentic_core.api import swarm as _swarm
+    seat = _seat(seat_id)
+    if seat is None:
+        return {"seat_id": seat_id, "known": False}
+    census = _swarm._census_ids()
+    caps = [capability(c, census) for c in seat.get("plays") or []]
+    vid = str(vsb.get("vsb_id") or "")
+    used = reserved_today(vid, seat_id)
+    out = {"seat_id": seat_id, "known": True, "title": seat.get("title"), "state": role_state(vsb, seat_id),
+           "authority": {"may": list((seat.get("authority") or {}).get("may") or []),
+                         "never": list((seat.get("authority") or {}).get("never") or []), "decides": False},
+           "capabilities": caps, "executable": [c["id"] for c in caps if c["executable"]],
+           "permitted": [c["id"] for c in caps if c["permitted"]],
+           "segregated_from": list(seat.get("segregated_from") or []),
+           "budget": {"tokens_per_run": SEAT_BUDGET["tokens_per_run"], "tokens_per_day": SEAT_BUDGET["tokens_per_day"],
+                      "reserved_today": used, "left_today": max(0, SEAT_BUDGET["tokens_per_day"] - used),
+                      "basis": BUDGET_BASIS}}
+    out["digest"] = hashlib.sha256(json.dumps({k: out[k] for k in ("seat_id", "authority", "permitted",
+                                                                   "executable")}, sort_keys=True)
+                                   .encode()).hexdigest()
+    return out
+
+
+def refusal(vsb: Dict[str, Any], seat_id: str, act: str, uses: List[str], budget_tokens: int,
+            job_id: Optional[str] = None) -> Optional[str]:
+    """Why this seat may not run this work now (its state, its permission, its budget), or None."""
+    from agentic_core.api import swarm as _swarm
+    seat = _seat(seat_id)
+    if seat is None:
+        return "the seat is not in the catalogue, so it has no bounds and runs nothing"
+    st = role_state(vsb, seat_id)
+    if st["state"] == LATENT:
+        return "the role is latent for this entity: defined, running nothing until a person activates it"
+    if st["state"] not in (ACTIVE, POOLED):
+        return "the role is not active or pooled for this entity, so it runs nothing"
+    vid = str(vsb.get("vsb_id") or "")
+    if st["state"] == POOLED:
+        pool = st.get("pool") or []
+        if not st.get("held_by") or seat_id not in pool:
+            return "the role is pooled beyond its bounds: no pool of this entity holds it, so it runs nothing"
+        if _swarm.holders_apart({m: st["held_by"] for m in pool}):
+            return "the role is pooled beyond its bounds: its pool holds roles whose duties stay apart"
+        busy = [j for m in pool for j in _seat_jobs(vid, m)
+                if j.get("id") != job_id and j.get("state") in ("queued", "leased")]
+        if busy:
+            return "the role is pooled beyond its bounds: its pool is serving another run now (one at a time)"
+    census = _swarm._census_ids()
+    if not executable(seat, census):
+        return ("the role has nothing executable in the census (it plays no capability that runs), so it may not be "
+                "active: it is latent or pooled until it does")
+    auth = seat.get("authority") or {}
+    if act in (auth.get("never") or []) or act not in (auth.get("may") or []):
+        return f"'{str(act)[:30]}' is outside the seat's permission (it may {', '.join(auth.get('may') or [])})"
+    if not isinstance(uses, list) or not uses or len(uses) > USES_CAP:
+        return f"the work names 1 to {USES_CAP} capabilities it needs, from those the seat plays"
+    for cid in uses:
+        if cid not in (seat.get("plays") or []):
+            return f"'{str(cid)[:60]}' is not a capability this seat plays: outside its permission"
+        cap = capability(cid, census)
+        if not cap["permitted"]:
+            return f"'{str(cid)[:60]}' is outside the seat's permission: {cap['basis']}"
+    if isinstance(budget_tokens, bool) or not isinstance(budget_tokens, int) or budget_tokens < 1:
+        return "the budget is a whole number of tokens, at least 1"
+    if budget_tokens > SEAT_BUDGET["tokens_per_run"]:
+        return (f"over budget: {budget_tokens} tokens asked, more than the seat's {SEAT_BUDGET['tokens_per_run']} "
+                "per run")
+    left = SEAT_BUDGET["tokens_per_day"] - reserved_today(vid, seat_id, but=job_id)
+    if budget_tokens > left:
+        return f"over budget: {budget_tokens} tokens asked, and the seat has {max(0, left)} left today"
+    return None
+
+
+# ── the owner's act: open the work (FU-3150) ────────────────────────────────────────────────────────────────────────
+def open_work(vsb: Dict[str, Any], assignment_id: str, me: str, here, user: Any, act: str, uses: List[str],
+              budget_tokens: int) -> Dict[str, Any]:
+    from agentic_core.api import commissions as cm
+    from agentic_core.auth import entity_service as es
+    from agentic_core.org import assignments as A
+    from agentic_core.org import design as _design
+    from agentic_core.organism import jobs as J
+    if _design.is_machine(user) or es.looks_like(user):
+        raise Refused(403, MACHINE)
+    vid = str(vsb.get("vsb_id") or "")
+    a = A.find(vid, assignment_id, me, here)
+    if me != here.owner_id:
+        raise Refused(403, NOT_OWNER)
+    if a.get("holder") != "ai":
+        raise Refused(409, AI_SEAT_ONLY)
+    if a.get("state") != "open":
+        raise Refused(409, A.CLOSED.format(state=a.get("state")))
+    if isinstance(a.get("run"), dict) and a["run"].get("job_id"):
+        raise Refused(409, "This assignment's work was opened already (one run per assignment). Nothing was queued.")
+    seat_id = str(a.get("responsible_seat") or "")
+    if A.seat_kind(vid, here, seat_id) != "ai":         # G110a review 1 - the seat's fill now, not at the assignment
+        raise Refused(409, AI_SEAT_ONLY)
+    why = refusal(vsb, seat_id, act, list(uses or []), budget_tokens)
+    if why:
+        raise Refused(409, f"Refused: {why}. Nothing was queued.")
+    try:
+        carried = es.job_payload(vid)
+    except ValueError as e:
+        raise Refused(409, str(e))
+    c = cm.read_all()["commissions"].get(a.get("commission_id"))
+    if not isinstance(c, dict) or c.get("scope") != vid:
+        raise Refused(409, "The assignment's commission is not this entity's. Nothing was queued.")
+    try:
+        if c.get("state") == "proposed":
+            cm.transition(c["id"], "proposed", "authorised", {"board_ratified": True}, user)
+        b = bounds(vsb, seat_id)
+        job = J.enqueue(JOB_KIND, commission_id=c["id"], limits={"tokens": budget_tokens},
+                        payload={**carried, "seat_id": seat_id, "assignment_id": a["assignment_id"], "act": act,
+                                 "budget_tokens": budget_tokens})
+        cm.transition(c["id"], "authorised", "in_progress", {"job_id": job["id"]}, user)
+    except cm.Refused as r:
+        raise Refused(r.status, f"Refused ({r.word}): {r.said}. The job, if one was queued, does not run: its "
+                                "commission was not moved to in_progress.")
+    caps = [capability(x) for x in uses]
+    run = {"job_id": job["id"], "commission_id": c["id"], "seat_id": seat_id, "act": act,
+           "uses": [{k: x.get(k) for k in ("id", "contract_version", "schema_digest", "side_effect_class",
+                                            "trust_class")} for x in caps],
+           "budget_tokens": budget_tokens, "bounds_digest": b["digest"], "opened_by": me, "opened_at": _now(),
+           "as": carried["as"]}
+    from agentic_core.config import store_lock
+    with store_lock(_commissions_path()):
+        d = cm.read_all()
+        rec = d["commissions"].get(c["id"])
+        rec["seat_run"] = {k: run[k] for k in ("seat_id", "act", "uses", "budget_tokens", "bounds_digest", "job_id")}
+        rec["seat_run"]["acceptance_criterion"] = a.get("acceptance_criterion")
+        cm._write(d)
+
+    def put(x):
+        x["run"] = run
+    A._change(vid, a["assignment_id"], me, here, put)
+    _log.info("role run: opened %s/%s as job %s", vid, a["assignment_id"], job["id"])
+    return {"run": run, "status": QUEUED, "bounds": b}
+
+
+def _commissions_path():
+    from agentic_core.api import commissions as cm
+    return cm._store()
+
+
+def opener_refusal(vid: str, seat_id: str, opener: str) -> Optional[str]:
+    """G110a review 1 - why the work, opened earlier, may not run now: its seat is no longer an AI seat of this entity,
+    or the person who opened it is no longer its owner or had their access revoked; else None."""
+    from agentic_core.auth import core as _core
+    from agentic_core.org import assignments as A
+    from agentic_core.org import comms as _comms
+    try:
+        here = _comms.Here(vid)
+    except Exception:                                   # noqa: BLE001 - members not read whole: nothing runs
+        return "the entity's members could not be read whole, so the opener's authority is not checked"
+    if A.seat_kind(vid, here, seat_id) != "ai":
+        return "the seat is not an AI seat of this entity now (its fill changed after the work was opened)"
+    if not opener or opener != here.owner_id:
+        return "the person who opened the work is not the entity's owner now"
+    if _core.auth_enabled():
+        from agentic_core.auth import owner_ids
+        acct = owner_ids.account_by_id(opener)
+        if acct is None or _core.access_revoked(acct):
+            return "the access of the person who opened the work was revoked"
+    return None
+
+
+# ── at the claim and before running (FU-3150) ───────────────────────────────────────────────────────────────────────
+def is_seat_job(job: Any) -> bool:
+    return isinstance(job, dict) and job.get("kind") == JOB_KIND and isinstance(job.get("payload"), dict) and \
+        bool(job["payload"].get("seat_id") or job["payload"].get("assignment_id"))
+
+
+def job_refusal(job: Dict[str, Any]) -> Optional[str]:
+    """Why a seat's job may not run now ("refused: ..."), or None. A job that names no seat is not a seat's run."""
+    if not is_seat_job(job):
+        return None
+    from agentic_core.api import vsb as _vsb
+    from agentic_core.org import assignments as A
+    p = job["payload"]
+    vid, seat_id, aid = str(p.get("vsb_id") or ""), str(p.get("seat_id") or ""), str(p.get("assignment_id") or "")
+    try:
+        vsb = _vsb._load_vsb(vid)
+        rows = A.read_all(vid)
+    except Exception:                                   # noqa: BLE001 - a store not read whole runs nothing
+        return "refused: the entity or its assignments could not be read whole, so the seat's bounds are not checked"
+    a = next((x for x in rows if x.get("assignment_id") == aid), None)
+    if not isinstance(vsb, dict) or a is None or a.get("responsible_seat") != seat_id or a.get("holder") != "ai" \
+            or (a.get("run") or {}).get("job_id") != job.get("id"):
+        return "refused: the job is not the opened work of this entity's assignment to this seat"
+    if a.get("state") != "open":
+        return f"refused: the assignment is {a.get('state')}, so its work does not run"
+    why = refusal(vsb, seat_id, str(p.get("act") or ""), [u.get("id") for u in (a["run"].get("uses") or [])],
+                  p.get("budget_tokens"), job_id=job.get("id"))
+    #  G110a review 1 - read again now: the seat still an AI seat (a fill changed to a person, or vacated, after the
+    #  work was opened runs nothing), and the person who opened it still the entity's owner, with access not revoked
+    why = why or opener_refusal(vid, seat_id, str((a.get("run") or {}).get("opened_by") or ""))
+    return f"refused: {why}" if why else None
+
+
+# ── the run (FU-3151) ──────────────────────────────────────────────────────────────────────────────────────────────
+def ic_check(criterion: str, art: Dict[str, Any]) -> Dict[str, Any]:
+    """The Instrument Cell's check of a delivered draft against its criterion (instrument_cell.assess): kept with the
+    assignment; it never moves a state."""
+    from agentic_core.api import instrument_cell as _ic
+    run = {"real_resources": [{"resource": "native_floor", "served_by": art.get("served_by"), "outcome": "ok"}]}
+    a = _ic.assess([criterion, {"kind": "served_by", "resource": "native_floor", "is": "native"}], run)
+    return {**a, "moves_nothing": "the check is kept with the assignment; only the named person accepts", "at": _now()}
+
+
+def run_job(job: Dict[str, Any]) -> str:
+    """The seat's run: the entity's commission job (run as its service identity), its draft recorded on the
+    assignment with its provenance, a draft until the named person checks it."""
+    from agentic_core.api import commissions as cm
+    from agentic_core.auth import entity_service as es
+    from agentic_core.org import assignments as A
+    why = job_refusal(job)
+    if why:
+        raise ValueError(why)
+    said = cm.run_entity_job(job)                       # composes on the native floor, as the identity; delivers
+    me = es.acting() or {}
+    p = job["payload"]
+    vid, aid = p["vsb_id"], p["assignment_id"]
+    c = cm.read_all()["commissions"].get(job.get("commission_id")) or {}
+    art = c.get("entity_artefact") or {}
+    with A._lock(vid):
+        rows = A.read_all(vid)
+        a = next((x for x in rows if x.get("assignment_id") == aid), None)
+        if a is None or a.get("state") != "open":
+            raise ValueError("the assignment moved first; the commission holds the draft, the assignment nothing")
+        a["output"] = {"text": str(art.get("text") or "")[:A.OUTPUT_CAP], "by": None, "draft": True, "at": _now(),
+                       "seat": p.get("seat_id"), "label": DRAFT_LABEL,
+                       "provenance": {"job_id": job.get("id"), "commission_id": job.get("commission_id"),
+                                      "seat_id": p.get("seat_id"), "as": me.get("account_id"),
+                                      "served_by": art.get("served_by"), "is_external": art.get("is_external"),
+                                      "evidence_level": art.get("evidence_level"),
+                                      "bounds_digest": (a.get("run") or {}).get("bounds_digest")},
+                       "executed": EXECUTED, "recorded_only": RECORDED_ONLY}
+        a["ic_check"] = ic_check(str(a.get("acceptance_criterion") or ""), art)
+        a["state"] = "delivered"
+        A._write(vid, rows)
+    return f"{said}; the draft is on assignment {aid}, a draft until the named person checks it"
+
+
+def status(a: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """The run's honest status, read from the job store now: queued, refused, failed or executed."""
+    run = a.get("run") if isinstance(a.get("run"), dict) else None
+    if not run:
+        return None
+    from agentic_core.organism import jobs as J
+    try:
+        j = J.fold(J.read_rows()).get(run.get("job_id"))
+    except Exception:                                   # noqa: BLE001 - said, never guessed
+        j = None
+    st = (j or {}).get("state")
+    if j is None:
+        said = "unknown: the job store could not be read, or holds no such job"
+    elif st in ("queued", "leased"):
+        said = QUEUED if st == "queued" else "running now"
+    elif st == "done":
+        said = EXECUTED
+    elif _never_ran(j):
+        said = f"never executed: {j.get('reason')}"
+    else:
+        said = f"failed: {str(j.get('reason') or '')[:200]}"
+    return {"job_id": run.get("job_id"), "job_state": st, "said": said, "seat_id": run.get("seat_id"),
+            "act": run.get("act"), "uses": run.get("uses"), "budget_tokens": run.get("budget_tokens"),
+            "recorded_only": RECORDED_ONLY, "opened_at": run.get("opened_at")}

@@ -1051,6 +1051,28 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/assets/entities/{vsb_id}",
+   "kind": "route",
+   "owner": "agentic_core.api.assets",
+   "sources": [
+    "agentic_core/api/assets.py#GET /api/v1/assets/entities/{vsb_id}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/assets/entities/{vsb_id}",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/assets/{aid}",
    "kind": "route",
    "owner": "agentic_core.api.assets",
@@ -5571,6 +5593,28 @@
    ],
    "exists": true,
    "reached": "GET /api/v1/org/{vsb_id}/communities",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/org/{vsb_id}/design",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#GET /api/v1/org/{vsb_id}/design",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/org/{vsb_id}/design",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
    "verified": [
@@ -13150,6 +13194,46 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/assets/entities/{vsb_id}",
+   "kind": "route",
+   "owner": "agentic_core.api.assets",
+   "sources": [
+    "agentic_core/api/assets.py#POST /api/v1/assets/entities/{vsb_id}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/assets/entities/{vsb_id}",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/assets/entities/{vsb_id}/{asset_id}/records",
+   "kind": "route",
+   "owner": "agentic_core.api.assets",
+   "sources": [
+    "agentic_core/api/assets.py#POST /api/v1/assets/entities/{vsb_id}/{asset_id}/records",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/assets/entities/{vsb_id}/{asset_id}/records",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/assets/{aid}/evidence",
    "kind": "route",
    "owner": "agentic_core.api.assets",
@@ -18411,6 +18495,26 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/org/{vsb_id}/assignments/{assignment_id}/run",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#POST /api/v1/org/{vsb_id}/assignments/{assignment_id}/run",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/assignments/{assignment_id}/run",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/org/{vsb_id}/between/{other}",
    "kind": "route",
    "owner": "agentic_core.api.comms",
@@ -18741,6 +18845,46 @@
    ],
    "exists": true,
    "reached": "POST /api/v1/org/{vsb_id}/communities/{channel_id}/leave",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/org/{vsb_id}/design/reread",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#POST /api/v1/org/{vsb_id}/design/reread",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/design/reread",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/org/{vsb_id}/design/roles/{seat_id}",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#POST /api/v1/org/{vsb_id}/design/roles/{seat_id}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/design/roles/{seat_id}",
    "executes": "not run here",
    "verified": [
     "test_w1075_"
@@ -55518,7 +55662,7 @@
    "id": "library:pypi:cryptography",
    "kind": "library",
    "owner": "poetry.lock",
-   "what": "cryptography (pypi), 42.0.8",
+   "what": "cryptography (pypi), 50.0.0",
    "sources": [
     "poetry.lock#cryptography"
    ],
@@ -55531,15 +55675,15 @@
    "nature": "not classified",
    "ecosystem": "pypi",
    "versions": [
-    "42.0.8"
+    "50.0.0"
    ],
    "declared": true,
    "scope": "runtime",
    "purl": [
-    "pkg:pypi/cryptography@42.0.8"
+    "pkg:pypi/cryptography@50.0.0"
    ],
    "hashes": [
-    "4a651f73ee8b835963b981df5c7b96988f716ed34d7c07b4f6dba3fc67bf4db1"
+    "af0d08822f4eacb5cde3f0512adae9f1965b49d989740d505bbbc3d249de1b99"
    ],
    "licence_declared": "unknown",
    "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
@@ -55904,7 +56048,7 @@
    "id": "library:pypi:fastapi",
    "kind": "library",
    "owner": "poetry.lock",
-   "what": "fastapi (pypi), 0.129.2",
+   "what": "fastapi (pypi), 0.133.1",
    "sources": [
     "poetry.lock#fastapi"
    ],
@@ -55917,15 +56061,15 @@
    "nature": "not classified",
    "ecosystem": "pypi",
    "versions": [
-    "0.129.2"
+    "0.133.1"
    ],
    "declared": true,
    "scope": "runtime",
    "purl": [
-    "pkg:pypi/fastapi@0.129.2"
+    "pkg:pypi/fastapi@0.133.1"
    ],
    "hashes": [
-    "1437ac16121b610bc31cd8baf12901313fcf036787143f9b3e5b3b240e0311b1"
+    "2ee890ace0cbbd94fbd101ec69da0d60d2158a55cf67c6562228398fb9abb595"
    ],
    "licence_declared": "unknown",
    "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
@@ -58515,7 +58659,7 @@
    "id": "library:pypi:pypdf",
    "kind": "library",
    "owner": "poetry.lock",
-   "what": "pypdf (pypi), 6.19.0",
+   "what": "pypdf (pypi), 7.2.0",
    "sources": [
     "poetry.lock#pypdf"
    ],
@@ -58528,15 +58672,15 @@
    "nature": "not classified",
    "ecosystem": "pypi",
    "versions": [
-    "6.19.0"
+    "7.2.0"
    ],
    "declared": true,
    "scope": "runtime",
    "purl": [
-    "pkg:pypi/pypdf@6.19.0"
+    "pkg:pypi/pypdf@7.2.0"
    ],
    "hashes": [
-    "7af47125d2d9f969e5195e6a637f1171376e011b8f625c5fc9703abf0f9ff57d"
+    "6990e6e843f7d0487e01f1d63e08139d7a090b41503b32f5977ee9a430fc48f5"
    ],
    "licence_declared": "unknown",
    "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
@@ -58793,7 +58937,7 @@
    "id": "library:pypi:python-multipart",
    "kind": "library",
    "owner": "poetry.lock",
-   "what": "python-multipart (pypi), 0.0.22",
+   "what": "python-multipart (pypi), 0.0.31",
    "sources": [
     "poetry.lock#python-multipart"
    ],
@@ -58806,15 +58950,15 @@
    "nature": "not classified",
    "ecosystem": "pypi",
    "versions": [
-    "0.0.22"
+    "0.0.31"
    ],
    "declared": true,
    "scope": "runtime",
    "purl": [
-    "pkg:pypi/python-multipart@0.0.22"
+    "pkg:pypi/python-multipart@0.0.31"
    ],
    "hashes": [
-    "d606faf4263dfa1fa9ee5f52d03fb815db6ac69498173dfb5f0b53218d53d3bd"
+    "9c01073fad6f5c4038628ab0654586edd9b5c983cf06dd4665bb794f19ccd223"
    ],
    "licence_declared": "unknown",
    "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
@@ -59297,7 +59441,7 @@
    "id": "library:pypi:starlette",
    "kind": "library",
    "owner": "poetry.lock",
-   "what": "starlette (pypi), 0.52.1",
+   "what": "starlette (pypi), 1.3.1",
    "sources": [
     "poetry.lock#starlette"
    ],
@@ -59310,15 +59454,15 @@
    "nature": "not classified",
    "ecosystem": "pypi",
    "versions": [
-    "0.52.1"
+    "1.3.1"
    ],
    "declared": false,
    "scope": "runtime",
    "purl": [
-    "pkg:pypi/starlette@0.52.1"
+    "pkg:pypi/starlette@1.3.1"
    ],
    "hashes": [
-    "d2e245aab8e534e39ccd9d4381653cfd51e863840feece20d52318cfe4113dfe"
+    "b0bd6d1f2ac03d766ed363991a7a0c53f03501535afeaaf36500ca99167c6233"
    ],
    "licence_declared": "unknown",
    "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
@@ -65301,6 +65445,37 @@
    "nature": "not classified"
   },
   {
+   "id": "store:entity_assets.json",
+   "kind": "store",
+   "owner": "agentic_core/api/assets.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#entity_assets.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/api/assets.py:_entity_store"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:entity_signatures.json",
    "kind": "store",
    "owner": "agentic_core/api/entity_specialists.py",
@@ -67408,6 +67583,37 @@
     "register": "in the register",
     "writers": [
      "agentic_core/ops/verify.py:store_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:org/organisation_designs.json",
+   "kind": "store",
+   "owner": "agentic_core/org/design.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#org/organisation_designs.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/org/design.py:_path"
     ]
    },
    "exists": true,
@@ -71235,7 +71441,7 @@
    "id": "route_group:agentic_core/api/assets.py",
    "kind": "route_group",
    "owner": "agentic_core.api.assets",
-   "what": "4 route path(s) whose handlers are written in agentic_core/api/assets.py",
+   "what": "6 route path(s) whose handlers are written in agentic_core/api/assets.py",
    "sources": [
     "agentic_core/api/assets.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -71247,10 +71453,16 @@
     "health_contract": "none yet",
     "recovery_actions": "none: escalate",
     "depends_on": [
+     "module:agentic_core/auth/loop_principals.py",
+     "module:agentic_core/config.py",
      "route_group:agentic_core/api/agreements.py",
-     "route_group:agentic_core/auth/core.py"
+     "route_group:agentic_core/api/people.py",
+     "route_group:agentic_core/api/v200/contribute.py",
+     "route_group:agentic_core/auth/core.py",
+     "store:entity_assets.json"
     ],
     "guards": [
+     "test_w1075_",
      "test_w1719_"
     ]
    },
@@ -72326,6 +72538,7 @@
      "module:agentic_core/migration/mandate.py",
      "module:agentic_core/migration/spec.py",
      "module:agentic_core/molecular/work_budget.py",
+     "module:agentic_core/org/design.py",
      "module:agentic_core/org/genesis_hook.py",
      "module:agentic_core/organism/biobus.py",
      "module:agentic_core/religious_domain/subject_screen.py",
@@ -73190,7 +73403,7 @@
    "id": "route_group:agentic_core/api/org.py",
    "kind": "route_group",
    "owner": "agentic_core.api.org",
-   "what": "55 route path(s) whose handlers are written in agentic_core/api/org.py",
+   "what": "59 route path(s) whose handlers are written in agentic_core/api/org.py",
    "sources": [
     "agentic_core/api/org.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -73211,6 +73424,7 @@
      "module:agentic_core/org/assignments.py",
      "module:agentic_core/org/challenges.py",
      "module:agentic_core/org/comms.py",
+     "module:agentic_core/org/design.py",
      "module:agentic_core/org/envelope.py",
      "module:agentic_core/org/genesis_hook.py",
      "module:agentic_core/org/knowledge.py",
@@ -73221,10 +73435,12 @@
      "module:agentic_core/org/mentoring.py",
      "module:agentic_core/org/observations.py",
      "module:agentic_core/org/pathways.py",
+     "module:agentic_core/org/role_run.py",
      "module:agentic_core/org/view.py",
      "route_group:agentic_core/api/comms.py",
      "route_group:agentic_core/api/people.py",
      "route_group:agentic_core/api/swarm.py",
+     "route_group:agentic_core/api/vsb.py",
      "route_group:agentic_core/auth/core.py",
      "route_group:agentic_core/live/share_routes.py"
     ],
@@ -73343,12 +73559,14 @@
     "depends_on": [
      "check:holds",
      "module:agentic_core/auth/entity_service.py",
+     "module:agentic_core/auth/loop_principals.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/economy/governance.py",
      "module:agentic_core/economy/ledger.py",
      "module:agentic_core/economy/living_vsbs.py",
      "module:agentic_core/notifications.py",
+     "module:agentic_core/org/design.py",
      "module:agentic_core/org/imported_people.py",
      "module:agentic_core/org/membership.py",
      "route_group:agentic_core/api/board.py",
@@ -74417,6 +74635,7 @@
      "module:agentic_core/facts.py",
      "module:agentic_core/gaas/v5/__init__.py",
      "module:agentic_core/legal/specialist.py",
+     "module:agentic_core/org/design.py",
      "module:agentic_core/organism/biobus.py",
      "module:agentic_core/religious_domain/composed_text.py",
      "module:agentic_core/ueg/registry.py",
@@ -75146,6 +75365,7 @@
      "module:agentic_core/legal/specialist.py",
      "module:agentic_core/mjm/mjm.py",
      "module:agentic_core/molecular/work_budget.py",
+     "module:agentic_core/org/design.py",
      "module:agentic_core/org/meetings.py",
      "module:agentic_core/organism/biobus.py",
      "module:agentic_core/organism/cadence.py",
@@ -75153,6 +75373,7 @@
      "module:agentic_core/science/gmp_signoff.py",
      "module:agentic_core/taxonomy.py",
      "module:agentic_core/vbs/dcms.py",
+     "module:agentic_core/vbs/kits.py",
      "module:agentic_core/vbs/quality.py",
      "module:agentic_core/vbs/registry.py",
      "route_group:agentic_core/api/agreements.py",
@@ -77947,7 +78168,7 @@
    },
    {
     "name": "cryptography",
-    "pin": "42.0.8",
+    "pin": "50.0.0",
     "pinned": "exact",
     "at": "requirements.txt:13"
    },
@@ -78007,7 +78228,7 @@
    },
    {
     "name": "fastapi",
-    "pin": "0.129.2",
+    "pin": "0.133.1",
     "pinned": "exact",
     "at": "requirements.txt:23"
    },
@@ -78319,7 +78540,7 @@
    },
    {
     "name": "pypdf",
-    "pin": "6.19.0",
+    "pin": "7.2.0",
     "pinned": "exact",
     "at": "requirements.txt:75"
    },
@@ -78349,7 +78570,7 @@
    },
    {
     "name": "python-multipart",
-    "pin": "0.0.22",
+    "pin": "0.0.31",
     "pinned": "exact",
     "at": "requirements.txt:80"
    },
@@ -78421,7 +78642,7 @@
    },
    {
     "name": "starlette",
-    "pin": "0.52.1",
+    "pin": "1.3.1",
     "pinned": "exact",
     "at": "requirements.txt:92"
    },
@@ -79353,9 +79574,15 @@
     "is": "route_group:agentic_core/api/assets.py",
     "imports": [
      "agentic_core/api/agreements.py",
-     "agentic_core/auth/core.py"
+     "agentic_core/api/people.py",
+     "agentic_core/api/v200/contribute.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/loop_principals.py",
+     "agentic_core/config.py"
     ],
-    "stores": []
+    "stores": [
+     "store:entity_assets.json"
+    ]
    },
    {
     "file": "agentic_core/api/attestation.py",
@@ -79905,6 +80132,7 @@
      "agentic_core/migration/mandate.py",
      "agentic_core/migration/spec.py",
      "agentic_core/molecular/work_budget.py",
+     "agentic_core/org/design.py",
      "agentic_core/org/genesis_hook.py",
      "agentic_core/organism/biobus.py",
      "agentic_core/organism/heartbeat.py",
@@ -80336,6 +80564,7 @@
      "agentic_core/api/comms.py",
      "agentic_core/api/people.py",
      "agentic_core/api/swarm.py",
+     "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/entity_service.py",
      "agentic_core/auth/owner_ids.py",
@@ -80347,6 +80576,7 @@
      "agentic_core/org/assignments.py",
      "agentic_core/org/challenges.py",
      "agentic_core/org/comms.py",
+     "agentic_core/org/design.py",
      "agentic_core/org/envelope.py",
      "agentic_core/org/genesis_hook.py",
      "agentic_core/org/knowledge.py",
@@ -80357,6 +80587,7 @@
      "agentic_core/org/mentoring.py",
      "agentic_core/org/observations.py",
      "agentic_core/org/pathways.py",
+     "agentic_core/org/role_run.py",
      "agentic_core/org/view.py"
     ],
     "stores": []
@@ -80412,6 +80643,7 @@
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/entity_service.py",
+     "agentic_core/auth/loop_principals.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/economy/governance.py",
@@ -80419,6 +80651,7 @@
      "agentic_core/economy/living_vsbs.py",
      "agentic_core/holds.py",
      "agentic_core/notifications.py",
+     "agentic_core/org/design.py",
      "agentic_core/org/imported_people.py",
      "agentic_core/org/membership.py"
     ],
@@ -80944,6 +81177,7 @@
      "agentic_core/facts.py",
      "agentic_core/gaas/v5/__init__.py",
      "agentic_core/legal/specialist.py",
+     "agentic_core/org/design.py",
      "agentic_core/organism/biobus.py",
      "agentic_core/religious_domain/composed_text.py",
      "agentic_core/ueg/registry.py",
@@ -81310,6 +81544,7 @@
      "agentic_core/legal/specialist.py",
      "agentic_core/mjm/mjm.py",
      "agentic_core/molecular/work_budget.py",
+     "agentic_core/org/design.py",
      "agentic_core/org/meetings.py",
      "agentic_core/organism/biobus.py",
      "agentic_core/organism/cadence.py",
@@ -81318,6 +81553,7 @@
      "agentic_core/science/gmp_signoff.py",
      "agentic_core/taxonomy.py",
      "agentic_core/vbs/dcms.py",
+     "agentic_core/vbs/kits.py",
      "agentic_core/vbs/quality.py",
      "agentic_core/vbs/registry.py"
     ],
@@ -86532,11 +86768,14 @@
      "agentic_core/api/change_control.py",
      "agentic_core/api/commissions.py",
      "agentic_core/api/people.py",
+     "agentic_core/auth/entity_service.py",
      "agentic_core/config.py",
      "agentic_core/notifications.py",
      "agentic_core/org/comms.py",
+     "agentic_core/org/design.py",
      "agentic_core/org/envelope.py",
-     "agentic_core/org/meetings.py"
+     "agentic_core/org/meetings.py",
+     "agentic_core/org/role_run.py"
     ],
     "stores": [
      "store:computed:agentic_core/org/assignments.py:_path"
@@ -86574,6 +86813,24 @@
      "store:computed:agentic_core/org/comms.py:_channels_path",
      "store:computed:agentic_core/org/comms.py:_messages_path",
      "store:org_between"
+    ]
+   },
+   {
+    "file": "agentic_core/org/design.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/change_control.py",
+     "agentic_core/api/people.py",
+     "agentic_core/api/swarm.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/config.py",
+     "agentic_core/org/meetings.py",
+     "agentic_core/org/role_run.py",
+     "agentic_core/taxonomy.py"
+    ],
+    "stores": [
+     "store:org/organisation_designs.json"
     ]
    },
    {
@@ -86734,6 +86991,26 @@
     ]
    },
    {
+    "file": "agentic_core/org/role_run.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/commissions.py",
+     "agentic_core/api/instrument_cell.py",
+     "agentic_core/api/resource_fabric.py",
+     "agentic_core/api/swarm.py",
+     "agentic_core/api/vsb.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/entity_service.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/config.py",
+     "agentic_core/org/assignments.py",
+     "agentic_core/org/comms.py",
+     "agentic_core/org/design.py",
+     "agentic_core/organism/jobs.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/org/view.py",
     "is": null,
     "imports": [
@@ -86869,6 +87146,7 @@
      "agentic_core/ops/run.py",
      "agentic_core/ops/snapshots.py",
      "agentic_core/org/observations.py",
+     "agentic_core/org/role_run.py",
      "agentic_core/organism/heartbeat.py",
      "agentic_core/organism/loop_stop.py",
      "agentic_core/sandbox/replay.py",
@@ -89414,6 +89692,15 @@
     "stores": []
    },
    {
+    "file": "agentic_core/vbs/kits.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/vsb.py",
+     "agentic_core/org/design.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/vbs/qms.py",
     "is": null,
     "imports": [
@@ -89533,7 +89820,7 @@
    "format": "CycloneDX 1.5, exported from these rows by --sbom (an export, not tracked)",
    "components": 592,
    "locks": {
-    "poetry.lock": "84ad2ab41c614c0e7720fa2758602fe92776987f64f5b9ddc79e12318f593f44",
+    "poetry.lock": "50a841a130e75c117956de2a021c3430c61b2dac8c174089df64f7e25d89c19e",
     "package-lock.json": "87c5db50e0fa051d7745aee9e45d3105b3808fc56bf7fc2962119c11450e50e4"
    },
    "basis": "generated from the two lock files in-house: nothing is fetched and no scanner is added (the Owner's decision OD-V6: none added)"

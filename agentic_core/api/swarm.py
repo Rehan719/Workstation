@@ -759,7 +759,18 @@ async def cascade_orchestration(req: CascadeRequest,
     # posture (granted 1) the run stays fully sequential — the organism's state genuinely shapes
     # how the organisation works. Fail-closed (W742): a controller that cannot answer grants 1, as below.
     #  W1209 (FU-1842) - the roles, the demand and the request from cascade_demand, which the fabric preview reads too
-    _sel_probe, _honest_demand, _requested1209 = cascade_demand(req.csuite_roles, req.coe_specialisms)
+    #  G109 (P18.3; FU-3144) - A CASCADE SCOPED TO A DESIGNED ENTITY ENGAGES THE OFFICERS ITS DESIGN NAMES when no
+    #  roles are asked for (agentic_core/org/design.py cascade_keys: the five, active or pooled, and every other active
+    #  officer; a latent officer never runs). An entity born before the designer, an
+    #  unscoped cascade and an explicit choice of roles are unchanged.
+    _roles_in109 = req.csuite_roles
+    if not _roles_in109 and _gated_vsb:
+        try:
+            from agentic_core.org import design as _design109
+            _roles_in109 = (_design109.serving_agent_keys(_gated_vsb) or [])
+        except Exception:                                   # noqa: BLE001 - a design not read: the default set
+            _roles_in109 = []
+    _sel_probe, _honest_demand, _requested1209 = cascade_demand(_roles_in109, req.coe_specialisms)
     try:
         from agentic_core.ai.native.homeostasis import homeostasis
         #  W2501 (P12.2, FU-2139) - the cascade's chain: the entity it is scoped to, under its registered owner

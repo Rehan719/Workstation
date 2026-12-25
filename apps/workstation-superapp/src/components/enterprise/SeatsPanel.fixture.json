@@ -1,7 +1,7 @@
 {
  "vsb_id": "vsb-r02cap-59065bf1",
  "held": "Held from the public: an entity's seats and its virtual pay runs are built and ON for the Owner's review accounts only (hold H26 of the holds register); nothing here is released to the public, and this account is not one of those.",
- "refused_field": "Field 'email' is not kept: a seat holds a display label and an account id only, and nothing else about a person.",
+ "refused_field": "Field 'email' is not kept: a seat holds a display label, an account id and one word for the kind of engagement, and nothing else about a person.",
  "filled": {
   "vsb_id": "vsb-r02cap-59065bf1",
   "seats": [
@@ -264,7 +264,7 @@
   ],
   "vacant": 8,
   "basis": "Each seat is read from this entity's own rosters when it is asked for, never typed: its Board (the chief and directors its record holds), its executive board where its record carries one, and the delivery cascade's roles. The Board and the cascade are played by the platform's agents; the executive board's divisions are played by no one and are shown vacant. A seat says only what fills it: nothing here measures, ranks or pays a person.",
-  "boundary": "No record of a real person other than the Owner is kept before sign-in is on. With sign-in off a seat is never filled by a person: it shows what its roster says fills it, or vacant. With sign-in on the entity's owner may put a person in a seat as a display label and, where the person holds an account, its account id, and nothing else about them."
+  "boundary": "No record of a real person other than the Owner is kept before sign-in is on. With sign-in off a seat is never filled by a person: it shows what its roster says fills it, or vacant. With sign-in on the entity's owner may put a person in a seat as a display label and, where the person holds an account, its account id, and one word for the kind of engagement, and nothing else about them."
  },
  "signed_out": {
   "vsb_id": "vsb-r02cap-59065bf1",
@@ -555,7 +555,7 @@
   ],
   "vacant": 8,
   "basis": "Each seat is read from this entity's own rosters when it is asked for, never typed: its Board (the chief and directors its record holds), its executive board where its record carries one, and the delivery cascade's roles. The Board and the cascade are played by the platform's agents; the executive board's divisions are played by no one and are shown vacant. A seat says only what fills it: nothing here measures, ranks or pays a person.",
-  "boundary": "No record of a real person other than the Owner is kept before sign-in is on. With sign-in off a seat is never filled by a person: it shows what its roster says fills it, or vacant. With sign-in on the entity's owner may put a person in a seat as a display label and, where the person holds an account, its account id, and nothing else about them."
+  "boundary": "No record of a real person other than the Owner is kept before sign-in is on. With sign-in off a seat is never filled by a person: it shows what its roster says fills it, or vacant. With sign-in on the entity's owner may put a person in a seat as a display label and, where the person holds an account, its account id, and one word for the kind of engagement, and nothing else about them."
  },
  "refused_signed_out": "A person was not put in this seat, and nothing was written: sign-in is off, and until it is on no record of a real person other than the Owner is kept.",
  "suspended": {
@@ -826,7 +826,7 @@
   ],
   "vacant": 8,
   "basis": "Each seat is read from this entity's own rosters when it is asked for, never typed: its Board (the chief and directors its record holds), its executive board where its record carries one, and the delivery cascade's roles. The Board and the cascade are played by the platform's agents; the executive board's divisions are played by no one and are shown vacant. A seat says only what fills it: nothing here measures, ranks or pays a person.",
-  "boundary": "No record of a real person other than the Owner is kept before sign-in is on. With sign-in off a seat is never filled by a person: it shows what its roster says fills it, or vacant. With sign-in on the entity's owner may put a person in a seat as a display label and, where the person holds an account, its account id, and nothing else about them."
+  "boundary": "No record of a real person other than the Owner is kept before sign-in is on. With sign-in off a seat is never filled by a person: it shows what its roster says fills it, or vacant. With sign-in on the entity's owner may put a person in a seat as a display label and, where the person holds an account, its account id, and one word for the kind of engagement, and nothing else about them."
  },
  "as_holder": {
   "vsb_id": "vsb-r02cap-59065bf1",
@@ -1102,7 +1102,7 @@
   ],
   "vacant": 8,
   "basis": "Each seat is read from this entity's own rosters when it is asked for, never typed: its Board (the chief and directors its record holds), its executive board where its record carries one, and the delivery cascade's roles. The Board and the cascade are played by the platform's agents; the executive board's divisions are played by no one and are shown vacant. A seat says only what fills it: nothing here measures, ranks or pays a person.",
-  "boundary": "No record of a real person other than the Owner is kept before sign-in is on. With sign-in off a seat is never filled by a person: it shows what its roster says fills it, or vacant. With sign-in on the entity's owner may put a person in a seat as a display label and, where the person holds an account, its account id, and nothing else about them."
+  "boundary": "No record of a real person other than the Owner is kept before sign-in is on. With sign-in off a seat is never filled by a person: it shows what its roster says fills it, or vacant. With sign-in on the entity's owner may put a person in a seat as a display label and, where the person holds an account, its account id, and one word for the kind of engagement, and nothing else about them."
  },
  "ended": {
   "vsb_id": "vsb-r02cap-59065bf1",
@@ -1386,6 +1386,6 @@
   ],
   "vacant": 8,
   "basis": "Each seat is read from this entity's own rosters when it is asked for, never typed: its Board (the chief and directors its record holds), its executive board where its record carries one, and the delivery cascade's roles. The Board and the cascade are played by the platform's agents; the executive board's divisions are played by no one and are shown vacant. A seat says only what fills it: nothing here measures, ranks or pays a person.",
-  "boundary": "No record of a real person other than the Owner is kept before sign-in is on. With sign-in off a seat is never filled by a person: it shows what its roster says fills it, or vacant. With sign-in on the entity's owner may put a person in a seat as a display label and, where the person holds an account, its account id, and nothing else about them."
+  "boundary": "No record of a real person other than the Owner is kept before sign-in is on. With sign-in off a seat is never filled by a person: it shows what its roster says fills it, or vacant. With sign-in on the entity's owner may put a person in a seat as a display label and, where the person holds an account, its account id, and one word for the kind of engagement, and nothing else about them."
  }
 }

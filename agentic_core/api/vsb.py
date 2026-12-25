@@ -1954,7 +1954,61 @@ def _entity_appdata(vsb: dict) -> dict:
         "footer_note": (f"Entity status when this app was generated — {_autonomy_phrase(vsb)}. Standard app "
                         f"template, generated in-house · quality record and compliance screen in the entity "
                         f"repository."),
+        **_kit_appdata(vsb),
     }
+
+
+def _kit_appdata(vsb: dict) -> dict:
+    """G115a (FU-3155..FU-3158) - the entity's archetype and, for a built kit, its modules from the entity's own
+    record (agentic_core/vbs/kits.py). A built kit's app is the business's own, so it no longer calls itself the
+    standard template; any other archetype's app still does, and its coverage record says what is missing."""
+    from agentic_core.vbs import kits as _kits
+    kit = _kits.kit_for(vsb)
+    out: dict = {"kit": kit}
+    if kit["built"]:
+        out["template_note"] = (f"This app is {vsb.get('name') or vsb.get('vsb_id')}'s own: its "
+                                f"{kit['archetype']['value'].replace('_', ' ')} modules, filled from the business's "
+                                f"own record (a sentence its owner has not approved is marked as a draft). "
+                                + _kits.STORE_STATEMENT)
+        out["footer_note"] = (f"Entity status when this app was generated — {_autonomy_phrase(vsb)}. Generated "
+                              f"in-house from this business's record · its coverage record is in the entity "
+                              f"repository.")
+    return out
+
+
+def _kit_files(vsb: dict, folder: str, appdata: dict, head: str, links: str, phone: bool) -> dict:
+    """G115a - a built kit's page and script for one surface folder (the same generator, the kit's runtime)."""
+    from agentic_core.vbs import kits as _kits
+    return {f"{folder}/index.html": _kits.kit_index(head, appdata, links, phone), f"{folder}/kit.js": _kits.KIT_JS}
+
+
+def _kit_written(vsb: dict, vsb_id: str, root, surface: str) -> dict:
+    """G115a (FU-3159) - coverage measured from the bytes just written, kept beside the app and in the platform's
+    per-entity record (written whole by replace)."""
+    from agentic_core.vbs import kits as _kits
+    cov = _kits.measure(root, surface, vsb)
+    cov["generated_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    atomic_write_json(root / surface / "coverage.json", cov)
+    _p = _REPO_STORE / f"{vsb_id}.app_coverage.json"
+    try:
+        _all = json.loads(_p.read_text(encoding="utf-8")) if _p.exists() else {}
+    except (OSError, ValueError):
+        _all = {}
+    if not isinstance(_all, dict):
+        _all = {}
+    _all = {k: v for k, v in _all.items() if k in ("webapp", "mobile")}
+    _all[surface] = cov
+    _REPO_STORE.mkdir(parents=True, exist_ok=True)
+    atomic_write_json(_p, _all)
+    return cov
+
+
+def _refuse_kit_outbound(files: dict) -> None:
+    from agentic_core.vbs import kits as _kits
+    try:
+        _kits.refuse_outbound(files)
+    except _kits.Refused as _r:
+        raise HTTPException(status_code=_r.status, detail=_r.detail)
 
 
 def _build_webapp_files(vsb: dict) -> dict:
@@ -1962,12 +2016,18 @@ def _build_webapp_files(vsb: dict) -> dict:
     name = vsb.get("name") or vsb.get("vsb_id")
     appdata = _entity_appdata(vsb)
     f: dict = {}
-    f["webapp/index.html"] = (
-        "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"
-        "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
-        f"<title>{_esc(name)} — Web app</title><link rel=\"stylesheet\" href=\"styles.css\"></head>"
-        "<body><div id=\"app\"></div>" + _SURFACE_LINKS_WEBAPP + "<script src=\"app.js\"></script></body></html>")
-    f["webapp/app.js"] = _WEBAPP_APP_JS
+    if appdata["kit"]["built"]:                  # G115a - the business's own kit, through the same generator
+        f.update(_kit_files(vsb, "webapp", appdata,
+                            "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
+                            f"<title>{_esc(name)} — Web app</title><link rel=\"stylesheet\" href=\"styles.css\">",
+                            _SURFACE_LINKS_WEBAPP, False))
+    else:
+        f["webapp/index.html"] = (
+            "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"
+            "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
+            f"<title>{_esc(name)} — Web app</title><link rel=\"stylesheet\" href=\"styles.css\"></head>"
+            "<body><div id=\"app\"></div>" + _SURFACE_LINKS_WEBAPP + "<script src=\"app.js\"></script></body></html>")
+        f["webapp/app.js"] = _WEBAPP_APP_JS
     f["webapp/data.json"] = json.dumps(appdata, indent=2)
     f["webapp/styles.css"] = (                    # W2411 (G14): the platform's tokens, both schemes
         _entity_css(vsb) +
@@ -1980,12 +2040,19 @@ def _build_webapp_files(vsb: dict) -> dict:
         "input{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:9px;margin-bottom:10px;font-size:14px;"
         "background:var(--card);color:var(--ink)}"
         "ul{padding-left:18px}pre{background:var(--raised);padding:12px;border-radius:9px;overflow:auto;font-size:12px}"
-        "footer{padding:16px 24px;color:var(--mut);font-size:12px;border-top:1px solid var(--line)}")
+        "footer{padding:16px 24px;color:var(--mut);font-size:12px;border-top:1px solid var(--line)}"
+        + (_kits_css() if appdata["kit"]["built"] else ""))
     return f
 
 
+def _kits_css() -> str:
+    from agentic_core.vbs import kits as _kits
+    return _kits.KIT_CSS
+
+
 _WEBAPP_SERVE = {"index": ("index.html", "text/html"), "app.js": ("app.js", "text/javascript"),
-                 "styles.css": ("styles.css", "text/css"), "data.json": ("data.json", "application/json")}
+                 "styles.css": ("styles.css", "text/css"), "data.json": ("data.json", "application/json"),
+                 "kit.js": ("kit.js", "text/javascript")}            # G115a - a built kit's runtime
 
 
 @router.post("/{vsb_id}/webapp")
@@ -1999,6 +2066,7 @@ async def generate_vsb_webapp(vsb_id: str, user: dict | None = Depends(get_curre
     _refuse_pending_name(vsb)   # W450 — no public surface under a pending working name
     _refuse_gated(vsb, "web app")   # W452 (refuter F3) — the ship's parts honour the gate as the ship does
     files = _build_webapp_files(vsb)
+    _refuse_kit_outbound(files)          # G115a (FU-3158) - a kit carrying a network call is refused, nothing written
     from agentic_core.vbs.quality import assure_delivery
     # Gate the app's CONTENT (entity data + section structure), not the raw JS source — the JS legitimately
     # contains an input `placeholder` attribute, which is not a content stub.
@@ -2034,6 +2102,18 @@ async def generate_vsb_webapp(vsb_id: str, user: dict | None = Depends(get_curre
                  "app's. No build step; it loads data.json, so it needs to be served rather than opened as a "
                  "file. NOT a server/backend app, not deployed/hosted."),
     }
+    #  G115a (FU-3155, FU-3159) - the archetype, the kit and the coverage measured from the bytes just written
+    _kit = json.loads(files["webapp/data.json"]).get("kit") or {}
+    manifest["archetype"] = (_kit.get("archetype") or {}).get("value")
+    manifest["kit"] = _kit.get("kit")
+    manifest["coverage"] = _kit_written(vsb, vsb_id, root, "webapp")
+    if _kit.get("built"):
+        manifest["features"] = [f"{(_kit['modules'][m] or {}).get('label', m)} module" for m in _kit["modules"]] + [
+            "kept on this device, with export and import", "no network call (connect-src 'none')"] + (
+            ["installable web app (web manifest + service worker); not a store app"] if "webapp" == "mobile" else [])
+        manifest["note"] = ("This business's own web app: the " + str(_kit.get("kit")).replace("_", " ") + " kit's modules, filled "
+                            "from its own record, generated client-side (vanilla HTML/CSS/JS, no build). An installable "
+                            "web app, not a store app; not deployed or hosted by the platform.")
     atomic_write_json(root / "webapp" / "app.json", manifest)   # W1517 (FU-1916) - written whole by replace
     _REPO_STORE.mkdir(parents=True, exist_ok=True)
     manifest["version_control"] = _version_control_commit(root, vsb_id, "webapp", qa)   # W289
@@ -2096,26 +2176,33 @@ def _build_mobile_files(vsb: dict) -> dict:
     appdata = _entity_appdata(vsb)
     initial = (str(name).strip()[:1] or "V").upper()
     f: dict = {}
-    f["mobile/index.html"] = (
-        "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"
-        "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\">"
-        f"<meta name=\"theme-color\" content=\"{_dt2411_accent(vsb)}\"><meta name=\"mobile-web-app-capable\" content=\"yes\">"
-        f"<link rel=\"manifest\" href=\"manifest.webmanifest\"><link rel=\"icon\" href=\"icon.svg\">"
-        f"<link rel=\"stylesheet\" href=\"styles.css\"><title>{_esc(name)}</title></head>"
-        "<body><div id=\"app\"></div>" + _SURFACE_LINKS_MOBILE + "<script src=\"app.js\"></script>"
-        "<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}</script>"
-        "</body></html>")
-    f["mobile/app.js"] = _WEBAPP_APP_JS
+    _head = ("<meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\">"
+             f"<meta name=\"theme-color\" content=\"{_dt2411_accent(vsb)}\"><meta name=\"mobile-web-app-capable\" content=\"yes\">"
+             f"<link rel=\"manifest\" href=\"manifest.webmanifest\"><link rel=\"icon\" href=\"icon.svg\">"
+             f"<link rel=\"stylesheet\" href=\"styles.css\"><title>{_esc(name)}</title>")
+    if appdata["kit"]["built"]:                  # G115a - the business's own kit, installable as a web app
+        f.update(_kit_files(vsb, "mobile", appdata, _head, _SURFACE_LINKS_MOBILE, True))
+    else:
+        f["mobile/index.html"] = (
+            "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">" + _head + "</head>"
+            "<body><div id=\"app\"></div>" + _SURFACE_LINKS_MOBILE + "<script src=\"app.js\"></script>"
+            "<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}</script>"
+            "</body></html>")
+        f["mobile/app.js"] = _WEBAPP_APP_JS
     f["mobile/data.json"] = json.dumps(appdata, indent=2)
     f["mobile/manifest.webmanifest"] = json.dumps({
         "name": name, "short_name": short, "start_url": "./", "scope": "./", "display": "standalone",
         "orientation": "portrait", "background_color": _dt2411.resolve("canvas", "light"), "theme_color": _dt2411_accent(vsb),
         "description": vsb.get("challenge", "")[:160],
+        #  G115a - an installable web app's manifest, scoped to its own folder; it names no store
+        **({"categories": ["business"], "prefer_related_applications": False} if appdata["kit"]["built"] else {}),
         "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}],
     }, indent=2)
     import hashlib as _h735
     _key735 = _h735.sha256("\x00".join(f[k] for k in sorted(f)).encode("utf-8")).hexdigest()[:12]
     f["mobile/sw.js"] = _MOBILE_SW_JS.replace("__CACHE_KEY__", f"{str(vsb.get('vsb_id') or 'app')}-{_key735}")
+    if appdata["kit"]["built"]:                  # G115a - the kit's page loads kit.js, not the template's app.js
+        f["mobile/sw.js"] = f["mobile/sw.js"].replace("'index.html', 'app.js',", "'index.html', 'kit.js',")
     f["mobile/icon.svg"] = (
         "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\">"
         f"<rect width=\"512\" height=\"512\" rx=\"96\" fill=\"{_dt2411_accent(vsb)}\"/>"
@@ -2133,7 +2220,8 @@ def _build_mobile_files(vsb: dict) -> dict:
         "input{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;font-size:15px;"
         "background:var(--card);color:var(--ink)}"
         "ul{padding-left:18px}pre{background:var(--raised);padding:12px;border-radius:10px;overflow:auto;font-size:12px}"
-        "footer{padding:14px 18px;color:var(--mut);font-size:11px;border-top:1px solid var(--line);text-align:center}")
+        "footer{padding:14px 18px;color:var(--mut);font-size:11px;border-top:1px solid var(--line);text-align:center}"
+        + (_kits_css() if appdata["kit"]["built"] else ""))
     return f
 
 
@@ -2142,6 +2230,7 @@ _MOBILE_SERVE = {
     "styles.css": ("styles.css", "text/css"), "data.json": ("data.json", "application/json"),
     "manifest.webmanifest": ("manifest.webmanifest", "application/manifest+json"),
     "sw.js": ("sw.js", "text/javascript"), "icon.svg": ("icon.svg", "image/svg+xml"),
+    "kit.js": ("kit.js", "text/javascript"),                         # G115a - a built kit's runtime
 }
 
 
@@ -2156,6 +2245,7 @@ async def generate_vsb_mobile(vsb_id: str, user: dict | None = Depends(get_curre
     _refuse_pending_name(vsb)   # W450 — no public surface under a pending working name
     _refuse_gated(vsb, "phone app")   # W452 (refuter F3) — the ship's parts honour the gate as the ship does
     files = _build_mobile_files(vsb)
+    _refuse_kit_outbound(files)          # G115a (FU-3158) - a kit carrying a network call is refused, nothing written
     from agentic_core.vbs.quality import assure_delivery
     # gate the CONTENT (entity data + sections), not the raw JS — avoid the `placeholder`-attribute false-fail
     combined = (f"{vsb.get('name')} — installable PWA phone app. Sections: Overview · Business Plan · "
@@ -2190,6 +2280,18 @@ async def generate_vsb_mobile(vsb_id: str, user: dict | None = Depends(get_curre
                  "TEMPLATE app, the same viewer as the web app's, showing this entity's data. Installable + "
                  "offline-capable when hosted. NOT a compiled native iOS/Android app, not deployed/hosted."),
     }
+    #  G115a (FU-3155, FU-3159) - the archetype, the kit and the coverage measured from the bytes just written
+    _kit = json.loads(files["mobile/data.json"]).get("kit") or {}
+    manifest["archetype"] = (_kit.get("archetype") or {}).get("value")
+    manifest["kit"] = _kit.get("kit")
+    manifest["coverage"] = _kit_written(vsb, vsb_id, root, "mobile")
+    if _kit.get("built"):
+        manifest["features"] = [f"{(_kit['modules'][m] or {}).get('label', m)} module" for m in _kit["modules"]] + [
+            "kept on this device, with export and import", "no network call (connect-src 'none')"] + (
+            ["installable web app (web manifest + service worker); not a store app"] if "mobile" == "mobile" else [])
+        manifest["note"] = ("This business's own phone app: the " + str(_kit.get("kit")).replace("_", " ") + " kit's modules, filled "
+                            "from its own record, generated client-side (vanilla HTML/CSS/JS, no build). An installable "
+                            "web app, not a store app; not deployed or hosted by the platform.")
     atomic_write_json(root / "mobile" / "app.json", manifest)   # W1517 (FU-1916) - written whole by replace
     _REPO_STORE.mkdir(parents=True, exist_ok=True)
     manifest["version_control"] = _version_control_commit(root, vsb_id, "mobile", qa)   # W289
@@ -4645,22 +4747,40 @@ async def spawn_vsb(req: SpawnRequest, user: dict | None = Depends(get_current_u
                      {"encoded": genome_encoded})          # W670 (R2.7) - the page ticks this row from the flag
 
         # ── Stage 6: Agent Swarm Config ───────────────────────────────────────
-        yield _event("swarm", "Agent Swarm Config", "Configuring CEO + C-Suite + CoE for this domain...")
-        swarm_config = {
-            "CEO":  f"AI CEO — strategic direction for {req.domain} challenge",
-            "CFO":  _facts1830.C_SUITE_REMITS["CFO"],                       # W1830 (G14): one source per fact
-            "CTO":  _facts1830.C_SUITE_REMITS["CTO"],
-            "CMO":  f"Marketing strategy for {req.domain} solution",
-            "CLO":  _facts1830.C_SUITE_REMITS["CLO"],
-            #  G107 review - the centres it was born with, and the catalogue's others LATENT (swarm.entity_coe_template)
-            **_entity_coe107(_facts1830.COE_UNITS),
-        }
-        # W617 (FU-498, M2 v8 R4.5) — the hierarchy is a FIXED TEMPLATE with the domain name substituted, and
-        # the event now says so, as the cascade's "(fixed markers)" event beside it already does.
-        yield _event("swarm_complete", "Swarm Configured (fixed template)",
-                     f"A fixed CEO + C-Suite + CoE template, with the {req.domain} domain named in two roles - "
-                     f"nothing was designed for this entity at this step.",
-                     {"swarm": swarm_config, "swarm_is_template": True})
+        yield _event("swarm", "Agent Swarm Config", "Designing this entity's organisation from its own record...")
+        #  G109 (P18.3; FU-3144, FU-3145) - THE ORGANISATION IS DESIGNED FOR THIS ENTITY, from what its record states
+        #  (agentic_core/org/design.py, no model): which roles are active, latent or pooled, each with its reason, and
+        #  the swarm_config derived from it. W617 (FU-498) said honestly that this step was a fixed template with the
+        #  domain substituted; it is no longer one. A design that cannot be made falls back to that template, and says so.
+        _design109 = None
+        try:
+            from agentic_core.org import design as _org_design109
+            _design109 = _org_design109.design({"challenge": req.challenge, "domain": req.domain, "realm": req.realm})
+            swarm_config = _org_design109.swarm_config(_design109, (req.name or "").strip() or req.domain)
+        except Exception:                                   # noqa: BLE001 - the fallback is said in the event below
+            swarm_config = {
+                "CEO":  f"AI CEO — strategic direction for {req.domain} challenge",
+                "CFO":  _facts1830.C_SUITE_REMITS["CFO"],                       # W1830 (G14): one source per fact
+                "CTO":  _facts1830.C_SUITE_REMITS["CTO"],
+                "CMO":  f"Marketing strategy for {req.domain} solution",
+                "CLO":  _facts1830.C_SUITE_REMITS["CLO"],
+                #  G107 review - the centres it was born with, and the catalogue's others LATENT (swarm.entity_coe_template)
+                **_entity_coe107(_facts1830.COE_UNITS),
+            }
+        if _design109 is not None:
+            _act109 = [r["title"] for r in _design109["roles"] if r["tier"] == "csuite" and r["state"] == "active"]
+            yield _event("swarm_complete", "Organisation Designed (for this entity)",
+                         f"Designed from this entity's own record, with no model: {len(_act109)} officer(s) active "
+                         f"({', '.join(_act109) or 'none'}); the others latent or pooled, each with its reason. "
+                         "A person activates a role; nothing becomes active by itself.",
+                         {"swarm": swarm_config, "swarm_is_template": False, "design_digest": _design109["digest"]})
+        else:
+            # W617 (FU-498, M2 v8 R4.5) — the fallback is a FIXED TEMPLATE with the domain name substituted, and
+            # the event says so, as the cascade's "(fixed markers)" event beside it already does.
+            yield _event("swarm_complete", "Swarm Configured (fixed template)",
+                         f"A fixed CEO + C-Suite + CoE template, with the {req.domain} domain named in two roles - "
+                         f"nothing was designed for this entity at this step.",
+                         {"swarm": swarm_config, "swarm_is_template": True})
 
         # ── Persist VSB Entity ────────────────────────────────────────────────
         # W450 (refuter F1) — never `VSB — {challenge[:60]}`: the founder's name, else a pending slug
@@ -4694,6 +4814,7 @@ async def spawn_vsb(req: SpawnRequest, user: dict | None = Depends(get_current_u
                 ("model:" + str(_spawn_prov["served_by_agent"]["vsb_ceo"]))
                 if (_spawn_prov.get("served_by_agent") or {}).get("vsb_ceo") else "not recorded"),
             "swarm_config": swarm_config,
+            **({"organisation_design": _design109} if _design109 is not None else {}),   # G109 (FU-3144)
             #  W672 (OWNER RULING 2026-10-11) - WHICH DOOR MADE THIS ENTITY, on its own record. This route is
             #  kept as a test and API door: no page calls it, and it asks for none of what Genesis asks for.
             "established_through": "spawn_route",

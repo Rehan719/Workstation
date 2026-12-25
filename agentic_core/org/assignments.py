@@ -182,9 +182,18 @@ def shown(a: Dict[str, Any], vsb_id: str, me: str, here) -> Dict[str, Any]:
                    for c in a.get("checks") or []],
         "failure": ({"error": a["failure"].get("error"), "at": a["failure"].get("at"),
                      "by_label": here.label(a["failure"].get("by"))} if isinstance(a.get("failure"), dict) else None),
+        #  G110a (FU-3151) - a seat's run: its honest status read now, its draft's provenance, the Instrument Cell's
+        #  check of it (kept; it moves nothing)
+        "run": _run_status(a), "ic_check": a.get("ic_check"),
+        "provenance": (out.get("provenance") if out else None),
         "you_review": here.account_for_seat(a.get("review_seat") or "") == me,
         "you_are_responsible": here.account_for_seat(a.get("responsible_seat") or "") == me,
     }
+
+
+def _run_status(a: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    from agentic_core.org import role_run
+    return role_run.status(a)
 
 
 def by_seat(vsb_id: str) -> Dict[str, Dict[str, int]]:
@@ -243,6 +252,8 @@ def create(vsb_id: str, me: str, here, *, objective: str, responsible_seat: str,
                            "nothing was written")
     if seat_kind(vsb_id, here, review_seat) != "person":
         raise Refused(422, "the human review is a seat a person holds now (never an AI's seat); nothing was written")
+    if review_seat == responsible_seat:                 # G110a (FU-3153) - never the seat that does the work
+        raise Refused(422, "the seat that reviews is not the seat responsible; nothing was written")
     if holder == "person" and here.account_for_seat(review_seat) == here.account_for_seat(responsible_seat):
         raise Refused(422, "the person who reviews is not the person responsible; nothing was written")
     if ic_spec_digest is not None and not _HEX.match(str(ic_spec_digest)):
@@ -362,6 +373,12 @@ def check(vsb_id: str, assignment_id: str, me: str, here, user: Any, met: bool, 
     from agentic_core.org.meetings import is_ai
     if is_ai(user):
         raise Refused(403, AI_NEVER)
+    #  G110a (P18.4; FU-3153) - never a machine, a loop principal or a service identity, nor a check made while a job
+    #  runs as one: acceptance is a person's (agentic_core/org/role_run.py)
+    from agentic_core.auth import entity_service as _es110
+    from agentic_core.org import design as _dz110
+    if _dz110.is_machine(user) or _es110.refusal(user):
+        raise Refused(403, AI_NEVER)
     note = _clean(note, "the check's note against the criterion")
 
     def act(a):
@@ -372,6 +389,11 @@ def check(vsb_id: str, assignment_id: str, me: str, here, user: Any, met: bool, 
             raise Refused(403, NOT_REVIEWER)
         if (a.get("output") or {}).get("by") == me:
             raise Refused(403, "The person who handed in the output does not check it. Nothing was written.")
+        out = a.get("output") or {}
+        if out.get("seat") and (out["seat"] == a.get("review_seat")
+                                or (out.get("provenance") or {}).get("as") == me):
+            raise Refused(403, "The seat that did the work, or the identity it ran as, does not check it. Nothing was "
+                               "written.")
         a.setdefault("checks", []).append({"met": bool(met), "note": note, "by": me, "at": _now(),
                                            "criterion": a.get("acceptance_criterion")})
         a["state"] = "accepted" if met else "open"

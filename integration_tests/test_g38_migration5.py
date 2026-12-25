@@ -38,7 +38,10 @@ NEW_BUSINESS_PINS = {
         #  AG-UI adapter (agui_respond with the request); the journey's stages and machinery are unchanged
         #  CHANGED ON PURPOSE (merged round G62, FU-2089, landed 2026-12-23): both establish paths record the id they
         #  minted on the request (_g62_vsb_id), so an unsaved entity's roster entry is undone; the stages are unchanged
-        "genesis_establish_stream": "2438000522d225a4", "journey_summary1825": "11aa0d368000c6e3"},
+        #  CHANGED ON PURPOSE (merged round G109, P18.3, landed W3458, 2026-12-25): the establish stream's event says
+        #  whether the entity's delivery swarm is composed for it by its organisation design or the fixed four
+        #  (organisation_design_error); was 2438000522d225a4
+        "genesis_establish_stream": "db74b5175ebc4edb", "journey_summary1825": "11aa0d368000c6e3"},
     "agentic_core/api/vsb.py": {"_CONCEPT_TO_COMMERCIALISE_STAGES": "183a0fc842d14a4b"},
 }
 REAL_STAGES = ("intake", "research", "design", "build", "validate", "commercialise", "genome", "launch")
