@@ -4460,7 +4460,7 @@
    "phase": "P18",
    "done_by": null,
    "guards": [],
-   "open_rows": 1
+   "open_rows": 6
   },
   {
    "id": "P18.3",
@@ -5124,7 +5124,7 @@
   },
   {
    "id": "organisation-and-generated-enterprise",
-   "routes": 83,
+   "routes": 86,
    "pages": 0
   },
   {
@@ -5174,7 +5174,7 @@
   }
  ],
  "census": {
-  "routes": 1320,
+  "routes": 1323,
   "pages": 75,
   "capability_kinds": {
    "agent_adapter": 5,
@@ -5196,7 +5196,7 @@
    "realm": 4,
    "resource": 88,
    "role": 81,
-   "route": 1320,
+   "route": 1323,
    "route_group": 149,
    "step": 29,
    "store": 283,

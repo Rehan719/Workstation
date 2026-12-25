@@ -97,6 +97,9 @@ NO_CONTACT = ("Evidence carries no contact detail (an address, a telephone numbe
 TYPED_BACK = "Type the opportunity's commission id back to authorise it: what was typed is not it. Nothing was written."
 MACHINE = ("The owner's authorisation is a person's act: a machine, a loop principal, an AI account or a service "
            "identity never makes it. Nothing was written.")
+SEAT_JOB_BOUND = ("A seat's job moves its opportunity one step forward, a step its seat leads, before the owner's "
+                  "authorisation and never past it: the authorisation and every step after it are a person's to "
+                  "record. Nothing was written.")
 PERSON_ONLY = ("Only a person opens an opportunity, returns it to an earlier step or withdraws it. Nothing was "
                "written.")
 NOT_AUTHORISED = ("No person's authorisation stands on this opportunity's path as it is now, so nothing after the "
@@ -299,7 +302,8 @@ def open_opportunity(scope: str, vsb: Optional[Dict[str, Any]], what: Any, evide
 
 
 def move(scope: str, vsb: Optional[Dict[str, Any]], cid: str, from_step: str, to: str, seat_id: Any, evidence: Any,
-         user: Any, typed: Any = None, customer_ids: Any = None, inline: Any = None) -> Dict[str, Any]:
+         user: Any, typed: Any = None, customer_ids: Any = None, inline: Any = None,
+         via: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """One move of an opportunity's path, recorded with its evidence; refused with nothing written when the step read
     is not the step now, the move is not the next step (or a person's return or withdrawal), the seat is not the step's
     lead or its officer, the seat is not active or pooled here, the owner's authorisation is not a person's typed-back
@@ -324,6 +328,9 @@ def move(scope: str, vsb: Optional[Dict[str, Any]], cid: str, from_step: str, to
             raise Refused(409, "WITHDRAWN", "The opportunity was withdrawn; it is kept, and moves no further. Nothing "
                                             "was written.")
         i = STEP_IDS.index(now)
+        if via is not None and not (to in STEP_IDS and i + 1 == STEP_IDS.index(to) < AUTH_AT):
+            #  G108b (FU-3188) - a seat's job moves one step forward, before the owner's authorisation, never past it
+            raise Refused(403, "SEAT_JOB_PAST_AUTHORISATION", SEAT_JOB_BOUND)
         rec: Dict[str, Any] = {"from": now, "to": to, "at": _now(), "evidence": ev, "parties": ps,
                                "principal_id": account_id_of(user) if isinstance(user, dict) else None}
         if to == WITHDRAWN or (to in STEP_IDS and STEP_IDS.index(to) <= i):
@@ -358,6 +365,8 @@ def move(scope: str, vsb: Optional[Dict[str, Any]], cid: str, from_step: str, to
                                    **({"outbound": NO_OUTBOUND} if s["after_authorisation"] else {})})
                 if to == "pricing_unit_economics" and scope != PLATFORM:
                     rec["reads"] = _price_terms(scope)
+                if via is not None:
+                    rec["via"] = {k: str(via.get(k) or "")[:40] for k in ("job_id", "assignment_id", "commission_id")}
         else:
             raise Refused(409, "TRANSITION_NOT_ALLOWED", (
                 f"From {now} the path goes to {STEP_IDS[i + 1] if i + 1 < len(STEP_IDS) else 'nowhere further'} "
@@ -381,7 +390,37 @@ def shown(c: Dict[str, Any]) -> Dict[str, Any]:
     return {"commission_id": c.get("id"), "scope": c.get("scope"), "what": (c.get("need") or {}).get("what"),
             "step": bd.get("step"), "next": _next(bd.get("step")), "history": list(bd.get("history") or []),
             "authorised": authorisation(c) is not None, "commission_state": c.get("state"),
-            "outbound": bd.get("outbound"), "made_up_only": True}
+            "outbound": bd.get("outbound"), "made_up_only": True, "records": _bdm().records_of(c)}
+
+
+def _bdm():
+    from agentic_core.org import bd_measures
+    return bd_measures
+
+
+def seat_step_refusal(scope: str, vsb: Optional[Dict[str, Any]], seat_id: str, link: Any) -> Optional[str]:
+    """G108b (FU-3188) - why a seat's job (G110a's path) may not move this opportunity's step now, or None: the
+    opportunity is the scope's, at the step the link read, the next step is one this seat leads (or is the officer of),
+    before the owner's authorisation (never it, never past it), and the seat is active or pooled here."""
+    from agentic_core.api import commissions as cm
+    if not isinstance(link, dict):
+        return "the business development step is not named"
+    c = cm.read_all()["commissions"].get(str(link.get("commission_id") or ""))
+    if not isinstance(c, dict) or c.get("scope") != scope or not isinstance(c.get("bd"), dict):
+        return "the opportunity is not this entity's"
+    frm, to = link.get("from_step"), link.get("to")
+    if c["bd"].get("step") != frm:
+        return f"the opportunity is at {c['bd'].get('step')}, not {str(frm)[:40]}"
+    if frm not in STEP_IDS or to not in STEP_IDS or STEP_IDS.index(to) != STEP_IDS.index(frm) + 1:
+        return "a seat's job moves its opportunity to the next step only"
+    if STEP_IDS.index(to) >= AUTH_AT:
+        return ("a seat's job never makes the owner's authorisation and never moves past it: those are a person's "
+                "to record")
+    if not may_move(seat_id, to):
+        return f"{str(seat_id)[:40]} does not lead {to} (the role split)"
+    if seat_state(scope, vsb, seat_id) not in MOVING_STATES:
+        return f"{str(seat_id)[:40]} is not active or pooled here"
+    return None
 
 
 def _next(now: Any) -> Optional[Dict[str, Any]]:

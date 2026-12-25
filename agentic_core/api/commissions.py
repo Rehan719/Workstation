@@ -409,6 +409,9 @@ def erase_hook(name, acct) -> int:
                     if isinstance(h, dict) and h.get("principal_id") in keys:
                         h["principal_id"] = ERASED
                 n += 1
+            from agentic_core.org import bd_measures as _bm108b
+            if _bm108b.erase_plans(d, keys):
+                n += 1                                   # G108b (FU-3186): their own planning documents, emptied
             if n:
                 _write(d)
     except HTTPException as exc:
@@ -442,6 +445,14 @@ def _erase_bd(c: Dict[str, Any], keys: set) -> bool:
                             for p in h.get("parties") or []]
             if h.get("principal_id") in keys:
                 h["principal_id"] = ERASED
+            changed = True
+    for r in bd.get("records") or []:                    # G108b (FU-3184): a person's records, their own words
+        if isinstance(r, dict) and (founder or r.get("principal_id") in keys):
+            for k in ("name", "text", "source", "competitor", "measure"):
+                if k in r:
+                    r[k] = "[erased]"
+            if r.get("principal_id") in keys:
+                r["principal_id"] = ERASED
             changed = True
     return changed and not founder                       # a founder's commission is counted once, below
 

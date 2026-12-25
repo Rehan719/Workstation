@@ -53937,6 +53937,112 @@
       "note": "",
       "slot_source": "P18.9 is marked done at G115b's landing (W3464; the coordinator's word: open one row per departure); this row rides P18.10, the item that next holds the generated entity's quality",
       "tier": 2
+    },
+    {
+      "id": "FU-3184",
+      "title": "Each opportunity keeps its made-up parties, interactions as drafts, evidence with source and date, and the decision at the owner's authorisation",
+      "why": "G108b (P18.2; the re-plan's BD records): on G108a's opportunity commission, in its `bd` block's records (no second CRM, no new store): a party made-up only until FU-2922 (customer, partner, supplier or other); an interaction a draft with a recorded party (sent false, contacts 0); evidence with its source and its date (YYYY-MM-DD, not in the future; no contact detail); each entered by a person (a machine 403), erased with them (commissions.erase_hook). The decision is read from the path (bd.authorisation: the person's typed-back act with its reason; withdrawn; or not decided), never stored apart. POST /api/v1/org/{vsb_id}/bd/{commission_id}/records. ACCEPT: a real party 422, an undated or unsourced evidence 422, another entity's 404; red when an interaction is sent or a real party kept.",
+      "source": "G108b (P18.2 part 2, BD records and measures)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/org/bd_measures.py",
+        "agentic_core/org/bd.py",
+        "agentic_core/api/org.py",
+        "agentic_core/api/commissions.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.2 is G108a's and G108b's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-3185",
+      "title": "The fifteen measures computed only from recorded facts, each figure labelled actual, forecast, assumed or simulated, or not measured",
+      "why": "G108b (P18.2; the commercial-evidence measures): GET /api/v1/org/{vsb_id}/bd/measures computes qualified opportunities, conversion, pipeline quality and outcomes as actual (counted from the scope's opportunities, read from each path's history), adoption and partner contribution as simulated (counted over made-up parties, FU-2922), and acquisition cost, lifetime value, retention, churn, revenue per customer, recurring revenue, gross margin, payback and international performance as not measured, with no figure (no money moves; no revenue, cost, renewal or country is recorded). A figure without a label is never shown (bd_measures.unlabelled; 500). No valuation, no investor material, no pound figure of a model's. ACCEPT: red when a figure loses its label or a money measure is invented.",
+      "source": "G108b (P18.2 part 2, BD records and measures)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/org/bd_measures.py",
+        "agentic_core/org/bd.py",
+        "agentic_core/api/org.py",
+        "agentic_core/api/commissions.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.2 is G108a's and G108b's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-3186",
+      "title": "The platform generates no forecast: a person's own assumed or forecast figures, in their own planning document, shown only to them as your assumption",
+      "why": "G108b (P18.2; FU-3037's recommendation, which the Owner has still to confirm): POST /api/v1/org/{vsb_id}/bd/plan takes a person's typed figure for one of the fifteen measures, labelled assumed or forecast (never actual), kept under the commission store's bd_plans key by their account id, shown only in their own measures read as \"your assumption\" (public false, exported false), never in a listing, the commission record, another person's read or anything composed; it never becomes the measure; emptied on their erasure. A machine 403. ACCEPT: red when a forecast appears with no person's figure, or a person's figure is shown to another.",
+      "source": "G108b (P18.2 part 2, BD records and measures)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/org/bd_measures.py",
+        "agentic_core/org/bd.py",
+        "agentic_core/api/org.py",
+        "agentic_core/api/commissions.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.2 is G108a's and G108b's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-3187",
+      "title": "Competitor benchmarks are a person's records with their source and date; nothing is fetched",
+      "why": "G108b (P18.2): a benchmark (competitor, measure, figure, unit, source, date) is a record on the opportunity, typed by a person (\"as its source reports it on its date; never fetched or checked here\"), listed with the measures; one without a source or a date, or with a link, 422. bd_measures imports no network module. ACCEPT: the benchmark read back with its source and date while every outward connection is refused; red when an undated benchmark is kept.",
+      "source": "G108b (P18.2 part 2, BD records and measures)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/org/bd_measures.py",
+        "agentic_core/org/bd.py",
+        "agentic_core/api/org.py",
+        "agentic_core/api/commissions.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.2 is G108a's and G108b's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-3188",
+      "title": "A seat's job moves a business development step its seat leads, through G110a's path, never past the owner's authorisation",
+      "why": "G108b (P18.2; FU-3163's seat-job part): the owner opens an AI seat's assignment's work (POST /api/v1/org/{vsb_id}/assignments/{assignment_id}/run) naming bd_step {commission_id, from_step, to}; the link is read at the act, at the claim and when the run ends (bd.seat_step_refusal: the entity's opportunity, at that step, the next step only, one the seat leads or is the officer of, active or pooled here, and BEFORE the owner's authorisation - never it, never past it); the run records the move as the entity's service identity (person false, via the job), and bd.move refuses any seat job's move to the authorisation or after it (403 SEAT_JOB_PAST_AUTHORISATION). The CBDO's standing duties stay G110b's (FU-3154). ACCEPT: red when a seat's job reaches the owner's authorisation.",
+      "source": "G108b (P18.2 part 2, BD records and measures)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/org/bd_measures.py",
+        "agentic_core/org/bd.py",
+        "agentic_core/api/org.py",
+        "agentic_core/api/commissions.py",
+        "agentic_core/org/role_run.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.2 is G108a's and G108b's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2
     }
   ],
   "routes": [

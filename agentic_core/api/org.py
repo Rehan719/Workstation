@@ -317,6 +317,68 @@ async def business_development_move(vsb_id: str, commission_id: str, body: BdMov
                   body.evidence, u, body.typed, body.customer_ids, body.parties)
 
 
+#  ══ G108b (P18.2 part 2; FU-3184..FU-3188) - BUSINESS DEVELOPMENT RECORDS AND MEASURES (agentic_core/org/bd_measures.py)
+#  On G108a's opportunities, in the one commission store: a person's records on an opportunity (made-up parties,
+#  interactions as drafts, evidence and competitor benchmarks with their source and date); the fifteen measures computed
+#  only from recorded facts, each figure labelled actual, forecast, assumed or simulated, or "not measured"; and the
+#  caller's OWN planning document (a person's typed assumed or forecast figures, "your assumption", shown to them
+#  alone). The same scope rule as G108a's: an entity's to its founder, "platform" to an administrator; others 404.
+class BdRecordIn(_BM109):
+    model_config = _CD109(extra="forbid")
+    kind: str = _F109(..., max_length=20)
+    name: str | None = _F109(None, max_length=200)
+    party: str | None = _F109(None, max_length=20)
+    made_up: bool | None = None
+    with_: str | None = _F109(None, alias="with", max_length=20)
+    channel: str | None = _F109(None, max_length=20)
+    text: str | None = _F109(None, max_length=500)
+    source: str | None = _F109(None, max_length=300)
+    dated: str | None = _F109(None, max_length=10)
+    competitor: str | None = _F109(None, max_length=200)
+    measure: str | None = _F109(None, max_length=120)
+    figure: float | None = None
+    unit: str | None = _F109(None, max_length=20)
+
+
+class BdPlanIn(_BM109):
+    model_config = _CD109(extra="forbid")
+    measure: str = _F109(..., max_length=40)
+    figure: float
+    unit: str = _F109(..., max_length=20)
+    label: str = _F109(..., max_length=20)
+    note: str | None = _F109(None, max_length=500)
+
+
+@router.post("/{vsb_id}/bd/{commission_id}/records")
+async def business_development_record(vsb_id: str, commission_id: str, body: BdRecordIn,
+                                      user: dict | None = Depends(get_current_user)):
+    """G108b (FU-3184, FU-3187) - a person records a made-up party, an interaction (a draft, never sent), evidence or a
+    competitor's benchmark (each with its source and date; typed by a person, never fetched) on an opportunity."""
+    from agentic_core.org import bd_measures as bm
+    scope, _vsb, u = _bd_scope108(vsb_id, user)
+    got = body.model_dump(by_alias=True, exclude={"kind"})
+    return {"record": _bd108(bm.add_record, scope, str(commission_id)[:40], body.kind, got, u),
+            "said": "recorded by a person; nothing was sent"}
+
+
+@router.get("/{vsb_id}/bd/measures")
+async def business_development_measures(vsb_id: str, user: dict | None = Depends(get_current_user)):
+    """G108b (FU-3185, FU-3186) - the fifteen measures from recorded facts only, each figure labelled (or not
+    measured), the scope's benchmarks, and the caller's own planning document ("your assumption"). Writes nothing."""
+    from agentic_core.org import bd_measures as bm
+    scope, _vsb, u = _bd_scope108(vsb_id, user)
+    return _bd108(bm.measures, scope, u)
+
+
+@router.post("/{vsb_id}/bd/plan")
+async def business_development_plan(vsb_id: str, body: BdPlanIn, user: dict | None = Depends(get_current_user)):
+    """G108b (FU-3186) - a person types their own assumed or forecast figure into their own planning document: shown
+    only to them, as "your assumption"; the platform generates no forecast."""
+    from agentic_core.org import bd_measures as bm
+    scope, _vsb, u = _bd_scope108(vsb_id, user)
+    return {"figure": _bd108(bm.add_plan_figure, scope, body.model_dump(), u), "said": bm.YOURS}
+
+
 #  ══ W2207 (merged round R04; P9.7) - AN ENTITY'S MEETINGS (agentic_core/org/meetings.py) ══════════════════════════════
 #  /api/v1/org/{vsb_id}/meetings...: the channels' gate first (agentic_core/api/comms.py _gate: sign-in off 423, a child
 #  403, a caller who is not a member of the entity now answered exactly as an id that names nothing, then the hold the
@@ -682,6 +744,8 @@ class OpenWorkIn(_BM2207):
     act: str = _F2207(..., min_length=1, max_length=20)
     uses: _List2207[str] = _F2207(..., min_length=1, max_length=4)
     budget_tokens: int = _F2207(..., ge=1, le=1_000_000)
+    #  G108b (FU-3188): the business development step this work moves, if any: {commission_id, from_step, to}
+    bd_step: dict | None = None
 
 
 @router.post("/{vsb_id}/assignments/{assignment_id}/run")
@@ -694,7 +758,7 @@ def assignment_open_work(vsb_id: str, assignment_id: str, body: OpenWorkIn,
     _g17(assignments.find, vid, str(assignment_id)[:20], me, here)
     try:
         got = role_run.open_work(here.vsb or {}, str(assignment_id)[:20], me, here, u, body.act,
-                                 [str(x)[:120] for x in body.uses], body.budget_tokens)
+                                 [str(x)[:120] for x in body.uses], body.budget_tokens, body.bd_step)
     except role_run.Refused as e:
         raise HTTPException(status_code=e.status, detail=e.detail)
     except assignments.NotYours:
