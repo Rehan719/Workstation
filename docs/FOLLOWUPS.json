@@ -52376,6 +52376,140 @@
       "closed_by": null,
       "note": "",
       "tier": 2
+    },
+    {
+      "id": "FU-3116",
+      "title": "The catalogues grow to cover the coverage matrix: the C-suite's new seats, the centres and their units, the BTO's units, one source per fact",
+      "why": "G107 (P18.1; decision 11 of 24 Dec): swarm._AGENTS and facts.C_SUITE_REMITS gain CBDO, CRO, CCO, CISO, CDAO, CAIO, CRAO, CHRO and CQO, each an AI seat a person may fill; facts.COE_UNITS grows to the 19 centres of the matrix, with their twelve units and each centre's sponsor officer (swarm._COE_RECORDS); catalog/bto.py names BTO_UNITS (Programme Office, Procurement, Facilities (digital), Build-to-Order), and the BTO blueprint's C-suite and centres read the catalogue instead of lists of their own. ACCEPT: the capability census lists every role; a second copy of a remit is refused.",
+      "source": "G107 (P18.1, Organisation 4)",
+      "found": "2026-12-24",
+      "files": [
+        "agentic_core/api/swarm.py",
+        "agentic_core/facts.py",
+        "agentic_core/catalog/bto.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.1 is G107's item (chartered by G106, which lands first); placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-3117",
+      "title": "Each role's record beside its catalogue entry: remit, inputs and outputs, authority with every human-reserved act, reporting line, the seats kept apart, census ids played, standing duties, default state and activation",
+      "why": "G107 (P18.1 clause 2): swarm.catalogue() gives every seat its record, kept in swarm.py beside the entries (and catalog/bto.py for the BTO's units), never in a new file; what runs for a seat is measured from the code that engages it by its key (executes_now): runs, runs as the Board body, advises on request, or charter only. ACCEPT: a role claiming a resource absent from the census is refused; no remit names staff, hiring or a person; a duty without its cadence, output and acceptance is refused.",
+      "source": "G107 (P18.1, Organisation 4)",
+      "found": "2026-12-24",
+      "files": [
+        "agentic_core/api/swarm.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.1 is G107's item (chartered by G106, which lands first); placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-3118",
+      "title": "scripts/organisation_coverage.py renders docs/ORGANISATION_COVERAGE.json, the matrix's function rows, from the catalogue and the census, with --check",
+      "why": "G107 (P18.1): 55 function rows (the matrix's 54 and independent verification and validation), each with its owner seats, the code it names in the tree measured for existence and census rows, and a 'now' code computed, never typed (SEAT+RUN, SEAT, GAP, EXCL, H). The landing's regenerate list gains it. ACCEPT: the check is red on a stale file (a catalogue gaining a role it does not render), on an unowned function and on an EXCL row without its ruling.",
+      "source": "G107 (P18.1, Organisation 4)",
+      "found": "2026-12-24",
+      "files": [
+        "scripts/organisation_coverage.py",
+        "docs/ORGANISATION_COVERAGE.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.1 is G107's item (chartered by G106, which lands first); placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-3119",
+      "title": "Workstation's own roster read from the one catalogue under the platform scope; each change applied only with its ratified Change Control record",
+      "why": "G107 (P18.1): people.roster_seats(PLATFORM) and platform_roster_seats() read the catalogue; change_platform_roster (retire, restore, hold_with) needs a platform_roster change (HIGH in the tier map), approved by a person, ratified by the Board on the Owner's direction and naming the change; one AI may hold several seats except where duties stay apart (decision 11), and an IVVA seat is held with no seat outside the agency. No route changes it yet (G113's page). ACCEPT: a change without its record is refused and nothing is written.",
+      "source": "G107 (P18.1, Organisation 4)",
+      "found": "2026-12-24",
+      "files": [
+        "agentic_core/api/people.py",
+        "agentic_core/api/change_control.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.1 is G107's item (chartered by G106, which lands first); placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-3120",
+      "title": "The AI CEO's directive in the cascade names the CBDO and the centres, read from facts.PLAN_STRATEGY",
+      "why": "G107 (P18.1): the cascade's CEO prompt carries 'The organisation you direct:' with facts.PLAN_STRATEGY, which now names the CBDO and the Business Development Centre; no second copy of the line. ACCEPT: the existing chain guards and the fact census hold.",
+      "source": "G107 (P18.1, Organisation 4)",
+      "found": "2026-12-24",
+      "files": [
+        "agentic_core/api/swarm.py",
+        "agentic_core/facts.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.1 is G107's item (chartered by G106, which lands first); placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-3121",
+      "title": "The registers: role rows in the capability census, GET /api/v1/org/catalogue (read only) in the route census, the retention register's platform roster store",
+      "why": "G107 (P18.1): scripts/capability_census.py gains kind role (every seat, with what runs for it); GET /api/v1/org/catalogue answers the catalogue, its findings and the platform roster, writes nothing and asks who is calling with sign-in on; people/platform_roster.json is in the retention register (it holds no person's data). ACCEPT: the census lists every seat; the route writes nothing.",
+      "source": "G107 (P18.1, Organisation 4)",
+      "found": "2026-12-24",
+      "files": [
+        "scripts/capability_census.py",
+        "agentic_core/api/org.py",
+        "docs/CAPABILITY_CENSUS.json",
+        "docs/RETENTION_REGISTER.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.1 is G107's item (chartered by G106, which lands first); placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-3122",
+      "title": "The IVVA agency and its 11 seats in the one catalogue, at arm's length: reporting line independent_assurance to the Owner and the Board, sponsor dir_governance",
+      "why": "G107 (FU-4137 of wave 4b; decision 6 of 24 Dec): the agency and its eleven seats (Chief Verification Officer, Slice Assessor, Adversarial Refuter, Reproducer, Calibration and Holdout Steward, Evidence Integrity, Release Readiness, Outside Review Preparer, Regulatory Applicability Analyst, Supply Chain Verifier, Domain Verification), each record naming the P13 items it plays; none is in _AGENTS, so the AI CEO can neither delegate to nor cascade it; the coverage matrix's row 55. ACCEPT: an IVVA seat whose line runs through the AI CEO, a CoE or the BTO is refused.",
+      "source": "G107 (P18.1, Organisation 4)",
+      "found": "2026-12-24",
+      "files": [
+        "agentic_core/api/swarm.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.1 is G107's item (chartered by G106, which lands first); placeholder id, renumbered at the landing",
+      "tier": 2
     }
   ],
   "routes": [

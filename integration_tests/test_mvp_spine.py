@@ -71054,7 +71054,10 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     "scripts/supply_chain_checks.py",
                     #  CHANGED ON PURPOSE (merged round G133, P18.21): the archive's classification refuses an index with no
                     #  archived or no live file ("examined nothing", exit 2, nothing written)
-                    "scripts/archive_classify.py"]
+                    "scripts/archive_classify.py",
+                    #  CHANGED ON PURPOSE (round G107, P18.1, 2026-12-24): the coverage matrix refuses a reading with no
+                    #  function row or no seat ("examined nothing", exit 2, nothing written)
+                    "scripts/organisation_coverage.py"]
 
     def _emitted(src):
         """The strings a module can print or return - its docstrings left out, since a docstring saying the tool
@@ -165530,7 +165533,10 @@ def test_w2000_the_capability_census_holds_only_what_its_sources_hold_and_says_w
              "outside_service",
              #  CHANGED ON PURPOSE (merged round G27, W3010/W3011/W3322, integration I3): each coding-agent adapter, a
              #  lead not promoted with its switch off, is a row of the ONE capability register (test_w3010_)
-             "agent_adapter")
+             "agent_adapter",
+             #  CHANGED ON PURPOSE (round G107, P18.1, 2026-12-24): each seat of the one catalogue is a role row, with
+             #  what runs for it as the catalogue measures it (test_g107_fu4405_)
+             "role")
 
     #  L1 - sources are the tree's files, never data/; every value reads back from them
     spine = pathlib.Path(__file__).read_text(encoding="utf-8")

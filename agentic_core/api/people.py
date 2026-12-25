@@ -242,10 +242,113 @@ def _write(path, data: Dict[str, Any]) -> None:
             f"{path.name} could not be written ({type(e).__name__}); nothing was changed."))
 
 
+#  G107 (P18.1; FU-3119) - WORKSTATION'S OWN ROSTER. Under the platform scope the roster is read from the one catalogue
+#  (agentic_core/api/swarm.py catalogue: the platform Board, the AI CEO, the C-suite, the centres and their units, the
+#  BTO's units and the IVVA agency's seats), never typed here. A change to it - a seat retired or restored, or a seat
+#  held by the same AI as another (the Owner's decision 11: one AI may hold several seats early, except where duties
+#  stay apart) - is applied only with its Change Control record: a platform_roster change (HIGH), approved by a person
+#  and ratified by the Board on the Owner's direction, that names exactly this change. Without it nothing is written.
+PLATFORM = {"scope": "workstation", "platform": True}
+ROSTER_OPS = ("retire", "restore", "hold_with")
+ROSTER_CHANGE_TYPE = "platform_roster"
+ROSTER_RECORD_NEEDED = ("A change to Workstation's own roster is applied only with its Change Control record: a "
+                        "platform_roster change (HIGH), approved by a person and ratified by the Board on the Owner's "
+                        "direction, whose affected_systems names 'platform_roster:{{seat_id}}:{{op}}'. {why} Nothing was "
+                        "written.")
+
+
+class RosterRefused(Exception):
+    """A platform roster change refused, with the sentence that says why (nothing is written)."""
+
+
+def _platform_roster_path():
+    from agentic_core.config import data_path
+    return data_path("people", "platform_roster.json")
+
+
+def _roster_changes() -> List[Dict[str, Any]]:
+    from agentic_core.config import read_json_strict
+    return [c for c in read_json_strict(_platform_roster_path(), list, expect=list) if isinstance(c, dict)]
+
+
+def platform_roster_seats() -> List[Dict[str, Any]]:
+    """Workstation's own seats, read now from the one catalogue with the recorded roster changes applied in order:
+    (seat_id, title, mandate, source, default kind, holder, state, executes)."""
+    from agentic_core.api import swarm as _swarm
+    holder: Dict[str, str] = {}
+    retired: set = set()
+    for c in _roster_changes():
+        sid = str(c.get("seat_id") or "")
+        if c.get("op") == "retire":
+            retired.add(sid)
+        elif c.get("op") == "restore":
+            retired.discard(sid)
+        elif c.get("op") == "hold_with" and c.get("holder"):
+            holder[sid] = str(c["holder"])
+    return [{"seat_id": s["seat_id"], "title": s["title"], "mandate": s["remit"], "source": "catalogue",
+             "default": "platform_resource", "tier": s["tier"], "reporting_line": s["reporting_line"],
+             "holder": holder.get(s["seat_id"], s["seat_id"]),
+             "state": "retired" if s["seat_id"] in retired else s["default_state"],
+             "executes": s["executes"]["how"]} for s in _swarm.catalogue()]
+
+
+def _ratified_record(cca_id: str, seat_id: str, op: str) -> Dict[str, Any]:
+    from agentic_core.api import change_control as _cca
+    c = _cca._load_change(str(cca_id)) if _cca._valid_cca_id(str(cca_id or "")) else None
+    why = None
+    if not isinstance(c, dict):
+        why = f"No Change Control record '{str(cca_id)[:40]}' is kept."
+    elif c.get("change_type") != ROSTER_CHANGE_TYPE:
+        why = f"Record {cca_id} is a {c.get('change_type')} change, not a platform_roster change."
+    elif _cca.effective_tier(c) not in ("HIGH", "CRITICAL"):
+        why = f"Record {cca_id} is decided under {_cca.effective_tier(c)}, not HIGH."
+    elif c.get("status") not in ("approved", "implemented"):
+        why = f"Record {cca_id} is {c.get('status')}, not approved by a person."
+    elif _cca._ratification_decision(c) != "ratified":
+        why = f"Record {cca_id} is not ratified by the Board on the Owner's direction."
+    elif f"platform_roster:{seat_id}:{op}" not in [str(a) for a in (c.get("affected_systems") or [])]:
+        why = f"Record {cca_id} does not name this change (platform_roster:{seat_id}:{op})."
+    if why:
+        raise RosterRefused(ROSTER_RECORD_NEEDED.format(why=why))
+    return c
+
+
+def change_platform_roster(seat_id: str, op: str, cca_id: str, holder: Optional[str] = None,
+                           by: str = "the Owner") -> Dict[str, Any]:
+    """Apply one change to Workstation's own roster, with its ratified Change Control record; refused otherwise."""
+    from agentic_core.api import swarm as _swarm
+    from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+    seats = _swarm.catalogue()
+    ids = {s["seat_id"] for s in seats}
+    if op not in ROSTER_OPS:
+        raise RosterRefused(f"'{str(op)[:20]}' is not a roster change ({', '.join(ROSTER_OPS)}). Nothing was written.")
+    if seat_id not in ids or (op == "hold_with" and holder not in ids):
+        raise RosterRefused("The seat named is not a seat of the catalogue. Nothing was written.")
+    _ratified_record(cca_id, seat_id, op)
+    path = _platform_roster_path()
+    with store_lock(path):
+        changes = [c for c in read_json_strict(path, list, expect=list) if isinstance(c, dict)]
+        if any(c.get("cca_id") == cca_id for c in changes):
+            raise RosterRefused(f"Record {cca_id} was already applied to the roster. Nothing was written.")
+        if op == "hold_with":
+            now = {s["seat_id"]: s["holder"] for s in platform_roster_seats()}
+            now[seat_id] = now.get(holder, holder)
+            apart = _swarm.holders_apart(now, seats)
+            if apart:
+                raise RosterRefused(f"{apart[0]}. Nothing was written.")
+        rec = {"seat_id": seat_id, "op": op, "holder": holder if op == "hold_with" else None, "cca_id": cca_id,
+               "by": by, "at": _now()}
+        atomic_write_json(path, changes + [rec])
+    return rec
+
+
 def roster_seats(vsb: Dict[str, Any]) -> List[Dict[str, Any]]:
-    """The seats this entity's own rosters hold, read now: (seat_id, title, mandate, source, default kind)."""
+    """The seats this entity's own rosters hold, read now: (seat_id, title, mandate, source, default kind). Under the
+    platform scope (PLATFORM), Workstation's own roster, read from the one catalogue (G107)."""
     from agentic_core.api import board as _board
     from agentic_core.api import swarm as _swarm
+    if isinstance(vsb, dict) and vsb.get("platform") is True and vsb.get("scope") == PLATFORM["scope"]:
+        return platform_roster_seats()
     out: List[Dict[str, Any]] = []
     b = vsb.get("board") if isinstance(vsb.get("board"), dict) else {}
     chief = b.get("chief") if isinstance(b.get("chief"), dict) else None

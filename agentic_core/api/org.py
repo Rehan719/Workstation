@@ -1,5 +1,6 @@
 """AN ENTITY'S ORGANISATION VIEW, SERVED (W2203, merged round R02; P9.3 clauses 4-5).
 
+    GET /api/v1/org/catalogue         G107: Workstation's one catalogue of seats, their records and its own roster
     GET /api/v1/org/{vsb_id}/view     the entity's seats and terms, its AI seats and what each can run, open
                                       assignments by seat, vacancies and service identities (agentic_core/org/view.py)
 
@@ -17,6 +18,30 @@ from fastapi import APIRouter, Depends, HTTPException
 from agentic_core.auth.core import get_current_user
 
 router = APIRouter(prefix="/api/v1/org", tags=["organisation"])
+
+
+@router.get("/catalogue")
+async def organisation_catalogue(user: dict | None = Depends(get_current_user)):
+    """G107 (P18.1; FU-3121) - WORKSTATION'S ONE CATALOGUE, READ ONLY: every seat with its record (remit, inputs and
+    outputs, authority, reporting line, the seats it is kept apart from, the census ids it plays, its standing duties,
+    default state and activation, what runs for it measured from the code) and the catalogue's own findings, and the
+    platform's own roster (agentic_core/api/people.py platform_roster_seats). It names no person and writes nothing;
+    with sign-in on it asks who is calling (get_current_user). The coverage matrix is docs/ORGANISATION_COVERAGE.json."""
+    from agentic_core.api import people, swarm
+    from agentic_core.config import StoreUnavailable
+    seats = swarm.catalogue()
+    try:
+        roster = people.platform_roster_seats()
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"{e}. Nothing was written.")
+    return {"scope": swarm.CATALOGUE_SCOPE, "seats": seats, "total": len(seats),
+            "findings": swarm.check_catalogue(seats), "roster": roster,
+            "human_reserved": list(swarm.HUMAN_RESERVED), "states": swarm.STATES,
+            "coverage": "docs/ORGANISATION_COVERAGE.json (scripts/organisation_coverage.py renders it)",
+            "basis": ("read from the registries that hold each seat (the Board, the C-suite, the centres, the BTO's "
+                      "units and the IVVA agency, at arm's length); what runs for a seat is measured from the code "
+                      "that engages it, and a seat nothing engages says 'charter only'. Every seat is an AI seat a "
+                      "person may fill; none decides.")}
 
 
 @router.get("/{vsb_id}/view")

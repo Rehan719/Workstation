@@ -8,6 +8,7 @@
   "effective": "\"not measured\": no source read here holds a measure with its denominator",
   "native": "fully native / optional external / needs external / blocked, about model calls only, read from the data-class rule (agentic_core/ai/data_class.py) and what each resource declares it needs; \"not classified\" where no source says (a route whose own module reaches no model call: calls into other modules are not followed). No source read here holds a capability that needs an outside service or is blocked today, so those two words are not used yet",
   "operations": "W2102 (P8.3), on each service row (the data volume, a store, a route group, a check, the heartbeat and its named steps, the gateway and its providers, a page): its kind; its criticality, joined from docs/SERVICE_CRITICALITY.json (\"not declared\" where no row names it; never defaulted, never inherited); health_contract, the probe of agentic_core/ops/probes.py that reads it, or \"none yet\"; recovery_actions (\"none: escalate\" until A06); depends_on, read statically (the module's imports by ast, the stores it names through agentic_core/retention.py's walk, the providers the gateway's circuits name, the API paths a page's own file names); guards (the census's guard column for its routes or page, else \"none\"); a store says whether the retention register holds it. Its blast radius is computed on read (GET /api/v1/ops/services)",
+  "role": "G107 (P18.1), on each role row (a seat of agentic_core/api/swarm.py's one catalogue): its tier, its reporting_line, its default_state and role_executes, what runs for it as the catalogue measures it from the code that engages it by its key: runs, runs as the Board body, advises on request, or charter only",
   "lab": "W2500 (P12.1), on each resource row: the registry's own five fields, copied - hardware {cpu, gpu: none | optional | required, memory_floor_mb with its basis}, determinism (deterministic | seeded | nondeterministic), licence_ref (a PERMITTED_USE row id or \"not checked\"), data_class and verification (the Instrument Cell criterion kinds a run of it is assessed on)",
   "nature": "real / modelled / narrative / simulated, copied from the fabric's own reading of a resource (its handler's kind, whether it runs its engine) and quality.py's layer state; a route carries the nature of the resource whose endpoint it is; \"not classified\" elsewhere. No source read here calls anything simulated today, so that word is not used yet"
  },
@@ -5291,6 +5292,25 @@
    ],
    "exists": true,
    "reached": "GET /api/v1/optimizer/inventory",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/org/catalogue",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#GET /api/v1/org/catalogue",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/org/catalogue",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
    "verified": "none",
@@ -60343,6 +60363,1639 @@
    "state": "lead: not promoted"
   },
   {
+   "id": "role:bto",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Business Transformation Office",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue bto",
+    "agentic_core/catalog/bto.py#BTO_UNITS bto"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "bto",
+   "reporting_line": "executive",
+   "role_executes": "runs",
+   "default_state": "A"
+  },
+  {
+   "id": "role:bto_build_to_order",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Build-to-Order",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue bto_build_to_order",
+    "agentic_core/catalog/bto.py#BTO_UNITS bto_build_to_order"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/bto/build",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "bto_unit",
+   "reporting_line": "executive",
+   "role_executes": "runs",
+   "default_state": "A"
+  },
+  {
+   "id": "role:bto_facilities",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Facilities (digital)",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue bto_facilities",
+    "agentic_core/catalog/bto.py#BTO_UNITS bto_facilities"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/forge/run",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "bto_unit",
+   "reporting_line": "executive",
+   "role_executes": "runs",
+   "default_state": "A"
+  },
+  {
+   "id": "role:bto_procurement",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Procurement unit",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue bto_procurement",
+    "agentic_core/catalog/bto.py#BTO_UNITS bto_procurement"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "bto_unit",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "P"
+  },
+  {
+   "id": "role:bto_programme_office",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Programme Office",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue bto_programme_office",
+    "agentic_core/catalog/bto.py#BTO_UNITS bto_programme_office"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "bto_unit",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "A"
+  },
+  {
+   "id": "role:cascade_caio",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief AI Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_caio"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/delegate",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "A"
+  },
+  {
+   "id": "role:cascade_care",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief Care Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_care"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/delegate",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "L"
+  },
+  {
+   "id": "role:cascade_cbdo",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief Business Development Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_cbdo"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/delegate",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "A"
+  },
+  {
+   "id": "role:cascade_cco",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief Customer Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_cco"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/delegate",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "A"
+  },
+  {
+   "id": "role:cascade_cdao",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief Data and Analytics Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_cdao"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/delegate",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "L"
+  },
+  {
+   "id": "role:cascade_ceo",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief Executive Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_ceo"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "ceo",
+   "reporting_line": "board",
+   "role_executes": "runs",
+   "default_state": "A"
+  },
+  {
+   "id": "role:cascade_cfo",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief Financial Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_cfo"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "runs",
+   "default_state": "A"
+  },
+  {
+   "id": "role:cascade_chro",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief People Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_chro"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/delegate",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "L"
+  },
+  {
+   "id": "role:cascade_cio",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief Information Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_cio"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/delegate",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "P"
+  },
+  {
+   "id": "role:cascade_ciso",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief Information Security Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_ciso"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/delegate",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "L"
+  },
+  {
+   "id": "role:cascade_clo",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief Legal Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_clo"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "runs",
+   "default_state": "A"
+  },
+  {
+   "id": "role:cascade_cmo",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief Marketing Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_cmo"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/delegate",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "A"
+  },
+  {
+   "id": "role:cascade_coo",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief Operating Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_coo"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "runs",
+   "default_state": "A"
+  },
+  {
+   "id": "role:cascade_cpo",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief Product Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_cpo"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/delegate",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "A"
+  },
+  {
+   "id": "role:cascade_cqo",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief Quality Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_cqo"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/delegate",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "A"
+  },
+  {
+   "id": "role:cascade_crao",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief Risk and Assurance Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_crao"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/delegate",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "P"
+  },
+  {
+   "id": "role:cascade_cro",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief Revenue Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_cro"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/delegate",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "L"
+  },
+  {
+   "id": "role:cascade_cso",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief Strategy Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_cso"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "runs",
+   "default_state": "A"
+  },
+  {
+   "id": "role:cascade_cto",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief Technology Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_cto"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "runs",
+   "default_state": "A"
+  },
+  {
+   "id": "role:cascade_education",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief Learning Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_education"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/delegate",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "L"
+  },
+  {
+   "id": "role:cascade_forecasting",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief Forecasting Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_forecasting"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/delegate",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "A"
+  },
+  {
+   "id": "role:cascade_law",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Legal Domain Expert",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_law"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/delegate",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "L"
+  },
+  {
+   "id": "role:cascade_policy",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief Policy Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_policy"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/delegate",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "L"
+  },
+  {
+   "id": "role:cascade_religion",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Faith-Community Affairs Advisor",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_religion"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/delegate",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "L"
+  },
+  {
+   "id": "role:cascade_science",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief Science Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue cascade_science"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/delegate",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "csuite",
+   "reporting_line": "executive",
+   "role_executes": "advises on request",
+   "default_state": "L"
+  },
+  {
+   "id": "role:chief",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief of the Board",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue chief",
+    "agentic_core/api/board.py#_BOARD chief"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "board",
+   "reporting_line": "owner",
+   "role_executes": "runs",
+   "default_state": "A"
+  },
+  {
+   "id": "role:coe_bd_ecosystem",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Ecosystem unit",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_bd_ecosystem"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe_unit",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "L"
+  },
+  {
+   "id": "role:coe_bd_gtm",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Go-to-Market unit",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_bd_gtm"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe_unit",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "A"
+  },
+  {
+   "id": "role:coe_bd_market_intelligence",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Market Intelligence unit",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_bd_market_intelligence"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe_unit",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "A"
+  },
+  {
+   "id": "role:coe_bd_opportunity",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Opportunity unit",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_bd_opportunity"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe_unit",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "A"
+  },
+  {
+   "id": "role:coe_bd_partnerships",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Partnerships unit (records only)",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_bd_partnerships"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe_unit",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "L"
+  },
+  {
+   "id": "role:coe_bd_proposals",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Proposals unit (drafts)",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_bd_proposals"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe_unit",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "L"
+  },
+  {
+   "id": "role:coe_bd_venture",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Venture unit",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_bd_venture"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe_unit",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "A"
+  },
+  {
+   "id": "role:coe_business_development",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Business Development Centre of Excellence",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_business_development"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "A"
+  },
+  {
+   "id": "role:coe_compliance",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Compliance Centre of Excellence",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_compliance"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "A"
+  },
+  {
+   "id": "role:coe_compliance_ethics",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Ethics unit",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_compliance_ethics"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe_unit",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "A"
+  },
+  {
+   "id": "role:coe_customer",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Customer Centre of Excellence",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_customer"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "A"
+  },
+  {
+   "id": "role:coe_customer_community",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Community unit",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_customer_community"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe_unit",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "L"
+  },
+  {
+   "id": "role:coe_data",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Data Centre of Excellence",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_data"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "L"
+  },
+  {
+   "id": "role:coe_design",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Design Centre of Excellence",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_design"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "A"
+  },
+  {
+   "id": "role:coe_engineering",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Engineering Centre of Excellence",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_engineering"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "A"
+  },
+  {
+   "id": "role:coe_finance",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Finance Centre of Excellence",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_finance"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "A"
+  },
+  {
+   "id": "role:coe_finance_tax",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Tax unit (the Owner's pack)",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_finance_tax"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe_unit",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "P"
+  },
+  {
+   "id": "role:coe_integration",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Integration Centre of Excellence",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_integration"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "P"
+  },
+  {
+   "id": "role:coe_knowledge",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Knowledge Centre of Excellence",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_knowledge"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "A"
+  },
+  {
+   "id": "role:coe_legal",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Legal Centre of Excellence",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_legal"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "A"
+  },
+  {
+   "id": "role:coe_legal_privacy",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Privacy unit",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_legal_privacy"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe_unit",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "A"
+  },
+  {
+   "id": "role:coe_marketing",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Marketing Centre of Excellence",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_marketing"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "A"
+  },
+  {
+   "id": "role:coe_native_ai",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Native AI Centre of Excellence",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_native_ai"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "A"
+  },
+  {
+   "id": "role:coe_operations",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Operations Centre of Excellence",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_operations"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "A"
+  },
+  {
+   "id": "role:coe_people_operations",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "People Operations Centre of Excellence",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_people_operations"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "L"
+  },
+  {
+   "id": "role:coe_people_pathways",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Pathways unit",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_people_pathways"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe_unit",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "L"
+  },
+  {
+   "id": "role:coe_product",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Product Centre of Excellence",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_product"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "A"
+  },
+  {
+   "id": "role:coe_quality",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Quality Centre of Excellence",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_quality"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "A"
+  },
+  {
+   "id": "role:coe_revenue",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Revenue Centre of Excellence",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_revenue"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "L"
+  },
+  {
+   "id": "role:coe_science",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Science Centre of Excellence",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_science"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "L"
+  },
+  {
+   "id": "role:coe_security",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Security Centre of Excellence",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue coe_security"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "coe",
+   "reporting_line": "executive",
+   "role_executes": "charter only",
+   "default_state": "L"
+  },
+  {
+   "id": "role:dir_biomimetic",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Director of Biomimetic Systems",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue dir_biomimetic",
+    "agentic_core/api/board.py#_BOARD dir_biomimetic"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "board",
+   "reporting_line": "board",
+   "role_executes": "runs as the Board body",
+   "default_state": "A"
+  },
+  {
+   "id": "role:dir_evolution",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Director of Evolution & Learning",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue dir_evolution",
+    "agentic_core/api/board.py#_BOARD dir_evolution"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "board",
+   "reporting_line": "board",
+   "role_executes": "runs as the Board body",
+   "default_state": "A"
+  },
+  {
+   "id": "role:dir_finance",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Director of Finance & Capital",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue dir_finance",
+    "agentic_core/api/board.py#_BOARD dir_finance"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "board",
+   "reporting_line": "board",
+   "role_executes": "runs as the Board body",
+   "default_state": "A"
+  },
+  {
+   "id": "role:dir_governance",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Director of Governance & Compliance",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue dir_governance",
+    "agentic_core/api/board.py#_BOARD dir_governance"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "board",
+   "reporting_line": "board",
+   "role_executes": "runs as the Board body",
+   "default_state": "A"
+  },
+  {
+   "id": "role:dir_operations",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Director of Operations & Delivery",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue dir_operations",
+    "agentic_core/api/board.py#_BOARD dir_operations"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "board",
+   "reporting_line": "board",
+   "role_executes": "runs as the Board body",
+   "default_state": "A"
+  },
+  {
+   "id": "role:dir_strategy",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Director of Strategy & Vision",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue dir_strategy",
+    "agentic_core/api/board.py#_BOARD dir_strategy"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "board",
+   "reporting_line": "board",
+   "role_executes": "runs as the Board body",
+   "default_state": "A"
+  },
+  {
+   "id": "role:dir_technology",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Director of Technology & Architecture",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue dir_technology",
+    "agentic_core/api/board.py#_BOARD dir_technology"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/swarm/cascade",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "board",
+   "reporting_line": "board",
+   "role_executes": "runs as the Board body",
+   "default_state": "A"
+  },
+  {
+   "id": "role:ivva",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "IVVA, the independent verification, validation and assurance agency",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue ivva"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "ivva",
+   "reporting_line": "independent_assurance",
+   "role_executes": "charter only",
+   "default_state": "L"
+  },
+  {
+   "id": "role:ivva_adversarial_refuter",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Adversarial Refuter",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue ivva_adversarial_refuter"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "ivva_seat",
+   "reporting_line": "independent_assurance",
+   "role_executes": "charter only",
+   "default_state": "L"
+  },
+  {
+   "id": "role:ivva_calibration_steward",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Calibration and Holdout Steward",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue ivva_calibration_steward"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "ivva_seat",
+   "reporting_line": "independent_assurance",
+   "role_executes": "charter only",
+   "default_state": "L"
+  },
+  {
+   "id": "role:ivva_chief_verification_officer",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Chief Verification Officer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue ivva_chief_verification_officer"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "ivva_seat",
+   "reporting_line": "independent_assurance",
+   "role_executes": "charter only",
+   "default_state": "L"
+  },
+  {
+   "id": "role:ivva_domain_verification",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Domain Verification",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue ivva_domain_verification"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "ivva_seat",
+   "reporting_line": "independent_assurance",
+   "role_executes": "charter only",
+   "default_state": "L"
+  },
+  {
+   "id": "role:ivva_evidence_integrity",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Evidence Integrity",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue ivva_evidence_integrity"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "ivva_seat",
+   "reporting_line": "independent_assurance",
+   "role_executes": "charter only",
+   "default_state": "L"
+  },
+  {
+   "id": "role:ivva_outside_review_preparer",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Outside Review Preparer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue ivva_outside_review_preparer"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "ivva_seat",
+   "reporting_line": "independent_assurance",
+   "role_executes": "charter only",
+   "default_state": "L"
+  },
+  {
+   "id": "role:ivva_regulatory_analyst",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Regulatory Applicability Analyst",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue ivva_regulatory_analyst"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "ivva_seat",
+   "reporting_line": "independent_assurance",
+   "role_executes": "charter only",
+   "default_state": "L"
+  },
+  {
+   "id": "role:ivva_release_readiness",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Release Readiness",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue ivva_release_readiness"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "ivva_seat",
+   "reporting_line": "independent_assurance",
+   "role_executes": "charter only",
+   "default_state": "L"
+  },
+  {
+   "id": "role:ivva_reproducer",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Reproducer",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue ivva_reproducer"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "ivva_seat",
+   "reporting_line": "independent_assurance",
+   "role_executes": "charter only",
+   "default_state": "L"
+  },
+  {
+   "id": "role:ivva_slice_assessor",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Slice Assessor (pooled, one per slice at run time)",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue ivva_slice_assessor"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "ivva_seat",
+   "reporting_line": "independent_assurance",
+   "role_executes": "charter only",
+   "default_state": "L"
+  },
+  {
+   "id": "role:ivva_supply_chain_verifier",
+   "kind": "role",
+   "owner": "agentic_core.api.swarm",
+   "what": "Supply Chain Verifier",
+   "sources": [
+    "agentic_core/api/swarm.py#catalogue ivva_supply_chain_verifier"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "tier": "ivva_seat",
+   "reporting_line": "independent_assurance",
+   "role_executes": "charter only",
+   "default_state": "L"
+  },
+  {
    "id": "volume:data",
    "kind": "volume",
    "owner": "agentic_core.config",
@@ -66136,6 +67789,37 @@
    "nature": "not classified"
   },
   {
+   "id": "store:people/platform_roster.json",
+   "kind": "store",
+   "owner": "agentic_core/api/people.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#people/platform_roster.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/api/people.py:_platform_roster_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:people/seats.json",
    "kind": "store",
    "owner": "agentic_core/api/people.py",
@@ -71461,7 +73145,7 @@
    "id": "route_group:agentic_core/api/org.py",
    "kind": "route_group",
    "owner": "agentic_core.api.org",
-   "what": "52 route path(s) whose handlers are written in agentic_core/api/org.py",
+   "what": "53 route path(s) whose handlers are written in agentic_core/api/org.py",
    "sources": [
     "agentic_core/api/org.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -71493,6 +73177,7 @@
      "module:agentic_core/org/view.py",
      "route_group:agentic_core/api/comms.py",
      "route_group:agentic_core/api/people.py",
+     "route_group:agentic_core/api/swarm.py",
      "route_group:agentic_core/auth/core.py",
      "route_group:agentic_core/live/share_routes.py"
     ],
@@ -71624,6 +73309,7 @@
      "route_group:agentic_core/api/vsb.py",
      "route_group:agentic_core/auth/core.py",
      "store:people/pay_runs.json",
+     "store:people/platform_roster.json",
      "store:people/seats.json"
     ],
     "guards": [
@@ -72678,6 +74364,7 @@
      "module:agentic_core/config.py",
      "module:agentic_core/economy/revenue.py",
      "module:agentic_core/economy/usage.py",
+     "module:agentic_core/facts.py",
      "module:agentic_core/gaas/v5/__init__.py",
      "module:agentic_core/legal/specialist.py",
      "module:agentic_core/organism/biobus.py",
@@ -72695,6 +74382,7 @@
      "route_group:agentic_core/api/ueg.py",
      "route_group:agentic_core/api/vsb.py",
      "route_group:agentic_core/auth/core.py",
+     "route_group:agentic_core/catalog/bto.py",
      "store:delivery_acceptances.json",
      "store:org_cascade_runs.json",
      "store:proposed_catalogue.json",
@@ -74033,9 +75721,11 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "module:agentic_core/api/_ai_provenance.py",
+     "module:agentic_core/facts.py",
      "module:agentic_core/organism/biobus.py",
      "module:agentic_core/taxonomy.py",
      "route_group:agentic_core/api/deliverables.py",
+     "route_group:agentic_core/api/swarm.py",
      "route_group:agentic_core/catalog/api.py"
     ],
     "guards": "none"
@@ -78590,6 +80280,7 @@
     "imports": [
      "agentic_core/api/comms.py",
      "agentic_core/api/people.py",
+     "agentic_core/api/swarm.py",
      "agentic_core/auth/core.py",
      "agentic_core/config.py",
      "agentic_core/holds.py",
@@ -78675,6 +80366,7 @@
     ],
     "stores": [
      "store:people/pay_runs.json",
+     "store:people/platform_roster.json",
      "store:people/seats.json"
     ]
    },
@@ -79185,9 +80877,11 @@
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
+     "agentic_core/catalog/bto.py",
      "agentic_core/config.py",
      "agentic_core/economy/revenue.py",
      "agentic_core/economy/usage.py",
+     "agentic_core/facts.py",
      "agentic_core/gaas/v5/__init__.py",
      "agentic_core/legal/specialist.py",
      "agentic_core/organism/biobus.py",
@@ -80619,7 +82313,9 @@
     "imports": [
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/api/deliverables.py",
+     "agentic_core/api/swarm.py",
      "agentic_core/catalog/api.py",
+     "agentic_core/facts.py",
      "agentic_core/organism/biobus.py",
      "agentic_core/taxonomy.py"
     ],
