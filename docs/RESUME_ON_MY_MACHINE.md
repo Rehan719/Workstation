@@ -707,9 +707,6 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     the unused ones move to your sibling folder "Workstation archived". The move is yours, at your terminal, with
     its SHA-256 manifest (`scripts/archive_classify.py --manifest`), and history is not rewritten. Default if you
     say nothing: nothing moves, and the audit is not held.
-  - FU-3039 (W3418, 23 Dec 2026): send the King Fahd Complex the reply you drafted to its conditional yes, and hold
-    its answers to the open questions (recitations, its usage policy, paid services elsewhere, a font on our server).
-    Default if you say nothing: its source row permits nothing, and nothing from the Complex is used.
   - FU-2855 (G50, W1913; G65): the duas come from a kept selection of Hisn al-Muslim (the sunnah.com source row is
     current); it closes when a scholar on the roster approves the entries' exact texts. Default if you say nothing: no
     dua is shown, and the page says why.
