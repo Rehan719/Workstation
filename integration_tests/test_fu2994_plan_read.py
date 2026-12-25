@@ -276,6 +276,105 @@ def test_fu2994_an_answer_its_files_changed_under_is_never_kept(plan, web, monke
     assert title(web.get(FOLLOWUPS)) == "the first title", "an answer from bytes put back was kept"
 
 
+@pytest.mark.parametrize("path", READS)
+@pytest.mark.parametrize("which", ["REGISTER", "PROMPT", "LIVING", "PRIORITY.json"])
+def test_fu2994_a_plan_file_changed_while_the_read_runs_is_read_afresh_next(plan, web, monkeypatch, path, which):
+    """Review. Each of the four files changes as the read ends: the next read is computed again and then kept."""
+    f = getattr(fu, which, None) or fu.ROOT / "docs" / which
+    real, runs = getattr(lp, READS[path]), []
+
+    def run():
+        runs.append(1)
+        out = real()
+        if len(runs) == 1:
+            f.write_bytes(f.read_bytes() + b"\n")
+        return out
+    monkeypatch.setattr(lp, READS[path], run)
+    said = [_the_answer(path, web.get(path).json())["read"]["served_from"] for _ in range(3)]
+    assert said == ["computed now", "computed now", "the kept copy"] and len(runs) == 2
+
+
+def test_fu2994_a_named_file_leaving_while_the_read_runs_is_never_kept_as_there(plan, web, monkeypatch):
+    """Review. The file an open row names leaves the tree after the read looked for it and before the read ended: the
+    next read says it is gone. L2: gone while the read looked for it and back before the end, it is not said gone."""
+    real, named = lp._followups_read, plan / "agentic_core" / "named.py"
+    said = "names agentic_core/named.py, which is not in the working tree"
+
+    def problems():
+        return " ".join(web.get(FOLLOWUPS).json()["integrity"]["problems"])
+
+    def leaves_after():
+        out = real()
+        named.unlink()
+        return out
+    monkeypatch.setattr(lp, "_followups_read", leaves_after)
+    assert said not in problems()                       # it was there when this read looked
+    monkeypatch.setattr(lp, "_followups_read", real)
+    assert said in problems(), "a file that left the tree while the read ran is served as there"
+
+    named.write_text("x = 1\n", encoding="utf-8")       # there when the read begins and when it ends, not between
+    assert said not in problems()
+
+    def away_and_back():
+        named.unlink()
+        try:
+            return real()
+        finally:
+            named.write_text("x = 1\n", encoding="utf-8")
+    monkeypatch.setattr(lp, "_READ_CACHE", {})
+    monkeypatch.setattr(lp, "_followups_read", away_and_back)
+    assert said in problems()
+    monkeypatch.setattr(lp, "_followups_read", real)
+    assert said not in problems(), "a file that came back while the read ran is served as gone"
+
+
+def test_fu2994_a_change_between_the_look_and_the_read_is_not_kept_under_the_old_digest(plan, web, monkeypatch):
+    """Review. The register changes after its digest was taken and before the computation began: the answer is the new
+    bytes', and once the old bytes are back it is not served for them."""
+    look, old = lp._look, fu.REGISTER.read_bytes()
+
+    def title():
+        return web.get(FOLLOWUPS).json()["schedule"][0]["items"][0]["title"]
+
+    def changed_after(name, fu_):
+        out = look(name, fu_)
+        fu.REGISTER.write_bytes(old.replace(b"the first title", b"the other title"))
+        return out
+    monkeypatch.setattr(lp, "_look", changed_after)
+    assert title() == "the other title"
+    monkeypatch.setattr(lp, "_look", look)
+    fu.REGISTER.write_bytes(old)
+    assert title() == "the first title", "the old bytes were served the new bytes' answer"
+
+
+@pytest.mark.parametrize("changed", ["the named file leaves", "the register changes and comes back"])
+def test_fu2994_who_asks_after_a_change_never_joins_the_read_begun_before_it(plan, monkeypatch, changed):
+    """Review. A read is running when the tree changes though the plan files' digest is the same as when it began: who
+    asked before has its answer, sixteen who ask after it share one new computation, and that one is what is kept."""
+    slow, second = _Slow(), []
+    monkeypatch.setattr(lp, "_followups_read", lambda: second.append(1) or {"available": True, "run": 2}
+                        if slow.started.is_set() else slow())
+
+    async def drive():
+        first = asyncio.create_task(lp._served_to("followups", lp._followups_read, fu))
+        await asyncio.to_thread(slow.started.wait, 30)
+        try:
+            if changed == "the named file leaves":
+                (plan / "agentic_core" / "named.py").unlink()
+            else:
+                old = fu.REGISTER.read_bytes()
+                fu.REGISTER.write_bytes(old + b" ")
+                fu.REGISTER.write_bytes(old)
+            after = [asyncio.create_task(lp._served_to("followups", lp._followups_read, fu)) for _ in range(16)]
+            done, _ = await asyncio.wait(after, timeout=5)
+        finally:
+            slow.go.set()
+        got = [json.loads(b)["run"] for b in await asyncio.gather(*after)]
+        return len(done), got, json.loads(await first)["run"], json.loads(
+            await lp._served_to("followups", lp._followups_read, fu))["run"]
+    assert asyncio.run(drive()) == (16, [2] * 16, 1, 2) and lp._READ_LOCKS == {}
+
+
 # ── the same bytes ───────────────────────────────────────────────────────────────────────────────────────────────────
 _READ = re.compile(rb',"read":\{"served_from":"(computed now|the kept copy)","computed_at":"[^"]*","digest":"[0-9a-f]{16}",'
                    rb'"basis":"[^"]*"\}')
@@ -344,6 +443,32 @@ def test_fu2994_a_failure_reaches_every_waiter_and_is_not_kept(plan, web, monkey
     slow.raises = None
     after = _the_answer(path, web.get(path).json())
     assert after["run"] == 2 and after["read"]["served_from"] == "computed now"
+
+
+@pytest.mark.parametrize("raises", [ZeroDivisionError("made up"), StopIteration("made up")], ids=["an error", "StopIteration"])
+def test_fu2994_sixteen_callers_have_the_failure_once_each_and_none_hangs(plan, monkeypatch, raises):
+    """Review. Sixteen ask at once and one leaves; the one computation raises. Every other has the failure, it ran once,
+    and the next caller is answered afresh. StopIteration too, which asyncio will not hand to a waiter as it is (the
+    waiters hung for ever)."""
+    slow = _Slow(raises=raises)
+
+    async def drive():
+        tasks = [asyncio.create_task(lp._served_to("followups", slow, fu)) for _ in range(16)]
+        await asyncio.to_thread(slow.started.wait, 30)
+        await asyncio.sleep(0.5)
+        tasks[7].cancel()
+        await asyncio.sleep(0.1)
+        slow.go.set()
+        done, hang = await asyncio.wait(tasks, timeout=5)
+        for t in hang:
+            t.cancel()
+        assert not hang, f"{len(hang)} caller(s) hang"
+        kinds = [type(t.exception()) for t in tasks if not t.cancelled()]
+        slow.raises = None
+        return kinds, tasks[7].cancelled(), json.loads(await lp._served_to("followups", slow, fu))["run"]
+    kinds, left, after = asyncio.run(drive())
+    said = RuntimeError if isinstance(raises, StopIteration) else type(raises)
+    assert (kinds, left, after, slow.runs) == ([said] * 15, True, 2, 2) and lp._READ_LOCKS == {}
 
 
 @pytest.mark.parametrize("path", READS)

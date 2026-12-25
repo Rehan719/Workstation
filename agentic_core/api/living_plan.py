@@ -212,6 +212,8 @@ def _files_not_checked_here(fu, reg) -> Dict[str, Any]:
 #    answer they changed under is served to those who asked for it and never kept (kept under the digest taken before,
 #    it would be served again if the old bytes came back);
 #  - the files the open rows name are looked for again before a copy is served, so one leaving the tree is seen at once;
+#  - (review) what those files were is taken BEFORE the computation and compared after it, as the plan files are, and a
+#    caller joins a running computation only while nothing changed since it began;
 #  - A FAILURE REACHES EVERY CALLER THAT WAITED FOR IT, at once: before, each waiter ran the failing work again in turn;
 #    the next caller after it computes afresh;
 #  - a waiter holds no thread and never the event loop (GET /api/v1/plan computed on the loop, so nothing else, /health
@@ -263,13 +265,37 @@ def _tree_seen(files: Tuple[str, ...], fu) -> Tuple[bool, ...]:
     return tuple((Path(fu.ROOT) / f).is_file() for f in files)
 
 
-def _named_files(answer: Dict[str, Any]) -> Tuple[str, ...]:
-    """The files the answer's open rows name (its check looked for each in the tree); none for the counts alone."""
-    if not isinstance(answer.get("schedule"), list):
+def _tree_stamp(files: Tuple[str, ...], fu) -> Tuple[Any, ...]:
+    """What each named file is on disk, compared as _plan_stamp is: one that left and came back is seen too."""
+    out: List[Any] = []
+    for f in files:
+        try:
+            st = (Path(fu.ROOT) / f).stat()
+            out.append((st.st_mode, st.st_ino, st.st_ctime_ns))
+        except (OSError, ValueError):
+            out.append(None)
+    return tuple(out)
+
+
+def _named_files(name: str, fu) -> Tuple[str, ...]:
+    """The files the register's open rows name (the read's check looks for each in the tree); none for the counts alone,
+    and none for a register that cannot be read as one (the read says so)."""
+    if name != "followups":
         return ()
-    rows = [r for s in answer["schedule"] for r in s["items"]]
-    rows += (answer.get("unscheduled") or []) + (answer.get("awaiting_owner") or [])
-    return tuple(sorted({f for r in rows for f in r.get("files") or []}))
+    try:
+        return tuple(sorted({f for r in fu._rows(fu.load(fu.REGISTER)) if r["status"] == "open" for f in r["files"]}))
+    except Exception:                         # noqa: BLE001 - the read itself reports it
+        return ()
+
+
+def _seen_now(files: Tuple[str, ...], fu) -> Tuple[Any, ...]:
+    return files, _plan_stamp(fu), _tree_stamp(files, fu)
+
+
+def _key(fu) -> str:
+    """The files' digest and what the read runs: a module attribute replaced (a test's stand-in, a reload) is another
+    computation, never the copy the earlier one kept."""
+    return hashlib.sha256((_plan_digest(fu) + repr(sorted((k, id(v)) for k, v in vars(fu).items()))).encode()).hexdigest()
 
 
 def _body(answer: Dict[str, Any], **read: Any) -> bytes:
@@ -281,22 +307,24 @@ def _look(name: str, fu) -> Tuple[Optional[bytes], Optional[str], Any, bool]:
     """(the kept body, the digest, the computation to wait for, whether this caller runs it) for the files as they are
     now. No digest: a file could not be read, and the read itself says why."""
     try:
-        digest = _plan_digest(fu)
+        digest = _key(fu)
     except (OSError, ValueError):
         return None, None, None, True
-    #  what the read runs is part of the key too: a module attribute replaced (a test's stand-in, a reload) is another
-    #  computation, never the copy the earlier one kept
-    digest = hashlib.sha256((digest + repr(sorted((k, id(v)) for k, v in vars(fu).items()))).encode()).hexdigest()
     held = _READ_CACHE.get(name)
     if held and held["digest"] == digest and time.monotonic() - held["at"] < READ_CACHE_SECONDS \
             and _tree_seen(held["tree"][0], fu) == held["tree"][1]:
         return held["body"], digest, None, False
     key = f"{name}:{digest}"
     with _READ_GUARD:
-        flight = _READ_LOCKS.get(key)
-        if flight is not None:
-            return None, digest, flight, False
-        again = _READ_CACHE.get(name) is not held     # one ended between the look above and here: look again
+        running = _READ_LOCKS.get(key)
+    #  one that began before a change (a named file left, or bytes changed and came back) answers those who asked before
+    #  it; what it began from is not yet said while it is still being taken, which is before the read itself begins
+    seen = getattr(running, "seen", None)
+    if running is not None and (seen is None or _seen_now(seen[0], fu) == seen):
+        return None, digest, running, False
+    with _READ_GUARD:
+        #  one began or ended between the looks above and here: look again
+        again = _READ_LOCKS.get(key) is not running or _READ_CACHE.get(name) is not held
         if not again:
             flight = _READ_LOCKS[key] = concurrent.futures.Future()
             #  running, so a waiter that is cancelled cannot cancel it for the others (asyncio.wrap_future passes a
@@ -310,30 +338,34 @@ def _compute(name: str, compute, fu, digest: Optional[str], flight) -> bytes:
     if digest is None:
         return _body(compute())
     try:
-        stamp, plain = _plan_stamp(fu), _plan_digest(fu)
+        seen = _seen_now(_named_files(name, fu), fu)
+        there = _tree_seen(seen[0], fu)
+        flight.seen = seen
         answer = compute()
         said = {"computed_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "digest": digest[:16]}
         body = waiters = _body(answer, served_from="computed now", **said)
         if answer.get("available", True) is not False:
             waiters = _body(answer, served_from="the kept copy", **said)
-            files = _named_files(answer)
-            entry = {"digest": digest, "at": time.monotonic(), "tree": (files, _tree_seen(files, fu)), "body": waiters}
-            if name in _READ_NAMES and len(waiters) <= READ_KEPT_MAX_BYTES and _unchanged(fu, stamp, plain):
+            entry = {"digest": digest, "at": time.monotonic(), "tree": (seen[0], there), "body": waiters}
+            if name in _READ_NAMES and len(waiters) <= READ_KEPT_MAX_BYTES and _unchanged(fu, seen, digest):
                 with _READ_GUARD:
                     _READ_CACHE[name] = entry
     except BaseException as exc:
         _end(name, digest, flight)
-        #  the waiters get the failure itself; a stop of this thread alone (not an Exception) is said as one
-        flight.set_exception(exc if isinstance(exc, Exception) else RuntimeError(f"the read was stopped ({type(exc).__name__})"))
+        #  the waiters get the failure itself; a stop of this thread alone (not an Exception) is said as one, and so is a
+        #  StopIteration, which asyncio refuses to hand to a waiter (review: they waited for ever)
+        as_it_is = isinstance(exc, Exception) and not isinstance(exc, StopIteration)
+        flight.set_exception(exc if as_it_is else RuntimeError(f"the read was stopped ({type(exc).__name__})"))
         raise
     _end(name, digest, flight)
     flight.set_result(waiters)
     return body
 
 
-def _unchanged(fu, stamp: Tuple[Any, ...], plain: str) -> bool:
+def _unchanged(fu, seen: Tuple[Any, ...], digest: str) -> bool:
+    """Whether the files are what they were when the computation began, and those the DIGEST it was asked under is of."""
     try:
-        return _plan_stamp(fu) == stamp and _plan_digest(fu) == plain
+        return _seen_now(seen[0], fu) == seen and _key(fu) == digest
     except (OSError, ValueError):
         return False
 
