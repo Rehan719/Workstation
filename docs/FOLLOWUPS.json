@@ -52212,8 +52212,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P3.30",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3478",
       "note": null,
       "slot_source": "a disclosed limit of the licence census outside the product: the tier-3 queue (P3.30), so it holds no gate of the final audit",
       "tier": 3,
@@ -52222,7 +52222,12 @@
         "file": "scripts/capability_census.py",
         "by": "W3449",
         "on": "2026-12-25"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G136b (W3478 a placeholder round id; the landing may renumber): scripts/capability_census.py outside_product_licences() gives each package pinned in locks/worker/*.txt and .github/heavy/*.requirements.txt, and each worker module still pending, a licence row in the census (supply_chain.licences.outside_product: 270 rows over 18 pin files), marked outside_product, its licence the Owner's pip record's word for that version else unknown (all 270 unknown today: the dependency record holds no pip record; nothing fetched); scripts/ip_licence_pack.py carries them (third_party.outside_product, by package and pin file; the version stays in the census row, since a four-part version reads as an address to the pack's screen) and no longer says the worker environments are not covered. The CI compose files name container images, not packages, and are not rows. Held by test_g136b_fu3106_. Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3107",
@@ -52255,11 +52260,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P18.14",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3478",
       "note": "",
       "slot_source": "P18.14 (G121, W3450: the touch census, clauses 1-2); rode P13.16's register until G106 chartered P18.14, reslotted at the landing of wave 4 batch A (25 Dec 2026)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G136b: agentic_core/ivva/checks.py registers touch_census (scripts/touch_census.py --check) on the Regulatory Applicability Analyst's seat (ivva_regulatory_analyst, E1); a person's start runs it as the ivva identity and each PROBLEM line it prints is a finding filed as an open row and QMS record; nothing it finds signs off or releases anything. Held by test_g136b_fu3108_ (a planted out-of-step census record found). Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3109",
@@ -52791,7 +52801,7 @@
       "slot": "P4.5",
       "status": "open",
       "closed_by": null,
-      "note": "MEASURED AGAIN (G127, 2026-12-25; docs/capacity_2026-12-25.json, this machine under kernel caps): the register's first read of a server just started took 48.11 s for four callers at once (one computation) and 48.59 s for one caller alone, the plan's 11.41 s and 9.11 s, under 1 GiB and 0.25 of one CPU held by the kernel. Not shortened by G127, which measures and does not change the read; stays open.",
+      "note": "MEASURED AGAIN (G127, 2026-12-25; docs/capacity_2026-12-25.json, this machine under kernel caps): the register's first read of a server just started took 48.11 s for four callers at once (one computation) and 48.59 s for one caller alone, the plan's 11.41 s and 9.11 s, under 1 GiB and 0.25 of one CPU held by the kernel. Not shortened by G127, which measures and does not change the read; stays open. G136b (W3478, a placeholder; narrowed): agentic_core/plan_priority.py now scores each row once per read (a score kept by the weights, the tracked files and the row's scored fields) and indexes the tracked files by the names they end with; the response's bytes are unchanged (test_g136b_fu3131_ compares the read with the unshortened one). Measured on THIS machine, never the release machine: at a whole CPU the read took 10.83 s before and 2.72 s after; by the capped run under the caps (1 GiB, 0.25 of one CPU) the register's first read took 48.11 s for four callers and 48.59 s alone before (docs/capacity_2026-12-25.json), 14.25 s and 16.24 s after (docs/capacity_2026-12-25_g136b.json), the plan's 11.41 s before and 2.01 s after. Not closed: its ACCEPT asks for a stated bound, and (G127 review 2) the builder does not state its own target: it closes when a person states the register's first-read bound and a capped run is read against it, or the Owner rules.",
       "slot_source": "P4.5 (the release machine): found by its measurement, beside FU-2994",
       "tier": 2
     },
@@ -53987,11 +53997,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3478",
       "note": "",
       "slot_source": "P18.9 is marked done at G115b's landing (W3464; the coordinator's word: open one row per departure); this row rides P18.10, the item that next holds the generated entity's quality",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G136b: agentic_core/vbs/quality.py gate_on_workflow_coverage, called where the app's quality record takes its coverage (agentic_core/api/vsb.py _kit_qa_coverage, the web and phone apps): a module its archetype requires and the written page lacks holds the gate (qms_gate_passed False, workflow_coverage_gate said with the module named; the content gate's own verdict kept as content_gate_passed); a whole kit leaves the content verdict as it was. The general archetype (no kit) is now held, its modules named. The document-controlled record sealed before the page is written keeps the content gate's verdict. Held by test_g136b_fu3183_. Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3184",
@@ -54261,7 +54276,7 @@
       "slot": "P18.11",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G136b (W3478, a placeholder; narrowed): business development by stage (G108b's opportunities) is read into a sign, bd_opportunities_by_stage, from the entity's own commissions that carry a business-development block, counted by step, with its measured_from (agentic_core/organism/vitals.py; test_g136b_fu3210_). Still not read: the economy, the screen, tickets, requests, and role duties by outcome (each still absent, never zero); the route stays /api/v1/org/{vsb_id}/vitals; regulation.py and the Cockpit panel not built; G117's review has not landed. Stays open until those are read or the Owner rules, and the review lands.",
       "slot_source": "the item whose statement names the sources; P18.11 stays open until they are read or ruled",
       "tier": 2
     },
@@ -54666,11 +54681,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.13",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3478",
       "note": "",
       "slot_source": "P18.13's statement names it; P18.13 (G120, reshaped into G119b) is the item that holds the IVVA evidence riders",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G136b: agentic_core/ivva/evidence.py MODEL_NONE / model_line / model_line_problem. Every IVVA run written through the one writer (agency._write) carries model, as do its request, re-verification, ingest and findings; a finding's row says it and its QMS record carries meta.model; each audit-intake entry's says and each invalidation's reason end with it, and the intake answers it. Every IVVA check, request and intake today is fixed rules, so each says none; never a model id or a vendor's name (model_tag.MODEL_ID). G124's outside-review state records are not IVVA runs and are not changed. Held by test_g136b_fu3211_. Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3212",
@@ -55338,7 +55358,7 @@
       "slot": "P18.18",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G136b (W3478, a placeholder): not reached. Measured: the namespace box answers on this machine only as a worker (WS_LOOP_WORKER on, bubblewrap and Node present); running the entity's repository tests through G116's run_tests_in_box as an entity check, with a blind per archetype kit (five kits) seen red, the card on the entity's own page and G124's question fields are each their own work and were not built here. Stays open whole.",
       "slot_source": "P18.18's own remainder after G130; the item stays open until it is met"
     },
     {

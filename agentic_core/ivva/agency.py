@@ -100,8 +100,24 @@ def _write(change) -> Any:
         doc = _read()
         out = change(doc["runs"])
         doc["runs"] = doc["runs"][-RUNS_CAP:]
+        for r in doc["runs"]:
+            _model_lines(r)
         atomic_write_json(p, doc)
     return out
+
+
+def _model_lines(r: Any) -> None:
+    """G136b (FU-3211) - every run, and the request, re-verification, ingest and findings it carries, says which kind
+    of model served it: none, fixed rules (evidence.MODEL_NONE); a line already there is kept as written."""
+    if not isinstance(r, dict):
+        return
+    r.setdefault(F.MODEL_KEY, F.MODEL_NONE)
+    for k in ("request", "reverified", "ingested"):
+        if isinstance(r.get(k), dict):
+            r[k].setdefault(F.MODEL_KEY, F.MODEL_NONE)
+    for f in r.get("findings") or []:
+        if isinstance(f, dict):
+            f.setdefault(F.MODEL_KEY, F.MODEL_NONE)
 
 
 def _update(run_id: str, **fields) -> None:

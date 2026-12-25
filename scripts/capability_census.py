@@ -1198,6 +1198,52 @@ def licence_admission_problems(rows: List[Dict[str, Any]], root: pathlib.Path = 
     return probs
 
 
+#  G136b (FU-3106) - THE PACKAGES OUTSIDE THE PRODUCT: each package pinned for a separate worker environment
+#  (locks/worker/*.txt, written by scripts/worker_lock.py) or for a CI heavy tool (.github/heavy/*.requirements.txt), and
+#  each module a worker lock holds as pending (not pinned yet), as a licence row marked outside the product: installed in
+#  an environment of its own, never in the product's lock or image. Its licence is the Owner's pip record's word for
+#  that version (the dependency record's python licences, as for the product's rows), else "unknown"; read from these
+#  files only, nothing fetched, never guessed. The CI compose files (.github/heavy/*.compose.yml) name container images,
+#  not packages, and are not rows.
+OUTSIDE_PINS = (("locks/worker", "*.txt", "a separate worker environment (scripts/worker_lock.py)"),
+                (".github/heavy", "*.requirements.txt", "a CI heavy tool's own environment"))
+_PIN = re.compile(r"^([A-Za-z0-9][A-Za-z0-9._\-]*)(?:\[[^\]]*\])?==([^\s;\\]+)")
+_PENDING = re.compile(r"^#\s*pending:\s*([A-Za-z0-9][A-Za-z0-9._\-]*)\s*$")
+
+
+def outside_product_licences(root: pathlib.Path = ROOT) -> List[Dict[str, Any]]:
+    """A licence row for each package of the worker and CI heavy-tool pin files, marked outside the product."""
+    from agentic_core import capability_lifecycle as cl
+    dep = _dependency_record(root)
+    py_rec = dep.get("python") if isinstance(dep.get("python"), dict) else {}
+    known = py_rec.get("licences") if isinstance(py_rec.get("licences"), dict) else {}
+    out: List[Dict[str, Any]] = []
+    for folder, pattern, what in OUTSIDE_PINS:
+        for p in sorted((root / folder).glob(pattern)):
+            rel = p.relative_to(root).as_posix()
+            try:
+                lines = p.read_text(encoding="utf-8").splitlines()
+            except (OSError, UnicodeDecodeError):
+                raise Refused(f"capability_census: REFUSED - {rel} could not be read") from None
+            for ln in lines:
+                pin, pend = _PIN.match(ln.strip()), _PENDING.match(ln.strip())
+                if not pin and not pend:
+                    continue
+                name = _norm((pin or pend).group(1))
+                version = pin.group(2) if pin else None
+                lic = known.get(f"{name}@{version}") if version else None
+                cls = cl.classify_licence(lic)
+                out.append({"environment": rel, "environment_is": what, "package": name, "version": version,
+                            "pinned": bool(pin), "licence_declared": lic if lic else "unknown",
+                            "licence_class": cls["class"], "commercial_use": cls["commercial_use"],
+                            "licence_basis": ("as PyPI declares it for this version, in the Owner's pip record" if lic
+                                              else ("unknown: the pin file carries no licence and the Owner's pip "
+                                                    "record has not read this version; never guessed" if pin else
+                                                    "unknown: pending, not pinned yet (the Owner's act at a Sitting)")),
+                            "outside_product": True})
+    return out
+
+
 def library_rows(root: pathlib.Path = ROOT) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     """Every locked package as a library row, and the supply-chain sections (sbom, licences, findings). Reads the
     two locks, the manifests, the dependency record and the source trees; refuses when a lock lists nothing."""
@@ -1323,6 +1369,7 @@ def library_rows(root: pathlib.Path = ROOT) -> Tuple[List[Dict[str, Any]], Dict[
                      "admissions": [{k: a[k] for k in ("ecosystem", "package", "licence", "licence_class", "scope",
                                                        "decided_by", "on", "said", "gap_ref")}
                                     for a in licence_admissions(root)[0]],
+                     "outside_product": outside_product_licences(root),
                      "basis": "unknown is never guessed: a class is V11's table's for the words as declared; a held "
                               f"class is used only under the Owner's dated admission ({LICENCE_ADMISSIONS}), for "
                               "development only"},
