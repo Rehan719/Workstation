@@ -25,6 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from agentic_core.ivva import evidence as E  # noqa: E402
 from agentic_core.ivva import readiness as R  # noqa: E402
 
 JSON_OUT = ROOT / "docs" / "HOLD_READINESS.json"
@@ -57,7 +58,7 @@ def hold_md(p: dict) -> str:
            _q(p["condition"]), "", "## Evidence held now", "", "| Class | Pointer | What it says |", "|---|---|---|"]
     for e in p["evidence"]:
         out.append(f"| {e['class']} | {e['pointer']} | {e['says']} |")
-    out += ["", "Evidence below E4 is not independently verified.", "", "## Gaps, and who acts", "",
+    out += ["", f"Evidence below {E.INDEPENDENT_FROM} is {E.NOT_INDEPENDENT}.", "", "## Gaps, and who acts", "",
             "| # | Gap | Blocks the Owner's release | Who acts (roles, never a person) |", "|---|---|---|---|"]
     for n, g in enumerate(p["gaps"], 1):
         out.append(f"| {n} | {g['kind']} | {'yes' if g['blocks'] else 'no'} | {', '.join(g['who'])} |")

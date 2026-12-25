@@ -30,6 +30,7 @@ import re
 from typing import Any, Dict, Iterable, List, Optional
 
 from agentic_core import holds as H
+from agentic_core.ivva import evidence as E
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SEAT = "ivva_release_readiness"
@@ -148,7 +149,7 @@ def evidence_of(hid: str, r: dict, index: Iterable[dict], root: pathlib.Path, co
     return out
 
 
-H_CLASSES = ("E0", "E1", "E2", "E3", "E4", "E5", "E6", "E7")
+H_CLASSES = E.CLASSES                       # IVVA's evidence words (scripts/evidence_index.py CLASSES), not retyped
 
 
 def _top(evidence: List[dict]) -> str:
@@ -196,7 +197,8 @@ def hold_readiness(hid: str, r: dict, items: List[tuple], matrix: dict, index: I
         gaps.append({"kind": "a build", "for": "the hold is not built", "who": ["a build round"], "blocks": True})
     own = who_of(str(r.get("opens_to_the_public_when") or ""))
     #  the hold's own condition is carried by its item on the lists (the gate reads that item): shown, not counted twice
-    gaps.append({"kind": "the hold's own condition", "for": str(r.get("opens_to_the_public_when") or "")[:400],
+    #  quoted whole: a pack's quote of the register is the register's exact words (G122 review 2: H53's was cut)
+    gaps.append({"kind": "the hold's own condition", "for": str(r.get("opens_to_the_public_when") or ""),
                  "who": sorted({w["who"] for w in own}, key=ROLES.index), "blocks": False,
                  "said": "carried by its item on the lists before public release, which the gate reads"})
     for it in mine:

@@ -6,7 +6,7 @@ while an item is open (ACCEPT 1). FU-3220 the generated packs assert no approval
 2). FU-3221 the 24 scholar packs, each bound to its exact text's sha256, awaiting a roster scholar. FU-3222 the report
 offers no act (ACCEPT 3). FU-3223 the manifest draft: nameable and refused holds with reasons, fields checked by the
 Owner's writer's own check, nothing signed or recorded, no writer imported (ACCEPT 4); H25, H39, H40 and H69 never
-nameable. FU-3224 the checks and registers.
+nameable. FU-3225 the checks and registers. (FU-3224, the preview, is not built: no guard here claims it.)
 
 Blinds (S/plan/G122.blinds.md): a pack claiming release; a manifest marking a hold released; a pack naming a person; H25
 shown as releasable; an open item left out of ready_for_owner - each seen red.
@@ -221,8 +221,8 @@ def test_g122_fu3223_the_preparation_imports_no_writer_and_the_gate_is_unchanged
     assert H.configuration_fingerprint() == H.configuration_fingerprint(None)
 
 
-# ── FU-3224: the checks and the registers ──────────────────────────────────────────────────────────────────────
-def test_g122_fu3224_the_release_readiness_seat_plays_two_registered_checks():
+# ── FU-3225: the checks and the registers ──────────────────────────────────────────────────────────────────────
+def test_g122_fu3225_the_release_readiness_seat_plays_two_registered_checks():
     from agentic_core.ivva import checks as C
     for cid, arg in (("hold_readiness", "check"), ("holds_below_e1", "below-e1")):
         assert C.registered(cid) and C.CHECKS[cid]["seat"] == "ivva_release_readiness"
@@ -232,3 +232,36 @@ def test_g122_fu3224_the_release_readiness_seat_plays_two_registered_checks():
     prot = json.loads((ROOT / "docs" / "PROTECTED_PATHS.json").read_text(encoding="utf-8"))
     globs = {p["glob"] for p in prot["paths"]}
     assert {"scripts/hold_readiness.py", "docs/HOLD_READINESS.json"} <= globs
+
+
+# ── G122 review 2 ──────────────────────────────────────────────────────────────────────────────────────────────
+def test_g122_review2_every_pack_quotes_its_holds_condition_whole_and_classes_are_the_index_words(R):
+    """Each pack quotes the register's exact condition wherever it quotes it (H53's gap subject was cut at 400
+    characters), and the evidence classes are IVVA's evidence words, the evidence index's own, not a retyped list."""
+    import evidence_index as ei
+    import hold_readiness as S
+    from agentic_core import holds as H
+    from agentic_core.ivva import evidence as E
+    table = H.rows()
+    for p in R.build()["holds"]:
+        cond = table[p["id"]].get("opens_to_the_public_when")
+        own = next(g for g in p["gaps"] if g["kind"] == "the hold's own condition")
+        assert p["condition"] == cond and own["for"] == cond, p["id"]
+        md = (ROOT / "docs" / "assurance" / "packs" / f"{p['id']}.md").read_text(encoding="utf-8")
+        assert md.count(S._q(cond)) >= 2, p["id"]
+    assert R.H_CLASSES is E.CLASSES and set(R.H_CLASSES) == set(ei.CLASSES)
+
+
+def test_g122_review2_the_draft_is_only_for_the_exact_clean_commit(monkeypatch, capsys):
+    """`draft` names the commit the tree is at, clean: another commit, or a changed tracked file, is refused."""
+    import hold_readiness as S
+    head = "ab" * 20
+    monkeypatch.setattr(S, "_commit", lambda: (head, ""))
+    assert S.main(["draft", "--commit", "cd" * 20]) == 2
+    monkeypatch.setattr(S, "_commit", lambda: (head, " M agentic_core/holds.py"))
+    assert S.main(["draft", "--commit", head]) == 2
+    assert "REFUSED" in capsys.readouterr().err
+    monkeypatch.setattr(S, "_commit", lambda: (head, ""))
+    assert S.main(["draft", "--commit", head.upper()]) == 0
+    d = json.loads(capsys.readouterr().out)
+    assert d["commit"] == head and head in d["owner_command"] and d["released"] == []
