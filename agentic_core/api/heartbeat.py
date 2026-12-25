@@ -91,6 +91,12 @@ _LEVERS = ("interval_seconds", "auto_evolve", "auto_economy", "auto_align", "aut
            "auto_metabolic", "metabolic_every", "circadian_to_atp", "auto_loop", "job_switches")
 
 
+#  Wave 4 batch E landing (W3468) - the job switches wave 4 landed, each turned ON only by the Owner, a person at their own
+#  session (G119a review 1's rule for auto_ivva): G110b's standing duties, the organisation's observation that G112's
+#  growth re-reads ride, and G119a's IVVA. A wave that lands a switch adds it here; test_g119a_landing_ lists them
+PERSON_ONLY_SWITCHES = ("auto_role_duties", "auto_organisation_observation", "auto_ivva")
+
+
 @router.post("/configure")
 async def configure(req: ConfigureRequest, user: dict | None = Depends(get_current_user)):
     """Set the cadence and the autonomy levers. The levers are the Owner's own switches and are set directly,
@@ -100,13 +106,15 @@ async def configure(req: ConfigureRequest, user: dict | None = Depends(get_curre
     hb = _hb_mod.heartbeat
     #  G119a review 1 (P18.12; decision 6) - IVVA's switch is turned ON only by the Owner, a person at their own session:
     #  never an issued key, a loop principal, a service identity or a job running as one (as POST /api/v1/ivva/start
-    #  refuses them). Turning it off is anyone's who may configure. Nothing of a refused call is applied
-    if (req.job_switches or {}).get("auto_ivva") is True:
+    #  refuses them). Turning it off is anyone's who may configure. Nothing of a refused call is applied.
+    #  Wave 4 batch E landing (W3468) - the same for every switch wave 4 landed (PERSON_ONLY_SWITCHES)
+    _on = sorted(k for k in PERSON_ONLY_SWITCHES if (req.job_switches or {}).get(k) is True)
+    if _on:
         from agentic_core.auth import owner_ids as _oi119
         if _oi119.person_refusal(user):
             raise HTTPException(status_code=403, detail=(
-                "Refused: auto_ivva is turned on only by the Owner, a person at their own session - never an issued "
-                "key, a loop principal, a service identity or a job running as one (G119a). Nothing was changed."))
+                f"Refused: {', '.join(_on)} is turned on only by the Owner, a person at their own session - never an "
+                "issued key, a loop principal, a service identity or a job running as one (G119a). Nothing was changed."))
     _before = {k: (dict(getattr(hb, k)) if isinstance(getattr(hb, k, None), dict) else getattr(hb, k, None))
                for k in _LEVERS}
     try:

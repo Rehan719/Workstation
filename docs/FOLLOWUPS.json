@@ -53759,7 +53759,7 @@
       "tier": 2,
       "id": "FU-3175",
       "title": "P18.6's remainder after G112: the scorecard, the morning brief's lines, IVVA's reader wired when G119a lands, a role proposal as a commission, mandate and cadence changes",
-      "why": "G112 departures, named so that a round takes them: (a) wave4's draft row 4185 (a role's work scorecard, 'the work, never the person') and draft row 4186 (the loops on the Owner's morning brief) are not built - the re-plan kept only outcomes, role observations, growth re-reads and lessons; (b) independent verification reads agentic_core/ivva/evidence.py records_for(kind, ref) returning evidence-index entries {id, class, sha256}: G119a (P18.12 part 1, its build notes' placeholder rows 5800..5804, not yet numbered) builds the agency, its runs, checks, findings and a sealed return's ingest by digest (agentic_core/ivva/requests.py ingest), but no reader of evidence by commission, so no name could be aligned (G112 review 2): the round that wires IVVA's evidence to commissions builds this reader under this name, or this module follows the name it gives; (c) a role proposal is a design-store proposal with the Change Control record it needs, not a P7.5 commission (the scheduled observation files no commission by itself, FU-2717); (d) a proposal changes a role's state only (active, pooled, latent) - a mandate's wording or a duty's cadence is the catalogue's (G107) and not proposed here; (e) the re-read's periodic job is the existing organisation_observation kind, not a kind of its own. ACCEPT: each built, or recorded as the Owner rules.",
+      "why": "G112 departures, named so that a round takes them: (a) wave4's draft row 4185 (a role's work scorecard, 'the work, never the person') and draft row 4186 (the loops on the Owner's morning brief) are not built - the re-plan kept only outcomes, role observations, growth re-reads and lessons; (b) independent verification reads agentic_core/ivva/evidence.py records_for(kind, ref) returning evidence-index entries {id, class, sha256}: G119a (P18.12 part 1, rows FU-3199..3203, numbered at its landing W3468) builds the agency, its runs, checks, findings and a sealed return's ingest by digest (agentic_core/ivva/requests.py ingest), but no reader of evidence by commission, so no name could be aligned (G112 review 2): the round that wires IVVA's evidence to commissions builds this reader under this name, or this module follows the name it gives; (c) a role proposal is a design-store proposal with the Change Control record it needs, not a P7.5 commission (the scheduled observation files no commission by itself, FU-2717); (d) a proposal changes a role's state only (active, pooled, latent) - a mandate's wording or a duty's cadence is the catalogue's (G107) and not proposed here; (e) the re-read's periodic job is the existing organisation_observation kind, not a kind of its own. ACCEPT: each built, or recorded as the Owner rules.",
       "files": [
         "agentic_core/org/learning.py"
       ]
@@ -54339,10 +54339,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.12",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3468",
       "note": "",
-      "slot_source": "P18.12 is G119a's and G119b's item (chartered by G106); placeholder id, renumbered at the landing"
+      "slot_source": "P18.12 is G119a's and G119b's item (chartered by G106); placeholder id, renumbered at the landing",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G119a (W3468, landed 2026-12-25): the agency (tier ivva) and its eleven seats read from the one catalogue, its line to the Owner and the Board, the ivva identity's state; GET /api/v1/ivva/agency and /status; guards test_g119a_fu3199_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3200",
@@ -54360,10 +54365,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.12",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3468",
       "note": "",
-      "slot_source": "P18.12 is G119a's and G119b's item (chartered by G106); placeholder id, renumbered at the landing"
+      "slot_source": "P18.12 is G119a's and G119b's item (chartered by G106); placeholder id, renumbered at the landing",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G119a (W3468, landed 2026-12-25): ivva.check, ivva.request, ivva.ingest under auto_ivva (off), started only by the Owner, run by the Owner's worker as the ivva identity; review 1: the switch is turned on only at the Owner's own session (and, at the landing, every wave 4 switch); review 2: the answer files and the class table are the registers' own; guards test_g119a_fu3200_, test_g119ar1_, test_g119a_review2_, test_g119a_landing_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3201",
@@ -54379,10 +54389,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.12",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3468",
       "note": "",
-      "slot_source": "P18.12 is G119a's and G119b's item (chartered by G106); placeholder id, renumbered at the landing"
+      "slot_source": "P18.12 is G119a's and G119b's item (chartered by G106); placeholder id, renumbered at the landing",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G119a (W3468, landed 2026-12-25): findings filed through followups.py add as open rows and QMS records with class and commit, at most five a run; guards test_g119a_fu3201_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3202",
@@ -54399,10 +54414,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.12",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3468",
       "note": "",
-      "slot_source": "P18.12 is G119a's and G119b's item (chartered by G106); placeholder id, renumbered at the landing"
+      "slot_source": "P18.12 is G119a's and G119b's item (chartered by G106); placeholder id, renumbered at the landing",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G119a (W3468, landed 2026-12-25): IVVA at arm's length: refused under the AI CEO; the writers refuse it closing, approving, releasing, accepting or verifying; guards test_g119a_fu3202_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3203",
@@ -54418,10 +54438,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.12",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3468",
       "note": "",
-      "slot_source": "P18.12 is G119a's and G119b's item (chartered by G106); placeholder id, renumbered at the landing"
+      "slot_source": "P18.12 is G119a's and G119b's item (chartered by G106); placeholder id, renumbered at the landing",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G119a (W3468, landed 2026-12-25): the registers: PROTECTED_PATHS, DEPLOYMENT.md, retention and erasure of ivva/runs.json, AUDIT_SLICES, NOT_IN_THE_IMAGE, capability census; guard test_g119a_fu3203_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     }
   ],
   "routes": [

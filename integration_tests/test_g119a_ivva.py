@@ -404,3 +404,42 @@ def test_g119a_review2_a_packet_never_carries_any_answer_file_and_the_rules_are_
     (root / "docs" / "IVVA_ACCEPTANCE.json").write_text(json.dumps(doc), encoding="utf-8")
     found = worker.acceptance_owned(root)
     assert [f for f in found if "names no negative" in f["detail"]], found
+
+
+# ══ wave 4 batch E landing (W3468): every switch wave 4 landed is turned on only by the Owner at their own session ══
+#  The kinds wave 4 landed (or, for the observation, gave new work: G112's growth re-reads ride it), with their switch.
+#  A wave that lands a switch adds it here and to agentic_core/api/heartbeat.py PERSON_ONLY_SWITCHES.
+WAVE4_SWITCHES = {"org.role_duties": "auto_role_duties",                    # G110b, standing duties
+                  "organisation_observation": "auto_organisation_observation",  # G112, the growth re-reads
+                  "ivva.check": "auto_ivva", "ivva.request": "auto_ivva", "ivva.ingest": "auto_ivva"}   # G119a
+
+
+def test_g119a_landing_every_wave4_switch_is_turned_on_only_by_the_owners_session(client, monkeypatch, tmp_path):
+    """G119a review 1 refused an issued key turning auto_ivva on through POST /api/v1/heartbeat/configure; the same
+    key could still turn on G110b's auto_role_duties and the observation G112's re-reads ride. Each wave 4 switch is
+    now refused to a key (403, nothing of the call applied), turned on by the Owner's session, and off by the key."""
+    from test_mvp_spine import _w1950_stores
+    from agentic_core.api import heartbeat as hb_api
+    from agentic_core.organism import jobs
+    from agentic_core.organism.heartbeat import heartbeat
+    assert {k: jobs.JOB_KINDS[k]["switch"] for k in WAVE4_SWITCHES} == WAVE4_SWITCHES
+    assert set(hb_api.PERSON_ONLY_SWITCHES) == set(WAVE4_SWITCHES.values()), hb_api.PERSON_ONLY_SWITCHES
+    pw, N = _w1950_stores(client, monkeypatch, tmp_path, "g119al")
+    t = client.post("/api/v1/auth/token", data={"username": N["adm"], "password": pw})
+    assert t.status_code == 200, t.text[:200]
+    S = {"Authorization": f"Bearer {t.json()['access_token']}"}
+    k = client.post("/api/v1/auth/api-key", headers=S)
+    assert k.status_code == 200, k.text[:200]
+    K = {"Authorization": f"Bearer {k.json()['api_key']}"}
+    monkeypatch.setattr(heartbeat, "job_switches", {})
+    monkeypatch.setattr(heartbeat, "interval_seconds", heartbeat.interval_seconds)
+    monkeypatch.setattr(heartbeat, "_save_autonomy", lambda: None)
+    for sw in sorted(set(WAVE4_SWITCHES.values())):
+        r = client.post("/api/v1/heartbeat/configure", headers=K,
+                        json={"interval_seconds": 77, "job_switches": {sw: True}})
+        assert r.status_code == 403 and sw in r.text, (sw, r.status_code, r.text[:300])
+        assert heartbeat.job_switch(sw) is False and heartbeat.interval_seconds != 77, (sw, "a refused call applied")
+        assert client.post("/api/v1/heartbeat/configure", headers=S, json={"job_switches": {sw: True}}).status_code == 200
+        assert heartbeat.job_switch(sw) is True, sw
+        assert client.post("/api/v1/heartbeat/configure", headers=K, json={"job_switches": {sw: False}}).status_code == 200
+        assert heartbeat.job_switch(sw) is False, sw
