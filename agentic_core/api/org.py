@@ -756,7 +756,7 @@ class HubAssignIn(_BM2207):
 
 @router.post("/{vsb_id}/hub-handoffs/assign")
 def hub_handoff_assign(vsb_id: str, body: HubAssignIn, user: dict | None = Depends(get_current_user)):
-    """G110b (FU-4165) - the entity's owner files an Agent Hub work-order they can read as an assignment of the entity:
+    """G110b (draft row 4165) - the entity's owner files an Agent Hub work-order they can read as an assignment of the entity:
     the work-order's title is its objective (its description is never composed from), and the work-order links it.
     The hub executes nothing; the work runs only when a person opens the assignment."""
     from agentic_core.api import agent_hub

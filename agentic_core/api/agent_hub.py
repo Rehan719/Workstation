@@ -1274,7 +1274,7 @@ def _handoffs_listing(limit: int, user) -> dict:
     return out
 
 
-#  G110b (P18.4; FU-4165) - A WORK-ORDER BECOMES AN ASSIGNMENT ON THE ONE PATH, never work run by the hub. The entity's
+#  G110b (P18.4; draft row 4165) - A WORK-ORDER BECOMES AN ASSIGNMENT ON THE ONE PATH, never work run by the hub. The entity's
 #  owner files a work-order they may read as an assignment of their entity (agentic_core/api/org.py
 #  /{vsb_id}/hub-handoffs/assign); the work-order then carries the link, and its status is its assignment's: the status
 #  op refuses to move it (no side door marks hub work done outside the path). Nothing here runs, composes or enqueues.

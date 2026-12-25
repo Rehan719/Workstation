@@ -53423,7 +53423,7 @@
     {
       "id": "FU-3162",
       "title": "The CBDO active for Workstation and in each entity's design; the Business Development Centre's units as catalogue roles; the Board's oversight; Genesis drafts the path",
-      "why": "G108a (P18.2; wave4 FU-4141, FU-4142): the CBDO (cascade_cbdo, under the AI CEO) reads active on Workstation's own roster (G107) and in an entity's design by its record (G109), latent otherwise until the owner activates it with an approved record; the centre's seven units are catalogue roles; the Director of Strategy's record carries `oversees` (business development; it moves no step and authorises nothing; no new director); /establish saves `business_development` on the entity: the seventeen steps with each lead seat, its state in the design and a draft quoted from the record (not stated where silent), opening no commission. ACCEPT: bd.check() empty; the path read back after birth; red when Genesis skips it.",
+      "why": "G108a (P18.2; wave4's draft row 4141, draft row 4142): the CBDO (cascade_cbdo, under the AI CEO) reads active on Workstation's own roster (G107) and in an entity's design by its record (G109), latent otherwise until the owner activates it with an approved record; the centre's seven units are catalogue roles; the Director of Strategy's record carries `oversees` (business development; it moves no step and authorises nothing; no new director); /establish saves `business_development` on the entity: the seventeen steps with each lead seat, its state in the design and a draft quoted from the record (not stated where silent), opening no commission. ACCEPT: bd.check() empty; the path read back after birth; red when Genesis skips it.",
       "source": "G108a (P18.2 part 1, Business Development nested in the organisational cascade)",
       "found": "2026-12-25",
       "files": [
@@ -53552,7 +53552,7 @@
       "tier": 2,
       "id": "FU-3167",
       "title": "Each active role's recurring duties become due assignments on the one path, its switch off until the Owner turns it on",
-      "why": "G110b (P18.4 clause 3; wave4 FU-4163; decision 5): a seat's record in the catalogue names its recurring duties (every daily/weekly/monthly, output, criterion, the contracts it uses, its review seat); agentic_core/org/role_duties.py reads each due for an entity (active role, an AI's seat, within its bounds, the named review seat a person's, one per period, one at a time per role). The job kind org.role_duties (periodic, switch auto_role_duties, OFF, the Owner's) files each due duty as an assignment and opens, authorises and accepts nothing; with it off a person files each by hand (POST /api/v1/org/{vsb_id}/duties/file) and opens it. ACCEPT: off, beats file and queue nothing; on, each due duty is filed once per period and nothing is opened; red when the beat ignores the switch.",
+      "why": "G110b (P18.4 clause 3; wave4's draft row 4163; decision 5): a seat's record in the catalogue names its recurring duties (every daily/weekly/monthly, output, criterion, the contracts it uses, its review seat); agentic_core/org/role_duties.py reads each due for an entity (active role, an AI's seat, within its bounds, the named review seat a person's, one per period, one at a time per role). The job kind org.role_duties (periodic, switch auto_role_duties, OFF, the Owner's) files each due duty as an assignment and opens, authorises and accepts nothing; with it off a person files each by hand (POST /api/v1/org/{vsb_id}/duties/file) and opens it. ACCEPT: off, beats file and queue nothing; on, each due duty is filed once per period and nothing is opened; red when the beat ignores the switch.",
       "files": [
         "agentic_core/org/role_duties.py",
         "agentic_core/organism/jobs.py",
@@ -53578,7 +53578,7 @@
       "tier": 2,
       "id": "FU-3168",
       "title": "Every Agent Hub work-order becomes an assignment on the one path; the hub runs nothing and has no side door",
-      "why": "G110b (P18.4 clause 5; wave4 FU-4165): the entity's owner files a work-order they may read as an assignment of their entity (POST /api/v1/org/{vsb_id}/hub-handoffs/assign; its title the objective, its description never composed from); the work-order carries the link and the hub's status op refuses to move it; a job whose payload names a hub record is admitted only as an assignment's opened work (role_run.is_seat_job). ACCEPT: recording a work-order queues nothing; another person's is 404; red when the status op moves a filed one or a stray hub job is claimed. LAYER_STATE Respiratory is not re-measured here.",
+      "why": "G110b (P18.4 clause 5; wave4's draft row 4165): the entity's owner files a work-order they may read as an assignment of their entity (POST /api/v1/org/{vsb_id}/hub-handoffs/assign; its title the objective, its description never composed from); the work-order carries the link and the hub's status op refuses to move it; a job whose payload names a hub record is admitted only as an assignment's opened work (role_run.is_seat_job). ACCEPT: recording a work-order queues nothing; another person's is 404; red when the status op moves a filed one or a stray hub job is claimed. LAYER_STATE Respiratory is not re-measured here.",
       "files": [
         "agentic_core/api/agent_hub.py",
         "agentic_core/org/role_run.py",
@@ -53603,7 +53603,7 @@
       "tier": 2,
       "id": "FU-3169",
       "title": "The review seat the catalogue names accepts or returns a duty's draft, and each seat composes through the contracts its record names",
-      "why": "G110b (P18.4 clauses 2 and 4; wave4 FU-4162, FU-4164): a duty's assignment is reviewed by the seat its record names (a seat of the catalogue, or the owner, a person), read again at the check; never the seat that did the work, a person holding it, its identity or a check made while a job runs. open_work refuses a duty opened through other capabilities than its record's; the run's material carries the seat's record and its contracts (role_run.composition, platform text only) and the draft's provenance names them. ACCEPT: the CFO's and the CBDO's runs compose through different contracts; red when the seat's material is dropped, when the maker accepts, or when the catalogue's review seat is not read.",
+      "why": "G110b (P18.4 clauses 2 and 4; wave4's draft row 4162, draft row 4164): a duty's assignment is reviewed by the seat its record names (a seat of the catalogue, or the owner, a person), read again at the check; never the seat that did the work, a person holding it, its identity or a check made while a job runs. open_work refuses a duty opened through other capabilities than its record's; the run's material carries the seat's record and its contracts (role_run.composition, platform text only) and the draft's provenance names them. ACCEPT: the CFO's and the CBDO's runs compose through different contracts; red when the seat's material is dropped, when the maker accepts, or when the catalogue's review seat is not read.",
       "files": [
         "agentic_core/org/assignments.py",
         "agentic_core/org/role_run.py",

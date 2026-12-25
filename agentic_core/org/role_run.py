@@ -397,7 +397,7 @@ def ic_check(criterion: str, art: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def composition(seat_id: Any, uses: List[str], a: Dict[str, Any]) -> tuple:
-    """G110b (P18.4; FU-4162) - SEAT-SPECIFIC COMPOSITION: the seat's own material for its run, from its catalogue
+    """G110b (P18.4; draft row 4162) - SEAT-SPECIFIC COMPOSITION: the seat's own material for its run, from its catalogue
     record (title, remit) and the capability contracts its work names (each read through the Instrument Cell: its
     version, schema digest, side effect and what it is), and - for a standing duty - what the duty delivers and its
     criterion. Platform text only: no entity record and no hub work-order's words enter it (LLM01: material, never

@@ -775,7 +775,7 @@ def run_entity_job(job: Dict[str, Any]) -> str:
     need = c.get("need") or {}
     material = (f"The entity: {own['name']} ({own['domain']}). Its concept: {own['concept']}\n"
                 f"What is needed: {str(need.get('what') or '')[:600]}\nWhere: {str(need.get('where') or '')[:200]}")
-    if job.get("seat_material"):                         # G110b (FU-4162) - a seat's run: its own record's contracts
+    if job.get("seat_material"):                         # G110b (draft row 4162) - a seat's run: its own record's contracts
         material += f"\n{str(job['seat_material'])[:1500]}"
     text = str(native_engine.generate("Compose a short draft that answers what the entity's commission needs, from "
                                       "the material below only. Mark it a draft; decide nothing.",
