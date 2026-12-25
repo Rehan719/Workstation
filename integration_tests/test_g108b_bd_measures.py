@@ -190,7 +190,7 @@ def test_g108b_fu3187_a_benchmark_carries_its_source_and_date_and_nothing_is_fet
             return real(self, addr)
         raise AssertionError(f"an outward connection was tried: {addr}")
     monkeypatch.setattr(socket.socket, "connect", refuse)
-    body = {"kind": "benchmark", "competitor": "a made-up bakery", "measure": "loaves a day", "figure": 300,
+    body = {"kind": "benchmark", "competitor": "a made-up bakery", "measure": "adoption", "figure": 300,
             "unit": "count"}
     assert _rec(client, vid, cid, **body, source="a made-up trade note").status_code == 422      # no date
     assert _rec(client, vid, cid, **body, dated=DAY).status_code == 422                          # no source
@@ -306,3 +306,19 @@ def test_g108b_fu3188_a_forged_link_past_the_authorisation_runs_nothing(client, 
         assert A.read_all(ea)[0]["output"] is None and rows is not None
     finally:
         _done(W)
+
+
+# ══ review 1: a benchmark names one of the fifteen measures - never a valuation or an investor's figure ══════════════
+def test_g108br1_a_benchmark_is_never_a_valuation(client, stores):
+    from agentic_core.api import commissions as cm
+    vid, cid = _bakery(client)
+    before = json.dumps(cm.read_all()["commissions"][cid])
+    for measure in ("valuation", "pre-money valuation", "investor return", "loaves a day"):
+        r = _rec(client, vid, cid, kind="benchmark", competitor="a made-up bakery", measure=measure, figure=5000000,
+                 unit="amount", source="a made-up trade note", dated=DAY)
+        assert r.status_code == 422, (measure, r.text[:200])
+    assert json.dumps(cm.read_all()["commissions"][cid]) == before                       # nothing was written
+    assert _measures(client, vid)["benchmarks"] == []
+    r = _rec(client, vid, cid, kind="benchmark", competitor="a made-up bakery", measure="churn", figure=3,
+             unit="percent", source="a made-up trade note", dated=DAY)
+    assert r.status_code == 200 and r.json()["record"]["measure"] == "churn", r.text[:200]

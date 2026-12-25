@@ -151,7 +151,12 @@ def _record(kind: Any, body: Dict[str, Any], c: Dict[str, Any]) -> Dict[str, Any
     if kind == "evidence":
         return {"text": _text(b.get("text")), "source": _need_source(b.get("source")), "dated": _dated(b.get("dated")),
                 "basis": "entered by a person"}
-    return {"competitor": _text(b.get("competitor")), "measure": _text(b.get("measure")),
+    if b.get("measure") not in MEASURE_IDS:
+        #  G108b review 1 - a benchmark is a competitor's figure for one of the fifteen measures: a free-text measure let
+        #  a valuation (or an investor's figure) be typed in, labelled actual and shown (the Owner's ruling, 22 Nov)
+        raise _refuse(422, "MEASURE", "A benchmark is for one of the fifteen measures; no valuation or investor "
+                                      "figure is kept. Nothing was written.")
+    return {"competitor": _text(b.get("competitor")), "measure": b["measure"],
             "figure": _figure(b.get("figure")), "unit": _unit(b.get("unit")), "source": _need_source(b.get("source")),
             "dated": _dated(b.get("dated")), "label": "actual",
             "basis": ("as its source reports it on its date, typed by a person; never fetched or checked here, and "
