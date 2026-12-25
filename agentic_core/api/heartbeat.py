@@ -98,6 +98,15 @@ async def configure(req: ConfigureRequest, user: dict | None = Depends(get_curre
     lever, from what, to what, and who - a lever that lets the organism act unprompted used to be switched
     with nothing anywhere recording that it had been."""
     hb = _hb_mod.heartbeat
+    #  G119a review 1 (P18.12; decision 6) - IVVA's switch is turned ON only by the Owner, a person at their own session:
+    #  never an issued key, a loop principal, a service identity or a job running as one (as POST /api/v1/ivva/start
+    #  refuses them). Turning it off is anyone's who may configure. Nothing of a refused call is applied
+    if (req.job_switches or {}).get("auto_ivva") is True:
+        from agentic_core.auth import owner_ids as _oi119
+        if _oi119.person_refusal(user):
+            raise HTTPException(status_code=403, detail=(
+                "Refused: auto_ivva is turned on only by the Owner, a person at their own session - never an issued "
+                "key, a loop principal, a service identity or a job running as one (G119a). Nothing was changed."))
     _before = {k: (dict(getattr(hb, k)) if isinstance(getattr(hb, k, None), dict) else getattr(hb, k, None))
                for k in _LEVERS}
     try:

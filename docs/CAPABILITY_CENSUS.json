@@ -73035,6 +73035,7 @@
     "depends_on": [
      "heartbeat",
      "module:agentic_core/api/_strict_models.py",
+     "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/gaas/v5/__init__.py",
      "module:agentic_core/organism/jobs.py",
      "module:agentic_core/organism/loop_stop.py",
@@ -80637,6 +80638,7 @@
     "imports": [
      "agentic_core/api/_strict_models.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/gaas/v5/__init__.py",
      "agentic_core/organism/heartbeat.py",
      "agentic_core/organism/jobs.py",

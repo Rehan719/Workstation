@@ -325,3 +325,31 @@ def test_g119a_fu3203_the_registers_name_the_agency():
     reg = json.loads((ROOT / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))
     mine = [r for r in reg["items"] if str(r.get("source", "")).startswith("G119a")]
     assert len(mine) == 5 and all(r["slot"] == "P18.12" for r in mine), [r["id"] for r in mine]
+
+
+# ══ G119a review 1: auto_ivva is turned on only by the Owner at their own session ═════════════════════════════════
+def test_g119ar1_auto_ivva_is_turned_on_by_the_owners_session_never_by_an_issued_key(client, monkeypatch, tmp_path):
+    """The Owner's issued key (an administrator's, so it passes the mount) is refused turning auto_ivva on, as POST
+    /api/v1/ivva/start refuses it; nothing of the call is applied. The Owner's session turns it on; a key turns it off."""
+    from test_mvp_spine import _w1950_stores
+    from agentic_core.organism.heartbeat import heartbeat
+    pw, N = _w1950_stores(client, monkeypatch, tmp_path, "g119ar1")
+    t = client.post("/api/v1/auth/token", data={"username": N["adm"], "password": pw})
+    assert t.status_code == 200, t.text[:200]
+    S = {"Authorization": f"Bearer {t.json()['access_token']}"}
+    k = client.post("/api/v1/auth/api-key", headers=S)
+    assert k.status_code == 200 and k.json()["api_key"].startswith("wstn_"), k.text[:200]
+    K = {"Authorization": f"Bearer {k.json()['api_key']}"}
+    monkeypatch.setattr(heartbeat, "job_switches", {})
+    monkeypatch.setattr(heartbeat, "interval_seconds", heartbeat.interval_seconds)
+    monkeypatch.setattr(heartbeat, "_save_autonomy", lambda: None)
+    r = client.post("/api/v1/heartbeat/configure", headers=K,
+                    json={"interval_seconds": 77, "job_switches": {"auto_ivva": True}})
+    assert r.status_code == 403 and "auto_ivva" in r.text, (r.status_code, r.text[:300])
+    assert heartbeat.job_switch("auto_ivva") is False and heartbeat.interval_seconds != 77, "a refused call applied"
+    assert client.post("/api/v1/heartbeat/configure", headers=S,
+                       json={"job_switches": {"auto_ivva": True}}).status_code == 200
+    assert heartbeat.job_switch("auto_ivva") is True
+    assert client.post("/api/v1/heartbeat/configure", headers=K,
+                       json={"job_switches": {"auto_ivva": False}}).status_code == 200
+    assert heartbeat.job_switch("auto_ivva") is False
