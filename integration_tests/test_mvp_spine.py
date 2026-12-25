@@ -177859,7 +177859,7 @@ def test_w2702_built_holds_are_delivered_for_review_and_the_lists_before_public_
                     "open": len(reg) + len(held_sch) + len(supply),
                     "not_listed": [], "refused": True,
                     "said": H.GATE_REFUSED.format(n=len(reg) + len(held_sch) + len(supply), m=0),
-                    "basis": H.GATE_BASIS}, json.dumps(gate)[:300]
+                    "basis": H.GATE_BASIS, "core": H.core_gate()}, json.dumps(gate)[:300]  # G123: and the core's gate
     prot = [p["glob"] for p in json.loads((root / "docs/PROTECTED_PATHS.json").read_text(encoding="utf-8"))["paths"]]
     assert {"docs/SCHOLAR_REVIEW_LIST.json", "docs/BEFORE_PUBLIC_RELEASE.json", "docs/HOLDS_REGISTER.json"} <= set(prot)
     #  released(): the Owner's dated release AND nothing open; a list not read whole releases nothing
@@ -177873,7 +177873,9 @@ def test_w2702_built_holds_are_delivered_for_review_and_the_lists_before_public_
     monkeypatch.setattr(H, "RELEASE_LIST", root / "docs/BEFORE_PUBLIC_RELEASE.json")
     hid = [k for k, r in H.rows().items() if r["what"] == target][0]
     assert H.released(hid) is False, "released with items open"
-    for name, d in (("s.json", sch), ("o.json", oth)):
+    #  CHANGED ON PURPOSE (G123, P18.14 clause 3): the gate reads the matrix, so a copy of the list without the
+    #  regulatory items (an unresolved row's item gone) refuses every hold; the copy keeps them, signed off
+    for name, d in (("s.json", sch), ("o.json", {**oth, "items": oth["items"] + supply})):
         d2 = {**d, "items": [{**i, "status": H.SIGNED_OFF} for i in d["items"]]}
         (tmp_path / name).write_text(json.dumps(d2), encoding="utf-8")
     monkeypatch.setattr(H, "SCHOLAR_LIST", tmp_path / "s.json")
@@ -178128,7 +178130,8 @@ def test_w2702_review2_religious_items_listed_whole_said_on_the_page_and_safety_
     g = H.release_gate()
     assert g == {"scholar_review": s2["items"], "before_public_release": o2["items"], "open": 0,
                  "not_listed": ["the search of the sourced text"], "refused": True,
-                 "said": H.GATE_REFUSED.format(n=0, m=1), "basis": H.GATE_BASIS}, json.dumps(g)[:200]
+                 "said": H.GATE_REFUSED.format(n=0, m=1), "basis": H.GATE_BASIS,
+                 "core": H.core_gate()}, json.dumps(g)[:200]                  # G123: and the core's gate
     hid = [k for k, r in H.rows().items() if r["what"] == "the search of the sourced text"][0]
     assert H.released(hid) is False
     monkeypatch.setattr(H, "REGISTER", root / "docs/HOLDS_REGISTER.json")
@@ -191155,14 +191158,20 @@ def test_w2808_b1_each_item_names_its_holds_and_children_money_religion_stay_loc
         assert isinstance(i.get(H.ITEM_HOLDS), list) and set(i[H.ITEM_HOLDS]) <= set(table), i["what"]
         own = by_what.get(i["what"])
         if own is None:
-            assert i.get("kind") in ("supply_chain", "regulatory", "activation") and i[H.ITEM_HOLDS] == [], i["what"]
-            assert H.item_gates(i, table) is None, i["what"]
+            #  CHANGED ON PURPOSE (G123, P18.14 clause 3): a regulatory item of a row that does not touch every hold
+            #  names its row's holds (and the holds they gate); the gate reads the row again, and trusts them only then
+            assert i.get("kind") in ("supply_chain", "regulatory", "activation"), i["what"]
+            if i[H.ITEM_HOLDS]:
+                assert i["kind"] == "regulatory" and H.item_gates(i, table) is None, i["what"]
+                assert H.item_gates(i, table, H.matrix_rows()) == set(i[H.ITEM_HOLDS]), i["what"]
+            else:
+                assert H.item_gates(i, table) is None, i["what"]
         else:
             assert i.get("kind") is None and own in i[H.ITEM_HOLDS], i["what"]
-        g = H.item_gates(i, table) or set(table)
+        g = H.item_gates(i, table, H.matrix_rows()) or set(table)
         if g & set(_B1_CHILDREN):
             assert set(_B1_CHILDREN) <= g, i["what"]
-    gated = lambda h: {i["what"] for i in items if h in (H.item_gates(i, table) or set(table))}  # noqa: E731
+    gated = lambda h: {i["what"] for i in items if h in (H.item_gates(i, table, H.matrix_rows()) or set(table))}  # noqa: E731
     for h in ("H18", "H26", "H31", "H36", "H38"):
         assert gated(h) <= gated("H25"), h
     for src, dst in (("H28", "H32"), ("H04", "H28"), ("H05", "H32"), ("H06", "H32"), ("H09", "H01"),

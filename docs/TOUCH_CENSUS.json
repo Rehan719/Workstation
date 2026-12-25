@@ -1,5 +1,5 @@
 {
- "about": "G121 (P18.14 clauses 1-2): the touch census, rendered by scripts/touch_census.py from each hold's census facts in docs/HOLDS_REGISTER.json and the rules of the script; not edited by hand. A touch says a professional's answer is asked for that hold; it decides no legal question. Every unscoped item still gates every hold: scoping is G123's, after this census.",
+ "about": "G121 (P18.14 clauses 1-2): the touch census, rendered by scripts/touch_census.py from each hold's census facts in docs/HOLDS_REGISTER.json and the rules of the script; not edited by hand. A touch says a professional's answer is asked for that hold; it decides no legal question. G123: each regulatory item of a row that does not touch every hold is scoped to the row's holds and the holds they gate; every other unscoped item still gates every hold.",
  "rows": [
   {
    "id": "uk-osa-user-to-user",
@@ -650,6 +650,14 @@
    "every": true,
    "touches": [],
    "surfaces": []
+  },
+  {
+   "id": "uk-consumer-terms",
+   "jurisdiction": "UK",
+   "status": "unresolved",
+   "every": true,
+   "touches": [],
+   "surfaces": []
   }
  ],
  "holds": [
@@ -667,7 +675,8 @@
     "uk-dp-dpia",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -685,7 +694,8 @@
     "uk-dp-dpia",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -703,7 +713,8 @@
     "uk-dp-dpia",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {
     "shares": "a total over numbered children shown to their circle: no person's content reaches another (never one child's count)"
@@ -724,7 +735,8 @@
     "uk-dp-dpia",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -742,7 +754,8 @@
     "uk-dp-dpia",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -760,7 +773,8 @@
     "uk-dp-dpia",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -780,7 +794,8 @@
     "uk-dp-complaints",
     "uk-care-intended-purpose",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -798,7 +813,8 @@
     "uk-dp-dpia",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -815,7 +831,8 @@
     "uk-dp-dpia",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -829,7 +846,8 @@
     "uk-dp-fee",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -847,7 +865,8 @@
     "uk-dp-dpia",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -865,7 +884,8 @@
     "uk-dp-dpia",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -883,7 +903,8 @@
     "uk-dp-dpia",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -902,7 +923,8 @@
     "uk-dp-dpia",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -921,7 +943,8 @@
     "uk-dp-dpia",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -938,7 +961,8 @@
     "uk-dp-dpia",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -957,7 +981,8 @@
     "uk-dp-dpia",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -980,7 +1005,8 @@
     "uk-money-simulated-wst",
     "uk-money-custody",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -997,7 +1023,8 @@
     "uk-dp-dpia",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {
     "shares": "a launch from an institution's platform carries no person's content to another (no grade passback, no learner data returned)"
@@ -1020,7 +1047,8 @@
     "uk-dp-complaints",
     "uk-money-investment",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -1040,7 +1068,8 @@
     "uk-dp-dpia",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -1058,7 +1087,8 @@
     "uk-dp-dpia",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -1076,7 +1106,8 @@
     "uk-dp-dpia",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -1093,7 +1124,8 @@
     "uk-dp-dpia",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -1118,7 +1150,8 @@
     "uk-money-swf",
     "uk-incorporation-trigger-1",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -1137,7 +1170,8 @@
     "uk-dp-complaints",
     "uk-money-simulated-wst",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -1155,7 +1189,8 @@
     "uk-dp-dpia",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -1174,7 +1209,8 @@
     "uk-dp-dpia",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -1191,7 +1227,8 @@
     "uk-dp-dpia",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -1208,7 +1245,8 @@
     "uk-dp-dpia",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -1230,7 +1268,8 @@
     "uk-money-subscription",
     "uk-incorporation-trigger-1",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -1248,7 +1287,8 @@
     "uk-dp-dpia",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -1262,7 +1302,8 @@
     "uk-dp-fee",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -1279,7 +1320,8 @@
     "uk-dp-dpia",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -1298,7 +1340,8 @@
     "uk-dp-dpia",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -1320,7 +1363,8 @@
     "uk-money-subscription",
     "uk-incorporation-trigger-1",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -1337,7 +1381,8 @@
     "uk-dp-dpia",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -1360,7 +1405,8 @@
     "uk-money-marketplace",
     "uk-incorporation-trigger-1",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -1374,7 +1420,8 @@
     "uk-dp-fee",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -1388,7 +1435,8 @@
     "uk-dp-fee",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {
     "health": "'health' is the service health beat, not a person's health"
@@ -1404,7 +1452,8 @@
     "uk-dp-fee",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -1421,7 +1470,8 @@
     "uk-dp-dpia",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -1439,7 +1489,8 @@
     "uk-dp-dpia",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -1456,7 +1507,8 @@
     "uk-dp-fee",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {
     "children": "never a child's account: the route asks child mode to refuse"
@@ -1473,7 +1525,8 @@
     "uk-dp-fee",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {
     "children": "never a child's account: the route asks child mode to refuse"
@@ -1489,7 +1542,8 @@
     "uk-dp-fee",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {
     "religious": "'scholarly' is academic retrieval, not religious content"
@@ -1505,7 +1559,8 @@
     "uk-dp-fee",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -1520,7 +1575,8 @@
     "uk-dp-fee",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -1534,7 +1590,8 @@
     "uk-dp-fee",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -1549,7 +1606,8 @@
     "uk-dp-fee",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -1567,7 +1625,8 @@
     "uk-dp-dpia",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -1585,7 +1644,8 @@
     "uk-dp-dpia",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -1602,7 +1662,8 @@
     "uk-dp-dpia",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -1622,7 +1683,8 @@
     "uk-dp-complaints",
     "uk-law-reserved",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -1640,7 +1702,8 @@
     "uk-dp-dpia",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -1654,7 +1717,8 @@
     "uk-dp-fee",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -1668,7 +1732,8 @@
     "uk-dp-fee",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -1688,7 +1753,8 @@
     "uk-dp-dpia",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -1705,7 +1771,8 @@
     "uk-dp-fee",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -1720,7 +1787,8 @@
     "uk-dp-fee",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {
     "religious": "no sacred text enters the workflow (X10): interface strings only"
@@ -1739,7 +1807,8 @@
     "uk-dp-dpia",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -1756,7 +1825,8 @@
     "uk-dp-dpia",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -1774,7 +1844,8 @@
     "uk-dp-dpia",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -1793,7 +1864,8 @@
     "uk-dp-dpia",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {
     "children": "the children's access assessment its condition names is the Online Safety row's; no child's account joins"
@@ -1814,7 +1886,8 @@
     "uk-dp-dpia",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {
     "children": "the children's access assessment its condition names is the Online Safety row's; no child's account joins"
@@ -1830,7 +1903,8 @@
     "uk-dp-fee",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   },
@@ -1847,7 +1921,8 @@
     "uk-dp-fee",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {
     "children": "never a child's account: the route asks child mode to refuse"
@@ -1863,7 +1938,8 @@
     "uk-dp-fee",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {
     "shares": "'listing' is an MCP tool listing, not a person's listing"
@@ -1879,7 +1955,8 @@
     "uk-dp-fee",
     "uk-dp-complaints",
     "eu-ai-act",
-    "eu-cyber-resilience"
+    "eu-cyber-resilience",
+    "uk-consumer-terms"
    ],
    "declined": {}
   }
@@ -1909,8 +1986,41 @@
   {
    "what": "the applicability row uk-osa-user-to-user resolved by a professional's answer",
    "kind": "regulatory",
-   "hold_ids": [],
-   "gates_today": "every hold (hold_ids empty: B1, FU-2310)",
+   "hold_ids": [
+    "H01",
+    "H02",
+    "H03",
+    "H04",
+    "H05",
+    "H06",
+    "H11",
+    "H12",
+    "H14",
+    "H15",
+    "H17",
+    "H21",
+    "H23",
+    "H24",
+    "H25",
+    "H28",
+    "H32",
+    "H35",
+    "H37",
+    "H38",
+    "H44",
+    "H45",
+    "H48",
+    "H50",
+    "H55",
+    "H58",
+    "H59",
+    "H60",
+    "H63",
+    "H64",
+    "H65",
+    "H67"
+   ],
+   "gates_today": "its hold_ids (G123: the row's holds and the holds they gate)",
    "census_would_name": [
     "H04",
     "H05",
@@ -1956,8 +2066,54 @@
   {
    "what": "the applicability row uk-dp-dpia resolved by a professional's answer",
    "kind": "regulatory",
-   "hold_ids": [],
-   "gates_today": "every hold (hold_ids empty: B1, FU-2310)",
+   "hold_ids": [
+    "H01",
+    "H02",
+    "H03",
+    "H04",
+    "H05",
+    "H06",
+    "H07",
+    "H08",
+    "H09",
+    "H11",
+    "H12",
+    "H13",
+    "H14",
+    "H15",
+    "H16",
+    "H17",
+    "H18",
+    "H19",
+    "H20",
+    "H21",
+    "H22",
+    "H23",
+    "H24",
+    "H25",
+    "H27",
+    "H28",
+    "H29",
+    "H30",
+    "H32",
+    "H34",
+    "H35",
+    "H37",
+    "H42",
+    "H43",
+    "H51",
+    "H52",
+    "H53",
+    "H54",
+    "H55",
+    "H58",
+    "H61",
+    "H62",
+    "H63",
+    "H64",
+    "H65"
+   ],
+   "gates_today": "its hold_ids (G123: the row's holds and the holds they gate)",
    "census_would_name": [
     "H01",
     "H02",
@@ -2015,8 +2171,10 @@
   {
    "what": "the applicability row uk-care-intended-purpose resolved by a professional's answer",
    "kind": "regulatory",
-   "hold_ids": [],
-   "gates_today": "every hold (hold_ids empty: B1, FU-2310)",
+   "hold_ids": [
+    "H07"
+   ],
+   "gates_today": "its hold_ids (G123: the row's holds and the holds they gate)",
    "census_would_name": [
     "H07"
    ]
@@ -2024,8 +2182,10 @@
   {
    "what": "the applicability row uk-law-reserved resolved by a professional's answer",
    "kind": "regulatory",
-   "hold_ids": [],
-   "gates_today": "every hold (hold_ids empty: B1, FU-2310)",
+   "hold_ids": [
+    "H54"
+   ],
+   "gates_today": "its hold_ids (G123: the row's holds and the holds they gate)",
    "census_would_name": [
     "H54"
    ]
@@ -2033,8 +2193,15 @@
   {
    "what": "the applicability row uk-money-simulated-wst resolved by a professional's answer",
    "kind": "regulatory",
-   "hold_ids": [],
-   "gates_today": "every hold (hold_ids empty: B1, FU-2310)",
+   "hold_ids": [
+    "H18",
+    "H25",
+    "H26",
+    "H31",
+    "H36",
+    "H38"
+   ],
+   "gates_today": "its hold_ids (G123: the row's holds and the holds they gate)",
    "census_would_name": [
     "H18",
     "H26",
@@ -2046,8 +2213,12 @@
   {
    "what": "the applicability row uk-money-subscription resolved by a professional's answer",
    "kind": "regulatory",
-   "hold_ids": [],
-   "gates_today": "every hold (hold_ids empty: B1, FU-2310)",
+   "hold_ids": [
+    "H25",
+    "H31",
+    "H36"
+   ],
+   "gates_today": "its hold_ids (G123: the row's holds and the holds they gate)",
    "census_would_name": [
     "H25",
     "H31",
@@ -2057,8 +2228,11 @@
   {
    "what": "the applicability row uk-money-marketplace resolved by a professional's answer",
    "kind": "regulatory",
-   "hold_ids": [],
-   "gates_today": "every hold (hold_ids empty: B1, FU-2310)",
+   "hold_ids": [
+    "H25",
+    "H38"
+   ],
+   "gates_today": "its hold_ids (G123: the row's holds and the holds they gate)",
    "census_would_name": [
     "H25",
     "H38"
@@ -2067,8 +2241,11 @@
   {
    "what": "the applicability row uk-money-custody resolved by a professional's answer",
    "kind": "regulatory",
-   "hold_ids": [],
-   "gates_today": "every hold (hold_ids empty: B1, FU-2310)",
+   "hold_ids": [
+    "H18",
+    "H25"
+   ],
+   "gates_today": "its hold_ids (G123: the row's holds and the holds they gate)",
    "census_would_name": [
     "H18",
     "H25"
@@ -2077,8 +2254,11 @@
   {
    "what": "the applicability row uk-money-investment resolved by a professional's answer",
    "kind": "regulatory",
-   "hold_ids": [],
-   "gates_today": "every hold (hold_ids empty: B1, FU-2310)",
+   "hold_ids": [
+    "H20",
+    "H25"
+   ],
+   "gates_today": "its hold_ids (G123: the row's holds and the holds they gate)",
    "census_would_name": [
     "H20",
     "H25"
@@ -2087,8 +2267,10 @@
   {
    "what": "the applicability row uk-money-tokenisation resolved by a professional's answer",
    "kind": "regulatory",
-   "hold_ids": [],
-   "gates_today": "every hold (hold_ids empty: B1, FU-2310)",
+   "hold_ids": [
+    "H25"
+   ],
+   "gates_today": "its hold_ids (G123: the row's holds and the holds they gate)",
    "census_would_name": [
     "H25"
    ]
@@ -2096,8 +2278,10 @@
   {
    "what": "the applicability row uk-money-swf resolved by a professional's answer",
    "kind": "regulatory",
-   "hold_ids": [],
-   "gates_today": "every hold (hold_ids empty: B1, FU-2310)",
+   "hold_ids": [
+    "H25"
+   ],
+   "gates_today": "its hold_ids (G123: the row's holds and the holds they gate)",
    "census_would_name": [
     "H25"
    ]
@@ -2105,8 +2289,13 @@
   {
    "what": "the applicability row uk-incorporation-trigger-1 resolved by a professional's answer",
    "kind": "regulatory",
-   "hold_ids": [],
-   "gates_today": "every hold (hold_ids empty: B1, FU-2310)",
+   "hold_ids": [
+    "H25",
+    "H31",
+    "H36",
+    "H38"
+   ],
+   "gates_today": "its hold_ids (G123: the row's holds and the holds they gate)",
    "census_would_name": [
     "H25",
     "H31",
@@ -2138,6 +2327,13 @@
   {
    "what": "activation: the outside model's runtime role on the release machine",
    "kind": "activation",
+   "hold_ids": [],
+   "gates_today": "every hold (hold_ids empty: B1, FU-2310)",
+   "census_would_name": "every hold"
+  },
+  {
+   "what": "the applicability row uk-consumer-terms resolved by a professional's answer",
+   "kind": "regulatory",
    "hold_ids": [],
    "gates_today": "every hold (hold_ids empty: B1, FU-2310)",
    "census_would_name": "every hold"

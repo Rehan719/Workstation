@@ -298,6 +298,23 @@ def _w1900_older_guards_sign_in_as_an_administrator_with_no_second_factor(reques
 
 
 @pytest.fixture(autouse=True)
+def _g123_older_guards_make_accounts_with_the_core_gate_off(request):
+    """G123 (P18.14 clause 4) - making an account for someone other than the Owner, and self-serve sign-up, read the
+    release gate and are refused while the core's rows are open (agentic_core/holds.py CORE_GATE_ENFORCED, True in the
+    product). The suite's older guards make ordinary accounts to test other things; for them the gate is turned off
+    by monkeypatch, for the length of the test only, as W1900's fixture does. test_g123_ runs with it on, as the
+    product does: nothing in the tree outside this fixture turns it off (test_g123_gate_matrix.py holds that)."""
+    mp = pytest.MonkeyPatch()
+    if not request.node.name.startswith("test_g123_"):
+        from agentic_core import holds as _h123
+        mp.setattr(_h123, "CORE_GATE_ENFORCED", False)
+    try:
+        yield
+    finally:
+        mp.undo()
+
+
+@pytest.fixture(autouse=True)
 def _w2307_older_guards_run_with_a_test_only_hazard_pattern_file(request):
     """W2307 (G05; P10.8) - the hazardous-research screen FAILS CLOSED: with no pattern file installed and pinned by the
     Owner (none is, in the tree or the data root), every Science draft, search, retrieval and model run answers

@@ -575,7 +575,40 @@
    "holds": "H04, H05, H06, H11, H12, H14, H15, H17, H21, H28, H32, H35, H38, H44, H45, H48, H50, H55, H58, H59, H60, H63, H64, H65, H67: held at launch (decision B2)",
    "built": true,
    "status": "open",
-   "hold_ids": []
+   "hold_ids": [
+    "H01",
+    "H02",
+    "H03",
+    "H04",
+    "H05",
+    "H06",
+    "H11",
+    "H12",
+    "H14",
+    "H15",
+    "H17",
+    "H21",
+    "H23",
+    "H24",
+    "H25",
+    "H28",
+    "H32",
+    "H35",
+    "H37",
+    "H38",
+    "H44",
+    "H45",
+    "H48",
+    "H50",
+    "H55",
+    "H58",
+    "H59",
+    "H60",
+    "H63",
+    "H64",
+    "H65",
+    "H67"
+   ]
   },
   {
    "what": "the applicability row uk-childrens-code resolved by a professional's answer",
@@ -605,7 +638,53 @@
    "holds": "H01, H02, H03, H04, H05, H06, H07, H08, H09, H11, H12, H13, H14, H15, H16, H17, H18, H19, H20, H21, H22, H23, H24, H27, H28, H29, H30, H32, H34, H35, H37, H42, H43, H51, H52, H53, H54, H55, H58, H61, H62, H63, H64, H65: every hold that keeps religious, health or children's data",
    "built": true,
    "status": "open",
-   "hold_ids": []
+   "hold_ids": [
+    "H01",
+    "H02",
+    "H03",
+    "H04",
+    "H05",
+    "H06",
+    "H07",
+    "H08",
+    "H09",
+    "H11",
+    "H12",
+    "H13",
+    "H14",
+    "H15",
+    "H16",
+    "H17",
+    "H18",
+    "H19",
+    "H20",
+    "H21",
+    "H22",
+    "H23",
+    "H24",
+    "H25",
+    "H27",
+    "H28",
+    "H29",
+    "H30",
+    "H32",
+    "H34",
+    "H35",
+    "H37",
+    "H42",
+    "H43",
+    "H51",
+    "H52",
+    "H53",
+    "H54",
+    "H55",
+    "H58",
+    "H61",
+    "H62",
+    "H63",
+    "H64",
+    "H65"
+   ]
   },
   {
    "what": "the applicability row uk-dp-complaints resolved by a professional's answer",
@@ -625,7 +704,9 @@
    "holds": "H07; Care's tools and any clinical score: held at launch (decision E11)",
    "built": true,
    "status": "open",
-   "hold_ids": []
+   "hold_ids": [
+    "H07"
+   ]
   },
   {
    "what": "the applicability row uk-law-reserved resolved by a professional's answer",
@@ -635,7 +716,9 @@
    "holds": "H54; the Law pages",
    "built": true,
    "status": "open",
-   "hold_ids": []
+   "hold_ids": [
+    "H54"
+   ]
   },
   {
    "what": "the applicability row uk-money-simulated-wst resolved by a professional's answer",
@@ -645,7 +728,14 @@
    "holds": "H18, H26, H31, H36, H38: virtual WST only at launch (decision D1)",
    "built": true,
    "status": "open",
-   "hold_ids": []
+   "hold_ids": [
+    "H18",
+    "H25",
+    "H26",
+    "H31",
+    "H36",
+    "H38"
+   ]
   },
   {
    "what": "the applicability row uk-money-subscription resolved by a professional's answer",
@@ -655,7 +745,11 @@
    "holds": "H25, H31, H36: real-money operation and any real charge off at launch (decision D1)",
    "built": true,
    "status": "open",
-   "hold_ids": []
+   "hold_ids": [
+    "H25",
+    "H31",
+    "H36"
+   ]
   },
   {
    "what": "the applicability row uk-money-marketplace resolved by a professional's answer",
@@ -665,7 +759,10 @@
    "holds": "H25, H38: a sale in virtual WST only at launch (decision D1)",
    "built": true,
    "status": "open",
-   "hold_ids": []
+   "hold_ids": [
+    "H25",
+    "H38"
+   ]
   },
   {
    "what": "the applicability row uk-money-custody resolved by a professional's answer",
@@ -675,7 +772,10 @@
    "holds": "H18, H25: real money held for another never at launch",
    "built": true,
    "status": "open",
-   "hold_ids": []
+   "hold_ids": [
+    "H18",
+    "H25"
+   ]
   },
   {
    "what": "the applicability row uk-money-investment resolved by a professional's answer",
@@ -685,7 +785,10 @@
    "holds": "H20, H25; the economy's capital fund (virtual)",
    "built": true,
    "status": "open",
-   "hold_ids": []
+   "hold_ids": [
+    "H20",
+    "H25"
+   ]
   },
   {
    "what": "the applicability row uk-money-tokenisation resolved by a professional's answer",
@@ -695,7 +798,9 @@
    "holds": "H25: never at launch",
    "built": true,
    "status": "open",
-   "hold_ids": []
+   "hold_ids": [
+    "H25"
+   ]
   },
   {
    "what": "the applicability row uk-money-swf resolved by a professional's answer",
@@ -705,7 +810,9 @@
    "holds": "H25: never at launch",
    "built": true,
    "status": "open",
-   "hold_ids": []
+   "hold_ids": [
+    "H25"
+   ]
   },
   {
    "what": "the applicability row uk-incorporation-trigger-1 resolved by a professional's answer",
@@ -715,7 +822,12 @@
    "holds": "H25, H31, H36, H38: every paid feature",
    "built": true,
    "status": "open",
-   "hold_ids": []
+   "hold_ids": [
+    "H25",
+    "H31",
+    "H36",
+    "H38"
+   ]
   },
   {
    "what": "the applicability row eu-ai-act resolved by a professional's answer",
@@ -753,6 +865,16 @@
    "where": "docs/DEPLOYMENT.md (The Owner's activation runbook, W2015): scripts/organism_preflight.py --role runtime_small on the release machine",
    "condition": "the pre-flight met on the release machine for the runtime role after the redeploy that turns the external switch on (the Owner's act at the redeploy, decision of 11 Dec), and the Owner's dated record; or the Owner's dated record that the outside model stays off for this release; and then the Owner's sign-off of this item",
    "holds": "every hold: the outside model serves the whole platform when its switch is on",
+   "built": true,
+   "status": "open",
+   "hold_ids": []
+  },
+  {
+   "what": "the applicability row uk-consumer-terms resolved by a professional's answer",
+   "kind": "regulatory",
+   "where": "docs/REGULATORY_APPLICABILITY.json (row uk-consumer-terms: the terms a person accepts to hold an account and use the platform's core (entities, Genesis, Business Development, the generated application, the Law pages' tools) as a consumer)",
+   "condition": "a professional's answer recorded by the Owner's dated record (the row's status resolved-by-professional or not-identified, with a dated primary source), or the Owner's dated record that the release opens nothing the row touches; and then the Owner's sign-off of this item",
+   "holds": "every hold: any account under the platform's terms",
    "built": true,
    "status": "open",
    "hold_ids": []

@@ -93,7 +93,8 @@ def test_g121_c1_the_census_is_clean_rendered_and_the_register_still_checks():
     assert _problems(reg, hreg, bpr, fus, _rendered()) == []
     assert TC.main(["--check"]) == 0
     assert _mod("regulatory_register").main(["--check"]) == 0
-    assert set(TC.RULES) == {r["id"] for r in reg["rows"]} and len(reg["rows"]) == 17
+    #  CHANGED ON PURPOSE (G123): the consumer row the core's gate names makes eighteen
+    assert set(TC.RULES) == {r["id"] for r in reg["rows"]} and len(reg["rows"]) == 18
     assert len(hreg["holds"]) == 69 and all(isinstance(h.get("census"), dict) for h in hreg["holds"])
 
 
@@ -186,25 +187,31 @@ def test_g121_c4_touches_are_rendered_never_typed():
 
 # ── C5 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
 def test_g121_c5_every_unscoped_item_still_gates_every_hold(monkeypatch):
+    """CHANGED ON PURPOSE (G123, P18.14 clause 3, on the Owner's word): a regulatory item of a row that does not touch
+    every hold is now scoped to its row's holds and the holds they gate; every other unscoped item still gates every
+    hold. The scoping itself is test_g123_gate_matrix.py's."""
     reg, hreg, bpr, fus = _world()
+    every = {r["release_item"] for r in reg["rows"] if r["every"]}
     unscoped = [i for i in bpr["items"] if i.get("kind") in TC.UNSCOPED_KINDS]
-    assert len(unscoped) == 22 and all(i["hold_ids"] == [] and i["status"] == "open" for i in unscoped)
+    assert len(unscoped) == 23 and all(i["status"] == "open" for i in unscoped)
+    still = [i for i in unscoped if i.get("kind") != "regulatory" or i["what"] in every]
+    assert len(still) == 11 and all(i["hold_ids"] == [] for i in still)
     rec = json.loads(_rendered()["census"])
     assert [u["what"] for u in rec["unscoped_items"]] == [i["what"] for i in unscoped]
-    assert all(u["hold_ids"] == [] and u["gates_today"].startswith("every hold") for u in rec["unscoped_items"])
+    assert all(u["gates_today"].startswith("every hold") is (u["hold_ids"] == []) for u in rec["unscoped_items"])
     b2 = copy.deepcopy(bpr)
-    it = next(i for i in b2["items"] if i["what"].startswith("the applicability row uk-osa-"))
-    it["hold_ids"] = list(_row(reg, "uk-osa-user-to-user")["holds"])
+    it = next(i for i in b2["items"] if i["what"].startswith("the applicability row uk-dp-fee "))
+    it["hold_ids"] = ["H41"]
     got = _problems(reg, hreg, b2, fus)
-    assert any("a regulatory item names holds: scoping waits for G123" in p for p in got), got
-    #  the gate as it stands: H41 (the light theme, touched by no row of its own) is refused by the regulatory items
+    assert any("uk-dp-fee resolved by a professional's answer: its hold_ids are not empty" in p for p in got), got
+    #  the gate: H41 (the light theme, touched by no row of its own) is refused by the every-hold rows' items only
     from agentic_core import holds as H
     monkeypatch.setattr(H, "RELEASE_LIST", DOCS / "BEFORE_PUBLIC_RELEASE.json")
     monkeypatch.setattr(H, "SCHOLAR_LIST", DOCS / "SCHOLAR_REVIEW_LIST.json")
     monkeypatch.setattr(H, "REGISTER", DOCS / "HOLDS_REGISTER.json")
     why = H.hold_release_refusals(["H41"])
     for r in reg["rows"]:
-        assert ("an item that names no hold is not signed off: " + r["release_item"]) in why, r["id"]
+        assert (("an item that names no hold is not signed off: " + r["release_item"]) in why) is r["every"], r["id"]
 
 
 # ── C6 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────

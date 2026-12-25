@@ -247,6 +247,11 @@ async def invite(req: InviteRequest, admin: dict = Depends(core.require_admin)):
     why = core._reserved_name_refusal(email, admin_register=False)
     if why:
         raise _refused(409, why)
+    #  G123 (P18.14 clause 4) - an invitation that is neither a reviewer's nor a made-up tester's opens the un-held core
+    #  to a person: it reads the release gate and is refused while the core's rows are open (it can only refuse)
+    why = core.core_gate_refusal(review=role == core.REVIEWER_ROLE or synthetic)
+    if why:
+        raise _refused(403, why)
     access = None
     if role == core.REVIEWER_ROLE and not synthetic:     # G58 (FU-2666) - an outside reviewer's expiry and scope
         try:

@@ -380,13 +380,19 @@
      "ref": "P13.8",
      "class": "E0",
      "critical": false
+    },
+    {
+     "kind": "guard",
+     "ref": "test_g123_",
+     "class": "E2"
     }
    ],
    "assumptions": [
     "the release records are written only by the Owner's command"
    ],
    "defeaters": [
-    "a process running as the platform's user writes a record (FU-2453)"
+    "a process running as the platform's user writes a record (FU-2453)",
+    "the un-held core is no hold: an account made by a route the core's gate does not ask opens it to that person (the gate asks the register, the invitation and sign-up, G123; a users store edited on the machine: FU-3134)"
    ],
    "residual_uncertainty": "Nothing has been released; the release path has run only on made-up records.",
    "scope": {

@@ -1114,7 +1114,12 @@ and against the variables `startup.sh` passes. This guide names these settings; 
 - `AUTH_ENABLED`: `startup.sh` passes the machine metadata's value. Read by `agentic_core/auth/core.py` and
   `agentic_core/config.py`. Unset, sign-in is off.
 - `SELF_SERVE_SIGNUP_ENABLED`: left unset by the image and by `startup.sh`, so self-serve sign-up is off. Read by
-  `agentic_core/auth/core.py`.
+  `agentic_core/auth/core.py`. Switched on, it still opens nothing while the release gate refuses the core (G123,
+  P18.14 clause 4): sign-up, and every account an administrator makes or invites for someone other than the Owner
+  that is not a review account, answer 403 until each row of `docs/REGULATORY_APPLICABILITY.json` that touches the
+  core is resolved by a professional's answer, its release item is signed off, and the Owner's current release
+  manifest names the core (`agentic_core/holds.py` core_gate, asked through release_gate). The gate only refuses;
+  the Owner's own account, the review accounts and the local preview are unaffected.
 - `WORKSTATION_WORK_BUDGET`: left unset by the image and by `startup.sh`, so the work budget reports and enforces
   nothing. Read by `agentic_core/molecular/work_budget.py`.
 - `WORKSTATION_REGULATION`: left unset by the image and by `startup.sh`, so the regulation applies no step to a money

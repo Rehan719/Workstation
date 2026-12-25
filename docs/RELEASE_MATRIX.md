@@ -1,6 +1,6 @@
 # The release matrix: what each regulatory row touches
 
-Rendered by `scripts/touch_census.py` from `docs/HOLDS_REGISTER.json` (each hold's census facts) and `docs/REGULATORY_APPLICABILITY.json`; not edited by hand. Information for the Owner, not advice: a touch says a professional's answer is asked for that hold, never that an obligation applies or does not. Every regulatory item of `docs/BEFORE_PUBLIC_RELEASE.json` still names no hold, so each still gates every hold until a later round scopes it on the Owner's word.
+Rendered by `scripts/touch_census.py` from `docs/HOLDS_REGISTER.json` (each hold's census facts) and `docs/REGULATORY_APPLICABILITY.json`; not edited by hand. Information for the Owner, not advice: a touch says a professional's answer is asked for that hold, never that an obligation applies or does not. G123: each regulatory item of `docs/BEFORE_PUBLIC_RELEASE.json` whose row does not touch every hold names the row's holds and the holds they gate; an every-hold row's item names none and gates every hold, and the gate (`agentic_core/holds.py`) reads the row again before it trusts an item's hold ids.
 
 ## By row
 
@@ -23,6 +23,7 @@ Rendered by `scripts/touch_census.py` from `docs/HOLDS_REGISTER.json` (each hold
 | uk-incorporation-trigger-1 | UK | unresolved | no | H25, H31, H36, H38 | - |
 | eu-ai-act | EU | unresolved | yes | - | - |
 | eu-cyber-resilience | EU | unresolved | yes | - | - |
+| uk-consumer-terms | UK | unresolved | yes | - | - |
 
 ## By hold
 

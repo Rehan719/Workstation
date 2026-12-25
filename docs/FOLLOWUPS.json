@@ -52723,6 +52723,120 @@
       "note": "",
       "slot_source": "P4.5 (the release machine): found by its measurement, beside FU-2994",
       "tier": 2
+    },
+    {
+      "id": "FU-3132",
+      "title": "A non-UK regulatory row has no jurisdiction exit: the EU rows gate every hold even for a release with no audience there",
+      "why": "G123 scoped each regulatory item from the matrix and left the two EU rows (eu-ai-act, eu-cyber-resilience) gating every hold and the core, as their rows say (for an EU audience only). Wave 4b's FU-4352 (decision D-W4b-1) adds an exit for non-UK rows only: a current release manifest of the Owner's naming no jurisdiction where the row applies. It is not built here: G123 only refuses, and an exit is the one change that lets an item stop refusing without a professional's answer. ACCEPT: holds.hold_release_refusals and core_release_refusals read a non-UK row as answered only when the Owner's current signed manifest names no jurisdiction of the row; never for a UK row or the children's code; a guard drives the manifest naming the EU and sees it refused, with a blind.",
+      "source": "G123 (P18.14 clauses 3-4, the gate reads the matrix; the un-held core under the gate; 2026-12-25)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/holds.py",
+        "docs/REGULATORY_APPLICABILITY.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P13.16",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P13.16's register (P18.14 is chartered by G106; the landing re-slots to P18.14)",
+      "tier": 2
+    },
+    {
+      "id": "FU-3133",
+      "title": "The two activation items have no configuration exit: they gate every hold even when external AI is off in the image",
+      "why": "Wave 4b's FU-4353 (decision D-W4b-1): the two activation items (the outside model's first live run, its runtime role) may stop gating a release whose manifest's configuration fingerprint proves the external-AI switch off, read from the image. G123 did not build it (the round only refuses; an exit loosens). Both items keep hold_ids empty and gate every hold. ACCEPT: the exit reads the fingerprint from the image's own configuration, not from the manifest's words; a manifest whose configuration has external AI on is refused; a guard and a blind.",
+      "source": "G123 (P18.14 clauses 3-4, the gate reads the matrix; the un-held core under the gate; 2026-12-25)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/holds.py",
+        "docs/BEFORE_PUBLIC_RELEASE.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P13.16",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P13.16's register (P18.14 is chartered by G106; the landing re-slots to P18.14)",
+      "tier": 2
+    },
+    {
+      "id": "FU-3134",
+      "title": "An account written to the users store by hand on the machine is not asked by the core's gate",
+      "why": "G123 puts the routes that make an account under the core's gate: the administrator's register, the invitation and self-serve sign-up. The bootstrap administrator (core.py, from ADMIN_PASSWORD), the Owner's review_accounts command and a users store edited on the machine are not routes and are not asked: the first two are the Owner's own and the review accounts, the third is the Owner's machine (FU-2453's threat). ACCEPT: an account that is neither the Owner's, a review account, a loop principal nor made by a gated route is marked at its first sign-in and refused the core's tools while the core's gate refuses, or the Owner's record says why not; a guard plants one and sees it refused.",
+      "source": "G123 (P18.14 clauses 3-4, the gate reads the matrix; the un-held core under the gate; 2026-12-25)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/auth/core.py",
+        "agentic_core/holds.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P13.16",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P13.16's register (P18.14 is chartered by G106; the landing re-slots to P18.14)",
+      "tier": 2
+    },
+    {
+      "id": "FU-3135",
+      "title": "The Owner's own account is known to the core's gate only by the configured single-user owner's name",
+      "why": "G123's register route lets the administrator make the Owner's own account while the core's gate refuses only when its name is the configured single-user owner's (WORKSTATION_OWNER_ID, W864's one name only the Owner's own account may hold). With that setting unset no name is the Owner's (the role word names no one), so the Owner's second account is refused until the gate clears. No record of the Owner's names the Owner's accounts. ACCEPT: the Owner's dated record (owner_records, on the machine) names the Owner's own accounts, the gate reads it, and a guard shows another name refused.",
+      "source": "G123 (P18.14 clauses 3-4, the gate reads the matrix; the un-held core under the gate; 2026-12-25)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/auth/core.py",
+        "agentic_core/owner_records.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P13.16",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P13.16's register (P18.14 is chartered by G106; the landing re-slots to P18.14)",
+      "tier": 2
+    },
+    {
+      "id": "FU-3136",
+      "title": "The core's rows answered and a manifest naming the core, before the first real invitation",
+      "why": "The Owner's decisions 1 and 13 of the wave 4 replan: no real invitation (FU-1998) until G121 and G123 land, and the core comes under the gate. Now the gate refuses an ordinary account for someone else and sign-up while any of the core's rows (uk-dp-fee, uk-dp-dpia, uk-dp-complaints, uk-law-reserved, uk-consumer-terms, uk-osa-user-to-user, uk-childrens-code and the EU rows until FU-3132) is unresolved or its item not signed off, and while no current release manifest names the core ('core'). Each answer is a professional's, recorded by the Owner's dated record; nothing here decides one. ACCEPT: the Owner's records exist and the gate's answer reads clear on the release machine; review accounts are unaffected until then.",
+      "source": "G123 (P18.14 clauses 3-4, the gate reads the matrix; the un-held core under the gate; 2026-12-25)",
+      "found": "2026-12-25",
+      "files": [
+        "docs/REGULATORY_APPLICABILITY.json",
+        "docs/BEFORE_PUBLIC_RELEASE.json"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "each row's answer and the manifest are the Owner's dated records",
+      "tier": 3
+    },
+    {
+      "id": "FU-3137",
+      "title": "The consumer row reads one primary source: what a trader tells a consumer and cancellation are not read",
+      "why": "G123 added uk-consumer-terms so the core's gate names a consumer row (the Owner's instruction for the core's rows). Its one dated source is Part 2 of the Consumer Rights Act 2015 (unfair terms, docs/SOURCES.json cra-2015-part-2). What a trader must tell a consumer before a contract, the right to cancel a distance contract and digital content's rights are other instruments, not read in this tree (no network here). The row is unresolved and gates every hold and the core whatever its sources. ACCEPT: a reading round adds each instrument's source row with its read date, read whole, and the row names them; the solicitor's question list carries the row.",
+      "source": "G123 (P18.14 clauses 3-4, the gate reads the matrix; the un-held core under the gate; 2026-12-25)",
+      "found": "2026-12-25",
+      "files": [
+        "docs/REGULATORY_APPLICABILITY.json",
+        "docs/SOURCES.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P13.16",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P13.16's register (P18.14 is chartered by G106; the landing re-slots to P18.14)",
+      "tier": 2
     }
   ],
   "routes": [

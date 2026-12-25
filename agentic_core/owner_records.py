@@ -236,7 +236,9 @@ def _manifest_subject(action: str, given: Dict[str, Any]) -> Dict[str, Any]:
             return _withdrawn_subject(H, H.manifest_records, "manifest_hash", given, "release manifest")
         fields = H.manifest_fields(given)
         H.manifest_records()                                  # a store not read whole: nothing is added to it
-        unknown = sorted(set(fields["holds"]) - set(H.rows()))
+        #  G123 - besides the register's holds, a manifest may name the un-held core (holds.CORE_SCOPE): the one more
+        #  thing the core's gate asks before an account opens it; it releases no hold
+        unknown = sorted(set(fields["holds"]) - set(H.rows()) - {H.CORE_SCOPE})
         if unknown:
             raise Refused(f"the holds register holds no {', '.join(unknown)}")
         docs, today = H._latest(H.document_records(), "digest"), time.strftime("%Y-%m-%d", time.gmtime())

@@ -1731,6 +1731,11 @@ async def register(req: RegisterRequest, _admin: dict = Depends(require_admin)):
     elif req.reviewer_days is not None or req.reviewer_scope is not None:
         raise HTTPException(status_code=422, detail="Only a reviewer's account takes an expiry and a scope; nothing "
                                                     "was created.")
+    #  G123 (P18.14 clause 4) - an account for someone other than the Owner, not a reviewer's, opens the un-held core:
+    #  it reads the release gate and is refused while the core's rows are open (it can only refuse)
+    _core123 = core_gate_refusal(review=req.role == REVIEWER_ROLE, owner_own=is_owners_own_name(req.username))
+    if _core123:
+        raise HTTPException(status_code=403, detail=_core123)
     with _users_mutation():                      # W369
         users = _load_users_strict()             # W1710 - never written over a store not read whole
         if req.username in users:
@@ -1762,6 +1767,24 @@ async def register(req: RegisterRequest, _admin: dict = Depends(require_admin)):
 #  W2702 review 1 - the field an account made by self-serve sign-up carries (holds.is_open: such an account is the
 #  public's, so a religious delivery never opens for it, even once sign-up is closed again)
 SELF_SERVE_MARK = "self_serve_signup"
+
+
+def is_owners_own_name(username) -> bool:
+    """G123 - whether an account under this name is the Owner's own: the configured single-user owner's name (W864:
+    the one name only the Owner's own account, made by an admin, may hold), matched as W864 matches it."""
+    from agentic_core.config import single_user_owner
+    who = single_user_owner()
+    if who.get("source") != "configured":        # the role word names no one: no name is the Owner's by it
+        return False
+    owner = str(who.get("owner_id") or "").casefold()
+    return bool(owner) and " ".join(str(username or "").split()).casefold() == owner
+
+
+def core_gate_refusal(*, review: bool, owner_own: bool = False) -> str:
+    """G123 - the un-held core's gate (agentic_core/holds.py core_refusal, which reads release_gate()): the 403's words,
+    or "" when the account is a review account, the Owner's own, or the gate is clear. It only ever refuses."""
+    from agentic_core import holds as _holds123
+    return _holds123.core_refusal(review=review, owner_own=owner_own)
 
 
 def self_serve_signup_enabled() -> bool:
@@ -1798,6 +1821,12 @@ async def self_serve_signup(req: SignupRequest, request: Request = None):
         raise HTTPException(status_code=403,
                             detail="Self-serve signup is not enabled — accounts are Owner-curated. "
                                    "Ask the Owner for access.")
+    #  G123 (P18.14 clause 4) - the switch alone no longer opens the core: sign-up reads the release gate, and is
+    #  refused while the core's rows are open, whatever SELF_SERVE_SIGNUP_ENABLED says (never the Owner's, never a
+    #  reviewer's: a self-serve account is the public's)
+    _core123 = core_gate_refusal(review=False)
+    if _core123:
+        raise HTTPException(status_code=403, detail=_core123)
     _require_auth_deps()
     #  W865 (FU-1089) - signup counts the accounts created from an address: mass creation is what a limit stops
     _addr_su865 = "signup:addr:" + _attempt_address(request)

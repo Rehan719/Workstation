@@ -192,12 +192,61 @@ def _items(path) -> list:
     return items
 
 
-def item_gates(item: dict, table: dict):
+#  G123 (P18.14 clauses 3-4; the Owner's decisions 1 and 13 of the wave 4 replan) - THE GATE READS THE MATRIX. A
+#  regulatory item's hold ids are rendered by scripts/touch_census.py from its row of docs/REGULATORY_APPLICABILITY.json
+#  (the row's `holds`, with the holds each of them gates, G121's census). The gate reads that row again: a scoped item
+#  whose row is missing, touches every hold, or names a hold the item does not, gates EVERY hold (fail closed); and
+#  each row of MATRIX_ROWS whose release item is not on the list while it is unresolved refuses every hold. It can only
+#  refuse: an item that names no hold still gates every hold, as before.
+MATRIX = REGISTER.parent / "REGULATORY_APPLICABILITY.json"
+MATRIX_RESOLVED = ("resolved-by-professional", "not-identified")       # scripts/regulatory_register.py RESOLVED
+MATRIX_KIND = "regulatory"
+MATRIX_ROWS = ("uk-osa-user-to-user", "uk-childrens-code", "uk-dp-fee", "uk-dp-dpia", "uk-dp-complaints",
+               "uk-care-intended-purpose", "uk-law-reserved", "uk-money-simulated-wst", "uk-money-subscription",
+               "uk-money-marketplace", "uk-money-custody", "uk-money-investment", "uk-money-tokenisation",
+               "uk-money-swf", "uk-incorporation-trigger-1", "eu-ai-act", "eu-cyber-resilience", "uk-consumer-terms")
+MATRIX_UNREAD = "the regulatory applicability register (the release matrix) could not be read whole"
+
+
+def matrix_rows() -> dict:
+    """G123 - the regulatory register's rows by id, read whole; anything else raises (the caller refuses)."""
+    d = json.loads(MATRIX.read_text(encoding="utf-8"))
+    rs = d["rows"]
+    if not isinstance(rs, list) or not rs or not all(
+            isinstance(r, dict) and isinstance(r.get("id"), str) and isinstance(r.get("release_item"), str)
+            and isinstance(r.get("status"), str) and isinstance(r.get("every", False), bool)
+            and isinstance(r.get("holds", []), list) for r in rs):
+        raise ValueError("the regulatory register is not a list of rows")
+    return {r["id"]: r for r in rs}
+
+
+def matrix_refusals(items: list, matrix: dict) -> list:
+    """G123 - refusals of EVERY hold the matrix itself makes: a row the gate knows (MATRIX_ROWS) that the register no
+    longer holds, and an unresolved row whose release item is not on the list."""
+    out, listed = [], {i.get("what") for i in items}
+    for rid in MATRIX_ROWS:
+        r = matrix.get(rid)
+        if r is None:
+            out.append(f"the row {rid} of the release matrix is not in the regulatory register: every hold is refused")
+        elif r.get("status") not in MATRIX_RESOLVED and r.get("release_item") not in listed:
+            out.append(f"the row {rid} is unresolved and its release item is not on the list: every hold is refused")
+    return out
+
+
+def item_gates(item: dict, table: dict, matrix: dict = None):
     """B1 - the hold ids an item gates: its ITEM_HOLDS ids and the row whose `what` it carries. None when it names no
-    hold, or names one the register does not hold: such an item gates EVERY hold (fail closed)."""
+    hold, or names one the register does not hold: such an item gates EVERY hold (fail closed). G123 - given the
+    matrix, a regulatory item that names holds gates every hold unless its row is in the matrix, is not an every-hold
+    row and names no hold the item does not."""
     named = list(item.get(ITEM_HOLDS) or [])
     if [h for h in named if h not in table]:
         return None
+    if named and item.get("kind") == MATRIX_KIND:
+        if not isinstance(matrix, dict):
+            return None
+        r = next((x for x in matrix.values() if x.get("release_item") == item.get("what")), None)
+        if r is None or r.get("every") is not False or set(r.get("holds") or []) - set(named):
+            return None
     out = set(named) | {k for k, r in table.items() if isinstance(r, dict) and r.get("what") == item.get("what")}
     return out or None
 
@@ -212,14 +261,22 @@ def hold_release_refusals(hold_ids) -> list:
         table, scholar, other = rows(), _items(SCHOLAR_LIST), _items(RELEASE_LIST)
     except Exception:                       # noqa: BLE001 - not read whole: fail closed
         return ["the holds register or a release list could not be read whole"]
+    try:                                    # G123 - the gate reads the matrix; not read whole: every hold refused
+        matrix = matrix_rows()
+    except Exception:                       # noqa: BLE001
+        return [MATRIX_UNREAD]
     whats = {str(r.get("what")) for r in table.values() if isinstance(r, dict)}
     unsigned = [i for i in scholar + other if i.get("status") != SIGNED_OFF]
-    out, seen, gated = [], set(), {}
+    out, seen, gated = matrix_refusals(scholar + other, matrix), set(), {}
     for i in unsigned:
-        g = item_gates(i, table)
+        g = item_gates(i, table, matrix)
         if g is None:
-            why = ("an item that names no hold is not signed off: " if not i.get(ITEM_HOLDS) and i["what"] not in whats
-                   else "an item that names a hold the register does not hold is not signed off: ") + i["what"]
+            named = list(i.get(ITEM_HOLDS) or [])
+            why = ("an item that names no hold is not signed off: " if not named and i["what"] not in whats
+                   else "an item that names a hold the register does not hold is not signed off: "
+                   if [h for h in named if h not in table]
+                   else "a regulatory item whose hold ids the release matrix does not bear out is not signed off "
+                        "(it gates every hold): ") + i["what"]
             if why not in seen:
                 seen.add(why)
                 out.append(why)
@@ -246,7 +303,7 @@ def release_gate() -> dict:
     Owner's ruling of 11 Dec 2026, OD-V11): which holds that refuses is hold_release_refusals' answer, hold by hold
     (the one rule released() and gate E ask); `refused` here is True while the lists refuse at least one hold."""
     out = {"scholar_review": [], "before_public_release": [], "open": None, "not_listed": [], "refused": True,
-           "said": GATE_UNREAD, "basis": GATE_BASIS}
+           "said": GATE_UNREAD, "basis": GATE_BASIS, "core": core_gate()}      # G123 - the un-held core's own gate
     try:
         table, scholar, other = rows(), _items(SCHOLAR_LIST), _items(RELEASE_LIST)
     except Exception:                       # noqa: BLE001 - a list not read whole refuses public release
@@ -263,6 +320,94 @@ def release_gate() -> dict:
                refused=refused, said=GATE_REFUSED.format(n=len(still), m=len(missing)) if refused else GATE_CLEAR)
     return out
 
+
+
+#  G123 (P18.14 clause 4; critique 2 of 24 Dec, finding 1; the Owner's decision 13 of the wave 4 replan) - THE UN-HELD
+#  CORE UNDER THE GATE. The gate above is per hold, and the core is no hold: entities, Genesis, Business Development,
+#  the generated application and the Law pages' tools open to whoever has an account. So making an account is the
+#  core's public opening, and it reads this gate: an account made by the administrator for someone other than the
+#  Owner (neither a review account nor the Owner's own), an invitation that is not a reviewer's, and self-serve sign-up
+#  are each refused while a row of the matrix that touches the core is unresolved, while its release item is not
+#  signed off, or while no current release manifest of the Owner's names the core (CORE_SCOPE). The rows: every row
+#  that touches every hold (data protection's fee and complaints, the children's code, the EU rows, consumer terms),
+#  the DPIA, the reserved legal activities (the Law pages) and Online Safety (any user-to-user part of the core). It
+#  can ONLY refuse: it opens, releases and switches nothing; the Owner's own account, the review accounts (their own
+#  command and the reviewer role) and the local preview are not asked. A register, list or manifest store not read
+#  whole refuses. CORE_GATE_ENFORCED is True in the product; only the older guards' fixture (integration_tests/
+#  conftest.py) turns it off, for the length of one test, as W1900's fixture does.
+CORE_SCOPE = "core"
+CORE_ROWS = ("uk-dp-fee", "uk-dp-dpia", "uk-dp-complaints", "uk-law-reserved", "uk-consumer-terms",
+             "uk-osa-user-to-user", "uk-childrens-code", "eu-ai-act", "eu-cyber-resilience")
+CORE_GATE_ENFORCED = True
+CORE_REFUSED = ("Not yet: this would open the platform's core (entities, Genesis, Business Development, the generated "
+                "application and the Law pages' tools) to someone other than the Owner, and the release gate refuses "
+                "it ({why}). Nothing was created. Review accounts and the local preview are unaffected.")
+CORE_CLEAR = ("Every row of the matrix that touches the core is resolved and signed off, and the Owner's current "
+              "release manifest names the core: making an account is no longer refused by this gate.")
+CORE_BASIS = ("agentic_core/holds.py core_gate over docs/REGULATORY_APPLICABILITY.json (CORE_ROWS and every row that "
+              "touches every hold), docs/BEFORE_PUBLIC_RELEASE.json and the Owner's release manifests, read whole: a "
+              "refusal only (G123)")
+
+
+def core_rows(matrix: dict) -> list:
+    """G123 - the rows that touch the core: CORE_ROWS and every row of the matrix that touches every hold."""
+    return list(CORE_ROWS) + sorted(k for k, r in matrix.items() if r.get("every") is True and k not in CORE_ROWS)
+
+
+def core_release_refusals() -> list:
+    """G123 - why opening the core is refused, row by row; [] only when every core row is resolved by a professional's
+    answer, its release item (if still listed) is signed off, and the current manifest names the core."""
+    try:
+        matrix, other = matrix_rows(), _items(RELEASE_LIST)
+    except Exception:                       # noqa: BLE001 - not read whole: fail closed
+        return [MATRIX_UNREAD + " (or the list before public release)"]
+    items = {i["what"]: i for i in other}
+    out = []
+    for rid in core_rows(matrix):
+        r = matrix.get(rid)
+        if r is None:
+            out.append(f"{rid}: a row of the core is not in the regulatory register")
+            continue
+        if r.get("status") not in MATRIX_RESOLVED:
+            out.append(f"{rid}: not yet resolved by a professional's answer")
+        it = items.get(r.get("release_item"))
+        if it is not None and it.get("status") != SIGNED_OFF:
+            out.append(f"{rid}: its release item is not signed off")
+    if not manifest_allows(CORE_SCOPE):
+        out.append(f"no current release manifest of the Owner's names the core ('{CORE_SCOPE}')")
+    return out
+
+
+def core_gate() -> dict:
+    """G123 - the core's gate as release_gate() answers it: refused unless core_release_refusals() is empty."""
+    try:
+        why = core_release_refusals()
+    except Exception:                       # noqa: BLE001 - fail closed
+        why = [MATRIX_UNREAD]
+    return {"refused": bool(why), "refusals": why, "rows": _core_named(why),
+            "said": core_said(why) if why else CORE_CLEAR, "basis": CORE_BASIS}
+
+
+def _core_named(why: list) -> list:
+    return sorted({w.split(":", 1)[0] for w in why if w[:3] in ("uk-", "eu-")})
+
+
+def core_said(why: list) -> str:
+    return CORE_REFUSED.format(why="; ".join(why))
+
+
+def core_refusal(*, review: bool = False, owner_own: bool = False) -> str:
+    """G123 - the refusal an account-making path raises (403), or "" when it is not refused. A review account and the
+    Owner's own are never asked; nor is anything while the older guards' fixture has the gate off. Reads release_gate()."""
+    if review or owner_own or CORE_GATE_ENFORCED is not True:
+        return ""
+    try:
+        gate = release_gate().get("core") or {}
+    except Exception:                       # noqa: BLE001 - fail closed
+        gate = {}
+    if gate.get("refused") is False:
+        return ""
+    return str(gate.get("said") or core_said([MATRIX_UNREAD]))
 
 #  W2808 (V06, P13.8; the IVVA 2.0 design of 6 Dec 2026, critique B4) - THE RELEASE MANIFEST, AN ADDITIONAL REFUSAL ONLY.
 #  Two kinds of the Owner's records, written only by the Owner's command on the machine (agentic_core/owner_records.py,
