@@ -58242,8 +58242,8 @@
     },
     {
       "id": "FU-3516",
-      "title": "P16.21's clause (4), \"a person's bundle reaches everything erasure reaches\", is not met by its own words",
-      "why": "Found by G159's third review. A person's own bundle carries their own records (bundle.PERSON_STORES) and their own part of records that are not theirs (bundle.PERSON_PARTS, the own_parts partition). The erasure (retention.ERASERS, erase_person.HOOKS) also reaches safety and administration records, sign-in records, a child's records, files, and stores with no rule for a person's part; the bundle names each kind, why and how to ask, and does not carry it. Some should never be carried (a safeguarding record would tell its subject that a concern names them), so the clause as written and the safety rule cannot both hold. A QUESTION FOR THE OWNER: whether the clause's words change, or which of these kinds a person takes. ACCEPT: the Owner's dated word on the clause; then each store the erasure reaches is carried, or is on the list that word allows, held by a guard that compares the erasure's own table with the bundle's rules.",
+      "title": "A person's bundle does not yet carry everything the erasure reaches beyond safety, security and administration records",
+      "why": "Found by G159's third review: the erasure (retention.ERASERS, erase_person.HOOKS) reaches records that a person's own bundle names and does not carry. OWNER RULING 2026-12-26 (in chat, recorded as the coordinator passed it on), asked \"May a person's download leave out safety, security and administration records, as long as it names each kind and says why?\": \"Yes\". That is the only exception, and P16.21's clause (4) now says so. Still not carried and none of the three: a person's files (uploads as sent, circle recordings); a child's records, to their guardian; the person's own AG-UI runs; their place in a seat, an institution's members and a trust's gifts where no part is ruled; who chose a price, asked a fund, entered assurance evidence, screened another's science review or started an IVVA run; treaty drafts. ACCEPT: each store in the erasure's own table is carried, by a rule for the person's part, or is on the one list of safety, security and administration kinds, shown by what it holds and not by its name; a child's records go to whom the children's rules give them (a guardian), never wider; a guard compares the erasure's table with the bundle's rules and that list, and a new store in neither is red.",
       "source": "G159's third review (P16.21, P16.25: the bundle, 2026-12-26)",
       "found": "2026-12-26",
       "files": [
@@ -58251,12 +58251,13 @@
         "docs/RETENTION_REGISTER.json"
       ],
       "severity": "medium",
-      "owner_gated": true,
-      "slot": "OWNER",
+      "owner_gated": false,
+      "slot": "P16.21",
       "status": "open",
       "closed_by": null,
       "note": "",
-      "tier": 2
+      "tier": 2,
+      "slot_source": "P16.21: its clause (4), in the Owner's word of 2026-12-26"
     },
     {
       "id": "FU-3517",
