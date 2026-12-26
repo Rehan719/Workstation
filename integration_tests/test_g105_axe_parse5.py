@@ -45,7 +45,8 @@ TEST_FILE = APP + "/src/a11y/axe.test.tsx"
 #  CHANGED ON PURPOSE (G113, W3471): the Organisation tab's rendered tests (P18.7) run the same engine on their own
 #  renders, for tests only as the Owner's word allows; each must hold the step's rules exactly (checked in a3)
 ORG_TESTS = tuple(APP + "/src/components/org/" + n + ".test.tsx"
-                  for n in ("CoverageMatrix", "OrganisationTree", "RoleActs", "RoleDetail")) + tuple(
+                  #  CHANGED ON PURPOSE (G145, landed with G164, W3521): the organisation at work's own test runs it too
+                  for n in ("CoverageMatrix", "OrganisationTree", "OrganisationAtWork", "RoleActs", "RoleDetail")) + tuple(
     #  CHANGED ON PURPOSE (G136c): the Cockpit's make control and an entity's assets run the same engine, tests only
     #  CHANGED ON PURPOSE (G161): G147's (W3490) card of an entity's own IVVA runs it on its own render, tests only
     APP + "/src/components/enterprise/" + n + ".test.tsx" for n in ("ServiceIdentityPanel", "EntityAssetsPanel",
