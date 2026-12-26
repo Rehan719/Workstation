@@ -1670,8 +1670,9 @@ def _unowned_said() -> str:
             "how long they are kept is " + NOT_DECIDED + ", and until it is decided nothing ages them out")
     return (f"{n['interactions.db']} row(s) of the interaction log and {n['memory.json']} of the AI memory store are under "
             f"nobody's name ({n['platform_rows']} of them the platform's own work), so an erasure by name does not reach "
-            f"them and cannot tell whether any holds this person's words; {rule}. A question another person asked about "
-            "this person's business is under the asker's name and is not erased with this person")
+            f"them and cannot tell whether any holds this person's words; {rule}. What another person was answered about this "
+            "person's business or record is kept without its words; one kept before that rule (G186) is under the asker's "
+            "name and is not erased with this person")
 
 
 def _not_reached() -> str:
