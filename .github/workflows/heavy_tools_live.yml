@@ -18,6 +18,8 @@ name: Heavy tools live (three services and three add-on tools on the runner, mad
 #  pyproject.toml beyond the backend job's own floor. scripts/heavy_ci.py runs the repository's own modules against
 #  each and says only its lines (endpoints, status codes, field names, counts, yes or no; never a value). No repository secret, no outside account,
 #  no artifact: the job's summary is all that leaves the runner. Everything is removed at the end.
+#  G44b (review 2) adds two official protocol SDKs, each an oracle in its own environment, never the product's: the
+#  a2a-sdk (FU-2874) and the AP2 SDK (FU-2886), run against this platform in a network namespace holding the loopback only.
 #  STARTED BY HAND ONLY (workflow_dispatch; never on a push or a pull request): Actions minutes are paid (W1678).
 #  test_g102_ holds every one of these rules on this file, the compose files and the requirement files.
 on:
@@ -318,6 +320,82 @@ jobs:
           rm -rf "$RUNNER_TEMP/heavy"
           git checkout -- locks/worker/duckdb.txt
           echo "duckdb: removed (its environment deleted; the lock as committed)"
+
+  heavy-a2a:
+    name: The A2A conformance (the official a2a-sdk against this platform, both ways), loopback only
+    runs-on: ubuntu-latest
+    #  a first limit (no measured run yet); W1678's rule sets it from the runs once they are kept
+    timeout-minutes: 10
+    steps:
+      #  both actions pinned by their full commit (a tag moves); the checkout keeps no token on the runner
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4 (v4.4.0)
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065   # v5 (v5.6.0)
+        with:
+          python-version: '3.12'
+      - name: Install dependencies (the backend job's floor, each package by the lock's hashes)
+        run: |
+          pip install --quiet --require-hashes --no-deps --only-binary :all: -r .github/heavy/floor.requirements.txt
+          pip install --quiet --require-hashes --no-deps --only-binary :all: -r .github/heavy/pytest.requirements.txt
+      #  the SDK's sample server is the project's own samples/hello_world_agent.py at tag v1.4.1 (the wheel does not carry it)
+      - name: The official a2a-sdk - its own environment (hash-pinned) and its repository at one commit
+        run: |
+          python -m venv "$RUNNER_TEMP/heavy/a2a-env"
+          "$RUNNER_TEMP/heavy/a2a-env/bin/python" -m pip install --quiet --require-hashes --no-deps --only-binary :all: -r .github/heavy/a2a.requirements.txt
+          git init --quiet "$RUNNER_TEMP/heavy/a2a-src"
+          git -C "$RUNNER_TEMP/heavy/a2a-src" fetch --quiet --depth 1 https://github.com/a2aproject/a2a-python 30c76b0d25a1f49bdc548466ebcc42ab9f740c11
+          git -C "$RUNNER_TEMP/heavy/a2a-src" checkout --quiet --detach 30c76b0d25a1f49bdc548466ebcc42ab9f740c11
+      - name: The official a2a-sdk - against this platform, both ways (the loopback alone)
+        run: |
+          export DATA_DIR="$RUNNER_TEMP/heavy/data" WORKSTATION_DATA_DIR="$RUNNER_TEMP/heavy/data" WORKSTATION_UEG_PATH="$RUNNER_TEMP/heavy/data/ueg.json"
+          export LISTINGS_DIR="$RUNNER_TEMP/heavy/data/l" PROJECTS_DIR="$RUNNER_TEMP/heavy/data/pj" AI_DISABLE_LOCAL=1
+          export SDK_A2A_PYTHON="$RUNNER_TEMP/heavy/a2a-env/bin/python" SDK_A2A_SAMPLE="$RUNNER_TEMP/heavy/a2a-src/samples/hello_world_agent.py"
+          mkdir -p "$DATA_DIR"
+          bash .github/heavy/no_network.sh python -m pytest -q -s --tb=short -p no:cacheprovider .github/heavy/test_sdk_a2a_live.py
+      - name: The official a2a-sdk - removal
+        if: ${{ always() }}
+        run: |
+          rm -rf "$RUNNER_TEMP/heavy"
+          echo "a2a: removed (its environment, its source and the data root deleted)"
+
+  heavy-ap2:
+    name: The AP2 oracle (the official v0.2.0 SDK reads this platform's mandates, and the other way), no network
+    runs-on: ubuntu-latest
+    #  a first limit (no measured run yet); W1678's rule sets it from the runs once they are kept
+    timeout-minutes: 10
+    steps:
+      #  both actions pinned by their full commit (a tag moves); the checkout keeps no token on the runner
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4 (v4.4.0)
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065   # v5 (v5.6.0)
+        with:
+          python-version: '3.12'
+      - name: Install dependencies (the backend job's floor, each package by the lock's hashes)
+        run: |
+          pip install --quiet --require-hashes --no-deps --only-binary :all: -r .github/heavy/floor.requirements.txt
+          pip install --quiet --require-hashes --no-deps --only-binary :all: -r .github/heavy/pytest.requirements.txt
+      #  tag v0.2.0 of the project's own repository, the commit docs/PROTOCOL_REGISTER.json pins; never the package index's ap2
+      - name: The official AP2 SDK - its own environment (hash-pinned) and its repository at one commit
+        run: |
+          python -m venv "$RUNNER_TEMP/heavy/ap2-env"
+          "$RUNNER_TEMP/heavy/ap2-env/bin/python" -m pip install --quiet --require-hashes --no-deps --only-binary :all: -r .github/heavy/ap2.requirements.txt
+          git init --quiet "$RUNNER_TEMP/heavy/ap2-src"
+          git -C "$RUNNER_TEMP/heavy/ap2-src" fetch --quiet --depth 1 https://github.com/google-agentic-commerce/AP2 b4587ac1d055888a73b4b21750973cffba961793
+          git -C "$RUNNER_TEMP/heavy/ap2-src" checkout --quiet --detach b4587ac1d055888a73b4b21750973cffba961793
+      - name: The official AP2 SDK - against this platform, both ways (the loopback alone)
+        run: |
+          export DATA_DIR="$RUNNER_TEMP/heavy/data" WORKSTATION_DATA_DIR="$RUNNER_TEMP/heavy/data" WORKSTATION_UEG_PATH="$RUNNER_TEMP/heavy/data/ueg.json"
+          export LISTINGS_DIR="$RUNNER_TEMP/heavy/data/l" PROJECTS_DIR="$RUNNER_TEMP/heavy/data/pj" AI_DISABLE_LOCAL=1
+          export SDK_AP2_PYTHON="$RUNNER_TEMP/heavy/ap2-env/bin/python" SDK_AP2_SOURCE="$RUNNER_TEMP/heavy/ap2-src/code/sdk/python"
+          mkdir -p "$DATA_DIR"
+          bash .github/heavy/no_network.sh python -m pytest -q -s --tb=short -p no:cacheprovider .github/heavy/test_sdk_ap2_live.py
+      - name: The official AP2 SDK - removal
+        if: ${{ always() }}
+        run: |
+          rm -rf "$RUNNER_TEMP/heavy"
+          echo "ap2: removed (its environment, its source and the data root deleted)"
 
   heavy-caps:
     name: The release image under 1 GiB and 0.25 of one CPU, loopback only, read routes only
