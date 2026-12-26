@@ -790,6 +790,7 @@ def test_g183_a_calibration_is_launched_on_its_planted_copy_and_carries_its_verd
         aa.prepare(tmp_path / "N", "floor", g120._sandbox(tmp_path / "N"), tmp_path / "m", DOORS, ACCOUNTS, "calibration", None, key)
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="the box is bubblewrap's, on Linux: a Windows machine has none to show anything to")
 def test_g183_start_shows_the_box_the_python_that_runs_the_guard_and_no_more(tmp_path, monkeypatch):
     """The box holds the system's programs. A Python installed elsewhere (a CI runner's) was not in it, so the guard could not
     start and nothing was launched. Its own installation is shown, read only; one that holds the key, the sandbox or the

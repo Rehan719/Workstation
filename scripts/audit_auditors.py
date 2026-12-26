@@ -221,8 +221,8 @@ def prepare(root: Path, configuration: str, launch: Dict[str, Any], into: Path, 
         _port(u)
     st = _measured(root, configuration, launch, run)
     into.mkdir(parents=True, exist_ok=True)
-    if run == "calibration":
-        #  G183: launch-check's verdict, which the workflow asks for (args.launch) and score --write too (--launch). Taken in the
+    if run != "counted":
+        #  G183: launch-check's verdict, which both workflows ask for (args.launch) and a calibration's score --write too (--launch). Taken in the
         #  box it was kept nowhere, and one taken outside it is never isolated
         args = {**(args or {}), "launch": launch}
         (into / "launch-check.json").write_text(json.dumps(launch, indent=1) + "\n", encoding="utf-8", newline="\n")
@@ -726,8 +726,19 @@ def main(argv: Optional[List[str]] = None) -> int:
         if a.cmd == "start":
             return start(Path(a.dir), Path(a.login), a.claude, given[cut + 1:])
         if a.cmd == "close":
-            acc.close_accounts(Path(the_launch(Path(a.dir))["sandbox"]), Path(a.dir))
-            print("closed: the accounts' door is shut, the server stopped, the sandbox sealed and the passwords removed")
+            ctx = the_launch(Path(a.dir))
+            box_, served = Path(ctx["sandbox"]), ((acc.sb.marker(Path(ctx["sandbox"])) or {}).get("serving") or {}).get("port")
+            acc.close_accounts(box_, Path(a.dir))
+            for _ in range(20):                              # looked at, never taken from what the stop was asked to do
+                left = acc.still_open(box_, ctx.get("ports") or []) or bool(served and acc.sb.answers(int(served)))
+                if not left:
+                    break
+                time.sleep(0.5)
+            if left:
+                raise ValueError("not closed: an account's address or the sandbox's server still answers, or a password is still "
+                                 "kept. Close it again; if this is said twice, end the server's process by hand before the scan")
+            print("closed: the accounts' door is shut, the server stopped, the sandbox sealed and the passwords removed\n"
+                  "next: scan its transcripts, then end the sign-in (claude auth logout, with CLAUDE_CONFIG_DIR its folder)")
             return 0
         files = files_in(Path(t) for t in a.transcripts)
         if not files:

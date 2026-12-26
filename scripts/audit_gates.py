@@ -14,7 +14,7 @@ can refuse (fail closed); it never approves, releases or decides. Every widening
                           record carries the end marker (audit_completeness.END_MARKER, written last by `record`)
   B EXECUTION COVERAGE    every route the census claims for the run's slices is in that configuration's OWN sandbox
                           request log (FU-2461: the backend made with audit_calibration.py backend and served with
-                          tester_sandbox.py serve, one sandbox per run: its marker names the run's commit and
+                          audit_auditors.py serve, one sandbox per run: its marker names the run's commit and
                           configuration); a page counts only by citation in a finding or the slice's surfaces
                           exercised (labelled E1) or by a Playwright smoke where one exists; a claimed surface absent
                           from both is "claimed, not observed" and B fails. A run whose backend had no request log is
@@ -605,6 +605,18 @@ def report(computed: Dict[str, Any], census: Dict[str, Any], run: Dict[str, Any]
     return out
 
 
+def _not_there(files: List[str]) -> Optional[str]:
+    """G183: which file named is missing or not a JSON record, in words, before any gate is computed."""
+    for f in files:
+        try:
+            json.loads(Path(f).read_text(encoding="utf-8"))
+        except OSError:
+            return f"{f} is not there"
+        except ValueError:
+            return f"{f} is not a whole JSON record"
+    return None
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv[:1] == ["report"]:
@@ -615,6 +627,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--sandbox", action="append", default=[], metavar="CONF=R")
     ap.add_argument("--smoke")
     a = ap.parse_args(argv)
+    missing = _not_there([a.run, a.census, *([a.smoke] if a.smoke else [])])
+    if missing:
+        print(f"REFUSED: {missing}")
+        return 2
     ac = _ac()
     boxes: Dict[str, Optional[Path]] = {}
     for x in a.sandbox:
@@ -639,6 +655,10 @@ def _report_main(argv: List[str]) -> int:
     ap.add_argument("--states", required=True)
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
+    missing = _not_there([a.run, a.census, a.states, *([a.smoke] if a.smoke else [])])
+    if missing:
+        print(f"REFUSED: {missing}")
+        return 2
     ac = _ac()
     boxes: Dict[str, Optional[Path]] = {}
     for x in a.sandbox:
