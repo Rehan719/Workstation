@@ -5476,6 +5476,7 @@ def test_invariants_sweep_the_never_tested_absolutes(client):
 
     # (5) SINGLE ROUTER-MOUNT POINT — every include_router call in the live tree belongs to
     # app_mvp (agent_hub is a helper the same app calls; _archive excluded).
+    import ast as _ast
     import re as _re
     import subprocess as _sp
     _files = _sp.run(["git", "grep", "-l", "include_router("], capture_output=True, text=True,
@@ -5486,6 +5487,11 @@ def test_invariants_sweep_the_never_tested_absolutes(client):
             continue
         _src = open(_p, encoding="utf-8", errors="replace").read()
         if _re.search(r"^\s*\w+\.include_router\(", _src, _re.M):
+            #  CHANGED ON PURPOSE (G166's landing, W3524): the lab's listener child is a program kept as text; it mounts sign-in
+            #  on its own app, in its own sandbox, never on the platform's. That one file passes while its own code mounts none
+            if _p == "agentic_core/lab/drives.py" and not any(
+                    isinstance(_n, _ast.Attribute) and _n.attr == "include_router" for _n in _ast.walk(_ast.parse(_src))):
+                continue
             _offenders.append(_p)
     assert _offenders == [], _offenders
 
