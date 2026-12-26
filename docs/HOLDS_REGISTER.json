@@ -113,12 +113,14 @@
     "shares_between_people": true,
     "data_classes": [
      "religious",
-     "recording"
+     "recording",
+     "identity_contact"
     ],
     "activities": [],
     "why": {
      "shares_between_people": "a recording one person shares with their circle's educator, kept 30 days",
-     "religious": "a person's use of the Quran platform records their religious practice"
+     "religious": "a person's use of the Quran platform records their religious practice",
+     "identity_contact": "the share names the learner and the educator it is with (agentic_core/religious_domain/circle.py)"
     },
     "not": {
      "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
@@ -141,12 +143,14 @@
    "census": {
     "shares_between_people": true,
     "data_classes": [
-     "religious"
+     "religious",
+     "identity_contact"
     ],
     "activities": [],
     "why": {
      "shares_between_people": "the educator's attestation is shown to a learner",
-     "religious": "a person's use of the Quran platform records their religious practice"
+     "religious": "a person's use of the Quran platform records their religious practice",
+     "identity_contact": "an attestation names its educator and learner (agentic_core/religious_domain/circle_extras/pinned.py)"
     },
     "not": {
      "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
@@ -169,12 +173,14 @@
    "census": {
     "shares_between_people": true,
     "data_classes": [
-     "religious"
+     "religious",
+     "identity_contact"
     ],
     "activities": [],
     "why": {
      "shares_between_people": "a judged event among a circle's members",
-     "religious": "a person's use of the Quran platform records their religious practice"
+     "religious": "a person's use of the Quran platform records their religious practice",
+     "identity_contact": "an event names its organiser and each entrant (agentic_core/religious_domain/circle_extras/competitions.py)"
     },
     "not": {
      "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
@@ -199,14 +205,16 @@
    "census": {
     "shares_between_people": false,
     "data_classes": [
-     "health"
+     "health",
+     "identity_contact"
     ],
     "activities": [
      "care"
     ],
     "why": {
      "health": "the wellbeing record is health data",
-     "care": "a wellbeing record a person keeps of their week, read beside Care's medical-purpose question"
+     "care": "a wellbeing record a person keeps of their week, read beside Care's medical-purpose question",
+     "identity_contact": "an entry names its writer and the one account it is shared with (agentic_core/api/wellbeing.py)"
     },
     "not": {}
    }
@@ -231,11 +239,13 @@
     "shares_between_people": false,
     "data_classes": [
      "religious",
-     "recording"
+     "recording",
+     "identity_contact"
     ],
     "activities": [],
     "why": {
-     "religious": "a person's use of the Quran platform records their religious practice"
+     "religious": "a person's use of the Quran platform records their religious practice",
+     "identity_contact": "the opt-in is kept under the account's name (agentic_core/religious_domain/consent.py)"
     },
     "not": {}
    }
@@ -288,9 +298,13 @@
    "held_text": "built, held from the public and from review accounts",
    "census": {
     "shares_between_people": false,
-    "data_classes": [],
+    "data_classes": [
+     "identity_contact"
+    ],
     "activities": [],
-    "why": {},
+    "why": {
+     "identity_contact": "a link keeps the account's name with the provider's issuer (agentic_core/auth/outside_signin.py)"
+    },
     "not": {}
    }
   },
@@ -313,12 +327,14 @@
    "census": {
     "shares_between_people": true,
     "data_classes": [
-     "religious"
+     "religious",
+     "identity_contact"
     ],
     "activities": [],
     "why": {
      "shares_between_people": "an educator and the learners of more circles share assignments and records",
-     "religious": "a person's use of the Quran platform records their religious practice"
+     "religious": "a person's use of the Quran platform records their religious practice",
+     "identity_contact": "a circle and a teacher's record name their accounts (agentic_core/religious_domain/circle.py)"
     },
     "not": {
      "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
@@ -344,12 +360,14 @@
    "census": {
     "shares_between_people": true,
     "data_classes": [
-     "religious"
+     "religious",
+     "identity_contact"
     ],
     "activities": [],
     "why": {
      "shares_between_people": "a circle's board shown to its educator and to its learners who chose to be on it",
-     "religious": "a person's use of the Quran platform records their religious practice"
+     "religious": "a person's use of the Quran platform records their religious practice",
+     "identity_contact": "the board's opt-in names the learner (agentic_core/religious_domain/circle_extras/board.py)"
     },
     "not": {
      "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
@@ -408,12 +426,14 @@
     "shares_between_people": true,
     "data_classes": [
      "religious",
-     "posted_words"
+     "posted_words",
+     "identity_contact"
     ],
     "activities": [],
     "why": {
      "shares_between_people": "a person's question is read by a scholar and the answer published under the scholar's name",
-     "religious": "a person's use of the Quran platform records their religious practice"
+     "religious": "a person's use of the Quran platform records their religious practice",
+     "identity_contact": "a question names its asker, and an answer its scholar (agentic_core/religious_domain/community/scholar_questions.py)"
     },
     "not": {
      "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
@@ -440,12 +460,14 @@
     "shares_between_people": true,
     "data_classes": [
      "religious",
-     "recording"
+     "recording",
+     "identity_contact"
     ],
     "activities": [],
     "why": {
      "shares_between_people": "a live session: people see, hear and share screens and materials with each other",
-     "religious": "a person's use of the Quran platform records their religious practice"
+     "religious": "a person's use of the Quran platform records their religious practice",
+     "identity_contact": "a session names its teacher and learners (agentic_core/religious_domain/teaching_sessions.py)"
     },
     "not": {
      "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
@@ -472,11 +494,13 @@
    "census": {
     "shares_between_people": false,
     "data_classes": [
-     "religious"
+     "religious",
+     "identity_contact"
     ],
     "activities": [],
     "why": {
-     "religious": "a person's use of the Quran platform records their religious practice"
+     "religious": "a person's use of the Quran platform records their religious practice",
+     "identity_contact": "a palace is kept under its learner's name (agentic_core/religious_domain/immersive/palace.py)"
     },
     "not": {}
    }
@@ -501,13 +525,17 @@
     "shares_between_people": true,
     "data_classes": [
      "religious",
-     "children"
+     "children",
+     "identity_contact",
+     "family"
     ],
     "activities": [],
     "why": {
      "children": "the guardian link and parental insights are about a child",
      "shares_between_people": "a guardian reads a child's sittings and notes portions for the child: one person's record shown to another (whether that is user-to-user is the professional's question)",
-     "religious": "a person's use of the Quran platform records their religious practice"
+     "religious": "a person's use of the Quran platform records their religious practice",
+     "identity_contact": "a child's account names its guardian (agentic_core/auth/review_accounts.py)",
+     "family": "the guardian link says which adult is the child's parent or guardian (agentic_core/auth/child_accounts.py)"
     },
     "not": {}
    }
@@ -630,13 +658,15 @@
     "data_classes": [
      "religious",
      "children",
-     "recording"
+     "recording",
+     "identity_contact"
     ],
     "activities": [],
     "why": {
      "children": "child mode's recording route gives a made-up child's form (after H24)",
      "shares_between_people": "a recitation result inside a circle's event is read by its educator (a teacher's optional spot-check)",
-     "religious": "a person's use of the Quran platform records their religious practice"
+     "religious": "a person's use of the Quran platform records their religious practice",
+     "identity_contact": "a spot-check names the learner and the teacher (agentic_core/religious_domain/circle_extras/spot_checks.py)"
     },
     "not": {}
    }
@@ -662,12 +692,14 @@
     "shares_between_people": true,
     "data_classes": [
      "religious",
-     "posted_words"
+     "posted_words",
+     "identity_contact"
     ],
     "activities": [],
     "why": {
      "shares_between_people": "users' questions and scholars' answers shared between people",
-     "religious": "a person's use of the Quran platform records their religious practice"
+     "religious": "a person's use of the Quran platform records their religious practice",
+     "identity_contact": "an answer names its asker and the scholar who read it (agentic_core/religious_domain/ask_scholar/answers.py)"
     },
     "not": {
      "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
@@ -722,11 +754,17 @@
    "census": {
     "shares_between_people": false,
     "data_classes": [
-     "children"
+     "children",
+     "identity_contact",
+     "family",
+     "criminal_matters"
     ],
     "activities": [],
     "why": {
-     "children": "child accounts (under 13)"
+     "children": "child accounts (under 13)",
+     "identity_contact": "a child's account has a display name and its guardian's name (agentic_core/auth/review_accounts.py)",
+     "family": "a child's account names its guardian (agentic_core/auth/review_accounts.py)",
+     "criminal_matters": "a child's tell-someone message is kept whole and may say that someone harmed them (agentic_core/auth/child_accounts.py)"
     },
     "not": {}
    }
@@ -749,13 +787,15 @@
    "census": {
     "shares_between_people": false,
     "data_classes": [
-     "money"
+     "money",
+     "identity_contact"
     ],
     "activities": [
      "money:real"
     ],
     "why": {
-     "money:real": "real-money operation, off at launch"
+     "money:real": "real-money operation, off at launch",
+     "identity_contact": "an accrual account is opened under the owner's name (agentic_core/economy/owner_payments.py)"
     },
     "not": {}
    }
@@ -778,13 +818,15 @@
    "census": {
     "shares_between_people": false,
     "data_classes": [
-     "money"
+     "money",
+     "identity_contact"
     ],
     "activities": [
      "money:virtual-wst"
     ],
     "why": {
-     "money:virtual-wst": "an entity's virtual pay runs, in virtual WST"
+     "money:virtual-wst": "an entity's virtual pay runs, in virtual WST",
+     "identity_contact": "a seat keeps the display label of the person in it (agentic_core/api/people.py)"
     },
     "not": {}
    }
@@ -839,12 +881,14 @@
     "shares_between_people": true,
     "data_classes": [
      "religious",
-     "recording"
+     "recording",
+     "identity_contact"
     ],
     "activities": [],
     "why": {
      "shares_between_people": "the teaching circle: assignments, the share record and the shared recording between an educator and learners",
-     "religious": "a person's use of the Quran platform records their religious practice"
+     "religious": "a person's use of the Quran platform records their religious practice",
+     "identity_contact": "the circle names its educator and learners (agentic_core/religious_domain/circle.py)"
     },
     "not": {
      "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
@@ -871,11 +915,13 @@
    "census": {
     "shares_between_people": false,
     "data_classes": [
-     "religious"
+     "religious",
+     "identity_contact"
     ],
     "activities": [],
     "why": {
-     "religious": "a person's use of the Quran platform records their religious practice"
+     "religious": "a person's use of the Quran platform records their religious practice",
+     "identity_contact": "an imported plan is kept under its learner's name (agentic_core/religious_domain/memorisation_extras/plans.py)"
     },
     "not": {}
    }
@@ -928,7 +974,8 @@
    "census": {
     "shares_between_people": false,
     "data_classes": [
-     "money"
+     "money",
+     "identity_contact"
     ],
     "activities": [
      "money:virtual-wst",
@@ -936,7 +983,8 @@
     ],
     "why": {
      "money:virtual-wst": "price terms read in virtual WST",
-     "money:charging": "an entity owner's chosen price terms: what a real charge would be read under"
+     "money:charging": "an entity owner's chosen price terms: what a real charge would be read under",
+     "identity_contact": "a recorded choice names the account that made it (agentic_core/economy/price_choices.py)"
     },
     "not": {}
    }
@@ -961,12 +1009,14 @@
    "census": {
     "shares_between_people": true,
     "data_classes": [
-     "religious"
+     "religious",
+     "identity_contact"
     ],
     "activities": [],
     "why": {
      "shares_between_people": "the circle's extras: the educator's pinned note, the attestation, the circle's shared total and the judged event",
-     "religious": "a person's use of the Quran platform records their religious practice"
+     "religious": "a person's use of the Quran platform records their religious practice",
+     "identity_contact": "the circle's notes, attestations and events name their people (agentic_core/religious_domain/circle_extras/pinned.py)"
     },
     "not": {
      "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
@@ -1047,12 +1097,14 @@
     "shares_between_people": true,
     "data_classes": [
      "religious",
-     "posted_words"
+     "posted_words",
+     "identity_contact"
     ],
     "activities": [],
     "why": {
      "shares_between_people": "a learner's request for an explanation is answered by a scholar's approved text",
-     "religious": "a person's use of the Quran platform records their religious practice"
+     "religious": "a person's use of the Quran platform records their religious practice",
+     "identity_contact": "a lesson names its author, and a request its learner (agentic_core/religious_domain/authored_lessons/store.py)"
     },
     "not": {
      "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
@@ -1111,11 +1163,13 @@
    "census": {
     "shares_between_people": false,
     "data_classes": [
-     "religious"
+     "religious",
+     "identity_contact"
     ],
     "activities": [],
     "why": {
-     "religious": "a person's use of the Quran platform records their religious practice"
+     "religious": "a person's use of the Quran platform records their religious practice",
+     "identity_contact": "a completion is kept under its learner's name (agentic_core/religious_domain/authored_lessons/completion.py)"
     },
     "not": {}
    }
@@ -1139,7 +1193,8 @@
    "census": {
     "shares_between_people": true,
     "data_classes": [
-     "money"
+     "money",
+     "identity_contact"
     ],
     "activities": [
      "money:virtual-wst",
@@ -1148,7 +1203,8 @@
     "why": {
      "money:virtual-wst": "a sale in virtual WST",
      "money:sale": "one person's listing bought by another",
-     "shares_between_people": "a listing one entity's owner made is read and bought by another person"
+     "shares_between_people": "a listing one entity's owner made is read and bought by another person",
+     "identity_contact": "a sale's receipt names the buyer (agentic_core/api/marketplace.py)"
     },
     "not": {
      "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
@@ -1307,11 +1363,13 @@
    "census": {
     "shares_between_people": true,
     "data_classes": [
-     "posted_words"
+     "posted_words",
+     "identity_contact"
     ],
     "activities": [],
     "why": {
-     "shares_between_people": "organisation channels and messages between an entity's members"
+     "shares_between_people": "organisation channels and messages between an entity's members",
+     "identity_contact": "a message carries its author's display label (agentic_core/org/comms.py)"
     },
     "not": {
      "children": "never a child's account: the route asks child mode to refuse"
@@ -1616,12 +1674,14 @@
    "census": {
     "shares_between_people": true,
     "data_classes": [
-     "religious"
+     "religious",
+     "identity_contact"
     ],
     "activities": [],
     "why": {
      "shares_between_people": "an institution's space: its administrator, members and circles",
-     "religious": "a person's use of the Quran platform records their religious practice"
+     "religious": "a person's use of the Quran platform records their religious practice",
+     "identity_contact": "an institution names its administrator and members (agentic_core/religious_domain/institutions.py)"
     },
     "not": {
      "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
@@ -1697,13 +1757,17 @@
     "data_classes": [
      "religious",
      "posted_words",
-     "children"
+     "children",
+     "identity_contact",
+     "criminal_matters"
     ],
     "activities": [],
     "why": {
      "children": "child mode's tell-someone route is a child's report to a person",
      "religious": "moderation of the Quran platform's community",
-     "shares_between_people": "moderation of what people post: reports, decisions and appeals between people"
+     "shares_between_people": "moderation of what people post: reports, decisions and appeals between people",
+     "identity_contact": "a case names its reporter and moderator (agentic_core/religious_domain/moderation.py)",
+     "criminal_matters": "a report may allege harassment or hate, in the reporter's words (agentic_core/religious_domain/moderation.py)"
     },
     "not": {}
    }
@@ -1727,11 +1791,15 @@
    "census": {
     "shares_between_people": true,
     "data_classes": [
-     "posted_words"
+     "posted_words",
+     "identity_contact",
+     "criminal_matters"
     ],
     "activities": [],
     "why": {
-     "shares_between_people": "a local model reads posted words to flag them into a moderator's queue"
+     "shares_between_people": "a local model reads posted words to flag them into a moderator's queue",
+     "identity_contact": "a flagged case is given to a named moderator (agentic_core/religious_domain/moderation.py)",
+     "criminal_matters": "a flag's reason may be harassment or hate (agentic_core/religious_domain/moderation.py)"
     },
     "not": {
      "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
@@ -1756,10 +1824,13 @@
    "held_text": "built, held from the public, ON for review-access accounts",
    "census": {
     "shares_between_people": true,
-    "data_classes": [],
+    "data_classes": [
+     "identity_contact"
+    ],
     "activities": [],
     "why": {
-     "shares_between_people": "volunteers' proposed interface strings are approved by a reviewer and shown to everyone"
+     "shares_between_people": "volunteers' proposed interface strings are approved by a reviewer and shown to everyone",
+     "identity_contact": "a proposal names its translator and reviewer (agentic_core/religious_domain/translations.py)"
     },
     "not": {
      "religious": "no sacred text enters the workflow (X10): interface strings only",
@@ -1814,11 +1885,13 @@
    "census": {
     "shares_between_people": false,
     "data_classes": [
-     "religious"
+     "religious",
+     "identity_contact"
     ],
     "activities": [],
     "why": {
-     "religious": "a person's use of the Quran platform records their religious practice"
+     "religious": "a person's use of the Quran platform records their religious practice",
+     "identity_contact": "the choice is written in the memorisation record kept under the learner's name (agentic_core/religious_domain/api.py)"
     },
     "not": {}
    }
@@ -1842,12 +1915,14 @@
    "census": {
     "shares_between_people": true,
     "data_classes": [
-     "children"
+     "children",
+     "identity_contact"
     ],
     "activities": [],
     "why": {
      "shares_between_people": "the link lets a vetted teacher reach one child's account: the circle's roster, the child's progress, word notes, attestations, feedback to the child and an event's marks (religious_domain/circle.reaches): an adult's words and a child's record shown between them (whether that is user-to-user is the professional's question)",
-     "children": "a teacher's link to a child's account"
+     "children": "a teacher's link to a child's account",
+     "identity_contact": "a vetting record and a link name the teacher and the child (agentic_core/auth/teacher_vetting.py)"
     },
     "not": {}
    }
@@ -1872,12 +1947,16 @@
     "shares_between_people": true,
     "data_classes": [
      "religious",
-     "posted_words"
+     "posted_words",
+     "identity_contact",
+     "family"
     ],
     "activities": [],
     "why": {
      "shares_between_people": "community boards: posts, replies, reactions and sharing between people",
-     "religious": "a person's use of the Quran platform records their religious practice"
+     "religious": "a person's use of the Quran platform records their religious practice",
+     "identity_contact": "a post names its author (agentic_core/religious_domain/community/boards.py)",
+     "family": "a post about marriage or divorce is kept while a person reads it (agentic_core/religious_domain/community/boards.py)"
     },
     "not": {
      "children": "the children's access assessment its condition names is the Online Safety row's; no child's account joins"
@@ -1904,12 +1983,14 @@
     "shares_between_people": true,
     "data_classes": [
      "religious",
-     "location"
+     "location",
+     "identity_contact"
     ],
     "activities": [],
     "why": {
      "shares_between_people": "community events: an organiser, RSVPs and an address shown to those going",
-     "religious": "a person's use of the Quran platform records their religious practice"
+     "religious": "a person's use of the Quran platform records their religious practice",
+     "identity_contact": "an event names its organiser, those who reply and an address (agentic_core/religious_domain/community/events.py)"
     },
     "not": {
      "children": "the children's access assessment its condition names is the Online Safety row's; no child's account joins"
@@ -1934,9 +2015,13 @@
    "held_text": "built, held from the public, ON for review-access accounts",
    "census": {
     "shares_between_people": false,
-    "data_classes": [],
+    "data_classes": [
+     "identity_contact"
+    ],
     "activities": [],
-    "why": {},
+    "why": {
+     "identity_contact": "an act on the page records who decided it by name (agentic_core/api/centre_acts.py)"
+    },
     "not": {}
    }
   },
@@ -1959,11 +2044,13 @@
    "census": {
     "shares_between_people": true,
     "data_classes": [
-     "posted_words"
+     "posted_words",
+     "identity_contact"
     ],
     "activities": [],
     "why": {
-     "shares_between_people": "messages between the members of two entities"
+     "shares_between_people": "messages between the members of two entities",
+     "identity_contact": "a message carries its author's display label (agentic_core/org/comms.py)"
     },
     "not": {
      "children": "never a child's account: the route asks child mode to refuse"
@@ -2014,9 +2101,13 @@
    "held_text": "built, held from the public, ON for review-access accounts",
    "census": {
     "shares_between_people": false,
-    "data_classes": [],
+    "data_classes": [
+     "identity_contact"
+    ],
     "activities": [],
-    "why": {},
+    "why": {
+     "identity_contact": "the roster keeps each signatory's name and account (agentic_core/science/gmp_signoff.py)"
+    },
     "not": {}
    }
   }

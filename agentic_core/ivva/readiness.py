@@ -320,11 +320,8 @@ def build(index: Iterable[dict] = (), root: pathlib.Path = ROOT, commit: Optiona
 # ── the manifest draft for an exact clean commit ───────────────────────────────────────────────────────────────
 JURISDICTIONS = ["UK"]
 DRAFT_CONFIGURATION = {"ENVIRONMENT": "production"}       # every protected switch unset: off
-#  G170 review (FU-3487) - WHAT EVERY RELEASE KEEPS THAT NO HOLD'S CENSUS SAYS: an account, and the Law and Care pages,
-#  which the core serves whichever holds are released. Without it the draft offered for the Owner's signature left these
-#  out in silence. The same classes as scripts/touch_census.py PLACES (that script is not in the image; a guard compares
-#  them). The gate itself compares no manifest's list with anything (FU-3487, open).
-CORE_KEEPS = ("children", "criminal_matters", "family", "health", "identity_contact", "money")
+#  G182 (FU-3487) - what every release keeps beyond its holds, read from the one list the gate asks (holds.RELEASE_KEEPS)
+CORE_KEEPS = H.RELEASE_KEEPS
 CENSUS_MISSING = ("the hold has no census facts (its data classes) in the register, so a manifest could not say what "
                   "it touches")
 
@@ -373,7 +370,8 @@ def manifest_draft(commit: str, readiness: Optional[dict] = None, tables: Option
                   "integrations": [], "data_classes": classes, "documents": []}
         try:
             fields = H.manifest_fields(fields)
-            valid = True
+            short = H.manifest_data_refusals(fields)        # G182 - the gate's own reading of the data list
+            valid, why_not = not short, "; ".join(short) or None
         except ValueError as e:
             why_not = str(e)
     else:

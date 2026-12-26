@@ -91,6 +91,18 @@ _ACT = re.compile(
     r"qurbani|hijab|niqab|(?:my|her|a|on) period|menstruat\w*|marry|nikah|divorce|talaq|iddah|(?:pay|take|charge|earn|"
     r"receive|accept) interest|interest on|riba|mortgage|insurance|alcohol|wine|pork|gelatine?|eat [a-z ]{0,20}?meat|"
     r"tattoos?|gambl(?:e|ing)|lottery|inherit|inheritance|janazah|qada|kaffarah)\b")
+#  G165 (FU-2933) - a prayer called by its own name, and what is done or left undone about an act of worship. Read only
+#  where the same post asks (_ASKS), and what is asked is not when or where to meet, so "Can we meet after Maghrib?" is not
+#  one. This round's words, reviewed by no scholar; like the lists above they say only that a person reads it first
+_PRAYER = r"(?:prayers?|fajr|fajar|subh|dhuhr|zuhr|zohar|asr|maghrib|isha|jumu'?a?h?|jummah|tara(?:wih|weeh)|witr|tahajjud)"
+_LEFT_UNDONE = re.compile(
+    r"\b(?:miss|missed|missing|skip|skipped|skipping|combine|combined|combining|shorten|shortened|shortening|delay|delayed|"
+    rf"delaying|leave|left|leaving|repeat|make up|made up|pray|prayed|offer) (?:my |the |our |a |an |all |any |both |two |some )*{_PRAYER}\b"
+    r"|\b(?:broke|broken|missed|skipped|made up|make up) (?:my |the |our |a |an |some |two |three |those )*(?:fasts?|fasting days?)\b"
+    r"|\b(?:swore|broke) (?:an? |my )?(?:oath|vow)\b")
+_ASKS = re.compile(r"\b(?:can|may|could|should|must|do|does|did|am|is|are|have|has|will|would|what if|what (?:happens|counts|now)|"
+                   r"what (?:do|should|must) (?:i|we)|how (?:do|should|many|much)) (?:i|we|you|one|it|this|that|there|if|s?h[e]|they|days?|"
+                   r"times?|do|a (?:person|woman|man|child|traveller))\b")
 #  G150's review - the words of a lesson, a class or an errand about one, taken out before the question is read, so "Is it
 #  okay to arrive late to the Quran class?" is not one; an act named beside them is still read
 _ERRAND = re.compile(
@@ -266,6 +278,8 @@ def _unsure(*texts: Optional[str]) -> Optional[str]:
     whole = _ERRAND.sub(" . ", whole)
     if (_IS_IT_ALLOWED.search(whole) and _PRACTICE.search(whole)) or (
             _MAY_I.search(whole) and _ACT.search(whole)) or _ASKS_OF_PRACTICE.search(whole):
+        return "may"
+    if _ASKS.search(whole) and _LEFT_UNDONE.search(whole):          # G165
         return "may"
     raw = unicodedata.normalize("NFKC", " ".join(t for t in texts if t)).lower()
     bare = _SACRED.sub(" ", _GREETING.sub(" ", "".join(

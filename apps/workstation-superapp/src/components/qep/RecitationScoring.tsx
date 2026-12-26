@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { HoldMark } from '../HoldMark';   // G81 - this section names its hold
 import { errorMessage } from '../../lib/api';
-import { sendTake, type ScoringHold, type ScoringResult } from '../../lib/recitationScoring';
+import { assessedSaid, sendTake, type ScoringHold, type ScoringResult } from '../../lib/recitationScoring';
 import { AiLabel, aiLabelOf } from './AiLabel';   // W1953 (P6.16 clause 4) - the one AI-generated label, on every result
 import { KeepForTeacher } from './SpotChecks';   // G81 - the learner's choice to keep a result for their teacher
 import { useMarkListening } from '../../lib/listening';   // W1918 review 2 - a teaching view closes while a score is sent or shown
@@ -41,7 +41,7 @@ export const RecitationScoring: React.FC<{ verseRef: string; take: Blob | null; 
       {hold.scope && !aiLabelOf(hold) && <AiLabel block={null} />}
       {hold.scope && aiLabelOf(hold) && (
         <div data-testid="recitation-scoring-scope" className="mt-1 text-xs text-ink-muted">
-          <p>Assessed in version {hold.scope.scope_version}: {hold.scope.assessed.map(r => r.label).join('; ')}.</p>
+          <p>Version {hold.scope.scope_version} listens for these rules, and shows one only once it is calibrated: {hold.scope.assessed.map(r => r.label).join('; ')}.</p>
           <p data-testid="recitation-scoring-not-assessed">{hold.scope.not_assessed_said}</p>
           <p className="text-ink-muted">{hold.scope.wording_review}</p>
         </div>
@@ -60,7 +60,9 @@ export const RecitationScoring: React.FC<{ verseRef: string; take: Blob | null; 
         <div data-testid="recitation-result" className="mt-1">
           <AiLabel block={aiLabelOf(result)} />
           <p data-testid="recitation-result-teacher" className="text-xs font-bold text-warn">{result.teacher_said}</p>
-          <table className="mt-1 text-xs text-ink-secondary">
+          {/* G167 review 2 - a rule that is not calibrated is shown to nobody: the server says it was not assessed */}
+          <p data-testid="recitation-assessed" className="text-xs text-ink">{assessedSaid(result)}</p>
+          {result.rules.length > 0 && <table className="mt-1 text-xs text-ink-secondary">
             <caption className="sr-only">Each rule of the stated scope for verse {result.verse}: instances, checked, findings</caption>
             <thead><tr><th scope="col">Rule</th><th scope="col">In the verse</th><th scope="col">Checked</th><th scope="col">Findings</th><th scope="col">Calibration</th></tr></thead>
             <tbody>
@@ -69,8 +71,7 @@ export const RecitationScoring: React.FC<{ verseRef: string; take: Blob | null; 
                   <td data-testid="recitation-rule-calibration">{r.calibrated === true ? '' : 'Not calibrated. '}{r.calibration_said ?? 'Not calibrated: the server did not say.'}{r.for_the_scholar ? ` ${r.for_the_scholar} instance(s) here wait for a scholar's reading and are never calibrated.` : ''}</td></tr>
               ))}
             </tbody>
-          </table>
-          {result.findings.length === 0 && <p data-testid="recitation-none" className="text-xs text-ink-muted">No finding within the stated scope.</p>}
+          </table>}
           <ul>
             {result.findings.map((f, i) => (
               <li key={`${f.rule}-${f.word}-${f.from_ms}-${i}`} data-testid="recitation-finding" className="text-xs text-ink-secondary">

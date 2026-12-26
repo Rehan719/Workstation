@@ -156,7 +156,7 @@
    "function": "decide_ratification",
    "kind": "role_test",
    "n": 1,
-   "line": 897,
+   "line": 898,
    "class": "platform_op",
    "why": "the Board's ratification is an administrator's act on a change record, never an entity's record"
   },
@@ -165,7 +165,7 @@
    "function": "caller_may_reach",
    "kind": "admin_reach",
    "n": 1,
-   "line": 348,
+   "line": 349,
    "class": "entity_record",
    "why": "an entity's business plan: the one helper answers an administrator"
   },
@@ -174,7 +174,7 @@
    "function": "_may_enter_ratified",
    "kind": "role_test",
    "n": 1,
-   "line": 941,
+   "line": 943,
    "class": "platform_op",
    "why": "who may enter a ratified change: Change Control's own administration"
   },
@@ -399,7 +399,7 @@
    "function": "_require_twin_access",
    "kind": "everyone",
    "n": 1,
-   "line": 102,
+   "line": 103,
    "class": "platform_op",
    "why": "a twin file named by id that cannot be read: store health (503), no content and no entity read"
   },
@@ -444,7 +444,7 @@
    "function": "books_reconciliation",
    "kind": "admin_route",
    "n": 1,
-   "line": 2588,
+   "line": 2613,
    "class": "listing_filtered",
    "why": "every entity's id across the four populations, invoices and set-asides: a customer business's only under a grant (listed)"
   },
@@ -453,7 +453,7 @@
    "function": "list_invoices",
    "kind": "role_test",
    "n": 1,
-   "line": 3043,
+   "line": 3068,
    "class": "platform_op",
    "why": "who may list invoices without naming an entity; the rows pass owner_ids.listed_rows (a customer business's only under a grant)"
   },
@@ -498,7 +498,7 @@
    "function": "cell_lifecycle",
    "kind": "admin_route",
    "n": 1,
-   "line": 1285,
+   "line": 1304,
    "class": "platform_op",
    "why": "every capability lead's derived state, its gap and evidence ids (W3005): the platform's own leads and the pool's slots; no person's record"
   },
@@ -633,7 +633,7 @@
    "function": "_forecast_for",
    "kind": "everyone",
    "n": 1,
-   "line": 1069,
+   "line": 1071,
    "class": "platform_op",
    "why": "a forecast kept before W1974 that names no composer: the platform's own, no business record"
   },
@@ -876,7 +876,7 @@
    "function": "_scoped",
    "kind": "role_test",
    "n": 1,
-   "line": 370,
+   "line": 371,
    "class": "platform_op",
    "why": "the wording of a listing only; each row is filtered by its entity's owner check (may)"
   },
@@ -885,7 +885,7 @@
    "function": "_may_decide",
    "kind": "everyone",
    "n": 1,
-   "line": 379,
+   "line": 380,
    "class": "platform_op",
    "why": "a cascade run for the platform itself (scope workstation): the platform's own"
   },
@@ -1211,7 +1211,7 @@
    "function": "unrecorded",
    "kind": "role_test",
    "n": 1,
-   "line": 109,
+   "line": 112,
    "class": "platform_op",
    "why": "whether the account is the platform's one first administrator, the Owner's own (G146, FU-3134): it only spares that account a refusal and opens no record"
   },
@@ -1220,7 +1220,7 @@
    "function": "is_the_lead",
    "kind": "role_test",
    "n": 1,
-   "line": 573,
+   "line": 575,
    "class": "platform_op",
    "why": "whether an account is the safeguarding lead's own; no record is read"
   },
@@ -1229,7 +1229,7 @@
    "function": "may_be_told",
    "kind": "role_test",
    "n": 1,
-   "line": 680,
+   "line": 681,
    "class": "platform_op",
    "why": "safeguarding reports about people (a duty of the platform), no business record and no report shown: an administrator is told that one waits while no lead is known"
   },
@@ -1238,7 +1238,7 @@
    "function": "said_to_an_admin",
    "kind": "role_test",
    "n": 1,
-   "line": 834,
+   "line": 835,
    "class": "platform_op",
    "why": "tells an administrator that they are the safeguarding lead or that none is known, and that a concern waits; no word of one"
   },
@@ -1463,7 +1463,7 @@
    "function": "revoke_ratification",
    "kind": "role_test",
    "n": 1,
-   "line": 481,
+   "line": 482,
    "class": "platform_op",
    "why": "an avatar's ratification revoked: the platform's administration"
   },
@@ -1472,7 +1472,7 @@
    "function": "cosign_ratification",
    "kind": "admin_route",
    "n": 1,
-   "line": 487,
+   "line": 488,
    "class": "platform_op",
    "why": "an avatar's ratification: the platform's administration"
   },
@@ -1481,7 +1481,7 @@
    "function": "put_balance_objectives",
    "kind": "admin_route",
    "n": 1,
-   "line": 505,
+   "line": 506,
    "class": "platform_op",
    "why": "the avatars' balance objectives: the platform's own"
   },
@@ -1537,7 +1537,7 @@
    "function": "ingestion_adapter_compare",
    "kind": "admin_route",
    "n": 1,
-   "line": 422,
+   "line": 429,
    "class": "platform_op",
    "why": "compares the two document adapters on the administrator's own uploaded document (W3015): the platform's ingestion configuration, no business record is read"
   },
@@ -1546,7 +1546,7 @@
    "function": "ingestion_adapter_promote",
    "kind": "admin_route",
    "n": 1,
-   "line": 438,
+   "line": 445,
    "class": "platform_op",
    "why": "a person's promotion of the document adapter the platform reads with (W3015): the platform's own configuration, no business record is read"
   },

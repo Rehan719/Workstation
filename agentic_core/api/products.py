@@ -307,7 +307,9 @@ async def run_generator(artefact_type: str, spec: str, domain: str = "general",
     tmpl = _GENERATOR_TEMPLATES.get(artefact_type.lower().strip(), _GENERATOR_TEMPLATES["content"])
     prompt = (f"You are an artefact generator. {tmpl.format(format=fmt)}\n\n"
               f"Artefact type: {artefact_type} | Target format: {fmt} | Domain: {domain}\n"
-              f"Specification:\n{spec}")
+              f"Specification:\n{spec}"
+              #  G165's second review - a document may not make a figure up; a program's or a schema's own numbers are its own
+              + ("\n\n" + _FIGURES if tmpl is _GENERATOR_TEMPLATES["content"] else ""))
     res = await _w2909_gateway.governed("complete", "generator", prompt, prefer=prefer,     # W2909 - through the gate
                                       user_text=(spec or None))   # W641 - the specification typed
     return {**_reply_evidence(res.get('served_by', 'native')), "artefact_type": artefact_type, "format": fmt, "output": res.get("output", "") or "",
@@ -386,7 +388,7 @@ async def _tournament_generation(base_prompt: str, domain: str, n: int, fitness_
         f"Generate exactly {n} distinct variations of a response to this task. "
         f"Each variation should take a noticeably different angle, tone, or approach. "
         f"Label each with VARIANT_1:, VARIANT_2:, etc. and provide a complete, substantive response for each.\n\n"
-        f"Produce all {n} variants now."
+        f"Produce all {n} variants now.\n\n" + _FIGURES                                   # G165's second review
     )
     _var_meta = await gateway.query_meta(variations_prompt, agent="incubator", augment=False,
                                          user_text=(base_prompt or None))   # W641
@@ -534,13 +536,13 @@ async def incubator_evolve(req: EvolveTournamentRequest) -> TournamentResult:
             f"Summarise in 3 sentences this '{req.name}' evolution tournament (ran {gens} generation(s) at "
             f"temperature {temperature:.2f}, mutation {mutation:.2f}). IMPORTANT: no variant was scored, so "
             f"there is NO winner — do not name one or describe one as strongest. Say what was produced and "
-            f"what would have to happen for a fitness score to exist. Domain: {req.domain}."
+            f"what would have to happen for a fitness score to exist. Domain: {req.domain}.\n\n" + _FIGURES
         )
     else:
         analysis_prompt = (
             f"Summarise in 3 sentences this '{req.name}' evolution tournament (ran {gens} generation(s) at "
             f"temperature {temperature:.2f}, mutation {mutation:.2f}): what makes the winner strongest, and what "
-            f"should the next generation improve? Domain: {req.domain}."
+            f"should the next generation improve? Domain: {req.domain}.\n\n" + _FIGURES
         )
     _an_meta = await gateway.query_meta(analysis_prompt, agent="incubator", augment=False,
                                         user_text=(req.base_prompt or None))   # W641

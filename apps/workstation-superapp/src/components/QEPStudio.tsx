@@ -53,7 +53,7 @@ interface Ayah { number_in_surah: number; text_arabic: string }
 // component dropped. Every value is the server's; an absent riwayah is said, never filled in.
 interface CorpusProvenance {
   source?: string; edition?: string; script?: string | null; riwayah?: string | null;
-  licence?: string; provenance_basis?: string; basmala?: string | null; basmala_note?: string | null;
+  licence?: string; provenance_basis?: string; basmala?: string | null; basmala_note?: string | null; basmala_basis?: string | null;
   credit?: string; juz?: number | null; page?: number | null; juz_page_basis?: string;
 }
 interface HifzProgress { total_ayaat_in_schedule: number; total_ayaat_memorised: number; due_today: number; due_refs: string[]; total_sessions: number; identity_verified?: boolean; identity_basis?: string }
@@ -497,6 +497,11 @@ export const QEPStudio: React.FC = () => {
                 {surahMeta?.source ?? 'source not stated'} · edition {surahMeta?.edition ?? 'not stated'} · {surahMeta?.riwayah ? `riwayah ${surahMeta.riwayah}` : 'riwayah not declared'}
                 {surahMeta?.basmala && surahMeta?.basmala_note ? ` · Basmala ${surahMeta.basmala_note}` : ''}
               </p>
+              {/* second review of G156 - with the publisher not asked, 1:1 may not be here: the opening line is then still inside
+                  verse 1, and the answer's own sentence says that nothing was told apart */}
+              {!surahMeta?.basmala && surahMeta?.basmala_note?.startsWith('not checked') && (
+                <p data-testid="reader-basmala-not-checked" className="text-xs text-warn mb-1">Verse 1 may open with the Basmala: {surahMeta.basmala_note}</p>
+              )}
               {surahMeta?.provenance_basis && <p data-testid="reader-provenance-basis" className="text-xs text-ink-muted mb-1">{surahMeta.provenance_basis}</p>}
               {surahMeta?.licence && <p data-testid="reader-licence" className="text-xs text-ink-muted mb-3">Licence: {surahMeta.licence}</p>}
               {/* W1725 (FU-1921) - the credit the register rows give, in the answer's words */}
@@ -603,6 +608,10 @@ export const QEPStudio: React.FC = () => {
               <p data-testid="review-provenance" className="text-xs text-ink-muted mb-2" title={reviewAyah.provenance_basis || undefined}>
                 {reviewAyah.source ?? 'source not stated'} · edition {reviewAyah.edition ?? 'not stated'} · {reviewAyah.riwayah ? `riwayah ${reviewAyah.riwayah}` : 'riwayah not declared'}
               </p>
+              {/* second review of G156 - the same sentence beside a single verse whose opening line was not told apart */}
+              {reviewAyah.basmala_basis?.startsWith('not checked') && (
+                <p data-testid="review-basmala-not-checked" className="text-xs text-warn mb-1">This verse may open with the Basmala: {reviewAyah.basmala_basis}</p>
+              )}
               {/* W1725 (FU-1921) - the credit, and W1726 (FU-1922) - the source's juz and page with their basis, from the answer */}
               {reviewAyah.credit && <p data-testid="review-credit" className="text-xs text-ink-muted mb-1">{reviewAyah.credit}</p>}
               {reviewAyah.juz_page_basis && (

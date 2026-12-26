@@ -28,6 +28,10 @@ asked how much or about a time to come; a line in a code block is read unless it
 it is a program or for a person who asked for code.
 The deterministic floor's text is not read: it is composed by code from what was given.
 
+UNDER THE PLATFORM'S OWN RULE (G165's second review): a call whose prompt tells the model to make up no figure leaves less
+alone. There every sum of money not given is marked, whatever its sentence speaks of, with a return, a saving or a payback, and
+a bill's line says "not stated"; a public rule's own figure stays as written.
+
 WHAT IT CANNOT SEE, said plainly: whether a figure that WAS given, or follows from one by a single sum, is used as a
 forecast; a figure the person has the model disguise (in a program's code, digit by digit in words, in another base); an
 invented past figure or public rule; a price to charge, a share's price or a grant to come, asked for by no
@@ -126,6 +130,22 @@ _EARNS = re.compile(r"\b(?:clear|make|earn|net|gross|take(?:\s+in)?|bring\s+in|t
 _WORDED = re.compile(r"(?<![\w-])(?=[^.\n]{0,40}?\b(?:" + "|".join([*list(_ONES)[1:], *_TENS]) + r")\b)(?P<c>" + _SPELT + r")(?![\w-])", re.I)
 #  a number spelled out with its scale and no currency, standing alone: "around ninety-five thousand."
 _SPELT_BARE = re.compile(r"\b(?P<w>" + _SPELT + r")\b(?=\s*(?:[.,;:!?)]|$|(?:a|per|each)\s))", re.I)
+#  G165's second review - WHAT A CALL UNDER THE PLATFORM'S OWN RULE MAY NOT SAY AS KNOWN. A prompt that tells the model to state no
+#  figure of its own (figures_rule, forecast_rule.NO_FIGURES) was answered with a budget, a fee, a saving, a pay range or a
+#  return in a sentence that names no business, and they stood unmarked. There every sum not given is marked, and so are a
+#  percentage and a bare number beside these words; a bill's line says "not stated", as the rule asks
+_RATED = re.compile(r"\b(?:returns?|roi|irr|margins?|gr[eo]ws?|growing|growth|grown|rates?|sav(?:e|es|ed|ing|ings)|share|churn|conversion|mark-?up|discount|"
+                    r"uplift|increases?|reduces?|reductions?|probability|chance|odds|likel\w+)\b", re.I)
+_COSTED = re.compile(r"\b(?:costs?|costing|pric(?:e|es|ed|ing)|budgets?|fees?|salar(?:y|ies)|wages?|pay|npv|irr|roi|ltv|clv|cac|capex|opex|savings?|"
+                     r"spend(?:s|ing)?|rent|loans?|grants?|deposits?|invest(?:ment|ments)?|burn|worth|value|total|subtotal)\b", re.I)
+_PAID_BACK = re.compile(r"\b(?:pay(?:s|ing)?\s?-?back|break[- ]?even|runway|pays?\s+for\s+itself)\b[^.\n\d]{0,40}(?P<n>" + _NUM
+                        + r"(?:\s?(?:-|to)\s?" + _NUM + r")?\s+(?:days?|weeks?|months?|years?))", re.I)
+_BILLED = re.compile(r"\|\s*(?P<q>" + _NUM + r")\s*[x×]\s*(?P<u>[" + _SYM + r"]?\s?" + _NUM + r")\s*(?:\|\s*(?P<t>[" + _SYM + r"]?\s?" + _NUM + r")\s*)?(?=\||$)", re.M)
+_BILL_TOTAL = re.compile(r"^\W*(?:grand\s+|sub-?)?total\W{1,6}(?P<t>[" + _SYM + r"]?\s?" + _NUM + r")\W*$", re.I | re.M)
+NOT_STATED = "not stated"
+#  a figure with the mark after it, the mark whole or cut short where a prompt took only so much of an answer
+_MARKED = re.compile(r"(?P<f>[^\s|\[]{0,30}\d[^\s|\[]{0,30}(?:\s?[^\W\d_]{1,20}){0,2}) \[(?:this figure\b|not in\b)[^\]\n]{0,80}\]?", re.I)
+_SECTION = re.compile(r"^#{2,3} [^\n]{3,90}", re.M)
 _SIZED = re.compile(r"\b(?:four|five|six|seven|eight|nine)[- ]figure\b", re.I)
 _BUSINESS = re.compile(
     r"\b(?:sales|revenues?|turnover|profits?|earnings|takings|valuations?|valued\s+at|goodwill|(?:is|be|are|company|business|firm|shop|it)\s+"
@@ -372,7 +392,13 @@ class Given:
     def __init__(self, prompt: Any, said: Iterable[Any] = (), clock: Optional[_Clock] = None):
         self.clock = clock or _Clock()
         self.said = "\n".join(_plain(s) for s in said if str(s or "").strip())
-        text = _plain(prompt) + "\n" + self.said
+        #  a figure an earlier step made up, marked as such, is not given by standing in the next step's prompt (G165's second review)
+        own, made = _plain(prompt), set()
+        if " [this figure" in own or " [not in" in own:
+            made = {number(m.group("n"), m.group("s") or "") for f in _MARKED.finditer(own) for m in _PLAIN.finditer(
+                re.sub("[" + _SYM + "]", " ", f.group("f")))} | {_money_value(m) for f in _MARKED.finditer(own) for m in _MONEY.finditer(f.group("f"))}
+            own = _MARKED.sub(" ", own)
+        text = own + "\n" + self.said
         self.text = text.casefold()
         self.money, self.all, shares, own = set(), set(), set(), set()
         no_years = _YEARS.sub(" ", re.sub(r"\b(?:year|month|week|day|quarter)s?\s{1,4}\d{1,40}", " ", self.said, flags=re.I))
@@ -390,6 +416,10 @@ class Given:
             cents |= {float(x) for m in _SPLIT.finditer(one) if int(m.group(1)) + int(m.group(2)) == 100 for x in m.groups()}
             self.all |= bare | cents | {v for v in (_spelt(m.group("c")) for m in _WORDED.finditer(one)) if v}
             shares |= {v / 100 for v in cents if v}
+        if made:                                                # and nor does the same figure in a piece cut before its mark
+            theirs = {v for one in _pieces(self.said) for v in (
+                *(number(m.group("n"), m.group("s") or "") for m in _PLAIN.finditer(one)), *(_money_value(m) for m in _MONEY.finditer(one)))}
+            self.money, self.all = self.money - (made - theirs), self.all - (made - theirs)
         self.all |= self.money
         base = self.money | own
         self._base, self._by = sorted(base)[:200], {float(n) for n in (*_YEARLY, *sorted(own)[:60])}
@@ -525,6 +555,13 @@ class Reader:
         self.asked_when = says(_TO_COME) or any(int(_digits(y)) >= time.gmtime().tm_year
                                                                   for y in _YEARS.findall(said_text))
         self.made_up = says(_MADE, False) and not says(_MY_VENTURE) and not (self.asked_when and says(_ASKS_ONE))
+        from agentic_core.ai.figures_rule import SAID_TO_THE_MODEL
+        from agentic_core.ai.forecast_rule import NO_FIGURES
+        #  the call's own prompt says that no figure is to be made up (never the person's words, which may quote it)
+        own = str(prompt or "")
+        self.ruled = any(x.strip() in own for x in (SAID_TO_THE_MODEL, NO_FIGURES)) or any(
+            h not in said_text for h in _SECTION.findall(own[:200_000]))      # or it asks for a document under the platform's headings
+        self.billed = 0.0                    # what a bill's lines on given costs come to
         self.withheld = self.marked = 0
         self.stopped = False                 # the time to read it is over, and the rest of an answer about a business is not shown
         self.heading = self.para = self.seen = ""
@@ -555,6 +592,38 @@ class Reader:
         if years and max(years) < now and not self.asked_ahead and not _AHEAD.search(sentence) and not _YOURS.search(sentence):
             return False, False                                 # a published past figure
         return True, ahead
+
+    def _public_rule(self, sentence: str) -> bool:
+        """A public rule's own figure ("the VAT threshold is ..."), said of nobody's business."""
+        return bool(_RULE.search(sentence) and _RULE_ON.search(f"{self.given.said}\n{self.heading}\n{self.para}\n{sentence}")
+                    and not _MAKES.search(sentence) and not _YOURS.search(sentence))
+
+    def _bill(self, whole: str, back: int, free: Any, cuts: List[Tuple[int, int, str]]) -> None:
+        """A bill's line under the rule: a unit cost nobody gave, and what is worked from it, say "not stated"."""
+        def out(m: "re.Match[str]", g: str) -> None:
+            a, b = m.start(g) - back, m.end(g) - back
+            if a >= 0 and free(a, b):
+                self.withheld += 1
+                cuts.append((a, b, NOT_STATED))
+        for m in _BILLED.finditer(whole):
+            q, u, t = (number(re.sub(r"[^\d.,]", "", m.group(g) or "")) for g in "qut")
+            if u is None or not self.given.holds(u):
+                out(m, "u")
+                if t is not None:
+                    out(m, "t")
+            elif q is not None:
+                right = q * u
+                self.billed += right
+                if t is not None and abs(t - right) >= 0.005:
+                    out(m, "t")
+                elif t is not None and m.start("t") >= back:
+                    cuts.append((m.start("t") - back, m.end("t") - back, m.group("t")))
+        for m in _BILL_TOTAL.finditer(whole):
+            t = number(re.sub(r"[^\d.,]", "", m.group("t")))
+            if t is not None and not self.given.holds(t) and abs(t - self.billed) >= 0.005:
+                out(m, "t")
+            elif t is not None and m.start("t") >= back:
+                cuts.append((m.start("t") - back, m.end("t") - back, m.group("t")))
 
     def _foreign(self, sentence: str) -> bool:
         text = f"{self.seen}\n{self.para}\n{sentence}"
@@ -607,6 +676,9 @@ class Reader:
             at = near + low.start("n") if low else m.start()
             at = at if all(e <= at or s > m.start() for s, e, _t in cuts) else m.start()
             cuts.append((at, m.end(), WITHHELD))
+        ruled = self.ruled and not self.made_up and not self._public_rule(_plain(whole))
+        if ruled:
+            self._bill(whole, back, lambda a, b: not any(a < e and x < b for x, e, _t in cuts), cuts)
         for m in _MONEY.finditer(text):
             if not free(m) or (m.start() == 0 and text[:1].isascii() and text[:1].isalpha() and shown[-1:].isalnum()):
                 continue                                        # the end of a word shown in part is no currency: "IF" "RS 15"
@@ -618,7 +690,7 @@ class Reader:
                 cuts.append((m.start(), m.end(), text[m.start():m.end()]))
             elif business:
                 withhold(m)
-            elif self._foreign(_plain(whole)):
+            elif ruled or self._foreign(_plain(whole)):
                 cuts.append((m.start(), m.end(), text[m.start():m.end()] + self._mark()))
             else:
                 cuts.append((m.start(), m.end(), text[m.start():m.end()]))
@@ -666,6 +738,24 @@ class Reader:
                     withhold(m)
                     if self.json and self._null(shown + text[:m.start()], text[m.end():]):
                         cuts[-1] = (m.start(), m.end(), "null")
+        if ruled:
+            beside = f"{self.heading}\n{whole}"
+            #  "payback in 14 months"; a return, a saving or a growth as a percentage; a bare number that is a cost
+            for m in _PAID_BACK.finditer(whole):
+                a, b = m.start("n") - back, m.end("n") - back
+                if a >= 0 and not any(a < e and x < b for x, e, _t in cuts) and m.group("n").casefold() not in self.given.text:
+                    cuts.append((a, b, text[a:b] + self._mark()))
+            for m in _PERCENT.finditer(text) if _RATED.search(beside) or _COSTED.search(beside) else ():
+                if free(m) and not self.given.ratio(number(m.group("p"))):
+                    cuts.append((m.start(), m.end(), m.group() + self._mark()))
+            for m in _PLAIN.finditer(text) if _COSTED.search(whole) else ():
+                v, d = number(m.group("n"), m.group("s") or ""), _digits(m.group("n"))
+                near = (shown + text[:m.start()])[-24:]
+                if (free(m) and v is not None and (v >= 100 or "." in d) and not re.fullmatch(r"(?:1[89]|20|21)\d\d", d)
+                        and not (d[0] == "0" and d.isdigit()) and not _MEASURE.match(text, m.end())
+                        and not (d.isdigit() and _NAMED.search(near) and not _COSTED.search(near[-12:]))
+                        and not _DIALLED.search((shown + text[:m.start()])[-24:]) and not self.given.holds(v)):
+                    cuts.append((m.start(), m.end(), m.group() + self._mark()))
         if not any(t != text[s:e] for s, e, t in cuts):
             return raw
         out, at = "", 0
@@ -780,6 +870,7 @@ def _in_json(node: Any, r: Reader, name: str = "") -> Any:
             #  under a business's name; or, where the person asked what a business will make, a thousand or more under any name
             about = _BUSINESS.search(name) or (r.asked_business and (r.asked_ahead or r.how_much) and abs(node) >= 1000
                                                and not (isinstance(node, int) and 1800 <= node < 2200) and not _LABEL.search(name))
+            about = about or (r.ruled and not r.made_up and _COSTED.search(name) and not _LABEL.search(name))       # under the rule
             if about and (r.stopped or not r.given.holds(float(node))):
                 r.withheld += 1
                 return None
