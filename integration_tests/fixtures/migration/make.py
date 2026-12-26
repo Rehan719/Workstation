@@ -394,8 +394,26 @@ def erpnext() -> dict:
         t = tb.setdefault(e["account"], [0.0, 0.0])
         t[0] += e["debit"]
         t[1] += e["credit"]
-    report = {"message": {"result": [{"account": a, "debit": round(d, 2), "credit": round(c, 2)}
-                                     for a, (d, c) in sorted(tb.items())]}}
+    #  G151 (read live, 26 Dec 2026): the Trial Balance's answer as v16.63.0 gives it, by field and kind (every value made
+    #  up): a row for each account and each group, then an empty row and the grand total, and the report's own columns
+    def row(a, d, c, parent, group):
+        return {"account": a, "parent_account": parent, "indent": 0 if parent is None else 1, "from_date": "2026-04-01",
+                "to_date": "2027-03-31", "currency": "GBP", "is_group_account": group, "acc_name": a.rsplit(" - ", 1)[0],
+                "acc_number": None, "account_name": a.rsplit(" - ", 1)[0], "opening_debit": 0.0, "opening_credit": 0.0,
+                "debit": round(d, 2), "credit": round(c, 2), "closing_debit": max(round(d - c, 2), 0.0),
+                "closing_credit": max(round(c - d, 2), 0.0), "has_value": True, "warn_if_negative": True}
+    grand = {"account": "'Total'", "account_name": "'Total'", "warn_if_negative": True, "opening_debit": 0.0,
+             "opening_credit": 0.0, "debit": 7900.5, "credit": 7900.5, "closing_debit": 5400.5, "closing_credit": 5400.5,
+             "parent_account": None, "indent": 0, "has_value": True, "currency": "GBP"}
+    group = f"Application of Funds (Assets) - {ab}"
+    report = {"message": {
+        "result": [row(group, 6250.0, 1250.0, None, 1)] + [row(a, d, c, group, 0) for a, (d, c) in sorted(tb.items())]
+        + [{}, grand],
+        "columns": [{"fieldname": "account", "label": "Account", "fieldtype": "Link", "options": "Account", "width": 300},
+                    {"fieldname": "currency", "label": "Currency", "fieldtype": "Link", "options": "Currency", "hidden": 1},
+                    {"fieldname": "debit", "label": "Debit", "fieldtype": "Currency", "options": "currency", "width": 120}],
+        "message": None, "chart": None, "report_summary": None, "skip_total_row": 0, "status": None, "execution_time": 0,
+        "add_total_row": 0}, "_link_titles": {}}
 
     def res(doctype, fields, rows, filters=None):
         q = [["fields", json.dumps(list(fields))], ["limit_page_length", str(ERP.PAGE)], ["limit_start", "0"]]

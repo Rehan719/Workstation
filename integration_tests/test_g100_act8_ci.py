@@ -476,7 +476,7 @@ def test_g100_driver_says_only_the_repositorys_lines_and_sets_the_switch_only_in
         calls.append((cmd, env))
         if "pytest" in cmd:
             body = ("twenty: differs\nGET /rest/people: status recorded [200], live [200]\n"
-                    "  GET /rest/people: status recorded [200], live [200]\n    only live: data.people[].position\n"
+                    "  GET /rest/people: status recorded [200], live [200]\n    only live: data.people[].position (int)\n"
                     f"    kinds differ: data.people[].name recorded str, live null\n    only live: {key}, a value\n"
                     "  a line of another form: 7\n"
                     f"twenty: Only live, under data.people[]: position\nsomething else {key}\ntwenty: {key}\n"
@@ -502,7 +502,7 @@ def test_g100_driver_says_only_the_repositorys_lines_and_sets_the_switch_only_in
     assert said == ["twenty: empty", "twenty: loaded; 9 record(s)", "twenty: differs",
                     #  G151: the report's own lines are said (names and kinds), any other indented line is not
                     "twenty: GET /rest/people: status recorded [200], live [200]",
-                    "twenty: only live: data.people[].position",
+                    "twenty: only live: data.people[].position (int)",
                     "twenty: kinds differ: data.people[].name recorded str, live null",
                     "twenty: Only live, under data.people[]: position",
                     "twenty: (a line was withheld: it held something this run made)", "1 failed in 3.21s"], said
@@ -533,7 +533,9 @@ def test_g100_driver_connects_only_to_the_loopback_literal_with_no_proxy_and_no_
     assert ".github/workflows/act8_live.yml" in sit and "gh workflow run act8_live.yml" in sit
     rows = {r["id"]: r for r in json.loads((ROOT / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]}
     for rid in ("FU-2845", "FU-2955", "FU-2956", "FU-2957", "FU-2962"):
-        assert rows[rid]["status"] == "open" and "G100" in rows[rid]["note"], rid
+        #  CHANGED ON PURPOSE (G151, W3495): the runs were made and are kept (test_g151_records_ holds each row to its own)
+        assert (rows[rid]["status"], rows[rid].get("closed_by")) in (("open", None), ("done", "W3495")), rid
+        assert "G100" in rows[rid]["note"], rid
 
 
 def test_g151_driver_shows_the_missing_and_the_wrong_credential_refused_and_fails_when_either_is_not(monkeypatch):
