@@ -32412,8 +32412,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.12",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3506",
       "note": "G28 (W2212, merged round absorbing R07, 2026-12-12): the row rode this round and stays open. Nothing connects outward from a round, so none of the four publishers' pages was read; the four framework rows still say their page was not read. What closes it is unchanged: the Owner's local session, or a session whose network allows those hosts, reads each page and enters it. G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A3), and the row stays open until that read is entered. G76 (2026-12-22), in part: Cambridge IGCSE, the International Baccalaureate and the Montessori Method (the Association Montessori Internationale's page) were read at their publishers by the Owner's laptop session and their rows set current (no defining sentence was carried, so none is quoted). Understanding by Design was read in part only, so its row stays named and not read and this row stays open. G78 (2026-12-23, the Owner's laptop sitting E): the three framework rows read on 2026-12-22 now carry their publisher's page as read (Cambridge IGCSE; the International Baccalaureate's programmes page; the AMI's About Montessori page) and the date shown (none on any). Understanding by Design was not re-read, so this row stays open.",
       "slot_source": "P5.12 clauses 8 and 4, the Owner's ruling of 2026-10-12 (education: routes with the date read and the ninety-day rule)",
       "tier": 3,
@@ -32422,7 +32422,12 @@
         "file": "docs/SOURCES.json",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G174 (W3506, a placeholder), the Owner's sitting I of 26 Dec 2026 (docs/OWNER_SITTING_I_2026-12-26.md): the last of the four framework pages, Understanding by Design, was read at its publisher; its row carries the page, the date and the reader. All rights reserved: only the name is held and nothing is quoted. The trade mark's change of owner is recorded. Guard test_g174_u1_. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2062",
@@ -32437,8 +32442,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.12",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3506",
       "note": "G28 (W2212, merged round absorbing R07, 2026-12-12): the row rode this round and stays open. Nothing connects outward from a round, so the university and college admissions service's page was not read; the route still names school admissions in England only and says so. G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A4), and the row stays open until that read is entered. G76 (2026-12-22): not asked at the Owner's sitting of 2026-12-22 (no repository question was found for it), so not read; the question goes with the next laptop list. G78 (2026-12-23, the Owner's laptop sitting E): the Owner's laptop session read UCAS's page on filling in the application; its address, title, the page's date note and the thirteen numbered step headings with the two unnumbered ones (Adding choices; Extra information) are entered as docs/SOURCES.json ucas-filling-in-your-application. Still open: Education's admissions route does not name the page yet (a route change with its panel and the spine's four-route guard).",
       "slot_source": "P5.12 clauses 8 and 4, the Owner's ruling of 2026-10-12 (education: routes with the date read and the ninety-day rule)",
       "tier": 3,
@@ -32447,7 +32452,12 @@
         "file": "docs/SOURCES.json",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G174 (W3506, a placeholder): Education's admissions route names the admissions service's page, read on 23 Dec 2026, beside the school admissions page, each with its nation and level; still four routes, and nothing of the page is served. Guards test_w1820_ and test_g174_e1_. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2063",
@@ -33562,8 +33572,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.20",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3506",
       "note": "G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A5), and the row stays open until that read is entered. G76 (2026-12-22), in part: the two reports (PDF files) were not read at the Owner's laptop sitting either; the row lsb-ai-consumer-expectations-2026 says so in its not_read. Open. G78 (2026-12-23, the Owner's laptop sitting E): in part: the regulator's page was re-read for its date (published 10 June 2026) and the two reports' titles (\"Existing standards for AI-powered business-to-consumer lawtech\"; \"AI in legal services: consumer expectations and attitudes\", whose cover date a search listing, not the PDF, shows as 13 April 2026). Neither PDF was opened, so the row stays open (lsb-ai-consumer-expectations-2026, read_again).",
       "slot_source": "P5.20 (quote, do not compose): the Law answers' sources (clause 7, the source re-read)",
       "tier": 3,
@@ -33572,7 +33582,12 @@
         "file": "docs/SOURCES.json",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G174 (W3506, a placeholder), the Owner's sitting I of 26 Dec 2026 (docs/OWNER_SITTING_I_2026-12-26.md): the regulator's page and both reports were read whole in a browser; the row's date and what was not read are rewritten from that reading, and five disagreements inside the sources are recorded, among them how many people took part (60 and 40 in the text, 48 and 30 in the chart: neither quoted as settled). Guard test_g174_l1_. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2107",
@@ -44165,10 +44180,15 @@
       "severity": "low",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3506",
       "note": "OWNER RULING 2026-12-23 (G101, W3426), the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A14): option (a): the laptop session reads the three free public reference pages (the SI Brochure, IAU 2012 Resolution B2 and IAU 2015 Resolution B3: no account, no cost) at the next laptop sitting and checks each value of docs/instruments/cus/scales.json against them, entering each docs/SOURCES.json row; it is now an act of the next laptop sitting (about 20 minutes). Still the Owner's; the row stays open until that read is entered.",
-      "tier": 3
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G174 (W3506, a placeholder), the Owner's sitting I of 26 Dec 2026 (docs/OWNER_SITTING_I_2026-12-26.md): the three pages were read and all ten values of docs/instruments/cus/scales.json match. The three docs/SOURCES.json rows are current, with the date, the reader and the licence words as the reading gives them (the IAU's two files carry none of their own, and the row says so); the day's description is corrected. A value is still shown only after the Gate-4 clearance of CUS, which is not touched. Guard test_g174_s1_. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2738",
@@ -50571,12 +50591,14 @@
     },
     {
       "id": "FU-3016",
-      "title": "Care's urgent routes name England's pages only: Scotland and Wales are to be linked to, not copied, and Northern Ireland's steps are still to be read",
+      "title": "Care's urgent routes: no Scottish or Welsh page has been read for someone getting worse, or for a child or an adult at risk of abuse",
       "why": "The Owner's laptop session reported on 2026-12-22 the three nations' terms: Northern Ireland's pages are under the Open Government Licence; Scotland's and Wales's are to be linked to only, never copied (docs/SOURCES.json rows nidirect-urgent-care-pages, nhs-inform-scotland-urgent-pages, nhs-111-wales-urgent-pages). The steps and addresses of each urgent situation's page were not carried. ACCEPT: for Scotland and Wales, each urgent situation names the nation's page by a link only, nothing of it quoted; for Northern Ireland, each page read and its steps quoted, typed and never composed, with the 999 line first and the licence's attribution.",
       "source": "G76 (merged round, 2026-12-22): the Owner's publisher reads of 2026-12-22 (Owner sitting D)",
       "found": "2026-12-22",
       "files": [
         "agentic_core/legal/urgent.py",
+        "agentic_core/legal/nidirect_steps.json",
+        "agentic_core/api/care.py",
         "docs/SOURCES.json"
       ],
       "severity": "low",
@@ -50584,7 +50606,7 @@
       "slot": "P5.13",
       "status": "open",
       "closed_by": null,
-      "note": "G78 (2026-12-23, the Owner's laptop sitting E): every Northern Ireland page's address, title and \"modified\" date (from the page's own code; no page shows a date on screen) is entered on nidirect-urgent-care-pages (pages), and Scotland's and Wales's link-only pages on their rows. Scotland: no page for a person at risk of abuse was found (the nearest listed was not opened); Wales: no general abuse page was found (the nearest is on domestic violence). Still open: the report SUMMARISED Northern Ireland's steps, not word for word, so no step is entered; the exact text is to be copied from each page, and Care's urgent routes do not name the three nations' pages yet. G92 (2026-12-23), the Owner's laptop sitting F, part 5: NOT DONE AS ASKED: the laptop session does not copy web pages word for word, so no wording was carried. The four pages were opened and their modified dates read again from the pages' own code; the licence confirmed at the crown copyright page (Open Government Licence; name the source; logos and third-party rights excluded). Built: Care's urgent routes name Northern Ireland's page by a link only, nothing quoted, for the two situations a page matches (seriously ill or injured; may harm themselves, on the mental health crisis route); the child-at-risk and adult-at-risk pages match none of Care's three situations, so their row (nidirect-urgent-care-pages) names them, and (G92 review 1, so that a person in danger does not miss them) the safeguarding answer names the one its concern matches by a link only, and the refusal of another nation's framework names both. For the Owner to copy, the headings that hold the steps: 1. seriously ill or injured, \"Emergency department\" to \"When it's not a life-threatening emergency\"; 2. may harm themselves, \"Help and support\" to \"Childline\"; 3. child at risk, \"Who to contact\" and \"What you will be asked\"; 4. adult at risk, the opening lines, \"Contacting the Adult Protection Gateway Service\" and \"Police\". Open for the exact text.",
+      "note": "G78 (2026-12-23, the Owner's laptop sitting E): every Northern Ireland page's address, title and \"modified\" date (from the page's own code; no page shows a date on screen) is entered on nidirect-urgent-care-pages (pages), and Scotland's and Wales's link-only pages on their rows. Scotland: no page for a person at risk of abuse was found (the nearest listed was not opened); Wales: no general abuse page was found (the nearest is on domestic violence). Still open: the report SUMMARISED Northern Ireland's steps, not word for word, so no step is entered; the exact text is to be copied from each page, and Care's urgent routes do not name the three nations' pages yet. G92 (2026-12-23), the Owner's laptop sitting F, part 5: NOT DONE AS ASKED: the laptop session does not copy web pages word for word, so no wording was carried. The four pages were opened and their modified dates read again from the pages' own code; the licence confirmed at the crown copyright page (Open Government Licence; name the source; logos and third-party rights excluded). Built: Care's urgent routes name Northern Ireland's page by a link only, nothing quoted, for the two situations a page matches (seriously ill or injured; may harm themselves, on the mental health crisis route); the child-at-risk and adult-at-risk pages match none of Care's three situations, so their row (nidirect-urgent-care-pages) names them, and (G92 review 1, so that a person in danger does not miss them) the safeguarding answer names the one its concern matches by a link only, and the refusal of another nation's framework names both. For the Owner to copy, the headings that hold the steps: 1. seriously ill or injured, \"Emergency department\" to \"When it's not a life-threatening emergency\"; 2. may harm themselves, \"Help and support\" to \"Childline\"; 3. child at risk, \"Who to contact\" and \"What you will be asked\"; 4. adult at risk, the opening lines, \"Contacting the Adult Protection Gateway Service\" and \"Police\". Open for the exact text. G174 (2026-12-26), the Owner's sitting I: NORTHERN IRELAND IS DONE: the four pages' steps, copied word for word by a script from the pages the Owner saved, are served in a block for Northern Ireland only, a 999 line first (nidirect's own, but for the child page, whose copied part has none: there this platform's own line, said as its own), with the attribution, address and dates. Scotland's and Wales's pages are named by a link only for the two situations a page was reported for (seriously ill or injured; may harm themselves). STILL OPEN, so the row is not closed: ACCEPT asks for each urgent situation, and no Scottish or Welsh page was found for someone getting worse or for a child or an adult at risk of abuse (the nearest, not opened or on domestic violence only, are on their rows). What closes it: the address of a fitting page for each, or the Owner's word that saying none was found is enough. Its title before G174: \"Care's urgent routes name England's pages only: Scotland and Wales are to be linked to, not copied, and Northern Ireland's steps are still to be read\".",
       "slot_source": "P5.13: FU-2137's rest, which G76 closed on the terms read",
       "tier": 3
     },
@@ -56704,11 +56726,16 @@
       "severity": "low",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3506",
       "note": "",
       "slot_source": "a reading only the Owner's laptop session can make, before trigger 1",
-      "tier": 3
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G174 (W3506, a placeholder), the Owner's sitting I of 26 Dec 2026 (docs/OWNER_SITTING_I_2026-12-26.md): the provisions on forming and registering a company were read whole (docs/SOURCES.json companies-act-2006-forming-a-company) and named on uk-incorporation-trigger-1, which stays unresolved. What was not read is kept as not read, so first filings are read only as far as registration. It opens nothing and is not legal advice. Guard test_g174_k1_. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3441",
@@ -57310,6 +57337,44 @@
       "close_note": "G120c (W3502, a placeholder): built; guard test_g120c_ Learned: nothing new was learned",
       "closed_on": "2026-12-26",
       "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-9420",
+      "title": "The telephone numbers of Northern Ireland's children's Gateway teams are not read: nidirect's child page gives them on another page",
+      "why": "nidirect's page on reporting child abuse, copied for Care's safeguarding answer (G174, FU-3016), says to contact the Gateway team of the Trust where the child lives and links to a list for the numbers. The Owner's reading of 2026-12-26 did not open that list, so a person in Northern Ireland worried about a child is given a link and no local number, where the adult page gives each Trust's. ACCEPT: the list is read at nidirect and its rows copied word for word into the child block with its address and date, or the Owner says the link is enough.",
+      "source": "G174 (merged round, 2026-12-26), the Owner's sitting I, part b (NOT read)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/legal/nidirect_steps.json",
+        "docs/SOURCES.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.13",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.13 clause 3 (urgent routes, each read at its source); placeholder id, renumbered at the landing",
+      "tier": 3
+    },
+    {
+      "id": "FU-9421",
+      "title": "The child page names Childline with no number, and whether it is free and open at any time is not read at Childline's own page",
+      "why": "agentic_core/auth/child_accounts.py told a child that Childline is free and there at any time; no page read here says either. G174 (2026-12-26) took both out: nidirect's page, the one page read, gives a telephone number and a web page for a person under 19, and is written for Northern Ireland, so its number is not put on a page a child anywhere may read. A child is told of a phone line and given no number. ACCEPT: Childline's own page is read (the number, the cost, the hours, the ages and the nations), entered in docs/SOURCES.json, and the child page's line gives the number and says what that page says.",
+      "source": "G174 (merged round, 2026-12-26), the comparison with the Owner's sitting I, part b2",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/auth/child_accounts.py",
+        "docs/SOURCES.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.13",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.13 clause 3 (urgent routes, each read at its source); placeholder id, renumbered at the landing",
+      "tier": 2
     }
   ],
   "routes": [

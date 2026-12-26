@@ -787,7 +787,8 @@
    "jurisdiction": "UK",
    "obligation_class": "company law: incorporation and its filings at trigger 1 (an entity's operating milestone, decision D1)",
    "sources": [
-    "companies-act-2006-business-names"
+    "companies-act-2006-business-names",
+    "companies-act-2006-forming-a-company"
    ],
    "professional": "a solicitor, when the trigger is reached",
    "status": "unresolved",
@@ -804,7 +805,7 @@
    "every": false,
    "surfaces": [],
    "basis": "every paid feature",
-   "note": "Read so far: the business names chapter (sole trader); incorporation itself is not read. Recorded by G101 (W3426) on 2026-12-23, the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A17): this release opens nothing it touches (the sole-trader pack, every paid feature and forming a company stay switched off at launch). The status stays unresolved until a professional answers; the row's release item stays open for the Owner's sign-off.",
+   "note": "Read so far: the business names chapter (sole trader); and on 2026-12-26, by the Owner's laptop session, the provisions on forming and registering a company, as far as registration (companies-act-2006-forming-a-company, whose not_read says what was not). It opens nothing and is not legal advice. Recorded by G101 (W3426) on 2026-12-23, the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A17): this release opens nothing it touches (the sole-trader pack, every paid feature and forming a company stay switched off at launch). The status stays unresolved until a professional answers; the row's release item stays open for the Owner's sign-off.",
    "release_item": "the applicability row uk-incorporation-trigger-1 resolved by a professional's answer",
    "intended_purpose": {
     "value": "to trade as a sole trader until the first trigger, then as a company",

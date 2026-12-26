@@ -71359,6 +71359,9 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         "scripts/relocate_data_store.py": "moves the data store",
         "scripts/purge_memory_contamination.py": "a one-time Owner-run remediation",
         "scripts/round_tools/patch.py": "an editing helper", "scripts/followups.py": "the register CLI",
+        #  CHANGED ON PURPOSE (G174, FU-3016, 2026-12-26): takes nidirect's copied steps out of the Owner's reading and
+        #  writes, or checks to the character, the copy Care shows (test_g174_c1 runs its check)
+        "scripts/nidirect_steps.py": "copies nidirect's steps from the Owner's reading (check exits 1 on a difference)",
         #  CHANGED ON PURPOSE (2026-12-13, merged round G40, W2329): the Science demonstrations' driver: it drives the
         #  product's modules on made-up records and writes or compares their kept record (test_w2329_ drives it)
         "scripts/round_tools/science_demos.py": "drives the Science demonstrations and keeps or compares their record",
@@ -77306,7 +77309,8 @@ def test_w874_a_question_about_ones_own_case_is_routed_to_people_and_the_five_ex
     assert all(x["made_true_by_missing"] == [] for x in h["rows"]), [x["made_true_by_missing"] for x in h["rows"]]
     assert {x["id"]: x["state"] for x in h["rows"]}["oversight"] == "not met", "the rows claim a review that does not happen"
     sources = _json.loads((pathlib.Path(__file__).resolve().parents[1] / "docs" / "SOURCES.json").read_text(encoding="utf-8"))
-    assert h["source"] in _json.dumps(sources) and "summarises" in h["source_basis"]
+    #  CHANGED ON PURPOSE (G174, FU-2106, 2026-12-26): the page and both its reports were read whole
+    assert h["source"] in _json.dumps(sources) and "read whole on 26 December 2026" in h["source_basis"]
     #  ...and a row whose code is gone claims nothing more than not met
     monkeypatch.setattr(_ex874, "EXPECTATIONS", ({**_ex874.EXPECTATIONS[1], "made_true_by": ["agentic_core.api.law:no_such_symbol"]},))
     gone = _ex874.assessment()["rows"][0]
@@ -139290,6 +139294,13 @@ def test_w1820_educations_routes_out_and_frameworks_name_their_pages_and_the_dat
                                                                         row["nation"]), r
         assert r["page"].startswith("https://www.gov.uk/") and r["nation"] and r["nation"][0] == "England", r
         assert r["subject"] and r["what_the_page_is"] and r["not_read"], r
+    #  CHANGED ON PURPOSE (G174, FU-2062, 2026-12-26): still four routes; the admissions one names a second page beside
+    #  the school one, from its own row, with its nation and level
+    beside = [b for r in body["routes"] for b in r.get("beside") or []]
+    assert [(b["source_row"], b["level"], b["nation"]) for b in beside] == [
+        ("ucas-filling-in-your-application", "university or college", ["UK"])], beside
+    assert (beside[0]["page"], beside[0]["read_on"]) == tuple(src[beside[0]["source_row"]][k] for k in ("page", "read_on"))
+    assert body["routes"][2]["level"] == "school" and "agentic_core/api/education.py" in src[beside[0]["source_row"]]["used_by"]
     for r in body["routes"]:
         read = _dt.date.fromisoformat(src[r["source_row"]]["read_on"])
         for days, fresh in ((90, True), (91, False)):
@@ -139315,7 +139326,8 @@ def test_w1820_educations_routes_out_and_frameworks_name_their_pages_and_the_dat
     #  2. NO FIGURE, CURRENCY, ELIGIBILITY, DEADLINE OR AVAILABILITY in what a route serves
     bad = re.compile(r"[£$€%]|\bGBP\b|\bper cent\b|eligib|entitle|availab|deadline|\bapply by\b|\byou (?:can|will|could) "
                      r"get\b|\bqualif(?:y|ies) for\b", re.I)
-    for r in client.get("/api/v1/education/routes-out").json()["routes"]:
+    _all = client.get("/api/v1/education/routes-out").json()["routes"]
+    for r in _all + [{"id": "beside", **b} for r in _all for b in r.get("beside") or []]:     # G174 - the second page too
         for k in ("subject", "what_the_page_is", "not_read", "status_said"):
             text = str(r.get(k) or "")[:2000]
             assert not bad.search(text), (r["id"], k, text)
@@ -139360,7 +139372,8 @@ def test_w1820_educations_routes_out_and_frameworks_name_their_pages_and_the_dat
                           ("Seven framework rows carry no publisher's page and date read (P5.12 clause 4)", False)):
         hit = [x for x in reg if x.get("title") == title]
         assert len(hit) == 1 and hit[0]["slot"] == "P5.12", (title[:60], len(hit))
-        assert hit[0]["status"] == "open" or (closes and hit[0].get("closed_by") == "W1720"), hit[0]["status"]
+        #  CHANGED ON PURPOSE (G174, FU-2061, 2026-12-26): the last framework page was read, so the row closed by it
+        assert hit[0]["status"] == "open" or hit[0].get("closed_by") == ("W1720" if closes else "W3506"), hit[0]["status"]
 
 
 # ── W1950 (P6.20, review access; a sign-in and children's round, two reviews) ─────────────────────────────────────
@@ -155238,7 +155251,10 @@ def test_w1816_care_answers_carry_the_urgent_routes_first_from_the_one_list_and_
         assert [r["id"] for r in got] == list(_urg.CARE_IDS), (door, [r.get("id") for r in got])
         for r, s in zip(got, care_rows):
             assert r["steps"] == list(s["steps"]), (door, "a step is not the list's typed words", r["id"])
-            assert r["nations"] == ["England"] and r["nations_not_read"] == ["Wales", "Scotland", "Northern Ireland"]
+            #  CHANGED ON PURPOSE (G174, 2026-12-26): nidirect's steps are read for the two situations its pages match
+            #  and given in a block apart (test_g174_c3), so Northern Ireland is not read for the third only
+            assert r["nations"] == ["England"] and r["nations_not_read"] == ["Wales", "Scotland"] + (
+                ["Northern Ireland"] if r["id"] == "getting_worse" else [])
             for src in r["sources"]:
                 assert src["read"] is True and src["page"].startswith("https://www.nhs.uk/"), (door, src)
         assert "999" in got[0]["steps"][0], (door, "the first step is not the 999 line")
@@ -155276,7 +155292,8 @@ def test_w1816_care_answers_carry_the_urgent_routes_first_from_the_one_list_and_
         got = client.post("/api/v1/care/handover", json=_W1816_DOORS[-1][2]).json()["urgent"]
         assert all(not src["recently_checked"] and src["checked"].startswith("NOT RECENTLY CHECKED")
                    for r in got for src in r["sources"]), [src["checked"] for r in got for src in r["sources"]]
-    assert got[0]["not_read_said"] == _urg.NOT_READ_NATIONS.format(nations="Wales, Scotland and Northern Ireland")
+    assert got[0]["not_read_said"] == _urg.NOT_READ_NATIONS.format(nations="Wales and Scotland")
+    assert got[2]["not_read_said"] == _urg.NOT_READ_NATIONS.format(nations="Wales, Scotland and Northern Ireland")
     law = _urg.shown()
     assert [r["id"] for r in law] == list(_urg.FIXED_IDS) and not set(_urg.FIXED_IDS) & set(_urg.CARE_IDS)
     assert "nations_not_read" not in law[0], "Law's routes changed shape"

@@ -72,6 +72,7 @@ DRAFT_PAGE = ("DRAFT \u2014 prepared by the platform's AI for a qualified profes
 #  rest on one: each is pinned by the SHA-256 of the text read whole and found to name no person or firm. Any other text
 #  is refused until a reader has read it whole again and pins it here.
 #  Four read whole again and pinned at the batch L landing (W3493, 2026-12-26), as G152 changed them: no person or firm named
+#  The Law boundary's read whole again and pinned by G174 (2026-12-26): one line on the regulator's research; none named
 DRAFTS_READ = {
     "docs/compliance/DPIA_CORE_DRAFT.md":
         "bc9981f24c439f8eeb558b1efe2c502a1798ee8b628a63ede245342aa928dfb6",
@@ -84,7 +85,7 @@ DRAFTS_READ = {
     "docs/compliance/CARE_INTENDED_PURPOSE_DRAFT.md":
         "f6081c78f3f71cb5febf09bc66048da44983ecf3ce83ab6037054f285e4c2a3d",
     "docs/compliance/LAW_BOUNDARY_DRAFT.md":
-        "b5bd18740e210712dc622e382d7d670b9933538afb9966b2d8734ff13a4db8fb",
+        "fc47bf20ca08e6b37add7309eda2e31c6d62b15c977a558cbb2d850ee013fa3e",
 }
 _CITE_FILE = re.compile(r"\[file: ([^\]\s]+)\]")
 _CITE_ROW = re.compile(r"\[row: ([a-z0-9][a-z0-9-]*)\]")

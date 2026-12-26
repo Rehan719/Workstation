@@ -112,6 +112,67 @@ describe('CareHub draws Care\'s urgent routes before every answer (W1816)', () =
     }
   });
 
+  //  G174 (FU-3016) - nidirect's steps: a block for Northern Ireland only, closed until opened, a 999 line first, the text
+  //  to the character; and no number of its anywhere else on the page
+  it.each(CASES)('%s: Northern Ireland\'s steps are drawn apart, closed, 999 first, and nowhere among England\'s', async (_n, kind, got) => {
+    serve();
+    vi.spyOn(axios, 'post').mockResolvedValue({ data: got } as never);
+    mount();
+    await ask(kind);
+    const box = await screen.findByTestId('care-urgent');
+    const want = [...got.urgent.map((u: any) => u.northern_ireland), got.northern_ireland].filter(Boolean);
+    expect(want).toHaveLength(kind === 'safeguarding' ? 3 : 2);
+    const drawn = within(box).getAllByTestId('ni-steps');
+    expect(drawn).toHaveLength(want.length);
+    drawn.forEach((el, i) => {
+      const b = want[i];
+      expect((el as HTMLDetailsElement).open).toBe(false);
+      expect(el.querySelector('summary')?.textContent).toBe("If you are in Northern Ireland: nidirect's steps, in nidirect's own words");
+      expect(within(el).getByTestId('ni-not-for').textContent).toContain('not for England, Scotland or Wales');
+      const first = within(el).getByTestId('ni-first');
+      expect(first.textContent).toBe(b.first.text);
+      expect(first.textContent).toContain('999');
+      expect(within(el).getByTestId('ni-first-said').textContent).toBe(`(${b.first.said})`);
+      const text = within(el).getByTestId('ni-text');
+      expect(before(first, text)).toBe(true);
+      //  the copied text whole and in its order: only the marks (stars, a list's dash, brackets, a table's bars) are gone
+      const bare = (s: string) => s.replace(/\s+/g, '');
+      expect(bare(text.textContent || '')).toBe(bare(b.text.split('\n').filter((l: string) => !/^\| --- /.test(l))
+        .map((l: string) => (l.startsWith('|') ? l.split('|').join('') : l.replace(/^- /, '').replace(/^\*\*(.*)\*\*$/, '$1')))
+        .join('\n').replace(/<(https:[^>]+)>/g, '$1')));
+      expect([...text.querySelectorAll('a')].map(a => a.getAttribute('href'))).toEqual(
+        [...b.text.matchAll(/<(https:[^>]+)>/g)].map((m: any) => m[1]));
+      expect(within(el).getByTestId('ni-licence').textContent).toContain('Open Government Licence');
+      expect(within(el).getByTestId('ni-page').textContent).toContain(b.page);
+      expect(within(el).getByTestId('ni-page').textContent).toContain(b.modified);
+    });
+    if (got.concern_about === 'a child or young person') {
+      const child = drawn[2];
+      expect(within(child).getByTestId('ni-first').textContent).toBe(got.danger_first);
+      expect(within(child).getByTestId('ni-first-said').textContent).toContain("this platform's own line, not nidirect's");
+      expect(within(child).getByTestId('ni-text').textContent).not.toContain('999');
+    }
+    //  England's steps are said as England's, right above them, and the rest of the page holds no number of the blocks
+    within(box).getAllByTestId('urgent-steps-for').forEach(p => expect(p.textContent).toMatch(/^For England,/));
+    expect(within(box).getAllByTestId('urgent-steps-for')).toHaveLength(got.urgent.length);
+    drawn.forEach(el => el.remove());
+    expect(document.body.textContent).not.toMatch(/028 9\d|028 [37]\d|0808 808 8000|0800 1111|116 123/);
+  });
+
+  it('a copy that could not be read whole is said in its place, with the 999 line and the page\'s address', async () => {
+    serve();
+    const urgent = answers.handover.urgent.map((u: any) => (u.northern_ireland ? { ...u, northern_ireland: {
+      ...u.northern_ireland, text: null, title: null, modified: null, licence: null, not_shown: 'g174 not shown' } } : u));
+    vi.spyOn(axios, 'post').mockResolvedValue({ data: { ...answers.handover, urgent } } as never);
+    mount();
+    await ask('handover');
+    const el = (await screen.findAllByTestId('ni-steps'))[0];
+    expect(within(el).getByTestId('ni-not-shown').textContent).toBe('g174 not shown');
+    expect(within(el).queryByTestId('ni-text')).toBeNull();
+    expect(within(el).getByTestId('ni-first').textContent).toContain('999');
+    expect(el.querySelector('a')?.getAttribute('href')).toContain('https://www.nidirect.gov.uk/articles/');
+  });
+
   it('an answer that carries no urgent routes is said with the 999 line in their place, first', async () => {
     serve();
     const { urgent: _u, ...without } = answers.handover;

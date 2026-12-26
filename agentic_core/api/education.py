@@ -181,8 +181,14 @@ ROUTES_OUT = (
      "not_read": "the registers of Wales and Scotland, which the page names, and the register's own search pages"},
     {"id": "admissions", "subject": "School admissions", "source_row": "gov-schools-admissions",
      "what_the_page_is": "the official guide to applying for a school place in England and how admissions are decided",
-     "not_read": ("the processes of Scotland, Wales and Northern Ireland, which the page names, and admissions to a "
-                  "university or college, whose service's page could not be read from here")},
+     "level": "school",
+     "not_read": "the processes of Scotland, Wales and Northern Ireland, which the page names",
+     #  G174 (FU-2062) - the admissions service's own page, beside the school one: its nation and the day it was read are
+     #  its row's, and nothing of the page is served
+     "beside": ({"subject": "University and college admissions", "source_row": "ucas-filling-in-your-application",
+                 "level": "university or college",
+                 "what_the_page_is": "the admissions service's own guide to filling in an application",
+                 "not_read": "the text of each step of the application"},)},
     {"id": "providers", "subject": "Whether a university or college can award a degree",
      "source_row": "gov-check-university-award-degree",
      "what_the_page_is": "the official guide to checking whether a degree is officially recognised, nation by nation",
@@ -205,6 +211,9 @@ async def routes_out():
             f"The register of sources could not be read: {unread_said(e)}, so no route out is shown. Nothing is "
             f"shown in its place. {NEXT_STEP}")) from None
     out = [{**r, **_row_said1820(r["source_row"], rows, standing, review)} for r in ROUTES_OUT]
+    for r in out:                                # G174 (FU-2062) - a second page of the same route, said by the same rule
+        if r.get("beside"):
+            r["beside"] = [{**b, **_row_said1820(b["source_row"], rows, standing, review)} for b in r["beside"]]
     return {"routes": out, "total": len(out), "review_days": review, "basis": ROUTES_OUT_BASIS, "composed": False}
 
 

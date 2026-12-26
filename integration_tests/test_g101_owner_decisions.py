@@ -153,7 +153,9 @@ def test_g101_each_row_is_closed_dropped_or_moved_as_its_decision_says_quoting_t
     #  CHANGED ON PURPOSE (review of batch 3's landing, 2026-12-24): A5 said FU-2868 closes when round G93 lands the
     #  sitting's work; G93 landed as W3425 and closed it, so it is held closed by exactly that round, the ruling kept
     #  CHANGED ON PURPOSE (G151, W3491, 2026-12-26): A2, A3 and A26 moved these runs to CI, where each closes; they ran
-    LANDED_AS_RULED = {"FU-2868": "W3425", **{f: "W3491" for f in CI_RUNS}}
+    #  CHANGED ON PURPOSE (G174, 2026-12-26, the Owner's sitting I): A14 asked for the three pages to be read at a sitting;
+    #  they were, so FU-2737 closed by that round
+    LANDED_AS_RULED = {"FU-2868": "W3425", "FU-2737": "W3506", **{f: "W3491" for f in CI_RUNS}}
     for fid, a in NOTED.items():
         r = rows[fid]
         want = ("done", LANDED_AS_RULED[fid]) if fid in LANDED_AS_RULED else ("open", None)

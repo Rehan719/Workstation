@@ -30,9 +30,23 @@ does.
 G92 review 1 - a person in danger must not miss them: the safeguarding answer (agentic_core/api/care.py), where a
 person worried about a child or an adult at risk looks, names the matching page by its address only (NI_AT_RISK),
 and the refusal of another nation's framework names both; nothing of either page is quoted.
+
+G174 (FU-3016; the Owner's sitting I of 2026-12-26) - NIDIRECT'S STEPS, WORD FOR WORD, KEPT APART. The Owner saved the
+four pages and their steps were copied by a script under the Open Government Licence. They are held in
+nidirect_steps.json, written from the reading by scripts/nidirect_steps.py, and served as one block each
+(northern_ireland): the nation it is for and the nations it is not for, a 999 line first, then the copied text whole in
+the page's own order, its attribution, address, dates and the ninety-day rule. They are NEVER among a route's own steps
+or places, which are England's, so no Northern Ireland number is given to a person in England as theirs, and England's
+steps are said as England's (steps_for). A copy whose digest is not right is not shown; the 999 line and the page's
+address still are. The copied part of the child page has no 999 line, so its block opens with this platform's own line,
+said as this platform's. Scotland's and Wales's pages are named by a link only (LINK_ONLY), nothing of them quoted.
 """
 from __future__ import annotations
 
+import functools
+import hashlib
+import json
+import pathlib
 from typing import Any, Dict, Iterable, List, Optional
 
 from agentic_core.legal import time_limits as _tl       # the register reader and the one ninety-day rule
@@ -45,6 +59,23 @@ NOT_OPENED_NHS = "named on that NHS website page; its own site was not opened"
 #  merged round G92 (FU-3016) - a place named by its address only: nothing of its page is quoted
 LINKED_ONLY = "a link only: nothing of the page is quoted here"
 NI_PAGE = "nidirect, Northern Ireland's page for this situation"
+#  G174 (FU-3016) - a place whose page's steps are given apart, in the route's northern_ireland block
+NI_QUOTED = "its steps are given apart, for Northern Ireland only"
+#  G174 - Scotland's and Wales's pages, by their address only (rows nhs-inform-scotland-urgent-pages and
+#  nhs-111-wales-urgent-pages, whose terms say to link and not to copy). A situation with no page read names none
+LINK_ONLY = {
+    "seriously_ill_or_injured": (
+        ("Scotland", "NHS inform, Scotland's page for this situation",
+         "https://www.nhsinform.scot/campaigns/right-care-right-place/"),
+        ("Wales", "NHS 111 Wales, Wales's page for this situation",
+         "https://111.wales.nhs.uk/localservices/calling999/")),
+    "mental_health_crisis": (
+        ("Scotland", "NHS inform, Scotland's page for this situation",
+         "https://www.nhsinform.scot/illnesses-and-conditions/mental-health/mental-health-support/"
+         "get-urgent-mental-health-help/"),
+        ("Wales", "NHS 111 Wales, Wales's page for this situation",
+         "https://111.wales.nhs.uk/encyclopaedia/m/article/mentalhealthandwellbeing")),
+}
 #  the two pages of the Owner's laptop sitting F (2026-12-23) that match a Care situation: the address and the page's
 #  "modified" date as reported (row nidirect-urgent-care-pages); never a word of the page
 NI_LINKED = {
@@ -61,6 +92,28 @@ NI_AT_RISK = {
     "adult at risk": ("https://www.nidirect.gov.uk/articles/who-contact-if-you-suspect-abuse-exploitation-or-neglect",
                       "2026-01-12T06:53:06+00:00"),
 }
+#  G174 (FU-3016) - THE COPIED STEPS, written by scripts/nidirect_steps.py and never edited by hand
+NI_COPY = pathlib.Path(__file__).with_name("nidirect_steps.json")
+NI_NATION = "Northern Ireland"
+NI_HEADING = "If you are in Northern Ireland: nidirect's steps, in nidirect's own words"
+NI_NOT_FOR = "These steps and numbers are for Northern Ireland only, not for England, Scotland or Wales."
+NI_NOT_SHOWN = "The copy of this page's steps could not be read whole here, so none is shown. Read them at the page."
+#  this platform's own line: the risk door's (RISK_URGENT, agentic_core/api/care.py; a test holds the two equal)
+OWN_LINE = "If anyone is in immediate danger, call 999 now."
+OWN_LINE_SAID = "this platform's own line, not nidirect's: the part of nidirect's page copied here has no 999 line"
+#  nidirect's own 999 sentence for each situation and the heading it stands under; it is shown first, and again in its
+#  own place in the text, which is whole and in the page's order. None: the copied part has none
+NI_FIRST = {
+    "seriously_ill_or_injured": ("If you or someone else needs emergency treatment that is critical or immediately "
+                                 "life-threatening, phone 999 and ask for the ambulance service.",
+                                 "Deciding if you need an emergency service"),
+    "mental_health_crisis": ("If they're in immediate danger, telephone the police on 999.",
+                             "If you're caring for someone"),
+    "child at risk": None,
+    "adult at risk": ("If it's an emergency, telephone 999.", "Police"),
+}
+#  the nation a Care route's own steps are for, said above them
+STEPS_FOR = "For {nations}, in the words of the NHS website:"
 NOT_READ_NATIONS = ("the health service's own page was not read for {nations}, so these steps are the NHS website's, "
                     "for England")
 
@@ -122,14 +175,14 @@ SITUATIONS = (
     #  are the numbers those pages give. Nothing here is about a condition, a medicine or a treatment.
     {"id": "seriously_ill_or_injured", "for": "care", "publisher": NHS,
      "situation": "Someone is seriously ill or injured, and their life may be at risk",
-     "nations": ("England",), "not_read": ("Wales", "Scotland", "Northern Ireland"),
+     "nations": ("England",), "not_read": ("Wales", "Scotland"),
      "steps": ("999 is for life-threatening emergencies like serious road traffic accidents, strokes and heart attacks.",),
      "places": ({"nation": "UK-wide", "name": "999", "number": "999", "link": None},),
      "here": None,
      "sources": ("nhs-when-to-call-999",)},
     {"id": "mental_health_crisis", "for": "care", "publisher": NHS,
      "situation": "Someone is in a mental health crisis",
-     "nations": ("England",), "not_read": ("Wales", "Scotland", "Northern Ireland"),
+     "nations": ("England",), "not_read": ("Wales", "Scotland"),
      "steps": ("Call 999 or go to A&E now if:",
                "someone's life is at risk – for example, they have seriously injured themselves or taken an overdose",
                "Get help from 111 online or call 111 and select the mental health option."),
@@ -158,12 +211,14 @@ BASIS = ("Shown before anything else, whatever was asked: each step is in the wo
 #  W1816 - what a Care answer's routes rest on
 CARE_BASIS = ("Shown before anything else on every Care answer, whatever was asked: each step is in the words of the "
               "NHS website's page that gives it, with the day that page was read, and is said as not recently checked "
-              "ninety days on; the health service's pages for Wales, Scotland and Northern Ireland were not read "
-              "for their steps (Northern Ireland's page is named by a link only where one matches). "
+              "ninety days on, and is for England. Where a page for Northern Ireland matches, its steps are given apart, "
+              "word for word, and are for Northern Ireland only; Scotland's and Wales's pages are named by a link only. "
               "Nothing here is composed, and nothing here is about a condition, a medicine or a treatment.")
 
 
 def _place(p: Dict[str, Any], publisher: str = "GOV.UK") -> Dict[str, Any]:
+    if p.get("quoted_apart"):  # G174 (FU-3016)
+        return {**p, "own_site": NI_QUOTED}
     if p.get("linked_only"):   # G92 (FU-3016) - a page named by its address only
         return {**p, "own_site": LINKED_ONLY}
     if publisher == NHS:       # W1816 - a Care situation's place, named on its NHS website page
@@ -187,15 +242,56 @@ def _sources(ids: Iterable[str], rows: Any) -> List[Dict[str, Any]]:
     return out
 
 
+@functools.lru_cache(maxsize=1)
+def _ni_copy() -> Dict[str, Any]:
+    try:
+        doc = json.loads(NI_COPY.read_text(encoding="utf-8"))
+        return doc if isinstance(doc, dict) and isinstance(doc.get("situations"), dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def northern_ireland(situation: str, rows: Any = None) -> Dict[str, Any]:
+    """G174 (FU-3016) - nidirect's copied steps for one situation, as a block of its own: the nation it is for, a 999
+    line first, the copied text whole, its attribution, address and dates. A copy that is missing or whose digest is
+    not right is not shown, and the 999 line and the page's address still are."""
+    doc = _ni_copy()
+    held = doc["situations"].get(situation) if doc else None
+    held = held if isinstance(held, dict) else {}
+    text = held.get("text")
+    if not (isinstance(text, str) and doc.get("nation") == NI_NATION and doc.get("licence")
+            and hashlib.sha256(text.encode("utf-8")).hexdigest() == held.get("sha256")):
+        text = None
+    line = NI_FIRST[situation]
+    if text and line and line[0] in text and f"**{line[1]}**" in text:
+        first = {"text": line[0], "whose": "nidirect",
+                 "said": f"nidirect's own words, shown first here; on the page they stand under \"{line[1]}\""}
+    else:
+        first = {"text": OWN_LINE, "whose": "this platform",
+                 "said": OWN_LINE_SAID if line is None and text else "this platform's own line, not nidirect's"}
+    link = {**NI_LINKED, **NI_AT_RISK}[situation][0]
+    return {"nation": NI_NATION, "heading": NI_HEADING, "not_for": NI_NOT_FOR, "first": first, "page": link,
+            "title": held.get("title") if text else None, "modified": held.get("modified") if text else None,
+            "text": text, "not_shown": None if text else NI_NOT_SHOWN,
+            "licence": doc.get("licence") if text else None,
+            "sources": _sources(("nidirect-urgent-care-pages",), _tl._register() if rows is None else rows)}
+
+
 def _said(s: Dict[str, Any], rows: Any) -> Dict[str, Any]:
     out = {"id": s["id"], "situation": s["situation"], "nations": list(s.get("nations") or ()),
            "steps": list(s["steps"]),
            "places": [_place(dict(p), s.get("publisher") or "GOV.UK") for p in s.get("places") or ()]
-           + [_place({"nation": "Northern Ireland", "name": NI_PAGE, "number": None, "link": link,
-                      "modified": modified, "linked_only": True})
+           + [_place({"nation": NI_NATION, "name": NI_PAGE, "number": None, "link": link,
+                      "modified": modified, "quoted_apart": True})
               for link, modified in ([NI_LINKED[s["id"]]] if s.get("for") == "care" and s["id"] in NI_LINKED
-                                     else [])],
+                                     else [])]
+           + [_place({"nation": nation, "name": name, "number": None, "link": link, "linked_only": True})
+              for nation, name, link in (LINK_ONLY.get(s["id"], ()) if s.get("for") == "care" else ())],
            "here": s.get("here"), "sources": _sources(s.get("sources") or (), rows)}
+    if s.get("for") == "care":   # G174 - the steps above are England's, said so; Northern Ireland's are a block apart
+        out["steps_for"] = STEPS_FOR.format(nations=" and ".join(s["nations"]))
+        if s["id"] in NI_LINKED:
+            out["northern_ireland"] = northern_ireland(s["id"], rows)
     if s.get("not_read"):      # W1816 - the nations whose health service's page was not read, said so
         names = list(s["not_read"])
         out["nations_not_read"] = names

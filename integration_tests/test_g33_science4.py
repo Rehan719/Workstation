@@ -497,11 +497,25 @@ def test_w2323_routes_are_held_isolated_and_a_notice_reaches_the_person_in_app_o
 def _rows_current(monkeypatch, which=None):
     """The source rows read as current with a licence, as the Owner's reading would enter them (test only)."""
     def rows():
-        out = copy.deepcopy(_ROWS_AS_SHIPPED())
-        for rid in which or ("bipm-si-brochure-9", "iau-2012-resolution-b2", "iau-2015-resolution-b3"):
+        out = _all_unread()
+        for rid in which or SCALE_ROWS:
             out[rid].update(status="current", read_on="2026-12-12", licence_says="made-up licence words (test)")
         return out
     monkeypatch.setattr(scales, "_rows", rows)
+
+
+SCALE_ROWS = ("bipm-si-brochure-9", "iau-2012-resolution-b2", "iau-2015-resolution-b3")
+
+
+def _all_unread():
+    out = copy.deepcopy(_ROWS_AS_SHIPPED())
+    for rid in SCALE_ROWS:
+        out[rid].update(status="named_not_read", read_on=None)
+    return out
+
+
+def _rows_unread(monkeypatch):
+    monkeypatch.setattr(scales, "_rows", _all_unread)
 
 
 def test_w2325_nothing_of_the_instrument_is_shown_before_the_owners_clearance(client, monkeypatch):
@@ -537,10 +551,13 @@ def test_w2325_nothing_of_the_instrument_is_shown_before_the_owners_clearance(cl
 
 def test_w2325_the_scale_navigator_shows_each_value_only_with_its_source_row_and_licence(monkeypatch):
     """P10.22 cl 1 and ACCEPT: (with the Owner's clearance stood in for) every scale value resolves to a source row of
-    docs/SOURCES.json that is read, current and names a licence, else it is WITHHELD with the reason (as shipped,
-    every row is unread: all withheld); a computed value is computed here from the values it names and is withheld
+    docs/SOURCES.json that is read, current and names a licence, else it is WITHHELD with the reason (with every row
+    made unread: all withheld); a computed value is computed here from the values it names and is withheld
     with them; values are grouped by dimension on a log axis, each alone, with the ledger's no-continuity wording."""
     monkeypatch.setattr(cus, "cleared", lambda: True)
+    #  CHANGED ON PURPOSE (G174, 2026-12-26, the Owner's sitting I): the three rows are read as shipped, so they are
+    #  made unread here to drive the withholding
+    _rows_unread(monkeypatch)
     shipped = scales.navigator()
     assert all(v == [] for v in shipped["groups"].values()) and len(shipped["withheld"]) == 8
     assert all(w["why"].startswith("withheld:") for w in shipped["withheld"])

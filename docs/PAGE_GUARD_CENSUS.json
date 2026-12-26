@@ -13,11 +13,11 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 0,
   "scan_only_no_open_clause": 32,
-  "pages": 310,
+  "pages": 311,
   "rendered_test_files": 435,
-  "testids_declared": 2942,
-  "testids_exercised": 2117,
-  "testids_not_exercised": 825,
+  "testids_declared": 2953,
+  "testids_exercised": 2127,
+  "testids_not_exercised": 826,
   "testid_templates": 197,
   "testid_templates_exercised": 136
  },
@@ -6481,8 +6481,8 @@
    "unclassified": 0,
    "driving_a_route": 0,
    "rendered_tests": 1,
-   "testids": 4,
-   "testids_exercised": 3
+   "testids": 5,
+   "testids_exercised": 4
   },
   "apps/workstation-superapp/src/components/EntityChip.tsx": {
    "tests": 0,
@@ -6683,6 +6683,16 @@
    "rendered_tests": 1,
    "testids": 0,
    "testids_exercised": 0
+  },
+  "apps/workstation-superapp/src/components/NidirectSteps.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 0,
+   "testids": 9,
+   "testids_exercised": 8
   },
   "apps/workstation-superapp/src/components/NoModelNotice.tsx": {
    "tests": 2,
@@ -7011,8 +7021,8 @@
    "unclassified": 0,
    "driving_a_route": 2,
    "rendered_tests": 1,
-   "testids": 10,
-   "testids_exercised": 9
+   "testids": 11,
+   "testids_exercised": 10
   },
   "apps/workstation-superapp/src/components/VBSSystemsPanel.tsx": {
    "tests": 10,
@@ -31218,6 +31228,15 @@
     "apps/workstation-superapp/src/components/EducationRoutesOut.test.tsx"
    ]
   },
+  "education-route-out-beside": {
+   "pages": [
+    "apps/workstation-superapp/src/components/EducationRoutesOut.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/EducationRoutesOut.test.tsx"
+   ]
+  },
   "education-route-out-read": {
    "pages": [
     "apps/workstation-superapp/src/components/EducationRoutesOut.tsx"
@@ -38305,6 +38324,85 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/pages/synthesis/SynthesisNexus.test.tsx"
+   ]
+  },
+  "ni-first": {
+   "pages": [
+    "apps/workstation-superapp/src/components/NidirectSteps.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx"
+   ]
+  },
+  "ni-first-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/NidirectSteps.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx"
+   ]
+  },
+  "ni-heading": {
+   "pages": [
+    "apps/workstation-superapp/src/components/NidirectSteps.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "ni-licence": {
+   "pages": [
+    "apps/workstation-superapp/src/components/NidirectSteps.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx"
+   ]
+  },
+  "ni-not-for": {
+   "pages": [
+    "apps/workstation-superapp/src/components/NidirectSteps.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx"
+   ]
+  },
+  "ni-not-shown": {
+   "pages": [
+    "apps/workstation-superapp/src/components/NidirectSteps.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx"
+   ]
+  },
+  "ni-page": {
+   "pages": [
+    "apps/workstation-superapp/src/components/NidirectSteps.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx"
+   ]
+  },
+  "ni-steps": {
+   "pages": [
+    "apps/workstation-superapp/src/components/NidirectSteps.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx"
+   ]
+  },
+  "ni-text": {
+   "pages": [
+    "apps/workstation-superapp/src/components/NidirectSteps.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx"
    ]
   },
   "no-link": {
@@ -48026,6 +48124,15 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/components/WhereHelpIs.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx"
+   ]
+  },
+  "urgent-steps-for": {
+   "pages": [
+    "apps/workstation-superapp/src/components/UrgentRoutes.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
     "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx"
    ]
   },

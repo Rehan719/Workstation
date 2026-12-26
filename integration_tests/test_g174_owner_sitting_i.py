@@ -1,0 +1,332 @@
+"""Merged round G174 - the five readings of the Owner's sitting I of 26 December 2026, entered.
+
+docs/OWNER_SITTING_I_2026-12-26.md is the only source of every fact here. What these tests hold:
+
+  C1 (FU-3016) nidirect's four texts are the reading's copied text to the character, every address and mark with it;
+  C2 a 999 line stands first in each block: nidirect's own sentence where its copied part has one, else this platform's
+     own line, said as this platform's and never as nidirect's;
+  C3 no Northern Ireland number, word or step is outside a block marked for Northern Ireland on any Care answer, and no
+     England number or step is inside one; England's steps are said as England's;
+  C4 a copy that was changed is not shown, and the 999 line and the page's address still are;
+  C5 Scotland's and Wales's pages are named by the register's address only, nothing of them quoted;
+  C6 a child's own page says of Childline only what the reading shows: by phone or online; never its cost, its hours, a
+     nation, or a number no page read here gives for the whole country;
+  S1 (FU-2737) the three source rows are read, dated and carry their licence words; the ten values are the reading's;
+     the day is no longer called a unit accepted for use with the SI; nothing is shown before the Owner's clearance;
+  L1 (FU-2106) the regulator's page and both reports are entered as read whole, and the two counts of who took part are
+     recorded as a disagreement, neither said as the number;
+  U1 (FU-2061) the framework's page is read, nothing of it quoted, the trade mark's change of owner recorded;
+  K1 (FU-3440) the forming of a company is a dated row, what was not read kept, named on the trigger's row, which opens
+     nothing;
+  E1 (FU-2062) the admissions route names both pages, each with its nation and level.
+"""
+from __future__ import annotations
+
+import importlib.util
+import json
+import pathlib
+import re
+import sys
+
+import pytest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+ON = "2026-12-26"
+NI = "Northern Ireland"
+READING = (ROOT / "docs/OWNER_SITTING_I_2026-12-26.md").read_text(encoding="utf-8")
+SITUATIONS = ("seriously_ill_or_injured", "mental_health_crisis", "child at risk", "adult at risk")
+
+
+def _load(rel):
+    return json.loads((ROOT / rel).read_text(encoding="utf-8"))
+
+
+def _rows():
+    return {r["id"]: r for r in _load("docs/SOURCES.json")["rows"]}
+
+
+def _copied():
+    """The four copied texts as the reading holds them, cut here without the script that wrote the copy."""
+    out = [p.split("<!-- copied text ends -->")[0] for p in READING.split("<!-- copied text begins -->")[1:]]
+    assert len(out) == 4
+    return dict(zip(SITUATIONS, (t.removeprefix("\n\n").removesuffix("\n\n") for t in out)))
+
+
+@pytest.fixture()
+def care(monkeypatch):
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from agentic_core.api import _ai_provenance as ap, care as C
+
+    async def _made_up(*a, **k):
+        return {"output": "## Immediate Safety\ng174 made-up", "served_by": "g174-made-up", "is_external": False}
+    monkeypatch.setattr(ap.gateway, "query_meta", _made_up)
+    app = FastAPI()          # the Care router alone: no startup, no beat
+    app.include_router(C.router)
+    with TestClient(app) as c:
+        yield c
+
+
+def _answers(c):
+    con = {"concern": "g174 a made-up concern", "setting": "community", "jurisdiction": "England (Care Act 2014)"}
+    obs = {"resp_rate": "22", "spo2": "93", "oxygen": "air", "systolic_bp": "105", "pulse": "112", "temp": "38.4",
+           "consciousness": "alert"}
+    for name, path, body in (
+            ("child", "safeguarding", {**con, "concern_about": "a child or young person"}),
+            ("adult", "safeguarding", {**con, "concern_about": "an adult"}),
+            ("training", "risk-assess", {"tool": "news2", "patient_data": obs, "purpose": "training"}),
+            ("held", "risk-assess", {"tool": "news2", "patient_data": obs}),
+            ("plan", "care-plan", {"patient_profile": {"age": "80"}, "care_needs": ["g174 made up"]}),
+            ("handover", "handover", {"patient_summary": "g174 made up", "current_situation": "g174 made up"})):
+        r = c.post("/api/v1/care/" + path, json=body)
+        assert r.status_code == 200, (name, r.text[:300])
+        yield name, r.json()
+
+
+def _split(o):
+    """(every string outside a block marked for Northern Ireland, every string inside one)."""
+    if isinstance(o, dict):
+        if o.get("nation") == NI and "text" in o:
+            return [], _strings(o)
+        parts = [_split(v) for v in o.values()]
+    elif isinstance(o, list):
+        parts = [_split(v) for v in o]
+    else:
+        return ([o] if isinstance(o, str) else []), []
+    return [s for p in parts for s in p[0]], [s for p in parts for s in p[1]]
+
+
+def _strings(o):
+    if isinstance(o, str):
+        return [o]
+    return [s for v in (o.values() if isinstance(o, dict) else o if isinstance(o, list) else []) for s in _strings(v)]
+
+
+def test_g174_c1_nidirects_four_texts_are_the_readings_to_the_character():
+    from agentic_core.legal import urgent as U
+    copied = _copied()
+    for s, text in copied.items():
+        got = U.northern_ireland(s)
+        assert got["text"] == text, (s, "not the reading's text, character for character")
+        assert f"- Address: <{got['page']}>\n- Title: {got['title']}\n- Modified: {got['modified']} (" in READING, s
+        assert got["licence"].startswith("Contains public sector information licensed under the Open Government Licence")
+        assert got["licence"] in " ".join(READING.split()), "the attribution is not the reading's"
+        assert got["sources"][0]["read_on"] == ON and got["sources"][0]["read"] is True, got["sources"]
+    #  the page's own slips and marks are kept
+    assert "national telephone:116 123 (this number" in copied["mental_health_crisis"]
+    assert U.northern_ireland("mental_health_crisis")["text"].count("’") == copied["mental_health_crisis"].count("’") > 0
+    spec = importlib.util.spec_from_file_location("_g174_steps", ROOT / "scripts/nidirect_steps.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    assert m.main(["check"]) == 0
+
+
+def test_g174_c2_a_999_line_stands_first_and_the_platforms_own_is_never_said_as_nidirects():
+    from agentic_core.api import care as C
+    from agentic_core.legal import urgent as U
+    assert U.OWN_LINE == C.RISK_URGENT, "Care's own line and the block's own line differ"
+    for s, text in _copied().items():
+        b = U.northern_ireland(s)
+        keys = list(b)
+        assert keys.index("first") < keys.index("text") and "999" in b["first"]["text"], (s, b["first"])
+        if "999" in text:
+            assert b["first"]["whose"] == "nidirect" and b["first"]["text"] in text, (s, b["first"])
+            under = re.search(r'under "(.+)"$', b["first"]["said"]).group(1)
+            part = text.split(f"**{under}**", 1)[1].split("\n\n**", 1)[0]
+            assert b["first"]["text"] in part, (s, "said under a heading it does not stand under")
+        else:
+            assert s == "child at risk", s
+            assert b["first"]["whose"] == "this platform" and b["first"]["text"] == C.RISK_URGENT, b["first"]
+            assert "not nidirect's" in b["first"]["said"] and "no 999 line" in b["first"]["said"], b["first"]
+            assert "999" not in b["text"], "a 999 line was put in nidirect's words"
+
+
+def test_g174_c3_no_northern_ireland_number_is_given_as_englands_nor_englands_as_northern_irelands(care):
+    from agentic_core.legal import urgent as U
+    copied = _copied()
+    #  every telephone number of the four texts (999 is every nation's)
+    phones = {n for t in copied.values() for n in re.findall(r"\b0\d{2,4}(?: \d{2,4}){1,3}\b|\b116 123\b|\b101\b", t)}
+    assert {"028 9504 9999", "028 9504 1744", "0808 808 8000", "028 9066 4422", "0800 1111", "101"} <= phones, phones
+    lines = {ln.lstrip("- ").strip("*") for t in copied.values() for ln in t.split("\n") if len(ln) > 40}
+    england = [x for s in U.SITUATIONS if s.get("for") == "care" for x in s["steps"]]
+    want = {"child": "child at risk", "adult": "adult at risk"}
+    for name, j in _answers(care):
+        assert list(j)[:2] == ["danger_first", "urgent"], (name, list(j)[:3])
+        outside, inside = _split(j)
+        out = "\n".join(outside)
+        for n in phones:
+            assert not re.search(rf"(?<!\d){re.escape(n)}(?!\d)", out), (name, n, "outside Northern Ireland's block")
+        assert not [ln for ln in lines if ln in out], (name, "nidirect's words outside Northern Ireland's block")
+        ins = "\n".join(inside)
+        assert not re.search(r"\b111\b", ins) and "nhs.uk" not in ins, (name, "England's service in the block")
+        assert not [x for x in england if x in ins], (name, "England's steps in Northern Ireland's block")
+        blocks = {r["id"]: r.get("northern_ireland") for r in j["urgent"]}
+        assert blocks["getting_worse"] is None and all(blocks[s] for s in SITUATIONS[:2]), name
+        for r in j["urgent"]:
+            assert r["nations"] == ["England"] and r["steps_for"].startswith("For England,"), (name, r["id"])
+            assert (NI in r["nations_not_read"]) is (r["id"] == "getting_worse"), (name, r["id"])
+        assert (j.get("northern_ireland") or {}).get("text") == copied.get(want.get(name)), (name, "the wrong page")
+        for b in [b for b in [*blocks.values(), j.get("northern_ireland")] if b]:
+            assert b["nation"] == NI and b["heading"].startswith("If you are in Northern Ireland:"), b["heading"]
+            assert "Northern Ireland only, not for England, Scotland or Wales" in b["not_for"], b["not_for"]
+    #  Law's answers carry none of it
+    assert not any("northern_ireland" in r or "steps_for" in r for r in U.shown())
+
+
+def test_g174_c4_a_changed_copy_is_not_shown_and_the_999_line_and_address_still_are(monkeypatch, tmp_path):
+    from agentic_core.legal import urgent as U
+    doc = json.loads(U.NI_COPY.read_text(encoding="utf-8"))
+    real = doc["situations"]["adult at risk"]["text"]
+    doc["situations"]["adult at risk"]["text"] = real.replace("028 9504 1744", "028 9504 1745")
+    changed = tmp_path / "changed.json"
+    changed.write_text(json.dumps(doc), encoding="utf-8")
+    wrong_nation = tmp_path / "nation.json"
+    wrong_nation.write_text(json.dumps({**doc, "nation": "England"}), encoding="utf-8")
+    broken = tmp_path / "broken.json"
+    broken.write_text("{", encoding="utf-8")
+    try:
+        for f, s in ((changed, "adult at risk"), (wrong_nation, "child at risk"), (broken, "mental_health_crisis"),
+                     (tmp_path / "none.json", "seriously_ill_or_injured")):
+            monkeypatch.setattr(U, "NI_COPY", f)
+            U._ni_copy.cache_clear()
+            b = U.northern_ireland(s)
+            assert b["text"] is None and b["not_shown"] == U.NI_NOT_SHOWN and b["licence"] is None, (f.name, b)
+            assert b["first"]["text"] == U.OWN_LINE and b["first"]["whose"] == "this platform", (f.name, b["first"])
+            assert b["page"].startswith("https://www.nidirect.gov.uk/articles/"), f.name
+    finally:
+        monkeypatch.undo()
+        U._ni_copy.cache_clear()
+    assert U.northern_ireland("adult at risk")["text"] == real
+
+
+def test_g174_c5_scotlands_and_waless_pages_are_named_by_a_link_only():
+    from agentic_core.legal import urgent as U
+    rows = _rows()
+    held = {"seriously_ill_or_injured": "someone is seriously ill or injured",
+            "mental_health_crisis": "someone may harm themselves"}
+    got = {r["id"]: r for r in U.shown(domain="care")}
+    for nation, rid in (("Scotland", "nhs-inform-scotland-urgent-pages"), ("Wales", "nhs-111-wales-urgent-pages")):
+        pages = {p["situation"]: p["page"] for p in rows[rid]["pages"]}
+        for sid, said in held.items():
+            here = [p for p in got[sid]["places"] if p["nation"] == nation]
+            assert [p["link"] for p in here] == [pages[said]], (sid, nation)
+            assert here[0]["own_site"] == U.LINKED_ONLY and here[0]["number"] is None and here[0]["linked_only"], here
+            assert nation in got[sid]["nations_not_read"], (sid, nation)
+        assert not [p for p in got["getting_worse"]["places"] if p["nation"] == nation], "a page nobody read is named"
+        assert pages["a child or adult may be at risk of abuse"] is None, "a page was found: name it"
+    f = {r["id"]: r for r in _load("docs/FOLLOWUPS.json")["items"]}["FU-3016"]
+    assert f["status"] == "open" and "G174 (2026-12-26)" in f["note"], f["status"]
+
+
+def test_g174_c6_a_child_is_told_of_childline_only_what_the_reading_shows():
+    from agentic_core.auth import child_accounts as ca
+    said = [x for x in ca.URGENT if "Childline" in x]
+    assert said == ["Childline is there for children, by phone or online."], said
+    part = _copied()["mental_health_crisis"].split("**Childline**", 1)[1]
+    assert "If you're under 19" in part and "- telephone: " in part and "<https://www.childline.org.uk/" in part, part
+    assert not re.search(r"free|any time|24|hours", part), "the reading now shows more: the line may say it"
+    assert "agentic_core/auth/child_accounts.py" in _rows()["nidirect-urgent-care-pages"]["used_by"]
+    assert "999" in ca.URGENT[0], "the 999 line is not the first"
+
+
+#  the ten values, as the reading's table gives them (the computed ones by their two inputs)
+VALUES = {"si-speed-of-light": 299792458, "si-caesium-frequency": 9192631770, "earth-equatorial-radius": 6.3781e6,
+          "jupiter-equatorial-radius": 7.1492e7, "solar-radius": 6.957e8, "astronomical-unit": 149597870700, "day": 86400}
+COMPUTED = {"caesium-wavelength": 0.0326122557, "caesium-period": 1.08782776e-10, "light-time-one-au": 499.004784}
+
+
+def test_g174_s1_the_scale_values_are_checked_their_rows_read_and_nothing_is_shown_without_clearance(monkeypatch):
+    from agentic_core.science import cus
+    from agentic_core.science.cus import scales
+    doc = _load("docs/instruments/cus/scales.json")
+    held = {x["id"]: x for x in doc["constants"] + doc["scales"]}
+    assert set(held) == set(VALUES) | set(COMPUTED) and len(held) == 10
+    assert {k: held[k]["value"] for k in VALUES} == VALUES
+    assert "accepted for use" not in json.dumps(doc) and held["day"]["quantity"] == "the day (a non-SI unit)"
+    rows = _rows()
+    for rid, words in (("bipm-si-brochure-9", "Creative Commons Attribution 4.0 International"),
+                       ("iau-2012-resolution-b2", "The file itself carries no licence words"),
+                       ("iau-2015-resolution-b3", "The file itself carries no licence words")):
+        r = rows[rid]
+        assert (r["status"], r["read_on"]) == ("current", ON) and r["not_read"], rid
+        assert words in r["licence_says"] and "licence_named" not in r, (rid, r["licence_says"])
+        assert r["page"] in READING, (rid, r["page"])
+        if rid.startswith("iau"):
+            assert "does not name the resolutions" in r["licence_says"] and "is not stated" in r["licence_says"], rid
+    #  the clearance is not touched: as shipped nothing of the instrument is read or shown
+    assert cus.cleared() is False
+    with pytest.raises(cus.NotCleared):
+        scales.navigator()
+    monkeypatch.setattr(cus, "cleared", lambda: True)         # stood in for, in this test only
+    nav = scales.navigator()
+    by = {r["id"]: r for g in nav["groups"].values() for r in g}
+    assert nav["withheld"] == [] and len(by) == 8
+    for k, v in COMPUTED.items():
+        assert abs(by[k]["value"] / v - 1) < 1e-8, (k, by[k]["value"])
+
+
+def test_g174_l1_the_regulators_page_and_both_reports_are_read_whole_and_the_two_counts_stay_unsettled():
+    r = _rows()["lsb-ai-consumer-expectations-2026"]
+    assert r["read_on"] == ON and "read whole" in r["read_by"] and "read_again" not in r
+    assert [(x["date"], x["pages"]) for x in r["reports"]] == [("April 2026", 76), ("13 April 2026", 67)]
+    assert all(x["page"] in READING and x["read"].startswith("whole") for x in r["reports"])
+    people = [d for d in r["disagreements"] if "took part" in d["about"]]
+    assert len(people) == 1 and people[0]["settled"] is False and "Neither is settled" in people[0]["said"]
+    for n in ("60", "40", "48", "30"):
+        assert re.search(rf"\b{n}\b", people[0]["said"]), n
+    #  neither count is said anywhere else of the row, nor in what the Law page says of it
+    from agentic_core.legal import expectations as X
+    rest = json.dumps({k: v for k, v in r.items() if k != "disagreements"}, ensure_ascii=False) + X.SOURCE_BASIS
+    assert not re.search(r"\b(?:60|40|48|30)\b(?! (?:June|April))", rest.replace("2026/06", "")), "a count is quoted as settled"
+    assert "summaris" not in X.SOURCE_BASIS and "read whole on 26 December 2026" in X.SOURCE_BASIS
+    assert "not something its survey measured" in X.SOURCE_BASIS
+
+
+def test_g174_u1_understanding_by_design_is_read_named_only_and_its_marks_owner_recorded():
+    r = _rows()["framework-understanding-by-design"]
+    assert (r["status"], r["read_on"]) == ("current", ON) and r["page"] in READING
+    assert r["licence_says"].startswith("all rights reserved")
+    assert "ASCD" in r["trade_mark"] and "Backward Design, LLC" in r["trade_mark"] and "changed" in r["trade_mark"]
+    low = json.dumps(r, ensure_ascii=False).lower()
+    for held in ("three stages", "seven", "six kinds", "planning backward", "evidence of understanding", "lasting"):
+        assert held not in low, (held, "something of the framework is held")
+    from agentic_core.api import education as E
+    rows, standing, review = E._sources_rows()
+    said = E._row_said1820(E._FRAMEWORK_ROWS["ubd"], rows, standing, review)
+    assert said["read"] is True and said["page"] == r["page"]
+    assert next(f for f in E._FRAMEWORKS if f["id"] == "ubd")["held"] == "name only"
+
+
+def test_g174_k1_forming_a_company_is_a_dated_row_on_the_trigger_and_opens_nothing():
+    r = _rows()["companies-act-2006-forming-a-company"]
+    assert (r["status"], r["read_on"]) == ("current", ON) and "not legal advice" in r["says"]
+    for part in ("Part 5", "sections 22 to 28", "Part 21A", "Part 24", "Part 10", "section 1110B", "the regulations",
+                 "Companies House's own guidance", "only as far as registration"):
+        assert part in r["not_read"], (part, "not kept as not read")
+    for s in ("s.9(3A)", "s.9A", "s.12(4) to (7)", "s.12A(1A)", "s.16(6)", "s.11(2)"):
+        assert s in r["not_in_force"], (s, "a duty not in force is not said so")
+    assert all(p["page"] in READING for p in r["pages"]) and r["page"] in READING
+    row = next(x for x in _load("docs/REGULATORY_APPLICABILITY.json")["rows"] if x["id"] == "uk-incorporation-trigger-1")
+    assert row["sources"] == ["companies-act-2006-business-names", r["id"]]
+    assert row["status"] == "unresolved" and row["holds"] == ["H25", "H31", "H36", "H38"], row["status"]
+    assert "opens nothing and is not legal advice" in row["note"], row["note"]
+    from agentic_core import holds
+    assert all(holds.rows()[h]["released_on"] is None for h in row["holds"]), "a hold was released"
+
+
+def test_g174_e1_the_admissions_route_names_both_pages_with_their_nation_and_level():
+    import asyncio
+    from agentic_core.api import education as E
+    body = asyncio.run(E.routes_out())
+    assert [r["id"] for r in body["routes"]] == ["funding", "qualifications", "admissions", "providers"]
+    a = body["routes"][2]
+    assert (a["level"], a["nation"]) == ("school", ["England"])
+    assert [b["source_row"] for b in a["beside"]] == ["ucas-filling-in-your-application"]
+    b, row = a["beside"][0], _rows()["ucas-filling-in-your-application"]
+    assert (b["page"], b["read_on"], b["nation"], b["level"]) == (row["page"], row["read_on"], ["UK"],
+                                                                  "university or college"), b
+    text = json.dumps({k: v for k, v in b.items() if k not in ("read_on", "status_said", "read_by")})
+    assert not re.search(r"deadline|2027|January|Personal details", text), text
+    assert not [r["id"] for r in body["routes"] if r.get("beside") and r["id"] != "admissions"]
