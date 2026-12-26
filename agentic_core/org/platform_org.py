@@ -25,7 +25,8 @@ loop proposed a change of its roles. Here it runs the entities' machinery, on it
         cited by the seat's next run (role_run.lessons_material), as an entity's are.
     ITS LOOP (G112): the AI CEO's scheduled observation (observations.scheduled, its switch the Owner's and off) reads
         its seats' outcomes and PROPOSES a roster change (findings/propose) by the same rules as an entity's (G145:
-        mostly sent back, latent; pooled and always accepted, active; a cadence; a mandate). A proposal is kept in the design store
+        mostly sent back, latent; pooled and always accepted, active; a cadence; a mandate; G169: latent and its own
+        condition met, active). A proposal is kept in the design store
         under "platform" and applies nothing: it is applied only by the Owner's act (apply) with a platform_roster
         Change Control record (HIGH) approved by a person and ratified by the Board on the Owner's direction, through
         people.change_platform_roster (POST /api/v1/org/platform/roster/{seat_id}, typed back).
@@ -195,26 +196,44 @@ def proposals() -> List[Dict[str, Any]]:
 
 
 def findings(window_days: Optional[int] = None, today: Optional[str] = None) -> List[Dict[str, Any]]:
-    """The roster changes Workstation's own seats' outcomes call for (proposals; nothing applied): G145 (FU-3256) - the
-    same rules an entity's loop has (learning.changes_for), so a pooled seat with a clean record is proposed active and
-    one mostly sent back latent."""
+    """The roster changes Workstation's own seats call for (proposals; nothing applied): G145 (FU-3256) - the same rules
+    an entity's loop has. From their outcomes (learning.changes_for), a pooled seat with a clean record is proposed
+    active and one mostly sent back latent; G169 - and, as an entity's growth re-read, a latent seat whose own condition
+    a recorded fact now meets is proposed active (design.condition_met), save the seats no roster move takes and those
+    whose proposal a person answered while the condition has stayed met (design.answered)."""
     from agentic_core.api import people
-    from agentic_core.org import learning
-    states = {s["seat_id"]: STATE_OF.get(s.get("state")) for s in people.platform_roster_seats()}
-    return learning.changes_for(PLATFORM, states, window_days or learning.WINDOW_DAYS, today, BY)
+    from agentic_core.org import design, learning
+    seats = people.platform_roster_seats()
+    states = {s["seat_id"]: STATE_OF.get(s.get("state")) for s in seats}
+    conditions = {s["seat_id"]: s.get("activation") for s in design.catalogue_now()}
+    sig = design._signals(record())
+    grown = [p for p in (design.condition_met(s["seat_id"], conditions.get(s["seat_id"]), sig) for s in seats
+                         if states[s["seat_id"]] == design.LATENT and s["tier"] not in people.ROSTER_FIXED_TIERS) if p]
+    if grown:
+        kept, made_latent = design._store().get(PLATFORM) or {}, {}
+        for c in people._roster_changes():
+            if c.get("op") == "latent":
+                made_latent.setdefault(c.get("seat_id"), []).append(str(c.get("at") or ""))
+        grown = [p for p in grown if not design.answered(p, kept, made_latent.get(p["seat_id"], []))]
+    asked = {p["seat_id"] for p in grown}               # one state a seat; its terms are proposed apart
+    return grown + [p for p in learning.changes_for(PLATFORM, states, window_days or learning.WINDOW_DAYS, today, BY)
+                    if p["seat_id"] not in asked or p["propose"] not in design.STATES]
 
 
 def propose(change: str = "the AI CEO's scheduled observation") -> List[Dict[str, Any]]:
     """File the findings as proposals of Workstation's roster (the design store, under "platform"); applies nothing."""
     from agentic_core.config import atomic_write_json, read_json_strict, store_lock
     from agentic_core.org import design, role_terms
+    readings, path = design._readings(record()), design._path()
+    with store_lock(path):                              # G169 review 1 - what a person refused is closed first
+        doc = read_json_strict(path, dict, expect=dict)
+        if PLATFORM in doc and design.close_refused(doc[PLATFORM]):
+            atomic_write_json(path, doc)
     found = findings()
-    if not found:
-        return []
-    path = design._path()
     with store_lock(path):
         doc = read_json_strict(path, dict, expect=dict)
         mine = doc.setdefault(PLATFORM, {"history": [], "proposals": []})
+        noted = design.note_conditions(mine, readings)
         open_ = {(p.get("seat_id"), p.get("propose")) for p in mine.get("proposals") or [] if p.get("state") == "proposed"}
         filed = []
         for p in found:
@@ -229,6 +248,7 @@ def propose(change: str = "the AI CEO's scheduled observation") -> List[Dict[str
             filed[-1]["commission_id"] = role_terms.commission_for(PLATFORM, filed[-1])     # G145 (FU-3175 (c))
         if filed:
             mine.setdefault("proposals", []).extend(filed)
+        if filed or noted:
             atomic_write_json(path, doc)
     return filed
 

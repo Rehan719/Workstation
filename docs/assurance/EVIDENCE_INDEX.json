@@ -494,6 +494,29 @@
    "added": "2026-12-26",
    "by": "G183",
    "prev": "f9eea1acfae415e60cccbdcbdf132f244b1cf7fbc9acdb02c522475d1e22f58e"
+  },
+  {
+   "seq": 34,
+   "id": "ev-7be30b7fa0be",
+   "kind": "invalidation",
+   "invalidates": "ev-b529404c2f24",
+   "reason": "digest mismatch: recorded 00d46ff496a4, now 18f86e34b3c1",
+   "added": "2026-12-26",
+   "by": "G183",
+   "prev": "e2f6687870fc54ec59958cfb168f01b4715b0b242050176f4b580110ba18fcd4"
+  },
+  {
+   "seq": 35,
+   "id": "ev-ef40c3af0129",
+   "kind": "platform",
+   "record_kind": "guard",
+   "pointer": "integration_tests/test_g11_evidence_requirements.py#test_w2324_only_the_owners_dated_record_clears_and_the_design_is_filed_high",
+   "sha256": "18f86e34b3c1b33d932e9b483279c382dae4bb05f0a14c6ff0d7123e213c1973",
+   "class": "E2",
+   "says": "the guard its case names as evidence, by its own text, cited again after it was told to tell a name in the bundle's left-out table from a read; its blind seen red again",
+   "added": "2026-12-26",
+   "by": "G183",
+   "prev": "4dbe0940b3252b0dacb289060086d3be48dcb47b35613105637aee1d4bad6aca"
   }
  ]
 }

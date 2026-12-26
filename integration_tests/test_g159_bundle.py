@@ -1362,3 +1362,49 @@ def test_g159_review3_no_byte_of_anyones_file_is_anothers_and_nothing_of_their_o
     back = got["restored"]
     assert all(v == EQUAL for k, v in back.items() if k.startswith("after")), back
     assert all(str(v).startswith("refused") for k, v in back.items() if k.startswith("first")) and len(back) == 15, back
+
+
+def test_g183_the_stores_left_out_are_read_by_no_bundle_and_named_only_in_its_table(tmp_path):
+    """The Quran text's cache, the children's stores and the Owner's records are named in bundle.py, in the table of what it
+    leaves out. Driven over the served routes (bundle_left_out.py): no byte of them is in an adult's, a guardian's, a
+    learner's or a business's file, and bundle.py opens none of them; a learner who did not opt in takes no Quran record,
+    because none was kept; an adult's notes of their numbered children go to that adult alone. Moved into what is carried,
+    each store is seen; and so is its name anywhere but in the table."""
+    import re
+    import bundle_left_out as L
+    (tmp_path / "data").mkdir()
+    env = {**os.environ, "DATA_DIR": str(tmp_path / "data"), "WORKSTATION_DATA_DIR": str(tmp_path / "data"),
+           "WORKSTATION_UEG_PATH": str(tmp_path / "data" / "ueg.json"), "LISTINGS_DIR": str(tmp_path / "data" / "marketplace"),
+           "PROJECTS_DIR": str(tmp_path / "data" / "projects"), "AI_DISABLE_LOCAL": "1", "AUTH_ENABLED": "true",
+           "PYTHONPATH": str(ROOT), "PYTHONIOENCODING": "utf-8"}
+    out = tmp_path / "out.json"
+    r = subprocess.run([sys.executable, str(ROOT / "integration_tests" / "bundle_left_out.py"), str(out)],
+                       cwd=str(ROOT), env=env, capture_output=True, text=True, encoding="utf-8", timeout=900)
+    assert r.returncode == 0, r.stderr[-3000:]
+    got = json.loads(out.read_text(encoding="utf-8"))
+    assert set(got["kept"].values()) == {409}, got["kept"]
+    assert {"owner_release_records.json", "owner_qep_wording_records.json", "owner_release_manifests.json"} <= set(got["never copied"])
+    now = got["files"]["as it is"]
+    assert len(now) == 5 and all(f["read"] > 0 for f in now.values()), now
+    for who, f in [*now.items(), *got["files"]["copied too"].items()]:
+        assert f["marked"] == [] and f["opened"] == 0 and f["others"] == [], (who, f)
+        assert f["own note"] is (who in ("alice own", "paren own")), (who, f)
+    #  the business's assets go to its own owner's file alone, and stay as they were
+    assert [w for w, f in now.items() if f["assets"]] == ["alice business"] and got["assets as they were"] is True, now
+    assert not [s for s in now["bobby own"]["stores"] if s.startswith(("hifz", "qep", "children"))], now["bobby own"]
+    for pat in L.MOVED:                                             # the blinds
+        f = got["files"][pat]
+        for who in ("alice own", "bobby own", "paren own", "alice business", "bobby business"):
+            assert f[who]["marked"] and f[who]["opened"], (pat, who, "a store moved into what is carried was not seen", f[who])
+    #  and by the parsed code: in the table alone; a read planted anywhere else is seen
+    src = (ROOT / L.BUNDLE).read_text(encoding="utf-8")
+    for pat in L.MOVED:
+        stem = re.escape(pat.split("/")[0])
+        assert L.beside_the_table(stem) == [] and L.only_left_out(L.BUNDLE, stem), pat
+        assert not L.only_left_out("agentic_core/holds.py", stem)
+        name = pat.replace("*", "x")
+        for planted in (f"\n\ndef _x(root):\n    return _load(root, {name!r})\n",
+                        f"\n\nPERSON_STORES += (({pat!r}, None, (KEY,), ALL),)\n",
+                        f"\n\ndef _x(root):\n    return _load(root, {name[:9]!r} + {name[9:]!r})\n"):
+            assert L.beside_the_table(stem, src + planted), (pat, planted)
+    assert L.beside_the_table("x", src + "\n\ndef _x(root):\n    return [_load(root, p) for r in LEFT_OUT.values() for p in r[3]]\n")

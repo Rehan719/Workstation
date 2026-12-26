@@ -679,7 +679,7 @@
    "guards": [
     "test_w786_"
    ],
-   "open_rows": 7
+   "open_rows": 6
   },
   {
    "id": "P2.41",
@@ -1107,7 +1107,7 @@
     "test_w1950_",
     "test_w1676b_"
    ],
-   "open_rows": 4
+   "open_rows": 3
   },
   {
    "id": "P4.3",
@@ -3292,7 +3292,7 @@
     "test_w2917_",
     "test_w3024_"
    ],
-   "open_rows": 3
+   "open_rows": 2
   },
   {
    "id": "P14.11",
@@ -3886,7 +3886,7 @@
    "guards": [
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P16.28",
@@ -5602,7 +5602,7 @@
     "E2 guard test_w2324_",
     "E2 guard test_w2307_",
     "E0 register docs/instruments/CUS.json",
-    "E2 record ev-b529404c2f24"
+    "E2 record ev-ef40c3af0129"
    ]
   }
  ],
