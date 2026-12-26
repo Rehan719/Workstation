@@ -11,13 +11,17 @@ docs/OWNER_SITTING_I_2026-12-26.md is the only source of every fact here. What t
   C5 Scotland's and Wales's pages are named by the register's address only, nothing of them quoted;
   C6 a child's own page gives Childline's number and age as the reading prints them, by phone or online; never its cost,
      its hours or a nation; and 999 comes first;
-  C7 whom to call is open in each block, in whole parts of nidirect's text; C8 a nation no page is held for is told so,
+  C10 whom to call is open in each block, in whole parts of nidirect's text; C8 a nation no page is held for is told so,
      with 999 and an address; C9 nothing says that the platform watches, will call or will answer;
+  C7 (review 2) the copy and its register row are pinned in the code: a changed text with its digest made right again, a
+     changed date or licence line, in either file, is not shown;
+  S2 (review 2, FU-9860) silence is not permission: with the clearance stood in for, no value resting on the IAU's files is
+     shown, nor by a line added to docs/SOURCES.json; a changed licence line or date withholds the SI Brochure's too;
   S1 (FU-2737) the three source rows are read, dated and carry their licence words; the ten values are the reading's;
      the day is no longer called a unit accepted for use with the SI; nothing is shown before the Owner's clearance;
   L1 (FU-2106) the regulator's page and both reports are entered as read whole, and the two counts of who took part are
      recorded as a disagreement, neither said as the number;
-  U1 (FU-2061) the framework's page is read, nothing of it quoted, the trade mark's change of owner recorded;
+  U1 (FU-2061) the framework's page is read, nothing of it quoted; its two pages name two owners of the mark, said as that;
   K1 (FU-3440) the forming of a company is a dated row, what was not read kept, named on the trigger's row, which opens
      nothing;
   E1 (FU-2062) the admissions route names both pages, each with its nation and level.
@@ -203,6 +207,58 @@ def test_g174_c4_a_changed_copy_is_not_shown_and_the_999_line_and_address_still_
     assert U.northern_ireland("adult at risk")["text"] == real
 
 
+def test_g174_c7_a_copy_or_a_register_row_changed_with_its_digest_made_right_is_not_shown(monkeypatch, tmp_path):
+    import copy as _copy
+    import hashlib
+    from agentic_core.legal import urgent as U
+    s = "adult at risk"
+    real = json.loads(U.NI_COPY.read_text(encoding="utf-8"))
+
+    def refused(b, what):
+        assert b["text"] is None and b["not_shown"] == U.NI_NOT_SHOWN, (what, "shown")
+        assert b["licence"] is None and b["modified"] is None and b["title"] is None, what
+        assert b["first"]["text"] == U.OWN_LINE and b["page"] == U.NI_AT_RISK[s][0], what
+
+    def text(d):
+        t = d["situations"][s]["text"].replace("028 9504 1744", "028 9504 1745")
+        d["situations"][s].update(text=t, sha256=hashlib.sha256(t.encode("utf-8")).hexdigest())
+    try:
+        for what, change in (("the text and its digest", text),
+                             ("the digest", lambda d: d["situations"][s].update(sha256="0" * 64)),
+                             ("the date", lambda d: d["situations"][s].update(modified="25 December 2026")),
+                             ("the title", lambda d: d["situations"][s].update(title="made up")),
+                             ("the licence line", lambda d: d.update(licence="made up"))):
+            d = _copy.deepcopy(real)
+            change(d)
+            f = tmp_path / "changed.json"
+            f.write_bytes((json.dumps(d, indent=1, ensure_ascii=False) + "\n").encode("utf-8"))
+            monkeypatch.setattr(U, "NI_COPY", f)
+            U._ni_copy.cache_clear()
+            refused(U.northern_ireland(s), what)
+        #  the real copy with Windows line ends is the same copy
+        f.write_bytes((ROOT / "agentic_core/legal/nidirect_steps.json").read_bytes().replace(b"\r\n", b"\n")
+                      .replace(b"\n", b"\r\n"))
+        U._ni_copy.cache_clear()
+        assert U.northern_ireland(s)["text"] == real["situations"][s]["text"]
+    finally:
+        monkeypatch.undo()
+        U._ni_copy.cache_clear()
+    rows = _rows()
+    held = rows[U.NI_ROW]
+    assert U.ni_row_pin(held) == U.NI_ROW_SHA256, "the row was changed: read the page again, then pin it"
+    pages = [{**p, "modified": "2026-12-25T00:00:00+00:00"} for p in held["pages"]]
+    for ch in ({"read_on": "2027-03-01"}, {"licence_says": "made up"}, {"licence_page": "https://example.invalid/"},
+               {"pages": pages}, {"page_date": "made up"}, {"read_by": "made up"}, {"status": "named_not_read"}):
+        b = U.northern_ireland(s, {**rows, U.NI_ROW: {**held, **ch}})
+        refused(b, ch)
+        assert b["sources"][0]["read"] is False and "read_on" not in b["sources"][0], (ch, "a changed date is shown")
+    refused(U.northern_ireland(s, {k: v for k, v in rows.items() if k != U.NI_ROW}), "the row taken away")
+    #  a register that cannot be read at all: the pinned copy is shown and said as not checked, as on every route
+    monkeypatch.setattr(U._tl, "_register", lambda: None)
+    b = U.northern_ireland(s)
+    assert b["text"] and b["sources"][0]["checked"].startswith("NOT CHECKED"), b["sources"]
+
+
 def test_g174_c5_scotlands_and_waless_pages_are_named_by_a_link_only():
     from agentic_core.legal import urgent as U
     rows = _rows()
@@ -247,7 +303,7 @@ def test_g174_c6_a_child_is_told_of_childline_only_what_the_reading_shows_and_99
     assert f["status"] == "open" and "the coordinator" in f["note"], f["note"]
 
 
-def test_g174_c7_whom_to_call_is_open_and_is_whole_parts_of_nidirects_text():
+def test_g174_c10_whom_to_call_is_open_and_is_whole_parts_of_nidirects_text():
     from agentic_core.legal import urgent as U
     need = {"seriously_ill_or_injured": ["**'Phone First' service**\n\n"],
             "mental_health_crisis": ["**Where to go for help**\n\n", "- telephone: 0808 808 8000\n"],
@@ -335,9 +391,64 @@ def test_g174_s1_the_scale_values_are_checked_their_rows_read_and_nothing_is_sho
     monkeypatch.setattr(cus, "cleared", lambda: True)         # stood in for, in this test only
     nav = scales.navigator()
     by = {r["id"]: r for g in nav["groups"].values() for r in g}
-    assert nav["withheld"] == [] and len(by) == 8
+    #  review 2 (FU-9860): only the SI Brochure's are shown; the five resting on the IAU's files are withheld
+    assert set(by) == {"caesium-wavelength", "caesium-period", "day"}, set(by)
+    assert {w["id"] for w in nav["withheld"]} == IAU_VALUES
+    values = {**VALUES, "light-time-one-au": VALUES["astronomical-unit"] / VALUES["si-speed-of-light"],
+              "caesium-wavelength": by["caesium-wavelength"]["value"], "caesium-period": by["caesium-period"]["value"]}
     for k, v in COMPUTED.items():
-        assert abs(by[k]["value"] / v - 1) < 1e-8, (k, by[k]["value"])
+        assert abs(values[k] / v - 1) < 1e-8, (k, values[k])
+
+
+IAU_VALUES = {"earth-equatorial-radius", "jupiter-equatorial-radius", "solar-radius", "astronomical-unit",
+              "light-time-one-au"}
+
+
+def test_g174_s2_silence_is_not_permission_and_no_clearance_or_added_line_opens_the_iaus_values(monkeypatch):
+    from agentic_core.science import cus
+    from agentic_core.science.cus import scales
+    monkeypatch.setattr(cus, "cleared", lambda: True)         # the clearance alone, stood in for
+    shipped = scales._rows()
+
+    def shown(**changed):
+        rows = {k: {**v, **changed.get(k.split("-")[0], {})} for k, v in shipped.items()}
+        monkeypatch.setattr(scales, "_rows", lambda: rows)
+        nav = scales.navigator()
+        return {r["id"] for g in nav["groups"].values() for r in g}, {w["id"]: w["why"] for w in nav["withheld"]}
+    ids, why = shown()
+    assert set(why) == IAU_VALUES and not ids & IAU_VALUES
+    assert all("no words of permission" in w and "no recorded answer" in w for w in why.values()), why
+    #  a permission typed into the register alone opens nothing; nor does a pin with no permission in the row
+    typed = {"kind": "words", "words": "made up (test)", "on": ON, "notice": "made up (test)"}
+    assert not shown(iau={"permission": typed})[0] & IAU_VALUES
+    with monkeypatch.context() as m:
+        m.setattr(scales, "PERMITTED", {k: scales.pin(r) for k, r in shipped.items() if k.startswith(("iau", "bipm"))})
+        assert not shown()[0] & IAU_VALUES, "a row with no permission opened"
+        for bad in ({**typed, "words": " "}, {**typed, "kind": "silence"}, {**typed, "on": None}, "yes", True):
+            m.setattr(scales, "PERMITTED", {k: scales.pin({**r, "permission": bad}) for k, r in shipped.items()})
+            assert not shown(iau={"permission": bad})[0] & IAU_VALUES, bad
+    #  both together, as a recorded answer would be entered, do open them: the withholding is not a dead end
+    with monkeypatch.context() as m:
+        answer = {**typed, "kind": "answer"}
+        m.setattr(scales, "PERMITTED", {**scales.PERMITTED, **{
+            k: scales.pin({**r, "permission": answer}) for k, r in shipped.items() if k.startswith("iau")}})
+        assert IAU_VALUES <= shown(iau={"permission": answer})[0]
+    #  the SI Brochure's: shown with the notice its licence asks for, and a changed line withholds every value
+    monkeypatch.setattr(scales, "_rows", lambda: shipped)
+    for g in scales.navigator()["groups"].values():
+        for r in g:
+            n = r["source"]["notice"]
+            assert all(x in n for x in ("BIPM", "Creative Commons Attribution 4.0 International", r["source"]["page"],
+                                        "https://creativecommons.org/licenses/", "unchanged")), n
+    held = shipped["bipm-si-brochure-9"]
+    for ch in ({"licence_says": held["licence_says"] + " x"}, {"read_on": "2026-12-27"}, {"page_date": "2027"},
+               {"permission": {**held["permission"], "words": "any use"}}, {"page": "https://example.invalid/"}):
+        ids, why = shown(bipm=ch)
+        assert ids == set() and "not as it was" in why["day"], (ch, ids)
+    #  each IAU row says what would open it, and the register keeps the question open
+    for rid in ("iau-2012-resolution-b2", "iau-2015-resolution-b3"):
+        assert "NOT SHOWN" in shipped[rid]["says"] and "What would open it" in shipped[rid]["says"], rid
+        assert "permission" not in shipped[rid] and rid not in scales.PERMITTED, rid
 
 
 def test_g174_l1_the_regulators_page_and_both_reports_are_read_whole_and_the_two_counts_stay_unsettled():
@@ -349,6 +460,9 @@ def test_g174_l1_the_regulators_page_and_both_reports_are_read_whole_and_the_two
     assert len(people) == 1 and people[0]["settled"] is False and "Neither is settled" in people[0]["said"]
     for n in ("60", "40", "48", "30"):
         assert re.search(rf"\b{n}\b", people[0]["said"]), n
+    #  nothing the reading does not say: who the second report's research was for, or that the 1,000 were anyone but "the
+    #  report's" legal service users (the page says adults)
+    assert [x["by"] for x in r["reports"]][1] == "M·E·L Research" and "the report calls legal service users" in r["says"]
     #  neither count is said anywhere else of the row, nor in what the Law page says of it
     from agentic_core.legal import expectations as X
     rest = json.dumps({k: v for k, v in r.items() if k != "disagreements"}, ensure_ascii=False) + X.SOURCE_BASIS
@@ -361,7 +475,9 @@ def test_g174_u1_understanding_by_design_is_read_named_only_and_its_marks_owner_
     r = _rows()["framework-understanding-by-design"]
     assert (r["status"], r["read_on"]) == ("current", ON) and r["page"] in READING
     assert r["licence_says"].startswith("all rights reserved")
-    assert "ASCD" in r["trade_mark"] and "Backward Design, LLC" in r["trade_mark"] and "changed" in r["trade_mark"]
+    assert "ASCD" in r["trade_mark"] and "Backward Design, LLC" in r["trade_mark"]
+    #  the reading says the two pages differ on the owner; that it changed hands is not read
+    assert "two pages differ" in r["trade_mark"] and "changed" not in r["trade_mark"], r["trade_mark"]
     low = json.dumps(r, ensure_ascii=False).lower()
     for held in ("three stages", "seven", "six kinds", "planning backward", "evidence of understanding", "lasting"):
         assert held not in low, (held, "something of the framework is held")

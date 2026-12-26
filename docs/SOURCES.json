@@ -1409,7 +1409,7 @@
    "read_by": "the Owner's laptop session (an AI session reading for the Owner), 2026-12-26, in a browser: the page and both reports read whole (the reports saved by the Owner, because the site refused the session's own download)",
    "reading": "docs/OWNER_SITTING_I_2026-12-26.md c",
    "licence_says": "no copyright or licence words were found in either report, so nothing of them is copied",
-   "says": "In our words. The page introduces two reports. Report 2 lists five red lines on its page 4: a minimum guarantee of accuracy, no action that matters without informed consent first, some human oversight, redress for harm, and protection of personal information. They are the authors' conclusion from all the stages and not something the survey measured, so none has a percentage. The survey was of 1,000 legal service users in England and Wales. Report 1 finds standards that protect consumers of AI legal tools almost entirely absent; its three most urgent gaps are noticing that a user is vulnerable, sending people to proper help, and complaints and redress.",
+   "says": "In our words. The page introduces two reports. Report 2 lists five red lines on its page 4: a minimum guarantee of accuracy, no action that matters without informed consent first, some human oversight, redress for harm, and protection of personal information. They are the authors' conclusion from all the stages and not something the survey measured, so none has a percentage. The survey was online, of 1,000 people the report calls legal service users in England and Wales. Report 1 finds standards that protect consumers of AI legal tools almost entirely absent; its three most urgent gaps are noticing that a user is vulnerable, sending people to proper help, and complaints and redress.",
    "reports": [
     {
      "title": "Existing Standards for AI-Powered Business-to-Consumer Lawtech: A Landscape Review",
@@ -1421,7 +1421,7 @@
     },
     {
      "title": "AI in Legal Services, Research Report",
-     "by": "M·E·L Research for the Legal Services Board",
+     "by": "M·E·L Research",
      "date": "13 April 2026",
      "pages": 67,
      "page": "https://legalservicesboard.org.uk/wp-content/uploads/2026/06/LSB-Public-Panel-AI-Powered-Legal-Services.pdf",
@@ -2529,7 +2529,7 @@
    "reading": "docs/OWNER_SITTING_I_2026-12-26.md e",
    "licence": "Open Government Licence v3.0",
    "sections_read": "sections 1 to 16, 18 to 21, 86 to 88B and 1110A",
-   "says": "In our words, and not legal advice. A company is formed by one or more people signing up to a memorandum and meeting the registration requirements, for a lawful purpose (s.7). The memorandum, an application, the documents section 9 lists and a statement of compliance go to the registrar for the part of the UK where the registered office will be (s.9); the application gives among other things the name, the office, limited or not, private or public, share capital or guarantee, the first officers and who will have significant control (ss.9 to 12A). Each individual named as director must be stated to have a verified identity (s.12(2A), in force from 18 November 2025; s.1110A). A company must have articles, and the model ones apply where a limited company registers none (ss.18 to 21). The registrar's certificate is conclusive evidence of registration (ss.13 to 16). The registered office and registered email address are kept working from the start (ss.86 to 88B).",
+   "says": "In our words, and not legal advice. A company is formed by one or more people signing up to a memorandum and meeting the registration requirements, for a lawful purpose (s.7). The memorandum, an application, the documents section 9 lists and a statement of compliance go to the registrar for the part of the UK where the registered office will be (s.9); the application gives among other things the name, the office, limited or not, private or public, share capital or guarantee, the first officers and who will have significant control (ss.9 to 12A). Each individual named as director must be stated to have a verified identity (s.12(2A), in force from 18 November 2025; s.1110A). A company must have articles, and the model ones apply where a limited company registers none (ss.18 to 21). The registrar's certificate is conclusive evidence of registration (ss.13 to 16). From the start the registered office is kept at an appropriate address and the registered email address is kept working (ss.86 to 88B).",
    "not_in_force": "in force only for making regulations and otherwise prospective, so not today's duties: s.9(3A) and s.9A; s.12(4) to (7) and s.12A(1A); the replacement of s.12A(4); the closing words of s.16(6); the removal of s.9(3), s.10(3) and s.11(2). Section 12B(1), (3) and (5) were left out of the start on 18 November 2025",
    "not_read": "Part 5 (names; its business names chapter is the row companies-act-2006-business-names); sections 22 to 28 (entrenchment and later effects of articles); Part 21A (the register of people with significant control); Part 24 (the yearly confirmation statement); Part 10 (directors' duties); section 1110B; the regulations that prescribe the forms, model articles, fees and identity checks; Companies House's own guidance. So a company's first filings are read only as far as registration",
    "read_for": [
@@ -2911,7 +2911,7 @@
    "publisher": "ASCD (now ISTE+ASCD), United States",
    "licence_says": "all rights reserved; no open licence on either page",
    "says": "The publisher's own paper on the framework, read whole. All rights are reserved, so nothing of it is quoted or held: only the framework's name is, as before.",
-   "trade_mark": "The name is a registered trade mark, and its owner has changed: the 2012 paper names ASCD and asks for written permission; the publisher's current book page names Backward Design, LLC, with the marks used under licence.",
+   "trade_mark": "The name is a registered trade mark, and the two pages differ on its owner: the 2012 paper names ASCD and asks for written permission; the publisher's current book page names Backward Design, LLC, with the marks used under licence.",
    "pages": [
     {
      "page": "https://www.ascd.org/books/understanding-by-design-expanded-2nd-edition?variant=103055",
@@ -4076,6 +4076,13 @@
    "read_by": "the Owner's laptop session (an AI session reading for the Owner), 2026-12-26, in a browser",
    "reading": "docs/OWNER_SITTING_I_2026-12-26.md a",
    "licence_says": "Creative Commons Attribution 4.0 International, as its copyright statement gives it: credit to the authors and source, a link to the licence, and a note of any change",
+   "permission": {
+    "kind": "words",
+    "words": "Creative Commons Attribution 4.0 International",
+    "where": "the brochure's own copyright statement",
+    "on": "2026-12-26",
+    "notice": "Source: BIPM, the SI Brochure, 9th edition (2019), version 4.01, June 2026, https://www.bipm.org/en/si-brochure-9, under Creative Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/. The values are unchanged; those said to be computed here are not the brochure's."
+   },
    "says": "Every value docs/instruments/cus/scales.json takes from it matches: the speed of light and the caesium frequency (its defining constants), and the day, 86 400 s (its Table 8). Its Table 8 gives the astronomical unit as IAU 2012 Resolution B2 does. Version 4.01 titles that table \"Non-SI units\" and no longer describes the day as a unit accepted for use with the SI; the value has not changed. The caesium wavelength and period are computed here and not printed in it; both inputs match. A value is still shown only after the Owner's Gate-4 clearance (FU-2737).",
    "not_read": "the rest of the brochure (the other base units, prefixes and writing rules, and Appendix 1 beyond a search for these values), Appendices 2 and 3, and the French text",
    "used_by": [
@@ -4102,7 +4109,7 @@
    "reading": "docs/OWNER_SITTING_I_2026-12-26.md a",
    "licence_says": "The file itself carries no licence words. The IAU's copyright page puts the images, videos and web texts on its site under Creative Commons Attribution 4.0 International (the credit in full, a link, no suggestion of endorsement, the logo excluded) and does not name the resolutions; whether \"web texts\" covers this file is not stated. The value is a fact and nothing of the resolution's words is quoted.",
    "licence_page": "https://www.iau.org/Iau/Iau/Copyright.aspx",
-   "says": "Recommendation 1 gives the astronomical unit as 149 597 870 700 m, exactly: the value docs/instruments/cus/scales.json holds. The time light takes to cross it is computed here and not printed in the resolution; both inputs match. A value is still shown only after the Owner's Gate-4 clearance (FU-2737).",
+   "says": "Recommendation 1 gives the astronomical unit as 149 597 870 700 m, exactly: the value docs/instruments/cus/scales.json holds. The time light takes to cross it is computed here and not printed in the resolution; both inputs match. NOT SHOWN, cleared or not: silence is not permission (the coordinator's decision of 2026-12-26). What would open it: the IAU's own words that its licence covers this file, or its recorded answer, entered here as permission and pinned in agentic_core/science/cus/scales.py (FU-9860); the Owner's Gate-4 clearance is needed as well and does not open it alone.",
    "not_read": "Resolutions B3 and B4 in the same file (B2 was read whole, and B1)",
    "used_by": [
     "agentic_core/science/cus/scales.py"
@@ -4126,7 +4133,7 @@
    "reading": "docs/OWNER_SITTING_I_2026-12-26.md a",
    "licence_says": "The file itself carries no licence words. The IAU's copyright page puts the images, videos and web texts on its site under Creative Commons Attribution 4.0 International (the credit in full, a link, no suggestion of endorsement, the logo excluded) and does not name the resolutions; whether \"web texts\" covers this file is not stated. The values are facts and nothing of the resolution's words is quoted.",
    "licence_page": "https://www.iau.org/Iau/Iau/Copyright.aspx",
-   "says": "The three nominal radii docs/instruments/cus/scales.json holds match: the Earth's equatorial radius 6.3781 x 10^6 m, Jupiter's 7.1492 x 10^7 m, the Sun's 6.957 x 10^8 m. They are conversion factors chosen close to the best estimates and not the true properties of the bodies; the Earth's is the \"zero tide\" equatorial radius and Jupiter's the radius at one bar of pressure. A value is still shown only after the Owner's Gate-4 clearance (FU-2737).",
+   "says": "The three nominal radii docs/instruments/cus/scales.json holds match: the Earth's equatorial radius 6.3781 x 10^6 m, Jupiter's 7.1492 x 10^7 m, the Sun's 6.957 x 10^8 m. They are conversion factors chosen close to the best estimates and not the true properties of the bodies; the Earth's is the \"zero tide\" equatorial radius and Jupiter's the radius at one bar of pressure. NOT SHOWN, cleared or not: silence is not permission (the coordinator's decision of 2026-12-26). What would open it: the IAU's own words that its licence covers this file, or its recorded answer, entered here as permission and pinned in agentic_core/science/cus/scales.py (FU-9860); the Owner's Gate-4 clearance is needed as well and does not open it alone.",
    "not_read": "the papers it cites",
    "used_by": [
     "agentic_core/science/cus/scales.py"

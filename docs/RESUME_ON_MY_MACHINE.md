@@ -677,6 +677,12 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     mixed with others, or text in a picture or a recording, so those are for a person to keep out). May Europe PMC's metadata be
     kept: for the solicitor or the provider (until then it is shown with credit and not kept).
     Default if you say nothing: both stay as they are said here.
+  - FU-9860 (G174): the IAU's two resolution files carry no licence words and its site does not say whether its licence
+    covers them, so the five scale values that rest on them are withheld, cleared or not. Ask the IAU, and keep its answer.
+    Default if you say nothing: they stay withheld.
+  - FU-9861 (G174): the rest of the Companies Act a new company meets (its name, its yearly statement, its register of who
+    controls it, directors' duties) is not read; read it at a sitting before trigger 1. Default if you say nothing: it
+    stays unread and says so.
   - FU-3115 (G133, 24 Dec 2026): 31 archived files flagged as personal or confidential, by path only, in
     docs/ARCHIVE_CLASSIFICATION.md; say of each whether it stays or goes to your private store
     (`scripts/move_to_private_store.py`). Default if you say nothing: each stays where it is.

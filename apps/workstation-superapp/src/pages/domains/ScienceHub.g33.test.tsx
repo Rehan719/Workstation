@@ -87,6 +87,17 @@ describe('ScienceHub G33: the Observatory and the instrument increments', () => 
     expect(screen.getAllByTestId('pattern-case')).toHaveLength(g33.patterns_cleared.cases.length);
   });
 
+  it('G174 review 2: a source\'s notice is drawn once on each dimension it gives a value to, as the server words it', async () => {
+    const nav = JSON.parse(JSON.stringify(g33.navigator_cleared_and_rows_read));
+    for (const rows of Object.values(nav.groups) as any[]) for (const r of rows) {
+      if (r.source.row === 'bipm-si-brochure-9') r.source.notice = 'a made-up notice (test)';
+    }
+    serve({ [NAV]: ok(nav), [PAT]: ok(g33.patterns_cleared) });
+    mount('explore');
+    const got = await screen.findAllByTestId('scale-notice');
+    expect(got.map(n => n.textContent)).toEqual(Object.keys(nav.groups).map(() => 'a made-up notice (test)'));
+  });
+
   it('a classical case runs at its two step sizes and shows its errors, tolerance and convergence as said', async () => {
     serve({ [NAV]: ok(g33.navigator_cleared_and_rows_read), [PAT]: ok(g33.patterns_cleared),
             [`POST ${PAT}/heat-diffusion/run`]: ok(g33.case_run) });

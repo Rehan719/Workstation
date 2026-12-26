@@ -37,8 +37,8 @@ nidirect_steps.json, written from the reading by scripts/nidirect_steps.py, and 
 (northern_ireland): the nation it is for and the nations it is not for, a 999 line first, then the copied text whole in
 the page's own order, its attribution, address, dates and the ninety-day rule. They are NEVER among a route's own steps
 or places, which are England's, so no Northern Ireland number is given to a person in England as theirs, and England's
-steps are said as England's (steps_for). A copy whose digest is not right is not shown; the 999 line and the page's
-address still are. The copied part of the child page has no 999 line, so its block opens with this platform's own line,
+steps are said as England's (steps_for). A copy or a register row that is not the one pinned here is not shown; the 999
+line and the page's address still are. The copied part of the child page has no 999 line, so its block opens with this platform's own line,
 said as this platform's. Scotland's and Wales's pages are named by a link only (LINK_ONLY), nothing of them quoted.
 G174 review 1 - A PERSON IN DANGER OPENS NOTHING: the 999 line and whom to call (open_text, whole parts of the copied
 text under NI_OPEN's headings, or all of it) are drawn open; only the rest is folded. NO_PAGE_AT_RISK says plainly that
@@ -98,6 +98,15 @@ NI_AT_RISK = {
 }
 #  G174 (FU-3016) - THE COPIED STEPS, written by scripts/nidirect_steps.py and never edited by hand
 NI_COPY = pathlib.Path(__file__).with_name("nidirect_steps.json")
+#  G174 review 2 - THE COPY AND ITS ROW ARE PINNED HERE. A digest held beside the text it covers proves nothing (both can
+#  be changed together), and it did not cover the licence line or the dates. The whole file's digest (its line ends read
+#  as LF) and the digest of the row's lines it is shown on are held in this module; a copy or a row that differs is not
+#  shown. A page read again: write the copy, change the row, pin both here, with the reading that says so
+NI_ROW = "nidirect-urgent-care-pages"
+NI_COPY_SHA256 = "5062fef0eb9a6ac4febea5aea4075a90302ef836be2b0fa27fe45d80b73fc9cd"
+NI_ROW_LINES = ("status", "nation", "names", "page", "page_date", "pages", "read_on", "read_by", "licence_page",
+                "licence_says")
+NI_ROW_SHA256 = "55fd76fafda45dc46226170b9327bfe4135e9bce44cc86047ace78e3f104870b"
 NI_NATION = "Northern Ireland"
 NI_HEADING = "If you are in Northern Ireland: nidirect's steps, in nidirect's own words"
 NI_NOT_FOR = "These steps and numbers are for Northern Ireland only, not for England, Scotland or Wales."
@@ -262,7 +271,10 @@ def _sources(ids: Iterable[str], rows: Any) -> List[Dict[str, Any]]:
 @functools.lru_cache(maxsize=1)
 def _ni_copy() -> Dict[str, Any]:
     try:
-        doc = json.loads(NI_COPY.read_text(encoding="utf-8"))
+        raw = NI_COPY.read_bytes().replace(b"\r\n", b"\n")
+        if hashlib.sha256(raw).hexdigest() != NI_COPY_SHA256:
+            return {}
+        doc = json.loads(raw.decode("utf-8"))
         return doc if isinstance(doc, dict) and isinstance(doc.get("situations"), dict) else {}
     except (OSError, ValueError):
         return {}
@@ -286,11 +298,23 @@ def no_page_at_risk(situation: str) -> str:
         links="; ".join(f"{nation}, {link}" for nation, _name, link in LINK_ONLY["seriously_ill_or_injured"]))
 
 
+def ni_row_pin(row: Any) -> str:
+    """The digest of the register row's lines nidirect's steps are shown on."""
+    held = {k: row.get(k) for k in NI_ROW_LINES} if isinstance(row, dict) else {}
+    return hashlib.sha256(json.dumps(held, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+
+
 def northern_ireland(situation: str, rows: Any = None) -> Dict[str, Any]:
     """G174 (FU-3016) - nidirect's copied steps for one situation, as a block of its own: the nation it is for, a 999
-    line first, the copied text whole, its attribution, address and dates. A copy that is missing or whose digest is
-    not right is not shown, and the 999 line and the page's address still are."""
-    doc = _ni_copy()
+    line first, the copied text whole, its attribution, address and dates. A copy that is missing or is not the one
+    pinned here is not shown, nor is one whose register row was changed or taken away (the row is then said as not
+    checked); the 999 line and the page's address still are. A register that could not be read at all is said as NOT
+    CHECKED, as on every route, and the pinned copy is shown."""
+    rows = _tl._register() if rows is None else rows
+    if rows is not None and ni_row_pin(rows.get(NI_ROW)) != NI_ROW_SHA256:
+        doc, rows = {}, {}
+    else:
+        doc = _ni_copy()
     held = doc["situations"].get(situation) if doc else None
     held = held if isinstance(held, dict) else {}
     text = held.get("text")
@@ -310,7 +334,7 @@ def northern_ireland(situation: str, rows: Any = None) -> Dict[str, Any]:
             "open_text": _open_text(situation, text) if text else None, "whole_said": NI_WHOLE_SAID,
             "text": text, "not_shown": None if text else NI_NOT_SHOWN,
             "licence": doc.get("licence") if text else None,
-            "sources": _sources(("nidirect-urgent-care-pages",), _tl._register() if rows is None else rows)}
+            "sources": _sources((NI_ROW,), rows)}
 
 
 def _said(s: Dict[str, Any], rows: Any) -> Dict[str, Any]:
