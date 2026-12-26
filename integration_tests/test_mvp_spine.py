@@ -84690,8 +84690,12 @@ def test_w977_p522_the_final_audits_workflow_is_handed_the_census_and_joined_int
     #  CHANGED ON PURPOSE (G120, P18.13 clause 2): each slice is handed through the packet builder: its surfaces as they
     #  were, what it holds with no round id, and its requirements
     from scripts import audit_packets as pk
-    given = json.loads(capsys.readouterr().out)["slices"]
-    assert given == pk.prepare(handed["slices"]) and pk.problems(given) == []
+    #  CHANGED ON PURPOSE (G177, the Owner's word of 2026-12-26): and with each item carried open and switched off named
+    #  as open, and not passed, to the slices that hold it
+    printed = json.loads(capsys.readouterr().out)
+    given, told = printed["slices"], p.with_carried(handed, declared, p.audit_carried())
+    assert given == pk.prepare(told["slices"]) and pk.problems(given) == []
+    assert printed["carried_open"] == told["carried_open"] == [c["said"] for c in p.audit_carried()]
     assert [(s["id"], s["routes"], s["pages"]) for s in given] == [
         (s["id"], s["routes"], s["pages"]) for s in handed["slices"]]
     census["routes"] = routes + ["GET /api/v1/w977-nowhere"]
@@ -116941,6 +116945,9 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
         #  open rows name, to compare the names' exact case; it opens no file, and one the image does not hold is said as
         #  not checked here (plan_followups.not_checked_here), so nothing it names need be held
         "agentic_core/plan_followups.py::_names_in": [],
+        #  G177 - the source of the three carried items' own modules (AUDIT_GATE_CARRIED): agentic_core/, whole in the
+        #  image; only the audit's command-line gate reads it, and a file it cannot read refuses the audit
+        "agentic_core/plan_followups.py::_hold_asked_problems": [],
         #  CHANGED ON PURPOSE (2026-12-25, round G130, P18.18): an entity's own IVVA reads two tracked registers under
         #  docs/, which the image copies whole (entity_ivva.DOCS); a register not read is an empty list, said as such
         #  CHANGED ON PURPOSE (2026-12-25, round G136a, FU-3248): the Owner's outside-review summary is screened for a

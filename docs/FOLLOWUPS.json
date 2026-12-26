@@ -57698,6 +57698,28 @@
       "note": "THE QUESTION FOR THE OWNER (G163 review): The program that writes down speech keeps its model in an older kind of file, which holds only numbers and no program code, but your rule allows only two kinds (GGUF and safetensors). May we use that third kind for the speech model alone, checked like the others, or should its test wait until there is a speech model in one of the two allowed kinds?",
       "slot_source": "the Owner's ruling on file formats (2026-12-26) would have to be widened",
       "tier": 3
+    },
+    {
+      "id": "FU-3484",
+      "title": "OWNER: P6.9, P6.16 and P6.17 are switched off to the public, and still open to this install's own signed-in accounts for review: say if that is what you meant by switched off",
+      "why": "Found by G177. The Owner's word of 2026-12-26 carries the three into the final audit \"open and switched off\". The audit's gate reads that as held from the public: their holds H16, H21 and H22 stand and are not released. By the Owner's rulings of 28 November and 5 December the same rows deliver the features for review: they open for the Owner, the review accounts and every signed-in account of this install while public sign-up is closed, and with sign-in off on a machine that is not production. G177 changed no hold. ACCEPT: the Owner says that held from the public is what was meant (this row closes), or that the review access is to be closed as well (a round then closes it in the holds register and the gate reads that too).",
+      "source": "G177, from the Owner's word of 2026-12-26",
+      "found": "2026-12-26",
+      "files": [
+        "docs/HOLDS_REGISTER.json",
+        "agentic_core/plan_followups.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "done",
+      "closed_by": "W3514",
+      "note": "",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "OWNER RULING 2026-12-26, in the coordinator's conversation. Asked: \"Should those three stay open to signed-in accounts for review, or be off for everyone?\" (the public cannot reach them; the Owner, reviewers and other signed-in accounts on the install can open them for review while public sign-up is closed). The Owner's answer, whole: \"Keep review access\". So switched off means held from the public, and no hold changes. The audit gate's carried lines, P5.22 and the slices handed to the auditors say so. Kept here and not as an owner_words entry for the three, whose latest word must stay the one that carries them. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     }
   ],
   "routes": [
@@ -58045,6 +58067,24 @@
       "date": "2026-12-26",
       "said": "set the bound at 10 seconds",
       "recorded_by": "W3490"
+    },
+    {
+      "item": "P6.9",
+      "date": "2026-12-26",
+      "said": "for 3 i agree open and switched off",
+      "recorded_by": "W3514"
+    },
+    {
+      "item": "P6.16",
+      "date": "2026-12-26",
+      "said": "for 3 i agree open and switched off",
+      "recorded_by": "W3514"
+    },
+    {
+      "item": "P6.17",
+      "date": "2026-12-26",
+      "said": "for 3 i agree open and switched off",
+      "recorded_by": "W3514"
     }
   ]
 }
