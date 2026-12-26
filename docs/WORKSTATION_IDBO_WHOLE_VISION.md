@@ -264,9 +264,9 @@ AI-mediated.
 > the same machinery on its own records (G135): its roles' duties, a lesson cited, a roster change proposed by the
 > loop and applied only with a person's ratified record. Every switch that would run any of it by itself is off.
 >
-> **IVVA AND THE RECORDS, re-stated by G131 (P18.19, 25 Dec 2026), measured on the tree.** Phase 18 has 10 of 21 items
+> **IVVA AND THE RECORDS, re-stated by G131 (P18.19, 25 Dec 2026), measured on the tree.** Phase 18 has 14 of 21 items
 > marked done, each with its guards and blinds cited; the IVVA agency runs only when a person starts it, every switch
-> off. Of wave 4's six IVVA riders 4 are met and 2 are not; 31 wave-4 rows stay open, each in
+> off. Of wave 4's six IVVA riders 4 are met and 2 are not; 20 wave-4 rows stay open, each in
 > docs/assurance/REASSESSMENT_WORKLIST.md with who acts and its size.
 
 ## 6. ★ THE CRITICAL MANDATE — Workstation's OWN AI Swarm · Models · Orchestration (native resources)

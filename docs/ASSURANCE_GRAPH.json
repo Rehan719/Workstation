@@ -3097,7 +3097,7 @@
     "test_w2809_",
     "test_w2822_"
    ],
-   "open_rows": 2
+   "open_rows": 3
   },
   {
    "id": "P13.17",
@@ -4566,9 +4566,11 @@
   {
    "id": "P18.14",
    "phase": "P18",
-   "done_by": null,
-   "guards": [],
-   "open_rows": 5
+   "done_by": "W3492",
+   "guards": [
+    "test_w1097_"
+   ],
+   "open_rows": 0
   },
   {
    "id": "P18.15",
@@ -4582,9 +4584,11 @@
   {
    "id": "P18.16",
    "phase": "P18",
-   "done_by": null,
-   "guards": [],
-   "open_rows": 4
+   "done_by": "W3492",
+   "guards": [
+    "test_w749_"
+   ],
+   "open_rows": 0
   },
   {
    "id": "P18.17",
@@ -4615,16 +4619,20 @@
   {
    "id": "P18.20",
    "phase": "P18",
-   "done_by": null,
-   "guards": [],
-   "open_rows": 2
+   "done_by": "W3492",
+   "guards": [
+    "test_w1097_"
+   ],
+   "open_rows": 0
   },
   {
    "id": "P18.21",
    "phase": "P18",
-   "done_by": null,
-   "guards": [],
-   "open_rows": 2
+   "done_by": "W3492",
+   "guards": [
+    "test_w749_"
+   ],
+   "open_rows": 0
   }
  ],
  "holds": [
@@ -5120,7 +5128,7 @@
   },
   {
    "id": "governance",
-   "routes": 44,
+   "routes": 46,
    "pages": 3
   },
   {
@@ -5200,7 +5208,7 @@
   }
  ],
  "census": {
-  "routes": 1338,
+  "routes": 1340,
   "pages": 75,
   "capability_kinds": {
    "agent_adapter": 5,
@@ -5222,10 +5230,10 @@
    "realm": 4,
    "resource": 88,
    "role": 81,
-   "route": 1338,
+   "route": 1340,
    "route_group": 150,
    "step": 29,
-   "store": 288,
+   "store": 289,
    "volume": 1
   }
  },
@@ -5252,7 +5260,7 @@
   }
  },
  "retention": {
-  "rows": 288,
+  "rows": 289,
   "erasure_hooks": [
    "agent_registry",
    "agui_runs",

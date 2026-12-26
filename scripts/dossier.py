@@ -16,7 +16,8 @@ makes no network call and imports no writer: nothing leaves the machine. Only th
 platform, once, after Phase 18 is built (decision 2), and only the Owner's own command records a state:
 
     python -m agentic_core.owner_records outside-review release --state sent --pack pack-solicitor \\
-        --pack-digest SHA256 --attest the_owners_own_act=yes:YYYY-MM-DD
+        --pack-digest SHA256 --attest the_owners_own_act=yes:YYYY-MM-DD \\
+        --attest no_word_names_a_person=yes:YYYY-MM-DD
 
 An input that cannot be read whole: exit 2, examined nothing, nothing written.
 """
@@ -66,7 +67,8 @@ def bound(pack_id: str, commit: str, root: Path = ROOT) -> dict:
                 (k.is_file() and k.read_text(encoding="utf-8") == v) for k, v in files.items()),
             "sends": "nothing: the Owner sends this outside the platform, once, after Phase 18 is built",
             "owner_command": ("python -m agentic_core.owner_records outside-review release --state sent --pack "
-                              f"{p['id']} --pack-digest {p['digest']} --attest the_owners_own_act=yes:<today>")}
+                              f"{p['id']} --pack-digest {p['digest']} --attest the_owners_own_act=yes:<today> "
+                              "--attest no_word_names_a_person=yes:<today>")}
 
 
 def main(argv=None) -> int:

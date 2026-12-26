@@ -677,6 +677,17 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-3136 (G123, 25 Dec 2026): an ordinary account for someone else, and sign-up, are refused while the core's
     regulatory rows are open. Before the first real invitation, record each row's professional answer and a release
     manifest naming the core. Default if you say nothing: only your own and the review accounts can be made.
+  - FU-3437 (G146, 26 Dec 2026): an account record typed by hand on the server's disk under the administrator's or
+    the configured owner's name still passes the core's gate. Someone who can write there already controls the machine.
+    Say that this is a stated limit, or ask for the names to be bound to an account id kept elsewhere. Default if you
+    say nothing: it stays a stated limit, and the row stays open.
+  - FU-3107 (G146, 26 Dec 2026): each regulatory row's four drafted fields wait for you. With sign-in on, open
+    Change Control, "A regulatory row's drafted fields", and confirm each as shown or correct it; or mark
+    docs/OWNER_CONFIRM_REGULATORY_FIELDS.md. Default if you say nothing: they stay drafts, and the gate reads none.
+  - From G146 (26 Dec 2026): with sign-in on, an account written into the users store by hand, or made before that
+    round, other than admin, a review account or the configured owner's name, may use none of the platform's tools
+    while the core's gate refuses. Name your own with the owner-own-accounts command the refusal prints. Default if
+    you say nothing: such an account stays kept and refused.
   - FU-3231 (G127, 25 Dec 2026): fair use in units - an entity's included outside-model work a month is set at 100
     calls and 250,000 tokens (`agentic_core/economy/units.py` ALLOWANCE), unruled; past it the entity's own work falls
     back to the native floor, never billed. Rule the two figures. Default if you say nothing: they stay as set, unruled.

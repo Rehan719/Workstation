@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { ImmuneDayList, LeverRollback } from './ImmuneDayList';
+import { RegulatoryFields } from './RegulatoryFields';
 import { ReadFailures, useReadFailures } from '../../components/ReadFailures';   // W931
 import axios from 'axios';
 import { axiosDetail, errorMessage } from '../../lib/api';   // W1011 - a refusal's detail as text, whatever its shape
@@ -789,6 +790,7 @@ export const ChangeControlAgency: React.FC = () => {
 
       {/* G88 (FU-2942, FU-2941) - the Owner's one act for the day's held defences; a lever's rollback */}
       <ImmuneDayList />
+      <RegulatoryFields />
       <LeverRollback />
 
       {/* Stats row */}

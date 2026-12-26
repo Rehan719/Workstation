@@ -91040,7 +91040,10 @@ def test_w1082_p519_an_asset_is_a_record_held_under_an_agreement_and_its_six_fac
     #  screen (agentic_core.api.v200.contribute personal_shapes: patterns and the Owner's marker file, in this process)
     assert mods <= {"uuid", "re", "datetime", "typing", "fastapi", "agentic_core.api.agreements",
                     "agentic_core.auth.core", "json", "pathlib", "agentic_core.api", "agentic_core.config",
-                    "agentic_core.auth.loop_principals", "agentic_core.api.v200.contribute"}, mods
+                    #  CHANGED ON PURPOSE (G146, FU-3160): and by the platform's one name screen, which reads its own
+                    #  tracked list of ordinary words in this process
+                    "agentic_core.auth.loop_principals", "agentic_core.api.v200.contribute",
+                    "agentic_core.person_names"}, mods
     assert "digital_twin" not in src and "integration_surface" not in src and "socket" not in src
 
 
@@ -116810,7 +116813,8 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
         #  CHANGED ON PURPOSE (2026-12-25, round G136a, FU-3248): the Owner's outside-review summary is screened for a
         #  name against the registers' own words: outside_review.INPUTS, tracked files under docs/ (the image copies
         #  docs/ whole); one not read whole is NotRead, and the summary is refused (fail closed)
-        "agentic_core/ivva/outside_review.py::register_vocabulary": [t for t in __import__(
+        #  CHANGED ON PURPOSE (G146): the one read of the registers' text is register_text's now
+        "agentic_core/ivva/outside_review.py::register_text": [t for t in __import__(
             "agentic_core.ivva.outside_review", fromlist=["INPUTS"]).INPUTS.values() if not held(t)],
         "agentic_core/ivva/entity_ivva.py::_doc": [t for t in __import__("agentic_core.ivva.entity_ivva",
                                                                          fromlist=["DOCS"]).DOCS if not held(t)],
@@ -138603,6 +138607,10 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
         "agentic_core/religious_domain/teaching_sessions.py": "G52 (W1916) - each teaching record item the Owner's seed "
                                                               "command makes is marked synthetic; no account's tester "
                                                               "field is read",
+        #  CHANGED ON PURPOSE (G146, FU-3134): the record of the route that made an account
+        "agentic_core/auth/account_origin.py": "G146 (FU-3134) - a made-up tester an invitation sealed, or one in a "
+                                               "marked tester sandbox, is not refused as an account no route made; it "
+                                               "reads to refuse every other",
         #  CHANGED ON PURPOSE (2026-12-19, merged round G49, FU-2075): the vetting record refuses a tester's account
         "agentic_core/auth/teacher_vetting.py": "G49 (FU-2075) - no vetting record is kept for an AI tester's or a "
                                                 "tester-role account, so neither is linked to a child; it reads to refuse",

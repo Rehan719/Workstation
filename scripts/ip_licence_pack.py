@@ -6,8 +6,8 @@
     python scripts/ip_licence_pack.py --check --at-head      # the same, and exit 1 when a commit is later than the pack
 
 Six parts, each READ from the record that holds it: (1) first-party authorship by commit, from git's own history;
-(2) the licence boundary, FOUND by git (the commit whose LICENSE says all rights reserved and whose parent's gives the
-Apache License), never typed here; (3) third-party packages, carried from the licence census
+(2) the licence boundary, FOUND by git (each commit whose LICENSE says all rights reserved and whose parent's gives the
+Apache License; when the change was committed more than once, every one is reported with its date), never typed here; (3) third-party packages, carried from the licence census
 (docs/CAPABILITY_CENSUS.json; its own check is scripts/capability_census.py --check-supply) and never scanned again;
 (4) vendored schemas, from the protocol register's records (docs/PROTOCOL_REGISTER.json); (5) the templates the
 platform writes into an entity's repository and the terms statement they carry, read from the generator's source;
@@ -232,8 +232,10 @@ def _objects(root: pathlib.Path, names: List[str]) -> Dict[str, Optional[str]]:
 
 
 def licence_changes(root: pathlib.Path, rev: str, history: List[Dict[str, Any]]) -> Dict[str, Any]:
-    """The commits that touched LICENSE, the ones that first added it, and THE commit that changed its terms: its own
-    text says all rights reserved, no parent's does, and a parent's gives the Apache License. Refused unless one."""
+    """The commits that touched LICENSE, the ones that first added it, and EVERY commit that changed its terms: its own
+    text says all rights reserved, no parent's does, and a parent's gives the Apache License. The same change can be
+    committed on two lines of work that are joined later, or be undone and made again (`back`): each is reported, oldest
+    first, and none is chosen (FU-3161). Refused only when there is none."""
     by = {c["id"]: c for c in history}
     touched = _git(root, "log", "--full-history", "--format=%H", rev, "--", LICENCE_FILE).decode().split()
     if not touched:
@@ -243,15 +245,25 @@ def licence_changes(root: pathlib.Path, rev: str, history: List[Dict[str, Any]])
 
     def said(c: str) -> str:
         return text[f"{c}:{LICENCE_FILE}"] or ""
-    changed = [h for h in touched if _RESERVED.search(said(h))
-               and not any(_RESERVED.search(said(p)) for p in by[h]["parents"])
-               and any(_APACHE.search(said(p)) for p in by[h]["parents"])]
-    if len(changed) != 1:
-        raise Refused(f"the commit that changed LICENSE from the Apache License to all rights reserved is not one "
-                      f"commit ({len(changed)} found): nothing was written")
+
+    def turned(h: str, to: "re.Pattern[str]", was: "re.Pattern[str]") -> bool:
+        parents = by[h]["parents"]
+        return bool(to.search(said(h)) and not any(to.search(said(p)) for p in parents)
+                    and any(was.search(said(p)) for p in parents))
+    changed = [h for h in touched if turned(h, _RESERVED, _APACHE)]
+    if not changed:
+        raise Refused("no commit of this history changed LICENSE from the Apache License to all rights reserved: "
+                      "nothing was written")
+    order = {c["id"]: n for n, c in enumerate(reversed(history))}               # oldest first, a parent before its child
+    changed.sort(key=lambda h: (by[h]["day"], order[h]))
     added = [h for h in touched if said(h) and not any(said(p) for p in by[h]["parents"])]
-    day = _STATED.search(said(changed[0]))
-    return {"touched": touched, "added": added, "changed": changed[0], "stated": day.group(1) if day else None}
+    back = sorted((h for h in touched if _APACHE.search(said(h)) and not _RESERVED.search(said(h))
+                   and by[h]["parents"] and all(_RESERVED.search(said(p)) for p in by[h]["parents"])),
+                  key=lambda h: (by[h]["day"], order[h]))
+    days = {h: _STATED.search(said(h)) for h in changed}
+    return {"touched": touched, "added": added, "changed": changed, "back": back,
+            "stated": {h: m.group(1) if m else None for h, m in days.items()},
+            "one_text": len({said(h) for h in changed}) == 1}
 
 
 def _ancestors(start: Iterable[str], by: Dict[str, Dict[str, Any]]) -> Set[str]:
@@ -291,15 +303,16 @@ def boundary(root: pathlib.Path, rev: str, history: List[Dict[str, Any]],
              sort: Dict[str, Tuple[str, bool, bool, bool]]) -> Dict[str, Any]:
     by = {c["id"]: c for c in history}
     ch = licence_changes(root, rev, history)
-    at = by[ch["changed"]]
-    before = _ancestors(at["parents"], by)
-    after = _descendants(at["id"], history)
+    at, many = by[ch["changed"][0]], len(ch["changed"]) > 1
+    after = set().union(*(_descendants(h, history) for h in ch["changed"]))
+    before = set().union(*(_ancestors(by[h]["parents"], by) for h in ch["changed"])) - after
     beside = set(by) - before - after
     held = set().union(*(_descendants(h, history) for h in ch["added"]))
 
     def side(ids: Set[str]) -> Dict[str, Any]:
         g = _ids(c for c in history if c["id"] in ids)
         return {"count": g["count"], "first": g["first"], "last": g["last"], "by_author": _table(ids, sort)}
+    names = " or ".join(h[:SHOWN] for h in ch["changed"])
     was, now = _tree(root, at["parents"][0]), _tree(root, rev)
 
     def files(prefixes: Tuple[str, ...]) -> Dict[str, int]:
@@ -309,21 +322,39 @@ def boundary(root: pathlib.Path, rev: str, history: List[Dict[str, Any]],
                 "of_those_changed_since": sum(1 for p in a if p in b and b[p] != a[p]),
                 "of_those_no_longer_at_that_path": sum(1 for p in a if p not in b),
                 "added_since": sum(1 for p in b if p not in a), "now": len(b)}
+    also = ("It also says that versions published before the day it states were released under the Apache License 2.0 and "
+            "remain under it for those who obtained them")
+    joined = [h for h in ch["changed"] if _ancestors(by[h]["parents"], by) & (set(ch["changed"]) - {h})]
+    fact = f"LICENSE says all rights reserved from the commit below on. {also}"
+    if many:
+        fact = (f"The history holds {len(ch['changed'])} commits that each changed LICENSE away from the Apache "
+                "License, listed below with their dates"
+                + ("; none of them is in another's history" if not joined else "") + ". "
+                + ("LICENSE says the same words, all rights reserved, at each of them" if ch["one_text"]
+                   else "LICENSE says all rights reserved at each of them, and its words are not the same at each")
+                + f". {also}")
+    if ch["back"]:
+        fact += (f". LICENSE gave the Apache License again at {len(ch['back'])} commit(s), listed below, so the commits "
+                 "counted from the change on include some at which LICENSE says the Apache License")
     return {
-        "fact": ("LICENSE says all rights reserved from the commit below on. It also says that versions published before "
-                 "the day it states were released under the Apache License 2.0 and remain under it for those who obtained "
-                 "them"),
-        "found_by": ("git: the one commit whose LICENSE says all rights reserved, whose parent's does not and gives the "
+        "fact": fact,
+        "found_by": ("git: each commit whose LICENSE says all rights reserved, whose parent's does not and gives the "
                      "Apache License"),
-        "commit": at["id"], "date": at["day"], "day_stated_in_licence": ch["stated"],
-        "days_agree": ch["stated"] == at["day"],
+        "changes": [{"commit": h, "date": by[h]["day"], "day_stated_in_licence": ch["stated"][h],
+                     "days_agree": ch["stated"][h] == by[h]["day"]} for h in ch["changed"]],
+        #  the first of them, as the pack's one-change readers have it; every one is in `changes`
+        "commit": at["id"], "date": at["day"], "day_stated_in_licence": ch["stated"][at["id"]],
+        "days_agree": all(ch["stated"][h] == by[h]["day"] for h in ch["changed"]),
+        "back_to_apache": [{"commit": h, "date": by[h]["day"]} for h in ch["back"]],
         "licence_file_first_added": [{"commit": h[:SHOWN], "date": by[h]["day"]} for h in reversed(ch["added"])],
         "commits_touching_licence": len(ch["touched"]),
-        "before": {"range": f"every ancestor of {at['id'][:SHOWN]}", **side(before)},
+        "before": {"range": f"every ancestor of {names}" + (" that is not one of them or later than one" if many else ""),
+                   **side(before)},
         "before_with_no_licence_file_yet": side(before - held),
-        "after": {"range": f"{at['id'][:SHOWN]} and every descendant, to as_of", **side(after)},
+        "after": {"range": f"{names} and every descendant, to as_of", **side(after)},
         "neither": side(beside),
-        "files": {"basis": ("tracked files by path and content at the last commit before the change and at as_of; a file "
+        "files": {"basis": ("tracked files by path and content at the last commit before the "
+                            + ("first change listed" if many else "change") + " and at as_of; a file "
                             "moved to another path counts as no longer at that path and as added"),
                   "whole tree": files(("",)),
                   "product code (agentic_core, apps, packages)": files(("agentic_core/", "apps/", "packages/"))},
@@ -442,6 +473,10 @@ def templates(root: pathlib.Path) -> Dict[str, Any]:
             "licence_files_written": sorted(p for p in paths if re.match(r"(?i)(?:.*/)?(?:licen[cs]e|copying|notice)", p))}
 
 
+def _changed_at(b: Dict[str, Any]) -> str:
+    return ", and at commit ".join(f"{c['commit'][:SHOWN]}, dated {c['date']}" for c in b["changes"])
+
+
 # ── the questions: asked, never answered ────────────────────────────────────────────────────────────────────────────
 def questions(d: Dict[str, Any]) -> List[Dict[str, str]]:
     a, b, t, v = (d[k] for k in ("authorship", "licence_boundary", "third_party", "vendored"))
@@ -455,7 +490,7 @@ def questions(d: Dict[str, Any]) -> List[Dict[str, str]]:
          "should the Owner keep?"),
         ("authorship", f"{local} commits carry a local build identity that identifies no person. Is a further record of "
          "who made them needed, and in what form?"),
-        ("licence_boundary", f"LICENSE changed at commit {b['commit'][:SHOWN]}, dated {b['date']}. Is the change to all "
+        ("licence_boundary", f"LICENSE changed at commit {_changed_at(b)}. Is the change to all "
          "rights reserved effective for versions published from that day, as LICENSE words it?"),
         ("licence_boundary", "What may a person who obtained an earlier version under the Apache License 2.0 still do "
          "with it, and with the same files where a later version contains them unchanged "
@@ -544,9 +579,12 @@ def render(d: Dict[str, Any]) -> str:
           f"the Owner on {a['owner_recorded_by_author_or_trailer']}; a commit can be in both.", "",
           "## 2. The licence boundary", "", f"{b['fact']}.", ""]
     o += _md_table(["Record", "Value"], [
-        ["The commit that changed LICENSE", f"`{b['commit']}`"], ["Its date in git", b["date"]],
-        ["The day LICENSE states", b["day_stated_in_licence"] or "none"],
-        ["The two days agree", "yes" if b["days_agree"] else "NO"],
+        *(row for c in b["changes"] for row in (
+            ["The commit that changed LICENSE" if len(b["changes"]) == 1 else "A commit that changed LICENSE",
+             f"`{c['commit']}`"], ["Its date in git", c["date"]],
+            ["The day LICENSE states", c["day_stated_in_licence"] or "none"],
+            ["The two days agree", "yes" if c["days_agree"] else "NO"])),
+        *(["LICENSE gave the Apache License again at", f"`{c['commit']}` ({c['date']})"] for c in b["back_to_apache"]),
         ["LICENSE first added at", ", ".join(f"`{x['commit']}` ({x['date']})" for x in b["licence_file_first_added"])]])
     o += [f"Found by {b['found_by']}.", ""]
     o += _md_table(["Commits", "Count", "First", "Last"], [
@@ -705,7 +743,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         return e.code
     b, t = doc["licence_boundary"], doc["timing"]
     print(f"{'written' if a.write else 'read'} at {doc['as_of']['commit'][:SHOWN]}: {doc['authorship']['commits']} commits; "
-          f"LICENSE changed at {b['commit'][:SHOWN]} ({b['date']}), {b['before']['count']} before, {b['after']['count']} "
+          f"LICENSE changed at {_changed_at(b)}; {b['before']['count']} before, {b['after']['count']} "
           f"from it on; {doc['third_party']['packages']} packages; {len(doc['vendored']['files'])} vendored schemas; "
           f"{len(doc['questions'])} questions; {t['full_run_seconds']} s ({t['history_read_seconds']} s of it the history)")
     return 0

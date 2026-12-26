@@ -305,7 +305,7 @@ def _g123_older_guards_make_accounts_with_the_core_gate_off(request):
     by monkeypatch, for the length of the test only, as W1900's fixture does. test_g123_ (and G136a's guard of the
     Owner's own accounts, test_g136a_fu3135_) runs with it on, as the product does: nothing in the tree outside this fixture turns it off (test_g123_gate_matrix.py holds that)."""
     mp = pytest.MonkeyPatch()
-    if not request.node.name.startswith(("test_g123_", "test_g136a_fu3135_")):     # G136a - the Owner's own accounts
+    if not request.node.name.startswith(("test_g123_", "test_g136a_fu3135_", "test_g146_fu3134_")):     # G136a - the Owner's own accounts
         from agentic_core import holds as _h123
         mp.setattr(_h123, "CORE_GATE_ENFORCED", False)
     try:

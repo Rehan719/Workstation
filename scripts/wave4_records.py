@@ -90,7 +90,7 @@ RECORDS = {
         ("an edited prompt makes the next counted run refuse", [], None),
         ("a case citing no record is red", [], None)],
         "unbuilt": ["G120 is not built"]},
-    "P18.14": {"rounds": "G121, G123", "clauses": [
+    "P18.14": {"rounds": "G121, G123, G136a, G146", "clauses": [
         ("a disagreeing hand edit of touches is red", ["test_g121_c4_"], "G121's blinds note"),
         ("removing H64 from the Online Safety row is red", ["test_g121_c2_the_online_safety_row_"],
          "G121's blinds note"),
@@ -98,10 +98,8 @@ RECORDS = {
          "G123's blinds note"),
         ("sign-up 403 naming the core's row, 201 with a manifest", ["test_g123_m5_"], "G123's blinds note"),
         ("review accounts and local preview unaffected", ["test_g123_m5_", "test_g123_m6_"], "G123's blinds note"),
-        ("no AI path satisfies an exit", [], None)],
-        "unbuilt": ["no guard drives an AI path against the two exits (built by G136a, each needing the Owner's own "
-                    "signed manifest)", "the rows' intended purpose, customer group, data classes and decision owner",
-                    "accounts written to the users store by hand", "the consumer row's other sources"]},
+        ("no AI path satisfies an exit", ["test_g146_c6_"], "G146's B9-B14")],
+        "unbuilt": []},
     "P18.15": {"rounds": "G122", "clauses": [
         ("an open item means never ready_for_owner", ["test_g122_fu3219_an_open_item_"], "G122's B5"),
         ("a release word in a pack is red", ["test_g122_fu3220_a_pack_claiming_"], "G122's B1"),
@@ -110,15 +108,16 @@ RECORDS = {
                                                        "test_g122_fu3223_the_preparation_imports_no_writer"],
          "G122's B2, B4; G131's R4")],
         "unbuilt": []},
-    "P18.16": {"rounds": "G124, G128", "clauses": [
+    "P18.16": {"rounds": "G124, G128, G137c, G146", "clauses": [
         ("IVVA writing sent is refused", ["test_g124_fu3243_sent_is_refused_"], "G124's blinds note"),
         ("a question restating an E2 fact is flagged", ["test_g124_fu3241_a_question_restating_"],
          "G124's blinds note"),
-        ("a claim word in a draft is red", ["test_g124_fu3242_a_claim_a_name_or_a_host_"], "G124's blinds note"),
+        ("a claim word in a draft is red", ["test_g124_fu3242_a_claim_a_name_or_a_host_"], "G146's B39"),
         ("a host, name or email in a pack is red", ["test_g124_fu3242_a_claim_a_name_or_a_host_",
-                                                    "test_g128_names_a_planted_one_"], "G124's and G128's notes"),
+                                                    "test_g128_names_a_planted_one_", "test_g146_fu3264_"],
+         "G124's 3; G146's B22, B40, R2"),
         ("the measure is counts, never costs", ["test_g124_fu3242_the_measure_is_counts_"], "G124's blinds note")],
-        "unbuilt": ["the compliance drafts", "the licence pack on the real history (two LICENSE commits)"]},
+        "unbuilt": []},
     "P18.17": {"rounds": "G126, G127, G147", "clauses": [
         ("an answer or secret-shaped file in the image is red", ["test_g126_the_image_copies_no_answer_file_"],
          "G126's B1, B6"),
@@ -143,7 +142,7 @@ RECORDS = {
         ("the gate guard is green with P18.1-P18.21 closed",
          ["test_g106_the_audit_gate_refuses_while_any_p18_item_is_open_"], None)],
         "unbuilt": ["clause 2 can be met only once every other Phase 18 item is marked"]},
-    "P18.20": {"rounds": "G132", "clauses": [
+    "P18.20": {"rounds": "G132, G136c, G146", "clauses": [
         ("a word outside the fixed list is refused", ["test_g132_a_seat_states_one_engagement_word_"],
          "G132's blinds note"),
         ("any other field about the person is refused", ["test_g132_a_seat_states_one_engagement_word_"],
@@ -154,16 +153,17 @@ RECORDS = {
          "G132's blinds note"),
         ("no tax, payroll or statutory figure", ["test_g132_no_tax_payroll_or_statutory_figure_"],
          "G132's blinds note")],
-        "unbuilt": ["an asset's free text screened for contact shapes and the Owner's listed names"]},
-    "P18.21": {"rounds": "G133", "clauses": [
-        ("a file with no class is red", ["test_g133_each_rule_gives_its_class_"], "G133's commit: 25 plants red"),
-        ("a file a live file names is never obsolete", ["test_g133_the_manifest_is_a_dry_run_"],
-         "G133's commit: 25 plants red"),
+        "unbuilt": []},
+    "P18.21": {"rounds": "G133, G146", "clauses": [
+        ("a file with no class is red", ["test_g133_each_rule_gives_its_class_"], "G146's B34"),
+        ("a file a live file names is never obsolete", ["test_g133_each_rule_gives_its_class_",
+                                                        "test_g133_the_manifest_is_a_dry_run_"],
+         "G146's B35"),
         ("writes nothing under _archive/, deletes nothing", ["test_g133_nothing_in_the_tree_changes_"],
-         "G133's commit: 25 plants red"),
+         "G146's B36, B37"),
         ("a personal file's content never in the list", ["test_g133_a_personal_file_is_named_by_its_path_only"],
-         "G133's commit: 25 plants red")],
-        "unbuilt": ["the move command the statement says the script prints: it prints a dry-run manifest only"]},
+         "G146's B38")],
+        "unbuilt": []},
 }
 
 #  Wave 4's six IVVA riders (the re-plan's draft rows, never register rows): what built each, what still holds its rest.
@@ -194,7 +194,7 @@ WORK = {
     "FU-3154": ("AI", 2.0), "FU-3254": ("AI", 1.5), "FU-3129": ("AI", 0.5), "FU-3175": ("AI", 2.0),
     "FU-3217": ("AI", 1.5),
     "FU-3253": ("AI", 2.0), "FU-3183": ("AI", 0.75), "FU-3210": ("AI", 0),
-    "FU-3211": ("AI", 1.0), "FU-3107": ("the Owner", 1.0), "FU-3108": ("AI", 0.5), "FU-3109": ("AI", 0.75),
+    "FU-3211": ("AI", 1.0), "FU-3107": ("the Owner", 0), "FU-3108": ("AI", 0.5), "FU-3109": ("AI", 0.75),
     "FU-3132": ("AI", 0.75), "FU-3133": ("AI", 0.75), "FU-3134": ("AI", 1.0), "FU-3135": ("AI", 0.5),
     "FU-3137": ("AI", 0.5), "FU-3224": ("AI", 0.5), "FU-3246": ("AI", 0.5), "FU-3161": ("AI", 0.5),
     "FU-3245": ("AI", 3.0), "FU-3248": ("AI", 0.25), "FU-3240": ("AI", 1.5), "FU-3141": ("AI", 1.0),

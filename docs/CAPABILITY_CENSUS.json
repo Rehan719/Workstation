@@ -1888,6 +1888,25 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/cca/regulatory-fields",
+   "kind": "route",
+   "owner": "agentic_core.api.change_control",
+   "sources": [
+    "agentic_core/api/change_control.py#GET /api/v1/cca/regulatory-fields",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/cca/regulatory-fields",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/cca/rejected",
    "kind": "route",
    "owner": "agentic_core.api.change_control",
@@ -14458,6 +14477,23 @@
    "verified": [
     "test_w1719_"
    ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/cca/regulatory-fields/confirm",
+   "kind": "route",
+   "owner": "agentic_core.api.change_control",
+   "sources": [
+    "agentic_core/api/change_control.py#POST /api/v1/cca/regulatory-fields/confirm",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/cca/regulatory-fields/confirm",
+   "executes": "not run here",
+   "verified": "none",
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -42627,7 +42663,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 427 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 428 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -42976,6 +43012,7 @@
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.transfers.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ImmuneDayList.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ManagementSystemsHub.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/RegulatoryFields.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.actions.test.tsx",
@@ -51566,7 +51603,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 744 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 746 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -52187,6 +52224,8 @@
     "apps/workstation-superapp/src/pages/enterprise/ImmuneDayList.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ManagementSystemsHub.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ManagementSystemsHub.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/RegulatoryFields.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/RegulatoryFields.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.tsx",
@@ -55213,7 +55252,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 445 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 446 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -55579,6 +55618,7 @@
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.transfers.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ImmuneDayList.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ManagementSystemsHub.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/RegulatoryFields.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.actions.test.tsx",
@@ -70270,6 +70310,37 @@
    "nature": "not classified"
   },
   {
+   "id": "store:regulatory_field_confirmations.json",
+   "kind": "store",
+   "owner": "agentic_core/ops/regulatory_fields.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#regulatory_field_confirmations.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/ops/regulatory_fields.py:store_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:request_log.jsonl",
    "kind": "store",
    "owner": "agentic_core/sandbox_request_log.py",
@@ -72416,6 +72487,7 @@
     "depends_on": [
      "module:agentic_core/auth/loop_principals.py",
      "module:agentic_core/config.py",
+     "module:agentic_core/person_names.py",
      "route_group:agentic_core/api/agreements.py",
      "route_group:agentic_core/api/people.py",
      "route_group:agentic_core/api/v200/contribute.py",
@@ -72720,7 +72792,7 @@
    "id": "route_group:agentic_core/api/change_control.py",
    "kind": "route_group",
    "owner": "agentic_core.api.change_control",
-   "what": "17 route path(s) whose handlers are written in agentic_core/api/change_control.py",
+   "what": "19 route path(s) whose handlers are written in agentic_core/api/change_control.py",
    "sources": [
     "agentic_core/api/change_control.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -72753,6 +72825,7 @@
      "module:agentic_core/ops/approvals.py",
      "module:agentic_core/ops/immune_approvals.py",
      "module:agentic_core/ops/mode.py",
+     "module:agentic_core/ops/regulatory_fields.py",
      "module:agentic_core/organism/biobus.py",
      "module:agentic_core/simulation/stage2.py",
      "route_group:agentic_core/api/collaboration.py",
@@ -74698,6 +74771,7 @@
     "health_contract": "none yet",
     "recovery_actions": "none: escalate",
     "depends_on": [
+     "module:agentic_core/auth/account_origin.py",
      "module:agentic_core/auth/entity_service.py",
      "module:agentic_core/auth/names.py",
      "module:agentic_core/auth/testers.py",
@@ -76019,6 +76093,7 @@
      "module:agentic_core/auth/review_accounts.py",
      "module:agentic_core/auth/testers.py",
      "module:agentic_core/config.py",
+     "module:agentic_core/person_names.py",
      "module:agentic_core/privacy_exposure.py",
      "route_group:agentic_core/auth/core.py",
      "store:feedback.json"
@@ -76737,6 +76812,7 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "check:holds",
+     "module:agentic_core/auth/account_origin.py",
      "module:agentic_core/auth/child_accounts.py",
      "module:agentic_core/auth/entity_service.py",
      "module:agentic_core/auth/loop_principals.py",
@@ -76781,6 +76857,7 @@
     "health_contract": "none yet",
     "recovery_actions": "none: escalate",
     "depends_on": [
+     "module:agentic_core/auth/account_origin.py",
      "module:agentic_core/auth/names.py",
      "module:agentic_core/auth/set_password.py",
      "module:agentic_core/auth/testers.py",
@@ -80612,7 +80689,8 @@
      "agentic_core/api/v200/contribute.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/loop_principals.py",
-     "agentic_core/config.py"
+     "agentic_core/config.py",
+     "agentic_core/person_names.py"
     ],
     "stores": [
      "store:entity_assets.json"
@@ -80792,6 +80870,7 @@
      "agentic_core/ops/approvals.py",
      "agentic_core/ops/immune_approvals.py",
      "agentic_core/ops/mode.py",
+     "agentic_core/ops/regulatory_fields.py",
      "agentic_core/organism/biobus.py",
      "agentic_core/organism/immune.py",
      "agentic_core/organism/reconfiguration.py",
@@ -81767,6 +81846,7 @@
     "file": "agentic_core/api/qep_admin.py",
     "is": "route_group:agentic_core/api/qep_admin.py",
     "imports": [
+     "agentic_core/auth/account_origin.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/entity_service.py",
      "agentic_core/auth/names.py",
@@ -82442,6 +82522,7 @@
      "agentic_core/auth/review_accounts.py",
      "agentic_core/auth/testers.py",
      "agentic_core/config.py",
+     "agentic_core/person_names.py",
      "agentic_core/privacy_exposure.py"
     ],
     "stores": [
@@ -82939,6 +83020,19 @@
     ]
    },
    {
+    "file": "agentic_core/auth/account_origin.py",
+    "is": null,
+    "imports": [
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/entity_service.py",
+     "agentic_core/auth/loop_principals.py",
+     "agentic_core/auth/names.py",
+     "agentic_core/auth/review_accounts.py",
+     "agentic_core/auth/testers.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/auth/child_accounts.py",
     "is": null,
     "imports": [
@@ -82963,6 +83057,7 @@
     "file": "agentic_core/auth/core.py",
     "is": "route_group:agentic_core/auth/core.py",
     "imports": [
+     "agentic_core/auth/account_origin.py",
      "agentic_core/auth/child_accounts.py",
      "agentic_core/auth/entity_service.py",
      "agentic_core/auth/loop_principals.py",
@@ -83028,6 +83123,7 @@
     "file": "agentic_core/auth/invite.py",
     "is": "route_group:agentic_core/auth/invite.py",
     "imports": [
+     "agentic_core/auth/account_origin.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/names.py",
      "agentic_core/auth/set_password.py",
@@ -86049,6 +86145,7 @@
      "agentic_core/config.py",
      "agentic_core/holds.py",
      "agentic_core/ivva/readiness.py",
+     "agentic_core/person_names.py",
      "agentic_core/plan_followups.py"
     ],
     "stores": [
@@ -87796,6 +87893,21 @@
     "stores": []
    },
    {
+    "file": "agentic_core/ops/regulatory_fields.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/v200/contribute.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/config.py",
+     "agentic_core/holds.py",
+     "agentic_core/ivva/outside_review.py",
+     "agentic_core/ops/immune_approvals.py"
+    ],
+    "stores": [
+     "store:regulatory_field_confirmations.json"
+    ]
+   },
+   {
     "file": "agentic_core/ops/run.py",
     "is": null,
     "imports": [
@@ -88654,6 +88766,12 @@
    },
    {
     "file": "agentic_core/owners_terminal.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/person_names.py",
     "is": null,
     "imports": [],
     "stores": []

@@ -13,13 +13,13 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 43,
-  "pages": 307,
-  "rendered_test_files": 427,
-  "testids_declared": 2895,
-  "testids_exercised": 2049,
-  "testids_not_exercised": 846,
-  "testid_templates": 181,
-  "testid_templates_exercised": 122
+  "pages": 308,
+  "rendered_test_files": 428,
+  "testids_declared": 2900,
+  "testids_exercised": 2053,
+  "testids_not_exercised": 847,
+  "testid_templates": 187,
+  "testid_templates_exercised": 127
  },
  "overrides": {
   "test_w3400_pr479_a_page_served_without_preview_asks_nothing_of_preview": {
@@ -8351,6 +8351,16 @@
    "rendered_tests": 1,
    "testids": 1,
    "testids_exercised": 1
+  },
+  "apps/workstation-superapp/src/pages/enterprise/RegulatoryFields.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 5,
+   "testids_exercised": 4
   },
   "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.tsx": {
    "tests": 10,
@@ -42451,6 +42461,49 @@
     "apps/workstation-superapp/src/pages/domains/LawHub.test.tsx"
    ]
   },
+  "regulatory-fields": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/RegulatoryFields.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "regulatory-fields-left": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/RegulatoryFields.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/enterprise/RegulatoryFields.test.tsx"
+   ]
+  },
+  "regulatory-fields-refused": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/RegulatoryFields.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/enterprise/RegulatoryFields.test.tsx"
+   ]
+  },
+  "regulatory-fields-said": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/RegulatoryFields.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/enterprise/RegulatoryFields.test.tsx"
+   ]
+  },
+  "regulatory-fields-unread": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/RegulatoryFields.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/enterprise/RegulatoryFields.test.tsx"
+   ]
+  },
   "release-lists-other": {
    "pages": [
     "apps/workstation-superapp/src/pages/governance/ReleaseLists.tsx"
@@ -48287,6 +48340,42 @@
   "recovery-verify-send-": {
    "pages": [
     "apps/workstation-superapp/src/pages/support/RecoveryActions.tsx"
+   ],
+   "exercised": true
+  },
+  "regulatory-confirm-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/RegulatoryFields.tsx"
+   ],
+   "exercised": true
+  },
+  "regulatory-confirmed-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/RegulatoryFields.tsx"
+   ],
+   "exercised": true
+  },
+  "regulatory-correct-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/RegulatoryFields.tsx"
+   ],
+   "exercised": true
+  },
+  "regulatory-field-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/RegulatoryFields.tsx"
+   ],
+   "exercised": true
+  },
+  "regulatory-row-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/RegulatoryFields.tsx"
+   ],
+   "exercised": false
+  },
+  "regulatory-save-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/RegulatoryFields.tsx"
    ],
    "exercised": true
   },

@@ -135,12 +135,15 @@ platform, bound to the pack's digest, and is refused before every Phase 18 item 
 product is complete); "answered" records the sha256 of the answer the Owner holds; "recorded" one question's outcome
 and the Owner's own summary, never the professional's text or name. A record names no person (no field takes one):
 
-    python -m agentic_core.owner_records outside-review release --state sent --pack pack-solicitor \
-        --pack-digest SHA256 --attest the_owners_own_act=yes:2027-02-01
-    python -m agentic_core.owner_records outside-review release --state answered --pack pack-solicitor \
-        --answer-file /path/on/the/machine/answer.pdf --attest the_owners_own_act=yes:2027-03-01
-    python -m agentic_core.owner_records outside-review release --state recorded --request Q-uk-dp-dpia \
-        --outcome resolved-by-professional --summary "the Owner's words" --attest the_owners_own_act=yes:2027-03-02
+    python -m agentic_core.owner_records outside-review release --state sent --pack pack-solicitor \\
+        --pack-digest SHA256 --attest the_owners_own_act=yes:2027-02-01 \\
+        --attest no_word_names_a_person=yes:2027-02-01
+    python -m agentic_core.owner_records outside-review release --state answered --pack pack-solicitor \\
+        --answer-file /path/on/the/machine/answer.pdf --attest the_owners_own_act=yes:2027-03-01 \\
+        --attest no_word_names_a_person=yes:2027-03-01
+    python -m agentic_core.owner_records outside-review release --state recorded --request Q-uk-dp-dpia \\
+        --outcome resolved-by-professional --summary "the Owner's words" --attest the_owners_own_act=yes:2027-03-02 \\
+        --attest no_word_names_a_person=yes:2027-03-02
 
 G136a (FU-3135) adds the kind "owner-own-accounts": the Owner's dated record naming the Owner's own accounts, each by its
 account id once it exists (agentic_core/auth/owner_accounts.py), which the core's gate reads beside the configured

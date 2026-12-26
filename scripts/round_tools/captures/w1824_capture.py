@@ -55,6 +55,8 @@ def test_capture(monkeypatch, tmp_path):
     import hashlib
     store = tmp_path / "w1824cap_users.json"
     monkeypatch.setattr(core, "_USER_STORE", store)
+    #  G146 (FU-3134) - in this capture's own process its made-up accounts stand for ones a gated route made
+    monkeypatch.setattr(core, "core_gate_refusal", lambda **_k: "")
     monkeypatch.setattr(core, "_ATTEMPTS", {})
     run = uuid.uuid4().hex[:6]
     pw = f"w1824cap a made-up password {run}"

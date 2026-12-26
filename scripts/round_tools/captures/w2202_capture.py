@@ -37,6 +37,8 @@ def test_capture(monkeypatch, tmp_path):
     store = tmp_path / "users.json"
     seats_p = tmp_path / "people" / "seats.json"
     monkeypatch.setattr(core, "_USER_STORE", store)
+    #  G146 (FU-3134) - in this capture's own process its made-up accounts stand for ones a gated route made
+    monkeypatch.setattr(core, "core_gate_refusal", lambda **_k: "")
     monkeypatch.setattr(core, "_ATTEMPTS", {})
     monkeypatch.setattr(ra, "_store", lambda: store)
     monkeypatch.setattr(_pp, "_seats_path", lambda: seats_p)

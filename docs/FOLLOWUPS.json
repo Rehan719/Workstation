@@ -52044,10 +52044,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.14",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3492",
       "note": "",
-      "slot_source": "G106 charters P18.14 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "G106 charters P18.14 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "The charter row of P18.14: every clause of its ACCEPT is held by a guard with a blind seen red, cited clause by clause in the item's completion record.",
+      "closed_on": "2026-12-26"
     },
     {
       "id": "FU-3090",
@@ -52083,10 +52087,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.16",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3492",
       "note": "",
-      "slot_source": "G106 charters P18.16 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "G106 charters P18.16 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "The charter row of P18.16: every clause of its ACCEPT is held by a guard with a blind seen red, cited clause by clause in the item's completion record.",
+      "closed_on": "2026-12-26"
     },
     {
       "id": "FU-3092",
@@ -52155,10 +52163,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.20",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3492",
       "note": "G132's landing (W3457, 2026-12-25): every ACCEPT clause (1)-(5) is driven red by test_g132_people_assets.py's guards with a blind seen red (S/plan/G132.blinds.md B1-B8), and FU-3139/FU-3140 are closed. P18.20 is NOT marked done and this row stays open: two rows still ride the item with no route to another (FU-3141, the cockpit half; FU-3160, a person's name in an asset's free text), and followups.py done refuses to move them. For the coordinator: mark P18.20 done when those two are closed or re-slotted.",
-      "slot_source": "G106 charters P18.20 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "G106 charters P18.20 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "The charter row of P18.20: every clause of its ACCEPT is held by a guard with a blind seen red, cited clause by clause in the item's completion record.",
+      "closed_on": "2026-12-26"
     },
     {
       "id": "FU-3096",
@@ -52172,10 +52184,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.21",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3492",
       "note": "",
-      "slot_source": "G106 charters P18.21 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "G106 charters P18.21 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "The charter row of P18.21: every clause of its ACCEPT is held by a guard with a blind seen red, cited clause by clause in the item's completion record.",
+      "closed_on": "2026-12-26"
     },
     {
       "id": "FU-3097",
@@ -52426,11 +52442,11 @@
         "scripts/touch_census.py"
       ],
       "severity": "low",
-      "owner_gated": false,
-      "slot": "P18.14",
+      "owner_gated": true,
+      "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "G136a (2026-12-25) looked and left it open: each of the four fields is a statement of the product's intended use that only the Owner's word or a dated record may give; no round writes one. G137b (2026-12-25, on the Owner's ruling of that day, \"follow recommendations\": the AI drafts all four for every row, the Owner confirms or corrects them in one pass): narrowed to the Owner's confirmation. Each row of docs/REGULATORY_APPLICABILITY.json now carries the four fields, each drafted by scripts/touch_census.py from the census and the platform's own records, with status \"drafted, awaiting the Owner's confirmation\" and its source; a row lacking one is red (touch_census --check). The Owner's list is docs/OWNER_CONFIRM_REGULATORY_FIELDS.md; confirmation only by the Owner at their own session (agentic_core/holds.py confirm_field). The gate reads a field only once confirmed and reads none today. Stays open until the Owner confirms every field; then rendered into the release matrix (ACCEPT).",
+      "note": "G136a (2026-12-25) looked and left it open: each of the four fields is a statement of the product's intended use that only the Owner's word or a dated record may give; no round writes one. G137b (2026-12-25, on the Owner's ruling of that day, \"follow recommendations\": the AI drafts all four for every row, the Owner confirms or corrects them in one pass): narrowed to the Owner's confirmation. Each row of docs/REGULATORY_APPLICABILITY.json now carries the four fields, each drafted by scripts/touch_census.py from the census and the platform's own records, with status \"drafted, awaiting the Owner's confirmation\" and its source; a row lacking one is red (touch_census --check). The Owner's list is docs/OWNER_CONFIRM_REGULATORY_FIELDS.md; confirmation only by the Owner at their own session (agentic_core/holds.py confirm_field). The gate reads a field only once confirmed and reads none today. Stays open until the Owner confirms every field; then rendered into the release matrix (ACCEPT). G146 (2026-12-26): P18.14's ACCEPT does not ask for the four fields, and its statement's fields exist as drafts, so this row waits for the Owner and does not hold the item. The Owner may now confirm or correct each at their own signed-in session on Change Control's page (FU-3265); a records round then carries the confirmed fields into the register and the release matrix.",
       "slot_source": "P18.14 (G121, W3450: the touch census, clauses 1-2); rode P13.16's register until G106 chartered P18.14, reslotted at the landing of wave 4 batch A (25 Dec 2026)",
       "tier": 2
     },
@@ -53067,11 +53083,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.14",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3492",
       "note": "G136a (2026-12-25) looked and left it open: no single chokepoint for 'the core's tools' (entities, Genesis, Business Development, the generated application, the Law pages) exists to refuse an unmarked account at, and the gated routes do not yet write a provenance mark, so every account made before such a mark would read as hand-written. FU-3135's record of the Owner's own accounts (owner_own_accounts.json, by account id) is now there for it to read.",
       "slot_source": "P18.14 is G123's item (the gate that reads the matrix); placeholder row of G123, renumbered and reslotted P13.16 -> P18.14 at its landing (W3455), as G121's were",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G146: the single point is core.get_current_user, which every signed-in request passes by a token, an issued key or a stream socket. agentic_core/auth/account_origin.py: each route that makes an account seals on it which route made it and whether the core's gate was asked; an account with no such record that is neither the Owner's, a review account, a loop principal, a service identity nor a sandbox's synthetic tester is marked at its sign-in and refused every tool (403) while the core's gate refuses. An account made before the record is refused the same way until the Owner names it (owner-own-accounts) or the gate is clear. The gate's own answers are unchanged for all 69 holds and the core. Whoever holds the machine can still read the secret the seal is made with (FU-2453's threat).",
+      "closed_on": "2026-12-26"
     },
     {
       "id": "FU-3135",
@@ -53128,11 +53148,11 @@
       ],
       "severity": "low",
       "owner_gated": false,
-      "slot": "P18.14",
+      "slot": "P13.16",
       "status": "open",
       "closed_by": null,
-      "note": "G148 (2026-12-26): not read. HOST REFUSED: legislation.gov.uk answered with a bot challenge, which was not worked around, so no instrument's row is entered and the consumer row is unchanged. The instruments to read whole: the Consumer Contracts (Information, Cancellation and Additional Charges) Regulations 2013; the Consumer Rights Act 2015, Part 1, chapters 3 and 4; the Digital Markets, Competition and Consumers Act 2024, Part 4, chapters 1 and 2.",
-      "slot_source": "P18.14 is G123's item (the gate that reads the matrix); placeholder row of G123, renumbered and reslotted P13.16 -> P18.14 at its landing (W3455), as G121's were",
+      "note": "G148 (2026-12-26): not read. HOST REFUSED: legislation.gov.uk answered with a bot challenge, which was not worked around, so no instrument's row is entered and the consumer row is unchanged. The instruments to read whole: the Consumer Contracts (Information, Cancellation and Additional Charges) Regulations 2013; the Consumer Rights Act 2015, Part 1, chapters 3 and 4; the Digital Markets, Competition and Consumers Act 2024, Part 4, chapters 1 and 2. G146 (W3492, 2026-12-26): docs/SOURCES.json holds Part 2 of the Consumer Rights Act 2015 and Part I of the Unfair Contract Terms Act 1977, which no longer covers consumer contracts; the row names its question in the solicitor's pack, and gates every hold and the core whatever its sources. Not the Owner's act any more: the Owner's reading sitting of 26 Dec 2026 read the instruments whole, and naming them on the row is a round's.",
+      "slot_source": "P13.16 is the regulatory register's item, and holds the rows' primary sources (FU-2754's slot): P18.14 neither states nor asks this source (G146 review 2)",
       "tier": 2
     },
     {
@@ -53241,11 +53261,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.20",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3492",
       "note": "G136a (narrowed, 2026-12-25): the asset's what and a record's note now also pass the platform's shared name screen (agentic_core/api/v200/contribute.py person_name_shapes, also used by outside_review's summary): a name after a title (Mr, Mrs, Dr ...) or two capitalised words after a person-cue (serviced by, spoke to, named, owned by, ...), never a firm's style, refused 422 with the shape named and nothing written; makes and models pass (test_g136a_fu3160). STILL OPEN: a capitalised name standing bare, with no title or cue, is indistinguishable from a make or model's name without a census of people's names, which no tracked file may hold; and a lower-case name (the assets route has no register vocabulary to read it against).",
       "slot_source": "P18.20 is G132's item (people and things, optional); review 1's residual, added at its landing (W3457)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G146: an asset's what and a record's note pass the same screen: a name standing bare, in capitals or in lower case, is refused 422 with nothing written; common makers and a model's place pass, and a maker on no list passes once the person states it in make_or_model, which is itself screened and never kept as a field. NOT CAUGHT by the words, and said: a name made wholly of ordinary words with no cue, one word straight after a known make, and a person's name a person states to be a maker's. No rule about words meets the ACCEPT by itself, and none here is said to. So G146 review 2 made the person entering the text state that it names no person (names_no_person, true itself): without it the text is refused 422 and nothing is written, and the asset keeps that it was stated. A person can still state it wrongly; the entity's answer says that no rule about words can prove it.",
+      "closed_on": "2026-12-26"
     },
     {
       "id": "FU-3142",
@@ -53680,11 +53704,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.16",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3492",
       "note": "",
       "slot_source": "P18.16 is G128's item (the IP and licence pack); the coordinator's row, added at wave 4 batch C's landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G146: the generator reports every commit that changed LICENSE, oldest first, each with its commit, its date and the day LICENSE states, and any commit where the Apache text came back; it refuses only when there is none. The tracked pack was written again at a commit whose history holds both, and states 30b00b38 and 6c3080b0, 2026-11-28 each, with their dates; a pack read where one is missing says so in the solicitor's pack. No legal conclusion is drawn.",
+      "closed_on": "2026-12-26"
     },
     {
       "id": "FU-3162",
@@ -55741,11 +55769,15 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P18.16",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3492",
       "note": "G136a (narrowed, 2026-12-25; unclosed by its review 2): the Owner's summary now passes the platform's shared name screen with the registers' own words as known (agentic_core/api/v200/contribute.py person_name_shapes): a lower-case name before a word of speaking, after a cue (spoke to, per, from, asked, said, told, checked with, a call with, ...), as a possessive, or standing alone as two unknown words is refused before anything is written; ordinary prose and a professional's kind pass (test_g136a_fu3248_*, test_g136a_review2_fu3248_*). STILL OPEN: a lower-case name inside a longer clause with no cue or word of speaking around it (e.g. 'i rang jane smith and it applies'), a name that is also a word the registers use, and an initial are not caught; without a census of people's names, which no tracked file may hold, the ACCEPT's 'a summary naming a person in lower case is refused' is not wholly met.",
       "slot_source": "P18.16's own: the Owner's recorded summary is part of the item's recorded state",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G146: one shared screen (agentic_core/person_names.py) reads the words: a word that is neither ordinary (agentic_core/ordinary_words.json) nor the registers' own reads as a name in any case and at any place, so a name in lower case inside a longer clause is refused before anything is written. NOT CAUGHT, and said in the module: a name made wholly of ordinary words or of the registers' words, typed in lower case with no title, cue or possessive beside it, and a single initial. No rule about words meets the ACCEPT by itself, and none here is said to. So G146 review 2 added the Owner's own answer to every record, no_word_names_a_person: without it answered yes nothing is written, and a summary the Owner says names a person is refused, however the name is spelled. The answer is the Owner's; the platform cannot prove it.",
+      "closed_on": "2026-12-26"
     },
     {
       "id": "FU-3249",
@@ -56053,10 +56085,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.21",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3492",
       "note": "",
-      "slot_source": "G131 files it on P18.21, the item it holds open"
+      "slot_source": "G131 files it on P18.21, the item it holds open",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G146: archive_classify.py --manifest and the tracked page print the Owner's two command lines (the mover's dry run, then --apply) over exactly the manifest's files; the script runs neither. The mover gained --manifest (each file proved by its SHA-256 before anything moves, refused in an AI agent's session). A blind per ACCEPT clause is in G146's blinds note (B34-B38). The Owner decided and made the first move at sitting H; the command is for what the list still holds.",
+      "closed_on": "2026-12-26"
     },
     {
       "id": "FU-3263",
@@ -56094,11 +56130,15 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P18.16",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3492",
       "note": "",
       "slot_source": "P18.16 is G124's item; the drafts are the solicitor's pack's bodies; placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G146: draft_problems reads the six drafts with the same screen: a bare name is red in capitals or in lower case, and so are two known capitalised words the registers never hold side by side. The six drafts as written pass. NOT CAUGHT by the words, and said: a name in lower case made wholly of ordinary words, and a single initial. No rule about words meets the ACCEPT by itself, and none here is said to. So G146 review 2 pinned each draft as the very text read whole and found to name no person (outside_review.DRAFTS_READ, SHA-256; the six read whole again on 26 Dec 2026): any other text is refused by draft_problems, whatever its words, until it is read whole and pinned.",
+      "closed_on": "2026-12-26"
     },
     {
       "id": "FU-3265",
@@ -56113,11 +56153,15 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P18.14",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3492",
       "note": "",
       "slot_source": "P18.14 (G121's touch census), the item FU-3107 rides",
-      "tier": 3
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G146: GET /api/v1/cca/regulatory-fields and POST /api/v1/cca/regulatory-fields/confirm (agentic_core/ops/regulatory_fields.py, the one caller of holds.confirm_field) and the panel on Change Control's page. Only the Owner's own signed-in session acts; with sign-in off the route refuses everyone. Each confirmation is appended to the platform's own store with its dated record; the tracked register is not written by the running platform, so a records round carries it (FU-3107).",
+      "closed_on": "2026-12-26"
     },
     {
       "id": "FU-3421",
@@ -56430,6 +56474,25 @@
       "closed_by": null,
       "note": "",
       "tier": 2
+    },
+    {
+      "id": "FU-3437",
+      "title": "An account record typed by hand on the server's disk as 'admin', or as the configured owner, still passes the core's gate",
+      "why": "G146 (FU-3134) refuses an account the platform's own routes did not make, and its review 1 refuses a reviewer's role, a review account's kind or a loop principal's fields typed on an account. A record written on the machine's disk under the first administrator's name, or under the configured owner's, is still read as the Owner's (agentic_core/auth/account_origin.py unrecorded; core.is_owners_own_name). Someone who can write there already controls the machine: they can read the sign-in secret and make any seal. It is a stated limit, not a door over HTTP. ACCEPT: the Owner's dated word that this is a stated limit, or a round that binds the Owner's names to an account id kept outside the users store, with its guard.",
+      "source": "G146 review 1 (security), landed by W3492",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/auth/account_origin.py",
+        "agentic_core/auth/core.py"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner reads it as a stated limit, or asks for the binding",
+      "tier": 3
     }
   ],
   "routes": [

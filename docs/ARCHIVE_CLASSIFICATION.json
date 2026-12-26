@@ -43,6 +43,7 @@
  "reads_the_whole_archive": [
   "agentic_core/api/registers.py",
   "integration_tests/test_g126_supply_chain.py",
+  "integration_tests/test_g146_gate_names_move.py",
   "integration_tests/test_g40_science5.py",
   "integration_tests/test_g91_lock_round.py",
   "integration_tests/test_g95_mcp_remote.py",
@@ -1606,6 +1607,7 @@
  ],
  "dry_run_manifest": {
   "about": "A DRY RUN. What the Owner's move to the sibling folder \"Workstation archived\" would hold if they decide on it: the classes superseded-and-unused, duplicate, broken-or-misleading. Nothing has been moved. path is relative to _archive/; original_commit is the first commit that held these bytes, at original_path, and null when git does not give it.",
+  "the_owners_command": ["python scripts/move_to_private_store.py --dest \"../Workstation archived\" --manifest docs/ARCHIVE_CLASSIFICATION.json", "python scripts/move_to_private_store.py --dest \"../Workstation archived\" --manifest docs/ARCHIVE_CLASSIFICATION.json --apply"],
   "files_total": 4,
   "files": [
    {"path": "agentic_core/domains/generic_product.py", "sha256": "e76dd4b7770bba9aad475501e7152934cb280fb0ad7f64c8321b5e178d65aed4", "original_commit": "3ed08000433f61310e8aa23734c7ba7110ba9499", "original_path": "agentic_core/domains/generic_product.py"},
@@ -1615,9 +1617,9 @@
   ]
  },
  "measured": {
-  "seconds": 11.2,
-  "machine": "Windows, Python 3.12.10",
+  "seconds": 34.7,
+  "machine": "Linux, Python 3.12.3",
   "what": "one full run: the index once, every blob it needs once, the history once",
-  "archived_modules_unnamed_live": 716
+  "archived_modules_unnamed_live": 705
  }
 }

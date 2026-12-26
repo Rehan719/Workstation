@@ -147,7 +147,7 @@ def test_g131_fu3259_every_open_wave4_row_is_on_the_worklist_once_with_who_acts_
             assert f"### {it['slot']} " in page, it["slot"]
     #  an open wave-4 row with no owner and size is red, and so is the page once it is stale
     reg = json.loads(json.dumps(tree["reg"]))
-    reg["items"].append({**next(r for r in reg["items"] if r["id"] == "FU-3262"), "id": "FU-7299",
+    reg["items"].append({**next(r for r in reg["items"] if r["id"] == "FU-3262"), "id": "FU-7299", "status": "open",
                          "title": "a made-up open row"})
     got = W.problems(register=reg)
     assert "FU-7299 is an open wave-4 row with no owner and size in the worklist" in got, got

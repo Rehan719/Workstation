@@ -34,6 +34,18 @@
    "why": "every other hold's public condition, before public release"
   },
   {
+   "glob": "agentic_core/ops/regulatory_fields.py",
+   "why": "G146 (FU-3265, P18.14): the Owner's own act that confirms or corrects a regulatory row's drafted fields; a loop that could edit it could confirm its own drafts"
+  },
+  {
+   "glob": "agentic_core/person_names.py",
+   "why": "G146 (FU-3160, FU-3248, FU-3264): the one screen that keeps a person's name out of the Owner's review records, the compliance drafts and an entity's assets"
+  },
+  {
+   "glob": "agentic_core/ordinary_words.json",
+   "why": "G146: the words that screen reads a text against; a name added here would pass it"
+  },
+  {
    "glob": "agentic_core/ops/immune_approvals.py",
    "why": "G59 (FU-2476, the Owner's decision C1): the Owner's one command that approves the day's held immune defences"
   },

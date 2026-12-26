@@ -323,7 +323,10 @@ def test_w3013_it_judges_the_same_end_states_as_the_lab_runner_beside_it(standin
         want = {core[1]: "fail", core[2]: "not run"}.get(env, "pass")
         assert by[("candidate_1", env)] == want and by[("baseline", env)] == want, (env, by)
     assert rec["agreement"]["differ"] == [] and rec["agreement"]["same"] == rec["agreement"]["of"] == len(core) - 1
-    lab = [r for r in record.all_runs() if r["kind"] == "environments"]
+    #  CHANGED ON PURPOSE (batch L landing, 26 Dec 2026): the Owner's signed runs (sitting H) are tracked in docs/lab_runs
+    #  and all_runs reads them too, so the runs this test made are the ones not tracked
+    tracked = {r["run_id"] for r in record._read(record.TRACKED_RUNS.glob("*.json"))}
+    lab = [r for r in record.all_runs() if r["kind"] == "environments" and r["run_id"] not in tracked]
     assert [r["run_id"] for r in lab] == [rec["from_run"]]                  # the incumbent's own record, its own kind
     #    a verdict that differs is named, never settled
     checks = dict(H.CHECKS, **{envs[core[0]]["verifier"]["name"]: H.CHECKS[envs[core[0]]["verifier"]["name"]] +

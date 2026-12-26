@@ -2802,13 +2802,13 @@
    "kind": "IP and licence",
    "role": "a solicitor",
    "register": "docs/IP_LICENCE_PACK.json#S1",
-   "question_as_written": "2441 of 3198 commits record an AI assistant as author or co-author. For code and documents made that way at the Owner's direction, does copyright subsist, and if so who is the author and first owner?",
+   "question_as_written": "2811 of 3602 commits record an AI assistant as author or co-author. For code and documents made that way at the Owner's direction, does copyright subsist, and if so who is the author and first owner?",
    "asks": "The question quoted here, as G128's inventory words it, on the records stated in the IP and licence pack.",
    "established": [
     {
      "class": "E1",
      "pointer": "docs/IP_LICENCE_PACK.json#authorship",
-     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751"
+     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 0b58830afbb7"
     }
    ],
    "not_asked": "the commit record, the licence boundary and the package census, stated in the pack",
@@ -2831,7 +2831,7 @@
     {
      "class": "E1",
      "pointer": "docs/IP_LICENCE_PACK.json#authorship",
-     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751"
+     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 0b58830afbb7"
     }
    ],
    "not_asked": "the commit record, the licence boundary and the package census, stated in the pack",
@@ -2848,13 +2848,13 @@
    "kind": "IP and licence",
    "role": "a solicitor",
    "register": "docs/IP_LICENCE_PACK.json#S3",
-   "question_as_written": "172 commits carry a local build identity that identifies no person. Is a further record of who made them needed, and in what form?",
+   "question_as_written": "176 commits carry a local build identity that identifies no person. Is a further record of who made them needed, and in what form?",
    "asks": "The question quoted here, as G128's inventory words it, on the records stated in the IP and licence pack.",
    "established": [
     {
      "class": "E1",
      "pointer": "docs/IP_LICENCE_PACK.json#authorship",
-     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751"
+     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 0b58830afbb7"
     }
    ],
    "not_asked": "the commit record, the licence boundary and the package census, stated in the pack",
@@ -2871,13 +2871,13 @@
    "kind": "IP and licence",
    "role": "a solicitor",
    "register": "docs/IP_LICENCE_PACK.json#S4",
-   "question_as_written": "LICENSE changed at commit 30b00b38f19f, dated 2026-11-28. Is the change to all rights reserved effective for versions published from that day, as LICENSE words it?",
+   "question_as_written": "LICENSE changed at commit 30b00b38f19f, dated 2026-11-28, and at commit 6c3080b07c23, dated 2026-11-28. Is the change to all rights reserved effective for versions published from that day, as LICENSE words it?",
    "asks": "The question quoted here, as G128's inventory words it, on the records stated in the IP and licence pack.",
    "established": [
     {
      "class": "E1",
      "pointer": "docs/IP_LICENCE_PACK.json#licence_boundary",
-     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751"
+     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 0b58830afbb7"
     }
    ],
    "not_asked": "the commit record, the licence boundary and the package census, stated in the pack",
@@ -2894,13 +2894,13 @@
    "kind": "IP and licence",
    "role": "a solicitor",
    "register": "docs/IP_LICENCE_PACK.json#S5",
-   "question_as_written": "What may a person who obtained an earlier version under the Apache License 2.0 still do with it, and with the same files where a later version contains them unchanged (3702 files)?",
+   "question_as_written": "What may a person who obtained an earlier version under the Apache License 2.0 still do with it, and with the same files where a later version contains them unchanged (2576 files)?",
    "asks": "The question quoted here, as G128's inventory words it, on the records stated in the IP and licence pack.",
    "established": [
     {
      "class": "E1",
      "pointer": "docs/IP_LICENCE_PACK.json#licence_boundary",
-     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751"
+     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 0b58830afbb7"
     }
    ],
    "not_asked": "the commit record, the licence boundary and the package census, stated in the pack",
@@ -2923,7 +2923,7 @@
     {
      "class": "E1",
      "pointer": "docs/IP_LICENCE_PACK.json#licence_boundary",
-     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751"
+     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 0b58830afbb7"
     }
    ],
    "not_asked": "the commit record, the licence boundary and the package census, stated in the pack",
@@ -2946,7 +2946,7 @@
     {
      "class": "E1",
      "pointer": "docs/IP_LICENCE_PACK.json#licence_boundary",
-     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751"
+     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 0b58830afbb7"
     }
    ],
    "not_asked": "the commit record, the licence boundary and the package census, stated in the pack",
@@ -2969,7 +2969,7 @@
     {
      "class": "E1",
      "pointer": "docs/IP_LICENCE_PACK.json#licence_boundary",
-     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751"
+     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 0b58830afbb7"
     }
    ],
    "not_asked": "the commit record, the licence boundary and the package census, stated in the pack",
@@ -2992,7 +2992,7 @@
     {
      "class": "E1",
      "pointer": "docs/IP_LICENCE_PACK.json#third_party",
-     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751"
+     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 0b58830afbb7"
     }
    ],
    "not_asked": "the commit record, the licence boundary and the package census, stated in the pack",
@@ -3015,7 +3015,7 @@
     {
      "class": "E1",
      "pointer": "docs/IP_LICENCE_PACK.json#third_party",
-     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751"
+     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 0b58830afbb7"
     }
    ],
    "not_asked": "the commit record, the licence boundary and the package census, stated in the pack",
@@ -3038,7 +3038,7 @@
     {
      "class": "E1",
      "pointer": "docs/IP_LICENCE_PACK.json#third_party",
-     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751"
+     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 0b58830afbb7"
     }
    ],
    "not_asked": "the commit record, the licence boundary and the package census, stated in the pack",
@@ -3061,7 +3061,7 @@
     {
      "class": "E1",
      "pointer": "docs/IP_LICENCE_PACK.json#third_party",
-     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751"
+     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 0b58830afbb7"
     }
    ],
    "not_asked": "the commit record, the licence boundary and the package census, stated in the pack",
@@ -3084,7 +3084,7 @@
     {
      "class": "E1",
      "pointer": "docs/IP_LICENCE_PACK.json#vendored",
-     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751"
+     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 0b58830afbb7"
     }
    ],
    "not_asked": "the commit record, the licence boundary and the package census, stated in the pack",
@@ -3107,7 +3107,7 @@
     {
      "class": "E1",
      "pointer": "docs/IP_LICENCE_PACK.json#templates",
-     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751"
+     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 0b58830afbb7"
     }
    ],
    "not_asked": "the commit record, the licence boundary and the package census, stated in the pack",
@@ -3130,7 +3130,7 @@
     {
      "class": "E1",
      "pointer": "docs/IP_LICENCE_PACK.json#templates",
-     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751"
+     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 0b58830afbb7"
     }
    ],
    "not_asked": "the commit record, the licence boundary and the package census, stated in the pack",
@@ -3650,16 +3650,14 @@
      "what": "the Law boundary"
     }
    ],
-   "known_gaps": [
-    "FU-3161 (open): the IP and licence pack included here reads one LICENSE boundary (30b00b38, 2026-11-28) from the history it was generated on. On the main branch two commits changed LICENSE (6c3080b0 and 30b00b38, both 2026-11-28), and the generator does not yet report both: the licence questions are asked with that gap known, and the pack is to be generated again when FU-3161 is done."
-   ],
+   "known_gaps": [],
    "requested_work": "a written answer to each question, on what is established here; nothing more",
    "retest": "after the answer, IVVA prepares again at the exact commit, and the Owner records each question's outcome; the row or the hold moves only by the Owner's existing paths",
    "independence_asked": "a professional who had no part in building the platform answers in writing to the Owner; no AI answers any question",
    "fee": "to be quoted",
    "leaves": "nothing: the Owner sends outside the platform, once, after Phase 18 is built",
    "order": 1,
-   "digest": "ef0c142f4837f0d30ba0626c7ab4c5999494c0cbaf69b86b1d7921db3e28aeb3"
+   "digest": "53111f287374a9d72923b7836c10bd5cca5c70f6bdc8949d7b3989f14c5d4050"
   },
   {
    "id": "pack-scholar",
