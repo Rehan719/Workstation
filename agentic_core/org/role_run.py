@@ -475,6 +475,8 @@ def opener_refusal(vid: str, seat_id: str, opener: str) -> Optional[str]:
         acct = owner_ids.account_by_id(opener)
         if acct is None or _core.access_revoked(acct):
             return "the access of the person who opened the work was revoked"
+        if _core.is_suspended(acct):                    # review 1 of G164 - a paused owner's work waits for them
+            return "the account of the person who opened the work is suspended"
     return None
 
 
@@ -526,6 +528,29 @@ def job_refusal(job: Dict[str, Any]) -> Optional[str]:
         why = ("the business development step the job carries is not the one its work was opened for"
                if link != p.get("bd_step") else _bd.seat_step_refusal(vid, vsb, seat_id, link))
     return f"refused: {why}" if why else None
+
+
+def duties_switch() -> bool:
+    """The Owner's switch auto_role_duties, read now."""
+    from agentic_core.organism import jobs as J
+    return J._switch_on("auto_role_duties")
+
+
+def order_refusal(job: Dict[str, Any]) -> Optional[str]:
+    """Review 1 of G164 (the Owner's ruling of 26 Dec 2026, "Switch + owner's order") - why work opened on a standing
+    order may not go on: the switch off, or the order no longer standing. Read again after it composed, just before
+    anything is delivered (commissions.run_entity_job): work running when either is taken away delivers nothing."""
+    p = job.get("payload") if isinstance(job, dict) and isinstance(job.get("payload"), dict) else {}
+    if not p.get("standing_order"):
+        return None
+    from agentic_core.org import assignments as A
+    from agentic_core.org import standing_order
+    if not duties_switch():
+        return "the Owner's switch auto_role_duties is off, so work opened on a standing order delivers nothing"
+    vid = str(p.get("vsb_id") or "")
+    a = next((x for x in A.read_all(vid) if x.get("assignment_id") == p.get("assignment_id")), None) or {}
+    return standing_order.run_refusal(vid, {**(a.get("run") or {}), "standing_order": p["standing_order"]},
+                                      a.get("from_duty"))
 
 
 # ── the run (FU-3151) ──────────────────────────────────────────────────────────────────────────────────────────────

@@ -13,7 +13,8 @@ organisation's standing duties may be opened as they are filed. It is the person
         a duty added or reworded since waits for a person, as does every other assignment (work a member assigns, a hub
         work-order, an IVVA finding).
     IT IS READ AGAIN every time: when the beat opens a duty, at the job's claim and just before the job runs - expired,
-        withdrawn, or its giver no longer the owner or their access revoked, and nothing is opened or run on it.
+        withdrawn, or its giver no longer the owner, their access revoked or their account suspended, and nothing is
+        opened or run on it. AND ONCE MORE BEFORE ANYTHING IS DELIVERED (role_run.order_refusal), with the switch.
     IT ACCEPTS NOTHING: a delivered draft waits for the named person's check (assignments.check), always.
 
 Both of the Owner's switches still stand before it: auto_role_duties (nothing is filed or opened while it is off, and
@@ -189,6 +190,8 @@ def giver_refusal(vsb_id: str, giver: Any) -> Optional[str]:
         return "the person who gave the standing order has no account now"
     if core.auth_enabled() and core.access_revoked(acct):
         return "the access of the person who gave the standing order was revoked"
+    if core.auth_enabled() and core.is_suspended(acct):  # review 1 of G164 - paused: they could not withdraw it either
+        return "the account of the person who gave the standing order is suspended"
     if core.is_child_account(acct):
         return "the person who gave the standing order has a child's account now"
     if membership.members(vsb_id).owner_account != giver:
@@ -247,8 +250,10 @@ def shown(vsb_id: str) -> Dict[str, Any]:
 
 
 def erase(account_id: str) -> int:
-    """The erasure's step: the person's account id taken out of every order they gave (which then opens nothing)."""
-    from agentic_core.config import store_lock
+    """The erasure's step: the person's account id taken out of every order they gave (which then opens nothing).
+    Review 1 of G164: a file its witness refuses (an older copy put back) no longer refuses every person's erasure. The
+    id is taken out of that copy as it stands, its revision left as it was, so it is refused after as before."""
+    from agentic_core.config import StoreUnavailable, atomic_write_json, read_json_strict, store_lock
     from agentic_core.org import comms
     if not account_id:
         return 0
@@ -258,13 +263,21 @@ def erase(account_id: str) -> int:
         if not path.exists():
             continue
         with store_lock(path):
-            doc = _read(path.parent.name)
+            refused = False
+            try:
+                doc = _read(path.parent.name)
+            except StoreUnavailable:
+                refused, doc = True, read_json_strict(path, dict, expect=dict)      # not whole JSON: raised, as before
+                if not isinstance(doc.get("orders"), list):
+                    raise
             k = 0
             for o in doc["orders"]:
                 if isinstance(o, dict) and o.get("by") == account_id:
                     o["by"] = ERASED
                     k += 1
-            if k:
+            if k and refused:
+                atomic_write_json(path, doc)            # never witnessed, never made current
+            elif k:
                 _write(path.parent.name, doc)
             n += k
     return n

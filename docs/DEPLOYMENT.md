@@ -1429,7 +1429,8 @@ never in the environment. Each is off by default, and no round turns one on.
   A person opens each, by hand or by the standing order their organisation's owner gives in person for its standing
   duties (G145: POST /api/v1/org/{vsb_id}/duties/standing-order, the id typed back, at most 92 days, withdrawable; none by
   default; read again at each job's claim); the named person accepts or returns each draft. Off, nothing is filed or
-  opened by itself, order or no order, and work already opened on an order waits unclaimed.
+  opened by itself, order or no order, and work already opened on an order waits unclaimed; work running on an order when
+  the switch, the order or its giver goes ends as failed and delivers nothing.
 - `auto_ivva` (job kinds `ivva.check`, `ivva.request`, `ivva.ingest`, G119a, FU-3200): IVVA's runs, each started
   by the Owner (POST /api/v1/ivva/start) and run as the platform's ivva identity, read-only; nothing schedules one.
   They run only by the Owner's command on a development machine (`python -m agentic_core.ivva.worker [--once]`);

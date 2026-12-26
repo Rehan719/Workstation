@@ -11646,7 +11646,8 @@ PHASE P9 — AN ORGANISATION'S PEOPLE, AI RESOURCES AND COMMUNICATIONS (Tier 9; 
       ruling: test_fu3025_ and test_g164_p94_ (either person of a private one repairs it, the owner who is not in it is
       answered as for an id that names nothing; a member of either entity who has written in a shared one, and nobody
       else there; never a key; the others are told, never a word of it, and it is recorded with who did it). H44 and H67
-      stay held; nothing is released. Its rows are closed. Marked done W3951.
+      stay held; nothing is released. Its rows are closed. No count the entity's owner reads tells them of a private channel
+      they are not in (test_g164_review1_no_count_). Marked done W3951.
       ROUNDS: R03 (two reviews); briefs W2204.
  P9.5 ✅ DONE W2205 ONE NOTIFICATION CENTRE: OPT-IN BY KIND, WORDED AS FACTS, IN-APP ONLY, WITH QUIET PERIODS AND A DIGEST.
       [chartered W2600 · W2205, R04 · input s.7; W1904 clause 3 moved here; seams 13, 14, 19]
@@ -15215,7 +15216,8 @@ PHASE P16 — BUSINESS MIGRATION AND PORTABILITY (Tier 16; delivered_by: build; 
       OWNER RULING 2026-12-26 (in chat), asked who approves the final switch-over and going live when a customer's
       business moves onto the platform: "Both must agree". Built by G164 (FU-3454): the customer's own representative, an
       ordinary account, asks and says yes at their own sign-in, and the Board, another person, confirms; neither alone, no
-      administrator for the customer, no key; held by test_g164_p1610_ and test_g164_p1625_.
+      administrator for the customer, no key; both read again where authority moves, before and after its snapshot; held by
+      test_g164_p1610_, test_g164_p1625_ and test_g164_review1_authority_.
       ROUNDS: BM-07 (two reviews); briefs W3108.
  P16.11 ✅ DONE W3109 THE DATA FIDELITY LEDGER.
       [chartered W3024 · W3109, BM-08 · the BMAF v3.0 design of 6 Dec 2026]
@@ -16969,7 +16971,8 @@ PHASE P18 — THE LIVING ORGANISATION WORKS, AND IVVA RUNS IN-HOUSE (Tier 18; de
       an order past 92 days is refused, one withdrawn, edited, or covering a duty reworded since opens and runs nothing
       (test_g145_review1_, G145's B4, B5), and an older copy of the order put back over a withdrawal is refused
       (test_g164_p184_, by FU-3074's witness: while the platform runs with no setting, across a restart only with
-      INTEROP_WITNESS_DIR on another disk); (2)
+      INTEROP_WITNESS_DIR on another disk); work running when the switch, the order or its giver goes delivers nothing, and
+      a suspended giver's order does not stand (test_g164_review1_work_); (2)
       test_g110a_fu3152_ and test_g145_fu3154_an_outside_ (G110a's B6, G145's B8); (3) test_g110a_fu3149_fu3150_ and
       test_g145_fu3154_a_run_past_ (G110a's B2 and B5, G145's B6); (4) test_g145_fu3154_an_outside_: an outside-trust
       capability is refused, and the run is served by the native floor even with outside models allowed (G145's B7); (5)

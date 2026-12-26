@@ -140,6 +140,18 @@ def readable(r: Dict[str, Any], vsb_id: str, me: str, here) -> bool:
     return scope.get("kind") == "entity"
 
 
+def of_an_unread_channel(r: Any, vsb_id: str, me: Any, here) -> bool:
+    """Review 1 of G164 - whether a record is kept for a channel this person does not read now (a store not read: yes), so
+    a count shown to them leaves it out: the entity's owner is not told that a private channel exists."""
+    scope = (r.get("scope") if isinstance(r, dict) else None) or {}
+    if scope.get("kind") != "channel":
+        return False
+    try:
+        return me not in _channel_readers(vsb_id, str(scope.get("channel_id")), here)
+    except Exception:                                   # noqa: BLE001 - not read: never counted on a guess
+        return True
+
+
 def latest(r: Dict[str, Any]) -> Dict[str, Any]:
     return (r.get("versions") or [{}])[-1]
 
