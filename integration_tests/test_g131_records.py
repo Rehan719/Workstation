@@ -76,8 +76,9 @@ def test_g131_fu3257_the_check_is_green_on_the_tree_and_refuses_a_mark_without_a
 
 
 MARKED_HERE = ("P18.5", "P18.10", "P18.15")
-#  CHANGED ON PURPOSE (G145, 2026-12-26): three more, each by its own completion record
-MARKED_G145 = ("P18.6", "P18.7", "P18.8")
+#  CHANGED ON PURPOSE (G145, 2026-12-26): three more, each by its own completion record; and P18.4 (G164), its clause 1
+#  as the Owner reworded it
+MARKED_G145 = ("P18.4", "P18.6", "P18.7", "P18.8")
 
 
 def test_g131_fu3257_the_marks_are_exactly_the_met_items_and_each_open_one_is_said_with_why(tree):

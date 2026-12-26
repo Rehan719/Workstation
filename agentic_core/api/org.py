@@ -898,6 +898,7 @@ class StandingOrderIn(_BM2207):
 @router.post("/{vsb_id}/duties/standing-order")
 def duties_standing_order(vsb_id: str, body: StandingOrderIn, user: dict | None = Depends(get_current_user)):
     """G145 - the organisation's owner gives (typed back, dated) or withdraws the standing order for its duties."""
+    from agentic_core.config import StoreUnavailable
     from agentic_core.org import standing_order
     vid, u, me, here = _owner_here(vsb_id, user, platform=True)
     try:
@@ -909,6 +910,8 @@ def duties_standing_order(vsb_id: str, body: StandingOrderIn, user: dict | None 
             standing_order.withdraw(vid, me, here, u)
     except standing_order.Refused as e:
         raise HTTPException(status_code=e.status, detail=e.detail)
+    except StoreUnavailable as e:                       # G164: an older copy put back, or a record not read whole
+        raise HTTPException(status_code=503, detail=f"{e}. No standing order stands.")
     return {"vsb_id": vid, "standing_order": standing_order.shown(vid)}
 
 

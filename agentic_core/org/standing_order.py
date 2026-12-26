@@ -22,8 +22,14 @@ off); both ship OFF.
 
 IT IS SEALED (review 1): a keyed digest, by the server's own secret, over the organisation, the giver, the dates, the state
 and the terms. An order edited in its file (a later date, another duty, a withdrawn one made to stand), or copied to
-another organisation, stands no longer (a withdrawn or replaced one loses its seal); nor does one dated past MAX_DAYS from today, whatever its seal. A new secret ends
-every order. Putting back the whole file as it was before a withdrawal is not seen: such an order still ends on its date.
+another organisation, stands no longer (a withdrawn or replaced one loses its seal); nor does one dated past MAX_DAYS
+from today, whatever its seal. A new secret ends every order.
+
+THE WHOLE FILE PUT BACK (G164; FU-3074's one call, agentic_core/interop/witness.py whole()): each write raises the file's
+revision by one, and a file of an earlier revision, of another content at the same one, or taken away, is not read: no
+order stands on it, and giving or withdrawing one answers 503. While the platform runs this needs no setting; a file put
+back while it was stopped is seen only with INTEROP_WITNESS_DIR on another disk (docs/DEPLOYMENT.md), and without it such
+an order still ends on its date.
 
 THE STORE: org/{vsb_id}/standing_order.json - the order now and those before it: its id, the giver's account id, when it
 was given, until when, the terms, when it was withdrawn. The erasure's hook "org_g17" takes the account id out, and an
@@ -55,6 +61,10 @@ SAID_LIVE = ("the organisation's owner gave a standing order in person: the beat
              "accepted by it")
 
 
+SAID_UNREAD = ("the standing order's record could not be read whole, or an older copy of it was put back, so no order "
+               "stands: each duty filed waits for the organisation's owner to open it by hand")
+
+
 class Refused(Exception):
     def __init__(self, status: int, detail: str):
         super().__init__(detail)
@@ -75,18 +85,24 @@ def _path(vsb_id: str) -> pathlib.Path:
 
 
 def _read(vsb_id: str) -> Dict[str, Any]:
-    from agentic_core.config import read_json_strict
-    doc = read_json_strict(_path(vsb_id), lambda: {"orders": []}, expect=dict)
+    from agentic_core.config import StoreUnavailable, read_json_strict
+    from agentic_core.interop import witness
+    path = _path(vsb_id)
+    try:
+        doc = witness.whole(path, lambda: read_json_strict(path, lambda: {"orders": []}, expect=dict))
+    except witness.Broken as e:                         # an older copy put back, or its witness not read: never an order
+        raise StoreUnavailable(path, str(e)) from None
     if not isinstance(doc.get("orders"), list):
-        from agentic_core.config import StoreUnavailable
-        raise StoreUnavailable(_path(vsb_id), "it holds no list of orders")
+        raise StoreUnavailable(path, "it holds no list of orders")
     return doc
 
 
 def _write(vsb_id: str, doc: Dict[str, Any]) -> None:
     from agentic_core.config import atomic_write_json
     _path(vsb_id).parent.mkdir(parents=True, exist_ok=True)
+    doc["revision"] = doc.get("revision", 0) + 1
     atomic_write_json(_path(vsb_id), doc)
+    _read(vsb_id)                                       # the witness moves on with the write
 
 
 def _seal(vsb_id: str, o: Dict[str, Any]) -> str:
@@ -219,10 +235,15 @@ def run_refusal(vsb_id: str, run: Dict[str, Any], from_duty: Any) -> Optional[st
 
 
 def shown(vsb_id: str) -> Dict[str, Any]:
-    o = live(vsb_id)
+    o, none = live(vsb_id), SAID_NONE
+    if o is None:
+        try:
+            _read(vsb_id)
+        except Exception:                               # noqa: BLE001 - said as unread, never as "none given"
+            none = SAID_UNREAD
     return {"standing": o is not None, "until": (o or {}).get("until"), "given_at": (o or {}).get("at"),
             "covers": len((o or {}).get("terms") or {}), "max_days": MAX_DAYS, "accepts": "nothing",
-            "said": SAID_LIVE.format(until=o["until"]) if o else SAID_NONE}
+            "said": SAID_LIVE.format(until=o["until"]) if o else none}
 
 
 def erase(account_id: str) -> int:

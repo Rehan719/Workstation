@@ -51984,10 +51984,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.4",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3951",
       "note": "",
-      "slot_source": "G106 charters P18.4 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "G106 charters P18.4 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G164 (2026-12-26): the Owner's ruling of 26 Dec 2026, \"Switch + owner's order\", rewords clause 1; every clause is held by a guard with a blind seen red (P18.4's completion record). W3951 is a placeholder round id; the landing renumbers. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3080",
@@ -56360,11 +56365,16 @@
       "severity": "medium",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3951",
       "note": "",
       "slot_source": "the reading of an ACCEPT clause is the Owner's; placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G164 (2026-12-26): the Owner answered on 26 Dec 2026: \"Switch + owner's order\". P18.4's clause 1 is reworded to it, its old words quoted beside the ruling. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3421",

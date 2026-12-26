@@ -1505,6 +1505,10 @@ P16.27).
   revoked peer) are held in the running process's memory, so an older copy put back while the platform runs is refused.
   ONE PUT BACK WHILE THE PLATFORM IS STOPPED IS NOT SEEN unless this names a folder on another disk than `DATA_DIR`. A hand
   that reaches both disks, or empties that folder, is not seen either. The Centre page (Stops standing) says which of these holds now.
+- An organisation's standing order for its roles' duties (`org/<id>/standing_order.json`, G164) is witnessed the same way:
+  an older copy put back over a withdrawal opens nothing. While the platform runs this needs no setting; across a restart it
+  needs this folder. Put the newest copy back; if there is none, the order is given again once its witness file is removed
+  while the platform is stopped.
 - A normal restart, an update, a restore from the platform's own backup (which never puts these files back) and a move of the
   whole `DATA_DIR` to another machine, with or without the witness folder, all open as before.
 - WHEN IT REFUSES ("older than what this platform last read of it"), every stop stands and no grant is current. What to do:

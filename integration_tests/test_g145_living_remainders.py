@@ -605,6 +605,7 @@ def test_g145_review1_an_order_edited_on_disk_opens_nothing_and_the_duties_switc
         client, scene, monkeypatch):
     import datetime
     from agentic_core.auth import core
+    from agentic_core.interop import witness
     from agentic_core.org import ivva_findings as IF, standing_order as SO
     W, jobs = scene
     monkeypatch.setattr(SO, "_path", lambda v: W["tmp"] / "org" / v / "standing_order.json")
@@ -620,6 +621,9 @@ def test_g145_review1_an_order_edited_on_disk_opens_nothing_and_the_duties_switc
         if seal:
             o["seal"] = SO._seal(where, o)
         SO._path(where).parent.mkdir(parents=True, exist_ok=True)
+        #  CHANGED ON PURPOSE (G164): the store takes FU-3074's witness, so an edit at the same revision is refused before
+        #  the seal is read; the seal alone is measured here, as after a restart with no witness folder
+        witness._SEEN.clear()
         SO._path(where).write_text(json.dumps(d), encoding="utf-8")
         return SO.live(where) is not None
     assert live_with()
@@ -634,10 +638,13 @@ def test_g145_review1_an_order_edited_on_disk_opens_nothing_and_the_duties_switc
     #  past MAX_DAYS from today even with a good seal
     assert live_with(until=later, seal=True) and not live_with(until="2999-01-01", seal=True)
     #  a withdrawn order made to read as given
+    witness._SEEN.clear()
     SO._path(vid).write_text(raw, encoding="utf-8")
     _got(_order(client, own, vid, given=False))
     raw = SO._path(vid).read_text(encoding="utf-8")
     assert not live_with(state="given") and not live_with(state="given", withdrawn_at=None)
+    witness._SEEN.clear()
+    SO._path(vid).write_text(raw, encoding="utf-8")
     #  opened on the order, then the duties' switch off: held unclaimed, with the other switch on; claimed once both are
     _got(_order(client, own, vid, days=5))
     _beat(jobs, DUTIES_ON)
@@ -646,4 +653,4 @@ def test_g145_review1_an_order_edited_on_disk_opens_nothing_and_the_duties_switc
     assert jobs.claim(["entity.commission"], switch_on=ON) is not None
     #  a role's name in another spelling is still the role's
     assert all(IF.closing_refusal(n) == IF.CLOSE_REFUSED for n in ("coe_quality", "COE Quality", "coe-quality"))
-    assert IF.closing_refusal("W3488") is None
+    assert IF.closing_refusal("W3950") is None
