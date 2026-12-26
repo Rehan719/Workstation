@@ -399,7 +399,7 @@ def erpnext() -> dict:
     def row(a, d, c, parent, group):
         return {"account": a, "parent_account": parent, "indent": 0 if parent is None else 1, "from_date": "2026-04-01",
                 "to_date": "2027-03-31", "currency": "GBP", "is_group_account": group, "acc_name": a.rsplit(" - ", 1)[0],
-                "acc_number": None, "account_name": a.rsplit(" - ", 1)[0], "opening_debit": 0.0, "opening_credit": 0.0,
+                "acc_number": "", "account_name": a.rsplit(" - ", 1)[0], "opening_debit": 0.0, "opening_credit": 0.0,
                 "debit": round(d, 2), "credit": round(c, 2), "closing_debit": max(round(d - c, 2), 0.0),
                 "closing_credit": max(round(c - d, 2), 0.0), "has_value": True, "warn_if_negative": True}
     grand = {"account": "'Total'", "account_name": "'Total'", "warn_if_negative": True, "opening_debit": 0.0,
@@ -412,7 +412,7 @@ def erpnext() -> dict:
         "columns": [{"fieldname": "account", "label": "Account", "fieldtype": "Link", "options": "Account", "width": 300},
                     {"fieldname": "currency", "label": "Currency", "fieldtype": "Link", "options": "Currency", "hidden": 1},
                     {"fieldname": "debit", "label": "Debit", "fieldtype": "Currency", "options": "currency", "width": 120}],
-        "message": None, "chart": None, "report_summary": None, "skip_total_row": 0, "status": None, "execution_time": 0,
+        "message": None, "chart": None, "report_summary": None, "skip_total_row": 0, "status": None, "execution_time": 0.05,
         "add_total_row": 0}, "_link_titles": {}}
 
     def res(doctype, fields, rows, filters=None):
