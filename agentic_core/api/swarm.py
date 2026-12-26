@@ -356,6 +356,17 @@ def _run_is_theirs(scope, user) -> bool:
     return user_can_access(user, owner) and _oi2644.listed(user, s)
 
 
+def _row_is_theirs(row: dict, scope, user) -> bool:
+    """G186 (FU-3517), review 1 - _run_is_theirs, and of a run for the platform: its mission is the words of the person who
+    asked, and an administrator's run answers from the Board's and the plan's, yet it was listed to every signed-in person.
+    A run kept since says whose it is (`owner_id`, or `kept_for` the platform's own work), and is read by that person and
+    an administrator; one kept before says neither and is listed as it was."""
+    if _auth1752() and str(scope or "") in ("", "workstation") and (row.get("owner_id") or row.get("kept_for")):
+        from agentic_core.auth import owner_ids as _oi186
+        return _oi186.may_reach(user, row)
+    return _run_is_theirs(scope, user)
+
+
 def _run_scopes() -> tuple:
     """Each persisted cascade run's scope by its id, read tolerantly, and why the history was not read whole (None
     when it was): a run it does not hold is not found."""
@@ -521,7 +532,7 @@ async def proposed_catalogue(limit: int = 10, user: dict | None = Depends(get_cu
     if user is not None and not isinstance(user, dict):
         user = None
     _scopes, _runs_why = _run_scopes()
-    rows = [r for r in rows if isinstance(r, dict) and _run_is_theirs(_scopes.get(r.get("run_id")), user)]
+    rows = [r for r in rows if isinstance(r, dict) and _row_is_theirs(r, _scopes.get(r.get("run_id")), user)]
     if _runs_why and _scoped(user):
         _why = _why or (f"the cascade run history could not be read whole ({_runs_why}), so a proposal whose run "
                         f"it does not hold is listed only for an administrator")
@@ -549,7 +560,7 @@ async def cascade_runs(limit: int = 10, user: dict | None = Depends(get_current_
     #  W1093 (FU-1271) - a run for an entity is its owner's: listed and counted only for them
     if user is not None and not isinstance(user, dict):
         user = None
-    rows = [r for r in rows if isinstance(r, dict) and _run_is_theirs(str(r.get("business_plan_scope") or ""), user)]
+    rows = [r for r in rows if isinstance(r, dict) and _row_is_theirs(r, str(r.get("business_plan_scope") or ""), user)]
     return {"runs": _with_acceptance(list(reversed(rows[-max(1, min(limit, 50)):]))), "total": len(rows),
             # W577 (FU-298) — `total` is the figure a reader takes as "how many cascades have run".
             "store_incomplete": _why,
@@ -690,6 +701,32 @@ def _entity_work2501(fn):
     return _inner
 
 
+def _entity_tiers186(scope: str) -> tuple:
+    """G186 (FU-3517), review 1 - (development actions, tier identities) of one entity, read from its own kept runs
+    (org_cascade_runs.json), in the shape of the platform's two tier stores. A development action is carried only from a
+    run no part of which the floor served (W615); a history that cannot be read whole carries nothing."""
+    import re
+    from agentic_core.config import StoreUnavailable, data_path, read_json_strict
+    from agentic_core.vbs.quality import floor_served
+    try:
+        runs = [r for r in read_json_strict(data_path("org_cascade_runs.json"), list, expect=list)
+                if isinstance(r, dict) and r.get("business_plan_scope") == scope and isinstance(r.get("appraisals"), dict)]
+    except StoreUnavailable:
+        return {}, {}
+    dev: dict = {}
+    ident: dict = {}
+    for r in runs:
+        served = r.get("served_by") if isinstance(r.get("served_by"), dict) else {}
+        for k, text in r["appraisals"].items():
+            ident[k] = {"runs": (ident.get(k) or {}).get("runs", 0) + 1, "last_appraisal": str(text)[:300],
+                        "last_run_id": r.get("run_id")}
+            parts = re.split(r"##\s*Development Action[^\n]*\n?", str(text), maxsplit=1, flags=re.I)
+            action = (parts[1] if len(parts) > 1 else str(text)).strip()[:600]
+            if action and served and not any(floor_served(s) for s in served):
+                dev[k] = {"action": action, "run_id": r.get("run_id")}
+    return dev, ident
+
+
 @router.post("/cascade")
 @_entity_work2501
 async def cascade_orchestration(req: CascadeRequest,
@@ -803,6 +840,14 @@ async def cascade_orchestration(req: CascadeRequest,
     except StoreUnavailable as _e:
         _prior_dev, _tier_stores_error = {}, str(_e)
     development_applied: dict = {}
+    #  G186 (FU-3517), review 1 - WHOSE RECORD A TIER CARRIES. The two stores are one record for the whole platform, and
+    #  each appraisal is written over what the run delivered: with sign-in on, one person's mission stood in the next
+    #  person's prompt. With sign-in on they are written and read by the platform's own cascades alone (an
+    #  administrator's, or its own work, on no entity), and only a row that says so is read; an entity's cascade carries what
+    #  that entity's own earlier runs kept; any other person's carries, and leaves, nothing.
+    from agentic_core.ai import words_owner as _wo186
+    _open186 = bool(_gated_vsb) or _wo186.platform_records_open(user)
+    _tiers186 = ("all" if not _auth1752() else "entity" if _gated_vsb else "platform" if _open186 else "none")
 
     # §5 (W281) — persistent tier IDENTITY: each tier accumulates a record across cascades (runs
     # served + its manager's last appraisal), so officers/CoEs/BTO are no longer re-prompted from
@@ -814,6 +859,21 @@ async def cascade_orchestration(req: CascadeRequest,
     except StoreUnavailable as _e:
         _tier_ident, _tier_stores_error = {}, (_tier_stores_error or str(_e))
     tier_identity_applied: dict = {}
+    #  whose the run's kept rows are, where no entity's record says it (_row_is_theirs)
+    _whose186: dict = {}
+    if _auth1752() and not _gated_vsb:
+        _asker186 = _wo186.asker(user)
+        if _asker186 is None:
+            _whose186 = {"kept_for": "the platform"}
+        else:
+            from agentic_core.auth import owner_ids as _oi186
+            _whose186 = {"owner_id": _asker186.get("username"), **_oi186.binding(_asker186.get("username"), _asker186)}
+    if _tiers186 == "platform":
+        _prior_dev = {k: v for k, v in _prior_dev.items() if isinstance(v, dict) and v.get("of") == "platform"}
+        _tier_ident = {k: v for k, v in _tier_ident.items() if isinstance(v, dict) and v.get("of") == "platform"}
+    elif _tiers186 != "all":
+        _prior_dev, _tier_ident = _entity_tiers186(req.scope) if _tiers186 == "entity" else ({}, {})
+        _tier_stores_error = None                        # neither store is read or written for this run
 
     def _dev_for(appraisal_key: str, manager_label: str) -> str:
         rec = _prior_dev.get(appraisal_key) or {}
@@ -875,8 +935,6 @@ async def cascade_orchestration(req: CascadeRequest,
     _plan_ctx = ""
     #  G186 (FU-3517) - the platform's own plan and Board instructions are an administrator's to read, so a cascade another
     #  person asks for (its route, or in code within their request) is handed neither, and advances no objective of it
-    from agentic_core.ai import words_owner as _wo186
-    _open186 = bool(_gated_vsb) or _wo186.platform_records_open(user)
     try:
         if not _open186:
             raise PermissionError("the platform's plan is an administrator's")
@@ -1179,7 +1237,7 @@ async def cascade_orchestration(req: CascadeRequest,
             catalogue_items = []
         _cat_store = data_path("proposed_catalogue.json")
         _cat = read_json_strict(_cat_store, list, expect=list)      # W472 (FU-053) — refused, never replaced
-        _cat.append({"run_id": run_id, "mission": req.mission[:160], "domain": req.domain,
+        _cat.append({"run_id": run_id, "mission": req.mission[:160], "domain": req.domain, **_whose186,
                      "status": ("not_proposed_floor_served" if _cat_floor else "proposed"),
                      "items": catalogue_items,
                      "items_basis": (("the deterministic floor served the catalogue tier, so its bullets are "
@@ -1320,6 +1378,7 @@ async def cascade_orchestration(req: CascadeRequest,
     #  written, all inside the one critical section. A store that cannot be read whole is not written, as before.
     _dev_changes1761: dict = {}
     _ident_changes1761: dict = {}
+    _of186 = {"of": "platform"} if _tiers186 == "platform" else {}
     try:
         import re as _re
         for _k, _text in appraisals.items():
@@ -1332,14 +1391,16 @@ async def cascade_orchestration(req: CascadeRequest,
             from agentic_core.vbs.quality import floor_served as _floor615
             _dev_sb = _served_by_agent.get(f"appraise_{_k}")
             if _action and not _floor615(_dev_sb):
-                _dev_changes1761[_k] = {**_reply_evidence(_dev_sb), "action": _action, "run_id": run_id,
+                _dev_changes1761[_k] = {**_reply_evidence(_dev_sb), "action": _action, "run_id": run_id, **_of186,
                                         "served_by": _dev_sb, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
             # §5 (W281) — accumulate the tier's persistent identity from this run's REAL appraisal (the run count is
             # added under the lock, to the count the store holds then: W1761)
-            _ident_changes1761[_k] = {"last_appraisal": str(_text)[:300],
+            _ident_changes1761[_k] = {"last_appraisal": str(_text)[:300], **_of186,
                                       "last_run_id": run_id,
                                       "updated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
-        if _tier_stores_error:
+        if _tiers186 in ("entity", "none"):
+            pass                         # G186 review 1 - an entity's is in its own run record; another person's in neither
+        elif _tier_stores_error:
             # W472 — a tier store that could not be read whole is not written back over
             development_applied["not_persisted"] = _tier_stores_error
             tier_identity_applied["not_persisted"] = _tier_stores_error
@@ -1617,7 +1678,7 @@ async def cascade_orchestration(req: CascadeRequest,
         _runs_store = data_path("org_cascade_runs.json")
         _runs = read_json_strict(_runs_store, list, expect=list)    # W472 (FU-053) — refused, never replaced
         _runs.append({**_reply_evidence(provenance['served_by']), 
-            "run_id": run_id, "mission": req.mission[:200], "domain": req.domain,
+            "run_id": run_id, "mission": req.mission[:200], "domain": req.domain, **_whose186,
             "delivery_sha256": delivery_sha256,          # W851 (FU-1049) - the version a person may accept
             "csuite_engaged": selected, "appraisals": appraisals,
             "csuite_requested": _roles_requested, "csuite_not_run": _roles_not_run,       # W660 (FU-715)
