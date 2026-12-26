@@ -73895,13 +73895,15 @@
     "health_contract": "none yet",
     "recovery_actions": "none: escalate",
     "depends_on": [
+     "module:agentic_core/ai/words_owner.py",
      "module:agentic_core/gaas/v5/__init__.py",
      "module:agentic_core/organism/biobus.py",
      "module:agentic_core/route_inventory.py",
      "route_group:agentic_core/api/board.py",
      "route_group:agentic_core/api/living_plan.py",
      "route_group:agentic_core/api/sovereign_evolution.py",
-     "route_group:agentic_core/api/transformation.py"
+     "route_group:agentic_core/api/transformation.py",
+     "route_group:agentic_core/auth/core.py"
     ],
     "guards": "none"
    },
@@ -76749,6 +76751,7 @@
      "module:agentic_core/ai/forecast_rule.py",
      "module:agentic_core/ai/native/homeostasis.py",
      "module:agentic_core/ai/native/orchestrator.py",
+     "module:agentic_core/ai/words_owner.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
@@ -77044,6 +77047,7 @@
      "module:agentic_core/ai/native/model_resource.py",
      "module:agentic_core/ai/native/orchestrator.py",
      "module:agentic_core/ai/user_context.py",
+     "module:agentic_core/ai/words_owner.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/biomimicry/geospheric/drad.py",
@@ -79270,6 +79274,7 @@
     "depends_on": [
      "check:immune",
      "module:agentic_core/ai/native/homeostasis.py",
+     "module:agentic_core/ai/words_owner.py",
      "module:agentic_core/avatars/core/avatar_engine.py",
      "module:agentic_core/avatars/core/recirculation_orchestrator.py",
      "module:agentic_core/config.py",
@@ -80122,12 +80127,14 @@
      "module:agentic_core/ai/native/orchestrator.py",
      "module:agentic_core/ai/quran_arabic_gate.py",
      "module:agentic_core/ai/user_context.py",
+     "module:agentic_core/ai/words_owner.py",
      "module:agentic_core/capability_scope.py",
      "module:agentic_core/config.py",
      "module:agentic_core/economy/usage.py",
      "module:agentic_core/gaas/v5/policy_gate.py",
      "module:agentic_core/gaas/v5/ueg.py",
      "module:agentic_core/religious_domain/composed_text.py",
+     "module:agentic_core/retention.py",
      "provider:anthropic",
      "provider:ollama",
      "provider:openai",
@@ -81298,6 +81305,7 @@
      "agentic_core/ai/quran_arabic_gate.py",
      "agentic_core/ai/spend_ledger.py",
      "agentic_core/ai/user_context.py",
+     "agentic_core/ai/words_owner.py",
      "agentic_core/api/operational_excellence.py",
      "agentic_core/capability_scope.py",
      "agentic_core/config.py",
@@ -81307,7 +81315,8 @@
      "agentic_core/organism/immune.py",
      "agentic_core/organism/reconfiguration.py",
      "agentic_core/organism/self_healing.py",
-     "agentic_core/religious_domain/composed_text.py"
+     "agentic_core/religious_domain/composed_text.py",
+     "agentic_core/retention.py"
     ],
     "stores": [
      "store:organism_config.json"
@@ -81323,6 +81332,7 @@
     "file": "agentic_core/ai/improvement_engine.py",
     "is": null,
     "imports": [
+     "agentic_core/ai/words_owner.py",
      "agentic_core/orchestrator/meta_cognitive.py"
     ],
     "stores": []
@@ -81331,6 +81341,7 @@
     "file": "agentic_core/ai/logger.py",
     "is": null,
     "imports": [
+     "agentic_core/ai/words_owner.py",
      "agentic_core/store_paths.py"
     ],
     "stores": []
@@ -81548,6 +81559,18 @@
     "imports": [
      "agentic_core/api/user_workspace.py",
      "agentic_core/auth/core.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/ai/words_owner.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/_ai_provenance.py",
+     "agentic_core/api/business_plan.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/entity_service.py",
+     "agentic_core/auth/owner_ids.py"
     ],
     "stores": []
    },
@@ -82022,10 +82045,12 @@
     "file": "agentic_core/api/cognition.py",
     "is": "route_group:agentic_core/api/cognition.py",
     "imports": [
+     "agentic_core/ai/words_owner.py",
      "agentic_core/api/board.py",
      "agentic_core/api/living_plan.py",
      "agentic_core/api/sovereign_evolution.py",
      "agentic_core/api/transformation.py",
+     "agentic_core/auth/core.py",
      "agentic_core/gaas/v5/__init__.py",
      "agentic_core/organism/biobus.py",
      "agentic_core/route_inventory.py"
@@ -83469,6 +83494,7 @@
      "agentic_core/ai/gateway.py",
      "agentic_core/ai/native/homeostasis.py",
      "agentic_core/ai/native/orchestrator.py",
+     "agentic_core/ai/words_owner.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/api/board.py",
      "agentic_core/api/business_plan.py",
@@ -83629,6 +83655,7 @@
      "agentic_core/ai/native/model_resource.py",
      "agentic_core/ai/native/orchestrator.py",
      "agentic_core/ai/user_context.py",
+     "agentic_core/ai/words_owner.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/api/board.py",
      "agentic_core/api/business_plan.py",
@@ -84698,6 +84725,7 @@
     "file": "agentic_core/avatars/tools/event_bus.py",
     "is": null,
     "imports": [
+     "agentic_core/ai/words_owner.py",
      "agentic_core/avatars/tools/event_types.py",
      "agentic_core/network/p2p_stack_v137.py"
     ],
@@ -89520,7 +89548,8 @@
      "agentic_core/ai/gateway.py",
      "agentic_core/ai/loop_prompt.py",
      "agentic_core/ai/quran_arabic_gate.py",
-     "agentic_core/ai/use_register.py"
+     "agentic_core/ai/use_register.py",
+     "agentic_core/ai/words_owner.py"
     ],
     "stores": []
    },
@@ -89888,6 +89917,7 @@
     "is": "heartbeat",
     "imports": [
      "agentic_core/ai/native/homeostasis.py",
+     "agentic_core/ai/words_owner.py",
      "agentic_core/api/board.py",
      "agentic_core/api/business_plan.py",
      "agentic_core/api/change_control.py",
@@ -89940,6 +89970,7 @@
     "is": null,
     "imports": [
      "agentic_core/ai/spend_ledger.py",
+     "agentic_core/ai/words_owner.py",
      "agentic_core/api/commissions.py",
      "agentic_core/auth/entity_service.py",
      "agentic_core/config.py",
@@ -91593,6 +91624,7 @@
      "agentic_core/api/v250/treaties.py",
      "agentic_core/api/wellbeing.py",
      "agentic_core/assurance/entity.py",
+     "agentic_core/auth/core.py",
      "agentic_core/auth/erase_person.py",
      "agentic_core/auth/names.py",
      "agentic_core/auth/owner_ids.py",

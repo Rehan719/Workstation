@@ -564,6 +564,8 @@ def omit(omissions: Dict[str, Dict[str, Any]], what: str, why: str, n: int = 1) 
         raise Refused("an omission without a reason is refused: every omission says why")
     if not isinstance(what, str) or not what.strip():
         raise Refused("an omission names what was left out")
+    if len(why) > 300 or len(what) > 200:
+        raise Refused("an omission's reason is said whole or not at all: this one is too long")
     k = canonical([what, why])
     o = omissions.setdefault(k, {"path": what[:200], "why": why[:300], "count": 0})
     o["count"] += int(n)
@@ -1417,9 +1419,8 @@ def person_said(omissions: Dict[str, Dict[str, Any]]) -> None:
 #  G159 review 3: the platform writes a business's name, words and its owner's name into the prompts it composes about it, and
 #  keeps the prompt as the asker's (an administrator's board pack, a former owner's). Those words are the business's
 ASKS = ("interactions.db", "memory.json")
-ASKS_SAID = ("a prompt the platform composed about a business that is not yours, or from a record another person wrote, holds "
-             "their words, so such a prompt or answer is left out and what you typed is carried in its place, whether or not "
-             "there is one. " + ASK)
+ASKS_SAID = ("a prompt composed about a business that is not yours, or from another person's record, holds their words: it "
+             "is left out and what you typed is carried, whether or not there is one. " + ASK)
 #  G186 - the fields of a PERSON_PARTS row, and of a Board directive, that hold what its writer wrote; a prompt is known to
 #  carry them by their first WORDS_LONG characters (a shorter text is never told apart from a common phrase)
 WORDS = ("title", "description", "rationale", "rollback_plan", "body", "words", "objective", "expertise", "text", "label",
@@ -1428,9 +1429,8 @@ WORDS_LONG = 24
 DIRECTIVES = "## Board directives"                      # the heading the AI CEO's prompt sets them under (v138/ceo.py)
 #  G186 (FU-3517): the gateway reads the owner itself, so a signed-in person's prompt is under their name; what an earlier
 #  version kept with no name cannot be told to be anyone's and is aged out by the retention rule
-UNOWNED_SAID = ("a prompt an earlier version of the platform composed from your words may have been kept with nobody's name "
-                "on it, and a prompt of the platform's own work names nobody: neither can be told to be yours, so neither "
-                "is included. " + ASK)
+UNOWNED_SAID = ("an earlier version may have kept a prompt from your words with nobody's name on it, and the platform's own "
+                "work names nobody: neither can be told to be yours, so neither is included. " + ASK)
 
 
 def _anothers_words(root: pathlib.Path, account_id: str, keys: Dict[str, Optional[str]]):
@@ -1490,9 +1490,10 @@ def _ask_kept(row: Dict[str, Any], anothers: Any) -> Optional[Dict[str, Any]]:
     """An ask as its asker's file may hold it: whole; or without the prompt or the answer that carries another's words,
     what they typed still there; or None when nothing of it is left to carry."""
     rec = row["record"] if isinstance(row.get("record"), dict) else {}
-    out = {k: v for k, v in rec.items() if not (k in ("user_query", "ai_response", "text", "said") and anothers(v))}
-    if len(out) == len(rec):
+    gone = [k for k in ("user_query", "ai_response", "text", "said") if k in rec and anothers(rec[k])]
+    if not gone:
         return row
+    out = {k: None if k in gone else v for k, v in rec.items()}      # the cell is empty: the row keeps its shape
     return {**row, "record": out} if out.get("said") or out.get("ai_response") else None
 
 
