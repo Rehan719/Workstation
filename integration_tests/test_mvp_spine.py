@@ -67791,6 +67791,47 @@ def test_w732_the_public_tree_holds_no_privacy_exposure(client, tmp_path, monkey
     assert _body["history_scanned"] is False and _down["history_scanned"] is False, (_body.get("scope"), _down)
 
 
+#  W3485 (landing Owner sitting H, commit 25b0fc72) - THE MOVER COMPARES WHOLE FOLDER NAMES. It compared letters,
+#  so the Owner's true sibling "Workstation archived" was refused as inside "Workstation". Every way of naming a
+#  place INSIDE the repository is still refused; a sibling whose name only begins with the repository's is not.
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w3485_the_mover_refuses_inside_the_repository_and_accepts_a_true_sibling(tmp_path, monkeypatch):
+    import importlib.util
+    import os
+    import pathlib
+    import subprocess
+    _root = pathlib.Path(__file__).resolve().parents[1]
+    _s = importlib.util.spec_from_file_location("w3485_mover", _root / "scripts/move_to_private_store.py")
+    _mover = importlib.util.module_from_spec(_s)
+    _s.loader.exec_module(_mover)
+    _repo = tmp_path / "Workstation"
+    (_repo / "sub").mkdir(parents=True)
+    (_repo / "keep.txt").write_text("kept\n", encoding="utf-8")
+    _git = lambda *a: subprocess.run(["git", "-C", str(_repo), *a], capture_output=True, text=True)
+    assert _git("init", "-q").returncode == 0 and _git("add", "keep.txt").returncode == 0
+    assert _git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--no-verify", "-m", "k").returncode == 0
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "link_in").symlink_to(_repo / "sub", target_is_directory=True)
+    (tmp_path / "link_root").symlink_to(_repo, target_is_directory=True)
+    _inside = ["Workstation/x", "WORKSTATION/x", "workstation", "Workstation/../Workstation/x", "Workstation/./sub/y",
+               "link_in/x", "link_root", str(_repo / "x")]
+    if os.sep == "\\":                                 # on Windows a backslash separates folders, so this is inside
+        _inside.append("Workstation\\x")
+    for _d in _inside:
+        try:
+            _mover.move(_repo, pathlib.Path(_d), ["keep.txt"], apply=True)
+            raise AssertionError(("a destination inside the repository was accepted", _d))
+        except SystemExit as e:
+            assert "inside the repository" in str(e), (_d, e)
+    assert "keep.txt" in _git("ls-files").stdout and not (_repo / "x").exists(), "a refused move changed something"
+    #  the true siblings: accepted (a dry run, so nothing moves). On POSIX a backslash is a letter of a folder name,
+    #  so "Workstation\x" is a sibling there too.
+    _siblings = ["Workstation archived", "Workstation-old", "Workstationx"] + ([] if os.sep == "\\" else ["Workstation\\x"])
+    for _d in _siblings:
+        _res = _mover.move(_repo, pathlib.Path(_d), ["keep.txt"], apply=False)
+        assert _res == {"applied": False, "files": 1, "dest": str((tmp_path / _d).resolve())}, (_d, _res)
+
+
 #  W728 - THE COMPOSITION STORE. A writer handed an empty list for a store that failed to read once would have
 #  written back a file holding only its own row; and one writer awaits between its read and its write.
 # ══════════════════════════════════════════════════════════════════════════════════════════════════════════
