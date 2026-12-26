@@ -616,6 +616,8 @@ def main(to, only=None):
     p.write_text(json.dumps({**rec, "name": "Renamed business", "owner_id": d.names["carol"],
                              "owner_account_id": d.uid["carol"]}), encoding="utf-8")
     after = search(d, "after", out, child, gone=("david",))
+    #  the finished files again: a member whose seat ended (carol), a business's old owner (bobby) and its new one (carol)
+    out["missing after"] = taken_and_missing(data, [d.names["bobby"], d.names["carol"], "--handed-over"])
     took("after")
     left, named = set(unwritten(data)), {p for _why, ps in UNWRITTEN for p in ps}
     out["unwritten"] = {"not named": sorted(left - named), "named and written": sorted(named - left)}

@@ -608,6 +608,10 @@ def _refuse_ended_person(b: Dict[str, Any], parts: Dict[str, List[Any]]) -> None
         if e.get("event") == "self_deleted" and e.get("user_id") == me and (
                 str(e.get("id")) not in known if isinstance(known, list) else str(e.get("at")) >= str(b.get("made_at"))):
             raise Refused(ENDED_SAID.format(why="you deleted records of your own"), 409)
+    #  G186: a child's records in a guardian's file, once the child's own rules no longer give them to this person
+    now = B.children_in(B.live_parts(me))
+    if any(k not in now for k in B.children_in(parts.get("own_parts"))):
+        raise Refused(ENDED_SAID.format(why=B.CHILD_ENDED_SAID), 409)
     root = pathlib.Path(M.root()).parent
     names, _others = B._accounts(me)
     keys = B._keys_of(me, [n for n in names if n])

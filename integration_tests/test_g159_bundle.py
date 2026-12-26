@@ -1377,6 +1377,7 @@ def test_g159_review3_no_byte_of_anyones_file_is_anothers_and_nothing_of_their_o
     got = json.loads(out.read_text(encoding="utf-8"))
     assert got["found"] == {} and got["lost"] == {}
     assert got["missing"] == {}, "the erasure takes what the person's own file does not hold (P16.21 clause 4, FU-3516)"
+    assert got["missing after"] == {}, "a former member's, an old owner's and a new owner's finished files"
     assert got["answered"] >= 60 and got["stores"] >= 100, (got["answered"], got["stores"])
     back = got["restored"]
     assert all(v == EQUAL for k, v in back.items() if k.startswith("after")), back

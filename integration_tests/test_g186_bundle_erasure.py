@@ -8,12 +8,14 @@ import hashlib
 import json
 import pathlib
 import sys
+import uuid
 
 import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from integration_tests.test_g47_guardian import _family, _g47_child_signs_in, client  # noqa: E402,F401
 from integration_tests.test_g159_bundle import _held, _person, _put, _whole, biz  # noqa: E402,F401
 
 
@@ -97,44 +99,122 @@ def test_g186_a_person_takes_what_they_sent_and_what_was_streamed_to_them(biz): 
     assert "MY-STREAM" in (biz["tmp"] / "back" / "migration_bundle" / "own_parts.jsonl").read_text(encoding="utf-8")
 
 
-def test_g186_a_childs_records_go_to_the_childs_own_guardian_as_the_page_shows_them_and_to_nobody_else(biz, monkeypatch):  # noqa: F811
-    """The children's own rules decide, each asked (children_of, record_of, view): consent withdrawn or the hold closed gives
-    the page's answer. A recording the child was promised, a code and a sitting's key are in nobody's file."""
+def _family_files(client, monkeypatch, tmp_path):  # noqa: F811
+    """Two guardians (adult review accounts the Owner's command makes) with a child each, a plain user and an administrator,
+    signed in; what each child did, planted as its own writers keep it. Returns the names, the accounts and `file(who)`:
+    the bytes of the person's own finished file, as the page's route sends it, or the status it was refused with."""
+    from agentic_core import config
     from agentic_core.auth import child_accounts as CA
-    from agentic_core.migration import bundle as B
-    me, b = biz["rep"], biz["who"]["b"]
-    kid = {"username": "kid-one", "user_id": "kid-id-0001", "child": {
-        "display_name": "KID-NAME", "age_band": "8-10", "guardian": me["username"], "consent": {"at": "2026-12-01T00:00:00Z"}}}
+    _pw, N, hd, A = _family(client, monkeypatch, tmp_path)
+    monkeypatch.setitem(config.settings.__dict__, "data_dir", str(tmp_path / "g47-data"))
+    now, today = CA._now(), CA._now()[:10]
+    CA._write_store(CA.facts_path(), {A[c]["user_id"]: {
+        "sittings": {f"SITTING-KEY-{c}": {"start": now, "last": now, "via": "code", "day": today}},
+        "portions": [{"surah": s, "from_ayah": 5, "to_ayah": 7, "on": today}],
+        "recordings": [{"verse": f"{s}:5", "on": today, "file": f"SECRET-FILE-{c}.wav"}]} for s, c in ((3, "c1"), (4, "c2"))})
 
-    def children_of(user):
-        if user.get("user_id") != me["user_id"]:
-            raise CA.NotChildMode("not a guardian")
-        return [kid]
-    monkeypatch.setattr(CA, "children_of", children_of)
-    today = CA._now()[:10]
-    CA.consent_path().parent.mkdir(parents=True, exist_ok=True)
-    CA._write_store(CA.facts_path(), {"kid-id-0001": {
-        "sittings": {"SITTING-KEY": {"start": CA._now(), "last": CA._now(), "via": "code", "day": today}},
-        "portions": [{"surah": 3, "from_ayah": 5, "to_ayah": 7, "on": today}],
-        "recordings": [{"verse": "3:5", "on": today, "file": "SECRET-FILE.wav"}]}})
-    monkeypatch.setattr(CA, "_guardian_open", lambda user: None)
+    def file(who):
+        r = client.post("/api/v1/migrations/bundles/me", headers=hd[who])
+        if r.status_code != 200:
+            return r.status_code
+        z = tmp_path / f"{who}-{uuid.uuid4().hex[:6]}.zip"
+        z.write_bytes(r.content)
+        return z
+    return N, hd, A, file
 
-    def parts(p):
-        return {r["kept_in"]: r["record"] for r in B.live_parts(p["user_id"])}
-    mine = parts(me)
-    assert mine["child_facts.json"] == json.loads(json.dumps(CA.view(me, "kid-one"))), "wider or narrower than the page"
-    assert mine["child_consent.json"]["display_name"] == "KID-NAME"
-    assert "SITTING-KEY" not in json.dumps(mine) and "SECRET-FILE" not in json.dumps(mine)
-    assert set(parts(b)) == {"users.json"} and "password" not in json.dumps(parts(b))
-    z, man = _person(biz)
-    assert "KID-NAME" in _whole(z) and "SECRET-FILE" not in _whole(z)
-    assert "KID-NAME" not in _whole(_person(biz, by=b, name="b.zip")[0])
-    assert any("promised to the child only" in o["why"] for o in man["omitted"])
 
-    def shut(user):
+def _childs(z):
+    return {(r["kept_in"], r["record"]["child"]): r["record"] for r in _held(z)["own_parts"] if r["kept_in"].startswith("child_")}
+
+
+def test_g186_a_childs_records_are_in_its_own_guardians_file_as_the_page_shows_them_and_in_nobody_elses(client, monkeypatch, tmp_path):  # noqa: F811
+    """The children's own rules, not made up here: accounts made by the Owner's command, files taken over the route."""
+    from agentic_core.auth import child_accounts as CA
+    N, hd, A, file = _family_files(client, monkeypatch, tmp_path)
+    z = file("g1")
+    got = _childs(z)
+    assert set(got) == {("child_consent.json", N["c1"]), ("child_facts.json", N["c1"])}
+    page = client.get(f"/api/v1/child-mode/guardian/{N['c1']}/view", headers=hd["g1"]).json()
+    assert got["child_facts.json", N["c1"]] == page and page["days"], "wider or narrower than the guardian's page"
+    kid = next(k for k in client.get("/api/v1/child-mode/guardian", headers=hd["g1"]).json()["children"] if k["child"] == N["c1"])
+    assert got["child_consent.json", N["c1"]] == {k: v for k, v in kid.items() if k != "notice"}
+    #  another guardian has their own child and no other; the made-up names are of a fixed list, so accounts tell them apart
+    two = file("g2")
+    assert set(_childs(two)) == {("child_consent.json", N["c2"]), ("child_facts.json", N["c2"])}
+    for f, other in ((z, "c2"), (two, "c1")):
+        assert N[other] not in _whole(f) and A[other]["user_id"] not in _whole(f)
+    for f in (z, two, file("user"), file("adm")):
+        assert "SITTING-KEY" not in _whole(f) and "SECRET-FILE" not in _whole(f)       # a key, and what is the child's only
+    for f in (file("user"), file("adm")):
+        assert _childs(f) == {} and N["c1"] not in _whole(f) and N["c2"] not in _whole(f)
+    #  the child has no such door
+    child = {"Authorization": "Bearer " + _g47_child_signs_in(client, hd["g1"], N["g1"], N["c1"]).json()["access_token"]}
+    assert client.post("/api/v1/migrations/bundles/me", headers=child).status_code == 403
+    #  a store of the children's that cannot be read whole gives nothing of it, and no file that says it is whole
+    raw = CA.facts_path().read_bytes()
+    CA.facts_path().write_bytes(b"{torn")
+    assert file("g1") == 503
+    CA.facts_path().write_bytes(raw)
+    assert _childs(file("g1")) == got
+
+
+@pytest.mark.parametrize("how", ["withdrawn", "revoked", "another guardian now", "same name, another account", "adult now", "hold shut"])
+def test_g186_a_guardians_ended_link_ends_what_their_file_holds_of_the_child(client, monkeypatch, tmp_path, how):  # noqa: F811
+    """After each the guardian's new file, a file begun before it, and a file made before it and restored after, hold nothing
+    more of the child than the page shows; and the child's records are then in nobody's file but the new guardian's."""
+    from agentic_core.auth import child_accounts as CA, core
+    from agentic_core.migration import bundle as B, restore as RS
+    N, hd, A, file = _family_files(client, monkeypatch, tmp_path)
+    old = file("g1")
+    assert len(_childs(old)) == 2
+    users = core._load_users()
+
+    def end():
+        u = core._load_users()
+        if how == "withdrawn":
+            (B.folder() / "bnd-part").mkdir(parents=True, exist_ok=True)
+            (B.folder() / "bnd-part" / "progress.json").write_text("{}", encoding="utf-8")
+            said = CA.withdraw({**users[N["g1"]]}, N["c1"])
+            assert not any(B.folder().iterdir()) and any("bundle" in x for x in said["erased"]), "a held file outlived it"
+        elif how == "revoked":
+            u[N["g1"]][core.REVOKED] = "2026-12-26T00:00:00Z"
+        elif how == "another guardian now":
+            c = u[N["c1"]]["child"]
+            c.update(guardian=N["g2"], guardian_id=A["g2"]["user_id"], consent={
+                **c["consent"], "by": N["g2"], "guardian_id": A["g2"]["user_id"]})
+        elif how == "same name, another account":
+            u[N["g1"]]["user_id"] = "another-account-of-that-name"
+        elif how == "adult now":
+            u[N["c1"]]["review_mode"] = "adult"
+            u[N["c1"]].pop("child")
+        else:
+            monkeypatch.setattr(CA, "_guardian_open", _shut)
+        if how not in ("withdrawn", "hold shut"):
+            core._save_users(u)
+
+    def _shut(user):
         raise CA.NotChildMode(CA.NOT_HELD_OPEN)
-    monkeypatch.setattr(CA, "_guardian_open", shut)
-    assert "child_facts.json" not in parts(me) and "child_consent.json" in parts(me)
+
+    def ends_in_the_middle(name, *a, **k):
+        if name == "own_parts" and not done:
+            done.append(end())
+    done = []
+    g1 = {**users[N["g1"]]}
+    with pytest.raises(B.Refused) as e:                     # ended while the file was being made: it is never finished
+        B.export({"person": g1["user_id"]}, by=g1, _rows_hook=ends_in_the_middle)
+    assert done and e.value.status in (403, 404, 409), e.value
+    #  their account as it is now, its rows as the rules give them: the page's consent record alone while only H17 is shut
+    after = B.live_parts(g1["user_id"])
+    assert {r["kept_in"] for r in after if r["kept_in"].startswith("child_")} == (
+        {"child_consent.json"} if how == "hold shut" else set())
+    with pytest.raises(RS.Refused) as e:
+        RS.restore(old, tmp_path / "back", by={**core._load_users()[N["g1"]], "user_id": g1["user_id"]})
+    assert e.value.status in (403, 409) and not (tmp_path / "back" / "migration_bundle").exists(), e.value
+    theirs = {k for k, _kid in _childs(file("g2")) if _kid == N["c1"]}
+    assert theirs == ({"child_consent.json", "child_facts.json"} if how == "another guardian now" else set())
+    if how == "adult now":                                  # no children's rule gives a grown child these: the file says so
+        now = B.live_parts(A["c1"]["user_id"])
+        assert {r["kept_in"] for r in now} == {"users.json"}
 
 
 def test_g186_a_treaty_draft_and_a_circles_teachers_words_and_a_typed_plan_are_their_writers(biz, monkeypatch):  # noqa: F811

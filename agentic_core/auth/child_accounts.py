@@ -436,6 +436,10 @@ def withdraw(user, child_name: str) -> dict:
     #  G47 (W1920, FU-2838) - the child's facts (sittings, portions noted, limits, theme) and any code issued for it
     if erase_hook(acct["username"], {"user_id": acct["user_id"]}):
         erased.append("the child's facts, limits and theme, any recordings kept, and any code issued for it")
+    #  G186 (FU-3516): the guardian's own file may hold them: none made or part made outlives the withdrawal
+    from agentic_core.migration import bundle as _b186
+    if _b186.erase_account_hook(acct["username"], acct):
+        erased.append("every bundle held on the server until fetched")
     return {"child": acct["username"], "withdrawn_at": d[acct["user_id"]]["withdrawn_at"], "erased": erased,
             "kept": ("the withdrawal itself (who and when); any message the child sent with tell someone, a "
                      "safeguarding record kept for the safeguarding lead"

@@ -1,7 +1,7 @@
 """WHAT AN ERASURE TAKES AND THE PERSON'S OWN FILE DOES NOT HOLD (G186, FU-3516; P16.21 clause 4). Not a test module.
 
 Run by bundle_marks_drive.py on a COPY of the data root its made-up people wrote, in a process of its own:
-    python integration_tests/bundle_marks_reach.py OUT.json NAME [NAME ...]     (DATA_DIR = the copy, sign-in on)
+    python integration_tests/bundle_marks_reach.py OUT.json NAME [NAME ...] [--handed-over]     (DATA_DIR = the copy, sign-in on)
 For each person: their own file is made as the page makes it, every value of every store is read, they are erased by the platform's own
 erasure (retention.erase), every store is read again, and each value that went and is not in their file is said by its
 store and field. NOT_THEIRS names, each with its reason, what may be missing: the one exception (safety, security and
@@ -14,6 +14,11 @@ import sys
 import zipfile
 from collections import Counter
 
+#  once a business is another's: what the platform composed about it is its new owner's words (bundle.py ASKS_SAID, said in
+#  the file); what its old owner typed is still in their file
+HANDED_OVER = (
+    (r"interactions\.db", r"logs/(user_query|ai_response)"), (r"memory\.json", r"\[\]/text"),
+    (r"support_tickets\.json", r"\[\]/answer/text"))
 NOT_THEIRS = (                                          # (store, field) as regular expressions: why it is not in the file
     (r"users\.json", r".*(password|refresh_chains|made_through|review_|api_keys|account_kind).*", "security: what signs in"),
     (r"(second_factor|outside_signin|child_codes)\.json|mcp/.*", r".*", "security"),
@@ -79,7 +84,7 @@ def read(root):
     return got
 
 
-def missing(root, name):
+def missing(root, name, handed_over=False):
     """{store | field: (how many values, one of them)} an erasure of this person takes that their file does not hold."""
     from agentic_core import retention as R
     from agentic_core.auth import core
@@ -110,6 +115,8 @@ def missing(root, name):
             field = "/".join("*" if re.search(r"\d|@", x) or len(x) > 28 else x for x in path)
             if any(re.fullmatch(a, rel) and re.fullmatch(b, field) for a, b, _why in NOT_THEIRS):
                 continue
+            if handed_over and any(re.fullmatch(a, rel) and re.fullmatch(b, field) for a, b in HANDED_OVER):
+                continue
             n = out.get(f"{store} | {field}", (0, ""))
             out[f"{store} | {field}"] = (n[0] + 1, v[:160])
     return out
@@ -117,6 +124,6 @@ def missing(root, name):
 
 if __name__ == "__main__":
     at = pathlib.Path(os.environ["DATA_DIR"])
-    got = {n: missing(at, n) for n in sys.argv[2:]}
+    got = {n: missing(at, n, "--handed-over" in sys.argv) for n in sys.argv[2:] if not n.startswith("--")}
     pathlib.Path(sys.argv[1]).write_text(json.dumps(got, indent=1, sort_keys=True), encoding="utf-8", newline="\n")
     os._exit(0)

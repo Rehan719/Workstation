@@ -1625,6 +1625,15 @@ def file_parts(root: pathlib.Path, account_id: str, keys: Dict[str, Optional[str
             "base64": base64.b64encode(raw).decode("ascii")}}
 
 
+def children_in(rows: Any) -> List[List[str]]:
+    """Which child's records a bundle's own parts hold, and of what kind."""
+    return sorted([r["kept_in"], str((r.get("record") or {}).get("child"))] for r in rows or []
+                  if isinstance(r, dict) and r.get("kept_in") in ("child_consent.json", "child_facts.json"))
+
+
+CHILD_ENDED_SAID = "what a child's own rules give you changed (a consent withdrawn, or a child who is no longer yours to read)"
+
+
 def live_parts(account_id: str) -> List[Dict[str, Any]]:
     """What no snapshot holds or what a page works out as it is read, taken once when the bundle is begun: the person's
     treaty drafts (this process's memory), and for a child's own guardian the child's record exactly as the guardian's page
@@ -1648,15 +1657,16 @@ def live_parts(account_id: str) -> List[Dict[str, Any]]:
         out.append({"kept_in": "users.json", "as": ["you"], "record": {k: me[k] for k in (
             "username", "role", "created_at") if me.get(k)}})
     try:
-        kids = CA.children_of(me)
-    except CA.NotChildMode:
-        kids = []
-    for kid in kids:
-        out.append({"kept_in": "child_consent.json", "as": ["the child's guardian"], "record": CA.record_of(kid)})
-        try:
-            out.append({"kept_in": "child_facts.json", "as": ["the child's guardian"], "record": CA.view(me, kid["username"])})
-        except CA.NotChildMode:                             # its page refuses it now: so does the bundle
-            continue
+        for kid in CA.children_of(me):
+            out.append({"kept_in": "child_consent.json", "as": ["the child's guardian"], "record": CA.record_of(kid)})
+            try:
+                out.append({"kept_in": "child_facts.json", "as": ["the child's guardian"], "record": CA.view(me, kid["username"])})
+            except CA.NotChildMode:                         # its page refuses it now: so does the bundle
+                continue
+    except CA.NotChildMode:                                 # not a guardian
+        pass
+    except (OSError, ValueError):
+        raise Refused("a child's records could not be read whole; no bundle is made", 503) from None
     return json.loads(json.dumps(out, default=str))
 
 
@@ -1773,8 +1783,12 @@ def without_others(rec: Any, ids: set, names: set, strange: Any, anothers: Any =
                 return None
             out = {}
             for a, b in v.items():
-                if a in ids or a in names or any(strange(x) for x in _VSB_ANY.findall(str(a))):
+                if a in ids or a in names:
                     continue
+                for x in {x for x in _VSB_ANY.findall(str(a)) if strange(x)}:      # what they did there, not where
+                    a = a.replace(x, NOT_YOUR_BUSINESS)
+                while a in out:
+                    a += " again"
                 got = NOT_YOU if named(a, b) else walk(a, b)
                 if got is not None or b is None:
                     out[a] = got
@@ -1785,15 +1799,14 @@ def without_others(rec: Any, ids: set, names: set, strange: Any, anothers: Any =
     return walk(None, rec, True)
 
 
-def _ask_kept(row: Dict[str, Any], anothers: Any) -> Optional[Dict[str, Any]]:
-    """An ask as its asker's file may hold it: whole; or without the prompt or the answer that carries another's words,
-    what they typed still there; or None when nothing of it is left to carry."""
+def _ask_kept(row: Dict[str, Any], anothers: Any) -> Dict[str, Any]:
+    """An ask as its asker's file may hold it: whole; or with NOT_YOUR_WORDS in place of the prompt or the answer that
+    carries another's words. What they typed themselves is theirs, whatever business it was typed for."""
     rec = row["record"] if isinstance(row.get("record"), dict) else {}
-    gone = [k for k in ("user_query", "ai_response", "text", "said") if k in rec and anothers(rec[k])]
+    gone = [k for k in ("user_query", "ai_response", "text") if rec.get(k) and anothers(rec[k])]
     if not gone:
         return row
-    out = {k: None if k in gone else v for k, v in rec.items()}      # the cell is empty: the row keeps its shape
-    return {**row, "record": out} if out.get("said") or out.get("ai_response") else None
+    return {**row, "record": {k: NOT_YOUR_WORDS if k in gone else v for k, v in rec.items()}}
 
 
 def person_partitions(root: pathlib.Path, account_id: str, names: List[str], others: Tuple[set, set],
@@ -1838,8 +1851,6 @@ def person_partitions(root: pathlib.Path, account_id: str, names: List[str], oth
             for row in owner_ids._walk(lambda: list(person_rows(root, f, account_id, keys))):
                 if f in ASKS:
                     row = _ask_kept(row, not_theirs)
-                    if row is None:
-                        continue
                 rec = row["record"]
                 if row["key"] is not None and row["key"] in parts:      # a part of a document: each of its rows alone
                     rec = [sifted(r) for r in rec] if isinstance(rec, list) else {k: sifted(r) for k, r in rec.items()}
@@ -2104,6 +2115,9 @@ def export(scope: Dict[str, Any], *, by: Any, resume: Optional[str] = None,
         if _erasure_since(prog.get("erasures_known") or []):
             raise Refused("an erasure was journalled while this bundle was made: its records could hold an erased "
                           "person; make a new bundle", 409)
+        #  G186: a consent withdrawn, or a guardian's link ended, while the bundle was made or before its resume
+        if "person" in scope and children_in(prog["live"]) != children_in(live_parts(scope["person"])):
+            raise Refused(f"{CHILD_ENDED_SAID} while this bundle was made: make a new bundle", 409)
         if self_deletes(scope.get("person")) != (prog.get("self_deletes_known") or []):    # G159 review 3
             raise Refused("you deleted records of your own while this bundle was made: make a new bundle", 409)
         man = _manifest(work, prog, scope, meta, omissions, before, C, SN)
