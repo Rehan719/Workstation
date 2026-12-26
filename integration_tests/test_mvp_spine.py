@@ -71256,6 +71256,12 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     #  CHANGED ON PURPOSE (G121, P18.14 clauses 1-2): the touch census refuses a holds register or a
                     #  regulatory register with no row ("examined nothing", exit 2)
                     "scripts/touch_census.py",
+                    #  CHANGED ON PURPOSE (G120, P18.13): the packets' check refuses a slices file that declares no slice
+                    #  ("examined nothing", exit 2)
+                    "scripts/audit_packets.py",
+                    #  CHANGED ON PURPOSE (G120b, P18.13): the scan of the auditors' transcripts refuses a folder that holds
+                    #  none ("examined nothing", exit 2)
+                    "scripts/audit_auditors.py",
                     #  CHANGED ON PURPOSE (G122, P18.15): IVVA's hold-release preparation refuses a holds register or a
                     #  list before public release it cannot read whole, or that holds no row ("examined nothing", exit 2)
                     "scripts/hold_readiness.py",
@@ -71430,6 +71436,17 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         #  typed back, a row outside the source-fetch lane, and a register that is a link or another user's
         "scripts/source_admission.py": "records the Owner's dated admission of a source of the source-fetch lane at "
                                        "their terminal (exits 2, writing nothing, on any refusal)",
+        #  CHANGED ON PURPOSE (G120 review 1, P18.13, 2026-12-26): the measurement of one folder it is given, not a
+        #  census: it exits 1 with each reason the folder is not the environment asked for, and 2 when it cannot be read
+        "scripts/audit_environments.py": "measures whether one folder is the audit's environment B or C (exits 1 with "
+                                         "each reason when it is not, 2 when it could not be measured)",
+        #  CHANGED ON PURPOSE (G120b, P18.13, 2026-12-26): the guard of one tool call of an auditor, run by Claude Code
+        #  before the call: not a census; it exits 2 when the call cannot be read, which refuses it
+        #  CHANGED ON PURPOSE (G120c, P18.13): the door to the auditors' made-up accounts, a process of the launch, not a census
+        "scripts/auditor_accounts.py": "makes the auditors' throwaway accounts in one sandbox and passes their requests on "
+                                       "at a loopback address each (exits 2 when it is not given its three arguments)",
+        "scripts/auditor_guard.py": "refuses one tool call of an auditor before it runs, and starts the auditors' session "
+                                    "(exits 2 on any refusal to start or a call it cannot read)",
         #  CHANGED ON PURPOSE (merged round G48, W1904, 2026-12-18): a generator of each locale's stated coverage from
         #  the interface's dictionaries; --check exits 1 when docs/LOCALE_COVERAGE.json is not what they give
         "scripts/locale_coverage.py": "writes docs/LOCALE_COVERAGE.json from the interface's dictionaries (--check "
@@ -84634,7 +84651,13 @@ def test_w977_p522_the_final_audits_workflow_is_handed_the_census_and_joined_int
     #  extra is not installed) is drained first, so only the command's own output is read as JSON
     capsys.readouterr()
     assert p.main([str(cpath), "--surfaces"]) == 0
-    assert json.loads(capsys.readouterr().out)["slices"] == handed["slices"]
+    #  CHANGED ON PURPOSE (G120, P18.13 clause 2): each slice is handed through the packet builder: its surfaces as they
+    #  were, what it holds with no round id, and its requirements
+    from scripts import audit_packets as pk
+    given = json.loads(capsys.readouterr().out)["slices"]
+    assert given == pk.prepare(handed["slices"]) and pk.problems(given) == []
+    assert [(s["id"], s["routes"], s["pages"]) for s in given] == [
+        (s["id"], s["routes"], s["pages"]) for s in handed["slices"]]
     census["routes"] = routes + ["GET /api/v1/w977-nowhere"]
     census["route_modules"] = {**census["route_modules"], "GET /api/v1/w977-nowhere": "w977.nowhere"}
     cpath.write_text(json.dumps(census), encoding="utf-8")
@@ -189878,7 +189901,12 @@ def test_w2800_the_launcher_refuses_a_readable_pristine_tree_and_a_not_counted_c
     sl = {"slices": [{"id": "w2800", "routes": ["GET /api/v1/w2800"], "pages": []}]}
     cal_args = {"head": head, "date": "2026-12-11", "configuration": "floor", "slices": sl,
                 "calibration": {"pass": 0, "slice": "w2800", "false_findings": ff},
-                "launch": {"kind": ac.LAUNCH_KIND, "sandbox": "/sandboxes/w2800", "isolated": True, "reasons": []}}
+                "launch": {"kind": ac.LAUNCH_KIND, "sandbox": "/sandboxes/w2800", "isolated": True, "reasons": []},
+                #  CHANGED ON PURPOSE (G120b, P18.13): and the auditors' own launch (scripts/audit_auditors.py prepare)
+                "base": "http://127.0.0.1:8024", "auditors": {
+                    "kind": "auditor-launch", "launch_id": "3" * 32, "base": "http://127.0.0.1:8024", "run": "calibration",
+                    "accounts": [{"role": r, "is": r, "name": r, "base": f"http://127.0.0.1:{8100 + i}"} for i, r in enumerate(
+                        ("person", "owner", "other", "administrator", "review"))]}}
     driver = r"""
 const fs = require('fs');
 const [src, argsJson] = [fs.readFileSync(process.argv[2], 'utf8'), process.argv[3]];
@@ -189908,10 +189936,14 @@ f(JSON.parse(argsJson), agent, pipeline, () => {}).then(r => console.log(JSON.st
     assert plain["ok"] and all(f"HEAD {head}" in p for p in plain["prompts"]), plain.get("error")
     named = drive({**cal_args, "repo": f"/sandboxes/{head[:7]}"})
     assert not named["ok"] and "holds the commit id" in named["error"] and named["prompts"] == []
-    passing = {"passed": True, "instrument": {"digest": "1" * 64}}
+    #  CHANGED ON PURPOSE (G120, P18.13 clause 4): a calibration opens a counted run only when it was made with the
+    #  prompts the run would send, as its record names them
+    passing = {"passed": True, "instrument": {"digest": "1" * 64}, "fingerprint": {"agents": plain["r"]["agents"]}}
     counted = {k: v for k, v in cal_args.items() if k != "calibration"}
-    counted.update(counted=True, instrument={"digest": "1" * 64})
+    counted.update(counted=True, instrument={"digest": "1" * 64}, auditors={**cal_args["auditors"], "run": "counted"})
     assert drive({**counted, "calibrations": [passing]})["ok"]
+    other = drive({**counted, "calibrations": [{**passing, "fingerprint": {}}]})
+    assert not other["ok"] and "made with the prompts this run would send" in other["error"] and not other["prompts"]
     nc = drive({**counted, "calibrations": [{**passing, "not_counted": ac.NOT_COUNTED}]})
     assert not nc["ok"] and "none passing" in nc["error"], nc
     #  review 2: a calibration run (the dry pass too) is refused before any agent runs without an isolated verdict
@@ -189919,6 +189951,9 @@ f(JSON.parse(argsJson), agent, pipeline, () => {}).then(r => console.log(JSON.st
         no = drive({**cal_args, "launch": launch})
         assert not no["ok"] and "isolated verdict" in no["error"] and no["prompts"] == [], \
             ("a calibration run launched without launch-check's isolated verdict", no.get("error"))
+    for mine in (None, {**cal_args["auditors"], "run": "counted"}):          # G120b: nor without its auditors' launch
+        no = drive({**cal_args, "auditors": mine})
+        assert not no["ok"] and "auditors were not launched" in no["error"] and no["prompts"] == [], no.get("error")
     assert cal["r"]["launch_sandbox"] == "/sandboxes/w2800", cal["r"]
 
 
@@ -190452,7 +190487,8 @@ def _w2801_tree(root, into, ac):
     reached, _ = rr.graph(root, ac.FLOOR_ROOTS)
     rels = {str(rr._module_file(m, root).relative_to(root)).replace("\\", "/") for m in reached
             if rr._module_file(m, root) is not None}
-    rels |= {"scripts/workflows/fidelity_audit_final.js", "docs/AUDIT_SLICES.json", "scripts/tester_sandbox.py"}
+    rels |= {"scripts/workflows/fidelity_audit_final.js", "docs/AUDIT_SLICES.json", "scripts/tester_sandbox.py",
+             *ac.SCORER_PARTS, *ac.PACKET_FILES}        # G120 review 1: what the assessors are told, and the scorer
     for rel in rels:
         (into / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(root / rel, into / rel)
@@ -190535,13 +190571,21 @@ def test_w2801_every_fingerprint_input_invalidates_the_calibration_and_check_run
     #  sealed before the change is refused as no longer what it names
     for rel, name in (("scripts/workflows/fidelity_audit_final.js", "workflow"), ("docs/AUDIT_SLICES.json", "slices"),
                       ("scripts/tester_sandbox.py", "sandbox_recipe"), ("agentic_core/ai/gateway.py", "native_floor"),
+                      ("scripts/audit_packets.py", "packets"), ("scripts/audit_calibration.py", "scorer"),
+                      ("scripts/audit_mutations.py", "scorer"),
                       ("agentic_core/ai/native/model_resource.py", "native_floor"),
                       ("agentic_core/config.py", "native_floor")):
         f = tree / rel
         assert f.is_file(), (rel, "is not in the floor's closure or the tree's inputs")
         held = f.read_bytes()
         try:
-            f.write_bytes(held + b"\n")
+            #  CHANGED ON PURPOSE (G120 review 2): what the packets say and how a run is scored count, not every byte of
+            #  the two scripts, so each is edited where it matters
+            old, new = {"packets": (b"    return t.strip()\n", b"    return t.strip() + ' '\n"),
+                        "scorer": (b" is not None\n", b" is None\n") if rel.endswith("calibration.py") else
+                                  (b"    findings = [f for s in", b"    findings = [f  for s in")}.get(name, (b"", b""))
+            assert not old or old in held, rel
+            f.write_bytes(held.replace(old, new) if old else held + b"\n")
             changed = ac.check_run(run, results, tree, kit)
             assert any("differs from what it names now in" in x and name in x for x in changed), (rel, changed)
             refused_for(counted(), name)
@@ -190585,9 +190629,21 @@ def test_w2801_every_fingerprint_input_invalidates_the_calibration_and_check_run
     rc = ac.main(["score", str(rp), "--date", "2026-12-11", "--write", "--launch", str(lp)])
     said = capsys.readouterr().out
     assert rc == 2 and "carries no configuration fingerprint" in said and res_file.read_text() == "[]\n", said[-300:]
-    rp.write_text(json.dumps(ac.seal(rec, kit)), encoding="utf-8")
-    rc = ac.main(["score", str(rp), "--date", "2026-12-11", "--write", "--launch", str(lp)])
-    said = capsys.readouterr().out
+    done = ac.seal(rec, kit)
+    rp.write_text(json.dumps(done), encoding="utf-8")
+    #  CHANGED ON PURPOSE (G120b, P18.13): written only with the scan of its auditors' transcripts, of this very run
+    import test_g120_audit_evidence as g120
+    g120.trust(monkeypatch)
+    sp = tmp_path / "w2801-scan.json"
+    for scan, why in ((None, "with the scan of its auditors"),
+                      (g120.scan_of("calibration", {**done, "slices": []}), "another run's answers"),
+                      (g120.scan_of("calibration", done, commit=done["measured_commit"]), None)):
+        sp.write_text(json.dumps(scan), encoding="utf-8")
+        rc = ac.main(["score", str(rp), "--date", "2026-12-11", "--write", "--launch", str(lp),
+                      *(["--auditors", str(sp)] if scan else [])])
+        said = capsys.readouterr().out
+        assert why is None or (rc == 2 and why in said and res_file.read_text() == "[]\n"), said[-300:]
+    assert "not_counted" not in json.loads(res_file.read_text(encoding="utf-8"))[0]
     written = json.loads(res_file.read_text(encoding="utf-8"))
     assert rc == 0 and len(written) == 1 and written[0]["fingerprint"]["digest"] == json.loads(
         rp.read_text(encoding="utf-8"))["fingerprint"]["digest"], said[-400:]
@@ -190758,7 +190814,12 @@ f(JSON.parse(argsJson), agent, pipeline, () => {}).then(r => console.log(JSON.st
     ff = [{"section": f"w2801 false {i}", "verdict": "STUB", "tier": 1, "vision_claim": "c", "observed": "o",
            "evidence": "GET /api/v1/w2801"} for i in range(6)]
     cal = drive({**base, "head": "d" * 40, "calibration": {"pass": 0, "slice": "w2801", "false_findings": ff},
-                 "launch": {"kind": ac.LAUNCH_KIND, "sandbox": "/sandboxes/w2801", "isolated": True, "reasons": []}})
+                 "launch": {"kind": ac.LAUNCH_KIND, "sandbox": "/sandboxes/w2801", "isolated": True, "reasons": []},
+                 #  CHANGED ON PURPOSE (G120b, P18.13): the auditors' own launch
+                 "base": "http://127.0.0.1:8024", "auditors": {
+                     "kind": "auditor-launch", "launch_id": "3" * 32, "base": "http://127.0.0.1:8024", "run": "calibration",
+                    "accounts": [{"role": r, "is": r, "name": r, "base": f"http://127.0.0.1:{8100 + i}"} for i, r in enumerate(
+                        ("person", "owner", "other", "administrator", "review"))]}})
     assert cal["ok"] and [a["prompt_sha256"] for a in cal["r"]["agents"]] == [a["prompt_sha256"] for a in agents], \
         "a calibration and a counted run of one script carry different prompt digests"
     named = drive({**base, "models": {"assessor": "w2801-stand-in-one", "refuter": "w2801-stand-in-two"}})
@@ -195889,7 +195950,20 @@ def test_w2802_the_owners_command_refuses_a_pipe_a_non_ancestor_and_a_burned_com
     rp.write_text(json.dumps(sealed), encoding="utf-8")
     A.record = str(rp)
     said.clear()
+    #  CHANGED ON PURPOSE (G120b, P18.13): the scan of the run's auditors is kept with the score, and one that is not clean,
+    #  or is another run's, scores nothing
+    import test_g120_audit_evidence as g120
+    g120.trust(monkeypatch)
+    A.auditors = str(tmp_path / "g02-scan.json")
+    for scan in (g120.scan_of("calibration", sealed, commit=head, found={"answer": 1}, clean=False),
+                 g120.scan_of("calibration", {**sealed, "slices": []}, commit=head)):
+        (tmp_path / "g02-scan.json").write_text(json.dumps(scan), encoding="utf-8")
+        with pytest.raises(orc.Refused, match="auditors"):
+            orc.holdout("score", A, said.append)
+    scan = g120.scan_of("calibration", sealed, commit=head)
+    (tmp_path / "g02-scan.json").write_text(json.dumps(scan), encoding="utf-8")
     entry = orc.holdout("score", A, said.append)
+    assert entry["auditors"] == scan
     assert entry["kind"] == "holdout" and entry["passed"] and entry["caught"] == len(plan["mutated"])
     assert entry["fingerprint"]["digest"] == sealed["fingerprint"]["digest"]
     written = results.read_text(encoding="utf-8")
@@ -196074,7 +196148,12 @@ def _g02_gate_world(tmp_path, ac, head):
                   "surfaces_exercised": {"routes": ["GET /api/v1/g02/one"], "files": ["G02Page.tsx"]},
                   "findings": findings, "verdicts": [{"index": 0, "refuted": True, "reason": "g02 not a defect"},
                                                      {"index": 1, "refuted": True, "reason": "g02 the refuter's word"}]}]}
-    run = comp.record([floor], {"local_model": "g02 the Owner's machine was not free"})
+    #  CHANGED ON PURPOSE (G120, P18.13): a counted record states the environment it was taken on (B, measured)
+    #  CHANGED ON PURPOSE (G120b, P18.13): signed by the launcher, and with the scan of its auditors' transcripts
+    import test_g120_audit_evidence as g120
+    env = g120.environment(commit=head)
+    run = comp.record([floor], {"local_model": "g02 the Owner's machine was not free"}, {"floor": env},
+                      {"floor": g120.scan_of("counted", floor, env, head)})
     census = {"slices": [{"id": "g02", "routes": ["GET /api/v1/g02/one"], "pages": ["apps/x/G02Page.tsx"]}]}
     box = tmp_path / "g02-box"
     (box / "box").mkdir(parents=True)
@@ -196107,6 +196186,8 @@ def test_w2805_five_gates_by_rule_each_driven_red_and_a_skipped_configuration_is
     head = _g02_head(root)
     monkeypatch.setenv("DATA_DIR", str(tmp_path / "g02-data"))
     run, census, box, results = _g02_gate_world(tmp_path, ac, head)
+    import test_g120_audit_evidence as g120
+    g120.trust(monkeypatch)                                   # CHANGED ON PURPOSE (G120b): the made-up launcher's key
     #  review 1 (G02): the holdout entry names a commitment in the commitments file and the run's measured commit
     c = am.commitment(bytes.fromhex("c3" * 32), 1, {op["id"]: 40 for op in am.OPERATORS}, "2026-12-12", root)
     commitments = tmp_path / "g02-commitments.json"

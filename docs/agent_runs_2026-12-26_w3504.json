@@ -1,0 +1,159 @@
+{
+ "about": "W3504 (P15.14; FU-3451): the coding agents at their pinned releases run again on the landed tree, this time each started by the product's own function (kit.open_acp or kit.run_cli) through scripts/agents_ci.py in the job heavy-agents of heavy_tools_live.yml. The Owner allowed this one more run on 2026-12-26. It follows docs/agent_runs_2026-12-26.json, whose run proved the box only; the licences are read there. No model, no account, no key, no provider; no hosted agent admitted. An agent that ran here is still a lead: nothing is switched on, admitted or promoted by this",
+ "measured_on": "2026-12-26",
+ "machine": "GitHub's hosted runner (Ubuntu, bubblewrap from its own packages), never the release machine",
+ "run": 51941245579,
+ "job_id": 160592106355,
+ "commit": "c61b0c5583cc",
+ "job": "heavy-agents",
+ "seconds": 54,
+ "result": "success",
+ "task": "crates.py rounds down where it must round up, so check_crates.py fails. The stub's recorded answers name the agent's own tool to write the corrected file, then say it is done. Done means: the check failed before, the agent itself changed the file, and the check passes after, in a box of its own",
+ "what_it_shows": "each pinned program is refused by the product's door while its switch is off, and then, by the product's own start function with every rule of it, starts in the box, finds the stub, acts through its own tool, does the made-up task and ends. The stub is scripted: its answers were written by hand. So nothing here is shown about a real model: not how well an agent works with one, not whether it would understand the task, not what it would try to send if it had a way out",
+ "path": "the path each agent went by is in its own entry, as the run's log says it: kit.open_acp for OpenCode and Gemini CLI, kit.run_cli for Codex CLI. For that one call the script set the agent's switch in its own process and unset it after, and a hosted agent was given a made-up permitted-use row as an argument, never written",
+ "network": "read inside each agent's own box before it started: the loopback interface alone, no route, and no answer from a port that was open on the runner's own loopback at that moment",
+ "agents": [
+  {
+   "agent": "opencode",
+   "asked_a_person": 0,
+   "box": {
+    "host_port_answers": false,
+    "interfaces": [
+     "lo"
+    ],
+    "routes": 0
+   },
+   "check_after": true,
+   "check_before": false,
+   "done": true,
+   "door": "refused: AGENT_OPENCODE is off (a protected setting; switching an agent on is the Owner's word after completion, P15.20); nothing was started",
+   "exit": 0,
+   "failed": null,
+   "file_changed": true,
+   "host_port_open_outside": true,
+   "only_the_box": true,
+   "path": "kit.open_acp",
+   "permissions": [],
+   "refusals": [],
+   "said_done": true,
+   "seconds": 1.361,
+   "stopped": "end_turn",
+   "stub": [
+    {
+     "method": "POST",
+     "path": "/v1/chat/completions",
+     "status": 404,
+     "step": null
+    },
+    {
+     "method": "POST",
+     "path": "/v1/chat/completions",
+     "status": 200,
+     "step": 0
+    },
+    {
+     "method": "POST",
+     "path": "/v1/chat/completions",
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "version": "v2.6.7"
+  },
+  {
+   "agent": "gemini_cli",
+   "asked_a_person": 0,
+   "box": {
+    "host_port_answers": false,
+    "interfaces": [
+     "lo"
+    ],
+    "routes": 0
+   },
+   "check_after": true,
+   "check_before": false,
+   "done": true,
+   "door": "refused: AGENT_GEMINI_CLI is off (a protected setting; switching an agent on is the Owner's word after completion, P15.20); nothing was started",
+   "exit": 0,
+   "failed": null,
+   "file_changed": true,
+   "host_port_open_outside": true,
+   "only_the_box": true,
+   "path": "kit.open_acp",
+   "permissions": [
+    {
+     "allowed": true,
+     "answered_by": "policy",
+     "kind": "edit",
+     "tool_call": "write_file__call_0"
+    }
+   ],
+   "refusals": [],
+   "said_done": true,
+   "seconds": 3.981,
+   "stopped": "end_turn",
+   "stub": [
+    {
+     "method": "POST",
+     "path": "/v1beta/models/ws-stub:streamGenerateContent",
+     "status": 200,
+     "step": 0
+    },
+    {
+     "method": "POST",
+     "path": "/v1beta/models/ws-stub:streamGenerateContent",
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "version": "v0.74.1"
+  },
+  {
+   "agent": "codex_cli",
+   "box": {
+    "host_port_answers": false,
+    "interfaces": [
+     "lo"
+    ],
+    "routes": 0
+   },
+   "check_after": true,
+   "check_before": false,
+   "done": true,
+   "door": "refused: AGENT_CODEX_CLI is off (a protected setting; switching an agent on is the Owner's word after completion, P15.20); nothing was started",
+   "exit": 0,
+   "file_changed": true,
+   "host_port_open_outside": true,
+   "only_the_box": true,
+   "path": "kit.run_cli",
+   "said_done": true,
+   "seconds": 0.354,
+   "stub": [
+    {
+     "method": "POST",
+     "path": "/v1/responses",
+     "status": 200,
+     "step": 0
+    },
+    {
+     "method": "POST",
+     "path": "/v1/responses",
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "timed_out": false,
+   "version": "rust-v0.180.0"
+  }
+ ],
+ "said": {
+  "kept": "each entry is the line the run's log printed for that agent, without the program's own last lines",
+  "opencode": "one more request, for a title for the conversation, is not in the recording and was answered 404; the agent went on",
+  "gemini_cli": "it asked the client's leave to edit the file, which the fixed policy allowed once; its last lines show that it found no user name for the box's user and went on",
+  "codex_cli": "its model name is not one it knows, so it used its fallback settings"
+ },
+ "not_run": {
+  "openhands": "not installed, for the licence docs/agent_runs_2026-12-26.json names",
+  "grok_build": "no release is published to pin, and a piped install script is forbidden"
+ }
+}

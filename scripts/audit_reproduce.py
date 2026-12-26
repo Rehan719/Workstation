@@ -3,7 +3,10 @@
     python scripts/audit_reproduce.py roles RUN.json              # refused (exit 1) when two roles share a context
     python scripts/audit_reproduce.py packet RUN.json --into P.json [--sample 1]
                                                                   # the raw evidence the reproducer is given
-    python scripts/audit_reproduce.py record RUN.json REPRO.json  # docs/assurance/reproductions/<run>.json
+    python scripts/audit_reproduce.py record RUN.json REPRO.json --environment ENV.json --auditors SCAN.json
+                                                                  # docs/assurance/reproductions/<run>.json
+                                                                  # ENV.json: the launch's statement.json; SCAN.json: its
+                                                                  # reproducer's scan (scripts/audit_auditors.py, G120b)
 
 THE ROLES (P13.9 ACCEPT 1): every audit run record names, per role, its opaque slot label, its prompt template's digest,
 its context and its prior exposure (scripts/workflows/fidelity_audit_final.js writes them: each role is its own agent
@@ -18,7 +21,8 @@ id's digest, so the same run gives the same sample and the sample is printed).
 
 E4 (P13.9 ACCEPT 2): a finding is E4 only when its reproduction record says the reproducer reproduced it and the
 reproducer's context is none of the run's roles'; any other finding is E3, never E4 (class_of). The evidence index
-(scripts/evidence_index.py) asks reproduced() before it takes an E4 entry.
+(scripts/evidence_index.py) asks reproduced() before it takes an E4 entry, and (G120, P18.13) that the record was made on
+environment C: the reproducer's own fresh sandbox, never a working tree and never the run's own.
 
 THE PROTECTED FILES (P13.9 ACCEPT 3): every P13 file this round makes is a row of docs/PROTECTED_PATHS.json, so a
 loop's commission touching one is CRITICAL (a person decides; it is not refused).
@@ -72,9 +76,11 @@ def harm_slices() -> List[str]:
 
 
 def _configs(run: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
+    """Each configuration that RAN (G120 review 2: one that did not run has no roles, no run id and no finding, so a run of
+    the floor only can be reproduced)."""
     c = run.get("configurations")
     if isinstance(c, dict) and c:
-        return {k: v for k, v in c.items() if isinstance(v, dict)}
+        return {k: v for k, v in c.items() if isinstance(v, dict) and v.get("ran") is not False}
     return {str(run.get("configuration") or "unnamed"): run}
 
 
@@ -86,6 +92,8 @@ def _agents(run: Dict[str, Any], cfg: Dict[str, Any]) -> List[Dict[str, Any]]:
 def roles_problems(run: Dict[str, Any]) -> List[str]:
     """P13.9 ACCEPT 1: the run's roles each in their own context, named, with a slot and prior exposure recorded."""
     out = []
+    if not _configs(run):
+        return ["no configuration of this record ran, so there is nothing to reproduce"]
     for conf, cfg in sorted(_configs(run).items()):
         agents = _agents(run, cfg)
         roles = {a.get("role") for a in agents}
@@ -150,7 +158,8 @@ def packet_problems(p: Dict[str, Any]) -> List[str]:
     return out
 
 
-def record(run: Dict[str, Any], repro: Dict[str, Any]) -> Dict[str, Any]:
+def record(run: Dict[str, Any], repro: Dict[str, Any], environment: Optional[Dict[str, Any]] = None,
+           auditors: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """The reproduction record: the run's roles checked, the reproducer's context none of theirs, and per finding
     reproduced or not with the class it carries (E4 or E3)."""
     problems = roles_problems(run)
@@ -182,6 +191,11 @@ def record(run: Dict[str, Any], repro: Dict[str, Any]) -> Dict[str, Any]:
                            "prompt_sha256": r.get("prompt_sha256")},
             "correlation": SAME_MODEL if (None in models or len(models | {r.get("model_reported")}) == 1) else
             "different models were given where the Workflow offered them",
+            #  G120 (P18.13) - where the reproducer worked, and the run's own sandboxes it may not have worked in
+            "environment": environment, "auditors": auditors,
+            "run_sandboxes": sorted({str((c.get("environment") or {}).get("sandbox_id"))
+                                     for c in _configs(run).values() if isinstance(c.get("environment"), dict)
+                                     and c["environment"].get("sandbox_id")}),
             "results": rows}
 
 
@@ -208,6 +222,8 @@ def main(argv=None) -> int:
     ap.add_argument("repro", nargs="?")
     ap.add_argument("--into")
     ap.add_argument("--sample", type=int, default=1)
+    ap.add_argument("--environment", help="the reproducer's measured environment (audit_auditors.py prepare's statement.json)")
+    ap.add_argument("--auditors", help="the reproducer's scan (audit_auditors.py scan)")
     a = ap.parse_args(argv)
     run = json.loads(Path(a.run).read_text(encoding="utf-8"))
     if a.action == "roles":
@@ -229,7 +245,15 @@ def main(argv=None) -> int:
         print("record names the reproduction's result file")
         return 2
     try:
-        rec = record(run, json.loads(Path(a.repro).read_text(encoding="utf-8")))
+        if not a.environment or not a.auditors:
+            raise ValueError("a reproduction states the environment it was made on (--environment, G120) and carries the "
+                             "scan of its reproducer's transcripts (--auditors, G120b)")
+        rec = record(run, json.loads(Path(a.repro).read_text(encoding="utf-8")),
+                     *(json.loads(Path(p).read_text(encoding="utf-8")) for p in (a.environment, a.auditors)))
+        from scripts import audit_environments as ae
+        bad = ae.reproduction_problems(rec)
+        if bad:
+            raise ValueError("; ".join(bad))
     except ValueError as why:
         print(f"Refused, and nothing was written: {why}")
         return 2
