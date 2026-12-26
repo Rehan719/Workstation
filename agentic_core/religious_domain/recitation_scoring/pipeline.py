@@ -26,7 +26,7 @@ CALIBRATION_SAID = ("Whether each rule is calibrated is read only from the gener
                     "(scripts/recitation_calibration.py), after the server computes its figures again from the set "
                     "marked by qualified teachers: a rule is calibrated when its agreement with those teachers meets "
                     "the threshold there, and only a calibrated rule's findings are ever shown to a learner. Until a "
-                    "rule is calibrated, its confidence is the measure's own.")
+                    "rule is calibrated, it is not assessed for anyone and nothing is said of it.")
 #  W1953 (P6.16 clause 4; merged round G53): a teacher's review is optional, a later spot-check, never a gate before the
 #  learner sees a result; every result carries the one label (label.py) with its scope, confidence and sources
 TEACHER_SAID = (_label.LABEL + ". Do not rely on them alone; check your recitation with "
@@ -49,15 +49,43 @@ def compose(rules: list, findings: list) -> dict:
 
 def learner_view(result: dict) -> dict:
     """W1952: what a learner may be shown of a result - only the rules the generated calibration report calibrates,
-    and only their calibrated findings. Review accounts see the whole draft; no route serves a learner today (held).
+    and only their calibrated findings. G167 review 2: every answer a route gives goes through here, a review account's too
+    (score_verse, child_view): a rule that is not calibrated is shown to nobody, and assessed_said says it was not
+    assessed, never that nothing was found.
     Review 2: each rule is asked of the report again here (a result kept from before the report changed, or put
     together by hand, cannot carry a rule to a learner)."""
     keep = {r["rule"] for r in result["rules"] if r.get("calibrated") is True and r.get("shown_to_a_learner") is True
             and calibration.is_calibrated(r["rule"])}
     out = {**result, "rules": [r for r in result["rules"] if r["rule"] in keep],
            "findings": [f for f in result["findings"] if f["rule"] in keep and f["calibrated"] is True]}
+    out["calibrated"] = bool(out["rules"]) and all(r["calibrated"] for r in out["rules"])
+    out["assessed_here"] = [r["rule"] for r in out["rules"] if r["checked"] > 0]
+    out["assessed_said"] = assessed_said(out["rules"], bool(out["findings"]))
     out["ai_label"] = _label.block([r["rule"] for r in out["rules"]])    # W1953 - the label of what is shown
     return out
+
+
+NOTHING_ASSESSED = ("Not assessed: no rule has yet been measured against qualified teachers' marks, so nothing is said of "
+                    "this recitation, for or against.")
+
+
+def assessed_said(rules: list, found: bool) -> str:
+    """G167 review 2 - the sentence beside a result's findings: which rules were assessed here, and that the rest were not.
+    It never says that nothing was found of a rule that was not assessed."""
+    if not rules:
+        return NOTHING_ASSESSED
+    named = {r["rule"]: r for r in rules}
+    did = [r["label"] for r in rules if r["checked"] > 0]
+    not_here = [r["label"] for r in rules if not r["checked"] > 0]
+    never = [r["label"] for k, r in scope.RULES.items() if k not in named]
+    out = []
+    if did:
+        out.append("Assessed here: " + "; ".join(did) + "." + ("" if found else " Nothing was flagged for these."))
+    if not_here:
+        out.append("Not assessed, because nothing of them could be checked in this take: " + "; ".join(not_here) + ".")
+    if never:
+        out.append("Not assessed, because not measured against qualified teachers' marks: " + "; ".join(never) + ".")
+    return " ".join(out)
 
 
 def instance_verdicts(passage: Passage, spans, hop_ms, count, findings, compared) -> list:

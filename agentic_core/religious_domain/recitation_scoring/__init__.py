@@ -6,8 +6,9 @@ WHAT IT DOES. A learner who recorded themselves reciting the verse under review 
 memory until they choose to send it) sends that one take; on this machine it is aligned to the verse's sounds derived
 by rule from the verified text the platform cached (phonemes.py), and one detector per rule of the stated scope
 (scope.json: words omitted, added or substituted; madd natural, connected, separated, necessary; ghunnah where
-required; qalqalah on its letters when sakin) says each finding by rule, word number, time span and confidence, every
-one "not calibrated". Everything else is said as not assessed in version 1, on every result. The take and the
+required; qalqalah on its letters when sakin) says each finding by rule, word number, time span and confidence. Only a
+rule the calibration report calibrates is shown, to anyone (G167 review 2): today none is, so every rule is said as not
+assessed. Everything else is said as not assessed in version 1, on every result. The take and the
 findings are never kept, logged or sent anywhere: nothing of them is written, so there is nothing to consent to
 keeping, export or erase. W1953 (merged round G53): every result and the scope answer carry the one label
 (label.py); a teacher's review is optional, a later spot-check, never a gate; the child's form fills child mode's seam
@@ -114,7 +115,8 @@ async def recitation_scoring_scope(user: dict | None = Depends(get_current_user)
                     calibration_said=_pipeline.CALIBRATION_SAID, teacher_said=_pipeline.TEACHER_SAID,
                     kept=False, kept_said=_pipeline.KEPT_SAID, human_recitation_said=_pipeline.HUMAN_SAID,
                     hear_yourself_said=HEAR_SAID, most_seconds=_audio.MOST_SECONDS,
-                    ai_label=_label.block())    # W1953 - the one label, on the scope answer as on every result
+                    #  W1953 - the one label, on the scope answer as on every result; G167 review 2 - of the rules shown today
+                    ai_label=_label.block([r for r in _scope.RULES if _calibration.is_calibrated(r)]))
     return said
 
 
@@ -207,7 +209,8 @@ async def score_verse(s: int, a: int, request: Request) -> dict:
     finally:
         del samples
     q = _q()
-    return {"verse": f"{s}:{a}", **result,
+    #  G167 review 2 - only what a learner may be shown, whoever asked: a rule that is not calibrated is "not assessed"
+    return {"verse": f"{s}:{a}", **_pipeline.learner_view(result),
             "passage_basis": ("the verse's sounds were derived by this version's rules from the sourced text the "
                               "platform cached (" + q.PRACTICE_EDITION + "); a word is named by its number in the "
                               "verse, the text split on spaces as the page shows it"),

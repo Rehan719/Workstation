@@ -28,7 +28,7 @@ from test_g47_guardian import _bearer, _family  # noqa: E402
 from test_g53_recitation_mosque import _cache_verse, _calibrated, _made_up  # noqa: E402
 from test_mvp_spine import _g47_child_signs_in, client  # noqa: E402,F401
 from agentic_core.religious_domain.recitation_scoring import acoustic_runtime as rt  # noqa: E402
-from agentic_core.religious_domain.recitation_scoring import audio, fixtures, model  # noqa: E402
+from agentic_core.religious_domain.recitation_scoring import audio, fixtures, model, pipeline  # noqa: E402
 
 linux = pytest.mark.skipif(not sys.platform.startswith("linux"), reason="the runtime opens on Linux only")
 H, S = "/api/v1/child-mode", "/api/v1/qep/recitation-scoring"
@@ -126,7 +126,7 @@ def test_g167_r2_no_way_out_of_the_block_the_take_is_read_in(opened, tmp_path, m
         said = json.loads(str(e.value))
         held = said.pop("held")
         assert len(said) == 14 and not [k for k, v in said.items() if v == "WENT"], said
-        for k in ("loopback", "loopback_raw", "outside", "datagram", "name", "name_old", "unix", "bind", "listen"):
+        for k in ("loopback", "loopback_raw", "outside", "outside6", "datagram", "name", "name_old", "unix", "bind", "listen"):
             assert "the network is none" in said[k], (k, said[k])
         assert held == [], ("a socket, pipe or file handed on", held)
         assert not (tmp_path / "out").exists()
@@ -181,7 +181,7 @@ class Slow:
     def heard(self, x):
         self.calls += 1
         self.begun.set()
-        assert self.go.wait(60)
+        assert self.go.wait(300)
         raise rt.NotRun(rt.NOT_NOW)
 
 
@@ -190,7 +190,7 @@ def _people(client, monkeypatch, tmp_path):
     hd["c1"] = _bearer(_g47_child_signs_in(client, hd["g1"], N["g1"], N["c1"]))
     hd["c2"] = _bearer(_g47_child_signs_in(client, hd["g2"], N["g2"], N["c2"]))
     for who in ("user", "adm", "g2"):
-        r = client.post("/api/v1/auth/api-keys/generate", headers=hd[who])
+        r = client.post("/api/v1/auth/api-key", headers=hd[who])
         assert r.status_code == 200, (who, r.status_code, r.text[:200])
         hd["key of " + who] = {"Authorization": f"Bearer {r.json()['api_key']}"}
     hd["signed out"] = {}
@@ -205,8 +205,8 @@ def test_g167_r2_nobody_else_starts_reads_lists_times_or_deletes_a_childs_take(c
     """The child's recording is kept (its guardian's switch on), then a take of its guardian's own is being read. Each other
     caller: P1 is refused at every route that names the child, and nothing changes; P2 finds nothing of the child in any
     route it may read under child mode, the Qur'an part, operations and accounts; P3 the held get the very same answer
-    while a take is being read as when none is, and never reach the model; the other open account is told only that the
-    model could not read a recording now."""
+    while a take is being read as when none is, and never reach the model; another account the hold is
+    open for (the administrator too) is told only that the model could not read a recording now."""
     from agentic_core.auth import child_accounts as ca
     N, hd, A = _people(client, monkeypatch, tmp_path)
     p, wav, verse = _made_up()
@@ -266,10 +266,13 @@ def test_g167_r2_nobody_else_starts_reads_lists_times_or_deletes_a_childs_take(c
     def ask(who):
         r = client.post(f"{S}/score/2/7", headers=hd[who], json=body)
         return r.status_code, r.text
-    held = [w for w in OTHERS if "g2" not in w]
+    #  W2702, the Owner's ruling: the hold opens for the administrator, and for any account while sign-up is closed; each may
+    #  send a take of their own. Sign-up is on here (this test only), so an ordinary account is held.
+    monkeypatch.setenv("SELF_SERVE_SIGNUP" + "_ENABLED", "true")
+    held = [w for w in OTHERS if "g2" not in w and "adm" not in w]
     idle = {w: ask(w) for w in held}
-    assert {k: v[0] for k, v in idle.items()} == {"c2": 403, "adm": 423, "user": 423, "key of user": 423,
-                                                 "key of adm": 423, "signed out": 401, "a made-up token": 401}, idle
+    assert {k: v[0] for k, v in idle.items()} == {"c2": 403, "user": 423, "key of user": 423, "signed out": 401,
+                                                 "a made-up token": 401}, idle
     assert slow.calls == 0
     first = {}
     t = threading.Thread(target=lambda: first.update(r=ask("g1")), daemon=True)
@@ -278,10 +281,9 @@ def test_g167_r2_nobody_else_starts_reads_lists_times_or_deletes_a_childs_take(c
         assert slow.begun.wait(60)
         assert {w: ask(w) for w in held} == idle
         assert slow.calls == 1, "a held caller reached the model"
-        for w in ("g2", "key of g2"):
-            code, text = ask(w)
-            assert code in (422, 423) and (code == 423 or rt.NOT_NOW in text) and "another" not in text, (w, code, text)
-        assert ask("g2")[0] == 422 and slow.calls == 1
+        told = {w: ask(w) for w in ("g2", "key of g2", "adm", "key of adm")}
+        assert {x[0] for x in told.values()} == {422} and len({x[1] for x in told.values()}) == 1, told
+        assert rt.NOT_NOW in told["g2"][1] and "another" not in told["g2"][1] and slow.calls == 1, told
         assert client.post(f"{H}/recording?verse=2:7", headers=hd["c2"], content=wav).json()["scored"] is False
     finally:
         slow.go.set()
@@ -296,6 +298,7 @@ def test_g167_r2_a_score_sealed_to_one_person_is_no_one_elses(client, monkeypatc
     N, hd, A = _people(client, monkeypatch, tmp_path)
     p, wav, verse = _made_up()
     _cache_verse(monkeypatch, verse)
+    _calibrated(monkeypatch)
     monkeypatch.setattr(model, "load", lambda **k: (fixtures.StandIn(), ""))
     r = client.post(f"{S}/score/2/7", headers=hd["g1"], json={"take_wav_base64": base64.b64encode(wav).decode()})
     assert r.status_code == 200, r.text[:300]
@@ -550,3 +553,48 @@ def test_g167_r2_the_child_pages_ask_the_models_state_off_the_loop(client, monke
         r = ask()
         assert r.status_code == 200 and len(where) > n, r.text[:200]
     assert set(where) == {"off it"}, where
+
+
+# ── 6. FU-9273: a rule that is not calibrated is shown to nobody ────────────────────────────────────────────────────
+def test_g167_r2_an_uncalibrated_rule_is_said_as_not_assessed_to_everyone(client, monkeypatch, tmp_path):
+    """The one scorer behind the adult's score and the practice answer, a take with two planted faults: with no rule
+    calibrated the answer names neither and says not assessed; with one calibrated it shows that one and says the other was
+    not assessed; nothing is offered for a teacher when nothing was assessed; a kept finding is shown only while its rule
+    is calibrated; and no page has words of its own that say nothing was found."""
+    from agentic_core.religious_domain.circle_extras import spot_checks as sc
+    N, hd, A = _people(client, monkeypatch, tmp_path)
+    p, _wav, verse = _made_up()
+    at = {u.rule: i for i, u in enumerate(p.units) if u.rule}
+    wav = audio.to_wav(fixtures.take(p, counts={at["madd_natural"]: 1}, no_release=(at["qalqalah_sakin"],)))
+    _cache_verse(monkeypatch, verse)
+    monkeypatch.setattr(model, "load", lambda **k: (fixtures.StandIn(), ""))
+    draft = pipeline.run(p, audio.read_wav(wav), fixtures.StandIn())
+    assert {"madd_natural", "qalqalah_sakin"} <= {f["rule"] for f in draft["findings"]}, "nothing was planted"
+
+    def ask():
+        r = client.post(f"{S}/score/2/7", headers=hd["g1"], json={"take_wav_base64": base64.b64encode(wav).decode()})
+        assert r.status_code == 200, r.text[:300]
+        return r.json(), r.text
+    none, text = ask()
+    assert (none["rules"], none["findings"], none["assessed_here"], none["for_your_teacher"]) == ([], [], [], None)
+    assert none["assessed_said"] == pipeline.NOTHING_ASSESSED and none["assessed_said"].startswith("Not assessed: ")
+    assert "madd_natural" not in text and "qalqalah_sakin" not in text, "a rule nobody calibrated is in the answer"
+    assert client.get(f"{S}/scope", headers=hd["g1"]).json()["ai_label"]["scope"]["assessed"] == []
+    kept = {"id": "x", "verse": "2:7", "made_on": "d", "consented_on": "d", "learner": "l", "findings": [
+        {k: f.get(k) for k in sc.FIELDS} | {"calibrated": True} for f in draft["findings"]]}
+    was = sc._shown(kept, to_learner=False)
+    assert was["findings"] == [] and was["assessed_said"].startswith("Not assessed: ")
+    with monkeypatch.context() as m:
+        _calibrated(m)
+        one, text = ask()
+        assert {f["rule"] for f in one["findings"]} == {"madd_natural"} == {r["rule"] for r in one["rules"]}
+        assert "qalqalah_sakin" not in text and {f["rule"] for f in one["for_your_teacher"]["findings"]} == {"madd_natural"}
+        did, rest = one["assessed_said"].split(" Not assessed, because not measured against", 1)
+        label = pipeline.scope.RULES["qalqalah_sakin"]["label"]
+        assert label in rest and label not in did and "Nothing was flagged" not in one["assessed_said"]
+        assert {f["rule"] for f in sc._shown(kept, to_learner=True)["findings"]} == {"madd_natural"}
+    said = pipeline.assessed_said([{"rule": "madd_natural", "label": "x", "checked": 0}], False)
+    assert "Nothing was flagged" not in said and said.startswith("Not assessed, because nothing of them could be checked")
+    for page in ("RecitationScoring.tsx", "PracticeTake.tsx", "SpotChecks.tsx"):
+        src = (ROOT / "apps/workstation-superapp/src/components/qep" / page).read_text(encoding="utf-8")
+        assert "o finding within" not in src and "assessed" in src, page

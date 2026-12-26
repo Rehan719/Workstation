@@ -161008,7 +161008,16 @@ def test_w1951_scoring_stays_inside_its_stated_scope_on_the_machine_and_is_held(
         assert r.status_code == 200, r.text[:400]
         ans = r.json()
         assert sorted((x.relative_to(data).as_posix(), x.read_bytes()) for x in data.rglob("*") if x.is_file()) == before
-        assert [(f["rule"], f["word"]) for f in ans["findings"]] == [("madd_natural", 1)], ans["findings"]
+        #  CHANGED ON PURPOSE (2026-12-26, G167 review 2, FU-9273): with no rule calibrated nothing is shown to anyone, and
+        #  the answer says not assessed, never nothing found; the planted fault is shown once its rule is calibrated
+        assert (ans["findings"], ans["rules"], ans["assessed_said"]) == ([], [], pipeline.NOTHING_ASSESSED), ans
+        from agentic_core.religious_domain.recitation_scoring import calibration as _cal9273
+        figs = {"rule": "madd_natural", "instances": 250, "pipeline_kappa_lowest": 0.71, "teachers_kappa": 0.8, "reliability": {
+            "bins": [{"n": 0, "observed_error_share": 0.5}] * _cal9273.BINS, "pooled_error_share": 0.6}}
+        with monkeypatch.context() as m:
+            m.setattr(_cal9273, "state", lambda: {"calibrated": {"madd_natural": figs}, "made_up": False, "said": "made up"})
+            shown = client.post(f"{S}/score/2/7", json=body).json()
+        assert [(f["rule"], f["word"]) for f in shown["findings"]] == [("madd_natural", 1)], shown["findings"]
         assert (ans["verse"], ans["hold"], ans["band"], ans["kept"], ans["content_role"]) == (
             "2:7", rs.HOLD, holds.delivered_line(rs.HOLD), False, "platform"), {k: ans[k] for k in ("verse", "hold", "kept")}
         assert not ct.holds_arabic_script(json.dumps(ans, ensure_ascii=False)) and verse not in r.text
@@ -161077,7 +161086,8 @@ def test_w1951_scoring_stays_inside_its_stated_scope_on_the_machine_and_is_held(
         heads[k] = {"Authorization": f"Bearer {t.json()['access_token']}"}
     assert client.get(f"{S}/scope", headers=heads["adult"]).json()["open"] is True
     r = client.post(f"{S}/score/2/7", json=body, headers=heads["adult"])
-    assert r.status_code == 200 and [f["rule"] for f in r.json()["findings"]] == ["madd_natural"], r.text[:300]
+    #  CHANGED ON PURPOSE (2026-12-26, FU-9273): scored for the adult, and no uncalibrated finding shown
+    assert r.status_code == 200 and r.json()["findings"] == [] and r.json()["assessed_said"] == pipeline.NOTHING_ASSESSED, r.text[:300]
     monkeypatch.setenv("SELF_SERVE_SIGNUP_ENABLED", "true")   # CHANGED ON PURPOSE (2026-12-05, W2702): sign-up open: a religious delivery opens for review accounts only, as before
     for k in ("user", "view", "rev"):           # CHANGED ON PURPOSE (2026-12-05, W2702): the administrator sees every built hold
         assert client.get(f"{S}/scope", headers=heads[k]).json()["open"] is False, k
@@ -163825,19 +163835,24 @@ def test_w1952_a_rule_reaches_a_learner_only_when_the_generated_report_calls_it_
     lines = {r["rule"]: r for r in ans["rules"]}
     assert [k for k, r in lines.items() if r["shown_to_a_learner"]] == ["madd_natural"], lines
     assert lines["madd_natural"]["calibration_said"].startswith(cal.said_for("madd_natural"))
-    assert all(r["calibration_said"].startswith("not calibrated") for k, r in lines.items() if k != "madd_natural")
-    got = {f["rule"]: f for f in ans["findings"]}
-    assert set(got) == {"madd_natural", "qalqalah_sakin"}, ans["findings"]
+    #  CHANGED ON PURPOSE (2026-12-26, G167 review 2, FU-9273): the route's answer holds the calibrated rule only, and says
+    #  the others were not assessed; the pipeline's own draft (shown to nobody) still holds both
+    assert set(lines) == {"madd_natural"} == {f["rule"] for f in ans["findings"]} and "qalqalah_sakin" not in whole, ans
+    assert "Not assessed, because not measured" in ans["assessed_said"]
+    draft = pipeline.run(p, audio.read_wav(wav), stand)
+    assert all(r["calibration_said"].startswith("not calibrated") for r in draft["rules"] if r["rule"] != "madd_natural")
+    got = {f["rule"]: f for f in draft["findings"]}
+    assert set(got) == {"madd_natural", "qalqalah_sakin"}, draft["findings"]
     assert got["madd_natural"]["calibrated"] is True and got["madd_natural"]["said"].endswith(cal.said_for("madd_natural") + ".")
     assert got["qalqalah_sakin"]["calibrated"] is False and got["qalqalah_sakin"]["said"].endswith(scope.NOT_CALIBRATED + ".")
     seen = pipeline.learner_view(ans)
     assert [r["rule"] for r in seen["rules"]] == ["madd_natural"] and [f["rule"] for f in seen["findings"]] == ["madd_natural"]
     #     review 2: a result claiming a rule calibrated that the report does not calibrate carries nothing to a learner
-    forged = {**ans, "rules": [dict(r, calibrated=True, shown_to_a_learner=True) for r in ans["rules"]],
-              "findings": [dict(f, calibrated=True) for f in ans["findings"]]}
+    forged = {**draft, "rules": [dict(r, calibrated=True, shown_to_a_learner=True) for r in draft["rules"]],
+              "findings": [dict(f, calibrated=True) for f in draft["findings"]]}
     assert [r["rule"] for r in pipeline.learner_view(forged)["rules"]] == ["madd_natural"]
     assert {f["rule"] for f in pipeline.learner_view(forged)["findings"]} == {"madd_natural"}
-    assert ans["calibrated"] is False and ans["calibration"]["calibrated_rules"] == ["madd_natural"]
+    assert draft["calibrated"] is False and ans["calibration"]["calibrated_rules"] == ["madd_natural"]
     #     with the tracked (made-up) report again: nothing reaches a learner
     monkeypatch.setattr(cal, "_data_dir", lambda: no_data)
     cal._cache["key"] = None

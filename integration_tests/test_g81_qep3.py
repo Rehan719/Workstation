@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from test_mvp_spine import (_m24_record, _m24_tracks, _m44_circle, _m44_no_placing, _w1905_setup,  # noqa: E402,F401
                             client)
 from test_g42_entities import EA, EB, _in_force, g42  # noqa: E402,F401
-from test_g53_recitation_mosque import _cache_verse, _made_up, _madd_at  # noqa: E402
+from test_g53_recitation_mosque import _cache_verse, _calibrated, _made_up, _madd_at  # noqa: E402
 from test_g54_ask_scholar_ai import QUESTION, _calibrate, _set, _world  # noqa: E402
 
 APP = ROOT / "apps/workstation-superapp/src"
@@ -247,6 +247,7 @@ def _scoring(client, monkeypatch, tmp_path):
     from agentic_core.religious_domain import recitation_scoring as rs
     from agentic_core.religious_domain.recitation_scoring import fixtures, model
     ci, gate, N, H = _m44_circle(client, monkeypatch, tmp_path, uuid.uuid4().hex[:8])
+    _calibrated(monkeypatch)           # CHANGED ON PURPOSE (G167 review 2, FU-9273): only a calibrated rule is shown
     _p, wav, verse = _made_up(counts={_madd_at(_made_up()[0]): 1})
     _cache_verse(monkeypatch, verse)
     inner = _holds.is_open
