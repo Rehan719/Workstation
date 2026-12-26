@@ -9,7 +9,7 @@ these results.
 | --- | --- | --- |
 | a. SI Brochure, IAU 2012 B2, IAU 2015 B3 | FU-2737 | done: all ten values match; one description is out of date |
 | b. nidirect urgent pages | FU-3016 | done: the four pages' steps copied word for word |
-| c. Legal Services Board page and two reports | FU-2106 | see section c |
+| c. Legal Services Board page and two reports | FU-2106 | done: the page and both reports read whole |
 | d. Understanding by Design | FU-2061 | done |
 | e. Companies Act 2006, forming a company | FU-3440 | done |
 
@@ -454,6 +454,108 @@ To contact the police in a non-emergency situation telephone 101. If it's an eme
 If you are in immediate danger, contact the police. If you suspect abuse, exploitation or neglect is happening to someone, report your concerns to the Adult Protection Gateway Service. The service is available in the local Health and Social Care Trust. You can also tell the police.
 
 <!-- copied text ends -->
+
+## c. The Legal Services Board on AI legal tools for consumers (FU-2106)
+
+Everything here is in our own words. No copyright or licence words were found in either report, so nothing is copied.
+
+### The page
+
+- <https://legalservicesboard.org.uk/research-2/ai-in-legal-services-consumer-expectations-and-existing-standards>
+- "AI in legal services: consumer expectations and existing standards", published 10 June 2026. Read whole.
+- It introduces the two reports below, and says the regulator's next steps are its AI plan for 2026/27 and work on an AI
+  Growth Lab with the Solicitors Regulation Authority, the Council for Licensed Conveyancers and the Information
+  Commissioner's Office.
+- It gives the share of adults with a legal problem who get no professional help as about 32%.
+- The Owner saved both reports from this page in their own browser, because the site refused the session's own download.
+- NOT read: the infographic and the AI plan, which the page also links to.
+
+### Report 1: the standards that exist
+
+- **Existing Standards for AI-Powered Business-to-Consumer Lawtech: A Landscape Review.** Prepared by o-x.ai for the Legal
+  Services Board, April 2026, 76 pages.
+  <https://legalservicesboard.org.uk/wp-content/uploads/2026/06/Existing-Standards-AI-Powered-B2C-Lawtech-o-x_ai.pdf>
+- Read whole, with every chart, the references and the end notes. NOT read: the documents it reviews.
+- **What was done:** 234 documents from 70 organisations, collected up to 6 March 2026; 160 of them had something on at
+  least one of 17 themes. An AI tool did the extraction and people reviewed it. Nine interviews. It calls itself a snapshot;
+  some paid-for ISO and IEEE standards were seen only through abstracts or other people's accounts (pages 4, 13 to 15, 56).
+
+What it finds (page numbers are the printed ones):
+
+- Standards that protect consumers of AI legal tools are almost entirely absent. Most of what exists takes for granted that a
+  lawyer stands between the tool and the person (6, 54, 68).
+- Guidance is the largest kind: 135 documents, 58%. For 160 documents, 68%, it could not tell whether they bind anyone
+  (17, 20).
+- The three most urgent gaps: noticing that a user is vulnerable, sending people to proper help, and complaints and
+  redress. Next: accessibility, consistency, reliability and accuracy (52, 53).
+- **Accuracy:** no legal standard sets tests before release, or limits or disclosure for invented answers (24, 26).
+- **Saying it is AI:** Article 50 of the EU AI Act is among the most detailed rules. Guidance for lawyers advises disclosure but sets
+  no wording or timing (31).
+- **Vulnerable users:** no standard gives a workable way to notice one during a conversation (32).
+- **Sending people to help:** nothing agreed on what should trigger it, no method for telling an ordinary user how
+  confident the tool is, and almost nothing on pointing people to complaints bodies (32).
+- **Human oversight:** detailed rules exist only inside regulated practice (43).
+- **Redress:** the Legal Ombudsman covers only authorised persons, so a user of an unregulated tool has no route there
+  (36).
+- **Data protection:** well developed through data protection law, with questions still open for AI (37 to 39).
+- **Seven structural gaps** (54): providers nobody regulates; tools that cross borders; the burden on small providers;
+  consumer protection; no professional in between; the unclear line round reserved legal work; and the unclear line between
+  legal information and personal advice.
+- It gives five "potential implications", not recommendations (69): deal with the main gaps first; adapt working models from
+  healthcare and financial services; protect people who use tools without a lawyer, perhaps by voluntary accreditation;
+  expect more where the risk is greater; and find a practical line between information and advice, perhaps by whether
+  people are likely to rely on it.
+
+How many of the 234 documents touch each theme (figure 5, page 22): transparency 135, accountability 124, human oversight 110,
+quality assurance 103, bias 94, reliability 93, traceability 93, fairness 92, accuracy 91, vulnerability 85, data protection
+80, non-discrimination 79, privacy 76, signposting 65, redress 52, accessibility 51, consistency 47.
+
+### Report 2: what consumers expect
+
+- Cover title **AI in Legal Services, Research Report**; the page calls it "AI in legal services: consumer expectations and
+  attitudes". Michael Keating and Ruth Gosling, M·E·L Research, 13 April 2026, 67 pages.
+  <https://legalservicesboard.org.uk/wp-content/uploads/2026/06/LSB-Public-Panel-AI-Powered-Legal-Services.pdf>
+- Read whole, with the questionnaire, the scenarios and every chart.
+- **What was done:** five expert interviews (November 2025); three discussion events in London, Manchester and Cardiff (December
+  2025); an online community (January 2026); and an online survey of 1,000 legal service users in England and Wales (18
+  February to 17 March 2026). The survey answers were given with less background than the discussions had (8, 44, 45).
+
+What it finds:
+
+- **Better or worse because of AI** (19): ease of use 70% better, accessibility 66%, affordability 64%, accuracy 58%,
+  transparency 56%, protection 49%.
+- **Acting without asking:** when a tool spots an unlawful rent rise, 82% expect it not to act by itself; the most chosen
+  answer, 57%, is to warn the person and offer a draft letter to check (14). 63% reject action without consent even if it is
+  easy to undo, and 68% even if it is meant to protect them (16). 81% agree a tool should never act automatically for a
+  vulnerable person when the stakes are high (16).
+- **Keeping up with the law:** 87% expect even a free tool to be kept up to date with all changes (67%) or the important ones
+  (20%); 52% expect it to hold only the law of England and Wales (28, 29).
+- **Complaints:** 89% expect a complaints process: 66% with a person, 23% with a chatbot only (30).
+- **Free and paid:** people accept that a free tool is less convenient, not that it is less safe (26, 27). They expect these usually
+  or always, paid then free: accurate 79% and 68%, transparent 79% and 70%, unbiased 78% and 68%, customer protection 76%
+  and 62%, compensation 70% and 55% (28).
+- **Rules:** 57% lean to mandatory rules and 24% to a voluntary mark (37). 47% say a strict minimum standard would protect
+  people and 28% that it would limit innovation (34).
+- **Five red lines.** Page 4 lists: a minimum guarantee of accuracy; no action that matters without informed consent first;
+  some human oversight; redress for harm; protection of personal information. These are the authors' conclusion from all
+  the stages, not something the survey measured, so none has a percentage.
+- **What is realistic** (38 to 42): the authors rate the gap between hope and reality high for accuracy, accountability and
+  safety, and medium for consent and human oversight. They say keeping a tool cheap pulls against accuracy, accountability
+  and oversight.
+- It has no finding on whether people want to be told that they are dealing with AI.
+
+### Differences inside the sources, for whoever quotes them
+
+- **How many people took part:** the text says 60 at the events and 40 in the online community (2, 44, 45). The report's own
+  method chart, printed twice, says 48 and 30 (8, 44).
+- **The fifth red line:** page 4 has protection of personal information; pages 38 and 42 have user safety in its place.
+- **"1,000 adults":** the page says adults; the report says legal service users from the regulator's Public Panel.
+- **"Non-binding guidance, 58%":** the page's words. Report 1 says 58% is guidance, and that for 68% of the documents the status
+  is unknown.
+- **The best covered theme in report 1:** transparency on page 30, data protection on page 37. Its own counts put transparency
+  first (135) and data protection eleventh (80).
+- **The weakest theme in report 1:** vulnerability on pages 30 and 32, though consistency, accessibility, redress and
+  signposting have fewer documents. Its point there is about depth, not the count.
 
 ## d. Understanding by Design (FU-2061)
 
