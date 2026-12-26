@@ -230,7 +230,7 @@
   "connections_attempted": 0,
   "server_starts": 12,
   "server_killed": 2,
-  "requests": 729,
+  "requests": 725,
   "journeys": [
    {
     "id": "A",
@@ -349,7 +349,6 @@
      "uploads",
      "records_accounted",
      "ground_truth_met",
-     "pulled",
      "finance_reconciled",
      "restricted_entity",
      "assimilated",
@@ -366,7 +365,7 @@
     "approvals_by_persons": 2,
     "refused_as_unknown": 3,
     "levels": {
-     "digital transfer": "verified true: 12 ledger(s) reconcile and hold every staged record, each with one disposition",
+     "digital transfer": "verified true: 11 ledger(s) reconcile and hold every staged record, each with one disposition",
      "semantic assimilation": "verified true: 16 crosswalk entry(ies) and no open exception",
      "organisational reconstruction": "verified true: all 8 record(s) assimilated confirmed by their source or by a person",
      "operational transplantation": "verified true: 1 function(s) transferred or beyond",
@@ -390,7 +389,7 @@
    }
   ],
   "whole_installation_restored": {
-   "files": 902,
+   "files": 889,
    "answers": 8
   },
   "routes": [
