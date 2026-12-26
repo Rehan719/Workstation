@@ -404,6 +404,10 @@ def test_g152_tanzil_every_reader_of_the_text_is_a_free_tool_and_no_priced_modul
     got = _readers()
     assert len(got) >= 6, got
     strange = {k: v for k, v in got.items() if not k.startswith(FREE_TOOLS) and k not in OTHERS}
+    #  G183: G159's bundle names the cache in the table of what it leaves out, and reads it nowhere (driven:
+    #  test_g183_the_stores_left_out_are_read_by_no_bundle_). Its name anywhere else in that module is still strange
+    from bundle_left_out import only_left_out
+    strange = {k: v for k, v in strange.items() if not only_left_out(k, READS.pattern)}
     assert strange == {}, ("a module reads the sourced text and is not in the census: is any use of it paid?", strange)
     paid = [k for k in got if k.startswith(MONEY) and k != "agentic_core/economy/not_for_sale.py"]
     assert paid == [], paid
