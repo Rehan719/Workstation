@@ -121,7 +121,10 @@ def test_g137b_fu3107_data_classes_are_the_censuss_and_the_decision_owner_is_a_r
     for r in reg["rows"]:
         ids = list(by) if r["every"] else r["holds"]
         want = {c for h in ids for c in (by[h].get("census") or {}).get("data_classes") or []}
-        assert set(r["data_classes"]["value"]) == want, r["id"]
+        #  CHANGED ON PURPOSE by G170 (the Owner's word of 2026-12-26): the holds' classes, with those of the pages and
+        #  accounts the row covers that no hold holds; never fewer, and nothing without a reason in PLACES
+        beyond = {c for p in TC.places_of(r["id"]) for c in TC.PLACES[p]}
+        assert set(r["data_classes"]["value"]) == want | beyond, r["id"]
         assert r["decision_owner"]["value"].startswith("the Owner"), r["id"]
         assert "adults" in r["customer_group"]["value"], r["id"]
     text = json.dumps([{k: r[k] for k in TC.PURPOSE_FIELDS} for r in reg["rows"]])
