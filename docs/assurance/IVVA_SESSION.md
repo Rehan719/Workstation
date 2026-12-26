@@ -40,7 +40,9 @@ on, C the reproducer's own fresh sandbox.
    folder (mode 600), which is not in the auditors' box; the start refuses when they could read it. A machine that is replaced makes a new key, and the Owner signs that one too. It shows that the Owner accepted the
    key, and that a statement or a scan was not typed or changed by someone without it; not that the coordinator who holds it
    is honest.
-3. **Environment and launch.** `python scripts/audit_auditors.py serve ROOT` (the sandbox's server in a
+3. **Environment and launch.** `python scripts/audit_calibration.py backend --into ROOT --configuration CONFIGURATION`
+   makes the sandbox (`--kit KIT` for a calibration alone), a new one for each launch; then
+   `python scripts/audit_auditors.py serve ROOT` (the sandbox's server in a
    root of its own: an auditor signed in as its administrator must not reach the repository through it), then
    `python scripts/audit_auditors.py prepare ROOT CONFIGURATION --into DIR --run counted|calibration|reproduction
    --args ARGS.json`. It takes launch-check's verdict inside the box the auditors will run in, measures the environment,
@@ -58,7 +60,8 @@ on, C the reproducer's own fresh sandbox.
    PERSON makes for it: a new folder is not signed in, and no session may pass its own on. On a machine without
    bubblewrap, use a separate account of the machine instead: serve and take launch-check there (`--launch LAUNCH.json`),
    give that account DIR to read and `DIR/agents` to write, and run `python3 -I DIR/guard.py start DIR/launch.json --login
-   FOLDER -- -p "..."` in it. The start says why when it refuses.
+   FOLDER -- -p "..."` in it. The start says why when it refuses,
+   and a refused start does not use the launch up; one that began does, even when the sign-in turns out to be missing.
    Pages: no page is built in the sandbox and an auditor has no browser and runs no test. That is the audit's method
    (P13.5's gate B: a page counts by citation, labelled E1, or by the browser smoke the repository already has): the
    prompt says so, and what only a browser could settle is reported as not measured, never as delivered.
@@ -72,7 +75,7 @@ on, C the reproducer's own fresh sandbox.
 7. **Join.** `python scripts/audit_completeness.py record FLOOR.json --environment floor DIR/statement.json --auditors
    floor SCAN.json ...`. A counted record rooted in a working tree is refused; one that states no environment B, or
    carries no clean scan, is never complete. A calibration's `score --write` and a holdout's `score` take
-   `--auditors SCAN.json` too.
+   `--auditors SCAN.json` too, and a calibration's `--launch DIR/launch-check.json`, the verdict `prepare` took in the box.
 8. **Reproduce.** `python scripts/audit_reproduce.py record RUN.json REPRO.json --environment DIR/statement.json
    --auditors SCAN.json`, both of the reproducer's own launch.
 9. **Burn.** E5 waits for the Owner's own `holdout burn` command; IVVA and the coordinator never run it.
