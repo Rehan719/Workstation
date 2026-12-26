@@ -56,7 +56,9 @@ the accent in force (its reserved key `design_tokens`, agentic_core/assurance/en
 - **The AI tester passes.** These carry the appearance task list (agentic_core/auth/testers.py `APPEARANCE_TASKS`).
   The task list is run by AI testers, and it is never called a study of people.
 - **Screenshots.** Screenshots of the eleven named views, in both themes, are taken once for the slice. They are kept
-  outside the tree and outside the Actions storage.
+  outside the tree and outside the Actions storage. The eleven are named in docs/DESIGN_VIEWS.json, with the basis they
+  were named on (it is an inference, and says so) and each picture's digest. scripts/design_views.mjs takes them. The
+  appearance checks compare each page's headings, colours and tokens with the record. They never compare its pixels.
 
 ## 7. Rollback
 Every part of this system arrived in a named round (D01-D06, G12, G14). To roll a part back, revert that round's

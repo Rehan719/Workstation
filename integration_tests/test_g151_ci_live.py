@@ -199,7 +199,7 @@ def test_g151_own_env_is_ci_only_for_the_two_tools_the_ruling_names_and_the_prod
     #  there with made-up ids, since nothing is started here on any system
     with monkeypatch.context() as m:
         m.delattr(H.os, "getuid", raising=False)
-        with pytest.raises(H.Stop, match="Linux runner only"):
+        with pytest.raises(H.Stop, match="nothing here holds a tool"):
             H.own_env()
     for name in ("getuid", "getgid"):
         if not hasattr(H.os, name):

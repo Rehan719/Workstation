@@ -178,8 +178,8 @@ export const Safeguarding: React.FC = () => {
 
   const waiting = q?.messages.filter(r => r.waiting) ?? [];
   const done = q?.messages.filter(r => !r.waiting) ?? [];
-  const list = (rows: Row[], id: string) => (
-    <ul data-testid={id} className="space-y-3">
+  const list = (rows: Row[]) => (
+    <ul className="space-y-3">
       {rows.map(r => (
         <li key={r.id} className="rounded-xl border border-subtle bg-surface p-4 space-y-2">
           <h3 className="text-base font-semibold text-ink">Concern {r.number}{r.waiting && r.read === 0 ? ': not read yet' : ''}</h3>
@@ -230,12 +230,12 @@ export const Safeguarding: React.FC = () => {
                 <h2 id="sg-waiting" className={h2}>Waiting: {waiting.length}</h2>
                 <p className="text-sm text-ink-secondary">{q.order} Each time one is read, who read it and when is written down.</p>
                 {notOpened && <p role="alert" data-testid="safeguarding-not-opened" className="text-sm font-semibold text-danger">{notOpened}</p>}
-                {waiting.length ? list(waiting, 'safeguarding-waiting')
+                {waiting.length ? <div data-testid="safeguarding-waiting">{list(waiting)}</div>
                   : <p data-testid="safeguarding-none" className="text-sm text-ink">No concern is waiting.</p>}
               </section>
               <section aria-labelledby="sg-done" className="space-y-3">
                 <h2 id="sg-done" className={h2}>Dealt with: {done.length}</h2>
-                {done.length ? list(done, 'safeguarding-done') : <p className="text-sm text-ink-secondary">None is marked dealt with.</p>}
+                {done.length ? <div data-testid="safeguarding-done">{list(done)}</div> : <p className="text-sm text-ink-secondary">None is marked dealt with.</p>}
               </section>
             </>
           )}

@@ -38,6 +38,10 @@ CONSENT = ("Keep these findings so that my circle's teacher may look at them. Wh
 NOT_A_GATE = ("A teacher's spot-check is optional. Nothing waits for it, it changes no finding, and a result no teacher "
               "has looked at stands as it is: " + _label.LABEL + ".")
 NOT_LOOKED = "No teacher has looked at this one. None has to."
+KEPT_NOT_ASSESSED = ("Not assessed: no rule is measured against qualified teachers' marks today, so nothing is said of this "
+                     "recitation, for or against.")
+KEPT_ASSESSED = ("Only findings for the rules measured against qualified teachers' marks are shown; any other rule was not "
+                 "assessed, which is neither right nor wrong.")
 NEEDS_CONSENT = "Nothing was kept: your findings are kept for your teacher only when you say so yourself."
 NOT_OURS = ("Nothing was kept: these are not findings this platform gave your account, or they were changed on the "
             "way. Score the take again and keep that answer.")
@@ -56,7 +60,10 @@ def _seal(body: Dict[str, Any], account_id: str) -> str:
 
 def for_the_teacher(result: Dict[str, Any], user: Any) -> Optional[Dict[str, Any]]:
     """What the learner may choose to send back to be kept: this result's findings, sealed to their account. None with
-    no signed-in account, or when they are too long to keep whole (never cut short)."""
+    no signed-in account, when they are too long to keep whole (never cut short), or (G167 review 2) when no rule was assessed:
+    an empty list kept for a teacher would read as nothing found."""
+    if result.get("assessed_here") == []:
+        return None
     if not isinstance(user, dict) or not user.get("user_id") or user.get("sign_in_off"):
         return None
     body = {"verse": result["verse"], "made_on": _ci._today(), "scope_version": result.get("scope_version"),
@@ -138,11 +145,16 @@ def spot_check(user: dict, xid: str, says: Any, words: Any) -> Dict[str, Any]:
 
 def _shown(x: Dict[str, Any], to_learner: bool) -> Dict[str, Any]:
     from agentic_core.religious_domain.recitation_scoring import scope as _scope
+    from agentic_core.religious_domain.recitation_scoring import calibration as _cal
     looked = x.get("looked")
+    #  G167 review 2 - asked again on every reading: a finding kept while its rule was (or was not yet) calibrated is shown only
+    #  while the rule is, and the sentence says what is not shown was not assessed
+    now = [r for r in _scope.RULES if _cal.is_calibrated(r)]
     return {"id": x["id"], "verse": x["verse"], "made_on": x["made_on"], "kept_on": x["consented_on"],
             **({} if to_learner else {"learner": x["learner"]}),
             "findings": [{**f, "label": (_scope.RULES.get(f.get("rule")) or {}).get("label", "a rule of an earlier scope")}
-                         for f in x["findings"]],
+                         for f in x["findings"] if f.get("rule") in now and f.get("calibrated") is True],
+            "assessed_said": KEPT_ASSESSED if now else KEPT_NOT_ASSESSED,
             "spot_check": None if looked is None else {"teacher": looked["by"], "on": looked["on"],
                                                        "says": AGREES[looked["says"]], "words": looked["words"]},
             "said": NOT_LOOKED if looked is None else f"Looked at by {looked['by']} on {looked['on']}."}
@@ -150,6 +162,7 @@ def _shown(x: Dict[str, Any], to_learner: bool) -> Dict[str, Any]:
 
 def view(user: dict, cid: Optional[str] = None) -> Dict[str, Any]:
     """The learner's own kept results, or the results kept for the educator in their own circles (one named, or all)."""
+    from agentic_core.religious_domain.recitation_scoring import calibration as _cal, scope as _scope
     d = _ci._read()
     if _ci.circles_of_educator(d, user):
         if cid is not None and _ci._circle_of_educator(d, user, cid) is None:
@@ -161,4 +174,5 @@ def view(user: dict, cid: Optional[str] = None) -> Dict[str, Any]:
         if not got and _ci._circle_of_learner(d, user) is None:
             raise _ci.Refusal(404, _ci.NO_CIRCLE)
         role = "learner"
-    return {"as": role, "kept_results": got, "says": AGREES, "basis": NOT_A_GATE, "ai_label": _label.block()}
+    return {"as": role, "kept_results": got, "says": AGREES, "basis": NOT_A_GATE,
+            "ai_label": _label.block([r for r in _scope.RULES if _cal.is_calibrated(r)])}

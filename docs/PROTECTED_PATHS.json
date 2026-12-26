@@ -1192,6 +1192,10 @@
    "why": "whether the kept selection of a source (Hisn al-Muslim) is fetched on the development worker or the server (off; the Owner's, with the source's dated admission; G65)"
   },
   {
+   "name": "QURAN_TEXT_FETCH",
+   "why": "whether the platform asks the Qur'an text's publisher for a text a page shows and this machine does not keep yet (off; the Owner's; G156, FU-3447)"
+  },
+  {
    "name": "COMMERCE_WEBHOOKS",
    "why": "whether a signed inbound Agentic Commerce webhook is received at all (off; inbound only, nothing is ever sent; W3326, merged round G35)"
   },

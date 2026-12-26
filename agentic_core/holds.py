@@ -365,7 +365,7 @@ def exit_manifest():
         st = manifest_state()
         cur = st.get("current")
         if (st.get("readable") is True and st.get("this_build") is True and isinstance(cur, dict)
-                and cur.get("audience") == AUDIENCE_PUBLIC):
+                and st.get("data_refusals") == [] and cur.get("audience") == AUDIENCE_PUBLIC):
             return cur
     except Exception:                       # noqa: BLE001 - fail closed: no exit
         pass
@@ -681,6 +681,8 @@ MANIFEST_UNREAD = "The Owner's release manifests or outside documents could not 
 MANIFEST_CURRENT = ("The Owner's newest release manifest names {n} hold(s); {s} of them are suspended by an "
                     "outside document that is not current. A named hold still waits for its dated release and for "
                     "every item of the lists before public release.")
+MANIFEST_DATA_SHORT = ("The Owner's newest release manifest does not say all the kinds of personal data this release "
+                       "keeps, so it names nothing: {why}. No hold is released until a whole one is recorded.")
 MANIFEST_BASIS = ("agentic_core/holds.py manifest_state over the Owner's records release-manifest and external-document "
                   "(owner_records), read whole: an additional refusal only, asked after released_on and release_gate")
 _HEX = "0123456789abcdef"
@@ -748,6 +750,96 @@ def manifest_fields(raw) -> dict:
     if len({d["digest"] for d in out["documents"]}) != len(out["documents"]):
         raise ValueError("documents names one digest twice")
     return out
+
+
+#  G182 (FU-3487) - WHAT A RELEASE KEEPS, IN ONE PLACE. The class words with their meanings, and what the pages and
+#  accounts keep beyond any hold, each class with its reason read from the code. scripts/touch_census.py (not in the
+#  release image) takes both from here; so does IVVA's draft. EVERY_RELEASE names the places no hold holds: an account is
+#  made, and these pages answer it, whichever holds a release names, so their classes are kept by every release.
+DATA_CLASS_SAID = {
+    "identity_contact": "who a person is and how to reach them: a name, an email or postal address, an account and its "
+                        "sign-in records",
+    "religious": "a person's religious practice or belief",
+    "health": "a person's health or care",
+    "children": "a child's own account, learning or safety",
+    "recording": "a recording of a person's voice",
+    "location": "where a person is, or where an event is",
+    "posted_words": "words a person writes for others to read, or in private",
+    "money": "money: prices, balances, pay, debts, gifts and what a person or business owes or earns",
+    "family": "family life: a partner, a relative, a child, a home shared or a relationship ended",
+    "criminal_matters": "an offence alleged, charged or proved, against anyone the words name",
+}
+DATA_CLASSES = tuple(DATA_CLASS_SAID)
+PLACES = {
+    "an account": {
+        "identity_contact": "an account is kept under its name and, when invited, its email address, with its sign-in "
+                            "records (agentic_core/auth/invite.py, agentic_core/auth/core.py)"},
+    "the Law pages": {
+        "identity_contact": "a document's parties are typed by name and address (agentic_core/api/law.py, parties)",
+        #  G170 review - said of what is KEPT: the urgent routes and the refused own-case question keep nothing
+        "health": "a document pasted in, or a question, may turn on illness, injury or disability; what the three Law "
+                  "forms are sent is kept with its owner while sign-in is on (agentic_core/api/kept.py)",
+        "money": "a contract, a wage claim and a debt are about money",
+        "family": "a document pasted in, or a question, may be about a relationship, a home or a child; kept the same way",
+        "criminal_matters": "a document pasted in, or a question, may name an offence; kept the same way"},
+    "Care's tools": {
+        "identity_contact": "a care plan and a handover may name the person cared for (agentic_core/api/care.py)",
+        "health": "a care plan, a handover and a published score are about a person's health",
+        "children": "a care plan or a handover may be for a child; a safeguarding concern said to be about a child is "
+                    "answered with the children's route and is not kept",
+        "family": "a care plan and a safeguarding concern speak of relatives and carers",
+        "criminal_matters": "a safeguarding concern may say that someone was abused"},
+    "the Religion page": {
+        "religious": "what its five forms are sent is kept with its owner while sign-in is on (agentic_core/api/kept.py)"},
+    "sharing and reporting": {
+        "family": "the guardian link keeps which adult is a child's parent or guardian "
+                  "(agentic_core/auth/child_accounts.py)",
+        "criminal_matters": "a report to a moderator may allege harassment, hate or another wrong against a person "
+                            "(agentic_core/religious_domain/moderation.py)"},
+    "a marketplace listing": {
+        "posted_words": "a seller writes a listing's name and description for others to read "
+                        "(agentic_core/api/marketplace.py)"},
+    "the Owner's own business": {
+        "identity_contact": "a sole trader's own name and address are stated on business papers "
+                            "(companies-act-2006-business-names)"},
+}
+EVERY_RELEASE = ("an account", "the Law pages", "Care's tools", "the Religion page", "a marketplace listing")
+RELEASE_KEEPS = tuple(c for c in DATA_CLASSES if any(c in PLACES[p] for p in EVERY_RELEASE))
+DATA_LEFT_OUT = "the manifest's data list leaves out {cls}, which {who} keeps"
+DATA_UNKNOWN = "the manifest's data list names {cls}, which is not a class of this platform's list"
+DATA_NO_CENSUS = "{hid} has no census of its data classes, or one naming a class not on the list, so what it keeps is not known"
+DATA_UNREAD = "the holds register could not be read whole, so what the manifest's holds keep is not known"
+
+
+def manifest_data_refusals(fields) -> list:
+    """G182 (FU-3487) - why a manifest's data list is not complete, class by class; [] when it names every class each hold
+    it names keeps (the register's census) and every class every release keeps (RELEASE_KEEPS), and no word outside
+    DATA_CLASSES. Naming more than is kept refuses nothing. It is asked beside manifest_fields and never within it: the
+    store's older records are read by their form alone, so a census that grows never makes the store unreadable; the
+    newest manifest then names nothing until the Owner records a whole one."""
+    given = fields.get("data_classes") if isinstance(fields, dict) else None
+    named = fields.get("holds") if isinstance(fields, dict) else None
+    if not (isinstance(given, list) and isinstance(named, list)):
+        return ["the manifest has no data list, or names no holds"]
+    try:
+        table = rows()
+    except Exception:                       # noqa: BLE001 - not read whole: fail closed
+        return [DATA_UNREAD]
+    out = [DATA_UNKNOWN.format(cls=c) for c in sorted({str(c) for c in given} - set(DATA_CLASSES))]
+    keeps = {c: ["every release"] for c in RELEASE_KEEPS}
+    for hid in named:
+        if hid == CORE_SCOPE:               # the un-held core keeps what every release keeps
+            continue
+        row = table.get(hid)
+        census = row.get("census") if isinstance(row, dict) else None
+        classes = census.get("data_classes") if isinstance(census, dict) else None
+        if not isinstance(classes, list) or any(c not in DATA_CLASSES for c in classes):
+            out.append(DATA_NO_CENSUS.format(hid=hid))
+            continue
+        for c in classes:
+            keeps.setdefault(c, []).append(hid)
+    return out + [DATA_LEFT_OUT.format(cls=c, who=", ".join(keeps[c])) for c in DATA_CLASSES
+                  if c in keeps and c not in given]
 
 
 def manifest_hash(fields: dict) -> str:
@@ -1103,10 +1195,12 @@ def manifest_state() -> dict:
                 suspended.setdefault(h, []).append(d["digest"])
     named = list(cur["holds"])
     this_build = built_for_this(cur)            # G58 (FU-2452) - another build's manifest names nothing
+    short = manifest_data_refusals(cur)         # G182 (FU-3487) - an incomplete data list names nothing
     out.update(current={k: cur[k] for k in ("manifest_hash", "at", *MANIFEST_FIELDS)}, named=named,
-               suspended=suspended, allows=[h for h in named if h not in suspended] if this_build else [],
-               this_build=this_build,
-               said=MANIFEST_CURRENT.format(n=len(named), s=len(suspended)) if this_build else MANIFEST_OTHER_BUILD)
+               suspended=suspended, allows=[h for h in named if h not in suspended] if this_build and not short else [],
+               this_build=this_build, data_refusals=short,
+               said=(MANIFEST_OTHER_BUILD if not this_build else MANIFEST_DATA_SHORT.format(why="; ".join(short)) if short
+                     else MANIFEST_CURRENT.format(n=len(named), s=len(suspended))))
     return out
 
 

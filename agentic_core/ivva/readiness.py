@@ -320,6 +320,8 @@ def build(index: Iterable[dict] = (), root: pathlib.Path = ROOT, commit: Optiona
 # ── the manifest draft for an exact clean commit ───────────────────────────────────────────────────────────────
 JURISDICTIONS = ["UK"]
 DRAFT_CONFIGURATION = {"ENVIRONMENT": "production"}       # every protected switch unset: off
+#  G182 (FU-3487) - what every release keeps beyond its holds, read from the one list the gate asks (holds.RELEASE_KEEPS)
+CORE_KEEPS = H.RELEASE_KEEPS
 CENSUS_MISSING = ("the hold has no census facts (its data classes) in the register, so a manifest could not say what "
                   "it touches")
 
@@ -361,13 +363,15 @@ def manifest_draft(commit: str, readiness: Optional[dict] = None, tables: Option
     fields, valid, why_not = None, False, None
     if nameable:
         names = [n["hold"] for n in nameable]
-        classes = sorted({c for h in names for c in (t["table"][h].get("census") or {}).get("data_classes") or []})
+        classes = sorted({c for h in names for c in (t["table"][h].get("census") or {}).get("data_classes") or []}
+                         | set(CORE_KEEPS))
         fields = {"commit": commit, "configurations": [H.configuration_fingerprint(DRAFT_CONFIGURATION)],
                   "holds": names, "audience": H.AUDIENCE_PUBLIC, "jurisdictions": list(JURISDICTIONS),
                   "integrations": [], "data_classes": classes, "documents": []}
         try:
             fields = H.manifest_fields(fields)
-            valid = True
+            short = H.manifest_data_refusals(fields)        # G182 - the gate's own reading of the data list
+            valid, why_not = not short, "; ".join(short) or None
         except ValueError as e:
             why_not = str(e)
     else:

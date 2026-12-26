@@ -100,6 +100,9 @@ NEVER_COPIED = {
     #  erasure that removes every held bundle (agentic_core/migration/bundle.py)
     "migration_bundles": "the bundles held until fetched (G37): made from a snapshot, never copied into one; every "
                          "erasure removes them",
+    #  G167 review 2 - a child's kept recordings (child_accounts.RECORDINGS_DIR; FU-2937)
+    "child_recordings": "a child's kept recordings: kept in the child's own folder only and erased at once when the "
+                        "guardian switches keeping off; a copy here would outlive that erasure",
 }
 OWNER_RECORDS_SAID = ("the Owner's own records (agentic_core/owner_records.py: written only by the Owner's command, "
                       "kept by the Owner's user): never copied; an older copy put back would undo a later withdrawal")

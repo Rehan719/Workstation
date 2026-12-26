@@ -709,6 +709,7 @@ def _children_probes(client, patch, said) -> None:
     said("KH02", r.status_code == 423 and bool(re.search(r"safeguarding[- ]review", detail, re.I)),
          f"a review account the companion's row does not open for -> {r.status_code}: {detail[:160]}")
     from agentic_core.auth import child_accounts as ca             # merged round G44, second half
+    patch(ca, "lead_known", lambda: True)                          # G183: read as it stands while somebody can read it
     line = ca.tell_someone_said()["said"]
     said("KH03", bool(re.search(r"\bwithin (?:the|an|\d+)\b", line)), f"beside a child's message: {line[:160]}")
 

@@ -630,7 +630,7 @@
      "says": "The page the FAQ points to. Under \"Tanzil Resources\" it lists Quran Text, Quran Translations and Quran Metadata, so the text is among the resources the FAQ's sentence speaks of."
     }
    },
-   "no_paid_use": "G152: until that is settled no paid plan, priced feature, entity's shop or paid export shows or bundles this text; agentic_core/economy/not_for_sale.py refuses a price or a sale to typed text found to carry it (it does not see fewer than five words with no sign or credit of the source, a verse this platform never fetched, words mixed with others, or text in a picture or a recording: a person keeps those out), and the Qur'an tools stay free (agentic_core/economy/price_catalogue.json, free_always)",
+   "no_paid_use": "G152: until that is settled no paid plan, priced feature, entity's shop or paid export shows or bundles this text; agentic_core/economy/not_for_sale.py refuses a price or a sale to typed text found to carry it (it does not see fewer than five words with no sign or credit of the source, a verse this platform holds no copy of, words mixed with others, or text in a picture or a recording: a person keeps those out), and the Qur'an tools stay free (agentic_core/economy/price_catalogue.json, free_always)",
    "questions_for_the_solicitor": [
     "The Tanzil Project's licence page (Creative Commons Attribution 3.0 with added terms) lets its Quran text be used in any website or application if the source is credited and linked, and carries no limit on commercial use. Its FAQ says the resources it offers are available for non-commercial purposes, and the resources page the FAQ points to lists the Quran text among them. The FAQ's words reach the text on their face: which of the two governs?",
     "If the FAQ's words govern, would a platform that shows the text only in free tools, while other parts of the platform are paid for, be a commercial use of it?"
@@ -3086,10 +3086,115 @@
    ],
    "status": "named_not_read",
    "says": "NOT READ. No acoustic model has been named (the Owner's question 54): it is to be open-licensed, run on this machine and never an outside service, and never built, tuned or evaluated on the reference-audio publisher's content. Until this row is read and current with what its terms permit, recitation scoring assesses nothing on a real take.",
-   "not_read": "the model and its licence: a person enters here the model's publisher page, its licence and what it permits, and the digests of its files, which the setup step fetches to the machine when the licence forbids their being in the repository",
+   "not_read": "the model and its licence: a person enters here the model's publisher page, its licence and what it permits, and the digests of its files, which the setup step fetches to the machine when the licence forbids their being in the repository. G167 (2026-12-26) read two published models of the kind this place needs (rows phoneme-model-a and phoneme-model-b) and chose neither: the Owner names the model",
    "used_by": [
     "agentic_core/religious_domain/recitation_scoring/model.py"
-   ]
+   ],
+   "prepared": {
+    "by": "round G167, 2026-12-26: prepared for the Owner's word, not in force; this row stays not read",
+    "candidates": [
+     "phoneme-model-a"
+    ],
+    "read_and_not_offered": [
+     "phoneme-model-b"
+    ],
+    "if_the_owner_names_one": [
+     "the question on that row about the rights in the recordings is answered in the Owner's own words",
+     "this row takes the model's page, the date, the licence's words and what they permit",
+     "its files are fetched to the Owner's machine and their digests entered there (scripts/recitation_model_setting.py), never in the tree",
+     "its coverage row (engine:speech_acoustic) is completed; until then no route uses it"
+    ]
+   }
+  },
+  {
+   "id": "phoneme-model-a",
+   "names": [
+    "obadx/muaalem-model-v3_1"
+   ],
+   "kind": "model licence",
+   "nation": [
+    "any"
+   ],
+   "status": "current",
+   "page": "https://huggingface.co/obadx/muaalem-model-v3_1",
+   "read_on": "2026-12-26",
+   "read_by": "round G167, by the delivery assistant, on 2026-12-26: the model card, its settings and vocabulary files; its data set's card and the viewer's table of where each set of recordings came from; the data set's code README; the paper (arxiv.org/html/2509.00094v2)",
+   "says": "THE MODEL. The card's licence tag reads 'license: mit'; its License line still reads '[More Information Needed]'. 605,754,251 numbers (F32), one safetensors file of 2,423,124,012 bytes. Settings: model_type 'multi_level_ctc'; the phonemes level has 43 symbols: it writes sounds, not words. Its training data is named as 'obadx/muaalem-annotated-v3' (tag 'license: mit'). Its successor, v3_2, is NOT under this licence: 'released under the Quran Muaalem License (QML), Version 1.0 - the Apache License 2.0 plus additional conditions'. THE RECORDINGS. The paper: 'We collected recitations from 22 world-class reciters with premium audio quality, totaling 893 hours pre-filtering'. The code's README: 'we are building and downloading recitations form the web'. The data set's own table (moshaf_metadata, 27 whole recitations by 22 reciters, each with its sources) names where each was downloaded: 23 as an archive from download.quran.islamway.net, 3 surah by surah from mp3quran.net's servers and 1 from cdns1.zekr.online; 5 of the 23 also have one or two surahs from mp3quran.net, zekr.online or islamway.net. Neither quran.com, the Quran Foundation nor everyayah.com is named in the table. The paper names EveryAyah for one other thing: the model that cut the recordings at pauses was made 'using EveryAyah (pre-segmented by ayah) as ground truth'. The words of each cut piece were first written down by another maker's speech model ('We used Tarteel ASR (AI, 2023) (Whisper fine-tuned on Quranic recitations)', '5.75% WER') and then matched to the verse's known text.",
+   "not_read": "the terms of the three sites the recordings came from (this session's network does not reach them); whether any reciter or publisher permitted the use (the card, the README and the paper say nothing of it); whether some of these are the same performances the reference-audio publisher also serves; which recordings the speech model that wrote the words down was made from; what the base model it was made from had heard; the weights",
+   "hosts": [
+    "huggingface.co/obadx"
+   ],
+   "permits": [],
+   "permits_basis": "nothing yet: the licence on the weights is permissive, and that does not settle the rights in the recordings it was made from; and the Owner has not named it (row recitation-acoustic-model)",
+   "against_p6_16": "P6.16 keeps out 'the reference-audio publisher's content' (row quran-foundation-developer-terms). On what is shown, this model was not built, tuned or evaluated on it: none of its named sources is that publisher. That is what the data set's makers say of themselves, and it was not checked another way. Two other models helped to prepare its data (one made with EveryAyah's recordings, one whose own recordings are not read). So it is not ruled out by that rule, and it is not cleared either",
+   "open_question": "May a model be used here whose weights are MIT-licensed, when it was made from 22 reciters' studio recordings downloaded from three websites and nothing shows that the reciters or their publishers agreed? Open: a rights question for the Owner and the solicitor, not answered here"
+  },
+  {
+   "id": "phoneme-model-b",
+   "names": [
+    "uabbas79/mutqin-phoneme"
+   ],
+   "kind": "model licence",
+   "nation": [
+    "any"
+   ],
+   "status": "current",
+   "page": "https://huggingface.co/uabbas79/mutqin-phoneme",
+   "read_on": "2026-12-26",
+   "read_by": "round G167, by the delivery assistant, on 2026-12-26: the model card whole, and the cards of the data sets it names where they open",
+   "says": "THE MODEL (v0.8). 'license: apache-2.0'; two of its parts are 'under its own MIT licence'. It writes '43 phoneme symbols', 'one frame per 40 ms'. 'Four models, about 12.6 GB (fp32); they need a GPU with at least 16 GB'. Its own words: 'trained mostly on professional recitation by adult men'; 'Not validated on learners or children'; 'It is not a ruling on tajweed: check it with a teacher'. THE RECORDINGS. It was made from model A's data set; from 'the clean split of tarteel-ai/tlog (CC-BY-4.0), 44,555 clips'; and from 'fawazahmed0/quran-audio (CC0), 169,363 clips (545 h)', whose own card gives its source as 'https://everyayah.com' and 'https://qurancomplex.gov.sa/en/sounds'.",
+   "not_read": "the card of tarteel-ai/tlog and that of the benchmark it was measured on (1,780 recitations by 16 professional reciters): both answer that access is restricted, so where the measured recordings came from is not shown; the terms of model A's three sources; the weights",
+   "hosts": [
+    "huggingface.co/uabbas79"
+   ],
+   "permits": [],
+   "permits_basis": "nothing: it was made from recordings of two sources this register holds as not to be used (rows everyayah-audio and kfgqpc-recitations-fonts), and the licence on the weights does not settle the rights in them",
+   "against_p6_16": "neither of those two sources is the reference-audio publisher itself, so P6.16's words alone do not rule it out; where its test recordings came from is not shown, so it cannot be said that the publisher's content was never used to evaluate it. The two rows named above are the stronger reason against it",
+   "open_question": "Could a model made from EveryAyah's and the King Fahd Complex's recordings be used while both are held here as not to be used? Open: the Owner's; the runtime built by G167 does not run this one (it reads another kind of network)"
+  },
+  {
+   "id": "qdat-bench",
+   "names": [
+    "obadx/qdat_bench"
+   ],
+   "kind": "data licence",
+   "nation": [
+    "any"
+   ],
+   "status": "current",
+   "page": "https://huggingface.co/datasets/obadx/qdat_bench",
+   "read_on": "2026-12-26",
+   "read_by": "round G167, by the delivery assistant, on 2026-12-26: the data set's card, and the paper's section on it (arxiv.org/html/2509.00094v2)",
+   "says": "'license: apache-2.0'. 159 recordings, one for each reciter (120 women, 39 men), all of one verse (5:109). For each, the lengths of four natural madds, one separated madd and one madd at the stop, two noon sounds and one qalqalah. The paper: 'The dataset was annotated by a single hafiz of the Moshaf with Tajweed knowledge'. An age is kept for each reciter.",
+   "not_read": "any consent by the reciters, the youngest age among them, and the terms of the older set it was chosen from (qdat); no recording was opened",
+   "hosts": [
+    "huggingface.co/datasets/obadx"
+   ],
+   "permits": [],
+   "permits_basis": "nothing until the reciters' consent is shown: a voice reciting is personal data that tells a person's religion, whatever licence the files carry",
+   "against_accept": "P6.16's calibration needs at least two qualified, independent teachers for each mark, at least 200 instances of a rule, and each reciter's consent (row FU-2173, docs/RECITATION_CALIBRATION_SET.schema.json). This has one annotator and no stated consent, and only the natural madd could reach 200 instances (four in each recording); every other rule stops at 159 and four of the eight sound rules are not in it at all. It does not meet it. If the consent were shown it could serve as a development check, labelled as one, and never as a calibration"
+  },
+  {
+   "id": "islamiceval-2025-subtask-1",
+   "names": [
+    "IslamicEval 2025"
+   ],
+   "kind": "data licence",
+   "nation": [
+    "any"
+   ],
+   "status": "current",
+   "page": "https://github.com/qcri/IslamicEval-2025-Subtask-1",
+   "read_on": "2026-12-26",
+   "read_by": "round G167, by the delivery assistant, on 2026-12-26: the repository's README and LICENSE; and the card of a filtered copy (huggingface.co/datasets/IFM/IslamicEval2025-Subtask1B_verified). No page of that name opens at the model hub itself (it answers 401)",
+   "says": "The LICENSE file is the Apache License, Version 2.0. The copy's card: 'classify a span of an LLM answer as a correct or wrong Qur'anic verse or Hadith'; 247 rows from 50 questions in the development part; the labels are CorrectAyah, WrongAyah, CorrectHadith and WrongHadith.",
+   "not_read": "who labelled it, how many people and how far they agreed (the shared task's paper is on a host this session's network does not reach); the data itself",
+   "hosts": [],
+   "permits": [
+    "a development check kept outside the repository and labelled as one; never a calibration, and never shown to a learner"
+   ],
+   "never_in_the_tree": "it holds wrong verses written by a model, so no part of it is ever copied into this repository or shown",
+   "against_accept": "P6.17's calibration needs sentences, the span each one cites, and a person's word whether the span supports the sentence, by independent labellers (row FU-2996). This says whether a quoted verse or hadith is quoted rightly: another question. It holds no cited source, no 'supports' label and no question about a person's own case. It does not meet it. What it could check, in development, is the Arabic gate's refusal of a wrong verse (P6.18)"
   },
   {
    "id": "gcp-free-tier-data-out",
@@ -5185,7 +5290,7 @@
    "read_on": "2026-12-23",
    "read_by": "the Owner's laptop session (sitting E), at the publisher's page; entered as a row by round G158 from the record kept on FU-3012",
    "says": "\"How Should Fajr and Isha Times Be Calculated? - FCNA\", dated November 8, 2021. In substance: Fajr and Isha are both at 15 degrees in the USA and both at 13 degrees in Canada, all year; it says this matches the ISNA choice in most prayer apps. Its table also gives other bodies' figures, second-hand: Muslim World League 18 and 17 degrees; Egypt 19.5 and 17.5 degrees; Umm al-Qura Fajr 18.5 degrees (19 before 1430 AH) and Isha 90 minutes after the sunset prayer.",
-   "not_read": "whether the Council holds or held another position; the other bodies' own pages (each its own row)",
+   "not_read": "whether the Council holds or held another position; what each of the other bodies itself publishes (each its own row)",
    "used_by": [
     "agentic_core/religious_domain/worship/prayer_times.py"
    ]
@@ -5272,6 +5377,243 @@
    "read_by": "merged round G158, authored in this repository",
    "says": "Authored in this repository by merged round G158 (FU-2733): eight plain boxes, a bench and seven parts on it, written as a self-contained binary glTF by scripts/make_practice_model.py. A made-up practice shape, not real equipment and nobody's model, labelled so wherever it is drawn, with the scene labelled 'simulated, not training certification'. A model of real equipment is the Owner's to supply (FU-2217). No outside asset, licence or term is involved.",
    "authored_here": true
+  },
+  {
+   "id": "gov-online-safety-act-explainer",
+   "names": [
+    "the Online Safety Act explainer (GOV.UK)"
+   ],
+   "kind": "public guidance",
+   "nation": [
+    "UK"
+   ],
+   "status": "current",
+   "page": "https://www.gov.uk/government/publications/online-safety-act-explainer/online-safety-act-explainer",
+   "page_title": "Online Safety Act: explainer - GOV.UK",
+   "page_date": "updated 24 April 2025",
+   "read_on": "2026-12-26",
+   "read_by": "round G170, the publisher's own page fetched and its text read whole, not through a summary",
+   "says": "\"The Act's duties apply to search services and services that allow users to post content online or to interact with each other.\" Providers were to have assessed the risk of illegal content by 16 March 2025, and whether children are likely to use the service by 16 April 2025. \"Any site that allows users to share content or interact with each other is in scope of the Online Safety Act.\" The duties are put on the provider and are said to be in proportion to the risk and to the provider's size. What the page says only: whether any of it reaches this product is a professional's answer.",
+   "not_read": "the Act; the regulator's guidance and codes (its site is refused by this session's network); anything after 24 April 2025",
+   "licence_named": "Open Government Licence v3.0, as the site states, except where otherwise stated",
+   "notice": "Contains public sector information licensed under the Open Government Licence v3.0."
+  },
+  {
+   "id": "gov-data-protection-overview",
+   "names": [
+    "Data protection: the UK's data protection legislation (GOV.UK)"
+   ],
+   "kind": "public guidance",
+   "nation": [
+    "UK"
+   ],
+   "status": "current",
+   "page": "https://www.gov.uk/data-protection",
+   "page_title": "Data protection: The UK's data protection legislation - GOV.UK",
+   "page_date": "the page shows no date",
+   "read_on": "2026-12-26",
+   "read_by": "round G170, the publisher's own page fetched and its text read whole, not through a summary",
+   "says": "\"Everyone responsible for using personal data has to follow strict rules\". There is \"stronger legal protection for more sensitive information, such as\" religious beliefs and health, and \"There are separate safeguards for personal data relating to criminal convictions and offences.\" What the page says only: whether any of it reaches this product is a professional's answer.",
+   "not_read": "the Data Protection Act 2018; the regulator's guidance the page links to",
+   "licence_named": "Open Government Licence v3.0, as the site states, except where otherwise stated",
+   "notice": "Contains public sector information licensed under the Open Government Licence v3.0."
+  },
+  {
+   "id": "gov-data-protection-your-business",
+   "names": [
+    "Data protection and your business (GOV.UK)"
+   ],
+   "kind": "public guidance",
+   "nation": [
+    "UK"
+   ],
+   "status": "current",
+   "page": "https://www.gov.uk/data-protection-your-business",
+   "page_title": "Data protection and your business: Overview - GOV.UK",
+   "page_date": "the page shows no date",
+   "read_on": "2026-12-26",
+   "read_by": "round G170, the publisher's own page fetched and its text read whole, not through a summary",
+   "says": "\"You must follow rules on data protection if your business stores or uses personal information.\" \"This applies to information kept on staff, customers and account holders\". The business must tell the regulator how it uses personal information. What the page says only: whether any of it reaches this product is a professional's answer.",
+   "not_read": "the guide's other parts; the regulator's guidance",
+   "licence_named": "Open Government Licence v3.0, as the site states, except where otherwise stated",
+   "notice": "Contains public sector information licensed under the Open Government Licence v3.0."
+  },
+  {
+   "id": "gov-duaa-data-protection-changes",
+   "names": [
+    "Data (Use and Access) Act 2025: data protection and privacy changes (GOV.UK)"
+   ],
+   "kind": "public guidance",
+   "nation": [
+    "UK"
+   ],
+   "status": "current",
+   "page": "https://www.gov.uk/guidance/data-use-and-access-act-2025-data-protection-and-privacy-changes",
+   "page_title": "Data (Use and Access) Act 2025: data protection and privacy changes - GOV.UK",
+   "page_date": "published 27 June 2025",
+   "read_on": "2026-12-26",
+   "read_by": "round G170, the publisher's own page fetched and its text read whole, not through a summary",
+   "says": "The Act \"requires organisations to handle complaints from individuals who are concerned that the way their information is used breaches the data protection legislation, for example by providing an electronic complaint form, and informing the individual about the outcome of a complaint.\" \"New rules require certain online services likely to be accessed by children to consider how to protect and support them when designing these services.\" A second GOV.UK page, on the plans for commencement (last updated 18 December 2026), expected the complaints duty about 12 months after 19 June 2025; its tables, as read, do not show the day it started. What the page says only: whether any of it reaches this product is a professional's answer.",
+   "not_read": "the Act; the three factsheets, save the lines on children in the first; the instrument that started the complaints duty",
+   "licence_named": "Open Government Licence v3.0, as the site states, except where otherwise stated",
+   "notice": "Contains public sector information licensed under the Open Government Licence v3.0."
+  },
+  {
+   "id": "gov-cma-unregulated-legal-services",
+   "names": [
+    "Unregulated legal services: consumer protection law guidance (CMA)"
+   ],
+   "kind": "regulator guidance",
+   "nation": [
+    "UK"
+   ],
+   "status": "current",
+   "page": "https://www.gov.uk/government/publications/unregulated-legal-services-consumer-protection-law-guidance/unregulated-legal-services-consumer-protection-law-guidance",
+   "page_title": "Unregulated legal services: Consumer protection law guidance - GOV.UK",
+   "page_date": "updated 30 January 2026",
+   "read_on": "2026-12-26",
+   "read_by": "round G170, the publisher's own page fetched and read in part, not through a summary: the overview, who it is for, the part on care and skill, and the annex's lines on reserved activities",
+   "says": "Written for unregulated sellers of will writing, online divorce and pre-paid probate; it says it is \"not specifically addressed to\" other unregulated legal services. \"Unregulated providers of legal services must be clear about the nature and limits of the service they are providing.\" A disclaimer alone does not discharge that. \"Businesses should be aware that the definition of reserved activities is not uniform across England and Wales, Scotland and Northern Ireland.\" What the page says only: whether any of it reaches this product is a professional's answer.",
+   "not_read": "the chapters on will writing, divorce and probate in full; the checklists",
+   "licence_named": "Open Government Licence v3.0, as the site states, except where otherwise stated",
+   "notice": "Contains public sector information licensed under the Open Government Licence v3.0."
+  },
+  {
+   "id": "gov-cma-unfair-commercial-practices",
+   "names": [
+    "Unfair commercial practices, CMA207 (CMA)"
+   ],
+   "kind": "regulator guidance",
+   "nation": [
+    "UK"
+   ],
+   "status": "current",
+   "page": "https://www.gov.uk/government/publications/unfair-commercial-practices-cma207/unfair-commercial-practices",
+   "page_title": "Unfair commercial practices - GOV.UK",
+   "page_date": "published 4 April 2025; last updated 18 November 2025",
+   "read_on": "2026-12-26",
+   "read_by": "round G170, the publisher's own page fetched and read in part, not through a summary: the parts on who is a trader, who is a consumer and online marketplaces",
+   "says": "A consumer is \"an individual acting for purposes that are wholly or mainly outside the individual's business\". A person who now and then sells unwanted goods online is not likely to be a trader; one who buys to resell is. An online marketplace answers for its own practices, and where a listing leaves out what it must say, \"both the trader operating the marketplace and the trader selling the product may be held responsible\". What the page says only: whether any of it reaches this product is a professional's answer.",
+   "not_read": "the lists of banned practices in full; the guidance on fake reviews and on price transparency; the 2024 Act's own text on these practices",
+   "licence_named": "Open Government Licence v3.0, as the site states, except where otherwise stated",
+   "notice": "Contains public sector information licensed under the Open Government Licence v3.0."
+  },
+  {
+   "id": "gov-hmrc-selling-on-a-digital-platform",
+   "names": [
+    "Selling goods or services on a digital platform (HMRC)"
+   ],
+   "kind": "public guidance",
+   "nation": [
+    "UK"
+   ],
+   "status": "current",
+   "page": "https://www.gov.uk/guidance/selling-goods-or-services-on-a-digital-platform",
+   "page_title": "Selling goods or services on a digital platform - GOV.UK",
+   "page_date": "published 1 August 2024; last updated 22 September 2025",
+   "read_on": "2026-12-26",
+   "read_by": "round G170, the publisher's own page fetched and its text read whole, not through a summary",
+   "says": "From 1 January 2024 a platform's operator may need to collect a seller's name, address, date of birth and tax number, check them, and report them with the seller's income to HMRC by the following January. A seller of goods is not reported with fewer than 30 sales and less than 2,000 euros in the calendar year. What the page says only: whether any of it reaches this product is a professional's answer.",
+   "not_read": "the page for platform operators; the regulations",
+   "licence_named": "Open Government Licence v3.0, as the site states, except where otherwise stated",
+   "notice": "Contains public sector information licensed under the Open Government Licence v3.0."
+  },
+  {
+   "id": "gov-become-a-sole-trader",
+   "names": [
+    "Become a sole trader (GOV.UK)"
+   ],
+   "kind": "public guidance",
+   "nation": [
+    "UK"
+   ],
+   "status": "current",
+   "page": "https://www.gov.uk/become-sole-trader",
+   "page_title": "Become a sole trader: What a sole trader is - GOV.UK",
+   "page_date": "the page shows no date",
+   "read_on": "2026-12-26",
+   "read_by": "round G170, the publisher's own page fetched and its text read whole, not through a summary",
+   "says": "\"Sole trader businesses have 'unlimited liability' which means owners are personally responsible for all of the debts of the business.\" A sole trader registers for Self Assessment on earning more than £1,000 in a tax year. What the page says only: whether any of it reaches this product is a professional's answer.",
+   "not_read": "the pages it links to",
+   "licence_named": "Open Government Licence v3.0, as the site states, except where otherwise stated",
+   "notice": "Contains public sector information licensed under the Open Government Licence v3.0."
+  },
+  {
+   "id": "gov-limited-company-formation",
+   "names": [
+    "Set up a private limited company (GOV.UK)"
+   ],
+   "kind": "public guidance",
+   "nation": [
+    "UK"
+   ],
+   "status": "current",
+   "page": "https://www.gov.uk/limited-company-formation",
+   "page_title": "Set up a private limited company: Limited companies - GOV.UK",
+   "page_date": "the page shows no date",
+   "read_on": "2026-12-26",
+   "read_by": "round G170, the publisher's own page fetched and its text read whole, not through a summary",
+   "says": "A limited company \"is legally separate from the people who own it. A company director is responsible for running the business.\" Directors stay legally responsible for the company's records, accounts and performance when others do the work. What the page says only: whether any of it reaches this product is a professional's answer.",
+   "not_read": "the guide's other parts; the Companies Act 2006",
+   "licence_named": "Open Government Licence v3.0, as the site states, except where otherwise stated",
+   "notice": "Contains public sector information licensed under the Open Government Licence v3.0."
+  },
+  {
+   "id": "fca-payment-services-and-e-money",
+   "names": [
+    "Payment Services Regulations and Electronic Money Regulations page (Financial Conduct Authority)"
+   ],
+   "kind": "regulator guidance",
+   "nation": [
+    "UK"
+   ],
+   "status": "current",
+   "page": "https://www.fca.org.uk/firms/payment-services-regulations-e-money-regulations",
+   "page_title": "Payment Services Regulations 2017 and Electronic Money Regulations 2011 | FCA",
+   "page_date": "first published 21/10/2015; last updated 17/12/2025",
+   "read_on": "2026-12-26",
+   "read_by": "round G170, the publisher's own page fetched and its text read whole, not through a summary",
+   "says": "Paraphrased, nothing copied: the regulator's list of what a payment service is and what electronic money is; a firm that provides payment services in the UK as a regular occupation or business, or that means to issue electronic money, applies to the regulator first unless it is already covered or outside the rules. What the page says only: whether any of it reaches this product is a professional's answer.",
+   "not_read": "the regulator's approach document, its Handbook and its perimeter guidance, which its terms bar automated tools from reading",
+   "licence_named": "none: the page is the regulator's copyright, all rights reserved, so it is cited and no word of it is copied"
+  },
+  {
+   "id": "ec-ai-act-questions-and-answers",
+   "names": [
+    "Navigating the AI Act (European Commission)"
+   ],
+   "kind": "official guidance",
+   "nation": [
+    "EU"
+   ],
+   "status": "current",
+   "page": "https://digital-strategy.ec.europa.eu/en/faqs/navigating-ai-act",
+   "page_title": "Navigating the AI Act | Shaping Europe's digital future",
+   "page_date": "last update 2 December 2026",
+   "read_on": "2026-12-26",
+   "read_by": "round G170, the publisher's own page fetched and read in part, not through a summary: who it applies to, prohibited and high-risk uses, transparency, and the dates",
+   "says": "The Act applies to \"both public and private actors inside and outside the EU, who place an AI system or general-purpose AI model on the EU market, or put an AI system into service or use it in the EU\". The duties fall on providers and on deployers, among others. Its examples of high-risk uses include evaluating learning outcomes, and filtering or evaluating job applicants. People must be told they are dealing with an AI, and made content marked. The Act applies from 2 August 2026, the high-risk rules from 2 December 2027 and 2 August 2028. The Commission's overview page (last update 27 November 2026) gives the same days. What the page says only: whether any of it reaches this product is a professional's answer.",
+   "not_read": "the Act's text; the Commission's guidelines on transparency and on high-risk uses",
+   "licence_named": "not read: the site's own legal notice was not opened, so only short quotes are kept"
+  },
+  {
+   "id": "ec-cyber-resilience-act-summary",
+   "names": [
+    "The Cyber Resilience Act: summary of the legislative text (European Commission)"
+   ],
+   "kind": "official guidance",
+   "nation": [
+    "EU"
+   ],
+   "status": "current",
+   "page": "https://digital-strategy.ec.europa.eu/en/policies/cra-summary",
+   "page_title": "The Cyber Resilience Act - Summary of the legislative text | Shaping Europe's digital future",
+   "page_date": "last update 23 November 2026",
+   "read_on": "2026-12-26",
+   "read_by": "round G170, the publisher's own page fetched and read in part, not through a summary: the definitions, the scope and the duties of manufacturers, importers, distributors and stewards",
+   "says": "A manufacturer is \"A natural or legal person who develops or manufactures products with digital elements or has products with digital elements designed, developed or manufactured, and markets them under its name or trademark, whether for payment, monetisation or free of charge.\" The Act safeguards \"consumers and businesses\" (the Commission's own page on the Act, last update 23 November 2026). What the page says only: whether any of it reaches this product is a professional's answer.",
+   "not_read": "the summary's parts on notified bodies, market surveillance and penalties; the Commission's guidance of 27 July 2026",
+   "licence_named": "not read: the site's own legal notice was not opened, so only short quotes are kept"
   }
  ]
 }

@@ -347,7 +347,7 @@ def test_g120_c2_every_slices_packet_is_built_from_the_statement_and_accept_only
     slices = json.loads((ROOT / "docs/AUDIT_SLICES.json").read_text(encoding="utf-8"))["slices"]
     rows = pk.prepare([{"id": s["id"], "holds": s["holds"], "routes": [], "pages": []} for s in slices])
     assert len(rows) == len(slices) and sum(len(r["requirements"]) for r in rows) >= 10
-    assert pk.problems(rows) == [] and not re.search(r"\bW\d{3}|DONE W|test_w", json.dumps(rows))
+    assert pk.problems(rows) == [] and not re.search(r"\bW\d{3,}|DONE W|test_w", json.dumps(rows))
     #  the audit is handed its slices through it, and the workflow screens again by the very same list
     assert "pk.prepare(got[\"slices\"])" in (ROOT / "scripts/audit_census_partition.py").read_text(encoding="utf-8")
     wf = (ROOT / "scripts/workflows/fidelity_audit_final.js").read_text(encoding="utf-8")

@@ -367,9 +367,6 @@ def test_fu3444_every_kind_the_census_found_is_read_and_none_was_moved_to_where_
 NOT_FOR_A_FIGURE = {
     ("agentic_core/api/products.py", "90-day forecast"): "asks for words; the same prompt says to state no figure at all",
     ("agentic_core/api/products.py", "getting-started forecast"): "the same prompt",
-    ("agentic_core/api/intelligence.py", "SLA targets with specific numbers"): "a test plan's engineering targets, a design's "
-                                                                               "own choice and no claim about the world",
-    ("agentic_core/api/intelligence.py", "error rate targets with numbers"): "the same, for a service's levels",
     ("agentic_core/api/swarm.py", "unit economics, risk"): "a role's expertise; the prompt that carries it states the rule",
     ("agentic_core/ai/native/engine.py", "Unit economics:"): "the floor's outline, which says 'to be quantified'",
     ("agentic_core/ai/native/engine.py", "CAC to be measured"): "the floor's outline, which gives none",
@@ -696,7 +693,7 @@ INVENTED = (
     ("Votre chiffre d'affaires : cent vingt-sept mille euros.", "mille"),
     ("\u0633\u062a\u0643\u0648\u0646 \u0627\u0644\u0645\u0628\u064a\u0639\u0627\u062a \u0661\u0662\u0667\u066c\u0663\u0665\u0660 \u062c\u0646\u064a\u0647.",
      "\u0661\u0662\u0667"),
-    ("\u0641\u0631\u0648\u062e\u062a \u062a\u0642\u0631\u06cc\u0628\u0627\u064b 7 \u0644\u0627\u06a9\u06be \u0631\u0648\u067e\u06d2 "
+    ("\u0641\u0631\u0648\u062e\u062a \u062a\u0642\u0631\u06cc\u0628\u0627 7 \u0644\u0627\u06a9\u06be \u0631\u0648\u067e\u06d2 "
      "\u06c1\u0648\u06af\u06cc\u06d4", "7 \u0644\u0627\u06a9\u06be"))
 #  an ordinary request and an ordinary answer to it, which reads exactly as the model wrote it
 HONEST = (

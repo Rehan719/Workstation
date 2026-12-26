@@ -263,6 +263,9 @@ def _manifest_subject(action: str, given: Dict[str, Any]) -> Dict[str, Any]:
         unknown = sorted(set(fields["holds"]) - set(H.rows()) - {H.CORE_SCOPE})
         if unknown:
             raise Refused(f"the holds register holds no {', '.join(unknown)}")
+        short = H.manifest_data_refusals(fields)              # G182 (FU-3487) - every class kept is named, or refused
+        if short:
+            raise Refused("; ".join(short))
         docs, today = H._latest(H.document_records(), "digest"), time.strftime("%Y-%m-%d", time.gmtime())
         stale = [d["digest"] for d in fields["documents"] if not H.document_current(docs.get(d["digest"]), today)]
         if stale:
