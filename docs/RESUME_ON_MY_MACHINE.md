@@ -714,6 +714,11 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-3231 (G127, 25 Dec 2026): fair use in units - an entity's included outside-model work a month is set at 100
     calls and 250,000 tokens (`agentic_core/economy/units.py` ALLOWANCE), unruled; past it the entity's own work falls
     back to the native floor, never billed. Rule the two figures. Default if you say nothing: they stay as set, unruled.
+  - FU-2750, FU-2846, FU-3010, FU-3011 (P16.25, 26 Dec 2026): before any real customer's file is read (P16.26), one real
+    export of each finance and named product, so its profile is checked against it. Send the kind only: the column names,
+    no rows. The QuickBooks Online profile is known not to match (its export is an Excel file with other column names),
+    and Sage's probably does not. Default if you say nothing: the profiles stay marked unchecked, and none is relied on
+    for a real customer.
   - FU-3497 (G164, 26 Dec 2026): you ruled "Both must agree" for a customer's final switch-over and going live. A third
     HIGH act of the same kind, putting right an identity, finance, legal, staff or regulated record while a customer
     moves in, was not in the question and stays as built: only a representative who is an administrator can have one

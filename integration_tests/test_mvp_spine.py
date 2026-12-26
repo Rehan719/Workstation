@@ -134149,6 +134149,8 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
                or "(G135; P18.4 and P18.8, a wave 4 gap round)" in h
                #  G44a (batch O's landing, 2026-12-26), ON PURPOSE: the reference journeys' entry, a later round's too
                or "(G44a; P17.35, P16.25 in part, P16.23's remainders)" in h
+               #  G159, ON PURPOSE: the bundle's entry, a later round's too
+               or "(G159; P16.25)" in h
                #  2026-12-26, ON PURPOSE: an entry of the 26th that opens with its merged round is a later round's
                or re.match(r"- \*\*2026-12-26 \(G\d", h)
                for h in re.findall(r"^- \*\*[^*]+\*\*", log[:_at1740],
@@ -170639,7 +170641,9 @@ def test_w1975_the_tester_passes_and_the_audits_opening_refuse_while_an_item_of_
     import re
     at = {m.group(1): m.start() for m in re.finditer(r"(P\d+\.\d+) \d+/\d+", order)}
     #  CHANGED ON PURPOSE (merged round G64 part 2): P6.1 is marked done, so Phase 6's first open item stands for it
-    assert "P5.22" in at and at["P5.22"] > max(v for k, v in at.items() if k.startswith("P12.")) > min(
+    #  CHANGED ON PURPOSE (G159's join, 2026-12-26): G164 (W3521) marked P12.10, Phase 12's last open item, so the last open
+    #  item of Phases 6 to 12 stands for it: every one of them is before P5.22
+    assert "P5.22" in at and at["P5.22"] > max(v for k, v in at.items() if 6 <= int(k[1:].split(".")[0]) <= 12) > min(
         v for k, v in at.items() if k.startswith("P6.")), order[:200]
     #  the tree's own gate holds now (Phases 6 to 12 open), so no pass begins and the audit does not open
     assert pf.audit_gate_refusals(), "the tree's plan has an open item of Phases 6 to 12 and the gate passes"
@@ -186872,6 +186876,8 @@ _W3024_MERGED = {"W3427": ("P14.8", "P14.9", "P14.13"), "W3430": ("P16.24",), "W
                  "W3446": ("P16.18",),
                  #  CHANGED ON PURPOSE (batch O's landing, 2026-12-26): G44a (W3500) closed P16.23's last row (FU-3458)
                  "W3500": ("P16.23",),
+                 #  CHANGED ON PURPOSE (G159's review, 2026-12-26): G159 (W3525) closed P16.25's own row (FU-2380)
+                 "W3525": ("P16.25",),
                  #  CHANGED ON PURPOSE (G164, 2026-12-26): P14.14 on the Owner's ruling of that day, done on its record that
                  #  the revision is not published
                  "W3521": ("P14.14",)}

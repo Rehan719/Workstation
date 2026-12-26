@@ -432,25 +432,31 @@ def erase_subject_lines(mandate_id: str, theirs: Callable[[Any], bool],
     {erased_at, journal_id, reason} put beside it, so the journal's replay after a restore erases it again."""
     if not _path(mandate_id).is_file():
         return 0
-    n = 0
     with _lock(mandate_id):
         doc = _read(mandate_id)
-        names = {e["ref"] for e in _ageing_exceptions(doc)
-                 if theirs(e["ref"]) or any(theirs(r) for r in e.get("source_refs") or [])}
-        for e in _ageing_exceptions(doc):
-            if e["ref"] in names:
-                e.update(ref=F.ERASED, source_refs=[], tombstone=dict(tomb or {}))
-                n += 1
-        for run in doc["runs"].values():
-            for ln in (run.get("statement") or {}).get("lines") or []:
-                if theirs(ln.get("source_ref")) and ln.get("description") not in (None, F.ERASED):
-                    ln["description"] = F.ERASED
-                    n += 1
-        for p in doc["proposals"].values():
-            for k in ("statement_ref", "journal_ref"):
-                if theirs(p.get(k)):
-                    p[k] = F.ERASED
-                    n += 1
+        n = tombstone_doc(doc, theirs, tomb)
         if n:
             _write(mandate_id, doc)
+    return n
+
+
+def tombstone_doc(doc: Dict[str, Any], theirs: Callable[[Any], bool], tomb: Optional[Dict[str, Any]] = None) -> int:
+    """The above on a reconciliation document in hand: the live store's, or a bundle's row a restore replays (G159)."""
+    n = 0
+    names = {e["ref"] for e in _ageing_exceptions(doc)
+             if theirs(e["ref"]) or any(theirs(r) for r in e.get("source_refs") or [])}
+    for e in _ageing_exceptions(doc):
+        if e["ref"] in names:
+            e.update(ref=F.ERASED, source_refs=[], tombstone=dict(tomb or {}))
+            n += 1
+    for run in doc["runs"].values():
+        for ln in (run.get("statement") or {}).get("lines") or []:
+            if theirs(ln.get("source_ref")) and ln.get("description") not in (None, F.ERASED):
+                ln["description"] = F.ERASED
+                n += 1
+    for p in doc["proposals"].values():
+        for k in ("statement_ref", "journal_ref"):
+            if theirs(p.get(k)):
+                p[k] = F.ERASED
+                n += 1
     return n
