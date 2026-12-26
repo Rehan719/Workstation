@@ -81,18 +81,26 @@ def measure(get: Get, stats: Stats, pacing: Optional[Callable[[], Dict[str, Any]
         m = stats()
         if isinstance(m, (int, float)):
             peaks.append(float(m))
+
+    def _watched() -> Callable[[], Optional[float]]:
+        """The memory read every WATCH_S from now until the callable given back is called: it answers the most read."""
+        first, stop = len(peaks), threading.Event()
+
+        def _loop() -> None:
+            while not stop.wait(WATCH_S):
+                _sample()
+        t = threading.Thread(target=_loop, daemon=True)
+        t.start()
+
+        def done() -> Optional[float]:
+            stop.set()
+            t.join()
+            return max(peaks[first:]) if peaks[first:] else None
+        return done
     per_route = []
     for path in routes:
         times, statuses = [], []
-        first = len(peaks)
-        stop = threading.Event()
-
-        def _watch() -> None:
-            while not stop.wait(WATCH_S):
-                _sample()
-        watcher = threading.Thread(target=_watch, daemon=True) if watch else None
-        if watcher:
-            watcher.start()
+        done = _watched() if watch else None
         for _ in range(max(1, rounds)):
             status, seconds = get(path)
             times.append(round(seconds, 4))
@@ -101,10 +109,8 @@ def measure(get: Get, stats: Stats, pacing: Optional[Callable[[], Dict[str, Any]
         per_route.append({"route": path, "statuses": statuses, "answered": sum(1 for s in statuses if _answered(s)),
                           "seconds_min": min(times),
                           "seconds_median": round(statistics.median(times), 4), "seconds_max": max(times)})
-        if watcher:
-            stop.set()
-            watcher.join()
-            per_route[-1]["memory_peak_mib"] = max(peaks[first:]) if peaks[first:] else None
+        if done:
+            per_route[-1]["memory_peak_mib"] = done()
     #  review 1 (M21): only a route that answered 2xx is measured. With sign-in on, six of these answer 401 at once (the
     #  script signs no one in), and a 401's time is not the route's; such a route is listed as not measured, never chosen
     #  as the heaviest
@@ -112,12 +118,15 @@ def measure(get: Get, stats: Stats, pacing: Optional[Callable[[], Dict[str, Any]
     heaviest = max(answered, key=lambda r: r["seconds_median"])["route"] if answered else None
     refusal = {"route": heaviest, "callers_tried": [], "refused_at": None, "said": None}
     for n in callers if heaviest else ():
+        done = _watched() if watch else None
         with concurrent.futures.ThreadPoolExecutor(max_workers=n) as pool:
             got = list(pool.map(lambda _i: get(heaviest), range(n)))
         _sample()
         bad = [s for s, _t in got if s is None or s in REFUSED]
         refusal["callers_tried"].append({"callers": n, "statuses": [s for s, _t in got],
                                          "seconds_max": round(max(t for _s, t in got), 4)})
+        if done:
+            refusal["callers_tried"][-1]["memory_peak_mib"] = done()
         if bad:
             refusal["refused_at"] = n
             refusal["said"] = f"refused or failed with {n} callers at once ({len(bad)} of {n})"
@@ -359,6 +368,8 @@ def main(argv=None) -> int:
     ap.add_argument("--container", default="workstation", help="the container whose memory docker stats reads")
     ap.add_argument("--out", required=True, help="the dated record to write (.json); nothing else is written")
     ap.add_argument("--rounds", type=int, default=ROUNDS)
+    ap.add_argument("--callers-most", type=int, default=max(CALLERS),
+                    help="G151: the ramp doubles from 1 caller to this many, or to the first refusal (default 16)")
     ap.add_argument("--timeout", type=float, default=30.0,
                     help="G63b: seconds a request may take before it is counted as failed (default 30)")
     ap.add_argument("--cgroup", default=None,
@@ -379,7 +390,8 @@ def main(argv=None) -> int:
         return status, seconds
     pacing = settled_then(get, pacing_between(_http_pacing(a.base_url, token)), needed=lambda: bool(left))
     stats = _cgroup_stats(a.cgroup) if a.cgroup else _docker_stats(a.container)
-    record = measure(get, stats, pacing, rounds=a.rounds, watch=bool(a.cgroup))
+    ramp = tuple(2 ** i for i in range(11) if 2 ** i <= max(1, a.callers_most))
+    record = measure(get, stats, pacing, rounds=a.rounds, callers=ramp, watch=bool(a.cgroup))
     record["signed_in"] = token is not None
     record["request_timeout_s"] = a.timeout
     if a.cgroup or a.cpu_cgroup:

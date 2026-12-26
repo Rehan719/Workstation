@@ -620,19 +620,31 @@ def caps(run: Run) -> int:
     run.say(f"held to {held['memory_limit_mib']} MiB, no swap, {held['cpu_share']} of one CPU; /health after {boot} s")
     out = pathlib.Path(os.environ["DATA_DIR"]) / "caps.json"
     if RCM.main(["--base-url", f"http://{HOST}:8000", "--cgroup", group, "--cpu-cgroup", group, "--timeout", "120",
-                 "--out", str(out)]) != 0:
+                 "--callers-most", "1024", "--out", str(out)]) != 0:
         raise Stop("the instrument examined nothing")
     rec = json.loads(out.read_text(encoding="utf-8"))
+    #  a container ended at its memory limit takes its control group with it: what the kernel held was read before, and
+    #  whether it was ended for memory is the daemon's own word
+    alive, oom = (subprocess.run(["docker", "inspect", "--format", "{{.State.Running}} {{.State.OOMKilled}}", CAPS_CONTAINER],
+                                 capture_output=True, text=True, timeout=60).stdout.split() + ["", ""])[:2]
+    rec["container_after"] = {"running": alive == "true", "ended_for_memory": oom == "true"}
+    if rec["caps"].get("memory_limit_mib") is None:
+        rec["caps"] = dict(held, read_when="before the run: the group ended with the container")
     rec.update(machine=CAPS_MACHINE, commit=str(os.environ.get("GITHUB_SHA") or "")[:12], health_answered_after_s=boot,
                of_what="the release image, built from the Dockerfile in the same job")
     for r in rec["routes"]:
         run.say(f"{r['route']}: median {r['seconds_median']} s, slowest {r['seconds_max']} s, memory at most "
                 f"{r.get('memory_peak_mib')} MiB, answered {r['answered']} of {len(r['statuses'])}")
     run.say(f"the heaviest route: {rec['refusal']['route']}; {rec['refusal']['said']}")
-    run.say(f"memory at most {rec['memory_peak_mib']} MiB, {rec['caps']['memory_peak_whole_run_mib']} MiB over the whole run "
-            f"with boot; OOM kills {rec['caps']['oom_kills']}")
+    for c in rec["refusal"]["callers_tried"]:
+        run.say(f"{c['callers']} caller(s) at once: slowest {c['seconds_max']} s, memory at most {c.get('memory_peak_mib')} MiB, "
+                f"answered {sum(1 for x in c['statuses'] if x == 200)}")
+        c["statuses"] = {str(s): c["statuses"].count(s) for s in sorted(set(c["statuses"]), key=str)}    # counts, kept small
+    run.say(f"memory at most {rec['memory_peak_mib']} MiB while asked; the container after it: running "
+            f"{'yes' if alive == 'true' else 'no'}, ended for memory {'yes' if oom == 'true' else 'no'}")
     run.say("record " + json.dumps(rec, separators=(",", ":"), sort_keys=True))
-    return 0 if not rec["not_measured"] and rec["caps"]["oom_kills"] == 0 else 1
+    #  green means measured whole: every route answered. Where it refuses is a finding, said above, never a pass or a fail
+    return 0 if not rec["not_measured"] else 1
 
 
 # ── the run ───────────────────────────────────────────────────────────────────────────────────────────────────────

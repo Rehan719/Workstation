@@ -488,12 +488,32 @@ def cdc() -> dict:
     return _recording("cdc", ex)
 
 
+#  G151 (FU-2977): the fields the Tika server 4.3.0 gave each part in the live run of 26 Dec 2026, by name and kind; every
+#  value here is made up
+TIKA_TEXT_FIELDS = (
+    "Content-Length", "access-permission:assemble-document", "access-permission:can-modify",
+    "access-permission:can-print", "access-permission:can-print-faithful", "access-permission:extract-content",
+    "access-permission:extract-for-accessibility", "access-permission:fill-in-form",
+    "access-permission:modify-annotations", "dc:format", "pdf:chars-per-page", "pdf:contains-damaged-font",
+    "pdf:contains-non-embedded-font", "pdf:encrypted", "pdf:eof-offsets", "pdf:has-collection",
+    "pdf:has-marked-content", "pdf:has-xfa", "pdf:has-xmp", "pdf:incremental-update-count",
+    "pdf:num-3d-annotations", "pdf:ocr-page-count", "pdf:overall-percentage-unmapped-unicode-chars",
+    "pdf:pdf-version", "pdf:total-unmapped-unicode-chars", "pdf:unmapped-unicode-chars-per-page",
+    "tk:content-handler-type", "tk:content-type-magic-detected", "tk:content-type-parser-override",
+    "tk:embedded-depth", "tk:parse-time-millis", "tk:version-count", "xmpTPg:NPages")
+TIKA_LIST_FIELDS = ("tk:parsed-by", "tk:parsed-by-full-set")
+
+
+def _tika_part(text: str) -> dict:
+    return {"Content-Type": "application/pdf", "tk:content": text, **{k: "made up" for k in TIKA_TEXT_FIELDS},
+            **{k: ["made up"] for k in TIKA_LIST_FIELDS}}
+
+
 def tika() -> dict:
     ex = [{"method": "GET", "path": "/version", "query": [], "status": 200,
            "body": "Apache Tika (a made-up line)"},          # G151: one line of plain text, as the live run answered
           {"method": "PUT", "path": "/rmeta/text", "query": _sent_key(raw=heavy_document()), "status": 200,
-           "body": [{"Content-Type": "application/pdf",
-                     "X-TIKA:content": f"Delivery note 0042 for {R.COMPANIES[0]}: three made-up crates."}]}]
+           "body": [_tika_part(f"Delivery note 0042 for {R.COMPANIES[0]}: three made-up crates.")]}]
     return _recording("tika", ex)
 
 

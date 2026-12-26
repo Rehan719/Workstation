@@ -814,7 +814,7 @@ def test_g102_driver_tika_sends_only_screened_made_up_pdfs_and_says_counts_not_t
     rec = _recorded("tika")
     text = [e for e in rec["exchanges"] if e["path"] == "/rmeta/text"][0]["body"]
     answers = {("GET", "/version"): (200, b"Apache Tika (made-up stand-in)", "text/plain"),
-               ("PUT", "/rmeta/text"): (200, [dict(text[0], **{"X-TIKA:content": text[0]["X-TIKA:content"] +
+               ("PUT", "/rmeta/text"): (200, [dict(text[0], **{"tk:content": text[0]["tk:content"] +
                                                                 " Page two of the same made-up order."})],
                                         "application/json")}
     srv, h, port = _stand(answers)
@@ -823,8 +823,10 @@ def test_g102_driver_tika_sends_only_screened_made_up_pdfs_and_says_counts_not_t
         out = io.StringIO()
         code = H.tika(H.Run("tika", out))
         lines = _said_clean(out.getvalue(), "tika")
-        #  the version answer is text, not JSON: the kit refuses it and the run says it differs
-        assert code == 1 and any(ln.startswith("tika: GET /version: refused by the kit") for ln in lines), lines
+        #  G151 (the first live run): /version answers one line of plain text, asked for as such; the text is read from the
+        #  release's own field, whose names the run says; the shapes are the recording's
+        assert code == 0 and "tika: GET /version: answered one line of plain text" in lines, lines
+        assert "tika: a field of the answer: tk:content (str)" in lines and "tika: read whole" in lines, lines
         assert sum("the made-up words read back: yes" in ln for ln in lines) == 2, lines
         #  a warm-up parse and the two screened PDFs: three PUTs of exactly the made-up PDFs' bytes
         pdfs = H.made_up_pdfs()
