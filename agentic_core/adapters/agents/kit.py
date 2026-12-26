@@ -124,6 +124,9 @@ class Agent:
     notes: Tuple[str, ...] = ()
     #  G157 (FU-2951): one sentence saying why this agent may not be installed at all (a licence), or None: it starts nothing
     not_installed: Optional[str] = None
+    #  G164: one sentence with the Owner's ruling that this agent is left out, or None. Its row stays so the reason is read;
+    #  it starts nothing whatever else is met, a licence included
+    dropped: Optional[str] = None
     bundle: bool = False                       # G99 (FU-3055): its release is a folder of files, each of them checked
 
     @property
@@ -205,8 +208,8 @@ AGENTS: Dict[str, Agent] = {
         not_installed="its own requirements (lmnr 0.7.60 or later, in every version it accepts) bring in a program with "
                       "no open licence (lmnr-claude-code-proxy: \"All rights reserved\", or no licence at all in its "
                       "earlier releases), so it is not installed",
-        notes=("its terminal runs inside OS-03a's box, as the agent does", "evaluated against N05's native loop on "
-               "O03's environments by OS-02a, never promoted here", "its telemetry and its model library's outside "
+        dropped="left out, with its comparison with the native loop, by the Owner's ruling of 26 December 2026",
+        notes=("its terminal would run inside OS-03a's box, as the agent does", "its telemetry and its model library's outside "
                "providers are off in its configuration and unreachable by the box's network rule")),
     "opencode": Agent(
         name="opencode", settings=SETTINGS["opencode"], basis=RAN, product="OpenCode (an open coding agent speaking ACP)", transport="acp", licence="MIT",
@@ -621,6 +624,8 @@ def start_refusal(agent: Agent, *, program: Any, config: Optional[Dict[str, Any]
             return why
     if agent.not_installed:                             # G157 (FU-2951): whatever else is met
         return f"refused: {agent.product}: {agent.not_installed}; nothing was started"
+    if agent.dropped:                                   # G164: and with the licence met, the Owner's ruling still stands
+        return f"refused: {agent.product}: {agent.dropped}; nothing was started"
     why = pin_refusal(agent, program, pins) or settings_refusal(agent, pins)
     if why:
         return why

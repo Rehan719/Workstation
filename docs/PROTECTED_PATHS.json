@@ -614,6 +614,22 @@
    "why": "the organisation's design and its one gate (G109, G112 review 1): a loop that could edit it could apply a filed proposal, or activate a role, without the entity's owner's act and a person's approved Change Control record"
   },
   {
+   "glob": "agentic_core/org/standing_order.py",
+   "why": "the owner's standing order for their organisation's duties (G145, P18.4 clause 1): a loop that could edit it could give itself an order, widen one past the duties a person decided on, or keep one alive past its date or its giver"
+  },
+  {
+   "glob": "agentic_core/org/ivva_findings.py",
+   "why": "an IVVA finding given to the role that owns it, which never closes it (G145, P18.4 clause 6): a loop that could edit it could close its own finding, or say IVVA found it gone"
+  },
+  {
+   "glob": "agentic_core/org/role_terms.py",
+   "why": "a role's cadence and mandate, decided by a person on their record (G145, P18.6): a loop that could edit it could reword its own mandate or ask itself less often"
+  },
+  {
+   "glob": "agentic_core/api/people.py",
+   "why": "who holds which seat, and Workstation's own roster and its ratified record (G107, G136c, G145): a loop that could edit it could activate, pool or reword a role of Workstation's with no person's decision"
+  },
+  {
    "glob": "agentic_core/org/learning.py",
    "why": "the organisation's learning (G112, P18.6): a loop that could edit it could claim its own outcomes independently verified, propose and apply its own role changes, or read one entity's lessons into another's runs"
   },

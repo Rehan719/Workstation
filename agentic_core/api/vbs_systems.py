@@ -124,6 +124,15 @@ def _require_defect_access(defect_id: str, user: dict | None) -> None:
             return
 
 
+def _qms_act(fn, *args, **kw):
+    """G145 - a refusal of the QMS's own writer (a service identity's; an IVVA finding's: its owning role never closes
+    it, and IVVA re-verifies it) is answered 403 in its words; nothing was changed."""
+    try:
+        return fn(*args, **kw)
+    except PermissionError as e:
+        raise HTTPException(status_code=403, detail=str(e))
+
+
 class DefectCorrection(BaseModel):
     correction: str
     actor: str = "owner"
@@ -135,7 +144,7 @@ async def qms_correct_defect(defect_id: str, req: DefectCorrection,
     """Record the correction taken for an OPEN defect. Closure requires re-verification —
     a correction alone never closes a defect."""
     _require_defect_access(defect_id, user)
-    d = qms.correct_defect(defect_id, req.correction, req.actor)
+    d = _qms_act(qms.correct_defect, defect_id, req.correction, req.actor)
     if not d:
         raise HTTPException(status_code=404, detail=f"No OPEN defect '{defect_id}'.")
     return {"defect": d, "next": "POST /qms/defects/{id}/reverify with the corrected delivery's real metrics"}
@@ -180,7 +189,7 @@ async def qms_reverify_defect(defect_id: str, req: DefectReverify,
         # W440 refuter catch: with no stored section requirements the coverage instrument
         # degenerates to length+stub checks — the basis must say which instruments actually ran,
         # or "measured" overclaims for exactly the defects the cockpit gate runner creates
-        res = qms.reverify_defect(defect_id, {"coverage": cov, "stubs_found": stub,
+        res = _qms_act(qms.reverify_defect, defect_id, {"coverage": cov, "stubs_found": stub,
                                               "basis": ("measured_from_content" if secs else
                                                         "measured_from_content (no stored section "
                                                         "requirements — length + stub instruments only)")})
@@ -188,7 +197,7 @@ async def qms_reverify_defect(defect_id: str, req: DefectReverify,
         if req.coverage is None:
             raise HTTPException(status_code=422,
                                 detail="Provide `content` (measured re-verify) or `coverage`.")
-        res = qms.reverify_defect(defect_id, {"coverage": req.coverage,
+        res = _qms_act(qms.reverify_defect, defect_id, {"coverage": req.coverage,
                                               "stubs_found": req.stubs_found,
                                               "basis": "caller_attested"})
     if not res:
@@ -280,7 +289,7 @@ async def qms_close_source_retired(defect_id: str, req: DefectRetired, request: 
          f"its label '{label}' is " + ("still used by a live surface" if live else "composed at run time")
          + ", so the route is what was checked")) if s)
     by, verified = _disposer(req.actor, user)
-    d = qms.dispose_defect(defect_id, "closed_source_retired", req.reason, by, verified,
+    d = _qms_act(qms.dispose_defect, defect_id, "closed_source_retired", req.reason, by, verified,
                            source_check=check, retired_route=route)
     if not d:
         raise HTTPException(status_code=404, detail=f"No OPEN or CORRECTED defect '{defect_id}'.")
@@ -295,7 +304,7 @@ async def qms_not_reproducible(defect_id: str, req: DefectNotReproducible,
     the rate moves, and the row keeps who reported it and when."""
     _require_defect_access(defect_id, user)
     by, verified = _disposer(req.actor, user)
-    d = qms.dispose_defect(defect_id, "not_reproducible", req.tried, by, verified)
+    d = _qms_act(qms.dispose_defect, defect_id, "not_reproducible", req.tried, by, verified)
     if not d:
         raise HTTPException(status_code=404, detail=f"No OPEN or CORRECTED defect '{defect_id}'.")
     return {"defect": d, "measured": False, "counted_in_rate": False, "basis": d["closure"]["basis"]}
@@ -309,7 +318,7 @@ async def qms_development_run(defect_id: str, req: DefectDevelopmentRun,
     failure that opened it stays counted as it was recorded, and the row keeps who said so, when, and on what evidence."""
     _require_defect_access(defect_id, user)
     by, verified = _disposer(req.actor, user)
-    d = qms.dispose_defect(defect_id, "development_run", req.evidence, by, verified)
+    d = _qms_act(qms.dispose_defect, defect_id, "development_run", req.evidence, by, verified)
     if not d:
         raise HTTPException(status_code=404, detail=f"No OPEN or CORRECTED defect '{defect_id}'.")
     return {"defect": d, "measured": False, "counted_in_rate": False, "basis": d["closure"]["basis"]}

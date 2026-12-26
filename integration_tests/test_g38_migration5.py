@@ -32,6 +32,8 @@ NEW_BUSINESS_PINS = {
         "JourneyRequest": "bec1ed17afd3be45", "genesis_status": "96bd142ebb7f2012",
         "genesis_journey": "ac75acc051861eac", "EstablishRequest": "727e9a1b12246a20",
         "_save_claimed1736": "344c0d43b8a39485", "genesis_establish": "a3b8e501f1fa89c2",
+        #  CHANGED ON PURPOSE (merged round G165, W3516, 2026-12-26; pinned at G164's join): the bill of materials' prompt
+        #  says what a figure may be (_FIGURES); the journey's stages and machinery are unchanged; was a0ae233ff1eda1af
         #  CHANGED ON PURPOSE (merged round G108c, P18.2 clause 1, W3470, 2026-12-25): genesis_journey's engines_used
         #  comment says the journey calls no BDP pipeline (BDP's eight stages are drafted at /establish from the record);
         #  a comment only - the journey's stages, guards and machinery are unchanged; was a93f11c4d4668ea9
