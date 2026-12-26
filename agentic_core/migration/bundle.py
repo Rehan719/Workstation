@@ -1400,6 +1400,7 @@ def person_said(omissions: Dict[str, Dict[str, Any]]) -> None:
     omit(omissions, "a record of any store that names another person", OTHER_PERSON_SAID, 0)
     omit(omissions, "a record of any store that names a customer business the person does not own", OTHER_BUSINESS_SAID, 0)
     omit(omissions, "an ask that carries the words of a business the person does not own", ASKS_SAID, 0)
+    omit(omissions, "interactions.db: an ask kept with no person's name on it", UNOWNED_SAID, 0)
     omit(omissions, "a field of any store that no rule names", OTHER_FIELD_SAID, 0)
     omit(omissions, "a record of any store kept under a name an earlier account held", EARLIER_SAID, 0)
     for p in census("person")[0]:
@@ -1411,11 +1412,14 @@ def person_said(omissions: Dict[str, Dict[str, Any]]) -> None:
 ASKS = ("interactions.db", "memory.json")
 ASKS_SAID = ("a prompt the platform composed about a business that is not yours holds that business's words, so an ask that "
              "carries them is left out, whether or not there is one. " + ASK)
+#  most of the platform's composers (some 90 agents in the marks drive) log a prompt with no owner: FU-9901
+UNOWNED_SAID = ("many of the platform's tools keep the prompt they composed from your words with nobody's name on it: it "
+                "cannot be told to be yours, so it is not included. " + ASK)
 
 
 def _anothers_words(root: pathlib.Path, account_id: str):
-    """(text) -> whether it carries the words of a business this person does not own: its id, its problem as written, or a
-    short problem together with its name."""
+    """(text) -> whether it carries the words of a business this person does not own: its problem as written, or a short
+    problem together with its name (an id they typed themselves is not its words)."""
     theirs, own = [], set()
     for f in _files(root):
         if f.startswith("vsb_entities/") and f.count("/") == 1 and f.endswith(".json"):
@@ -1427,13 +1431,13 @@ def _anothers_words(root: pathlib.Path, account_id: str):
                 if rec.get("owner_account_id") == account_id:
                     own.add(said)
                 else:
-                    theirs.append((pathlib.PurePosixPath(f).stem, said, str(rec.get("name") or "").strip()))
+                    theirs.append((said, str(rec.get("name") or "").strip()))
 
     def carries(rec: Any) -> bool:
-        text = "\n".join(str(rec.get(k) or "") for k in ("agent", "user_query", "ai_response", "text")) if isinstance(
+        text = "\n".join(str(rec.get(k) or "") for k in ("user_query", "ai_response", "text")) if isinstance(
             rec, dict) else ""
-        return any(vid in text or said and said not in own and said in text and (len(said) >= 24 or name and name in text)
-                   for vid, said, name in theirs)
+        return any(said and said not in own and said in text and (len(said) >= 24 or name and name in text)
+                   for said, name in theirs)
     return carries
 
 
@@ -1468,10 +1472,15 @@ def person_partitions(root: pathlib.Path, account_id: str, names: List[str], oth
             walked.append(f)
             parts = {r[1] for r in rules}
             anothers = _anothers_words(root, account_id) if f in ASKS else None
+            place: Dict[str, int] = {}
             for row in owner_ids._walk(lambda: list(person_rows(root, f, account_id, keys))):
                 row = sifted(row, row["key"] if row["key"] in parts else None)
                 if row is None or anothers and anothers(row["record"]):
                     continue
+                if str(row["key"]).startswith("sqlite:"):       # its place among the rows carried, as a restore reads it
+                    table = row["key"].rpartition(":")[0]
+                    place[table] = place.get(table, 0) + 1
+                    row = {**row, "key": f"{table}:{place[table]}"}
                 if row["key"] is None:
                     times[f] = root.joinpath(*f.split("/")).stat().st_mtime_ns // 1000
                 yield row

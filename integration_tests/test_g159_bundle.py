@@ -1319,10 +1319,46 @@ def test_g159_review3_a_prompt_written_about_anothers_business_is_not_the_askers
     def ask(text):
         return {"text": f"User: {text}", "metadata": {"owner_id": me["username"], "owner_account_id": me["user_id"],
                                                       "made_at": "2026-12-02T00:00:00Z"}}
+    import sqlite3
+    con = sqlite3.connect(str(biz["data"] / "interactions.db"))
+    con.execute("CREATE TABLE logs (owner_id TEXT, timestamp TEXT, user_query TEXT)")
+    con.executemany("INSERT INTO logs VALUES (?, '2026-12-02T00:00:00Z', ?)", [(me["username"], q) for q in (
+        "KEEP-1", "DROP a problem only that business wrote down", "KEEP-2")])
+    con.commit()
+    con.close()
     _put(biz["data"], "memory.json", [ask("KEEP my own words about tea and about Theirs"),
                                       ask("DROP Mission: a problem only that business wrote down"),
-                                      ask("DROP board pack for Shop Two: tea"), ask("DROP vsb-00000000cc")])
+                                      ask("DROP board pack for Shop Two: tea")])
     z, man = _person(biz)
     whole = _whole(z)
-    assert "KEEP" in whole and "DROP" not in whole and "vsb-00000000cc" not in whole
+    assert "KEEP" in whole and "DROP" not in whole
     assert any(o["why"] == B.ASKS_SAID and o["count"] == 0 for o in man["omitted"])
+    assert any(o["why"] == B.UNOWNED_SAID and o["count"] == 0 for o in man["omitted"])
+    #  its place among the rows carried: a gap told that one was left out, and the restore did not equal the bundle
+    assert [r["key"] for r in _held(z)["data"] if r["store"] == "interactions.db"] == ["sqlite:logs:1", "sqlite:logs:2"]
+    assert __import__("agentic_core.migration.restore", fromlist=["x"]).restore(
+        z, biz["tmp"] / "back", by=me)["round_trip"] == EQUAL
+
+
+#  the routes the suite's run calls, so that it ends inside two minutes; by hand, with no pattern, it calls every one
+MARKED = r"vsb|genesis|/care/|/agreements|/projects|/deliverables|/marketplace|/support|/memory|/wellbeing|/qep/|/feedback|/legal|/avatar/|/science|/integration"
+
+
+def test_g159_review3_no_byte_of_anyones_file_is_anothers_and_nothing_of_their_own_is_missing(tmp_path):
+    """The marks drive (bundle_marks_drive.py): two businesses, a member of both, one who left, one erased, a child and
+    their parent, an administrator, a private, an imported and a pair's channel, over the served routes with sign-in on."""
+    (tmp_path / "data").mkdir()
+    env = {**os.environ, "DATA_DIR": str(tmp_path / "data"), "WORKSTATION_DATA_DIR": str(tmp_path / "data"),
+           "WORKSTATION_UEG_PATH": str(tmp_path / "data" / "ueg.json"), "LISTINGS_DIR": str(tmp_path / "data" / "marketplace"),
+           "PROJECTS_DIR": str(tmp_path / "data" / "projects"), "AI_DISABLE_LOCAL": "1", "AUTH_ENABLED": "true",
+           "PYTHONPATH": str(ROOT), "PYTHONIOENCODING": "utf-8"}
+    out = tmp_path / "out.json"
+    r = subprocess.run([sys.executable, str(ROOT / "integration_tests" / "bundle_marks_drive.py"), str(out), MARKED],
+                       cwd=str(ROOT), env=env, capture_output=True, text=True, encoding="utf-8", timeout=900)
+    assert r.returncode == 0, r.stderr[-3000:]
+    got = json.loads(out.read_text(encoding="utf-8"))
+    assert got["found"] == {} and got["lost"] == {}
+    assert got["answered"] >= 60 and got["stores"] >= 100, (got["answered"], got["stores"])
+    back = got["restored"]
+    assert all(v == EQUAL for k, v in back.items() if k.startswith("after")), back
+    assert all(str(v).startswith("refused") for k, v in back.items() if k.startswith("first")) and len(back) == 15, back

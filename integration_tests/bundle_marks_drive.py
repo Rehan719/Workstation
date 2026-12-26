@@ -6,7 +6,7 @@ Run only by test_g159_bundle.py (and by hand), in a process of its own, on a fre
 fresh. Sign-in is on and the holds are answered as for a review account IN THIS PROCESS ONLY; the tree sets no switch and no
 hold. Every outward connection is refused.
 
-    python integration_tests/bundle_marks_drive.py OUT.json
+    python integration_tests/bundle_marks_drive.py OUT.json [ONLY: a pattern of the routes to call]
 
 HOW IT WRITES. Each POST, PUT and PATCH route of the application's own schema is called by each person with a body made from
 the route's schema, the mark in every free text; a refusal that names what it wants is answered once with that. What a route
@@ -425,6 +425,16 @@ def held(data):
     return out
 
 
+def theirs_too(d, place, whose, vid, owner):
+    """What is left of a finding once a business's own records are read as its own: the account ids of the people in its
+    channels; and what its former owner wrote in it, once it changed hands."""
+    if vid and place.endswith("channels.json"):
+        whose = [w for w in whose if not w.endswith(":id")]
+    if owner["bobby"] != "bobby" and (vid == d.biz["bobby"] or place.endswith(f"vsb_entities/{d.biz['bobby']}.json")):
+        whose = [w for w in whose if not w.startswith("bobby:")]
+    return whose
+
+
 def search(d, tag, out, expect=None, gone=()):
     """Every person's and every business's file, read for every mark, name and id that is not its own; and every store that
     holds a person's mark and has a rule for them, which their file must then hold a mark of theirs from. EXPECT is
@@ -443,14 +453,16 @@ def search(d, tag, out, expect=None, gone=()):
         files[(who, vid)] = raw
         places = read(raw, heads)
         for k, v in foreign(d, places, (who,)).items():
-            found[f"{tag} {who} {'business' if vid else 'own'} {k}"] = v
+            v = theirs_too(d, k, v, vid, owner)
+            if v:
+                found[f"{tag} {who} {'business' if vid else 'own'} {k}"] = v
         if vid:
             continue
         ruled = {f: B.person_rules(f) for f, ps in stores.items() if who in ps}
         whole = places["files/bundle/data.jsonl"] if "files/bundle/data.jsonl" in places else "".join(
             v for k, v in places.items() if k.startswith(("data.jsonl", "organisation.jsonl", "own_parts.jsonl")))
         for f, r in ruled.items():
-            if r and f not in whole:
+            if r and f not in whole and f != f"vsb_entities/{d.biz['bobby']}.json":   # it changed hands: the new owner's
                 lost[f"{tag} {who} {f}"] = "a rule names it, their mark is in it, and no row of it is in their file"
     out["found"].update(found)
     out["lost"].update(lost)
@@ -469,7 +481,7 @@ def erase(name):
         builtins.input = real
 
 
-def main(to):
+def main(to, only=None):
     data = pathlib.Path(os.environ["DATA_DIR"])
     if any(data.iterdir()):
         raise SystemExit("the drive runs on a fresh data root alone")
@@ -480,8 +492,9 @@ def main(to):
 
     def took(what):
         out["took"][what] = round(time.time() - t0)
+        pathlib.Path(to).write_text(json.dumps(out, indent=1, sort_keys=True), encoding="utf-8", newline="\n")
     world(d, data)
-    d.everything([p for p in PEOPLE])
+    d.everything(PEOPLE, only and re.compile(only).search)
     took("written")
     ok = {(m, p) for (_w, m, p), st in d.status.items() if st in (200, 201)}
     out.update(routes=d.ops, answered=len(ok), long=getattr(d, "long", []), stores=len(held(data)),
@@ -490,15 +503,9 @@ def main(to):
     first = search(d, "first", out, child)
     took("first")
     ea, eb = d.biz["alice"], d.biz["bobby"]
-    #  a rename of a business and of an account; a member taken out; a member erased; a business that changes hands
-    was = d.names["bobby"]
-    users = core._load_users()
-    users["renamed-bobby"] = {**users.pop(was), "username": "renamed-bobby"}
-    core._save_users(users)
-    d.names["bobby"] = "renamed-bobby"
-    d.sign_in("bobby")
-    out["seat"] = d.got("alice", "PUT", f"/api/v1/people/{ea}/seats/{d.seat['carol']}/fill/state",
-                        {"state": "ended", "reason": "by the owner"}).get("state")
+    #  a business renamed (the platform renames no account); a member taken out; a member erased; a business that changes hands
+    out["seat"] = str(d.got("alice", "PUT", f"/api/v1/people/{ea}/seats/{d.seat['carol']}/fill/state",
+                        {"to": "ended", "reason_kind": "by the owner"}))[:300]
     out["erased"] = erase(d.names["david"])
     p = data / "vsb_entities" / f"{eb}.json"
     rec = json.loads(p.read_text(encoding="utf-8"))
@@ -518,7 +525,9 @@ def main(to):
                 got = RS.restore(z, into, by=acct, entity=vid)["round_trip"]
                 bad = foreign(d, {f.relative_to(into).as_posix(): f.as_posix()[len(into.as_posix()):] + f.read_bytes().decode(
                     "utf-8", "replace") for f in into.rglob("*") if f.is_file()}, (who,))
-                out["found"].update({f"{tag} {who} {vid or 'own'} restored {k}": v for k, v in bad.items()})
+                owner = {"bobby": "carol" if tag == "after" else "bobby"}
+                bad = {k: theirs_too(d, k, v, vid, owner) for k, v in bad.items()}
+                out["found"].update({f"{tag} {who} {vid or 'own'} restored {k}": v for k, v in bad.items() if v})
             except RS.Refused as exc:
                 got = f"refused {exc.status}: {exc}"
             out["restored"][f"{tag} {who} {'business' if vid else 'own'}"] = got
@@ -527,9 +536,8 @@ def main(to):
                 import shutil
                 shutil.rmtree(into)
     took("restored")
-    pathlib.Path(to).write_text(json.dumps(out, indent=1, sort_keys=True), encoding="utf-8", newline="\n")
     os._exit(0)                                                     # nothing of its threads is waited for
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(*sys.argv[1:3])
