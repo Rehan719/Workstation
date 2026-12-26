@@ -760,6 +760,9 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     entry's exact text (H09). Default if you say nothing: the public is shown no dua.
   - FU-2992 (G74): whether, and when, the live server fetches the selected texts itself. Default if you say nothing:
     nothing is fetched there and the server shows no dua.
+  - FU-9900 (G159): whether a person's own file may leave out, and say so, the safety, sign-in and children's records that
+    the erasure reaches (P16.21's clause (4) says it reaches everything). Default if you say nothing: they stay out, and
+    the clause is recorded as not met.
   - FU-3511 (G156): whether a machine may ask the Qur'an text's publisher for a chapter or verse that it does not keep
     yet (QURAN_TEXT_FETCH). On this laptop too: set it to true in the laptop's own environment, and for the run of
     scripts/demo_backend.py prepare. Default if you say nothing: it is off; the texts already kept are shown, and the

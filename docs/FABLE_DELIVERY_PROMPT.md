@@ -685,6 +685,11 @@ STILL WITH THE OWNER (the plan marks each "OWNER RULING" — do not choose for t
     scholar approves each entry (FU-2991, H09). The fetch is your dated act at that deploy (docs/DEPLOYMENT.md, "The
     Owner's acts at the first deploy of the finished build"); your admission commit stays on its branch until then.
     Default until that deploy: nothing is fetched there and the server shows no dua.
+    FU-9900 (G159): what a person's own file holds. P16.21's clause (4) says "a person's bundle reaches everything erasure
+    reaches". The file carries the person's own records and their own part of others'; it names, and does not carry,
+    safety, sign-in and children's records and what no rule covers, because a safeguarding record would tell its subject
+    that a concern names them. YES to keeping it so: the clause's words are changed by your dated word. NO: name the
+    kinds a person takes. Default if you say nothing: nothing more is carried, and the clause is recorded as not met.
     FU-3511 (G156): whether the live server may ask the Qur'an text's publisher for a chapter or verse that it does not
     keep yet (the setting QURAN_TEXT_FETCH; docs/DEPLOYMENT.md says how to set it). Until now it did, whenever a page
     was opened. YES: each text is asked for once, kept and shown, and the publisher sees the server's address and a

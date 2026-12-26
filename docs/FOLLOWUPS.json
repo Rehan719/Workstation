@@ -58067,7 +58067,8 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "tier": 1
+      "tier": 1,
+      "slot_source": "P4.2: the erasure's own item; rows it cannot reach because they carry no owner"
     }
   ],
   "routes": [
