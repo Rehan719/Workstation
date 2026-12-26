@@ -1715,5 +1715,1473 @@
    "total": 24
   },
   "note": "the Owner's local npm audit of 5 Dec; the advisory database had grown by the first audit here (6 Dec), so the same lock read 35"
+ },
+ "python": {
+  "about": "poetry.lock's packages, asked of OSV for advisories and of PyPI for each installed version's licence as declared, on the Owner's machine (--write-pip --online); --check reads it offline. A severity OSV's database does not state is 'unknown', never guessed.",
+  "audited_on": "2026-12-25",
+  "source": "OSV's query batch and PyPI's JSON for this lock, on the Owner's machine",
+  "lock_fingerprint": "84344202df11b74a01669623a22f4679fa269aba204929a564df5daff1637582",
+  "first_audit": {
+   "on": "2026-12-25",
+   "counts": {
+    "critical": 0,
+    "high": 0,
+    "moderate": 0,
+    "low": 0,
+    "info": 0,
+    "unknown": 18,
+    "total": 18
+   }
+  },
+  "counts": {
+   "critical": 0,
+   "high": 0,
+   "moderate": 0,
+   "low": 0,
+   "info": 0,
+   "unknown": 18,
+   "total": 18
+  },
+  "entries": [
+   {
+    "package": "anyio",
+    "severity": "unknown",
+    "status": "open",
+    "runtime": true,
+    "installed": "4.13.0",
+    "advisories": [
+     {
+      "id": "GHSA-5p39-cfhj-2xmp",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-5p39-cfhj-2xmp"
+     },
+     {
+      "id": "GHSA-82r6-8w77-94w6",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-82r6-8w77-94w6"
+     },
+     {
+      "id": "PYSEC-2026-4024",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-4024"
+     },
+     {
+      "id": "PYSEC-2026-4025",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-4025"
+     }
+    ],
+    "done": "",
+    "reachable": "",
+    "reason": "",
+    "fix_said": ""
+   },
+   {
+    "package": "black",
+    "severity": "unknown",
+    "status": "open",
+    "runtime": false,
+    "installed": "24.10.0",
+    "advisories": [
+     {
+      "id": "GHSA-3936-cmfr-pm3m",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-3936-cmfr-pm3m"
+     },
+     {
+      "id": "GHSA-cg8m-r9f2-5wm2",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-cg8m-r9f2-5wm2"
+     },
+     {
+      "id": "PYSEC-2026-2120",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-2120"
+     },
+     {
+      "id": "PYSEC-2026-2121",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-2121"
+     }
+    ],
+    "done": "",
+    "reachable": "",
+    "reason": "",
+    "fix_said": ""
+   },
+   {
+    "package": "certifi",
+    "severity": "unknown",
+    "status": "open",
+    "runtime": true,
+    "installed": "2026.2.25",
+    "advisories": [
+     {
+      "id": "GHSA-6q48-6c7w-9gw2",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-6q48-6c7w-9gw2"
+     },
+     {
+      "id": "PYSEC-2026-4320",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-4320"
+     }
+    ],
+    "done": "",
+    "reachable": "",
+    "reason": "",
+    "fix_said": ""
+   },
+   {
+    "package": "ecdsa",
+    "severity": "unknown",
+    "status": "open",
+    "runtime": true,
+    "installed": "0.19.2",
+    "advisories": [
+     {
+      "id": "GHSA-wj6h-64fc-37mp",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-wj6h-64fc-37mp"
+     },
+     {
+      "id": "PYSEC-2026-1325",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-1325"
+     }
+    ],
+    "done": "",
+    "reachable": "",
+    "reason": "",
+    "fix_said": ""
+   },
+   {
+    "package": "filelock",
+    "severity": "unknown",
+    "status": "open",
+    "runtime": true,
+    "installed": "3.25.2",
+    "advisories": [
+     {
+      "id": "GHSA-22wc-j8c9-7gxg",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-22wc-j8c9-7gxg"
+     },
+     {
+      "id": "GHSA-386w-3w6q-9c53",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-386w-3w6q-9c53"
+     },
+     {
+      "id": "GHSA-567q-5qvw-pf92",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-567q-5qvw-pf92"
+     },
+     {
+      "id": "GHSA-57mc-wxv7-332q",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-57mc-wxv7-332q"
+     },
+     {
+      "id": "GHSA-5qxg-3g64-7g62",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-5qxg-3g64-7g62"
+     },
+     {
+      "id": "GHSA-69hj-f68j-2879",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-69hj-f68j-2879"
+     },
+     {
+      "id": "GHSA-6hxh-7x44-pwfg",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-6hxh-7x44-pwfg"
+     },
+     {
+      "id": "GHSA-6w8w-m5rc-xhvp",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-6w8w-m5rc-xhvp"
+     },
+     {
+      "id": "GHSA-7mx6-8qvh-pvc4",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-7mx6-8qvh-pvc4"
+     },
+     {
+      "id": "GHSA-8f2v-28m2-26xx",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-8f2v-28m2-26xx"
+     },
+     {
+      "id": "GHSA-8gxc-gmm5-cjc4",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-8gxc-gmm5-cjc4"
+     },
+     {
+      "id": "GHSA-8mx5-7m5m-r77g",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-8mx5-7m5m-r77g"
+     },
+     {
+      "id": "GHSA-9vhv-jxww-xfm5",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-9vhv-jxww-xfm5"
+     },
+     {
+      "id": "GHSA-c7vg-7rqj-fjhq",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-c7vg-7rqj-fjhq"
+     },
+     {
+      "id": "GHSA-cwqr-hh33-gh44",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-cwqr-hh33-gh44"
+     },
+     {
+      "id": "GHSA-cx2x-xp53-fq3w",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-cx2x-xp53-fq3w"
+     },
+     {
+      "id": "GHSA-f37p-fqrx-f498",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-f37p-fqrx-f498"
+     },
+     {
+      "id": "GHSA-f65c-c2qh-wf3m",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-f65c-c2qh-wf3m"
+     },
+     {
+      "id": "GHSA-fff3-xpx8-wvvv",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-fff3-xpx8-wvvv"
+     },
+     {
+      "id": "GHSA-fmp2-7mgr-gp5h",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-fmp2-7mgr-gp5h"
+     },
+     {
+      "id": "GHSA-fq56-3cx3-fjxp",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-fq56-3cx3-fjxp"
+     },
+     {
+      "id": "GHSA-gqj6-5294-r46r",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-gqj6-5294-r46r"
+     },
+     {
+      "id": "GHSA-h4mc-mqxc-5vrm",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-h4mc-mqxc-5vrm"
+     },
+     {
+      "id": "GHSA-hjx8-83j4-9x3q",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-hjx8-83j4-9x3q"
+     },
+     {
+      "id": "GHSA-j77v-qg7h-37qr",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-j77v-qg7h-37qr"
+     },
+     {
+      "id": "GHSA-j8f7-rjxc-mr56",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-j8f7-rjxc-mr56"
+     },
+     {
+      "id": "GHSA-jcqr-c9r9-vgjh",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-jcqr-c9r9-vgjh"
+     },
+     {
+      "id": "GHSA-jw9g-h6rh-jp8v",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-jw9g-h6rh-jp8v"
+     },
+     {
+      "id": "GHSA-q5j8-xrw5-8mhf",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-q5j8-xrw5-8mhf"
+     },
+     {
+      "id": "GHSA-qg3h-xpfc-449f",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-qg3h-xpfc-449f"
+     },
+     {
+      "id": "GHSA-qhq2-c99f-cqjv",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-qhq2-c99f-cqjv"
+     },
+     {
+      "id": "GHSA-rfpc-qcw5-3pc4",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-rfpc-qcw5-3pc4"
+     },
+     {
+      "id": "GHSA-v4x8-3wr5-3wq8",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-v4x8-3wr5-3wq8"
+     },
+     {
+      "id": "GHSA-v72p-9mx4-gh3c",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-v72p-9mx4-gh3c"
+     },
+     {
+      "id": "GHSA-vggp-mrgc-7g8j",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-vggp-mrgc-7g8j"
+     },
+     {
+      "id": "GHSA-x3f4-g3q6-f985",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-x3f4-g3q6-f985"
+     }
+    ],
+    "done": "",
+    "reachable": "",
+    "reason": "",
+    "fix_said": ""
+   },
+   {
+    "package": "fpdf2",
+    "severity": "unknown",
+    "status": "open",
+    "runtime": true,
+    "installed": "2.8.7",
+    "advisories": [
+     {
+      "id": "GHSA-rw7v-4hrq-x6r9",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-rw7v-4hrq-x6r9"
+     },
+     {
+      "id": "GHSA-wqw6-wpr3-45rh",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-wqw6-wpr3-45rh"
+     }
+    ],
+    "done": "",
+    "reachable": "",
+    "reason": "",
+    "fix_said": ""
+   },
+   {
+    "package": "fsspec",
+    "severity": "unknown",
+    "status": "open",
+    "runtime": true,
+    "installed": "2026.2.0",
+    "advisories": [
+     {
+      "id": "GHSA-27vj-qcqg-25rc",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-27vj-qcqg-25rc"
+     },
+     {
+      "id": "PYSEC-2026-4217",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-4217"
+     }
+    ],
+    "done": "",
+    "reachable": "",
+    "reason": "",
+    "fix_said": ""
+   },
+   {
+    "package": "httpcore2",
+    "severity": "unknown",
+    "status": "open",
+    "runtime": true,
+    "installed": "2.3.0",
+    "advisories": [
+     {
+      "id": "GHSA-7mj9-2mp8-4m2p",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-7mj9-2mp8-4m2p"
+     },
+     {
+      "id": "PYSEC-2026-3844",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-3844"
+     }
+    ],
+    "done": "",
+    "reachable": "",
+    "reason": "",
+    "fix_said": ""
+   },
+   {
+    "package": "httpx2",
+    "severity": "unknown",
+    "status": "open",
+    "runtime": true,
+    "installed": "2.3.0",
+    "advisories": [
+     {
+      "id": "GHSA-8xx6-hgc6-gc2m",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-8xx6-hgc6-gc2m"
+     },
+     {
+      "id": "GHSA-h4x7-gw46-3wm6",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-h4x7-gw46-3wm6"
+     },
+     {
+      "id": "GHSA-pf96-p4fj-6566",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-pf96-p4fj-6566"
+     },
+     {
+      "id": "PYSEC-2026-3846",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-3846"
+     },
+     {
+      "id": "PYSEC-2026-3848",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-3848"
+     },
+     {
+      "id": "PYSEC-2026-3849",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-3849"
+     }
+    ],
+    "done": "",
+    "reachable": "",
+    "reason": "",
+    "fix_said": ""
+   },
+   {
+    "package": "idna",
+    "severity": "unknown",
+    "status": "open",
+    "runtime": true,
+    "installed": "3.11",
+    "advisories": [
+     {
+      "id": "GHSA-65pc-fj4g-8rjx",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-65pc-fj4g-8rjx"
+     },
+     {
+      "id": "PYSEC-2026-215",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-215"
+     }
+    ],
+    "done": "",
+    "reachable": "",
+    "reason": "",
+    "fix_said": ""
+   },
+   {
+    "package": "opentelemetry-api",
+    "severity": "unknown",
+    "status": "open",
+    "runtime": true,
+    "installed": "1.40.0",
+    "advisories": [
+     {
+      "id": "GHSA-mf5v-w3w3-f6cg",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-mf5v-w3w3-f6cg"
+     },
+     {
+      "id": "GHSA-xcq7-p3pf-p88h",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-xcq7-p3pf-p88h"
+     }
+    ],
+    "done": "",
+    "reachable": "",
+    "reason": "",
+    "fix_said": ""
+   },
+   {
+    "package": "pillow",
+    "severity": "unknown",
+    "status": "open",
+    "runtime": true,
+    "installed": "12.1.1",
+    "advisories": [
+     {
+      "id": "GHSA-22hg-r758-rrw9",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-22hg-r758-rrw9"
+     },
+     {
+      "id": "GHSA-24rc-8hj2-v98c",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-24rc-8hj2-v98c"
+     },
+     {
+      "id": "GHSA-254f-3936-288h",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-254f-3936-288h"
+     },
+     {
+      "id": "GHSA-27h8-gf7j-v5hc",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-27h8-gf7j-v5hc"
+     },
+     {
+      "id": "GHSA-332p-7hrc-92wf",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-332p-7hrc-92wf"
+     },
+     {
+      "id": "GHSA-3j72-p6qg-6xp7",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-3j72-p6qg-6xp7"
+     },
+     {
+      "id": "GHSA-4558-3h8r-v8xp",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-4558-3h8r-v8xp"
+     },
+     {
+      "id": "GHSA-45hq-cxwh-f6vc",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-45hq-cxwh-f6vc"
+     },
+     {
+      "id": "GHSA-462x-pgg6-55fp",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-462x-pgg6-55fp"
+     },
+     {
+      "id": "GHSA-4rm8-3hmm-39fg",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-4rm8-3hmm-39fg"
+     },
+     {
+      "id": "GHSA-4rr5-89j8-mwwm",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-4rr5-89j8-mwwm"
+     },
+     {
+      "id": "GHSA-4x4j-2g7c-83w6",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-4x4j-2g7c-83w6"
+     },
+     {
+      "id": "GHSA-58r4-6rv3-gfh8",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-58r4-6rv3-gfh8"
+     },
+     {
+      "id": "GHSA-5x8w-8jj5-q52h",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-5x8w-8jj5-q52h"
+     },
+     {
+      "id": "GHSA-5x94-69rx-g8h2",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-5x94-69rx-g8h2"
+     },
+     {
+      "id": "GHSA-5xm2-6676-qcp9",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-5xm2-6676-qcp9"
+     },
+     {
+      "id": "GHSA-5xmw-vc9v-4wf2",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-5xmw-vc9v-4wf2"
+     },
+     {
+      "id": "GHSA-62p4-gmf7-7g93",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-62p4-gmf7-7g93"
+     },
+     {
+      "id": "GHSA-654x-cwwv-5j9c",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-654x-cwwv-5j9c"
+     },
+     {
+      "id": "GHSA-65qm-jvmh-6pqg",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-65qm-jvmh-6pqg"
+     },
+     {
+      "id": "GHSA-6r8x-57c9-28j4",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-6r8x-57c9-28j4"
+     },
+     {
+      "id": "GHSA-74r2-7ff9-mjj2",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-74r2-7ff9-mjj2"
+     },
+     {
+      "id": "GHSA-78g4-xqwv-q3g8",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-78g4-xqwv-q3g8"
+     },
+     {
+      "id": "GHSA-7mwm-ghpf-9vrm",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-7mwm-ghpf-9vrm"
+     },
+     {
+      "id": "GHSA-8g5g-8vmr-9782",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-8g5g-8vmr-9782"
+     },
+     {
+      "id": "GHSA-8v84-f9pq-wr9x",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-8v84-f9pq-wr9x"
+     },
+     {
+      "id": "GHSA-9hw9-ch79-4vh6",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-9hw9-ch79-4vh6"
+     },
+     {
+      "id": "GHSA-9v9v-9qvf-h2hj",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-9v9v-9qvf-h2hj"
+     },
+     {
+      "id": "GHSA-c6hw-5grf-ff96",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-c6hw-5grf-ff96"
+     },
+     {
+      "id": "GHSA-cp9v-662q-vvx9",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-cp9v-662q-vvx9"
+     },
+     {
+      "id": "GHSA-f2g6-542v-9j58",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-f2g6-542v-9j58"
+     },
+     {
+      "id": "GHSA-fc9g-5qg7-mf45",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-fc9g-5qg7-mf45"
+     },
+     {
+      "id": "GHSA-fj7v-r99m-22gq",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-fj7v-r99m-22gq"
+     },
+     {
+      "id": "GHSA-g4qv-2jxx-769h",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-g4qv-2jxx-769h"
+     },
+     {
+      "id": "GHSA-g7cr-3p24-7wf7",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-g7cr-3p24-7wf7"
+     },
+     {
+      "id": "GHSA-g842-9rc4-69pw",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-g842-9rc4-69pw"
+     },
+     {
+      "id": "GHSA-gg2r-wvfm-q9rx",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-gg2r-wvfm-q9rx"
+     },
+     {
+      "id": "GHSA-j4m9-6w36-pw47",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-j4m9-6w36-pw47"
+     },
+     {
+      "id": "GHSA-jg86-v3jv-hrpm",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-jg86-v3jv-hrpm"
+     },
+     {
+      "id": "GHSA-jjj6-mw9f-p565",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-jjj6-mw9f-p565"
+     },
+     {
+      "id": "GHSA-mrfp-p49p-3hf2",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-mrfp-p49p-3hf2"
+     },
+     {
+      "id": "GHSA-p4wg-p73j-c528",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-p4wg-p73j-c528"
+     },
+     {
+      "id": "GHSA-p8hx-v2p6-rp84",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-p8hx-v2p6-rp84"
+     },
+     {
+      "id": "GHSA-pchr-8j38-3x4p",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-pchr-8j38-3x4p"
+     },
+     {
+      "id": "GHSA-pg7v-jwj7-p798",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-pg7v-jwj7-p798"
+     },
+     {
+      "id": "GHSA-phj9-mv4w-65pm",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-phj9-mv4w-65pm"
+     },
+     {
+      "id": "GHSA-pwv6-vv43-88gr",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-pwv6-vv43-88gr"
+     },
+     {
+      "id": "GHSA-q45j-58j2-45rg",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-q45j-58j2-45rg"
+     },
+     {
+      "id": "GHSA-r73j-pqj5-w3x7",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-r73j-pqj5-w3x7"
+     },
+     {
+      "id": "GHSA-rfgq-q3w2-pmv2",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-rfgq-q3w2-pmv2"
+     },
+     {
+      "id": "GHSA-rr9w-vmjp-9cg9",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-rr9w-vmjp-9cg9"
+     },
+     {
+      "id": "GHSA-v9pv-5gc8-w2m6",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-v9pv-5gc8-w2m6"
+     },
+     {
+      "id": "GHSA-vjc4-5qp5-m44j",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-vjc4-5qp5-m44j"
+     },
+     {
+      "id": "GHSA-vx6w-vv9f-6gvg",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-vx6w-vv9f-6gvg"
+     },
+     {
+      "id": "GHSA-w889-685w-c8fh",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-w889-685w-c8fh"
+     },
+     {
+      "id": "GHSA-whj4-6x5x-4v2j",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-whj4-6x5x-4v2j"
+     },
+     {
+      "id": "GHSA-wjx4-4jcj-g98j",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-wjx4-4jcj-g98j"
+     },
+     {
+      "id": "GHSA-wqgw-9xfh-qf2g",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-wqgw-9xfh-qf2g"
+     },
+     {
+      "id": "GHSA-xcvg-w56q-r89m",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-xcvg-w56q-r89m"
+     },
+     {
+      "id": "GHSA-xgh8-jp6q-p5x8",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-xgh8-jp6q-p5x8"
+     },
+     {
+      "id": "GHSA-xj96-63gp-2gmr",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-xj96-63gp-2gmr"
+     },
+     {
+      "id": "GHSA-xvh5-g6gv-559v",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-xvh5-g6gv-559v"
+     },
+     {
+      "id": "PYSEC-2026-165",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-165"
+     },
+     {
+      "id": "PYSEC-2026-2250",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-2250"
+     },
+     {
+      "id": "PYSEC-2026-2251",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-2251"
+     },
+     {
+      "id": "PYSEC-2026-2252",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-2252"
+     },
+     {
+      "id": "PYSEC-2026-2253",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-2253"
+     },
+     {
+      "id": "PYSEC-2026-2254",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-2254"
+     },
+     {
+      "id": "PYSEC-2026-2255",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-2255"
+     },
+     {
+      "id": "PYSEC-2026-2256",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-2256"
+     },
+     {
+      "id": "PYSEC-2026-2257",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-2257"
+     },
+     {
+      "id": "PYSEC-2026-2874",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-2874"
+     },
+     {
+      "id": "PYSEC-2026-3451",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-3451"
+     },
+     {
+      "id": "PYSEC-2026-3452",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-3452"
+     },
+     {
+      "id": "PYSEC-2026-3453",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-3453"
+     },
+     {
+      "id": "PYSEC-2026-3454",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-3454"
+     },
+     {
+      "id": "PYSEC-2026-3493",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-3493"
+     },
+     {
+      "id": "PYSEC-2026-3494",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-3494"
+     },
+     {
+      "id": "PYSEC-2026-3495",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-3495"
+     },
+     {
+      "id": "PYSEC-2026-3496",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-3496"
+     },
+     {
+      "id": "PYSEC-2026-4326",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-4326"
+     },
+     {
+      "id": "PYSEC-2026-4327",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-4327"
+     },
+     {
+      "id": "PYSEC-2026-4328",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-4328"
+     },
+     {
+      "id": "PYSEC-2026-4329",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-4329"
+     },
+     {
+      "id": "PYSEC-2026-4330",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-4330"
+     },
+     {
+      "id": "PYSEC-2026-4331",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-4331"
+     },
+     {
+      "id": "PYSEC-2026-4332",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-4332"
+     },
+     {
+      "id": "PYSEC-2026-4333",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-4333"
+     },
+     {
+      "id": "PYSEC-2026-4334",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-4334"
+     },
+     {
+      "id": "PYSEC-2026-4335",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-4335"
+     },
+     {
+      "id": "PYSEC-2026-4336",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-4336"
+     },
+     {
+      "id": "PYSEC-2026-4337",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-4337"
+     },
+     {
+      "id": "PYSEC-2026-4338",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-4338"
+     },
+     {
+      "id": "PYSEC-2026-4339",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-4339"
+     },
+     {
+      "id": "PYSEC-2026-4340",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-4340"
+     },
+     {
+      "id": "PYSEC-2026-4341",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-4341"
+     },
+     {
+      "id": "PYSEC-2026-4342",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-4342"
+     },
+     {
+      "id": "PYSEC-2026-4343",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-4343"
+     },
+     {
+      "id": "PYSEC-2026-4363",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-4363"
+     }
+    ],
+    "done": "",
+    "reachable": "",
+    "reason": "",
+    "fix_said": ""
+   },
+   {
+    "package": "pyasn1",
+    "severity": "unknown",
+    "status": "open",
+    "runtime": true,
+    "installed": "0.6.3",
+    "advisories": [
+     {
+      "id": "GHSA-2qm8-x737-gmw5",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-2qm8-x737-gmw5"
+     },
+     {
+      "id": "GHSA-8ppf-4f7h-5ppj",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-8ppf-4f7h-5ppj"
+     },
+     {
+      "id": "GHSA-9m75-vc3g-4x39",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-9m75-vc3g-4x39"
+     },
+     {
+      "id": "GHSA-fm9c-5rcf-2q5p",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-fm9c-5rcf-2q5p"
+     },
+     {
+      "id": "GHSA-hm4w-wwcw-mr6r",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-hm4w-wwcw-mr6r"
+     },
+     {
+      "id": "GHSA-m4p7-r5rc-7g4j",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-m4p7-r5rc-7g4j"
+     },
+     {
+      "id": "GHSA-mm57-4v3p-rchx",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-mm57-4v3p-rchx"
+     },
+     {
+      "id": "PYSEC-2026-3455",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-3455"
+     },
+     {
+      "id": "PYSEC-2026-3456",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-3456"
+     },
+     {
+      "id": "PYSEC-2026-3457",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-3457"
+     }
+    ],
+    "done": "",
+    "reachable": "",
+    "reason": "",
+    "fix_said": ""
+   },
+   {
+    "package": "pygments",
+    "severity": "unknown",
+    "status": "open",
+    "runtime": false,
+    "installed": "2.19.2",
+    "advisories": [
+     {
+      "id": "GHSA-5239-wwwm-4pmq",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-5239-wwwm-4pmq"
+     },
+     {
+      "id": "PYSEC-2026-2987",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-2987"
+     }
+    ],
+    "done": "",
+    "reachable": "",
+    "reason": "",
+    "fix_said": ""
+   },
+   {
+    "package": "pytest",
+    "severity": "unknown",
+    "status": "open",
+    "runtime": false,
+    "installed": "8.4.2",
+    "advisories": [
+     {
+      "id": "GHSA-6w46-j5rx-g56g",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-6w46-j5rx-g56g"
+     },
+     {
+      "id": "PYSEC-2026-1845",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-1845"
+     }
+    ],
+    "done": "",
+    "reachable": "",
+    "reason": "",
+    "fix_said": ""
+   },
+   {
+    "package": "python-jose",
+    "severity": "unknown",
+    "status": "open",
+    "runtime": true,
+    "installed": "3.5.0",
+    "advisories": [
+     {
+      "id": "GHSA-3qf3-8w2g-rqmx",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-3qf3-8w2g-rqmx"
+     },
+     {
+      "id": "PYSEC-2026-4298",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-4298"
+     }
+    ],
+    "done": "",
+    "reachable": "",
+    "reason": "",
+    "fix_said": ""
+   },
+   {
+    "package": "setuptools",
+    "severity": "unknown",
+    "status": "open",
+    "runtime": true,
+    "installed": "81.0.0",
+    "advisories": [
+     {
+      "id": "GHSA-h35f-9h28-mq5c",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-h35f-9h28-mq5c"
+     },
+     {
+      "id": "GHSA-xmj3-9gf7-h52w",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-xmj3-9gf7-h52w"
+     },
+     {
+      "id": "PYSEC-2026-3447",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/PYSEC-2026-3447"
+     }
+    ],
+    "done": "",
+    "reachable": "",
+    "reason": "",
+    "fix_said": ""
+   },
+   {
+    "package": "torch",
+    "severity": "unknown",
+    "status": "open",
+    "runtime": true,
+    "installed": "2.11.0",
+    "advisories": [
+     {
+      "id": "GHSA-rrmf-rvhw-rf47",
+      "severity": "unknown",
+      "title": "",
+      "url": "https://osv.dev/vulnerability/GHSA-rrmf-rvhw-rf47"
+     }
+    ],
+    "done": "",
+    "reachable": "",
+    "reason": "",
+    "fix_said": ""
+   }
+  ],
+  "licences": {
+   "annotated-doc@0.0.4": "MIT",
+   "annotated-types@0.7.0": "MIT License",
+   "anthropic@2.8.0": "Apache-2.0",
+   "anyio@4.13.0": "MIT",
+   "attrs@26.1.0": "MIT",
+   "bcrypt@5.0.0": "Apache-2.0",
+   "black@24.10.0": "MIT",
+   "certifi@2026.2.25": "MPL-2.0",
+   "cffi@2.0.0": "MIT",
+   "charset-normalizer@3.4.6": "MIT",
+   "click@8.1.8": "BSD License",
+   "colorama@0.4.6": "BSD License",
+   "cryptography@50.0.0": "Apache-2.0 OR BSD-3-Clause",
+   "cuda-bindings@13.2.0": "LicenseRef-NVIDIA-SOFTWARE-LICENSE",
+   "cuda-pathfinder@1.5.0": "Apache-2.0",
+   "defusedxml@0.7.1": "PSFL",
+   "distro@1.9.0": "Apache License, Version 2.0",
+   "docstring-parser@0.18.0": "MIT",
+   "ecdsa@0.19.2": "MIT",
+   "et-xmlfile@2.0.0": "MIT",
+   "fastapi@0.133.1": "MIT",
+   "filelock@3.25.2": "MIT",
+   "fonttools@4.62.1": "MIT",
+   "fpdf2@2.8.7": "LGPL-3.0-only",
+   "fsspec@2026.2.0": "BSD-3-Clause",
+   "h11@0.16.0": "MIT",
+   "httpcore2@2.3.0": "BSD-3-Clause",
+   "httpcore@1.0.9": "BSD-3-Clause",
+   "httpx2@2.3.0": "BSD-3-Clause",
+   "httpx@0.28.1": "BSD-3-Clause",
+   "idna@3.11": "BSD-3-Clause",
+   "importlib-metadata@8.7.1": "Apache-2.0",
+   "iniconfig@2.3.0": "MIT",
+   "jinja2@3.1.6": "BSD License",
+   "jiter@0.13.0": "MIT License",
+   "jsonschema-specifications@2025.9.1": "MIT",
+   "jsonschema@4.26.0": "MIT",
+   "librt@0.8.1": "MIT",
+   "lxml@6.1.3": "BSD-3-Clause",
+   "markupsafe@3.0.3": "BSD-3-Clause",
+   "mcp-types@2.3.0": "MIT",
+   "mesa@3.0.1": "Apache 2.0",
+   "mpmath@1.3.0": "BSD",
+   "mypy@1.19.1": "MIT",
+   "networkx@3.5": "BSD License",
+   "nvidia-cuda-cupti@13.0.85": "LicenseRef-NVIDIA-Proprietary",
+   "nvidia-cuda-nvrtc@13.0.88": "LicenseRef-NVIDIA-Proprietary",
+   "nvidia-cufft@12.0.0.61": "LicenseRef-NVIDIA-Proprietary",
+   "nvidia-cufile@1.15.1.6": "LicenseRef-NVIDIA-Proprietary",
+   "nvidia-curand@10.4.0.35": "LicenseRef-NVIDIA-Proprietary",
+   "nvidia-cusolver@12.0.4.66": "LicenseRef-NVIDIA-Proprietary",
+   "nvidia-cusparse@12.6.3.3": "LicenseRef-NVIDIA-Proprietary",
+   "nvidia-cusparselt-cu13@0.8.0": "NVIDIA Proprietary Software",
+   "nvidia-nvjitlink@13.0.88": "LicenseRef-NVIDIA-Proprietary",
+   "nvidia-nvtx@13.0.85": "Apache 2.0",
+   "openai@1.109.1": "Apache-2.0",
+   "openpyxl@3.1.5": "MIT",
+   "opentelemetry-api@1.40.0": "Apache-2.0",
+   "packaging@24.2": "Apache Software License AND BSD License",
+   "passlib@1.7.4": "BSD",
+   "pathspec@1.0.4": "Mozilla Public License 2.0 (MPL 2.0)",
+   "pillow@12.1.1": "MIT-CMU",
+   "platformdirs@4.9.4": "MIT",
+   "pluggy@1.6.0": "MIT",
+   "psutil@7.2.2": "BSD-3-Clause",
+   "pyasn1@0.6.3": "BSD-2-Clause",
+   "pycparser@3.0": "BSD-3-Clause",
+   "pydantic-core@2.41.5": "MIT",
+   "pydantic@2.12.5": "MIT",
+   "pygments@2.19.2": "BSD-2-Clause",
+   "pyparsing@3.3.2": "MIT",
+   "pypdf@7.2.0": "BSD-3-Clause",
+   "pytest-asyncio@0.23.8": "Apache 2.0",
+   "pytest@8.4.2": "MIT",
+   "python-dateutil@2.9.0.post0": "Dual License",
+   "python-docx@1.2.0": "MIT",
+   "python-dotenv@1.2.2": "BSD-3-Clause",
+   "python-jose@3.5.0": "MIT",
+   "python-multipart@0.0.31": "Apache-2.0",
+   "python-pptx@1.0.2": "MIT",
+   "pytz@2025.2": "MIT",
+   "pyyaml@6.0.3": "MIT",
+   "referencing@0.37.0": "MIT",
+   "regex@2026.2.28": "Apache-2.0 AND CNRI-Python",
+   "rpds-py@0.30.0": "MIT",
+   "rsa@4.9.1": "Apache-2.0",
+   "ruff@0.4.10": "MIT",
+   "setuptools@81.0.0": "MIT",
+   "six@1.17.0": "MIT",
+   "sniffio@1.3.1": "MIT OR Apache-2.0",
+   "starlette@1.3.1": "BSD-3-Clause",
+   "sympy@1.14.0": "BSD",
+   "torch@2.11.0": "BSD-3-Clause",
+   "torchsde@0.2.6": "Apache Software License",
+   "tqdm@4.67.3": "MPL-2.0 AND MIT",
+   "trampoline@0.1.2": "MIT",
+   "triton@3.6.0": "MIT License",
+   "truststore@0.10.5": "MIT",
+   "typing-extensions@4.15.0": "PSF-2.0",
+   "typing-inspection@0.4.2": "MIT",
+   "tzdata@2025.3": "Apache-2.0",
+   "uvicorn@0.41.0": "BSD-3-Clause",
+   "websockets@13.1": "BSD-3-Clause",
+   "xlsxwriter@3.3.1": "BSD-2-Clause",
+   "zipp@3.23.0": "MIT"
+  }
  }
 }
