@@ -3823,8 +3823,7 @@
    "done_by": null,
    "guards": [
     "test_w3024_",
-    "test_w3119_",
-    "test_w3525_"
+    "test_w3119_"
    ],
    "open_rows": 1
   },

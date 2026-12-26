@@ -170638,7 +170638,9 @@ def test_w1975_the_tester_passes_and_the_audits_opening_refuse_while_an_item_of_
     import re
     at = {m.group(1): m.start() for m in re.finditer(r"(P\d+\.\d+) \d+/\d+", order)}
     #  CHANGED ON PURPOSE (merged round G64 part 2): P6.1 is marked done, so Phase 6's first open item stands for it
-    assert "P5.22" in at and at["P5.22"] > max(v for k, v in at.items() if k.startswith("P12.")) > min(
+    #  CHANGED ON PURPOSE (G159's join, 2026-12-26): G164 (W3521) marked P12.10, Phase 12's last open item, so the last open
+    #  item of Phases 6 to 12 stands for it: every one of them is before P5.22
+    assert "P5.22" in at and at["P5.22"] > max(v for k, v in at.items() if 6 <= int(k[1:].split(".")[0]) <= 12) > min(
         v for k, v in at.items() if k.startswith("P6.")), order[:200]
     #  the tree's own gate holds now (Phases 6 to 12 open), so no pass begins and the audit does not open
     assert pf.audit_gate_refusals(), "the tree's plan has an open item of Phases 6 to 12 and the gate passes"
