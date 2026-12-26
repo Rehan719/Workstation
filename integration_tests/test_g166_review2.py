@@ -152,7 +152,7 @@ def test_g166r2_nobody_ends_another_persons_waiting_sign_in_or_live_session_by_a
     decided once, and one changed by a letter is refused; E2 with the listener full of others' live sessions the next is told so
     (503, kept by no cache) and theirs all go on."""
     f, _G95 = two
-    from agentic_core.mcp import remote as R
+    from agentic_core.mcp import remote as R, remote_auth as RA
     page = f.ask()
     for _ in range(90):
         assert f.ask().status_code == 200
@@ -160,6 +160,14 @@ def test_g166r2_nobody_ends_another_persons_waiting_sign_in_or_live_session_by_a
     assert f.decide(type("P", (), {"text": changed}), "b").status_code == 400
     assert f.decide(page, "b").status_code == 303, "another caller's asking ended this person's sign-in"
     assert f.decide(page, "b").status_code == 400
+    held, until = RA.SignIn(f.access.resource, f.access.issuer), time.time() + 60          # two answers sent together: one counts
+    one, other = (held._sealed({"client_id": f.client_id, "until": until, "once": n}) for n in "xy")
+    assert held.asked(one)["once"] == "x" and [held._decide(one, until), held._decide(one, until)] == [True, False]
+    assert held.asked(other)["once"] == "y"
+    held.close()                                                                           # and none outlives a closing
+    for ask in (one, other):
+        with pytest.raises(RA.Refused):
+            held.asked(ask)
     monkeypatch.setattr(R, "SESSIONS_KEPT", 2)
     a, b = f.token("a"), f.token("b")
     kept = [f.handshake(a), f.handshake(a)]

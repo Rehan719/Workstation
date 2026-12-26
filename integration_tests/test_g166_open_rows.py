@@ -348,7 +348,8 @@ def test_g166_fu3062_a_release_of_several_files_is_read_file_by_file_and_adopts_
     row = copy.deepcopy(V.rows()["A2UI"])                                                                        # R3
     last = row["schema_files"].pop()
     row["schema_release"]["declared"] = {"files": [
-        {"name": f["path"].rsplit("/", 1)[1]} for f in [*row["schema_files"], last]]}
+        {"name": f["path"].rsplit("/", 1)[1], "source_path": f.get("source_path"), "sha256": f["sha256"], "rule": None,
+         "stands_alone": False} for f in [*row["schema_files"], last]]}             # G160's form of a declared file
     with monkeypatch.context() as m:
         real, whole = V.rows, V.schema
         m.setattr(V, "rows", lambda root=None: {**real(root), "A2UI": row})
