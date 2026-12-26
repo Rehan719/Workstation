@@ -1596,8 +1596,7 @@ def live_parts(account_id: str) -> List[Dict[str, Any]]:
             out.append({"kept_in": "treaty drafts", "as": ["owner_id"], "record": {
                 k: v for k, v in d.items() if k not in ("owner_id", *owner_ids.KEYS)}})
     me = next((a for a in [core._get_user_strict(n) for n in names] if a), None)
-    from agentic_core.config import data_path
-    root = pathlib.Path(data_path("people", "seats.json")).parent.parent
+    root = pathlib.Path(M.root()).parent
     for rel in NOT_IN_A_SNAPSHOT:
         out.extend(owner_ids._walk(lambda: list(person_parts(root, rel, account_id, keys))))
     if me:                                                  # the account itself, without what signs in to it

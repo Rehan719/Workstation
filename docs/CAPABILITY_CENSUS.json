@@ -70063,7 +70063,8 @@
    "owner": "agentic_core/api/people.py",
    "what": "a store under the data root (data_path), found by the retention walk",
    "sources": [
-    "agentic_core/api/people.py#_seats_path"
+    "agentic_core/api/people.py#_seats_path",
+    "agentic_core/migration/bundle.py#live_parts"
    ],
    "operations": {
     "kind": "store",
@@ -70077,7 +70078,8 @@
     "guards": "none",
     "register": "not in the register",
     "writers": [
-     "agentic_core/api/people.py:_seats_path"
+     "agentic_core/api/people.py:_seats_path",
+     "agentic_core/migration/bundle.py:live_parts"
     ]
    },
    "exists": true,
@@ -84252,6 +84254,7 @@
      "agentic_core/auth/review_accounts.py",
      "agentic_core/config.py",
      "agentic_core/holds.py",
+     "agentic_core/migration/bundle.py",
      "agentic_core/org/meetings.py",
      "agentic_core/preview/__init__.py",
      "agentic_core/religious_domain/approval_pack.py",
@@ -88324,11 +88327,14 @@
     "file": "agentic_core/migration/bundle.py",
     "is": null,
     "imports": [
+     "agentic_core/api/v250/treaties.py",
      "agentic_core/api/vsb.py",
+     "agentic_core/auth/child_accounts.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/erase_person.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
+     "agentic_core/interop/agui/log.py",
      "agentic_core/migration/crosswalk.py",
      "agentic_core/migration/execute.py",
      "agentic_core/migration/fidelity.py",
@@ -88343,7 +88349,8 @@
      "agentic_core/retention.py"
     ],
     "stores": [
-     "store:migration_bundles"
+     "store:migration_bundles",
+     "store:people/seats.json"
     ]
    },
    {

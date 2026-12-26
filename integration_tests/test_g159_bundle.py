@@ -1383,8 +1383,11 @@ def test_g159_review3_no_byte_of_anyones_file_is_anothers_and_nothing_of_their_o
     assert got["missing after"] == {}, "a former member's, an old owner's and a new owner's finished files"
     assert got["answered"] >= 60 and got["stores"] >= 100, (got["answered"], got["stores"])
     back = got["restored"]
+    #  G186: the drive's first owner of that business gave a mandate to move it in, and its new owner is not its representative
+    assert back.pop("after carol business") == ("refused 403: only a person with authority under the mandate (its current "
+                                                "representative) restores its business's bundle"), back
     assert all(v == EQUAL for k, v in back.items() if k.startswith("after")), back
-    assert all(str(v).startswith("refused") for k, v in back.items() if k.startswith("first")) and len(back) == 15, back
+    assert all(str(v).startswith("refused") for k, v in back.items() if k.startswith("first")) and len(back) == 14, back
 
 
 def test_g183_the_stores_left_out_are_read_by_no_bundle_and_named_only_in_its_table(tmp_path):
