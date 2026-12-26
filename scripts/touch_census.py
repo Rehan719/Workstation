@@ -88,9 +88,16 @@ RULES: Dict[str, tuple] = {
     "eu-ai-act": (),
     "eu-cyber-resilience": (),
     "uk-consumer-terms": (),        # G123 - the consumer row the core's gate names: any account under the terms
+    #  G178 (FU-3485, under the Owner's standing ruling to go with the recommendations) - six rules no row named
+    "uk-device-storage-and-marketing": (),
+    "uk-dp-transfers-abroad": (),
+    "uk-equality-accessibility": (),
+    "eu-dp-and-online-platforms": (),
+    "uk-platform-seller-reporting": ("money:sale", "money:real"),
+    "uk-gifts-and-fundraising": ("money:held-for-another", "money:real"),
 }
 #  The rows that touch every hold: an outside person's data, a jurisdiction, any part a child is likely to use
-EVERY = ("uk-childrens-code", "uk-dp-fee", "uk-dp-complaints", "eu-ai-act", "eu-cyber-resilience", "uk-consumer-terms")
+EVERY = _H.EVERY_HOLD_ROWS
 #  What the prose of 24 Dec named (REGULATORY_APPLICABILITY.json before G121): the census never names less
 FLOOR: Dict[str, tuple] = {
     "uk-osa-user-to-user": ("H11", "H12", "H14", "H28", "H32", "H44"),
@@ -138,19 +145,11 @@ CONFIRM_PAGE = DOCS / "OWNER_CONFIRM_REGULATORY_FIELDS.md"
 #  name. Each place below says its classes with the reason, read from the code; a row takes the places ROW_PLACES gives
 #  it; a row that touches every hold takes every place. The fields stay derived: a class is added there, never typed.
 #  PLACES itself is agentic_core/holds.py's (G182, above).
-ROW_PLACES: Dict[str, tuple] = {
-    "uk-osa-user-to-user": ("an account", "sharing and reporting", "a marketplace listing"),
-    "uk-dp-dpia": ("an account", "the Law pages", "Care's tools", "the Religion page", "sharing and reporting"),
-    "uk-care-intended-purpose": ("an account", "Care's tools"),
-    "uk-law-reserved": ("an account", "the Law pages"),
-    "uk-money-simulated-wst": ("an account",),
-    "uk-money-subscription": ("an account",),
-    "uk-money-marketplace": ("an account", "a marketplace listing"),
-    "uk-money-custody": (), "uk-money-investment": (), "uk-money-tokenisation": (), "uk-money-swf": (),
-    "uk-incorporation-trigger-1": ("the Owner's own business",),
-}
+#  So are the places of each row and the rows that touch every hold (G178, W3522): one copy, the one the gate has.
+ROW_PLACES = _H.ROW_PLACES
 #  Nothing of these is offered: the row is there so it stays switched off (the Owner's second correction)
-NOT_OFFERED = ("uk-money-custody", "uk-money-investment", "uk-money-tokenisation", "uk-money-swf")
+NOT_OFFERED = ("uk-money-custody", "uk-money-investment", "uk-money-tokenisation", "uk-money-swf",
+               "uk-platform-seller-reporting", "uk-gifts-and-fundraising")
 NOT_OFFERED_SAID = "not offered; the row is here so it stays switched off until advice is taken: "
 
 
@@ -158,7 +157,9 @@ NOT_OFFERED_SAID = "not offered; the row is here so it stays switched off until 
 #  rows that cover accounts, and the first says what a person's legal papers can hold
 NEEDS: Dict[str, tuple] = {rid: ("identity_contact",) for rid in (
     "uk-osa-user-to-user", "uk-childrens-code", "uk-dp-fee", "uk-dp-dpia", "uk-dp-complaints", "uk-money-subscription",
-    "uk-money-marketplace", "eu-ai-act", "eu-cyber-resilience", "uk-consumer-terms")}
+    "uk-money-marketplace", "eu-ai-act", "eu-cyber-resilience", "uk-consumer-terms",
+    "uk-device-storage-and-marketing", "uk-dp-transfers-abroad", "eu-dp-and-online-platforms",
+    "uk-platform-seller-reporting", "uk-gifts-and-fundraising")}
 NEEDS["uk-law-reserved"] = ("religious", "health", "money", "family", "criminal_matters")
 
 
@@ -231,6 +232,27 @@ PURPOSE: Dict[str, tuple] = {
     "uk-consumer-terms": (
         "to let a person hold an account and use the platform's core under its terms, as a consumer; nothing is charged "
         "in real money at launch", "cra-2015-part-2; cra-2015-part-1-chapter-3"),
+    "uk-device-storage-and-marketing": (
+        "to keep a person signed in, and to keep their settings, recent pages, drafts, results and offline copy on their "
+        "own device; nothing kept there is for advertising or for counting visits, and no marketing message is sent",
+        "docs/PRIVACY_FACTS.json; gov-duaa-pec-factsheet; gov-direct-marketing"),
+    "uk-dp-transfers-abroad": (
+        "to run the platform on a rented machine, set to be in the United States, where its accounts, records and daily "
+        "copies would be kept; and, only when switched on or pressed, to use an outside AI model, sign-in, record search, "
+        "the reciter's audio or the browser's own dictation", "docs/DEPLOYMENT.md; gov-uk-us-data-bridge-factsheet"),
+    "uk-equality-accessibility": (
+        "to offer the platform to the public so that disabled people can use it, and to treat everyone who uses "
+        "it fairly", "gov-equality-act-service-providers-disability"),
+    "eu-dp-and-online-platforms": (
+        "not offered in the EU today: to keep the personal data of people in the EU, and to let them post, share and sell "
+        "to each other", "ec-digital-services-act; gov-using-personal-data-eu"),
+    "uk-platform-seller-reporting": (
+        NOT_OFFERED_SAID + "collecting sellers' tax details and reporting their sales to HMRC; every sale today is in "
+        "virtual WST, and no tax detail is asked for", "gov-hmrc-check-digital-platform-operator"),
+    "uk-gifts-and-fundraising": (
+        NOT_OFFERED_SAID + "taking gifts of real money, or telling buyers that part of a price goes to charity; the gifts "
+        "built today are in virtual WST and are held from the public",
+        "charity-commission-cc20; agentic_core/economy/qep_trust.py"),
 }
 PURPOSE_SOURCE = "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json)"
 ADULTS = "adults (18 or over) in the UK"
@@ -282,6 +304,22 @@ CUSTOMERS: Dict[str, tuple] = {
     "uk-consumer-terms": (
         f"{ADULTS} using it wholly or mainly for themselves; a person using it mainly for a business is a customer but may "
         f"not be a consumer; {NO_CHILD}", "cra-2015-part-2; gov-cma-unfair-commercial-practices"),
+    "uk-device-storage-and-marketing": (
+        f"anyone who opens the platform in a browser, signed in or not, customer or not: {ADULTS}; {NO_CHILD}, but a "
+        "child may share the device", "gov-duaa-pec-factsheet; gov-direct-marketing"),
+    "uk-dp-transfers-abroad": DATA_PEOPLE,
+    "uk-equality-accessibility": (
+        f"every member of the public who uses it or tries to, whether or not they pay: {ADULTS}; {NO_CHILD}; Northern "
+        "Ireland has equality law of its own", "gov-equality-act-service-providers-disability"),
+    "eu-dp-and-online-platforms": (
+        f"no one today; later, {EU_ONLY}, with the people they write about and the sellers and businesses there; "
+        f"{NO_CHILD}", "ec-digital-services-act"),
+    "uk-platform-seller-reporting": (
+        f"no one: it is not offered. If it ever were: {ADULTS} and businesses who sell in the marketplace; not their "
+        "buyers", "gov-hmrc-check-digital-platform-operator; gov-hmrc-collect-seller-information"),
+    "uk-gifts-and-fundraising": (
+        f"no one: it is not offered. If it ever were: {ADULTS} who give, buyers told of a gift to charity, and the "
+        "charities named", "charity-commission-cc20"),
 }
 CUSTOMER_SOURCE = ("the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 "
                    "and E2, the basis of the row uk-childrens-code)")
@@ -331,6 +369,26 @@ DECIDES: Dict[str, tuple] = {
         "the Owner, in the part the rule calls the manufacturer (the one who markets the software under their own name) if "
         "it applies, with the professional the row names advising", "ec-cyber-resilience-act-summary"),
     "uk-consumer-terms": TRADER,
+    "uk-device-storage-and-marketing": (
+        "the Owner, as the one who runs the website and would send any message, on whom the rule puts the duty if it "
+        "applies; the professional the row names advises",
+        "gov-duaa-pec-factsheet; gov-direct-marketing"),
+    "uk-dp-transfers-abroad": (
+        "the Owner, as the data controller, who chooses where the data is kept, and checks each company abroad before it "
+        "receives any if the rule applies; the professional the row names advises", "gov-uk-us-data-bridge-factsheet"),
+    "uk-equality-accessibility": (
+        "the Owner, as the provider of the service, on whom the rule puts the duty if it applies; the professional the "
+        "row names advises", "gov-equality-act-service-providers-disability"),
+    "eu-dp-and-online-platforms": (
+        "the Owner, in the parts the rules call the controller of the data and the provider of the platform if they apply, "
+        "with the professional the row names advising",
+        "ec-digital-services-act"),
+    "uk-platform-seller-reporting": (
+        "the Owner alone may decide to offer real sales, and only after advice; the duty to report is then the platform "
+        "operator's if it applies", "gov-hmrc-check-digital-platform-operator"),
+    "uk-gifts-and-fundraising": (
+        "the Owner alone may decide to take gifts of real money, and only after a solicitor's advice; a charity's own "
+        "trustees decide for the charity", "charity-commission-cc20"),
 }
 OWNER_SOURCE = ("docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated "
                 "record) and the row's professional")
@@ -433,7 +491,8 @@ def confirm_md(reg: Dict[str, Any]) -> str:
          "On the Owner's ruling of 2026-12-25 (FU-3107, \"follow recommendations\"), each row's intended purpose, "
          "customer group, data classes and decision owner were DRAFTED by AI from the touch census and the "
          "platform's own records, and drafted again on 2026-12-26 with the Owner's three corrections and the official "
-         "pages read that day (G170). None is confirmed: confirming is the Owner's own act. Information for the Owner, "
+         "pages read that day (G170); six more rows were added and drafted the same day (G178). None is confirmed: "
+         "confirming is the Owner's own act. Information for the Owner, "
          "not advice.", "",
          "## How to confirm", "",
          "- Read each line below. For each row, say \"confirmed\" or give the corrected words for any field.",

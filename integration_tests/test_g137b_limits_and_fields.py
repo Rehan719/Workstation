@@ -93,7 +93,7 @@ def test_g137b_fu3107_every_row_carries_the_four_fields_drafted_with_their_sourc
     reg = _load("REGULATORY_APPLICABILITY.json")
     assert TC.main(["--check"]) == 0
     assert _mod("regulatory_register").main(["--check"]) == 0
-    assert len(reg["rows"]) == 18
+    assert len(reg["rows"]) == 24    # CHANGED ON PURPOSE (G178, FU-3485): six rules no row named were added
     for r in reg["rows"]:
         for k in ("intended_purpose", "customer_group", "data_classes", "decision_owner"):
             f = r[k]
@@ -220,7 +220,7 @@ def test_g137b_fu3107_the_owners_list_is_the_rendering_and_the_row_stays_open():
     page = (DOCS / "OWNER_CONFIRM_REGULATORY_FIELDS.md").read_text(encoding="utf-8")
     assert page == TC.confirm_md(reg)
     lines = [ln for ln in page.splitlines() if ln.startswith("- [ ] **")]
-    assert len(lines) == len(reg["rows"]) == 18
+    assert len(lines) == len(reg["rows"]) == 24    # CHANGED ON PURPOSE (G178)
     for r, ln in zip(reg["rows"], lines):
         assert f"**{r['id']}**" in ln and ln.count("; ") >= 3
         assert r["intended_purpose"]["value"] in ln and r["decision_owner"]["value"] in ln

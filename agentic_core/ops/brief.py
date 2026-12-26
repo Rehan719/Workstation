@@ -7,7 +7,8 @@ build(day) reads only records and returns eight sections, each a list of lines {
                       day says "Nothing broke that the probes could see" with the probes that ran;
   what_ats_did        "No action can run: mode OBSERVE" (no ATS action is built until A06/A07), linked to the mode's
                       record;
-  waiting_for_owner   the incidents parked for the Owner (G06), each line its record's own fields; approvals pending are
+  waiting_for_owner   the incidents parked for the Owner (G06), each line its record's own fields; Workstation's own
+                      roles' work as counts and each open role proposal by its id (G145; no entity's); approvals pending are
                       Change Control's records (A06), read in its queue (never composed here);
   not_seen            probes unknown or not assessed in the window's last observation, and the sentence NOT_SEEN;
   mode                the mode, who set it and when; a stop with who and why;
@@ -156,13 +157,52 @@ def _entity_counts_exist(rid: str) -> bool:
                if i.get("vsb_id") or i.get("scope") == "entity")
 
 
+#  G145 (P18.6; FU-3175 (a), wave 4's draft row 4186) - WORKSTATION'S OWN ORGANISATION'S LOOPS, under "waiting for the
+#  Owner": each open role proposal by its id, and its roles' work as counts. Workstation's own records only: no entity's
+#  organisation is read into the Owner's brief, and no person is named.
+ORG_WORK = "platform"
+PROPOSALS_SHOWN = 10
+
+
+def _org_proposals() -> List[Dict[str, Any]]:
+    from agentic_core.org import platform_org
+    return [p for p in platform_org.proposals() if p.get("state") == "proposed"]
+
+
+def _org_card() -> Dict[str, int]:
+    from agentic_core.org import learning
+    rows = learning.scorecard(ORG_WORK)["seats"]
+    return {k: sum(r[k] for r in rows) for k in ("waiting_for_a_check", "overdue", "returned", "failed",
+                                                 "not_independently_verified")}
+
+
+def _org_lines() -> List[Dict[str, Any]]:
+    out = []
+    n = _org_card()
+    if any(n.values()):
+        out.append(_line(f"Workstation's roles: {n['waiting_for_a_check']} draft(s) wait for a person's check, "
+                         f"{n['overdue']} overdue; over the last 28 days {n['returned']} sent back, {n['failed']} failed, "
+                         f"{n['not_independently_verified']} not independently verified", "org_work", ORG_WORK))
+    props = _org_proposals()
+    for p in props[:PROPOSALS_SHOWN]:
+        out.append(_line(f"Role proposal {p['proposal_id']}: {p['seat_id']} to {p['propose']}, waits for a person's "
+                         "Change Control decision", "org_proposal", p["proposal_id"]))
+    if len(props) > PROPOSALS_SHOWN:
+        out.append(_line(f"{len(props) - PROPOSALS_SHOWN} more role proposal(s) wait", "org_proposal",
+                         props[PROPOSALS_SHOWN]["proposal_id"]))
+    return out
+
+
 RESOLVERS: Dict[str, Callable[[str], Any]] = {
+    "org_work": lambda rid: rid == ORG_WORK and any(_org_card().values()),
+    "org_proposal": lambda rid: any(p.get("proposal_id") == rid for p in _org_proposals()),
     "ops_alert": _alert_exists, "ops_observation": _observation, "ats_mode": _mode_exists,
     "ops_alert_day": _alert_day_exists, "support_ticket": _ticket_exists, "support_sla": _sla_exists,
     "ops_policy_day": _policy_day_exists, "ops_incident": _incident_exists,
     "ops_entity_counts": _entity_counts_exist,
 }
 LINKS = {
+    "org_work": "/api/v1/org/platform/assignments", "org_proposal": "/api/v1/org/platform/duties",
     "ops_alert": "/api/v1/ops/alerts?alert_id={id}", "ops_observation": "/api/v1/ops/ready",
     "ats_mode": "/api/v1/ops/ats/mode", "ops_alert_day": "/api/v1/ops/alerts?day={id}",
     "support_ticket": None, "support_sla": "/api/v1/support/sla", "ops_policy_day": "/api/v1/ops/approvals",
@@ -287,8 +327,13 @@ def _gather(day: str) -> Dict[str, Dict[str, Any]]:
         s["waiting_for_owner"]["lines"].append(_line(f"Incident {i['id']} parked for the Owner since "
                                                      f"{i.get('state_since')}: {i['failure_class']} on {i['service']}",
                                                      "ops_incident", i["id"]))
+    try:
+        s["waiting_for_owner"]["lines"].extend(_org_lines())
+        _org_said = "Workstation's own roles' drafts and role proposals (G145), its own records only"
+    except Exception as exc:                            # noqa: BLE001 - said, never guessed
+        _org_said = f"Workstation's own roles' work could not be read ({type(exc).__name__})"
     s["waiting_for_owner"].update(built=True, said=(
-        "incidents parked for the Owner (G06); approvals pending are Change Control's records (A06 files them there, "
+        f"incidents parked for the Owner (G06); {_org_said}; approvals pending are Change Control's records (A06 files them there, "
         "each with its own description), read in Change Control's queue"))
     who = f", set by {m['set_by']} at {m['at']}" if m.get("set_by") else f" ({m.get('basis')})"
     s["mode"]["lines"].append(_line(f"ATS mode {m['mode']}{who}", "ats_mode", ats_mode.SCOPE))

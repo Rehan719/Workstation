@@ -647,7 +647,8 @@ def act(vsb: Dict[str, Any], seat_id: str, to: str, reason: str, user: Any = Non
     entity's approved Change Control record of its tier (vsb_evolution) naming organisation_design:{seat}:{to},
     decided by a person. Nothing applies a proposal but this act of the owner's."""
     from agentic_core.config import atomic_write_json, read_json_strict, store_lock
-    if is_machine(user):
+    from agentic_core.auth import testers as _t145
+    if is_machine(user) or not _t145.counts_as_decision(user):      # G145 - nor an AI tester's account (G103)
         raise Refused(403, MACHINE_REFUSED)
     if not designed(vsb):
         raise Refused(409, "This entity was made before the organisation designer, so it has no design to change. "
@@ -697,11 +698,71 @@ def act(vsb: Dict[str, Any], seat_id: str, to: str, reason: str, user: Any = Non
                "at": _now(), "cca_id": cca_id if (to == ACTIVE or prop is not None) else None,
                **({"proposal_id": proposal_id} if prop is not None else {})}
         mine.setdefault("history", []).append(rec)
+        settled = []
         for p in mine.get("proposals") or []:
             if p.get("seat_id") == seat_id and p.get("state") == "proposed":
                 p["state"] = ("applied by the owner's act, with its Change Control record" if p is prop
                               else "acted on by the owner")
+                settled.append((dict(p), p is prop))
         atomic_write_json(path, doc)
+    from agentic_core.org import role_terms as _rt145
+    for p, applied in settled:
+        _rt145.settle(p, user, applied)                 # G145 (FU-3175 (c)) - the same person's act on its commission
+    return rec
+
+
+def change_terms(vsb: Dict[str, Any], seat_id: str, what: str, value: Any, reason: str, user: Any, cca_id: Optional[str],
+                 duty_key: Optional[str] = None, proposal_id: Optional[str] = None) -> Dict[str, Any]:
+    """G145 (P18.6; FU-3175 (d)) - the owner's act on one role's TERMS: its duty's cadence, or how its mandate reads
+    (agentic_core/org/role_terms.py). A person's, with the entity's approved Change Control record of its tier naming
+    organisation_design:{seat}:cadence:{period} or :mandate - a mandate's record states the wording itself. Kept in the
+    design store beside the role's history; the catalogue, and what the seat may do, are untouched."""
+    from agentic_core.api import change_control as _cca
+    from agentic_core.auth import testers
+    from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+    from agentic_core.org import role_terms as RT
+    if is_machine(user) or not testers.counts_as_decision(user):
+        raise Refused(403, MACHINE_REFUSED)
+    if what not in ("cadence", "mandate"):
+        raise Refused(422, "A role's terms are its cadence or its mandate. Nothing was written.")
+    why = " ".join(str(reason or "").split())
+    if not why or len(why) > 300:
+        raise Refused(422, "A reason of 1 to 300 characters is needed. Nothing was written.")
+    vid = str(vsb.get("vsb_id") or "")
+    role = next((r for r in (current(vsb) or {}).get("roles") or [] if r["seat_id"] == seat_id), None)
+    if role is None:
+        raise Refused(404, f"No role '{str(seat_id)[:60]}' is in this entity's design. Nothing was written.")
+    if role["tier"] in ("board", "ivva", "ivva_seat"):
+        raise Refused(409, "The Board's roles and IVVA's are not changed here. Nothing was written.")
+    to = f"cadence:{str(value)[:10]}" if what == "cadence" else "mandate"
+    _activation_record(vid, seat_id, cca_id, to)
+    bad = RT.problem(vid, seat_id, what, value, duty_key, _cca._load_change(str(cca_id)) or {})
+    if bad:
+        raise Refused(422, bad)
+    path = _path()
+    with store_lock(path):
+        doc = read_json_strict(path, dict, expect=dict)
+        mine = doc.setdefault(vid, {"history": [], "proposals": []})
+        if any(h.get("cca_id") == cca_id for h in (mine.get("history") or []) + (mine.get("terms_history") or [])):
+            raise Refused(409, f"Record {cca_id} was already applied. Nothing was written.")
+        prop = None
+        if proposal_id is not None:
+            prop = next((p for p in mine.get("proposals") or [] if p.get("proposal_id") == proposal_id), None)
+            if prop is None or prop.get("state") != "proposed":
+                raise Refused(409, PROPOSAL_NOT_OPEN)
+            if prop.get("seat_id") != seat_id or prop.get("propose") != to or prop.get("duty_key") != duty_key:
+                raise Refused(409, PROPOSAL_MISMATCH.format(seat_id=prop.get("seat_id"), to=prop.get("propose")))
+        text = RT.words(value)
+        mine.setdefault("terms", {}).setdefault(what, {})[duty_key if what == "cadence" else seat_id] = text
+        rec = {"seat_id": seat_id, "what": what, "to": text, "reason": why, "by": "the entity's owner", "at": _now(),
+               "cca_id": cca_id, **({"duty_key": duty_key} if what == "cadence" else {}),
+               **({"proposal_id": proposal_id} if prop is not None else {})}
+        mine.setdefault("terms_history", []).append(rec)
+        if prop is not None:
+            prop["state"] = "applied by the owner's act, with its Change Control record"
+        atomic_write_json(path, doc)
+    if prop is not None:
+        RT.settle(prop, user, True)
     return rec
 
 
@@ -771,7 +832,8 @@ def reread(vsb: Dict[str, Any], change: str) -> List[Dict[str, Any]]:
     found = _found(vsb)
     try:
         from agentic_core.org import learning as _l112
-        found += [f for f in _l112.role_findings(vsb) if not any(x["seat_id"] == f["seat_id"] for x in found)]
+        states = {x["seat_id"] for x in found}          # one state a role; its terms are proposed apart (G145)
+        found += [f for f in _l112.role_findings(vsb) if f["seat_id"] not in states]
     except Exception as e:                              # noqa: BLE001 - outcomes not read: said in the log, re-read kept
         import logging
         logging.getLogger("agentic_core.org.design").warning("G112 role findings not read (%s)", type(e).__name__)
@@ -796,6 +858,8 @@ def reread(vsb: Dict[str, Any], change: str) -> List[Dict[str, Any]]:
                           "needs": {"change_type": ACTIVATE_CHANGE_TYPE,
                                     "names": f"organisation_design:{p['seat_id']}:{p['propose']}",
                                     "decided_by": "a person (Change Control), then the entity's owner applies it"}})
+            from agentic_core.org import role_terms as _rt145
+            filed[-1]["commission_id"] = _rt145.commission_for(vid, filed[-1])     # G145 (FU-3175 (c))
         if filed:
             mine.setdefault("proposals", []).extend(filed)
             atomic_write_json(path, doc)

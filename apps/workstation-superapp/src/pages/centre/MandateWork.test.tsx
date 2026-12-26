@@ -138,7 +138,8 @@ describe('the representative\'s work (G44a)', () => {
       document.documentElement.dataset.appearance = theme;
       const sent = serve({ [`GET ${base}/tools`]: [200, { tools: { tools: [{ tool: 'changes', off: 'SERVICE_CDC is off' },
         { tool: 'text', off: null }], label: 'made-up data only', entities: ['vsb-1'], activation_waits: 'the Owner\'s release is not recorded',
-          activation_needs: 'made-up: three persons' } }],
+          activation_needs: 'made-up: both must agree' } }],
+        [`POST ${base}/approvals`]: [200, {}],
         [`POST ${base}/tools/text`]: [200, { tool: { label: 'made-up data only', result: { text: '<img src=x> made-up words' } } }],
         'POST /api/v1/genesis/established/activate': [409, { detail: 'made-up: only after the Owner\'s customer-import release' }] });
       const { container } = render(<ToolsPart mid={MID} />);
@@ -151,11 +152,13 @@ describe('the representative\'s work (G44a)', () => {
       await waitFor(() => expect(screen.getByTestId('centre-tool-result').textContent).toContain('made-up words'));
       expect(screen.getByTestId('centre-tool-result').textContent).toContain('made-up data only');
       expect(container.querySelector('img')).toBeNull();
-      expect(screen.getByTestId('centre-activation-needs').textContent).toContain('three persons');
+      expect(screen.getByTestId('centre-activation-needs').textContent).toContain('both must agree');
+      fireEvent.click(screen.getByTestId('centre-ask-activation-vsb-1'));          // G164 (FU-3454)
+      await waitFor(() => expect(screen.getByTestId('centre-activation-said').textContent).toContain('nothing is decided by asking'));
       type('Approval id for vsb-1', 'CCA-1');
       fireEvent.click(screen.getByTestId('centre-activate-vsb-1'));
       await waitFor(() => expect(screen.getByTestId('centre-activation-said').textContent).toContain('customer-import release'));
-      expect(posts(sent).map(p => p.body)).toEqual([{ item_id: 'up-9' },
+      expect(posts(sent).map(p => p.body)).toEqual([{ item_id: 'up-9' }, { vsb_id: 'vsb-1' },
         { mandate_id: MID, vsb_id: 'vsb-1', approval_id: 'CCA-1' }]);
     });
   }

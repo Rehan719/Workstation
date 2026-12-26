@@ -10,7 +10,8 @@ OUTCOMES (FU-3170) - each delivered, accepted, sent-back or failed draft of an A
     its evidence class. An outcome is INDEPENDENTLY VERIFIED only when IVVA recorded evidence for its commission at E2
     or above (P18.12; the index's classes, docs/assurance/EVIDENCE_INDEX.json). IVVA's evidence reader is a SOFT
     dependency (G119a): read when present (agentic_core/ivva/evidence.py records_for), and until then every outcome
-    reads "not independently verified", saying why. A person's acceptance is a person's check (an assertion, E0),
+    reads "not independently verified", saying why (G145: the reader is built; an outcome no sealed record of IVVA's
+    names still reads so). A person's acceptance is a person's check (an assertion, E0),
     never independent verification.
 THE AI CEO'S ROLE OBSERVATIONS (FU-3171) - agentic_core/org/observations.py counts by seat: duties overdue, sent back,
     failed, accepted and not independently verified, and the latent roles whose condition is met. Counts of work, never
@@ -45,11 +46,10 @@ MIN_DECIDED = 3                     # outcomes a seat needs in the window before
 NOT_VERIFIED = "not independently verified"
 IVVA_CLASSES = ("E2", "E3", "E4", "E5", "E6", "E7")
 IVVA_MODULE = "agentic_core.ivva.evidence"
-#  G112 review 2 - G119a (P18.12 part 1) builds IVVA's agency, runs, checks, findings and sealed-return ingest (by
-#  digest), but no reader of evidence by commission: the reader named here is still to be built (FU-3175 (b)), so the
-#  reason says that, true before and after G119a lands, never "G119a has not landed".
-IVVA_ABSENT = ("IVVA's evidence reader by commission (agentic_core/ivva/evidence.py records_for) is not present here "
-               "(P18.12; G119a builds the agency, not this reader: FU-3175), so no outcome is independently verified")
+#  G145 (FU-3175 (b)) - the reader is built (agentic_core/ivva/evidence.py records_for: the sealed records IVVA took back
+#  that name the commission); where it is not on this machine, the reason says that.
+IVVA_ABSENT = ("IVVA's evidence reader by commission (agentic_core/ivva/evidence.py records_for) is not present here, so "
+               "no outcome is independently verified")
 IVVA_NONE = "IVVA recorded no evidence at E2 or above for this commission"
 CLASS_OF = {
     "delivered": (None, "a draft: nobody has checked it yet"),
@@ -168,12 +168,15 @@ def outcomes(vid: str, window_days: Optional[int] = None, today: Optional[str] =
         since = (day - datetime.timedelta(days=int(window_days))).isoformat()
     out: List[Dict[str, Any]] = []
     for c in cm.for_organisation(vid):                  # G135 - Workstation's own organisation's too
+        ind: Optional[Dict[str, Any]] = None
         for o in c.get("run_outcomes") or []:
             if not isinstance(o, dict) or o.get("kind") not in OUTCOME_KINDS:
                 continue
             if since and str(o.get("at") or "")[:10] < since:
                 continue
-            out.append({**o, "commission_id": c.get("id"), "independent": independent(c.get("id"))})
+            if ind is None:
+                ind = independent(c.get("id"))          # once for a commission, whatever it holds
+            out.append({**o, "commission_id": c.get("id"), "independent": dict(ind)})
     return sorted(out, key=lambda o: str(o.get("at") or ""))
 
 
@@ -200,10 +203,19 @@ def role_findings(vsb: Dict[str, Any], window_days: int = WINDOW_DAYS,
     from agentic_core.org import design
     if not design.designed(vsb):
         return []
-    vid = str(vsb.get("vsb_id") or "")
     states = {r["seat_id"]: r["state"] for r in (design.current(vsb) or {}).get("roles") or []}
+    return changes_for(str(vsb.get("vsb_id") or ""), states, window_days, today, BY)
+
+
+def changes_for(vid: str, states: Dict[str, Any], window_days: int, today: Optional[str],
+                by: str) -> List[Dict[str, Any]]:
+    """One rule for an entity's roles and Workstation's own (G145, FU-3256): from this scope's outcomes alone, a state
+    (mostly sent back: latent; pooled, accepted and never sent back: active) and a role's terms (role_terms.findings:
+    its duty's cadence, its mandate's wording)."""
+    from agentic_core.org import design, role_terms
+    counts = by_seat(vid, window_days, today)
     found: List[Dict[str, Any]] = []
-    for seat, n in sorted(by_seat(vid, window_days, today).items()):
+    for seat, n in sorted(counts.items()):
         decided = n["accepted"] + n["returned"] + n["failed"]
         bad = n["returned"] + n["failed"]
         evidence = {"window_days": window_days, "accepted": n["accepted"], "returned": n["returned"],
@@ -211,13 +223,40 @@ def role_findings(vsb: Dict[str, Any], window_days: int = WINDOW_DAYS,
         if decided < MIN_DECIDED or seat not in states:
             continue
         if states[seat] in (design.ACTIVE, design.POOLED) and bad * 2 > decided:
-            found.append({"seat_id": seat, "propose": design.LATENT, "source": "role_observation", "by": BY,
+            found.append({"seat_id": seat, "propose": design.LATENT, "source": "role_observation", "by": by,
                           "why": LATENT_WHY.format(days=window_days, bad=bad, n=decided), "evidence": evidence})
         elif states[seat] == design.POOLED and n["accepted"] >= MIN_DECIDED and bad == 0:
-            found.append({"seat_id": seat, "propose": design.ACTIVE, "source": "role_observation", "by": BY,
+            found.append({"seat_id": seat, "propose": design.ACTIVE, "source": "role_observation", "by": by,
                           "why": ACTIVE_WHY.format(days=window_days, good=n["accepted"], n=decided),
                           "evidence": evidence})
-    return found
+    return found + role_terms.findings(vid, states, counts, window_days, by)
+
+
+# ── the scorecard (G145, FU-3175 (a)): the work, never the person ────────────────────────────────────────────────
+CARD_SAID = ("counts of this role's work over the last {days} days, read now from its assignments and its runs' kept "
+             "outcomes: the work, never a person; no score, no rank, no target. A seat a person holds has no card")
+
+
+def scorecard(vid: str, today: Optional[str] = None) -> Dict[str, Any]:
+    """Each AI seat's work in this scope, counted: drafts delivered, accepted, sent back, failed and how many a person
+    has not checked yet, what is overdue, and how many outcomes IVVA has independently verified."""
+    from agentic_core.org import assignments as A
+    day = today or datetime.date.today().isoformat()
+    rows: Dict[str, Dict[str, int]] = {}
+    zero = {k: 0 for k in OUTCOME_KINDS + ("waiting_for_a_check", "open", "overdue", "independently_verified",
+                                           "not_independently_verified")}
+    for seat, n in by_seat(vid, WINDOW_DAYS, today).items():
+        r = rows.setdefault(seat, dict(zero))
+        r.update({k: n[k] for k in OUTCOME_KINDS + ("not_independently_verified",)})
+        r["independently_verified"] = n["accepted"] + n["returned"] - n["not_independently_verified"]
+    for a in A.read_all(vid):
+        if a.get("holder") != "ai" or a.get("state") not in ("open", "delivered"):
+            continue
+        r = rows.setdefault(str(a.get("responsible_seat")), dict(zero))
+        r["waiting_for_a_check" if a["state"] == "delivered" else "open"] += 1
+        r["overdue"] += bool(a.get("due") and str(a["due"]) < day)
+    return {"seats": [{"seat_id": s, **rows[s]} for s in sorted(rows)], "window_days": WINDOW_DAYS,
+            "said": CARD_SAID.format(days=WINDOW_DAYS)}
 
 
 def growth(vid: str, change: str = "the AI CEO's scheduled observation") -> int:

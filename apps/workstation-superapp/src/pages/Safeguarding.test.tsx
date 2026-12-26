@@ -82,6 +82,7 @@ describe('the safeguarding page', () => {
     await waitFor(() => expect(screen.getByTestId('safeguarding-none').textContent).toBe('No concern is waiting.'));
     expect(screen.queryByTestId('safeguarding-waiting')).toBeNull();
     expect(within(screen.getByTestId('safeguarding-page')).getByRole('heading', { name: 'Dealt with: 1' })).toBeTruthy();
+    await waitFor(() => expect(within(screen.getByTestId('safeguarding-done')).getByRole('heading', { name: 'Concern 2' })).toBeTruthy());
   });
 
   it('sends the note and the typed words, says it was marked, and shows a refusal in the server\'s words', async () => {

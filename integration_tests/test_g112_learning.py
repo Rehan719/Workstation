@@ -101,11 +101,11 @@ def test_g112_fu3170_each_outcome_is_kept_against_its_seat_and_never_claimed_ver
         blob = json.dumps([_outcomes(c["commission_id"]) for c in (a1, a2, a3)])
         for x in (N["bo_id"], N["ann"], REASON):
             assert x not in blob, x
-        #  IVVA's evidence absent (G119a): every outcome reads "not independently verified", saying why
+        #  CHANGED ON PURPOSE (G145, FU-3175 (b)): IVVA's reader by commission is built now, and no sealed record names
+        #  this commission: every outcome reads "not independently verified", saying why
         assert all(o["independent"] == {"verified": False, "said": learning.NOT_VERIFIED,
-                                        "basis": learning.IVVA_ABSENT} for o in rows)
-        #  review 2: the reason names the reader and its row, and stays true once G119a (which builds no such reader) lands
-        assert learning.IVVA_MODULE.replace(".", "/") + ".py" in learning.IVVA_ABSENT and "FU-3175" in learning.IVVA_ABSENT
+                                        "basis": learning.IVVA_NONE} for o in rows)
+        assert learning.IVVA_MODULE.replace(".", "/") + ".py" in learning.IVVA_ABSENT
         assert "has not landed" not in learning.IVVA_ABSENT
         assert [o["kind"] for o in shown["outcomes"]] == ["delivered", "accepted"]
         assert shown["outcomes"][-1]["independent"]["said"] == "not independently verified"
@@ -223,7 +223,8 @@ def test_g112_fu3173_a_proposal_is_filed_never_applied_and_applied_only_with_a_p
         assert prop["needs"]["names"] == f"organisation_design:{SEAT}:latent" and prop["proposal_id"].startswith("pr-")
         assert json.loads(obs.scheduled())["proposed"]["filed"] == 0         # an open proposal is not filed twice
         url = f"/api/v1/org/{ea}/design/roles/{SEAT}"
-        body = {"to": "latent", "reason": "made-up: its drafts are being sent back", "proposal_id": prop["proposal_id"]}
+        body = {"typed": SEAT, "to": "latent", "reason": "made-up: its drafts are being sent back",
+                "proposal_id": prop["proposal_id"]}
         names = f"organisation_design:{SEAT}:latent"
         #  never a machine; never without a person's approved record of the entity's tier naming the change
         with pytest.raises(design.Refused) as e:
