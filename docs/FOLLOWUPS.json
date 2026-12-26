@@ -57117,11 +57117,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3503",
       "note": "",
       "slot_source": "P4.2 is the retention register and what a person may have of it; needed before a real person asks for their own bundle",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G159 second review (W3503): a person's own bundle now takes a store only by a rule (PERSON_STORES in agentic_core/migration/bundle.py: 50 rules over 47 kinds of store) that says whose each row is, matched as the erasure matches it, and which fields are carried; no other store is opened. Every store the retention register names has a rule or a recorded reason, for a person's bundle and for a business's, and census() names one that has neither: it is left out, the manifest says so in fixed words with why and how to ask, and the guard is red. P16.21's fourth clause (a person's bundle reaches everything erasure reaches) is so read: what the erasure reaches is carried, or said there with why. Found on the way: the earlier walk left out what is kept under a digest or a derived key (the children's practice record, a learner's record under a derived key, ratings), carried a care score before its reviewer had decided, and gave a name's holder what an earlier account had made under it. Guards: test_g159_fu9450_ (blinds red: a new store holding a second person's rows; a rule taken away). Learned: a store's writers, driven through the platform's own routes, show which fields a rule missed.",
+      "closed_on": "2026-12-26",
+      "learned": "a store's writers, driven through the platform's own routes, show which fields a rule missed"
     }
   ],
   "routes": [

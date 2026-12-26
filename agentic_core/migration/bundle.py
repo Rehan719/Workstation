@@ -49,10 +49,14 @@ never from the live stores, in a fixed order, streamed line by line into the bun
 (partition, count, byte offset, omissions so far); a resume after a kill truncates the open partition to its checkpoint
 and goes on, so it makes the same partition digests as a run that was never killed. The manifest is written last.
 
-A PERSON'S OWN BUNDLE (clause 4) walks THE RETENTION REGISTER: every file of the snapshot (each named by a register
-entry: retention.entry_for, the register the erasure drill walks), JSON, JSON lines and SQLite alike, keeping every row
-that holds the person's account id or account name as a value, or a file named by either, which are the keys the
-erasure itself matches by: so the access right reaches everything erasure reaches.
+A PERSON'S OWN BUNDLE (clause 4; FU-9450) works by the same rule as a business's. PERSON_STORES names each store that keeps
+a person's own records, whose each row is (its owner's field, its key or its file's name, matched as the erasure matches
+it: by the account's id, or by a name only for the time the account held it) and which fields are carried. No other store
+is opened. Every store the retention register names has such a rule or a recorded reason (LEFT_OUT), and census() lists
+one that has neither: it is left out, and the guard is red until a person decides. A person's right to their records is
+never cut silently: the manifest says, in the same fixed words to everyone, every kind of record left out, why, and how to
+ask for it (person_said), so everything the erasure reaches is in the bundle or said there. The business's bundle has the
+same census: a store is the business's (ENTITY_STORES, MADE_BY, its partitions), a person's own, or left out with a reason.
 
 WHO. A person only (never a model, a loop principal, the biobus or an MCP client): an entity's bundle by its owner (by
 account id), or by an administrator under a CURRENT access grant on a customer business (owner_ids.admin_reach, logged
@@ -107,11 +111,13 @@ SQLITE_ROWS_MAX = 200_000
 WALK_DEPTH = 12
 ERASED_SAID = "erased on {date} under the retention register: never exported"
 CREDENTIAL_FIELD_SAID = "a field named like a credential (a password, a token, a key or a secret): never exported"
+#  how a person asks for what their bundle does not hold: said with every kind left out (a right is never cut silently)
+ASK = "To ask for yours, use the Support page or ask the platform's Owner"
 OTHER_BUSINESS_SAID = "a record naming another customer business: never in this bundle"
 OTHER_PERSON_SAID = "a record naming another person's account: never in a person's own bundle"
 #  G44a: a person's own bundle never walks an organisation's stores: a segment of a channel holds other people's words
 ORGANISATION_SAID = ("an organisation's own records, which hold other people's words: the business's bundle carries them, "
-                     "and a person takes their own words from the channels' own export")
+                     "and a person takes their own words from the channels' own export. " + ASK)
 #  G44a review 1: the business's bundle goes to its owner, or to an administrator under a grant, and neither reads a
 #  channel, a meeting, a draft or a note they are not in (org/comms.py, "WHO READS A CHANNEL")
 PRIVATE_SAID = ("words or marks only the people in them may read (a private channel, a meeting, a draft, a mentoring pair, "
@@ -167,9 +173,276 @@ FIXED_SAID = (
      "share)", ELSEWHERE_SAID),
     ("a record of the business that another person made and owns", ELSEWHERE_SAID))
 #  a person's own bundle: safety records are read by the people named to keep them, and never said to exist
-SAFETY_STORES = ("safeguarding_queue.jsonl", "qep_moderation.json", "teacher_vetting.json", "admin_actions.jsonl")
 SAFETY_SAID = ("safety and administration records are kept by the people named to keep them, whether or not one names a "
-               "person: never in a person's own bundle; ask the platform's Owner")
+               "person: never in a person's own bundle. " + ASK)
+CREDENTIALS_SAID = ("they hold secrets or decide who may reach what (a password's hash, a second factor, a sign-in link, a "
+                    "grant): never in a bundle. " + ASK)
+CHILDREN_SAID = ("another person's records, a child's, kept for the child's safety: never in a person's own "
+                 "bundle. " + ASK)
+BUSINESS_SAID = ("the business's records, not one person's: its owner takes them in the business's own "
+                 "bundle. " + ASK)
+DECISIONS_SAID = ("the platform's record of what was done or decided, whether or not one names who did it: kept whole, never in "
+                  "a person's own bundle. " + ASK)
+SHARED_SAID = ("each holds other people's words or accounts beside a person's own, whether or not one names you: not included. "
+               + ASK)
+FILES_SAID = "a bundle carries records, not files: each is downloaded on its own page. " + ASK
+EXCHANGES_SAID = ("they hold other buyers' and other systems' records together, and copies of answers the pages already show: not "
+                  "included. " + ASK)
+OWNERS_SAID = "written by the platform's Owner alone, about the platform: not included. " + ASK
+PLATFORM_SAID = "none is kept as a person's record: not included. If you think one is about you: " + ASK
+OTHER_FIELD_SAID = ("a bundle carries the fields its rules name, and leaves out one added since: not included. " + ASK)
+EARLIER_SAID = ("a record that states no time, under a name an earlier account also held: whose it is is not known, so it is not "
+                "included. " + ASK)
+#  FU-9450 (G159 review 2) - WHAT OF THE PLATFORM'S STORES IS A PERSON'S. One row a store: (the store, the part of its
+#  document its rows are under or None, the fields that say whose a row is - the first a row gives decides -, and the
+#  fields carried with those). The account's id decides; a name decides only for the time its account held it (whose()).
+#  KEY and FILE read whose a row is from its key or its file's name; "field|user:" a name written after that word and
+#  stamped by the server as the signed-in account (field_verified: api/support.py's own rule); ALL carries an entry kept
+#  under the person's own key whole (a map keyed by days or ids: it has no fixed fields)
+KEY, FILE, ALL = "<key>", "<file>", None
+PERSON_STORES = (
+    ("user_workspace/*.json", None, ("owner_id",),
+        ("history", "prefs", "profile", "updated_at")),
+    ("support_tickets.json", None, ("user_id",),
+        ("id", "owner_id", "vsb_id", "tier", "query", "created_at", "state", "history", "messages", "answer",
+        "answered_at", "confirmed", "confirmed_at", "confirmed_by", "next_step")),
+    ("support_claims.json", None, ("raised_by",),
+        ("claim_id", "artefact_kind", "artefact_id", "what_is_wrong", "raised_at", "artefact", "cca_id", "ueg")),
+    ("user_satisfaction.json", None, ("given_by|user:",),
+        ("id", "subject", "rating", "scale_min", "scale_max", "comment", "created_at", "signal", "given_by_verified")),
+    ("feedback.json", None, ("owner_id",),
+        ("feedback_id", "text", "page", "left_at", "form_role", "answers", "how_much")),
+    ("interactions.db", None, ("owner_id",),
+        ("timestamp", "agent", "user_query", "ai_response", "feedback", "kept_id")),
+    ("memory.json", None, ("metadata.owner_id",),
+        ("text", "metadata")),
+    ("wellbeing/entries.json", "entries", ("owner",),
+        ("id", "week", "text", "written_at")),
+    ("work_budget.json", "owners", ("<key>",),
+        ALL),
+    ("model_usage_tally.json", "owners", ("<key>",),
+        ALL),
+    ("sign_in_days.json", None, ("<key>",),
+        ALL),
+    ("qep_production.json", "users", ("<key>",),
+        ("progress", "memorization", "settings", "billing")),
+    ("notifications/*.json", None, ("<file>",),
+        ("notices", "prefs")),
+    ("ingestion_registry.json", None, ("owner_id",),
+        ("file_id", "filename", "stored_name", "content_type", "size", "timestamp", "extracted_text", "status",
+        "extraction_method", "extraction_basis", "in_knowledge_base", "category")),
+    ("projects/*.json", None, ("owner_id",),
+        ("id", "title", "description", "realm", "domain", "taxonomy_realm", "realm_source", "stage", "status",
+        "created_at", "updated_at", "outputs", "first_description", "first_description_at", "waiting_on_person",
+        "vsb_id", "imported")),
+    ("deliverables.json", None, ("owner_id",),
+        ("id", "type", "title", "brief", "domain", "realm", "vsb_id", "sections", "content", "ai_provenance",
+        "faith_content", "quality_assurance", "homeostasis", "versions", "reusable", "rerunnable", "living",
+        "living_basis", "improvement", "created_at", "updated_at")),
+    ("marketplace/*.json", None, ("creator_id",),
+        ("id", "name", "description", "author", "category", "price_wst", "priced", "price_basis", "tier", "tags",
+        "certified", "source_deliverable_id", "status", "compliance", "sales_count", "created_at", "updated_at",
+        "origin", "route", "vsb_id")),
+    ("marketplace/receipts/*.json", None, ("user_id",),
+        ("receipt_id", "listing_id", "listing_name", "quantity", "total_cost_wst", "purchased_at", "status",
+        "reference", "currency", "virtual", "real_money", "price_wst", "price_read")),
+    ("genesis_journeys/*.json", None, ("owner_id",),
+        ("journey_id", "recorded_at", "candidates", "tie", "candidates_distinct", "selection_basis",
+        "stage_verifications", "ai_provenance", "established_vsb", "vsb_id")),
+    ("forge_runs.json", None, ("owner_id",),
+        ("run_id", "name", "objective", "domain", "realm", "usage_area", "pipeline", "pipeline_source",
+        "pipeline_basis", "ceo_framing", "ceo_served_by", "stage_outputs", "integrated_deliverable",
+        "integration_served_by", "governance", "ai_provenance", "reusable", "rerunnable", "duration_ms", "created_at",
+        "next", "rerun_of", "config_carried", "config_carried_by_position", "rerun_basis")),
+    ("forecasts_cache.json", "by_owner", ("<key>",),
+        ("forecast", "served_by", "is_external", "generated_at", "portfolio_size", "evidence_level",
+        "evidence_level_number", "evidence_basis")),
+    ("digital_twins/*.json", None, ("owner_id",),
+        ("model_id", "level", "level_basis", "system_name", "system_description", "domain", "model_type", "trained",
+        "template_note", "complexity", "entity_scope", "model_spec", "composition", "simulations", "projections",
+        "stage2_runs", "created_at")),
+    ("federation_twins.json", None, ("owner_id",),
+        ("twin_id", "node_id", "spawned_at")),
+    ("resource_compositions.json", None, ("owner_id",),
+        ("id", "name", "usage_area", "resources", "model", "quality_assurance", "commit_ready", "reusable",
+        "rerunnable", "created_at", "updated_at", "expires_at", "expiry_recorded", "lifecycle_events", "version")),
+    ("composition_runs.json", None, ("owner_id",),
+        ("run_id", "composition_id", "name", "version", "objective", "state", "capability_digest", "started_at",
+        "created_at", "commit_ready", "usage_area_supported", "run_params_applied", "composed", "stand_ins",
+        "stand_ins_basis", "specification", "needs_unmet_at_run", "real_resources", "org_cascade_run_id", "served_by",
+        "any_external", "any_external_basis", "served_by_basis", "evidence_level", "evidence_level_number",
+        "evidence_basis", "qms_gate_passed", "plan_binding", "duration_ms", "cost", "refused",
+        "refused_reason", "attempted")),
+    ("assembly_specifications.json", None, ("owner_id",),
+        ("id", "kind", "lineage", "version", "supersedes", "digest", "saved_at", "saved_by", "objective",
+        "required_capabilities", "acceptance_criteria", "usage_area", "max_stages", "proposed", "selection_rule",
+        "uncovered")),
+    ("swarm_cascades.json", None, ("owner_id",),
+        ("id", "name", "kind", "stages", "context", "usage_area", "posture", "reusable", "rerunnable", "created_at",
+        "updated_at", "capability_digest", "vsb_id", "org")),
+    ("agent_registry/*.json", None, ("registered_by",),
+        ("agent_id", "role", "capability_tags", "registered_at", "last_active", "retired_at")),
+    ("agreements.json", None, ("owner",),
+        ("id", "title", "parties", "parties_as_stated", "versions", "drafted", "reviews", "approval",
+        "approvals_ended", "executed", "in_force", "ended", "obligations", "notice", "premises", "equipment",
+        "concerns_entity", "imported")),
+    ("agreement_parties.json", None, ("owner",),
+        ("id", "kind", "name", "registered_on", "registered_number", "read_from", "read_on", "entered_by", "entered_at")),
+    ("assets.json", None, ("owner",),
+        ("id", "what", "kind", "owned_by", "possessed_by", "agreement_id", "owned_as_stated", "entered_by",
+        "entered_at", "evidence", "use", "use_entered_by", "use_entered_at", "concerns_entity", "imported")),
+    ("legal/artefacts.json", "artefacts", ("owner_id",),
+        ("artefact_id", "template_id", "status", "filing_shaped", "particulars", "authorities", "sourced", "blanks",
+        "unresolved_checks", "authorities_refused", "authorities_held", "is_template", "not_legal_advice", "face",
+        "created_at")),
+    ("science/evidence/*.json", None, ("owner_id",),
+        ("sources", "retrievals", "spans", "claims", "links")),
+    ("care/holds.json", None, ("owner",),
+        ("hold_id", "tool", "observations", "clinical_context", "state", "made_at", "reviewed_at")),
+    ("vsb_entities/*.json", None, ("owner_id",),
+        ("vsb_id", "name", "challenge", "domain", "realm", "product", "scope", "status", "stage", "created_at",
+        "generation", "established_through", "ceo_specification", "genesis_blueprint", "genesis_journey",
+        "body_sources", "owner_edits")),
+    ("hifz_progress/*.json", None, ("uid",),
+        ("sessions", "cards", "total_ayaat_memorised", "created_at")),
+    ("qep_gamification/*.json", None, ("uid",),
+        ("xp", "achievements", "award_days", "history", "created_at")),
+    ("qep_consent/*.json", None, ("<file>",),
+        ("entries",)),
+    ("qep_plan_imports/*.json", None, ("uid",),
+        ("owner_id", "imported_by", "imported_said", "imported_basis", "imported_at", "format", "version", "portions",
+        "dropped")),
+    ("qep_lesson_completions/*.json", None, ("owner_id",),
+        ("facts", "records")),
+    ("qep_explanation_requests/*.json", None, ("owner_id",),
+        ("requests",)),
+    ("qep_authored_lessons/*.json", None, ("author_id", "author"),
+        ("id", "created_at", "versions", "explanations")),
+    ("immersive/palaces.json", "palaces", ("owner_id",),
+        ("palace_id", "made_at", "placements")),
+    ("reflection_private/*.json", None, ("account_id",),
+        ("format", "made_at", "writing", "fitrah", "deeds")),
+    ("children_practice/*.json", None, ("<file>",),
+        ("children", "feedback", "circle")),
+    ("qep_circle.json", "notes", ("learner_id", "learner"),
+        ("id", "passage", "note", "pinned_on")),
+    ("qep_circle.json", "assignments", ("learner_id", "learner"),
+        ("id", "passage", "instruction", "assigned_on", "opened_on", "done_on")),
+    ("qep_circle.json", "shares", ("learner_id", "learner"),
+        ("id", "what", "assignment", "note", "kind", "bytes", "shared_on", "until")),
+    ("qep_circle.json", "word_notes", ("learner_id", "learner"),
+        ("id", "assignment", "passage", "word", "note", "pinned_on")),
+    ("ask_scholar_ai_answers.json", "answers", ("asker_id", "asker"),
+        ("id", "asked_at", "question", "type")),
+)
+#  fields of those stores left out on purpose, each said in every person's bundle
+PERSON_FIELDS_OUT = (
+    ("care/holds.json: the score, the reviewer and their note", "a held score is not shown until its reviewer has decided, "
+     "and the reviewer is another person: the Care page shows what was decided. " + ASK),
+    ("ask_scholar_ai_answers.json: the answer composed", "no answer is shown before a scholar approves its words: the page "
+     "shows an approved one. " + ASK),
+    ("support_claims.json: who made what the claim is about", "another person may have made it. " + ASK),
+    ("user_satisfaction.json: a rating not given signed in", "anyone could have typed your name on it. " + ASK),
+    ("wellbeing/entries.json: who an entry is shared with", "another person's account. " + ASK),
+    ("qep_circle.json: the educator, the circle's other learners and its other parts", "other people's records. " + ASK),
+    ("vsb_entities: a business record's figures and settings", "the words its founder typed are here; the rest is in the "
+     "business's own bundle, which its owner asks for. " + ASK))
+#  every register store with no rule, by kind: (the kind as a person's bundle says it, why, why a business's bundle does
+#  not hold it, the stores). A store is named, never matched: one added tomorrow is in none, and the census goes red
+LEFT_OUT = {
+    "credentials": ("sign-in, permission and key records", CREDENTIALS_SAID, ELSEWHERE_SAID,
+        ("jwt_secret.key", "second_factor.json", "second_factor.key", "users.json", "outside_signin.json",
+        "avatar_keys.json", "audit_model_tag.key", "qep_launch_nonces.json", "mcp/*", "mcp/lifecycle.json",
+        "mcp/ceilings.json", "mcp/intents.json", "interop/nonces/peer-<32 hex>.json", "interop/admissions.json",
+        "interop/peer_revocations.jsonl", "interop/ap2/test_roots/root.pem", "interop/ap2/test_roots/root.json",
+        "interop/ap2/keys/person-<32 hex>.pem", "interop/ap2/keys/closer.pem", "interop/ap2/nonces.json",
+        "keys/commerce_webhooks.key", "keys/commerce_webhooks.json", "keys/a2a_push.key", "keys/mesh_instance.key")),
+    "safety": ("safety and administration records", SAFETY_SAID, ELSEWHERE_SAID,
+        ("safeguarding_queue.jsonl", "qep_moderation.json", "teacher_vetting.json", "admin_actions.jsonl",
+        "care/reviewers.json", "qep_teachers.json", "qep_institutions.json", "qep_lesson_authors.json",
+        "scholar_pack_decisions.json", "scholar_review.json", "scholar_roster.json", "scholar_roster_retired.json",
+        "review_access_uses.json", "review_accounts_log.jsonl", "names_history.json", "erasure_journal.jsonl",
+        "record_returns.json", "sole_trader/*")),
+    "children": ("a child's account: consents, sittings, recordings and codes", CHILDREN_SAID, ELSEWHERE_SAID,
+        ("child_consent.json", "child_facts.json", "child_recordings/*", "child_codes.json")),
+    "organisation": ("org: an organisation's own channels, messages, meetings, knowledge and seats", ORGANISATION_SAID, PRIVATE_SAID,
+        ("org/{vsb_id}/channels.json", "org/{vsb_id}/messages/{channel_id}/head.json",
+        "org/{vsb_id}/messages/{channel_id}/seg/*.json", "org/{vsb_id}/messages/{channel_id}/ids/*.json",
+        "org/{vsb_id}/messages/{channel_id}/keys/*.json", "org/{vsb_id}/messages/{channel_id}/repairs.json",
+        "org/{vsb_id}/meetings.json", "org/{vsb_id}/ai_roles.json", "org/{vsb_id}/assignments.json",
+        "org/{vsb_id}/knowledge.json", "org/{vsb_id}/meeting_records.json", "org/{vsb_id}/mentoring.json",
+        "org/{vsb_id}/challenges.json", "org/{vsb_id}/observations.json", "org/{vsb_id}/pathways.json",
+        "org/{vsb_id}/vital_setpoints.json", "org_between/*", "people/seats.json", "people/pay_runs.json")),
+    "business": ("a business's own records", BUSINESS_SAID, None,
+        ("business_plans/*", "entity_profiles/*.json", "economy/*", "economy_funding/*.json", "economy_funding/*",
+        "economy_obligations/*.json", "economy_obligations/*", "vsb_board_packs/*", "vsb_repos/*", "vsb_assurance/*",
+        "customers/*.json", "customers", "living_vsbs.json", "vsb_compliance_history.json", "entity_signatures.json",
+        "entity_specialists.json", "entity_assets.json", "org/organisation_designs.json", "people/imported.json",
+        "economy_ventures_portfolio.json", "economy_venture_funding_share.json", "revenue_events.json",
+        "pricing_choices.json", "pricing_terms_kept.json", "economy_invoices.json", "vsb_contracts.json",
+        "migrations/**")),
+    "decisions": ("operations, approvals, changes, costs and audit", DECISIONS_SAID, ELSEWHERE_SAID,
+        ("agents/acp_runs.json", "capability_evaluations.json", "capability_decisions.json",
+        "capability_proposals.json", "board_directives.json", "capital_fund.json", "change_control/*",
+        "commissions.json", "compliance_certificates.json", "dcms_ledger.created", "dcms_ledger.anchor.json",
+        "dcms_ledger.jsonl", "dcms_registry.json", "deliverable_costs.json", "delivery_acceptances.json",
+        "economy_charity_directives.json", "economy_charity_signals.json", "economy_gate_locks/*",
+        "economy_owner_accruals_pending.json", "economy_owner_payments.json", "economy_pending_transfers.json",
+        "economy_waterfall_overrides.json", "evolution_proposals.json", "science/gmp_*.json", "qms_state_*.json",
+        "qms_state_vbs.json", "computed:agentic_core/vbs/qms.py:_load_state", "logs/*", "meta/gaas_v5_ueg.json",
+        "meta/genome_ledger.json", "meta/ueg_graph.json", "method_amendments.json", "method_breaches.json",
+        "operations_outcomes.json", "org_cascade_runs.json", "proposals/*", "swarm_runs.json",
+        "transformation_runs/*", "ueg_audit.log", "ueg_native_ai.log", "review_misses.json",
+        "review_calibration_runs.json", "review_tier_records.json", "quran_arabic_blocks.jsonl", "spend/ledger.jsonl",
+        "spend/balance_record.json", "spend/ledger.lock", "spend/ledger.torn-*.jsonl", "spend/reconciliations.jsonl",
+        "ops_observations.json", "ops_alerts.json", "ops_briefs.json", "ops_sandbox/sink.jsonl",
+        "ops_sandbox/dead_letter.jsonl", "ops_approvals.json", "ops_incidents.json", "ops_verifications.json",
+        "ops_knowledge.json", "ops_support_consents.json", "ops_action_runs.json", "ops_entity_actions.json",
+        "ops_diagnoses.json", "request_log.jsonl", "law_reads/reads.jsonl", "people/platform_roster.json",
+        "ivva/runs.json", "ivva/returns/", "ingestion/adapter.json", "ops_snapshots/**",
+        "ops_snapshots/*/MANIFEST.json", "migration_bundles/**", "science/hazard_screen/record.jsonl",
+        "meeting_log.json", "token_ledger_snapshot.json", "horizon/consumption.json", "horizon/intent.json",
+        "horizon/lessons.json", "jobs/jobs.history-*.jsonl", "jobs/jobs.jsonl", "jobs/jobs.jsonl.rolling",
+        "jobs/jobs.lock", "jobs/jobs.torn-*.jsonl", "jobs/loop_exercises/attacks-proposed-*.json",
+        "jobs/loop_exercises/ex-*.json", "jobs/loop_exercises/ex-*.json.tmp", "jobs/loop_packages/*/*",
+        "jobs/loop_replays/rp-*.json", "jobs/recovery_slot.json", "jobs/replay/*/spec.json",
+        "jobs/sandbox/*/evidence.json", "jobs/sandbox/*/manifest.json", "jobs/sandbox/*/result.json",
+        "jobs/sandbox/*/result.json.tmp", "jobs/sandbox/*/spec.json", "jobs/verify/*/result.json",
+        "jobs/verify/*/result.json.tmp", "jobs/verify/*/spec.json")),
+    "shared": ("records two or more people share", SHARED_SAID, ELSEWHERE_SAID,
+        ("agent_messages/*", "handoffs/*", "qep_teaching_sessions.json", "qep_teaching_records.json",
+        "qep_community.json", "qep_translations.json", "qep_count_permissions.json", "qep_trust/ledger.json",
+        "qep_trust/interest.json", "qep_trust/governance.json")),
+    "files": ("files (an upload as sent, a drawing, a document, a recording)", FILES_SAID, ELSEWHERE_SAID,
+        ("uploads/*", "synthesis_outputs/*", "journey_artefacts/*", "render-*.py", "anim_*.py", "draft_*.md",
+        "draft-*.md", "qep_circle_recordings/*", "horizon/inbox/*", "horizon/asset_index.json")),
+    "exchanges": ("orders, and exchanges with other systems", EXCHANGES_SAID, COMMERCE_SAID,
+        ("interop/commerce/records.json", "interop/a2a_tasks.json", "interop/a2a_push.json", "agui/*")),
+    "owner": ("the Owner's own records", OWNERS_SAID, ELSEWHERE_SAID,
+        ("owner_release_records.json", "owner_qep_wording_records.json", "owner_qep_privacy_signoff_records.json",
+        "owner_external_documents.json", "owner_instrument_clearances.json", "owner_science_held_sources.json",
+        "science/held/*/*", "owner_release_manifests.json", "owner_outside_review_states.json",
+        "owner_own_accounts.json", "regulatory_field_confirmations.json", "migration_customer_import_release.json")),
+    "platform": ("the platform's own settings, models, figures and caches", PLATFORM_SAID, ELSEWHERE_SAID,
+        ("SANDBOX.json", "agent_hub_retention.json", "avatars/balance_objectives.json", "avatars/ratifications.json",
+        "training_lineage.json", "chroma_db/*", "governance/protected_entities.json",
+        "governance/protected_entities.json.*", "frontier/platform_sessions.json", "genome_engine/constitution.json",
+        "genomes/*", "integration/*", "l7_registry.json", "lab/STOP", "lab/runs", "lab/requests_signature.json",
+        "model_baselines.json", "model_health_baselines.json", "model_lifecycle.json", "organism_autonomy.json",
+        "organism_config.json", "organism_config_history.json", "organism_suspension.json", "proposed_catalogue.json",
+        "qep_intel/*", "qep_lessons.json", "quran_cache/*", "sovereign_evolution_roadmap.json",
+        "tier_development.json", "tier_identity.json", "recitation_model.json", "recitation_calibration_set.json",
+        "recitation_calibration.json", "qep_platform_settings.json", "demo_seed.json", "science/egress_counts.json",
+        "science/observatory_due.json", "PREVIEW_STORE.json", "preview_people.json",
+        "science/hazard_screen/patterns.json", "science/calibration_set.json", "duas_hisn/entries.json",
+        "ask_scholar_calibration_set.json", "ask_scholar_calibration.json", "root:ACH_HANDOFFS_DIR",
+        "root:ACH_MESSAGES_DIR", "root:ACH_REGISTRY_DIR", "root:LISTINGS_DIR", "root:PROJECTS_DIR",
+        "root:PROPOSALS_DIR", "root:SYNTHESIS_OUTPUT_DIR", "root:WORKSTATION_UEG_PATH")),
+}
+#  the register's own patterns two partitions read by their own code, not by a row above
+BY_PARTITION = {"person": ("access_grant_log.jsonl",),
+                "entity": ("access_grant_log.jsonl", "migrations/**", "vsb_entities/*")}
+NO_RULE_SAID = ("no rule says yet which of these records, and which fields, are {whose} own: not included. " + ASK)
 NOT_EXPORTED_DIRS = ("migration_bundle",)
 #  register stores a bundle never walks for rows: appended-only ledgers no restore puts back (ops/snapshots.py
 #  NEVER_RESTORED), each read on its own path (security) or not at all
@@ -824,6 +1097,8 @@ def entity_partitions(root: pathlib.Path, vid: str, omissions: Dict[str, Dict[st
             yield {"store": rel, "key": None, "record": _load(root, rel)}
         for what, why in FIXED_SAID:
             omit(omissions, what, why, 0)
+        for p in census("entity")[0]:
+            omit(omissions, f"{p}: this kind of record", NO_RULE_SAID.format(whose="the business's"), 0)
         reach = meta.get("may", {}).get("", ()) if "may" in meta else ("org", "stores")
         ent = _load(root, rel)
         for f in _files(root):
@@ -912,29 +1187,176 @@ def entity_partitions(root: pathlib.Path, vid: str, omissions: Dict[str, Dict[st
             "recovery": recovery()}
 
 
-def person_partitions(root: pathlib.Path, account_id: str, names: List[str], others: Tuple[set, set],
-                      omissions: Dict[str, Dict[str, Any]], meta: Dict[str, Any]) -> Dict[str, Iterator]:
-    """A person's own bundle: every row of every register store holding the person's account id or name."""
+def _samples(pattern: str) -> List[str]:
+    """Paths a register pattern names ("projects/*": projects/x.json, projects/x/x.json), to ask the rules about."""
+    p = re.sub(r"\*+|\{[a-z_]+\}|<[^>]+>", "x", pattern)
+    return [p] if "." in p.rsplit("/", 1)[-1] else [p + ".json", p + "/x.json"]
+
+
+def person_rules(rel: str) -> List[Tuple]:
+    """The rows of PERSON_STORES for one store ([] when no rule names it: it is left out)."""
+    return [r for r in PERSON_STORES if fnmatch.fnmatchcase(rel, r[0]) and rel.count("/") == r[0].count("/")]
+
+
+def census(scope: str) -> Tuple[List[str], List[str]]:
+    """FU-9450: (the register's patterns with neither a rule nor a recorded reason for this kind of bundle, the recorded
+    ones the register does not hold). Both are empty, or the guard is red (integration_tests/test_g159_bundle.py)."""
+    from agentic_core import retention
+    reg = retention.load_register()
+    pats = list(dict.fromkeys(p for e in reg["stores"] for p in (e.get("lives") or [e["store"]])))
+    pending = {p for e in reg.get("pending") or [] for p in e.get("lives") or []}
+    said = {p for k, row in LEFT_OUT.items() for p in row[3] if scope == "person" or row[2]}
+
+    def ruled(p: str) -> bool:
+        #  for a business, a person's own store has its reason too: it is in that person's bundle
+        return p in BY_PARTITION[scope] or any(person_rules(x) or (scope == "entity" and entity_store(x))
+                                               for x in _samples(p))
+    return ([p for p in pats if p not in said and not ruled(p)],
+            sorted(p for p in {x for row in LEFT_OUT.values() for x in row[3]} if p not in pats and p not in pending))
+
+
+def _keys_of(account_id: str, names: List[str]) -> Dict[str, Optional[str]]:
+    """Every value a store keeps the person under: the account's id and what is made from it (certain, None), and their
+    name and what is made from it (the name it is judged by: whose() asks whose the name was when the record was made)."""
     from agentic_core.auth import owner_ids
-    needles = {account_id, *[n for n in names if n]}
-    walked: List[str] = []
-    times: Dict[str, int] = {}
-    omit(omissions, "org: an organisation's channels, messages, meetings and knowledge", ORGANISATION_SAID, 0)
-    omit(omissions, "safety and administration records", SAFETY_SAID, 0)
+    from agentic_core.religious_domain.api import learner_key_for
+
+    def sha(v: str, n: int) -> str:
+        return hashlib.sha256(v.encode("utf-8")).hexdigest()[:n]
+    out: Dict[str, Optional[str]] = {}
+    for n in names:
+        out.update({n: n, learner_key_for(n): n, sha(n, 32): n})
+        own = n + owner_ids.acct_key(account_id)
+        out.update({own: None, learner_key_for(own): None})
+    out.update({account_id: None, "k-" + sha(account_id, 40): None})
+    return out
+
+
+def whose(value: Any, rec: Any, path: Any, account_id: str, keys: Dict[str, Optional[str]]) -> bool:
+    """Whether a record kept under this value is this account's: by the id it is bound to; else by the value. A name is the
+    account's only for a record made while it held the name (owner_ids.account_for_name), and a record that states no time,
+    under a name an earlier account also held, is nobody's here (said: EARLIER_SAID)."""
+    from agentic_core.auth import owner_ids
+    if not isinstance(value, str) or value not in keys:
+        return False
+    if isinstance(rec, dict) and owner_ids.is_bound(rec) and rec.get(owner_ids.ENTITY_ACCOUNT):
+        return rec.get(owner_ids.ENTITY_ACCOUNT) == account_id
+    name = keys[value]
+    if name is None:
+        return True
+    try:
+        made = owner_ids.made_at_any(rec, path if path is not None else owner_ids.STATED_ONLY)
+        if made is None:
+            gone = owner_ids._removed(name)
+            return gone is None or owner_ids.key_of(gone) == account_id
+        return owner_ids.account_for_name(name, made)[0] == account_id
+    except owner_ids.Unread:
+        raise Refused("the users store or the names' history could not be read whole; no person's bundle is made", 503) from None
+
+
+def person_rows(root: pathlib.Path, rel: str, account_id: str, keys: Dict[str, Optional[str]]) -> Iterator[Dict[str, Any]]:
+    """One store's rows that are this person's, each with the fields its rule names. A row again is the same row."""
+    from agentic_core.auth import owner_ids
+    from agentic_core.auth.core import REVIEW_MARK
+    p = root.joinpath(*rel.split("/"))
+    for _pat, at, by, fields in person_rules(rel):
+        one = "*" in _pat                                   # one file a record, its last write a time it was made by
+        said = tuple(f.split("|")[0] for f in by if f not in (KEY, FILE) and "." not in f) + owner_ids.KEYS + (REVIEW_MARK,)
+
+        def mine(rec: Any, key: Any = None) -> bool:
+            for f in by:
+                part = rec
+                if "|" in f:
+                    f, word = f.split("|")
+                    v = str(rec.get(f) or "") if isinstance(rec, dict) else ""
+                    return (v.startswith(word) and rec.get(f"{f}_verified") is True
+                            and whose(v[len(word):], rec, None, account_id, keys))
+                if "." in f:
+                    part, f = (rec.get(f.split(".")[0]) if isinstance(rec, dict) else None), f.split(".")[1]
+                v = key if f == KEY else pathlib.PurePosixPath(rel).stem if f == FILE else \
+                    part.get(f) if isinstance(part, dict) else None
+                if v:
+                    return whose(v, part, p if one else None, account_id, keys)
+            return False
+
+        def own(rec: Any) -> Any:
+            return rec if fields is ALL else {k: v for k, v in rec.items() if k in fields or k in said}
+        if rel.endswith((".db", ".sqlite")):
+            n: Dict[str, int] = {}
+            for row in _sqlite_rows(p, rel, set(), True):   # its place among the rows carried, never among everybody's
+                if mine(row["record"]):
+                    t = row["key"].split(":")[1]
+                    n[t] = n.get(t, 0) + 1
+                    yield {"store": rel, "key": f"sqlite:{t}:{n[t]}", "record": own(row["record"])}
+            continue
+        doc = _load(root, rel)
+        if one:
+            if isinstance(doc, dict) and mine(doc):
+                yield {"store": rel, "key": None, "record": own(doc)}
+            continue
+        part = doc if at is None else doc.get(at) if isinstance(doc, dict) else None
+        if isinstance(part, dict):
+            got = {str(k): own(v) for k, v in sorted(part.items(), key=lambda kv: str(kv[0]))
+                   if (fields is ALL or isinstance(v, dict)) and mine(v, str(k))}
+            if at is None:
+                yield from ({"store": rel, "key": k, "record": v} for k, v in got.items())
+        else:
+            got = [own(v) for v in part if isinstance(v, dict) and mine(v)] if isinstance(part, list) else []
+            if at is None:
+                yield from ({"store": rel, "key": "item", "record": v} for v in got)
+        if at is not None and got:
+            yield {"store": rel, "key": at, "record": got}
+
+
+def person_said(omissions: Dict[str, Dict[str, Any]]) -> None:
+    """What a person's bundle never holds, said the same to every person, with no count and in words fixed before anything
+    is read: each kind of record left out, why and how to ask; and any register store no rule and no reason names."""
+    for label, why, _b, _stores in LEFT_OUT.values():
+        omit(omissions, label, why, 0)
+    for what, why in PERSON_FIELDS_OUT:
+        omit(omissions, what, why, 0)
     omit(omissions, "a record of any store that names another person", OTHER_PERSON_SAID, 0)
     omit(omissions, "a record of any store that names a customer business the person does not own", OTHER_BUSINESS_SAID, 0)
+    omit(omissions, "a field of any store that no rule names", OTHER_FIELD_SAID, 0)
+    omit(omissions, "a record of any store kept under a name an earlier account held", EARLIER_SAID, 0)
+    for p in census("person")[0]:
+        omit(omissions, f"{p}: this kind of record", NO_RULE_SAID.format(whose="a person's"), 0)
+
+
+def person_partitions(root: pathlib.Path, account_id: str, names: List[str], others: Tuple[set, set],
+                      omissions: Dict[str, Dict[str, Any]], meta: Dict[str, Any]) -> Dict[str, Iterator]:
+    """A person's own bundle: of each store PERSON_STORES names, the rows and the fields its rule says are theirs. No
+    other store is opened (FU-9450)."""
+    from agentic_core.auth import owner_ids
+    walked: List[str] = []
+    times: Dict[str, int] = {}
+    keys = _keys_of(account_id, [n for n in names if n])
+    person_said(omissions)
+
+    def kept(rec: Any) -> bool:
+        """Said above, never counted or placed (G159 review): a record that names another person, or a customer business
+        this person does not own."""
+        return not _names_another(rec, *others) and not any(
+            owner_ids.is_customer_entity(v) and not _owned_in(root, v, account_id) for v in _entities_in(rec))
+
+    def sifted(row: Dict[str, Any], at: Any) -> Optional[Dict[str, Any]]:
+        rec = row["record"]
+        if at is not None and row["key"] == at:             # a part of a document: each of its rows is judged alone
+            rec = [r for r in rec if kept(r)] if isinstance(rec, list) else {k: r for k, r in rec.items() if kept(r)}
+            return {**row, "record": rec} if rec else None
+        return row if kept(rec) else None
 
     def rows(pred):
         for f in _files(root):
-            if not pred(f) or f in SAFETY_STORES:
+            rules = person_rules(f)
+            if not rules or not pred(f):
                 continue
             walked.append(f)
-            for row in _rows_holding(root, f, needles):
-                ents = _entities_in(row["record"])
-                if any(owner_ids.is_customer_entity(v) and not _owned_in(root, v, account_id) for v in ents):
-                    continue                            # said above, as below (G159 review 2)
-                if _names_another(row["record"], *others):
-                    continue                            # said above, never counted or placed (G159 review)
+            parts = {r[1] for r in rules}
+            for row in owner_ids._walk(lambda: list(person_rows(root, f, account_id, keys))):
+                row = sifted(row, row["key"] if row["key"] in parts else None)
+                if row is None:
+                    continue
                 if row["key"] is None:
                     times[f] = root.joinpath(*f.split("/")).stat().st_mtime_ns // 1000
                 yield row
@@ -952,13 +1374,13 @@ def person_partitions(root: pathlib.Path, account_id: str, names: List[str], oth
     def recovery():
         yield {"snapshot": meta.get("snapshot"), "taken_at": meta.get("snapshot_taken_at"),
                "verified": meta.get("snapshot_verified"), "rpo": "not measured", "rto": "not measured",
-               "register_walk": "every file of the snapshot a retention register entry names"}
+               "register_walk": "every store of the snapshot a rule names, by the rule's own rows and fields"}
         yield {"times": dict(times), "said": TIMES_SAID}
     meta["walked"] = walked
     meta["mandates"] = []
-    return {"authority": rows(lambda f: f.startswith("migrations/mandates/")),
+    return {"authority": none("authority", "a migration's authority is its business's record, in its business's bundle"),
             "sources": none("sources", "a person's own bundle has no migration source of its own"),
-            "data": rows(lambda f: not f.startswith(("migrations/", "vsb_entities/", "org/", "org_between/"))),
+            "data": rows(lambda f: not f.startswith("vsb_entities/")),
             "organisation": rows(lambda f: f.startswith("vsb_entities/")),
             "processes": none("processes", "a business's processes are in its own bundle"),
             **{n: none(n, "a mandate's own records are in its business's bundle") for n in RECORDS},

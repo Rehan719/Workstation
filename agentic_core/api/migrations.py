@@ -160,8 +160,8 @@ def _bundle_refused(e: Exception) -> HTTPException:
 
 @router.post("/bundles/me")
 async def my_bundle(tasks: BackgroundTasks, user: dict | None = Depends(get_current_user)) -> FileResponse:
-    """G37 (BM-18, P16.21): the signed-in person's own bundle: every record bound to their account id or name, found
-    by walking the retention register, so it reaches everything erasure reaches."""
+    """G37 (BM-18, P16.21): the signed-in person's own bundle: from each store a rule names, the rows and the fields that
+    are theirs (FU-9450); every other kind of record is said in its manifest, with why and how to ask for it."""
     from agentic_core.auth import owner_ids
     from agentic_core.migration import bundle as B
     why = owner_ids.person_refusal(user)

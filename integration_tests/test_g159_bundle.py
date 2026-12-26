@@ -592,8 +592,8 @@ def test_g159_review2_a_persons_bundle_names_no_other_person_and_no_store_that_n
     me, a, b = biz["rep"], biz["who"]["a"], biz["who"]["b"]
     db = biz["data"] / "interactions.db"
     con = sqlite3.connect(str(db))
-    con.execute("CREATE TABLE interactions (owner_id TEXT, prompt TEXT)")
-    con.executemany("INSERT INTO interactions VALUES (?, ?)", [(b["username"], "x")] * 41 + [(me["username"], "MY-PROMPT")])
+    con.execute("CREATE TABLE logs (owner_id TEXT, user_query TEXT)")
+    con.executemany("INSERT INTO logs VALUES (?, ?)", [(b["username"], "x")] * 41 + [(me["username"], "MY-PROMPT")])
     con.commit()
     con.close()
     before = B.export({"person": me["user_id"]}, by=me)["manifest"]["omitted"]
@@ -605,16 +605,17 @@ def test_g159_review2_a_persons_bundle_names_no_other_person_and_no_store_that_n
         deep = {"x": deep}
     _put(biz["data"], "support_tickets.json", [
         {"id": "t1", "user_id": me["username"], "query": "MY-WORDS", "role": "admin"},
-        {"id": "t2", "user_id": me["username"], "raised_by": a["username"], "words": "THEIRS"},
-        {"id": "t3", "user_id": me["username"], "words": f"THEIRS: {a['user_id']} said so"},
-        {"id": "t4", "user_id": me["username"], "seen": {a["username"]: "THEIRS"}},
-        {"id": "t5", "user_id": me["username"], "words": "THEIRS", "d": deep}])
+        {"id": "t2", "user_id": me["username"], "messages": [{"by": a["username"], "words": "THEIRS"}]},
+        {"id": "t3", "user_id": me["username"], "query": f"THEIRS: {a['user_id']} said so"},
+        {"id": "t4", "user_id": me["username"], "answer": {a["username"]: "THEIRS"}},
+        {"id": "t5", "user_id": me["username"], "query": "THEIRS", "answer": deep},
+        {"id": "t6", "user_id": me["username"], "query": "ALSO-MINE", "words": "THEIRS: a field no rule names"}])
     _put(biz["data"], "ops_incidents.json", [{"id": "i1", "account": me["user_id"], "vsb_id": other, "words": "THEIRS"}])
     made = B.export({"person": me["user_id"]}, by=me)
     text = _whole(made["path"])
-    assert "THEIRS" not in text and "MY-WORDS" in text and "MY-PROMPT" in text
+    assert "THEIRS" not in text and "MY-WORDS" in text and "MY-PROMPT" in text and "ALSO-MINE" in text
     assert "ops_incidents" not in text and made["manifest"]["omitted"] == before, "the list names the store"
-    assert "sqlite:interactions:1" in text and "sqlite:interactions:42" not in text, "how many rows others hold"
+    assert "sqlite:logs:1" in text and "sqlite:logs:42" not in text, "how many rows others hold"
 
 
 def test_g159_review2_a_restore_stopped_half_way_leaves_nothing_and_never_another_businesss_record(biz):
@@ -846,3 +847,229 @@ def test_g159_a_backup_keeps_each_files_time_so_the_order_of_requests_is_the_sam
     import backup_stores as BS
     got = BS._set_times([{"path": "change_control/cca-a.json", "mtime_ns": 10 ** 40}], {}, tmp_path / "fresh")
     assert got == (0, ["change_control/cca-a.json"])
+
+
+# ── FU-9450: a person's own bundle takes a store by its rule alone, and says what it leaves out ──────────────────────
+
+def _rows_of_rules(root, uid, name, word, more=()):
+    """A row of one person in every store PERSON_STORES names, as its rule reads whose it is: each field it carries, and a
+    field no rule names, in this person's own word. Rows of a store many people share are added to what it holds."""
+    import sqlite3
+    from agentic_core.migration import bundle as B
+    keys = B._keys_of(uid, [name])
+    learner = next(k for k, n in keys.items() if n == name)
+    digest = next(k for k, n in keys.items() if n == name and k != learner)
+    for i, (pat, at, by, fields) in enumerate(B.PERSON_STORES):
+        doc = {f: f"{word}-{i}-{f}" for f in fields or ("all",)}
+        doc.update({"created_at": "2026-12-02T00:00:00Z", "a_new_field": f"{word}-UNNAMED", **dict(more)})
+        stem = f"{word.lower()}{i}"
+        for f in by:
+            who = uid if f.endswith("_id") and f not in ("owner_id", "user_id", "creator_id") else name
+            if f == B.FILE:
+                stem = uid if pat.startswith("notifications") else digest if pat.startswith("children") else name
+            elif "|" in f:
+                doc.update({f.split("|")[0]: f.split("|")[1] + who, f"{f.split('|')[0]}_verified": True})
+            elif "." in f:
+                doc[f.split(".")[0]] = {f.split(".")[1]: who}
+            elif f != B.KEY:
+                doc[f] = who
+        rel = pat.replace("*", stem)
+        p = root / rel
+        if rel.endswith(".db"):
+            con = sqlite3.connect(str(p))
+            cols = sorted(set(doc) - {"created_at"})
+            con.execute(f"CREATE TABLE IF NOT EXISTS logs ({', '.join(cols)})")
+            con.execute(f"INSERT INTO logs ({', '.join(cols)}) VALUES ({', '.join('?' * len(cols))})", [doc[c] for c in cols])
+            con.commit()
+            con.close()
+            continue
+        if "*" in pat:
+            _put(root, rel, doc)
+            continue
+        held = json.loads(p.read_text(encoding="utf-8")) if p.exists() else ({} if at or B.KEY in by else [])
+        if B.KEY in by:
+            (held.setdefault(at, {}) if at else held)[uid if pat.startswith("sign_in") else name] = doc
+        elif at:
+            held.setdefault(at, []).append(doc)
+        else:
+            held.append(doc)
+        _put(root, rel, held)
+
+
+def _person(b, by=None, name="p.zip"):
+    from agentic_core.migration import bundle as B
+    made = B.export({"person": (by or b["rep"])["user_id"]}, by=by or b["rep"])
+    return pathlib.Path(shutil.copyfile(made["path"], b["tmp"] / name)), made["manifest"]
+
+
+def test_g159_fu9450_a_persons_bundle_holds_every_named_stores_own_rows_and_named_fields_and_no_one_elses(biz):
+    from agentic_core.migration import bundle as B, restore as RS
+    me, b = biz["rep"], biz["who"]["b"]
+    before = _person(biz, name="p0.zip")[1]["omitted"]
+    _rows_of_rules(biz["data"], me["user_id"], me["username"], "MINE")
+    _rows_of_rules(biz["data"], b["user_id"], b["username"], "THEIRS")
+    z, man = _person(biz)
+    text = _whole(z)
+    missing = [(r[0], f) for i, r in enumerate(B.PERSON_STORES) for f in r[3] or ("all",)
+               if f not in ("created_at", "metadata", "given_by_verified") and f not in r[2] and f"MINE-{i}-{f}\"" not in text]
+    assert missing == []
+    assert "THEIRS" not in text and "UNNAMED" not in text.replace("MINE-UNNAMED", "", sum(r[3] is None for r in B.PERSON_STORES))
+    assert man["omitted"] == before, "what is left out is said the same whatever is held"
+    assert RS.restore(z, biz["tmp"] / "p", by=me)["round_trip"] == EQUAL
+
+
+def test_g159_fu9450_every_register_store_has_a_rule_or_a_reason_and_the_bundle_says_each_reason(biz):
+    from agentic_core import retention
+    from agentic_core.migration import bundle as B
+    for scope in ("person", "entity"):
+        assert B.census(scope) == ([], []), ("a store in the retention register with neither a rule nor a recorded reason: "
+                                             "name it in PERSON_STORES or in LEFT_OUT (agentic_core/migration/bundle.py)", scope)
+    left = [p for row in B.LEFT_OUT.values() for p in row[3]]
+    assert len(left) == len(set(left))
+    assert [p for p in left if any(B.person_rules(x) for x in B._samples(p))] == [], "both a rule and a reason to be out"
+    assert [p for k, row in B.LEFT_OUT.items() for p in row[3] if k != "business"
+            and any(B.entity_store(x) for x in B._samples(p))] == []
+    _z, man = _person(biz)
+    said = {o["path"]: o["why"] for o in man["omitted"]}
+    for label, why, business, _stores in B.LEFT_OUT.values():
+        assert said[label] == why and B.ASK in why and len(why) <= 300     # the page shows 300 (api/migrations.py)
+        assert business is None or business in [w for _l, w in B.FIXED_SAID]
+    for what, why in B.PERSON_FIELDS_OUT:
+        assert said[what] == why and B.ASK in why
+    from agentic_core.api.migrations import OMITTED_ROWS_MOST
+    assert len(man["omitted"]) <= OMITTED_ROWS_MOST
+    #  every store the erasure takes a person out of is carried, or left out under a reason that is not "no person's"
+    platform = set(B.LEFT_OUT["platform"][3])
+    assert [e["lives"] for e in retention.load_register()["stores"] if "account's" in str((e.get("erasure") or {}).get("key"))
+            and platform & set(e["lives"])] == []
+
+
+def test_g159_fu9450_a_store_added_tomorrow_is_out_said_and_red_with_a_second_persons_rows_in_it(biz):
+    from agentic_core import retention
+    from agentic_core.migration import bundle as B
+    reg, me, b = retention.load_register(), biz["rep"], biz["who"]["b"]
+    new = ("tomorrow.json", "tomorrow/*", "economy/deep/tomorrow.json")
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(retention, "load_register", lambda *a: {**reg, "stores": reg["stores"] + [
+            {"store": "tomorrow", "lives": list(new)}]})
+        rows = [{"owner_id": p["username"], "owner_account_id": p["user_id"], "text": "TOMORROWS"} for p in (me, b)]
+        _put(biz["data"], "tomorrow.json", rows)
+        _put(biz["data"], f"tomorrow/{me['user_id']}.json", rows[0])
+        _put(biz["data"], "economy/deep/tomorrow.json", {me["user_id"]: rows[0], b["user_id"]: rows[1]})
+        assert {"tomorrow.json", f"tomorrow/{me['user_id']}.json"} <= set(B._files(biz["data"])), "the walk must reach them"
+        assert B.census("person")[0] == B.census("entity")[0] == list(new)
+        z, man = _person(biz)
+        said = {o["path"]: o["why"] for o in man["omitted"]}
+        assert "TOMORROWS" not in _whole(z)
+        assert all("not included" in said[f"{p}: this kind of record"] and B.ASK in said[f"{p}: this kind of record"]
+                   for p in new)
+        assert all(f"{p}: this kind of record" in {o["path"] for o in _made(biz)[1]["omitted"]} for p in new)
+
+
+def test_g159_fu9450_a_rule_or_a_reason_taken_away_leaves_the_store_out_says_so_and_is_red(biz):
+    from agentic_core.migration import bundle as B
+    me = biz["rep"]
+    _rows_of_rules(biz["data"], me["user_id"], me["username"], "MINE")
+    for pat in sorted({r[0] for r in B.PERSON_STORES}):
+        with pytest.MonkeyPatch.context() as mp:
+            mp.setattr(B, "PERSON_STORES", tuple(r for r in B.PERSON_STORES if r[0] != pat))
+            red = B.census("person")[0]
+            assert len(red) == 1 and (red[0].split("*")[0].split("{")[0]) == pat.split("*")[0], (pat, red)
+            assert list(B.person_partitions(biz["data"], me["user_id"], [me["username"]], (set(), set()), {}, {})["data"])
+            if pat in ("support_tickets.json", "projects/*.json"):
+                z, man = _person(biz)
+                assert pat.split("*")[0].rstrip("/") not in "".join(json.dumps(r) for r in _held(z)["data"])
+                assert f"{red[0]}: this kind of record" in {o["path"] for o in man["omitted"]}
+    for kind, row in B.LEFT_OUT.items():
+        for p in row[3][:3]:
+            with pytest.MonkeyPatch.context() as mp:
+                mp.setitem(B.LEFT_OUT, kind, (*row[:3], tuple(x for x in row[3] if x != p)))
+                assert p in B.census("person")[0] or p.startswith("people/"), p
+    for table in ("ENTITY_STORES", "MADE_BY"):
+        for pat in getattr(B, table):
+            with pytest.MonkeyPatch.context() as mp:
+                mp.setattr(B, table, tuple(x for x in getattr(B, table) if x != pat))
+                red = B.census("entity")[0]
+                assert red or any(B.person_rules(x) for x in B._samples(pat)) or pat in (
+                    "economy_funding/*.json", "economy_obligations/*.json"), pat
+
+
+def test_g159_fu9450_a_name_an_earlier_account_held_brings_none_of_its_records(biz, monkeypatch):
+    """The name was another account's until 1 November; the account that holds it now was made on the 29th."""
+    from agentic_core.auth import names
+    from agentic_core.migration import bundle as B
+    me = biz["rep"]
+    monkeypatch.setattr(names, "removed_record", lambda n: {"user_id": "earlier-id", "username": n, "at":
+                        "2026-11-01T00:00:00Z"} if n == me["username"] else None)
+    who = me["username"]
+    _put(biz["data"], "support_tickets.json", [
+        {"id": "t1", "user_id": who, "query": "EARLIER", "created_at": "2026-10-01T00:00:00Z"},
+        {"id": "t2", "user_id": who, "query": "EARLIER, NO TIME"},
+        {"id": "t3", "user_id": who, "query": "MINE-NOW", "created_at": "2026-12-01T00:00:00Z"},
+        {"id": "t4", "user_id": who, "query": "EARLIER, BOUND", "created_at": "2026-12-01T00:00:00Z",
+         "owner_account_id": "earlier-id"}])
+    _put(biz["data"], "work_budget.json", {"owners": {who: {"vsbs": "EARLIER"}}})
+    z, man = _person(biz)
+    text = _whole(z)
+    assert "MINE-NOW" in text and "EARLIER" not in text
+    assert B.EARLIER_SAID in [o["why"] for o in man["omitted"]]
+
+
+#  fields the platform's writers keep that a rule leaves out on purpose, each said by PERSON_FIELDS_OUT
+OUT_ON_PURPOSE = {"care/holds.json": {"score", "reviewer", "note", "reviewed_by", "reviewer_account_id"},
+                  "support_claims.json": {"named_owner"}}
+
+
+def test_g159_fu9450_the_rules_name_every_field_the_platforms_own_writers_keep(tmp_path, monkeypatch):
+    """The retention drive: a made-up person writes through every flow of the platform's own routes, in a process of its own
+    on a fresh root. Every store the drive fills with their words is carried by a rule or left out for a reason, and no
+    field of theirs is cut that is not said."""
+    from agentic_core import retention
+    from agentic_core.migration import bundle as B
+    root = tmp_path / "root"
+    root.mkdir()
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    env = {**os.environ, "DATA_DIR": str(root), "WORKSTATION_DATA_DIR": str(root), "AI_DISABLE_LOCAL": "1",
+           "PYTHONDONTWRITEBYTECODE": "1", **{v: str(root / r) for v, r in retention.MOVABLE_DEFAULTS.items()}}
+    env.pop("PYTEST_XDIST_WORKER", None)
+    (tmp_path / "spec.json").write_text(json.dumps({"roots": sorted(retention.MOVABLE_DEFAULTS), "people": [
+        {"name": "g159-driven", "canary": "cnryg159driven", "entity": True}]}), encoding="utf-8")
+    r = subprocess.run([sys.executable, str(ROOT / "integration_tests/retention_drive.py"), str(tmp_path / "spec.json"),
+                        str(tmp_path / "out.json")], cwd=str(ROOT), env=env, capture_output=True, text=True, timeout=900)
+    assert r.returncode == 0, r.stderr[-1500:]
+    monkeypatch.setattr(B, "whose", lambda v, rec, path, uid, keys: v in keys)     # the drive's accounts are in its own store
+    keys = B._keys_of("g159-driven-id", ["g159-driven"])
+    seen, cut = set(), {}
+    for rel in B._files(root):
+        for pat, at, by, fields in B.person_rules(rel):
+            got = list(B.person_rows(root, rel, "g159-driven-id", keys))
+            whole = {**{r[0]: r for r in B.PERSON_STORES}, pat: (pat, at, by, B.ALL)}
+            with pytest.MonkeyPatch.context() as mp:
+                mp.setattr(B, "PERSON_STORES", tuple(whole.values()))
+                raw = list(B.person_rows(root, rel, "g159-driven-id", keys))
+            assert len(got) == len(raw)
+            for a, z in zip(got, raw):
+                seen.add(pat)
+                pairs = [(a["record"], z["record"])] if at is None else \
+                    list(zip(a["record"], z["record"])) if isinstance(a["record"], list) else \
+                    [(a["record"][k], z["record"][k]) for k in z["record"]]
+                for x, y in pairs:
+                    gone = set(y) - set(x) - OUT_ON_PURPOSE.get(pat, set()) if isinstance(y, dict) else set()
+                    if gone and not pat.startswith("vsb_entities/"):    # its words are named; the rest is said
+                        cut.setdefault(pat, set()).update(gone)
+    assert cut == {}
+    assert {"user_workspace/*.json", "support_tickets.json", "support_claims.json", "user_satisfaction.json", "feedback.json",
+            "interactions.db", "memory.json", "projects/*.json", "ingestion_registry.json", "deliverables.json",
+            "care/holds.json", "science/evidence/*.json", "sign_in_days.json", "work_budget.json",
+            "vsb_entities/*.json"} <= seen, seen
+
+
+def test_g159_fu9450_a_rating_someone_typed_another_persons_name_on_is_not_theirs(biz):
+    """The ratings' own page counts a rating as a person's only where the server stamped it as their account's."""
+    me, b = biz["rep"]["username"], biz["who"]["b"]["username"]
+    _put(biz["data"], "user_satisfaction.json", [
+        {"id": "r1", "given_by": f"user:{me}", "comment": "TYPED-BY-SOMEONE", "created_at": "2026-12-02T00:00:00Z"},
+        {"id": "r2", "given_by": f"user:{me}", "given_by_verified": True, "comment": "MY-RATING", "created_at": 1798298749.5},
+        {"id": "r3", "given_by": f"user:{b}", "given_by_verified": True, "comment": "THEIR-RATING", "created_at": 1798298749.5}])
+    text = _whole(_person(biz)[0])
+    assert "MY-RATING" in text and "TYPED-BY-SOMEONE" not in text and "THEIR-RATING" not in text
