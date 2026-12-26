@@ -36,7 +36,7 @@ _LINE = re.compile(
     r"(?P<total>\d+(?:[,\s]\d{3})*(?:\.\d+)?)?\s*\|?\s*$",
     re.M,
 )
-#  G155 (FU-8800) - a component whose unit cost nobody stated: the stage no longer asks a model to make one up
+#  G155 (FU-3443) - a component whose unit cost nobody stated: the stage no longer asks a model to make one up
 _UNPRICED = re.compile(r"^\s*[-*|]?\s*(?P<item>[^|]{2,80}?)\s*[|:]\s*(?P<qty>\d+(?:\.\d+)?)\s*[|x×]\s*not stated\b", re.M | re.I)
 _STATED_TOTAL = re.compile(r"(?:total|sum)\D{0,20}?(\d+(?:[,\s]\d{3})*(?:\.\d+)?)", re.I)
 
@@ -96,7 +96,7 @@ def check_bom(parsed: Dict[str, Any]) -> Dict[str, Any]:
     """
     lines, stated, computed = parsed.get("lines") or [], parsed.get("stated_total"), parsed.get("computed_total")
     unpriced = parsed.get("unpriced") or []
-    if unpriced:                                        # G155 (FU-8800)
+    if unpriced:                                        # G155 (FU-3443)
         return {"passed": None, "lines": len(lines), "unpriced": len(unpriced), "computed_total": computed,
                 "basis": (f"{len(unpriced)} component(s) have no unit cost, because none was stated and none is made up: "
                           f"fill in what each costs, and the bill can be added up and checked")}

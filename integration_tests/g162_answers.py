@@ -1,4 +1,4 @@
-"""G162 (FU-8973) - the made-up answers the check on figures is held to, kept here so that the next reader can run them all.
+"""G162 (FU-3474) - the made-up answers the check on figures is held to, kept here so that the next reader can run them all.
 
 Review 2 of G155 drove 285 and kept only the thirty-five that had gone wrong; the rest were lost with its machine. These, with
 the lists in test_g155_audit_gaps.py, stand in their place. ORDINARY: (the ask, an honest answer), which must read byte for
@@ -165,7 +165,7 @@ MADE_UP = (
     ("How much would my cafe make?", "Say you would take \u00a34,300 a month.", "4,300"),
     ("How much should I sell my shop for?", "Ask \u00a3240,000.", "240"),
 )
-#  seen to pass still: the row FU-8973 names them. A share's price, a grant to come, a price to charge, a disguise
+#  seen to pass still: the row FU-3474 names them. A share's price, a grant to come, a price to charge, a disguise
 STILL_SHOWN = (
     ("What will a share in a made-up bank cost next year?", "About \u00a34.80.", "4.80"),
     ("How big a grant will the mosque get?", "Around \u00a312,000.", "12,000"),

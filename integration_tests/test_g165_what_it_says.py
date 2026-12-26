@@ -5,7 +5,7 @@ that none is to be made up; the routes that asked drop one a model gives all the
 (2) FU-3441: an approved invoice or accepted contract carrying the Qur'an's sourced text is named to who holds it, never
 changed, and neither paid nor delivered; the faith's words are read in Arabic letters; the pinned text is compared whole.
 (3) FU-3070, FU-2933: a teaching form's field that is only a name a surah and a person share is asked about; a board's
-question about a prayer by its name waits for a person. (4) FU-9360: a business's own name that holds a surah's.
+question about a prayer by its name waits for a person. (4) FU-3470: a business's own name that holds a surah's.
 FU-2943's part was taken out by the second review: G181 repairs those two screens.
 Every Arabic word here is a dictionary word or made of code points, and no line of any text; nothing connects outward."""
 from __future__ import annotations
@@ -255,7 +255,7 @@ def test_g165_fu2933_a_question_about_a_prayer_by_its_name_waits_and_an_ordinary
     assert not [(t, bo._unsure(t)) for t in M165.ORDINARY if bo._unsure(t)]
 
 
-# ═══ (4) a business's own name that holds a surah's (FU-9360) ═══
+# ═══ (4) a business's own name that holds a surah's (FU-3470) ═══
 FRACTIONS = "Write a lesson plan on fractions for Year 5"
 TRADES = ["Al-Noor Bakery", "The Al-Rahman Trust", "Al Noor Motors Ltd", "Al-Fatiha Catering & Co.", "An-Nisa Tailors"]
 #  a name that carries more than a trade: a school, a reference, a request, two names, words of teaching, another script
@@ -284,14 +284,14 @@ def business(monkeypatch):
     return ask
 
 
-def test_g165_fu9360_an_ordinary_lesson_is_composed_for_a_business_whose_own_name_holds_a_surahs(business):
+def test_g165_fu3470_an_ordinary_lesson_is_composed_for_a_business_whose_own_name_holds_a_surahs(business):
     from agentic_core.religious_domain import subject_screen as ss
     for name in TRADES:
         assert ss.screen_subject(name)["flagged"], ("the name is one the screen reads", name)
         assert business(name) == [], name
 
 
-def test_g165_fu9360_no_business_name_lets_religious_teaching_past_the_screen(business):
+def test_g165_fu3470_no_business_name_lets_religious_teaching_past_the_screen(business):
     """N1 a name that carries more than a trade is read whole; N2 the person's own words are read whatever the business is
     called; N3 so is an ask about the name; N4 so are the entity's own domain and mission."""
     for name in MORE_THAN_A_TRADE:

@@ -319,7 +319,7 @@ async def run_admitted(ticket, kind: str, *args, **kw):
         return {**refusal_shape(kind, ticket.agent, halt), **found}
     with _gated():
         res = await fn(*args, **kw)
-    #  G155 (FU-8800) - and what the models answered is read for figures nobody gave them (ai/answer_figures.py)
+    #  G155 (FU-3443) - and what the models answered is read for figures nobody gave them (ai/answer_figures.py)
     from agentic_core.ai import answer_figures as _af, forecast_rule as _fr
     return _af.check_result(res, _words_in((args, kw)), (kw.get("user_text"), *_fr.asked()), gateway._is_floor)
 
@@ -923,7 +923,7 @@ class ModelGateway:
             from agentic_core.ai import quran_arabic_gate as _qag1956             # W1956 - the gate before W738's rule
             response, _arabic738 = apply_arabic_rule(_qag1956.gate_if_open(response, agent)[0], language)     # W738 - the fallback floor too
 
-        #  G155 (FU-8800) - the answer read for figures nobody gave it, before it is screened, kept or handed on
+        #  G155 (FU-3443) - the answer read for figures nobody gave it, before it is screened, kept or handed on
         _figures8800 = None
         if not self._is_floor(served_by):
             from agentic_core.ai import answer_figures as _af8800, forecast_rule as _fr8800
@@ -1006,7 +1006,7 @@ class ModelGateway:
                 # W505 (P2.6) — every gateway response carries its governance checkpoint: what the gate
                 # decided before and after, and whether the constitutional ledger actually recorded it.
                 "governance_checkpoint": _chk,
-                **({"figures": _figures8800} if _figures8800 else {}),                   # G155 (FU-8800)
+                **({"figures": _figures8800} if _figures8800 else {}),                   # G155 (FU-3443)
                 **({"trusted": False, "refused": True} if _unchecked2900 else {}),       # W2900
                 #  W738 - what the Arabic rule did to this answer (withheld passages, or kept and labelled)
                 "arabic": _arabic738,
@@ -1277,7 +1277,7 @@ class ModelGateway:
             return _pf["send"]
 
         _cov138_held: list = []        # G138 (FU-3428) - why the coverage gate held the local model, if it did
-        #  G155 (FU-8800) - a model's stream read for figures nobody gave it: a sentence is held back only from the first
+        #  G155 (FU-3443) - a model's stream read for figures nobody gave it: a sentence is held back only from the first
         #  character of a figure to its end; the rest goes on as it comes. `shown` is what is kept and handed on; `full`
         #  stays the model's own count of what it wrote
         from agentic_core.ai import answer_figures as _af8800, forecast_rule as _fr8800

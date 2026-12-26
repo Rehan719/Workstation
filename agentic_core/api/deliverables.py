@@ -1175,7 +1175,7 @@ def _grounding(vsb_id: Optional[str]) -> str:
 
 
 def _grounding_as_read(vsb_id: Optional[str], *beside: Any) -> str:
-    """G165 (FU-9360) - the grounding as the teaching rule reads it: word for word, but for the entity's own name in the
+    """G165 (FU-3470) - the grounding as the teaching rule reads it: word for word, but for the entity's own name in the
     place this module puts it, read by subject_screen.business_name_as_read. Its domain and mission, and the name again
     in either, are a person's words and are read as they are."""
     said = _grounding(vsb_id)
@@ -1201,7 +1201,7 @@ PRIOR_IN_PROMPT = 6000          # how much of an earlier draft a prompt is given
 
 def _grounding_in_prompt(vsb_id: Optional[str], prior: str, d_type: Any, title: Any, brief: Any, domain: Any,
                          secs: Any) -> Tuple[str, str, bool]:
-    """G165's review (FU-9360) - the grounding and the prior draft a prompt is given. Where teaching is asked for and the
+    """G165's review (FU-3470) - the grounding and the prior draft a prompt is given. Where teaching is asked for and the
     rule read past the entity's own name, THE MODEL IS NOT GIVEN THE NAME EITHER, so "a lesson plan on the passage our shop
     honours" finds nothing in the prompt to teach: no list of words that point at a name is ever whole. Every other
     document is given the name as it is.
@@ -1289,7 +1289,7 @@ def _refuse_asks1685(subject: str, act: str, title: Any, brief: Any, d_type: Any
             from agentic_core.religious_domain.subject_screen import refuse_if_religious_teaching
             from agentic_core.religious_domain.subject_screen import _words as _marks_dropped   # W1242c's reading
             parts = (title, brief, d_type, domain, *secs,
-                     _grounding_as_read(vsb_id, title, brief, d_type, domain, *secs))      # G165 (FU-9360)
+                     _grounding_as_read(vsb_id, title, brief, d_type, domain, *secs))      # G165 (FU-3470)
             #  W1720 - a teaching ask that names RE or RS as the subject's name (W1699's reading, typed: a capital R and
             #  no colon) is refused by the Owner's ruling of 2026-10-12, whatever its topic
             import unicodedata as _ud1720

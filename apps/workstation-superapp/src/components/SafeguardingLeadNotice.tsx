@@ -1,5 +1,5 @@
-// G162 (FU-8974) - TOLD WITHOUT OPENING A LIST, above every page: an administrator, while no account is known as the
-// safeguarding lead's, with a way to the page that says how to name one; and (security review of G162, FU-9120) the lead,
+// G162 (FU-3475) - TOLD WITHOUT OPENING A LIST, above every page: an administrator, while no account is known as the
+// safeguarding lead's, with a way to the page that says how to name one; and (security review of G162, FU-3477) the lead,
 // while a concern waits: that one waits, and nothing of it. The server decides who is told and says it (GET
 // /api/v1/auth/me, `safeguarding`). Nobody else is shown anything. Whoever is told, or may be, is asked again at each page,
 // after an act on a concern, and every few minutes while the page is on screen; for everybody else nothing is asked again.

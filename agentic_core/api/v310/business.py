@@ -10,7 +10,7 @@ from agentic_core.auth.core import get_current_user   # W3313 (G21): whose run l
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
-from agentic_core.ai.figures_rule import SAID_TO_THE_MODEL as _FIGURES   # G155 (FU-8800): no invented figure
+from agentic_core.ai.figures_rule import SAID_TO_THE_MODEL as _FIGURES   # G155 (FU-3443): no invented figure
 from agentic_core.ai.gateway import gateway
 from agentic_core.ai.forecast_rule import assumptions_asked, figures_dropped     # G165 (FU-3443)
 from agentic_core.api._ai_provenance import (reply_evidence as _reply_evidence)   # W727
@@ -28,7 +28,7 @@ class PlanRequest(BaseModel):
 
 @router.post("/generate-plan")
 async def generate_business_plan(req: PlanRequest) -> Dict[str, Any]:
-    """Generate an AI business plan: no projection is asked for (G155, FU-8800); the assumptions a person must fill in are."""
+    """Generate an AI business plan: no projection is asked for (G155, FU-3443); the assumptions a person must fill in are."""
     #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
     from agentic_core.legal import specialist as _sp1975
     _sp1975.refuse_at_door("this business plan", "entrepreneur", ("the creation", req.creation_id), ("the target market", req.target_market), ("the description", req.description), ("the domain", req.domain))
@@ -79,7 +79,7 @@ async def generate_business_plan(req: PlanRequest) -> Dict[str, Any]:
         result = {"generated": False, "raw": raw[:2000] if raw else "",
                   "detail": ("The model's reply parsed, but not to a business plan object. No projections, "
                              "steps or risks are invented in its place.")}
-    #  G155 (FU-8800), G165 (FU-3443) - a projection a model writes unasked is a figure it cannot know: it is not handed on as
+    #  G155 (FU-3443), G165 (FU-3443) - a projection a model writes unasked is a figure it cannot know: it is not handed on as
     #  the plan's, however deep in the answer it stands
     if figures_dropped(result):
         result["projections_note"] = "The model wrote projections it was not asked for. They are not shown: nothing supports them."

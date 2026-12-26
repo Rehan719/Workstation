@@ -90,7 +90,12 @@ def namespace_states(row: Dict[str, Any], peer_rows: Optional[List[Dict[str, Any
                    fact(False, "simulated: every exchange so far is a test's loopback stand-in; nothing is live"))
     files = [f for f in row.get("schema_files") or [] if isinstance(f, dict)]
     unread = [f for f in files if not f.get("sha256")]
-    out["verified"] = (fact(None, "not run: it pins no schema file") if not files else
+    from agentic_core.interop import versions as V
+    #  G160 (FU-2869, FU-3450): a file its release declares and nobody has vendored is said, never read as pinned
+    left = V.declared_left({**row, "schema_files": files})
+    out["verified"] = (fact(False, f"{len(left)} of the {row['schema_release']['files_expected']} schema file(s) its release "
+                                   "declares are not vendored as declared") if left else
+                       fact(None, "not run: it pins no schema file") if not files else
                        fact(False, f"{len(unread)} of its schema file(s) not read and pinned") if unread else
                        fact(True, f"{len(files)} schema file(s) pinned by sha256"))
     item = str(row.get("activation_item") or "none")

@@ -1,4 +1,4 @@
-// G155 review 2 (FU-8750) - the platform's "busy" answer (agentic_core/overload.py) is tried again after the wait it names,
+// G155 review 2 (FU-3436) - the platform's "busy" answer (agentic_core/overload.py) is tried again after the wait it names,
 // through fetch and through axios, a read and a change alike; one still busy is handed to the page with its sentence, and
 // any other 503 is never sent again. The server is one made-up function.
 import type { InternalAxiosRequestConfig } from 'axios';

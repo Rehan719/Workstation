@@ -1,4 +1,4 @@
-"""G155 (FU-8800, with G149's FU-3037) - A MODEL'S ANSWER IS READ FOR FIGURES NOBODY GAVE IT.
+"""G155 (FU-3443, with G149's FU-3037) - A MODEL'S ANSWER IS READ FOR FIGURES NOBODY GAVE IT.
 
 forecast_rule.py reads what a person ASKS, in English, by words of forecasting; figures_rule.py is what the platform's own
 prompts tell a model. An ask in another language, in letters set apart, or as "estimate next year's sales" passes the

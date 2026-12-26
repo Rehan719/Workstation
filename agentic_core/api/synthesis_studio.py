@@ -40,7 +40,7 @@ from agentic_core.interop.agui.adapter import respond as agui_respond   # W3315 
 from agentic_core.auth.core import get_current_user
 from pydantic import BaseModel
 
-from agentic_core.ai.figures_rule import SAID_TO_THE_MODEL as _FIGURES   # G155 (FU-8800): no invented figure
+from agentic_core.ai.figures_rule import SAID_TO_THE_MODEL as _FIGURES   # G155 (FU-3443): no invented figure
 from agentic_core.ai.gateway import gateway
 from agentic_core.organism.biobus import biobus
 from agentic_core.api._ai_provenance import (reply_evidence as _reply_evidence)   # W727
@@ -252,7 +252,7 @@ _STAGE_PROMPTS: dict[str, str] = {
 }
 
 
-_STAGE_PROMPTS = {k: v + "\n" + _FIGURES + "\n" for k, v in _STAGE_PROMPTS.items()}   # G155 (FU-8800)
+_STAGE_PROMPTS = {k: v + "\n" + _FIGURES + "\n" for k, v in _STAGE_PROMPTS.items()}   # G155 (FU-3443)
 
 from agentic_core.ai import data_class as _dc1508      # W1508 - the one per-domain rule
 

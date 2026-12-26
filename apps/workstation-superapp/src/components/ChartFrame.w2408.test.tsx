@@ -1,5 +1,5 @@
 // W2408 (merged round G12, D06; P11.16) - EACH CHART SAYS WHAT IT SHOWS AND HAS A TABLE. The two charts the pages draw
-// from data are mounted as their pages draw them (the simulation's chart of projected revenue is gone: G155, FU-8800, no
+// from data are mounted as their pages draw them (the simulation's chart of projected revenue is gone: G155, FU-3443, no
 // model can know those figures and no prompt asks for them): the Reactor studio's chart of a
 // series the person typed (against the studio route's answer W1026 captured, ReactorStudio.fixture.json), and the swarm
 // hub's QMS scatter (against the hub's captured answers, SwarmIntelligence.fixture.json, its run list given one

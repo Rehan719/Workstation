@@ -6,12 +6,12 @@
 //  with sign-in off, the route's sentence that agreement and asset records are kept only after sign-in is said. The
 //  list says what it reads and what it does not read yet, so an empty list says only that nothing it reads is
 //  waiting. A read that fails is said with its reason, never as nothing waiting.
-//  G155 (FU-8801) - what the route marks urgent (a safeguarding concern, to the safeguarding lead only) comes first in
+//  G155 (FU-3444) - what the route marks urgent (a safeguarding concern, to the safeguarding lead only) comes first in
 //  the route's order and is said "Urgent:" in words, never by colour alone.
 import React, { useCallback, useEffect, useState } from 'react';
 import { apiJson, asClause, errorMessage } from '../lib/api';
 
-//  G162 (FU-8974) - what waits for the safeguarding lead, and naming one, have a page: a plain link, so it works wherever
+//  G162 (FU-3475) - what waits for the safeguarding lead, and naming one, have a page: a plain link, so it works wherever
 //  the panel is drawn
 const SafeguardingLink = () => (
   <a href="/safeguarding" data-testid="waiting-safeguarding-link" className="underline font-semibold text-info">Open the Safeguarding page</a>

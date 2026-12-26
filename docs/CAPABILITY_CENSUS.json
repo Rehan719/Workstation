@@ -36765,6 +36765,66 @@
    "nature": "not classified"
   },
   {
+   "id": "domain:quran platform:qep-adult-streak",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "An adult's own streak, off until they turn it on",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-adult-streak (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_x4_an_adults_streak_is_off_until_turned_on_shown_only_to_them_never_for_a_child_and_never_compared"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-ai-ask-a-scholar",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "AI Ask-a-Scholar, every sentence checked against its source",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-ai-ask-a-scholar (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1954_drafts_only_from_the_licensed_corpus_every_sentence_cited_and_supported_or_blocked_own_case_refused"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-ai-ask-a-scholar-child",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "AI Ask-a-Scholar in a child's words",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-ai-ask-a-scholar-child (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1955_the_childs_form_in_a_childs_words_behind_the_guardians_switch_learning_topics_only_nothing_kept"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
    "id": "domain:quran platform:qep-articulation-view",
    "kind": "domain",
    "owner": "agentic_core.taxonomy",
@@ -36778,6 +36838,106 @@
    "executes": "not run here",
    "verified": [
     "test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or_assess"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-ask-a-scholar-people",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "Ask a Scholar, answered by people",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-ask-a-scholar-people (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1915_ask_a_scholar_answers_are_written_by_rostered_scholars_and_shown_only_once_released_through_the_gate"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-boards",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "Boards of a circle, an institution or a topic",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-boards (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1914_boards_keep_their_scope_take_no_child_route_a_ruling_to_a_scholar_and_report_every_post"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-duas-ayat-topics",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "Duas and ayat by a chosen topic",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-duas-ayat-topics (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_g65_duas_by_topic_are_shown_word_for_word_from_the_store_only_as_a_scholar_approved_their_digest"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-events",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "Events with a named organiser",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-events (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1915_events_name_the_organiser_and_show_an_address_only_to_those_who_rsvp"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-fitrah-aid",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "The Fitrah reflection aid, never a score",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-fitrah-aid (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1912_the_fitrah_aid_is_the_learners_own_words_from_a_named_scholars_list_and_never_a_score"
    ],
    "effective": "not measured",
    "native": "optional external",
@@ -37003,6 +37163,66 @@
    "nature": "not classified"
   },
   {
+   "id": "domain:quran platform:qep-live-sharing",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "Screen share, whiteboard, materials, breakouts and typed captions",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-live-sharing (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1917_screen_share_whiteboard_materials_and_breakouts_stay_inside_the_sessions_scope"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-live-teaching",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "Live teaching led by the circle's named teacher",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-live-teaching (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1916_a_session_is_led_by_the_named_teacher_for_their_own_circle_held_and_never_with_a_child"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-loop-a-segment",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "Loop a segment of a human reference recitation",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-loop-a-segment (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1908_the_memorisation_extras_count_only_own_reviews_loop_only_where_permitted_and_tips_come_from_the_source"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
    "id": "domain:quran platform:qep-memory-palace",
    "kind": "domain",
    "owner": "agentic_core.taxonomy",
@@ -37016,6 +37236,26 @@
    "executes": "not run here",
    "verified": [
     "test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or_assess"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-method-tips",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "Memorisation method tips, word for word from a source a scholar approved",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-method-tips (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_g158_texts_a_record_reaches_a_learner_only_whole_signed_and_approved_word_for_word"
    ],
    "effective": "not measured",
    "native": "optional external",
@@ -37123,6 +37363,46 @@
    "nature": "not classified"
   },
   {
+   "id": "domain:quran platform:qep-page-companion",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "The companion on the Quran pages",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-page-companion (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1911_the_page_companion_is_calm_points_and_listens_only_on_device"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-plan-file",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "Export and import a portion plan",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-plan-file (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1908_the_memorisation_extras_count_only_own_reviews_loop_only_where_permitted_and_tips_come_from_the_source"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
    "id": "domain:quran platform:qep-portion-plan",
    "kind": "domain",
    "owner": "agentic_core.taxonomy",
@@ -37143,6 +37423,26 @@
    "nature": "not classified"
   },
   {
+   "id": "domain:quran platform:qep-prayer-times",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "Prayer times on the device from a named method",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-prayer-times (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1913_prayer_times_are_calculated_on_the_device_from_a_named_method_and_a_typed_place"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
    "id": "domain:quran platform:qep-recitation-scoring",
    "kind": "domain",
    "owner": "agentic_core.taxonomy",
@@ -37156,6 +37456,66 @@
    "executes": "not run here",
    "verified": [
     "test_w1951_scoring_stays_inside_its_stated_scope_on_the_machine_and_is_held"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-reflection-writing",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "Reflection prompts and an adult's private writing",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-reflection-writing (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1912_prompts_are_shown_only_as_approved_and_private_writing_is_the_adults_own"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-review-map",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "The learner's own review map by surah and page",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-review-map (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1908_the_memorisation_extras_count_only_own_reviews_loop_only_where_permitted_and_tips_come_from_the_source"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-rights-guidance",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "Rights and relationships guidance by topic",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-rights-guidance (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1913_duas_and_ayat_come_only_from_a_licensed_source_and_guidance_only_as_approved"
    ],
    "effective": "not measured",
    "native": "optional external",
@@ -37203,6 +37563,26 @@
    "nature": "not classified"
   },
   {
+   "id": "domain:quran platform:qep-session-records",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "Recordings and transcripts of a session, held for a policy",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-session-records (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_g158_no_transcription_runs_without_the_policys_dated_record_or_outside_a_review_account"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
    "id": "domain:quran platform:qep-shared-total",
    "kind": "domain",
    "owner": "agentic_core.taxonomy",
@@ -37236,6 +37616,26 @@
    "executes": "not run here",
    "verified": [
     "test_w684_similar_verses_are_counted_from_the_fetched_text_and_say_what_they_cover"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-sourced-search",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "Search the Quran's sourced text",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-sourced-search (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1911_search_returns_only_verbatim_sourced_passages_and_the_companion_points_and_refuses"
    ],
    "effective": "not measured",
    "native": "optional external",
@@ -42963,7 +43363,7 @@
     "package-lock.json#@tanstack/react-query"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx, apps/workstation-superapp/src/main.tsx, apps/workstation-superapp/src/pages/Seen.g150.test.tsx and 11 more",
+   "reached": "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx, apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx, apps/workstation-superapp/src/main.tsx and 12 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -42987,6 +43387,7 @@
    "commercial_use": "permitted",
    "advisories": [],
    "imported_by": [
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/main.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
@@ -43089,7 +43490,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 436 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 439 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -43214,6 +43615,7 @@
     "apps/workstation-superapp/src/components/immersive/HistoricalSettings.test.tsx",
     "apps/workstation-superapp/src/components/immersive/MemoryPalace.test.tsx",
     "apps/workstation-superapp/src/components/immersive/ModelViewer.test.tsx",
+    "apps/workstation-superapp/src/components/immersive/ModelViewer.vr.g158.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Scene.test.tsx",
     "apps/workstation-superapp/src/components/law/EquipmentPanel.test.tsx",
     "apps/workstation-superapp/src/components/law/LawSources.test.tsx",
@@ -43307,6 +43709,7 @@
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2704.test.tsx",
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2708.test.tsx",
     "apps/workstation-superapp/src/kits/EntityKits.test.ts",
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
     "apps/workstation-superapp/src/lib/pageSignIn.test.tsx",
@@ -43371,6 +43774,7 @@
     "apps/workstation-superapp/src/pages/centre/CentreActs.test.tsx",
     "apps/workstation-superapp/src/pages/centre/MandateWork.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildrenToolScreen.held.test.tsx",
     "apps/workstation-superapp/src/pages/children/CircleTotal.test.tsx",
     "apps/workstation-superapp/src/pages/children/MemorisationPractice.arabic.test.tsx",
@@ -52041,7 +52445,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 758 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 763 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -52195,6 +52599,7 @@
     "apps/workstation-superapp/src/components/RichText.test.tsx",
     "apps/workstation-superapp/src/components/RichText.tsx",
     "apps/workstation-superapp/src/components/RichText.w2701.test.tsx",
+    "apps/workstation-superapp/src/components/RunKept.tsx",
     "apps/workstation-superapp/src/components/SafeguardingLeadNotice.tsx",
     "apps/workstation-superapp/src/components/SearchMeshModal.tsx",
     "apps/workstation-superapp/src/components/SecurityPanel.tsx",
@@ -52281,6 +52686,7 @@
     "apps/workstation-superapp/src/components/immersive/MemoryPalace.tsx",
     "apps/workstation-superapp/src/components/immersive/ModelViewer.test.tsx",
     "apps/workstation-superapp/src/components/immersive/ModelViewer.tsx",
+    "apps/workstation-superapp/src/components/immersive/ModelViewer.vr.g158.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Scene.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Scene.tsx",
     "apps/workstation-superapp/src/components/immersive/SceneTextEquivalent.tsx",
@@ -52460,6 +52866,7 @@
     "apps/workstation-superapp/src/hooks/useResilientWebSocket.ts",
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.ts",
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2708.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
     "apps/workstation-superapp/src/lib/circleRecordingShare.ts",
@@ -52560,6 +52967,8 @@
     "apps/workstation-superapp/src/pages/centre/MandateWork.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.tsx",
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.test.tsx",
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.tsx",
     "apps/workstation-superapp/src/pages/children/ChildrenToolScreen.held.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildrenToolScreen.tsx",
     "apps/workstation-superapp/src/pages/children/CircleTotal.test.tsx",
@@ -53188,7 +53597,7 @@
     "package-lock.json#react-router-dom"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 239 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 240 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -53258,6 +53667,7 @@
     "apps/workstation-superapp/src/hooks/useAvatarSession.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.ts",
     "apps/workstation-superapp/src/hooks/useAvatarSession.voice.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
     "apps/workstation-superapp/src/lib/signedOut.g62.test.tsx",
@@ -54661,7 +55071,7 @@
     "package-lock.json#three"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/components/immersive/ModelViewer.tsx, apps/workstation-superapp/src/components/immersive/Scene.tsx, packages/ui/src/AvatarPlaceholder.tsx",
+   "reached": "apps/workstation-superapp/src/components/immersive/ModelViewer.tsx, apps/workstation-superapp/src/components/immersive/ModelViewer.vr.g158.test.tsx, apps/workstation-superapp/src/components/immersive/Scene.tsx and 2 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -54686,7 +55096,9 @@
    "advisories": [],
    "imported_by": [
     "apps/workstation-superapp/src/components/immersive/ModelViewer.tsx",
+    "apps/workstation-superapp/src/components/immersive/ModelViewer.vr.g158.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Scene.tsx",
+    "apps/workstation-superapp/src/components/immersive/vrEntry.ts",
     "packages/ui/src/AvatarPlaceholder.tsx"
    ],
    "function": "not one of the 25 functions: a part the platform is built from",
@@ -55707,7 +56119,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 455 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 458 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -55837,6 +56249,7 @@
     "apps/workstation-superapp/src/components/immersive/HistoricalSettings.test.tsx",
     "apps/workstation-superapp/src/components/immersive/MemoryPalace.test.tsx",
     "apps/workstation-superapp/src/components/immersive/ModelViewer.test.tsx",
+    "apps/workstation-superapp/src/components/immersive/ModelViewer.vr.g158.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Scene.test.tsx",
     "apps/workstation-superapp/src/components/law/EquipmentPanel.test.tsx",
     "apps/workstation-superapp/src/components/law/LawSources.test.tsx",
@@ -55930,6 +56343,7 @@
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2704.test.tsx",
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2708.test.tsx",
     "apps/workstation-superapp/src/kits/EntityKits.test.ts",
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
     "apps/workstation-superapp/src/lib/agui.test.ts",
@@ -56007,6 +56421,7 @@
     "apps/workstation-superapp/src/pages/centre/CentreActs.test.tsx",
     "apps/workstation-superapp/src/pages/centre/MandateWork.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildrenToolScreen.held.test.tsx",
     "apps/workstation-superapp/src/pages/children/CircleTotal.test.tsx",
     "apps/workstation-superapp/src/pages/children/MemorisationPractice.arabic.test.tsx",
@@ -56634,7 +57049,7 @@
     "5f471de0ed6527f35613f7f0b0d1ac2d138671b6f33c622c1d8d37cfb712fd0f"
    ],
    "licence_declared": "MIT",
-   "licence_basis": "as the installed package's own metadata declares it for this version, read in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json python_licences_read_here)",
+   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
    "licence_class": "permissive",
    "commercial_use": "permitted",
    "advisories": [],
@@ -56787,7 +57202,7 @@
     "cd087039fe58216475e41c5dc829798ec221912f53df446e84d3a932564bbc28"
    ],
    "licence_declared": "MPL-2.0",
-   "licence_basis": "as the installed package's own metadata declares it for this version, read in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json python_licences_read_here)",
+   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
    "licence_class": "weak_copyleft",
    "commercial_use": "permitted",
    "advisories": [],
@@ -56974,7 +57389,7 @@
     "3bb1c719ee3a113b2ec829da3e599976afec3b01513cff6a82924bfec60c1297"
    ],
    "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
+   "licence_basis": "unknown in the Owner's pip record: PyPI's License field holds the whole licence text, which the record does not keep, and the script did not then read the classifier (corrected in G173). Its own wheel's metadata, read in a delivery round and not by the Owner, says BSD License (Classifier); not taken as the licence here (docs/DEPENDENCY_AUDIT.json python_licences_unread)",
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
@@ -57136,7 +57551,7 @@
     "32d13dd8d86bdad94ee967b6a3ab7113e2d9a0d7e1b2a409a83804e1c20f9f71"
    ],
    "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
+   "licence_basis": "unknown in the Owner's pip record: PyPI's entry for this version states no licence: no expression, no License field, no classifier. Its own wheel's metadata, read in a delivery round and not by the Owner, says nothing about a licence; not taken as the licence here (docs/DEPENDENCY_AUDIT.json python_licences_unread)",
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
@@ -57173,7 +57588,7 @@
     "e6dbf2e29b44c79937324d9e4235ffd404262306c344c9606f4cfec4aeb24727"
    ],
    "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
+   "licence_basis": "unknown in the Owner's pip record: PyPI's License field holds the whole licence text, which the record does not keep, and the script did not then read the classifier (corrected in G173). Its own wheel's metadata, read in a delivery round and not by the Owner, says BSD License (Classifier); not taken as the licence here (docs/DEPENDENCY_AUDIT.json python_licences_unread)",
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
@@ -57617,7 +58032,7 @@
     "912fd0a5c8fbf6b12a0c7fc3b871db1f33845d2063ac38853eab79ed9a6e8e98"
    ],
    "licence_declared": "MIT",
-   "licence_basis": "as the installed package's own metadata declares it for this version, read in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json python_licences_read_here)",
+   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
    "licence_class": "permissive",
    "commercial_use": "permitted",
    "advisories": [],
@@ -57691,7 +58106,7 @@
     "3c1a75d8ef63bab8b873073e35a66d7c997f429be1087ddd16fb28adfbb727a9"
    ],
    "licence_declared": "LGPL-3.0-only",
-   "licence_basis": "as the installed package's own metadata declares it for this version, read in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json python_licences_read_here)",
+   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
    "licence_class": "weak_copyleft",
    "commercial_use": "permitted",
    "advisories": [],
@@ -57731,7 +58146,7 @@
     "02e605425cb0b1c4cbe922d42777e7c282e9870183006dc345e0ab1cd70bc47f"
    ],
    "licence_declared": "BSD-3-Clause",
-   "licence_basis": "as the installed package's own metadata declares it for this version, read in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json python_licences_read_here)",
+   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
    "licence_class": "permissive",
    "commercial_use": "permitted",
    "advisories": [],
@@ -57842,7 +58257,7 @@
     "eab5898d6e3da4ef57918abe65fa22138d0aeb056c09881c9eb7502e96f1ddab"
    ],
    "licence_declared": "BSD-3-Clause",
-   "licence_basis": "as the installed package's own metadata declares it for this version, read in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json python_licences_read_here)",
+   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
    "licence_class": "permissive",
    "commercial_use": "permitted",
    "advisories": [],
@@ -57932,7 +58347,7 @@
     "f7eeb8b6077592a61a1aef2ee33fe32bdd943bd8bb1249f0d618d9a5b3281bac"
    ],
    "licence_declared": "BSD-3-Clause",
-   "licence_basis": "as the installed package's own metadata declares it for this version, read in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json python_licences_read_here)",
+   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
    "licence_class": "permissive",
    "commercial_use": "permitted",
    "advisories": [],
@@ -57968,10 +58383,10 @@
    "hashes": [
     "b5b737accba7670b5d3ad5405f4f7ca8d2441c56f2e7f3d7d1581c10a67c8a58"
    ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
+   "licence_declared": "BSD-3-Clause",
+   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
+   "licence_class": "permissive",
+   "commercial_use": "permitted",
    "advisories": [],
    "imported_by": [],
    "function": "not one of the 25 functions: a part the platform is built from",
@@ -58006,7 +58421,7 @@
     "e195d262f32a9800a4e39e5b62c7d2cb16e4e54df504ac0acde36c90746b1233"
    ],
    "licence_declared": "BSD-3-Clause",
-   "licence_basis": "as the installed package's own metadata declares it for this version, read in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json python_licences_read_here)",
+   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
    "licence_class": "permissive",
    "commercial_use": "permitted",
    "advisories": [],
@@ -58234,7 +58649,7 @@
     "de52394bfc5fecce1e414262db0402983128d192184c8b5f09959f82807c3898"
    ],
    "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
+   "licence_basis": "unknown in the Owner's pip record: PyPI's License field holds the whole licence text, which the record does not keep, and the script did not then read the classifier (corrected in G173). Its own wheel's metadata, read in a delivery round and not by the Owner, says BSD License (Classifier); not taken as the licence here (docs/DEPENDENCY_AUDIT.json python_licences_unread)",
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
@@ -58382,7 +58797,7 @@
     "9e308a8da3d6b1fb739dc0dfce9faf43e58d980a768d906a76e152cc32fb565a"
    ],
    "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
+   "licence_basis": "unknown in the Owner's pip record: PyPI's License field holds the whole licence text, which the record does not keep, and the script did not then read the classifier (corrected in G173). Its own wheel's metadata, read in a delivery round and not by the Owner, says Python Software Foundation License (Classifier); not taken as the licence here (docs/DEPENDENCY_AUDIT.json python_licences_unread)",
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
@@ -58571,7 +58986,7 @@
     "d9e62bcf0b1597ee92ce09ffe8b25c412ec847438db0b4f3f262310a6fb4569d"
    ],
    "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
+   "licence_basis": "unknown in the Owner's pip record: PyPI's entry for this version states no licence: no expression, no License field, no classifier. Its own wheel's metadata, read in a delivery round and not by the Owner, says MIT (License-Expression); not taken as the licence here (docs/DEPENDENCY_AUDIT.json python_licences_unread)",
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
@@ -58648,7 +59063,7 @@
     "c392a6b6dcf71fc2017629e26bdedf42efde764bf8eb214b5657adaad8c42160"
    ],
    "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
+   "licence_basis": "unknown in the Owner's pip record: PyPI's License field holds the whole licence text, which the record does not keep, and the script did not then read the classifier (corrected in G173). Its own wheel's metadata, read in a delivery round and not by the Owner, says BSD License (Classifier); not taken as the licence here (docs/DEPENDENCY_AUDIT.json python_licences_unread)",
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
@@ -58710,7 +59125,7 @@
     "9e8bb028f7ef7fc53b9e5873fba1887e92f3101daa7953cc09ab7372c634c1e2"
    ],
    "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
+   "licence_basis": "unknown in the Owner's pip record: PyPI's entry for this version states no licence: no expression, no License field, no classifier. Its own wheel's metadata, read in a delivery round and not by the Owner, says LicenseRef-NVIDIA-Proprietary (License-Expression); not taken as the licence here (docs/DEPENDENCY_AUDIT.json python_licences_unread)",
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
@@ -58821,7 +59236,7 @@
     "f42cd6deaa9c5b0f8cb62af3958c78a6034ca1cb6d34f1a39972c552c4083c58"
    ],
    "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
+   "licence_basis": "unknown in the Owner's pip record: PyPI's entry for this version states no licence: no expression, no License field, no classifier. Its own wheel's metadata, read in a delivery round and not by the Owner, says LicenseRef-NVIDIA-Proprietary (License-Expression); not taken as the licence here (docs/DEPENDENCY_AUDIT.json python_licences_unread)",
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
@@ -58858,7 +59273,7 @@
     "d6b7427cf04308ac85b6a038709036dabebebb912d5c6b3423a07bf46a8288ca"
    ],
    "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
+   "licence_basis": "unknown in the Owner's pip record: PyPI's entry for this version states no licence: no expression, no License field, no classifier. Its own wheel's metadata, read in a delivery round and not by the Owner, says LicenseRef-NVIDIA-Proprietary (License-Expression); not taken as the licence here (docs/DEPENDENCY_AUDIT.json python_licences_unread)",
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
@@ -59117,7 +59532,7 @@
     "395559b1807eaa7be61f40419b999a233db71567821e21eb9f8f4ce72f261f85"
    ],
    "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
+   "licence_basis": "unknown in the Owner's pip record: PyPI's entry for this version states no licence: no expression, no License field, no classifier. Its own wheel's metadata, read in a delivery round and not by the Owner, says LicenseRef-NVIDIA-Proprietary (License-Expression); not taken as the licence here (docs/DEPENDENCY_AUDIT.json python_licences_unread)",
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
@@ -59191,7 +59606,7 @@
     "2f905dbb79c75fbb9140d3bc152ceb3b9b9ddcc7fde50a6400f8559e64e16ac1"
    ],
    "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
+   "licence_basis": "unknown in the Owner's pip record: PyPI's entry for this version states no licence: no expression, no License field, no classifier. Its own wheel's metadata, read in a delivery round and not by the Owner, says LicenseRef-NVIDIA-Proprietary (License-Expression); not taken as the licence here (docs/DEPENDENCY_AUDIT.json python_licences_unread)",
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
@@ -59348,7 +59763,7 @@
     "31611585b4c9b17d672dc77051bc806a0f939fcd34954ec5c2bedc7536d69fb4"
    ],
    "licence_declared": "Apache-2.0",
-   "licence_basis": "as the installed package's own metadata declares it for this version, read in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json python_licences_read_here)",
+   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
    "licence_class": "permissive",
    "commercial_use": "permitted",
    "advisories": [],
@@ -59422,7 +59837,7 @@
     "ba8294c0eb55d9be56c04d5ef4596b35c43e287c4ad4c46ea0866b4dcd602cb5"
    ],
    "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
+   "licence_basis": "unknown in the Owner's pip record: PyPI's License field holds the whole licence text, which the record does not keep, and the script did not then read the classifier (corrected in G173). Its own wheel's metadata, read in a delivery round and not by the Owner, says BSD License (Classifier); not taken as the licence here (docs/DEPENDENCY_AUDIT.json python_licences_unread)",
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
@@ -59536,11 +59951,11 @@
     "39baa3c412e0fc1b120ec82a2d22c607037f420c89497d3e77d8b291e5f750ab"
    ],
    "licence_declared": "MIT-CMU",
-   "licence_basis": "as the installed package's own metadata declares it for this version, read in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json python_licences_read_here)",
+   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
    "licence_class": "permissive",
    "commercial_use": "permitted",
    "advisories": [
-    "CVE-2026-137940"
+    "GHSA-rr9w-vmjp-9cg9"
    ],
    "imported_by": [],
    "function": "not one of the 25 functions: a part the platform is built from",
@@ -59690,7 +60105,7 @@
     "2bd195c07feb166eb391f0c9bc711526c149b719e561b25ffa4fd32ff30562be"
    ],
    "licence_declared": "BSD-2-Clause",
-   "licence_basis": "as the installed package's own metadata declares it for this version, read in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json python_licences_read_here)",
+   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
    "licence_class": "permissive",
    "commercial_use": "permitted",
    "advisories": [],
@@ -60653,7 +61068,7 @@
     "e216f75a4c7feb4b822d45e8041f7d0179bd74b12176a90624b4e60707467df4"
    ],
    "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
+   "licence_basis": "unknown in the Owner's pip record: PyPI's License field holds the whole licence text, which the record does not keep, and the script did not then read the classifier (corrected in G173). Its own wheel's metadata, read in a delivery round and not by the Owner, says BSD License (Classifier); not taken as the licence here (docs/DEPENDENCY_AUDIT.json python_licences_unread)",
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
@@ -61398,7 +61813,7 @@
    "effective": "not measured",
    "native": "not classified",
    "nature": "not classified",
-   "nature_basis": "the register's status built_off: built, every activation off; 1 schema file(s), 0 pending the Owner's sitting (1)"
+   "nature_basis": "the register's status built_off: built, every activation off; 1 schema file(s), 7 pending the Owner's sitting (1)"
   },
   {
    "id": "protocol:ACP_COMMUNICATION_LEGACY",
@@ -61449,7 +61864,7 @@
    "effective": "not measured",
    "native": "not classified",
    "nature": "not classified",
-   "nature_basis": "the register's status built_off: built, every activation off; 0 schema file(s), 0 pending the Owner's sitting (1)"
+   "nature_basis": "the register's status built_off: built, every activation off; 0 schema file(s), 13 pending the Owner's sitting (1)"
   },
   {
    "id": "protocol:MCP",
@@ -74188,6 +74603,7 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/native/coverage.py",
      "module:agentic_core/ai/native/model_resource.py",
      "module:agentic_core/ai/native/pool.py",
      "module:agentic_core/ai/native/tiers.py",
@@ -80854,6 +81270,7 @@
      "agentic_core/ai/native/model_resource.py",
      "agentic_core/ai/native/pool.py",
      "agentic_core/ai/native/tiers.py",
+     "agentic_core/auth/testers.py",
      "agentic_core/capability_lifecycle.py",
      "agentic_core/ivva/checks.py"
     ],
@@ -80863,7 +81280,10 @@
     "file": "agentic_core/ai/native/embeddings.py",
     "is": null,
     "imports": [
-     "agentic_core/ai/native/coverage.py"
+     "agentic_core/ai/native/coverage.py",
+     "agentic_core/describe/media.py",
+     "agentic_core/sandbox/contain.py",
+     "agentic_core/sandbox/namespace.py"
     ],
     "stores": []
    },
@@ -81899,6 +82319,7 @@
     "is": "route_group:agentic_core/api/instrument_cell.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/native/coverage.py",
      "agentic_core/ai/native/model_resource.py",
      "agentic_core/ai/native/pool.py",
      "agentic_core/ai/native/tiers.py",
@@ -83664,6 +84085,7 @@
     "imports": [
      "agentic_core/api/care.py",
      "agentic_core/api/qep_children.py",
+     "agentic_core/auth/account_origin.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/auth/review_accounts.py",
@@ -86379,6 +86801,7 @@
      "agentic_core/interop/delegation.py",
      "agentic_core/interop/peers.py",
      "agentic_core/interop/stop.py",
+     "agentic_core/interop/versions.py",
      "agentic_core/interop/witness.py",
      "agentic_core/migration/centre.py"
     ],
@@ -89489,6 +89912,7 @@
     "is": null,
     "imports": [
      "agentic_core/api/registers.py",
+     "agentic_core/holds.py",
      "agentic_core/plan_priority.py"
     ],
     "stores": []
@@ -89846,6 +90270,7 @@
     "is": null,
     "imports": [
      "agentic_core/config.py",
+     "agentic_core/religious_domain/ask_scholar/meaning_check.py",
      "agentic_core/religious_domain/ask_scholar/own_case.py",
      "agentic_core/religious_domain/ask_scholar/support_check.py"
     ],
@@ -89876,6 +90301,7 @@
      "agentic_core/religious_domain/ask_scholar/answers.py",
      "agentic_core/religious_domain/ask_scholar/calibration.py",
      "agentic_core/religious_domain/ask_scholar/corpus.py",
+     "agentic_core/religious_domain/ask_scholar/meaning_check.py",
      "agentic_core/religious_domain/ask_scholar/own_case.py",
      "agentic_core/religious_domain/ask_scholar/support_check.py",
      "agentic_core/religious_domain/composed_text.py",
@@ -89884,9 +90310,20 @@
     "stores": []
    },
    {
+    "file": "agentic_core/religious_domain/ask_scholar/meaning_check.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/quran_arabic_gate.py",
+     "agentic_core/evidence/support.py",
+     "agentic_core/religious_domain/ask_scholar/corpus.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/religious_domain/ask_scholar/own_case.py",
     "is": null,
     "imports": [
+     "agentic_core/religious_domain/community/boards.py",
      "agentic_core/religious_domain/composed_text.py",
      "agentic_core/religious_domain/study_companion/companion.py"
     ],
@@ -90410,7 +90847,8 @@
     "imports": [
      "agentic_core/api/scholar_review.py",
      "agentic_core/religious_domain/memorisation_extras/playback.py",
-     "agentic_core/religious_domain/passages.py"
+     "agentic_core/religious_domain/passages.py",
+     "agentic_core/religious_domain/scholar_texts.py"
     ],
     "stores": []
    },
@@ -90608,7 +91046,8 @@
     "file": "agentic_core/religious_domain/reflection/fitrah.py",
     "is": null,
     "imports": [
-     "agentic_core/religious_domain/reflection/__init__.py"
+     "agentic_core/religious_domain/reflection/__init__.py",
+     "agentic_core/religious_domain/scholar_texts.py"
     ],
     "stores": []
    },
@@ -90616,7 +91055,8 @@
     "file": "agentic_core/religious_domain/reflection/prompts.py",
     "is": null,
     "imports": [
-     "agentic_core/religious_domain/reflection/__init__.py"
+     "agentic_core/religious_domain/reflection/__init__.py",
+     "agentic_core/religious_domain/scholar_texts.py"
     ],
     "stores": []
    },
@@ -90669,6 +91109,19 @@
     "file": "agentic_core/religious_domain/roles.py",
     "is": null,
     "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/religious_domain/scholar_texts.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/scholar_review.py",
+     "agentic_core/religious_domain/composed_text.py",
+     "agentic_core/religious_domain/memorisation_extras/tips.py",
+     "agentic_core/religious_domain/passages.py",
+     "agentic_core/religious_domain/reflection/prompts.py",
+     "agentic_core/religious_domain/worship/duas.py"
+    ],
     "stores": []
    },
    {
@@ -90791,12 +91244,24 @@
      "agentic_core/live/rooms.py",
      "agentic_core/religious_domain/circle.py",
      "agentic_core/religious_domain/institutions.py",
-     "agentic_core/religious_domain/teachers.py"
+     "agentic_core/religious_domain/teachers.py",
+     "agentic_core/religious_domain/teaching_transcript.py"
     ],
     "stores": [
      "store:qep_teaching_records.json",
      "store:qep_teaching_sessions.json"
     ]
+   },
+   {
+    "file": "agentic_core/religious_domain/teaching_transcript.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/quran_arabic_gate.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/describe/media.py",
+     "agentic_core/religious_domain/teaching_sessions.py"
+    ],
+    "stores": []
    },
    {
     "file": "agentic_core/religious_domain/translations.py",
@@ -90832,6 +91297,7 @@
      "agentic_core/ai/quran_arabic_gate.py",
      "agentic_core/api/scholar_review.py",
      "agentic_core/religious_domain/reflection/__init__.py",
+     "agentic_core/religious_domain/scholar_texts.py",
      "agentic_core/religious_domain/worship/hisn.py"
     ],
     "stores": []
@@ -90840,7 +91306,8 @@
     "file": "agentic_core/religious_domain/worship/guidance.py",
     "is": null,
     "imports": [
-     "agentic_core/religious_domain/reflection/__init__.py"
+     "agentic_core/religious_domain/reflection/__init__.py",
+     "agentic_core/religious_domain/scholar_texts.py"
     ],
     "stores": []
    },
@@ -92075,8 +92542,8 @@
      "weak_copyleft": 1
     },
     "pypi": {
-     "permissive": 77,
-     "unknown": 37,
+     "permissive": 78,
+     "unknown": 36,
      "weak_copyleft": 4
     }
    },
@@ -92731,10 +93198,10 @@
      "package": "pyasn1",
      "version": "0.6.5",
      "pinned": true,
-     "licence_declared": "unknown",
-     "licence_class": "unknown",
-     "commercial_use": "unknown",
-     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "licence_declared": "BSD-2-Clause",
+     "licence_class": "permissive",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
      "outside_product": true
     },
     {
@@ -93907,10 +94374,10 @@
      "package": "pillow",
      "version": "13.0.0",
      "pinned": true,
-     "licence_declared": "unknown",
-     "licence_class": "unknown",
-     "commercial_use": "unknown",
-     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "licence_declared": "MIT-CMU",
+     "licence_class": "permissive",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
      "outside_product": true
     },
     {
@@ -94603,10 +95070,10 @@
      "package": "anyio",
      "version": "4.14.2",
      "pinned": true,
-     "licence_declared": "unknown",
-     "licence_class": "unknown",
-     "commercial_use": "unknown",
-     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "licence_declared": "MIT",
+     "licence_class": "permissive",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
      "outside_product": true
     },
     {
@@ -94639,10 +95106,10 @@
      "package": "certifi",
      "version": "2026.10.18",
      "pinned": true,
-     "licence_declared": "unknown",
-     "licence_class": "unknown",
-     "commercial_use": "unknown",
-     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "licence_declared": "MPL-2.0",
+     "licence_class": "weak_copyleft",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
      "outside_product": true
     },
     {
@@ -94795,10 +95262,10 @@
      "package": "filelock",
      "version": "4.3.0",
      "pinned": true,
-     "licence_declared": "unknown",
-     "licence_class": "unknown",
-     "commercial_use": "unknown",
-     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "licence_declared": "MIT",
+     "licence_class": "permissive",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
      "outside_product": true
     },
     {
@@ -94819,10 +95286,10 @@
      "package": "fpdf2",
      "version": "2.8.8",
      "pinned": true,
-     "licence_declared": "unknown",
-     "licence_class": "unknown",
-     "commercial_use": "unknown",
-     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "licence_declared": "LGPL-3.0-only",
+     "licence_class": "weak_copyleft",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
      "outside_product": true
     },
     {
@@ -94831,10 +95298,10 @@
      "package": "fsspec",
      "version": "2026.6.0",
      "pinned": true,
-     "licence_declared": "unknown",
-     "licence_class": "unknown",
-     "commercial_use": "unknown",
-     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "licence_declared": "BSD-3-Clause",
+     "licence_class": "permissive",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
      "outside_product": true
     },
     {
@@ -94855,10 +95322,10 @@
      "package": "httpcore2",
      "version": "2.12.0",
      "pinned": true,
-     "licence_declared": "unknown",
-     "licence_class": "unknown",
-     "commercial_use": "unknown",
-     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "licence_declared": "BSD-3-Clause",
+     "licence_class": "permissive",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
      "outside_product": true
     },
     {
@@ -94879,10 +95346,10 @@
      "package": "httpx2",
      "version": "2.12.0",
      "pinned": true,
-     "licence_declared": "unknown",
-     "licence_class": "unknown",
-     "commercial_use": "unknown",
-     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "licence_declared": "BSD-3-Clause",
+     "licence_class": "permissive",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
      "outside_product": true
     },
     {
@@ -94903,10 +95370,10 @@
      "package": "idna",
      "version": "3.18",
      "pinned": true,
-     "licence_declared": "unknown",
-     "licence_class": "unknown",
-     "commercial_use": "unknown",
-     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "licence_declared": "BSD-3-Clause",
+     "licence_class": "permissive",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
      "outside_product": true
     },
     {
@@ -95083,10 +95550,10 @@
      "package": "opentelemetry-api",
      "version": "1.45.2",
      "pinned": true,
-     "licence_declared": "unknown",
-     "licence_class": "unknown",
-     "commercial_use": "unknown",
-     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "licence_declared": "Apache-2.0",
+     "licence_class": "permissive",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
      "outside_product": true
     },
     {
@@ -95131,10 +95598,10 @@
      "package": "pillow",
      "version": "13.0.0",
      "pinned": true,
-     "licence_declared": "unknown",
-     "licence_class": "unknown",
-     "commercial_use": "unknown",
-     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "licence_declared": "MIT-CMU",
+     "licence_class": "permissive",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
      "outside_product": true
     },
     {
@@ -95155,10 +95622,10 @@
      "package": "pyasn1",
      "version": "0.6.5",
      "pinned": true,
-     "licence_declared": "unknown",
-     "licence_class": "unknown",
-     "commercial_use": "unknown",
-     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "licence_declared": "BSD-2-Clause",
+     "licence_class": "permissive",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
      "outside_product": true
     },
     {
@@ -95899,10 +96366,10 @@
      "package": "pillow",
      "version": "13.0.0",
      "pinned": true,
-     "licence_declared": "unknown",
-     "licence_class": "unknown",
-     "commercial_use": "unknown",
-     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "licence_declared": "MIT-CMU",
+     "licence_class": "permissive",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
      "outside_product": true
     },
     {

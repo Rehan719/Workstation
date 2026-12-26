@@ -36,6 +36,8 @@ import pathlib
 import re
 from typing import Protocol
 
+from agentic_core.auth.account_origin import NAME_THE_OWNERS_ACCOUNT
+
 CONSENT_NAME = "child_consent.json"
 QUEUE_NAME = "safeguarding_queue.jsonl"
 TELL_MOST = 2000                       # a "tell someone" message is kept whole up to this many characters
@@ -85,6 +87,17 @@ SEAM_STATUS: dict = {}
 SEAM_MODULES = {"recitation_scoring": "agentic_core.religious_domain.recitation_scoring",
                 #  G54 (W1955, P6.17 clause 6) - the child's form of AI Ask-a-Scholar
                 "ask_a_scholar": "agentic_core.religious_domain.ask_scholar"}
+#  G158 (FU-2938; P6.16 clause 5) - the words of the child's recorder, sent only while the child's form is ready on this
+#  machine (the acoustic model installed and a rule calibrated against qualified teachers' marks); until then the answer
+#  carries none, so the page draws no recorder and asks for no microphone
+RECORDER_CHILD = {
+    "grown_up": "My grown-up is here with me now.",
+    "first": "Do this with your grown-up. When they are next to you, tick the box.",
+    "chapter": "Chapter number", "verse": "Verse number",
+    "said": ("Your voice stays on this device until you press Send. Then this platform's own computer listens to it "
+             "once. It is not sent to any other company."),
+    "send": "Send my reading", "sending": "Sending...",
+    "failed": "It did not work this time. Tell your grown-up."}
 COMING_CHILD = "This is coming soon. It is not ready yet, so nothing happens when you use it today."
 COMING_GUARDIAN = ("Coming: the round that builds it ({rounds}) has not landed, so it does nothing for your child yet; "
                    "your choice below is kept and used once it lands.")
@@ -434,9 +447,12 @@ def _feature_now(acct: dict, f: dict) -> dict:
     on = rec["features"][f["id"]]["on"]
     coming = _coming(f)
     st = _status(f) if on and not coming else {"ready": False, "child_said": ""}
-    return {"id": f["id"], "name": f["child_name"], "does": f["child_does"], "label": f["child_label"],
-            "on": on, "coming": coming, "ready": bool(st["ready"]),
-            "said": SWITCHED_OFF_CHILD if not on else (COMING_CHILD if coming else st["child_said"])}
+    out = {"id": f["id"], "name": f["child_name"], "does": f["child_does"], "label": f["child_label"],
+           "on": on, "coming": coming, "ready": bool(st["ready"]),
+           "said": SWITCHED_OFF_CHILD if not on else (COMING_CHILD if coming else st["child_said"])}
+    if out["ready"] and f["id"] == FEATURE_IDS[0]:      # G158 (FU-2938) - never while it is off, coming or not ready
+        out["recorder"] = dict(RECORDER_CHILD)
+    return out
 
 
 def can_be_read() -> bool:
@@ -546,7 +562,7 @@ def _add(p: pathlib.Path, line: dict) -> None:          # under the queue's lock
         raise
 
 
-#  G155 (FU-8801) - who the one waiting list tells that a concern waits. The queue's route asks for an administrator
+#  G155 (FU-3444) - who the one waiting list tells that a concern waits. The queue's route asks for an administrator
 #  (require_admin); the list asks more: the lead is the Owner (SAFEGUARDING_LEAD), so of the administrators only the
 #  Owner's own account (core.is_owners_own_name: the configured owner's name, or the Owner's dated record by account id)
 def is_the_lead(user) -> bool:
@@ -571,11 +587,11 @@ def lead_known() -> bool:
         return False
 
 
-#  G155 review 1 (FU-8970) - A CONCERN MARKED DEALT WITH. The lead's act is one more line of the queue, beside the concern
+#  G155 review 1 (FU-3471) - A CONCERN MARKED DEALT WITH. The lead's act is one more line of the queue, beside the concern
 #  and never in place of it: which concern, what was done in the lead's own words, when, and by which account. It can be
 #  opened again, with a reason, by another line. A concern is waiting while its last act is not "dealt with". Nothing here
 #  deletes: the queue is only ever added to.
-#  G162 (FU-8974) - AN OPENING IS RECORDED. A concern's words are shown one concern at a time, by open_concern(), which adds
+#  G162 (FU-3475) - AN OPENING IS RECORDED. A concern's words are shown one concern at a time, by open_concern(), which adds
 #  a line saying which concern, when and by which account BEFORE it hands the words on; one that cannot be recorded is not
 #  shown. The list says when each was sent and what stands, and no word of any.
 DEALT_WITH, REOPENED, OPENED = "dealt with", "opened again", "read"
@@ -605,9 +621,8 @@ NAME_A_LEAD = (
     "No safeguarding lead is known on this platform, so nobody can mark a concern dealt with.",
     "The lead is the Owner. The platform has to be told which account is the Owner's own.",
     "The person who runs the machine does this there, not on this page. Either they set WORKSTATION_OWNER_ID to the user "
-    "name of the Owner's administrator account and start the platform again, or the Owner runs: python -m "
-    "agentic_core.owner_records owner-own-accounts release --account NAME=ACCOUNT_ID --attest "
-    "each_account_is_the_owners_own=yes:YYYY-MM-DD",
+    "name of the Owner's administrator account and start the platform again, or the Owner runs: "
+    + NAME_THE_OWNERS_ACCOUNT,
     "The account must be an administrator's and must be able to sign in. Then sign in as that account and open the "
     "Safeguarding page.",
     "Until then nobody can read a concern here, an administrator included. If you think a child may be in danger, do not wait "
@@ -621,7 +636,7 @@ NONE_WAITS = "No concern is waiting now."
 
 
 def unread_said(n: int) -> str:
-    """What is said of the lines that cannot be read: first, and never passed over (FU-9121)."""
+    """What is said of the lines that cannot be read: first, and never passed over (FU-3478)."""
     return (("One concern could not be read." if n == 1 else f"{n} concerns could not be read.") + " What it says, or what was "
             "done about it, is not shown here. Whoever runs the machine opens the file safeguarding_queue.jsonl beside the "
             "accounts' store: every message sent is in it. The other concerns are shown as usual.")
@@ -654,7 +669,7 @@ def _a_person(user) -> bool:
 
 
 def may_read_queue(user) -> bool:
-    """The lead alone, at their own session (security review of G162, FU-9122). While no account is known as the lead's
+    """The lead alone, at their own session (security review of G162, FU-3479). While no account is known as the lead's
     nobody reads a concern: an administrator is told that one waits and how to name the lead (may_be_told). The Owner may
     loosen this; until the Owner says so, nothing else does."""
     return _a_person(user) and is_the_lead(user)
@@ -696,7 +711,7 @@ def _line(raw: str):
 def _concerns(data: bytes) -> tuple:
     """(the queue's concerns in the order sent, each with its id, the lead's acts on it and whether it waits; how many could
     not be read). A line that is not a record never hides another and is never passed over: it is counted, and said
-    (FU-9121). An act on a concern that is not there counts that concern once."""
+    (FU-3478). An act on a concern that is not there counts that concern once."""
     out, by, seen, lost, acts, missing = [], {}, {}, 0, 0, set()
     #  split at the line's end alone: a child's words may hold another of the characters splitlines breaks at (U+2028)
     for line in (x for x in data.split(b"\n") if x.strip()):
@@ -814,7 +829,7 @@ def help_for_a_child() -> list:
 
 def said_to_an_admin(user):
     """For an administrator at their own session, on every page: that they are the lead, and that a concern waits when one
-    does (FU-9120); or that no lead is known, and whether one waits. No word of any. None for anyone else, another
+    does (FU-3477); or that no lead is known, and whether one waits. No word of any. None for anyone else, another
     administrator included while a lead is known."""
     from agentic_core.auth import core
     if not core.auth_enabled() or not isinstance(user, dict) or user.get("role") != "admin" or not _a_person(user):

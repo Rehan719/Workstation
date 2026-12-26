@@ -18,7 +18,7 @@ from agentic_core.ai.forecast_rule import NO_FIGURES, assumptions_asked, figures
 #  W1020 - the two template modules, synthesis/presentation.py and synthesis/business_model.py, are removed: their
 #  last callers were the audiobook's and the canvas's fallbacks below, which handed a template over as the topic's
 #  content when the model's reply did not parse
-from agentic_core.ai.figures_rule import SAID_TO_THE_MODEL as _FIGURES   # G155 (FU-8800): no invented figure
+from agentic_core.ai.figures_rule import SAID_TO_THE_MODEL as _FIGURES   # G155 (FU-3443): no invented figure
 from agentic_core.api._ai_provenance import (reply_evidence as _reply_evidence)   # W727
 from agentic_core.api._ai_provenance import wrap_material as _wrap_material886      # W886 (FU-995)
 
@@ -414,7 +414,7 @@ class SynthesisManager:
         elif otype == "simulation":
             prompt = (
                 f'Generate a what-if study of a market, in words, as JSON for: "{topic}".{ctx_block}\n\n'
-                #  G155 (FU-8800) - it asked for revenue in years 1, 3 and 5, market shares and gains, which no model can
+                #  G155 (FU-3443) - it asked for revenue in years 1, 3 and 5, market shares and gains, which no model can
                 #  know. It asks for what a person must fill in, and for scenarios in words
                 "Return ONLY a JSON object with keys: "
                 "title, market_summary (words only), "
@@ -448,7 +448,7 @@ class SynthesisManager:
             #
             # Absence is now reported as absence. The dashboard shows what the model produced and
             # says plainly when it produced no simulation.
-            #  G155 (FU-8800) - figures a model writes unasked are dropped and said, never kept or charted
+            #  G155 (FU-3443) - figures a model writes unasked are dropped and said, never kept or charted
             #  G165 (FU-3443) - however deep in the answer they stand, and an assumption's figure only where the person gave it
             _roi = model.pop("roi_analysis", None)
             if figures_dropped(model) or _roi:

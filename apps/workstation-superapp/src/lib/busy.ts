@@ -1,4 +1,4 @@
-//  G155 review 2 (FU-8750) - THE PLATFORM'S "BUSY" ANSWER IS TRIED AGAIN, AND ONLY THEN SAID. Past its limits the platform
+//  G155 review 2 (FU-3436) - THE PLATFORM'S "BUSY" ANSWER IS TRIED AGAIN, AND ONLY THEN SAID. Past its limits the platform
 //  answers 503 with Retry-After and { busy: true } (agentic_core/overload.py): the request was not started and nothing was
 //  changed, so sending it again is safe for a read and for a change alike. No page did, so a page that opens many small
 //  reads at once had failed panels until the person reloaded it. lib/auth.ts sends such a call again, at most BUSY_TRIES

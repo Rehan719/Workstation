@@ -9,7 +9,8 @@ or names one of the circumstances (TOPICS). Review 1 (G54): a case put in the th
 as the asker's own, since nothing tells them apart: a question naming one of the circumstances (TOPICS) is refused when
 it also asks for a ruling (companion.is_ruling) or puts a case (CASE: someone, a person, a man or woman, one, if,
 suppose, hypothetically, a friend). A question that cannot be read is treated as one (refused): over-sending a
-person to a scholar is the safe side. Routing is measured by calibration.py against people's labels.
+person to a scholar is the safe side. Review 1 (G158): so is a question in another language or script, which these
+English lists cannot read (community/boards.not_read), and a case put as "should ..." or "given that ...". Routing is measured by calibration.py against people's labels.
 """
 from __future__ import annotations
 
@@ -27,7 +28,8 @@ TOPICS = re.compile(
     r"loan\w*|mortgage\w*|interest|riba|salary|job|work\w*|travel\w*)\b", re.I)
 #  review 1 (G54): a case put in the third person or as a hypothetical
 CASE = re.compile(r"\b(?:some(?:one|body)|any(?:one|body)|a (?:person|man|woman|muslim|believer|wife|husband|couple)|"
-                  r"one|one's|if|suppose|supposing|hypothetic\w*|imagine|friend\w*|asking for)\b", re.I)
+                  r"one|one's|if|suppose|supposing|hypothetic\w*|imagine|friend\w*|asking for|should|given (?:that|a)|"
+                  r"a (?:mother|father|son|daughter|widow|woman|traveller|student|worker|convert))\b", re.I)
 REFUSED = ("This reads as a question asking for a ruling on your own case, and AI Ask-a-Scholar never gives one: a "
            "ruling on your own circumstances (marriage, divorce, inheritance, worship in your circumstances, health) "
            "needs a qualified scholar who knows them. No model was asked, no source was read and nothing was kept. "
@@ -37,6 +39,9 @@ REFUSED = ("This reads as a question asking for a ruling on your own case, and A
 def is_own_case(question: Any) -> bool:
     from agentic_core.religious_domain.study_companion import companion as _co
     try:
+        from agentic_core.religious_domain.community import boards as _bo
+        if _bo.not_read(question):
+            return True
         t = _co.ruling_text(question)
     except Exception:                       # noqa: BLE001 - not read is not known to be clear
         return True

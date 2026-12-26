@@ -1,4 +1,4 @@
-// G162 (FU-8974) - THE SAFEGUARDING PAGE: the concerns children sent, for the safeguarding lead at their own sign-in.
+// G162 (FU-3475) - THE SAFEGUARDING PAGE: the concerns children sent, for the safeguarding lead at their own sign-in.
 // The list (GET /api/v1/child-mode/safeguarding) says when each was sent and what stands, and no word of any. Opening one
 // is an act of its own (POST .../open): the server writes down who opened it and when before it answers with the words.
 // "Dealt with" takes a note and the words typed out; "Open it again" takes a reason; nothing here deletes. No concern's

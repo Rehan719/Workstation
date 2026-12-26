@@ -546,6 +546,12 @@ def _pinned_editions() -> List[Path]:
     return [REPO / "docs" / "VISION_FIDELITY_LEDGER.md"] + [REPO / "docs" / f"VISION_FIDELITY_LEDGER_v{k}.md" for k in n]
 
 
+def carried_lines() -> List[str]:
+    """G177 - what this audit's scope carries open by the Owner's word, as read now: never a pass."""
+    from agentic_core import plan_followups as pf
+    return [f"- {c['said']}" for c in pf.audit_gate_carried()] or ["- none: no item is carried open by the Owner's word"]
+
+
 def render_report(computed: Dict[str, Any], census: Dict[str, Any], run: Dict[str, Any],
                   states: Dict[str, Any]) -> str:
     lines = [f"# {REPORT_HEADING}", "", f"Measured commit: {computed.get('measured_commit')}", "",
@@ -575,6 +581,7 @@ def render_report(computed: Dict[str, Any], census: Dict[str, Any], run: Dict[st
                 "not reached")
         need = COMMERCIAL_RELEASE_NEEDS if name == "commercial_release" else minimum
         lines.append(f"- {name.replace('_', ' ')}: {said}; minimum: {need}")
+    lines += ["", "## Carried open and switched off by the Owner's word, not passed", ""] + carried_lines()
     lines += ["", FU_1990, ""]
     return "\n".join(lines)
 

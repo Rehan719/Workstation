@@ -18,13 +18,15 @@ reactions and in-platform sharing, every post reportable to P6.2's named moderat
    read by _ruling. Until such a list is approved, or while it cannot be read, the fixed list alone applies; an
    approved list only adds phrases and never takes one of the fixed list away.
    G150 (FU-2933) - A POST THAT MAY ASK FOR A RULING IN OTHER WORDS WAITS FOR A PERSON. The fixed list is read on the
-   text folded too (marks, look-alikes and hidden characters read through), and _unsure reads three more things: a
-   word for a ruling as other spellings and languages write it, a question of what one may or must do beside a word of
+   text folded too (marks, look-alikes and hidden characters read through), and _unsure reads more things: a
+   word for a ruling as other spellings and languages write it (and, G158, a question in a language of Latin letters that
+   is not English, which the lists cannot read), a question of what one may or must do beside a word of
    religious practice, and a question in a script the list cannot read. None of these decides that it is a ruling: the
    post is kept and shown to its author alone, a case is opened for a named moderator (moderation.open_word_check),
    and it goes on the board only when that person says so. No model reads it for this. What no list of words settles,
-   and is therefore posted: a ruling asked with none of these words ("My teacher says I should stop. Are they right?"), or
-   in a language in Latin letters whose words are not among them (French, Spanish). A post that waits is not given to
+   and is therefore posted: a ruling asked with none of these words ("My teacher says I should stop. Are they right?"), or in
+   another language of Latin letters with neither a question mark nor one of a few opening words, or in one whose small
+   words are not listed (_ELSEWHERE) and that is short or shares words with English. A post that waits is not given to
    the flag-only assist either (to_the_assist): a person reads it, and no model. A
    scholar's list stays a scholar's: the moderator decides only whether the post may go up, never the question asked.
 5. REACTIONS are one of REACTIONS, one of each kind a person per post, given or taken back.
@@ -116,10 +118,74 @@ _SACRED = re.compile("(?:\u0627\u0644\u0645\u0633\u062c\u062f|\u0627\u0644\u0628
 _SCRIPT_WORD = re.compile(
     "\u064a\u062c\u0648\u0632|\u062d\u0631\u0627\u0645|\u062d\u0644\u0627\u0644|\u0645\u0643\u0631\u0648\u0647|\u0641\u062a\u0648\u0649|\u062c\u0627\u0626\u0632|\u0645\u0627 \u062d\u0643\u0645|(?<!\\w)\u0647\u0644(?!\\w)|"
     "\u0445\u0430\u0440\u0430\u043c|\u0445\u0430\u043b\u044f\u043b|\u09b9\u09be\u09b0\u09be\u09ae|\u09b9\u09be\u09b2\u09be\u09b2")
+#  G158 (FU-2933) - A QUESTION IN ANOTHER LANGUAGE OF LATIN LETTERS (French, Spanish, Turkish, Malay): the lists above are
+#  English and common transliterations, so such a question was posted unread. A question of four words or more in which
+#  almost no word is one of the commonest English words waits for a person. It guesses no language and reads no meaning.
+#  Review 1: a question of any length that holds the small words of such languages (_ELSEWHERE) waits too, for "on", "in",
+#  "was" and "is" are theirs as well as English's, and hid it; a mixed post waits when two of them stand in it.
+_ENGLISH = frozenset((
+    "a about after again all also am an and any anyone are as ask at be because been before best better book but by can "
+    "class come could day did do does done each easy eid else every everyone find first for free from get give go going "
+    "good got group had has have hello help here hi how i if in into is it its join just know last learn "
+    "lesson let like listen look make many may me meet more most much my need new next no not now of on one online or "
+    "other our out over page part people please read say see should show so some someone start still such take teacher "
+    "tell than thank thanks that the their them then there these they thing think this time to today together tomorrow "
+    "too try up us use very want was way we week welcome well were what when where which who whose why will with work "
+    "would year yes you your brother brothers sister sisters monday tuesday wednesday thursday friday saturday sunday "
+    "morning afternoon evening tonight favourite wanted revision").split())
+#  words of _ENGLISH that these languages write too, so they do not show that a question is English
+_SHARED = frozenset("on in is was will so no me as an am all do come day we us use may be at first".split())
+_ELSEWHERE = frozenset((
+    "je tu il nous vous peut peux puis est sont les des une pour avec dans sans que qui quand mon mes ou permis interdit "
+    "interdite puedo puede podemos es esta los las una para por con sin como cuando si se rezar pecado permitido "
+    "ich wenn und der das ein eine mit ist nicht kann darf muss auf beim oder wir verboten erlaubt "
+    "che non sono posso puo della nel per sul lecito vietato het een mag ik niet met voor toegestaan "
+    "posso pode podemos eu voce sem ve ile icin bir miyim misin midir "
+    "saya kami boleh yang untuk dengan tidak apakah adakah bolehkah").split())
+_ASKS_ELSEWHERE = re.compile(
+    r"^ ?(?:kann (?:man|ich)|on peut|je peux|je (?:me )?demande|je voudrais savoir|me pregunto|quiero saber|"
+    r"ich frage mich|mi chiedo|is het|e lecito|est ?ce que|puis ?je|peut ?on|ai ?je|dois ?je|puedo|se puede|es permitido|darf ich|darf man|muss ich|posso|"
+    r"si puo|e permesso|mag ik|bolehkah|adakah|apakah|kya)\b")
+
+
+def _not_english(raw: str) -> bool:
+    """Whether RAW asks something in Latin letters in which almost no word is a common English one."""
+    whole = _folded(raw)
+    words = [w for w in re.findall(r"[a-z]+", whole) if len(w) > 1]
+    asks = bool(re.search("[?\uff1f\u00bf]", raw)) or any(_ASKS_ELSEWHERE.search(x) for x in whole.split(" . "))
+    if not asks:
+        return False
+    other = len({w for w in words if w in _ELSEWHERE})
+    if other >= 2 or (other and not any(w in _ENGLISH and w not in _SHARED for w in words)):
+        return True
+    return len(words) >= 4 and sum(w in _ENGLISH for w in words) * 5 < len(words)
+
+
+def not_read(text: Any) -> bool:
+    """Whether TEXT asks in a language, or is written mostly in a script, that the English word lists cannot read."""
+    import unicodedata
+    raw = unicodedata.normalize("NFKC", str(text or ""))
+    letters = [c for c in raw if c.isalpha()]
+    other = sum(not unicodedata.name(c, "").startswith("LATIN") for c in letters)
+    return other * 2 > len(letters) or _not_english(raw)
+
+
+#  G158's review 2 (FU-2933) - plain questions of practice the two lists above let through ("May I combine prayers when
+#  travelling?", "Can a woman lead prayer?", "Does my wudu break if I touch a dog?"): each is read whole, act and all
+_ASKS_OF_PRACTICE = re.compile(
+    r"\b(?:(?:can|may|could|should|must) (?:i|we|you|one|a (?:muslim|woman|man|person|child)|women|men) (?:still |also )?"
+    r"(?:combine|shorten|delay|miss|skip|leave|repeat|break|lead|perform|offer) (?:[a-z']+ ){0,3}?(?:prayers?|fasts?)|"
+    r"do (?:i|we) (?:still|also) (?:fast|pray)|"
+    r"do(?:es)? (?:my|our|her|hi\w|the|your) (?:[a-z]+ ){0,2}?(?:wudh?u|ablution|ghusl|fast|salah|salat|prayers?) "
+    r"(?:break|breaks|count|become invalid)|"
+    r"how much (?:zakat|zakah|inheritance|kaffarah|interest) (?:do|does|should|must|can|is|will)|"
+    r"(?:is|are) (?:[a-z]+ ){0,3}?(?:insurance|mortgages?|music|tattoos?|alcohol|gelatine?|interest|gambling|divorce) "
+    r"(?:[a-z]+ ){0,2}?(?:allowed|permitted|forbidden|lawful|sinful|wrong))\b")
 UNSURE = {
     "word": "a word that other spellings and languages use for a ruling",
     "may": "a question of what a person may or must do, beside a word of religious practice",
     "script": "a question, or a word for a ruling, in a script this platform's list of words cannot read",
+    "language": "a question in a language this platform's list of words cannot read",
 }
 WAITS_SAID = ("This may ask for a ruling, so it waits: a named moderator reads it before anyone else does, and it is on "
               "the board only if they say so. Until then only you see it. A ruling itself is asked of a scholar, at Ask "
@@ -210,7 +276,8 @@ def _unsure(*texts: Optional[str]) -> Optional[str]:
     if _RULING_WORD.search(_ERRAND.sub(" . ", whole)):
         return "word"
     whole = _ERRAND.sub(" . ", whole)
-    if (_IS_IT_ALLOWED.search(whole) and _PRACTICE.search(whole)) or (_MAY_I.search(whole) and _ACT.search(whole)):
+    if (_IS_IT_ALLOWED.search(whole) and _PRACTICE.search(whole)) or (
+            _MAY_I.search(whole) and _ACT.search(whole)) or _ASKS_OF_PRACTICE.search(whole):
         return "may"
     if _ASKS.search(whole) and _LEFT_UNDONE.search(whole):          # G165
         return "may"
@@ -220,6 +287,8 @@ def _unsure(*texts: Optional[str]) -> Optional[str]:
     if _SCRIPT_WORD.search(bare) or (re.search("[?\u061f\uff1f\u037e]", raw) and sum(
             1 for c in bare if c.isalpha() and not unicodedata.name(c, "").startswith("LATIN")) >= 4):
         return "script"
+    if any(_not_english(t) for t in texts if t) or _not_english(". ".join(t for t in texts if t)):
+        return "language"
     return None
 
 

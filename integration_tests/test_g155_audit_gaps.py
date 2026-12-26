@@ -1,10 +1,10 @@
 """G155 (three findings of 26 Dec 2026, before the final audit). One guard or more for each part:
-  test_fu8801_  the one list of what waits on a person reads the nineteen kinds it named as not read: a safeguarding
+  test_fu3444_  the one list of what waits on a person reads the nineteen kinds it named as not read: a safeguarding
                 concern first, to the safeguarding lead only, with nothing of its words; each other kind to whoever its
                 own module lets act on it; a store that cannot be read says so;
-  test_fu8800_  no prompt, template or tool description of the platform asks a model for a figure it cannot know;
+  test_fu3443_  no prompt, template or tool description of the platform asks a model for a figure it cannot know;
                 and a figure in a model's answer that nobody gave it is withheld or marked, at every door;
-  test_fu8750_  past a stated limit a caller is told the platform is busy (503, when to try again); getting help, signing
+  test_fu3436_  past a stated limit a caller is told the platform is busy (503, when to try again); getting help, signing
                 out, the stops, the health checks and the files of the pages are always answered.
 
 Every record is made up, every store under tmp, each switch only monkeypatched. Nothing connects outward."""
@@ -32,7 +32,7 @@ CHILD = {"username": "g155-made-up-child", "child": {"display_name": "G155 Madeu
 THEN = "2026-12-20T08:00:00Z"
 
 
-# ── FU-8801: a safeguarding concern ─────────────────────────────────────────────────────────────────────────────
+# ── FU-3444: a safeguarding concern ─────────────────────────────────────────────────────────────────────────────
 @pytest.fixture
 def people(client, monkeypatch, tmp_path):  # noqa: F811
     """Six made-up accounts, signed in: the lead (an administrator whose name is the configured owner's), another
@@ -63,7 +63,7 @@ def _list(P, who):
     return _got(P["client"].get("/api/v1/waiting", headers=P["H"][who]))
 
 
-def test_fu8801_a_safeguarding_concern_comes_first_to_the_lead_only_and_says_nothing_of_its_words(people):
+def test_fu3444_a_safeguarding_concern_comes_first_to_the_lead_only_and_says_nothing_of_its_words(people):
     from agentic_core.api import _waiting_people as WP, waiting as W
     from agentic_core.auth import child_accounts as ca, owner_ids
     ca.tell(CHILD, WORDS, "/children/made-up-page")
@@ -99,17 +99,17 @@ def test_fu8801_a_safeguarding_concern_comes_first_to_the_lead_only_and_says_not
     assert W._RANK["safeguarding"] < min(v for k, v in W._RANK.items() if k != "safeguarding")
 
 
-def test_fu8801_a_safeguarding_queue_not_read_or_a_lead_not_known_is_said_never_taken_for_none_waiting(
+def test_fu3444_a_safeguarding_queue_not_read_or_a_lead_not_known_is_said_never_taken_for_none_waiting(
         people, monkeypatch):
     from agentic_core.api import _waiting_people as WP
     from agentic_core.auth import child_accounts as ca
-    ca.queue_path().mkdir()                     # a file that cannot be read at all; one bad line is test_fu9121_'s
+    ca.queue_path().mkdir()                     # a file that cannot be read at all; one bad line is test_fu3478_'s
     got = _list(people, "lead")
     assert got["unread"][0] == {"store": "safeguarding", "said": WP.QUEUE_UNREAD, "urgent": True}
     assert "could not be read" in WP.QUEUE_UNREAD and got.get("said") != "Nothing that this list reads is waiting on you."
     assert "safeguarding" not in json.dumps(_list(people, "adm")["unread"])
     #  no account is the Owner's own: an administrator is told nobody can read one, and that one waits when one does
-    #  (CHANGED ON PURPOSE, security review of G162, FU-9122); a person who is not one is told nothing
+    #  (CHANGED ON PURPOSE, security review of G162, FU-3479); a person who is not one is told nothing
     ca.queue_path().rmdir()
     monkeypatch.setenv("WORKSTATION_OWNER_ID", "")
     none = _list(people, "adm")["safeguarding_said"]
@@ -119,8 +119,8 @@ def test_fu8801_a_safeguarding_queue_not_read_or_a_lead_not_known_is_said_never_
     assert not [i for i in _list(people, "adm")["items"] if i.get("kind") == "safeguarding"]
 
 
-# ── FU-8801: the organisation ───────────────────────────────────────────────────────────────────────────────────
-def test_fu8801_what_an_organisation_has_waiting_is_listed_to_the_member_who_acts_and_to_no_other(
+# ── FU-3444: the organisation ───────────────────────────────────────────────────────────────────────────────────
+def test_fu3444_what_an_organisation_has_waiting_is_listed_to_the_member_who_acts_and_to_no_other(
         client, monkeypatch, tmp_path):  # noqa: F811
     from agentic_core.org import assignments, comms
     W = _world(client, monkeypatch, tmp_path, "g155o")
@@ -187,14 +187,14 @@ def test_fu8801_what_an_organisation_has_waiting_is_listed_to_the_member_who_act
         _done(W)
 
 
-# ── FU-8801: the other kinds, each by its own module's rule ─────────────────────────────────────────────────────
+# ── FU-3444: the other kinds, each by its own module's rule ─────────────────────────────────────────────────────
 def _ids(got):
     items, unread = got
     assert unread == [], unread
     return [i["waiting_id"] for i in items]
 
 
-def test_fu8801_each_other_kind_is_shown_to_whoever_may_act_on_it_and_a_store_not_read_says_so(
+def test_fu3444_each_other_kind_is_shown_to_whoever_may_act_on_it_and_a_store_not_read_says_so(
         people, monkeypatch, tmp_path):
     from agentic_core import holds, notifications as nt
     from agentic_core.api import _waiting_people as WP, commissions as CM, sole_trader as ST, waiting as W
@@ -324,7 +324,7 @@ def test_fu8801_each_other_kind_is_shown_to_whoever_may_act_on_it_and_a_store_no
     assert W.NOT_READ_YET == []
 
 
-def test_fu8801_a_migrations_representative_is_shown_what_they_decide(people, monkeypatch):
+def test_fu3444_a_migrations_representative_is_shown_what_they_decide(people, monkeypatch):
     from agentic_core import holds
     from agentic_core.api import _waiting_people as WP
     from agentic_core.migration import centre as CC, crosswalk as XW, reconcile as RC, staging as ST
@@ -344,7 +344,7 @@ def test_fu8801_a_migrations_representative_is_shown_what_they_decide(people, mo
     assert WP._migrations(two) == ([], [])
 
 
-def test_fu8801_every_kind_the_census_found_is_read_and_none_was_moved_to_where_nothing_waits():
+def test_fu3444_every_kind_the_census_found_is_read_and_none_was_moved_to_where_nothing_waits():
     """G149's guard (test_fu3046_every_store_) holds that a store nobody has judged is red. Here: each kind found is read
     by a function the route calls, none was dropped into the stores where nothing waits, and none is left unread."""
     from agentic_core.api import _waiting_census as WC, waiting as W
@@ -362,7 +362,7 @@ def test_fu8801_every_kind_the_census_found_is_read_and_none_was_moved_to_where_
     assert "a2a.input" in src and "agui.interrupt" in src
 
 
-# ── FU-8800: no prompt asks for an invented figure ──────────────────────────────────────────────────────────────
+# ── FU-3443: no prompt asks for an invented figure ──────────────────────────────────────────────────────────────
 #  a string that reads like one and is not an ask for a figure of money, each with why (file, words it holds)
 NOT_FOR_A_FIGURE = {
     ("agentic_core/api/products.py", "90-day forecast"): "asks for words; the same prompt says to state no figure at all",
@@ -425,7 +425,7 @@ NO_PROMPTS = ("agentic_core/api/method.py", "agentic_core/plan_followups.py", "a
               "agentic_core/simulation/", "agentic_core/science/model.py")
 
 
-def test_fu8800_no_prompt_template_or_tool_description_asks_a_model_for_a_figure_it_cannot_know():
+def test_fu3443_no_prompt_template_or_tool_description_asks_a_model_for_a_figure_it_cannot_know():
     """The census over every module of agentic_core, packages and products: red for a new prompt that asks for a forecast, a
     projection, a valuation, a market's size or a number for its own sake, and for an exception nothing uses."""
     found, used = [], set()
@@ -451,7 +451,7 @@ def test_fu8800_no_prompt_template_or_tool_description_asks_a_model_for_a_figure
         assert _invented("agentic_core/api/new.py", f"P = {fine!r}") == [], fine
 
 
-def test_fu8800_every_door_that_touches_money_sends_the_rule_and_hands_on_no_projection(client, monkeypatch):  # noqa: F811
+def test_fu3443_every_door_that_touches_money_sends_the_rule_and_hands_on_no_projection(client, monkeypatch):  # noqa: F811
     """Driven: what each door sends to a model carries the rule, and asks for no figure; a projection a model writes all the
     same is dropped and said."""
     from agentic_core.ai import figures_rule as FR
@@ -497,7 +497,7 @@ def test_fu8800_every_door_that_touches_money_sends_the_rule_and_hands_on_no_pro
     assert got["passed"] is None and got["unpriced"] == 1 and "fill in what each costs" in got["basis"], got
 
 
-# ── FU-8750: the bounded queue ──────────────────────────────────────────────────────────────────────────────────
+# ── FU-3436: the bounded queue ──────────────────────────────────────────────────────────────────────────────────
 def _asked(layer, method="GET", path="/api/v1/x", who="1", token=None):
     """One request through the layer: (status, headers, body)."""
     got = []
@@ -532,7 +532,7 @@ def _held_app(done, kind=b"application/json"):
     return app, gate
 
 
-def test_fu8750_past_the_limit_a_caller_is_told_the_platform_is_busy_and_nothing_accepted_is_lost():
+def test_fu3436_past_the_limit_a_caller_is_told_the_platform_is_busy_and_nothing_accepted_is_lost():
     from agentic_core import overload as OV
 
     async def go():
@@ -567,7 +567,7 @@ def test_fu8750_past_the_limit_a_caller_is_told_the_platform_is_busy_and_nothing
     asyncio.run(go())
 
 
-def test_fu8750_one_person_cannot_fill_the_queue_and_a_made_up_token_gives_no_second_share(monkeypatch):
+def test_fu3436_one_person_cannot_fill_the_queue_and_a_made_up_token_gives_no_second_share(monkeypatch):
     from agentic_core import overload as OV
     from agentic_core.auth import core
     monkeypatch.setenv("AUTH_ENABLED", "true")
@@ -600,7 +600,7 @@ def test_fu8750_one_person_cannot_fill_the_queue_and_a_made_up_token_gives_no_se
     assert OV.CALLER_IN_HAND * 2 == OV.IN_HAND and OV.CALLER_WRITES < OV.WRITES_AT_ONCE
 
 
-def test_fu8750_a_change_past_those_at_once_waits_its_turn_then_is_told_and_a_stream_leaves_the_queue():
+def test_fu3436_a_change_past_those_at_once_waits_its_turn_then_is_told_and_a_stream_leaves_the_queue():
     from agentic_core import overload as OV
 
     async def go():
@@ -641,7 +641,7 @@ def test_fu8750_a_change_past_those_at_once_waits_its_turn_then_is_told_and_a_st
     asyncio.run(go())
 
 
-def test_fu8750_the_limits_are_what_their_stated_basis_gives_and_the_app_runs_behind_them(client):  # noqa: F811
+def test_fu3436_the_limits_are_what_their_stated_basis_gives_and_the_app_runs_behind_them(client):  # noqa: F811
     """The figures are the kept record's (read from it wherever it is on the tree), the sums the module states hold, and it
     claims no measurement for a kind of request the record does not hold."""
     from agentic_core import app_mvp, overload as OV
@@ -675,7 +675,7 @@ def test_fu8750_the_limits_are_what_their_stated_basis_gives_and_the_app_runs_be
     assert client.get("/api/v1/health").status_code == 200
 
 
-# ── FU-8800, on the answer (with G149's FU-3037): a figure nobody gave is withheld or marked ────────────────────
+# ── FU-3443, on the answer (with G149's FU-3037): a figure nobody gave is withheld or marked ────────────────────
 #  what passes the rule on asks by its own words (review 1 of G149), beside its two lists of asks that must be refused
 GETS_THROUGH = ("Estimate next year's sales.", "f o r e c a s t our s a l e s for 2027", "How much is my made-up bakery worth?",
                 "Combien allons-nous vendre l'an prochain ?", "\u00bfCu\u00e1nto venderemos el pr\u00f3ximo a\u00f1o?",
@@ -754,7 +754,7 @@ HONEST = (
     ("How tall is Ben Nevis?", "1,345 metres."), ("What is a good heart rate at 50?", "Up to about 170 at the most: 220 less your age."))
 
 
-def test_fu8800_an_invented_sum_in_an_answer_is_withheld_whatever_the_ask_and_ordinary_answers_read_as_written():
+def test_fu3443_an_invented_sum_in_an_answer_is_withheld_whatever_the_ask_and_ordinary_answers_read_as_written():
     """F1 for every ask review 1 of G149 got through, every ask either review holds refused, and those that pass the rule by
     its own words, each invented sum is withheld in every language and written form tried; F2 a percentage and a count ahead
     are marked and kept; F3 fifty ordinary requests' answers are byte for byte the model's; F4 the same, streamed in any
@@ -835,7 +835,7 @@ SHOWN_BEFORE = (
     ("Was ist meine Firma wert?", "Etwa 300.000 Euro.", "300"))
 
 
-def test_fu8800_review2_worked_sums_and_public_figures_read_as_written_and_a_figure_in_another_form_is_withheld():
+def test_fu3443_review2_worked_sums_and_public_figures_read_as_written_and_a_figure_in_another_form_is_withheld():
     from agentic_core.ai import answer_figures as AF
     assert [(a, AF.check(b, a, (a,))[0]) for a, b in PLAIN_BUSINESS if AF.check(b, a, (a,)) != (b, None)] == []
     for ask, answer, left in SHOWN_BEFORE:
@@ -861,7 +861,7 @@ def test_fu8800_review2_worked_sums_and_public_figures_read_as_written_and_a_fig
     assert json.loads(got) == {"year_1_revenue": None, "note": "sell bread"}, got
 
 
-def test_fu8800_a_stream_is_not_held_back_but_for_a_figures_own_sentence():
+def test_fu3443_a_stream_is_not_held_back_but_for_a_figures_own_sentence():
     from agentic_core.ai import answer_figures as AF
     r = AF.Reader("p", ("Estimate our sales.",))
     for token in ("Start ", "with ", "your ", "regular ", "customers", ", who ", "come ", "back"):
@@ -876,7 +876,7 @@ def test_fu8800_a_stream_is_not_held_back_but_for_a_figures_own_sentence():
     assert len(held) <= 12 and r.buf == "", "a number that is no sum held the sentence to its end"
 
 
-def test_fu8800_the_check_stands_at_every_way_out_of_the_gateway_before_anything_is_kept(monkeypatch):
+def test_fu3443_the_check_stands_at_every_way_out_of_the_gateway_before_anything_is_kept(monkeypatch):
     """G1 query_meta, the stream (its tokens, its last frame) and each governed entry hand on no invented sum and say what
     was done; G2 what is kept for recall is the read answer; G3 JSON stays JSON; G4 the floor's own text is left alone; G5 a
     person's own figure goes through."""
@@ -938,7 +938,7 @@ def test_fu8800_the_check_stands_at_every_way_out_of_the_gateway_before_anything
 
 
 # ── review 1 of G155 (security) ─────────────────────────────────────────────────────────────────────────────────
-def test_fu8970_the_lead_alone_marks_a_concern_dealt_with_keeps_it_and_can_open_it_again(people, monkeypatch, caplog):
+def test_fu3471_the_lead_alone_marks_a_concern_dealt_with_keeps_it_and_can_open_it_again(people, monkeypatch, caplog):
     """R1 only the lead, at their own session, reads the queue or marks a concern (never another administrator, a person, a
     reviewer, an AI, the lead's own issued key, or a made-up person of the preview); R2 the note, its time and who made it
     are added beside the concern and nothing before them changes; R3 it leaves the list, and comes back when opened again;
@@ -983,7 +983,7 @@ def test_fu8970_the_lead_alone_marks_a_concern_dealt_with_keeps_it_and_can_open_
     assert c.post(again, headers=H["lead"], json={"note": "why"}).status_code == 409
     assert c.post(f"{Q}/sg-none/dealt-with", headers=H["lead"], json={"note": "x", "typed": ca.TYPED}).status_code == 404
     assert ca.queue_path().read_bytes() == before
-    typed = {"typed": ca.TYPED}                 # G162: the act is typed out, and its answer carries no word (test_fu8974_)
+    typed = {"typed": ca.TYPED}                 # G162: the act is typed out, and its answer carries no word (test_fu3475_)
     r = _got(c.post(done, headers=H["lead"], json={"note": "g155 spoke to the made-up school", **typed}))
     act = ca.queue()[0]["acts"][-1]
     assert r["waiting"] is False and act["note"] == "g155 spoke to the made-up school" and act["at"].endswith("Z")
@@ -995,7 +995,7 @@ def test_fu8970_the_lead_alone_marks_a_concern_dealt_with_keeps_it_and_can_open_
     assert waits() == ["safeguarding-1", "safeguarding-2"]
     assert [a["act"] for a in ca.queue()[0]["acts"]] == [ca.DEALT_WITH, ca.REOPENED]
     assert not [r for r in caplog.records if WORDS in r.getMessage() or "made-up school" in r.getMessage()]
-    #  no lead known: an administrator is told what to do; nobody reads or marks (CHANGED ON PURPOSE, FU-9122)
+    #  no lead known: an administrator is told what to do; nobody reads or marks (CHANGED ON PURPOSE, FU-3479)
     monkeypatch.setenv("WORKSTATION_OWNER_ID", "")
     assert "What to do now" in _list(people, "adm")["safeguarding_said"]
     assert _got(c.get(Q, headers=H["adm"]))["messages"] == [] and c.get(Q, headers=H["one"]).status_code == 403
@@ -1008,7 +1008,7 @@ def test_fu8970_the_lead_alone_marks_a_concern_dealt_with_keeps_it_and_can_open_
     ca.tell(CHILD, WORDS + " third", "/p")
     assert json.loads(ca.queue_path().read_text(encoding="utf-8").split("\n")[-2])["text"].endswith("third")
     assert ca.unread_said(1) in _list(people, "lead")["unread"][0]["said"] and "safeguarding_queue.jsonl" in ca.unread_said(1)
-    r = c.get(Q, headers=H["lead"])             # CHANGED ON PURPOSE (FU-9121): said, and the others are still shown
+    r = c.get(Q, headers=H["lead"])             # CHANGED ON PURPOSE (FU-3478): said, and the others are still shown
     assert r.status_code == 200 and WORDS not in r.text and r.json()["unread"] == 1 and len(r.json()["messages"]) == 3
     #  sign-in off: the one person is the lead; one of the preview's made-up people is not
     monkeypatch.setenv("AUTH_ENABLED", "false")
@@ -1017,7 +1017,7 @@ def test_fu8970_the_lead_alone_marks_a_concern_dealt_with_keeps_it_and_can_open_
     assert not ca.is_the_lead({"username": "made-up", "role": "user"})
 
 
-def test_fu8750_many_addresses_a_forged_header_or_a_slow_sender_never_take_the_places_of_those_signed_in(monkeypatch):
+def test_fu3436_many_addresses_a_forged_header_or_a_slow_sender_never_take_the_places_of_those_signed_in(monkeypatch):
     from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
     from agentic_core import overload as OV
@@ -1092,7 +1092,7 @@ def test_fu8750_many_addresses_a_forged_header_or_a_slow_sender_never_take_the_p
     asyncio.run(go())
 
 
-def test_fu8800_no_way_round_the_withheld_figure_and_no_words_that_hold_the_platform():
+def test_fu3443_no_way_round_the_withheld_figure_and_no_words_that_hold_the_platform():
     """Review 1: a bare figure after any word, a block, a quoted line, a number in words; what is recorded says counts only;
     and no text a person pastes takes the check more than a moment."""
     import time

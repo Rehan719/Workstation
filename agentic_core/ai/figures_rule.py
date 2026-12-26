@@ -1,4 +1,4 @@
-"""G155 (FU-8800) - NO PROMPT OF THE PLATFORM'S OWN ASKS A MODEL FOR A FIGURE IT CANNOT KNOW.
+"""G155 (FU-3443) - NO PROMPT OF THE PLATFORM'S OWN ASKS A MODEL FOR A FIGURE IT CANNOT KNOW.
 
 agentic_core/ai/forecast_rule.py refuses a PERSON's ask for a forecast figure. The platform's own prompts asked for them
 all the same: a year's revenue, the size of a market, a valuation, a budget. A model has no source for any of these, so

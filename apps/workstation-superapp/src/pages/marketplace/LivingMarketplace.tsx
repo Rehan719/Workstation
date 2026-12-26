@@ -477,7 +477,7 @@ export const LivingMarketplace: React.FC = () => {
 
 // ── W444 — listing detail drawer: the GET-by-id, PATCH (pricing/editing) and DELETE ops had no
 // surface; the §11 compliance verdicts stored on every listing were invisible; and the AI
-// price-setting help (no value: G155, FU-8800) ships with the provenance badge (a floor scaffold is refused server-side).
+// price-setting help (no value: G155, FU-3443) ships with the provenance badge (a floor scaffold is refused server-side).
 const ListingDrawer: React.FC<{ id: string; onClose: () => void }> = ({ id, onClose }) => {
   const [detail, setDetail] = useState<any>(null);
   const [dErr, setDErr] = useState('');

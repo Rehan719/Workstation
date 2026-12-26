@@ -127,7 +127,7 @@ def requested_counts() -> List[Dict[str, Any]]:
 
 
 def waiting() -> tuple:
-    """G155 (FU-8801) - for a named author, on the one list of what waits on a person: each verse learners asked about
+    """G155 (FU-3444) - for a named author, on the one list of what waits on a person: each verse learners asked about
     that no shown explanation answers yet, with how many learners asked and since when (never who), and how many request
     files could not be read. A review account's requests are left out, as in requested_counts."""
     from agentic_core.auth import core as _core

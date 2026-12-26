@@ -90,8 +90,8 @@ Carried from docs/CAPABILITY_CENSUS.json (its own check: scripts/capability_cens
 | pypi | development | permissive | 11 |
 | pypi | development | unknown | 1 |
 | pypi | development | weak copyleft | 1 |
-| pypi | runtime | permissive | 66 |
-| pypi | runtime | unknown | 36 |
+| pypi | runtime | permissive | 67 |
+| pypi | runtime | unknown | 35 |
 | pypi | runtime | weak copyleft | 3 |
 
 | Licence, as declared | Packages |
@@ -109,7 +109,7 @@ Carried from docs/CAPABILITY_CENSUS.json (its own check: scripts/capability_cens
 | BSD | 3 |
 | BSD License | 4 |
 | BSD-2-Clause | 5 |
-| BSD-3-Clause | 21 |
+| BSD-3-Clause | 22 |
 | BlueOak-1.0.0 | 1 |
 | CC-BY-4.0 | 1 |
 | CC0-1.0 | 1 |
@@ -130,7 +130,7 @@ Carried from docs/CAPABILITY_CENSUS.json (its own check: scripts/capability_cens
 | NVIDIA Proprietary Software | 1 |
 | PSF-2.0 | 1 |
 | PSFL | 1 |
-| unknown | 15 |
+| unknown | 14 |
 
 Recorded with a licence class other than permissive or unknown:
 
@@ -181,7 +181,7 @@ Data and model terms: the census's rows of docs/SOURCES.json, by kind; each row'
 | model licence, no permitted use recorded | 1 |
 | translation of the meanings, no permitted use recorded | 1 |
 
-Outside the product (318 packages in 20 pin files): the packages pinned for the separate worker environments (locks/worker/) and the CI heavy tools (.github/heavy/), and the worker modules still pending, each installed in an environment of its own and never in the product: as the census's licence rows hold them (the Owner's pip record's word, else unknown). By class: permissive 75, unknown 242, weak copyleft 1. Each is listed in `docs/IP_LICENCE_PACK.json`.
+Outside the product (318 packages in 20 pin files): the packages pinned for the separate worker environments (locks/worker/) and the CI heavy tools (.github/heavy/), and the worker modules still pending, each installed in an environment of its own and never in the product: as the census's licence rows hold them (the Owner's pip record's word, else unknown). By class: permissive 87, unknown 228, weak copyleft 3. Each is listed in `docs/IP_LICENCE_PACK.json`.
 
 Font files tracked: 0. Not covered: the retired code under _archive/ is not in the census.
 
@@ -210,7 +210,7 @@ Carried from docs/PROTOCOL_REGISTER.json (its own check: scripts/protocol_regist
 | AG_UI | 1.0 | ag_ui.json | MIT | ag-ui-protocol/ag-ui | `034e315fb6e2` | 2026-12-18 |
 | MCP | 2026-07-28 | schema.json | MIT | modelcontextprotocol/modelcontextprotocol | `5f5440bb26a6` | 2026-12-25 |
 
-Licence or notice files kept beside them: 0. Named in the register but not yet in the tree: 0. Written in this project, not vendored: 2.
+Licence or notice files kept beside them: 0. Named in the register but not yet in the tree: 19. Written in this project, not vendored: 2.
 
 ## 5. Templates the platform writes into an entity's repository
 
@@ -264,7 +264,7 @@ Raised by the parts above. No answer is given or suggested here.
 6. 384 commits before the change are not later than any LICENSE file. On what terms, if any, does a person hold a version published from one of them? (part 2)
 7. What evidence of which versions were published, and when, should be kept, given that git dates commits and not publications? (part 2)
 8. LICENSE names its holder as the owner of the project, and the earlier text named a business name. What should the notice name as the holder? (part 2)
-9. The licence of 37 packages (36 of them used at run time) is recorded as unknown. Which of them need their licence read before the product is distributed or offered as a service? (part 3)
+9. The licence of 36 packages (35 of them used at run time) is recorded as unknown. Which of them need their licence read before the product is distributed or offered as a service? (part 3)
 10. For the packages recorded as permissive, what notices must accompany the product, and does serving it over a network rather than distributing it change that? (part 3)
 11. Some separate programs are recorded under the GPL or the AGPL, each run as its own process. Does the way the platform talks to them place any duty on the platform's own code? (part 3)
 12. fpdf2 is recorded under the LGPL-3.0-only and runs, unchanged, inside the platform's own process, on the Owner's word of 26 Dec 2026. If the software itself is ever handed to customers rather than offered as a service, what would that licence require of the product, its notices and its source? (part 3)

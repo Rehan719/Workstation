@@ -16,7 +16,7 @@ import json
 import time
 import uuid
 from pathlib import Path
-from agentic_core.ai.figures_rule import SAID_TO_THE_MODEL as _FIGURES   # G155 (FU-8800): no invented figure
+from agentic_core.ai.figures_rule import SAID_TO_THE_MODEL as _FIGURES   # G155 (FU-3443): no invented figure
 from agentic_core.config import data_path
 
 from fastapi import APIRouter, HTTPException, Depends

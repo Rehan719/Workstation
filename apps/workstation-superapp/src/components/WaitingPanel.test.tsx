@@ -91,7 +91,7 @@ describe('WaitingPanel, rendered against its route\'s own answers (made-up recor
     expect(screen.queryByTestId('waiting-none')).toBeNull();
   });
 
-  //  G155 (FU-8801) - made up in the shape agentic_core/api/_waiting_people.py gives (test_fu8801_ holds the route to it)
+  //  G155 (FU-3444) - made up in the shape agentic_core/api/_waiting_people.py gives (test_fu3444_ holds the route to it)
   it('says a safeguarding concern first, as urgent in words, each on its own line, and a queue that could not be read', async () => {
     const concern = (n: number) => ({ source: 'safeguarding', kind: 'safeguarding', waiting_id: `safeguarding-${n}`, urgent: true,
       what: 'a safeguarding concern to read now', on: 'the safeguarding queue', ref: null, where: 'the safeguarding queue',

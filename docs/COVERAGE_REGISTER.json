@@ -977,6 +977,186 @@
    "state": "journey",
    "today": "a person reads the proposed boards, divisions, council, committees and collaboration tiers, each marked proposed, not established, until the Owner's dated record; no body names a person and no registered status is claimed. Built and held (H20), on for review-access accounts (W1921; P6.11 clause 2)",
    "driven_by": "test_w1921_governance_is_proposed_the_real_money_rail_is_held_and_no_registered_status_is_claimed"
+  },
+  {
+   "id": "qep-review-map",
+   "domain": "Quran platform",
+   "nation": "any - the same everywhere",
+   "subject": "The learner's own review map by surah and page",
+   "state": "journey",
+   "today": "a learner reads how often they reviewed each surah and page, said to be a review count and not a certification of memorising. Built and held (H29) (W1908; P6.4 clause 1)",
+   "driven_by": "test_w1908_the_memorisation_extras_count_only_own_reviews_loop_only_where_permitted_and_tips_come_from_the_source"
+  },
+  {
+   "id": "qep-loop-a-segment",
+   "domain": "Quran platform",
+   "nation": "any - the same everywhere",
+   "subject": "Loop a segment of a human reference recitation",
+   "state": "journey",
+   "today": "a learner repeats a chosen part of a human recitation only where the source's own row permits it, and is refused otherwise. Built and held (H29) (W1908; P6.4 clause 2)",
+   "driven_by": "test_w1908_the_memorisation_extras_count_only_own_reviews_loop_only_where_permitted_and_tips_come_from_the_source"
+  },
+  {
+   "id": "qep-plan-file",
+   "domain": "Quran platform",
+   "nation": "any - the same everywhere",
+   "subject": "Export and import a portion plan",
+   "state": "journey",
+   "today": "a learner takes their own plan out as a file and brings one in, which never says that a teacher set it. Built and held (H29) (W1908; P6.4 clause 3)",
+   "driven_by": "test_w1908_the_memorisation_extras_count_only_own_reviews_loop_only_where_permitted_and_tips_come_from_the_source"
+  },
+  {
+   "id": "qep-method-tips",
+   "domain": "Quran platform",
+   "nation": "any - the same everywhere",
+   "subject": "Memorisation method tips, word for word from a source a scholar approved",
+   "state": "journey",
+   "today": "a tip a person entered with its source, place, digest and the Owner's sign-off shows only in the exact words a scholar on the roster approved, with their name and the date; none is entered, and the page says so. Held (H09) (W1908, G158; P6.4 clause 4)",
+   "driven_by": "test_g158_texts_a_record_reaches_a_learner_only_whole_signed_and_approved_word_for_word"
+  },
+  {
+   "id": "qep-adult-streak",
+   "domain": "Quran platform",
+   "nation": "any - the same everywhere",
+   "subject": "An adult's own streak, off until they turn it on",
+   "state": "journey",
+   "today": "an adult may turn on a streak only they see, never a child's and never compared. Built and held (H62) (G49; P6.4 clause 5)",
+   "driven_by": "test_x4_an_adults_streak_is_off_until_turned_on_shown_only_to_them_never_for_a_child_and_never_compared"
+  },
+  {
+   "id": "qep-sourced-search",
+   "domain": "Quran platform",
+   "nation": "any - the same everywhere",
+   "subject": "Search the Quran's sourced text",
+   "state": "journey",
+   "today": "a person searches and is given verbatim passages with their source, and a question that needs a scholar is sent to Ask a Scholar. Held (H42) (W1911; P6.6 clause 1)",
+   "driven_by": "test_w1911_search_returns_only_verbatim_sourced_passages_and_the_companion_points_and_refuses"
+  },
+  {
+   "id": "qep-page-companion",
+   "domain": "Quran platform",
+   "nation": "any - the same everywhere",
+   "subject": "The companion on the Quran pages",
+   "state": "journey",
+   "today": "a calm companion points to approved material, refuses rulings and listens only through an engine on the device. Held (H43) (W1911; P6.6 clause 2)",
+   "driven_by": "test_w1911_the_page_companion_is_calm_points_and_listens_only_on_device"
+  },
+  {
+   "id": "qep-reflection-writing",
+   "domain": "Quran platform",
+   "nation": "any - the same everywhere",
+   "subject": "Reflection prompts and an adult's private writing",
+   "state": "journey",
+   "today": "an adult writes privately after sign-in, and takes out or deletes it; prompts show only as a scholar approved them, and none is entered. Held (H51) (G50; P6.6 clause 3)",
+   "driven_by": "test_w1912_prompts_are_shown_only_as_approved_and_private_writing_is_the_adults_own"
+  },
+  {
+   "id": "qep-fitrah-aid",
+   "domain": "Quran platform",
+   "nation": "any - the same everywhere",
+   "subject": "The Fitrah reflection aid, never a score",
+   "state": "journey",
+   "today": "an adult writes in their own words on an aspect a named scholar supplied and approved; none is supplied, so the list is said to be empty. Held (H13) (G50; P6.6 clause 4)",
+   "driven_by": "test_w1912_the_fitrah_aid_is_the_learners_own_words_from_a_named_scholars_list_and_never_a_score"
+  },
+  {
+   "id": "qep-prayer-times",
+   "domain": "Quran platform",
+   "nation": "any - the same everywhere",
+   "subject": "Prayer times on the device from a named method",
+   "state": "journey",
+   "today": "a person picks a named method, types a place and is given the times on their own device, with the published figures a person has read shown beside ours; nothing is sent. Held (H52) (G50, G158; P6.6 clause 5)",
+   "driven_by": "test_w1913_prayer_times_are_calculated_on_the_device_from_a_named_method_and_a_typed_place"
+  },
+  {
+   "id": "qep-duas-ayat-topics",
+   "domain": "Quran platform",
+   "nation": "any - the same everywhere",
+   "subject": "Duas and ayat by a chosen topic",
+   "state": "journey",
+   "today": "a chosen topic's duas show word for word from the licensed source, only as a scholar approved each. Held (H53) (G50, G65; P6.6 clause 5)",
+   "driven_by": "test_g65_duas_by_topic_are_shown_word_for_word_from_the_store_only_as_a_scholar_approved_their_digest"
+  },
+  {
+   "id": "qep-rights-guidance",
+   "domain": "Quran platform",
+   "nation": "any - the same everywhere",
+   "subject": "Rights and relationships guidance by topic",
+   "state": "journey",
+   "today": "a text shows only in the exact words a scholar approved; none is entered, and the page says so. Held (H54) (G50; P6.6 clause 6)",
+   "driven_by": "test_w1913_duas_and_ayat_come_only_from_a_licensed_source_and_guidance_only_as_approved"
+  },
+  {
+   "id": "qep-boards",
+   "domain": "Quran platform",
+   "nation": "any - the same everywhere",
+   "subject": "Boards of a circle, an institution or a topic",
+   "state": "journey",
+   "today": "an adult posts, replies, reacts and shares inside the platform; a ruling is sent to Ask a Scholar, and a post that may ask for one, in English or not, waits for a named moderator. Held (H64) (G51, G150, G158; P6.7 clause 1)",
+   "driven_by": "test_w1914_boards_keep_their_scope_take_no_child_route_a_ruling_to_a_scholar_and_report_every_post"
+  },
+  {
+   "id": "qep-events",
+   "domain": "Quran platform",
+   "nation": "any - the same everywhere",
+   "subject": "Events with a named organiser",
+   "state": "journey",
+   "today": "an adult answers an invitation, and an address in person is shown only to those going. Held (H65) (G51; P6.7 clause 2)",
+   "driven_by": "test_w1915_events_name_the_organiser_and_show_an_address_only_to_those_who_rsvp"
+  },
+  {
+   "id": "qep-ask-a-scholar-people",
+   "domain": "Quran platform",
+   "nation": "any - the same everywhere",
+   "subject": "Ask a Scholar, answered by people",
+   "state": "journey",
+   "today": "a rostered scholar's answer shows under their name once they release it; no scholar is verified until one is. Held (H14) (G51; P6.7 clause 3)",
+   "driven_by": "test_w1915_ask_a_scholar_answers_are_written_by_rostered_scholars_and_shown_only_once_released_through_the_gate"
+  },
+  {
+   "id": "qep-live-teaching",
+   "domain": "Quran platform",
+   "nation": "any - the same everywhere",
+   "subject": "Live teaching led by the circle's named teacher",
+   "state": "journey",
+   "today": "a teacher schedules and leads a one-to-one or group session for their own circle, with chat. Held (H15) (G52; P6.8 clause 1)",
+   "driven_by": "test_w1916_a_session_is_led_by_the_named_teacher_for_their_own_circle_held_and_never_with_a_child"
+  },
+  {
+   "id": "qep-live-sharing",
+   "domain": "Quran platform",
+   "nation": "any - the same everywhere",
+   "subject": "Screen share, whiteboard, materials, breakouts and typed captions",
+   "state": "journey",
+   "today": "people in the session share and draw inside its own scope, and captions are typed by people. Held (H15) (G52; P6.8 clause 2)",
+   "driven_by": "test_w1917_screen_share_whiteboard_materials_and_breakouts_stay_inside_the_sessions_scope"
+  },
+  {
+   "id": "qep-session-records",
+   "domain": "Quran platform",
+   "nation": "any - the same everywhere",
+   "subject": "Recordings and transcripts of a session, held for a policy",
+   "state": "journey",
+   "today": "no recording is taken and nothing is transcribed until the recording policy's dated record; then an engine on this machine transcribes made-up recordings for review accounts only, labelled a machine's. Held (H15) (G52, G158; P6.8 clause 3)",
+   "driven_by": "test_g158_no_transcription_runs_without_the_policys_dated_record_or_outside_a_review_account"
+  },
+  {
+   "id": "qep-ai-ask-a-scholar",
+   "domain": "Quran platform",
+   "nation": "any - the same everywhere",
+   "subject": "AI Ask-a-Scholar, every sentence checked against its source",
+   "state": "journey",
+   "today": "a question on a theme or a passage is answered only where every sentence passes two checks against its cited source, one's own case never; no answer type is shown until a labelled set calibrates it. Held (H22) (G54, G158; P6.17 clauses 1-5)",
+   "driven_by": "test_w1954_drafts_only_from_the_licensed_corpus_every_sentence_cited_and_supported_or_blocked_own_case_refused"
+  },
+  {
+   "id": "qep-ai-ask-a-scholar-child",
+   "domain": "Quran platform",
+   "nation": "any - the same everywhere",
+   "subject": "AI Ask-a-Scholar in a child's words",
+   "state": "journey",
+   "today": "a child asks about learning topics behind their guardian's switch, and is told it is not ready until a type is calibrated. Held (H22) (G54; P6.17 clause 6)",
+   "driven_by": "test_w1955_the_childs_form_in_a_childs_words_behind_the_guardians_switch_learning_topics_only_nothing_kept"
   }
  ]
 }

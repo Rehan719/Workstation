@@ -277,7 +277,7 @@ def test_w2408_page_wave_one_draws_semantic_tokens_and_the_type_scale_and_each_c
     listed = re.search(r"export const CHART_CATEGORICAL = \[([^\]]+)\] as const;", cf).group(1)
     assert [s.strip(" '") for s in listed.split(",")] == tok["charts"]["categorical"]
     assert f"export const SIMULATED_DASH = '{tok['charts']['simulated_dash']}';" in cf
-    #  CHANGED ON PURPOSE (G155, FU-8800): the simulation's chart of projected revenue is gone, since no prompt asks a
+    #  CHANGED ON PURPOSE (G155, FU-3443): the simulation's chart of projected revenue is gone, since no prompt asks a
     #  model for a figure it cannot know; its page draws no chart
     assert "<ChartFrame" not in _code("apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.tsx")
     for rel, basis in (("pages/synthesis/ReactorStudio.tsx", 'basis="entered"'),

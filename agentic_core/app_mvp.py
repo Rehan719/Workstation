@@ -254,7 +254,7 @@ class _ErasureHold2114:
 app.add_middleware(_ErasureHold2114)
 
 
-#  G155 (FU-8750) - THE BOUNDED QUEUE: past its limits (one place, with their basis: agentic_core/overload.py) a caller is
+#  G155 (FU-3436) - THE BOUNDED QUEUE: past its limits (one place, with their basis: agentic_core/overload.py) a caller is
 #  told the platform is busy, 503 with Retry-After, and nothing of the request is started. Getting help, signing out, the
 #  stops, the health checks and the pages are always answered. Inside the two observers below, so a refusal has its
 #  request id and is counted; outside the erasure hold, whose own 503 holds whatever is in hand.

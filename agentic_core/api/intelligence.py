@@ -45,7 +45,7 @@ from agentic_core.api._ai_provenance import (reply_evidence as _reply_evidence, 
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
-from agentic_core.ai.figures_rule import SAID_TO_THE_MODEL as _FIGURES   # G155 (FU-8800): no invented figure
+from agentic_core.ai.figures_rule import SAID_TO_THE_MODEL as _FIGURES   # G155 (FU-3443): no invented figure
 from agentic_core.ai.gateway import gateway
 from agentic_core.ai.forecast_rule import NO_FIGURES     # G165 (FU-3443)
 
@@ -168,7 +168,7 @@ _BDP_PROMPTS = {
     ),
 }
 
-_BDP_PROMPTS = {k: v + "\n" + _FIGURES + "\n" for k, v in _BDP_PROMPTS.items()}   # G155 (FU-8800)
+_BDP_PROMPTS = {k: v + "\n" + _FIGURES + "\n" for k, v in _BDP_PROMPTS.items()}   # G155 (FU-3443)
 
 # ── SPI Engine stages ─────────────────────────────────────────────────────────
 

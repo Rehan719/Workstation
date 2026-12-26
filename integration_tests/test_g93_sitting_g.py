@@ -364,7 +364,8 @@ def test_g93_register_each_sdk_state_is_its_locks_own_and_the_sittings_facts_are
     #  G93's landing (W3425), CHANGED ON PURPOSE (the coordinator's resolution with G85): A2A's a2a.proto and the
     #  schema G85's generator makes from it stay pending (the Owner's act, FU-2867); a2a.json, the Owner's bundle, is not
     #  CHANGED ON PURPOSE (W3485): the Owner vendored both at sitting H (25 Dec 2026, act 4): nothing is pending
-    assert V.pending() == []
+    #  CHANGED ON PURPOSE (merged round G160): the two releases declared file by file (test_g160_), and nothing else
+    assert {ns for ns, _p in V.pending()} <= {"ACP_COMMERCE", "AP2"}
     for fact in ("5f5440bb26a62e2cf3440b92da5a667efa03b267", "model-name shapes",
                  "ef70b61f99b6d2e5e3b46863822eab08dff6a45bedc7a08914e0e5b133f40203"):
         assert fact in rows["MCP"]["note"], fact

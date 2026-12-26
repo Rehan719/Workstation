@@ -564,7 +564,7 @@ def check(vsb_id: str, assignment_id: str, me: str, here, user: Any, met: bool, 
         if a.get("state") != "delivered":
             raise Refused(409, CLOSED.format(state=a.get("state")) if a.get("state") in ("accepted", "failed")
                           else "There is no output to check yet. Nothing was written.")
-        no = check_refusal(a, me, here)                  # G155 (FU-8801) - one rule: this act's and the waiting list's
+        no = check_refusal(a, me, here)                  # G155 (FU-3444) - one rule: this act's and the waiting list's
         if no is not None:
             raise no
         a.setdefault("checks", []).append({"met": bool(met), "note": note, "by": me, "at": _now(),

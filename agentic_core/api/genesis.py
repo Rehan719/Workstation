@@ -36,7 +36,7 @@ from agentic_core.api.vsb import _operating_means
 from agentic_core.api import develop_artefact as _develop
 from agentic_core.taxonomy import (PRODUCT_LABELS, REALM_LABELS, normalise_product,
                                    normalise_realm, realm_directive)
-from agentic_core.ai.figures_rule import SAID_TO_THE_MODEL as _FIGURES   # G155 (FU-8800): no invented figure
+from agentic_core.ai.figures_rule import SAID_TO_THE_MODEL as _FIGURES   # G155 (FU-3443): no invented figure
 from agentic_core.taxonomy import is_realm as _is_realm
 from agentic_core.vbs.quality import assure_delivery
 
@@ -2631,7 +2631,7 @@ async def genesis_establish(req: EstablishRequest, user: dict | None = Depends(g
                         "reason": _gate_block_reason(entity)}
     elif req.ship_output:
         try:
-            from agentic_core.api.vsb import ship_vsb_repo
+            from agentic_core.api.vsb import _commit_said, ship_vsb_repo
             _s = await ship_vsb_repo(vsb_id, user=user if isinstance(user, dict) else None)
             # W471 — only the surfaces that shipped are listed as shipped; a refused or deferred one is named
             _surf = _s.get("surfaces") or {}
@@ -2640,7 +2640,7 @@ async def genesis_establish(req: EstablishRequest, user: dict | None = Depends(g
                                                if not (isinstance(v, dict) and ("error" in v or "deferred" in v))),
                             "refused": {k: (v.get("error") or v.get("deferred")) for k, v in _surf.items()
                                         if isinstance(v, dict) and ("error" in v or "deferred" in v)},
-                            "commit": (_s.get("version_control") or {}).get("commit")}
+                            **_commit_said(_s.get("version_control"))}
         except HTTPException as _he:
             initial_ship = _ship_refused(_he)       # W650 (FU-687) - a refusal is stated, not truncated
         except Exception as exc:
@@ -2898,7 +2898,7 @@ async def genesis_establish_stream(req: EstablishRequest, request: Request,
                          initial_ship)
         elif req.ship_output:
             try:
-                from agentic_core.api.vsb import ship_vsb_repo
+                from agentic_core.api.vsb import _commit_said, ship_vsb_repo
                 _s = await ship_vsb_repo(vsb_id, user=user if isinstance(user, dict) else None)
                 for _sname, _sinfo in sorted((_s.get("surfaces") or {}).items()):
                     yield _event("ship", f"Shipped: {_sname}",
@@ -2906,7 +2906,7 @@ async def genesis_establish_stream(req: EstablishRequest, request: Request,
                                   else f"surface failed: {_sinfo['error'][:80]}"),
                                  {"surface": _sname, **{k: v for k, v in _sinfo.items() if k != 'error'}})
                 initial_ship = {"shipped": True, "coherent_whole": _s.get("coherent_whole"),
-                                "commit": (_s.get("version_control") or {}).get("commit")}
+                                **_commit_said(_s.get("version_control"))}
             except HTTPException as _he:
                 initial_ship = _ship_refused(_he)   # W650 (FU-687)
                 yield _event("ship", "Ship Refused", str(initial_ship.get("reason") or "")[:200], initial_ship)

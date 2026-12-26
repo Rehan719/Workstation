@@ -58,7 +58,7 @@ def _run(fn, *a):
         return fn(*a)
     except ca.NotKeptWithoutOptIn as exc:              # G47 review 1 - religious data waits for the opt-in (409)
         raise _refused(exc, 409) from None
-    except ca.NoConcern as exc:                        # G155 review 1 (FU-8970)
+    except ca.NoConcern as exc:                        # G155 review 1 (FU-3471)
         raise _refused(exc, 404) from None
     except ca.NoteWanted as exc:
         raise _refused(exc, 422) from None
@@ -256,7 +256,7 @@ async def guardian_hand_over(child: str, user: dict | None = Depends(get_current
 async def safeguarding_queue(response: Response, user: dict = Depends(require_admin)):
     """The safeguarding queue, for the safeguarding lead at their own session (the Owner, W3402). G155 review 1: never a
     key, a job, an AI or another administrator's account; where no account is known as the lead's, an administrator is told
-    whether a concern waits and how to name the lead, and is shown none (FU-9122). G162 (FU-8974): what the Safeguarding page draws. When each concern was sent, whether
+    whether a concern waits and how to name the lead, and is shown none (FU-3479). G162 (FU-3475): what the Safeguarding page draws. When each concern was sent, whether
     it waits, how often it was read and what was done; never its words or who sent it (safeguarding_open shows those)."""
     if not isinstance(user, dict):
         raise HTTPException(status_code=401, detail="Not authenticated")
@@ -284,7 +284,7 @@ class ConcernNote(BaseModel):
 
 @router.post("/safeguarding/{concern_id}/open")
 async def safeguarding_open(concern_id: str, response: Response, user: dict | None = Depends(get_current_user)):
-    """G162 (FU-8974) - one concern, with its words and what was done, to whoever may read the queue. Who opened it and when
+    """G162 (FU-3475) - one concern, with its words and what was done, to whoever may read the queue. Who opened it and when
     is written down before a word is shown; an opening that cannot be written down shows nothing."""
     response.headers["Cache-Control"] = "no-store"
     return _run(ca.open_concern, user if isinstance(user, dict) else None, concern_id)
@@ -292,7 +292,7 @@ async def safeguarding_open(concern_id: str, response: Response, user: dict | No
 
 @router.post("/safeguarding/{concern_id}/dealt-with")
 async def safeguarding_dealt_with(concern_id: str, req: ConcernNote, user: dict | None = Depends(get_current_user)):
-    """G155 review 1 (FU-8970) - the safeguarding lead marks one concern dealt with, saying what was done and typing
+    """G155 review 1 (FU-3471) - the safeguarding lead marks one concern dealt with, saying what was done and typing
     the act out (G162). The concern and every note stay in the queue; it leaves the list of what waits, and can be opened
     again."""
     return _run(ca.mark, user if isinstance(user, dict) else None, concern_id, ca.DEALT_WITH, req.note, req.typed)
@@ -300,5 +300,5 @@ async def safeguarding_dealt_with(concern_id: str, req: ConcernNote, user: dict 
 
 @router.post("/safeguarding/{concern_id}/reopen")
 async def safeguarding_reopen(concern_id: str, req: ConcernNote, user: dict | None = Depends(get_current_user)):
-    """G155 review 1 (FU-8970) - the safeguarding lead opens a concern again, saying why; it waits again."""
+    """G155 review 1 (FU-3471) - the safeguarding lead opens a concern again, saying why; it waits again."""
     return _run(ca.mark, user if isinstance(user, dict) else None, concern_id, ca.REOPENED, req.note)

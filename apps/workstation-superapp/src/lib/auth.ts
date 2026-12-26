@@ -358,7 +358,7 @@ export interface WhoAmI {
   //  W2407 (P11.13) - the server named this account one of the Owner's review accounts (/me's review_account): held
   //  pages open for it (lib/navRegistry.ts holdOpens). Said only when the answer says so; nothing else of it is kept
   review?: true;
-  //  G162 (FU-8974) - said only to an administrator: this account is the safeguarding lead's, or no lead is known (`said`)
+  //  G162 (FU-3475) - said only to an administrator: this account is the safeguarding lead's, or no lead is known (`said`)
   safeguarding?: { lead: boolean; said?: string };
 }
 

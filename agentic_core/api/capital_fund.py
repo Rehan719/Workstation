@@ -28,7 +28,7 @@ from pydantic import BaseModel, Field
 from agentic_core.auth.core import auth_enabled, get_current_user, user_can_access
 from agentic_core.auth import owner_ids as _oi3102                     # W3102 - the asker by account id
 
-from agentic_core.ai.figures_rule import SAID_TO_THE_MODEL as _FIGURES   # G155 (FU-8800): no invented figure
+from agentic_core.ai.figures_rule import SAID_TO_THE_MODEL as _FIGURES   # G155 (FU-3443): no invented figure
 from agentic_core.ai.gateway import gateway
 from agentic_core.organism.biobus import biobus
 from agentic_core.api._ai_provenance import (reply_evidence as _reply_evidence)   # W727
@@ -1246,7 +1246,7 @@ class ValuationRequest(BaseModel):
 
 @router.post("/marketplace/value")
 async def ai_valuation(req: ValuationRequest, user: dict | None = Depends(get_current_user)):
-    """What setting a price for a product or service needs. G155 (FU-8800): it asked a model for a market valuation, which
+    """What setting a price for a product or service needs. G155 (FU-3443): it asked a model for a market valuation, which
     the Owner's rulings exclude and no model can know; it now asks for the questions, the comparisons to look up and the
     assumptions a person fills in, and for no figure. W444 — provenance-honest: refuses when only the deterministic floor
     would serve, and carries served_by/is_external so the UI renders the provenance badge."""

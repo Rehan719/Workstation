@@ -28,7 +28,7 @@ export const SIGNED_IN_PAGES: readonly string[] = ['messages', 'notifications'];
 /** Whether the sidebar shows the page with this id to this session. */
 export function shownTo(identity: WhoAmI | null, id: string): boolean {
   if (SIGNED_IN_PAGES.includes(id) && identity?.mode !== 'authenticated') return false;
-  //  G162 (FU-8974) - the safeguarding lead's page: to the lead, and to an administrator while no lead is known
+  //  G162 (FU-3475) - the safeguarding lead's page: to the lead, and to an administrator while no lead is known
   if (id === 'safeguarding' && identity?.mode === 'authenticated' && !identity.safeguarding) return false;
   return !ADMIN_PAGES.includes(id) || seesAdminPages(identity);
 }

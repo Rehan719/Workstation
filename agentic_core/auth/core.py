@@ -1931,7 +1931,7 @@ async def me(current_user: dict | None = Depends(get_current_user)):
         "tester_role": _testers.tester_role_of(current_user),
         "synthetic": _testers.is_synthetic(current_user),
         **({"review_account": review} if review else {}),
-        #  G162 (FU-8974) - to an administrator at their own session: that they are the safeguarding lead, or that none is known
+        #  G162 (FU-3475) - to an administrator at their own session: that they are the safeguarding lead, or that none is known
         **({"safeguarding": _sg} if (_sg := _safeguarding_said(current_user)) else {}),
         #  W1900 - whether a second factor guards this account and whether it must (no secret, no code)
         "second_factor": _second_factor_said(current_user),

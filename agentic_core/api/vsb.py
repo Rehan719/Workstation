@@ -735,7 +735,12 @@ def _version_control_commit(root, vsb_id: str, surface: str, qa: Dict[str, Any] 
     first generation (safe: the store lives under gitignored data/, so the nested .git is invisible
     to the platform repo), one commit per generation with a structured message (surface · QMS gate ·
     compliance overall · DCS seal). Fail-soft to a SHA3-512 hash-CHAIN entry in versions.json when
-    git is unavailable — whichever mechanism actually ran is recorded honestly."""
+    git is unavailable — whichever mechanism actually ran is recorded honestly.
+
+    G171 (FU-3452) - every git step's result is read. A commit git REFUSED (a signer that did not answer, a locked
+    index) was answered as made: mechanism 'git', an empty or an older commit's id. It is now said as refused:
+    `commit` None, `recorded` False and a `note` naming the step. The files are kept, and the next commit carries them.
+    The hash chain is not used then: the repository's history is git's, and one more file would move its version."""
     q = ((qa or {}).get("quality") or {})
     msg = (f"{surface}: QMS structure gate {gate_word(q.get('qms_gate_passed'))} · "
            f"compliance {((q.get('compliance') or {}).get('overall'))} · "
@@ -751,12 +756,32 @@ def _version_control_commit(root, vsb_id: str, surface: str, qa: Dict[str, Any] 
                 raise RuntimeError("git init failed")
             _git("config", "user.email", "organism@workstation.local")
             _git("config", "user.name", "Workstation Organism")
-        _git("add", "-A")
-        c = _git("commit", "-m", msg)
-        head = _git("rev-parse", "HEAD").stdout.strip()
+        refused = no_changes = None
+        for step in (("add", "-A"), ("diff", "--cached", "--quiet"), ("commit", "-m", msg)):
+            try:
+                r = _git(*step)
+                code, why = r.returncode, (r.stderr or r.stdout)
+            except subprocess.TimeoutExpired:
+                code, why = None, "no answer in 30 seconds"
+            if step[0] == "diff" and code in (0, 1):     # 0: nothing is staged; 1: there is something to commit
+                no_changes = code == 0
+                if no_changes:
+                    break
+            elif code != 0:
+                refused = f"git {step[0]} " + ("did not answer in 30 seconds" if code is None else f"ended {code}")
+                import logging                           # git's own words can hold a server path: the log only
+                logging.getLogger("vsb").warning("entity repository %s: %s: %s", vsb_id, refused, str(why)[:300])
+                break
+        head = _git("rev-parse", "--verify", "-q", "HEAD")
         total = _git("rev-list", "--count", "HEAD").stdout.strip()
-        return {"mechanism": "git", "commit": head[:12], "commits_total": int(total or 0),
-                "message": msg, "no_changes": "nothing to commit" in (c.stdout + c.stderr)}
+        if not refused and head.returncode != 0:
+            refused = "the repository holds no commit"
+        if refused:
+            return {"mechanism": "git", "commit": None, "commits_total": int(total or 0), "message": msg,
+                    "recorded": False, "note": (f"git refused this commit ({refused}): this generation's files are "
+                                                "written but not committed, and the next commit carries them")}
+        return {"mechanism": "git", "commit": head.stdout.strip()[:12], "commits_total": int(total or 0),
+                "message": msg, "no_changes": bool(no_changes)}
     except Exception as exc:
         import hashlib
         from agentic_core.config import StoreUnavailable as _SU1517, read_json_strict as _strict1517
@@ -781,6 +806,12 @@ def _version_control_commit(root, vsb_id: str, surface: str, qa: Dict[str, Any] 
         atomic_write_json(chain_path, chain)   # W1517 (FU-1916) - written whole by replace
         return {"mechanism": "hash-chain", "commit": entry["hash"][:12], "commits_total": len(chain),
                 "message": msg, "note": f"git unavailable ({str(exc)[:60]})"}
+
+
+def _commit_said(version_control: Any) -> Dict[str, Any]:
+    """G171 (FU-3452) - the commit for an answer that carries only its id: an id that is None says why beside it."""
+    vc = version_control if isinstance(version_control, dict) else {}
+    return {"commit": vc.get("commit"), **({"commit_refused": vc.get("note")} if vc.get("recorded") is False else {})}
 
 
 #  W936 (P5.4) - THE REPOSITORY'S VERSION, FROM WHAT ACTUALLY CHANGED. These files are records of one generation (the
@@ -4054,7 +4085,7 @@ async def name_vsb(vsb_id: str, req: NameRequest, user: dict | None = Depends(ge
             _s = await ship_vsb_repo(vsb_id, user=user)
             shipped = {"shipped": True, "coherent_whole": _s.get("coherent_whole"),
                        "surfaces": sorted((_s.get("surfaces") or {}).keys()),
-                       "commit": (_s.get("version_control") or {}).get("commit")}
+                       **_commit_said(_s.get("version_control"))}
         except HTTPException as exc:
             # W452 — a gate refusal is a deferral with the gate named, not an "error"
             shipped = ({"shipped": False, "deferred": "review gate", **exc.detail}
@@ -5459,7 +5490,7 @@ async def evolve_vsb(vsb_id: str, req: EvolveRequest, user: dict | None = Depend
             try:
                 _re = await ship_vsb_repo(vsb_id, user=user)
                 repo_refresh = {"action": "re_shipped",
-                                "commit": (_re.get("version_control") or {}).get("commit"),
+                                **_commit_said(_re.get("version_control")),
                                 "coherent_whole": _re.get("coherent_whole")}
             except Exception as exc:
                 repo_refresh = {"action": "refresh_failed", "error": str(exc)[:160]}

@@ -12,7 +12,7 @@ One list, reached from the first screen, of what waits on the person asking, rea
 The census of the stores that hold something waiting on a person (W1087) found more; each was named as not read yet
 until the list read it, and since W1095 the list reads every one of them (FU-1270). Every store the code writes is judged
 once in agentic_core/api/_waiting_census.py (G149, FU-3046): read here, named as not read yet, or nothing in it waits.
-- the nineteen kinds that census found and the list did not read (G155, FU-8801; agentic_core/api/_waiting_people.py), a
+- the nineteen kinds that census found and the list did not read (G155, FU-3444; agentic_core/api/_waiting_people.py), a
   safeguarding concern first and marked urgent, to the safeguarding lead only and with nothing of what it says.
 - an agreement whose current text a person has reviewed and nobody has approved (G149, FU-3046, decided): it belongs on
   the list, because its next step is one person's act, its maker's, and nothing else moves it. A draft nobody has
@@ -26,7 +26,7 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException
 
 from agentic_core.api import _waiting_census, _waiting_people
-#  G155 (FU-8801) - the nineteen kinds G149's census found, each read through its own module (_waiting_people.py)
+#  G155 (FU-3444) - the nineteen kinds G149's census found, each read through its own module (_waiting_people.py)
 from agentic_core.api._waiting_people import (_access_requests, _care_holds, _commissions, _explanations, _invoices,
                                               _migrations, _moderation, _notices, _operations, _organisation,
                                               _record_returns, _safeguarding, _sole_trader, _translations)
@@ -72,7 +72,7 @@ READS = ["the obligations on your agreement records: each one falling due within
          #  review 1 of G08 (P16.33)
          "an administrator's emergency access to a customer business's records waiting for the Board's ratification, "
          "each said overdue once its due instant has passed; the Board records it, so it waits on an administrator",
-         #  G155 (FU-8801)
+         #  G155 (FU-3444)
          *_waiting_people.READS]
 #  W1087 - the census of the stores that hold something waiting on a person found these as well; each is named until
 #  the list reads it (FU-1270). W1095 emptied it; G149 (FU-3046) - it is made from the census every store is held to
@@ -127,7 +127,7 @@ _RANK = {"falls_due": 0, "evidence_lapses": 0, "evidence_lapsed": 0, "decision":
          "proposal": 1, "curate": 1,   # W1092
          "carry": 1, "owner": 1, "lift": 2,   # W1095
          "check": 1,   # W1817
-         #  G155 (FU-8801) - a safeguarding concern comes before everything, whatever its date
+         #  G155 (FU-3444) - a safeguarding concern comes before everything, whatever its date
          _waiting_people.KIND_URGENT: -1,
          **{k: 1 for k in ("consent", "moderate", "explain", "work", "judge", "mentor", "adopt", "acknowledge", "send",
                            "categorise", "release", "exception", "match", "end", "operate")}}
@@ -793,7 +793,7 @@ async def what_waits(within_days: int = 30, user: dict | None = Depends(get_curr
             f"The window is a number of days from 0 to 365; {within_days} is not one, so nothing was read."))
     if user is not None and not isinstance(user, dict):
         user = None
-    #  G155 (FU-8801) - a safeguarding concern first: to the safeguarding lead only, urgent, and nothing of its words
+    #  G155 (FU-3444) - a safeguarding concern first: to the safeguarding lead only, urgent, and nothing of its words
     items, unread = _safeguarding(user)
     #  each store on its own: one that cannot be read is said in its place, and the others still stand
     kept_records = auth_enabled()
@@ -843,7 +843,7 @@ async def what_waits(within_days: int = 30, user: dict | None = Depends(get_curr
     got, missed = _emergency_access(user)
     items += got
     unread += missed
-    #  G155 (FU-8801) - the other kinds G149's census found, each to whoever its own module lets act on it
+    #  G155 (FU-3444) - the other kinds G149's census found, each to whoever its own module lets act on it
     for read in (_access_requests, _record_returns, _care_holds, _moderation, _translations, _explanations, _notices,
                  _sole_trader, _migrations, _commissions, _operations,
                  lambda u: _organisation(u, names), lambda u: _invoices(u, owners, names, _theirs)):

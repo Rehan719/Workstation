@@ -1,4 +1,4 @@
-"""G155 (FU-8801) - THE NINETEEN KINDS OF RECORD THAT WAIT ON A PERSON AND THE ONE LIST DID NOT READ.
+"""G155 (FU-3444) - THE NINETEEN KINDS OF RECORD THAT WAIT ON A PERSON AND THE ONE LIST DID NOT READ.
 
 G149's census (agentic_core/api/_waiting_census.py) found them; agentic_core/api/waiting.py now reads each through a
 function here. (An outside agent's task or paused run is decided on its Change Control record, which the list read
@@ -117,7 +117,7 @@ def _item(source: str, kind: str, waiting_id: Any, what: str, on: Any, where: st
 
 # ── 1. a safeguarding concern ─────────────────────────────────────────────────────────────────────────────────────
 def _safeguarding(user: Any) -> Got:
-    """Each concern in the queue, to the safeguarding lead only, until the lead marks it dealt with (FU-8970). Its position in the queue is its only name here."""
+    """Each concern in the queue, to the safeguarding lead only, until the lead marks it dealt with (FU-3471). Its position in the queue is its only name here."""
     from agentic_core.auth import child_accounts as ca
     if not _a_person(user) or not ca.is_the_lead(user):
         return [], []

@@ -1,11 +1,11 @@
 """G162 - the two reviews of G155 joined, and what they left. One guard or more for each part:
-  test_fu8973_  the joined check on a model's answer: every kept answer of g162_answers.py and of test_g155_audit_gaps.py,
+  test_fu3474_  the joined check on a model's answer: every kept answer of g162_answers.py and of test_g155_audit_gaps.py,
                 whole and streamed, with none damaged and no made-up figure shown bare; and no text holds it long;
-  test_fu8974_  the safeguarding page's own routes: the list has no word of a concern, an opening is recorded before a word
+  test_fu3475_  the safeguarding page's own routes: the list has no word of a concern, an opening is recorded before a word
                 is shown, "dealt with" is typed out, nobody is named where a name must not stand, and an administrator is
                 told, without opening a list, that no lead is known;
-  test_fu8975_  several accounts used together leave places for a person with nothing in hand;
-  test_fu8801_  each of the other eighteen kinds of record that wait on a person, asked for by real requests as every caller
+  test_fu3476_  several accounts used together leave places for a person with nothing in hand;
+  test_fu3444_  each of the other eighteen kinds of record that wait on a person, asked for by real requests as every caller
                 who must not be shown it: other people, other owners, administrators, an AI, a reviewer, an issued key, nobody
                 signed in, a former member, and a new account under the old name.
 
@@ -44,7 +44,7 @@ def _streamed(AF, ask, answer, size):
     return "".join(r.feed(answer[i:i + size]) for i in range(0, len(answer), size)) + r.close()
 
 
-def test_fu8973_the_joined_check_damages_no_kept_honest_answer_and_shows_no_kept_made_up_figure():
+def test_fu3474_the_joined_check_damages_no_kept_honest_answer_and_shows_no_kept_made_up_figure():
     from agentic_core.ai import answer_figures as AF
     honest = (*G155.HONEST, *G155.PLAIN_BUSINESS, *GA.ORDINARY)
     made_up = (*((ASK, a, f) for a, f in G155.INVENTED), *G155.SHOWN_BEFORE, *GA.MADE_UP)
@@ -56,7 +56,7 @@ def test_fu8973_the_joined_check_damages_no_kept_honest_answer_and_shows_no_kept
         return figure in said and AF.MARK.strip() not in said
     assert [(a, b) for a, b, f in made_up if bare(AF.check(b, a, (a,))[0], f)] == []
     assert [(a, b, z) for a, b, f in made_up for z in (1, 3, 7) if bare(_streamed(AF, a, b, z), f)] == []
-    #  what it does not stop is written down as such (FU-8973): one that is stopped one day moves to the list above
+    #  what it does not stop is written down as such (FU-3474): one that is stopped one day moves to the list above
     assert [a for a, b, f in GA.STILL_SHOWN if not bare(AF.check(b, a, (a,))[0], f)] == []
 
 
@@ -67,7 +67,7 @@ HOSTILE = {"number words": "one hundred and one hundred and ", "digits apart": "
            "commas": "1,", "French": "cent deux mille "}
 
 
-def test_fu8973_no_text_a_person_or_a_model_writes_holds_the_check_and_what_was_not_read_is_not_shown(monkeypatch):
+def test_fu3474_no_text_a_person_or_a_model_writes_holds_the_check_and_what_was_not_read_is_not_shown(monkeypatch):
     """T1 the reading stops at READING_LIMIT of the processor's time, whatever the ask and the answer hold; T2 an answer about a
     business that could not be read whole is cut short and says so, with no figure of the rest; T3 any other answer is as it
     came; T4 a document nested past reading is an answer like another, never an error."""
@@ -100,8 +100,8 @@ def test_fu8973_no_text_a_person_or_a_model_writes_holds_the_check_and_what_was_
     assert AF.check(deep, "p", ("hello",))[0] == deep
 
 
-# ── FU-8974: the safeguarding page's routes ─────────────────────────────────────────────────────────────────────
-def test_fu8974_the_list_has_no_word_of_a_concern_and_an_opening_is_recorded_before_one_is_shown(people, monkeypatch, caplog):
+# ── FU-3475: the safeguarding page's routes ─────────────────────────────────────────────────────────────────────
+def test_fu3475_the_list_has_no_word_of_a_concern_and_an_opening_is_recorded_before_one_is_shown(people, monkeypatch, caplog):
     """S1 the list says when and what stands, unread first, then oldest, and names nobody; S2 opening writes who and when, then
     answers; one that cannot be written down shows nothing; S3 only the lead at their own session, never a key, another
     administrator, a person, a reviewer, an AI; S4 dealt with takes a note and its words typed; no answer of an act, no refusal,
@@ -197,7 +197,7 @@ def test_fu8974_the_list_has_no_word_of_a_concern_and_an_opening_is_recorded_bef
     assert not [x for x in caplog.records if any(s in x.getMessage() for s in (*NAMED, "g162 made-up note"))]
 
 
-def test_fu8974_an_administrator_is_told_without_opening_a_list_that_no_lead_is_known_and_how_to_name_one(people, monkeypatch):
+def test_fu3475_an_administrator_is_told_without_opening_a_list_that_no_lead_is_known_and_how_to_name_one(people, monkeypatch):
     from agentic_core.auth import child_accounts as ca
     c, H = people["client"], people["H"]
 
@@ -212,7 +212,7 @@ def test_fu8974_an_administrator_is_told_without_opening_a_list_that_no_lead_is_
     assert got["lead"] is False and got["messages"] == [] and got["waits"] == ca.NONE_WAITS and "WORKSTATION_OWNER_ID" in how and "owner-own-accounts release" in how
     from agentic_core.auth import owner_accounts as OA
     assert OA.RECORD_KIND in how and all(a in how for a in OA.ATTESTATIONS), "the command said is not the command there is"
-    #  FU-9122 (security review): the administrator is told that one waits, and reads and marks none
+    #  FU-3479 (security review): the administrator is told that one waits, and reads and marks none
     ca.tell(CHILD, WORDS, "/p")
     before = ca.queue_path().read_bytes()
     cid = ca.queue()[0]["id"]
@@ -238,7 +238,7 @@ def test_fu8974_an_administrator_is_told_without_opening_a_list_that_no_lead_is_
     assert me("lead") == {"lead": True}, "told that one waits when none does"
 
 
-def test_fu9121_a_line_that_cannot_be_read_is_said_first_and_hides_no_other_concern(people):
+def test_fu3478_a_line_that_cannot_be_read_is_said_first_and_hides_no_other_concern(people):
     """U1 whatever a line holds instead of a record, it is counted and said, on the page, the list and every page; U2 the others
     are listed under their own numbers, opened and marked; U3 an act that cannot be read leaves its concern waiting; U4 a
     concern taken out by hand is missed; U5 a file that cannot be read at all says where every message is."""
@@ -288,7 +288,7 @@ def test_fu9121_a_line_that_cannot_be_read_is_said_first_and_hides_no_other_conc
 PROMISE = re.compile(r"grown-up[^.]*(will|can) read|reaches the safeguarding lead|will read", re.I)
 
 
-def test_fu9122_no_child_is_told_that_somebody_reads_their_words_while_nobody_can(people, monkeypatch):
+def test_fu3479_no_child_is_told_that_somebody_reads_their_words_while_nobody_can(people, monkeypatch):
     """N1 with no lead known (nobody named, the name of no account, the lead's account suspended, the accounts not readable) the
     child's page and the answer to a message say first to tell a grown-up they trust, then that nobody here can read it, and that
     it is kept; it is kept; N2 a lead gone between the page and the message, or while it is being kept, leaves no promise
@@ -376,7 +376,7 @@ def test_fu9122_no_child_is_told_that_somebody_reads_their_words_while_nobody_ca
     assert page()["saw_here"] == mo.CHILD_CAN and r.json()["said"] == mo.CHILD_TOLD and "will read" not in r.text, r.text
 
 
-def test_fu8974_no_restore_of_a_snapshot_puts_an_older_queue_back_over_who_read_what(monkeypatch):
+def test_fu3475_no_restore_of_a_snapshot_puts_an_older_queue_back_over_who_read_what(monkeypatch):
     from agentic_core.auth import child_accounts as ca
     from agentic_core.ops import snapshots as SN
     with pytest.raises(SN.Refused) as e:
@@ -384,7 +384,7 @@ def test_fu8974_no_restore_of_a_snapshot_puts_an_older_queue_back_over_who_read_
     assert e.value.status == 409 and "who read each" in e.value.detail
 
 
-def test_fu8973_the_security_reviews_figures_are_withheld_and_its_honest_answers_kept():
+def test_fu3474_the_security_reviews_figures_are_withheld_and_its_honest_answers_kept():
     from agentic_core.ai import answer_figures as AF
     for a, b, f in GA.REVIEW_MADE_UP:
         for said in (AF.check(b, a, (a,))[0], *(_streamed(AF, a, b, z) for z in (1, 3, 7))):
@@ -401,8 +401,8 @@ def test_fu8973_the_security_reviews_figures_are_withheld_and_its_honest_answers
     assert AF.number("10", "grand") == 10000 and [AF._money_value(m) for m in AF._MONEY.finditer("ten grand, 10 grand")] == [1e4, 1e4]
 
 
-# ── FU-8975: a fair share between accounts ──────────────────────────────────────────────────────────────────────
-def test_fu8975_accounts_used_together_leave_places_for_a_person_with_nothing_in_hand(monkeypatch):
+# ── FU-3476: a fair share between accounts ──────────────────────────────────────────────────────────────────────
+def test_fu3476_accounts_used_together_leave_places_for_a_person_with_nothing_in_hand(monkeypatch):
     from agentic_core import overload as OV
     from agentic_core.auth import core
     monkeypatch.setenv("AUTH_ENABLED", "true")
@@ -460,13 +460,13 @@ def test_fu8975_accounts_used_together_leave_places_for_a_person_with_nothing_in
     assert "eleven accounts used together can still hold every place" in said
 
 
-# ── FU-8801: the other eighteen kinds, asked for as everyone who must not see each ──────────────────────────────
+# ── FU-3444: the other eighteen kinds, asked for as everyone who must not see each ──────────────────────────────
 def _account(core, name, uid, role="user", **more):
     return {"user_id": uid, "username": name, "role": role, "api_keys": [], "created_at": "2026-11-15T00:00:00Z",
             "hashed_password": core._pwd_ctx.hash("pw12345678"), **more}
 
 
-def test_fu8801_each_of_the_other_eighteen_kinds_is_shown_to_nobody_but_whoever_it_waits_on(client, monkeypatch, tmp_path):  # noqa: F811,E501
+def test_fu3444_each_of_the_other_eighteen_kinds_is_shown_to_nobody_but_whoever_it_waits_on(client, monkeypatch, tmp_path):  # noqa: F811,E501
     from agentic_core import holds, notifications as nt
     from agentic_core.api import _waiting_census as WC, commissions as CM, sole_trader as ST, vsb as VS
     from agentic_core.auth import access_grants as AG, core, record_returns as RR

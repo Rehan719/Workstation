@@ -4,7 +4,7 @@ import React from 'react';
 // parsed from the result's content, which never carries served_by, so the badge is read from the result's own
 // served_by and is_external, handed in beside it, and never composed here.
 //
-// G155 (FU-8800) — NO FIGURE NOBODY STATED. This page charted revenue for years 1, 3 and 5 and showed a gain, a
+// G155 (FU-3443) — NO FIGURE NOBODY STATED. This page charted revenue for years 1, 3 and 5 and showed a gain, a
 // multiplier and a market share, all written by the model because the prompt asked for them. No model can know them, so
 // the route no longer asks (agentic_core/synthesis/api.py) and drops any it is given. The page shows what the route
 // asks for now: a summary in words, the assumptions a person must fill in, and scenarios in words. A simulation saved

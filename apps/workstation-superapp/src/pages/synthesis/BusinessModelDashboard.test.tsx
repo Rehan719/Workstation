@@ -4,7 +4,7 @@
 // beside the result's own provenance. Until now it was read only as source text. This mounts the real dashboard
 // against POST /api/v1/synthesis/generate's answers (BusinessModelDashboard.fixture.json, captured on a fresh store):
 // the floor's, which says no simulation came back, and two replies made up for the capture and run through the
-// route, one whole and one with figures nobody asked for (G155, FU-8800: made again when the prompt stopped asking for
+// route, one whole and one with figures nobody asked for (G155, FU-3443: made again when the prompt stopped asking for
 // revenue). Each is drawn as the studio draws it: the content parsed, and the result's served_by and is_external handed in beside it.
 //
 // Rendering found three defects, fixed in this round:

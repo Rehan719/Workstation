@@ -38,7 +38,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from agentic_core.auth.core import get_current_user, request_owner_id, user_can_access
-from agentic_core.ai.figures_rule import SAID_TO_THE_MODEL as _FIGURES   # G155 (FU-8800): no invented figure
+from agentic_core.ai.figures_rule import SAID_TO_THE_MODEL as _FIGURES   # G155 (FU-3443): no invented figure
 from agentic_core.auth import owner_ids as _oi2707      # W2707 - a project's owner is its account id
 
 from agentic_core.ai.gateway import gateway

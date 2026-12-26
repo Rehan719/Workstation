@@ -1,4 +1,4 @@
-"""G155 (FU-8750) - THE PLATFORM SAYS WHEN IT IS BUSY: A BOUNDED QUEUE BEFORE EVERY ROUTE.
+"""G155 (FU-3436) - THE PLATFORM SAYS WHEN IT IS BUSY: A BOUNDED QUEUE BEFORE EVERY ROUTE.
 
 G151 asked the release image, held to 1 GiB of memory and a quarter of one processor, by up to 1,024 callers at once. It
 queued them all, the slowest for 63 s, and refused none: a person waited longer than a browser commonly does and was told
@@ -28,14 +28,14 @@ one request takes.
                 or one school holds whole). This layer reads no forwarded address. The server in front of it (uvicorn)
                 believes one only from the proxy the operator names (FORWARDED_ALLOW_IPS: deploy/gcp/startup.sh names its
                 own proxy), so on the release machine each address has its own share and a forged header changes nothing;
-                behind a proxy nobody named, everyone not signed in is one caller between them (FU-8971).
+                behind a proxy nobody named, everyone not signed in is one caller between them (FU-3472).
   NOT SIGNED IN all together, from however many addresses: at most OPEN_IN_HAND of the 64 and CALLER_WRITES of the changes,
                 so a flood of addresses never takes the last places from the people signed in.
   A SLOW SENDER a request whose own body has not come within BODY_WAIT seconds gives its place up; when the
                 body has come it takes one again and is worked: a place is for work, never for a sender that says nothing.
 A school behind one address: each person signed in has their own share, whatever the address; those signing in at the same
 moment share the address's half, and one told to try again has lost nothing.
-  SHARED FAIRLY (G162, FU-8975) a caller who holds some places is given one more only while MORE places are free than it holds:
+  SHARED FAIRLY (G162, FU-3476) a caller who holds some places is given one more only while MORE places are free than it holds:
                 one alone reaches its half, a second a quarter of all, a third an eighth, and a caller with nothing in hand is
                 let in while any place is free. The last NEWCOMERS places go only to callers with nothing in hand. So two
                 accounts used together hold at most 48 of the 64 and three 56, where two held all 64 before; as their
@@ -66,7 +66,7 @@ from typing import Any, Deque, Dict, Optional, Tuple
 RECORD = "docs/release_caps_2026-12-26.json"
 MEASURED = {"heaviest_first_s": 7.8228, "next_heaviest_first_s": 1.9119, "ramp_callers": 1024, "ramp_slowest_s": 63.3398,
             "at_64_slowest_s": 3.7953, "process_mib": 328.4, "heaviest_grew_mib": 58.5, "cap_mib": 1024.0}
-WAIT_COMMON = 60.0          # what a browser or a proxy commonly waits, in seconds (FU-8750)
+WAIT_COMMON = 60.0          # what a browser or a proxy commonly waits, in seconds (FU-3436)
 IN_HAND = 64
 WRITES_AT_ONCE = 7
 CALLER_IN_HAND = IN_HAND // 2
@@ -74,7 +74,7 @@ CALLER_WRITES = (WRITES_AT_ONCE + 1) // 2
 OPEN_IN_HAND = IN_HAND * 3 // 4                 # everyone not signed in, together (sign-in on)
 BODY_WAIT = 5.0             # seconds a place is kept for a body still being sent: a browser sends one at once
 WAIT_MOST = 30.0            # the longest a change waits for its turn: half of WAIT_COMMON
-NEWCOMERS = IN_HAND // 8    # the last places, for callers with nothing in hand (G162, FU-8975)
+NEWCOMERS = IN_HAND // 8    # the last places, for callers with nothing in hand (G162, FU-3476)
 RETRY_AFTER = 10            # seconds: the heaviest measured request (7.8 s), rounded up
 BUSY = ("The platform is busy, so this request was not started and nothing was changed. Try again in about "
         f"{RETRY_AFTER} seconds. If you or someone else needs help now, the help pages still open.")

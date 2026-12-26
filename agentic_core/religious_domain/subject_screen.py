@@ -428,7 +428,7 @@ def shared_name_alone(*fields: Any) -> Any:
     return None
 
 
-#  G165 (FU-9360) - A BUSINESS'S OWN NAME THAT HOLDS A SURAH'S ("Al-Noor Bakery"), where the platform itself puts it beside an
+#  G165 (FU-3470) - A BUSINESS'S OWN NAME THAT HOLDS A SURAH'S ("Al-Noor Bakery"), where the platform itself puts it beside an
 #  ask. It is no reference only when the name is that one word and words of trade on this short list, nothing else: a digit, a
 #  second such name or any other word ("Surah", "Academy", "Tafsir") leaves the whole name read. So does a word anywhere else
 #  in what is read that turns the ask to the name itself ("a lesson on what our name means"). The person's own words are never

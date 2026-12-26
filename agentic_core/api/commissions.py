@@ -652,7 +652,7 @@ def _prerequisite(c: Dict[str, Any], to: str, ev: Dict[str, Any]) -> Dict[str, A
 
 
 def may_end(c: Dict[str, Any], user) -> bool:
-    """G155 (FU-8801) - whether this caller is a person whose move ends this commission now, by the rules a move is held
+    """G155 (FU-3444) - whether this caller is a person whose move ends this commission now, by the rules a move is held
     to (may_see, then _who): what the one list of what waits on a person lists a delivered or held commission by."""
     from agentic_core.auth.loop_principals import is_loop_principal
     if not may_see(c, user) or is_loop_principal(user):

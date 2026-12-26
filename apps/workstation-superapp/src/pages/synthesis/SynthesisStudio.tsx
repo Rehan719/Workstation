@@ -1,5 +1,6 @@
 import { errorMessage } from '../../lib/api';   // W1015 - a caught failure, said as what it was
 import { aguiPost } from '../../lib/agui';   // W3315 (AP-16) - the one AG-UI client
+import { RunKept } from '../../components/RunKept';   // G160 (P17.16) - the page says its run is kept
 import { bodyDetail } from '../../lib/api';   // W1021 - a note's reason, read as every reason is
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Card, Button } from '@workstation/ui';
@@ -86,6 +87,7 @@ interface IngestedFile {
   // engine at all). Before this round every upload said INGESTED and carried invented text.
   status: string;
   extraction_basis?: string;
+  reader_fell_back?: string | null;      // G163 review - why the promoted reader did not read it
   in_knowledge_base?: boolean;
 }
 
@@ -957,6 +959,10 @@ export const SynthesisStudio: React.FC = () => {
                       <span className="text-xs font-black uppercase px-1 rounded bg-warn/15 text-warn shrink-0"
                             data-testid={`ingest-unread-${f.file_id}`}>not read</span>
                     )}
+                    {f.reader_fell_back && (
+                      <span className="text-xs font-bold px-1 rounded bg-warn/15 text-warn shrink-0" title={f.reader_fell_back}
+                            data-testid={`ingest-fell-back-${f.file_id}`}>read by the plain reader</span>
+                    )}
                     {active && <CheckSquare size={9} className="text-accent shrink-0" />}
                     <span
                       role="button"
@@ -1201,6 +1207,7 @@ export const SynthesisStudio: React.FC = () => {
           {!generating && firstStep.why && (
             <p data-testid="studio-generate-why" className="basis-full text-right text-xs font-bold text-ink-muted">{firstStep.why}</p>
           )}
+          <RunKept className="basis-full text-right" />
         </div>
       </div>
 
