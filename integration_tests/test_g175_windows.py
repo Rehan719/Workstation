@@ -121,11 +121,13 @@ def test_g175_w2_no_reader_leaves_a_held_file_open(monkeypatch, tmp_path, name):
 
 # ══ W3, W4 ════════════════════════════════════════════════════════════════════════════════════════════════════════
 def test_g175_w3_the_ats_journey_without_a_box_is_refused_and_delivers_nothing(W, no_box):  # noqa: F811
-    import journeys as JR
+    #  G164's join: through the journey's own guard (its two approvals by persons are held there): I14, one driver, one caller
+    import test_g44a_journeys as G44
+    from agentic_core.api import commissions as CM
     from agentic_core.interop.acp_client import cascade as C
-    got = JR.run("B", W)
-    assert got["approvals_by_persons"] == 2 and got["figures"]["waits_for_verification"] == "in_progress"
+    G44.test_w3335_b_ats(W)
     rec = C.runs()[-1]
+    assert CM.read_all()["commissions"][rec["commission_id"]]["state"] == "in_progress"
     assert C.verdict_again(rec)["verdict"] == rec["verdict"]["verdict"] == C.REFUSED != C.PASS
     assert rec["promoted"] is False and "win32" in rec["verdict"]["why"]
 

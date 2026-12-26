@@ -51,6 +51,9 @@ def scene(client, monkeypatch, tmp_path):
     #  G164 review 1 - _run_all claims with the switches ON as values; a run reads the duties' switch again, so the same value
     from agentic_core.org import role_run
     monkeypatch.setattr(role_run, "duties_switch", lambda: True)
+    #  G164 review 2 - an order given in one test stood for Workstation in the next one's: kept beside this world's channels
+    from agentic_core.org import comms, standing_order
+    monkeypatch.setattr(standing_order, "_path", lambda v: comms._channels_path(v).parent / "standing_order.json")
     W["spy"] = _no_connect(monkeypatch)
     try:
         yield W, jobs
