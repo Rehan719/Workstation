@@ -417,6 +417,18 @@
     "error": -32020
    },
    {
+    "sent": "a version header sent twice",
+    "client": "hostile",
+    "status": 400,
+    "error": -32020
+   },
+   {
+    "sent": "a path with a slash too many",
+    "client": "hostile",
+    "status": 404,
+    "error": null
+   },
+   {
     "sent": "another method in the header",
     "client": "hostile",
     "status": 400,
@@ -507,6 +519,7 @@
    "on": "2026-12-26",
    "where": "a throwaway environment outside the repository, on a machine whose network was the loopback alone; the product's own environments never hold it, and this run is not the Owner's recording (transcripts)",
    "did": "signed in with a made-up person's key; listed the tools and resources, read the person's own entities, and called a tool there is none of, in each of its modes",
+   "driven_again": "only where MCP_SDK_PYTHON names a python that holds the client; anywhere else this is that day's run and no guard drives it",
    "got": {
     "auto": {
      "protocol": "2026-07-28",

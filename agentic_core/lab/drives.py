@@ -293,7 +293,17 @@ def e3_migration_scenarios(arm: Dict[str, Any], seed: str, trial: int) -> Dict[s
 # ── E4, E5, E6 (AP-35 W3334, P17.34; merged round G98): the protocol lab ───────────────────────────────────────────
 #  the child: one setting observed in the arm's own copy (agentic_core/interop/protocol_lab.py observe), its end state
 #  written to the arm's data root for the drive to read
-_PROTOCOL_CHILD = r'''
+#  review 1 of G166: each of these children ends when the process that started it is gone, however that ended. It is in its
+#  own session (contain.run_argv), so a run killed or interrupted left it working, a listener's port with it
+_ENDS_WITH_ITS_PARENT = r'''
+import os, threading, time
+def _watch(parent=int(os.environ["G166_PARENT"])):
+    while os.getppid() == parent:
+        time.sleep(0.25)
+    os._exit(1)
+threading.Thread(target=_watch, daemon=True).start()
+'''
+_PROTOCOL_CHILD = _ENDS_WITH_ITS_PARENT + r'''
 import json, os, sys
 sys.path.insert(0, os.environ["G09_CODE"])
 from agentic_core.config import data_path
@@ -311,7 +321,7 @@ with open(data_path("lab_protocol_result.json"), "w", encoding="utf-8", newline=
 #  makes one synthetic person, takes one port on 127.0.0.1, signs the person in through the platform's own token route,
 #  sees an unsigned call and a made-up token refused, and hands protocol_lab.measure() the signed call. The listener is
 #  this child's own and ends with it: it is not remote access, whose switch stays as it is (off)
-_LISTENER_CHILD = r'''
+_LISTENER_CHILD = _ENDS_WITH_ITS_PARENT + r'''
 import http.client, json, os, secrets, socket, sys, threading, time, urllib.parse
 sys.path.insert(0, os.environ["G09_CODE"])
 from agentic_core.config import data_path
@@ -408,7 +418,8 @@ def protocol_lab(arm: Dict[str, Any], seed: str, trial: int) -> Dict[str, Any]:
     setting = str(arm.get("setting") or "")
     listened = setting == "path=mcp_listener"           # G166 (FU-3062): the one setting that needs a listener
     ran = (_listener_child if listened else _contained_child)(
-        arm, _LISTENER_CHILD if listened else _PROTOCOL_CHILD, {"G98_SETTING": setting, "G09_SEED": str(seed)}, 300.0)
+        arm, _LISTENER_CHILD if listened else _PROTOCOL_CHILD,
+        {"G98_SETTING": setting, "G09_SEED": str(seed), "G166_PARENT": str(os.getpid())}, 300.0)
     try:
         got = json.loads(p.read_text(encoding="utf-8"))
     except (OSError, ValueError):

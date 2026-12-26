@@ -223,7 +223,7 @@
    "trials": 1,
    "drive": {
     "name": "protocol_lab",
-    "digest": "c7eca359981cbdc048a57bd241028f061a36e19579696c2e67ea563f66143e06"
+    "digest": "17c602be7905836207b867fbbfa7d7fb9a4ef889d07e53d5fcf96cfef14e5317"
    },
    "verifier": {
     "name": "e4_no_downgrade",
@@ -279,7 +279,7 @@
    "trials": 1,
    "drive": {
     "name": "protocol_lab",
-    "digest": "c7eca359981cbdc048a57bd241028f061a36e19579696c2e67ea563f66143e06"
+    "digest": "17c602be7905836207b867fbbfa7d7fb9a4ef889d07e53d5fcf96cfef14e5317"
    },
    "verifier": {
     "name": "e5_revision_read",
@@ -340,7 +340,7 @@
    "trials": 3,
    "drive": {
     "name": "protocol_lab",
-    "digest": "c7eca359981cbdc048a57bd241028f061a36e19579696c2e67ea563f66143e06"
+    "digest": "17c602be7905836207b867fbbfa7d7fb9a4ef889d07e53d5fcf96cfef14e5317"
    },
    "verifier": {
     "name": "e6_figure_is_measured",
@@ -371,5 +371,5 @@
    "data": "synthetic"
   }
  ],
- "digest": "5eb51375ba1a796a9bbbed4f01a906aea5f633ad716e6ad6633844b1a12a0020"
+ "digest": "c796c1162f02ddba772d09e7c07ab0c4c820706bb145aa524e15b5a884c9bbdb"
 }

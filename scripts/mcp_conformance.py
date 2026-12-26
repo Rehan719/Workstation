@@ -930,6 +930,7 @@ HTTP_DRIVEN = (
     ("no key", "hostile", 401, None), ("a made-up key", "hostile", 401, None), ("a key its person ended", "hostile", 401, None),
     ("no version header", "hostile", 400, -32020), ("a version header that is not the message's", "hostile", 400, -32020),
     ("a version not served", "hostile", 400, -32022), ("no method header", "hostile", 400, -32020),
+    ("a version header sent twice", "hostile", 400, -32020), ("a path with a slash too many", "hostile", 404, None),
     ("another method in the header", "hostile", 400, -32020), ("a read with no name header", "hostile", 400, -32020),
     ("a read with another name in the header", "hostile", 400, -32020),
     ("a name header that does not decode", "hostile", 400, -32020),
@@ -949,6 +950,8 @@ HTTP_OFFICIAL: Dict[str, Any] = {
              "product's own environments never hold it, and this run is not the Owner's recording (transcripts)",
     "did": "signed in with a made-up person's key; listed the tools and resources, read the person's own entities, and "
            "called a tool there is none of, in each of its modes",
+    "driven_again": "only where MCP_SDK_PYTHON names a python that holds the client; anywhere else this is that day's run "
+                    "and no guard drives it",
     "got": {
         **{m: {"protocol": dispatch.MODERN, "resources": True, "read": True, "unknown_tool": -32602, "statuses": [200]}
            for m in ("auto", dispatch.MODERN)},

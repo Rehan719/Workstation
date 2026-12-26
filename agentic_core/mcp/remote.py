@@ -194,6 +194,13 @@ class RemoteAccess:
         with self._lock:
             for k in [k for k, s in self._sessions.items() if now - s["seen"] > SESSION_IDLE]:
                 self._sessions.pop(k)
+            if len(self._sessions) >= SESSIONS_KEPT:
+                #  review 1 of G166: a session whose token has ended opens nothing, so it keeps no other person out
+                from agentic_core.mcp import grants
+                good = {r.get("id") for r in grants.read() if r.get("kind") == remote_auth.KIND
+                        and grants.state_word(r) == "current"}
+                for k in [k for k, s in self._sessions.items() if s["token"] not in good]:
+                    self._sessions.pop(k)
             mine = [k for k, s in self._sessions.items() if s["token"] == token_id]
             for k in mine[:max(0, len(mine) - SESSIONS_PER_TOKEN + 1)]:
                 self._sessions.pop(k)
@@ -501,6 +508,7 @@ class RemoteAccess:
 
     def app(self, extra_routes: Iterable[Any] = ()):
         from starlette.applications import Starlette
+        from starlette.exceptions import HTTPException
         from starlette.routing import Route
         g = self.gated
         routes = [Route(PATH, g(self.message), methods=["POST", "DELETE"]),
@@ -511,7 +519,16 @@ class RemoteAccess:
                   Route(SERVER_META, g(self.metadata), methods=["GET"]), *extra_routes]
         if any(type(r) is not Route or not getattr(r.endpoint, GATED, False) for r in routes):
             raise Refused(REFUSE_ROUTES)
-        return Starlette(routes=routes)
+
+        async def no_such(_request, exc):
+            """review 1 of G166 - a path or a method this app does not have: its own fixed answer, kept by no cache."""
+            return _response(exc.status_code, {"error": "invalid_request", "error_description": "there is nothing here"},
+                             dict(exc.headers or {}))
+        app = Starlette(routes=routes, exception_handlers={HTTPException: no_such})
+        #  ... and no redirect for a slash too many: it was sent before the gate and the Host check, to whatever address
+        #  the request's own Host named
+        app.router.redirect_slashes = False
+        return app
 
 
 def default_resource(host: str, port: int) -> str:

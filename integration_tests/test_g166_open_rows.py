@@ -153,6 +153,11 @@ def _driven(f, G95):
     def whole_session():
         assert f.listed(a, live).status_code == 200
         return drop(live)
+
+    def twice():
+        return f.http.post("/mcp", content=json.dumps(G95.frame("tools/list")), headers=[
+            *session.items(), ("Content-Type", "application/json"), ("Mcp-Method", "tools/list"),
+            *[("MCP-Protocol-Version", G95.MODERN)] * 2])
     nocap = G95.frame("tools/list")
     del nocap["params"]["_meta"][G95.C]
     sent = {
@@ -171,6 +176,8 @@ def _driven(f, G95):
         "a version header that is not the message's": lambda: ask(more={"MCP_Protocol_Version": G95.LEGACY}),
         "a version not served": lambda: ask(version="2099-01-01", more={"MCP_Protocol_Version": "2099-01-01"}),
         "no method header": lambda: ask(more={"Mcp_Method": None}),
+        "a version header sent twice": twice,
+        "a path with a slash too many": lambda: f.http.post("/mcp/", content=b"{}", headers=session),
         "another method in the header": lambda: ask(more={"Mcp_Method": "tools/call"}),
         "a read with no name header": lambda: ask("resources/read", uri=own, more={"Mcp_Name": None}),
         "a read with another name in the header": lambda: ask("resources/read", uri=own, more={"Mcp_Name": "other"}),
@@ -214,6 +221,7 @@ def test_g166_fu3051_remote_access_answers_each_request_as_the_published_transpo
     assert read.headers["cache-control"] == "no-store" and not any("mcp-session-id" in said[k].headers for k in (
         "server/discover", "tools/list", "the same read, an ended session's id beside it"))
     assert said["the same read, its name header in the Base64 form"].json() == read.json()
+    assert all(r.headers.get("cache-control") == "no-store" for r in said.values()), "an answer a cache may keep"
     assert said["a notification"].content == b"" and "resource_metadata=" in said["no key"].headers["www-authenticate"]
     assert said["GET"].headers["allow"] and "other" not in said["a read with another name in the header"].text
     rec = json.loads((ROOT / "docs/MCP_CONFORMANCE.json").read_text(encoding="utf-8"))["http"]                    # T3

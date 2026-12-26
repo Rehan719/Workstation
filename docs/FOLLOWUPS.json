@@ -51348,7 +51348,7 @@
       "slot_source": "P14.10's statement names this part and G95 did not build it, so its row rides the same item",
       "because": "built",
       "because_means": "the work this row asked for was done in this round, not found already done",
-      "close_note": "G166: docs/MCP_CONFORMANCE.json's http section now holds the transport read against the publisher's own four pages (their commit, digests and date recorded), our server driven over a real loopback socket (31 requests and answers, honest and hostile) and the official client 2.3.0 driven against it. Six faults were found and mended: a request without its method or name header was let through; a Base64-written name was refused; an unknown method was answered 200, not 404; missing client capabilities were answered 200, not 400; a signed-in person's records were marked as cacheable by anyone (over stdio too); a stale session id beside a stateless request ended it. What differs on purpose is recorded with its reason (a missing Origin is refused; DELETE is served for 2025-11-25). The record makes the move to the official library (FU-3050) less needed. test_g166_fu3051_ Learned: nothing new was learned",
+      "close_note": "G166: docs/MCP_CONFORMANCE.json's http section now holds the transport read against the publisher's own four pages (their commit, digests and date recorded), our server driven over a real loopback socket (33 requests and answers, honest and hostile) and the official client 2.3.0 driven against it. Six faults were found and mended: a request without its method or name header was let through; a Base64-written name was refused; an unknown method was answered 200, not 404; missing client capabilities were answered 200, not 400; a signed-in person's records were marked as cacheable by anyone (over stdio too); a stale session id beside a stateless request ended it. What differs on purpose is recorded with its reason (a missing Origin is refused; DELETE is served for 2025-11-25). The record makes the move to the official library (FU-3050) less needed. test_g166_fu3051_ Learned: nothing new was learned",
       "closed_on": "2026-12-26",
       "learned": "nothing new was learned"
     },
@@ -57366,7 +57366,7 @@
       "slot": "P17.34",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G166 review 1 (2026-12-26) read the two clauses against the code and both hold: (1) each trial keeps its rows, differences or clock readings, and a figure is computed again from them; (2) a score-like key is refused in a definition, an arm's measures and a kept record. The sentence after them (nothing here sets a switch, listens, or sends anything to anyone) is no longer true to the letter: E6's child listens on 127.0.0.1 with sign-in on in that one process, as FU-3062 asked. The landing says so when it marks the item.",
       "slot_source": "the item whose last row this round closed",
       "tier": 2
     }
