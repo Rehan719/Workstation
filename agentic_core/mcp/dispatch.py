@@ -58,6 +58,7 @@ class BadArguments(ValueError):
 
 class ReferenceSurface:
     """The synthetic reference surface: one tool and one resource, neither touching anything of the platform's."""
+    CACHE_SCOPE = "public"           # its text is fixed and the same for everyone
     TOOL = {"name": "reference_add",
             "description": "Adds two integers (a synthetic reference tool: it reads and keeps nothing).",
             "inputSchema": {"type": "object",
@@ -109,12 +110,13 @@ class Dispatcher:
             return LEGACY
         return wire.error(f.id, "version_missing")
 
-    @staticmethod
-    def _complete(version: str, body: Dict[str, Any], cacheable: bool = True) -> Dict[str, Any]:
+    def _complete(self, version: str, body: Dict[str, Any], cacheable: bool = True) -> Dict[str, Any]:
         if version == MODERN:
             body["resultType"] = "complete"
             if cacheable:
-                body["cacheScope"] = "public"
+                #  G166 (FU-3051): "public" says any cache may hand the answer to anyone, so only a surface that says so
+                #  itself is public (review 1: a surface that said nothing was); a grant's records are private
+                body["cacheScope"] = getattr(self.surface, "CACHE_SCOPE", "private")
                 body["ttlMs"] = 0
         return body
 
