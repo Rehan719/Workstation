@@ -162,6 +162,9 @@ def test_g186_what_an_earlier_version_kept_under_no_name_ages_out_by_the_registe
     said = R._unowned_said()
     assert "3 row(s) of the interaction log and 2 of the AI memory store are under nobody's name" in said
     assert R.NOT_DECIDED in said and "nothing ages them out" in said
+    #  before a period is set: how many may be the one person's own, kept with sign-in off and no mark (review 2)
+    assert "2 of those rows and 2 of those entries do not say whether sign-in was on when they were kept" in said
+    assert "a period, once decided, takes it with the rest" in said and "G186" not in said
     assert R.age_out_unowned(reg=reg) == {"interactions.db": 2, "memory.json": 1}
     raw = db.read_bytes()
     assert b"zqold" not in raw and b"zqnew" in raw and b"the one person's" in raw and b"somebody's" in raw

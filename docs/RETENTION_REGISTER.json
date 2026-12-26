@@ -1702,7 +1702,7 @@
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
    "unowned_days": null,
-   "unowned_days_says": "not decided: the Owner's. While it is null nothing under nobody's name is aged out; 30 days is recommended, as an AG-UI run is kept"
+   "unowned_days_says": "not decided: the Owner's. While it is null nothing under nobody's name is aged out; 30 days is recommended, as an AG-UI run is kept. A period also takes what an earlier version kept while sign-in was off, with no mark to tell it by: every erasure's report counts the rows and entries that do not say, to be read before a period is set"
   },
   {
    "store": "jobs",
@@ -2024,7 +2024,7 @@
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
    "unowned_days": null,
-   "unowned_days_says": "not decided: the Owner's. While it is null nothing under nobody's name is aged out; 30 days is recommended, as an AG-UI run is kept"
+   "unowned_days_says": "not decided: the Owner's. While it is null nothing under nobody's name is aged out; 30 days is recommended, as an AG-UI run is kept. A period also takes what an earlier version kept while sign-in was off, with no mark to tell it by: every erasure's report counts the rows and entries that do not say, to be read before a period is set"
   },
   {
    "store": "meta/gaas_v5_ueg.json",

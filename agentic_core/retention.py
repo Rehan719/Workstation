@@ -1691,13 +1691,18 @@ def _unowned_said() -> str:
     else:
         rule = "; ".join(f"{said}: " + (f"aged out {by[s]} days after they were kept" if by[s] else undecided)
                          for s, said in zip(UNOWNED_STORES, ("those of the log", "those of the memory store")))
+    unsaid = n["interactions.db"] - n["platform_rows"]
+    if unsaid or n["memory.json"]:                       # said before a period is set: it would take these with the rest
+        rule += (f". {unsaid} of those rows and {n['memory.json']} of those entries do not say whether sign-in was on when "
+                 "they were kept: any kept while it was off is the one person's own of that time, and a period, once "
+                 "decided, takes it with the rest")
     if off or off_m:
         rule += (f". {off} more row(s) of the log and {off_m} of the memory store were kept while sign-in was off, with no "
                  "name: they are the one person's of that time, and this erasure does not reach them and nothing ages them out")
     return (f"{n['interactions.db']} row(s) of the interaction log and {n['memory.json']} of the AI memory store are under "
             f"nobody's name ({n['platform_rows']} of them the platform's own work), so an erasure by name does not reach "
             f"them and cannot tell whether any holds this person's words; {rule}. What another person was answered about this "
-            "person's business or record is kept without its words; one kept before that rule (G186) is under the asker's "
+            "person's business or record is kept without its words; one kept before that rule is under the asker's "
             "name and is not erased with this person")
 
 
