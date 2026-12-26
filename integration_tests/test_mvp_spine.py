@@ -129987,6 +129987,10 @@ def test_w1701_the_owners_archive_and_fields_stay_on_the_owners_install_and_each
                        for rel in [p_.relative_to(root.parent).as_posix()] if rel not in mine
                        for txt in [p_.read_text(encoding="utf-8", errors="replace")]
                        if door.search(txt) and door.search(_code_only(txt)))
+        #  G183: G159's bundle names the Horizon stores in the table of what it leaves out, and reads none (driven:
+        #  test_g183_the_stores_left_out_are_read_by_no_bundle_); a name anywhere else there is a door again
+        from bundle_left_out import only_left_out
+        doors = [d_ for d_ in doors if not only_left_out(d_, door.pattern)]
         assert doors == sorted(OTHER_DOORS), ("a module reads these stores and is not judged here", doors)
         #  the Horizon page says the route's sentence for a refused archive, and types none of it
         app_src = root.parent / "apps/workstation-superapp/src"
@@ -136135,7 +136139,11 @@ def test_w1728_the_childrens_gate_opens_only_on_a_dated_owner_release_record_and
         #  still read above
         if ap.RELEASE_STORE in text and rel not in ("agentic_core/religious_domain/approval_pack.py",
                                                     "agentic_core/api/_waiting_census.py"):
-            named.append(rel)
+            #  G183: G159's bundle names it in the table of what it leaves out, and reads it nowhere (driven:
+            #  test_g183_the_stores_left_out_are_read_by_no_bundle_); its name anywhere else there is still named
+            from bundle_left_out import only_left_out
+            if not only_left_out(rel, re.escape(ap.RELEASE_STORE)):
+                named.append(rel)
     assert importers == [] and named == [], (importers, named)
     assert not [r_.path for r_ in app.routes if isinstance(r_, APIRoute)
                 and getattr(r_.endpoint, "__module__", "") == "agentic_core.owner_records"]
@@ -145083,6 +145091,11 @@ def test_w1729_nothing_about_a_signed_in_learner_is_kept_before_their_opt_in_and
         if "__pycache__" in f.parts or f.name == "consent.py":
             continue
         t = f.read_text(encoding="utf-8", errors="replace")
+        #  G183: G159's bundle names both in the table of what it leaves out, and reads neither (driven:
+        #  test_g183_the_stores_left_out_are_read_by_no_bundle_); a name anywhere else there is still refused
+        from bundle_left_out import only_left_out
+        if only_left_out(f.relative_to(root).as_posix(), f"{re.escape(_c.APPROVAL_STORE)}|{re.escape(_c.SIGNOFF_STORE)}"):
+            continue
         assert _c.APPROVAL_STORE not in t and _c.SIGNOFF_STORE not in t, f
     assert "def append(" in (root / "agentic_core/religious_domain/consent.py").read_text(encoding="utf-8")
     from agentic_core.app_mvp import app as _app
@@ -191655,7 +191668,11 @@ def test_w2808_the_owners_command_alone_writes_either_kind(client, monkeypatch, 
             #  (test_g149_the_waiting_census_opens_no_store_); its imports and its calls are still read here
             if (H.MANIFEST_STORE in code or H.DOCUMENT_STORE in code) and rel not in (
                     "agentic_core/holds.py", "agentic_core/api/_waiting_census.py"):
-                named.append(rel)
+                #  G183: G159's bundle names both in the table of what it leaves out, and reads neither (driven:
+                #  test_g183_the_stores_left_out_are_read_by_no_bundle_)
+                from bundle_left_out import only_left_out
+                if not only_left_out(rel, f"{re.escape(H.MANIFEST_STORE)}|{re.escape(H.DOCUMENT_STORE)}"):
+                    named.append(rel)
             if rel != "agentic_core/holds.py" and re.search(r"\b(?:manifest|document)_path\(\)", code):
                 named.append(rel)
     assert importers == [] and named == [], (importers, named)
@@ -195569,6 +195586,9 @@ def test_w2114_a_snapshot_is_verified_by_a_restore_and_an_erased_person_stays_er
     #  L6 - nothing in the snapshot folder is served
     hits = [p.relative_to(root).as_posix() for p in (root / "agentic_core").rglob("*.py")
             if S.FOLDER in p.read_text(encoding="utf-8") and p.name != "snapshots.py" and "retention" not in p.name]
+    #  G183: G159's bundle names the folder in the table of what it leaves out, and its code names it nowhere else
+    from bundle_left_out import only_left_out
+    hits = [h for h in hits if not only_left_out(h, S.FOLDER)]
     assert hits == [], hits
     from starlette.routing import Mount
     dr = pathlib.Path(data_path()).resolve()

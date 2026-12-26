@@ -701,7 +701,6 @@ def test_g183_a_refusal_costs_no_sandbox_and_says_what_to_do(tmp_path, monkeypat
     """The commands as they are typed, on what goes wrong first: no sandbox, one that is sealed or not served, no key, an args
     file that is not there, no launch. Each is refused in words that name the next command, before an account is opened or
     the sandbox closed. A sandbox is served once at a time: a second server would leave the first where no stop finds it."""
-    import socket
     from scripts import audit_calibration as ac, auditor_accounts as acc, tester_sandbox as sb
     monkeypatch.setenv("DATA_DIR", str(tmp_path / "data"))
     root, into, opened = tmp_path / "box", tmp_path / "launch", []
@@ -722,19 +721,18 @@ def test_g183_a_refusal_costs_no_sandbox_and_says_what_to_do(tmp_path, monkeypat
     assert "is sealed: each is used for one launch; make one (python scripts/audit_calibration.py backend" in said(*ask)
     marked()
     assert "not being served (python scripts/audit_auditors.py serve ROOT)" in said(*ask)
-    with socket.create_server(("127.0.0.1", 0)) as up:
-        marked(serving={"port": up.getsockname()[1], "pid": 0})
-        monkeypatch.setattr(sb, "answers", lambda port: port == up.getsockname()[1])
-        assert "no launcher key (python scripts/audit_auditors.py key)" in said(*ask)
-        aa.make_key()
-        assert "outside the sandbox" in said("prepare", root, "floor", "--into", root / "x", "--run", "counted")
-        assert "none.json is not there" in said(*ask, "--args", tmp_path / "none.json")
-        monkeypatch.setattr(aa, "_measured", lambda *a: (_ for _ in ()).throw(ValueError("of another configuration")))
-        assert "of another configuration" in said(*ask)
-        named = tmp_path / ("cla" + "ude-9") / "box"
-        assert "reads like a model's name" in said("prepare", named, "floor", "--into", into, "--run", "calibration")
-        with pytest.raises(sb.Refused, match="served already.*stop it first"):
-            sb.serve(root)
+    marked(serving={"port": 4, "pid": 0})                      # made up: no server is started, and nothing asks the port
+    monkeypatch.setattr(sb, "answers", lambda port: port == 4)
+    assert "no launcher key (python scripts/audit_auditors.py key)" in said(*ask)
+    aa.make_key()
+    assert "outside the sandbox" in said("prepare", root, "floor", "--into", root / "x", "--run", "counted")
+    assert "none.json is not there" in said(*ask, "--args", tmp_path / "none.json")
+    monkeypatch.setattr(aa, "_measured", lambda *a: (_ for _ in ()).throw(ValueError("of another configuration")))
+    assert "of another configuration" in said(*ask)
+    named = tmp_path / ("cla" + "ude-9") / "box"
+    assert "reads like a model's name" in said("prepare", named, "floor", "--into", into, "--run", "calibration")
+    with pytest.raises(sb.Refused, match="served already.*stop it first"):
+        sb.serve(root)
     assert opened == [] and not into.exists(), "a refusal known beforehand opened or closed something"
     for argv in (("start", into, "--login", tmp_path), ("close", into)):
         assert "holds no launch" in said(*argv)

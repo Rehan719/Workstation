@@ -8,14 +8,13 @@
   "listing_filtered": "a listing, count, aggregate or export of every row: its rows pass owner_ids.listed / listed_rows (a customer business's only under a current grant)"
  },
  "counts": {
-  "None": 1,
   "entity_record": 19,
   "helper": 1,
   "listing_filtered": 21,
   "own_record": 16,
-  "platform_op": 145
+  "platform_op": 146
  },
- "unclassified": 1,
+ "unclassified": 0,
  "sites": [
   {
    "file": "agentic_core/api/_waiting_people.py",
@@ -1737,8 +1736,8 @@
    "kind": "role_test",
    "n": 1,
    "line": 788,
-   "class": null,
-   "why": null
+   "class": "platform_op",
+   "why": "the condition \"sign-in on for outside users\" (G169, W3523) leaves an administrator's account out of its evidence: it opens nothing, and proposes only; never an entity's record"
   },
   {
    "file": "agentic_core/org/platform_org.py",
