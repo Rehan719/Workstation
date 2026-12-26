@@ -124,6 +124,7 @@ export const Worship: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
   };
 
   if (!signedIn) return null;
+  const published = times?.methods.find(m => m.method_id === methodId)?.published;
   return (
     <section data-testid="qep-worship" aria-labelledby="qep-worship-head" className="space-y-3 p-2 rounded border border-subtle">
       <HoldMark id="H52 H53 H54" />
@@ -154,6 +155,19 @@ export const Worship: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
               <label className={small}>Clock offset from UTC (hours) <input data-testid="worship-offset" value={offset} onChange={e => setOffset(e.target.value)} inputMode="decimal" autoComplete="off" className={`${field} w-16`} /></label>
               <button type="submit" data-testid="worship-calculate" className={act}>Calculate on this device</button>
             </form>
+            {/* G158 (FU-2857): the figures a person has read, beside ours; none of them is used in the calculation */}
+            {published && (
+              <div data-testid="worship-published" className={small}>
+                <p>Published figures read so far, beside this platform&rsquo;s{published.said ? `: ${published.said}` : ''}.</p>
+                <ul>
+                  {published.read.map(f => (
+                    <li key={`${f.whose} ${f.applies}`}>{f.applies}: {[f.fajr_angle !== undefined ? `Fajr ${f.fajr_angle} degrees` : '',
+                      f.isha_angle !== undefined ? `Isha ${f.isha_angle} degrees` : '',
+                      f.isha_minutes !== undefined ? `Isha ${f.isha_minutes} minutes after Maghrib` : ''].filter(Boolean).join(', ')} ({f.whose}, read on {f.read_on}): {f.said}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
             {placeSaid && <p role="alert" data-testid="worship-place-said" className={small}>{placeSaid}</p>}
             {shown && (
               <div data-testid="worship-times">

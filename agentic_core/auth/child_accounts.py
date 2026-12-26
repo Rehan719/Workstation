@@ -84,6 +84,17 @@ SEAM_STATUS: dict = {}
 SEAM_MODULES = {"recitation_scoring": "agentic_core.religious_domain.recitation_scoring",
                 #  G54 (W1955, P6.17 clause 6) - the child's form of AI Ask-a-Scholar
                 "ask_a_scholar": "agentic_core.religious_domain.ask_scholar"}
+#  G158 (FU-2938; P6.16 clause 5) - the words of the child's recorder, sent only while the child's form is ready on this
+#  machine (the acoustic model installed and a rule calibrated against qualified teachers' marks); until then the answer
+#  carries none, so the page draws no recorder and asks for no microphone
+RECORDER_CHILD = {
+    "grown_up": "My grown-up is here with me now.",
+    "first": "Do this with your grown-up. When they are next to you, tick the box.",
+    "chapter": "Chapter number", "verse": "Verse number",
+    "said": ("Your voice stays on this device until you press Send. Then this platform's own computer listens to it "
+             "once. It is not sent to any other company."),
+    "send": "Send my reading", "sending": "Sending...",
+    "failed": "It did not work this time. Tell your grown-up."}
 COMING_CHILD = "This is coming soon. It is not ready yet, so nothing happens when you use it today."
 COMING_GUARDIAN = ("Coming: the round that builds it ({rounds}) has not landed, so it does nothing for your child yet; "
                    "your choice below is kept and used once it lands.")
@@ -424,9 +435,12 @@ def _feature_now(acct: dict, f: dict) -> dict:
     on = rec["features"][f["id"]]["on"]
     coming = _coming(f)
     st = _status(f) if on and not coming else {"ready": False, "child_said": ""}
-    return {"id": f["id"], "name": f["child_name"], "does": f["child_does"], "label": f["child_label"],
-            "on": on, "coming": coming, "ready": bool(st["ready"]),
-            "said": SWITCHED_OFF_CHILD if not on else (COMING_CHILD if coming else st["child_said"])}
+    out = {"id": f["id"], "name": f["child_name"], "does": f["child_does"], "label": f["child_label"],
+           "on": on, "coming": coming, "ready": bool(st["ready"]),
+           "said": SWITCHED_OFF_CHILD if not on else (COMING_CHILD if coming else st["child_said"])}
+    if out["ready"] and f["id"] == FEATURE_IDS[0]:      # G158 (FU-2938) - never while it is off, coming or not ready
+        out["recorder"] = dict(RECORDER_CHILD)
+    return out
 
 
 def tell_someone_said() -> dict:

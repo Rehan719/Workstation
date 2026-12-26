@@ -1845,14 +1845,14 @@ Where each of A.6's fifteen features is built, by Phase 6 item, with each item's
 | --- | --- | --- |
 | 1. Identity and profiles | P6.1, P6.19 | P6.1 complete (holds H10, H11, H55); P6.19 complete (holds H24, H63) |
 | 2. Tajwid learning and reference listening | P6.16 | P6.16 not complete (holds H21) |
-| 3. Memorization | P6.4 | P6.4 not complete (holds H29, H62) |
-| 4. Motivation and judged events | P6.4, P6.5, P6.16 | P6.4 not complete (holds H29, H62); P6.5 complete (holds H11, H12); P6.16 not complete (holds H21) |
+| 3. Memorization | P6.4 | P6.4 complete (holds H29, H62) |
+| 4. Motivation and judged events | P6.4, P6.5, P6.16 | P6.4 complete (holds H29, H62); P6.5 complete (holds H11, H12); P6.16 not complete (holds H21) |
 | 5. Learner curriculum | P6.3 | P6.3 complete (holds H09, H35, H37, H61) |
 | 6. Educator tools | P6.5 | P6.5 complete (holds H11, H12) |
-| 7. Community | P6.7 | P6.7 not complete (holds H14, H64, H65) |
-| 8. Live teaching | P6.8 | P6.8 not complete (holds H15) |
+| 7. Community | P6.7 | P6.7 complete (holds H14, H64, H65) |
+| 8. Live teaching | P6.8 | P6.8 complete (holds H15) |
 | 9. Immersive learning | P6.9 | P6.9 not complete (holds H16) |
-| 10. Guided reflection | P6.6 | P6.6 not complete (holds H09, H13, H42, H43, H51, H52, H53, H54) |
+| 10. Guided reflection | P6.6 | P6.6 complete (holds H09, H13, H42, H43, H51, H52, H53, H54) |
 | 11. Collaborative learning insights | P6.5 | P6.5 complete (holds H11, H12) |
 | 12. Adaptive experience | P6.2 | P6.2 complete (holds H57, H58, H59, H60) |
 | 13. Access, languages and completion | P6.2, P6.3 | P6.2 complete (holds H57, H58, H59, H60); P6.3 complete (holds H09, H35, H37, H61) |

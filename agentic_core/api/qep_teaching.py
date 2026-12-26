@@ -22,7 +22,8 @@ sign-in off 423, a child's account 403, H28; then the live sessions' hold H15: 4
   POST /api/v1/qep/teaching/{teaching_id}/live/breakouts/end    the teacher ends the split
   GET  /api/v1/qep/teaching/{teaching_id}/records               the session's MADE-UP records (held)
   POST /api/v1/qep/teaching/{teaching_id}/records/capture       held for every account (423)
-  POST /api/v1/qep/teaching/{teaching_id}/records/transcribe    held for every account (423): X16 included
+  POST /api/v1/qep/teaching/{teaching_id}/records/transcribe    held for every account (423) until the recording policy's
+                                                                 dated record; then made-up recordings, review accounts only
 and the screen share and whiteboard of the shared live core (agentic_core/live/share_routes.py), mounted under
 /teaching/{teaching_id}/live behind the same gate. ?room=breakout on signal, signals, leave and connectivity, and on
 the screen and whiteboard routes, works in the caller's breakout room. Nothing here deletes anything.
@@ -247,8 +248,9 @@ async def teaching_capture(teaching_id: str, user: dict | None = Depends(get_cur
 
 
 @router.post(_T + "/records/transcribe", dependencies=_ASKS)
-async def teaching_transcribe(teaching_id: str, user: dict | None = Depends(get_current_user)):
-    """W1916 (clause 3) - transcription, X16's live transcription included, is held for every account."""
+def teaching_transcribe(teaching_id: str, user: dict | None = Depends(get_current_user)):
+    """W1916 (clause 3) - held for every account until the recording policy's dated record (G158, FU-2895): then the
+    session's made-up recordings, for a review account only. Plain def: an engine's run never blocks the server."""
     return _do(_ts.transcribe, _who(user), str(teaching_id)[:20])
 
 

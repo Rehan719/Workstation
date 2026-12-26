@@ -51,13 +51,15 @@
    "rounds": [
     "W1908",
     "G49",
-    "G70"
+    "G70",
+    "G158"
    ],
    "round_guards": [
     "test_g49_",
-    "test_g70_"
+    "test_g70_",
+    "test_g158_"
    ],
-   "state": "built and held; the method tips (clause 4) stay held for the scholar-reviewed source (FU-2145, the Owner's)"
+   "state": "built and held: clauses 1-3 (W1908), 5 (G49); the method tips (clause 4) held for a source and a scholar, the place they are entered built (G158)"
   },
   "P6.5": {
    "title": "The circle: coursework, more circles, the adult effort board, role-scoped counts",
@@ -79,40 +81,48 @@
     "G65",
     "G66",
     "G67",
-    "G67b"
+    "G67b",
+    "G158"
    ],
    "round_guards": [
     "test_g50_",
     "test_g66_",
     "test_g67_",
-    "test_g67b_"
+    "test_g67b_",
+    "test_g158_"
    ],
-   "state": "built and held: every text a rostered scholar's words, every list empty until its source is named"
+   "state": "built and held: every text a rostered scholar's words, every list empty until its source is named; the published prayer-time figures shown beside ours (G158)"
   },
   "P6.7": {
    "title": "Community: boards, events, Ask a Scholar by people",
    "rounds": [
     "G51",
-    "G70"
+    "G70",
+    "G150",
+    "G158"
    ],
    "round_guards": [
     "test_g51_",
-    "test_g70_"
+    "test_g70_",
+    "test_g150_",
+    "test_g158_"
    ],
-   "state": "built and held (H14, H64, H65)"
+   "state": "built and held (H14, H64, H65); a post that may ask for a ruling, in English or not, waits for a named moderator (G150, G158)"
   },
   "P6.8": {
    "title": "Live teaching on the shared live core",
    "rounds": [
     "G17",
     "G52",
-    "G70"
+    "G70",
+    "G158"
    ],
    "round_guards": [
     "test_g52_",
-    "test_g70_"
+    "test_g70_",
+    "test_g158_"
    ],
-   "state": "built and held (H15): recording and transcription held for a recording policy"
+   "state": "built and held (H15): recording held; a machine's transcript of made-up recordings only, once the recording policy's record is dated (G158)"
   },
   "P6.9": {
    "title": "Immersive learning",
@@ -197,31 +207,38 @@
    "rounds": [
     "W1951",
     "W1952",
-    "G53"
+    "G53",
+    "G158"
    ],
    "round_guards": [
-    "test_g53_"
+    "test_g53_",
+    "test_g158_"
    ],
-   "state": "built and held (H21); every take answers not assessed until the acoustic model is installed (FU-2163) and calibrated on teacher-marked recitations (FU-2173), the Owner's"
+   "state": "built and held (H21); every take answers not assessed until the acoustic model is installed (FU-2163) and calibrated on teacher-marked recitations (FU-2173), the Owner's; the child's recorder built and drawn only once the form is ready (G158)"
   },
   "P6.17": {
    "title": "AI Ask-a-Scholar (X8, first form)",
    "rounds": [
-    "G54"
+    "G54",
+    "G158"
    ],
    "round_guards": [
-    "test_g54_"
+    "test_g54_",
+    "test_g158_"
    ],
-   "state": "built and held (H22, G54): every sentence cited and checked against its source; no answer type is shown until a labelled set calibrates it (the Owner's set), so it fails closed"
+   "state": "built and held (H22, G54): every sentence cited and checked twice against its source (G158); no answer type is shown until a labelled set calibrates it (the Owner's set), so it fails closed"
   },
   "P6.18": {
    "title": "The AI quoting the Qur'an by reference (X9, text form)",
    "rounds": [
     "W1956",
-    "W1957"
+    "W1957",
+    "G158"
    ],
-   "round_guards": [],
-   "state": "built and held (H34, H23); model-written Arabic is withheld until the licensed text file is pinned (FU-2164, the Owner's)"
+   "round_guards": [
+    "test_g158_"
+   ],
+   "state": "built and held (H34, H23); model-written Arabic is withheld until the licensed text file is pinned (FU-2164, the Owner's), which one command does (G158)"
   },
   "P6.19": {
    "title": "Child accounts",
