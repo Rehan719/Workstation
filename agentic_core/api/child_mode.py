@@ -64,6 +64,13 @@ def _run(fn, *a):
         raise HTTPException(status_code=503, detail=_UNREAD) from None
 
 
+async def _off(fn, *a):
+    """G167 review 2 - _run off the event loop: a feature's status can hash a speech model's file the first time it is
+    asked (seconds), and every other request waited for it."""
+    import asyncio
+    return await asyncio.to_thread(_run, fn, *a)
+
+
 class AskRequest(BaseModel):
     question: str = Field(..., min_length=1, max_length=500)
 
@@ -86,7 +93,7 @@ async def child_home(user: dict | None = Depends(get_current_user)):
     """The child's own screen: the five tools, the learning features (each labelled, each coming until its round
     lands), tell someone and the urgent routes. No ranking, streaks or nudges."""
     acct = _child(user if isinstance(user, dict) else None)
-    return _run(ca.home, acct)
+    return await _off(ca.home, acct)
 
 
 @router.post("/ask")
@@ -94,7 +101,7 @@ async def child_ask(req: AskRequest, user: dict | None = Depends(get_current_use
     """AI Ask-a-Scholar in child mode: a question about the child's own case goes to a person; nothing typed is kept."""
     import inspect
     acct = _child(user if isinstance(user, dict) else None)
-    out = _run(ca.ask, acct, req.question)
+    out = await _off(ca.ask, acct, req.question)
     if inspect.isawaitable(out):            # G54 (W1955) - the child's form drafts on this platform's own model
         out = await out
     return out
@@ -117,7 +124,7 @@ async def child_recording(request: Request, verse: str | None = None, user: dict
         if len(body) > RECORDING_MOST:
             raise HTTPException(status_code=413, detail="That recording is too long. Try a shorter one.")
     try:
-        out = _run(ca.recording, acct, bytes(body), verse)
+        out = await _off(ca.recording, acct, bytes(body), verse)
         if inspect.isawaitable(out):        # W1953 - the child's form scores on this machine, in memory
             out = await out
         return out
@@ -129,39 +136,39 @@ async def child_recording(request: Request, verse: str | None = None, user: dict
 async def child_tell_someone(req: TellRequest, user: dict | None = Depends(get_current_user)):
     """A child's message to the safeguarding lead's queue."""
     acct = _child(user if isinstance(user, dict) else None)
-    return _run(ca.tell, acct, req.text, req.page)
+    return await _off(ca.tell, acct, req.text, req.page)
 
 
 @router.get("/guardian")
 async def guardian_page(user: dict | None = Depends(get_current_user)):
     """The guardian's page: each child's consent record, what the guardian was told at sign-up, the switches, and the
     Children's Code's fifteen headings (no claim is made that they are met)."""
-    return _run(ca.guardian_page, _guardian(user if isinstance(user, dict) else None))
+    return await _off(ca.guardian_page, _guardian(user if isinstance(user, dict) else None))
 
 
 @router.post("/guardian/{child}/feature/{feature}")
 async def guardian_switch_feature(child: str, feature: str, req: SwitchRequest,
                                   user: dict | None = Depends(get_current_user)):
     """The guardian switches one AI feature off (or on again) for the child."""
-    return _run(ca.set_feature, _guardian(user if isinstance(user, dict) else None), child, feature, req.on)
+    return await _off(ca.set_feature, _guardian(user if isinstance(user, dict) else None), child, feature, req.on)
 
 
 @router.post("/guardian/{child}/keep-recordings")
 async def guardian_switch_keep(child: str, req: SwitchRequest, user: dict | None = Depends(get_current_user)):
     """The guardian switches keeping the child's recordings on or off (off by default)."""
-    return _run(ca.set_keep, _guardian(user if isinstance(user, dict) else None), child, req.on)
+    return await _off(ca.set_keep, _guardian(user if isinstance(user, dict) else None), child, req.on)
 
 
 @router.post("/guardian/{child}/withdraw")
 async def guardian_withdraw(child: str, req: WithdrawRequest, user: dict | None = Depends(get_current_user)):
     """The guardian withdraws consent: the child's access ends and its records are erased."""
     g = _guardian(user if isinstance(user, dict) else None)
-    kids = {a["username"]: a for a in _run(ca.children_of, g)}
+    kids = {a["username"]: a for a in await _off(ca.children_of, g)}
     if child not in kids:
         raise HTTPException(status_code=403, detail="That is not a child of this guardian's account.")
     if req.display_name != kids[child]["child"]["display_name"]:
         raise HTTPException(status_code=422, detail="Type the child's display name exactly to withdraw consent.")
-    return _run(ca.withdraw, g, child)
+    return await _off(ca.withdraw, g, child)
 
 
 #  ── G47 (W1920, P6.10 clause 2; FU-2838, P6.19 clause 1) - THE GUARDIAN'S VIEW AND THE CHILD'S SIGN-IN, held (H17) ──
@@ -189,39 +196,39 @@ class ThemeRequest(BaseModel):
 @router.get("/guardian/digest")
 async def guardian_digest(user: dict | None = Depends(get_current_user)):
     """The in-app digest: the last seven days of each of the guardian's children, as facts. Never emailed or pushed."""
-    return _run(ca.digest, _guardian(user if isinstance(user, dict) else None))
+    return await _off(ca.digest, _guardian(user if isinstance(user, dict) else None))
 
 
 @router.get("/guardian/{child}/view")
 async def guardian_view(child: str, user: dict | None = Depends(get_current_user)):
     """The guardian's view of its own child: portions practised and time spent by day, the limits, the theme."""
-    return _run(ca.view, _guardian(user if isinstance(user, dict) else None), child)
+    return await _off(ca.view, _guardian(user if isinstance(user, dict) else None), child)
 
 
 @router.post("/guardian/{child}/portions")
 async def guardian_note_portion(child: str, req: PortionRequest, user: dict | None = Depends(get_current_user)):
     """The guardian notes a portion the child practised today, with the guardian: a fact, never a mark."""
-    return _run(ca.note_portion, _guardian(user if isinstance(user, dict) else None), child, req.surah, req.from_ayah,
+    return await _off(ca.note_portion, _guardian(user if isinstance(user, dict) else None), child, req.surah, req.from_ayah,
                 req.to_ayah)
 
 
 @router.post("/guardian/{child}/limits")
 async def guardian_limits(child: str, req: LimitsRequest, user: dict | None = Depends(get_current_user)):
     """The guardian sets the minutes of a sitting and, if wanted, of a day."""
-    return _run(ca.set_limits, _guardian(user if isinstance(user, dict) else None), child, req.sitting_minutes,
+    return await _off(ca.set_limits, _guardian(user if isinstance(user, dict) else None), child, req.sitting_minutes,
                 req.daily_minutes)
 
 
 @router.post("/guardian/{child}/theme")
 async def guardian_theme(child: str, req: ThemeRequest, user: dict | None = Depends(get_current_user)):
     """The guardian chooses child mode's theme (light or dark); the child cannot change it."""
-    return _run(ca.set_theme, _guardian(user if isinstance(user, dict) else None), child, req.theme)
+    return await _off(ca.set_theme, _guardian(user if isinstance(user, dict) else None), child, req.theme)
 
 
 @router.post("/guardian/{child}/code")
 async def guardian_code(child: str, user: dict | None = Depends(get_current_user)):
     """The guardian issues a one-time code for its own child: single-use, short-lived, bound to the child."""
-    return _run(ca.issue_code, _guardian(user if isinstance(user, dict) else None), child)
+    return await _off(ca.issue_code, _guardian(user if isinstance(user, dict) else None), child)
 
 
 @router.post("/guardian/{child}/hand-over")

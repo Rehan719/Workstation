@@ -11,7 +11,7 @@ importing the same two modules, never by a path of its own.
 Stop the backend first. A store written during the copy is copied as it was at that moment, and two stores that
 change together can be caught between their writes.
 
-backup writes one archive holding every file under the data root and a manifest of each file's size and SHA-256,
+backup writes one archive holding every file under the data root (but a child's kept recordings, LEFT_OUT) and a manifest of each file's size and SHA-256,
 computed from the bytes written into the archive. It refuses, and writes nothing, when:
 - the destination is inside the repository: the archive holds the stores, personal data among them, and data/ is
   never committed;
@@ -131,6 +131,11 @@ def _sha256(path: Path) -> str:
     return h.hexdigest()
 
 
+#  G167 review 2 - never in an archive, and said when left out: a child's kept recordings (child_accounts.RECORDINGS_DIR)
+#  stay on this machine in the child's own folder, and the guardian's switch erases them at once; an archive could not
+LEFT_OUT = "child_recordings"
+
+
 def backup(to: Path) -> int:
     root, other = _roots()
     to = to.resolve()
@@ -148,7 +153,8 @@ def backup(to: Path) -> int:
              "out: " + "; ".join(f"{label} at {path}" for label, path in outside)
              + f". Point them inside {root} (one data root, W893), or back them up on their own. No archive was written.")
         return 2
-    files = sorted(p for p in root.rglob("*") if p.is_file()) if root.is_dir() else []
+    held = sorted(p for p in root.rglob("*") if p.is_file()) if root.is_dir() else []
+    files = [p for p in held if LEFT_OUT not in p.relative_to(root).parts]
     if not files:
         _say(f"REFUSED: examined nothing - the data root {root} holds no file, so there is nothing to back up. A "
              f"backup of nothing is not a backup. No archive was written.")
@@ -178,12 +184,16 @@ def backup(to: Path) -> int:
         manifest = {"tool": "scripts/backup_stores.py", "made_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                     "data_root": str(root), "file_count": len(entries),
                     "total_bytes": sum(e["bytes"] for e in entries), "files": entries,
-                    "note": ("every file under the data root, as read during the copy; stop the backend first. "
+                    "left_out": {"folder": LEFT_OUT, "files": len(held) - len(files)},
+                    "note": ("every file under the data root but children's kept recordings, as read during the copy; stop the backend first. "
                              "Restore with: python scripts/backup_stores.py restore <this archive> --into <empty folder>")}
         z.writestr(MANIFEST, json.dumps(manifest, indent=1, ensure_ascii=False))
     os.replace(partial, out)
     _say(f"backed up {len(entries)} files ({manifest['total_bytes']} bytes) from {root} into {out}. Verify it with: "
          f"python scripts/backup_stores.py verify \"{out}\"")
+    if len(held) != len(files):
+        _say(f"left out: {len(held) - len(files)} kept recording(s) of children ({LEFT_OUT}/), which stay on this "
+             f"machine only so that a guardian's switch erases them everywhere.")
     return 0
 
 

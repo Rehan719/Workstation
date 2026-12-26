@@ -109,7 +109,8 @@ async def recitation_scoring_scope(user: dict | None = Depends(get_current_user)
     said = {"hold": HOLD, "open": bool(opened), "said": _holds.delivered_line(HOLD) if opened else HELD, "opens_when": OPENS_WHEN,
             "basis": (f"the holds register's row {HOLD}, decided for the account signed in by the server")}
     if opened:
-        said.update(scope=_scope.summary(), model=_model.said(), calibrated=False, calibration=_calibration.summary(),
+        model_said = await asyncio.to_thread(_model.said)     # G167 review 2 - the first hash of the weights takes seconds
+        said.update(scope=_scope.summary(), model=model_said, calibrated=False, calibration=_calibration.summary(),
                     calibration_said=_pipeline.CALIBRATION_SAID, teacher_said=_pipeline.TEACHER_SAID,
                     kept=False, kept_said=_pipeline.KEPT_SAID, human_recitation_said=_pipeline.HUMAN_SAID,
                     hear_yourself_said=HEAR_SAID, most_seconds=_audio.MOST_SECONDS,
@@ -192,7 +193,7 @@ async def score_verse(s: int, a: int, request: Request) -> dict:
         passage = _phonemes.derive(text, from_dataset=True)
     except _phonemes.NotReadable as e:
         raise HTTPException(status_code=422, detail=f"Nothing was scored: {e}.")
-    m, why = _model.load()
+    m, why = await asyncio.to_thread(_model.load)
     if m is None:
         raise HTTPException(status_code=503, detail=why)
     samples = await _take(request)
@@ -224,7 +225,7 @@ CHILD_TAKE_SAID = "That recording could not be read. Try recording again. Nothin
 
 
 async def child_score(acct: dict, body: bytes, verse) -> dict:
-    st = _pipeline.child_status()
+    st = await asyncio.to_thread(_pipeline.child_status)
     if not st["ready"]:
         return {"scored": False, "kept": False, "said": st["child_said"], "label": _label.CHILD_LABEL,
                 "ai_label": _label.block(child=True)}
@@ -239,7 +240,7 @@ async def child_score(acct: dict, body: bytes, verse) -> dict:
     except (_phonemes.NotReadable, _audio.NotATake):
         return {"scored": False, "kept": False, "said": CHILD_TAKE_SAID, "label": _label.CHILD_LABEL,
                 "ai_label": _label.block(child=True)}
-    m, _why = _model.load()
+    m, _why = await asyncio.to_thread(_model.load)
     if m is None:     # G167 review 2 - the model went away, or its files changed, after the status above was read
         return {"scored": False, "kept": False, "said": _pipeline.CHILD_NOT_READY, "label": _label.CHILD_LABEL,
                 "ai_label": _label.block(child=True)}

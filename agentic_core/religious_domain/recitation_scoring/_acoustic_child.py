@@ -250,6 +250,8 @@ def main():
         with open(sys.argv[1], encoding="utf-8") as f:
             req = json.load(f)
         net = Net(np, safetensors(np, read_checked(req["weights"], req["sha256"], req["most"])), req["network"])
+        sys.stdout.write('{"ready": true}\n')      # review 2: the take is sent only to a process that said this, so boxed
+        sys.stdout.flush()
         x = np.frombuffer(base64.b64decode(sys.stdin.buffer.readline()), dtype="<f4")
         z = net.run(features(np, x))
         said = {"ok": True, "frames": z.shape[0], "symbols": z.shape[1],

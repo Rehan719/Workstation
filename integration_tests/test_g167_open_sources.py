@@ -144,7 +144,7 @@ def test_g167_nothing_new_is_silence_only_where_the_take_is_quiet_and_one_take_r
     m = rt.ContainedModel(pathlib.Path("none"), "0" * 64, {}, classes)
     assert rt._ONE.acquire(blocking=False)
     try:
-        with pytest.raises(rt.NotRun, match="another recording"):
+        with pytest.raises(rt.NotRun, match="could not read a recording just now"):
             m.log_posteriors(np.zeros(16000, dtype=np.float32))
     finally:
         rt._ONE.release()
@@ -185,7 +185,7 @@ def test_g167_r2_a_process_that_never_reads_is_ended_and_the_next_take_is_not_sh
     set_up()
     m, _ = model.load(measure=True)
     stuck = tmp_path / "stuck.py"
-    stuck.write_text("import time\ntime.sleep(60)\n", encoding="utf-8")
+    stuck.write_text('import sys, time\nprint(\'{"ready": true}\', flush=True)\ntime.sleep(60)\n', encoding="utf-8")
     monkeypatch.setattr(rt, "CHILD", stuck)
     monkeypatch.setattr(rt, "SECONDS", 2)
     e = _ends(lambda: m.log_posteriors(np.full(48000, 0.1, dtype=np.float32)), 20)
@@ -264,7 +264,7 @@ def test_g167_r2_silence_and_a_broken_take_are_said_never_scored(set_up, monkeyp
     for where, name, e in ((contain, "spawn_pipes", subprocess.SubprocessError("x")), (rt.tempfile, "mkdtemp", OSError("x"))):
         with monkeypatch.context() as mp:
             mp.setattr(where, name, fails(e))
-            with pytest.raises(rt.NotRun, match="could not be started"):
+            with pytest.raises(rt.NotRun, match="just now"):
                 m.log_posteriors(x)
         assert not rt._ONE.locked()
 

@@ -21,6 +21,7 @@ import os
 import pathlib
 import re
 import stat
+import threading
 from typing import Optional, Protocol, Tuple
 
 ROW = "recitation-acoustic-model"
@@ -55,6 +56,8 @@ DIGEST_MISMATCH = ("Nothing was assessed: a file of the speech model on this mac
                    "whose SHA-256 the Owner's register entry holds, so nothing was loaded. Your take was read in memory "
                    "and not kept.")
 _verified: dict = {"key": None}
+#  G167 review 2: two callers at the same first moment share one hash of the weights: the second waits, then finds the key
+_hashing = threading.Lock()
 
 
 class AcousticModel(Protocol):
@@ -78,7 +81,8 @@ def load(measure: bool = False) -> Tuple[Optional[AcousticModel], str]:
         return None, NOT_NAMED
     if not entry:
         return None, NO_RUNTIME
-    files = _held_files(entry)
+    with _hashing:
+        files = _held_files(entry)
     if files is None:
         return None, DIGEST_MISMATCH
     #  G167 - the files are the ones the Owner read: acoustic_runtime opens the one kind of model it can run, from

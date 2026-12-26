@@ -31,6 +31,7 @@ import shutil
 import subprocess
 import tempfile
 import threading
+import time
 from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
@@ -66,6 +67,10 @@ HELD_BY_COVERAGE = ("Nothing was assessed: the speech model on this machine is h
                     "complete ({why}). Your take was read in memory and not kept.")
 NOT_HERE = ("Nothing was assessed: the speech model runs only on a Linux machine, where its process can be held to a memory "
             "limit. Your take was read in memory and not kept.")
+
+
+#  review 2: one sentence for a busy model and for one that gave no answer, so it never says that somebody else is reciting
+NOT_NOW = "the speech model could not read a recording just now; try again in a few minutes"
 
 
 class NotRun(ValueError):
@@ -140,7 +145,7 @@ class ContainedModel:
         if x.ndim != 1 or frames < 4:
             raise NotRun("the take is too short for the model")
         if not _ONE.acquire(blocking=False):
-            raise NotRun("another recording is being read by the model now; try again in a few minutes")
+            raise NotRun(NOT_NOW)
         try:
             if not np.isfinite(x).all():
                 raise NotRun("the take is not whole")
@@ -173,12 +178,18 @@ class ContainedModel:
             pipes = contain.spawn_pipes([contain.python(), "-s", "-B", str(CHILD), str(req)], str(cwd),
                                         contain.scrubbed_env(str(work), benv), cpu_seconds=CPU_SECONDS,
                                         address_mb=MEMORY_MB, cap=16 * 1024 * 1024)
-            #  review 2: sent from a thread of its own. A process that never reads would hold the write for ever, past
+            #  review 2: the take is sent only once the process says it is ready: it says so after it found the block
+            #  loaded, gave up its core file and checked the weights. With the block missing it ends first, sent nothing
+            until = time.monotonic() + SECONDS
+            kind, line = pipes.read_line(SECONDS)
+            if (kind, line.strip()) != ("line", b'{"ready": true}'):
+                return self._read(kind, line)
+            #  sent from a thread of its own. A process that never reads would hold the write for ever, past
             #  SECONDS and with _ONE kept; now the wait ends, close() kills the process and the write ends with it
             threading.Thread(target=pipes.send, args=(base64.b64encode(x.tobytes()),), daemon=True).start()
-            kind, line = pipes.read_line(SECONDS)
+            kind, line = pipes.read_line(max(0.0, until - time.monotonic()))
         except (contain.Refused, OSError, subprocess.SubprocessError):     # review 2: a full disk, a limit it may not set
-            raise NotRun("the speech model's process could not be started here") from None
+            raise NotRun(NOT_NOW) from None
         finally:
             if pipes is not None:
                 pipes.close()
@@ -192,7 +203,7 @@ class ContainedModel:
         except ValueError:
             got = None
         if not isinstance(got, dict):
-            raise NotRun("the speech model's process stopped before it answered")
+            raise NotRun(NOT_NOW)
         if got.get("ok") is not True:
             raise NotRun(str(got.get("refused") or "the speech model refused"))
         z = np.frombuffer(base64.b64decode(got["logp"]), dtype="<f4")
