@@ -180,6 +180,11 @@ def test_w2324_only_the_owners_dated_record_clears_and_the_design_is_filed_high(
         assert not imports, rel
         #  CHANGED ON PURPOSE (batch P landing): G149's waiting census names every store in a table and opens none
         #  (test_g149_the_waiting_census_opens_no_store_)
+        #  G183: G159's bundle names it once, among the stores it leaves out of a person's or a business's bundle
+        if rel == "agentic_core/migration/bundle.py":
+            from agentic_core.migration import bundle as B
+            assert src.count(I.CLEARANCE_STORE) == 1 and I.CLEARANCE_STORE in B.LEFT_OUT["owner"][3], rel
+            continue
         assert I.CLEARANCE_STORE not in src or rel in ("agentic_core/science/instruments.py",
                                                        "agentic_core/api/_waiting_census.py"), rel
 
