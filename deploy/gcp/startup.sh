@@ -184,6 +184,9 @@ AI_MODEL=""           # W2002 - the runtime model's name, from the metadata's ai
 #  turns it on (key scholarly-retrieval, read as ai-allow-external is). It is not the external model: it reads
 #  published records, its first providers need no key, and it opens nothing to the public
 SCHOLARLY=false
+#  G156 - THE QUR'AN TEXT'S PUBLISHER: the platform's QURAN_TEXT_FETCH, false unless the machine's own metadata turns it
+#  on (key quran-text-fetch, read as scholarly-retrieval is). Off, the pages show the texts the machine already keeps
+QURAN_TEXT=false
 
 #  W1263 - THE SEARCH SET-UP. The platform behind the front writes, for each name of the domain, a canonical address
 #  and hreflang alternates on every page, and a sitemap and a robots.txt of its own (agentic_core/site_hosts.py).
@@ -199,6 +202,7 @@ with_ai() {    # docker run ARGUMENTS... IMAGE
     { local trace=$- rc; set +x; } 2>/dev/null
     set -- "${@:1:$#-1}" --env=WS_MACHINE_ROLE=release "${!#}"    # W2008: the loop's sandbox never runs here
     set -- "${@:1:$#-1}" --env=SCHOLARLY_RETRIEVAL="$SCHOLARLY" "${!#}"    # W2304: the Owner's, from the metadata
+    set -- "${@:1:$#-1}" --env=QURAN_TEXT_FETCH="$QURAN_TEXT" "${!#}"    # G156: the Owner's, from the metadata
     if [ "$AI_EXTERNAL" = "true" ] && [ -n "$AI_KEY_VAR" ] && [ -n "$AI_KEY" ]; then
         ( export "$AI_KEY_VAR=$AI_KEY"; "${@:1:$#-1}" --env=AI_ALLOW_EXTERNAL="$AI_EXTERNAL" --env="$AI_KEY_VAR" --env=WS_MODEL_RUNTIME_SMALL="$AI_MODEL" "${!#}" )
     else
@@ -351,6 +355,20 @@ main() {
         ""|false) SCHOLARLY=false ;;
         *) log "the machine's scholarly-retrieval is neither true nor false: not started, and the running platform" \
                "is left as it was"
+           exit 1 ;;
+    esac
+    #  G156 - THE QUR'AN TEXT'S PUBLISHER, FROM THE MACHINE'S OWN METADATA (key quran-text-fetch), read the same way
+    QURAN_TEXT=false
+    if listed quran-text-fetch; then
+        QURAN_TEXT=$(metadata instance/attributes/quran-text-fetch) || { log "the machine's quran-text-fetch could" \
+            "not be read: not started, and the running platform is left as it was"; exit 1; }
+        QURAN_TEXT=$(printf '%s' "$QURAN_TEXT" | tr 'A-Z' 'a-z')
+    fi
+    case "$QURAN_TEXT" in
+        true) log "the Qur'an text's publisher is asked for a text not kept yet (the machine's quran-text-fetch)" ;;
+        ""|false) QURAN_TEXT=false ;;
+        *) log "the machine's quran-text-fetch is neither true nor false: not started, and the running platform is" \
+               "left as it was"
            exit 1 ;;
     esac
     if [ "$external" = "true" ]; then

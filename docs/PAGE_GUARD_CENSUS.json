@@ -14,10 +14,10 @@
   "scan_only_open_item": 0,
   "scan_only_no_open_clause": 32,
   "pages": 314,
-  "rendered_test_files": 439,
-  "testids_declared": 2987,
-  "testids_exercised": 2153,
-  "testids_not_exercised": 834,
+  "rendered_test_files": 440,
+  "testids_declared": 2993,
+  "testids_exercised": 2162,
+  "testids_not_exercised": 831,
   "testid_templates": 198,
   "testid_templates_exercised": 136
  },
@@ -6771,8 +6771,8 @@
    "unclassified": 8,
    "driving_a_route": 33,
    "rendered_tests": 7,
-   "testids": 43,
-   "testids_exercised": 30
+   "testids": 45,
+   "testids_exercised": 32
   },
   "apps/workstation-superapp/src/components/QepBooks.tsx": {
    "tests": 0,
@@ -7890,9 +7890,9 @@
    "source": 0,
    "unclassified": 0,
    "driving_a_route": 1,
-   "rendered_tests": 0,
-   "testids": 8,
-   "testids_exercised": 0
+   "rendered_tests": 1,
+   "testids": 9,
+   "testids_exercised": 4
   },
   "apps/workstation-superapp/src/components/qep/QEPIntelligence.tsx": {
    "tests": 8,
@@ -7922,7 +7922,7 @@
    "driving_a_route": 3,
    "rendered_tests": 1,
    "testids": 15,
-   "testids_exercised": 9
+   "testids_exercised": 11
   },
   "apps/workstation-superapp/src/components/qep/ReferencePlayer.tsx": {
    "tests": 7,
@@ -7971,7 +7971,7 @@
    "unclassified": 0,
    "driving_a_route": 0,
    "rendered_tests": 0,
-   "testids": 14,
+   "testids": 15,
    "testids_exercised": 0
   },
   "apps/workstation-superapp/src/components/qep/StudyCompanion.tsx": {
@@ -8345,14 +8345,14 @@
    "testids_exercised": 23
   },
   "apps/workstation-superapp/src/pages/Safeguarding.tsx": {
-   "tests": 0,
+   "tests": 1,
    "seen": 0,
-   "source": 0,
+   "source": 1,
    "unclassified": 0,
    "driving_a_route": 0,
    "rendered_tests": 1,
-   "testids": 22,
-   "testids_exercised": 15
+   "testids": 24,
+   "testids_exercised": 16
   },
   "apps/workstation-superapp/src/pages/SetPassword.tsx": {
    "tests": 1,
@@ -13354,7 +13354,8 @@
     "apps/workstation-superapp/src/components/GuardianPanel.tsx",
     "apps/workstation-superapp/src/components/layout/Sidebar.tsx",
     "apps/workstation-superapp/src/pages/Login.tsx",
-    "apps/workstation-superapp/src/pages/OutsideSignInCallback.tsx"
+    "apps/workstation-superapp/src/pages/OutsideSignInCallback.tsx",
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
    ],
    "drives_route": false,
    "kind": "source",
@@ -13370,6 +13371,7 @@
     "apps/workstation-superapp/src/pages/Login.test.tsx",
     "apps/workstation-superapp/src/pages/Login.w2701.test.tsx",
     "apps/workstation-superapp/src/pages/OutsideSignInCallback.test.tsx",
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
     "apps/workstation-superapp/src/theme/ThemeContext.test.tsx"
    ]
@@ -14408,6 +14410,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Articulation.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PracticeTake.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
@@ -42336,6 +42339,13 @@
    "exercised": false,
    "queried_by": []
   },
+  "qep-kept-assessed": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/SpotChecks.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "qep-kept-looked": {
    "pages": [
     "apps/workstation-superapp/src/components/qep/SpotChecks.tsx"
@@ -42602,6 +42612,15 @@
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx"
    ]
   },
+  "qep-practice-assessed": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/PracticeTake.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/PracticeTake.test.tsx"
+   ]
+  },
   "qep-practice-finding": {
    "pages": [
     "apps/workstation-superapp/src/components/qep/PracticeTake.tsx"
@@ -42634,15 +42653,19 @@
    "pages": [
     "apps/workstation-superapp/src/components/qep/PracticeTake.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/PracticeTake.test.tsx"
+   ]
   },
   "qep-practice-send": {
    "pages": [
     "apps/workstation-superapp/src/components/qep/PracticeTake.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/PracticeTake.test.tsx"
+   ]
   },
   "qep-practice-take": {
    "pages": [
@@ -42655,8 +42678,10 @@
    "pages": [
     "apps/workstation-superapp/src/components/qep/PracticeTake.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/PracticeTake.test.tsx"
+   ]
   },
   "qep-queue-answer": {
    "pages": [
@@ -43504,6 +43529,15 @@
     "apps/workstation-superapp/src/components/QEPStudio.arabic.test.tsx"
    ]
   },
+  "reader-basmala-not-checked": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QEPStudio.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/QEPStudio.arabic.test.tsx"
+   ]
+  },
   "reader-credit": {
    "pages": [
     "apps/workstation-superapp/src/components/QEPStudio.tsx"
@@ -43612,6 +43646,15 @@
    "exercised": false,
    "queried_by": []
   },
+  "recitation-assessed": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/RecitationScoring.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/RecitationScoring.test.tsx"
+   ]
+  },
   "recitation-finding": {
    "pages": [
     "apps/workstation-superapp/src/components/qep/RecitationScoring.tsx"
@@ -43658,13 +43701,6 @@
     "apps/workstation-superapp/src/components/qep/RecitationScoring.test.tsx"
    ]
   },
-  "recitation-none": {
-   "pages": [
-    "apps/workstation-superapp/src/components/qep/RecitationScoring.tsx"
-   ],
-   "exercised": false,
-   "queried_by": []
-  },
   "recitation-refusal": {
    "pages": [
     "apps/workstation-superapp/src/components/qep/RecitationScoring.tsx"
@@ -43696,8 +43732,10 @@
    "pages": [
     "apps/workstation-superapp/src/components/qep/RecitationScoring.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/RecitationScoring.test.tsx"
+   ]
   },
   "recitation-rule-calibration": {
    "pages": [
@@ -44313,6 +44351,15 @@
    "queried_by": [
     "apps/workstation-superapp/src/components/ReviewBand.test.tsx",
     "apps/workstation-superapp/src/lib/sessionOnce.g62b.test.tsx"
+   ]
+  },
+  "review-basmala-not-checked": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QEPStudio.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/QEPStudio.arabic.test.tsx"
    ]
   },
   "review-checklist": {
@@ -44947,6 +44994,13 @@
     "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
    ]
   },
+  "safeguarding-done": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "safeguarding-failed": {
    "pages": [
     "apps/workstation-superapp/src/pages/Safeguarding.tsx"
@@ -45025,6 +45079,15 @@
    ]
   },
   "safeguarding-unread": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
+   ]
+  },
+  "safeguarding-waiting": {
    "pages": [
     "apps/workstation-superapp/src/pages/Safeguarding.tsx"
    ],

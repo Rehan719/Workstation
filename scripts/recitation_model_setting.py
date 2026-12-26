@@ -14,7 +14,8 @@ model.load refuses an entry whose files, or a file the manifest lists, resolve i
 relative path). A PyTorch pickle is recorded with the rule
 its runtime must keep: torch.load(weights_only=True), or a one-time conversion to safetensors; nothing here unpickles
 or loads anything. Nothing is downloaded or installed by this command. show prints what the slot says now: NOT_NAMED,
-DIGEST_MISMATCH or NO_RUNTIME.
+DIGEST_MISMATCH, NO_RUNTIME or (G167) that the coverage gate holds the model. The runtime (acoustic_runtime.py) opens
+safetensors only, on Linux only, and needs the model's config.json and vocab.json beside the weights and in the manifest.
 """
 from __future__ import annotations
 
