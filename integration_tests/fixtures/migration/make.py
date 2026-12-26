@@ -453,12 +453,22 @@ def _change(off, op, i):
                                               "town": p["town"], "updated_at": f"2026-11-0{1 + off % 9}T10:00:00Z"}}
 
 
+def _order(off, op, i):
+    """G151 (FU-2977): a change of the orders table in the reference database's own columns (made up)."""
+    return {"offset": off, "table": "orders", "op": op,
+            "after": {"id": 9000 + i, "customer_id": 7000 + i, "item": "made-up crate", "quantity": i,
+                      "updated_at": f"2026-11-0{1 + off % 9}T12:00:00Z"}}
+
+
 def cdc() -> dict:
+    #  G151 (FU-2977): the settings as the live run's connector held them (26 Dec 2026): Kafka Connect adds "name"
     cfg = {"connector.class": "io.debezium.connector.postgresql.PostgresConnector", "database.hostname": "127.0.0.1",
            "database.port": "5432", "database.user": "reference_reader",
            "database.password": "${file:/run/secrets/reference.properties:password}",
            "database.dbname": "workstation_reference", "read.only": "true", "topic.prefix": "workstation",
-           "table.include.list": "public.customers,public.orders"}
+           "table.include.list": "public.customers,public.orders", "plugin.name": "pgoutput",
+           "publication.name": "dbz_publication", "publication.autocreate.mode": "disabled",
+           "slot.name": "workstation_reference", "tasks.max": "1", "name": "workstation-reference"}
     status = {"name": "workstation-reference", "connector": {"state": "RUNNING", "worker_id": "127.0.0.1:8083"},
               "tasks": [{"id": 0, "state": "RUNNING", "worker_id": "127.0.0.1:8083"}], "type": "source"}
     ex = [{"method": "GET", "path": "/connectors/workstation-reference/config", "query": [], "status": 200,
@@ -474,13 +484,13 @@ def cdc() -> dict:
            "body": {"changes": []}},
           #  a change log whose offset goes backwards: the source pauses for a person
           {"method": "GET", "path": "/changes", "query": [["after", "-1"], ["table", "orders"]], "status": 200,
-           "body": {"changes": [{**_change(11, "c", 4), "table": "orders"}, {**_change(9, "u", 4),
-                                                                              "table": "orders"}]}}]
+           "body": {"changes": [_order(11, "c", 4), _order(9, "u", 4)]}}]
     return _recording("cdc", ex)
 
 
 def tika() -> dict:
-    ex = [{"method": "GET", "path": "/version", "query": [], "status": 200, "body": {"version": "from memory"}},
+    ex = [{"method": "GET", "path": "/version", "query": [], "status": 200,
+           "body": "Apache Tika (a made-up line)"},          # G151: one line of plain text, as the live run answered
           {"method": "PUT", "path": "/rmeta/text", "query": _sent_key(raw=heavy_document()), "status": 200,
            "body": [{"Content-Type": "application/pdf",
                      "X-TIKA:content": f"Delivery note 0042 for {R.COMPANIES[0]}: three made-up crates."}]}]

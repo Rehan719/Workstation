@@ -10,6 +10,7 @@ ruling of 23 Dec 2026, decision sheet A2 and A3, "all as recommended": as act 8 
     python scripts/heavy_ci.py docling         # Docling in its own worker environment (WS_WORKER_ENVS)
     python scripts/heavy_ci.py openlineage     # the lineage library in its own worker environment
     python scripts/heavy_ci.py duckdb          # DuckDB in its own worker environment
+    python scripts/heavy_ci.py caps            # G151 (FU-1861): the release image under 1 GiB and 0.25 of one CPU
 
 Run only by .github/workflows/heavy_tools_live.yml, on a runner, once the service is up or the environment installed
 and its lock written in the runner's own checkout (never committed). It does what the Owner's hands would do at a
@@ -19,9 +20,11 @@ Sitting (docs/RESUME_ON_MY_MACHINE.md, FU-2977's and FU-2763's acts), with no br
   here and removed at the end), with the service's switch set in THIS process only, named through
   agentic_core/adapters/service.py and never typed; then each answer's shape is compared with the service's recording
   (agentic_core/adapters/shapes.compare): endpoints, status codes, field names and kinds, never a value;
-- a tool: its adapter is run through agentic_core/lab/ext_runner.py, in its own process, under the sandbox block with
-  the network none, on made-up records, exactly as the product would start it (Docling also through the ingestion
-  path's comparison and test_w3015_).
+- a tool: its adapter is run on made-up records with the network none, in its own process. The lineage library runs
+  through agentic_core/lab/ext_runner.py under the sandbox block, exactly as the product would start it. DuckDB and
+  Docling load native code through ctypes, which the block refuses and, on the Owner's ruling of 26 Dec 2026 ("Keep the
+  block"), goes on refusing: they run in their own worker environments in CI only, never under the block (G151:
+  own_env() below, held by the operating system instead). The product has no such door: ext_runner still starts neither.
 
 WHAT IT SAYS: only its own lines, each "<tool>: ..." (steps, statuses, field names, counts, yes or no), and pytest's
 one result line; each also goes to the job's summary. Never a record's value, a password or a configuration's value.
@@ -48,7 +51,14 @@ sys.path.insert(0, str(ROOT))
 HOST = "127.0.0.1"
 SERVICES = ("tika", "cdc", "pm4py")
 WORKERS = ("docling", "openlineage", "duckdb")
-COMMANDS = SERVICES + WORKERS + ("cdc-setup", "cdc-topic")
+COMMANDS = SERVICES + WORKERS + ("cdc-setup", "cdc-topic", "caps")
+#  G151: the tools whose library the sandbox block refuses (ctypes), run in CI in their own environments (the ruling)
+OUTSIDE_THE_BLOCK = ("docling", "duckdb")
+OWN_CHILD = ROOT / ".github/heavy/own_env_child.py"
+#  G151: Kafka Connect's own port on the runner (the connector is made there); the kit's port is the change log's reader
+CONNECT_PORT = 8183
+#  a field's name as a service gives it (letters, digits and a few signs): a name is said, never a value
+FIELD_NAME = re.compile(r"[A-Za-z][A-Za-z0-9_:. -]{0,63}")
 CONNECTOR_FILE = ROOT / ".github/heavy/cdc/connector.json"
 RESULT_LINE = re.compile(r"^=*\s*\d+ (passed|failed|skipped|error|errors|deselected)\b.*$")
 WAIT_S = {"tika": 300, "cdc": 600, "pm4py": 120}
@@ -204,7 +214,7 @@ def tika(run: Run) -> int:
     code = 0
     try:
         cl.get("/version")
-        run.say("GET /version: answered JSON")
+        run.say("GET /version: answered one line of plain text")
     except SV.Refused as e:
         run.say(f"GET /version: refused by the kit ({e})")
         code = 1
@@ -215,7 +225,12 @@ def tika(run: Run) -> int:
     try:
         with _opener().open(warm, timeout=120) as r:
             run.say(f"a warm-up parse answered {r.status} (not counted)")
-    except (urllib.error.URLError, OSError) as e:
+            parts = json.loads(r.read().decode("utf-8"))
+        #  G151: the fields' names and kinds as the server gives them (shapes.py shows a name with a colon as not shown)
+        for name, kind in sorted({(str(k), type(v).__name__) for p in parts if isinstance(p, dict)
+                                  for k, v in p.items()}):
+            run.say(f"a field of the answer: {name if FIELD_NAME.fullmatch(name) else 'KEY_NOT_SHOWN'} ({kind})")
+    except (urllib.error.URLError, OSError, ValueError) as e:
         run.say(f"a warm-up parse did not answer ({type(e).__name__}; not counted)")
     mid = made_up_mandate()
     for name, data in made_up_pdfs():
@@ -237,13 +252,15 @@ def tika(run: Run) -> int:
 def cdc_setup(run: Run) -> int:
     """Kafka Connect up: the connector's settings validated (names only), the connector made, and RUNNING."""
     from agentic_core.migration import cdc as CDC
-    port = 8083
+    port = CONNECT_PORT
     run.say(f"Kafka Connect answered after {run.wait(port, '/', WAIT_S['cdc'])} s")
     cfg = json.loads(CONNECTOR_FILE.read_text(encoding="utf-8"))
     why = CDC.config_refusal(cfg)
     if why:
         raise Stop(f"the connector's own configuration is refused by cdc.config_refusal: {why}")
-    status, ans = run.request("PUT", port, f"/connector-plugins/{cfg['connector.class']}/config/validate", cfg)
+    #  G151: Kafka Connect's validation asks the connector's name too (the first live run: its one error was "name")
+    status, ans = run.request("PUT", port, f"/connector-plugins/{cfg['connector.class']}/config/validate",
+                              dict(cfg, name=CDC.CONNECTOR))
     if status != 200 or not isinstance(ans, dict):
         raise Stop(f"the settings' validation answered {status}")
     names = {str(((c or {}).get("definition") or {}).get("name")) for c in ans.get("configs") or []}
@@ -278,6 +295,7 @@ def cdc(run: Run) -> int:
     from agentic_core.migration import cdc as CDC
     switch_on("cdc")
     cl = CDC.client(live=True)
+    run.say(f"the change log's reader answered after {run.wait(SV.HEAVY_SERVICES['cdc'].port, '/', 120)} s")
     mid = made_up_mandate()
     code = 0
     try:
@@ -289,6 +307,10 @@ def cdc(run: Run) -> int:
                 out = CDC.land_changes(src, table)
                 run.say(f"{table}: landed {out['landed']}, deletes not landed {out['deletes_not_landed']}, "
                         f"zone {out.get('zone')}")
+                #  G151: read again past the checkpoint: nothing is read twice
+                again = CDC.land_changes(src, table)
+                run.say(f"{table}, read again past the checkpoint: landed {again['landed']}")
+                code = code or (0 if out["landed"] and not again["landed"] else 1)
             except (CDC.Refused, SV.Refused) as e:
                 run.say(f"{table}: refused ({e})")
                 code = 1
@@ -368,12 +390,78 @@ def _pinned(run: Run, lib: str) -> Dict[str, Any]:
     return head
 
 
+OWN_SAID = ("started in its own worker environment, not under the sandbox block (the Owner's ruling of 26 Dec 2026); held "
+            "by the operating system: no interface but the loopback, no write outside its work folder, the checkout and "
+            "the data root not readable (its process checks this before the library is loaded)")
+
+
+def own_env():
+    """G151 - ext_runner.run's stand-in for OUTSIDE_THE_BLOCK, in CI only: the same lock, the same adapter file (one of
+    ext_runner.ADAPTERS, by its real path), the same request, inputs and answer; the process held by systemd on the
+    runner in place of the block. Refused anywhere but a GitHub runner, and for any other library."""
+    from agentic_core.lab import ext_runner as X
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        raise Stop("a tool is started outside the sandbox block on a GitHub runner only")
+
+    def start(lib: str, request: Dict[str, Any], *, seconds: float = 30.0, cap: int = 256 * 1024,
+              inputs: Optional[Dict[str, bytes]] = None, **_: Any) -> Dict[str, Any]:
+        head = X.lock(lib)
+        if lib not in OUTSIDE_THE_BLOCK or head["status"] != "pinned":
+            raise Stop(f"{lib} is not a pinned tool the ruling names")
+        body = json.dumps(request, ensure_ascii=True, separators=(",", ":"))
+        given = dict(inputs or {})
+        if len(body) > 256 * 1024 or any(not X.INPUT_NAME.match(k) for k in given):
+            raise Stop("the request is past the call's ceiling, or an input is not a plain file name")
+        work = pathlib.Path(tempfile.mkdtemp(prefix="ext-call-")).resolve()
+        out: Dict[str, Any] = {"outcome": "failed", "result": None, "why": None, "exit": None, "network": OWN_SAID,
+                               "limits": {"seconds": int(seconds)}, "lib": lib, "lock_status": head["status"]}
+        try:
+            cwd = work / "cwd"
+            cwd.mkdir()
+            shutil.copyfile(str(OWN_CHILD), str(work / "child.py"))
+            shutil.copyfile(X._adapter_real(head["adapter"]), str(work / "adapter.py"))
+            for name, data in given.items():
+                (cwd / name).write_bytes(bytes(data))
+            data_dir, site = X.env_data(lib), X.env_site(lib)
+            env = {"HOME": str(work), "TMPDIR": str(cwd), "PYTHONIOENCODING": "utf-8", "WS_OWN_BESIDE": str(work.parent),
+                   "WS_OWN_DENIED": str(ROOT), "WS_EXT_SITE": str(site.resolve()) if site else "",
+                   "WS_EXT_DATA": str(data_dir.resolve()) if data_dir else ""}
+            if os.environ.get("LD_LIBRARY_PATH"):
+                env["LD_LIBRARY_PATH"] = os.environ["LD_LIBRARY_PATH"]
+            hold = ["PrivateNetwork=yes", "ProtectSystem=strict", f"ReadWritePaths={work}", f"InaccessiblePaths={ROOT}",
+                    f"InaccessiblePaths={os.environ['DATA_DIR']}", "PrivateDevices=yes", "NoNewPrivileges=yes",
+                    f"RuntimeMaxSec={int(seconds)}"]
+            argv = ["sudo", "-n", "systemd-run", "--quiet", "--pipe", "--wait", "--collect", f"--uid={os.getuid()}",
+                    f"--gid={os.getgid()}", f"--working-directory={cwd}"]
+            argv += [f"--property={h}" for h in hold] + [f"--setenv={k}={v}" for k, v in env.items()]
+            argv += [sys.executable, "-s", "-B", str(work / "child.py"), str(work / "adapter.py")]
+            p = subprocess.run(argv, input=(body + "\n").encode("ascii"), capture_output=True, timeout=seconds + 60)
+            out["exit"] = p.returncode
+            line = p.stdout.strip()
+            if not line or len(line) > cap:
+                last = (p.stderr.decode("utf-8", "replace").strip().splitlines() or ["no answer"])[-1]
+                out["why"] = f"no answer within the ceiling ({last[:200]})"
+                return out
+            doc = json.loads(line.decode("ascii"))
+            out.update(outcome="answered" if doc["ok"] else "failed", result=doc.get("result"),
+                       why=None if doc["ok"] else str(doc.get("why") or "")[:300])
+            return out
+        except subprocess.TimeoutExpired:
+            out["why"] = "no answer within the call's seconds"
+            return out
+        finally:
+            shutil.rmtree(str(work), ignore_errors=True)
+    return start
+
+
 def docling(run: Run) -> int:
     from agentic_core.ingestion import documents as DOC
     from agentic_core.lab import ext_runner as X
     _pinned(run, "docling")
     data = X.env_data("docling")
     run.say(f"its data folder (the layout files): {'present' if data else 'absent'}")
+    X.run = own_env()                               # this process only: the ingestion path's own comparison, unchanged
+    run.say(OWN_SAID)
     st = DOC.docling_state()
     run.say(f"docling_state: installed {'yes' if st['installed'] else 'no'}, lock {st['lock_status']}")
     code = 0
@@ -447,10 +535,11 @@ def _git_status() -> str:
 
 
 def duckdb(run: Run, data_root: pathlib.Path) -> int:
-    from agentic_core.lab import ext_runner as X
     from agentic_core.migration import profile_large as PL, staging as ST
     from agentic_core.migration import mandate as M
     _pinned(run, "duckdb")
+    start = own_env()
+    run.say(OWN_SAID)
     mid = made_up_mandate()
     code = 0
     tmp = pathlib.Path(tempfile.gettempdir())
@@ -460,7 +549,7 @@ def duckdb(run: Run, data_root: pathlib.Path) -> int:
         """One worker run, with what it could have written read before and after it: the data root, the checkout and
         the temporary folder's work folders (ext_runner removes its own when the run ends)."""
         before = (_snapshot(data_root), _git_status(), sorted(p.name for p in tmp.glob("ext-call-*")))
-        got = X.run("duckdb", request, seconds=120, inputs=inputs)
+        got = start("duckdb", request, seconds=120, inputs=inputs)
         after = (_snapshot(data_root), _git_status(), sorted(p.name for p in tmp.glob("ext-call-*")))
         for part, a, b in zip(("the data root", "the checkout", "a work folder left"), before, after):
             if a != b:
@@ -505,6 +594,47 @@ def duckdb(run: Run, data_root: pathlib.Path) -> int:
     return code or (0 if not wrote else 1)
 
 
+# ── the release image under the release machine's caps (G151; FU-1861) ───────────────────────────────────────────
+
+CAPS_CONTAINER = "workstation-ci"
+CAPS = {"memory_limit_mib": 1024.0, "memory_swap_limit_mib": 0.0, "cpu_share": 0.25}
+CAPS_MACHINE = ("a GitHub-hosted runner started by hand (heavy_tools_live.yml), not the release machine: the image and the "
+                "caps are the release's, the processor is the runner's")
+
+
+def caps(run: Run) -> int:
+    """The release image, started by the job with its caps, measured by the repository's own instrument
+    (scripts/release_caps_measure.py: read routes only). The caps are read from the container's own control group; a run
+    not held to them is refused. The record is said whole, as one line of JSON (it holds no address and no path)."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import release_caps_measure as RCM
+    cid = subprocess.run(["docker", "inspect", "--format", "{{.Id}}", CAPS_CONTAINER], capture_output=True, text=True,
+                         timeout=60).stdout.strip()
+    if not re.fullmatch(r"[0-9a-f]{64}", cid):
+        raise Stop("the release image's container is not running")
+    group = f"/sys/fs/cgroup/system.slice/docker-{cid}.scope"
+    held = RCM.cgroup_caps(group, group)
+    if any(held.get(k) != v for k, v in CAPS.items()):
+        raise Stop(f"the container is not held to the release machine's caps ({ {k: held.get(k) for k in CAPS} })")
+    boot = run.wait(8000, "/health", 900)
+    run.say(f"held to {held['memory_limit_mib']} MiB, no swap, {held['cpu_share']} of one CPU; /health after {boot} s")
+    out = pathlib.Path(os.environ["DATA_DIR"]) / "caps.json"
+    if RCM.main(["--base-url", f"http://{HOST}:8000", "--cgroup", group, "--cpu-cgroup", group, "--timeout", "120",
+                 "--out", str(out)]) != 0:
+        raise Stop("the instrument examined nothing")
+    rec = json.loads(out.read_text(encoding="utf-8"))
+    rec.update(machine=CAPS_MACHINE, commit=str(os.environ.get("GITHUB_SHA") or "")[:12], health_answered_after_s=boot,
+               of_what="the release image, built from the Dockerfile in the same job")
+    for r in rec["routes"]:
+        run.say(f"{r['route']}: median {r['seconds_median']} s, slowest {r['seconds_max']} s, memory at most "
+                f"{r.get('memory_peak_mib')} MiB, answered {r['answered']} of {len(r['statuses'])}")
+    run.say(f"the heaviest route: {rec['refusal']['route']}; {rec['refusal']['said']}")
+    run.say(f"memory at most {rec['memory_peak_mib']} MiB, {rec['caps']['memory_peak_whole_run_mib']} MiB over the whole run "
+            f"with boot; OOM kills {rec['caps']['oom_kills']}")
+    run.say("record " + json.dumps(rec, separators=(",", ":"), sort_keys=True))
+    return 0 if not rec["not_measured"] and rec["caps"]["oom_kills"] == 0 else 1
+
+
 # ── the run ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
 def summary(run: Run, code: int) -> None:
@@ -532,7 +662,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             code = duckdb(run, data_root)
         else:
             code = {"tika": tika, "cdc": cdc, "pm4py": pm4py, "docling": docling,
-                    "openlineage": openlineage}[argv[0]](run)
+                    "openlineage": openlineage, "caps": caps}[argv[0]](run)
     except Stop as e:
         run.say(f"STOPPED - {e}")
         code = 2

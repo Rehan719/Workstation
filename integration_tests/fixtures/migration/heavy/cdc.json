@@ -20,7 +20,13 @@
     "database.dbname": "workstation_reference",
     "read.only": "true",
     "topic.prefix": "workstation",
-    "table.include.list": "public.customers,public.orders"
+    "table.include.list": "public.customers,public.orders",
+    "plugin.name": "pgoutput",
+    "publication.name": "dbz_publication",
+    "publication.autocreate.mode": "disabled",
+    "slot.name": "workstation_reference",
+    "tasks.max": "1",
+    "name": "workstation-reference"
    }
   },
   {
@@ -183,13 +189,11 @@
       "table": "orders",
       "op": "c",
       "after": {
-       "id": 7004,
-       "first_name": "Elowyn",
-       "last_name": "Fictionsby",
-       "email": "elowyn.fictionsby@example.org",
-       "company_name": "Exampleson Logistics Ltd (made up)",
-       "town": "Placeham",
-       "updated_at": "2026-11-03T10:00:00Z"
+       "id": 9004,
+       "customer_id": 7004,
+       "item": "made-up crate",
+       "quantity": 4,
+       "updated_at": "2026-11-03T12:00:00Z"
       }
      },
      {
@@ -197,13 +201,11 @@
       "table": "orders",
       "op": "u",
       "after": {
-       "id": 7004,
-       "first_name": "Elowyn",
-       "last_name": "Fictionsby",
-       "email": "elowyn.fictionsby@example.org",
-       "company_name": "Exampleson Logistics Ltd (made up)",
-       "town": "Placeham",
-       "updated_at": "2026-11-01T10:00:00Z"
+       "id": 9004,
+       "customer_id": 7004,
+       "item": "made-up crate",
+       "quantity": 4,
+       "updated_at": "2026-11-01T12:00:00Z"
       }
      }
     ]

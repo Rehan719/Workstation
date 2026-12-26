@@ -11,9 +11,7 @@
    "path": "/version",
    "query": [],
    "status": 200,
-   "body": {
-    "version": "from memory"
-   }
+   "body": "Apache Tika (a made-up line)"
   },
   {
    "method": "PUT",
