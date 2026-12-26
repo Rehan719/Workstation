@@ -54,14 +54,18 @@ describe('G168 the circle and the recitation tools say what was refused and what
     serve({ 'GET /api/v1/qep/circle/coursework': ok({ as: 'educator', circle: 'c-1', lesson_assignments: [], announcements: [], feedback: [],
       feedback_basis: 'made-up', basis: 'made-up' }), 'POST /api/v1/qep/circle/announcements': no('made-up: an announcement needs words', 422),
       'GET /api/v1/qep/circle/kept-results': ok({ as: 'learner', says: {}, basis: 'made-up basis', ai_label: LABEL, kept_results: [{ id: 'k-1',
-        verse: '1:2', made_on: '2026-12-01', kept_on: '2026-12-02', findings: [], spot_check: null, said: 'made-up: not looked at' }] }),
+        verse: '1:2', made_on: '2026-12-01', kept_on: '2026-12-02', findings: [], spot_check: null, said: 'made-up: not looked at' },
+        { id: 'k-2', verse: '1:3', made_on: '2026-12-01', kept_on: '2026-12-02', findings: [], assessed_said: 'made-up: two rules were assessed', spot_check: null, said: 'made-up' }] }),
       'DELETE /api/v1/qep/circle/kept-results/k-1': no('made-up: it was removed already'),
       'POST /api/v1/qep/circle/kept-results': no('made-up: you are in no circle') });
     render(<><CircleCoursework learners={[]} shares={[]} /><SpotChecks />
       <KeepForTeacher offered={{ verse: '1:2', made_on: '2026-12-01', scope_version: 1, findings: [], seal: 'made-up', consent_said: 'made-up consent' }} /></>);
     fireEvent.click(await screen.findByTestId('qep-announce'));
     await waitFor(() => expect(screen.getByTestId('qep-coursework-msg').textContent).toBe('made-up: an announcement needs words'));
-    fireEvent.click(await screen.findByTestId('qep-kept-remove'));
+    //  joined with G167: a kept result says which rules were assessed, and that none was when the answer did not say
+    await waitFor(() => expect(screen.getAllByTestId('qep-kept-assessed').map(e => e.textContent)).toEqual(
+      ['Not assessed: the answer did not say which rules were assessed.', 'made-up: two rules were assessed']));
+    fireEvent.click(screen.getAllByTestId('qep-kept-remove')[0]);
     await waitFor(() => expect(screen.getByTestId('qep-spot-msg').textContent).toBe('made-up: it was removed already'));
     press('recitation-keep-consent');
     press('recitation-keep-send');

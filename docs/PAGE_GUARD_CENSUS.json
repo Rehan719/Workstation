@@ -16,9 +16,9 @@
   "pages": 315,
   "rendered_test_files": 450,
   "testids_declared": 2998,
-  "testids_exercised": 2457,
-  "testids_not_exercised": 541,
-  "testids_acts_not_exercised": 1,
+  "testids_exercised": 2458,
+  "testids_not_exercised": 540,
+  "testids_acts_not_exercised": 0,
   "testids_says_not_exercised": 184,
   "testids_control_not_exercised": 113,
   "testids_structure_not_exercised": 243,
@@ -9101,7 +9101,7 @@
    "driving_a_route": 0,
    "rendered_tests": 1,
    "testids": 15,
-   "testids_exercised": 3
+   "testids_exercised": 4
   },
   "apps/workstation-superapp/src/components/qep/StudyCompanion.tsx": {
    "tests": 2,
@@ -45044,9 +45044,10 @@
    "pages": [
     "apps/workstation-superapp/src/components/qep/SpotChecks.tsx"
    ],
-   "exercised": false,
-   "queried_by": [],
-   "carries": "acts"
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/seen/learning.g168.test.tsx"
+   ]
   },
   "qep-kept-looked": {
    "pages": [
