@@ -497,10 +497,10 @@ def test_g44a_a_businesss_bundle_never_holds_words_its_owner_may_not_read(monkey
     assert "acct-mark" not in text and "acct-ack" not in text
     for held in ("PUBLIC-news", "PUBLIC-title", "PUBLIC-item", "PUBLIC-challenge", "made-up words of one"):
         assert held in text, held
-    said = {o["path"] for o in man["omitted"] if o["why"] == B.PRIVATE_SAID}
-    for what in ("private channel's messages", "mentoring", "ai_roles", "progress", "notices", "meeting", "milestone",
-                 "scoped to a channel", "composed for one person", "member's message in a private channel"):
-        assert any(what in p for p in said), (what, sorted(said))
+    #  CHANGED ON PURPOSE (G159's review): said in fixed words with no count, whatever is held, so the list itself tells
+    #  nobody that a private channel, a draft or a notice exists (test_g159_review_no_store_)
+    said = {o["path"]: o["count"] for o in man["omitted"]}
+    assert B.FIXED_SAID and all(said.get(w) == 0 for w, _y in B.FIXED_SAID), said
     assert RS.restore(z, tmp_path / "fresh", by=rep, entity=vid)["round_trip"] == "equal on canonical forms"
 
 

@@ -707,6 +707,11 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     approver must be the customer's representative, an administrator, and not the one who filed it, so an ordinary
     representative can never have one approved. Rule it: the representative with the Board ratifying, or an
     administrator for them. Default if you say nothing: as built; no real customer's cutover can be approved.
+  - FU-2750, FU-2846, FU-3010, FU-3011 (P16.25, 26 Dec 2026): before any real customer's file is read (P16.26), one real
+    export of each finance and named product, so its profile is checked against it. Send the kind only: the column names,
+    no rows. The QuickBooks Online profile is known not to match (its export is an Excel file with other column names),
+    and Sage's probably does not. Default if you say nothing: the profiles stay marked unchecked, and none is relied on
+    for a real customer.
   - FU-3042 (G96, your word of 23 Dec 2026): at a sitting, if you choose, pin the SFTP client's and the PostgreSQL
     and MySQL/MariaDB drivers' own environments (`scripts/worker_lock.py`); a round then registers each adapter
     behind the worker runner. Default if you say nothing: no driver is installed and those pulls are refused.

@@ -336,14 +336,18 @@ def test_g159_fu3455_an_older_bundle_still_opens_saying_what_it_lacks_and_no_spe
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(B, "KIND", "bundle/1")
         mp.setattr(B, "PARTITIONS", B.KINDS["bundle/1"])
-        mp.setattr(B, "COMMERCE", "not a store")
+        #  the format before the review of G159 took a row of any store that named the business
+        mp.setattr(B, "entity_store", lambda rel: None if rel.startswith(("migrations/", "vsb_ent")) else "business")
+        mp.setattr(B, "own_row", lambda row, vid, ent: row)
+        _put(biz["data"], "support_tickets.json", {"tk-1": {"vsb_id": biz["vid"], "text": "another person's words"}})
         old, man = _made(biz, name="old.zip")
     assert man["bundle"]["kind"] == "bundle/1" and sorted(_held(old)) == sorted(B.KINDS["bundle/1"])
     assert "OTHER-buyer" in json.dumps(_held(old))
     out = RS.restore(old, biz["tmp"] / "fresh", by=biz["rep"], entity=biz["vid"])
     assert out["round_trip"] == EQUAL, out
     assert [x.split(":")[0] for x in out["lacks"]] == list(MINE) and "make a new bundle" in out["lacks"][0]
-    assert len(out["left_out"]) == 1 and not (biz["tmp"] / "fresh" / B.COMMERCE).exists()
+    assert len(out["left_out"]) == 2 and not (biz["tmp"] / "fresh" / B.COMMERCE).exists()
+    assert not (biz["tmp"] / "fresh" / "support_tickets.json").exists()
     assert not (biz["tmp"] / "fresh/migrations" / biz["mid"] / "blueprint.json").exists()
     #  a kind this format never had, and an older one claiming this one's partitions, are refused
     for change in ({"kind": "bundle/9"}, {"kind": "bundle/1", "partitions": list(B.PARTITIONS)}):
@@ -351,6 +355,150 @@ def test_g159_fu3455_an_older_bundle_still_opens_saying_what_it_lacks_and_no_spe
         bad["bundle"].update(change)
         with pytest.raises(B.Refused):
             B.check_manifest(bad)
+
+
+def _secret(n):
+    return f"SECRET{n:04d}Z"
+
+
+def _whole(z):
+    """Everything a bundle's reader can read of it: each member's name, bytes, comment and extra field."""
+    with zipfile.ZipFile(z) as f:
+        return "".join([repr(f.comment)] + [f"{i.filename}{i.comment!r}{i.extra!r}" + f.read(i).decode("utf-8")
+                                            for i in f.infolist()])
+
+
+def test_g159_review_no_store_but_the_businesss_own_is_in_its_bundle_and_the_list_tells_nothing(biz):
+    """A row naming the business put into every store the retention register names, each with words of its own: the bundle
+    holds the words of the business's own stores and of no other, and what it lists as left out is the same words, with
+    no count, for a business that holds none of them."""
+    import re
+
+    from agentic_core.migration import bundle as B, restore as RS
+    z0, before = _made(biz, name="before.zip")
+    vid, put = biz["vid"], {}
+    for s in json.loads((ROOT / "docs/RETENTION_REGISTER.json").read_text(encoding="utf-8"))["stores"]:
+        for pat in s.get("lives") or ():
+            if not pat.endswith((".json", ".jsonl", "/*")) or pat.startswith((
+                    "migrations", "ops_snapshots", "migration_bundles", "vsb_entities", "erasure_journal", "org/{vsb_id}/",
+                    "names_history", "access_grant_log")) or "**" in pat:
+                continue
+            rel = re.sub(r"\{[a-z_]+\}|<32 hex>", "x", pat)
+            rel = (rel[:-1] + "x.json" if rel.endswith("/*") else rel).replace("*", "x")
+            p, n = biz["data"] / rel, len(put)
+            if p.exists() or any(q.is_file() for q in p.parents):
+                continue
+            put[_secret(n)] = rel
+            row = {"vsb_id": vid, "text": _secret(n)}
+            _put(biz["data"], rel, row if rel.endswith("l") else {"r1": row})
+    assert len(put) > 180 and {"safeguarding_queue.jsonl", "org_between/x.json", "ops_approvals.json", "ops_incidents.json",
+                               "change_control/x.json", "support_tickets.json", "users.json"} <= set(put.values())
+    #  the organisation's own: a private channel, and links to it from what every member reads
+    ch = json.loads((biz["data"] / f"org/{vid}/channels.json").read_text(encoding="utf-8"))
+    ch["channels"].append({"channel_id": "ch-hidden", "kind": "direct", "title": "HIDDEN", "members": ["acct-1", "acct-2"]})
+    _put(biz["data"], f"org/{vid}/channels.json", ch)
+    _put(biz["data"], f"org/{vid}/messages/ch-hidden/seg/000001.json", {"messages": [{"message_id": "m", "body": "HIDDEN"}]})
+    _put(biz["data"], f"org/{vid}/messages/ch-1/seg/000001.json", {"messages": [
+        {"message_id": "msg-1", "seq": 1, "body": "news", "links": [{"kind": "channel", "id": "ch-hidden"},
+                                                                    {"kind": "channel", "id": "ch-1"}]}]})
+    _put(biz["data"], f"org/{vid}/challenges.json", {"challenges": [{"title": "c", "links": [
+        {"kind": "channel", "id": "ch-hidden"}], "milestones": [{"by": "HIDDEN"}]}]})
+    _put(biz["data"], f"org/{vid}/concerns.json", {"concerns": [{"text": "HIDDEN"}]})
+    z, man = _made(biz)
+    text = _whole(z)
+    held = {rel for s, rel in put.items() if s in text}
+    #  written out here, never read from the module: a store let in later is let in by a person who changes this too
+    assert held <= {
+        "agreement_parties.json", "agreements.json", "assembly_specifications.json", "assets.json", "business_plans/x.json",
+        "composition_runs.json", "customers/x.json", "deliverables.json", "economy/x.json", "economy_funding/x.json",
+        "economy_invoices.json", "economy_obligations/x.json", "economy_venture_funding_share.json",
+        "economy_ventures_portfolio.json", "entity_assets.json", "entity_profiles/x.json", "entity_signatures.json",
+        "entity_specialists.json", "genesis_journeys/x.json", "living_vsbs.json", "marketplace/x.json",
+        "org/organisation_designs.json", "people/imported.json", "pricing_choices.json", "pricing_terms_kept.json",
+        "projects/x.json", "resource_compositions.json", "revenue_events.json", "swarm_cascades.json",
+        "vsb_assurance/x.json", "vsb_board_packs/x.json", "vsb_compliance_history.json", "vsb_contracts.json",
+        "vsb_repos/x.json"}, sorted(held)
+    assert {"living_vsbs.json", "vsb_contracts.json", "deliverables.json", "people/imported.json"} <= held
+    assert "HIDDEN" not in text and "ch-hidden" not in text and "concerns" not in text.replace("concerns_entity", "")
+    assert '"id":"ch-1"' in text and '{"id":null,"kind":"channel"}' in text
+    assert man["omitted"] == before["omitted"], "the list says what this business holds"
+    assert {w for w, _y in B.FIXED_SAID} <= {o["path"] for o in man["omitted"] if o["count"] == 0}
+    assert RS.restore(z, biz["tmp"] / "fresh", by=biz["rep"], entity=vid)["round_trip"] == EQUAL
+
+
+def test_g159_review_a_shared_list_gives_up_the_businesss_rows_alone_and_only_its_owners(biz):
+    """Many businesses' rows in one list, and a row another person made for this one."""
+    ent = json.loads((biz["data"] / f"vsb_entities/{biz['vid']}.json").read_text(encoding="utf-8"))
+    mine = {"vsb_id": biz["vid"], "owner_id": ent["owner_id"], "owner_account_id": ent["owner_account_id"]}
+    other = "vsb-00000000ff"
+    _put(biz["data"], "pricing_choices.json", {"choices": [{"choice_id": "c1", "vsb_id": biz["vid"]},
+                                                           {"choice_id": "OTHERS", "vsb_id": other}]})
+    _put(biz["data"], "living_vsbs.json", {biz["vid"]: {"name": "MINE"}, other: {"name": "OTHERS", "seen": biz["vid"]}})
+    _put(biz["data"], "deliverables.json", [{"id": "d1", **mine}, {"id": "OTHERS", **mine, "owner_account_id": "acct-b"},
+                                            {"id": "OTHERS", "vsb_id": other, "note": biz["vid"],
+                                             "part": {"vsb_id": biz["vid"], "of": "OTHERS"}}])
+    z, _man = _made(biz)
+    text = _whole(z)
+    assert "OTHERS" not in text and other not in text and "MINE" in text and '"c1"' in text and '"d1"' in text
+    #  an administrator whose grant covers the entity alone: its record, none of its other stores or its people's words,
+    #  and of the access log their own lines
+    from agentic_core.auth import access_grants as AG, owner_ids as OI
+    adm = biz["who"]["adm"]
+    (biz["data"] / "access_grant_log.jsonl").write_text(json.dumps(
+        {"entity": biz["vid"], "grantee": "acct-OTHERS", "kind": "entity", "op": "read"}) + "\n", encoding="utf-8")
+    OI.note_request("POST", False)
+    g = AG.request(adm, biz["vid"], ["entity"], "read", AG.PURPOSES[2], "the customer asked for their records", 2)
+    AG.consent(biz["rep"], g["id"], True)
+    z, _man = _made(biz, by=adm, name="adm.zip")
+    rows = _held(z)
+    assert [r["store"] for r in rows["organisation"]] == [f"vsb_entities/{biz['vid']}.json"] and rows["security"]
+    assert "acct-OTHERS" not in _whole(z) and "acct-OTHERS" in _whole(_made(biz, name="mine.zip")[0])
+
+
+def test_g159_review_a_persons_own_bundle_never_says_a_safety_record_names_them(biz):
+    """A child's words to the safeguarding lead name the guardian too: the guardian's bundle neither holds nor lists it."""
+    from agentic_core.migration import bundle as B
+    rep = biz["rep"]["user_id"]
+    before = B.export({"person": rep}, by=biz["rep"])["manifest"]["omitted"]
+    row = json.dumps({"guardian_id": rep, "child_id": biz["who"]["a"]["user_id"], "text": "TOLD"}) + "\n"
+    alone = json.dumps({"about": rep, "text": "TOLD"}) + "\n"
+    (biz["data"] / "safeguarding_queue.jsonl").write_text(row + alone, encoding="utf-8")
+    _put(biz["data"], "qep_moderation.json", {"cases": [{"subject": rep, "words": "TOLD"}]})
+    _put(biz["data"], "handoffs/h.json", {"to": rep, "from": biz["who"]["a"]["user_id"], "text": "TOLD"})
+    _put(biz["data"], "org_between/x__y.json", {"by": rep, "text": "TOLD"})
+    made = B.export({"person": rep}, by=biz["rep"])
+    assert "TOLD" not in _whole(made["path"]) and made["manifest"]["omitted"] == before
+
+
+ENDED_ROWS = {                                             # store: (as the bundle holds it, what ends it in the live store)
+    "entity_specialists.json": (lambda v: {v: [{"id": "sp-1", "role": "r"}]}, lambda d, v: d[v][0].update(retired_at="now")),
+    "vsb_contracts.json": (lambda v: [{"contract_id": "c-0", "client_vsb": v, "status": "active"},
+                                      {"contract_id": "c-1", "client_vsb": v, "status": "active"}],
+                           lambda d, v: d[1].update(status="cancelled")),
+    "agreements.json": (lambda v: [{"id": "agr-1", "concerns_entity": v, "state": "in force"}],
+                        lambda d, v: d[0].update(state="terminated")),
+    "economy_invoices.json": (lambda v: {"invoices": {"inv-1": {"issuer_vsb": v, "state": "approved"}}},
+                              lambda d, v: d["invoices"]["inv-1"].update(state="withdrawn")),
+    "marketplace/l1.json": (lambda v: {"id": "l1", "vsb_id": v, "status": "listed"},
+                            lambda d, v: d.update(status="delisted"))}
+
+
+@pytest.mark.parametrize("rel", sorted(ENDED_ROWS))
+def test_g159_review_a_record_of_the_businesss_own_stores_ended_since_refuses_the_bundle(biz, rel):
+    from agentic_core.migration import restore as RS
+    doc, end = ENDED_ROWS[rel][0](biz["vid"]), ENDED_ROWS[rel][1]
+    _put(biz["data"], rel, doc)
+    z, _man = _made(biz)
+    assert RS.restore(z, biz["tmp"] / "f0", by=biz["rep"], entity=biz["vid"])["round_trip"] == EQUAL
+    end(doc, biz["vid"])
+    _put(biz["data"], rel, doc)
+    with pytest.raises(RS.Refused) as e:
+        RS.restore(z, biz["tmp"] / "f1", by=biz["rep"], entity=biz["vid"])
+    assert e.value.status == 409 and "ended or withdrawn" in str(e.value) and not (biz["tmp"] / "f1").exists()
+    (biz["data"] / rel).write_text("{", encoding="utf-8")
+    with pytest.raises(RS.Refused) as e:
+        RS.restore(z, biz["tmp"] / "f2", by=biz["rep"], entity=biz["vid"])
+    assert e.value.status == 503
 
 
 def test_g159_fu3456_an_entitys_card_names_only_what_the_lane_answers(g42):  # noqa: F811
@@ -386,6 +534,45 @@ def test_g159_fu3456_an_entitys_card_names_only_what_the_lane_answers(g42):  # n
     assert answered[EA] == answered[EB] == set(E.SKILLS) and answered[EC] == answered[EQ] == set(), answered
     assert [r["id"] for r in E.card(EC)["owner_reads"]] == [E.RIDER] and E.card(EA)["owner_reads"] == []
     assert "BM-03" in E.card(EC)["unreachable"] and E.problems({**E.card(EC), "skills": [{"id": E.RIDER}]})
+
+
+def test_w3503_p16_25_is_marked_on_its_three_clauses_and_nothing_of_it_waits_unsaid():
+    """P16.25 ACCEPT: (1) every attack row names its guard; (2) each of the five levels is verified or not assessed, with
+    its basis (as the served run in the tester sandbox recorded them); (3) every P16 build item is listed before P5.22.
+    The item is marked only so; the rows that wait for the Owner are on the Owner's list, and none is on the item."""
+    import re
+
+    from agentic_core import plan_followups as pf
+
+    def read(p):
+        return json.loads((ROOT / p).read_text(encoding="utf-8"))
+    #  (1)
+    tests = {m for p in (ROOT / "integration_tests").glob("test_*.py")
+             for m in re.findall(r"^(?:async )?def (test_\w+)", p.read_text(encoding="utf-8"), re.M)}
+    rows = read("docs/ATTACK_CENSUS.json")["partitions"]["MIGRATION_ATTACKS"]["rows"]
+    assert len(rows) >= 93
+    for r in rows:
+        assert r["driven_by"] and any(t.startswith(r["driven_by"]) for t in tests), (1, r["id"])
+    #  (2) the names are the Command Centre's five, and none is said without a basis
+    [got] = [j["levels"] for j in read("docs/REFERENCE_JOURNEYS.json")["served"]["journeys"] if j["id"] == "R"]
+    levels = list(got.values()) if isinstance(got, dict) else got
+    assert len(levels) == 5, (2, got)
+    for said in levels:
+        assert re.search(r"(verified true|not assessed): \S.{9,}", str(said)), (2, said)
+    #  (3) each build item of the phase, opened alone, is held before the audit; and the plan as it stands lists none after
+    fable = (ROOT / "docs/FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
+    items = {i["slot"]: i for i in pf.plan_items(fable) if i["slot"].startswith("P16.")}
+    build = [s for s in items if f"\n {s} " in fable and "before the final audit" in " ".join(
+        pf._item_blocks(pf.delivery_plan_body(fable))[s].split())]
+    assert len(build) == 32, (3, len(build))
+    for s in build:
+        assert s in pf.ORDERED_AFTER_ITEMS["P5.22"] and s not in pf.ORDERED_AFTER_AUDIT["P5.22"], (3, s)
+    #  marked, with nothing left on it, and what waits for a real export said where it waits
+    reg = {r["id"]: r for r in read("docs/FOLLOWUPS.json")["items"]}
+    assert items["P16.25"]["done_by"] == "W3503" == reg["FU-2380"]["closed_by"]
+    assert [r["id"] for r in reg.values() if r["slot"] == "P16.25" and r["status"] == "open"] == []
+    for i in ("FU-2750", "FU-2846", "FU-3010", "FU-3011"):
+        assert reg[i]["status"] != "open" or reg[i]["slot"] == "OWNER" and "P16.26" in reg[i]["slot_source"], i
 
 
 def test_g159_a_backup_keeps_each_files_time_so_the_order_of_requests_is_the_same_after_a_restore(monkeypatch, tmp_path):

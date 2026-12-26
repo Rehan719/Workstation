@@ -50,6 +50,7 @@ import hmac
 import json
 import os
 import pathlib
+import re
 import shutil
 import sqlite3
 import tempfile
@@ -415,9 +416,45 @@ def _ended(rel: str, was: Any, now: Any) -> Optional[str]:
     elif rel.startswith("vsb_entities/"):
         if was.get("owner_account_id") != now.get("owner_account_id"):
             return "the business's owner was changed"
+        return _ended_in(was, now)
     elif rel.startswith("org/"):
         return _ended_org(rel, was, now)
     return None
+
+
+#  G159 review - the words this tree's stores end a record with: a field of its own, or a state
+_END_FIELD = re.compile(r"^(ended|retired|withdrawn|revoked|removed|voided|cancelled|terminated|closed|archived|deleted|"
+                        r"delisted|erased|suspended|stopped|exited|dissolved)(_at|_on|_by)?$")
+_END_STATE = re.compile(r"\b(ended|retired|withdrawn|revoked|removed|void|voided|cancelled|terminated|closed|archived|deleted|"
+                        r"delisted|erased|suspended|stopped|exited|dissolved|inactive)\b")
+_STATES = ("state", "status", "stage", "lifecycle")
+
+
+def _id_of(r: Any) -> Any:
+    """The id a row of a list is known by: its own "id", else its first field that names one of its own."""
+    if not isinstance(r, dict):
+        return None
+    return r.get("id") or next((v for k, v in r.items() if k.endswith("_id") and isinstance(v, str) and k not in (
+        "vsb_id", "owner_id", "creator_id", "owner_account_id", "account_id")), None)
+
+
+def _ended_in(was: Any, now: Any, depth: int = 0) -> Optional[str]:
+    """Whether a record of the business's own stores that the bundle holds in force carries a mark of its end in the live
+    store: the same record, by its place or its id, down to the rows within a row."""
+    if depth > 6:
+        return None
+    if isinstance(was, dict) and isinstance(now, dict):
+        for k, v in now.items():
+            if (_END_FIELD.match(str(k)) and v and not was.get(k)) or (
+                    k in _STATES and isinstance(v, str) and v != was.get(k) and _END_STATE.search(v.lower())):
+                return "a record of the business was ended or withdrawn"
+        pairs = [(v, now.get(k)) for k, v in was.items()]
+    elif isinstance(was, list) and isinstance(now, list):
+        live = {_id_of(r): r for r in now if _id_of(r)}
+        pairs = [(r, live.get(_id_of(r))) for r in was if _id_of(r)]
+    else:
+        return None
+    return next((why for a, c in pairs for why in [_ended_in(a, c, depth + 1)] if why), None)
 
 
 _OPEN = ("planned", "queued", "running")
@@ -454,6 +491,12 @@ def _ended_org(rel: str, was: Dict[str, Any], now: Dict[str, Any]) -> Optional[s
     return None
 
 
+UNREAD_LIVE = ("a live record of this business could not be read whole, so what ended since the bundle was made is not "
+               "known: nothing is restored")
+ENDED_SAID = ("{why} after this bundle was made: restoring it would bring back what a person ended, so it is never "
+              "restored; make a new bundle")
+
+
 def _refuse_ended(parts: Dict[str, List[Any]]) -> None:
     """G159: nothing a person ended after the bundle was made is brought back (see the module). A live store that is
     there and cannot be read whole refuses the bundle: what ended is then not known."""
@@ -462,6 +505,20 @@ def _refuse_ended(parts: Dict[str, List[Any]]) -> None:
     for name in B.STORE_PARTITIONS:
         for r in parts[name]:
             rel = str(r.get("store") or "")
+            if name == "organisation" and rel != B.COMMERCE and not rel.startswith(("vsb_entities/", "org/vsb-")) \
+                    and B.entity_store(rel):
+                if rel not in held:
+                    held.clear()
+                    held[rel] = B._load(live_root, rel)
+                    if held[rel] is None and live_root.joinpath(*rel.split("/")).is_file():
+                        raise Refused(UNREAD_LIVE, 503)
+                live, key = held[rel], r.get("key")
+                now = live if key is None else live.get(key) if isinstance(live, dict) else next(
+                    (x for x in live or [] if _id_of(x) and _id_of(x) == _id_of(r.get("record"))), None)
+                why = _ended_in(r.get("record"), now)
+                if why:
+                    raise Refused(ENDED_SAID.format(why=why), 409)
+                continue
             if not (rel.endswith(".json") and (rel.startswith(("migrations/mandates/", "vsb_entities/", "org/"))
                                                or (rel.startswith("migrations/") and rel.rsplit("/", 1)[-1] in _JUDGED))):
                 continue
@@ -469,12 +526,10 @@ def _refuse_ended(parts: Dict[str, List[Any]]) -> None:
                 held.clear()                            # one live store in hand at a time: a finance store is large
                 held[rel] = B._load(live_root, rel)
                 if held[rel] is None and live_root.joinpath(*rel.split("/")).is_file():
-                    raise Refused("a live record of this business could not be read whole, so what ended since the "
-                                  "bundle was made is not known: nothing is restored", 503)
+                    raise Refused(UNREAD_LIVE, 503)
             why = _ended(rel, r.get("record"), held[rel])
             if why:
-                raise Refused(f"{why} after this bundle was made: restoring it would bring back what a person ended, so it "
-                              "is never restored; make a new bundle", 409)
+                raise Refused(ENDED_SAID.format(why=why), 409)
 
 
 def _safe_rel(rel: Any) -> str:
@@ -575,6 +630,13 @@ def restore(path: Any, into: Any, *, by: Any, entity: Optional[str] = None) -> D
             kept_rows = [r for r in parts[name] if r.get("store") != B.COMMERCE]
             left += len(parts[name]) - len(kept_rows)
             parts[name] = kept_rows
+        #  G159 review: a bundle made before the business's own stores were named holds rows that are not its own
+        vid, other = b["scope"].get("entity"), 0
+        if vid:
+            ent = next((r.get("record") for r in parts["organisation"] if r.get("store") == f"vsb_entities/{vid}.json"), None)
+            own = [B.own_row(r, vid, ent) for r in parts["organisation"]]
+            other = sum(x is None for x in own)
+            parts["organisation"] = [x for x in own if x is not None]
         replayed = _replay_rows(parts, subj)
         t.mkdir(parents=True, exist_ok=True)
         written = _write_rows(t, [r for name in B.STORE_PARTITIONS for r in parts[name]])
@@ -601,8 +663,10 @@ def restore(path: Any, into: Any, *, by: Any, entity: Optional[str] = None) -> D
         differ = [n for n in B.PARTITIONS if B.canonical(back[n]) != B.canonical(want[n])]
         return {"restored_into": str(t), "bundle": b.get("bundle_id"), "scope": b["scope"], "rows": written,
                 "replayed": replayed, "journal_lines": len(subj), "by": who,
-                "lacks": B.lacks(man), "left_out": [f"{B.COMMERCE}: {left} row(s): an older copy would forget which signed "
-                                                    "mandate was charged, so none is put back"] if left else [],
+                "lacks": B.lacks(man), "left_out": ([f"{B.COMMERCE}: {left} row(s): an older copy would forget which signed "
+                                                     "mandate was charged, so none is put back"] if left else []) +
+                (["rows of stores that are not the business's own, which a bundle carries no longer: none is put back"]
+                 if other else []),
                 "round_trip": "equal on canonical forms" if not differ else {"differ": differ},
                 "said": "nothing live was touched: a fresh data root; point DATA_DIR at it to use it, and the server "
                         "replays the erasure journal there before it serves"}

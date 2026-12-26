@@ -8,14 +8,13 @@
   "listing_filtered": "a listing, count, aggregate or export of every row: its rows pass owner_ids.listed / listed_rows (a customer business's only under a current grant)"
  },
  "counts": {
-  "None": 2,
-  "entity_record": 18,
+  "entity_record": 19,
   "helper": 1,
   "listing_filtered": 21,
   "own_record": 15,
-  "platform_op": 138
+  "platform_op": 140
  },
- "unclassified": 2,
+ "unclassified": 0,
  "sites": [
   {
    "file": "agentic_core/api/agent_card.py",
@@ -112,7 +111,7 @@
    "function": "_reaches",
    "kind": "admin_reach",
    "n": 1,
-   "line": 181,
+   "line": 182,
    "class": "entity_record",
    "why": "an agreement, party or asset can concern an entity: the one helper answers an administrator"
   },
@@ -148,7 +147,7 @@
    "function": "_may_enter_ratified",
    "kind": "role_test",
    "n": 1,
-   "line": 938,
+   "line": 941,
    "class": "platform_op",
    "why": "who may enter a ratified change: Change Control's own administration"
   },
@@ -418,7 +417,7 @@
    "function": "books_reconciliation",
    "kind": "admin_route",
    "n": 1,
-   "line": 2580,
+   "line": 2588,
    "class": "listing_filtered",
    "why": "every entity's id across the four populations, invoices and set-asides: a customer business's only under a grant (listed)"
   },
@@ -427,7 +426,7 @@
    "function": "list_invoices",
    "kind": "role_test",
    "n": 1,
-   "line": 3035,
+   "line": 3043,
    "class": "platform_op",
    "why": "who may list invoices without naming an entity; the rows pass owner_ids.listed_rows (a customer business's only under a grant)"
   },
@@ -472,7 +471,7 @@
    "function": "cell_lifecycle",
    "kind": "admin_route",
    "n": 1,
-   "line": 1275,
+   "line": 1285,
    "class": "platform_op",
    "why": "every capability lead's derived state, its gap and evidence ids (W3005): the platform's own leads and the pool's slots; no person's record"
   },
@@ -508,7 +507,7 @@
    "function": "_readable",
    "kind": "admin_reach",
    "n": 1,
-   "line": 107,
+   "line": 112,
    "class": "entity_record",
    "why": "a mandate is reached as its customer entity's records are"
   },
@@ -580,7 +579,7 @@
    "function": "price_catalogue_view",
    "kind": "admin_route",
    "n": 1,
-   "line": 325,
+   "line": 326,
    "class": "platform_op",
    "why": "the platform's price table"
   },
@@ -589,7 +588,7 @@
    "function": "_is_admin_1784",
    "kind": "role_test",
    "n": 1,
-   "line": 399,
+   "line": 400,
    "class": "platform_op",
    "why": "the platform's price table"
   },
@@ -598,7 +597,7 @@
    "function": "would_bill",
    "kind": "admin_route",
    "n": 1,
-   "line": 567,
+   "line": 568,
    "class": "platform_op",
    "why": "what the platform would bill by its price table (no customer is billed: OD-B8)"
   },
@@ -607,7 +606,7 @@
    "function": "_forecast_for",
    "kind": "everyone",
    "n": 1,
-   "line": 1055,
+   "line": 1068,
    "class": "platform_op",
    "why": "a forecast kept before W1974 that names no composer: the platform's own, no business record"
   },
@@ -652,7 +651,7 @@
    "function": "console_suspend",
    "kind": "admin_route",
    "n": 1,
-   "line": 422,
+   "line": 427,
    "class": "platform_op",
    "why": "account administration"
   },
@@ -661,7 +660,7 @@
    "function": "console_suspend.mutate",
    "kind": "role_test",
    "n": 1,
-   "line": 429,
+   "line": 434,
    "class": "platform_op",
    "why": "an account's suspension, set by the console"
   },
@@ -670,7 +669,7 @@
    "function": "console_unsuspend",
    "kind": "admin_route",
    "n": 1,
-   "line": 449,
+   "line": 454,
    "class": "platform_op",
    "why": "account administration"
   },
@@ -679,7 +678,7 @@
    "function": "console_reset_second_factor",
    "kind": "admin_route",
    "n": 1,
-   "line": 466,
+   "line": 471,
    "class": "platform_op",
    "why": "account administration"
   },
@@ -688,7 +687,7 @@
    "function": "console_reset_second_factor.mutate",
    "kind": "role_test",
    "n": 1,
-   "line": 473,
+   "line": 478,
    "class": "platform_op",
    "why": "an account's second factor, reset by the console"
   },
@@ -697,7 +696,7 @@
    "function": "console_set_setting",
    "kind": "admin_route",
    "n": 1,
-   "line": 496,
+   "line": 501,
    "class": "platform_op",
    "why": "the platform's settings"
   },
@@ -977,7 +976,7 @@
    "function": "_decider",
    "kind": "role_test",
    "n": 1,
-   "line": 132,
+   "line": 138,
    "class": "platform_op",
    "why": "whether Change Control's decisions are this person's to record"
   },
@@ -986,7 +985,7 @@
    "function": "_projects",
    "kind": "role_test",
    "n": 1,
-   "line": 153,
+   "line": 159,
    "class": "own_record",
    "why": "the waiting list's unowned projects (an administrator's); entity projects pass may_reach"
   },
@@ -995,7 +994,7 @@
    "function": "_theirs_rec",
    "kind": "role_test",
    "n": 1,
-   "line": 228,
+   "line": 234,
    "class": "own_record",
    "why": "an unowned record waits on an administrator; owned records by is_mine"
   },
@@ -1004,7 +1003,7 @@
    "function": "_theirs",
    "kind": "role_test",
    "n": 1,
-   "line": 237,
+   "line": 243,
    "class": "own_record",
    "why": "an unowned record waits on an administrator; an entity by its bound account"
   },
@@ -1013,7 +1012,7 @@
    "function": "_reviewer",
    "kind": "role_test",
    "n": 1,
-   "line": 360,
+   "line": 366,
    "class": "platform_op",
    "why": "the review roster's waiting items"
   },
@@ -1022,7 +1021,7 @@
    "function": "_gmp",
    "kind": "role_test",
    "n": 1,
-   "line": 424,
+   "line": 430,
    "class": "own_record",
    "why": "a person's own GMP records"
   },
@@ -1031,7 +1030,7 @@
    "function": "_owners_call",
    "kind": "role_test",
    "n": 1,
-   "line": 461,
+   "line": 467,
    "class": "platform_op",
    "why": "the Owner's own decisions waiting"
   },
@@ -1185,7 +1184,7 @@
    "function": "unrecorded",
    "kind": "role_test",
    "n": 1,
-   "line": 86,
+   "line": 109,
    "class": "platform_op",
    "why": "whether the account is the platform's one first administrator, the Owner's own (G146, FU-3134): it only spares that account a refusal and opens no record"
   },
@@ -1203,7 +1202,7 @@
    "function": "require_admin",
    "kind": "role_test",
    "n": 1,
-   "line": 1353,
+   "line": 1356,
    "class": "platform_op",
    "why": "the administrator-only routes of the platform's own administration"
   },
@@ -1212,7 +1211,7 @@
    "function": "user_can_access",
    "kind": "admin_reach",
    "n": 1,
-   "line": 1398,
+   "line": 1401,
    "class": "entity_record",
    "why": "the owner check on a record by name: the one helper answers an administrator"
   },
@@ -1221,7 +1220,7 @@
    "function": "login",
    "kind": "role_test",
    "n": 1,
-   "line": 1475,
+   "line": 1478,
    "class": "platform_op",
    "why": "sign-in's own rule for an administrator's account"
   },
@@ -1230,7 +1229,7 @@
    "function": "register",
    "kind": "admin_route",
    "n": 1,
-   "line": 1731,
+   "line": 1734,
    "class": "platform_op",
    "why": "account administration"
   },
@@ -1239,7 +1238,7 @@
    "function": "list_users",
    "kind": "admin_route",
    "n": 1,
-   "line": 2021,
+   "line": 2024,
    "class": "platform_op",
    "why": "account administration: the accounts, never a business's records"
   },
@@ -1248,7 +1247,7 @@
    "function": "revoke_account_access",
    "kind": "admin_route",
    "n": 1,
-   "line": 2058,
+   "line": 2061,
    "class": "platform_op",
    "why": "account administration"
   },
@@ -1257,7 +1256,7 @@
    "function": "revoke_account_access",
    "kind": "role_test",
    "n": 1,
-   "line": 2069,
+   "line": 2072,
    "class": "platform_op",
    "why": "an account's access revoked: account administration"
   },
@@ -1266,7 +1265,7 @@
    "function": "returns_counted",
    "kind": "admin_route",
    "n": 1,
-   "line": 2137,
+   "line": 2140,
    "class": "platform_op",
    "why": "returning people counted: account metadata"
   },
@@ -1410,7 +1409,7 @@
    "function": "revoke_ratification",
    "kind": "role_test",
    "n": 1,
-   "line": 463,
+   "line": 481,
    "class": "platform_op",
    "why": "an avatar's ratification revoked: the platform's administration"
   },
@@ -1419,7 +1418,7 @@
    "function": "cosign_ratification",
    "kind": "admin_route",
    "n": 1,
-   "line": 469,
+   "line": 487,
    "class": "platform_op",
    "why": "an avatar's ratification: the platform's administration"
   },
@@ -1428,7 +1427,7 @@
    "function": "put_balance_objectives",
    "kind": "admin_route",
    "n": 1,
-   "line": 487,
+   "line": 505,
    "class": "platform_op",
    "why": "the avatars' balance objectives: the platform's own"
   },
@@ -1589,10 +1588,19 @@
   },
   {
    "file": "agentic_core/migration/bundle.py",
+   "function": "may_read",
+   "kind": "admin_reach",
+   "n": 1,
+   "line": 638,
+   "class": "entity_record",
+   "why": "which of a customer business's own stores its bundle holds for an administrator who is not its owner: only under a current grant that covers the record; without one they are left out (G159 review)"
+  },
+  {
+   "file": "agentic_core/migration/bundle.py",
    "function": "authorise",
    "kind": "admin_reach",
    "n": 1,
-   "line": 603,
+   "line": 958,
    "class": "entity_record",
    "why": "a customer business's bundle is an export of its records: an administrator who is not its owner has it only under a current grant, logged to the customer (G37, BM-18)"
   },
@@ -1610,7 +1618,7 @@
    "function": "_standing",
    "kind": "role_test",
    "n": 1,
-   "line": 227,
+   "line": 228,
    "class": "platform_op",
    "why": "whether a ratifier is still on the Board"
   },
@@ -1745,7 +1753,7 @@
    "function": "roster_add",
    "kind": "role_test",
    "n": 1,
-   "line": 346,
+   "line": 349,
    "class": "platform_op",
    "why": "moderation's roster (G48, W1902) admits the administrator (the Owner) while access is review-only: the Owner's command, never an entity's record"
   },
@@ -1763,7 +1771,7 @@
    "function": "_account",
    "kind": "role_test",
    "n": 1,
-   "line": 1495,
+   "line": 1506,
    "class": "platform_op",
    "why": "the erasure refuses to erase the administrator's account"
   },
@@ -1772,7 +1780,7 @@
    "function": "_account",
    "kind": "role_test",
    "n": 2,
-   "line": 1495,
+   "line": 1506,
    "class": "platform_op",
    "why": "the erasure refuses to erase the administrator's account"
   }

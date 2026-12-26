@@ -40128,10 +40128,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.25",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3503",
       "note": "W3498 (merged round G44, second half, 2026-12-26): built by the second half: MIG-30 on and the census closed, the places and the plants, the gate key P16, docs/compliance/DPIA_MIGRATION_DRAFT.md (with the processor's record) and docs/business/MIGRATION_GUIDE.md. Left to the first half (G44a): the reference migration and clause (2)'s five levels.",
-      "slot_source": "W3024 charters P16.25 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.25 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G159's review (W3503, a placeholder until its landing): the three clauses read against the tree. (1) every attack row names its guard: test_g44b_the_attack_census_; (2) each of the five levels is verified or not assessed, with its basis: test_w3123_the_reference_migration, run in process and served by the tester sandbox; (3) every P16 build item is before P5.22: test_g44b_the_code_gate_. test_w3503_ holds the three together, and each clause's blind was red. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2381",
@@ -44376,12 +44381,12 @@
         "agentic_core/migration/finance.py"
       ],
       "severity": "low",
-      "owner_gated": false,
-      "slot": "P16.25",
+      "owner_gated": true,
+      "slot": "OWNER",
       "status": "open",
       "closed_by": null,
       "note": "G61 (2026-12-22): not checked: a current export of each product is the Owner's, by kind only (no account is made). This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A11), and the row stays open until that read is entered. G76 (2026-12-22), in part: the Owner's laptop session read the finance products' help pages: QuickBooks Online's export differs (an Excel file, other column names: FU-3010), Sage's probably differs (FU-3011), and Xero's page lists no columns. Open: a real export of each (the Owner's, by kind only) is what checks them. G78 (2026-12-23, the Owner's laptop sitting E): QuickBooks Online's and Sage's UK help pages were read (FU-3010, FU-3011): neither gives an exported file's column names in order. Open. G92 (2026-12-23), the Owner's laptop sitting F, part 6: no finance export was made: the Owner has no account in Xero, QuickBooks or Sage. Open. G44a (2026-12-26): not moved. The reference migration runs on made-up files in the shapes the profiles hold; no product's column was invented or changed. Waited for: a real trial balance, journal and aged report exported from Xero, QuickBooks Online and Sage (headers and one made-up row are enough).",
-      "slot_source": "BM-16 (P16.19, G39) delivers the profiles on fixtures by design; checking the finance profiles against current exports needs an account, so it rides the migration's completion (P16.25) with FU-2846, before any real record (P16.26)",
+      "slot_source": "waits for a real export of each product, the Owner's, by kind only, before a real customer's file (P16.26); no clause of P16.25's ACCEPT, so moved off that item by G159's review",
       "tier": 3,
       "batched_into": {
         "round": "W3123",
@@ -46476,12 +46481,12 @@
         "agentic_core/migration/products.py"
       ],
       "severity": "low",
-      "owner_gated": false,
-      "slot": "P16.25",
+      "owner_gated": true,
+      "slot": "OWNER",
       "status": "open",
       "closed_by": null,
       "note": "G61 (2026-12-22): not checked: a current export of each product is the Owner's, by kind only (no account is made). This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A11), and the row stays open until that read is entered. G76 (2026-12-22), in part: Shopify's help page matches its profile; QuickBooks Online differs (FU-3010) and Sage probably differs (FU-3011); Salesforce, Xero and WooCommerce list no columns; each profile's note says so. The other products were not reported. Open. G78 (2026-12-23, the Owner's laptop sitting E): QuickBooks Online's and Sage's UK help pages were read (FU-3010, FU-3011): no column names in order. Open. G92 (2026-12-23), the Owner's laptop sitting F, part 6: GitHub checked against the Owner's own account export (one .tar.gz of JSON files plus folders; top-level fields only): the profile read an issues file keyed by number and state, which that export does not have, so it now reads the pull requests, keyed by url, its fixture remade with made-up values and its basis \"read from ... on 2026-12-23\"; the report's limits are in its note (only the record kinds that account had; nested fields not listed). Not exported, so still unverified: Xero, QuickBooks, Sage, HubSpot, Salesforce, Shopify and WooCommerce (no account); Slack (the Owner is a member, not an admin; the export is admin-only); Notion, Jira and Confluence (the Owner's choice); Google Workspace (a passkey prompt, not opened; not confirmed a Workspace account); Microsoft 365 (a personal account; no business export). Each profile's note says so. Open. G44a (2026-12-26): not moved. The reference migration runs on made-up files in the shapes the profiles hold; no product's column was invented or changed. Waited for: a real export of each product but GitHub and Shopify, by kind only (headers are enough).",
-      "slot_source": "BM-16 (P16.19) delivers the profiles on fixtures by design; checking them against live exports needs an account, so it rides the migration's completion (P16.25), before any real record (P16.26)",
+      "slot_source": "waits for a real export of each product, the Owner's, by kind only, before a real customer's file (P16.26); no clause of P16.25's ACCEPT, so moved off that item by G159's review",
       "tier": 3,
       "batched_into": {
         "round": "W3123",
@@ -50444,12 +50449,12 @@
         "agentic_core/migration/finance.py"
       ],
       "severity": "low",
-      "owner_gated": false,
-      "slot": "P16.25",
+      "owner_gated": true,
+      "slot": "OWNER",
       "status": "open",
       "closed_by": null,
       "note": "G78 (2026-12-23, the Owner's laptop sitting E): QuickBooks Online's UK help pages read (docs/SOURCES.json quickbooks-online-uk-help-exports): the Export Data tool gives the Trial Balance and General Ledger in one Excel file; a report on screen exports to Excel or CSV (one view also PDF); receivables ageing periods 1-30, 31-60, 61-90, 91 and over; no UK page for the Journal report or aged payables. No page gives an exported file's column names in order, so the profile is not corrected; a real export or a trial account is needed. Open. G44a (2026-12-26): not moved. The reference migration runs on made-up files in the shapes the profiles hold; no product's column was invented or changed. Waited for: the column names, in order, of QuickBooks Online's Trial Balance, General Ledger and aged receivables exports, from a real or trial account.",
-      "slot_source": "P16.25: the named-product profiles checked against current exports (FU-2750, FU-2846)",
+      "slot_source": "waits for a real export of each product, the Owner's, by kind only, before a real customer's file (P16.26); no clause of P16.25's ACCEPT, so moved off that item by G159's review",
       "tier": 3,
       "batched_into": {
         "round": "W3123",
@@ -50469,12 +50474,12 @@
         "agentic_core/migration/finance.py"
       ],
       "severity": "low",
-      "owner_gated": false,
-      "slot": "P16.25",
+      "owner_gated": true,
+      "slot": "OWNER",
       "status": "open",
       "closed_by": null,
       "note": "G78 (2026-12-23, the Owner's laptop sitting E): Sage's UK knowledge base read (docs/SOURCES.json sage-uk-kb-exports): the Trial Balance, journals (the Audit Trail, Type = Journal) and the aged debtors and creditors export as CSV or PDF; the aged debtors' ageing columns are < 30, < 60, < 90, < 120, Older (by days) or Current, 1 month, 2 months, 3 months, Older (by calendar month). The journal IMPORT template's columns (A to L) are an import's, not an export's, so they are noted only. No page gives an exported file's column names in order, so the profile is not corrected. Open. G44a (2026-12-26): not moved. The reference migration runs on made-up files in the shapes the profiles hold; no product's column was invented or changed. Waited for: the column names, in order, of Sage's trial balance, Audit Trail and aged debtors exports, from a real or trial account.",
-      "slot_source": "P16.25: the named-product profiles checked against current exports (FU-2750, FU-2846)",
+      "slot_source": "waits for a real export of each product, the Owner's, by kind only, before a real customer's file (P16.26); no clause of P16.25's ACCEPT, so moved off that item by G159's review",
       "tier": 3,
       "batched_into": {
         "round": "W3123",

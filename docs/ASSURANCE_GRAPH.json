@@ -3857,12 +3857,14 @@
   {
    "id": "P16.25",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3503",
    "guards": [
     "test_w3024_",
-    "test_w3123_"
+    "test_w3123_",
+    "test_w3335_",
+    "test_w3503_"
    ],
-   "open_rows": 5
+   "open_rows": 0
   },
   {
    "id": "P16.26",
@@ -4352,7 +4354,7 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 4
+   "open_rows": 3
   },
   {
    "id": "P17.37",

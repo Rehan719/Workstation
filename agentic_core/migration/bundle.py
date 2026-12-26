@@ -23,6 +23,17 @@ step was given (no page shows them; the imported records are the data partition)
 quote a value); the equivalence matrix leaves out suggestions (its page shows their number alone). Any other file of
 the mandate's folder is listed by name. A bundle/1, made before, still opens: LACKS names what it does not hold.
 
+WHAT OF THE PLATFORM'S STORES IS THE BUSINESS'S (G159 review). A bundle once took every row of every store that named the
+business, so its owner was handed the platform's own records about it: a safeguarding message, an administrator's
+incident note, an approval's reason, another person's draft, the pair's channel with another business. The organisation
+partition is now what ENTITY_STORES names and nothing else: the row must BE the business's (own_row: keyed or filed by
+its id, or its own entity field), never only mention it; a row a person made (MADE_BY) is carried only where that person
+is the business's owner; a list many businesses share gives up its own rows alone. A store added later is out until it is
+named here. An administrator under a grant takes the business's record, its stores where the grant covers records, and
+none of the organisation's words (org/comms.py: an administrator reads those only through a seat). WHAT IS LEFT OUT OF
+THESE IS SAID IN FIXED WORDS (FIXED_SAID), the same for every business, with no count: a line that appeared only where a
+private channel, a notice or a concern exists would tell its reader that one does.
+
 WHAT IS NEVER IN A BUNDLE: a credential, a key, a token or a password (a secret-shaped string anywhere refuses the
 whole bundle: SECRET_SHAPES, the crosswalk's hash and token shapes and the privacy screen's credential shapes, and the
 install's and the mandates' own key bytes; a field named like a credential is left out and listed as an omission); a
@@ -52,6 +63,7 @@ bundle held there (rows of the one erasure journal's table), so no bundle outliv
 HERE DELETES AN ENTITY. Nothing here calls a model or sets a switch."""
 from __future__ import annotations
 
+import fnmatch
 import hashlib
 import hmac
 import json
@@ -119,6 +131,41 @@ OTHER_FILE_SAID = ("a working record of the migration (a cursor, a text read out
 COMMERCE = "interop/commerce/records.json"
 COMMERCE_SAID = ("the platform's commerce records hold other buyers' and other businesses' sessions, orders and signed "
                  "mandates together: never in a business's bundle")
+#  G159 review - the business's own records among the platform's stores: each store its owner reads on a page of the
+#  business's. Every other store that may name a business is the platform's, another person's or another business's
+ENTITY_STORES = ("business_plans/*.json", "entity_profiles/*.json", "economy/*.json", "economy_funding/*.json",
+                 "economy_obligations/*.json", "vsb_board_packs/*.json", "vsb_repos/*.json", "vsb_assurance/*.json",
+                 "customers/*.json", "living_vsbs.json", "vsb_compliance_history.json", "entity_signatures.json",
+                 "entity_specialists.json", "entity_assets.json", "org/organisation_designs.json", "people/imported.json",
+                 "economy_ventures_portfolio.json", "economy_venture_funding_share.json", "revenue_events.json",
+                 "pricing_choices.json", "pricing_terms_kept.json", "economy_invoices.json", "vsb_contracts.json")
+#  ... and those whose rows a person makes and owns: carried where that person is the business's owner
+MADE_BY = ("deliverables.json", "projects/*.json", "marketplace/*.json", "genesis_journeys/*.json",
+           "resource_compositions.json", "composition_runs.json", "assembly_specifications.json", "swarm_cascades.json",
+           "agreements.json", "agreement_parties.json", "assets.json")
+#  the fields that say which business a row is (never one that only mentions it)
+ENTITY_FIELDS = ("vsb_id", "concerns_entity", "scope", "established_vsb", "issuer_vsb", "payer_vsb", "client_vsb",
+                 "provider_vsb")
+OWNER_FIELDS = ("owner_id", "owner", "creator_id")
+ELSEWHERE_SAID = ("a record the platform, another person or another business keeps is not the business's own, whether or "
+                  "not one names it: never in its bundle")
+#  said in every business's bundle, whatever is held, with no count: the words tell nothing of what exists
+FIXED_SAID = (
+    ("org: private channels and their messages, and a member's message in an imported one", PRIVATE_SAID),
+    ("org: each reader's own markers, acknowledgements and answers to a meeting", PRIVATE_SAID),
+    ("org: meetings and their records", PRIVATE_SAID),
+    ("org: knowledge scoped to a channel, and answers the AI composed for one person", PRIVATE_SAID),
+    ("org: mentoring, the AI roles' drafts, a person's own progress and milestones", PRIVATE_SAID),
+    ("org: a link to a channel, a meeting or a record that is not here", PRIVATE_SAID),
+    ("notifications: a person's own notices", PRIVATE_SAID),
+    (COMMERCE, COMMERCE_SAID),
+    ("the platform's other stores (operations, support, safety, approvals, jobs, logs, and the channel two businesses "
+     "share)", ELSEWHERE_SAID),
+    ("a record of the business that another person made and owns", ELSEWHERE_SAID))
+#  a person's own bundle: safety records are read by the people named to keep them, and never said to exist
+SAFETY_STORES = ("safeguarding_queue.jsonl", "qep_moderation.json", "teacher_vetting.json", "admin_actions.jsonl")
+SAFETY_SAID = ("safety and administration records are kept by the people named to keep them, whether or not one names a "
+               "person: never in a person's own bundle; ask the platform's Owner")
 NOT_EXPORTED_DIRS = ("migration_bundle",)
 #  register stores a bundle never walks for rows: appended-only ledgers no restore puts back (ops/snapshots.py
 #  NEVER_RESTORED), each read on its own path (security) or not at all
@@ -444,63 +491,117 @@ def _assimilated_of(root: pathlib.Path, mid: str, vid: str) -> Optional[Dict[str
             **({"readers": [x for x in d["readers"] if x.get("vsb_id") == vid]} if "readers" in d else {})}
 
 
-def _org_record(root: pathlib.Path, rel: str, vid: str, omissions: Dict[str, Dict[str, Any]]
-                ) -> Optional[Dict[str, Any]]:
+def _org_record(root: pathlib.Path, rel: str, vid: str) -> Optional[Dict[str, Any]]:
     """G44a review 1: one of this entity's organisation stores as its bundle may carry it, or None. Carried: what was
     imported (the business brought it), what every member reads (announcements, entity-wide knowledge), and the
     business's own work (assignments, challenges, pathways, counts, setpoints). Everything else, and a store this does
-    not know, is left out and listed. The same rows filtered again are the same rows (the restore's round trip)."""
+    not know, is left out, and said in FIXED_SAID's words alone (G159 review). The same rows filtered again are the same rows (the restore's round trip)."""
     doc = _load(root, rel)
     parts = rel.split("/")[2:]
     name = parts[0]
     if not isinstance(doc, dict):
         return None
 
-    def some(rows: Any, keep: Any, what: str) -> List[Any]:
-        rows = rows if isinstance(rows, list) else []
-        out = [r for r in rows if isinstance(r, dict) and keep(r)]
-        if len(out) != len(rows):
-            omit(omissions, f"org: {what}", PRIVATE_SAID, len(rows) - len(out))
-        return out
+    def some(rows: Any, keep: Any) -> List[Any]:
+        return [r for r in rows if isinstance(r, dict) and keep(r)] if isinstance(rows, list) else []
 
     def imported(r: Dict[str, Any]) -> bool:
         return r.get("imported") is True
 
+    def open_channel(c: Dict[str, Any]) -> bool:
+        return imported(c) or c.get("kind") == "announcements"
+
+    def open_record(r: Dict[str, Any]) -> bool:
+        return imported(r) or (r.get("scope") or {}).get("kind") == "entity"
+
+    def linked(row: Dict[str, Any]) -> Dict[str, Any]:
+        """A link to what is not here keeps its kind and loses its id, as its page shows it ("a link you cannot open")."""
+        if not row.get("links"):
+            return row
+        here = {("channel", c.get("channel_id")) for c in some((_load(root, f"org/{vid}/channels.json") or {}).get(
+            "channels"), open_channel)} | {("knowledge", k.get("record_id")) for k in some((_load(
+                root, f"org/{vid}/knowledge.json") or {}).get("records"), open_record)}
+        return {**row, "links": [x if x.get("kind") == "project" or (x.get("kind"), x.get("id")) in here else
+                                 {"kind": x.get("kind"), "id": None} for x in row["links"] if isinstance(x, dict)]}
+
     if parts == ["channels.json"]:
-        return {**doc, "channels": some(doc.get("channels"), lambda c: imported(c) or c.get("kind") == "announcements",
-                                        "a private channel")}
+        return {**doc, "channels": some(doc.get("channels"), open_channel)}
     if name == "messages" and len(parts) >= 3:
         chans = (_load(root, f"org/{vid}/channels.json") or {}).get("channels") or []
         c = next((x for x in chans if isinstance(x, dict) and x.get("channel_id") == parts[1]), {})
         every = c.get("kind") == "announcements"
         if not every and not imported(c):
-            omit(omissions, "org: a private channel's messages, file by file", PRIVATE_SAID)
             return None
         if parts[2] == "head.json":                     # each reader's own markers are theirs alone
             return {**doc, "marks": {}}
         if parts[2] == "seg":
-            rows = some(doc.get("messages"), lambda m: every or imported(m), "a member's message in a private channel")
-            return {**doc, "messages": [{**m, "acks": []} if m.get("acks") else m for m in rows]}
+            rows = some(doc.get("messages"), lambda m: every or imported(m))
+            return {**doc, "messages": [linked({**m, "acks": []} if m.get("acks") else m) for m in rows]}
         return doc if parts[2] == "ids" else None       # the day's repeat keys and the repairs' record: not carried
     if parts == ["meetings.json"]:
         return {**doc, "meetings": [{**m, "rsvp": {}, "joined": {}} for m in
-                                    some(doc.get("meetings"), imported, "a meeting its organiser and invitees read")]}
+                                    some(doc.get("meetings"), imported)]}
     if parts == ["knowledge.json"]:
-        return {**doc, "records": some(doc.get("records"), lambda r: imported(r) or (r.get("scope") or {}).get("kind")
-                                       == "entity", "a knowledge record scoped to a channel"),
-                "derived": some(doc.get("derived"), lambda r: False, "an answer the AI composed for one person")}
+        return {**doc, "records": some(doc.get("records"), open_record), "derived": []}
     if parts == ["pathways.json"]:
-        if doc.get("progress"):
-            omit(omissions, "org: a person's own progress on a pathway", PRIVATE_SAID, len(doc["progress"]))
         return {**doc, "progress": {}}
     if parts == ["challenges.json"]:
-        return {**doc, "challenges": [{**c, "milestones": some(c.get("milestones"), lambda r: False,
-                                                               "a member's own statement of a milestone")}
-                                      for c in doc.get("challenges") or [] if isinstance(c, dict)]}
+        return {**doc, "challenges": [linked({**c, "milestones": []}) for c in doc.get("challenges") or [] if isinstance(c, dict)]}
     if parts in (["assignments.json"], ["observations.json"], ["vital_setpoints.json"]):
         return doc
-    omit(omissions, f"org: {name}", PRIVATE_SAID)
     return None
+
+
+def entity_store(rel: str) -> Optional[str]:
+    """"business" for a store of the business's own records, "made" for one whose rows a person makes, else None."""
+    for said, pats in (("business", ENTITY_STORES), ("made", MADE_BY)):
+        if any(fnmatch.fnmatchcase(rel, p) and rel.count("/") == p.count("/") for p in pats):
+            return said
+    return None
+
+
+def own_part(v: Any, key: Any, vid: str, ent: Any, made: bool, depth: int = 0) -> Any:
+    """What of a value is this business's own, or None: a row that is the business's (under its id, or its own entity
+    field), whole; of a list or a map of rows, its own rows alone. The same part taken again is the same part."""
+    if isinstance(v, dict):
+        fields = [(x.get("vsb_id") if isinstance(x, dict) else x) for x in (v.get(f) for f in ENTITY_FIELDS)]
+        if vid in fields or key == vid:
+            return v if not made or _made_by_owner(v, ent) else None
+        if depth > 1 or any(isinstance(x, str) and x.startswith("vsb-") for x in fields):
+            return None
+        out = {k: p for k, x in v.items() for p in [own_part(x, k, vid, ent, made, depth + 1)] if p is not None}
+        return out or None
+    if isinstance(v, list):
+        if key == vid:
+            return v
+        out = [p for x in v for p in [own_part(x, None, vid, ent, made, depth + 1)] if p is not None]
+        return out or None
+    return v if key == vid else None
+
+
+def _made_by_owner(row: Dict[str, Any], ent: Any) -> bool:
+    """Whether the person a row names as its owner is the business's owner: by account id once bound, else by name."""
+    from agentic_core.auth import owner_ids
+    ent = ent if isinstance(ent, dict) else {}
+    if owner_ids.is_bound(row):
+        return row.get("owner_account_id") == ent.get("owner_account_id")
+    names = [row.get(f) for f in OWNER_FIELDS if row.get(f)]
+    return not names or names[0] == ent.get("owner_id")
+
+
+def own_row(row: Dict[str, Any], vid: str, ent: Any) -> Optional[Dict[str, Any]]:
+    """One row of the organisation partition as this business's bundle may hold it, or None (a restore asks it again of
+    a bundle made before this rule). The entity's own record and its organisation's stores are judged elsewhere."""
+    rel = str(row.get("store") or "")
+    if rel.startswith(("vsb_entities/", f"org/{vid}/")):
+        return row
+    kind = entity_store(rel)
+    if kind is None:
+        return None
+    if row.get("key") is None and vid in (pathlib.PurePosixPath(rel).stem, *rel.split("/")):
+        return row                                      # the business's own file
+    part = own_part(row.get("record"), row.get("key"), vid, ent, kind == "made")
+    return None if part is None else {**row, "record": part}
 
 
 def carry(rel: str, doc: Dict[str, Any], omissions: Dict[str, Dict[str, Any]], where: str) -> Dict[str, Any]:
@@ -526,11 +627,16 @@ def carry(rel: str, doc: Dict[str, Any], omissions: Dict[str, Dict[str, Any]], w
     return doc
 
 
-def may_read(root: pathlib.Path, mids: List[str], by: Any, owner: bool = True) -> Dict[str, List[str]]:
-    """{mandate: the partitions of RECORDS this person may read now}, each asked as its own page asks it, and only where
-    the root holds such a record (an administrator's read, or its refusal, is a line of the access log, as it is there)."""
+def may_read(root: pathlib.Path, mids: List[str], by: Any, owner: bool = True, vid: str = "") -> Dict[str, List[str]]:
+    """{mandate: the partitions of RECORDS this person may read now}, and under "" what of the platform's own stores
+    (the access log's view, the organisation's stores, the business's other records); each asked as its own page asks it,
+    and only where the root holds such a record (an administrator's read, or its refusal, is a line of the access log, as it is there)."""
     from agentic_core.migration import crosswalk as XW
-    out: Dict[str, List[str]] = {}
+    out: Dict[str, List[str]] = {"": ["access", "org", "stores"] if owner else []}
+    if vid and not owner:                               # G159 review: an administrator, never the organisation's words
+        from agentic_core.auth import owner_ids
+        if owner_ids.admin_reach(by, vid, "record", "read", log_denied=False):
+            out[""].append("stores")
     for mid in mids:
         out[mid] = list(OLDER) if owner else []
         for name, kind in OLDER.items() if not owner else ():
@@ -650,23 +756,18 @@ def entity_partitions(root: pathlib.Path, vid: str, omissions: Dict[str, Dict[st
         rel = f"vsb_entities/{vid}.json"
         if _load(root, rel) is not None:
             yield {"store": rel, "key": None, "record": _load(root, rel)}
+        for what, why in FIXED_SAID:
+            omit(omissions, what, why, 0)
+        reach = meta.get("may", {}).get("", ()) if "may" in meta else ("org", "stores")
+        ent = _load(root, rel)
         for f in _files(root):
-            if f.startswith(("migrations/", "vsb_entities/")):
-                continue
-            if f == COMMERCE:
-                if any(True for _ in _rows_holding(root, f, {vid})):
-                    omit(omissions, f, COMMERCE_SAID)
-                continue
-            if f.startswith("notifications/"):
-                n = sum(1 for _ in _rows_holding(root, f, {vid}))
-                if n:
-                    omit(omissions, "notifications: a person's own notices", PRIVATE_SAID, n)
-                continue
-            if f.startswith("org/") and f.count("/") >= 2:  # an entity's own folder: this one's, as it may be read
-                rec = _org_record(root, f, vid, omissions) if f.split("/")[1] == vid else None
+            if f.startswith(f"org/{vid}/"):             # its organisation's own folder, as every member may read it
+                rec = _org_record(root, f, vid) if "org" in reach else None
                 rows = [] if rec is None else [{"store": f, "key": None, "record": rec}]
+            elif entity_store(f) and "stores" in reach:
+                rows = [x for x in (own_row(y, vid, ent) for y in _rows_holding(root, f, {vid})) if x is not None]
             else:
-                rows = _rows_holding(root, f, {vid})
+                continue
             for row in rows:
                 others = [v for v in owner_ids.named_entity_ids(row["record"]) if v != vid]
                 if any(owner_ids.is_customer_entity(v) for v in others):
@@ -704,14 +805,16 @@ def entity_partitions(root: pathlib.Path, vid: str, omissions: Dict[str, Dict[st
             yield {"store": rel, "key": None, "record": d}
 
     def security():
+        me = meta.get("account_id")                     # the whole log is the customer's own view; anyone else's, theirs
+        every = "may" not in meta or "access" in meta["may"].get("", ())
         for ln in _lines(root, "access_grant_log.jsonl"):
-            if isinstance(ln, dict) and ln.get("entity") == vid:
+            if isinstance(ln, dict) and ln.get("entity") == vid and (every or ln.get("grantee") == me):
                 yield {"access": {k: ln.get(k) for k in ("at", "grant", "basis", "entity", "grantee", "kind", "op",
                                                          "outcome")}}
         g = _load(root, "mcp/grants.json")
         rows = g.get("grants") if isinstance(g, dict) else g
         for r in rows if isinstance(rows, list) else []:
-            if isinstance(r, dict) and r.get("entity") == vid:
+            if isinstance(r, dict) and r.get("entity") == vid and (every or r.get("account_id") == me):
                 yield {"grant": {k: r.get(k) for k in ("id", "kind", "basis", "entity", "account_id", "record_kinds",
                                                        "op", "purpose", "starts", "expires_at", "revoked_at",
                                                        "reviewed_at", "review_outcome")}}
@@ -750,10 +853,12 @@ def person_partitions(root: pathlib.Path, account_id: str, names: List[str], oth
     walked: List[str] = []
     times: Dict[str, int] = {}
     omit(omissions, "org: an organisation's channels, messages, meetings and knowledge", ORGANISATION_SAID, 0)
+    omit(omissions, "safety and administration records", SAFETY_SAID, 0)
+    omit(omissions, "a record of any store that names another person", OTHER_PERSON_SAID, 0)
 
     def rows(pred):
         for f in _files(root):
-            if not pred(f):
+            if not pred(f) or f in SAFETY_STORES:
                 continue
             walked.append(f)
             for row in _rows_holding(root, f, needles):
@@ -762,8 +867,7 @@ def person_partitions(root: pathlib.Path, account_id: str, names: List[str], oth
                     omit(omissions, f"{f}: a record", OTHER_BUSINESS_SAID)
                     continue
                 if others and _holds(row["record"], others):
-                    omit(omissions, f"{f}: a record", OTHER_PERSON_SAID)
-                    continue
+                    continue                            # said above, never counted or placed (G159 review)
                 times[f] = root.joinpath(*f.split("/")).stat().st_mtime_ns // 1000
                 yield row
 
@@ -786,7 +890,7 @@ def person_partitions(root: pathlib.Path, account_id: str, names: List[str], oth
     meta["mandates"] = []
     return {"authority": rows(lambda f: f.startswith("migrations/mandates/")),
             "sources": none("sources", "a person's own bundle has no migration source of its own"),
-            "data": rows(lambda f: not f.startswith(("migrations/", "vsb_entities/", "org/"))),
+            "data": rows(lambda f: not f.startswith(("migrations/", "vsb_entities/", "org/", "org_between/"))),
             "organisation": rows(lambda f: f.startswith("vsb_entities/")),
             "processes": none("processes", "a business's processes are in its own bundle"),
             **{n: none(n, "a mandate's own records are in its business's bundle") for n in RECORDS},
@@ -942,8 +1046,10 @@ def export(scope: Dict[str, Any], *, by: Any, resume: Optional[str] = None,
                           "an erased person; make a new bundle", 409)
         root = SN.folder() / prog["snapshot"] / "files"
         meta = {k: prog.get(k) for k in ("snapshot", "snapshot_taken_at", "snapshot_verified")}
+        meta["account_id"] = who.get("account_id")
         if "entity" in scope:                               # G159: who asks decides what of the mandate's own is carried
-            meta["may"] = may_read(root, _mandates_of(root, scope["entity"]), by, who.get("as") == "owner")
+            meta["may"] = may_read(root, _mandates_of(root, scope["entity"]), by, who.get("as") == "owner",
+                                   scope["entity"])
             if prog.setdefault("may", meta["may"]) != meta["may"]:
                 raise Refused("what the person asking may read changed since this bundle was begun, or another person "
                               "resumed it: make a new bundle", 409)
