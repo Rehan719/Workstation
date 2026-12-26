@@ -596,6 +596,7 @@
     "agentic_core.migration.process_mining",
     "agentic_core.migration.products",
     "agentic_core.migration.profile_large",
+    "agentic_core.migration.readers",
     "agentic_core.migration.restore",
     "agentic_core.migration.screens",
     "agentic_core.migration.sources",

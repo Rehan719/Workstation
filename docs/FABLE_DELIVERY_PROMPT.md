@@ -17323,8 +17323,8 @@ PHASE P18 — THE LIVING ORGANISATION WORKS, AND IVVA RUNS IN-HOUSE (Tier 18; de
       time limit set from its measured figure, in one place with its margin and its record
       (test_g153_fu3435_each_ivva_kinds_limit_, test_g153_fu3435_a_work_that_did_not_finish_; blinds G153 B3 to B5); and the
       four supply-chain checks in IVVA's registry, filed when a landed commit changes a lock (FU-3442, found by this
-      reading: test_g153_fu3442_; blinds G153 B6, B7). Nothing here is above E3 or independently verified. The charter row
-      FU-3092 closed under W3494. Marked done W3494.
+      reading: test_g153_fu3442_; blinds G153 B6, B7). Nothing here is above E3 or independently verified. The rows FU-3092
+      (the item's charter), FU-3435 and FU-3442 closed under W3494. Marked done W3494.
       ROUNDS: G126 (one review), G127 (one review), G153 (one review).
  P18.18 ✅ DONE W3490 EACH ENTITY'S OWN IVVA.
       [chartered G106 · G130 · waves 4 and 4b, re-planned 24 Dec 2026]
