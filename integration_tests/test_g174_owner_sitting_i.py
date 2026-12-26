@@ -9,8 +9,10 @@ docs/OWNER_SITTING_I_2026-12-26.md is the only source of every fact here. What t
      England number or step is inside one; England's steps are said as England's;
   C4 a copy that was changed is not shown, and the 999 line and the page's address still are;
   C5 Scotland's and Wales's pages are named by the register's address only, nothing of them quoted;
-  C6 a child's own page says of Childline only what the reading shows: by phone or online; never its cost, its hours, a
-     nation, or a number no page read here gives for the whole country;
+  C6 a child's own page gives Childline's number and age as the reading prints them, by phone or online; never its cost,
+     its hours or a nation; and 999 comes first;
+  C7 whom to call is open in each block, in whole parts of nidirect's text; C8 a nation no page is held for is told so,
+     with 999 and an address; C9 nothing says that the platform watches, will call or will answer;
   S1 (FU-2737) the three source rows are read, dated and carry their licence words; the ten values are the reading's;
      the day is no longer called a unit accepted for use with the SI; nothing is shown before the Owner's clearance;
   L1 (FU-2106) the regulator's page and both reports are entered as read whole, and the two counts of who took part are
@@ -220,15 +222,86 @@ def test_g174_c5_scotlands_and_waless_pages_are_named_by_a_link_only():
     assert f["status"] == "open" and "G174 (2026-12-26)" in f["note"], f["status"]
 
 
-def test_g174_c6_a_child_is_told_of_childline_only_what_the_reading_shows():
+def test_g174_c6_a_child_is_told_of_childline_only_what_the_reading_shows_and_999_first():
+    """CHANGED ON PURPOSE (G174 review 1; the coordinator's decision of 2026-12-26 under the Owner's standing ruling, told
+    to the Owner the same day): the child page gives Childline's number as nidirect prints it, and claims no more."""
     from agentic_core.auth import child_accounts as ca
-    said = [x for x in ca.URGENT if "Childline" in x]
-    assert said == ["Childline is there for children, by phone or online."], said
     part = _copied()["mental_health_crisis"].split("**Childline**", 1)[1]
-    assert "If you're under 19" in part and "- telephone: " in part and "<https://www.childline.org.uk/" in part, part
+    number = re.search(r"^- telephone: (.+)$", part, re.M).group(1)
+    ages = re.search(r"^(If you're under \d+, you can contact Childline):$", part, re.M).group(1)
+    online = re.search(r"^- Childline <(.+)>$", part, re.M).group(1)
+    said = [x for x in ca.URGENT if "Childline" in x]
+    assert said == [f"{ages}, by phone on {number} or online."], said
+    assert re.findall(r"\d[\d ]*\d", said[0]) == re.findall(r"\d[\d ]*\d", ages) + [number], "a number the reading does not give"
+    assert not re.search(r"free|any time|always|24|hour|open|will|answer|UK|Ireland|England", said[0]), said
     assert not re.search(r"free|any time|24|hours", part), "the reading now shows more: the line may say it"
-    assert "agentic_core/auth/child_accounts.py" in _rows()["nidirect-urgent-care-pages"]["used_by"]
-    assert "999" in ca.URGENT[0], "the 999 line is not the first"
+    assert ca.URGENT[0].startswith("If you are in danger right now, call 999"), "999 is not the first thing said"
+    row = _rows()["nidirect-urgent-care-pages"]
+    held = row["childline"]
+    assert (held["telephone"], held["words"], held["online"], held["read_on"]) == (number, ages + ":", online, ON), held
+    page = next(p for p in row["pages"] if p["situation"] == "someone may harm themselves")
+    assert (held["page"], held["modified"]) == (page["page"], page["modified"]), held
+    assert held["decided"].startswith("the coordinator, 2026-12-26") and "told to the Owner" in held["decided"], held
+    assert "agentic_core/auth/child_accounts.py" in row["used_by"]
+    f = {r["id"]: r for r in _load("docs/FOLLOWUPS.json")["items"]}["FU-9421"]
+    assert f["status"] == "open" and "the coordinator" in f["note"], f["note"]
+
+
+def test_g174_c7_whom_to_call_is_open_and_is_whole_parts_of_nidirects_text():
+    from agentic_core.legal import urgent as U
+    need = {"seriously_ill_or_injured": ["**'Phone First' service**\n\n"],
+            "mental_health_crisis": ["**Where to go for help**\n\n", "- telephone: 0808 808 8000\n"],
+            "child at risk": ["Gateway Service Teams contact details <https://"],
+            "adult at risk": ["028 9504 9999", "telephone 999"]}
+    for s, text in _copied().items():
+        b = U.northern_ireland(s)
+        for n in need[s]:
+            assert n in b["open_text"], (s, n, "is not open")
+        #  whole parts, in the page's order: each stands in the text and ends where the next heading begins
+        rest = text
+        for h in U.NI_OPEN[s] or ():
+            part = re.search(rf"\*\*{re.escape(h)}\*\*\n\n.*?(?=\n\n\*\*[^\n]+\*\*\n\n|\Z)", rest, re.S)
+            assert part and part.group(0) in b["open_text"], (s, h, "is not whole, or not in the page's order")
+            rest = rest[part.end():]
+        assert b["open_text"] == text if U.NI_OPEN[s] is None else len(b["open_text"]) < len(text), s
+        assert b["whole_said"] == U.NI_WHOLE_SAID, s
+    #  a heading that is not found leaves nothing folded
+    assert U._open_text("mental_health_crisis", "**Other**\n\nx") == "**Other**\n\nx"
+
+
+def test_g174_c8_where_no_page_is_held_for_a_nation_it_is_said_with_999_and_an_address(care):
+    """A person worried about a child or an adult at risk in Scotland or Wales was told nothing of either nation."""
+    rows = _rows()
+    links = [next(p["page"] for p in rows[r]["pages"] if p["situation"] == "someone is seriously ill or injured")
+             for r in ("nhs-inform-scotland-urgent-pages", "nhs-111-wales-urgent-pages")]
+    texts = {n: j["guidance"] for n, j in _answers(care) if n in ("child", "adult")}
+    for nation in ("Scotland", "Wales", "Northern Ireland", "Narnia"):
+        r = care.post("/api/v1/care/safeguarding", json={"concern": "g174 a made-up concern", "jurisdiction": nation,
+                                                         "concern_about": "an adult"})
+        assert r.status_code == 422, r.text[:300]
+        texts[nation] = r.json()["detail"]
+        assert texts[nation].startswith("If anyone is in immediate danger, call 999"), texts[nation]
+        #  Northern Ireland's service is a Trust's, not a council's: the council is named for the nations it is right for
+        assert "In Scotland or Wales, ask the local council" in texts[nation], texts[nation]
+    for name, text in texts.items():
+        said = text.split("For Scotland and Wales, this platform holds no page for ", 1)
+        assert len(said) == 2, (name, "Scotland and Wales are not named")
+        said = said[1].split("\n\n", 1)[0]
+        assert "none was found" in said and "call 999" in said and all(x in said for x in links), (name, said)
+        assert text.index("999") < text.index("For Scotland and Wales"), name
+        assert not re.search(r"\b111\b(?!\.wales)|028 |0808", said), (name, "another nation's number", said)
+    assert "a child at risk: none" in texts["child"] and "an adult at risk: none" in texts["adult"], texts
+
+
+def test_g174_c9_no_care_or_child_words_say_that_the_platform_watches_calls_or_answers(care):
+    from agentic_core.auth import child_accounts as ca
+    from agentic_core.legal import urgent as U
+    said = [*ca.URGENT, U.NI_HEADING, U.NI_NOT_FOR, U.NI_NOT_SHOWN, U.OWN_LINE, U.OWN_LINE_SAID, U.NI_WHOLE_SAID,
+            U.no_page_at_risk("child at risk")]
+    said += [s for _n, j in _answers(care) for s in [j["danger_first"], j.get("guidance") or ""]]
+    bad = re.compile(r"\bwe (?:will|are|can|watch|monitor)\b|\bwill (?:call|ring|phone|contact|answer|reply)\b|"
+                     r"\b(?:watching|monitored|monitoring)\b", re.I)
+    assert not [s for s in said if bad.search(s)], [s for s in said if bad.search(s)]
 
 
 #  the ten values, as the reading's table gives them (the computed ones by their two inputs)

@@ -279,10 +279,12 @@ def test_g92_f6_care_names_northern_irelands_pages_by_a_link_only_and_quotes_non
         assert ("Northern Ireland" in r["nations_not_read"]) is (r["id"] == "getting_worse"), r["id"]
         assert not any("nidirect" in s for s in r["steps"]), r["id"]
     assert not any(p.get("linked_only") for r in U.shown() for p in r["places"]), "Law's routes changed"
-    #  no Northern Ireland page text anywhere in the product but the one copy and the capture of the answers that carry it
+    #  no Northern Ireland page text anywhere in the product but the one copy and the two captures of the answers that carry it
     #  (test_g174_c3 holds that an answer has it only inside Northern Ireland's block), and a heading its block names
     copy = {"agentic_core/legal/nidirect_steps.json",
-            "apps/workstation-superapp/src/pages/domains/CareHub.urgent.fixture.json"}
+            "apps/workstation-superapp/src/pages/domains/CareHub.urgent.fixture.json",
+            #  G174 review 1: the child-concern answer, which the route gives with the block (test_w1185 compares them)
+            "apps/workstation-superapp/src/pages/domains/CareHub.fixture.json"}
     hits = []
     for base, exts in (("agentic_core", (".py", ".json", ".sh")), ("apps/workstation-superapp/src", (".ts", ".tsx",
                                                                                                     ".json"))):

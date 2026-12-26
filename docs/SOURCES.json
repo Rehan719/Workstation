@@ -4442,7 +4442,7 @@
    "page": "https://www.nidirect.gov.uk/articles/urgent-and-emergency-care-services",
    "read_on": "2026-12-26",
    "read_by": "the Owner opened and saved the four pages in their own browser on 2026-12-26; the steps were taken from the saved pages by a script and compared with a second extraction",
-   "says": "Northern Ireland's health pages are published under the Open Government Licence, so their words may be quoted with the attribution the licence asks. The steps of the four pages dated below are copied word for word in docs/OWNER_SITTING_I_2026-12-26.md (part b) and held for Care in the file steps_held_in names; none is repeated in this row.",
+   "says": "Northern Ireland's health pages are published under the Open Government Licence, so their words may be quoted with the attribution the licence asks. The steps of the four pages dated below are copied word for word in docs/OWNER_SITTING_I_2026-12-26.md (part b) and held for Care in the file steps_held_in names; none is repeated in this row but the Childline line (childline).",
    "not_read": "the pages the copied links lead to, among them the list of teams the child page points to, which holds the numbers to call for a child; no number was rung; the page on the signs of adult abuse was not opened",
    "steps_held_in": "agentic_core/legal/nidirect_steps.json",
    "reading": "docs/OWNER_SITTING_I_2026-12-26.md b",
@@ -4480,6 +4480,17 @@
      "modified": null
     }
    ],
+   "childline": {
+    "page": "https://www.nidirect.gov.uk/articles/mental-health-emergency-if-youre-crisis-or-despair",
+    "modified": "2026-04-02T13:06:07+01:00",
+    "read_on": "2026-12-26",
+    "words": "If you're under 19, you can contact Childline:",
+    "telephone": "0800 1111",
+    "online": "https://www.childline.org.uk/get-support/contacting-childline/",
+    "shown_at": "agentic_core/auth/child_accounts.py URGENT, the child page",
+    "decided": "the coordinator, 2026-12-26, under the Owner's standing ruling, and told to the Owner the same day: the child page gives the number as this page prints it",
+    "not_read": "Childline's own page: what a call costs, its hours, and the nations it serves (FU-9421). The child page says none of them"
+   },
    "read_again": {
     "on": "2026-12-23",
     "by": "the Owner's laptop session, reported 2026-12-23",

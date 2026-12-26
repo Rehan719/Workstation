@@ -125,8 +125,8 @@ TELL_SOMEONE = ("If something online or offline has upset you or made you feel u
                 "A grown-up whose job is keeping children safe will read it.")
 NO_LEAD_YET = ("No safeguarding lead is named yet, so a message here is kept for the platform's Owner to read and pass "
                "on. If you need help now, use one of the ways below.")
-URGENT = ("If you are in danger right now, tell a grown-up near you, or call 999.",
-          "Childline is there for children, by phone or online.",   # G174: no more than docs/SOURCES.json nidirect shows (FU-9421)
+URGENT = ("If you are in danger right now, call 999, or tell a grown-up near you.",
+          "If you're under 19, you can contact Childline, by phone on 0800 1111 or online.",   # docs/SOURCES.json, nidirect-urgent-care-pages, childline
           "You can always talk to your teacher or your parent or guardian.")
 TOLD = ("Thank you for telling us. Your message has been kept safely for the grown-up who keeps children safe here. "
         "You did the right thing.")

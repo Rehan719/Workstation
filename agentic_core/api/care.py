@@ -280,6 +280,16 @@ NI_CHILD_STEPS = ni_at_risk("child at risk", NI_STEPS_WITH)
 NI_ADULT_STEPS = ni_at_risk("adult at risk", NI_STEPS_WITH)
 
 
+def no_page_at_risk(situation: str) -> str:
+    """G174 review 1 (FU-3016) - Scotland and Wales: no page is held for this, said plainly, with 999 and an address."""
+    from agentic_core.legal import urgent as _urg
+    return _urg.no_page_at_risk(situation)
+
+
+NO_PAGE_CHILD = no_page_at_risk("child at risk")
+NO_PAGE_ADULT = no_page_at_risk("adult at risk")
+
+
 #  what only a clinician may write: never asked for, and cut if a composer returns it
 CLINICIAN_ONLY_SUBJECTS = ("medicines and doses", "risk management", "consent and capacity", "what to do in a crisis")
 CLINICIAN_ONLY_SECTIONS = ("Medication Management", "Medication", "Medicines", "Risk Management Plan", "Risk Management",
@@ -615,8 +625,9 @@ async def safeguarding_triage(req: SafeguardingRequest):
     if (req.jurisdiction or "").strip() != SAFEGUARDING_JURISDICTION:
         raise HTTPException(status_code=422, detail=(
             f"This form covers the adult safeguarding route for England only ('{SAFEGUARDING_JURISDICTION}'). "
-            f"For another nation or framework this platform holds no route: ask the local council for the "
-            f"area, or call 999 if anyone is in immediate danger. " + NI_CHILD_AT_RISK + " " + NI_ADULT_AT_RISK))
+            f"For another nation or framework this platform holds no route. In Scotland or Wales, "
+            f"ask the local council for the area. " + NI_CHILD_AT_RISK + " "
+            + NI_ADULT_AT_RISK + " " + no_page_at_risk("child or an adult at risk")))
     #  W950 (P5.13 clause 4) - WHO THE CONCERN IS ABOUT, asked before anything else is done with it
     _about = " ".join(str(req.concern_about or "").split()).lower()
     if _about not in CONCERN_ABOUT:
@@ -632,7 +643,8 @@ async def safeguarding_triage(req: SafeguardingRequest):
             "setting": req.setting,
             "jurisdiction": req.jurisdiction,
             "concern_about": _about,
-            "guidance": IMMEDIATE_DANGER_FIRST + "\n\n" + child_concern() + "\n\n" + NI_CHILD_STEPS,
+            "guidance": IMMEDIATE_DANGER_FIRST + "\n\n" + child_concern() + "\n\n" + NI_CHILD_STEPS
+            + "\n\n" + NO_PAGE_CHILD,
             "composed": False,
             "composed_basis": ("a child's concern goes to the children's route; nothing about it was sent to a "
                                "composer and nothing was written about it"),
@@ -676,8 +688,8 @@ async def safeguarding_triage(req: SafeguardingRequest):
     #  field after the text; on the floor the text's "Immediate Safety" heading held the concern's own words
     #  and the number appeared nowhere in what a person reads, copies or saves.
     #  W951 (P5.13 clause 6) - in the text, after the two fixed lines and before what was composed
-    guidance = (IMMEDIATE_DANGER_FIRST + "\n\n" + adult_route_only() + "\n\n" + NI_ADULT_STEPS + "\n\n_"
-                + NOT_REVIEWED + "_\n\n"
+    guidance = (IMMEDIATE_DANGER_FIRST + "\n\n" + adult_route_only() + "\n\n" + NI_ADULT_STEPS + "\n\n"
+                + NO_PAGE_ADULT + "\n\n_" + NOT_REVIEWED + "_\n\n"
                 + (guidance or ""))
 
     return {

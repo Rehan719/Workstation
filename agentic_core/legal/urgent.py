@@ -40,6 +40,9 @@ or places, which are England's, so no Northern Ireland number is given to a pers
 steps are said as England's (steps_for). A copy whose digest is not right is not shown; the 999 line and the page's
 address still are. The copied part of the child page has no 999 line, so its block opens with this platform's own line,
 said as this platform's. Scotland's and Wales's pages are named by a link only (LINK_ONLY), nothing of them quoted.
+G174 review 1 - A PERSON IN DANGER OPENS NOTHING: the 999 line and whom to call (open_text, whole parts of the copied
+text under NI_OPEN's headings, or all of it) are drawn open; only the rest is folded. NO_PAGE_AT_RISK says plainly that
+no page is held for a child or an adult at risk in Scotland or Wales, with 999 and the nearest addresses held.
 """
 from __future__ import annotations
 
@@ -47,6 +50,7 @@ import functools
 import hashlib
 import json
 import pathlib
+import re
 from typing import Any, Dict, Iterable, List, Optional
 
 from agentic_core.legal import time_limits as _tl       # the register reader and the one ninety-day rule
@@ -112,6 +116,19 @@ NI_FIRST = {
     "child at risk": None,
     "adult at risk": ("If it's an emergency, telephone 999.", "Police"),
 }
+#  G174 review 1 - the headings whose parts are shown open, in the page's order: whom to call and where to go. None: the
+#  whole copied text is open, being short and all of it whom to call
+NI_OPEN = {
+    "seriously_ill_or_injured": ("'Phone First' service",),
+    "mental_health_crisis": ("Where to go for help", "Lifeline freephone helpline"),
+    "child at risk": None,
+    "adult at risk": None,
+}
+NI_WHOLE_SAID = "All of nidirect's steps copied here, in the page's own order"
+#  G174 review 1 - no page was found for a child or an adult at risk in Scotland or Wales (their two rows say so)
+NO_PAGE_AT_RISK = ("For Scotland and Wales, this platform holds no page for {article} {situation}: none was found. If anyone "
+                   "is in immediate danger, call 999. The nearest pages it holds are for someone seriously ill or "
+                   "injured: {links} ({linked_only}).")
 #  the nation a Care route's own steps are for, said above them
 STEPS_FOR = "For {nations}, in the words of the NHS website:"
 NOT_READ_NATIONS = ("the health service's own page was not read for {nations}, so these steps are the NHS website's, "
@@ -251,6 +268,24 @@ def _ni_copy() -> Dict[str, Any]:
         return {}
 
 
+def _open_text(situation: str, text: str) -> str:
+    """G174 review 1 - the parts under NI_OPEN's headings, each whole and in the page's order; the whole text when the
+    situation names none, or when a heading is not found once (nothing is left folded by mistake)."""
+    want = NI_OPEN[situation]
+    if want is None:
+        return text
+    parts = re.split(r"\n\n(?=\*\*[^\n]+\*\*\n\n)", text)
+    got = [p for p in parts if p.split("\n", 1)[0] in {f"**{h}**" for h in want}]
+    return "\n\n".join(got) if len(got) == len(want) else text
+
+
+def no_page_at_risk(situation: str) -> str:
+    """G174 review 1 - said plainly to a person in Scotland or Wales, with 999 and the nearest addresses held."""
+    return NO_PAGE_AT_RISK.format(
+        article="an" if situation[:1] in "aeiou" else "a", situation=situation, linked_only=LINKED_ONLY,
+        links="; ".join(f"{nation}, {link}" for nation, _name, link in LINK_ONLY["seriously_ill_or_injured"]))
+
+
 def northern_ireland(situation: str, rows: Any = None) -> Dict[str, Any]:
     """G174 (FU-3016) - nidirect's copied steps for one situation, as a block of its own: the nation it is for, a 999
     line first, the copied text whole, its attribution, address and dates. A copy that is missing or whose digest is
@@ -272,6 +307,7 @@ def northern_ireland(situation: str, rows: Any = None) -> Dict[str, Any]:
     link = {**NI_LINKED, **NI_AT_RISK}[situation][0]
     return {"nation": NI_NATION, "heading": NI_HEADING, "not_for": NI_NOT_FOR, "first": first, "page": link,
             "title": held.get("title") if text else None, "modified": held.get("modified") if text else None,
+            "open_text": _open_text(situation, text) if text else None, "whole_said": NI_WHOLE_SAID,
             "text": text, "not_shown": None if text else NI_NOT_SHOWN,
             "licence": doc.get("licence") if text else None,
             "sources": _sources(("nidirect-urgent-care-pages",), _tl._register() if rows is None else rows)}
