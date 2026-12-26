@@ -196561,9 +196561,15 @@ def test_w2805_five_gates_by_rule_each_driven_red_and_a_skipped_configuration_is
                                                 f"not on the list: every hold is refused"]
     matrix[H.MATRIX_ROWS[0]] = {**matrix[H.MATRIX_ROWS[0]], "status": H.MATRIX_RESOLVED[1]}
     assert ag.hold_release_refusals(["H1"]) == [] and ag.hold_release_refusals(["H2"]) == ["H2's item is not signed off"]
-    assert floor_of(release=None, manifest={"configurations": ["floor"], "holds": ["H1"]})[1]["state"].startswith(
-        "eligible by rule")
-    assert floor_of(release=None, manifest={"configurations": ["floor"], "holds": ["H2"]})[1]["state"] == "fail"
+    #  CHANGED ON PURPOSE (G182, W3519): a manifest names every kind of personal data its release keeps, so the made-up one
+    #  does; the same with one kind left out, or with no list, is refused for that
+    whole = {"configurations": ["floor"], "data_classes": list(H.RELEASE_KEEPS)}
+    assert floor_of(release=None, manifest={**whole, "holds": ["H1"]})[1]["state"].startswith("eligible by rule")
+    for short, words in (({"data_classes": list(H.RELEASE_KEEPS)[1:]}, "leaves out " + H.RELEASE_KEEPS[0]), ({"data_classes": None}, "no data list")):
+        e = floor_of(release=None, manifest={**whole, "holds": ["H1"], **short})[1]
+        assert e["state"] == "fail" and any(words in r for r in e["reasons"]), e
+    e = floor_of(release=None, manifest={**whole, "holds": ["H2"]})[1]
+    assert e["state"] == "fail" and e["reasons"] == ["H2's item is not signed off"], e
     lists["o"].append({"what": "g02 a list-wide item", "status": "open"})
     assert ag.hold_release_refusals(["H1"]) == ["an item that names no hold is not signed off: g02 a list-wide item"]
     monkeypatch.setattr(H, "rows", lambda: 1 / 0)
