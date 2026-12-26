@@ -132,6 +132,7 @@ def _floor_composed(provenance: Dict[str, Any], agent: str) -> bool:
 
 
 from agentic_core.api.operational_excellence import spans_run    # W847 (FU-1121)
+from agentic_core.ai.forecast_rule import NO_FIGURES     # G165 (FU-3443)
 
 
 @spans_run("ai_call")              # W847 (FU-1121) - the model attempt inside is held
@@ -1097,6 +1098,7 @@ async def instruct_chief(req: ChiefInstruction, user: dict | None, *, entity: "D
             "## Action Plan (numbered tasks, each with owner-role, resource, and timeline)\n"
             "## Delegation (C-Suite → CoE → BTO assignments)\n"
             "## KPIs & Review Cadence"
+            + NO_FIGURES
         )
         action_plan = await _q(ceo_prompt, "board_ceo_delegate", provenance, user_text=req.instruction)
 

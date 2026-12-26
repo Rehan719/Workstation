@@ -3681,7 +3681,7 @@ async def compose_impact_assessment(cca_id: str, user: dict | None = Depends(get
         f"## Indirect Impacts (downstream effects)\n"
         f"## Risks (what could go wrong)\n"
         f"## Mitigation (how to reduce risk)\n"
-        f"## Estimated Recovery Time (if something goes wrong)\n"
+        f"## Recovery (what it would take if something goes wrong; a time only where one is given above)\n"
         f"## Recommended Implementation Window (best time relative to circadian cycle)\n"
     )
     # W506 (P2.2)

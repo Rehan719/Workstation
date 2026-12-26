@@ -48548,7 +48548,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "G70 (merged round, 2026-12-22) built the READ SIDE: boards.approved_phrases() reads the list a rostered scholar approved at board-ruling-phrases:v1 through the review gate (a changed text not read), adding to the fixed list, never removing from it; guard test_g70_trust_money.py::test_fu2933_, blinds B16-B17. The row stays open for the scholar's approved list (Scholar). G150 (merged round, 2026-12-26): the fixed list is read on the text folded too (a mark, a look-alike letter or a hidden character no longer hides a word of it), and a post or reply that MAY ask for a ruling in other words now waits for a person: a word for a ruling in other spellings and languages, a question of what one may or must do beside a word of religious practice, or a question in a script the list cannot read (boards._unsure). It is kept, shown to its author alone with why, and given to a named moderator (moderation.open_word_check), who lets it on or keeps it off; no model reads it for this, nothing says that it is a ruling, and when it cannot be given to anybody it is not posted. test_g150_words.py holds both kinds of post side by side. WHAT WORDS CANNOT SETTLE, and is posted: a ruling asked with none of these words (\"My teacher says I should stop. Are they right?\"). The row stays open for what its ACCEPT asks and only a scholar can give: the approved list of phrases at board-ruling-phrases:v1. G150 REVIEW (2026-12-26): a post that waits was still handed to the flag-only assist, a model, by the route; it is not now (boards.to_the_assist). Lesson words, errands and greetings no longer wait, and questions in Arabic letters with no question mark, 'okay for Muslims', 'against Islam' and spelled-out words do. A ruling asked in a language in Latin letters whose words are not listed (French, Spanish) is still posted. G158 (2026-12-26): a question in another language of Latin letters (French, Spanish, Turkish, Malay, German), which was still posted, now waits for the named moderator too (boards._not_english; test_g158_a_question_). What is left only a scholar can give: the approved list of phrases at board-ruling-phrases:v1. So the row waits on the Owner engaging one; P6.7's ACCEPT asks that a question asking for a ruling is routed; what the word lists still miss in other languages is FU-3469's.",
+      "note": "G70 (merged round, 2026-12-22) built the READ SIDE: boards.approved_phrases() reads the list a rostered scholar approved at board-ruling-phrases:v1 through the review gate (a changed text not read), adding to the fixed list, never removing from it; guard test_g70_trust_money.py::test_fu2933_, blinds B16-B17. The row stays open for the scholar's approved list (Scholar). G150 (merged round, 2026-12-26): the fixed list is read on the text folded too (a mark, a look-alike letter or a hidden character no longer hides a word of it), and a post or reply that MAY ask for a ruling in other words now waits for a person: a word for a ruling in other spellings and languages, a question of what one may or must do beside a word of religious practice, or a question in a script the list cannot read (boards._unsure). It is kept, shown to its author alone with why, and given to a named moderator (moderation.open_word_check), who lets it on or keeps it off; no model reads it for this, nothing says that it is a ruling, and when it cannot be given to anybody it is not posted. test_g150_words.py holds both kinds of post side by side. WHAT WORDS CANNOT SETTLE, and is posted: a ruling asked with none of these words (\"My teacher says I should stop. Are they right?\"). The row stays open for what its ACCEPT asks and only a scholar can give: the approved list of phrases at board-ruling-phrases:v1. G150 REVIEW (2026-12-26): a post that waits was still handed to the flag-only assist, a model, by the route; it is not now (boards.to_the_assist). Lesson words, errands and greetings no longer wait, and questions in Arabic letters with no question mark, 'okay for Muslims', 'against Islam' and spelled-out words do. A ruling asked in a language in Latin letters whose words are not listed (French, Spanish) is still posted. G158 (2026-12-26): a question in another language of Latin letters (French, Spanish, Turkish, Malay, German), which was still posted, now waits for the named moderator too (boards._not_english; test_g158_a_question_). What is left only a scholar can give: the approved list of phrases at board-ruling-phrases:v1. So the row waits on the Owner engaging one; P6.7's ACCEPT asks that a question asking for a ruling is routed; what the word lists still miss in other languages is FU-3469's. G165 (2026-12-26): a question about a prayer by its own name, or an act of worship missed, skipped, shortened or made up (\"Can I combine Dhuhr and Asr?\"), was posted and now waits for a named moderator; \"Can we meet after Maghrib?\" does not. Languages other than English are G158's. STILL OPEN: the scholar's approved list at board-ruling-phrases:v1; \"My teacher says I should stop. Are they right?\" is still posted.",
       "slot_source": "P6.7 clause 1's ACCEPT (the ruling routed to Ask a Scholar)",
       "tier": 2
     },
@@ -48779,7 +48779,7 @@
       "slot": "P4.2",
       "status": "open",
       "closed_by": null,
-      "note": "G150 (merged round, 2026-12-26): narrowed four more, each by a word beside it, with both kinds side by side in test_g150_words.py (17 pairs) and no word taken off a list: an NHS trust or NHS services before a word only a purchase has (a tender, procurement, a framework agreement, a contract notice) and the NHS Supply Chain; the verb SEND in capitals after PLEASE, DO NOT or CAN YOU and before what is sent, and \"suppliers send needs lists\"; a business that is somebody's baby, only where the phrase ends; and the kid from accounting. WORDS CANNOT SETTLE THE REST, so it stays on the platform: \"from the NHS to the private sector\" (a career, or a relative's treatment moved), an NHS trust or NHS services with no word of a purchase beside it, any other SEND in capitals, a school run on Montessori lines (it is a school), twins, and a Scottish P1 to P7. Open because its ACCEPT asks what real use shows, and there has been none to read. G150 REVIEW (2026-12-26): the four narrowings also let out texts about a person ('my drugs come from the NHS supply chain and I am ill', 'the kid from marketing told me their dad hits them', 'PLEASE SEND US HELP SHE HITS ME'); each narrowed phrase is now read as before wherever any text sent with it speaks of a person, an age, a body or a harm, and SEND in capitals goes only before a thing of business (test_g150_review_fu2943_).",
+      "note": "G150 (merged round, 2026-12-26): narrowed four more, each by a word beside it, with both kinds side by side in test_g150_words.py (17 pairs) and no word taken off a list: an NHS trust or NHS services before a word only a purchase has (a tender, procurement, a framework agreement, a contract notice) and the NHS Supply Chain; the verb SEND in capitals after PLEASE, DO NOT or CAN YOU and before what is sent, and \"suppliers send needs lists\"; a business that is somebody's baby, only where the phrase ends; and the kid from accounting. WORDS CANNOT SETTLE THE REST, so it stays on the platform: \"from the NHS to the private sector\" (a career, or a relative's treatment moved), an NHS trust or NHS services with no word of a purchase beside it, any other SEND in capitals, a school run on Montessori lines (it is a school), twins, and a Scottish P1 to P7. Open because its ACCEPT asks what real use shows, and there has been none to read. G150 REVIEW (2026-12-26): the four narrowings also let out texts about a person ('my drugs come from the NHS supply chain and I am ill', 'the kid from marketing told me their dad hits them', 'PLEASE SEND US HELP SHE HITS ME'); each narrowed phrase is now read as before wherever any text sent with it speaks of a person, an age, a body or a harm, and SEND in capitals goes only before a thing of business (test_g150_review_fu2943_). G165 (2026-12-26): a change to both screens was built, measured and TAKEN OUT by its second review, so the screens are as G150 left them. On its own list it kept in 24 more texts about somebody's health or childhood; on 75 its first reviewer wrote without reading that list, 52 were let out before it and 52 after; and of 40 ordinary texts close to its patterns 23 were kept in instead of 3. G181 repairs the screens and holds the 24 (\"he is blind in one eye\", \"orphaned at six\").",
       "slot_source": "P4.2, FU-2037's remainder: the screens' precision under the Owner's ruling 4 of 2026-11-27",
       "tier": 2
     },
@@ -51788,7 +51788,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "G150 (merged round, 2026-12-26): of its three parts, the third is done: screen_subject reads named_references, with 19 ordinary lesson titles that are not flagged (Yusuf's bakery, Maryam Mirzakhani, Muhammad Ali among them) and eight references that are (test_g150_words.py). And one case words do settle: a surah named as a person is, straight after \"recite\" or \"memorise\" and with no surname after it, is read by both screens; \"I heard Yusuf recite\" is not. Still a person's to say: whether the name standing alone (\"Yusuf\") is kept on the platform (a scholar or the Owner), and the spellings (somebody who knows them). G158 (2026-12-26): nothing of ours is left on this row (G150 built its third part). It waits on a scholar's or the Owner's word whether a given name standing alone is kept on the platform, and on somebody who knows the spellings reading them.",
+      "note": "G150 (merged round, 2026-12-26): of its three parts, the third is done: screen_subject reads named_references, with 19 ordinary lesson titles that are not flagged (Yusuf's bakery, Maryam Mirzakhani, Muhammad Ali among them) and eight references that are (test_g150_words.py). And one case words do settle: a surah named as a person is, straight after \"recite\" or \"memorise\" and with no surname after it, is read by both screens; \"I heard Yusuf recite\" is not. Still a person's to say: whether the name standing alone (\"Yusuf\") is kept on the platform (a scholar or the Owner), and the spellings (somebody who knows them). G158 (2026-12-26): nothing of ours is left on this row (G150 built its third part). It waits on a scholar's or the Owner's word whether a given name standing alone is kept on the platform, and on somebody who knows the spellings reading them. G165 (2026-12-26): a teaching form's field that says nothing but such a name (\"Yusuf\", \"Lesson on Maryam\") is not composed: the answer says that it cannot tell the person from the surah and asks which. Nothing is decided by it. STILL OPEN, a scholar's or the Owner's: whether the name alone is kept on the platform elsewhere, and the spellings. And an ordinary lesson plan for a business called like \"Al-Noor Bakery\" is no longer refused for that name: where the platform itself puts the business's name beside the ask, it is read past only when it holds one such name and words of trade, and nothing beside it asks about the name; the person's own words, a madrasah's name and a name with any other word are read as before (test_g165_fu3470_). G165 REVIEW (2026-12-26): 21 of 21 lesson asks that point at such a name without a word the rule lists (\"what is written over our door\") were let through with the name in the prompt; now the prompt of a teaching document is not given the name the rule read past, and a name with no word of trade is read whole. Everyday words (Tin, Tour, Feel) are no longer asked about. ALSO LEFT, as before G165: of 51 teaching asks the review made up, 23 are not read by the teaching screen (a chapter and verse by numbers alone, \"fatwa\", a surah's English or Turkish name, a misspelling, two shared names together, a line in Latin letters); which words to add waits on a scholar.",
       "slot_source": "P6.17: what is kept on the platform as religious content",
       "tier": 2
     },
@@ -56815,11 +56815,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P2.40",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3516",
       "note": "",
       "slot_source": "the truth pass still open: a stated limit of a refusal, found by a review",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G165: (1, 2) not_for_sale.held() is the one door both share: an approved invoice (whatever field holds it, or the contract it bills) and an accepted contract that carry the text say so, with why, wherever they are read; neither is paid or delivered from now on, one whose money already left is completed, and no stored record is changed. (3) the faith's words are read in Arabic letters (everyday words beside them are not). (4) the comparison reads the whole pinned text where the tree holds one, and none is pinned today, so the limit is said where the seller reads it. Guards test_g165_fu3441_. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3442",
@@ -56869,7 +56874,7 @@
       "slot_source": "the same slot FU-3037 rode: the tier-3 queue for the forecast rule's reach",
       "because": "built",
       "because_means": "the work this row asked for was done in this round, not found already done",
-      "close_note": "G155 (2026-12-26): the Owner's standing rulings (no valuation, no investors' material, no invented figure) decide what the row waited for. Every prompt, template and tool description that asked a model for a forecast, a valuation, a market's size, a budget or a unit cost asks for the person's own stated figures or the assumptions they must fill in, under one rule (agentic_core/ai/figures_rule.py); projections a model returns all the same are dropped and said in the plan and the simulation; the simulation's page, the marketplace's price help and the factory's presentation were changed to match. And one check on every model's answer, at the gateway's ways out (agentic_core/ai/answer_figures.py): a sum of money nobody gave is withheld, a percentage or count ahead marked, before anything is kept. Guards test_g155_audit_gaps.py test_fu3443_ (a census red for a new prompt; the doors driven; every ask G149's reviews held, with invented answers in nine languages; fifty ordinary answers unchanged), blinds B16-B21 and B33-B42 red. What is left: FU-3474 Learned: nothing new was learned",
+      "close_note": "G155 (2026-12-26): the Owner's standing rulings (no valuation, no investors' material, no invented figure) decide what the row waited for. Every prompt, template and tool description that asked a model for a forecast, a valuation, a market's size, a budget or a unit cost asks for the person's own stated figures or the assumptions they must fill in, under one rule (agentic_core/ai/figures_rule.py); projections a model returns all the same are dropped and said in the plan and the simulation; the simulation's page, the marketplace's price help and the factory's presentation were changed to match. And one check on every model's answer, at the gateway's ways out (agentic_core/ai/answer_figures.py): a sum of money nobody gave is withheld, a percentage or count ahead marked, before anything is kept. Guards test_g155_audit_gaps.py test_fu3443_ (a census red for a new prompt; the doors driven; every ask G149's reviews held, with invented answers in nine languages; fifty ordinary answers unchanged), blinds B16-B21 and B33-B42 red. What is left: FU-3474. G165 (W3516, 2026-12-26) built the same row at the same time and was joined to it: G155's words stand where both rewrote a prompt, every other prompt that speaks of money carries forecast_rule.NO_FIGURES, integration_tests/g165_prompts.py finds a prompt by its shape, name or use, an assumption's \"stated\" figure is shown only where the person gave it, and under the platform's own rule or headings an ungiven figure is withheld or marked. Guards test_g165_fu3443_ and test_g165r2_. What is left there: FU-3491 Learned: nothing new was learned",
       "closed_on": "2026-12-26",
       "learned": "nothing new was learned"
     },
@@ -57478,11 +57483,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.12",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3516",
       "note": "",
       "slot_source": "the item of the deliverables' teaching rule (W1685, FU-1986)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned",
+      "close_note": "G165 (W3516): where the platform itself puts the entity's own name beside the ask, that name is read past only when it holds one such surah's name and words of trade and nothing beside it asks about the name (subject_screen.business_name_as_read); a madrasah's name, a name with any other word, a surah in the person's own words and every reference of test_g150_words.py are read as before. A teaching document made again is not given an earlier draft that holds religious teaching. FU-3070 stays open for a scholar. Guards test_g165_fu3470_ and test_g165r2_a_teaching_document_. Learned: nothing new was learned"
     },
     {
       "id": "FU-3472",
@@ -57835,11 +57845,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P2.40",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3519",
       "note": "",
       "slot_source": "P13.16 owns the applicability register and its census",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G182 (placeholder round id, numbered at landing): each hold's census says identity_contact, family and criminal_matters where its code keeps them, each with its reason and file; holds.manifest_data_refusals names each class a manifest's data list leaves out and who keeps it, an unknown class, a hold with no census and an unreadable register, and the gate, the Owner's writer, the draft and the audit's gate E all ask it; the words and places have one source (agentic_core/holds.py). Guards: integration_tests/test_g182_manifest_data.py. No hold's or entity row's answer moved. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3488",
@@ -57881,6 +57896,46 @@
     },
     {
       "id": "FU-3490",
+      "title": "A bill of materials made by a model carries the model's own unit costs",
+      "why": "Found by G165 (FU-3443). agentic_core/api/genesis.py's Develop engine asks a model for a bill of materials with realistic unit costs, and checks only that they add up. They are present costs and not a forecast, but no supplier gave them: they are the model's own. ACCEPT: each unit cost is a person's or a named source's with its date, or is a marked blank and the total says that it is not known; with a guard and a blind.",
+      "source": "G165 (FU-3443)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/api/genesis.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P3.30",
+      "status": "done",
+      "closed_by": "W3516",
+      "note": "",
+      "slot_source": "the same slot FU-3037 rode: the tier-3 queue for the forecast rule's reach",
+      "because": "already_satisfied",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned",
+      "close_note": "G155 (FU-3443) had already changed the Develop engine's prompt: each unit cost is the person's stated price or `not stated`, a bill with an unpriced part says so and does not pass, and the total is `not stated`. Seen when G155 and G165 were joined (G165's second review); test_g155_audit_gaps.py test_fu3443_ holds it. Learned: nothing new was learned",
+      "because_means": "measured as satisfied by an earlier round; nothing was built for it here"
+    },
+    {
+      "slot_source": "the slot FU-3443 rode",
+      "id": "FU-3491",
+      "title": "Two ways a figure a model made up can still stand unmarked: a short ask with no headings, and a piece of an earlier answer cut just before its mark",
+      "why": "G165's second review gave thirteen doors a model that always makes figures up, and every figure on their pages is now withheld, marked or said as not stated. Two are left. A call whose prompt carries neither rule nor a heading of its own (a chat, a one-line helper) marks a sum only where a business is spoken of, as before. And a step that takes the first so many characters of an earlier answer can cut a figure from its mark; it is read as made up only when the same figure is marked elsewhere in the prompt. ACCEPT: a stand-in model that always makes figures up is put at every model-served door, and no figure of money stands on a page unmarked; a cut never parts a figure from its mark.",
+      "source": "G165 (second review)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/ai/answer_figures.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P3.30",
+      "status": "open",
+      "closed_by": null,
+      "note": null,
+      "tier": 3
+    },
+    {
+      "id": "FU-3492",
       "title": "OWNER: does your standing order meet P18.4's first clause, or must the switch alone run each role's duty?",
       "why": "Found by G145's review 2. P18.4's ACCEPT (1) reads: with the switch off nothing runs; with it on, every active role in a fresh Owner-only entity has a duty run that reaches \"delivered\", never \"accepted\". As built, the switch alone files each duty and opens none; each runs only after the entity's owner has also given a standing order in person (typed back, at most 92 days, withdrawable, none by default). The clause names one condition, the switch, so it is not met as written and P18.4 is not marked. THE CHOICE: (A, recommended) the clause is reworded to say \"with it on, and the standing order the entity's owner gives once in person\": nothing more is built, and no entity's work starts without its owner's decision (W2013); (B) the clause stands: the switch alone opens the duties of every entity, with no act of its owner, W2013's rule is changed for standing duties, and a round builds and guards it. Either way both switches ship off and only a person accepts a draft. ACCEPT: the Owner's choice recorded with its date; then the clause reworded, or B built with its guard and a blind; then P18.4 is marked with its record. Default if nothing is said: P18.4 stays open and holds the final audit.",
       "source": "G145 review 2 (P18.4 clause 1; 2026-12-26)",
@@ -57904,7 +57959,7 @@
       "learned": "nothing new was learned"
     },
     {
-      "id": "FU-3491",
+      "id": "FU-3493",
       "title": "OWNER: does \"Both must agree\" cover putting right a customer's identity, finance, legal, staff or regulated record too?",
       "why": "G164 built the Owner's ruling of 26 Dec 2026 (\"Both must agree\") for the two acts the question named: a customer's final switch-over (migration.cutover) and going live (migration.activate). A third kind filed the same way, migration.remediate_sensitive (HIGH: joining or putting right an identity, finance, legal, HR or regulated record in a migration), was not in the question, so it stays as built: its approver must be the mandate's representative and an administrator, and the Board ratifies, so an ordinary representative can never have one approved. A QUESTION FOR THE OWNER: does the same rule cover it? ACCEPT: the Owner's dated answer; if yes, the kind joins execute.AGREED_KINDS, the page offers its yes, and test_g164_p1610_ drives it.",
       "source": "G164 (the Owner's rulings of 26 December 2026)",
@@ -57923,7 +57978,7 @@
       "tier": 3
     },
     {
-      "id": "FU-3492",
+      "id": "FU-3494",
       "title": "The Command Centre's page asks for a cutover and its return, and carries out neither",
       "why": "G164 put the asking and the representative's yes for one function's cutover and its return on the Command Centre page. The acts themselves (POST /api/v1/migrations/{mandate_id}/authority/register, plan, advance and revert) are routes with no control on any page, so a representative who has both agreements still has nothing to press; the activation has its control (MandateWork.tsx). ACCEPT: the authority register's part of the page offers registering an object type, planning a function, moving it one state on and returning it, each by the approval's id where one is needed, in the server's words on a refusal, with a rendered test in both themes.",
       "source": "G164 (the Owner's rulings of 26 December 2026)",
@@ -57942,7 +57997,7 @@
       "tier": 2
     },
     {
-      "id": "FU-3493",
+      "id": "FU-3495",
       "title": "P14.14's mark and the place of its move after launch waited for the Owner's word",
       "why": "Both ACCEPT clauses were met on the record (G148), and FU-2982 kept the item open: moving it past the audit was the Owner's word, not a round's. ACCEPT: the Owner's dated word is on the item, the register's revision_watch and FU-2982, and FU-2982 rides an open item that does not hold the audit by it.",
       "source": "G148 and G157's notes on FU-2982; the Owner's ruling of 26 December 2026",

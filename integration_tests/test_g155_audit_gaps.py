@@ -370,9 +370,6 @@ def test_fu3444_every_kind_the_census_found_is_read_and_none_was_moved_to_where_
 NOT_FOR_A_FIGURE = {
     ("agentic_core/api/products.py", "90-day forecast"): "asks for words; the same prompt says to state no figure at all",
     ("agentic_core/api/products.py", "getting-started forecast"): "the same prompt",
-    ("agentic_core/api/intelligence.py", "SLA targets with specific numbers"): "a test plan's engineering targets, a design's "
-                                                                               "own choice and no claim about the world",
-    ("agentic_core/api/intelligence.py", "error rate targets with numbers"): "the same, for a service's levels",
     ("agentic_core/api/swarm.py", "unit economics, risk"): "a role's expertise; the prompt that carries it states the rule",
     ("agentic_core/ai/native/engine.py", "Unit economics:"): "the floor's outline, which says 'to be quantified'",
     ("agentic_core/ai/native/engine.py", "CAC to be measured"): "the floor's outline, which gives none",
