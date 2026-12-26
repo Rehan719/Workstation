@@ -77,7 +77,7 @@ def test_w2406_the_shell_carries_identity_place_and_one_dock_resized_by_keyboard
     #  review 2 of G12: at 390px the name and the wider gaps pushed the bell and the account 90px past the screen's
     #  edge (clipped, no scroll); below sm the name is read, not drawn, and the gaps narrow
     assert '<span className="sr-only sm:not-sr-only text-base font-bold' in hd, "L1: the name crowds the phone's header"
-    assert "px-3 sm:px-4 flex items-center gap-2 sm:gap-3" in hd and '"shrink-0 flex items-center gap-1 sm:gap-1.5"' in hd
+    assert "px-3 sm:px-4 flex items-center gap-2 sm:gap-3" in hd and '"shrink-0 flex items-center gap-1 sm:gap-1.5 max-[359px]:[&_button]:px-1.5"' in hd
     for gone in ("setCurrentMode", "currentMode", "'EVOLUTION'", "Rest Mode", "from an idea to a working business",
                  "v3.0 · IDBO"):
         assert gone not in hd, ("L1: the mode selector or the tagline is back", gone)
@@ -203,7 +203,8 @@ def test_w2408_page_wave_one_draws_semantic_tokens_and_the_type_scale_and_each_c
     assert ran.returncode == 0 and "would change: 0 literals" in ran.stdout, ran.stdout[-500:]
     fable = _read("docs/FABLE_DELIVERY_PROMPT.md")
     #  CHANGED ON PURPOSE (merged round G64): P11.19 marked done, so its line carries the mark
-    later = fable[fable.index(" P11.17 PAGE WAVES 2-3"):fable.index(" P11.19 ✅ DONE W2411 A GENERATED ENTITY")]
+    #  CHANGED ON PURPOSE (G144): P11.17 marked done, so its line carries the mark
+    later = fable[fable.index(" P11.17 ✅ DONE W3497 PAGE WAVES 2-3"):fable.index(" P11.19 ✅ DONE W2411 A GENERATED ENTITY")]
     owned = set(re.findall(r"([A-Za-z0-9_]+\.tsx)", later)) | {"Header.tsx", "Shell.tsx", "FourthColumn.tsx",
                                                                "Dock.tsx", "Sidebar.tsx", "CommandPalette.tsx",
                                                                "TechnicalDetails.tsx", "PreviewBanner.tsx", "index.tsx",

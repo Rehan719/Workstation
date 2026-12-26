@@ -57,7 +57,7 @@ export default function UrgentRoutes({ routes, basis }: { routes?: UrgentRoute[]
             Read: {r.sources.map(urgentSourceSaid).join('; ')}.
           </p>
         </div>
-      )) : <p data-testid="urgent-missing" className="text-xs font-bold text-rose-300">{URGENT_MISSING}</p>}
+      )) : <p data-testid="urgent-missing" className="text-xs font-bold text-danger">{URGENT_MISSING}</p>}
       {basis && <p data-testid="urgent-basis" className="text-xs text-ink-muted">{basis}</p>}
     </section>
   );

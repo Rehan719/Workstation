@@ -188,9 +188,9 @@ export const DashboardNew: React.FC = () => {
         {/* Header — honest, vision-framed */}
         <header className="flex flex-col gap-6">
           <div className="space-y-3 min-w-0">
-            <p className="text-[10px] font-black uppercase tracking-[0.3em] text-aura">{t('home.eyebrow')}</p>
+            <p className="text-xs font-black uppercase tracking-[0.3em] text-accent">{t('home.eyebrow')}</p>
             <h1 className="text-3xl @[480px]:text-4xl @[680px]:text-6xl font-black tracking-tighter text-ink uppercase italic break-words">
-              {t('home.title.concept')} <span className="text-aura">&rarr;</span> {t('home.title.commercialisation')}
+              {t('home.title.concept')} <span className="text-accent">&rarr;</span> {t('home.title.commercialisation')}
             </h1>
             <p className="text-ink-muted font-bold text-lg max-w-2xl leading-relaxed">
               {t('home.welcome')}{greetName ? <>, <span className="text-ink">{greetName}</span></> : ''}. {t('home.intro')}{' '}
@@ -224,14 +224,14 @@ export const DashboardNew: React.FC = () => {
                 onClick={() => { setCurrentTab(j.id); navigate(j.id === 'genesis' ? genesisRoute : j.route); }}
               >
                 <div className="flex items-center justify-between mb-6">
-                  <div className="w-14 h-14 rounded-2xl bg-aura/10 text-aura flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <div className="w-14 h-14 rounded-2xl bg-accent/10 text-accent flex items-center justify-center group-hover:scale-110 transition-transform">
                     <j.icon size={28} />
                   </div>
                   <span className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted">{t(`${j.k}.eyebrow`, j.eyebrow)}</span>
                 </div>
                 <h3 className="text-2xl font-black text-ink mb-3 uppercase tracking-tight">{t(`${j.k}.title`, j.title)}</h3>
                 <p className="text-sm text-ink-muted font-semibold leading-relaxed mb-6 flex-1">{j.desc}</p>
-                <div className="flex items-center gap-2 text-[11px] font-black uppercase text-aura tracking-widest">
+                <div className="flex items-center gap-2 text-xs font-black uppercase text-accent tracking-widest">
                   {t(`${j.k}.cta`, j.cta)} <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
                 </div>
               </Card>
@@ -245,7 +245,7 @@ export const DashboardNew: React.FC = () => {
           {/* W493 (FU-205, sweep S6.18, C4) - "self-running" described levers that are all OFF by
               default (auto_evolve, auto_economy, auto_align, auto_compliance, auto_ship) and this page
               read none of them. It reads them now and says which are on. */}
-          <p className="text-xs text-ink-muted mb-4 max-w-2xl">One living, biomimetic organism that is <span className="text-aura">simultaneously</span> all five — generated end-to-end, in-house.</p>
+          <p className="text-xs text-ink-muted mb-4 max-w-2xl">One living, biomimetic organism that is <span className="text-accent">simultaneously</span> all five — generated end-to-end, in-house.</p>
           <p className="text-xs text-ink-muted mb-4 max-w-2xl" data-testid="autonomy-levers">
             {notTheirs
               ? "Self-running is a set of heartbeat levers, which only an administrator's account reads and sets."
@@ -266,7 +266,7 @@ export const DashboardNew: React.FC = () => {
             {IDENTITIES.map(it => (
               <button key={it.n} type="button" onClick={() => navigate(it.route)}
                 className="group text-left p-4 rounded-2xl bg-surface border border-subtle hover:border-accent/50 transition-all">
-                <div className="w-7 h-7 rounded-lg bg-aura/10 text-aura flex items-center justify-center font-black text-xs mb-2">{it.n}</div>
+                <div className="w-7 h-7 rounded-lg bg-accent/10 text-accent flex items-center justify-center font-black text-xs mb-2">{it.n}</div>
                 <p className="font-black text-ink text-xs leading-tight">{it.what}</p>
                 <p className="text-xs text-ink-muted leading-snug mt-1">{it.desc}</p>
               </button>
@@ -303,7 +303,7 @@ export const DashboardNew: React.FC = () => {
             {PILLARS.map(p => (
               <button key={p.route} type="button" onClick={() => navigate(p.route)}
                 className="group text-left p-4 rounded-2xl bg-surface border border-subtle hover:border-accent/50 transition-all">
-                <div className="w-9 h-9 rounded-xl bg-accent/10 flex items-center justify-center mb-3"><p.icon size={15} className="text-aura" /></div>
+                <div className="w-9 h-9 rounded-xl bg-accent/10 flex items-center justify-center mb-3"><p.icon size={15} className="text-accent" /></div>
                 <p className="font-black text-ink text-xs leading-tight">{p.name}</p>
                 <p className="text-xs text-ink-muted leading-snug mt-1">{p.desc}</p>
               </button>
@@ -388,7 +388,7 @@ export const DashboardNew: React.FC = () => {
                 </div>
                 {/* W2407 - the organism page is the administrator's: not offered to another account */}
                 {!notTheirs && (
-                <Button onClick={() => navigate('/organism')} variant="outline" className="w-full text-[10px] py-4 uppercase font-black border-aura/20 text-aura">
+                <Button onClick={() => navigate('/organism')} variant="outline" className="w-full text-xs py-4 uppercase font-black border-accent/20 text-accent">
                   {t('home.openOrganism')}
                 </Button>
                 )}
@@ -405,7 +405,7 @@ export const DashboardNew: React.FC = () => {
 const Vital: React.FC<{ label: string; value: string; pct: number | null; tone: 'aura' | 'highlight' }> = ({ label, value, pct, tone }) => (
   <div className="space-y-2">
     <div className="flex justify-between items-center text-xs font-black uppercase text-ink-muted tracking-widest">
-      <span>{label}</span><span className={tone === 'aura' ? 'text-aura' : 'text-accent-2'}>{value}</span>
+      <span>{label}</span><span className={tone === 'aura' ? 'text-accent' : 'text-accent-2'}>{value}</span>
     </div>
     {pct !== null && (
       <div className="w-full h-1.5 bg-surface rounded-full overflow-hidden">

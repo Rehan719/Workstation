@@ -277,7 +277,7 @@ def test_g79r_the_lift_names_clear_4_5_on_the_shared_cards_fill_as_the_appearanc
     counted only the backgrounds a page's own class list names, and the Card's fill lives in packages/ui.
     L1 the rule reads the Card's fill from its source (bg-slate-900/40) and the token file holds the rule's fixed point;
     L2 every lift name drawn as text clears 4.5 in both themes on the canvas, on the Card over it and on a card inside
-       a card (the two surfaces the smoke measured under 4.5);
+       a card (the two surfaces the smoke measured under 4.5), and (review of G144) on the four semantic surfaces;
     L3 the smoke's floor is 4.5 for body text, and the Spine's browser job runs it on every run, never advisory (any
        page under 4.5 fails the job)."""
     cc = _module("scripts/contrast_census.py", "_g79r_contrast_census")
@@ -293,7 +293,9 @@ def test_g79r_the_lift_names_clear_4_5_on_the_shared_cards_fill_as_the_appearanc
         for name in cc.LIFT:
             val = cc.text_value(names[name], theme)
             assert got[theme][name] == val, ("L1: the token file is the rule's fixed point", theme, name, val)
-            for where, s in (("canvas", pal.canvas), ("card", once), ("card in a card", twice)):
+            #  review of G144: and on every semantic surface, whether a pair names it or not (4.33 on the page finder's)
+            on = [(s_, cc.composite(*pal.rgb(s_), pal.canvas)) for s_ in cc.SURFACES]
+            for where, s in (("canvas", pal.canvas), ("card", once), ("card in a card", twice), *on):
                 r = cc.contrast_ratio(cc.rgb_of(val), s)
                 assert r >= 4.5, ("L2", theme, name, where, round(r, 2))
     smoke = _read("scripts/appearance_smoke.mjs")

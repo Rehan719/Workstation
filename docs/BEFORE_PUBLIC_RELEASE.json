@@ -483,7 +483,7 @@
   },
   {
    "what": "two entities' own channel: messages between the members of two entities of this instance, only while an agreement both owners made names it",
-   "where": "agentic_core/api/comms.py between_gate, between_post and between_read (hold H67) before agentic_core/org/comms.py's A2A carrier; served by GET and POST /api/v1/org/{vsb_id}/between/{other} and drawn by components/org/BetweenChannel.tsx on the Messages page (G82, FU-2987)",
+   "where": "agentic_core/api/comms.py between_gate, between_post and between_read (hold H67) before agentic_core/org/comms.py's A2A carrier; served by GET and POST /api/v1/org/{vsb_id}/between/{other} and POST .../{message_id}/remove (G144, FU-3068) and drawn by components/org/BetweenChannel.tsx on the Messages page (G82, FU-2987)",
    "condition": "the solicitor's view on organisation channels (HQ9, as for H44), a post no longer costs more as its channel grows (FU-2816), the entity lane's switch set by the Owner, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
    "built": true,
    "status": "open",

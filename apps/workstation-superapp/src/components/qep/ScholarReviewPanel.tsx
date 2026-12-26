@@ -201,7 +201,7 @@ const ScholarReviewPanel: React.FC = () => {
         )}
         {queueErr && <p role="alert" data-testid="scholar-queue-unread" className="text-xs text-danger font-semibold">{queueErr}</p>}
         {!queueErr && items === null && <p className="text-xs text-ink-muted">Reading the review queue…</p>}
-        {items && items.length === 0 && <p className="text-[11px] text-slate-500" data-testid="scholar-queue-empty">{queueEmptySaid(itemsBasis, status)}</p>}
+        {items && items.length === 0 && <p className="text-xs text-ink-muted" data-testid="scholar-queue-empty">{queueEmptySaid(itemsBasis, status)}</p>}
         {/* W1706 - the items listed, and whose they are in the route's words (sign-in on) */}
         {items && items.length > 0 && itemsBasis && (
           <p className="text-xs text-ink-muted mb-2" data-testid="scholar-queue-basis">Listed for you: {asClause(itemsBasis)}.</p>
@@ -216,7 +216,7 @@ const ScholarReviewPanel: React.FC = () => {
             {/* REL — the key names the surface, the tool and the text's hash; shown when the line above shows the reference instead */}
             {it.reference && <p className="text-xs text-ink-muted break-all" data-testid="scholar-item-key">{it.content_key}</p>}
             {/* W796 (FU-980 R1[3]) - what composed the item, so a floor frame is never read as a draft to approve */}
-            {it.served_by_basis && <p className="text-[10px] text-amber-400/80 mt-1" data-testid="scholar-item-served-by">{it.served_by_basis}</p>}
+            {it.served_by_basis && <p className="text-xs text-warn mt-1" data-testid="scholar-item-served-by">{it.served_by_basis}</p>}
             <pre className="text-xs text-ink-secondary whitespace-pre-wrap mt-2 max-h-48 overflow-auto">{it.body}</pre>
             {/* W1809 (M40, P5.20 clause 8) - the automated screen, beside the item: labelled automated, never a review */}
             {screens[it.content_key] && <ScreenBeside s={screens[it.content_key]} />}

@@ -26,6 +26,9 @@ export const BetweenChannel: React.FC<{ vsbId: string }> = ({ vsbId }) => {
   const [said, setSaid] = useState('');
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
+  //  FU-3068 - the author's own message, asked first: its number typed back before anything is sent
+  const [removing, setRemoving] = useState<{ id: string; typed: string } | null>(null);
+  const [busy, setBusy] = useState(false);
   //  a message sent again after a lost answer keeps its key, so it is stored once; new words take a new key
   const key = useRef<{ words: string; key: string } | null>(null);
   const now = useRef('');
@@ -50,7 +53,22 @@ export const BetweenChannel: React.FC<{ vsbId: string }> = ({ vsbId }) => {
       .catch(e => { if (now.current === asked) { setRows(null); setSaid(errorMessage(e)); } });
   }, [other, path, vsbId]);
 
-  useEffect(() => { setRows(null); setSaid(''); if (other) load(0); }, [other, load]);
+  useEffect(() => { setRows(null); setSaid(''); setRemoving(null); if (other) load(0); }, [other, load]);
+
+  const remove = (m: BetweenRow) => {
+    if (busy) return;
+    const asked = now.current;
+    setBusy(true);
+    apiJson<{ message: BetweenRow }>(`${path}/${encodeURIComponent(m.message_id)}/remove`,
+      { method: 'POST', body: { confirm_seq: m.seq } })
+      .then(r => {
+        if (now.current !== asked) return;
+        setSaid(''); setRemoving(null);
+        setRows(prev => (prev || []).map(x => x.message_id === m.message_id ? r.message : x));
+      })
+      .catch(e => { if (now.current === asked) setSaid(errorMessage(e)); })
+      .finally(() => setBusy(false));
+  };
 
   const send = () => {
     if (sending || !draft.trim()) return;
@@ -94,6 +112,21 @@ export const BetweenChannel: React.FC<{ vsbId: string }> = ({ vsbId }) => {
                   ? <blockquote data-testid={`between-material-${m.seq}`}
                       className="border-l-2 border-subtle pl-2 text-[12px] text-ink-secondary whitespace-pre-wrap">{m.material.untrusted}</blockquote>
                   : <p className="text-xs italic text-ink-muted">{m.removed}</p>}
+                {m.yours && !m.removed && removing?.id !== m.message_id && (
+                  <button type="button" data-testid={`between-remove-${m.seq}`} className="text-xs text-warn"
+                    onClick={() => setRemoving({ id: m.message_id, typed: '' })}>Remove…</button>)}
+                {removing?.id === m.message_id && (
+                  <div data-testid="between-remove-ask" className="space-y-1">
+                    <label className="text-xs text-ink-secondary">Remove this message from both entities&apos; view? Its words
+                      stay in the store and in your own export; its place and number stay here. Type its number ({m.seq}) to
+                      remove it.
+                      <input className="ml-2 w-16 rounded bg-surface text-ink-secondary px-1" value={removing.typed}
+                        onChange={e => setRemoving({ id: m.message_id, typed: e.target.value })} /></label>
+                    <button type="button" className="text-xs text-warn" disabled={busy || removing.typed !== String(m.seq)}
+                      onClick={() => remove(m)}>Remove</button>
+                    <button type="button" className="text-xs text-ink-muted" onClick={() => setRemoving(null)}>Keep it</button>
+                  </div>
+                )}
               </li>
             ))}
           </ul>

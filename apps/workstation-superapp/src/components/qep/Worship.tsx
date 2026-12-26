@@ -144,7 +144,7 @@ export const Worship: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
                   {times.methods.map(m => <option key={m.method_id} value={m.method_id}>{m.name}</option>)}
                 </select>
               </label>
-              <label className={small}>Asr{' '}
+              <label className={`${small} max-w-full`}>Asr{' '}
                 <select data-testid="worship-asr" value={ruleId} onChange={e => setRuleId(e.target.value)} className={field}>
                   {times.asr_rules.map(r => <option key={r.rule_id} value={r.rule_id}>{r.name}</option>)}
                 </select>

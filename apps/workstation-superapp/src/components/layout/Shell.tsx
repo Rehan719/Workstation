@@ -275,7 +275,7 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
             {children(activeTab)}
           </div>
         </main>
-        <div className="shrink-0 h-24 border-t border-slate-800/60 bg-sovereign/60 backdrop-blur-sm flex items-center @container">
+        <div className="shrink-0 min-h-24 border-t border-slate-800/60 bg-sovereign/60 backdrop-blur-sm flex items-center @container">
           <ConversationPanel avatar={avatar} />
         </div>
         {/* W2405 (merged round D03, P11.9) - the menu is a drawer at the reading start (left; right in Arabic and Urdu) and

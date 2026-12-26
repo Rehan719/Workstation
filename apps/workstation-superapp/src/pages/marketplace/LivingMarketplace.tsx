@@ -335,7 +335,7 @@ export const LivingMarketplace: React.FC = () => {
                               </div>
                             ))}
                           </div>
-                          <div className="flex items-center justify-between mt-auto pt-4 border-t border-slate-800/50">
+                          <div className="flex flex-wrap gap-2 items-center justify-between mt-auto pt-4 border-t border-slate-800/50">
                             <Badge variant="outline" className={`font-black text-xs ${isPremium ? 'border-accent-2/40 text-accent-2' : 'border-subtle text-ink-muted'}`}>
                               {product.tier}
                             </Badge>
@@ -428,7 +428,7 @@ export const LivingMarketplace: React.FC = () => {
               {listings.map(l => (
                 <Card key={l.id} className="p-4 flex flex-col gap-2 border-subtle cursor-pointer hover:border-subtle transition-colors"
                   onClick={() => setDrawerId(l.id)}>
-                  <div className="flex items-start justify-between gap-2">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
                     <h3 className="text-sm font-black text-ink leading-tight">{l.name}</h3>
                     <div className="flex items-center gap-1.5 shrink-0">
                       {l.certified && <Badge className="text-xs">Certified</Badge>}

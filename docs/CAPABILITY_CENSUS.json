@@ -18981,6 +18981,26 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/org/{vsb_id}/between/{other}/{message_id}/remove",
+   "kind": "route",
+   "owner": "agentic_core.api.comms",
+   "sources": [
+    "agentic_core/api/comms.py#POST /api/v1/org/{vsb_id}/between/{other}/{message_id}/remove",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/between/{other}/{message_id}/remove",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/org/{vsb_id}/challenges",
    "kind": "route",
    "owner": "agentic_core.api.org",
@@ -31209,7 +31229,6 @@
     "test_w1957b_the_search_says_how_much_it_holds_and_the_rendering_is_fetched_whole_only_on_the_owners_command",
     "test_w1971_dictation_never_takes_religious_text_or_arabic_by_voice",
     "test_w2300_every_science_answer_says_it_is_a_draft_and_no_canned_finding_or_listed_name_poses_as_real",
-    "test_w2400_one_token_file_draws_every_colour_the_tree_uses_and_the_dark_theme_is_unchanged",
     "test_w2704_review2_ideas_and_websites_are_isolated_and_the_demo_path_reads_plainly",
     "test_w2704_the_seeded_idea_is_reachable_from_genesis_with_its_plan_documents_and_website",
     "test_w2708_the_pages_say_plain_words_ask_the_vitals_once_and_draw_rulings_without_their_date",
@@ -31295,7 +31314,6 @@
      "test_w1957b_the_search_says_how_much_it_holds_and_the_rendering_is_fetched_whole_only_on_the_owners_command",
      "test_w1971_dictation_never_takes_religious_text_or_arabic_by_voice",
      "test_w2300_every_science_answer_says_it_is_a_draft_and_no_canned_finding_or_listed_name_poses_as_real",
-     "test_w2400_one_token_file_draws_every_colour_the_tree_uses_and_the_dark_theme_is_unchanged",
      "test_w2704_review2_ideas_and_websites_are_isolated_and_the_demo_path_reads_plainly",
      "test_w2704_the_seeded_idea_is_reachable_from_genesis_with_its_plan_documents_and_website",
      "test_w2708_the_pages_say_plain_words_ask_the_vitals_once_and_draw_rulings_without_their_date",
@@ -33326,7 +33344,6 @@
     "test_w2014_the_owner_sees_each_commissions_chain_labelled_and_a_commission_starts_only_on_its_own_job",
     "test_w2203_an_entity_sees_its_people_and_ai_resources_together_from_registries_that_exist",
     "test_w2207_a_meetings_decision_is_only_ever_a_change_control_or_board_record_and_its_ai_draft_stays_a_draft",
-    "test_w2400_one_token_file_draws_every_colour_the_tree_uses_and_the_dark_theme_is_unchanged",
     "test_w2704_the_seeded_idea_is_reachable_from_genesis_with_its_plan_documents_and_website",
     "test_w460_compliance_badges_are_evaluated_or_absent",
     "test_w461_transformation_validation_is_honest",
@@ -33435,7 +33452,6 @@
      "test_w2014_the_owner_sees_each_commissions_chain_labelled_and_a_commission_starts_only_on_its_own_job",
      "test_w2203_an_entity_sees_its_people_and_ai_resources_together_from_registries_that_exist",
      "test_w2207_a_meetings_decision_is_only_ever_a_change_control_or_board_record_and_its_ai_draft_stays_a_draft",
-     "test_w2400_one_token_file_draws_every_colour_the_tree_uses_and_the_dark_theme_is_unchanged",
      "test_w2704_the_seeded_idea_is_reachable_from_genesis_with_its_plan_documents_and_website",
      "test_w460_compliance_badges_are_evaluated_or_absent",
      "test_w461_transformation_validation_is_honest",
@@ -34679,7 +34695,7 @@
     "agentic_core/api/comms.py#holds.is_open(\"H67\", user)"
    ],
    "exists": true,
-   "reached": "agentic_core/api/comms.py between_gate, asked by between_post and between_read before org/comms.py's A2A carrier, after sign-in and child mode; and (G82, FU-2987) GET and POST /api/v1/org/{vsb_id}/between/{other}, which ask it after the entity's membership and before the other id is looked at, read by components/org/BetweenChannel.tsx on pages/Messages.tsx; then the one admission order's entity lane (A2A_ENTITIES off)",
+   "reached": "agentic_core/api/comms.py between_gate, asked by between_post and between_read before org/comms.py's A2A carrier, after sign-in and child mode; and (G82, FU-2987) GET and POST /api/v1/org/{vsb_id}/between/{other} and (G144, FU-3068) POST .../between/{other}/{message_id}/remove, which ask it after the entity's membership and before the other id is looked at, read by components/org/BetweenChannel.tsx on pages/Messages.tsx; then the one admission order's entity lane (A2A_ENTITIES off)",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -73152,7 +73168,7 @@
    "id": "route_group:agentic_core/api/comms.py",
    "kind": "route_group",
    "owner": "agentic_core.api.comms",
-   "what": "18 route path(s) whose handlers are written in agentic_core/api/comms.py",
+   "what": "19 route path(s) whose handlers are written in agentic_core/api/comms.py",
    "sources": [
     "agentic_core/api/comms.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"

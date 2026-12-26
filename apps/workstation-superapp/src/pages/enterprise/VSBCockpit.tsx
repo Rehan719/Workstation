@@ -1121,7 +1121,7 @@ export const VSBCockpit: React.FC = () => {
                   {gates.statuses.filter((g: any) => g?.gated).map((g: any) => (
                     <div key={String(g.stage)} className="flex flex-wrap items-center gap-3 text-xs text-ink-secondary">
                       <span className="font-black uppercase">{String(g.stage)}</span>
-                      <span data-testid="cockpit-gate-status" className={g.blocks_progress ? 'text-warn font-bold' : 'text-slate-400'}>{String(g.status)}{g.blocks_progress ? ' — blocks every mover listed above' : ''}</span>
+                      <span data-testid="cockpit-gate-status" className={g.blocks_progress ? 'text-warn font-bold' : 'text-ink-muted'}>{String(g.status)}{g.blocks_progress ? ' — blocks every mover listed above' : ''}</span>
                       {g.decision?.decided_by && <span className="text-xs text-ink-muted">decided by: {String(g.decision.decided_by)}</span>}
                       {g.blocks_progress && (
                         <>
@@ -1262,7 +1262,7 @@ export const VSBCockpit: React.FC = () => {
                 <p className="text-ink-secondary font-bold">{chiefResult.objectives_fallback === true
                   ? <span data-testid="cockpit-objectives-fallback">your instruction was recorded as ONE objective in place of a plan</span>
                   : <>{chiefResult.objectives_added ?? 0} objective(s) landed on this entity's plan</>} · {/* W505 (FU-158/FU-195) — what the gate screened, and no emerald: it compares the declared intent against a list and never reads the directive. */}
-                  intent gate: <span className={chiefResult.governance?.status === 'allowed' ? 'text-slate-400' : chiefResult.governance?.status ? 'text-warn' : 'text-ink-muted'} title={chiefResult.governance?.basis ?? chiefResult.governance?.scope ?? 'the gaas.v5 pre-gate screens the declared intent, not the content'}>{chiefResult.governance?.status ?? '—'}{chiefResult.governance?.content_screened === false || chiefResult.governance?.covers_directive_content === false ? ' (intent only)' : ''}</span></p>
+                  intent gate: <span className={chiefResult.governance?.status === 'allowed' ? 'text-ink-muted' : chiefResult.governance?.status ? 'text-warn' : 'text-ink-muted'} title={chiefResult.governance?.basis ?? chiefResult.governance?.scope ?? 'the gaas.v5 pre-gate screens the declared intent, not the content'}>{chiefResult.governance?.status ?? '—'}{chiefResult.governance?.content_screened === false || chiefResult.governance?.covers_directive_content === false ? ' (intent only)' : ''}</span></p>
                 {/* W490 — W488 gave the API a reason when the directive's objectives could NOT be
                     added (an unreadable plan); the reached page showed only the bare 0. */}
                 {/* W661 (FU-707) - the reasons the Board page shows, here too: what the directive and the plan ARE */}

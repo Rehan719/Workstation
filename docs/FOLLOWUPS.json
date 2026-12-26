@@ -43405,11 +43405,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P11.17",
-      "status": "open",
-      "closed_by": null,
-      "note": "G62 (merged round, 2026-12-22): not built in G62. Its ACCEPT is the appearance smoke green without its keys (a built SPA driven in a browser at 375px and 1280px in both themes) or the token codemod's dry run after the rendered tests are changed; the build machine had no browser free for the smoke while G31 (page waves 2-4, the same class strings) was reviewed and not landed, and G57 re-runs the token and contrast census after both. It stays with the shell's design rows for the next round that runs the smoke. Review 2 of G62 (2026-12-22): a browser is free on the build machine now (Node Playwright with Chromium), so scripts/appearance_smoke.mjs can be run and these rows built in a follow-up round there. G62b (merged round, 2026-12-22): not built, measured. The codemod's dry run over wave 1 (scripts/token_codemod.py --wave 1) changes 0 literals in 140 files and lists 87 skips: 49 pinned by the appearance census, 20 a rendered test reads a class of by name, 17 an integration test reads, 1 an Arabic node. Each of the 86 non-Arabic skips needs its guard or rendered test changed on purpose to read the page's words or a data-testid; it stays open for a round that takes them file by file. G79 (wave 3, 2026-12-23): progressed, left open. Not built: each remaining guard must be changed on purpose to read what the page says or a data-testid. The codemod's dry run over wave 1 after G79 (its new fill and border roles applied): 0 changes, 91 skips - 49 appearance-census pins, 21 integration-test strings, 20 rendered-test class reads, 1 Arabic. Too many guards for the round beside its other six rows.",
+      "status": "done",
+      "closed_by": "W3497",
+      "note": "G62 (merged round, 2026-12-22): not built in G62. Its ACCEPT is the appearance smoke green without its keys (a built SPA driven in a browser at 375px and 1280px in both themes) or the token codemod's dry run after the rendered tests are changed; the build machine had no browser free for the smoke while G31 (page waves 2-4, the same class strings) was reviewed and not landed, and G57 re-runs the token and contrast census after both. It stays with the shell's design rows for the next round that runs the smoke. Review 2 of G62 (2026-12-22): a browser is free on the build machine now (Node Playwright with Chromium), so scripts/appearance_smoke.mjs can be run and these rows built in a follow-up round there. G62b (merged round, 2026-12-22): not built, measured. The codemod's dry run over wave 1 (scripts/token_codemod.py --wave 1) changes 0 literals in 140 files and lists 87 skips: 49 pinned by the appearance census, 20 a rendered test reads a class of by name, 17 an integration test reads, 1 an Arabic node. Each of the 86 non-Arabic skips needs its guard or rendered test changed on purpose to read the page's words or a data-testid; it stays open for a round that takes them file by file. G79 (wave 3, 2026-12-23): progressed, left open. Not built: each remaining guard must be changed on purpose to read what the page says or a data-testid. The codemod's dry run over wave 1 after G79 (its new fill and border roles applied): 0 changes, 91 skips - 49 appearance-census pins, 21 integration-test strings, 20 rendered-test class reads, 1 Arabic. Too many guards for the round beside its other six rows. G144 (W3497): the literals of page wave 1 a guard or a rendered test read by their palette name draw the semantic names, and each such guard reads the semantic name in its place, marked CHANGED ON PURPOSE with its reason, refusing what it refused before; the dry run over wave 1 lists no skip but one bar hidden from readers (aria-hidden). Departure from the ACCEPT's letter, on the round's brief: the guards read the semantic name, not a data-testid, where the class itself is the fact held (an unearned green, a refusal's colour). test_fu2702_fu2975_.",
       "slot_source": "page waves 2-3 (P11.17) run the same codemod over the pages that keep these reads",
-      "tier": 3
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G144 (W3497): the literals of page wave 1 a guard or a rendered test read by their palette name draw the semantic names, and each such guard reads the semantic name in its place, marked CHANGED ON PURPOSE with its reason, refusing what it refused before; the dry run over wave 1 lists no skip but one bar hidden from readers (aria-hidden). Departure from the ACCEPT's letter, on the round's brief: the guards read the semantic name, not a data-testid, where the class itself is the fact held (an unearned green, a refusal's colour). test_fu2702_fu2975_. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2710",
@@ -49459,11 +49464,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P11.17",
-      "status": "open",
-      "closed_by": null,
-      "note": "G79 (wave 3, 2026-12-23): progressed, left open. BUILT: lib/api.ts's provenance, compliance and gate maps draw the semantic names (22 literals; the file left SKIPPED and is run with the waves as token_codemod.MAPS; test_w460_ and test_t1_r10_ changed on purpose to read the semantic names: ok only for a pass, the gate's pass never ok; test_fu2975_). Not built: the guard rewrites for waves 2-4. The dry run after G79: wave 2 50 skips (46 pins, 2 integration strings, 2 rendered reads), wave 3 none, wave 4 80 (37 pins, 18 rendered reads, 4 integration strings, 4 built by a guard, 17 Arabic nodes, which stay).",
+      "status": "done",
+      "closed_by": "W3497",
+      "note": "G79 (wave 3, 2026-12-23): progressed, left open. BUILT: lib/api.ts's provenance, compliance and gate maps draw the semantic names (22 literals; the file left SKIPPED and is run with the waves as token_codemod.MAPS; test_w460_ and test_t1_r10_ changed on purpose to read the semantic names: ok only for a pass, the gate's pass never ok; test_fu2975_). Not built: the guard rewrites for waves 2-4. The dry run after G79: wave 2 50 skips (46 pins, 2 integration strings, 2 rendered reads), wave 3 none, wave 4 80 (37 pins, 18 rendered reads, 4 integration strings, 4 built by a guard, 17 Arabic nodes, which stay). G144 (W3497): the literals of page waves 2 to 4 (lib/api.ts's maps moved at G79) a guard or a rendered test read by their palette name draw the semantic names, and each such guard reads the semantic name in its place, marked CHANGED ON PURPOSE; the dry run lists no skip but Arabic nodes and their labels. The religion and children's pages changed in class names only. The same departure as FU-2702's. test_fu2702_fu2975_.",
       "slot_source": "page waves 2-3 (P11.17): the same codemod, run again once the reads move",
-      "tier": 3
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G144 (W3497): the literals of page waves 2 to 4 (lib/api.ts's maps moved at G79) a guard or a rendered test read by their palette name draw the semantic names, and each such guard reads the semantic name in its place, marked CHANGED ON PURPOSE; the dry run lists no skip but Arabic nodes and their labels. The religion and children's pages changed in class names only. The same departure as FU-2702's. test_fu2702_fu2975_. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2976",
@@ -51590,7 +51600,7 @@
     },
     {
       "id": "FU-3068",
-      "title": "A channel's repair and the pair channel's upkeep have no page, and some channels nobody can repair",
+      "title": "Nobody can repair a channel the entity's owner does not read, or a channel two entities share: who may is the Owner's to rule",
       "why": "G82 built the owner's repair as a route only (POST /api/v1/org/{vsb_id}/channels/{channel_id}/repair, FU-3025). No page asks it: the Messages page shows the 503's sentence, which names the channel, and nothing to press; one lost channel still refuses the whole list of channels (503). The owner repairs only a channel they read, so a direct channel between two other members, and two entities' own channel (whose store is the same), can be repaired by nobody. The pair channel's part of the page asks for the other entity's id typed, has no live feed, and lets an author remove nothing they wrote there. ACCEPT: the Messages page asks the repair of the entity's owner with the last number typed back and lists the other channels beside a lost one; a rule the Owner agrees says who repairs a channel the entity's owner does not read, telling them nothing of its words or its members, and who repairs a pair's; an author removes their own message from a pair's channel as in the entity's own; rendered tests.",
       "source": "G82 (merged round, 2026-12-24)",
       "found": "2026-12-24",
@@ -51605,7 +51615,7 @@
       "slot": "P9.4",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G144 (merged round, 2026-12-26): progressed, left open for one clause. BUILT: the channels list says a lost channel is not read, in the refusal's own words, beside the others (GET /api/v1/org/{vsb_id}/channels); the Messages page asks the entity's owner's repair on the existing route, the server saying what it would take and the owner typing the last number back; an author removes their own message from a pair's channel with its number typed back (POST /api/v1/org/{vsb_id}/between/{other}/{message_id}/remove, behind H67); rendered tests; test_fu3068_ (three). WAITS FOR THE OWNER: the ACCEPT's clause \"a rule the Owner agrees says who repairs a channel the entity's owner does not read, telling them nothing of its words or its members, and who repairs a pair's\". Until that rule is given both stay refused as they are (404 for a channel the owner does not read; a pair's channel has no repair), and nothing was assumed. A rule to put to the Owner: a channel's own reader may repair it, by the same typed-back act; a pair's, a member of either entity who has written in it.",
       "slot_source": "P9.4: the entity's channels and the pair channel (FU-3025, FU-2987)",
       "tier": 3,
       "batched_into": {
@@ -56703,6 +56713,45 @@
         "by": "W3496",
         "on": "2026-12-26"
       }
+    },
+    {
+      "id": "FU-3446",
+      "title": "The design slice's eleven named views are named nowhere, and no picture of them is kept",
+      "why": "Review of G144 (P11.21 clause 4): the clause asks for screenshots of the eleven named views, in both themes, taken once for the audit's design slice and kept outside the tree and outside Actions storage. No text of the plan, docs/DESIGN_SYSTEM.md or docs/AUDIT_SLICES.json names the eleven; G144 drew its 17 deep routes in both themes instead, before the round's last colour values, into a session's temporary folder, so nothing is kept. ACCEPT: the design rubric in docs/AUDIT_SLICES.json (views) and docs/DESIGN_SYSTEM.md name the views, each a route the app serves; each is pictured in light and dark on the build the slice reads, and the rubric records where the pictures are kept (outside the tree and Actions storage, in a place that outlives the session), with each picture's sha256; a guard red when a named view has no route or no recorded picture in either theme.",
+      "source": "G144 review",
+      "found": "2026-12-26",
+      "files": [
+        "docs/AUDIT_SLICES.json",
+        "docs/DESIGN_SYSTEM.md"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P11.21",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P11.21 clause (4)",
+      "tier": 2
+    },
+    {
+      "id": "FU-3447",
+      "title": "Opening a Qur'an page makes the server ask the text's publisher, and no switch turns that off",
+      "why": "Review of G144 found the four requests to api.alquran.cloud its notes report (as G62 saw): drawing /religion?tab=qep makes components/QEPStudio.tsx ask GET /api/v1/qep/suwar as it mounts, and /qep makes pages/domains/QEPReligionHub.tsx ask GET /api/v1/qep/ayah/{surah}/{ayah}; agentic_core/religious_domain/api.py then asks the publisher with httpx whenever quran_cache holds no copy (two pages in two themes: four). A page load is enough, no person presses anything, and a failed answer is not cached, so each load asks again. PEER_OUTBOUND governs peers only and nothing governs this. The suite's socket guard and the browser checks' stand-in (scripts/qep_text_stood_in.mjs) keep tests from it; a script drawing the pages without the stand-in is not kept from it. No learner's data is sent (a chapter or verse number only). ACCEPT: one named setting, read in one place before every request religious_domain/api.py makes to the publisher, whose off answer is the honest 'source not reached' the pages already draw; its default is the Owner's to state (today's behaviour until then); a refused or failed read is not asked again by the next page load for a stated time; a guard that drives each text route with the setting off and records no request.",
+      "source": "G144 review",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/religious_domain/api.py",
+        "apps/workstation-superapp/src/components/QEPStudio.tsx",
+        "apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.17",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.17: the Quran platform's text and its sources",
+      "tier": 2
     }
   ],
   "routes": [

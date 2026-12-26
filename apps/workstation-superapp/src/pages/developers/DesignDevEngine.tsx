@@ -145,15 +145,15 @@ export const DesignDevEngine: React.FC = () => {
                 key={key}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider border transition-all ${
                   outcome === 'model'
-                    ? 'bg-emerald-500/10 text-ok border-emerald-500/20'
+                    ? 'bg-ok/10 text-ok border-ok/20'
                     : outcome === 'failed'
-                    ? 'bg-vital/10 text-danger border-vital/20'
+                    ? 'bg-danger/10 text-danger border-danger/20'
                     : outcome === 'external'
-                    ? 'bg-amber-500/10 text-warn border-amber-500/20'
+                    ? 'bg-warn/10 text-warn border-warn/20'
                     : outcome === 'floor'
                     ? 'bg-surface-raised text-ink-muted border-subtle'
                     : active
-                    ? 'bg-accent/10 text-accent border-aura/30 animate-pulse'
+                    ? 'bg-accent/10 text-accent border-accent/30 animate-pulse'
                     : 'bg-surface text-ink-muted border-subtle'
                 }`}
               >

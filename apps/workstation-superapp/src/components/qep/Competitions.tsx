@@ -87,7 +87,7 @@ export const Competitions: React.FC<{ signedIn: boolean; circleReads?: boolean }
   return (
     <div data-testid="qep-compete" className="space-y-3">
       <HoldMark id="H32" />
-      {ch?.delivered && <p data-testid="qep-compete-delivered" className="text-[10px] text-amber-300">{ch.delivered}</p>}
+      {ch?.delivered && <p data-testid="qep-compete-delivered" className="text-xs text-warn">{ch.delivered}</p>}
       {msg && <p role="status" data-testid="qep-compete-msg" className="text-xs text-warn">{msg}</p>}
       {ch && (
         <section data-testid="qep-challenge" className="space-y-1">

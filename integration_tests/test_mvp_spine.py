@@ -11638,28 +11638,30 @@ def test_w460_compliance_badges_are_evaluated_or_absent(client):
     assert "overall === 'pass' ? 'bg-ok/15 text-ok' : 'bg-surface-raised text-ink-muted'" in api_ts
     rfab = (S / "pages/synthesis/ResourceFabric.tsx").read_text(encoding="utf-8")
     assert "gov (intent only): {runResult.org_cascade.governance}" in rfab                 # a constant verdict is never green
-    assert "runResult.org_cascade.governance === 'allowed' ? 'bg-emerald" not in rfab
+    #  review of G144 (FU-2975): and in the semantic name the page draws now, so a green cannot return under it
+    assert "runResult.org_cascade.governance === 'allowed' ?" not in rfab
     chip = [ln for ln in rfab.splitlines() if "gov (intent only)" in ln]
-    assert len(chip) == 1 and "emerald" not in chip[0]                               # no green, conditional or static
+    assert len(chip) == 1 and not re.search(r"emerald|green|-ok(?![\w-])", chip[0])   # no green, conditional or static
     # the colour fixes, pinned (each was a green claim on something nobody evaluated)
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
     pins = {
-        "pages/enterprise/BoardOfDirectors.tsx": "<ShieldCheck size={12} className=\"text-slate-500\" /> {result.directive_id}",
+        "pages/enterprise/BoardOfDirectors.tsx": "<ShieldCheck size={12} className=\"text-ink-muted\" /> {result.directive_id}",
         # W505 (FU-158, S3.19) — the emerald was REMOVED on purpose: the gate screens a declared intent
         # against a list and never reads the directive, so "allowed" is not a clearance and must not be
         # rendered as one. The badge's tone must still follow the state, which is what this test is for.
-        "pages/enterprise/VSBCockpit.tsx": "chiefResult.governance?.status === 'allowed' ? 'text-slate-400'",
-        "pages/enterprise/VSBEconomy.tsx": "gov === 'allowed' ? 'text-emerald-400' : gov ? 'text-amber-400' : 'text-slate-500'",
+        "pages/enterprise/VSBCockpit.tsx": "chiefResult.governance?.status === 'allowed' ? 'text-ink-muted'",
+        "pages/enterprise/VSBEconomy.tsx": "gov === 'allowed' ? 'text-ok' : gov ? 'text-warn' : 'text-ink-muted'",
         "pages/governance/ComplianceChecker.tsx": "STATUS_ICON[v.status] ?? MinusCircle",
-        "pages/synthesis/GenesisJourney.tsx": "m > 0 && n === m ? 'text-emerald-400' : m === 0 ? 'text-slate-500' : 'text-amber-400'",
+        "pages/synthesis/GenesisJourney.tsx": "m > 0 && n === m ? 'text-ok' : m === 0 ? 'text-ink-muted' : 'text-warn'",
         "components/layout/Header.tsx": "text-slate-300 hover:text-white hover:scale-105 transition-all gaas-audit-btn",
         # W492 (FU-196) - this pinned a two-state colour ternary; the page now has four states. The
         # round's first edit cut the needle to ONE arm and claimed it was "strictly stronger" - it was
         # weaker: the unloaded (!verify) and broken legs stopped being pinned at all, so an unevaluated
         # verify rendering emerald would have passed. The WHOLE expression is pinned.
-        "pages/governance/GovernanceHub.tsx": ("color={!verify ? 'text-slate-500'\n"
-                                               "            : verify.outcome === 'unreadable' ? 'text-amber-400'\n"
-                                               "            : verify.valid ? (verify.anchor_checked ? 'text-emerald-500' : 'text-amber-400')\n"
-                                               "            : 'text-vital'}"),
+        "pages/governance/GovernanceHub.tsx": ("color={!verify ? 'text-ink-muted'\n"
+                                               "            : verify.outcome === 'unreadable' ? 'text-warn'\n"
+                                               "            : verify.valid ? (verify.anchor_checked ? 'text-ok' : 'text-warn')\n"
+                                               "            : 'text-danger'}"),
         #  W985 - the failing poll still clears the verdict, and now also says the server's reason
         "pages/governance/ConstitutionalUI.tsx": ".catch(e => { setGaas(null); noteRead(\"the constitutional engine's status\")(e); })",
         "pages/enterprise/VSBSpawnStudio.tsx": "ev.data?.passed === true ? STAGE_META.gaas_complete",
@@ -11671,6 +11673,8 @@ def test_w460_compliance_badges_are_evaluated_or_absent(client):
     assert "gaas_passed = None" in vsb_src and "'NOT EVALUATED'" in vsb_src     # an unevaluated spawn gate never reads PASSED
     assert not re.search(r"^\s*gaas_passed = True\s*$", vsb_src, flags=re.M)      # never starts as PASSED
     assert "<CheckCircle2 size={20} className=\"text-emerald-500 opacity-20" not in (S / "pages/governance/ConstitutionalUI.tsx").read_text(encoding="utf-8")
+    #  G144 (FU-2975): and in the semantic name the page draws now, so the defect cannot return under it
+    assert "<CheckCircle2 size={20} className=\"text-ok opacity-20" not in (S / "pages/governance/ConstitutionalUI.tsx").read_text(encoding="utf-8")
     cui = (S / "pages/governance/ConstitutionalUI.tsx").read_text(encoding="utf-8")
     # W494 (FU-141) - the third arm was a bare 'NOMINAL' read as the engine's health; the badge reports
     # ONE interceptor's breaker (the module-level sovereign-node one), so it names the node. The W460
@@ -18966,12 +18970,14 @@ def test_w479_intelligence_engines_say_what_served_each_stage_and_count_only_sta
 
     # pages: external is amber (never the in-house green); the engine layer is done only once the synthesis starts
     so = (pages / "components/StageOutcome.tsx").read_text(encoding="utf-8")
-    assert "(d.is_external ? 'external' : 'model')" in so and "text-amber-400 shrink-0 ${className}`} aria-label=\"served by an external" in so
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    assert "(d.is_external ? 'external' : 'model')" in so and "text-warn shrink-0 ${className}`} aria-label=\"served by an external" in so
     nx = (pages / "pages/synthesis/SynthesisNexus.tsx").read_text(encoding="utf-8")
     assert "engine: synthesisStarted || nexusCompleteEvent ? layerOutcome(engineStageEvents) : null" in nx
     assert "{ranCount(engineStageEvents)} of" in nx and "=== 'failed' ? [] : (cognitiveEvent.data?.engines" in nx
     for rel in ("pages/IntelligenceLab.tsx", "pages/synthesis/AuthorshipEngine.tsx", "pages/developers/DesignDevEngine.tsx"):
-        assert "outcome === 'external'\n                    ? 'bg-amber-500/10" in (pages / rel).read_text(encoding="utf-8"), rel
+        #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+        assert "outcome === 'external'\n                    ? 'bg-warn/10" in (pages / rel).read_text(encoding="utf-8"), rel
     assert "rr.served_by_map ? provenanceMapBadge(rr.served_by_map" in (pages / "pages/synthesis/ResourceFabric.tsx").read_text(encoding="utf-8")
 
     # ── (refutation 3) the lens/MJM calls never lend their server to the body; nothing-served is never a success ──
@@ -19179,7 +19185,8 @@ def test_w481_the_transformation_cascade_verifies_delivery_or_says_it_did_not(cl
     assert "{selected.projections && selected.projections.length > 0 && (" in dt
     assert "pre-W481 record" in dt
     # no chip may be coloured by the impossible verdict, and none may render it as a standalone badge
-    assert "/improving/i.test(s.verdict || '') ? 'bg-emerald" not in dt   # no chip coloured by the impossible verdict
+    for green in ("bg-emerald", "text-emerald", "bg-ok", "text-ok"):      # no chip coloured by the impossible verdict
+        assert f"/improving/i.test(s.verdict || '') ? '{green}" not in dt, green
     assert "{s.verdict}\n" not in dt                                      # and none rendered as a standalone badge
     assert "recorded before W481" in dt
 
@@ -19236,7 +19243,8 @@ def test_w481_the_transformation_cascade_verifies_delivery_or_says_it_did_not(cl
     assert ("{orch.validation.validated === true ? 'VALIDATED' : orch.validation.validated === false ? "
             "'NOT VALIDATED' : 'NOT ASSESSABLE'}") in td
     assert "'Not assessable — '" in ck
-    assert "s.checks === 'delivery' ? 'text-emerald-400' : 'text-slate-400'" in ss
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    assert "s.checks === 'delivery' ? 'text-ok' : 'text-ink-muted'" in ss
     assert "recorded before W481" in dt
 
 
@@ -20599,6 +20607,8 @@ def test_w489_a_reading_is_measured_or_it_is_not_a_reading(client):
     assert "constant, not measured" in si
     # the chip is no longer emerald: a constant does not get the colour reserved for good news
     assert "bg-emerald-500/15 text-emerald-400' title={cascade.management_systems.ems" not in si
+    #  G144 (FU-2975): and in the semantic name the page draws now, so the defect cannot return under it
+    assert "bg-ok/15 text-ok' title={cascade.management_systems.ems" not in si
     assert 'data-testid="ems-chip"' in si and "bg-slate-700/40" in si
 
     # ── FU-194 (S2.12): a policy score is called a policy score, and ties are said ──────────────
@@ -22141,7 +22151,8 @@ def test_w494_a_verdict_that_cannot_come_out_otherwise_is_not_an_assessment(clie
     assert "composite-health-headline" in _od
     # the else-ARM of the headline ternary: "not measured" occurs four times in this file, so asserting
     # the phrase was satisfied by the caption and the label while the headline fell back to the blend
-    assert (": <span className=\"text-base font-bold text-slate-400\">not measured</span>}") in _od
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    assert (": <span className=\"text-base font-bold text-ink-muted\">not measured</span>}") in _od
     assert "? status.composite_health_measured_only : status.composite_health} />" not in _od
     # and the bar draws 0 rather than the constant when nothing was measured
     assert "? status.composite_health_measured_only : 0} />" in _od
@@ -22294,7 +22305,8 @@ def test_w494_a_verdict_that_cannot_come_out_otherwise_is_not_an_assessment(clie
     assert "`intent gate: ${result.governance?.status}" in _fp
     # an unassessable pre-validation is not painted as a failure
     _cca_pg = (app / "pages/enterprise/ChangeControlAgency.tsx").read_text(encoding="utf-8")
-    assert "'fail' ? 'text-red-400' : 'text-slate-400'" in _cca_pg
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    assert "'fail' ? 'text-danger' : 'text-ink-muted'" in _cca_pg
     # the withheld BMS verdict reaches its second surface with its basis
     _vbs = (app / "components/VBSSystemsPanel.tsx").read_text(encoding="utf-8")
     assert "vbs-bms-basis" in _vbs and "econ.status_basis" in _vbs
@@ -22356,6 +22368,8 @@ def test_w494_a_verdict_that_cannot_come_out_otherwise_is_not_an_assessment(clie
     assert "% coherence" not in ci                            # the page no longer prints it as one
     assert "tiers have a route mounted" in ci
     assert 'text-emerald-400">{wiring.connected}' not in ci
+    #  G144 (FU-2975): and in the semantic name the page draws now, so the defect cannot return under it
+    assert 'text-ok">{wiring.connected}' not in ci
 
     # ── FU-141: the breaker reported belongs to ONE route ──────────────────────────────────────────
     g = client.get("/api/v1/gaas/status").json()
@@ -22395,7 +22409,8 @@ def test_w494_a_verdict_that_cannot_come_out_otherwise_is_not_an_assessment(clie
     # both arms: the COLOUR ternary and the LABEL ternary. Asserting the literal once left the colour
     # arm removable, and an abstention was painted amber (the near-copy colour) with a neutral label.
     assert na.count("run.validation.integrated === null") >= 2, na.count("run.validation.integrated === null")
-    assert "run.validation.integrated === null ? 'bg-slate-800 text-slate-400'" in na
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+    assert "run.validation.integrated === null ? 'bg-surface-raised text-ink-muted'" in na
     assert "run.validation.integrated === null ? 'not assessable'" in na
     assert "tree-validation-basis" in na
 
@@ -22477,6 +22492,8 @@ def test_w494_a_verdict_that_cannot_come_out_otherwise_is_not_an_assessment(clie
         assert '"status": gov.status, "checkpoint": gov.checkpoint_id, "node": gov.node}' not in _src, _label
     assert "cascade-gov-chip" in swi and "content not screened" in swi
     assert "bg-emerald-500/15 text-emerald-400'}`}>gov: " not in swi
+    #  G144 (FU-2975): and in the semantic name the page draws now, so the defect cannot return under it
+    assert "bg-ok/15 text-ok'}`}>gov: " not in swi
 def test_w495_a_figure_nothing_computed_is_not_a_measurement(client, monkeypatch):
     """W495 — P1.18, the residue batch: eight rows, one rule.
 
@@ -61539,8 +61556,10 @@ def test_t1_r41_a_stored_run_row_says_what_served_the_resource_and_whether_it_en
 
     _pg = (pathlib.Path(__file__).resolve().parents[1] / "apps" / "workstation-superapp" / "src" / "pages"
            / "synthesis" / "ResourceFabric.tsx").read_text(encoding="utf-8")
-    assert "rr.outcome === 'produced' && rr.encoded === false ? 'bg-amber-500/15 text-amber-300'" in _pg
-    assert _pg.index("rr.outcome === 'produced' && rr.encoded === false ? 'bg-amber-500/15") < _pg.index("rr.outcome === 'produced' ? 'bg-aura/10 text-aura'"), (
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+    assert "rr.outcome === 'produced' && rr.encoded === false ? 'bg-warn/15 text-warn'" in _pg
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+    assert _pg.index("rr.outcome === 'produced' && rr.encoded === false ? 'bg-warn/15") < _pg.index("rr.outcome === 'produced' ? 'bg-accent/10 text-accent'"), (
         "the plain success colour is tested before the not-encoded case, so the amber branch can never be reached")
     assert ": rr.outcome === 'produced' && rr.encoded === false ? ' (ran · defaults, not encoded)'" in _pg
 
@@ -61874,9 +61893,11 @@ def test_w676_no_page_draws_a_structure_pass_as_a_good_result():
     assert _sites, "no page reads the verdict, so this guard examined nothing"
     for _name, _i, _line in _sites:
         _after = _line.split("'pass'", 1)[1].split(":", 1)[0]              # what a pass selects on this line
-        assert "emerald" not in _after and "green" not in _after, (_name, _i, _after)
+        #  review of G144 (FU-2975): and not in the semantic green a page draws now
+        assert not _re.search(r"emerald|green|-ok(?![\w-])", _after), (_name, _i, _after)
     _dot = [l for n, i, l in _sites if n == "Deliverables.tsx" and "QMS structure" in l]
-    assert len(_dot) == 1 and "'pass' ? 'text-slate-200'" in _dot[0] and "'fail' ? 'text-vital'" in _dot[0], _dot
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    assert len(_dot) == 1 and "'pass' ? 'text-ink-secondary'" in _dot[0] and "'fail' ? 'text-danger'" in _dot[0], _dot
 
 
 def test_law_a_filing_shaped_document_has_one_door_and_no_prompt_claims_a_role_or_a_forecast(client, monkeypatch):
@@ -62447,7 +62468,8 @@ def test_t2_the_implemented_count_says_how_many_implementations_applied_anything
     assert "e.status === 'implemented' && (e as CCADetail).implementation_effect === 'recorded_only').length" in _pg
     assert "implementedEffectNotRecorded: implemented - implementedApplied - implementedRecordedOnly" in _pg
     assert "sub: `${stats.implementedApplied} applied · ${stats.implementedRecordedOnly} recorded only — nothing applied`" in _pg
-    assert '{s.sub && <p className="text-[10px] text-white/40 mt-1" data-testid="cca-implemented-effect">{s.sub}</p>}' in _pg
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    assert '{s.sub && <p className="text-xs text-ink mt-1" data-testid="cca-implemented-effect">{s.sub}</p>}' in _pg
 
 
 def test_t2_a_beat_record_carries_what_its_health_figure_rests_on(client, monkeypatch):
@@ -62669,7 +62691,8 @@ def test_t2_a_stub_finding_stands_when_the_coverage_gate_cannot_run(client):
     _dv = (_src / "pages" / "Deliverables.tsx").read_text(encoding="utf-8")
     assert "stub_marker_found: d.stub_marker_found, substantive_length: d.substantive_length };" in _dv
     assert "const f933 = c && c.verdict === 'not assessable' ? qmsStubFlag(q933) : '';" in _dv
-    assert '{f933 && <span className="text-amber-300" data-testid="deliv-row-stub-flag">{f933}</span>}' in _dv
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    assert '{f933 && <span className="text-warn" data-testid="deliv-row-stub-flag">{f933}</span>}' in _dv
     assert "qmsChip({ qms_gate_passed: d.qms_gate_passed })" not in _dv, "the row's chip is still fed the verdict alone"
 
 
@@ -65072,7 +65095,8 @@ def test_w694_the_visions_status_names_tests_that_exist_and_a_card_with_routes_i
     card = (root / "apps/workstation-superapp/src/components/QEPFlagshipFeatures.tsx").read_text(encoding="utf-8")
     #  CHANGED ON PURPOSE (2026-12-19, merged round G56, W1921): a page sends to the routes now (QEP's own books,
     #  components/QepBooks.tsx, held: H18), so the card's kind is page_held - built and held, never "planned"
-    assert "{ id: 'finance', name: 'Islamic Finance', icon: CreditCard, color: 'text-aura', kind: 'page_held'," in card
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+    assert "{ id: 'finance', name: 'Islamic Finance', icon: CreditCard, color: 'text-accent', kind: 'page_held'," in card
     assert "(f as any).kind === 'page_held' ? 'built · held'" in card
     assert "activeKind === 'page_held' ? \"Built and held — QEP's own books, on this page\"" in card
     assert "activeKind === 'page_held'\n" in card and "Built, and held from the public until the Owner's release." in card
@@ -65621,7 +65645,8 @@ def test_w699_a_reason_is_printed_where_it_is_read_and_never_left_in_a_tooltip(c
         "the lit branch still decides on the alternatives flag, so the tile can be lit over it")
     assert fn.index("candidates_are_alternatives === false) {") < fn.index("label: 'ran'"), "the refusal is read after the lit state"
     assert "'not ranked'" in journey.split("type RailState =", 1)[1].split("\n", 1)[0]
-    assert "st.label === 'not run' || st.label === 'not ranked' ? 'bg-amber-500/20" in journey
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+    assert "st.label === 'not run' || st.label === 'not ranked' ? 'bg-warn/20" in journey
     #  ... and every tile's reason is printed under its chip; none is carried by a tooltip
     assert "data-testid={`rail-why-${i + 1}`}" in journey and "{st.why}</p>" in journey
     assert "title={st.why}" not in journey
@@ -72728,7 +72753,8 @@ def test_w796_fu980_r1_3_a_scholar_can_be_retired_and_a_queued_item_says_what_co
             else:
                 p.write_bytes(b)
     panel = pathlib.Path("apps/workstation-superapp/src/components/qep/ScholarReviewPanel.tsx").read_text(encoding="utf-8")
-    assert '{it.served_by_basis && <p className="text-[10px] text-amber-400/80 mt-1" data-testid="scholar-item-served-by">' in panel
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+    assert '{it.served_by_basis && <p className="text-xs text-warn mt-1" data-testid="scholar-item-served-by">' in panel
 
 
 def test_w797_fu980_r1_the_remaining_disclosures_hold_where_a_person_reads_them(client):
@@ -80956,7 +80982,8 @@ def test_w931_no_call_ends_in_a_catch_that_says_nothing():
         assert hooks >= 1 and t.count("<ReadFailures failures={readFailures} />") == hooks, rel
     cca = (src / "pages/enterprise/ChangeControlAgency.tsx").read_text(encoding="utf-8")
     assert "} catch (e) { noteRead(\"the change's details\")(e); }" in cca
-    assert ": !Object.keys(readFailures).length && <p className=\"text-sm text-white/30\">Loading details…</p>}" in cca
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    assert ": !Object.keys(readFailures).length && <p className=\"text-sm text-ink\">Loading details…</p>}" in cca
     av = (src / "hooks/useAvatarSession.ts").read_text(encoding="utf-8")
     assert ".catch(e => setNotice(`The conversation was cleared here, but not on the server: ${describeReadFailure(e)}`));" in av
 
@@ -87383,7 +87410,8 @@ def test_w1024_fu399_the_ceo_chat_is_rendered_and_says_a_refusal_by_its_reason(c
     assert "throw new Error(`HTTP ${response.status}`)" not in chat
     assert "import { aguiPost } from '../lib/agui';" in chat
     assert "setSentiment" not in chat and "getAvatarColor" not in chat, "a colour is chosen from the person's words"
-    assert '<Bot size={28} className="text-aura relative z-10" />' in chat and 'data-testid="ceo-avatar"' in chat
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+    assert '<Bot size={28} className="text-accent relative z-10" />' in chat and 'data-testid="ceo-avatar"' in chat
     t = (src / "CEOChat.test.tsx").read_text(encoding="utf-8")
     assert "import captured from './CEOChat.fixture.json';" in t and "<CEOChat />" in t
     assert "expect(screen.queryByText(/currently unreachable/)).toBeNull();" in t
@@ -87646,7 +87674,8 @@ def test_w1027_fu399_a_pages_tab_is_in_its_address_and_the_religion_hub_says_a_f
     #  the Religion hub says a failed read by what it was, and a read of none as none
     rh = _code_only((src / "pages/domains/ReligionHub.tsx").read_text(encoding="utf-8"))
     assert ".catch(e => setSchoolsError(errorMessage(e)));" in rh and "Backend unreachable" not in rh
-    assert ('<div role="alert" data-testid="religion-schools-failed" className="text-center py-8 text-amber-400 '
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+    assert ('<div role="alert" data-testid="religion-schools-failed" className="text-center py-8 text-warn '
             'text-sm">The schools of jurisprudence could not be read: {schoolsError}</div>') in rh
     assert "const [madhabs, setMadhabs] = useState<Madhab[] | null>(null);" in rh and 'data-testid="religion-schools-none"' in rh
     for name in ("EmploymentHub", "ReligionHub"):
@@ -87963,8 +87992,9 @@ def test_w1031_fu399_the_management_hub_says_a_failure_as_one_and_keeps_its_tab_
     assert hub.count("onFailed(`Nothing was generated: ${errorMessage(e)}`);") == 6
     assert "onResult(`⚠" not in hub, "a failure is handed to the result panel as a framework"
     assert hub.count("onFailed={handleFailed}") == 6
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
     assert ('{failed && <p role="alert" data-testid="mgmt-generate-failed" className="mt-4 text-sm font-semibold '
-            'text-vital">{failed}</p>}') in hub
+            'text-danger">{failed}</p>}') in hub
     assert "const handleFailed = (why: string) => { setFailed(why); setResult(null); setResultProv(null); };" in hub
     assert "const [tabId, chooseTab] = useTab(TABS.map(t => t.id), 'qms');" in hub
     assert "useState<Tab>(" not in hub, "the tab is kept in state only"
@@ -88362,9 +88392,11 @@ def test_w1041_fu399_the_synthesis_nexus_says_how_its_engine_was_chosen_in_words
     assert len(done) == 1 and (done[0]["data"]["layers_completed"], done[0]["data"]["layers_total"]) == (4, 4), done
 
     page = " ".join(_code_only((src / "pages/synthesis/SynthesisNexus.tsx").read_text(encoding="utf-8")).split())
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
     assert ("Not selected: defaulted to{' '} <span>{selectedEngine.toUpperCase()}</span>{' '} <span className=\"normal-case "
-            "tracking-normal font-bold text-slate-400\">because {decision.reason}</span>") in page
-    assert ("Primary engine:{' '} <span className=\"text-highlight\">{selectedEngine.toUpperCase()}</span> {decision?.reason "
+            "tracking-normal font-bold text-ink-muted\">because {decision.reason}</span>") in page
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    assert ("Primary engine:{' '} <span className=\"text-accent-2\">{selectedEngine.toUpperCase()}</span> {decision?.reason "
             "&& <>{' '}<span ") in page
     t = (src / "pages/synthesis/SynthesisNexus.test.tsx").read_text(encoding="utf-8")
     assert "import captured from './SynthesisNexus.fixture.json';" in t and "render(<SynthesisNexus />);" in t
@@ -89317,7 +89349,8 @@ def test_w1061_fu1247_the_instrument_cell_says_each_read_s_failure_in_its_place_
     form = code[code.index("onClick={() => propose(stated)}"):code.index('{proposal && (')]
     assert '{proposeErr && <p role="alert" data-testid="cell-propose-error" ' in form, "not said beside its button"
     #  3  no list is said as none before a read of it answered
-    assert '{specsListed && specs.length === 0 && <p className="text-[11px] text-slate-400">No specification has been kept.</p>}' in code
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    assert '{specsListed && specs.length === 0 && <p className="text-xs text-ink-muted">No specification has been kept.</p>}' in code
     assert "{runsListed && runs.length === 0 && (" in code
     assert code.count("setRunsListed(true)") == 1 and code.count("setRunsListed(") == 1
     #  4  every read of the kept specifications is listSpecs: on opening and after a keep, and nothing else
@@ -89835,7 +89868,8 @@ def test_w1069_fu1256_the_scholar_review_panel_says_the_roster_and_the_queue_onl
     assert "<ChildrenApprovalPack roster={status ? roster : null} chosen={chosen} />" in panel
     pack = _code_only((src / "ChildrenApprovalPack.tsx").read_text(encoding="utf-8").replace("\r\n", "\n"))
     assert "roster: [string, { name: string }][] | null" in pack
-    assert '{roster === null\n          ? <p className="text-[11px] text-slate-500" data-testid="pack-roster-unread">' in pack
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+    assert '{roster === null\n          ? <p className="text-xs text-ink-muted" data-testid="pack-roster-unread">' in pack
     #  the rendered test, and a fixture with no composed religious text, no Arabic and nothing approved
     t = (src / "ScholarReviewPanel.test.tsx").read_text(encoding="utf-8")
     #  CHANGED ON PURPOSE (W1814, merged round M36, round 1814, 2026-11-30): the tajwid rule's fingerprint case (base fix 2026-12-04)
@@ -98267,7 +98301,8 @@ def test_w1167b_the_urgent_box_says_an_answer_without_its_routes_and_the_support
     assert f"export const URGENT_MISSING = '{said}';" in comp
     assert "routes?: UrgentRoute[] | null" in comp, "the box still says every caller hands it a list"
     assert "{Array.isArray(routes) && routes.length > 0 ? routes.map(r => (" in comp
-    assert ')) : <p data-testid="urgent-missing" className="text-xs font-bold text-rose-300">{URGENT_MISSING}</p>}' in comp
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    assert ')) : <p data-testid="urgent-missing" className="text-xs font-bold text-danger">{URGENT_MISSING}</p>}' in comp
     assert len(re.findall(r"\broutes\.map\(", comp)) == 1, "the list is mapped somewhere its check does not cover"
 
     #  2. the support page's captured help answer is the route's own
@@ -99286,10 +99321,11 @@ def test_w1181_each_quoted_sentence_of_a_regulated_subject_says_the_page_it_is_f
     assert a["boundary"]["words_from"] == cmc["words_from"], a["boundary"].get("words_from")
     src = root / "apps" / "workstation-superapp" / "src"
     comp = _code_only((src / "components/RegulatedBoundary.tsx").read_text(encoding="utf-8"))
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
     for line in ("words_from?: (string | null)[];",
                  "const from = b.sources.find(s => s.id === b.words_from?.[i]);",
                  '<span data-testid="boundary-words">{w}</span>',
-                 '{from && <span data-testid="boundary-words-from" className="text-slate-500"> ({from.name ?? from.id})</span>}'):
+                 '{from && <span data-testid="boundary-words-from" className="text-ink-muted"> ({from.name ?? from.id})</span>}'):
         assert line in comp, ("the component does not draw this", line)
     spec = _code_only((src / "pages/domains/LawHub.test.tsx").read_text(encoding="utf-8"))
     for line in ("const items = Array.from(box.querySelectorAll('li')).filter(li => li.querySelector('[data-testid=\"boundary-words\"]'));",
@@ -105317,10 +105353,14 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
     #  review requests, behind the owner check (test_g130_fu3236_ drives another person's, another entity's owner's and
     #  an administrator's 404, and an AI seat's refusal)
     HELD_G130 = {("POST", "/api/v1/org/{vsb_id}/ivva/requests/{request_id}"): ("test_g130_fu3236",)}
+    #  CHANGED ON PURPOSE (2026-12-26, round G144, FU-3068): the author's removal of their own message from the channel two
+    #  entities share, behind the pair's gate (test_fu3068_an_author_ drives the other entity's owner, an id that names
+    #  nothing and no agreement to one same 404)
+    HELD_G144 = {("POST", "/api/v1/org/{vsb_id}/between/{other}/{message_id}/remove"): ("test_fu3068",)}
     HELD_ALL = (set(HELD) | set(HELD_M11) | set(HELD_R03) | set(HELD_R04) | set(HELD_G17) | set(HELD_G18)
                 | set(HELD_G28) | set(HELD_G30) | set(HELD_G56) | set(HELD_G82) | set(HELD_G132) | set(HELD_G109)
                 | set(HELD_G110A) | set(HELD_G108A) | set(HELD_G108B) | set(HELD_G113)
-                | set(HELD_G130))
+                | set(HELD_G130) | set(HELD_G144))
     assert mixed == HELD_ALL, (
         "an entity route with a second path parameter is not named with the test that holds it, or a named one is "
         "gone", sorted(mixed ^ HELD_ALL))
@@ -105338,13 +105378,14 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
                                                            here.with_name("test_g108a_bd.py"),
                                                            here.with_name("test_g108b_bd_measures.py"),
                                                            here.with_name("test_g113_org_pages.py"),
-                                                           here.with_name("test_g130_entity_ivva.py")))
+                                                           here.with_name("test_g130_entity_ivva.py"),
+                                                           here.with_name("test_g144_audit_ready.py")))
     assert all(f"\ndef {t}_" in suite for ts in (*HELD.values(), *HELD_M11.values(), *HELD_R03.values(),
                                                   *HELD_R04.values(), *HELD_G17.values(), *HELD_G18.values(),
                                                   *HELD_G28.values(), *HELD_G30.values(), *HELD_G56.values(),
                                                   *HELD_G82.values(), *HELD_G132.values(), *HELD_G109.values(),
                                                   *HELD_G110A.values(), *HELD_G108A.values(), *HELD_G108B.values(),
-                                                  *HELD_G113.values(), *HELD_G130.values())
+                                                  *HELD_G113.values(), *HELD_G130.values(), *HELD_G144.values())
                for t in ts), (
         "a test named for a route is not in the suite")
     SLASH = ("GET", V + "/mobile/page/")                 # the phone app's own address: no second parameter, same handler
@@ -106745,8 +106786,9 @@ def test_w1195_p518_an_explicit_ask_for_a_reserved_instrument_is_refused_at_the_
         "the Law page's captured refusal is not the route's", r.status_code)
     assert ref["request"]["template_id"] in {x["id"] for x in tpl["templates"]}, ref["request"]
     page = _code_only((src / "LawHub.tsx").read_text(encoding="utf-8"))
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
     for line in ("setTemplatesReserved(d?.reserved ?? null);",
-                 '<span className="block text-[10px] text-amber-400 mt-1" data-testid="law-templates-reserved">',
+                 '<span className="block text-xs text-warn mt-1" data-testid="law-templates-reserved">',
                  "{templatesReserved!.reason} {templatesReserved!.screen_basis ?? ''}",
                  "and which is held and which documents this form refuses are not known."):
         assert line in page, ("the Law page no longer draws this", line)
@@ -107644,7 +107686,9 @@ def test_w1209_the_fabric_preview_says_how_a_composition_runs_not_that_it_is_ove
     page = _code_only((page_dir / "ResourceFabric.tsx").read_text(encoding="utf-8"))
     chip = page.split("{sim.model.organism_capacity && (", 1)[1].split("{sim.model.organism_capacity?.organism &&", 1)[0]
     assert "· stages run one at a time" in chip and "C-Suite pairs at once" in chip, chip[:400]
-    assert "over capacity" not in chip and "fits" not in chip and "admits" not in chip and "amber" not in chip, chip[:600]
+    assert "over capacity" not in chip and "fits" not in chip and "admits" not in chip, chip[:600]
+    import re
+    assert not re.search(r"amber|-warn(?![\w-])", chip), chip[:600]      # review of G144: nor in the semantic amber
     assert "homeostatically governed at execution time" not in chip, "the tooltip still says the run is governed then"
     assert "stage_concurrency_basis" in chip and "cascade.basis" in chip, "the tooltip does not say what governs the run"
     assert "holds the run to one node at a time" not in chip, "the tooltip's energy clause still misstates the run"
@@ -111294,6 +111338,7 @@ def test_w1238_the_ceo_reply_is_shown_as_formatted_text_through_one_shared_rende
     src = pathlib.Path(__file__).resolve().parents[1] / "apps/workstation-superapp/src"
     rt = _code_only((src / "components/RichText.tsx").read_text(encoding="utf-8"))
     #  1. the renderer's rules
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
     for need in ("export function inlineParts(line: string): InlinePart[] {",
                  "export function renderRichText(text: string): React.ReactNode[] {",
                  "export const RichText: React.FC<{ text: string }> = ({ text }) => <>{renderRichText(text)}</>;",
@@ -111311,7 +111356,7 @@ def test_w1238_the_ceo_reply_is_shown_as_formatted_text_through_one_shared_rende
                  "  for (const raw of cleanAnswer(text).split('\\n')) {",
                  "  const t = String(text ?? '').split(`_${FLOOR_MARKER}_`).join('').split(FLOOR_MARKER).join('');",
                  "    if (p.kind === 'em') return <em key={k} className=\"italic\">{p.text}</em>;",
-                 "    if (p.kind === 'bold') return <strong key={k} className=\"font-bold text-white\">{p.text}</strong>;",
+                 "    if (p.kind === 'bold') return <strong key={k} className=\"font-bold text-ink\">{p.text}</strong>;",
                  "<ul key={`ul${out.length}`} className=\"space-y-0.5\">",
                  "    out.push(<p key={`p${out.length}`}>{inline(line)}</p>);"):
         assert need in rt, need
@@ -113482,14 +113527,16 @@ def test_w1256_values_numbers_and_first_steps_are_said_plainly_and_no_rendered_p
     assert "innerHTML" not in vv and "String(v)" in vv and vv.count("String(") == 2, "a value is turned into text another way"
     oa = read("pages/organism/OrganismAnatomy.tsx")
     assert "import { ValueView, isPlainValue, valueText } from '../../components/ValueView';" in oa
-    assert ": <div data-testid=\"config-nested\" className=\"text-[10px] font-bold text-slate-300\">{k.section}.{k.key}:<div className=\"text-white font-normal\"><ValueView value={val} /></div></div>}" in oa
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    assert ": <div data-testid=\"config-nested\" className=\"text-xs font-bold text-ink-secondary\">{k.section}.{k.key}:<div className=\"text-ink font-normal\"><ValueView value={val} /></div></div>}" in oa
     for gone in ("String(val)", "String(c.old_value)", "String(c.new_value)", "String(s.coerced_value)",
                  "String(d.change?.new_value"):
         assert gone not in oa, ("a config value is turned into text with String() again", gone)
     assert oa.count("editText(") == 3 and "value: editText(val), nested: !isPlainValue(val)" in oa
     assert "try { value = JSON.parse(directEdit.value); } catch { value = null; }" in oa
     assert "section: directEdit.section, key: directEdit.key, value,\n" in oa, "a nested change is not sent as its values"
-    assert "{valueText(c.old_value)} → <span className=\"text-white\">{valueText(c.new_value)}</span>" in oa
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    assert "{valueText(c.old_value)} → <span className=\"text-ink\">{valueText(c.new_value)}</span>" in oa
     #  the route stores a value of any shape, so the text in the field would have been written over the setting
     rc = (root / "agentic_core/organism/reconfiguration.py").read_text(encoding="utf-8")
     assert "    value: Any\n" in rc and '"religion": {"enabled": True, "priority": "high"},' in rc
@@ -113507,7 +113554,8 @@ def test_w1256_values_numbers_and_first_steps_are_said_plainly_and_no_rendered_p
     assert "const label = fields.find(f => f.name === name)?.label ?? name.replace(/_/g, ' ');" in dt
     assert "`The form was not accepted: ${said.join('; ')}. Change ${said.length === 1 ? 'it' : 'them'} and press ${submitLabel} again.`" in dt
     assert "const refusedField = fieldCheckSentence(e, fields, submitLabel);\n      if (refusedField) setError(refusedField);\n      else setError(axiosDetail(e, errorMessage(e)));" in dt
-    assert '{error && <p data-testid="tool-error" className="text-vital text-xs font-bold">{error}</p>}' in dt
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    assert '{error && <p data-testid="tool-error" className="text-danger text-xs font-bold">{error}</p>}' in dt
     edu_route = (root / "agentic_core/api/education.py").read_text(encoding="utf-8")
     hub = read("pages/domains/EducationHub.tsx")
     for name, clamp in (("duration_minutes", r"min\(max\(req\.duration_minutes, (\d+)\), (\d+)\)"),
@@ -113696,9 +113744,11 @@ def test_w1257_the_plain_view_hides_each_technical_label_behind_one_remembered_s
     assert "? 'No AI model is connected yet; answers come from built-in rules.'" in na
     assert na.index('data-testid="native-status-plain"') < na.index("'Deterministic floor active'")
     assert 'data-testid="native-status-next-step"' in na and "An administrator can" in na
-    assert ('<Technical><p className="text-[9px] text-slate-500 mt-1" data-testid="native-status-basis">basis: '
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+    assert ('<Technical><p className="text-xs text-ink-muted mt-1" data-testid="native-status-basis">basis: '
             '{status.floor_active_basis}</p></Technical>') in na
-    assert '<Technical><p className="text-[11px] text-slate-400 leading-relaxed mt-2">{status.floor_note}</p></Technical>' in na
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+    assert '<Technical><p className="text-xs text-ink-muted leading-relaxed mt-2">{status.floor_note}</p></Technical>' in na
     hub = code("components/organism/AgentHubPanel.tsx")
     assert ": feedMode === 'polling' ? 'Updates every 10 seconds.'" in hub
     assert "{feedMode === 'sse' ? 'Live: new messages appear as they arrive.'" in hub and ": 'Connecting…'}" in hub
@@ -113706,7 +113756,8 @@ def test_w1257_the_plain_view_hides_each_technical_label_behind_one_remembered_s
                           ("pages/Deliverables.tsx", "selected", "deliverable-quality-plain")):
         pg = code(rel)
         assert f"{{(() => {{ const plain = qualityBarPlain({obj}.quality_assurance.quality.bar_measured); return plain && (" in pg, rel
-        assert f'<p data-testid="{tid}" className="w-full text-[10px] text-slate-300 leading-relaxed">{{plain}}</p>' in pg, rel
+        #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+        assert f'<p data-testid="{tid}" className="w-full text-xs text-ink-secondary leading-relaxed">{{plain}}</p>' in pg, rel
         assert re.search(r"import \{ qualityBarPlain \} from '(?:\.\./)+lib/plainWords';", pg), rel
     pw = code("lib/plainWords.ts")
     gloss = pw[pw.index("export const LENS_GLOSS"):]
@@ -113733,7 +113784,8 @@ def test_w1257_the_plain_view_hides_each_technical_label_behind_one_remembered_s
     for sec, err in (("loop", "loopErr"), ("pace", "paceErr"), ("classes", "classErr")):
         assert re.search(rf"\['{sec}', '[^']+', '[^']+', {err}\],", dm), sec
     assert '{failed && (\n                <p data-testid="method-section-unread"' in dm
-    assert "<Technical><p className=\"text-[9px] text-slate-600 mt-1 font-mono\">{(m.entry_points ?? []).join('  ·  ')}</p></Technical>" in dm
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    assert "<Technical><p className=\"text-xs text-ink-muted mt-1 font-mono\">{(m.entry_points ?? []).join('  ·  ')}</p></Technical>" in dm
     #  6. the rendered tests
     t = (src / "components/TechnicalDetails.test.tsx").read_text(encoding="utf-8")
     for name in ("is what a person sees first: the technical labels are hidden and the plain words are shown",
@@ -117494,8 +117546,9 @@ def test_w1505_the_anatomy_value_the_lesson_duration_the_coe_button_and_the_dial
         assert type(live) is type(then) and (not isinstance(live, dict) or set(live) == set(then)), (section, key)
     oa = code("pages/organism/OrganismAnatomy.tsx")
     row = oa[oa.index("{config.key_wiring.map(k => {"):oa.index("{proposal && (")]
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
     assert ("const val = config.config?.[k.section]?.[k.key];" in row and "{isPlainValue(val)\n" in row
-            and "{k.section}.{k.key} = <span className=\"text-white\">{valueText(val)}</span></p>" in row
+            and "{k.section}.{k.key} = <span className=\"text-ink\">{valueText(val)}</span></p>" in row
             and "<ValueView value={val} /></div></div>}" in row), "a config row draws its value another way"
     assert "String(" not in row, "a config row puts a value through String() again"
     assert row.count("onClick={() => setProposal({ section: k.section, key: k.key, value: editText(val) })}") == 1
@@ -117525,7 +117578,8 @@ def test_w1505_the_anatomy_value_the_lesson_duration_the_coe_button_and_the_dial
 
     #  3. /coe: the button says what it does
     kh = code("pages/coe/KnowledgeHub.tsx")
-    assert kh.count("<Button onClick={() => navigate('/synthesis')} className=\"bg-aura text-sovereign shrink-0\">\n"
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    assert kh.count("<Button onClick={() => navigate('/synthesis')} className=\"bg-accent text-accent-ink shrink-0\">\n"
                     "          <Sparkles size={16} /> Open the Synthesis Studio\n") == 1, "the header's button is not the studio's"
     assert '<Route path="/synthesis"       element={<SynthesisStudio />} />' in code("App.tsx")
     said = sorted(str(p.relative_to(src)) for p in src.rglob("*.tsx")
@@ -119746,6 +119800,11 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
             "takes the author's own message (or, by the entity's owner, a member's) out of a channel's current "
             "view with its number typed back; its versions are kept and it moves no money, setting or account "
             "(W2204); a reviewer is answered by the channel's membership and hold"),
+        #  CHANGED ON PURPOSE (2026-12-26, G144, FU-3068): the author's own message out of a channel two entities share
+        ("POST", "/api/v1/org/{vsb_id}/between/{other}/{message_id}/remove"): (
+            "takes the author's own message out of the channel two entities share with its number typed back (FU-3068); "
+            "its words are kept with it and it moves no money, setting or account; a reviewer is answered by the "
+            "entity's membership and the hold H67"),
         #  CHANGED ON PURPOSE (2026-12-12, G17: W2206, W2209, W2214): an AI role's removal from a channel, a knowledge
         #  record's withdrawal and a participant's removal of their own part of a meeting's records
         #  CHANGED ON PURPOSE (2026-12-22, merged round G71, FU-2922): one made-up customer's record erased
@@ -124194,7 +124253,8 @@ def test_w1688_a_workspace_answer_that_lands_after_a_change_of_who_is_signed_in_
     mw = code["pages/MyWork.tsx"]
     assert "        .then(() => { if (!cancelled) { refresh(); setSyncError(lastSyncError()); } })" in mw, (
         "My Work no longer says the sync's outcome after its read")
-    assert ("{syncError && ( <p role=\"alert\" className=\"text-[10px] font-bold text-vital mt-1\"> Workspace sync failed — "
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    assert ("{syncError && ( <p role=\"alert\" className=\"text-xs font-bold text-danger mt-1\"> Workspace sync failed — "
             "showing what is stored in this browser. {syncError} </p>") in " ".join(mw.split()), "My Work does not show it"
 
     #  5. THE RENDERED TEST
@@ -124517,11 +124577,14 @@ def test_w1690_an_ai_answer_that_comes_after_a_change_of_who_is_signed_in_is_set
         at = [fn.index(line) if fn.count(line) == 1 else -1 for line in lines]
         assert -1 not in at and at == sorted(at), ("a save site no longer holds this, once and in order",
                                                    [lines[k] for k, a in enumerate(at) if a == -1], at)
-    assert ("{submitLabel} </Button> {aside && <p role=\"status\" className=\"text-[10px] font-bold text-amber-400 "
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    assert ("{submitLabel} </Button> {aside && <p role=\"status\" className=\"text-xs font-bold text-warn "
             "leading-relaxed\">{aside}</p>}") in flat(dt), "the run's set-aside is not said beside its button"
-    assert ("Refine </Button> </div> {refineAside && <p role=\"status\" className=\"text-[10px] font-bold text-amber-400 "
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    assert ("Refine </Button> </div> {refineAside && <p role=\"status\" className=\"text-xs font-bold text-warn "
             "leading-relaxed\">{refineAside}</p>}") in flat(dt), "the rewrite's set-aside is not said beside Refine"
-    assert ("'Launch Genesis Journey')} </Button> {answerAside && <p role=\"status\" className=\"text-amber-400 text-xs "
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+    assert ("'Launch Genesis Journey')} </Button> {answerAside && <p role=\"status\" className=\"text-warn text-xs "
             "font-bold leading-relaxed\">{answerAside}</p>}") in flat(gj), "the launch's set-aside is not said beside it"
     assert flat(dt).count("{aside}") == 1 and flat(dt).count("{refineAside}") == 1 and flat(gj).count("{answerAside}") == 1
     for rel in ("pages/MyWork.test.tsx", "pages/MyWork.richtext.test.tsx", "pages/synthesis/GenesisJourney.memory.test.tsx"):
@@ -128247,7 +128310,8 @@ def test_w1700_a_page_left_open_acts_only_for_its_person_a_401_after_another_tab
     assert sentence == ("Nothing was done: who is signed in has changed since this page was opened, in another tab of this "
                         "browser, so this page may still show what it read for the account signed in before."), sentence
     assert "  const here = window.location.href.split('#')[0];" in sc and '<p role="alert"' in sc
-    assert '<a href={here} className="underline text-sky-300 hover:text-sky-200">Reload this page</a>' in sc, (
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    assert '<a href={here} className="underline text-info hover:text-info">Reload this page</a>' in sc, (
         "the page that does not act gives no link that reloads it")
     assert "fetch(" not in sc and "axios" not in sc and "onClick" not in sc
 
@@ -130519,7 +130583,8 @@ def test_w1706_pages_say_what_is_withheld_as_withheld_anonymous_is_no_accounts_n
         #  3. THE PAGES SAY IT, IN THE ROUTE'S WORDS (each case rendered in 8)
         panel = code("components/qep/ScholarReviewPanel.tsx")
         assert ".then(q => { setItemsBasis(typeof q.items_basis === 'string' ? q.items_basis : ''); return q; })" in panel
-        assert "{items && items.length === 0 && <p className=\"text-[11px] text-slate-500\" data-testid=\"scholar-queue-empty\">{queueEmptySaid(itemsBasis, status)}</p>}" in panel
+        #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+        assert "{items && items.length === 0 && <p className=\"text-xs text-ink-muted\" data-testid=\"scholar-queue-empty\">{queueEmptySaid(itemsBasis, status)}</p>}" in panel
         assert "? `The review store holds ${status.items} item(s), withheld from you. Listed for you: ${asClause(basis)}.`" in panel
         assert "if (!status) return `No item is listed for you. Listed for you: ${asClause(basis)}.`;" in panel
         assert "if (!basis) return NOTHING_SUBMITTED;" in panel and ": NOTHING_SUBMITTED;" in panel
@@ -134455,7 +134520,8 @@ def test_w1723_no_model_written_arabic_is_queued_for_a_scholar_and_the_recall_fi
     # ── 8. the page ─────────────────────────────────────────────────────────────────────────────────────────────────
     qs = _code_only((root / "apps/workstation-superapp/src/components/QEPStudio.tsx").read_text(encoding="utf-8"))
     assert "if (reviewing.current === forRef) setRecallSaid({ stored_basis: d.stored_basis, measures: d.measures });" in qs
-    assert '<p data-testid="recall-not-stored" className="text-[8px] text-slate-500 mt-1">{recallSaid.stored_basis}</p>' in qs
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+    assert '<p data-testid="recall-not-stored" className="text-xs text-ink-muted mt-1">{recallSaid.stored_basis}</p>' in qs
     assert "shown for this check only" not in qs and "decision 10" not in qs, "the page types the answer's sentence"
     vt = (root / "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx").read_text(encoding="utf-8")
     assert "expect(screen.getByTestId('recall-not-stored').textContent).toBe(captured.recalled.body.stored_basis)" in vt
@@ -134605,9 +134671,12 @@ def test_w1725_every_quran_answer_carries_its_sources_credit_register_row_permit
     src = root / "apps/workstation-superapp/src/components"
     qs = _code_only((src / "QEPStudio.tsx").read_text(encoding="utf-8"))
     hp = _code_only((src / "HifzPractice.tsx").read_text(encoding="utf-8"))
-    assert '<p data-testid="reader-credit" className="text-[9px] text-slate-600 mb-3">{surahMeta.credit}</p>' in qs
-    assert '<p data-testid="review-credit" className="text-[9px] text-slate-600 mb-1">{reviewAyah.credit}</p>' in qs
-    assert '<p data-testid="hifz-hidden-credit" className="text-[9px] text-slate-600 mb-1 leading-relaxed">{hidden.credit}</p>' in hp
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+    assert '<p data-testid="reader-credit" className="text-xs text-ink-muted mb-3">{surahMeta.credit}</p>' in qs
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+    assert '<p data-testid="review-credit" className="text-xs text-ink-muted mb-1">{reviewAyah.credit}</p>' in qs
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+    assert '<p data-testid="hifz-hidden-credit" className="text-xs text-ink-muted mb-1 leading-relaxed">{hidden.credit}</p>' in hp
     for page, name in ((qs, "QEPStudio"), (hp, "HifzPractice")):
         for typed in ("Tanzil", "Quran Academy", "tanzil.net"):
             assert typed not in page, ("a page types the credit", name, typed)
@@ -136100,7 +136169,8 @@ def test_w1813_the_childrens_pack_is_decided_whole_and_every_tool_is_held_on_a_s
     #  1d. THE CARD DRAWS ITS OWN LEARNER TEXTS, HELD BY ITS RENDERED TEST AGAINST THE RECAPTURED ANSWER
     card = _code_only((FE / "components/qep/ChildrenApprovalPack.tsx").read_text(encoding="utf-8"))
     assert ": pack.sections.learner_content.map(i => (" in card and 'data-testid="pack-learner-text"' in card
-    assert '<p className="text-[11px] text-slate-300 whitespace-pre-wrap mt-1">{i.body}</p>' in card
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+    assert '<p className="text-xs text-ink-secondary whitespace-pre-wrap mt-1">{i.body}</p>' in card
     assert "onClick={() => window.location.assign(t.screen!)}" in card and 'data-testid="pack-tool-screen"' in card
     vt = (FE / "components/qep/ChildrenApprovalPack.sections.test.tsx").read_text(encoding="utf-8")
     assert vt.count("\n  it('") == 3 and "captured.pack_1813.body" in vt
@@ -160534,7 +160604,8 @@ def test_w1767_a_pending_section_is_composed_by_the_rule_at_the_founders_click_a
     assert "<PendingSections vsbId={vsb.vsb_id} writeHref={`/vsb-cockpit?vsb=" in genesis
     assert "s.offers.includes('compose')" in panel and "s.offers.includes('write')" in panel
     assert "{busy === s.section ? 'Composing…' : 'Compose with the model'}" in panel
-    assert 'className="text-[10px] underline text-highlight">Write it yourself</a>' in panel
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    assert 'className="text-xs underline text-accent-2">Write it yourself</a>' in panel
     import re
     assert not re.search(r"(?i)run (it )?again", panel), "the panel offers to run a section again"
 
@@ -165778,12 +165849,23 @@ def test_w2400_one_token_file_draws_every_colour_the_tree_uses_and_the_dark_them
     pinned = census.measure(root)
     spine = (root / "integration_tests/test_mvp_spine.py").read_text(encoding="utf-8").split("\n")
     by_name = {f["path"].rsplit("/", 1)[-1]: f for f in pinned["files"]}
-    for name in ("VSBCockpit.tsx", "GenesisJourney.tsx", "Header.tsx"):
+    #  CHANGED ON PURPOSE (G144, FU-2702 and FU-2975): the guards of VSBCockpit.tsx and GenesisJourney.tsx read the
+    #  semantic names now, so no line pins a palette name in them any more; the rule itself is held on a planted guard,
+    #  and on the shell, whose guards still pin its own
+    planted = tmp_path / "w2400_pins"
+    (planted / "integration_tests").mkdir(parents=True)
+    (planted / "integration_tests/test_made_up.py").write_text(
+        'def test_made_up_pin():\n    page = "Made.tsx"\n    assert "text-slate-400 mt-1" in page\n'
+        '    assert "text-ink-muted" in page\n', encoding="utf-8")
+    got, _loose = census.pinned_lines(planted, {"src/Made.tsx": '<p className="text-slate-400 mt-1 text-ink-muted">'})
+    assert [(p["test"], p["line"]) for p in got["src/Made.tsx"]] == [("test_made_up_pin", 3)], ("L7: the rule", got)
+    for name in ("TechnicalDetails.tsx", "Shell.tsx", "Header.tsx"):
         pins = by_name[name]["pinned"]
         assert pins, ("L7: no pinned line listed", name)
         for p in pins:
             assert p["test"].startswith("test_") and re.search(r"(?:text|bg|border)-", spine[p["line"] - 1]), (name, p)
-    assert pinned["totals"]["pinned_lines"] >= 50, pinned["totals"]["pinned_lines"]
+    #  CHANGED ON PURPOSE (G144): 50 and more until FU-2702 and FU-2975; the guards of the shell and of solid fills remain
+    assert pinned["totals"]["pinned_lines"] >= 10, pinned["totals"]["pinned_lines"]
 
     #  V1-V3 - the token file's dark values, the shared formula and the staleness check, in the frontend's own runner
     cases = _m02_vitest(root, "styles/tokens.test.ts", "", tmp_path)
@@ -167845,12 +167927,14 @@ def test_w2100_a_ticket_has_states_and_a_way_back_and_support_says_no_team_stand
     root = pathlib.Path(__file__).resolve().parents[1]
     assert not promise.search(json.dumps([sup._ESCALATION, sup.NO_SUPPORT_TEAM])), sup._ESCALATION
     page = _code_only((root / "apps/workstation-superapp/src/pages/support/Support.tsx").read_text(encoding="utf-8"))
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
     assert "const staffing = tk?.staffing_sentence ?? ans?.staffing_sentence ?? NO_SUPPORT_TEAM;" in page and (
-        '<p data-testid="support-staffing" className="text-amber-400 text-sm font-bold">{staffing}</p>' in page), (
+        '<p data-testid="support-staffing" className="text-warn text-sm font-bold">{staffing}</p>' in page), (
         "the page does not say the server's sentence under the ask box")
     #  review 2 of A01 - and beside a reopened one: nobody answers that either
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
     assert ("{(t.escalated || t.state === 'reopened') && (\n                  <p data-testid=\"support-ticket-staffing\" "
-            'className="text-amber-400 text-sm font-bold">{staffing}</p>') in page, (
+            'className="text-warn text-sm font-bold">{staffing}</p>') in page, (
         "the page does not say it beside an escalated or reopened ticket")
     assert f'export const NO_SUPPORT_TEAM = "{sup.NO_SUPPORT_TEAM}";' in page, "the page's sentence is not the server's"
     spec = (root / "apps/workstation-superapp/src/pages/support/Support.test.tsx").read_text(encoding="utf-8")
@@ -176357,7 +176441,8 @@ def test_w2407_first_impression_the_navigation_is_the_page_audits_and_its_ten_fa
     assert nameless == [], ("a token Tailwind reads as an arbitrary property with no name (the build's CSS warning)", nameless)
     assert ".slice(0, 16).replace(/\\D/g, '');" in read("pages/synthesis/SynthesisStudio.tsx")
     rel_ = read("pages/domains/ReligionHub.tsx")
-    assert ('<div className="flex flex-wrap min-w-0 max-w-full gap-2 p-1 rounded-2xl bg-slate-900 border border-slate-800" '
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+    assert ('<div className="flex flex-wrap min-w-0 max-w-full gap-2 p-1 rounded-2xl bg-surface border border-subtle" '
             'data-testid="religion-scholarly-tabs">') in rel_
     assert '<div className="flex flex-wrap justify-between items-center gap-4" data-testid="religion-scholarly-head">' in rel_
 
@@ -178501,7 +178586,8 @@ def test_w2702_built_holds_are_delivered_for_review_and_the_lists_before_public_
     assert [s["id"] for s in slices if "agentic_core.api.release_lists" in s["modules"]] == ["governance"]
     src = root / "apps/workstation-superapp/src"
     qc = (src / "components/QuranCompanion.tsx").read_text(encoding="utf-8")
-    assert ('{about.delivered && <p data-testid="quran-companion-delivered" className="text-[10px] text-amber-300">'
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+    assert ('{about.delivered && <p data-testid="quran-companion-delivered" className="text-xs text-warn">'
             '{about.delivered}</p>}') in qc
     assert "<QuranCompanion signedIn={signedIn || authOff} " in (src / "components/QEPStudio.tsx").read_text(encoding="utf-8")
     assert "setAuthOff(w.mode === 'auth-off');" in (src / "components/QEPStudio.tsx").read_text(encoding="utf-8")
@@ -178582,7 +178668,8 @@ def test_w2702_review2_religious_items_listed_whole_said_on_the_page_and_safety_
                                ("qep/LessonAuthoring.tsx", "authored-lessons-delivered", "list.delivered"),
                                ("qep/Competitions.tsx", "qep-compete-delivered", "ch.delivered")):
         src = (comp / rel).read_text(encoding="utf-8")
-        assert f'data-testid="{testid}" className="text-[10px] text-amber-300">{{{field}}}</p>' in src, rel
+        #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+        assert f'data-testid="{testid}" className="text-xs text-warn">{{{field}}}</p>' in src, rel
     #  R4 - a ruling question still goes to a scholar with sign-in off
     r = client.post("/api/v1/qep/quran-companion", json={"question": "Is it halal to pray with shoes on?"})
     assert r.status_code == 200 and (r.json().get("ruling") or {}).get("to") == "Ask a Scholar", r.text[:200]
@@ -179665,7 +179752,8 @@ def test_w2704_the_qep_and_law_columns_do_not_overflow():
     width where both fit, and the tab bar and the buttons may shrink and wrap (no colour changed)."""
     qep = _w2704_read("apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx")
     assert '<header className="flex flex-col @[1100px]:flex-row @[1100px]:justify-between @[1100px]:items-end gap-6 min-w-0">' in qep
-    assert 'border border-slate-800 flex-wrap min-w-0 max-w-full">' in qep and "flex-wrap shrink-0" not in qep
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+    assert 'border border-subtle flex-wrap min-w-0 max-w-full">' in qep and "flex-wrap shrink-0" not in qep
     law = _w2704_read("apps/workstation-superapp/src/pages/domains/LawHub.tsx")
     assert '<header className="flex flex-col @[900px]:flex-row @[900px]:justify-between @[900px]:items-end gap-6 min-w-0">' in law
     assert '<div className="flex gap-4 flex-wrap min-w-0">' in law and '<div className="flex flex-wrap items-center gap-4 min-w-0">' in law
@@ -179836,7 +179924,8 @@ def test_w2704_the_sole_trader_page_says_its_rulings_in_plain_words(client, monk
     due = _w2704_read("apps/workstation-superapp/src/pages/SoleTraderDue.tsx")
     #  CHANGED ON PURPOSE (2026-12-06, W2708): the page draws a ruling's facts without "decided by the Owner on <date>"
     #  (rulingFact); the routes above still say it
-    for drawn in ("return r.plain ? <span className=\"text-slate-500\"> ({rulingFact(r.plain)})</span>",
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    for drawn in ("return r.plain ? <span className=\"text-ink-muted\"> ({rulingFact(r.plain)})</span>",
                   "{u.plain_as_said || u.as_said}", "{it.plain_what || it.what}", "When: {it.plain_when || it.when}",
                   "Drawn from {pack.source_plain || pack.source}.", "{n.plain_title || n.page_title}: NOT READ:", "({x.plain_as_said || x.as_said})",
                   "` by ${s.plain_read_by || s.read_by}`"):
@@ -179963,13 +180052,15 @@ def test_w2704_review2_ideas_and_websites_are_isolated_and_the_demo_path_reads_p
 
     #  L4. the demo path's layout and words
     qep = _w2704_read("apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx")
-    assert '<Card className="p-12 pt-28 border-slate-900 bg-slate-950/20 relative min-h-[500px]' in qep
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+    assert '<Card className="p-12 pt-28 border-subtle bg-overlay/20 relative min-h-[500px]' in qep
     assert '<div className="absolute top-10 left-10 right-10 flex flex-wrap items-center gap-x-4 gap-y-2">' in qep
     av = _w2704_read("apps/workstation-superapp/src/components/avatar/AvatarWidget.tsx")
     #  CHANGED ON PURPOSE (merged round G62b, FU-2240): the note's ink is text-ink-secondary (text-slate-500 measured
     #  3.19 and 3.54:1 on the dock in the appearance smoke); the layout is as it was
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
     assert ('<p data-testid="avatar-voice-off" title={VOICE_OFF_HERE} className="w-full min-w-0 shrink-0 line-clamp-2 '
-            'break-words text-[8px] text-ink-secondary text-center leading-snug">{VOICE_OFF_HERE}</p>') in av
+            'break-words text-xs text-ink-secondary text-center leading-snug">{VOICE_OFF_HERE}</p>') in av
     gj = _w2704_read("apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx")
     head = gj[gj.index("Workstation IDBO · Offering 2 · Build an Enterprise"):gj.index("<GenesisIdeas />")]
     #  CHANGED ON PURPOSE (2026-12-06, after W2703/W2704/W2705): the strip goes through the masking pair (W872)
@@ -182142,7 +182233,8 @@ def test_w2708_the_pages_say_plain_words_ask_the_vitals_once_and_draw_rulings_wi
     for p in rulings:
         fact = pattern.sub("", p, count=1)
         assert fact and "decided by" not in fact and fact == p.split(": ", 1)[1], (p, fact)
-    assert 'return r.plain ? <span className="text-slate-500"> ({rulingFact(r.plain)})<' in due
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    assert 'return r.plain ? <span className="text-ink-muted"> ({rulingFact(r.plain)})<' in due
     assert due.count("r.plain") == 2
 
 

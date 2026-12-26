@@ -131,7 +131,7 @@ const Item = ({ row, entry, icon: Icon, onSelect, said, disabled }:
       <Icon size={18} />
     </div>
     <div className="min-w-0">
-      <span className="font-bold text-sm">{entry.label}</span>
+      <span className="font-bold text-sm text-ink-secondary">{entry.label}</span>
       {said && <p className="text-[11px] text-slate-400 font-medium normal-case tracking-normal">{said}</p>}
     </div>
   </Command.Item>

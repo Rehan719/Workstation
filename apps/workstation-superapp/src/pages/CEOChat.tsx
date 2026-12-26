@@ -221,7 +221,7 @@ export const CEOChat: React.FC = () => {
 
           <div className={`p-1 rounded-2xl transition-all duration-700 relative group bg-accent/20 shadow-[0_0_20px_rgba(100,255,218,0.2)] overflow-hidden`}>
             <div data-testid="ceo-avatar" className="w-14 h-14 bg-overlay rounded-xl flex items-center justify-center relative">
-               <Bot size={28} className="text-aura relative z-10" />
+               <Bot size={28} className="text-accent relative z-10" />
                <motion.div
                  animate={{ scale: [1, 1.2, 1], opacity: [0.2, 0.4, 0.2] }}
                  transition={{ duration: 4, repeat: Infinity }}

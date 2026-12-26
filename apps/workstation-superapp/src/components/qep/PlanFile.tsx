@@ -46,7 +46,7 @@ export const PlanFile: React.FC<{ uid: string; mostBytes: number }> = ({ uid, mo
   };
   return (
     <section data-testid="plan-file" aria-label="Your portion plan as a file" className="mt-2 flex flex-col gap-1">
-      <div className="flex gap-2 items-center">
+      <div className="flex flex-wrap gap-2 items-center">
         <button type="button" data-testid="plan-export" onClick={() => void exportPlan()}
           className="text-xs text-info underline">Export my portion plan</button>
         <label className="text-xs text-ink-secondary">

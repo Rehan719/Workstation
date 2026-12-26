@@ -15,11 +15,11 @@
   "scan_only_no_open_clause": 32,
   "pages": 309,
   "rendered_test_files": 434,
-  "testids_declared": 2914,
-  "testids_exercised": 2096,
+  "testids_declared": 2920,
+  "testids_exercised": 2102,
   "testids_not_exercised": 818,
-  "testid_templates": 190,
-  "testid_templates_exercised": 130
+  "testid_templates": 191,
+  "testid_templates_exercised": 131
  },
  "overrides": {
   "test_w3400_pr479_a_page_served_without_preview_asks_nothing_of_preview": {
@@ -6985,9 +6985,9 @@
    "testids_exercised": 7
   },
   "apps/workstation-superapp/src/components/TechnicalDetails.tsx": {
-   "tests": 1,
+   "tests": 2,
    "seen": 1,
-   "source": 0,
+   "source": 1,
    "unclassified": 0,
    "driving_a_route": 0,
    "rendered_tests": 6,
@@ -7425,9 +7425,9 @@
    "testids_exercised": 2
   },
   "apps/workstation-superapp/src/components/layout/Shell.tsx": {
-   "tests": 10,
+   "tests": 11,
    "seen": 5,
-   "source": 4,
+   "source": 5,
    "unclassified": 1,
    "driving_a_route": 6,
    "rendered_tests": 3,
@@ -7481,8 +7481,8 @@
    "unclassified": 0,
    "driving_a_route": 0,
    "rendered_tests": 0,
-   "testids": 9,
-   "testids_exercised": 9
+   "testids": 10,
+   "testids_exercised": 10
   },
   "apps/workstation-superapp/src/components/org/Community.tsx": {
    "tests": 0,
@@ -8271,8 +8271,8 @@
    "unclassified": 1,
    "driving_a_route": 1,
    "rendered_tests": 4,
-   "testids": 16,
-   "testids_exercised": 10
+   "testids": 21,
+   "testids_exercised": 15
   },
   "apps/workstation-superapp/src/pages/MyWeek.tsx": {
    "tests": 0,
@@ -8825,9 +8825,9 @@
    "testids_exercised": 6
   },
   "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx": {
-   "tests": 85,
+   "tests": 84,
    "seen": 52,
-   "source": 16,
+   "source": 15,
    "unclassified": 17,
    "driving_a_route": 64,
    "rendered_tests": 19,
@@ -9105,9 +9105,9 @@
    "testids_exercised": 4
   },
   "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx": {
-   "tests": 69,
+   "tests": 68,
    "seen": 42,
-   "source": 14,
+   "source": 13,
    "unclassified": 13,
    "driving_a_route": 50,
    "rendered_tests": 19,
@@ -15674,55 +15674,25 @@
   "test_w2400_one_token_file_draws_every_colour_the_tree_uses_and_the_dark_theme_is_unchanged": {
    "pages": [
     "apps/workstation-superapp/src/App.tsx",
+    "apps/workstation-superapp/src/components/TechnicalDetails.tsx",
     "apps/workstation-superapp/src/components/layout/Header.tsx",
-    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx",
-    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx"
+    "apps/workstation-superapp/src/components/layout/Shell.tsx"
    ],
    "drives_route": false,
    "kind": "source",
    "rendered_tests": [
-    "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
+    "apps/workstation-superapp/src/components/TechnicalDetails.test.tsx",
     "apps/workstation-superapp/src/components/conversation/ConversationView.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.notifications.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.w2406.test.tsx",
-    "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
-    "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
-    "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
-    "apps/workstation-superapp/src/pages/enterprise/Downloads.test.tsx",
-    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.actions.test.tsx",
-    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.blank.test.tsx",
-    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.board.test.tsx",
-    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.chat.test.tsx",
-    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.chief.test.tsx",
-    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.deliverables.test.tsx",
-    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
-    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
-    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
-    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.hold.test.tsx",
-    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
-    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
-    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.listed.test.tsx",
-    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
-    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
-    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.richtext.test.tsx",
-    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.test.tsx",
-    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.adult.test.tsx",
-    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.ask.test.tsx",
-    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.cadence.test.tsx",
-    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.draft.test.tsx",
-    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.establish.test.tsx",
-    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.evidence.test.tsx",
-    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.floor.test.tsx",
-    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
-    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
-    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.pack.test.tsx",
-    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
-    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.quality.test.tsx",
-    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.scope.test.tsx",
-    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
-    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx",
-    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.vetoed.test.tsx"
+    "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
+    "apps/workstation-superapp/src/components/organism/AgentHubPanel.test.tsx",
+    "apps/workstation-superapp/src/pages/Deliverables.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx",
+    "apps/workstation-superapp/src/pages/governance/DeliveryMethod.test.tsx"
    ],
    "override": "W1976: it reads class strings and docs/DESIGN_TOKENS.json - where each colour is defined - and parses App.tsx for the page list; its markup is planted fixture text, and no page is drawn"
   },
@@ -25620,6 +25590,15 @@
    ]
   },
   "between-other": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/BetweenChannel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/BetweenChannel.test.tsx"
+   ]
+  },
+  "between-remove-ask": {
    "pages": [
     "apps/workstation-superapp/src/components/org/BetweenChannel.tsx"
    ],
@@ -37247,6 +37226,15 @@
     "apps/workstation-superapp/src/pages/Messages.test.tsx"
    ]
   },
+  "messages-lost": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Messages.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Messages.test.tsx"
+   ]
+  },
   "messages-no-channels": {
    "pages": [
     "apps/workstation-superapp/src/pages/Messages.tsx"
@@ -37280,6 +37268,42 @@
    "queried_by": []
   },
   "messages-refused": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Messages.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Messages.test.tsx"
+   ]
+  },
+  "messages-repair": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Messages.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Messages.test.tsx"
+   ]
+  },
+  "messages-repair-do": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Messages.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Messages.test.tsx"
+   ]
+  },
+  "messages-repair-last": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Messages.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Messages.test.tsx"
+   ]
+  },
+  "messages-repair-said": {
    "pages": [
     "apps/workstation-superapp/src/pages/Messages.tsx"
    ],
@@ -48742,6 +48766,12 @@
    "exercised": true
   },
   "between-material-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/BetweenChannel.tsx"
+   ],
+   "exercised": true
+  },
+  "between-remove-": {
    "pages": [
     "apps/workstation-superapp/src/components/org/BetweenChannel.tsx"
    ],
