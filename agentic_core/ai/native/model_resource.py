@@ -127,6 +127,8 @@ def _take_tags(now: float) -> None:
         #  timeout, on the event loop when the caller is a route
         waited = "Timeout" in type(e).__name__
     waited = waited or time.monotonic() - now >= UP_CHECK_TIMEOUT_S
+    if _read926:                                 # G161 - each size as the runtime last listed it, kept by its address
+        _LAST_SIZES[_ollama_base()] = {n: {"parameter_size": params.get(n), "size_bytes": sizes.get(n)} for n in models}
     _OLLAMA_CACHE.update(at=now, up=up, waited=waited)
     _MODELS_CACHE.update(at=now, models=models, digests=digests, capabilities=caps, sizes=sizes, read=_read926,
                          why=_why926, params=params)
@@ -184,6 +186,10 @@ _MODELS_CACHE = {"at": 0.0, "models": [], "digests": {},      # W841 (FU-1087) -
                  "sizes": {}}                                   # fix481e - each model's size, same fetch
 
 
+#  G161 - what each runtime (by its address) last listed as its models' sizes, whole, in this process only
+_LAST_SIZES: Dict[str, Dict[str, Dict[str, Any]]] = {}
+
+
 def local_models() -> List[str]:
     """Discover the local models actually pulled into the Ollama server (cached). Each is an OWNED, composable
     model resource the user can route to by name. Empty under AI_DISABLE_LOCAL or when Ollama is unreachable."""
@@ -228,8 +234,14 @@ def local_model_capabilities(name: str) -> Optional[List[str]]:
 def local_model_size_facts(name: str) -> Dict[str, Any]:
     """G138 (FU-3428) - a discovered model's size as the local runtime's list reports it: {parameter_size, size_bytes},
     each None when the list states none. Read from the same cached list, never typed; the tier registry sizes a model
-    from these (agentic_core/ai/native/tiers.py tier_for_size), never from its name."""
+    from these (agentic_core/ai/native/tiers.py tier_for_size), never from its name.
+
+    G161 - when the list could not be read just now (a runtime busy after a long answer lists nothing within
+    UP_CHECK_TIMEOUT_S), the size is the one this same runtime last listed: a working small model was held by the
+    coverage gate as "of unknown size" until the next read. A list that was read and does not name the model gives none."""
     local_models()
+    if not _MODELS_CACHE.get("read"):
+        return dict((_LAST_SIZES.get(_ollama_base()) or {}).get(name) or {"parameter_size": None, "size_bytes": None})
     return {"parameter_size": (_MODELS_CACHE.get("params") or {}).get(name),
             "size_bytes": (_MODELS_CACHE.get("sizes") or {}).get(name)}
 

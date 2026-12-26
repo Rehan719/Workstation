@@ -75,9 +75,9 @@ def card(vsb_id: Any) -> Dict[str, Any]:
     skills = [{"id": s, "name": s, "description": "an S0 read of this entity, answered only under an agreement naming "
                                                   "it", "tags": ["entity_metadata"], "inputModes": ["application/json"],
                "outputModes": ["application/json"]} for s in allowed]
-    own = [{"id": RIDER, "description": "the migration's state (ids, counts and states only): read by this business's "
-                                        "own owner, through the owner's own grant; no agreement opens it to another "
-                                        "entity"}] if owner_ids.is_customer_entity(vsb_id) and _rider_present() else []
+    own = [{"id": RIDER, "description": "the migration's state, read by this entity's own owner through their own grant; "
+                                        "no agreement can name it and no A2A task carries it: ids, counts and states "
+                                        "only"}] if owner_ids.is_customer_entity(vsb_id) and _rider_present() else []
     agreements = []
     for r in federation.rows():
         if vsb_id in (r.get("provider"), r.get("consumer")):

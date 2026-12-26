@@ -39,7 +39,7 @@ const VERDICTS = {
 // the Workflow runtime, as its reference describes it: the script's body runs in an async context; pipeline runs each
 // item through every stage, each stage given (previous result, original item, index), and a stage that throws drops
 // that item to null and skips its remaining stages
-async function run(args: unknown, planted: Planted) {
+async function run(args: unknown, planted: Planted, scriptText: string = source) {
   const calls: Call[] = [];
   const logs: string[] = [];
   const agent = async (prompt: string, opts: { label: string; phase: string; model?: string; schema?: unknown }) => {
@@ -60,7 +60,7 @@ async function run(args: unknown, planted: Planted) {
         return null;
       }
     }));
-  const body = source.replace(/^export const meta = /m, 'const meta = ');
+  const body = scriptText.replace(/^export const meta = /m, 'const meta = ');
   const script = new Function('args', 'agent', 'pipeline', 'parallel', 'phase', 'log',
     `return (async () => {\n${body}\n})();`);
   const result = await script(args, agent, pipeline, undefined, () => undefined, (m: string) => logs.push(m));
@@ -151,11 +151,21 @@ describe('the final audit\'s workflow, driven with planted agents', () => {
 const DIGEST = '1'.repeat(64);
 const OTHER = '2'.repeat(64);
 const PASSING = { date: '2026-12-18', pass: 0, passed: true, instrument: { workflow: 'w', slices: 's', digest: DIGEST } };
+//  G120 (P18.13): a passing calibration made with the prompts this script sends now, as its sealed record names them
+async function madeWithThesePrompts() {
+  const { result } = await run(ARGS, plantedRun);
+  return { ...PASSING, fingerprint: { agents: result.agents as { role: string; prompt_sha256: string }[] } };
+}
 const FALSE_FINDINGS = [0, 1, 2, 3, 4, 5].map(i => ({ section: `w1790 a planted false finding ${i}`, verdict: 'STUB', tier: 1,
   why_this_tier: 'planted', vision_claim: 'the claim', observed: `observed ${i}`, evidence: 'GET /api/v1/w977/one' }));
 const LAUNCH = { kind: 'w2800-launch-check', sandbox: '/sandboxes/box', isolated: true, reasons: [] };
+//  G120b (P18.13): the auditors' own launch, as scripts/audit_auditors.py prepare makes it
+const AUDITORS = { kind: 'auditor-launch', launch_id: '3'.repeat(32), base: ARGS.base, run: 'counted',
+  accounts: ['person', 'owner', 'other', 'administrator', 'review', 'child'].map((role, i) => ({ role, is: `the ${role}`, name: `made-up-${role}`,
+    base: `http://127.0.0.1:${8100 + i}`, ...(role === 'child' ? { slices: ['w977-two'] } : {}) })) };
 const CAL_ARGS = { ...ARGS, slices: { slices: [SLICES.slices[0]] },
-  calibration: { pass: 0, slice: 'w977-one', false_findings: FALSE_FINDINGS }, launch: LAUNCH };
+  calibration: { pass: 0, slice: 'w977-one', false_findings: FALSE_FINDINGS }, launch: LAUNCH,
+  auditors: { ...AUDITORS, run: 'calibration' } };
 
 describe('the final audit is calibrated first (W1790, built in M20)', () => {
   it('refuses, before any agent runs, a counted run with no passing calibration at its digest, and says what is missing', async () => {
@@ -181,10 +191,63 @@ describe('the final audit is calibrated first (W1790, built in M20)', () => {
   });
 
   it('runs a counted run with a passing calibration at its digest, and marks it counted', async () => {
-    const { result } = await run({ ...ARGS, counted: true, instrument: { digest: DIGEST },
-      calibrations: [{ ...PASSING, instrument: { digest: OTHER } }, PASSING] }, plantedRun);
+    //  CHANGED ON PURPOSE (G120, P18.13 clause 4): the passing calibration names the prompts it was made with
+    const { result } = await run({ ...ARGS, auditors: AUDITORS, counted: true, instrument: { digest: DIGEST },
+      calibrations: [{ ...PASSING, instrument: { digest: OTHER } }, await madeWithThesePrompts()] }, plantedRun);
     expect(result).toMatchObject({ counted: true, calibration: null, instrument_digest: DIGEST });
     expect(result.slices.map((s: { status: string }) => s.status)).toEqual(['ok', 'ok', 'ok']);
+  });
+
+  it('G120: an edited prompt refuses the next counted run, whatever digest the caller names', async () => {
+    const passing = await madeWithThesePrompts();
+    const args = { ...ARGS, auditors: AUDITORS, counted: true, instrument: { digest: DIGEST } };
+    const edited = source.replace('Attack EVERY finding.', 'Attack every finding gently.');
+    expect(edited).not.toBe(source);
+    const agents = passing.fingerprint.agents;
+    const refused: [Record<string, unknown>, string][] = [
+      [passing, edited],
+      [passing, source.replace('THERE IS NO CAP.', 'THERE IS A CAP.')],
+      [PASSING, source],
+      [{ ...passing, fingerprint: { agents: agents.slice(0, 1) } }, source],
+      [{ ...passing, fingerprint: { agents: agents.map(a => ({ ...a, prompt_sha256: OTHER })) } }, source],
+    ];
+    for (const [calibration, script] of refused) {
+      let calls = 0;
+      await expect(run({ ...args, calibrations: [calibration] }, () => { calls += 1; return FOUND; }, script))
+        .rejects.toThrow('made with the prompts this run would send');
+      expect(calls).toBe(0);
+    }
+    //  made in the other configuration, whose prompts differ
+    await expect(run({ ...args, configuration: 'local_model', calibrations: [passing] }, plantedRun)).rejects.toThrow('calibrate again');
+    expect((await run({ ...args, calibrations: [passing] }, plantedRun)).result.counted).toBe(true);
+  });
+
+  it('G120: a completion claim in what a slice holds or requires is refused before any agent runs', async () => {
+    const slice = SLICES.slices[0];
+    const req = { id: 'P1.1', statement: 'An answer names what served it.', accept: 'the floor\'s answer says so.' };
+    const withSlice = (over: Record<string, unknown>) => ({ ...ARGS, slices: { slices: [{ ...slice, ...over }] } });
+    const bad: Record<string, unknown>[] = [
+      { requirements: [{ ...req, accept: `${req.accept} done by W449` }] },
+      { requirements: [{ ...req, statement: 'Done by the merged round G12.' }] },
+      { requirements: [{ ...req, accept: 'held by test_w449_the_answer' }] },
+      { requirements: [{ ...req, accept: '\u2705 it answers' }] },
+      { requirements: [{ ...req, done_by: 'x' }] },
+      { requirements: [{ id: 'P1.1', statement: 'no accept' }] },
+      { requirements: [{ ...req, statement: '' }] },
+      { holds: 'a slice (closed by W3484)' },
+      { requirements: [{ ...req, accept: 'it answers; already built' }] },
+      { requirements: [{ ...req, accept: 'done b\u200by PR 501' }] },
+      { beside: [{ place: 'p', holds: 'built in G72' }] },
+      { done_by: 'x' },
+    ];
+    for (const over of bad) {
+      let calls = 0;
+      await expect(run(withSlice(over), () => { calls += 1; return FOUND; })).rejects.toThrow('fidelity_audit_final refuses slice w977-one');
+      expect(calls).toBe(0);
+    }
+    const { calls } = await run(withSlice({ requirements: [req] }), plantedRun);
+    expect(calls[0].prompt).toContain('P1.1: An answer names what served it.');
+    expect(calls[0].prompt).toContain('ACCEPT: the floor\'s answer says so.');
   });
 
   it('a calibration run is never marked counted; its refuter sees the false findings after the assessor\'s, unmarked', async () => {
@@ -228,6 +291,49 @@ describe('the final audit is calibrated first (W1790, built in M20)', () => {
     }
     const { result } = await run(CAL_ARGS, plantedRun);
     expect(result.launch_sandbox).toBe('/sandboxes/box');
+  });
+});
+
+//  G120b (P18.13) - no counted run or calibration starts an auditor that was not launched for it, and the record names
+//  each call with the digest of what it was told, so each transcript can be held to it
+describe('the auditors are launched and named (G120b)', () => {
+  it('refuses a counted or calibration run whose auditors were not launched for it, before any agent runs', async () => {
+    const counted = { ...ARGS, counted: true, instrument: { digest: DIGEST }, calibrations: [await madeWithThesePrompts()] };
+    for (const base of [counted, CAL_ARGS]) {
+      const mine = { ...AUDITORS, run: base === counted ? 'counted' : 'calibration' };
+      for (const auditors of [undefined, { ...mine, launch_id: 'x' }, { ...mine, base: 'http://127.0.0.1:9' },
+        { ...mine, kind: 'x' }, { ...mine, run: 'reproduction' },
+        { ...mine, accounts: [] }, { ...mine, accounts: mine.accounts.filter(a => a.role !== 'other') },
+        { ...mine, accounts: mine.accounts.map(a => ({ ...a, base: 'https://example.test' })) }]) {
+        let calls = 0;
+        await expect(run({ ...base, auditors }, () => { calls += 1; return FOUND; })).rejects.toThrow('auditors were not launched');
+        expect(calls).toBe(0);
+      }
+      const { result, calls } = await run({ ...base, auditors: mine }, plantedRun);
+      expect(result.auditors.launch_id).toBe(mine.launch_id);
+      expect(result.auditors.calls.map((c: { label: string }) => c.label)).toEqual(calls.map(c => c.label));
+      result.auditors.calls.forEach((c: { call: string; prompt_sha256: string }, i: number) => {
+        expect(calls[i].prompt.startsWith(`AUDITOR CALL ${c.call}\n`)).toBe(true);
+        expect(calls[i].prompt.endsWith(`\nEND OF AUDITOR CALL ${c.call}`)).toBe(true);
+        expect(c.prompt_sha256).toMatch(/^[0-9a-f]{64}$/);
+      });
+      //  G120c: sign-in is said to be on, the accounts are named, and the child's only to a slice that covers children
+      for (const c of calls) {
+        expect(c.prompt).toContain('SIGN-IN IS ON');
+        expect(c.prompt).not.toContain('AUTH off');
+        expect(c.prompt).toContain('owner at http://127.0.0.1:8101: the owner; account made-up-owner');
+        expect(c.prompt.includes('made-up-child')).toBe(c.label.endsWith('w977-two'));
+      }
+      expect(new Set(result.auditors.calls.map((c: { call: string }) => c.call)).size).toBe(calls.length);
+    }
+  });
+
+  it('tells every auditor what it may touch, and that the notes and the register are not for it', async () => {
+    const { calls } = await run(ARGS, plantedRun);
+    for (const c of calls) {
+      expect(c.prompt).toContain(`call the server at ${ARGS.base} and at the accounts' addresses`);
+      expect(c.prompt).toContain('docs/FOLLOWUPS.json');
+    }
   });
 });
 

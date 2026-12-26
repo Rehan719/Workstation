@@ -220,6 +220,13 @@ def test_w3310_entities_as_a2a_agents_only_under_an_agreement(g42):
     rider = [s for s in E.card(EC)["owner_reads"] if s["id"] == E.RIDER]
     assert len(rider) == 1 and "ids, counts and states only" in rider[0]["description"], E.card(EC)
     assert E.card(EC)["skills"] == [] and E.card(EA)["owner_reads"] == E.card(EB)["owner_reads"] == []
+    #  FU-3456 (review of G160): the card says whose it is, and that is what the lane does: no agreement may name it
+    from agentic_core.mcp import federation as _fed3456
+    assert "own grant; no agreement can name it and no A2A task carries it" in rider[0]["description"]
+    assert E.RIDER not in _fed3456.TOOLS and E.RIDER not in E.SKILLS
+    got = E.send(EB, EC, E.RIDER, principal=M["acct"]["b"])
+    assert got["status"]["state"] == "TASK_STATE_REJECTED" and got["artifacts"] == [], got
+    assert E.RIDER not in {s["id"] for s in E.card(EA)["skills"]} | {s["id"] for s in E.card(EB)["skills"]}
 
 
 def _pair_rows(M):

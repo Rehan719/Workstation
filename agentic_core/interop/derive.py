@@ -40,8 +40,11 @@ PERSONAL_REMOVED = "personal_examples_removed/1"
 REMOVED = "[example removed]"
 #  FU-3449 - what makes an example a person's: an address, or a member only a person's (or a place's) record has
 EMAIL = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)+")
-PERSON_KEYS = frozenset({"email", "phone", "phone_number", "first_name", "last_name", "full_name", "line_one"})
-_PHONE = re.compile(r"(?<![\w+])\+?\d[\d ()\-]{8,}\d(?!\w)")
+#  G160 (FU-2869): the release's other files write a card (its holder's name and number stand beside exp_month) and a
+#  device's network address, so those members make an example a person's too; a date in prose is no telephone number
+PERSON_KEYS = frozenset({"email", "phone", "phone_number", "first_name", "last_name", "full_name", "line_one", "exp_month",
+                         "ip_address"})
+_PHONE = re.compile(r"(?<![\w+])(?!\d{4}-\d\d-\d\d(?!\d))\+?\d[\d ()\-]{8,}\d(?!\w)")
 _SPAN = re.compile(r"`([^`\n]{1,400})`")
 
 

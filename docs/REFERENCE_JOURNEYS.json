@@ -209,7 +209,7 @@
   "on": "2026-12-26",
   "sandbox": {
    "configuration": "floor",
-   "code": "64409c774a6fad443070d11b50cf39af81ceb6d798d2c591a7ce54781298a4b2",
+   "code": "5da61988ed81e18a1364365b8e83f9800d685bf5ff28bf1f9e6800a6ea9a73af",
    "recipe": "w2800"
   },
   "sign_in": true,
@@ -441,13 +441,13 @@
    "PUT /api/v1/people/{vsb_id}/seats/{seat_id}/fill"
   ],
   "subject": {
-   "agentic_core/interop": "b9c1d14602c8c88e5520931a08c41b13112fd7f0751fcc7f4608de69d3178f09",
-   "agentic_core/migration": "82f724fd4aa5c21bd7d6cabc16f367acc9b2bd05d32daa6bbe64ce71e28c963a",
+   "agentic_core/interop": "d6f28856e6451f32a0168b9c6fa4d3445009962007249f715aa4b56636b6720b",
+   "agentic_core/migration": "da484034b5037154138441f6ae6fc0d8344238e969301f1c0317a2ecaa0a23c6",
    "agentic_core/api/ap2_surface.py": "016d6a168bc285404670583c3c1bc06e10450396431d75cab0b236648f180cda",
    "agentic_core/api/agent_commerce.py": "e16248a7f131d597fea971da1edfa4de527e99dbdc0d5003aff8a3ad12739923",
    "agentic_core/api/migrations.py": "cdce8f7e88b7b7d0fdb40905af306f1f554b7b9384bc3d9d3972654a91bf3e5c",
    "agentic_core/api/commissions.py": "030532f06bce98df2bd234d581dbff4b047e31c86f90997c0dd10ff4ed2c08aa",
-   "integration_tests/journeys.py": "9c2eaaa5fdb8d7e86021ed4c1337f2dc321fb2c9dbd894b9c986ff70d34a63f9"
+   "integration_tests/journeys.py": "01116d9dd957759f5c000fe80649ca5ab94353c008a04419d1f2d42551f17c6b"
   }
  }
 }

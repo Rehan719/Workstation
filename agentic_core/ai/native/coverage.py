@@ -33,8 +33,11 @@ OCR/layout, embeddings). Nothing here downloads, pulls, runs or promotes a model
 """
 from __future__ import annotations
 
+import contextlib
+import contextvars
 import hashlib
 import json
+import os
 import pathlib
 import time
 from typing import Any, Dict, List, Optional, Tuple
@@ -99,8 +102,18 @@ RECORD_KINDS = {
     "screens": ("passed", "cases"),
     "capacity": ("memory_peak_mib", "latency_s"),
     "fallback": ("cases",),
+    #  G163 (FU-3430) - the consumers run with the slot served, beside the floor's own run of the same made-up request
+    "consumers": ("cases",),
+    #  and the lab's environment run of the slot, named by its id and digest (the run itself is kept in docs/lab_runs)
+    "environments": ("run_id", "run_sha256", "set_digest"),
     "promotion": ("evidence_digests", "approval_id", "decided_by"),
 }
+#  G163 (FU-3430) - EVERY RECORD BUT A PERSON'S PROMOTION IS WRITTEN BY ITS PRODUCER (scripts/coverage_producers.py), which
+#  runs the check and seals what it wrote: the seal is the record's own sha256, so a field changed by hand afterwards is
+#  seen. It is not a signature: whoever runs the producer's code can make one. It stops a typed or an edited record, not a
+#  forger; the records' review at landing is the other half
+PRODUCER = "scripts/coverage_producers.py"
+NOT_FINISHED = "not finished"
 #  review 1 (G138): every record names the build it was made on (runtime_digest: the build digest the runtime lists, or
 #  for an engine run from a file, the file's sha256), and a row counts only the records of the build its latest weights
 #  record names, so evidence made on one build never completes the row of another (a stale record is not counted)
@@ -115,6 +128,24 @@ def _read_json(p: pathlib.Path) -> Optional[Any]:
         return None
 
 
+def seal_of(rec: Dict[str, Any]) -> str:
+    """The sha256 of a record without its seal (sorted keys, no spaces)."""
+    body = {k: v for k, v in rec.items() if k not in ("seal", "_file")}
+    return hashlib.sha256(json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+                          .encode("ascii")).hexdigest()
+
+
+def sealed(rec: Dict[str, Any]) -> Dict[str, Any]:
+    """The record as its producer writes it: what made it, and its seal."""
+    out = {**rec, "produced_by": PRODUCER}
+    return {**out, "seal": seal_of(out)}
+
+
+def unfinished(rec: Any) -> bool:
+    """G163 - a check that did not finish, written as that by its producer: kept and said, evidence of nothing."""
+    return isinstance(rec, dict) and rec.get("outcome") == NOT_FINISHED
+
+
 def record_problem(rec: Any) -> Optional[str]:
     """Why a coverage record is not counted, or None. A record names a slot key, never a model."""
     if not isinstance(rec, dict):
@@ -122,6 +153,14 @@ def record_problem(rec: Any) -> Optional[str]:
     kind = rec.get("kind")
     if kind not in RECORD_KINDS:
         return f"kind {str(kind)[:30]!r} is not one of {sorted(RECORD_KINDS)}"
+    if kind != "promotion":
+        if rec.get("produced_by") != PRODUCER or not rec.get("seal"):
+            return f"a {kind} record is written by its producer ({PRODUCER}), never typed: it carries no seal"
+        if rec["seal"] != seal_of(rec):
+            return f"a {kind} record was changed after its producer wrote it: its seal does not match"
+    if unfinished(rec):
+        lacks = [k for k in ("slot", "modality", "machine_label", "recorded_on", "why") if rec.get(k) in (None, "", [])]
+        return f"a record of a check that did not finish needs {lacks[0]}" if lacks else None
     for k in RECORD_COMMON + RECORD_KINDS[kind]:
         if rec.get(k) in (None, "", []):
             return f"a {kind} record needs {k}"
@@ -153,12 +192,15 @@ def sources(root: pathlib.Path = ROOT) -> Dict[str, Any]:
         d = _read_json(pathlib.Path(f))
         if isinstance(d, dict):
             capacity.append({**d, "_file": pathlib.Path(f).name})
-    records, refused = [], []
+    records, refused, not_done = [], [], []
     for f in sorted((root / "docs" / "model_coverage").glob("*.json")):
         d = _read_json(pathlib.Path(f))
         why = record_problem(d)
         if why:
             refused.append({"file": pathlib.Path(f).name, "why": why})
+        elif unfinished(d):
+            not_done.append({"file": pathlib.Path(f).name, "slot": d["slot"], "modality": d["modality"],
+                             "kind": d["kind"], "why": str(d["why"])[:300]})
         else:
             records.append({**d, "_file": pathlib.Path(f).name})
     try:
@@ -167,7 +209,7 @@ def sources(root: pathlib.Path = ROOT) -> Dict[str, Any]:
     except Exception:                                    # noqa: BLE001 - said on the cell
         ivva = False
     return {"slots": _pool.slots(), "leads": leads, "runs": runs, "calibration": cal, "capacity": capacity,
-            "records": records, "records_refused": refused, "ivva_registered": ivva}
+            "records": records, "records_refused": refused, "records_not_finished": not_done, "ivva_registered": ivva}
 
 
 def _forms(tag: Any) -> set:
@@ -360,7 +402,7 @@ def matrix(root: pathlib.Path = ROOT) -> Dict[str, Any]:
                                     "typed. A row that is not complete is held for every consumer"),
             "rulings": list(RULINGS), "eval_sets": dict(EVAL_SETS), **body,
             "complete_rows": [f"{r['key']}/{r['modality']}" for r in rows if r["complete"]],
-            "records_refused": src["records_refused"],
+            "records_refused": src["records_refused"], "records_not_finished": src["records_not_finished"],
             "digest": hashlib.sha256(json.dumps(body, sort_keys=True).encode("utf-8")).hexdigest()}
 
 
@@ -411,9 +453,48 @@ def clear_cache() -> None:
     _CACHE.update(at=-1e9, m=None)
 
 
+#  G163 (FU-3430) - THE ONE BUILD UNDER TEST. A row is completed by running the bar on the slot, and the gate holds an
+#  incomplete row, so a slot larger than the small ones could never be tested through the platform's own path: the floor
+#  would answer every case. under_test() lets ONE build be asked, by the producer that opened it, in that producer's own
+#  context, for as long as the check runs. No module of the platform opens it (guarded); it completes no row
+_UNDER_TEST: contextvars.ContextVar = contextvars.ContextVar("ws_coverage_under_test", default=None)
+UNDER_TEST_SAID = "under test: asked by its own coverage check only (it admits nobody else and completes nothing)"
+
+
+@contextlib.contextmanager
+def under_test(key: str, modality: str, build: str):
+    if not key or modality not in MODALITIES or not build:
+        raise ValueError("a check names the slot or engine, the modality and the build it tests")
+    tok = _UNDER_TEST.set((key, modality, build))
+    try:
+        yield
+    finally:
+        _UNDER_TEST.reset(tok)
+
+
+def _tested(modality: str, build: Any, key: Optional[str] = None) -> Optional[Dict[str, Any]]:
+    u = _UNDER_TEST.get()
+    if u is None or u[1] != modality or (key is not None and u[0] != key) or (build is not None and u[2] != build):
+        return None
+    return {"admitted": True, "kept": False, "under_test": True, "slot": u[0], "tier": None, "why": UNDER_TEST_SAID}
+
+
+def _lab_arm(name: str) -> bool:
+    """G163 - whether this process is a tester sandbox's server (every data root it writes through lies in a marked sandbox
+    of made-up people: scripts/tester_sandbox.py) and `name` is the one local model it was started with, the lab's slot.
+    The environment set (AE01 on) of a larger slot is run only there; a person's server has no such root."""
+    if not name or name != (os.environ.get("OLLAMA_MODEL") or "").strip():
+        return False
+    from agentic_core.auth import testers                  # the one reading of the sandbox's marker and its data roots
+    return testers.in_tester_sandbox()
+
+
 def admit(key: str, modality: str, build: Optional[str] = None) -> Dict[str, Any]:
     """{admitted, why}: a slot or engine is used for a modality only when its row is complete. With `build` (review 1),
     only when the row is also the row of that build: an engine's row completed on one build admits no other."""
+    t = _tested(modality, build, key)                    # G163 - the build its own check is running on
+    if t:
+        return {"admitted": True, "why": t["why"]}
     try:
         m = current()
     except Exception as e:                               # noqa: BLE001 - an unread matrix admits nothing
@@ -477,6 +558,12 @@ def admit_local(name: Any) -> Dict[str, Any]:
     n = str(name or "").strip()
     if not n:
         return {"admitted": True, "kept": True, "why": "no local model is named"}
+    if _UNDER_TEST.get() is not None:                    # G163 - this build's own check, by the digest listed now
+        t = _tested("llm", _runtime_digest(n) or "")
+        if t:
+            return t
+    if _lab_arm(n):
+        return {"admitted": True, "kept": False, "tier": None, "slot": None, "why": UNDER_TEST_SAID}
     #  review 2: the runtime's list keys a ":latest" model by its short name, so "<name>:latest" (an OLLAMA_MODEL so
     #  set) read no size, counted as unsized and was KEPT - an 8B model past the gate. The size is read by both forms
     f = _mr.local_model_size_facts(n)
@@ -512,6 +599,10 @@ def admit_local(name: Any) -> Dict[str, Any]:
 def admit_vision(name: Any) -> Dict[str, Any]:
     """A picture reader's gate: the slot's vision row, else the vision engine's row (brought forward 2026-12-26 and
     still not switched on for users until a row is complete)."""
+    if _UNDER_TEST.get() is not None:                    # G163 - this build's own check
+        t = _tested("vision", _runtime_digest(name) or "")
+        if t:
+            return t
     slot = slot_of(name, "vision")
     if slot:
         return admit(slot, "vision")

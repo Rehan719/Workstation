@@ -2989,7 +2989,7 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: the drive's people are adults; a child's account is made by its guardian (W1958) and is driven by test_w1958_",
-   "kept": "kept by rule as a safeguarding record: a child's \"tell someone\" message is kept for the safeguarding lead after a guardian's withdrawal too (W1958; its review asked for this entry)",
+   "kept": "kept by rule as a safeguarding record: a child's \"tell someone\" message is kept for the safeguarding lead after a guardian's withdrawal too (W1958; its review asked for this entry), with a line for each time a concern was read or acted on: when, and by which account id (G155, G162)",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",

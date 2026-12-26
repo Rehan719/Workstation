@@ -448,7 +448,7 @@ def build_python(pk: list, osv: dict, pypi: dict, prev: dict | None, today: str,
         key = f"{p['name']}@{p['version']}"
         info = ((pypi.get(key) or {}).get("info") or {}) if isinstance(pypi.get(key), dict) else {}
         words = (info.get("license_expression") or "").strip() or (info.get("license") or "").strip()
-        if not words:
+        if not words or len(words) > 120 or "\n" in words:      # G173 - a whole licence text is no name: the classifier's
             cls = sorted(c.split("::")[-1].strip() for c in info.get("classifiers") or []
                          if str(c).startswith("License ::") and "OSI Approved" not in c.split("::")[-1])
             words = " AND ".join(cls)
@@ -770,6 +770,29 @@ def write_local_scan(record: dict, md_p: pathlib.Path, bpr_p: pathlib.Path) -> N
 LICENCES_HERE = "python_licences_read_here"
 
 
+#  G173 (FU-3105) - a locked package the Owner's record names no licence for is explained here, one entry each: why, and
+#  what its own metadata says. It explains and never declares: the census keeps the package as unknown.
+LICENCES_UNREAD = "python_licences_unread"
+
+
+def licences_unread_problems(record: dict, pk: list) -> list:
+    """The locked packages with no licence and no reason, and the reasons kept for a package that needs none."""
+    if record.get("python") is None:
+        return []
+    said = record["python"].get("licences") or {}
+    here = (record.get(LICENCES_HERE) or {}).get("licences") or {}
+    sec = record.get(LICENCES_UNREAD) or {}
+    why = sec.get("packages") or {}
+    need = {k for k in (f"{p['name']}@{p['version']}" for p in pk) if k not in said and k not in here}
+    out = [f"python {k}: the lock's package has no licence and no entry says why it is unknown ({LICENCES_UNREAD})"
+           for k in sorted(need) if not str((why.get(k) or {}).get("why") or "").strip()]
+    out += [f"python {k}: said to have no licence read, but it has one or the lock does not hold it: take the entry out of "
+            f"{LICENCES_UNREAD}" for k in sorted(set(why) - need)]
+    if why and "NOT BY THE OWNER" not in str(sec.get("about")):
+        out.append("the reasons for the licences not read do not say that they are not the Owner's")
+    return out
+
+
 def moved_past(record: dict, pk: list) -> list:
     """The locked packages whose licence the Owner's record read at another version only."""
     said = (record.get("python") or {}).get("licences") or {}
@@ -936,6 +959,7 @@ def main(argv=None) -> int:
         found += register_agreement_problems(record, bpr)
         found += local_scan_problems(record, md_text, bpr, py_lock(root / PY_LOCK))
         found += licences_here_problems(record, py_lock(root / PY_LOCK))
+        found += licences_unread_problems(record, py_lock(root / PY_LOCK))
     except Refused as r:
         print(f"dependency audit: {r}")
         return 2
@@ -1001,6 +1025,10 @@ def _g04_main(a, root: pathlib.Path, rec_p: pathlib.Path, bpr_p: pathlib.Path, t
         del here[k]
     if LICENCES_HERE in record and not here:
         del record[LICENCES_HERE]
+    unread = (record.get(LICENCES_UNREAD) or {}).get("packages") or {}
+    locked = {f"{p['name']}@{p['version']}" for p in pk}
+    for k in [k for k in unread if k in record["python"]["licences"] or k not in locked]:      # G173: answered, or gone
+        del unread[k]
     rec_p.write_bytes(dumps(record).encode("utf-8"))
     added = add_release_items(record, bpr_p) if bpr_p.is_file() else 0
     print(f"dependency audit: wrote the python side: {record['python']['counts']['total']} open; "

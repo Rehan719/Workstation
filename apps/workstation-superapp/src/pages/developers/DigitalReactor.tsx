@@ -5,6 +5,7 @@ import { Button } from '@workstation/ui';
 import { Play, Square, Terminal, Zap, Bug, Share2, Download, Loader2, CheckCircle2 } from 'lucide-react';
 import { provenanceBadge, provenanceLine } from '../../lib/api';
 import { aguiPost } from '../../lib/agui';   // W3314 - the one AG-UI client (W1009's refusal sentence with it)
+import { RunKept } from '../../components/RunKept';   // G160 (P17.16) - the page says its run is kept
 
 const DOMAINS = WORKSPACE_DOMAINS;   // §17.1 (W321) — one shared workspace list
 type Domain = typeof DOMAINS[number];
@@ -176,6 +177,8 @@ export const DigitalReactor: React.FC = () => {
           </Button>
         </div>
       </header>
+
+      <RunKept />
 
       <div className="grid grid-cols-1 @[440px]:grid-cols-3 gap-8 min-h-[560px]">
         {/* Left: params */}

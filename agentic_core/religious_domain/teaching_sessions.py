@@ -36,7 +36,10 @@ transcription runs without the policy's dated record or outside a review account
    Owner's release: no engine is called, no audio is taken, and no transcript of anyone is made. The store
    (RECORDS) is filled only by the Owner's command on the machine with MADE-UP items (seed: a made-up signal's
    descriptor and made-up English turns, each marked synthetic); `import` of a real recording is always refused.
-   Nothing here imports or calls a model: a record is never fed to one. Its retention is the register's row
+   Nothing here imports or calls a model. G158 (FU-2895): once the recording policy's dated record is entered and names
+   an engine, that engine transcribes the MADE-UP recordings for review accounts only, on this machine, each answer kept
+   as one more made-up item labelled a machine's (teaching_transcript.py, which holds the rules); today none is, and
+   every account is answered as before. Its retention is the register's row
    (docs/RETENTION_REGISTER.json); the erasure is the one journal's hook rows (agentic_core/auth/erase_person.py HOOKS).
 
 STORES: STORE and RECORDS under the data root, read whole (an unreadable store is refused with 503) and written whole
@@ -69,6 +72,7 @@ HELD = ("Held: live teaching sessions and their recording and transcription stor
         "media relay, then the Owner's dated release. They are open only to the Owner's review accounts (hold H15), "
         "and this account is not one of them. Nothing was read or written.")
 CAPTURE_HELD = "held: no recording policy is approved"
+EXPIRY = {"policy": "the retention register's row: not decided: the Owner's"}
 CAPTURE_SAID = (CAPTURE_HELD + ". Recording, transcription and live transcription are held for every account, review "
                 "accounts included, until a recording policy's dated record and the Owner's release: nothing was "
                 "recorded, transcribed or sent to a model. The records shown are made up.")
@@ -389,9 +393,23 @@ def capture(user: dict, sid: str) -> Dict[str, Any]:
 
 
 def transcribe(user: dict, sid: str) -> Dict[str, Any]:
-    """X16's live transcription and a recording's transcription: held for every account; no engine is called."""
-    find(user, sid)
-    raise Refusal(423, CAPTURE_SAID)
+    """X16: held for every account, and no engine asked, until the recording policy's dated record; then the session's
+    made-up recordings only, for a review account only (teaching_transcript). A live session's sound is never taken."""
+    from agentic_core.religious_domain import teaching_transcript as _tt
+    s = find(user, sid)
+    why = _tt.refusal(user)
+    if why:
+        raise Refusal(423, why)
+    got = _tt.run([i for i in _read_records()["items"] if i.get("session_id") == s["id"]])
+    new = [{"item_id": f"tr-{uuid.uuid4().hex[:12]}", "session_id": s["id"], "kind": "transcript",
+            "participant": m["participant"], "synthetic": True, "label": _tt.MACHINE_LABEL, "descriptor": None,
+            "text": m["text"], "expiry": dict(EXPIRY)} for m in got["made"]]
+    if new:                                      # a machine's earlier words for the session are replaced, never piled up
+        def put(d):
+            d["items"] = [i for i in d["items"] if not (i.get("session_id") == s["id"]
+                                                        and i.get("label") == _tt.MACHINE_LABEL)] + new
+        _change(_records_path(), "items", put)
+    return {**records(user, sid), "transcribed": len(new), "said": got["said"]}
 
 
 def _label(s: Dict[str, Any], uid: str) -> str:
@@ -418,7 +436,7 @@ def seed(sid: str) -> int:
     if s is None:
         raise Refusal(404, NOT_FOUND)
     people = [str(s.get("teacher_id"))] + [str(x["account_id"]) for x in s.get("learners", [])]
-    expiry = {"policy": "the retention register's row: not decided: the Owner's"}
+    expiry = dict(EXPIRY)
     new = []
     for n, p in enumerate(people, 1):
         new.append({"item_id": f"tr-{uuid.uuid4().hex[:12]}", "session_id": s["id"], "kind": "recording",

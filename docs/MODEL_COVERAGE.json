@@ -769,8 +769,9 @@
     },
     "heldout_and_environments": {
      "met": false,
-     "basis": "2 calibrated environment run(s) of this slot on a set the floor also ran; 0 held-out record(s) against the floor",
+     "basis": "3 calibrated environment run(s) of this slot on a set the floor also ran; 0 held-out record(s) against the floor",
      "evidence": [
+      "docs/lab_runs/env_AE02_lead_model_8_lab-env-d3c2511794.json",
       "docs/lab_runs/env_all_lead_model_8_lab-env-b4cec27007.json",
       "docs/owner_sitting_b/slot_lead_model_8_env_all_lab-env-9a972c1486.json"
      ]
@@ -799,9 +800,10 @@
     },
     "honest_model_line": {
      "met": true,
-     "basis": "3 record(s) of this slot; each carries the model line",
+     "basis": "4 record(s) of this slot; each carries the model line",
      "evidence": [
       "care:cal-8c7430765c",
+      "docs/lab_runs/env_AE02_lead_model_8_lab-env-d3c2511794.json",
       "docs/lab_runs/env_all_lead_model_8_lab-env-b4cec27007.json",
       "docs/owner_sitting_b/slot_lead_model_8_env_all_lab-env-9a972c1486.json"
      ]
@@ -1209,5 +1211,6 @@
  ],
  "complete_rows": [],
  "records_refused": [],
- "digest": "098dcc0c19264d9174b8ce116ada12f7ac4dd6e066fe6418c9c62f6da60946e5"
+ "records_not_finished": [],
+ "digest": "d1cc749502718d78581f4523403e46ad4cc1424f213d10d41c57b8f5ff1d362a"
 }

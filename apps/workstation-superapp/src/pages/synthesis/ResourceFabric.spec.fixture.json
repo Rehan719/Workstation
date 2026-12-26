@@ -3710,10 +3710,10 @@
     "name": "Reactor · Experimentation",
     "resource_class": "digital_resource",
     "type": "experimentation",
-    "description": "The §7 Reactor's what-if engine: projects + compares the outcomes of user-defined scenarios, ranked against fitness criteria — on the native fabric (in-house), QMS-gated.",
+    "description": "The §7 Reactor's what-if engine: describes + compares the outcomes of user-defined scenarios, ranked against fitness criteria — on the native fabric (in-house), QMS-gated.",
     "capabilities": [
      "what-if scenarios",
-     "outcome projection",
+     "outcomes in words",
      "scenario comparison",
      "ranking"
     ],
@@ -4875,7 +4875,7 @@
     "name": "Mega-Project Synthesiser",
     "resource_class": "process_intelligence",
     "type": "synthesiser",
-    "description": "Investor-grade deliverables for a large-scale concept (business plan · market · feasibility · capital plan · roadmap · risks), produced on the native fabric — honest (no invented figures; valuations/ROI framed as to-be-modelled).",
+    "description": "Planning documents for a large-scale concept (business plan · market · feasibility · capital plan · roadmap · risks), produced on the native fabric, for the person planning it: no invented figure and no valuation, and never for investors.",
     "capabilities": [
      "business plan",
      "feasibility",
@@ -7703,10 +7703,10 @@
     "name": "Reactor · Experimentation",
     "resource_class": "digital_resource",
     "type": "experimentation",
-    "description": "The §7 Reactor's what-if engine: projects + compares the outcomes of user-defined scenarios, ranked against fitness criteria — on the native fabric (in-house), QMS-gated.",
+    "description": "The §7 Reactor's what-if engine: describes + compares the outcomes of user-defined scenarios, ranked against fitness criteria — on the native fabric (in-house), QMS-gated.",
     "capabilities": [
      "what-if scenarios",
-     "outcome projection",
+     "outcomes in words",
      "scenario comparison",
      "ranking"
     ],
@@ -8843,7 +8843,7 @@
     "name": "Mega-Project Synthesiser",
     "resource_class": "process_intelligence",
     "type": "synthesiser",
-    "description": "Investor-grade deliverables for a large-scale concept (business plan · market · feasibility · capital plan · roadmap · risks), produced on the native fabric — honest (no invented figures; valuations/ROI framed as to-be-modelled).",
+    "description": "Planning documents for a large-scale concept (business plan · market · feasibility · capital plan · roadmap · risks), produced on the native fabric, for the person planning it: no invented figure and no valuation, and never for investors.",
     "capabilities": [
      "business plan",
      "feasibility",

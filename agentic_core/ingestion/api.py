@@ -68,6 +68,7 @@ class IngestedFile(BaseModel):
     # qualifier that does not leave the process is not a qualifier.
     extraction_method: Optional[str] = None
     extraction_basis: str = ""
+    reader_fell_back: Optional[str] = None  # G163 review - why the promoted reader did not read it; None when it did
     in_knowledge_base: bool = False
     owner_id: Optional[str] = None          # W885 (FU-1061) - who sent it; None on rows written before
     category: Optional[str] = None
@@ -162,6 +163,7 @@ class IngestionManager:
         status = "NOT_EXTRACTED"
         extraction_method = None
         extraction_basis = ""
+        reader_fell_back = None
 
         if _ext in (".txt", ".md"):
             try:
@@ -185,8 +187,12 @@ class IngestionManager:
                     extracted_text = "\n".join(p["text"] for p in _got["pages"]).strip()
                     if extracted_text:
                         status = "EXTRACTED"
-                        extraction_method = f"{_name} ({_got['adapter']} adapter, in a contained process)"
-                        extraction_basis = f"text extracted by {_name}"
+                        #  G163 review - the reader is named by the adapter that read, never by the file's kind, and a
+                        #  file the promoted reader did not read says so to the person whose file it is
+                        _by = _name if _got["adapter"] == INCUMBENT else "Docling"
+                        reader_fell_back = _got.get("fell_back")
+                        extraction_method = f"{_by} ({_got['adapter']} adapter, in a contained process)"
+                        extraction_basis = f"text extracted by {_by}" + (f": {reader_fell_back}" if reader_fell_back else "")
                     else:
                         extraction_basis = (f"NOT EXTRACTED — {_name} read the file and found no text "
                                             f"(it may be a scan or an image-only document)")
@@ -226,6 +232,7 @@ class IngestionManager:
             "status": status,
             "extraction_method": extraction_method,
             "extraction_basis": extraction_basis,
+            **({"reader_fell_back": reader_fell_back} if reader_fell_back else {}),
             "in_knowledge_base": bool(status == "EXTRACTED" and extracted_text.strip()),
             "category": category,
             "owner_id": owner_id,                   # W885 (FU-1061)

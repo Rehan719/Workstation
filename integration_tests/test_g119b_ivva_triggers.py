@@ -262,33 +262,21 @@ def test_g119b_fu3207_a_session_request_naming_the_builders_session_is_refused(c
 
 
 # ══ FU-3208: the audit's records read in by class, invalidated on change, the cases re-graded ══════════════════
-def _audit_records(tmp):
-    from scripts import audit_reproduce as ar
-    (tmp / "docs" / "fidelity_runs").mkdir(parents=True)
-    (tmp / "docs" / "assurance" / "reproductions").mkdir(parents=True)
-    run = {"measured_commit": "d" * 40, "environment": "B", "counted": True,
-           "configurations": {"floor": {"ran": True, "slices": [{"region": "governance", "status": "ok"}]}}}
-    (tmp / "docs" / "fidelity_runs" / "final_g45_made_up.json").write_text(json.dumps(run), encoding="utf-8")
-    (tmp / "docs" / "fidelity_runs" / "final_in_a_worktree.json").write_text(json.dumps(
-        {**run, "environment": "A", "root": "S/wt_made_up"}), encoding="utf-8")
-    rep = {"kind": "reproduction", "measured_commit": "d" * 40, "run_ids": ["r"],
-           "reproducer": {"slot": ar.REPRODUCER_SLOT, "context": "a fresh sandbox"},
-           "results": [{"finding": "governance-1", "reproduced": True, "class": "E4", "evidence": "made up"}]}
-    (tmp / "docs" / "assurance" / "reproductions" / "g45_made_up.json").write_text(json.dumps(rep), encoding="utf-8")
-    fp = lambda d: {"digest": d}  # noqa: E731
-    cal = [{"kind": "calibration", "passed": True, "fingerprint": fp("e" * 64)},
-           {"kind": "holdout", "passed": True, "fingerprint": fp("e" * 64), "burned": True},
-           {"kind": "calibration", "passed": True, "fingerprint": fp("f" * 64)},
-           {"kind": "holdout", "passed": True, "fingerprint": fp("f" * 64)}]
-    (tmp / "docs" / "AUDIT_CALIBRATION_RESULTS.json").write_text(json.dumps(cal), encoding="utf-8")
+def _audit_records(tmp, monkeypatch):
+    #  CHANGED ON PURPOSE (G120, P18.13): the records are the ones the audit's own scripts make (a measured environment,
+    #  a counted run on a fingerprint, the reproducer's own sandbox, a burn mark in the commitments file); the words this
+    #  fixture typed before ("environment": "B", "burned": true) are no longer taken for any of them
+    from test_g120_audit_evidence import audit_records, trust
+    trust(monkeypatch)                          # G120b: the launcher's key the made-up records are signed with
+    audit_records(tmp)
 
 
-def test_g119b_fu3208_the_audits_records_are_read_by_class_and_stop_counting_when_their_slice_changes(tmp_path):
+def test_g119b_fu3208_the_audits_records_are_read_by_class_and_stop_counting_when_their_slice_changes(tmp_path, monkeypatch):
     from agentic_core.ivva import audit_intake as AI
     from scripts import assurance_graph as G
     idle = AI.intake()                                   # the tree as it is: the audit has not run
     assert idle["said"] == "no audit records yet" and not idle["added"] and idle["written"] is False
-    _audit_records(tmp_path)
+    _audit_records(tmp_path, monkeypatch)
     idx = tmp_path / "docs" / "assurance" / "EVIDENCE_INDEX.json"
     got = AI.intake(root=tmp_path, index=idx, write=True, changed_since=lambda c, r: [])
     assert got["counted_by_class"] == {"E3": 1, "E4": 1, "E5": 1}, got
@@ -417,9 +405,9 @@ def test_g119b_review1_a_session_named_in_another_case_or_beside_another_is_not_
     assert R.session_digest("SESSION_madeUpVerifier01") is None
 
 
-def test_g119b_review1_an_invalidated_audit_record_is_not_added_again(tmp_path):
+def test_g119b_review1_an_invalidated_audit_record_is_not_added_again(tmp_path, monkeypatch):
     from agentic_core.ivva import audit_intake as AI
-    _audit_records(tmp_path)
+    _audit_records(tmp_path, monkeypatch)
     idx = tmp_path / "docs" / "assurance" / "EVIDENCE_INDEX.json"
     AI.intake(root=tmp_path, index=idx, write=True, changed_since=lambda c, r: [])
     later = AI.intake(root=tmp_path, index=idx, write=True, changed_since=lambda c, r: ["agentic_core/api/ivva.py"])

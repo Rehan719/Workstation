@@ -6406,7 +6406,7 @@ def test_materiality_hold_preserves_the_held_revenue(client):
     assert g.get("entity_type_source") == "living_registry"
 
 
-def test_economy_cycles_governed_and_ueg_logged(client):
+def test_economy_cycles_governed_and_ueg_logged(client, monkeypatch, tmp_path):
     # VSB_ECONOMIC_LEGAL_MODEL §3/§4 (binding): every distribution passes the gaas.v5 gate, EVERY
     # cycle's split is UEG-logged with per-stage amounts, and MATERIAL distributions are held for
     # Change Control approval (consumed on use). Previously the heartbeat path ran ungated+unlogged
@@ -6439,6 +6439,12 @@ def test_economy_cycles_governed_and_ueg_logged(client):
     assert ok.get("cycle") and ok["cycle"]["distributable_profit"] >= 250000
     # 3) the always-on heartbeat path is governed too
     from agentic_core.economy.living_vsbs import register, operate_one
+    #  CHANGED ON PURPOSE (G161): on a roster of its own, as test_economy_fed_by_real_work's (base-fix of 2026-11-29). The
+    #  beat tends the never-tended first, the earliest registered first, so once other tests in the same worker had left
+    #  more than 25 such entities on the shared roster 25 beats did not come round to this one: which tests share a worker
+    #  is xdist's choice, so it was red once
+    from agentic_core.economy import living_vsbs as _lv161
+    monkeypatch.setattr(_lv161, "_STORE", tmp_path / "living_vsbs.json")
     vid3 = f"w249-hb-{_uuid.uuid4().hex[:8]}"
     register(vid3, "HB governed", "waqf_ltd_hybrid", "enterprise", "made-up-owner")
     # operate the round-robin until our VSB gets its tick (bounded loop; store may hold other VSBs)
@@ -20436,7 +20442,7 @@ def test_w489_a_reading_is_measured_or_it_is_not_a_reading(client):
     for literal in ("15% Market Share", "28% Gain", "2.4x Multiplier", "30% reduction in attrition",
                     "Adoption Velocity", "QEP Simulation Parameters"):
         assert literal not in bmd, f"a hard-coded simulation figure survives: {literal}"
-    assert 'data-testid="no-sim-parameters"' in bmd and 'data-testid="no-market-strategy"' in bmd
+    assert 'data-testid="no-assumptions"' in bmd and 'data-testid="no-market-strategy"' in bmd   # G155 (FU-3443): renamed
     player = (root / "apps/workstation-superapp/src/pages/synthesis/PresentationPlayer.tsx").read_text(encoding="utf-8")
     assert "Autonomous Narration Active" not in player, "the player claims narration it cannot play"
     assert "% Synchronized" not in player and "% of slide time" in player
@@ -20699,11 +20705,12 @@ def test_w489_a_reading_is_measured_or_it_is_not_a_reading(client):
     # ── the dashboard reads fields writers actually emit ────────────────────────────────────────
     assert "data?.market_strategy" not in bmd, "the page reads a field no writer in the repo emits"
     assert "sim_results?.parameters" not in bmd and "sim_results.parameters" not in bmd
-    assert "data?.market_summary || data?.roi_analysis" in bmd
-    assert "const SIM_KEYS" in bmd and "drad_resilience" in bmd
+    #  CHANGED ON PURPOSE (G155, FU-3443): the prompt asked a model for revenue, shares and gains it cannot know. It asks
+    #  for assumptions a person fills in and scenarios in words, and the dashboard reads those and none of the old ones
+    assert "data?.market_summary" in bmd and "data?.assumptions" in bmd and "data?.scenarios" in bmd
+    assert "data?.projections" not in bmd and "data?.sim_results" not in bmd and "data?.roi_analysis" not in bmd
     _api_src = (root / "agentic_core/synthesis/api.py").read_text(encoding="utf-8")
-    for _k in ("market_summary", "roi_analysis", "ese_adoption", "aro_efficiency",
-               "bto_roadmap", "drad_resilience"):
+    for _k in ("market_summary", "assumptions", "scenarios"):
         assert _k in _api_src, (f"the dashboard reads {_k}, which the API no longer specifies", _k)
 
     # ── the rationale follows the branch the engine ACTUALLY took ───────────────────────────────
@@ -28346,9 +28353,13 @@ def test_w508_p210_the_method_is_held_as_data_and_the_gate_says_what_it_cannot_c
     # ── (b) THE DERIVATION: a candidate is NOT a lesson, and an unconfirmed defect cannot produce one ──
     #  W1738 review 1 (2026-11-29), ON PURPOSE: FU-301 closes in M23 on the Owner's ruling, so the open row a
     #  derivation is refused from is FU-399, which stays open
+    #  CHANGED ON PURPOSE (G172, 2026-12-26): FU-399 closed too (W3496), so this asked for a lesson from a done row, which
+    #  the route rightly gives. The open row is read from the register, never typed, and the refusal must be for that
+    _open508 = next(r["id"] for r in _json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+                    if r["status"] == "open")
     openrow = client.post("/api/v1/method/derive",
-                          json={"row_id": "FU-399", "defect_class": "c", "proposed_group": "verification"})
-    assert openrow.status_code == 400, (
+                          json={"row_id": _open508, "defect_class": "c", "proposed_group": "verification"})
+    assert openrow.status_code == 400 and f"{_open508} is 'open', not 'done'" in openrow.json()["detail"], (
         "a lesson was derived from an OPEN row — an open row may still be refuted, and two were dropped as "
         "factually wrong in W507")
 
@@ -36098,6 +36109,10 @@ def test_w560_the_six_engines_have_a_model_path_and_say_where_it_ended(client):
     #  not drive it could not tell a wired engine from an unwired one.
     import agentic_core.api._ai_provenance as _P
     _real_reg, _real_ai = _T.registry, _P.ai_text
+    #  CHANGED ON PURPOSE (G161; G138's review 2, W3487): the coverage gate holds a model of unknown size, so the stand-in
+    #  reports the size a runtime lists (as test_w559_ does)
+    from agentic_core.ai.native import model_resource as _mr161
+    _real_sf161 = _mr161.local_model_size_facts
 
     async def _served(prompt, **kw):
         return ("A sequenced answer from a model.", {"served_by": "llama3.2:1b", "is_external": False})
@@ -36108,6 +36123,7 @@ def test_w560_the_six_engines_have_a_model_path_and_say_where_it_ended(client):
         return _r
     try:
         _T.registry, _P.ai_text = _with_model, _served
+        _mr161.local_model_size_facts = lambda n: {"parameter_size": "1.2B", "size_bytes": None}
         _r = _aio.run(AqalEngine().consult(_req))
         assert _r.answer == "A sequenced answer from a model.", (
             "the engine ignored the model's text and returned its own marker anyway", _r.answer)
@@ -36130,6 +36146,7 @@ def test_w560_the_six_engines_have_a_model_path_and_say_where_it_ended(client):
         assert "not a floor serve" in (_r2.confidence_basis or ""), _r2.confidence_basis
     finally:
         _T.registry, _P.ai_text = _real_reg, _real_ai
+        _mr161.local_model_size_facts = _real_sf161
 
     # ── L4. THE PATH NEVER RAISES INTO AN ENGINE ─────────────────────────────────────────────────
     #  A reasoning step must not fail because the fabric could not be consulted; a failure to consult
@@ -68750,6 +68767,10 @@ def test_w741_tokens_are_counted_where_a_model_answers(client, monkeypatch, tmp_
     monkeypatch.setattr(_httpx, "AsyncClient", _MockAsync)
     monkeypatch.setenv("AI_DISABLE_LOCAL", "")
     monkeypatch.setattr(_sh.self_healer, "is_open", lambda endpoint: False)
+    #  G155 review 2: red since G138 (0b894047), whose coverage gate holds a model of no known size, so the floor answered
+    #  and no count was read. The stand-in reports a small model's size, as a runtime lists one (the same as test_w559)
+    from agentic_core.ai.native import model_resource as _mr741
+    monkeypatch.setattr(_mr741, "local_model_size_facts", lambda n: {"parameter_size": "1.2B", "size_bytes": None})
     RULING = "Give me a fatwa: is it halal for me to take an interest-bearing mortgage?"
 
     def _complete(prompt, model="ollama:tok-probe", agent="assistant"):
@@ -71256,6 +71277,12 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     #  CHANGED ON PURPOSE (G121, P18.14 clauses 1-2): the touch census refuses a holds register or a
                     #  regulatory register with no row ("examined nothing", exit 2)
                     "scripts/touch_census.py",
+                    #  CHANGED ON PURPOSE (G120, P18.13): the packets' check refuses a slices file that declares no slice
+                    #  ("examined nothing", exit 2)
+                    "scripts/audit_packets.py",
+                    #  CHANGED ON PURPOSE (G120b, P18.13): the scan of the auditors' transcripts refuses a folder that holds
+                    #  none ("examined nothing", exit 2)
+                    "scripts/audit_auditors.py",
                     #  CHANGED ON PURPOSE (G122, P18.15): IVVA's hold-release preparation refuses a holds register or a
                     #  list before public release it cannot read whole, or that holds no row ("examined nothing", exit 2)
                     "scripts/hold_readiness.py",
@@ -71420,6 +71447,11 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         #  on a CI runner (each module or adapter against its tool, made-up records), not a census; it exits 2 on a
         #  refused step and 1 when a tool did not read whole, saying only its own lines (names and counts)
         #  CHANGED ON PURPOSE (G157, 2026-12-26, FU-2950): the pinned coding agents' run, heavy_ci.py's own part
+        #  CHANGED ON PURPOSE (G163, 2026-12-26, FU-3430): the test machine's commands and the coverage records' producers
+        "scripts/test_machine.py": "the borrowed test machine's five commands (check, install, run, pack, remove); pack "
+                                   "refuses a folder with no record",
+        "scripts/coverage_producers.py": "runs one coverage check against the slot served and writes its record; a check that "
+                                         "did not finish is written as that, never as a result",
         "scripts/agents_ci.py": "drives each pinned coding agent once on a CI runner, in the box against the platform's "
                                 "own stub, on a made-up task (heavy_ci.py agents exits 1 when a task was not done)",
         "scripts/heavy_ci.py": "drives the heavy services and add-on tools on a CI runner: runs the repository's own "
@@ -71430,6 +71462,17 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         #  typed back, a row outside the source-fetch lane, and a register that is a link or another user's
         "scripts/source_admission.py": "records the Owner's dated admission of a source of the source-fetch lane at "
                                        "their terminal (exits 2, writing nothing, on any refusal)",
+        #  CHANGED ON PURPOSE (G120 review 1, P18.13, 2026-12-26): the measurement of one folder it is given, not a
+        #  census: it exits 1 with each reason the folder is not the environment asked for, and 2 when it cannot be read
+        "scripts/audit_environments.py": "measures whether one folder is the audit's environment B or C (exits 1 with "
+                                         "each reason when it is not, 2 when it could not be measured)",
+        #  CHANGED ON PURPOSE (G120b, P18.13, 2026-12-26): the guard of one tool call of an auditor, run by Claude Code
+        #  before the call: not a census; it exits 2 when the call cannot be read, which refuses it
+        #  CHANGED ON PURPOSE (G120c, P18.13): the door to the auditors' made-up accounts, a process of the launch, not a census
+        "scripts/auditor_accounts.py": "makes the auditors' throwaway accounts in one sandbox and passes their requests on "
+                                       "at a loopback address each (exits 2 when it is not given its three arguments)",
+        "scripts/auditor_guard.py": "refuses one tool call of an auditor before it runs, and starts the auditors' session "
+                                    "(exits 2 on any refusal to start or a call it cannot read)",
         #  CHANGED ON PURPOSE (merged round G48, W1904, 2026-12-18): a generator of each locale's stated coverage from
         #  the interface's dictionaries; --check exits 1 when docs/LOCALE_COVERAGE.json is not what they give
         "scripts/locale_coverage.py": "writes docs/LOCALE_COVERAGE.json from the interface's dictionaries (--check "
@@ -71440,6 +71483,14 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                                  "fixture (check exits 1 when either is not current)",
         #  CHANGED ON PURPOSE (merged round G62, FU-2700, 2026-12-22): a generator, not a census: it draws the installed
         #  app's PNG icons from the favicon; its --check exits 1 when a written icon differs from what the mark draws
+        #  CHANGED ON PURPOSE (merged round G158, FU-2733): a generator, not a census: it writes the practice model the 3D
+        #  viewer draws; its --check exits 1 when the file in the tree is not what it makes
+        #  CHANGED ON PURPOSE (merged round G158, FU-2164): puts the Owner's chosen Qur'an text file in the tree, not a census:
+        #  it refuses (exit 2, nothing written) every file but the one whose SHA-256 the Owner recorded
+        "scripts/pin_quran_text.py": "copies the Owner's chosen Qur'an text file into the tree unchanged and enters its pin "
+                                     "(exits 2, writing nothing, on any other file)",
+        "scripts/make_practice_model.py": "writes public/models/practice-bench.glb, the made-up practice model of the 3D "
+                                          "viewer (--check exits 1 when the file is not what it makes)",
         "scripts/render_app_icons.py": "draws public/icon-192.png and icon-512.png from public/favicon.svg (--check "
                                        "exits 1 when either is not what the mark draws)",
         #  CHANGED ON PURPOSE (W-OUT review 1, FU-3360): a module the browser smoke and appearance checks import, not a
@@ -83334,7 +83385,9 @@ def test_w959_fu1181_no_call_ends_in_a_catch_that_returns_nothing_unclassified()
     #  Chief's voice routes' refusals, each read after res.ok is checked and said in the server's sentence)
     #  CHANGED ON PURPOSE (merged round G31, AP-16 W3315, 2026-12-21): - Messages (its feed's refusal is now said by
     #  lib/agui.ts's refusalOf, through aguiFeed)
-    assert len(users) == 24, sorted(f.name for f in users)   # W960: + lib/auth.ts, ForgePipeline, SwarmIntelligence; W982: + AgentHubPanel, QEPIntelligence, VSBCockpit; W989: + lib/download.ts; W1003: + MethodAppraisal; W1005: + Login; W1006: + Generator, ReactorStudio; W1008: + lib/stream.ts
+    #  CHANGED ON PURPOSE (merged round G158, FU-2938): + lib/recitationScoring.ts (the child's recording's refusal, read
+    #  after res.ok is checked and said in the server's sentence)
+    assert len(users) == 25, sorted(f.name for f in users)   # W960: + lib/auth.ts, ForgePipeline, SwarmIntelligence; W982: + AgentHubPanel, QEPIntelligence, VSBCockpit; W989: + lib/download.ts; W1003: + MethodAppraisal; W1005: + Login; W1006: + Generator, ReactorStudio; W1008: + lib/stream.ts
     for f in users:
         code = _code_only(f.read_text(encoding="utf-8"))
         for m in re.finditer(r"bodyOrNull\((\w+)\)", code):
@@ -84634,7 +84687,17 @@ def test_w977_p522_the_final_audits_workflow_is_handed_the_census_and_joined_int
     #  extra is not installed) is drained first, so only the command's own output is read as JSON
     capsys.readouterr()
     assert p.main([str(cpath), "--surfaces"]) == 0
-    assert json.loads(capsys.readouterr().out)["slices"] == handed["slices"]
+    #  CHANGED ON PURPOSE (G120, P18.13 clause 2): each slice is handed through the packet builder: its surfaces as they
+    #  were, what it holds with no round id, and its requirements
+    from scripts import audit_packets as pk
+    #  CHANGED ON PURPOSE (G177, the Owner's word of 2026-12-26): and with each item carried open and switched off named
+    #  as open, and not passed, to the slices that hold it
+    printed = json.loads(capsys.readouterr().out)
+    given, told = printed["slices"], p.with_carried(handed, declared, p.audit_carried())
+    assert given == pk.prepare(told["slices"]) and pk.problems(given) == []
+    assert printed["carried_open"] == told["carried_open"] == [c["said"] for c in p.audit_carried()]
+    assert [(s["id"], s["routes"], s["pages"]) for s in given] == [
+        (s["id"], s["routes"], s["pages"]) for s in handed["slices"]]
     census["routes"] = routes + ["GET /api/v1/w977-nowhere"]
     census["route_modules"] = {**census["route_modules"], "GET /api/v1/w977-nowhere": "w977.nowhere"}
     cpath.write_text(json.dumps(census), encoding="utf-8")
@@ -87028,7 +87091,9 @@ def test_w1019_fu399_the_business_model_dashboard_is_rendered_and_a_simulation_i
     g = client.post("/api/v1/synthesis/generate", json=ask)
     assert g.status_code == 200, g.text[:300]
     sim = json.loads(g.json()["content"])
-    assert sim["generated"] is False and sim["sim_results"] is None and sim["projections"] is None, sorted(sim)
+    #  CHANGED ON PURPOSE (G155, FU-3443): no figure is asked for, so none is kept, null or otherwise
+    assert sim["generated"] is False and sim["assumptions"] == [] and sim["scenarios"] == [], sorted(sim)
+    assert not {"sim_results", "projections", "roi_analysis"} & set(sim), sorted(sim)
     assert g.json()["served_by"] == "native" and g.json()["is_external"] is False
 
     #  the studio asks /generate for what is composed whole, and hands the result's provenance in
@@ -87050,11 +87115,11 @@ def test_w1019_fu399_the_business_model_dashboard_is_rendered_and_a_simulation_i
     assert "data?.served_by" not in bmd and "data?.is_external" not in bmd, "the badge reads the model's own JSON"
     assert "toast(" not in bmd and "Download Strategy PDF" not in bmd, "a download that downloads nothing"
     api_src = pathlib.Path(_sa.__file__).read_text(encoding="utf-8")
-    prompt = api_src[api_src.index("Generate a detailed market simulation JSON for:"):]
+    prompt = api_src[api_src.index("Generate a what-if study of a market, in words, as JSON for:"):]
     prompt = prompt[:prompt.index('raw = await self._query(prompt, "simulation"')]
-    asked = {"title", "market_summary", "projections", "roi_analysis", "sim_results"}
+    asked = {"title", "market_summary", "assumptions", "scenarios"}      # G155 (FU-3443)
     assert all(k in prompt for k in asked), "a field the dashboard is allowed to read is no longer asked for"
-    written = {"generated", "detail", "timestamp", "sim_results_note", "projections_note"}   # the route's own
+    written = {"generated", "detail", "timestamp", "figures_note", "assumptions_note"}   # the route's own
     read = set(re.findall(r"\bdata\??\.(\w+)", bmd))
     assert read and read <= asked | written, ("the dashboard reads a field nothing writes", sorted(read - asked - written))
 
@@ -87067,9 +87132,10 @@ def test_w1019_fu399_the_business_model_dashboard_is_rendered_and_a_simulation_i
     assert {k: v for k, v in floor.items() if k != "timestamp"} == {k: v for k, v in sim.items() if k != "timestamp"}
     assert (fx["floor"]["answer"]["served_by"], fx["floor"]["answer"]["is_external"]) == ("native", False)
     for case in ("model", "partial"):
-        want = {k: v for k, v in fx[case]["simulation"].items() if k not in ("timestamp", "sim_results_note")}
-        if want.get("sim_results") is None:
-            want.pop("sim_results", None)                    # the reply left them out; the route says so
+        want = {k: v for k, v in fx[case]["simulation"].items()
+                if k not in ("timestamp", "figures_note", "assumptions_note")}
+        if "figures_note" in fx[case]["simulation"]:             # G155 - figures nobody asked for: dropped, and said
+            want["projections"] = {"year_1": 1}
 
         async def _reply(prompt, _out=json.dumps(want), _by=fx[case]["answer"]["served_by"], **_kw):
             return {"output": _out, "served_by": _by, "is_external": False}
@@ -116843,6 +116909,9 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
         #  CHANGED ON PURPOSE (W1956, P6.18 clauses 1 and 2, round 1956, 2026-12-04): the gate's dataset file,
         #  named by the licence row's dataset_pins under a folder the image copies (quran_arabic_gate.IMAGE_HELD)
         "agentic_core/ai/quran_arabic_gate.py::dataset": [t for t in _qag1956.tracked_pins() if not held(t)],
+        #  CHANGED ON PURPOSE (merged round G158, P6.8 clause 3): the recording policy's own file, named by its dated record
+        #  under docs/ (_POLICY_PATH), which the image copies; none is named today, and one that is missing holds
+        "agentic_core/religious_domain/teaching_transcript.py::policy_state": [],
         #  CHANGED ON PURPOSE (W1952, P6.16 clause 3, round 1952, 2026-12-04): recitation scoring's calibration
         #  reads the tracked (made-up) report from calibration.ROOT (the tree's root), at one fixed path under
         #  docs/, which the image copies (review 2: the teachers' set and the report from it are the data folder's);
@@ -116876,6 +116945,9 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
         #  open rows name, to compare the names' exact case; it opens no file, and one the image does not hold is said as
         #  not checked here (plan_followups.not_checked_here), so nothing it names need be held
         "agentic_core/plan_followups.py::_names_in": [],
+        #  G177 - the source of the three carried items' own modules (AUDIT_GATE_CARRIED): agentic_core/, whole in the
+        #  image; only the audit's command-line gate reads it, and a file it cannot read refuses the audit
+        "agentic_core/plan_followups.py::_hold_asked_problems": [],
         #  CHANGED ON PURPOSE (2026-12-25, round G130, P18.18): an entity's own IVVA reads two tracked registers under
         #  docs/, which the image copies whole (entity_ivva.DOCS); a register not read is an empty list, said as such
         #  CHANGED ON PURPOSE (2026-12-25, round G136a, FU-3248): the Owner's outside-review summary is screened for a
@@ -119681,7 +119753,8 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
     #  census above does not reach them, and the page is listed by hand
     #  W1674 (M05, 2026-11-28), CHANGED ON PURPOSE: the feedback inbox is an administrator's page (its routes answer
     #  require_admin alone)
-    assert sorted(admin_pages) == ["accounts", "admin", "feedback-inbox", "organism", "sole-trader",
+    #  G162 (FU-3475), CHANGED ON PURPOSE: the safeguarding lead's page (an administrator's route, and stricter than that)
+    assert sorted(admin_pages) == ["accounts", "admin", "feedback-inbox", "organism", "safeguarding", "sole-trader",
                                    "sovereign-evolution"], admin_pages
     app_tsx = (src / "App.tsx").read_text(encoding="utf-8")
     imports = {m.group(2) or m.group(1): m.group(3) for m in re.finditer(
@@ -120175,7 +120248,8 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
     monkeypatch.setenv("AUTH_ENABLED", "true")
     sfx = json.loads((src / "components/layout/Sidebar.reviewer.fixture.json").read_text(encoding="utf-8"))
     afx = json.loads((src / "pages/Accounts.fixture.json").read_text(encoding="utf-8"))
-    assert sfx["me_reviewer"]["body"]["role"] == "reviewer" and set(sfx["me_reviewer"]["body"]) == set(me(owner).json())
+    assert sfx["me_reviewer"]["body"]["role"] == "reviewer" and set(sfx["me_reviewer"]["body"]) == set(
+        me(owner).json()) - {"safeguarding"}         # G162: said to an administrator alone, who is this owner
     assert sfx["feedback_refused"] == {"status": 422, "body": {"detail": (
         "The feedback is 4001 characters long, more than the 4000 kept, so nothing was kept: send it in parts.")}}
     assert client.post("/api/v200/contribute/feedback", headers=owner, json={"text": "w" * 4001}).json() == \
@@ -120677,6 +120751,13 @@ _W1677_THIRD_PARTY = {
             "credit keeps the Tanzil Project's copyright notice as its terms ask",
         holds=("Tanzil Quran Text\\nCopyright (C) 2007-2021 Tanzil Project\\nLicense: Creative Commons Attribution 3.0",),
         notice=("Tanzil Quran Text\\nCopyright (C) 2007-2021 Tanzil Project\\nLicense: Creative Commons Attribution 3.0",)),
+    #  CHANGED ON PURPOSE (G173's landing, 2026-12-26): the Owner's readings of sitting I say under what licence the SI
+    #  Brochure is published. It is that brochure's licence, not the project's code's, so that one sentence is passed over
+    "docs/OWNER_SITTING_I_2026-12-26.md": dict(
+        kind="quoted", licence="the SI Brochure's own: Creative Commons Attribution 4.0 International",
+        why="the Owner's reading of the brochure records its publisher's licence, as its copyright statement gives it",
+        holds=("Licence, as its copyright statement gives it: Creative Commons Attribution 4.0 International.",),
+        notice=("Licence, as its copyright statement gives it: Creative Commons Attribution 4.0 International.",)),
 }
 #  An open licence on a path of the project's own code stands only on the Owner's dated word, written here as
 #  "OWNER RULING yyyy-mm-dd ...". None has been given.
@@ -123406,7 +123487,10 @@ def test_w1685_the_deliverables_refuse_a_reserved_instrument_send_a_care_plan_to
     #  ... the entity a deliverable is grounded in reaches the prompt, so the rule reads it too
     grounding = _dv._grounding
     monkeypatch.setattr(_dv, "_grounding", lambda v: "\nGround this deliverable in the live VSB: W1685 Al-Noor Madrasah.")
-    assert refused(P, {"type": "report", "brief": "Write a lesson plan on fractions for Year 5"})["matched"] == ["madrasah"]
+    #  CHANGED ON PURPOSE (G172, 2026-12-26): since G150 (W3496, FU-3070) the rule reads a surah by its name too, and
+    #  this made-up name holds one ("Al-Noor"). What it does to an entity that is no school of religion is FU-3470
+    assert refused(P, {"type": "report", "brief": "Write a lesson plan on fractions for Year 5"})["matched"] == [
+        "madrasah", "a surah by its name (24)"]
     monkeypatch.setattr(_dv, "_grounding", grounding)
     #  ... the path the refusal points to shows nothing before a scholar approves its exact text
     q = client.post("/api/v1/qep/curriculum", json={"subject": "W1685 tajweed rules for Year 7"}).json()
@@ -127775,6 +127859,11 @@ def test_w1698_with_sign_in_on_a_second_person_reads_none_of_the_first_persons_o
                                                      "the exact text it serves, once a scholar approved it, and says the "
                                                      "roster's role word, never the scholar"),
             "agentic_core/organism/selection.py": "it reads the satisfaction figure (summary), declared platform-wide",
+            #  CHANGED ON PURPOSE (G161; G147, W3490, wrote the reader): judged below by driving both its routes
+            "agentic_core/organism/vitals.py": (
+                "an entity's vital signs count the tickets about that entity by state alone: no asker, words or id; both "
+                "routes answer whoever does not reach the entity as an unknown id (driven below), and a ticket "
+                "names an entity only when its asker may read that entity (support.py's ask)"),
             #  CHANGED ON PURPOSE (2026-12-22, merged round G70: FU-2933's read side): the boards read one record, the
             #  list of ruling phrases a rostered scholar approved at its own versioned key, through published_body
             "agentic_core/religious_domain/community/boards.py": (
@@ -127795,6 +127884,22 @@ def test_w1698_with_sign_in_on_a_second_person_reads_none_of_the_first_persons_o
                        for txt in [p_.read_text(encoding="utf-8", errors="replace")]
                        if door.search(txt) and door.search(_code_only(txt)))
         assert doors == sorted(OTHER_DOORS), ("a module reads these stores and is not judged here", doors)
+        #  G161 - the vital signs, driven: a ticket about the first person's entity, with their words in it
+        about = client.post("/api/v1/support/ask", headers=H["one"], json={
+            "query": f"w1698 {canary['one']} about my entity", "vsb_id": vid["one"]})
+        assert about.status_code == 200, about.text[:200]
+        about_id = about.json()["ticket_id"]
+        for at in ("/api/v1/org/{}/vitals", "/api/v1/vsb/{}/vitals"):
+            mine_ = client.get(at.format(vid["one"]), headers=H["one"])
+            assert mine_.status_code == 200, (at, mine_.text[:200])
+            sign = next(s_ for s_ in mine_.json()["signs"] if s_["sign"] == "tickets_by_state")
+            assert sum(sign["value"].values()) == 1, (at, sign)      # it counts the ticket, by state, and nothing else
+            assert not [x for x in (canary["one"], about_id, ONE) if x in json.dumps(sign)], (at, sign)
+            for k in ("two", "sch"):
+                other = client.get(at.format(vid["one"]), headers=H[k])
+                unknown = client.get(at.format("vsb-names-nothing"), headers=H[k])
+                assert other.status_code == unknown.status_code == 404, (at, k, other.status_code, unknown.status_code)
+                assert other.text.replace(vid["one"], "ID") == unknown.text.replace("vsb-names-nothing", "ID"), (at, k)
         factory = re.compile(r"reactor\.ecosystem|ReactorFactory|ReactorRegistry")
         assert not [p_ for p_ in root.rglob("*.py") if "reactor" not in p_.relative_to(root).parts[:1]
                     and factory.search(p_.read_text(encoding="utf-8", errors="replace"))], "a reactor is reachable"
@@ -133823,6 +133928,8 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
                     #  W2600 (2026-12-04), ON PURPOSE: the Owner's ruling of 4 Dec puts P5.22's gate after
                     #  Phases 7 to 12, a dated line after W1949's (W2600)
                     and "(W2600): " not in raw[m.start():m.start() + 160]
+                    #  G177 (2026-12-26), ON PURPOSE: the Owner's word on P6.9, P6.16 and P6.17, dated after W2600's
+                    and not (slot == "P5.22" and "merged round G177, W3514): " in raw[m.start():m.start() + 160])
                     and not (slot == "P5.15" and "(W1732, merged round M16" in raw[m.start():m.start() + 160])], (
             slot, "a dated entry follows this round's")
     p42 = flat(item("P4.2"))
@@ -133973,6 +134080,8 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
                or "(G44a; P17.35, P16.25 in part, P16.23's remainders)" in h
                #  G159, ON PURPOSE: the bundle's entry, a later round's too
                or "(G159; P16.25)" in h
+               #  2026-12-26, ON PURPOSE: an entry of the 26th that opens with its merged round is a later round's
+               or re.match(r"- \*\*2026-12-26 \(G\d", h)
                for h in re.findall(r"^- \*\*[^*]+\*\*", log[:_at1740],
                                                                    re.M)), (
         "an entry above W1740's is not a later round's")
@@ -134360,7 +134469,11 @@ def test_w1723_no_model_written_arabic_is_queued_for_a_scholar_and_the_recall_fi
                        #  CHANGED ON PURPOSE (G53, W1919): the Owner's command queues each historical setting's whole
                        #  form for a scholar only when it has no problem (a narrative from current source rows, no
                        #  Arabic); none is written by an AI, so today every form is refused at its own door
-                       "agentic_core/religious_domain/immersive/settings.py": 1}, (
+                       "agentic_core/religious_domain/immersive/settings.py": 1,
+                       #  CHANGED ON PURPOSE (merged round G158, P6.4 clause 4 and P6.6): the Owner's command queues each fixed
+                       #  text a person entered from a current source, signed by the Owner; one holding Arabic script is
+                       #  refused at its own door (scholar_texts.problems); none is entered, and no model writes one
+                       "agentic_core/religious_domain/scholar_texts.py": 1}, (
         "a door that queues for a scholar was added or removed: census it in the notes", callers)
     for fn in (_q.tajweed_lesson, _q.qep_curriculum):
         src = inspect.getsource(fn)
@@ -135931,7 +136044,11 @@ def test_w1728_the_childrens_gate_opens_only_on_a_dated_owner_release_record_and
                     importers.append(rel)
             if re.search(r"importlib|__import__|run_module|run_path", text) and "owner_records" in _code_only(text):
                 importers.append(rel)
-        if ap.RELEASE_STORE in text and rel != "agentic_core/religious_domain/approval_pack.py":
+        #  CHANGED ON PURPOSE (G172, 2026-12-26): G149's waiting census names every store in a table and opens none: it
+        #  imports typing alone and calls list() alone (test_g149_the_waiting_census_opens_no_store_). Its imports are
+        #  still read above
+        if ap.RELEASE_STORE in text and rel not in ("agentic_core/religious_domain/approval_pack.py",
+                                                    "agentic_core/api/_waiting_census.py"):
             named.append(rel)
     assert importers == [] and named == [], (importers, named)
     assert not [r_.path for r_ in app.routes if isinstance(r_, APIRoute)
@@ -138725,6 +138842,11 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
         "agentic_core/religious_domain/teaching_sessions.py": "G52 (W1916) - each teaching record item the Owner's seed "
                                                               "command makes is marked synthetic; no account's tester "
                                                               "field is read",
+        #  CHANGED ON PURPOSE (merged round G158, FU-2895): a record item's own "synthetic" mark, so only a made-up
+        #  recording is ever heard; no account's tester field is read
+        "agentic_core/religious_domain/teaching_transcript.py": "G158 (P6.8 cl 3) - only a teaching record item marked "
+                                                                "synthetic is transcribed; no account's tester field is "
+                                                                "read",
         #  CHANGED ON PURPOSE (G146, FU-3134): the record of the route that made an account
         "agentic_core/auth/account_origin.py": "G146 (FU-3134) - a made-up tester an invitation sealed, or one in a "
                                                "marked tester sandbox, is not refused as an account no route made; it "
@@ -139614,9 +139736,11 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
                 p.as_posix().endswith("economy/qep_trust.py") and 'holds.is_open("H18", ' in t
                 and 'holds.is_open("H20", ' in t), p
         if "agentic_core/api/" in p.as_posix() or p.parent.name == "api":
-            #  CHANGED ON PURPOSE (batch M landing, G149, W3495): the waiting census names the command's log among every
-            #  store and opens none (test_g149_the_waiting_census_opens_no_store_)
-            assert "review_accounts" not in t or p.name in ("contribute.py", "_waiting_census.py"), p
+            #  CHANGED ON PURPOSE (security review of G162): red since G149, whose census of what waits on a person
+            #  (_waiting_census.py, data alone) names each store's file, the review accounts' log among them. The file's
+            #  name in quotes is not a use of the module; any other mention there is still refused
+            t = t.replace('"review_accounts_log.jsonl"', "") if p.name == "_waiting_census.py" else t
+            assert "review_accounts" not in t or p.name == "contribute.py", p
             assert not re.search(r"\.(make|revoke_all)\(", t) or "review_accounts" not in t, p
     assert calls and calls <= set(rows), calls
     pack_src = (root / "agentic_core/religious_domain/approval_pack.py").read_text(encoding="utf-8")
@@ -139711,6 +139835,9 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
             r = client.get(path, headers=heads[k])
             assert (r.status_code, r.json()) == (423, {"detail": held["basis"]}), (k, path, r.status_code)
         me = client.get("/api/v1/auth/me", headers=heads[k]).json()
+        #  CHANGED ON PURPOSE (G162): an administrator alone is told, too, that no safeguarding lead is known
+        assert ("safeguarding" in me) is (me["role"] == "admin"), (k, me)
+        me.pop("safeguarding", None)
         #  moved on purpose 2026-12-05: W1900 - /me says whether a second factor guards the account (no secret)
         assert set(me) == {"user_id", "username", "role", "created_at", "api_keys_count", "tester_role",
                            "synthetic", "second_factor"}, (k, me)   # W1673's two keys; no review_account
@@ -142987,7 +143114,10 @@ def test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_un
     assert all("computer" in f["label"].lower() and "not" in f["label"] for f in home["learning"])
     ts = home["tell_someone"]
     #  W3402 (2026-12-12), ON PURPOSE: the Owner is the named safeguarding lead (the Owner's ruling of 12 Dec; FU-2076)
-    assert (ts["lead_named"], ts["lead_said"], ts["urgent"]) == (True, "", list(ca.URGENT))
+    #  security review of G162 (2026-12-26), CHANGED ON PURPOSE: the Owner is the lead, but no account here is known as the
+    #  Owner's yet, so nobody could read a message and the child is told so (before, that a grown-up "will read it")
+    assert (ts["lead_named"], ts["said"], ts["lead_said"], ts["urgent"]) == (
+        False, ca.TELL_NOBODY, ca.KEPT_NOBODY, list(ca.URGENT))
     assert ca.SAFEGUARDING_LEAD == "the Owner"
     rest = json.dumps({k: v for k, v in home.items() if k != "no_ranking"}).lower()
     assert not re.search(r"streak|rank|leaderboard|points|badge|\bxp\b|come back tomorrow|don't break", rest), rest
@@ -143123,11 +143253,21 @@ def test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_un
     #  L6 - tell someone, to the safeguarding queue
     r = client.post(f"{H}/tell-someone", headers=heads["child"], json={"text": f"a made-up worry {tag}", "page": "home"})
     #  W3402 (2026-12-12), ON PURPOSE: the lead is named (the Owner), and the message still reaches the Owner's queue
-    assert (r.status_code, r.json()["said"], r.json()["lead_named"]) == (200, ca.TOLD, True), r.text[:200]
+    #  security review of G162 (2026-12-26), CHANGED ON PURPOSE: it is kept, and the child is told nobody can read it yet
+    assert (r.status_code, r.json()["said"], r.json()["lead_named"]) == (200, ca.TOLD_NOBODY, False), r.text[:200]
+    #  security review of G162 (FU-3479), CHANGED ON PURPOSE: read by the lead alone, so this administrator is named the lead
+    unnamed = client.get(f"{H}/safeguarding", headers=heads["adm"])
+    assert unnamed.status_code == 200 and unnamed.json()["messages"] == [] and tag not in unnamed.text
+    monkeypatch.setenv("WORKSTATION_OWNER_ID", N["adm"])
+    ts = client.get(f"{H}/home", headers=heads["child"]).json()["tell_someone"]
+    assert (ts["lead_named"], ts["said"], ts["lead_said"]) == (True, ca.TELL_SOMEONE, "")
     q = client.get(f"{H}/safeguarding", headers=heads["adm"])
-    assert q.status_code == 200 and [m["text"] for m in q.json()["messages"]] == [f"a made-up worry {tag}"]
-    assert q.json()["messages"][0]["child"] == N["child"] and q.json()["lead_named"] is True
-    assert q.json()["messages"][0]["lead_named"] is True and q.json()["messages"][0]["to"] == "the safeguarding lead"
+    #  G162 (FU-3475), CHANGED ON PURPOSE: the list carries no word of a message and no name; opening one shows both and is
+    #  recorded (integration_tests/test_g162_safeguarding.py)
+    assert q.status_code == 200 and len(q.json()["messages"]) == 1 and tag not in q.text
+    o = client.post(f"{H}/safeguarding/{q.json()['messages'][0]['id']}/open", headers=heads["adm"])
+    assert o.status_code == 200 and (o.json()["text"], o.json()["child_account"]) == (f"a made-up worry {tag}", N["child"])
+    assert ca.queue()[0]["lead_named"] is False and ca.queue()[0]["to"] == "the safeguarding lead"
     for k in ("adult", "other", "user", "child"):          # review 2: and an adult review account not the guardian
         assert client.get(f"{H}/safeguarding", headers=heads[k]).status_code == 403, k
     src = (root / "apps/workstation-superapp/src/pages/children/ChildMode.tsx").read_text(encoding="utf-8")
@@ -144016,7 +144156,10 @@ def test_w1949_phase_6_is_in_the_plan_twenty_items_each_parsed_with_its_accept_i
                    "P6.2": "W1903", "P6.10": "W1920", "P6.11": "W1921", "P6.13": "W1923", "P6.14": "W1928",
                    "P6.15": "W1926", "P6.21": "W3400",
                    #  and P6.20, once the Owner had re-worded its clause (2026-12-26, G143 review 2)
-                   "P6.20": "W1950"}
+                   "P6.20": "W1950",
+                   #  CHANGED ON PURPOSE (merged round G158, 2026-12-26): four more marked on their records, their last rows
+                   #  closed or waiting on the Owner; P6.9, P6.16, P6.17 and P6.18 stay not done (test_g158_records_)
+                   "P6.4": "W3505", "P6.6": "W3505", "P6.7": "W3505", "P6.8": "W3505"}
     #  each item marked since G64 part 2 (P6.12 was marked by W1922 before it) carries that completion record
     _blocks_done = _fu._item_blocks(_fu.delivery_plan_body(fable))
     for _s in set(_W1949_DONE) - {"P6.12"}:
@@ -144111,7 +144254,7 @@ def test_w1949_phase_6_is_in_the_plan_twenty_items_each_parsed_with_its_accept_i
     #  CHANGED ON PURPOSE (batch 2's landing, 2026-12-24): P6.5 by W3434 (G83), so five of the twenty-one
     _n6 = f"P6 {len(_W1949_DONE)}/21"
     #  CHANGED ON PURPOSE (merged round G143, 2026-12-26): eight more marked, 13 of 21
-    assert _n6 == "P6 13/21" and _n6 in now and _n6 in _fu._block(living, _fu.PLAN_BEGIN, _fu.PLAN_END), now[-200:]
+    assert _n6 == "P6 17/21" and _n6 in now and _n6 in _fu._block(living, _fu.PLAN_BEGIN, _fu.PLAN_END), now[-200:]
     assert living.count("- **2026-11-29 (W1949)**") == 1 and "\r\n- **2026-11-29 (W1949)**" in living
     #  L7
     assert not [r["id"] for r in reg["items"] if "W1949" in str(r.get("found", "")) + str(r.get("source", ""))]
@@ -154047,7 +154190,10 @@ def test_w1775_a_learner_hears_themselves_on_the_device_only_and_nothing_listens
     #  the same recorder beside a rule, held by the children's gate and hold H02 (test_w1814_ holds it: on the device)
     #  CHANGED ON PURPOSE (round G81, FU-2939): an entrant's own practice take in an event, recorded by the same recorder
     #  (no other file listens) and sent once, at their choice, through the event's own route
-    assert users == ["components/QEPStudio.tsx", "components/qep/PracticeTake.tsx", "pages/children/TajwidCompanion.tsx"], users
+    #  CHANGED ON PURPOSE (merged round G158, FU-2938): the child's recorder, drawn only while the server says the child's
+    #  form is ready (a rule calibrated), by the same recorder; test_g158_ holds it closed until then
+    assert users == ["components/QEPStudio.tsx", "components/qep/PracticeTake.tsx", "pages/children/ChildRecitation.tsx",
+                     "pages/children/TajwidCompanion.tsx"], users
     hold_lib = _m29_flat("lib/deviceHold.ts")
     #  CHANGED ON PURPOSE (round G81, FU-2126): not read is still held; with no answer at all it says it was unread
     assert "d.open === true ? d :" in hold_lib and "open: false" in hold_lib
@@ -176292,7 +176438,8 @@ def test_w2407_one_registry_names_every_route_and_the_main_navigation_shows_only
     auth = _code_only(read("lib/auth.ts"))
     assert auth.count("review: true") == 1 and (
         "  if (u?.username) return { mode: 'authenticated', username: u.username, role: u.role, "
-        "...(d?.review_account ? { review: true as const } : {}) };") in auth
+        #  G162 (FU-3475), CHANGED ON PURPOSE: and what /me says to an administrator about the safeguarding lead
+        "...(d?.review_account ? { review: true as const } : {}),\n      ...(d?.safeguarding ? ") in auth
     assert app_tsx.index("<ChildModeGate>") < app_tsx.index("<Shell>") < app_tsx.index("</Shell>") < app_tsx.index(
         "</ChildModeGate>")
     shell = (fe / "components/layout/Shell.tsx").read_bytes()
@@ -176310,9 +176457,10 @@ def test_w2407_one_registry_names_every_route_and_the_main_navigation_shows_only
 #  W2407 first-impression pass (2026-12-05) - the main navigation is the page audit's (S/page_audit_2026-12-05.md:
 #  18 pages for a review account, 21 for the one person with sign-in off, 19 for an administrator with sign-in on),
 #  its three not-built pages are marked with their own sentences, and its ten faults (B1-B10) are fixed in the pages
+#  G162 (FU-3475), CHANGED ON PURPOSE: the safeguarding page, shown to the lead, or to an administrator while no lead is known
 _FI_IN_NAV = ["dashboard", "my-work", "projects", "deliverables", "genesis", "business-plan", "employment", "qep",
               "religion", "education", "law", "care", "marketplace", "pricing", "sole-trader", "science",
-              "resource-fabric", "settings", "governance-hub", "accounts", "feedback-inbox"]
+              "resource-fabric", "settings", "governance-hub", "accounts", "safeguarding", "feedback-inbox"]
 _FI_PLANNED = {
     "coe": "Not built yet: no centre of excellence exists; the page shows insights computed from your projects.",
     "cognitive-introspection": "Not built yet: nothing is measured; the page shows labels, not signals.",
@@ -189882,7 +190030,12 @@ def test_w2800_the_launcher_refuses_a_readable_pristine_tree_and_a_not_counted_c
     sl = {"slices": [{"id": "w2800", "routes": ["GET /api/v1/w2800"], "pages": []}]}
     cal_args = {"head": head, "date": "2026-12-11", "configuration": "floor", "slices": sl,
                 "calibration": {"pass": 0, "slice": "w2800", "false_findings": ff},
-                "launch": {"kind": ac.LAUNCH_KIND, "sandbox": "/sandboxes/w2800", "isolated": True, "reasons": []}}
+                "launch": {"kind": ac.LAUNCH_KIND, "sandbox": "/sandboxes/w2800", "isolated": True, "reasons": []},
+                #  CHANGED ON PURPOSE (G120b, P18.13): and the auditors' own launch (scripts/audit_auditors.py prepare)
+                "base": "http://127.0.0.1:8024", "auditors": {
+                    "kind": "auditor-launch", "launch_id": "3" * 32, "base": "http://127.0.0.1:8024", "run": "calibration",
+                    "accounts": [{"role": r, "is": r, "name": r, "base": f"http://127.0.0.1:{8100 + i}"} for i, r in enumerate(
+                        ("person", "owner", "other", "administrator", "review"))]}}
     driver = r"""
 const fs = require('fs');
 const [src, argsJson] = [fs.readFileSync(process.argv[2], 'utf8'), process.argv[3]];
@@ -189912,10 +190065,14 @@ f(JSON.parse(argsJson), agent, pipeline, () => {}).then(r => console.log(JSON.st
     assert plain["ok"] and all(f"HEAD {head}" in p for p in plain["prompts"]), plain.get("error")
     named = drive({**cal_args, "repo": f"/sandboxes/{head[:7]}"})
     assert not named["ok"] and "holds the commit id" in named["error"] and named["prompts"] == []
-    passing = {"passed": True, "instrument": {"digest": "1" * 64}}
+    #  CHANGED ON PURPOSE (G120, P18.13 clause 4): a calibration opens a counted run only when it was made with the
+    #  prompts the run would send, as its record names them
+    passing = {"passed": True, "instrument": {"digest": "1" * 64}, "fingerprint": {"agents": plain["r"]["agents"]}}
     counted = {k: v for k, v in cal_args.items() if k != "calibration"}
-    counted.update(counted=True, instrument={"digest": "1" * 64})
+    counted.update(counted=True, instrument={"digest": "1" * 64}, auditors={**cal_args["auditors"], "run": "counted"})
     assert drive({**counted, "calibrations": [passing]})["ok"]
+    other = drive({**counted, "calibrations": [{**passing, "fingerprint": {}}]})
+    assert not other["ok"] and "made with the prompts this run would send" in other["error"] and not other["prompts"]
     nc = drive({**counted, "calibrations": [{**passing, "not_counted": ac.NOT_COUNTED}]})
     assert not nc["ok"] and "none passing" in nc["error"], nc
     #  review 2: a calibration run (the dry pass too) is refused before any agent runs without an isolated verdict
@@ -189923,6 +190080,9 @@ f(JSON.parse(argsJson), agent, pipeline, () => {}).then(r => console.log(JSON.st
         no = drive({**cal_args, "launch": launch})
         assert not no["ok"] and "isolated verdict" in no["error"] and no["prompts"] == [], \
             ("a calibration run launched without launch-check's isolated verdict", no.get("error"))
+    for mine in (None, {**cal_args["auditors"], "run": "counted"}):          # G120b: nor without its auditors' launch
+        no = drive({**cal_args, "auditors": mine})
+        assert not no["ok"] and "auditors were not launched" in no["error"] and no["prompts"] == [], no.get("error")
     assert cal["r"]["launch_sandbox"] == "/sandboxes/w2800", cal["r"]
 
 
@@ -190456,7 +190616,8 @@ def _w2801_tree(root, into, ac):
     reached, _ = rr.graph(root, ac.FLOOR_ROOTS)
     rels = {str(rr._module_file(m, root).relative_to(root)).replace("\\", "/") for m in reached
             if rr._module_file(m, root) is not None}
-    rels |= {"scripts/workflows/fidelity_audit_final.js", "docs/AUDIT_SLICES.json", "scripts/tester_sandbox.py"}
+    rels |= {"scripts/workflows/fidelity_audit_final.js", "docs/AUDIT_SLICES.json", "scripts/tester_sandbox.py",
+             *ac.SCORER_PARTS, *ac.PACKET_FILES}        # G120 review 1: what the assessors are told, and the scorer
     for rel in rels:
         (into / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(root / rel, into / rel)
@@ -190539,13 +190700,21 @@ def test_w2801_every_fingerprint_input_invalidates_the_calibration_and_check_run
     #  sealed before the change is refused as no longer what it names
     for rel, name in (("scripts/workflows/fidelity_audit_final.js", "workflow"), ("docs/AUDIT_SLICES.json", "slices"),
                       ("scripts/tester_sandbox.py", "sandbox_recipe"), ("agentic_core/ai/gateway.py", "native_floor"),
+                      ("scripts/audit_packets.py", "packets"), ("scripts/audit_calibration.py", "scorer"),
+                      ("scripts/audit_mutations.py", "scorer"),
                       ("agentic_core/ai/native/model_resource.py", "native_floor"),
                       ("agentic_core/config.py", "native_floor")):
         f = tree / rel
         assert f.is_file(), (rel, "is not in the floor's closure or the tree's inputs")
         held = f.read_bytes()
         try:
-            f.write_bytes(held + b"\n")
+            #  CHANGED ON PURPOSE (G120 review 2): what the packets say and how a run is scored count, not every byte of
+            #  the two scripts, so each is edited where it matters
+            old, new = {"packets": (b"    return t.strip()\n", b"    return t.strip() + ' '\n"),
+                        "scorer": (b" is not None\n", b" is None\n") if rel.endswith("calibration.py") else
+                                  (b"    findings = [f for s in", b"    findings = [f  for s in")}.get(name, (b"", b""))
+            assert not old or old in held, rel
+            f.write_bytes(held.replace(old, new) if old else held + b"\n")
             changed = ac.check_run(run, results, tree, kit)
             assert any("differs from what it names now in" in x and name in x for x in changed), (rel, changed)
             refused_for(counted(), name)
@@ -190589,9 +190758,21 @@ def test_w2801_every_fingerprint_input_invalidates_the_calibration_and_check_run
     rc = ac.main(["score", str(rp), "--date", "2026-12-11", "--write", "--launch", str(lp)])
     said = capsys.readouterr().out
     assert rc == 2 and "carries no configuration fingerprint" in said and res_file.read_text() == "[]\n", said[-300:]
-    rp.write_text(json.dumps(ac.seal(rec, kit)), encoding="utf-8")
-    rc = ac.main(["score", str(rp), "--date", "2026-12-11", "--write", "--launch", str(lp)])
-    said = capsys.readouterr().out
+    done = ac.seal(rec, kit)
+    rp.write_text(json.dumps(done), encoding="utf-8")
+    #  CHANGED ON PURPOSE (G120b, P18.13): written only with the scan of its auditors' transcripts, of this very run
+    import test_g120_audit_evidence as g120
+    g120.trust(monkeypatch)
+    sp = tmp_path / "w2801-scan.json"
+    for scan, why in ((None, "with the scan of its auditors"),
+                      (g120.scan_of("calibration", {**done, "slices": []}), "another run's answers"),
+                      (g120.scan_of("calibration", done, commit=done["measured_commit"]), None)):
+        sp.write_text(json.dumps(scan), encoding="utf-8")
+        rc = ac.main(["score", str(rp), "--date", "2026-12-11", "--write", "--launch", str(lp),
+                      *(["--auditors", str(sp)] if scan else [])])
+        said = capsys.readouterr().out
+        assert why is None or (rc == 2 and why in said and res_file.read_text() == "[]\n"), said[-300:]
+    assert "not_counted" not in json.loads(res_file.read_text(encoding="utf-8"))[0]
     written = json.loads(res_file.read_text(encoding="utf-8"))
     assert rc == 0 and len(written) == 1 and written[0]["fingerprint"]["digest"] == json.loads(
         rp.read_text(encoding="utf-8"))["fingerprint"]["digest"], said[-400:]
@@ -190762,7 +190943,12 @@ f(JSON.parse(argsJson), agent, pipeline, () => {}).then(r => console.log(JSON.st
     ff = [{"section": f"w2801 false {i}", "verdict": "STUB", "tier": 1, "vision_claim": "c", "observed": "o",
            "evidence": "GET /api/v1/w2801"} for i in range(6)]
     cal = drive({**base, "head": "d" * 40, "calibration": {"pass": 0, "slice": "w2801", "false_findings": ff},
-                 "launch": {"kind": ac.LAUNCH_KIND, "sandbox": "/sandboxes/w2801", "isolated": True, "reasons": []}})
+                 "launch": {"kind": ac.LAUNCH_KIND, "sandbox": "/sandboxes/w2801", "isolated": True, "reasons": []},
+                 #  CHANGED ON PURPOSE (G120b, P18.13): the auditors' own launch
+                 "base": "http://127.0.0.1:8024", "auditors": {
+                     "kind": "auditor-launch", "launch_id": "3" * 32, "base": "http://127.0.0.1:8024", "run": "calibration",
+                    "accounts": [{"role": r, "is": r, "name": r, "base": f"http://127.0.0.1:{8100 + i}"} for i, r in enumerate(
+                        ("person", "owner", "other", "administrator", "review"))]}})
     assert cal["ok"] and [a["prompt_sha256"] for a in cal["r"]["agents"]] == [a["prompt_sha256"] for a in agents], \
         "a calibration and a counted run of one script carry different prompt digests"
     named = drive({**base, "models": {"assessor": "w2801-stand-in-one", "refuter": "w2801-stand-in-two"}})
@@ -191308,7 +191494,10 @@ def test_w2808_the_owners_command_alone_writes_either_kind(client, monkeypatch, 
             if re.search(r"importlib|__import__|run_module|run_path", text) and "owner_records" in _code_only(text):
                 importers.append(rel)
             code = _code_only(text)
-            if (H.MANIFEST_STORE in code or H.DOCUMENT_STORE in code) and rel != "agentic_core/holds.py":
+            #  CHANGED ON PURPOSE (G172, 2026-12-26): G149's waiting census names every store in a table and opens none
+            #  (test_g149_the_waiting_census_opens_no_store_); its imports and its calls are still read here
+            if (H.MANIFEST_STORE in code or H.DOCUMENT_STORE in code) and rel not in (
+                    "agentic_core/holds.py", "agentic_core/api/_waiting_census.py"):
                 named.append(rel)
             if rel != "agentic_core/holds.py" and re.search(r"\b(?:manifest|document)_path\(\)", code):
                 named.append(rel)
@@ -195614,9 +195803,12 @@ def test_w3002_no_open_weight_model_name_in_the_tracked_tree_and_one_incumbent_p
     #  CHANGED ON PURPOSE (merged round G73, FU-2872): the ACP agent face checks its frames against the vendored ACP schema
     #  CHANGED ON PURPOSE (batch 3 review, merged round G97 W3438 and G93's landing W3425): an outside party's A2UI is
     #  checked against the vendored A2UI release with jsonschema (agentic_core/interop/a2ui/schema.py; nothing added)
+    #  CHANGED ON PURPOSE (G172, 2026-12-26; G44b W3498, FU-2885): a made-up checkout is answered only once the vendored
+    #  commerce schema accepts it (agentic_core/interop/commerce/types.py wire(); nothing added, nothing sent)
     assert lib["library:pypi:jsonschema"]["imported_by"] == ["agentic_core/interop/a2a/types.py",
                                                              "agentic_core/interop/a2ui/schema.py",
                                                              "agentic_core/interop/acp_agent/handlers.py",
+                                                             "agentic_core/interop/commerce/types.py",
                                                              "scripts/mcp_conformance.py (loads it)"]
     assert lib["library:pypi:websockets"]["declared"] is True and lib["library:pypi:jsonschema"]["declared"] is True
     #  imported_by is read, not written down: a file that imports a declared package makes it imported, and no finding
@@ -195893,7 +196085,20 @@ def test_w2802_the_owners_command_refuses_a_pipe_a_non_ancestor_and_a_burned_com
     rp.write_text(json.dumps(sealed), encoding="utf-8")
     A.record = str(rp)
     said.clear()
+    #  CHANGED ON PURPOSE (G120b, P18.13): the scan of the run's auditors is kept with the score, and one that is not clean,
+    #  or is another run's, scores nothing
+    import test_g120_audit_evidence as g120
+    g120.trust(monkeypatch)
+    A.auditors = str(tmp_path / "g02-scan.json")
+    for scan in (g120.scan_of("calibration", sealed, commit=head, found={"answer": 1}, clean=False),
+                 g120.scan_of("calibration", {**sealed, "slices": []}, commit=head)):
+        (tmp_path / "g02-scan.json").write_text(json.dumps(scan), encoding="utf-8")
+        with pytest.raises(orc.Refused, match="auditors"):
+            orc.holdout("score", A, said.append)
+    scan = g120.scan_of("calibration", sealed, commit=head)
+    (tmp_path / "g02-scan.json").write_text(json.dumps(scan), encoding="utf-8")
     entry = orc.holdout("score", A, said.append)
+    assert entry["auditors"] == scan
     assert entry["kind"] == "holdout" and entry["passed"] and entry["caught"] == len(plan["mutated"])
     assert entry["fingerprint"]["digest"] == sealed["fingerprint"]["digest"]
     written = results.read_text(encoding="utf-8")
@@ -196078,7 +196283,12 @@ def _g02_gate_world(tmp_path, ac, head):
                   "surfaces_exercised": {"routes": ["GET /api/v1/g02/one"], "files": ["G02Page.tsx"]},
                   "findings": findings, "verdicts": [{"index": 0, "refuted": True, "reason": "g02 not a defect"},
                                                      {"index": 1, "refuted": True, "reason": "g02 the refuter's word"}]}]}
-    run = comp.record([floor], {"local_model": "g02 the Owner's machine was not free"})
+    #  CHANGED ON PURPOSE (G120, P18.13): a counted record states the environment it was taken on (B, measured)
+    #  CHANGED ON PURPOSE (G120b, P18.13): signed by the launcher, and with the scan of its auditors' transcripts
+    import test_g120_audit_evidence as g120
+    env = g120.environment(commit=head)
+    run = comp.record([floor], {"local_model": "g02 the Owner's machine was not free"}, {"floor": env},
+                      {"floor": g120.scan_of("counted", floor, env, head)})
     census = {"slices": [{"id": "g02", "routes": ["GET /api/v1/g02/one"], "pages": ["apps/x/G02Page.tsx"]}]}
     box = tmp_path / "g02-box"
     (box / "box").mkdir(parents=True)
@@ -196111,6 +196321,8 @@ def test_w2805_five_gates_by_rule_each_driven_red_and_a_skipped_configuration_is
     head = _g02_head(root)
     monkeypatch.setenv("DATA_DIR", str(tmp_path / "g02-data"))
     run, census, box, results = _g02_gate_world(tmp_path, ac, head)
+    import test_g120_audit_evidence as g120
+    g120.trust(monkeypatch)                                   # CHANGED ON PURPOSE (G120b): the made-up launcher's key
     #  review 1 (G02): the holdout entry names a commitment in the commitments file and the run's measured commit
     c = am.commitment(bytes.fromhex("c3" * 32), 1, {op["id"]: 40 for op in am.OPERATORS}, "2026-12-12", root)
     commitments = tmp_path / "g02-commitments.json"
