@@ -324,8 +324,8 @@ jobs:
   heavy-a2a:
     name: The A2A conformance (the official a2a-sdk against this platform, both ways), loopback only
     runs-on: ubuntu-latest
-    #  a first limit (no measured run yet); W1678's rule sets it from the runs once they are kept
-    timeout-minutes: 10
+    #  set by W1678's rule from its measured runs (G44b, 26 Dec 2026; docs/ci_live_runs_2026-12-26.json): the slowest 130 s
+    timeout-minutes: 5
     steps:
       #  both actions pinned by their full commit (a tag moves); the checkout keeps no token on the runner
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4 (v4.4.0)
@@ -362,8 +362,8 @@ jobs:
   heavy-ap2:
     name: The AP2 oracle (the official v0.2.0 SDK reads this platform's mandates, and the other way), no network
     runs-on: ubuntu-latest
-    #  a first limit (no measured run yet); W1678's rule sets it from the runs once they are kept
-    timeout-minutes: 10
+    #  set by W1678's rule from its measured runs (G44b, 26 Dec 2026; docs/ci_live_runs_2026-12-26.json): the slowest 56 s
+    timeout-minutes: 5
     steps:
       #  both actions pinned by their full commit (a tag moves); the checkout keeps no token on the runner
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4 (v4.4.0)

@@ -118,10 +118,24 @@ def test_the_sdks_client_against_this_platforms_server(live):
                 read[f"{method} answer {i + 1}"] = {"type": SHAPES[method][1], "value": a}
         for c, r in sdk("read", read).items():
             say("our_answers_read_by_the_sdk", c, r)
+        #  the controls: the same reading and the same client go red on a server that is not A2A 1.0's
+        told = sdk("read", {"a member A2A does not name": {"type": "Task", "value": {**read["GetTask answer 1"]["value"],
+                                                                                    "madeUp": 1}}})
+        from agentic_core.interop.a2a import tasks as TK, types as T
+        view = TK.view
+        with pytest.MonkeyPatch.context() as mp:
+            mp.setattr(TK, "view", lambda rec: {**view(rec), "status": {"state": "submitted"}})
+            mp.setattr(T, "vendored_refusal", lambda *a, **k: None)
+            z = G._peer(M, operational=False, label="Peer Z")
+            wrong = sdk("client", {"url": "http://" + G.HOST + G.RPC, "pem": z["pem"], "key": z["key"], "entity": G.ENT,
+                                   "card": card.build()})
+        told["an older state's spelling, send"], told["an older state's spelling, get"] = wrong["send"], wrong["get"]
+        for c, r in told.items():
+            say("control", c + ", is refused by the SDK", "failed: read" if r == "passed" else "passed")
     finally:
         server.should_exit = True
         t.join(15)
-    assert all(r == "passed" for k, r in SAID.items() if k.startswith(("sdk_client", "our_answers"))), "see the lines"
+    assert all(r == "passed" for k, r in SAID.items() if k.startswith(("sdk_client", "our_answers", "control"))), "see the lines"
 
 
 def test_this_platforms_client_against_the_sdks_sample_server(live, tmp_path):
@@ -173,6 +187,9 @@ def test_this_platforms_client_against_the_sdks_sample_server(live, tmp_path):
         case("get", result(r).get("id") == task.get("id"), r, schema("Task", result(r)))
         r = call("tasks/list", {})
         case("list", len(result(r).get("tasks") or []) == 2, r, schema("ListTasksResponse", result(r)))
+        r = call("tasks/cancel", {"id": task.get("id")})
+        say("control", "a finished task's cancel is refused, never read as ended", "passed" if not result(r) and
+            r.get("ok") and r["peer_material"]["answer"].get("error") else "failed: read")
         r = call("message/send", {**G._msg_params(M, "a third"), "configuration": {"returnImmediately": True}})
         going = (result(r).get("task") or {}).get("id")
         r = call("tasks/cancel", {"id": going})
@@ -192,4 +209,4 @@ def test_this_platforms_client_against_the_sdks_sample_server(live, tmp_path):
         srv.wait(15)
     assert all(SAID.get(f"our_client_against_sdk_server/{c}") == "passed" for c in ("send", "stream", "get", "list",
                                                                                    "cancel")), "see the lines"
-    assert all(r == "passed" for k, r in SAID.items() if k.startswith("our_requests")), "see the lines"
+    assert all(r == "passed" for k, r in SAID.items() if k.startswith(("our_requests", "control"))), "see the lines"
