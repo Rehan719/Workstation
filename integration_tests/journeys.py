@@ -62,8 +62,8 @@ def journey(jid: str, title: str, guard: str, stages: tuple, simulated: str, on:
 # ══ the world ═══════════════════════════════════════════════════════════════════════════════════════════════════════
 
 ADMINS = ("adm", "board", "rep")        # administrators: one decides, another ratifies for the Board; rep is also the
-#                                         migration's representative (a HIGH migration step's approver must be both:
-#                                         execute._standing; FU-3454)
+#                                         migration's representative (both must agree, and an ordinary representative
+#                                         does too: G164, FU-3454, test_g164_p1610_)
 PLAIN = ("buyer", "seller", "other")    # ordinary accounts, each another party to the rest
 REVIEW = ("mem", "ann", "bob")   # the Owner's review accounts, for whom the held pages and channels open
 
@@ -878,8 +878,8 @@ class Migration:
 @journey("F", "Business transplantation: an established business's records brought in, its status read by its own owner",
          "test_w3335_f_transplantation", ("staged", "restricted_entity", "assimilated", "status_on_its_card",
                                           "status_read", "never_to_another"),
-         "the business and its files are made up; the status is named on the entity's internal A2A card and read here "
-         "from the projection the owner's own grant serves, in this process; no agreement can open a customer's status "
+         "the business and its files are made up; the status is named on the entity's internal A2A card as its owner's "
+         "own read, and read here from the projection the owner's own grant serves, in this process; no agreement can open a customer's status "
          "to another entity, so no A2A task carries it", on=("A2A_ENTITIES",))
 def workflow_f(W: World) -> Dict[str, Any]:
     from agentic_core.interop.a2a import entities as E
@@ -894,7 +894,8 @@ def workflow_f(W: World) -> Dict[str, Any]:
     f["restricted_entity"] = m.bear()
     f["assimilated"] = sum(len(v) for v in m.assimilate().values())
     card = E.card(m.vid)
-    f["status_on_its_card"] = [s["id"] for s in card["skills"] if s["id"] == E.RIDER]
+    assert card["skills"] == [] and "BM-03" in card["unreachable"], card        # a card names what the lane answers
+    f["status_on_its_card"] = [s["id"] for s in card["owner_reads"] if s["id"] == E.RIDER]
     st = projections.migration_status(m.vid)
     text = json.dumps(st)
     assert m.id in text and not any(w in text for w in ("Madeup", "made-up words", "made-up room")), text[:600]
@@ -1104,7 +1105,7 @@ def reference_migration(W: World) -> Dict[str, Any]:
     m.post("authority/advance", {"function": fn, "to": "authorised"}, 403)
 
     def cutover(direction: str) -> str:
-        #  three persons: another administrator files it, the representative approves, a third ratifies for the Board
+        #  another administrator files it; the representative says yes and the Board, another person, confirms (G164)
         args = authority.cutover_args(m.id, fn, direction)
         return W.decide(W.ask_approval("migration.cutover", [m.id], args), by="rep", ratify="board")
     forward = cutover("forward")
@@ -1137,8 +1138,13 @@ def reference_migration(W: World) -> Dict[str, Any]:
     for word in ("Madeup Person One", "made-up room", "made-up words of the first", "made-up notes as stated",
                  "made-up body", m.id):
         assert word in fresh, f"the bundle left {word!r} behind"
+    #  G159 (FU-3455): the mandate's own records leave with it too, and are the live ones in the fresh root
+    for tail in ("finance/finance.json", "finance/reconcile.json", "blueprint.json"):
+        kept = W.tmp / "fresh_root" / "migrations" / m.id / tail
+        assert json.loads(kept.read_text(encoding="utf-8")) == json.loads(
+            (W.data / "migrations" / m.id / tail).read_text(encoding="utf-8")), tail
     omitted = json.loads(r.headers["x-bundle-omitted"])["rows"]
-    assert any(o["path"].endswith("finance/finance.json") for o in omitted), omitted
+    assert omitted and not any(o["path"].endswith("finance/finance.json") for o in omitted), omitted
     f["restored"] = {k: v for k, v in got.items() if isinstance(v, (int, bool))}
     left = W.call("rep", "POST", f"/api/v1/migrations/bundles/entity/{vid}/exit")
     f["exited"] = left.headers["x-entity-state"]
@@ -1452,8 +1458,7 @@ class ServedWorld(World):
                 r = self.client.request("POST" if kw else "GET", url, headers=self.H[k], **kw)
                 return [url, r.status_code, r.text]
             mine = self.get("buyer", "/api/v1/interop/ap2/surface")
-            #  by id: the page orders them by their files' times, which the backup tool does not keep (every row is compared)
-            mine["requests"].sort(key=lambda x: x["cca_id"])
+            #  in the page's own order, newest first by their files' times, which the backup keeps (G159)
             waits = next(x["cca_id"] for x in mine["requests"] if x["status"] == "signed")
             return [mine, *[said("rep", f"/api/v1/migrations/{m}/{x}") for m in mids
                             for x in ("centre", "readers", "finance")],

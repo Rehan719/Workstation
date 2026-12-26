@@ -69,6 +69,7 @@ curl.exe http://127.0.0.1:8000/health
   - the data root holds no file;
   - a store is configured outside the data root, which it names.
 - verify names every missing, extra or changed file. restore checks the archive first, writes only into an empty or new folder, and then checks every file it wrote. To use the restored stores, set DATA_DIR to that folder and start the backend again. [observed]
+- Each file keeps the time it was last changed, so a list ordered by it (Change Control's requests, for one) reads the same after a restore. On Windows restore onto an NTFS disk: FAT and exFAT keep times too coarsely, and two files changed close together may change places. [observed on Linux; the Windows part is read, not run]
 - Run by test_w918, here and on the Windows CI job. It uses stores with nested folders, binary bytes, CRLF text and non-ASCII names, and a restore must give them back byte for byte. [observed]
 - Nothing takes a backup on a schedule or copies one off the machine. Where the copies go, and how often, is yours to choose. [deferred]
 

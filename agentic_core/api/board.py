@@ -879,7 +879,8 @@ async def ratification_queue():
     return {"pending": rows, "total": len(rows), "emergency_access": _emergency,
             "emergency_access_overdue": sum(1 for _x in _emergency if _x.get("overdue")),
             "apex_scoped": len(rows) - _vsb_scoped, "vsb_scoped": _vsb_scoped,
-            "rule": ("A HIGH change approved by a review waits here; the board named on the row ratifies or refuses "
+            "rule": ("A HIGH change approved by a review, or by a person who asked for the Board, or a customer's switch-over "
+                     "or going live their representative said yes to, waits here; the board named on the row ratifies or refuses "
                      "it on that owner's direction. Nothing implements it until then."),
             "routing": ("A change carrying a vsb_id belongs to that VSB's own board, not to the workstation apex "
                         "board. Both queue here; `ratifying_board` on each row says which decides it.")}

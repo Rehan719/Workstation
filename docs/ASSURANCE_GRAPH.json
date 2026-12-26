@@ -679,7 +679,7 @@
    "guards": [
     "test_w786_"
    ],
-   "open_rows": 5
+   "open_rows": 7
   },
   {
    "id": "P2.41",
@@ -1107,7 +1107,7 @@
     "test_w1950_",
     "test_w1676b_"
    ],
-   "open_rows": 3
+   "open_rows": 4
   },
   {
    "id": "P4.3",
@@ -1173,7 +1173,7 @@
     "test_w1739_",
     "test_w1740_"
    ],
-   "open_rows": 8
+   "open_rows": 9
   },
   {
    "id": "P5.2",
@@ -1476,7 +1476,7 @@
     "test_w1808_",
     "test_w1809_"
    ],
-   "open_rows": 2
+   "open_rows": 3
   },
   {
    "id": "P5.21",
@@ -2189,14 +2189,15 @@
   {
    "id": "P9.4",
    "phase": "P9",
-   "done_by": null,
+   "done_by": "W3521",
    "guards": [
     "test_w2204_",
     "test_w2216_",
     "test_w2600_",
-    "test_w3112_"
+    "test_w3112_",
+    "test_w3331_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P9.5",
@@ -2937,13 +2938,14 @@
   {
    "id": "P12.10",
    "phase": "P12",
-   "done_by": null,
+   "done_by": "W3521",
    "guards": [
     "test_w1972_",
+    "test_w2509_",
     "test_w2510_",
     "test_w2600_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P13.1",
@@ -3290,7 +3292,7 @@
     "test_w2917_",
     "test_w3024_"
    ],
-   "open_rows": 2
+   "open_rows": 3
   },
   {
    "id": "P14.11",
@@ -3326,11 +3328,11 @@
   {
    "id": "P14.14",
    "phase": "P14",
-   "done_by": null,
+   "done_by": "W3521",
    "guards": [
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P14.15",
@@ -3512,7 +3514,7 @@
     "test_w3011_",
     "test_w3024_"
    ],
-   "open_rows": 3
+   "open_rows": 2
   },
   {
    "id": "P15.15",
@@ -3818,12 +3820,12 @@
   {
    "id": "P16.21",
    "phase": "P16",
-   "done_by": "W3119",
+   "done_by": null,
    "guards": [
     "test_w3024_",
     "test_w3119_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P16.22",
@@ -3858,12 +3860,14 @@
   {
    "id": "P16.25",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3525",
    "guards": [
     "test_w3024_",
-    "test_w3123_"
+    "test_w3123_",
+    "test_w3335_",
+    "test_w3525_"
    ],
-   "open_rows": 6
+   "open_rows": 0
   },
   {
    "id": "P16.26",
@@ -4493,9 +4497,11 @@
   {
    "id": "P18.4",
    "phase": "P18",
-   "done_by": null,
-   "guards": [],
-   "open_rows": 2
+   "done_by": "W3521",
+   "guards": [
+    "test_w1097_"
+   ],
+   "open_rows": 0
   },
   {
    "id": "P18.5",
@@ -4509,23 +4515,29 @@
   {
    "id": "P18.6",
    "phase": "P18",
-   "done_by": null,
-   "guards": [],
-   "open_rows": 3
+   "done_by": "W3521",
+   "guards": [
+    "test_w2105_"
+   ],
+   "open_rows": 0
   },
   {
    "id": "P18.7",
    "phase": "P18",
-   "done_by": null,
-   "guards": [],
-   "open_rows": 3
+   "done_by": "W3521",
+   "guards": [
+    "test_w1014_"
+   ],
+   "open_rows": 0
   },
   {
    "id": "P18.8",
    "phase": "P18",
-   "done_by": null,
-   "guards": [],
-   "open_rows": 1
+   "done_by": "W3521",
+   "guards": [
+    "test_w1207_"
+   ],
+   "open_rows": 0
   },
   {
    "id": "P18.9",
@@ -5066,7 +5078,7 @@
   }
  ],
  "release_lists": {
-  "docs/BEFORE_PUBLIC_RELEASE.json": 71,
+  "docs/BEFORE_PUBLIC_RELEASE.json": 77,
   "docs/SCHOLAR_REVIEW_LIST.json": 24
  },
  "slices": [
@@ -5112,7 +5124,7 @@
   },
   {
    "id": "economy",
-   "routes": 95,
+   "routes": 96,
    "pages": 0
   },
   {
@@ -5172,7 +5184,7 @@
   },
   {
    "id": "organisation-and-generated-enterprise",
-   "routes": 96,
+   "routes": 98,
    "pages": 0
   },
   {
@@ -5222,7 +5234,7 @@
   }
  ],
  "census": {
-  "routes": 1360,
+  "routes": 1363,
   "pages": 76,
   "capability_kinds": {
    "agent_adapter": 5,
@@ -5244,10 +5256,10 @@
    "realm": 4,
    "resource": 88,
    "role": 81,
-   "route": 1360,
+   "route": 1363,
    "route_group": 150,
    "step": 29,
-   "store": 289,
+   "store": 290,
    "volume": 1
   }
  },
@@ -5269,12 +5281,12 @@
   },
   "docs/REGULATORY_APPLICABILITY.json": {
    "changed_by": "a value",
-   "rows": 18,
+   "rows": 24,
    "statuses": 3
   }
  },
  "retention": {
-  "rows": 289,
+  "rows": 290,
   "erasure_hooks": [
    "agent_registry",
    "agui_runs",
@@ -5528,7 +5540,7 @@
     "E2 guard test_w2802_",
     "E2 guard test_w2803_",
     "E0 item P13.5",
-    "E2 record ev-e9b1bb57adfe"
+    "E2 record ev-e8c4163b6856"
    ]
   },
   {

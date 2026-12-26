@@ -105448,7 +105448,10 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
     #  entities share, behind the pair's gate (test_fu3068_an_author_ drives the other entity's owner, an id that names
     #  nothing and no agreement to one same 404)
     HELD_G144 = {("POST", "/api/v1/org/{vsb_id}/between/{other}/{message_id}/remove"): ("test_fu3068",)}
-    HELD_ALL = (set(HELD) | set(HELD_M11) | set(HELD_R03) | set(HELD_R04) | set(HELD_G17) | set(HELD_G18)
+    #  CHANGED ON PURPOSE (2026-12-26, G164, FU-3068): the repair of the channel two entities share, behind the pair's gate
+    #  and then a message of their own in it (test_g164_p94_ drives a third entity's member and an id that names nothing)
+    HELD_G164 = {("POST", "/api/v1/org/{vsb_id}/between/{other}/repair"): ("test_g164_p94",)}
+    HELD_ALL = (set(HELD_G164) | set(HELD) | set(HELD_M11) | set(HELD_R03) | set(HELD_R04) | set(HELD_G17) | set(HELD_G18)
                 | set(HELD_G28) | set(HELD_G30) | set(HELD_G56) | set(HELD_G82) | set(HELD_G132) | set(HELD_G109)
                 | set(HELD_G110A) | set(HELD_G108A) | set(HELD_G108B) | set(HELD_G113) | set(HELD_G44A)
                 | set(HELD_G130) | set(HELD_G144))
@@ -105471,8 +105474,9 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
                                                            here.with_name("test_g113_org_pages.py"),
                                                            here.with_name("test_g44a_journeys.py"),
                                                            here.with_name("test_g130_entity_ivva.py"),
-                                                           here.with_name("test_g144_audit_ready.py")))
-    assert all(f"\ndef {t}_" in suite for ts in (*HELD.values(), *HELD_M11.values(), *HELD_R03.values(),
+                                                           here.with_name("test_g144_audit_ready.py"),
+                                                           here.with_name("test_g164_owner_rulings.py")))
+    assert all(f"\ndef {t}_" in suite for ts in (*HELD_G164.values(), *HELD.values(), *HELD_M11.values(), *HELD_R03.values(),
                                                   *HELD_R04.values(), *HELD_G17.values(), *HELD_G18.values(),
                                                   *HELD_G28.values(), *HELD_G30.values(), *HELD_G56.values(),
                                                   *HELD_G82.values(), *HELD_G132.values(), *HELD_G109.values(),
@@ -134145,6 +134149,8 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
                or "(G135; P18.4 and P18.8, a wave 4 gap round)" in h
                #  G44a (batch O's landing, 2026-12-26), ON PURPOSE: the reference journeys' entry, a later round's too
                or "(G44a; P17.35, P16.25 in part, P16.23's remainders)" in h
+               #  G159, ON PURPOSE: the bundle's entry, a later round's too
+               or "(G159; P16.25)" in h
                #  2026-12-26, ON PURPOSE: an entry of the 26th that opens with its merged round is a later round's
                or re.match(r"- \*\*2026-12-26 \(G\d", h)
                for h in re.findall(r"^- \*\*[^*]+\*\*", log[:_at1740],
@@ -147997,8 +148003,10 @@ def test_w1717_an_administrators_erasure_of_one_made_up_person_reaches_every_sto
                        cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))), env=env, capture_output=True,
                        text=True, timeout=180)
     rep_text = (p.stdout + p.stderr).split("Type its name again to erase it: ", 1)[-1]
+    #  G183: this test's whole folder, not the first 20 letters of its path: those are any checkout's too when both lie under
+    #  one temporary folder, and a Python warning names the checkout
     assert p.returncode == 1 and "STOPPED at user_workspace" in rep_text and "w1717" not in rep_text and \
-        str(d)[:20] not in rep_text and \
+        str(tmp_path) not in rep_text and \
         "w1717-cy" in json.loads((d / "users.json").read_text()), (
         "L7: a stop names the person, or did not stop", p.returncode, rep_text[-600:])
     #  review 2: the account's access had ended before the first store was touched, so no live session of the person
@@ -170632,7 +170640,9 @@ def test_w1975_the_tester_passes_and_the_audits_opening_refuse_while_an_item_of_
     import re
     at = {m.group(1): m.start() for m in re.finditer(r"(P\d+\.\d+) \d+/\d+", order)}
     #  CHANGED ON PURPOSE (merged round G64 part 2): P6.1 is marked done, so Phase 6's first open item stands for it
-    assert "P5.22" in at and at["P5.22"] > max(v for k, v in at.items() if k.startswith("P12.")) > min(
+    #  CHANGED ON PURPOSE (G159's join, 2026-12-26): G164 (W3521) marked P12.10, Phase 12's last open item, so the last open
+    #  item of Phases 6 to 12 stands for it: every one of them is before P5.22
+    assert "P5.22" in at and at["P5.22"] > max(v for k, v in at.items() if 6 <= int(k[1:].split(".")[0]) <= 12) > min(
         v for k, v in at.items() if k.startswith("P6.")), order[:200]
     #  the tree's own gate holds now (Phases 6 to 12 open), so no pass begins and the audit does not open
     assert pf.audit_gate_refusals(), "the tree's plan has an open item of Phases 6 to 12 and the gate passes"
@@ -177237,7 +177247,7 @@ def test_w2204_a_members_message_is_kept_once_in_order_caught_up_after_a_drop_an
                   ("POST", "{b}/{c}/messages/{m}/remove", {"confirm_seq": 2}),
                   ("GET", "{b}/{c}/messages/{m}/versions", None), ("POST", "{b}/{c}/messages/{m}/ack", None),
                   ("PUT", "{b}/{c}/read", {"seq": 1}), ("GET", "{b}/{c}/marks", None),
-                  ("POST", "{b}/{c}/repair", {"confirm_last": 1})]     # G82 (FU-3025): the owner's repair
+                  ("POST", "{b}/{c}/repair", {"confirm_last": 1})]     # G82 (FU-3025), G164: a reader's repair
 
         def call(h, method, tpl, body, v, c, m):
             path = tpl.format(b=f"/api/v1/org/{v}/channels", c=c, m=m)
@@ -186864,7 +186874,12 @@ _W3024_MERGED = {"W3427": ("P14.8", "P14.9", "P14.13"), "W3430": ("P16.24",), "W
                  #  CHANGED ON PURPOSE (G99's landing, 2026-12-24): G99 (W3446) closed P16.18's last build row (FU-3044)
                  "W3446": ("P16.18",),
                  #  CHANGED ON PURPOSE (batch O's landing, 2026-12-26): G44a (W3500) closed P16.23's last row (FU-3458)
-                 "W3500": ("P16.23",)}
+                 "W3500": ("P16.23",),
+                 #  CHANGED ON PURPOSE (G159's review, 2026-12-26): G159 (W3525) closed P16.25's own row (FU-2380)
+                 "W3525": ("P16.25",),
+                 #  CHANGED ON PURPOSE (G164, 2026-12-26): P14.14 on the Owner's ruling of that day, done on its record that
+                 #  the revision is not published
+                 "W3521": ("P14.14",)}
 #  the Owner's activation items: never a round's, never holding the audit, listed after it
 _W3024_OWNER_ITEMS = ("P14.15", "P14.17", "P15.20", "P15.21", "P15.22", "P15.23", "P16.26", "P16.27", "P16.28",
                       "P16.29", "P16.30", "P16.31")
@@ -196552,9 +196567,15 @@ def test_w2805_five_gates_by_rule_each_driven_red_and_a_skipped_configuration_is
                                                 f"not on the list: every hold is refused"]
     matrix[H.MATRIX_ROWS[0]] = {**matrix[H.MATRIX_ROWS[0]], "status": H.MATRIX_RESOLVED[1]}
     assert ag.hold_release_refusals(["H1"]) == [] and ag.hold_release_refusals(["H2"]) == ["H2's item is not signed off"]
-    assert floor_of(release=None, manifest={"configurations": ["floor"], "holds": ["H1"]})[1]["state"].startswith(
-        "eligible by rule")
-    assert floor_of(release=None, manifest={"configurations": ["floor"], "holds": ["H2"]})[1]["state"] == "fail"
+    #  CHANGED ON PURPOSE (G182, W3519): a manifest names every kind of personal data its release keeps, so the made-up one
+    #  does; the same with one kind left out, or with no list, is refused for that
+    whole = {"configurations": ["floor"], "data_classes": list(H.RELEASE_KEEPS)}
+    assert floor_of(release=None, manifest={**whole, "holds": ["H1"]})[1]["state"].startswith("eligible by rule")
+    for short, words in (({"data_classes": list(H.RELEASE_KEEPS)[1:]}, "leaves out " + H.RELEASE_KEEPS[0]), ({"data_classes": None}, "no data list")):
+        e = floor_of(release=None, manifest={**whole, "holds": ["H1"], **short})[1]
+        assert e["state"] == "fail" and any(words in r for r in e["reasons"]), e
+    e = floor_of(release=None, manifest={**whole, "holds": ["H2"]})[1]
+    assert e["state"] == "fail" and e["reasons"] == ["H2's item is not signed off"], e
     lists["o"].append({"what": "g02 a list-wide item", "status": "open"})
     assert ag.hold_release_refusals(["H1"]) == ["an item that names no hold is not signed off: g02 a list-wide item"]
     monkeypatch.setattr(H, "rows", lambda: 1 / 0)

@@ -229,23 +229,28 @@
    "id": "role-seat-run",
    "from": "an AI seat's run (an assignment opened by a person; a standing duty filed by the beat; an Agent Hub work-order filed by a person)",
    "to": "the entity's assignments, its commission and the person the catalogue names to accept",
-   "crosses": "P18.4's one path (G110a, G110b): one entity.commission job naming the seat, its composed material (the seat's record and the contracts it names) and its draft; the job kind org.role_duties (the Owner's switch auto_role_duties, off); POST /api/v1/org/{vsb_id}/assignments/{assignment_id}/run, /duties/file and /hub-handoffs/assign",
+   "crosses": "P18.4's one path (G110a, G110b): one entity.commission job naming the seat, its composed material (the seat's record and the contracts it names) and its draft; the job kind org.role_duties (the Owner's switch auto_role_duties, off); POST /api/v1/org/{vsb_id}/assignments/{assignment_id}/run, /duties/file, /duties/standing-order, /duties/ivva-finding and /hub-handoffs/assign (G145: the owner's standing order opens the standing duties it covers; an IVVA finding is its owning role's work)",
    "threats": [
     "a work-order's or a record's words read as instructions by the seat's run (prompt injection)",
     "a seat acting beyond its permission, its contracts or its budget, or a duty run through capabilities its record does not name",
     "the beat opening, authorising or accepting work by itself, or running with its switch off",
     "a draft accepted by the seat that made it, its identity, a machine or a reviewer the catalogue does not name",
-    "a hub record executed, or marked done, outside the one path"
+    "a hub record executed, or marked done, outside the one path",
+    "a standing order given by a machine or an issued key, or one expired, withdrawn or reworded past, still opening work (G145)",
+    "the role that owns an IVVA finding closing it (G145)"
    ],
    "controls": [
     "agentic_core/org/role_run.py (bounds, refusal and job_refusal at the act, the claim and the run; composition: platform text only, contracts read, none called; is_seat_job)",
-    "agentic_core/org/role_duties.py (files only, while auto_role_duties is on; opens, authorises and accepts nothing)",
+    "agentic_core/org/role_duties.py (files only while auto_role_duties is on; opens only on the standing order the owner gave in person; accepts nothing)",
+    "agentic_core/org/standing_order.py (given and withdrawn by the owner, a person at their own session, typed back, dated, none by default; read again at the opening, the claim and the run)",
+    "agentic_core/org/ivva_findings.py (closing_refusal: a finding stands until IVVA's own later run no longer finds it)",
     "agentic_core/org/assignments.py (check: a person, never the maker; the catalogue's review seat read again)",
     "agentic_core/api/agent_hub.py (a filed work-order's status is its assignment's)"
    ],
    "guards": [
     "test_g110a_",
-    "test_g110b_"
+    "test_g110b_",
+    "test_g145_"
    ],
    "attack_census": {
     "partition": "LOOP_ATTACKS",
@@ -270,7 +275,7 @@
    "crosses": "P18.6's loop (G112): outcomes read from the entity's commissions; learning.growth re-reading the design with the role findings, filing proposals only; a proposal applied only by the owner's act on POST /api/v1/org/{vsb_id}/design/roles/{seat_id} with proposal_id and an approved Change Control record decided by a person; knowledge.keep_lesson and lessons_for in the entity's own store, quoted into the seat's run",
    "threats": [
     "a lesson's or an outcome's words read as instructions by the seat's next run (prompt injection)",
-    "the scheduled observation applying a role change by itself, filing a commission, or running with its switch off",
+    "the scheduled observation applying a role change by itself, moving the commission it files with a proposal, or running with its switch off",
     "a proposal applied by a machine, without the entity's approved Change Control record, or twice",
     "another entity's lessons or outcomes read into a run or an observation",
     "an outcome claimed independently verified without IVVA's evidence"
@@ -2175,7 +2180,8 @@
    ],
    "guards": [
     "test_fu2814_",
-    "test_g37_",
+    "test_g159_",
+   "test_g37_",
     "test_g89_",
     "test_w3103_",
     "test_w3104_",
@@ -2246,7 +2252,10 @@
      "MIG-91",
      "MIG-92",
      "MIG-95",
-     "MIG-96"
+     "MIG-96",
+     "MIG-98",
+     "MIG-99",
+     "MIG-100"
     ]
    },
    "crosswalk": [

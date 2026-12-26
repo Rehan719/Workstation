@@ -4072,7 +4072,7 @@
     "method": "agentic_core.retention.erase: in every segment of every channel, each body and every version the person wrote blanked, their account id and label taken out and \"removed: erased\" left where each message stood (the thread keeps its sequence and its replies); their acknowledgements taken out; their idempotency entries taken out of the key buckets; their own markers taken out of the head (W2204, held: hold H44; the segments FU-2816, merged round G71); a channel whose head is missing beside its segments (a first post cut off before its head) is walked too, by a head rebuilt in memory from the segments present and never written, so the erasure refuses nobody (W-ERASE, FU-3002); and (G82, FU-3009) a torn id bucket is rebuilt from the segments, a torn key bucket emptied, and a torn head's bytes (they can hold a reader's account id) replaced by a marker that is no head, the channel walked as a headless one",
     "key": "the account's id (author; acks; marks)"
    },
-   "holds": "per channel: each message (its author's account id and their seat's display label, its body up to 4,000 characters and every earlier version with when it was written, what it replies to, its idempotency key, whether its author asked for an acknowledgement and who acknowledged with when, its links to records and, once removed, who removed it by role and when), the channel's sequence, and each reader's own \"read up to\" and \"delivered up to\" numbers, read by that reader alone; no read receipt, presence, typing or last-seen field; no AI reads it; since FU-2816 (merged round G71) in fixed-size segments per channel (seg/), with a head (the sequence and each reader's own markers, kept apart from the messages), message-id buckets (ids/: id to number) and idempotency buckets (keys/: the sha256 of the author's account id and the key, to the message's number and time, kept a day); a channel in the earlier one-document shape (org/{vsb_id}/messages/{channel_id}.json) is moved into its segments at its first read or write and the old document removed; and (G77, FU-3026) repairs.json: each torn segment an erasure rebuilt (when, which segment, how many messages were kept, how many bytes were lost and their sha256; never a word, an id or a key), each torn bucket or head one repaired (G82, FU-3009), and each repair the entity's owner made (G82, FU-3025: how many messages it took and the last number, never who)"
+   "holds": "per channel: each message (its author's account id and their seat's display label, its body up to 4,000 characters and every earlier version with when it was written, what it replies to, its idempotency key, whether its author asked for an acknowledgement and who acknowledged with when, its links to records and, once removed, who removed it by role and when), the channel's sequence, and each reader's own \"read up to\" and \"delivered up to\" numbers, read by that reader alone; no read receipt, presence, typing or last-seen field; no AI reads it; since FU-2816 (merged round G71) in fixed-size segments per channel (seg/), with a head (the sequence and each reader's own markers, kept apart from the messages), message-id buckets (ids/: id to number) and idempotency buckets (keys/: the sha256 of the author's account id and the key, to the message's number and time, kept a day); a channel in the earlier one-document shape (org/{vsb_id}/messages/{channel_id}.json) is moved into its segments at its first read or write and the old document removed; and (G77, FU-3026) repairs.json: each torn segment an erasure rebuilt (when, which segment, how many messages were kept, how many bytes were lost and their sha256; never a word, an id or a key), each torn bucket or head one repaired (G82, FU-3009), and each repair a person in the channel made (G82, FU-3025; G164, FU-3068: how many messages it took, the last number, and who made it - account id, label and entity - shown to the channel's readers as a label only; the person's erasure takes their id and label out and keeps that it was made)"
   },
   {
    "store": "org_between",
@@ -4095,7 +4095,7 @@
     "method": "agentic_core.retention.erase, through comms.erase_messages -> erase_between: each message the person wrote between entities has its parts blanked, their account id and label taken out and \"removed: erased\" left where it stood (the pair channel keeps its sequence); their own markers taken out (W3331, held: hold H67)",
     "key": "the account's id (author; marks)"
    },
-   "holds": "per pair of entities (one file named by the two entity ids): each message in A2A's Message shape (role, its text part up to 4,000 characters), the sending and receiving entity ids, its author's account id and their seat's display label (shown only to their own entity's members; the other side sees \"a member of <entity id>\"), when it was written, its idempotency key, the agreement's id, its data class, and that it is material and never an instruction; the pair's sequence; no read receipt, presence or typing field; no AI reads it"
+   "holds": "per pair of entities (one file named by the two entity ids): each message in A2A's Message shape (role, its text part up to 4,000 characters), the sending and receiving entity ids, its author's account id and their seat's display label (shown only to their own entity's members; the other side sees \"a member of <entity id>\"), when it was written, its idempotency key, the agreement's id, its data class, and that it is material and never an instruction; the pair's sequence; no read receipt, presence or typing field; no AI reads it; and (G164, FU-3068) repairs.json: each repair a person who had written in it made (when, how many messages, the last number, their account id, label and entity; the other side sees \"a member of <entity id>\"; their erasure takes the id and label out)"
   },
   {
    "store": "demo_seed.json",
@@ -5168,7 +5168,7 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: no flow of the drive asks for a bundle (W3119, merged round G37); a bundle is held only until it is fetched",
-   "holds": "the bundles (W3119, merged round G37 BM-18; P16.21) made for the person who asked, an entity's or a person's own, each one zip in A08's snapshot format (MANIFEST.json and the partitions), and a bundle part made (its working folder and progress), held only until the answer that hands it over is sent; never copied into a snapshot (agentic_core/ops/snapshots.py NEVER_COPIED)",
+   "holds": "the bundles (W3119, merged round G37 BM-18; P16.21) made for the person who asked, an entity's or a person's own, each one zip in A08's snapshot format (MANIFEST.json and the partitions; since G159 the mandate's finance records, blueprint, equivalence decisions, product runs and step history too, only for whoever may read them), and a bundle part made (its working folder and progress), held only until the answer that hands it over is sent; never copied into a snapshot (agentic_core/ops/snapshots.py NEVER_COPIED)",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
@@ -5586,6 +5586,29 @@
     "key": "the account's id (created_by; output.by; checks' by; failure.by)"
    },
    "holds": "per entity: each assignment (its commission's id, objective, responsible seat and whether a person or an AI holds it, its authority - the owner's word with their account id and when, or a change record's id and tier - expected output, acceptance criterion, reviewing seat, dependencies, evidence links, uncertainty, due date, the meeting item it came from, its state, its output with who handed it in or that it is the AI's draft, each check with who made it, whether it was met and the note, and a failure with its error), and the account id of who made it; no score, rank or per-person figure"
+  },
+  {
+   "store": "computed:agentic_core/org/standing_order.py:_path",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/org/standing_order.py:_path"
+   ],
+   "lives": [
+    "org/{vsb_id}/standing_order.json"
+   ],
+   "reached": false,
+   "why_not_reached": "held with the organisation's channels (the hold \"organisation channels and messages\", H44): the retention drive's made-up person gives none; test_g145_ gives one and drives the erasure's hook row \"org_g17\"",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row \"org_g17\" (agentic_core/auth/erase_person.py HOOKS; agentic_core/org/__init__.py erase_hook): the giver's account id becomes \"an erased account\", and an order whose giver is erased opens nothing (G145)",
+    "key": "the account's id (orders' by)"
+   },
+   "holds": "per organisation (an entity's, or Workstation's own under 'platform'; G145, P18.4): each standing order its owner gave in person for its standing duties - its id, the giver's account id, when, until when, a digest of each duty it covers, a seal over them, and when it was withdrawn or replaced; and how many times the file was written (G164: an older copy put back is refused); no words a person typed"
   },
   {
    "store": "computed:agentic_core/org/knowledge.py:_path",
@@ -6249,7 +6272,7 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: none of the drive's flows changes Workstation's own roster (its writer is named above); a change is applied only with its ratified Change Control record (G107)",
-   "holds": "Workstation's own roster changes (G107, FU-3119): a seat id of the catalogue, the change (retire, restore or hold_with), the holder seat, the Change Control record's id, 'the Owner' and when; no account id, label or other detail of a person",
+   "holds": "Workstation's own roster changes (G107, FU-3119): a seat id of the catalogue, the change (retire, restore, hold_with; G145: active, pooled, latent, a duty's cadence or the wording of a mandate as the Owner decided it), the holder seat, the Change Control record's id, 'the Owner' and when; no account id, label or other detail of a person",
    "kept": "a roster change is the platform's record of its own organisation, beside the Change Control record that approved it: never removed; kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817)",
    "period": {
     "decided": false,
@@ -6289,7 +6312,7 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: none of the drive's flows acts on an entity's organisation design or files a re-read (its writer is named above); G109's guards drive it on their own roots",
-   "holds": "each entity's organisation design acts and proposals (G109, FU-3146/FU-3147): a seat id of the catalogue, the state it moved from and to, the owner's reason as typed, 'the entity's owner', when, and the Change Control record's id; a proposal's seat id, state, why and the change it was filed on; no account id, label or other detail of a person G112 (P18.6, FU-3171..FU-3173): a proposal also carries its id, its source (a re-read or the AI CEO's role observation, with that observation's counts of work by seat), the Change Control record it needs, and - once the owner applies it - the record's id G135 (P18.8, FU-3253): under the key 'platform', Workstation's own roster proposals in the same shape (a seat id, 'retire', why with the counts of work, the platform_roster record it needs) and, once the Owner applies one, the record's id, when and 'the Owner, a person'; no account id",
+   "holds": "each entity's organisation design acts and proposals (G109, FU-3146/FU-3147): a seat id of the catalogue, the state it moved from and to, the owner's reason as typed, 'the entity's owner', when, and the Change Control record's id; a proposal's seat id, state, why and the change it was filed on; no account id, label or other detail of a person G112 (P18.6, FU-3171..FU-3173): a proposal also carries its id, its source (a re-read or the AI CEO's role observation, with that observation's counts of work by seat), the Change Control record it needs, and - once the owner applies it - the record's id G135 (P18.8, FU-3253): under the key 'platform', Workstation's own roster proposals in the same shape (a seat id, 'retire', why with the counts of work, the platform_roster record it needs) and, once the Owner applies one, the record's id, when and 'the Owner, a person'; no account id G145 (P18.6, FU-3175): a proposal also names its commission's id, and may be of a duty's cadence or a mandate; a scope's 'terms' hold each decided cadence and each mandate's wording as the owner typed it, with its record's id and when; no account id",
    "kept": "an act is the entity's record of its own organisation, beside the Change Control record that approved an activation: never removed; kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817)",
    "period": {
     "decided": false,

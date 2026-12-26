@@ -39,7 +39,8 @@ type Status = {
   mandate_id: string; entry: { kind: string; word: string };
   mandate: { state: string; versions: { version: number; made_at: string; digest: string }[]; entity: string | null };
   restricted: string | null; steps: Step[]; levels: Level[];
-  approvals_waiting: { kind: string; id?: string; action?: string; tier?: string; payload_sha256?: string; basis: string }[];
+  approvals_waiting: { kind: string; id?: string; action?: string; tier?: string; payload_sha256?: string; yours?: boolean;
+    basis: string }[];
   sources: { items: { item_id: string; name: Fenced; zone: string; verdict: string; size: number;
     charset?: { waiting: number; basis: string };
     objects: { object: Fenced; inspected: string; records: number | null }[] }[]; zones: Record<string, number>; basis: string;
@@ -122,13 +123,17 @@ function useAct(): { said: string; send: (url: string, body: unknown, done: stri
   return { said, send };
 }
 
-/** FU-2640: a MEDIUM step the representative decides, the payload's digest typed back. */
+/** FU-2640: a MEDIUM step the representative decides, the payload's digest typed back; and G164 (FU-3454, the Owner's
+ *  ruling "Both must agree"): the customer's yes or no to a cutover or an activation, which the Board must confirm too. */
 function DecideStep({ mid, a }: { mid: string; a: Status['approvals_waiting'][number] }) {
   const [typed, setTyped] = useState('');
   const { said, send } = useAct();
+  const both = a.tier === 'high';
   const url = `/api/v1/migrations/${encodeURIComponent(mid)}/approvals/${encodeURIComponent(a.id || '')}/decide`;
   return (
     <div data-testid={`centre-decide-${a.id}`} className="pl-3 space-y-1">
+      {both && <p data-testid={`centre-both-${a.id}`} className="text-ink-secondary">Both must agree: your yes, for the customer,
+        and then the Board&apos;s, by another person. Neither is enough alone.</p>}
       <p className="text-ink-muted">Payload digest: <code>{a.payload_sha256}</code></p>
       <label className="block text-ink-secondary">Type the digest back to decide
         <input data-testid={`centre-decide-typed-${a.id}`} value={typed} onChange={e => setTyped(e.target.value)}
@@ -136,7 +141,9 @@ function DecideStep({ mid, a }: { mid: string; a: Status['approvals_waiting'][nu
       {(['approved', 'rejected'] as const).map(d => (
         <button key={d} type="button" disabled={typed !== a.payload_sha256} data-testid={`centre-decide-${d}-${a.id}`}
           className="mr-2 rounded border border-subtle px-2 text-ink disabled:text-ink-muted"
-          onClick={() => send(url, { decision: d, payload_sha256: typed }, `Recorded in Change Control: ${d}.`)}>
+          onClick={() => send(url, { decision: d, payload_sha256: typed }, both && d === 'approved'
+            ? 'Your yes is recorded. Nothing is done until the Board, another person, confirms it too.'
+            : `Recorded in Change Control: ${d}.`)}>
           {d === 'approved' ? 'Approve' : 'Reject'}</button>))}
       {said && <p data-testid={`centre-decide-said-${a.id}`} className="text-ink-secondary">{said}</p>}
     </div>
@@ -174,14 +181,21 @@ function DecideException({ mid, x }: { mid: string; x: string }) {
 
 /** G99 (FU-3040): the representative asks for the approval of one of their own steps, or of a held upload's release.
  *  A request only: the kind, the arguments and the digest are the server's, and nothing is decided by it. */
-export function AskApproval({ mid, of }: { mid: string; of: { step_id: string } | { item_id: string } }) {
-  const id = 'step_id' in of ? of.step_id : of.item_id;
+/** G164 (FU-3454): or for the cutover of one function, or its return. */
+type AskedOf = { step_id: string } | { item_id: string } | { function: string; direction: 'forward' | 'revert' };
+const askedId = (of: AskedOf) => ('step_id' in of ? of.step_id : 'item_id' in of ? of.item_id : `${of.direction}-${of.function}`);
+/** The cutover a function's state allows asking for, if any. */
+const cutoverOf = (state: string): 'forward' | 'revert' | null =>
+  (state === 'parallel' ? 'forward' : ['transferred', 'stabilised', 'accepted'].includes(state) ? 'revert' : null);
+export function AskApproval({ mid, of }: { mid: string; of: AskedOf }) {
+  const id = askedId(of);
   const { said, send } = useAct();
   return (
     <span className="pl-2">
       <button type="button" data-testid={`centre-ask-${id}`} className="rounded border border-subtle px-2 text-ink"
         onClick={() => send(`/api/v1/migrations/${encodeURIComponent(mid)}/approvals`, of,
-          'Asked: the request waits in Change Control; nothing is decided by asking.')}>Ask for approval</button>
+          'Asked: the request waits in Change Control; nothing is decided by asking.')}>
+        {!('direction' in of) ? 'Ask for approval' : of.direction === 'forward' ? 'Ask for its cutover' : 'Ask for its return to the source'}</button>
       {said && <span data-testid={`centre-ask-said-${id}`} className="ml-2 text-ink-secondary">{said}</span>}
     </span>
   );
@@ -304,7 +318,7 @@ function MandateStatus({ id }: { id: string }) {
       </section>
       <section data-testid="centre-approvals"><h4 className="text-xs font-semibold text-ink-muted">Approvals waiting ({s.approvals_waiting.length})</h4>
         <ul className="text-xs text-ink-secondary">{s.approvals_waiting.map((a, i) => <li key={i}>{a.basis}
-          {a.kind === 'change' && a.tier === 'medium' && a.id && <DecideStep mid={s.mandate_id} a={a} />}
+          {a.kind === 'change' && (a.yours ?? a.tier === 'medium') && a.id && <DecideStep mid={s.mandate_id} a={a} />}
           {a.kind === 'step' && a.id && <AskApproval mid={s.mandate_id} of={{ step_id: a.id }} />}</li>)}</ul>
       </section>
       <section data-testid="centre-sources"><h4 className="text-xs font-semibold text-ink-muted">Sources</h4>
@@ -332,7 +346,11 @@ function MandateStatus({ id }: { id: string }) {
         <p className="text-xs text-ink-muted">{s.exceptions.basis}</p>
       </section>
       <section data-testid="centre-authority"><h4 className="text-xs font-semibold text-ink-muted">The authority register</h4>
-        <ul className="text-xs text-ink-secondary">{s.authority.functions.map((f, i) => <li key={i}><FencedText f={f.function} />: {f.state}</li>)}</ul>
+        <ul className="text-xs text-ink-secondary">{s.authority.functions.map((f, i) => {
+          const direction = cutoverOf(f.state);
+          return <li key={i}><FencedText f={f.function} />: {f.state}
+            {direction && <AskApproval mid={s.mandate_id} of={{ function: JSON.parse(f.function.untrusted) as string, direction }} />}</li>;
+        })}</ul>
         <p className="text-xs text-ink-muted">{s.authority.basis}</p>
       </section>
       <section data-testid="centre-equivalence"><h4 className="text-xs font-semibold text-ink-muted">The equivalence matrix</h4>

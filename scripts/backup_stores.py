@@ -20,6 +20,13 @@ computed from the bytes written into the archive. It refuses, and writes nothing
 - a store is configured outside the data root (a second data root, WORKSTATION_UEG_PATH or PROJECTS_DIR): the
   archive would leave it out, so it is named instead.
 
+THE FILES' TIMES ARE KEPT (G159). Several pages order what they list by each file's own time (Change Control's requests,
+the AP2 page's among them, projects, listings), so the manifest holds each file's time of last change in nanoseconds,
+and restore sets it once the file's bytes are checked. An archive made before this keeps the zip's own time, to two
+seconds; restore sets that and says so. ON WINDOWS nothing more is needed on NTFS, which keeps a time to 100
+nanoseconds; a folder on FAT or exFAT keeps two seconds or ten milliseconds, so two files changed closer together than
+that may be listed either way round: restore onto NTFS. A time a disk refuses is said, and the bytes are still whole.
+
 verify checks every file in an archive against its manifest: missing, extra and changed files are each named.
 
 restore refuses a folder that is not empty, so nothing is ever overwritten. It checks the archive before it writes
@@ -272,7 +279,7 @@ def backup(to: Path) -> int:
                     h.update(chunk)
                     dst.write(chunk)
                     size += len(chunk)
-            entries.append({"path": rel, "bytes": size, "sha256": h.hexdigest()})
+            entries.append({"path": rel, "bytes": size, "sha256": h.hexdigest(), "mtime_ns": p.stat().st_mtime_ns})
         manifest = {"tool": "scripts/backup_stores.py", "made_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                     "data_root": str(root), "file_count": len(entries),
                     "total_bytes": sum(e["bytes"] for e in entries), "files": entries,
@@ -340,6 +347,22 @@ def verify(archive: Path) -> int:
     return 0
 
 
+def _set_times(rows, zipped: dict, into: Path):
+    """Each restored file given the time it had (its row's mtime_ns; an older archive's own zip time). Returns how many
+    rows held no time, and the files whose time could not be set."""
+    old, refused = 0, []
+    for e in rows:
+        t = e.get("mtime_ns")
+        try:
+            if isinstance(t, bool) or not isinstance(t, int):
+                old += 1
+                t = int(time.mktime((*zipped[PREFIX + e["path"]], 0, 0, -1))) * 10 ** 9
+            os.utime(into.joinpath(*e["path"].split("/")), ns=(t, t))
+        except (OSError, OverflowError, ValueError):
+            refused.append(e["path"])
+    return old, refused
+
+
 def restore(archive: Path, into: Path) -> int:
     into = into.resolve()
     if into.exists() and (not into.is_dir() or any(into.iterdir())):
@@ -348,6 +371,7 @@ def restore(archive: Path, into: Path) -> int:
         return 2
     try:
         with zipfile.ZipFile(archive) as z:
+            zipped = {i.filename: i.date_time for i in z.infolist()}
             manifest, faults = _check(z)
             if faults:
                 for f in faults:
@@ -373,6 +397,12 @@ def restore(archive: Path, into: Path) -> int:
         _say(f"FAILED: restored, and does not match the manifest: {w}")
     if wrong:
         return 1
+    old, refused = _set_times(manifest["files"], zipped, into)
+    if old:
+        _say(f"this archive was made before backups kept each file's time: {old} file(s) were given the zip's own, to two "
+             f"seconds, so two changed closer together than that may be listed either way round.")
+    for r in refused:
+        _say(f"NOT SET: the time of {r}: a page that orders by it may list it out of its order. Its bytes are whole.")
     _say(f"restored {manifest['file_count']} files ({manifest['total_bytes']} bytes) into {into}, each checked against "
          f"the manifest. To use them, stop the backend, set DATA_DIR to {into}, and start it again.")
     return 0
@@ -429,6 +459,8 @@ def restore_bundle(bundle: Path, into: Path, person: str, entity) -> int:
         return 2
     _say(f"restored {out['rows']} rows of bundle {out['bundle']} into {out['restored_into']}; round trip: "
          f"{out['round_trip']}; {out['said']}.")
+    for line in out["lacks"] + out["left_out"]:
+        _say(f"NOT IN IT: {line}.")
     return 0 if out["round_trip"] == "equal on canonical forms" else 1
 
 

@@ -48,6 +48,12 @@ def scene(client, monkeypatch, tmp_path):
     monkeypatch.setattr(jobs, "jobs_dir", lambda: tmp_path / "g135_jobs")
     monkeypatch.setattr(design, "_path", lambda: tmp_path / "organisation_designs.json")
     monkeypatch.setattr(people, "_platform_roster_path", lambda: tmp_path / "platform_roster.json")
+    #  G164 review 1 - _run_all claims with the switches ON as values; a run reads the duties' switch again, so the same value
+    from agentic_core.org import role_run
+    monkeypatch.setattr(role_run, "duties_switch", lambda: True)
+    #  G164 review 2 - an order given in one test stood for Workstation in the next one's: kept beside this world's channels
+    from agentic_core.org import comms, standing_order
+    monkeypatch.setattr(standing_order, "_path", lambda v: comms._channels_path(v).parent / "standing_order.json")
     W["spy"] = _no_connect(monkeypatch)
     try:
         yield W, jobs
@@ -305,7 +311,8 @@ def test_g135_fu3253_workstation_runs_duties_lessons_and_a_loop_on_its_own_recor
     out = json.loads(obs.scheduled())
     assert out["proposed"]["workstation"] == 1, out
     prop = next(p for p in PO.proposals() if p["seat_id"] == "cascade_cfo")
-    assert prop["state"] == "proposed" and prop["needs"]["names"] == "platform_roster:cascade_cfo:retire"
+    #  CHANGED ON PURPOSE (G145, FU-3256): Workstation's loop proposes the state an entity's does (latent), not a retirement
+    assert prop["state"] == "proposed" and prop["needs"]["names"] == "platform_roster:cascade_cfo:latent"
     assert next(s for s in people.platform_roster_seats() if s["seat_id"] == "cascade_cfo")["state"] == "A"
     with pytest.raises(PO.Refused):
         PO.apply(prop["proposal_id"], "CCA-NONE", {"user_id": me, "role": "entity_service",
@@ -325,9 +332,9 @@ def test_g135_fu3253_workstation_runs_duties_lessons_and_a_loop_on_its_own_recor
                                             "account_kind": "entity_service_identity"})
     assert next(s for s in people.platform_roster_seats() if s["seat_id"] == "cascade_cfo")["state"] == "A"
     PO.apply(prop["proposal_id"], cid, adm_user)
-    assert next(s for s in people.platform_roster_seats() if s["seat_id"] == "cascade_cfo")["state"] == "retired"
+    assert next(s for s in people.platform_roster_seats() if s["seat_id"] == "cascade_cfo")["state"] == "L"
     assert next(p for p in PO.proposals() if p["proposal_id"] == prop["proposal_id"])["state"] == "applied"
-    #  the retired role is filed no more
+    #  the latent role is filed no more
     assert all(r["state"] != "due" for r in _got(client.get(f"/api/v1/org/{P}/duties", headers=adm))["duties"]
                if r["seat_id"] == "cascade_cfo")
 
