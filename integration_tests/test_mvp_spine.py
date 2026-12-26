@@ -120751,6 +120751,13 @@ _W1677_THIRD_PARTY = {
             "credit keeps the Tanzil Project's copyright notice as its terms ask",
         holds=("Tanzil Quran Text\\nCopyright (C) 2007-2021 Tanzil Project\\nLicense: Creative Commons Attribution 3.0",),
         notice=("Tanzil Quran Text\\nCopyright (C) 2007-2021 Tanzil Project\\nLicense: Creative Commons Attribution 3.0",)),
+    #  CHANGED ON PURPOSE (G173's landing, 2026-12-26): the Owner's readings of sitting I say under what licence the SI
+    #  Brochure is published. It is that brochure's licence, not the project's code's, so that one sentence is passed over
+    "docs/OWNER_SITTING_I_2026-12-26.md": dict(
+        kind="quoted", licence="the SI Brochure's own: Creative Commons Attribution 4.0 International",
+        why="the Owner's reading of the brochure records its publisher's licence, as its copyright statement gives it",
+        holds=("Licence, as its copyright statement gives it: Creative Commons Attribution 4.0 International.",),
+        notice=("Licence, as its copyright statement gives it: Creative Commons Attribution 4.0 International.",)),
 }
 #  An open licence on a path of the project's own code stands only on the Owner's dated word, written here as
 #  "OWNER RULING yyyy-mm-dd ...". None has been given.
@@ -133921,6 +133928,8 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
                     #  W2600 (2026-12-04), ON PURPOSE: the Owner's ruling of 4 Dec puts P5.22's gate after
                     #  Phases 7 to 12, a dated line after W1949's (W2600)
                     and "(W2600): " not in raw[m.start():m.start() + 160]
+                    #  G177 (2026-12-26), ON PURPOSE: the Owner's word on P6.9, P6.16 and P6.17, dated after W2600's
+                    and not (slot == "P5.22" and "merged round G177, W3514): " in raw[m.start():m.start() + 160])
                     and not (slot == "P5.15" and "(W1732, merged round M16" in raw[m.start():m.start() + 160])], (
             slot, "a dated entry follows this round's")
     p42 = flat(item("P4.2"))
