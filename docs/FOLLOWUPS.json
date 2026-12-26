@@ -57846,7 +57846,7 @@
     },
     {
       "id": "FU-3485",
-      "title": "Rules that may reach the product and have no row among the eighteen: the Owner decides which to add",
+      "title": "Six rules that had no row among the regulatory rows are now drafted as rows: the Owner says whether any should go",
       "why": "G170 read the eighteen rows against what is built. No row names: the privacy rules on what is kept on a person's device and on marketing messages; sending personal data to a host outside the UK; EU data protection law and the EU's rules for online platforms, once an EU audience is named; the reporting of marketplace sellers to the tax authority, once a sale is for real money; the rules on gifts and fundraising for good causes, once a gift is real; and equality and accessibility law for a service offered to the public. None was added. ACCEPT: the Owner says which become rows, each added row carries its basis, sources, holds and four drafted fields, and the gate asks for its answer like the rest.",
       "source": "G170 (FU-3107, the regulatory rows' drafted fields, researched; 2026-12-26)",
       "found": "2026-12-26",
@@ -57859,13 +57859,13 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G178 (2026-12-26), under the Owner's standing ruling to go with the recommendations: all six are rows, each with its basis, sources, holds and four drafted fields: uk-device-storage-and-marketing, uk-dp-transfers-abroad, uk-equality-accessibility, eu-dp-and-online-platforms, uk-platform-seller-reporting and uk-gifts-and-fundraising. None is confirmed and none is answered by a professional; the gate asks for each like the rest. Left open so that the Owner may say a row should go or be split.",
       "slot_source": "the Owner's: which rules the register holds is the Owner's decision",
       "tier": 2
     },
     {
       "id": "FU-3486",
-      "title": "Confirming the drafted fields takes 72 confirmations: propose a grouped way in which the Owner still sees each field",
+      "title": "Confirming the drafted fields takes 96 confirmations: propose a grouped way in which the Owner still sees each field",
       "why": "Eighteen rows by four fields are confirmed one at a time on the Change Control page, each row first opened, so about 90 clicks, and some words repeat across rows. Proposed, not built: each distinct drafted value shown once in full with every row it stands on named beside it; one act confirms that value for the rows the Owner leaves ticked; a separate dated record is kept for each field with its own digest; the act is refused if any value shown has changed since; no button confirms the whole list. ACCEPT: the Owner says yes or no; if yes, a guard shows one record per field, a changed value refused, and no way to confirm a value that was not shown.",
       "source": "G170 (FU-3107, the regulatory rows' drafted fields, researched; 2026-12-26)",
       "found": "2026-12-26",
@@ -57878,7 +57878,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G178 (2026-12-26) added six rows, so the register holds 24 rows and 96 fields: 96 confirmations and 24 openings. The quicker way is still not built: it waits for the Owner's yes or no.",
       "slot_source": "the Owner's: how the Owner confirms is the Owner's decision",
       "tier": 2
     },
@@ -58144,6 +58144,67 @@
       "close_note": "G164: the ruling is recorded on P14.14, in revision_watch and on FU-2982, which rides P14.10. Guard test_g164_records_. Learned: nothing new was learned",
       "closed_on": "2026-12-26",
       "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3512",
+      "title": "The enterprise cockpit's microphone says its voice input is 'in-house', though the browser may send the voice to its maker",
+      "why": "A person's voice may leave their device for the browser maker's speech service, perhaps abroad: components/DictateButton.tsx says so in its own comment, and the Quran pages were closed to it for that reason (FU-2127). Yet the cockpit's button is titled 'Voice input (browser-native, in-house)', the ordinary dictation button says only 'Dictate by voice', and neither docs/PRIVACY_FACTS.json nor the list of outside parties (docs/compliance/PROCESSORS_AND_DPO_QUESTIONS_DRAFT.md) names it. ACCEPT: each microphone says beside it, before it is pressed, that the browser may send the voice to its maker; no page calls it in-house; both records name it; and a guard finds every page file that opens the browser's speech recognition in the record.",
+      "source": "G178 (FU-3485, six rules drafted as rows; 2026-12-26)",
+      "found": "2026-12-26",
+      "files": [
+        "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx",
+        "apps/workstation-superapp/src/components/DictateButton.tsx",
+        "docs/PRIVACY_FACTS.json"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P2.40 holds the pages' open truth rows; the privacy register's own item is done",
+      "tier": 1
+    },
+    {
+      "id": "FU-3513",
+      "title": "No page tells a person what is kept in their browser, and two items are kept without being asked for or cleared",
+      "why": "docs/PRIVACY_FACTS.json lists fifteen kinds of item a page may write, and no page shows a person that list. Two are the weakest cases. The last eight pages opened from the menu are kept without the person asking (lib/recents.ts). The idea, domain and name typed in Genesis stay in clear text after signing out (lib/genesisIdea.ts; lib/auth.ts _clearLocalUserData does not clear them); no other account is shown them, but they can be read on a shared computer. ACCEPT: one page lists every item in plain words with what it is for and how to clear it, drawn from the facts; signing out clears the Genesis memory, or the page says that it stays; recent pages can be turned off; a guard fails when an item has no words.",
+      "source": "G178 (FU-3485, six rules drafted as rows; 2026-12-26)",
+      "found": "2026-12-26",
+      "files": [
+        "apps/workstation-superapp/src/lib/recents.ts",
+        "apps/workstation-superapp/src/lib/genesisIdea.ts",
+        "apps/workstation-superapp/src/lib/auth.ts",
+        "docs/PRIVACY_FACTS.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P2.40 holds the pages' open truth rows; the privacy register's own item is done",
+      "tier": 2
+    },
+    {
+      "id": "FU-3514",
+      "title": "No page says how to report a barrier or ask for another format, and no disabled person's trial is recorded",
+      "why": "The row uk-equality-accessibility is about offering the service to the public. The release step looks for barriers by rule (scripts/a11y_axe.mjs), and its findings are findings, never a verdict. G178 found no page that says what is known to be hard to use, how to report a barrier, or how to ask for information in another format, and no record of a disabled person having tried the platform. The government's guide for service providers says they must think ahead. ACCEPT: a page reachable without an account says what has been checked, what is known to be hard and how to ask; the request reaches the Owner with a dated receipt; and it makes no claim of meeting a standard. A trial by disabled people is the Owner's to arrange.",
+      "source": "G178 (FU-3485, six rules drafted as rows; 2026-12-26)",
+      "found": "2026-12-26",
+      "files": [
+        "docs/REGULATORY_APPLICABILITY.json",
+        "scripts/a11y_axe.mjs",
+        "agentic_core/api/where_help.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.20",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.20 holds the page a person asks for help on (where_help.py)",
+      "tier": 2
     }
   ],
   "routes": [
