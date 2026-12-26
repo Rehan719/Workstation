@@ -131,6 +131,17 @@ def _not_english(raw: str) -> bool:
     return asks and len(words) >= 4 and sum(w in _ENGLISH for w in words) * 5 < len(words)
 
 
+#  G158's review 2 (FU-2933) - plain questions of practice the two lists above let through ("May I combine prayers when
+#  travelling?", "Can a woman lead prayer?", "Does my wudu break if I touch a dog?"): each is read whole, act and all
+_ASKS_OF_PRACTICE = re.compile(
+    r"\b(?:(?:can|may|could|should|must) (?:i|we|you|one|a (?:muslim|woman|man|person|child)|women|men) (?:still |also )?"
+    r"(?:combine|shorten|delay|miss|skip|leave|repeat|break|lead|perform|offer) (?:[a-z']+ ){0,3}?(?:prayers?|fasts?)|"
+    r"do (?:i|we) (?:still|also) (?:fast|pray)|"
+    r"do(?:es)? (?:my|our|her|hi\w|the|your) (?:[a-z]+ ){0,2}?(?:wudh?u|ablution|ghusl|fast|salah|salat|prayers?) "
+    r"(?:break|breaks|count|become invalid)|"
+    r"how much (?:zakat|zakah|inheritance|kaffarah|interest) (?:do|does|should|must|can|is|will)|"
+    r"(?:is|are) (?:[a-z]+ ){0,3}?(?:insurance|mortgages?|music|tattoos?|alcohol|gelatine?|interest|gambling|divorce) "
+    r"(?:[a-z]+ ){0,2}?(?:allowed|permitted|forbidden|lawful|sinful|wrong))\b")
 UNSURE = {
     "word": "a word that other spellings and languages use for a ruling",
     "may": "a question of what a person may or must do, beside a word of religious practice",
@@ -226,7 +237,8 @@ def _unsure(*texts: Optional[str]) -> Optional[str]:
     if _RULING_WORD.search(_ERRAND.sub(" . ", whole)):
         return "word"
     whole = _ERRAND.sub(" . ", whole)
-    if (_IS_IT_ALLOWED.search(whole) and _PRACTICE.search(whole)) or (_MAY_I.search(whole) and _ACT.search(whole)):
+    if (_IS_IT_ALLOWED.search(whole) and _PRACTICE.search(whole)) or (
+            _MAY_I.search(whole) and _ACT.search(whole)) or _ASKS_OF_PRACTICE.search(whole):
         return "may"
     raw = unicodedata.normalize("NFKC", " ".join(t for t in texts if t)).lower()
     bare = _SACRED.sub(" ", _GREETING.sub(" ", "".join(

@@ -49898,7 +49898,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "G158 (2026-12-26): the generated report now also counts what the second check (FU-2998) blocked, and rightly. The set is still the Owner's to supply.",
+      "note": "G158 (2026-12-26): the generated report now also counts what the second check (FU-2998) blocked, and rightly. The set is still the Owner's to supply. G158 review 2: P6.17 is not marked while this row is open: its clause (5) asks for the agreement measured and published, and nothing is measured without the set (P6.16 is held to the same).",
       "slot_source": "the labelled set and its labellers are the Owner's to supply",
       "tier": 3
     },

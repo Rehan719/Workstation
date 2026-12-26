@@ -226,7 +226,10 @@
     "test_g54_",
     "test_g158_"
    ],
-   "state": "built and held (H22, G54): every sentence cited and checked twice against its source (G158); no answer type is shown until a labelled set calibrates it (the Owner's set), so it fails closed"
+   "state": "built and held (H22, G54): every sentence cited and checked twice against its source (G158); clause 5's calibration has not run: no answer type is shown until a labelled set calibrates it (FU-2996, the Owner's), so it fails closed",
+   "clause_rows": [
+    "FU-2996"
+   ]
   },
   "P6.18": {
    "title": "The AI quoting the Qur'an by reference (X9, text form)",

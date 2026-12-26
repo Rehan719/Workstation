@@ -143928,9 +143928,9 @@ def test_w1949_phase_6_is_in_the_plan_twenty_items_each_parsed_with_its_accept_i
                    "P6.15": "W1926", "P6.21": "W3400",
                    #  and P6.20, once the Owner had re-worded its clause (2026-12-26, G143 review 2)
                    "P6.20": "W1950",
-                   #  CHANGED ON PURPOSE (merged round G158, 2026-12-26): five more marked on their records, their last rows
-                   #  closed or waiting on the Owner; P6.9, P6.16 and P6.18 stay not done (test_g158_records_)
-                   "P6.4": "W3498", "P6.6": "W3498", "P6.7": "W3498", "P6.8": "W3498", "P6.17": "W3498"}
+                   #  CHANGED ON PURPOSE (merged round G158, 2026-12-26): four more marked on their records, their last rows
+                   #  closed or waiting on the Owner; P6.9, P6.16, P6.17 and P6.18 stay not done (test_g158_records_)
+                   "P6.4": "W3498", "P6.6": "W3498", "P6.7": "W3498", "P6.8": "W3498"}
     #  each item marked since G64 part 2 (P6.12 was marked by W1922 before it) carries that completion record
     _blocks_done = _fu._item_blocks(_fu.delivery_plan_body(fable))
     for _s in set(_W1949_DONE) - {"P6.12"}:
@@ -144025,7 +144025,7 @@ def test_w1949_phase_6_is_in_the_plan_twenty_items_each_parsed_with_its_accept_i
     #  CHANGED ON PURPOSE (batch 2's landing, 2026-12-24): P6.5 by W3434 (G83), so five of the twenty-one
     _n6 = f"P6 {len(_W1949_DONE)}/21"
     #  CHANGED ON PURPOSE (merged round G143, 2026-12-26): eight more marked, 13 of 21
-    assert _n6 == "P6 18/21" and _n6 in now and _n6 in _fu._block(living, _fu.PLAN_BEGIN, _fu.PLAN_END), now[-200:]
+    assert _n6 == "P6 17/21" and _n6 in now and _n6 in _fu._block(living, _fu.PLAN_BEGIN, _fu.PLAN_END), now[-200:]
     assert living.count("- **2026-11-29 (W1949)**") == 1 and "\r\n- **2026-11-29 (W1949)**" in living
     #  L7
     assert not [r["id"] for r in reg["items"] if "W1949" in str(r.get("found", "")) + str(r.get("source", ""))]

@@ -1729,7 +1729,7 @@
   {
    "id": "P6.17",
    "phase": "P6",
-   "done_by": "W3498",
+   "done_by": null,
    "guards": [
     "test_w1949_",
     "test_w1954_",

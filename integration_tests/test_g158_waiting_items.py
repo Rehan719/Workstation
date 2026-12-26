@@ -209,6 +209,23 @@ def test_g158_a_question_in_another_language_waits_for_a_person_and_is_never_cal
     assert [(c["ref"], c["opened_by"]) for c in cases] == [(held["id"], "words")]
 
 
+PLAIN_RULINGS = ["May I combine prayers when travelling?", "Can a woman lead prayer?", "Does my wudu break if I touch a dog?",
+                 "My period came early, do I still fast?", "How much inheritance does my sister get?",
+                 "Is insurance permitted?", "Can I delay the night prayer?"]
+PLAIN_NOT_RULINGS = ["Do we meet in the small hall on Friday?", "Does my microphone break up?",
+                     "How much homework do we get?", "Is parking allowed at the mosque?", "Is the music room free today?",
+                     "Can we skip the first slide?", "How much time does the lesson take?", "Can I lead the revision group?"]
+
+
+def test_g158_review2_a_plain_question_of_practice_waits_and_an_ordinary_one_beside_it_does_not():
+    """P6.7's ACCEPT, "a question asking for a ruling is routed to Ask a Scholar": these plain English ones were posted
+    at once. Each waits now, with the way to Ask a Scholar said; ordinary questions in the same shapes do not."""
+    from agentic_core.religious_domain.community import boards as bo
+    assert [(t, bo._unsure(t)) for t in PLAIN_RULINGS if bo._unsure(t) != "may"] == []
+    assert [(t, bo._unsure(t)) for t in PLAIN_NOT_RULINGS if bo._unsure(t)] == []
+    assert "Ask a Scholar" in " ".join(bo.WAITS_SAID.split())
+
+
 # ── P6.17 clause 2: the second check ────────────────────────────────────────────────────────────────────────────────
 SPAN = ("Made up: patience is better than anger, and anger brings loss to the angry. In war a trick is allowed. "
         "False testimony is a grave wrong. Alms are taken from the rich and given to the poor; travellers may shorten it, "
@@ -412,8 +429,9 @@ def test_g158_only_the_chosen_file_is_pinned_unchanged_and_the_gate_then_passes_
 
 # ── the records ─────────────────────────────────────────────────────────────────────────────────────────────────────
 CLAUSES = {"P6.4": 5, "P6.6": 6, "P6.7": 3, "P6.8": 3, "P6.17": 6}
-MARKED = ("P6.4", "P6.6", "P6.7", "P6.8", "P6.17", "P9.12")
-WAITING = {"P6.9": "FU-2829", "P6.16": "FU-2163", "P6.18": "FU-2164"}
+MARKED = ("P6.4", "P6.6", "P6.7", "P6.8", "P9.12")
+#  review 2: P6.17 waits as P6.16 does, for the set its calibration is generated from (FU-2996, on the Owner's list)
+WAITING = {"P6.9": "FU-2829", "P6.16": "FU-2163", "P6.17": "FU-2996", "P6.18": "FU-2164"}
 
 
 def test_g158_rows_each_clause_of_the_five_quran_items_has_a_coverage_row_naming_a_test_that_exists():
@@ -443,8 +461,12 @@ def test_g158_records_mark_only_what_is_met_and_no_hold_or_release_is_changed():
     for item in MARKED:
         body = plan.split(f"\n {item} \u2705 DONE ", 1)[1].split("\n P", 1)[0]
         assert "COMPLETION RECORD (merged round G158" in body, item
+    #  review 2: an item whose clause asks for a calibration published is not marked while there is no set to run it on
+    from agentic_core.religious_domain.ask_scholar import calibration as cal
+    assert cal.NO_SET and _load("docs/P6_RECORDS.json")["items"]["P6.17"]["clause_rows"] == ["FU-2996"]
+    assert "      READ AGAIN (merged round G158" in plan.split("\n P6.17 AI ASK", 1)[1].split("\n P6.18", 1)[0]
     for item, fu in WAITING.items():
-        assert fus[fu]["status"] == "open" and fus[fu]["slot"] == item, item
+        assert fus[fu]["status"] == "open" and fus[fu]["slot"] == ("OWNER" if item == "P6.17" else item), item
     for fu in ("FU-2145", "FU-2217", "FU-2855", "FU-2856", "FU-2857", "FU-2895", "FU-2933", "FU-2940", "FU-2173",
                "FU-2996", "FU-3012", "FU-3015", "FU-3070"):
         assert fus[fu]["status"] == "open" and fus[fu]["slot"] == "OWNER", fu
