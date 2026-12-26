@@ -137,7 +137,12 @@ async def child_recording(request: Request, verse: str | None = None, user: dict
 async def child_tell_someone(req: TellRequest, user: dict | None = Depends(get_current_user)):
     """A child's message to the safeguarding lead's queue."""
     acct = _child(user if isinstance(user, dict) else None)
-    return _run(ca.tell, acct, req.text, req.page)
+    try:
+        return _run(ca.tell, acct, req.text, req.page)
+    except HTTPException as e:                         # a message that could not be kept is never left as told
+        if e.status_code < 500:
+            raise
+        raise HTTPException(status_code=503, detail=ca.MAY_NOT_BE_KEPT) from None
 
 
 @router.get("/guardian")

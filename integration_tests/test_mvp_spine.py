@@ -142877,7 +142877,10 @@ def test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_un
     assert all("computer" in f["label"].lower() and "not" in f["label"] for f in home["learning"])
     ts = home["tell_someone"]
     #  W3402 (2026-12-12), ON PURPOSE: the Owner is the named safeguarding lead (the Owner's ruling of 12 Dec; FU-2076)
-    assert (ts["lead_named"], ts["lead_said"], ts["urgent"]) == (True, "", list(ca.URGENT))
+    #  security review of G162 (2026-12-26), CHANGED ON PURPOSE: the Owner is the lead, but no account here is known as the
+    #  Owner's yet, so nobody could read a message and the child is told so (before, that a grown-up "will read it")
+    assert (ts["lead_named"], ts["said"], ts["lead_said"], ts["urgent"]) == (
+        False, ca.TELL_NOBODY, ca.KEPT_NOBODY, list(ca.URGENT))
     assert ca.SAFEGUARDING_LEAD == "the Owner"
     rest = json.dumps({k: v for k, v in home.items() if k != "no_ranking"}).lower()
     assert not re.search(r"streak|rank|leaderboard|points|badge|\bxp\b|come back tomorrow|don't break", rest), rest
@@ -143013,18 +143016,21 @@ def test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_un
     #  L6 - tell someone, to the safeguarding queue
     r = client.post(f"{H}/tell-someone", headers=heads["child"], json={"text": f"a made-up worry {tag}", "page": "home"})
     #  W3402 (2026-12-12), ON PURPOSE: the lead is named (the Owner), and the message still reaches the Owner's queue
-    assert (r.status_code, r.json()["said"], r.json()["lead_named"]) == (200, ca.TOLD, True), r.text[:200]
+    #  security review of G162 (2026-12-26), CHANGED ON PURPOSE: it is kept, and the child is told nobody can read it yet
+    assert (r.status_code, r.json()["said"], r.json()["lead_named"]) == (200, ca.TOLD_NOBODY, False), r.text[:200]
     #  security review of G162 (FU-9122), CHANGED ON PURPOSE: read by the lead alone, so this administrator is named the lead
     unnamed = client.get(f"{H}/safeguarding", headers=heads["adm"])
     assert unnamed.status_code == 200 and unnamed.json()["messages"] == [] and tag not in unnamed.text
     monkeypatch.setenv("WORKSTATION_OWNER_ID", N["adm"])
+    ts = client.get(f"{H}/home", headers=heads["child"]).json()["tell_someone"]
+    assert (ts["lead_named"], ts["said"], ts["lead_said"]) == (True, ca.TELL_SOMEONE, "")
     q = client.get(f"{H}/safeguarding", headers=heads["adm"])
     #  G162 (FU-8974), CHANGED ON PURPOSE: the list carries no word of a message and no name; opening one shows both and is
     #  recorded (integration_tests/test_g162_safeguarding.py)
     assert q.status_code == 200 and len(q.json()["messages"]) == 1 and tag not in q.text
     o = client.post(f"{H}/safeguarding/{q.json()['messages'][0]['id']}/open", headers=heads["adm"])
     assert o.status_code == 200 and (o.json()["text"], o.json()["child_account"]) == (f"a made-up worry {tag}", N["child"])
-    assert ca.queue()[0]["lead_named"] is True and ca.queue()[0]["to"] == "the safeguarding lead"
+    assert ca.queue()[0]["lead_named"] is False and ca.queue()[0]["to"] == "the safeguarding lead"
     for k in ("adult", "other", "user", "child"):          # review 2: and an adult review account not the guardian
         assert client.get(f"{H}/safeguarding", headers=heads[k]).status_code == 403, k
     src = (root / "apps/workstation-superapp/src/pages/children/ChildMode.tsx").read_text(encoding="utf-8")

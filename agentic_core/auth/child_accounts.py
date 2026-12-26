@@ -123,14 +123,22 @@ KEEP_BUILT = ("Built: a recording is scored on this platform's own machine. With
 #  "tell someone" message reaches the Owner. The lead's training is after build complete (FU-2076, open).
 SAFEGUARDING_LEAD = "the Owner"
 TELL_SOMEONE = ("If something online or offline has upset you or made you feel unsafe, you can tell someone here. "
-                "A grown-up whose job is keeping children safe will read it.")
-NO_LEAD_YET = ("No safeguarding lead is named yet, so a message here is kept for the platform's Owner to read and pass "
-               "on. If you need help now, use one of the ways below.")
+                "A grown-up whose job is keeping children safe can read it. We cannot say when they will.")
+#  THE CHILD IS TOLD WHAT IS TRUE NOW (G162's review, the coordinator's direction of 2026-12-26). While no account is known
+#  as the lead's nobody can read a message (may_read_queue), so nothing a child reads says that anybody can: it says first to
+#  tell a grown-up they trust, then the ways above, then that the words are kept. Read again each time the words are shown,
+#  and once more after a message is kept, so a lead gone in between leaves no promise standing. Child mode is in English only.
+TELL_NOBODY = "Tell a grown-up you trust now. Nobody here can read what you write in this box yet."
+KEPT_NOBODY = "If you write here, your words are kept, but nobody here can read them yet."
 URGENT = ("If you are in danger right now, tell a grown-up near you, or call 999.",
           "Childline is free and there for children any time, by phone or online.",
           "You can always talk to your teacher or your parent or guardian.")
-TOLD = ("Thank you for telling us. Your message has been kept safely for the grown-up who keeps children safe here. "
-        "You did the right thing.")
+TOLD = ("Thank you for telling us. Your message is kept, and the grown-up who keeps children safe here can read it. We "
+        "cannot say when they will. You did the right thing.")
+TOLD_NOBODY = ("Tell a grown-up you trust now. Your message is kept, but nobody here can read it yet. You did the right "
+               "thing.")
+KEPT_ONLY = "Your message is kept. You did the right thing."      # beside words the page could not ask about again
+MAY_NOT_BE_KEPT = "Tell a grown-up you trust now. Your message may not have been kept."
 #  the five children's tools (M07, W1813), in a child's words; each is done with a grown-up, as its screen says
 TOOL_PAGES = {"memorisation-practice": ("/children/memorisation-practice", "Practise remembering, with your grown-up"),
               "own-past-challenge": ("/children/own-past-challenge", "Beat your own last week, with your grown-up"),
@@ -417,7 +425,8 @@ def withdraw(user, child_name: str) -> dict:
         erased.append("the child's facts, limits and theme, any recordings kept, and any code issued for it")
     return {"child": acct["username"], "withdrawn_at": d[acct["user_id"]]["withdrawn_at"], "erased": erased,
             "kept": ("the withdrawal itself (who and when); any message the child sent with tell someone, a "
-                     "safeguarding record kept for the safeguarding lead")}
+                     "safeguarding record kept for the safeguarding lead"
+                     + ("" if can_be_read() else "; no lead is known yet, so nobody here can read it"))}
 
 
 def _feature_now(acct: dict, f: dict) -> dict:
@@ -430,22 +439,33 @@ def _feature_now(acct: dict, f: dict) -> dict:
             "said": SWITCHED_OFF_CHILD if not on else (COMING_CHILD if coming else st["child_said"])}
 
 
+def can_be_read() -> bool:
+    """Whether anybody can read a child's message now. With sign-in off the one person is the Owner, who can. Whatever cannot
+    be read about the accounts answers no (lead_known)."""
+    from agentic_core.auth import core
+    return SAFEGUARDING_LEAD is not None and (not core.auth_enabled() or lead_known())
+
+
 def tell_someone_said() -> dict:
-    return {"said": TELL_SOMEONE, "lead_named": SAFEGUARDING_LEAD is not None,
-            "lead_said": NO_LEAD_YET if SAFEGUARDING_LEAD is None else "", "urgent": list(URGENT)}
+    """What a child reads beside "tell someone", as it stands at this moment."""
+    known = can_be_read()
+    return {"said": TELL_SOMEONE if known else TELL_NOBODY, "lead_named": known,
+            "lead_said": "" if known else KEPT_NOBODY, "urgent": list(URGENT), "sent_said": TOLD if known else TOLD_NOBODY,
+            "kept_only": KEPT_ONLY, "may_not_be_kept": MAY_NOT_BE_KEPT}
 
 
 def home(acct: dict) -> dict:
     """What the child's own screen shows."""
     from agentic_core import holds
-    from agentic_core.religious_domain import approval_pack as ap
+    from agentic_core.religious_domain import approval_pack as ap, moderation
     c = acct["child"]
     return {"display_name": c["display_name"], "age_band": c["age_band"], "band": holds.BAND,
             "hello": f"Hello, {c['display_name']}! What would you like to do?",
             "tools": [{"id": t["id"], "path": TOOL_PAGES[t["id"]][0], "name": TOOL_PAGES[t["id"]][1]}
                       for t in ap.CHILDREN_TOOLS if t["id"] in TOOL_PAGES],
             "learning": [_feature_now(acct, f) for f in FEATURES],
-            "tell_someone": tell_someone_said(), "no_ranking": NO_RANKING, "privacy": PRIVACY,
+            "tell_someone": {**tell_someone_said(), "saw_here": moderation.child_reads_first(acct)},
+            "no_ranking": NO_RANKING, "privacy": PRIVACY,
             "theme": child_theme(acct)}        # G47 (W1920) - the theme the guardian chose; the child cannot change it
 
 
@@ -493,9 +513,11 @@ def tell(acct: dict, text: str, page: str) -> dict:
         raise NotChildMode("Write a few words first, then press send.")
     line = {"at": _now(), "child": acct["username"], "display_name": acct["child"]["display_name"],
             "page": (page or "")[:PAGE_MOST], "text": text[:TELL_MOST], "to": "the safeguarding lead",
-            "lead_named": SAFEGUARDING_LEAD is not None, "id": f"sg-{_secrets.token_hex(8)}"}
+            "lead_named": can_be_read(), "id": f"sg-{_secrets.token_hex(8)}"}
     _append(line)
-    return {**tell_someone_said(), "sent": True, "said": TOLD}
+    now = tell_someone_said()                           # asked again once it is kept: what stood before may not stand now
+    return {"sent": True, "said": now["sent_said"], "tell_someone": now,
+            "lead_named": now["lead_named"], "lead_said": now["lead_said"], "urgent": now["urgent"]}
 
 
 def _append(line: dict) -> None:

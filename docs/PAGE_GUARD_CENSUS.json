@@ -15,8 +15,8 @@
   "scan_only_no_open_clause": 43,
   "pages": 308,
   "rendered_test_files": 427,
-  "testids_declared": 2919,
-  "testids_exercised": 2065,
+  "testids_declared": 2921,
+  "testids_exercised": 2067,
   "testids_not_exercised": 854,
   "testid_templates": 184,
   "testid_templates_exercised": 125
@@ -7969,8 +7969,8 @@
    "unclassified": 1,
    "driving_a_route": 2,
    "rendered_tests": 2,
-   "testids": 25,
-   "testids_exercised": 17
+   "testids": 27,
+   "testids_exercised": 19
   },
   "apps/workstation-superapp/src/pages/children/ChildrenToolScreen.tsx": {
    "tests": 2,
@@ -46082,12 +46082,22 @@
    "exercised": false,
    "queried_by": []
   },
+  "tell-a-moderator-first": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/ChildMode.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx"
+   ]
+  },
   "tell-a-moderator-open": {
    "pages": [
     "apps/workstation-superapp/src/pages/children/ChildMode.tsx"
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
     "apps/workstation-superapp/src/pages/children/TellAModerator.test.tsx"
    ]
   },
@@ -46097,6 +46107,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
     "apps/workstation-superapp/src/pages/children/TellAModerator.test.tsx"
    ]
   },
@@ -46106,6 +46117,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
     "apps/workstation-superapp/src/pages/children/TellAModerator.test.tsx"
    ]
   },
@@ -46119,6 +46131,15 @@
    ]
   },
   "tell-someone": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/ChildMode.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx"
+   ]
+  },
+  "tell-someone-first": {
    "pages": [
     "apps/workstation-superapp/src/pages/children/ChildMode.tsx"
    ],

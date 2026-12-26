@@ -125,6 +125,8 @@ def test_w2210_mentoring_both_opt_in_the_mentee_owns_the_plan_feedback_is_words_
     from agentic_core.live import rooms
     from agentic_core.org import meetings, mentoring
     W = _world(client, monkeypatch, tmp_path, "g28b")
+    #  security review of G162 (2026-12-26), CHANGED ON PURPOSE: the lead is named only while an account is known as the lead's
+    monkeypatch.setenv("WORKSTATION_OWNER_ID", W["N"]["adm"])
     N, H, ea, org = W["N"], W["H"], W["ea"], W["org"]
     mb = f"/api/v1/org/{ea}/mentoring"
     try:
@@ -396,6 +398,8 @@ def test_g28_review1_every_mentoring_answer_names_the_lead_and_no_child_or_ai_ju
     from agentic_core.auth import child_accounts as ca
     from agentic_core.org import meetings, mentoring
     W = _world(client, monkeypatch, tmp_path, "g28r1")
+    #  security review of G162 (2026-12-26), CHANGED ON PURPOSE: the lead is named only while an account is known as the lead's
+    monkeypatch.setenv("WORKSTATION_OWNER_ID", W["N"]["adm"])
     N, H, ea, org = W["N"], W["H"], W["ea"], W["org"]
     mb, cb = f"/api/v1/org/{ea}/mentoring", f"/api/v1/org/{ea}/challenges"
     try:

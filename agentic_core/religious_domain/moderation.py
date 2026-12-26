@@ -94,7 +94,7 @@ HELD = ("Held: moderation (reports, a queue of named moderators, decisions, appe
         "account is not one of them. Nothing was read or written.")
 SIGNED_OUT = ("Sign-in is off, so nothing is kept here: a report, a decision or an appeal is kept only under a signed-in "
               "person's name. Nothing was read or written.")
-CHILD_HERE = ("This is a child's account: a child tells someone from child mode's own page, and a person reads it. "
+CHILD_HERE = ("This is a child's account: a child tells someone from child mode's own page. "
               "Nothing was read or written.")
 REVIEWER_NEVER = ("This is a reviewer's account: a reviewer reads only its own, so it neither reports nor moderates "
                   "another's. Nothing was read or written.")
@@ -437,8 +437,23 @@ def report_by_child(user: dict, words: Any) -> Dict[str, Any]:
     """A child tells someone: a case for a person only (child: True). No model reads it, ever."""
     w = _words(words, CHILD_WORDS_CAP, "your words")
     c = _change(lambda d: _open_case(d, CHILD_KIND, "child mode", "other", w, user, True))
-    return {"told": True, "said": ("A grown-up who looks after this platform will read this. You did the right thing "
-                                   "telling someone."), "case": c["id"]}
+    #  G162's review: with no moderator nobody can read it, and the child is told so
+    return {"told": True, "said": CHILD_TOLD if c.get("assigned_to") else CHILD_TOLD_NOBODY, "case": c["id"]}
+
+
+CHILD_CAN = "A grown-up who looks after this platform can read this. We cannot say when they will."
+CHILD_NOBODY = "Tell a grown-up you trust now. Nobody here can read this yet."
+CHILD_TOLD = CHILD_CAN + " You did the right thing telling someone."
+CHILD_TOLD_NOBODY = "Tell a grown-up you trust now. What you sent is kept, but nobody here can read it yet. You did the right thing."
+
+
+def child_reads_first(acct: Any) -> str:
+    """What a child reads before telling a moderator what they saw: whether anybody could read it at this moment. Held,
+    signed out, no moderator, or a store that cannot be read: nobody."""
+    try:
+        return CHILD_CAN if opens(acct) and _signed_in() and _active(_read()) else CHILD_NOBODY
+    except Exception:                                   # noqa: BLE001 - not known: nothing is promised
+        return CHILD_NOBODY
 
 
 def open_flag(kind: str, ref: str, reason: str, call_id: str) -> Optional[Dict[str, Any]]:

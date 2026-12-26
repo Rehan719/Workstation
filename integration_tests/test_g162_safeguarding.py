@@ -15,6 +15,7 @@ from __future__ import annotations
 import asyncio
 import json
 import pathlib
+import re
 import sys
 import time
 import uuid
@@ -282,6 +283,97 @@ def test_fu9121_a_line_that_cannot_be_read_is_said_first_and_hides_no_other_conc
     assert r.status_code == 503 and r.json()["detail"] == ca.QUEUE_BROKEN and "safeguarding_queue.jsonl" in ca.QUEUE_BROKEN
     assert _got(c.get("/api/v1/auth/me", headers=H["lead"]))["safeguarding"]["said"] == ca.MAY_WAIT
     ca.queue_path().rmdir()
+
+
+PROMISE = re.compile(r"grown-up[^.]*(will|can) read|reaches the safeguarding lead|will read", re.I)
+
+
+def test_fu9122_no_child_is_told_that_somebody_reads_their_words_while_nobody_can(people, monkeypatch):
+    """N1 with no lead known (nobody named, the name of no account, the lead's account suspended, the accounts not readable) the
+    child's page and the answer to a message say first to tell a grown-up they trust, then that nobody here can read it, and that
+    it is kept; it is kept; N2 a lead gone between the page and the message, or while it is being kept, leaves no promise
+    standing, and one come back is said; N3 with a lead: that they can read it, never that they will; N4 a message that could not
+    be kept is not said to be; N5 an adult in mentoring is told the same; N6 the same for what a child saw, with no moderator."""
+    from agentic_core.api import child_mode as cm
+    from agentic_core.auth import child_accounts as ca, core
+    from agentic_core.org import mentoring
+    from agentic_core.religious_domain import moderation as mo
+    c, H = people["client"], people["H"]["one"]
+    kid = {**CHILD, "user_id": "g162-kid", "child": {**CHILD["child"], "age_band": "8-10"}}
+    monkeypatch.setattr(cm, "_child", lambda user: kid)
+    monkeypatch.setattr(ca, "_feature_now", lambda acct, f: {"id": f["id"]})
+    monkeypatch.setattr(ca, "child_theme", lambda acct: "light")
+
+    def page():
+        r = c.get("/api/v1/child-mode/home", headers=H)
+        assert r.status_code == 200, r.text[:200]
+        return r.json()["tell_someone"]
+
+    def send():
+        return c.post("/api/v1/child-mode/tell-someone", headers=H, json={"text": WORDS, "page": "home"})
+
+    def nobody(why):
+        ts, n = page(), len(ca.queue())
+        assert ts["said"].startswith("Tell a grown-up you trust now. Nobody here can read"), (why, ts)
+        assert "are kept" in ts["lead_said"] and ts["urgent"] == list(ca.URGENT) and not ts["lead_named"], why
+        a = send().json()
+        assert a["said"].startswith("Tell a grown-up you trust now.") and "kept, but nobody here can read it yet" in a["said"], why
+        assert not a["lead_named"] and a["urgent"] == list(ca.URGENT) and len(ca.queue()) == n + 1, why
+        assert not PROMISE.search(json.dumps([ts, a])) and ca.queue()[-1]["lead_named"] is False, (why, ts, a)
+        s = mentoring.safeguarding()["said"]
+        assert "nobody here can read a concern" in s and "999" in s and not PROMISE.search(s), (why, s)
+
+    def somebody():
+        ts, a = page(), send().json()
+        assert ts["lead_named"] and a["lead_named"] and "can read it" in ts["said"] and "can read it" in a["said"]
+        assert "cannot say when" in ts["said"] and "cannot say when" in a["said"]
+        ts.pop("saw_here")                                # N6's, asked for below
+        assert "will read" not in json.dumps([ts, a]) and "nobody" not in json.dumps([ts, a]).lower(), (ts, a)
+        assert "who can read it" in mentoring.safeguarding()["said"]
+    somebody()
+    for name in ("", "g162-no-such-account"):
+        monkeypatch.setenv("WORKSTATION_OWNER_ID", name)
+        nobody(name)
+    monkeypatch.setenv("WORKSTATION_OWNER_ID", "g155-lead")
+    somebody()
+    with monkeypatch.context() as m:                      # the lead's account suspended
+        m.setattr(core, "is_suspended", lambda a: a.get("username") == "g155-lead")
+        nobody("suspended")
+    with monkeypatch.context() as m:                      # the accounts cannot be read when the lead is looked for
+        m.setattr(ca, "is_the_lead", lambda a: 1 / 0)
+        nobody("not readable")
+    #  N2 - the page said that somebody can; the lead goes while the message is being kept
+    assert page()["lead_named"]
+    keep = ca._append
+
+    def goes(line):
+        keep(line)
+        monkeypatch.setenv("WORKSTATION_OWNER_ID", "g162-no-such-account")
+    monkeypatch.setattr(ca, "_append", goes)
+    a = send().json()
+    assert a["said"] == ca.TOLD_NOBODY and a["tell_someone"]["said"] == ca.TELL_NOBODY and not PROMISE.search(json.dumps(a)), a
+    monkeypatch.setenv("WORKSTATION_OWNER_ID", "g155-lead")
+
+    def full(line):
+        raise OSError("made up")
+    monkeypatch.setattr(ca, "_append", full)
+    r = send()
+    assert r.status_code == 503 and r.json()["detail"] == ca.MAY_NOT_BE_KEPT and "is kept" not in r.text, r.text
+    #  N6 - what a child saw on the platform
+    assert page()["saw_here"] == mo.CHILD_NOBODY
+    monkeypatch.setattr(mo, "opens", lambda u: True)
+    monkeypatch.setattr(mo, "_path", lambda: people["tmp"] / "moderation.json")
+    monkeypatch.setattr(mo, "child_caller", lambda u: kid)
+
+    def saw():
+        return c.post("/api/v1/child-mode/moderation/tell-someone", headers=H, json={"words": "made up"})
+    r = saw()
+    assert page()["saw_here"] == mo.CHILD_NOBODY and r.json()["said"] == mo.CHILD_TOLD_NOBODY and not PROMISE.search(r.text), r.text
+    lead = people["users"]["g155-lead"]
+    mo._change(lambda d: d["moderators"].append(
+        {"account": "g155-lead", "account_id": lead["user_id"], "named_on": "2026-12-20", "ended_on": None}))
+    r = saw()
+    assert page()["saw_here"] == mo.CHILD_CAN and r.json()["said"] == mo.CHILD_TOLD and "will read" not in r.text, r.text
 
 
 def test_fu8974_no_restore_of_a_snapshot_puts_an_older_queue_back_over_who_read_what(monkeypatch):

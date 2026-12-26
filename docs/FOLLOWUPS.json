@@ -56431,7 +56431,7 @@
       "slot": "P5.15",
       "status": "open",
       "closed_by": null,
-      "note": "Security review of G162 (26 Dec 2026): the first half is built. The lead is told above every page that one waits, and nothing of it, from the same line of the session's answer as 'no lead is known'; it is asked again at each page, after an act and every five minutes (test_fu8974_, Safeguarding.test.tsx). Left: how long it has waited is said on the list alone, and nothing reaches a lead who is not signed in: the Owner decides whether anything is sent, and through what.",
+      "note": "Security review of G162 (26 Dec 2026): the first half is built. The lead is told above every page that one waits, and nothing of it, from the same line of the session's answer as 'no lead is known'; it is asked again at each page, after an act and every five minutes (test_fu8974_, Safeguarding.test.tsx). Left: how long it has waited is said on the list alone, and nothing reaches a lead who is not signed in: the Owner decides whether anything is sent, and through what. THE LIMIT, IN PLAIN WORDS: a lead who is not signed in here is not told that a child has written, however long it waits. Telling them needs something sent outside the platform (an email, a text message or a call), nothing here sends one, and sending one is the Owner's to decide. Until then the child's page says that the lead can read a message and that nobody can say when.",
       "slot_source": "the item FU-8974 rides",
       "tier": 1
     },

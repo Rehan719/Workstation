@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { HoldMark } from '../../components/HoldMark';   // G81 - this section names its hold
 import { ApiError, apiJson, errorMessage } from '../../lib/api';
 import { MemorisationPractice } from './MemorisationPractice';
@@ -16,11 +16,13 @@ import { SelfCheckIn } from './SelfCheckIn';
 // (agentic_core/auth/child_accounts.py), so the child's words are kept in one place.
 
 export interface Feature { id: string; name: string; does: string; label: string; on: boolean; coming: boolean; said: string }
+//  `lead_named`: somebody can read a message now. `saw_here`: the same of what a child saw on the platform (TellAModerator)
+export interface Tell { said: string; lead_named: boolean; lead_said: string; urgent: string[]; sent_said?: string; kept_only?: string; may_not_be_kept?: string; saw_here?: string }
 export interface Home {
   display_name: string; age_band: string; band: string; hello: string;
   tools: { id: string; path: string; name: string }[];
   learning: Feature[];
-  tell_someone: { said: string; lead_named: boolean; lead_said: string; urgent: string[] };
+  tell_someone: Tell;
   no_ranking: string; privacy: string;
   theme?: string;          // G47 (W1920) - the guardian's choice of theme for child mode
 }
@@ -35,26 +37,58 @@ const TOOL_SCREENS: Record<string, React.FC> = {
 
 const big = 'w-full text-left px-4 py-3 rounded-2xl bg-surface border border-subtle text-base text-ink';
 
+// Whether anybody can read a message is asked again whenever the words are looked at: at each screen, when the box is opened,
+// when the child comes back to the page, and every minute. While that is not known the page promises nothing: only the ways to
+// help are shown. The answer to a message says it once more, as it stands after the message was kept (G162's review).
+export const ASK_AGAIN_MS = 60_000;
+
 export function TellSomeone({ home, page }: { home: Home; page: string }) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState('');
   const [said, setSaid] = useState('');
-  const t = home.tell_someone;
+  const [sent, setSent] = useState(false);                              // kept: what is said of it follows what is true now
+  const [now, setNow] = useState<Tell | null>(home.tell_someone);      // null: not known now, so nothing is promised
+  const asked = useRef(0);
+  const first = useRef(true);
+  const t = now ?? home.tell_someone;
+  const look = useCallback(async () => {
+    const n = ++asked.current;
+    try {
+      const h = await apiJson<Home>('/api/v1/child-mode/home');
+      if (n === asked.current) setNow(h.tell_someone);
+    } catch { if (n === asked.current) setNow(null); }
+  }, []);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }      // the page's own read has just said it
+    void look();
+  }, [page, look]);
+  useEffect(() => {
+    const seen = () => { if (!document.hidden) void look(); };
+    const timer = window.setInterval(seen, ASK_AGAIN_MS);
+    window.addEventListener('focus', seen);
+    document.addEventListener('visibilitychange', seen);
+    return () => {
+      asked.current = -1e9;                                     // an answer after the page is gone is dropped
+      window.clearInterval(timer); window.removeEventListener('focus', seen); document.removeEventListener('visibilitychange', seen);
+    };
+  }, [look]);
   const send = async () => {
     try {
-      const r = await apiJson<{ said: string }>('/api/v1/child-mode/tell-someone', { method: 'POST', body: { text, page } });
-      setSaid(r.said); setText('');
-    } catch (e) { setSaid(errorMessage(e)); }
+      const r = await apiJson<{ said: string; tell_someone?: Tell }>('/api/v1/child-mode/tell-someone', { method: 'POST', body: { text, page } });
+      asked.current += 1;                                       // a read asked before this answer is older than it
+      if (r.tell_someone) setNow({ ...r.tell_someone, saw_here: t.saw_here });
+      setSaid(r.said); setSent(!!r.tell_someone); setText('');
+    } catch (e) { setSent(false); setSaid(e instanceof ApiError && e.status < 500 ? errorMessage(e) : (t.may_not_be_kept ?? errorMessage(e))); }
   };
   return (
     <section data-testid="tell-someone" className="mt-8 p-4 rounded-2xl bg-sky-950 border border-sky-800 space-y-2">
-      <button type="button" data-testid="tell-someone-open" onClick={() => setOpen(o => !o)}
+      <button type="button" data-testid="tell-someone-open" onClick={() => { if (!open) { setSaid(''); setSent(false); void look(); } setOpen(o => !o); }}
         className="px-4 py-2 rounded-xl bg-sky-700 text-ink text-base font-bold">Tell someone</button>
-      <p className="text-sm text-sky-100">{t.said}</p>
-      {!t.lead_named && <p data-testid="tell-someone-no-lead" className="text-xs text-info">{t.lead_said}</p>}
+      {now && <p data-testid="tell-someone-first" className={`text-sky-100 ${t.lead_named ? 'text-sm' : 'text-base font-bold'}`}>{t.said}</p>}
       <ul data-testid="tell-someone-urgent" className="text-xs text-info list-disc ml-5">
         {t.urgent.map(u => <li key={u}>{u}</li>)}
       </ul>
+      {now && !t.lead_named && <p data-testid="tell-someone-no-lead" className="text-sm text-info">{t.lead_said}</p>}
       {open && (
         <div className="space-y-2">
           <textarea data-testid="tell-someone-text" value={text} onChange={e => setText(e.target.value)} rows={3}
@@ -63,8 +97,9 @@ export function TellSomeone({ home, page }: { home: Home; page: string }) {
             className="px-4 py-2 rounded-xl bg-info text-accent-ink font-bold">Send</button>
         </div>
       )}
-      {said && <p data-testid="tell-someone-said" role="status" className="text-sm text-ink">{said}</p>}
-      <TellAModerator />
+      {said && <p data-testid="tell-someone-said" role="status" className="text-sm text-ink">
+        {sent ? (now ? now.sent_said : t.kept_only) ?? said : said}</p>}
+      <TellAModerator first={now?.saw_here} onOpen={() => { void look(); }} />
     </section>
   );
 }
@@ -73,11 +108,13 @@ export function TellSomeone({ home, page }: { home: Home; page: string }) {
 // words go to a named moderator's queue (POST /api/v1/child-mode/moderation/tell-someone), a person only: no model reads
 // a child's words, ever. Held (H58) like every moderation route: the server answers 423 in its own words until the
 // Owner's release, and the page says what the server says. Nothing here hides, removes or decides.
-export function TellAModerator() {
+export function TellAModerator({ first, onOpen }: { first?: string; onOpen?: () => void }) {
   const [open, setOpen] = useState(false);
   const [words, setWords] = useState('');
   const [said, setSaid] = useState('');
+  const [under, setUnder] = useState<string | undefined>(undefined);      // what stood when it was answered: gone, the answer goes too
   const send = async () => {
+    setUnder(first);
     try {
       const r = await apiJson<{ said: string }>('/api/v1/child-mode/moderation/tell-someone', { method: 'POST', body: { words: words.trim() || null } });
       setSaid(r.said); setWords('');
@@ -85,17 +122,18 @@ export function TellAModerator() {
   };
   return (
     <div data-testid="tell-a-moderator" className="pt-2 border-t border-subtle space-y-2">
-      <button type="button" data-testid="tell-a-moderator-open" onClick={() => setOpen(o => !o)}
+      <button type="button" data-testid="tell-a-moderator-open" onClick={() => { if (!open) onOpen?.(); setOpen(o => !o); }}
         className="px-3 py-2 rounded-xl bg-accent text-accent-ink text-sm font-bold">Tell someone about something I saw here</button>
       {open && (
         <div className="space-y-2">
+          {first && <p data-testid="tell-a-moderator-first" className="text-sm text-ink">{first}</p>}
           <textarea data-testid="tell-a-moderator-words" value={words} maxLength={300} onChange={e => setWords(e.target.value)} rows={2}
             className="w-full rounded-xl p-2 bg-surface text-ink border border-subtle" aria-label="What did you see? (you can leave this empty)" />
           <button type="button" data-testid="tell-a-moderator-send" onClick={() => { void send(); }}
-            className="px-4 py-2 rounded-xl bg-accent text-accent-ink font-bold">Send to a grown-up</button>
+            className="px-4 py-2 rounded-xl bg-accent text-accent-ink font-bold">Send</button>
         </div>
       )}
-      {said && <p data-testid="tell-a-moderator-said" role="status" className="text-sm text-ink">{said}</p>}
+      {said && under === first && <p data-testid="tell-a-moderator-said" role="status" className="text-sm text-ink">{said}</p>}
     </div>
   );
 }
