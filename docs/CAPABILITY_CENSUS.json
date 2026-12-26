@@ -60829,6 +60829,7 @@
     "GET /api/resource/Account",
     "GET /api/resource/Customer",
     "GET /api/resource/GL Entry",
+    "GET /api/resource/Fiscal Year",
     "GET /api/method/frappe.desk.query_report.run"
    ]
   },
