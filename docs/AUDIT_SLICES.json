@@ -652,7 +652,8 @@
     "agentic_core.interop.revocations",
     "agentic_core.interop.stop",
     "agentic_core.interop.translation",
-    "agentic_core.interop.versions"
+    "agentic_core.interop.versions",
+    "agentic_core.interop.witness"
    ],
    "why": "added 2026-12-26 (merged round G44, second half: P16.25, P17.36): none of these modules serves a route of the app, and each decides whether something from outside may act",
    "by": "merged round G44, second half"

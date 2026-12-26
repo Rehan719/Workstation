@@ -122514,6 +122514,9 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
                             ("Put the suite's data under the runner account's profile", "d4abd36721e4"),
                             ("The sandbox block's fresh-copy refusal through a real shared library (FU-2421)",
                              "4a778349c8bc"),
+                            #  CHANGED ON PURPOSE (G149, W3495, FU-2929): one step before the suite names the Windows
+                            #  legs of the Owner's record stores in the log; the rest unchanged
+                            ("The Owner's record stores on Windows itself (FU-2929)", "5cabd95ff90a"),
                             #  CHANGED ON PURPOSE (2026-12-24, PR 498): only the suite step's limit moved, 90 -> 120
                             #  CHANGED ON PURPOSE (2026-12-25, PR 501): only the suite step's limit moved, 120 -> 160
                             ("Integration suite", "2dd0b1943d15"),
