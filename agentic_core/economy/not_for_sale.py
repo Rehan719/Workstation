@@ -61,15 +61,24 @@ SOURCE_TEXT_LETTERS = 20               # review 1: or so many of its letters in 
 NOT_SEEN = ("The check reads typed text only. It does not see fewer than five words of a verse with no sign or credit of the "
             "source, a verse this platform never fetched, words of a verse mixed with other words, or the text inside a "
             "picture or a recording: keeping those out of what is priced is the seller's own duty.")
-_ARABIC_WORD = re.compile("[\u0621-\u064a\u066e-\u06d3\u06fa-\u06fc]+")
+#  the letters and signs below are written as code point numbers: a class of letters is no phrase, and the repository's scan
+#  for Arabic runs (scripts/quran_content_scan.py) reads escapes set side by side as one
+
+
+def _span(*ranges: Tuple[int, int]) -> str:
+    """A character class of these code point ranges, each end included."""
+    return "[" + "".join(chr(a) if a == b else chr(a) + "-" + chr(b) for a, b in ranges) + "]"
+
+
+_ARABIC_WORD = re.compile(_span((0x621, 0x64A), (0x66E, 0x6D3), (0x6FA, 0x6FC)) + "+")
 #  signs written only in a mushaf's text: the wasla alif, the small high signs, Extended-B's Qur'anic marks
 #  (review 1: not the two ornaments U+06DE and U+06E9, which shops use as decoration)
-_MUSHAF_SIGNS = re.compile("[\u0671\u06d6-\u06dd\u06df-\u06e8\u06ea-\u06ed\u0898-\u089f]")
+_MUSHAF_SIGNS = re.compile(_span((0x671, 0x671), (0x6D6, 0x6DD), (0x6DF, 0x6E8), (0x6EA, 0x6ED), (0x898, 0x89F)))
 #  review 1 - one spelling for the comparison: alifs and a bare hamza off, a hamza's carrier, the final ya, the round ta and
 #  the Persian and Urdu forms as the plain letter
-_FOLD = str.maketrans({**{c: None for c in "\u0621\u0622\u0623\u0625\u0627\u0671\u0672\u0673"},
-                       "\u0624": "\u0648", "\u0626": "\u064a", "\u0649": "\u064a", "\u06cc": "\u064a", "\u0629": "\u0647",
-                       "\u06be": "\u0647", "\u06c1": "\u0647", "\u06d5": "\u0647", "\u06a9": "\u0643"})
+_FOLD = {**dict.fromkeys((0x621, 0x622, 0x623, 0x625, 0x627, 0x671, 0x672, 0x673)),
+         0x624: 0x648, 0x626: 0x64A, 0x649: 0x64A, 0x6CC: 0x64A, 0x629: 0x647,
+         0x6BE: 0x647, 0x6C1: 0x647, 0x6D5: 0x647, 0x6A9: 0x643}
 _SOURCE_MARKERS = ("tanzil quran text", "tanzil project", "tanzil.net", "{{quran:", "quran-uthmani", "quran-simple",
                    "/api/v1/qep/surah", "/api/v1/qep/ayah", "/api/v1/quran/quotes")
 

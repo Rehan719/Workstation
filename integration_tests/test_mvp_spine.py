@@ -185878,6 +185878,11 @@ _W3101R2_RULE = "auth/owner_ids.py: the account-id rule itself, which reads the 
 _W3101R2_IDTOO = "the same test also requires the record's account id to equal the caller's user_id"
 _W3101R2_SELF = "a refusal of naming oneself: a match can only refuse more, never open a record"
 W3101R2_NAME_COMPARES_JUDGED = {
+    #  CHANGED ON PURPOSE (batch L landing, G146 review 1, W3492): not whose record it is, but whether a users-store record
+    #  says the name it is filed under
+    ("agentic_core/auth/core.py", "_user_and_key_for_api_key", "user.get('username', held_as) != held_as"): (
+        1, "G146 review 1: a record filed under one name that says it is another's (the administrator's) admits by no "
+           "issued key; the compare only refuses, inside one record, and decides no ownership"),
     #  CHANGED ON PURPOSE (merged round G123 review 1, W3455, wave 4): whether an account about to be MADE under a name
     #  is the Owner's own, by the configured single-user owner's name written exactly
     ("agentic_core/auth/core.py", "is_owners_own_name", "str(username or '') == owner"): (
