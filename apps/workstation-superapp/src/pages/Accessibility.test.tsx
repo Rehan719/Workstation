@@ -6,7 +6,10 @@ import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+vi.mock('react-joyride', () => ({ default: (p: Record<string, unknown>) => <p>stub: tour {p.run ? 'running' : 'closed'}</p> }));
+
 import { Accessibility } from './Accessibility';
+import { FirstRunTour } from '../components/FirstRunTour';
 import { CHECKED, KNOWN_HARD } from '../lib/accessibility.generated';
 
 const REPORTS = '/api/v1/support/accessibility-reports';
@@ -73,5 +76,15 @@ describe('the accessibility page (G185, FU-9602)', () => {
     expect(await screen.findByText('<b>the menu</b>')).toBeInTheDocument();
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'A person has answered AR-1' })); });
     expect(calls.some(([u, i]) => u === `${REPORTS}/AR-1/answered` && i?.method === 'POST')).toBe(true);
+  });
+
+  it('is never covered by the first-run tour, which opens by itself on another page', async () => {
+    window.history.pushState({}, '', '/accessibility');
+    const { unmount } = render(<FirstRunTour steps={[{ target: 'body', content: 'made up' }]} />);
+    expect(await screen.findByText('stub: tour closed')).toBeInTheDocument();
+    unmount();
+    window.history.pushState({}, '', '/');
+    render(<FirstRunTour steps={[{ target: 'body', content: 'made up' }]} />);
+    expect(await screen.findByText('stub: tour running')).toBeInTheDocument();
   });
 });
