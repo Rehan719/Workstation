@@ -170,20 +170,24 @@ def test_wout_l4_a_non_httpx_client_reaches_nothing_and_the_provider_fails_close
     assert cf.SUITE_REFUSED_SOCKETS[since:] == []
 
 
+def contexts_not_stood_in(text):
+    """How many browser contexts a check's script opens, and the start of each that goes to an address before the Qur'an
+    text routes are stood in on it. G171: read context by context, since G144 put a planted page first that is given its
+    HTML and asks no server. G172: the one reading, used by test_g80_checks.py's test_fu2993_ too."""
+    parts = text.split("browser.newContext(")[1:]
+    return len(parts), [p[:80] for p in parts if ".goto(" in p and
+                        "standInQuranText(ctx)" not in p.split("await ctx.newPage()", 1)[0]]
+
+
 def test_wout_l5_the_browser_checks_answer_the_text_routes_from_captures(tmp_path):
     smoke = (ROOT / "scripts" / "browser_smoke.mjs").read_text(encoding="utf-8")
     look = (ROOT / "scripts" / "appearance_smoke.mjs").read_text(encoding="utf-8")
     stood = (ROOT / "scripts" / "qep_text_stood_in.mjs").read_text(encoding="utf-8")
     assert "await standInQuranText(ctx)" in smoke and "await standInQuranText(ctx);" in look
     assert smoke.index("standInQuranText(ctx)") < smoke.index("await ctx.newPage()")
-    #  G171: read context by context, since G144 put a planted page first that is given its HTML and asks no server
-    def unstood(text):
-        parts = text.split("browser.newContext(")[1:]
-        return len(parts), [p[:80] for p in parts if ".goto(" in p and
-                            "standInQuranText(ctx)" not in p.split("await ctx.newPage()", 1)[0]]
-    n, bare = unstood(look)
+    n, bare = contexts_not_stood_in(look)
     assert n >= 3 and bare == [], bare
-    assert unstood(look.replace("    await standInQuranText(ctx);\n", "", 1))[1], "the check reads nothing"
+    assert contexts_not_stood_in(look.replace("    await standInQuranText(ctx);\n", "", 1))[1], "the check reads nothing"
     #  every Qur'an text route the pages ask is one the stand-in answers
     src = ROOT / "apps" / "workstation-superapp" / "src"
     asked = set()

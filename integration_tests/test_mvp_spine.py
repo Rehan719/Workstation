@@ -28346,9 +28346,13 @@ def test_w508_p210_the_method_is_held_as_data_and_the_gate_says_what_it_cannot_c
     # ── (b) THE DERIVATION: a candidate is NOT a lesson, and an unconfirmed defect cannot produce one ──
     #  W1738 review 1 (2026-11-29), ON PURPOSE: FU-301 closes in M23 on the Owner's ruling, so the open row a
     #  derivation is refused from is FU-399, which stays open
+    #  CHANGED ON PURPOSE (G172, 2026-12-26): FU-399 closed too (W3496), so this asked for a lesson from a done row, which
+    #  the route rightly gives. The open row is read from the register, never typed, and the refusal must be for that
+    _open508 = next(r["id"] for r in _json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+                    if r["status"] == "open")
     openrow = client.post("/api/v1/method/derive",
-                          json={"row_id": "FU-399", "defect_class": "c", "proposed_group": "verification"})
-    assert openrow.status_code == 400, (
+                          json={"row_id": _open508, "defect_class": "c", "proposed_group": "verification"})
+    assert openrow.status_code == 400 and f"{_open508} is 'open', not 'done'" in openrow.json()["detail"], (
         "a lesson was derived from an OPEN row — an open row may still be refuted, and two were dropped as "
         "factually wrong in W507")
 
@@ -123442,7 +123446,10 @@ def test_w1685_the_deliverables_refuse_a_reserved_instrument_send_a_care_plan_to
     #  ... the entity a deliverable is grounded in reaches the prompt, so the rule reads it too
     grounding = _dv._grounding
     monkeypatch.setattr(_dv, "_grounding", lambda v: "\nGround this deliverable in the live VSB: W1685 Al-Noor Madrasah.")
-    assert refused(P, {"type": "report", "brief": "Write a lesson plan on fractions for Year 5"})["matched"] == ["madrasah"]
+    #  CHANGED ON PURPOSE (G172, 2026-12-26): since G150 (W3496, FU-3070) the rule reads a surah by its name too, and
+    #  this made-up name holds one ("Al-Noor"). What it does to an entity that is no school of religion is FU-3470
+    assert refused(P, {"type": "report", "brief": "Write a lesson plan on fractions for Year 5"})["matched"] == [
+        "madrasah", "a surah by its name (24)"]
     monkeypatch.setattr(_dv, "_grounding", grounding)
     #  ... the path the refusal points to shows nothing before a scholar approves its exact text
     q = client.post("/api/v1/qep/curriculum", json={"subject": "W1685 tajweed rules for Year 7"}).json()
@@ -135969,7 +135976,11 @@ def test_w1728_the_childrens_gate_opens_only_on_a_dated_owner_release_record_and
                     importers.append(rel)
             if re.search(r"importlib|__import__|run_module|run_path", text) and "owner_records" in _code_only(text):
                 importers.append(rel)
-        if ap.RELEASE_STORE in text and rel != "agentic_core/religious_domain/approval_pack.py":
+        #  CHANGED ON PURPOSE (G172, 2026-12-26): G149's waiting census names every store in a table and opens none: it
+        #  imports typing alone and calls list() alone (test_g149_the_waiting_census_opens_no_store_). Its imports are
+        #  still read above
+        if ap.RELEASE_STORE in text and rel not in ("agentic_core/religious_domain/approval_pack.py",
+                                                    "agentic_core/api/_waiting_census.py"):
             named.append(rel)
     assert importers == [] and named == [], (importers, named)
     assert not [r_.path for r_ in app.routes if isinstance(r_, APIRoute)
@@ -191393,7 +191404,10 @@ def test_w2808_the_owners_command_alone_writes_either_kind(client, monkeypatch, 
             if re.search(r"importlib|__import__|run_module|run_path", text) and "owner_records" in _code_only(text):
                 importers.append(rel)
             code = _code_only(text)
-            if (H.MANIFEST_STORE in code or H.DOCUMENT_STORE in code) and rel != "agentic_core/holds.py":
+            #  CHANGED ON PURPOSE (G172, 2026-12-26): G149's waiting census names every store in a table and opens none
+            #  (test_g149_the_waiting_census_opens_no_store_); its imports and its calls are still read here
+            if (H.MANIFEST_STORE in code or H.DOCUMENT_STORE in code) and rel not in (
+                    "agentic_core/holds.py", "agentic_core/api/_waiting_census.py"):
                 named.append(rel)
             if rel != "agentic_core/holds.py" and re.search(r"\b(?:manifest|document)_path\(\)", code):
                 named.append(rel)
@@ -195699,9 +195713,12 @@ def test_w3002_no_open_weight_model_name_in_the_tracked_tree_and_one_incumbent_p
     #  CHANGED ON PURPOSE (merged round G73, FU-2872): the ACP agent face checks its frames against the vendored ACP schema
     #  CHANGED ON PURPOSE (batch 3 review, merged round G97 W3438 and G93's landing W3425): an outside party's A2UI is
     #  checked against the vendored A2UI release with jsonschema (agentic_core/interop/a2ui/schema.py; nothing added)
+    #  CHANGED ON PURPOSE (G172, 2026-12-26; G44b W3498, FU-2885): a made-up checkout is answered only once the vendored
+    #  commerce schema accepts it (agentic_core/interop/commerce/types.py wire(); nothing added, nothing sent)
     assert lib["library:pypi:jsonschema"]["imported_by"] == ["agentic_core/interop/a2a/types.py",
                                                              "agentic_core/interop/a2ui/schema.py",
                                                              "agentic_core/interop/acp_agent/handlers.py",
+                                                             "agentic_core/interop/commerce/types.py",
                                                              "scripts/mcp_conformance.py (loads it)"]
     assert lib["library:pypi:websockets"]["declared"] is True and lib["library:pypi:jsonschema"]["declared"] is True
     #  imported_by is read, not written down: a file that imports a declared package makes it imported, and no finding
