@@ -165,6 +165,7 @@ def test_wout_l4_a_non_httpx_client_reaches_nothing_and_the_provider_fails_close
     mine, verdict = _take_mine(cf, request, since)
     assert mine and verdict, "urllib went somewhere this guard did not see"
     monkeypatch.setattr(rd, "_QURAN_CACHE", tmp_path)
+    monkeypatch.setenv("QURAN_TEXT_FETCH", "true")      # G156 (on purpose): off, the provider is not even tried
     assert asyncio.run(rd.fetch_ayah_arabic(2, 1)) is None
     assert list(tmp_path.iterdir()) == []
     assert cf.SUITE_REFUSED_SOCKETS[since:] == []

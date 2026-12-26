@@ -70,6 +70,7 @@ def test_the_suite_calls_no_outside_service_and_the_quran_provider_fails_closed(
         raise OSError("a socket was opened to another host")
     monkeypatch.setattr(socket.socket, "connect", connect)
     monkeypatch.setattr(rd, "_QURAN_CACHE", tmp_path)
+    monkeypatch.setenv("QURAN_TEXT_FETCH", "true")      # G156 (on purpose): off, the provider is not even tried
     assert asyncio.run(rd.fetch_ayah_arabic(1, 1)) is None
     assert list(tmp_path.iterdir()) == [] and opened == [], opened
 

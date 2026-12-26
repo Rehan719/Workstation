@@ -15,8 +15,8 @@
   "scan_only_no_open_clause": 32,
   "pages": 314,
   "rendered_test_files": 439,
-  "testids_declared": 2987,
-  "testids_exercised": 2153,
+  "testids_declared": 2989,
+  "testids_exercised": 2155,
   "testids_not_exercised": 834,
   "testid_templates": 198,
   "testid_templates_exercised": 136
@@ -6771,8 +6771,8 @@
    "unclassified": 8,
    "driving_a_route": 33,
    "rendered_tests": 7,
-   "testids": 43,
-   "testids_exercised": 30
+   "testids": 45,
+   "testids_exercised": 32
   },
   "apps/workstation-superapp/src/components/QepBooks.tsx": {
    "tests": 0,
@@ -43504,6 +43504,15 @@
     "apps/workstation-superapp/src/components/QEPStudio.arabic.test.tsx"
    ]
   },
+  "reader-basmala-not-checked": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QEPStudio.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/QEPStudio.arabic.test.tsx"
+   ]
+  },
   "reader-credit": {
    "pages": [
     "apps/workstation-superapp/src/components/QEPStudio.tsx"
@@ -44313,6 +44322,15 @@
    "queried_by": [
     "apps/workstation-superapp/src/components/ReviewBand.test.tsx",
     "apps/workstation-superapp/src/lib/sessionOnce.g62b.test.tsx"
+   ]
+  },
+  "review-basmala-not-checked": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QEPStudio.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/QEPStudio.arabic.test.tsx"
    ]
   },
   "review-checklist": {

@@ -772,7 +772,7 @@
     "screen-reader names on the deep routes: every control and every state has a name that says what it is"
    ],
    "finding": "each finding becomes a row of docs/FOLLOWUPS.json; nothing is scored and no page is graded",
-   "views": "the eleven named views of P11.21 clause 4, screenshotted once in both themes for this rubric and kept outside the tree and outside Actions storage",
+   "views": "the eleven named views of P11.21 clause 4, screenshotted once in both themes for this rubric and kept outside the tree and outside Actions storage: named, with the basis they were named on, the digest of each picture and where the pictures are kept, in docs/DESIGN_VIEWS.json (G156)",
    "rule": "docs/DESIGN_SYSTEM.md section 6"
   }
  ]

@@ -56885,7 +56885,7 @@
       "slot": "P11.21",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G156 (2026-12-26): the eleven are named on a stated, inferred basis and all 22 pictures are taken and on record (docs/DESIGN_VIEWS.json; guard test_g156_the_eleven_views_). LEFT: a place that outlives the session. A person puts the 22 files there, reads them back against the digests, and kept_at says where, in words; or, when the audit opens, takes them again on its own build (node scripts/design_views.mjs --take FOLDER) into such a place.",
       "slot_source": "P11.21 clause (4)",
       "tier": 2
     },
@@ -56903,10 +56903,57 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.17",
+      "status": "done",
+      "closed_by": "W3518",
+      "note": "",
+      "slot_source": "P5.17: the Quran platform's text and its sources",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G156: every request for the text goes through one function (religious_domain/api.py publisher_text) behind QURAN_TEXT_FETCH, off unless the Owner sets the exact word true; the Owner's stop and the publisher's register row are read too; each text is asked for once and kept, and one that did not come is not asked for again for an hour; off, the page says that the text is not available here yet. Declared in the privacy facts, the protected settings and docs/DEPLOYMENT.md. Whether the live server has it on is the Owner's (FU-3511). Guards: the test_g156_ tests of integration_tests/test_g156_audit_gaps.py, blinds red. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3510",
+      "title": "The commerce checkout's own recovery reads the receipts without settling the marketplace's open sales first",
+      "why": "G156 (FU-3453) and G44a (P17.35) each repaired one half of a checkout cut off. After both land, agentic_core/interop/commerce/checkout.py _recover looks for the marketplace receipt that names its session; when the purchase was debited and its receipt is still to come (the refund and the receipt both failed, or another process was ended there), it finds none, says that nothing was bought and lets the session be paid again. The next purchase first finishes the open sale, so the buyer holds two. At a server's start the open sales are settled before a request is served, so one process that is killed and started again is not affected. Virtual WST only. ACCEPT: _recover awaits marketplace.recover_sales() before it reads the receipts, and refuses (503, nothing charged) while the wallet store still names a sale whose receipt carries this session; a guard that ends the purchase after its debit, in one process that lives on, and completes the session once.",
+      "source": "G156 (FU-3453)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/interop/commerce/checkout.py",
+        "agentic_core/api/marketplace.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.9",
+      "status": "done",
+      "closed_by": "W3518",
+      "note": "",
+      "slot_source": "the obligations and the ledger's conservation (P5.9), beside FU-3453",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Review of G156: checkout._recover settles the marketplace's open sales before it reads the receipts and refuses (503, nothing charged) while this session's sale is open; a purchase refused after its debit leaves the session in progress, not ready to be paid again. Guards: the two test_g156r_a_checkout_ tests of integration_tests/test_g156_audit_gaps.py, red without each part Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3511",
+      "title": "OWNER: decide whether the live server may ask the Qur'an text's publisher for a text it does not keep yet (QURAN_TEXT_FETCH)",
+      "why": "THE QUESTION: May the live server ask the Qur'an text's publisher (alquran.cloud) for a chapter or verse that it does not hold yet? If yes, each text is asked for once, kept and shown, and the publisher sees the server's address and a verse number, nothing about a person; if no, only the texts already kept are shown, a fresh installation shows none of the Qur'an, and the page says that the text is not available here yet. BACKGROUND: G156 (FU-3447) put every request for the Qur'an's text behind one setting, off by default as every outbound setting is. Until now a page that opened a text not kept made the server ask alquran.cloud. From the next deploy, a machine that does not have the setting shows the texts it already keeps and says that any other is not available here yet. On, each text is asked for once and kept, and the request carries a chapter or verse number and nothing about a person. To switch it on: on the server, the metadata key quran-text-fetch=true and a restart (docs/DEPLOYMENT.md); on the laptop, QURAN_TEXT_FETCH=true in its own environment, also for the demo's prepare command. ACCEPT: the Owner's dated yes or no is recorded here; on a yes, the setting is made by the Owner on the machine, never in the tree.",
+      "source": "G156 (FU-3447)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/religious_domain/api.py",
+        "docs/DEPLOYMENT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "P5.17: the Quran platform's text and its sources",
       "tier": 2
     },
     {
@@ -57032,8 +57079,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.9",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3518",
       "note": "",
       "slot_source": "the obligations and the ledger's conservation (P5.9) hold the wallet's side; found by P17.35's catastrophic-failure journey",
       "tier": 3,
@@ -57042,7 +57089,12 @@
         "file": "agentic_core/api/marketplace.py",
         "by": "W3500",
         "on": "2026-12-26"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G156: the debit names its sale in the wallet store's own write (TokenLedger.open_sales); marketplace.settle_sales, at the server's start and before each purchase, finishes the sale or gives the charge back, once. Guards: test_g156_a_purchase_killed_at_any_line_is_finished_or_given_back_once and test_g156_a_refund_that_failed_leaves_the_sale_open_and_the_start_settles_it Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3454",
