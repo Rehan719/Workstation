@@ -57775,11 +57775,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P2.40",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3519",
       "note": "",
       "slot_source": "P13.16 owns the applicability register and its census",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G182 (placeholder round id, numbered at landing): each hold's census says identity_contact, family and criminal_matters where its code keeps them, each with its reason and file; holds.manifest_data_refusals names each class a manifest's data list leaves out and who keeps it, an unknown class, a hold with no census and an unreadable register, and the gate, the Owner's writer, the draft and the audit's gate E all ask it; the words and places have one source (agentic_core/holds.py). Guards: integration_tests/test_g182_manifest_data.py. No hold's or entity row's answer moved. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3488",

@@ -135720,14 +135720,16 @@ def _w1728_the_owner_releases_the_current_pack(monkeypatch):
         return _sg2710.sign_digest(_w2808_key(), _sg2710.signing_digest(
             _or1728.prepared("release-manifest", "release", att, None, fields)))
     _m1 = {"commit": "0" * 40, "configurations": ["w1728-test"], "holds": [_ap1728.CHILDREN_HOLD],
-           "audience": "public", "jurisdictions": ["w1728-test"], "integrations": [], "data_classes": [], "documents": []}
+           "audience": "public", "jurisdictions": ["w1728-test"], "integrations": [],
+           "data_classes": sorted(_h1728.DATA_CLASSES), "documents": []}              # G182 (FU-3487)
     _or1728.record("release-manifest", "release", {"manifest_read_whole": {"answer": "yes", "on": today}},
                    fields=_m1, signature=_signed1728(_m1))
     #  CHANGED ON PURPOSE (W2808 review 2): the manifest names H01 alone above; each children's tool with a row of its
     #  own (H02 the tajwid companion, H03 the circle total) needs its own entry, which the Owner's newer manifest adds,
     #  so the gate's tools all open as before (each row's own refusal is test_w2808_review2_'s)
     _m2 = {"commit": "0" * 40, "configurations": ["w1728-test"], "holds": [_ap1728.CHILDREN_HOLD, "H02", "H03"],
-           "audience": "public", "jurisdictions": ["w1728-test"], "integrations": [], "data_classes": [], "documents": []}
+           "audience": "public", "jurisdictions": ["w1728-test"], "integrations": [],
+           "data_classes": sorted(_h1728.DATA_CLASSES), "documents": []}              # G182 (FU-3487)
     _or1728.record("release-manifest", "release", {"manifest_read_whole": {"answer": "yes", "on": today}},
                    fields=_m2, signature=_signed1728(_m2))
     return rec
@@ -191174,8 +191176,11 @@ def _w2808_rec(H, kind, action, at="2026-12-01T10:00:00Z", **subject):
 
 
 def _w2808_manifest(H, holds, documents=(), **over):
+    #  CHANGED ON PURPOSE (G182, FU-3487): a manifest whose data list leaves out a class it keeps names nothing, so
+    #  these made-up ones name every class of the list; what a short one gets is test_g182_'s
     fields = {"commit": "c0ffee" + "0" * 34, "configurations": ["w2808-config"], "holds": list(holds),
-              "audience": "public", "jurisdictions": ["w2808-jurisdiction"], "integrations": [], "data_classes": [],
+              "audience": "public", "jurisdictions": ["w2808-jurisdiction"], "integrations": [],
+              "data_classes": sorted(H.DATA_CLASSES),
               "documents": [{"digest": d, "for": list(f)} for d, f in documents]}
     fields.update(over)
     return _w2808_rec(H, H.MANIFEST_KIND, "release", manifest_hash=H.manifest_hash(fields), **fields)
@@ -191385,7 +191390,8 @@ def test_w2808_the_owners_command_alone_writes_either_kind(client, monkeypatch, 
     doc = {"doc_kind": "w2808-report", "issuer": "w2808 issuer as stated", "digest": D, "issued": "2026-12-01",
            "expiry": "2099-12-31"}
     man = {"commit": "c0ffee" + "0" * 34, "configurations": ["w2808-config"], "holds": [target], "audience": "public",
-           "jurisdictions": ["w2808-jurisdiction"], "integrations": [], "data_classes": [],
+           "jurisdictions": ["w2808-jurisdiction"], "integrations": [],
+           "data_classes": sorted(H.DATA_CLASSES),                # G182 (FU-3487): every class kept is named
            "documents": [{"digest": D, "for": [target]}]}
 
     def refused(*a, **k):
