@@ -372,6 +372,7 @@ OTHERS = {"agentic_core/app_mvp.py": "mounts the quotes route",
           "agentic_core/auth/testers.py": "names the routes a tester opens",
           "agentic_core/retention.py": "says how long the cache is kept",
           "agentic_core/privacy_facts.py": "says what the cache holds",
+          "agentic_core/api/_waiting_census.py": "names each store in a table and opens none (G149; its guard holds that)",
           "agentic_core/api/scholar_review.py": "a scholar's review page of the sourced text",
           "agentic_core/economy/not_for_sale.py": "the refusal itself: it reads the cache to recognise the text"}
 MONEY = ("agentic_core/economy/", "agentic_core/commercial/", "agentic_core/interop/commerce/", "agentic_core/interop/ap2/",

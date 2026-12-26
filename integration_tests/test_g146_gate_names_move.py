@@ -321,7 +321,10 @@ def test_g146_c6_no_ai_path_key_or_machine_satisfies_either_exit(monkeypatch, tm
                         "exit_manifest", "jurisdiction_exits", "activation_exit", "exited_items"):
                     asked.add(rel)
     assert writer == set(), writer
-    assert store_named <= {"agentic_core/holds.py", "agentic_core/owner_records.py"}, store_named
+    #  CHANGED ON PURPOSE (batch M landing, G149): the waiting census names every store in a table and opens none
+    #  (test_g149_safety.py test_g149_the_waiting_census_opens_no_store_)
+    assert store_named <= {"agentic_core/holds.py", "agentic_core/owner_records.py",
+                           "agentic_core/api/_waiting_census.py"}, store_named
     assert asked == {"agentic_core/holds.py"}, asked
 
     #  (4) the environment an operator's script or an AI could change: external AI on closes the activation exit even

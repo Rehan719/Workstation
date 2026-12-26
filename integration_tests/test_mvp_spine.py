@@ -133549,7 +133549,8 @@ _W1740_T = {
 _W1740_CLOSED_BY = {"OWNCORS": ("W1712",), "SCORE": ("W1718", "W1716"), "LIST": ("W1721", "W1720"),
                     "OPTIN": ("W1729",), "TABLE": ("W1732",), "STALL": ("W1739", "W1738"),
                     #  W1730 (M06, FU-1889), ON PURPOSE, 2026-11-29: M06's part 2 batches the translation row's close
-                    "PAGES": ("W1738", "W1770", "W1771", "W1761"), "TRANSLATION": ("W1722", "W1730"),
+                    #  W3496 (G150, 2026-12-26), ON PURPOSE: FU-399 closed on the condition its own notes record
+                    "PAGES": ("W1738", "W1770", "W1771", "W1761", "W3496"), "TRANSLATION": ("W1722", "W1730"),
                     "CREDITS": ("W1725", "W1723"), "LAYOUT": ("W1726", "W1723"), "CARERUN": ("W1833",)}
 #  each entry's key words, by (item, head); {KEY} is the row found by title
 _W1740_SAYS = {
@@ -139502,7 +139503,9 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
                 p.as_posix().endswith("economy/qep_trust.py") and 'holds.is_open("H18", ' in t
                 and 'holds.is_open("H20", ' in t), p
         if "agentic_core/api/" in p.as_posix() or p.parent.name == "api":
-            assert "review_accounts" not in t or p.name == "contribute.py", p
+            #  CHANGED ON PURPOSE (batch M landing, G149, W3495): the waiting census names the command's log among every
+            #  store and opens none (test_g149_the_waiting_census_opens_no_store_)
+            assert "review_accounts" not in t or p.name in ("contribute.py", "_waiting_census.py"), p
             assert not re.search(r"\.(make|revoke_all)\(", t) or "review_accounts" not in t, p
     assert calls and calls <= set(rows), calls
     pack_src = (root / "agentic_core/religious_domain/approval_pack.py").read_text(encoding="utf-8")
