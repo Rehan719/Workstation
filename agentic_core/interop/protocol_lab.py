@@ -15,6 +15,12 @@
       else (PATHS says it for each): no listener, sign-in, admission, vendored-schema check or network is in the
       figure. Every figure is computed from the batches' own clock readings, which are kept beside it, and the
       verifier computes it again; with no kept run there is no figure, and overhead() says "not measured".
+      G166 (FU-3062): and the MCP call over HTTP, through a listener on the loopback with sign-in on, in the arm's own
+      sandbox (LISTENED; the listener is the drive's, agentic_core/lab/drives.py: nothing here listens).
+
+A RELEASE OF SEVERAL FILES (G166, FU-3062) is read file by file: `revision NS FOLDER --version V` compares each file the
+register names with the folder's file of that name, says which are gone or new, and names each it could not compare (a
+file declared and not vendored yet) with why. E5 plants a made-up release for each such namespace beside its others.
 
 RESULTS ARE DATA (P17.34 ACCEPT 1): each trial keeps its rows, differences or readings whole (runner.py's `data`). NO
 WEIGHTED TOTAL (ACCEPT 2): arms are compared criterion by criterion (record.compare), a record or definition holding
@@ -84,8 +90,8 @@ def drift(offer: str, root: Optional[pathlib.Path] = None) -> List[Dict[str, Any
 # ── E5: a revision against the vendored schema ──────────────────────────────────────────────────────────────────
 #  what a difference does to a message written for the pinned version
 BREAKING = ("definition_removed", "property_removed", "required_added", "value_removed", "type_changed",
-            "variant_removed")
-ADDITIVE = ("definition_added", "property_added", "required_removed", "value_added", "variant_added")
+            "variant_removed", "file_removed")
+ADDITIVE = ("file_added", "definition_added", "property_added", "required_removed", "value_added", "variant_added")
 TO_READ = "changed_read_it"                      # another keyword differs: a person reads it, nothing is guessed
 _WORDS_ONLY = ("description", "title", "$comment", "examples", "default", "$id", "$schema", "$anchor")
 _MAPS = {"properties": "property", "$defs": "definition", "definitions": "definition"}
@@ -181,6 +187,8 @@ def revision(ns: str, new: Any, version: Any, root: Optional[pathlib.Path] = Non
 def revision_file(ns: str, path: Any, version: str, root: Optional[pathlib.Path] = None) -> Dict[str, Any]:
     """The Owner's command: a revision's schema from a file the Owner copied (JSON, at most 8 MB)."""
     p = pathlib.Path(path)
+    if p.is_dir():
+        return release_folder(ns, p, version, root)
     try:
         if p.stat().st_size > MOST_BYTES:
             raise Refused("a schema over 8 MB is not read")
@@ -190,6 +198,153 @@ def revision_file(ns: str, path: Any, version: str, root: Optional[pathlib.Path]
             raise
         raise Refused(f"the revision's file could not be read as JSON ({e.__class__.__name__})") from None
     return revision(ns, doc, version, root)
+
+
+# ── a release of several files, read file by file (G166, FU-3062) ───────────────────────────────────────────────
+MOST_FILES = 64
+_ADDED = "made_up_addition.json"
+
+
+def _schema_in(name: str, raw: bytes) -> Dict[str, Any]:
+    """One file of a release as a JSON Schema: itself, or for a .proto the one the pinned generator makes of it."""
+    if len(raw) > MOST_BYTES:
+        raise Refused("a schema over 8 MB is not read")
+    try:
+        if name.endswith(".proto"):
+            from agentic_core.interop import proto_schema
+            raw = proto_schema.json_schema(raw.decode("utf-8"))
+        doc = json.loads(raw.decode("utf-8"))
+    except (ValueError, RecursionError) as e:
+        raise Refused(f"{name[:80]} could not be read as a schema ({e.__class__.__name__})") from None
+    if not isinstance(doc, dict):
+        raise Refused(f"{name[:80]} is not a JSON object")
+    return doc
+
+
+def _vendored(ns: str, root: Optional[pathlib.Path] = None) -> Tuple[Dict[str, Dict[str, Any]], List[Dict[str, str]]]:
+    """({file: its schema}, [{file, why}]) of a namespace's vendored files, by their names under its version's folder: each
+    one the register hands out, and each it does not, a declared file not vendored yet among them, with why. A file
+    generated from a vendored .proto is not read twice: its .proto is."""
+    try:
+        row = V.rows(root)[ns]
+    except V.Refused as e:
+        raise Refused(str(e)) from None
+    except KeyError:
+        raise Refused(V.REFUSE_NAMESPACE) from None
+    files, held, not_read = row["schema_files"], {}, []
+    rel = row.get("schema_release") or {}
+    folder = rel.get("folder") or (files[0]["path"].rsplit("/", 1)[0] + "/" if files else "")
+    for i, f in enumerate(files):
+        name = f["path"][len(folder):] if f["path"].startswith(folder) else f["path"]
+        if (f.get("derived_from") or {}).get("from"):
+            continue
+        try:
+            held[name] = _schema_in(name, V.schema(ns, root, i).read_bytes())
+        except V.Refused as e:
+            not_read.append({"file": name, "why": str(e)})
+    for d in (rel.get("declared") or {}).get("files") or []:
+        if d["name"] not in held and d["name"] not in {n["file"] for n in not_read}:
+            not_read.append({"file": d["name"], "why": V.SCHEMA_PENDING})
+    return held, not_read
+
+
+def release_differences(old: Dict[str, Any], new: Dict[str, Any]) -> List[Dict[str, str]]:
+    """Every difference between two releases, {file: schema} each: a file gone or new, and each file's own."""
+    out = [{"kind": "file_removed", "where": "", "what": n} for n in set(old) - set(new)]
+    out += [{"kind": "file_added", "where": "", "what": n} for n in set(new) - set(old)]
+    for n in set(old) & set(new):
+        out += [{**d, "where": n + "#" + d["where"]} for d in differences(old[n], new[n])]
+    return sorted(out, key=lambda d: (d["kind"], d["where"], d["what"]))
+
+
+def release(ns: str, new: Dict[str, Any], version: Any, root: Optional[pathlib.Path] = None) -> Dict[str, Any]:
+    """A release's files read against the vendored ones, beside the register's answer to its version. Adopts nothing."""
+    old, not_read = _vendored(ns, root)
+    if not old:
+        raise Refused(not_read[0]["why"] if not_read else V.SCHEMA_NONE)
+    skip = {n["file"] for n in not_read}
+    found = release_differences(old, {n: s for n, s in new.items() if n not in skip})
+    a, row = V.negotiate(ns, version, root), V.rows(root)[ns]
+    return {"namespace": ns, "pinned": row["pinned_version"], "offered": version, "accepted_now": a["ok"],
+            "refusal": a.get("refusal"), "files_compared": sorted(set(old) & set(new)), "files_not_compared": not_read,
+            "breaking": sum(d["kind"] in BREAKING for d in found), "additive": sum(d["kind"] in ADDITIVE for d in found),
+            "to_read": sum(d["kind"] == TO_READ for d in found), "differences": found[:MOST_DIFFERENCES],
+            "differences_kept": min(len(found), MOST_DIFFERENCES), "differences_found": len(found),
+            "said": "read against the register and adopted by nothing here: the register is a person's to write"}
+
+
+def release_folder(ns: str, folder: Any, version: str, root: Optional[pathlib.Path] = None) -> Dict[str, Any]:
+    """The Owner's command on a folder: every .json and .proto file in it, each a plain file inside it."""
+    base, new = pathlib.Path(folder), {}
+    try:
+        found = sorted(p for p in base.rglob("*") if p.suffix in (".json", ".proto"))
+        if not found or len(found) > MOST_FILES:
+            raise Refused(f"a release's folder holds 1 to {MOST_FILES} .json or .proto files")
+        for p in found:
+            if p.is_symlink() or not p.is_file() or base.resolve() not in p.resolve().parents:
+                raise Refused("a release's file is a plain file inside its folder")
+            if p.stat().st_size > MOST_BYTES:
+                raise Refused("a schema over 8 MB is not read")
+            name = p.relative_to(base).as_posix()
+            new[name] = _schema_in(name, p.read_bytes())
+    except OSError as e:
+        raise Refused(f"the release's folder could not be read ({e.__class__.__name__})") from None
+    return release(ns, new, version, root)
+
+
+def _objects(files: Dict[str, Dict[str, Any]]) -> List[Tuple[str, str, Dict[str, Any]]]:
+    """(file, where, schema) of every object with properties a made-up difference can be planted in, in order."""
+    out = []
+    for n in sorted(files):
+        for k in ("$defs", "definitions"):
+            for d in sorted(files[n].get(k) or {}):
+                out.append((n, f"{n}#/{d}", files[n][k][d]))
+        out.append((n, f"{n}#", files[n]))
+    return [o for o in out if isinstance(o[2], dict) and isinstance(o[2].get("properties"), dict) and o[2]["properties"]]
+
+
+def made_up_release(files: Dict[str, Dict[str, Any]], kind: str) -> Tuple[Dict[str, Any], List[Dict[str, str]]]:
+    """A made-up revision of a release and the differences planted in it: a file gone or new, and two inside the files."""
+    if kind not in REVISIONS:
+        raise Refused(f"a made-up revision is one of {', '.join(REVISIONS)}")
+    new = json.loads(json.dumps(files))
+    if kind == "same":
+        return new, []
+    if kind == "additive":
+        _n, where, obj = _objects(new)[0]
+        obj["properties"]["madeUpOptional"] = {"type": "string"}
+        new[_ADDED] = {"type": "object"}
+        return new, [{"kind": "file_added", "where": "", "what": _ADDED},
+                     {"kind": "property_added", "where": where, "what": "madeUpOptional"}]
+    objects = _objects(new)
+    gone_file = next(n for n in sorted(new, reverse=True) if n != objects[0][0])
+    left = [o for o in objects if o[0] != gone_file]
+    first, last = left[0], left[-1]
+    del new[gone_file]
+    first[2]["required"] = sorted({*first[2].get("required", []), "madeUpRequired"})
+    planted = [{"kind": "file_removed", "where": "", "what": gone_file},
+               {"kind": "required_added", "where": first[1], "what": "madeUpRequired"}]
+    if last is not first:
+        name = sorted(last[2]["properties"])[0]
+        del last[2]["properties"][name]
+        planted.append({"kind": "property_removed", "where": last[1], "what": name})
+    return new, sorted(planted, key=lambda d: (d["kind"], d["where"], d["what"]))
+
+
+def every_revision(kind: str, root: Optional[pathlib.Path] = None) -> Dict[str, Any]:
+    """E5's whole answer: revisions(), and a made-up release for each namespace whose schema is several files, every one
+    vendored; the rest stay named as not run."""
+    got = revisions(kind, root)
+    done = {r["namespace"] for r in got["rows"]}
+    for ns, r in sorted(V.rows(root).items()):
+        if ns in done or r["status"] not in V.SPOKEN or len(r["schema_files"]) < 2 \
+                or V.release_state(ns, root)["state"] != "whole":
+            continue
+        new, planted = made_up_release(_vendored(ns, root)[0], kind)
+        offered = r["pinned_version"] if kind == "same" else _moved(max(r["accepted"], key=V._key), 1)
+        got["rows"].append({**release(ns, new, offered, root), "planted": planted})
+        done.add(ns)
+    return {"rows": got["rows"], "not_run": [n for n in got["not_run"] if n["namespace"] not in done]}
 
 
 REVISIONS = ("same", "breaking", "additive")
@@ -285,6 +440,20 @@ PATHS: Dict[str, Tuple[Callable[[], Callable[[int, int], str]], str]] = {
 }
 
 
+#  G166 (FU-3062) - the path that needs a listener: the drive starts it in the arm's sandbox and hands measure() the call
+LISTENED: Dict[str, str] = {
+    "mcp_listener": "the same MCP call over HTTP, through a listener on the loopback in the arm's own sandbox with sign-in "
+                    "on: a kept-alive connection, the bearer token checked by the platform's own sign-in at every call, "
+                    "the revision and method checked, the answer written and read; no remote-access gate (its switch is "
+                    "off), Origin check, session, grant, rate limit, vendored-schema check, AG-UI or agent-client path, "
+                    "and no network beyond the machine",
+}
+
+
+def covers(path: str) -> str:
+    return LISTENED[path] if path in LISTENED else PATHS[path][1]
+
+
 def microseconds(batches_ns: List[int], calls: int) -> Dict[str, float]:
     """The figures of one trial, from its batches' clock readings: microseconds for one call."""
     each = [b / calls / 1000.0 for b in batches_ns]
@@ -292,12 +461,15 @@ def microseconds(batches_ns: List[int], calls: int) -> Dict[str, float]:
             "slowest_batch": round(max(each), 3)}
 
 
-def measure(path: str, seed: str, clock: Callable[[], int] = time.perf_counter_ns) -> Dict[str, Any]:
-    """One trial of one path: BATCHES batches of CALLS calls after WARM_CALLS, each batch's reading kept."""
-    if path not in PATHS:
-        raise Refused(f"a path is one of {', '.join(PATHS)}")
-    make, covers = PATHS[path]
-    call, rnd = make(), random.Random(str(seed))
+def measure(path: str, seed: str, clock: Callable[[], int] = time.perf_counter_ns,
+            listened: Optional[Callable[[int, int], str]] = None) -> Dict[str, Any]:
+    """One trial of one path: BATCHES batches of CALLS calls after WARM_CALLS, each batch's reading kept. A path through a
+    listener is measured only by the drive that started one and hands its call (`listened`)."""
+    if path not in PATHS and path not in LISTENED:
+        raise Refused(f"a path is one of {', '.join((*PATHS, *LISTENED))}")
+    if (path in LISTENED) is not (listened is not None):
+        raise Refused("a path through a listener is measured by the drive that started one, and no other path is")
+    call, rnd = listened or PATHS[path][0](), random.Random(str(seed))
     pairs = [(rnd.randrange(10 ** 6), rnd.randrange(10 ** 6)) for _ in range(CALLS)]
     for a, b in pairs[:WARM_CALLS]:
         call(a, b)
@@ -307,7 +479,7 @@ def measure(path: str, seed: str, clock: Callable[[], int] = time.perf_counter_n
         got = [call(a, b) for a, b in pairs]
         batches.append(clock() - t0)
         right = right and got == [str(a + b) for a, b in pairs]
-    return {"path": path, "covers": covers, "batches_ns": batches, "calls_in_a_batch": CALLS, "answers_right": right,
+    return {"path": path, "covers": covers(path), "batches_ns": batches, "calls_in_a_batch": CALLS, "answers_right": right,
             "machine": {"python": platform.python_version(), "system": platform.system(), "cpus": os.cpu_count()},
             "measures": microseconds(batches, CALLS)}
 
@@ -322,11 +494,11 @@ def overhead(rec: Optional[Dict[str, Any]]) -> Dict[str, Any]:
         return {"measured": False, "said": NOT_MEASURED, "rows": []}
     rows = []
     for path, us in got.items():
-        if path in PATHS:
+        if path in PATHS or path in LISTENED:
             known = isinstance(us, (int, float))
             rows.append({"path": path, "microseconds_per_call": us if known else "not measured",
                          "over_native_microseconds": round(us - base, 3) if known else "not measured",
-                         "times_native": round(us / base, 1) if known else "not measured", "covers": PATHS[path][1]})
+                         "times_native": round(us / base, 1) if known else "not measured", "covers": covers(path)})
     #  G98 review 1: the figures are labelled with the machine that measured them, as each trial kept it (a run whose
     #  trials kept none says so; nothing here reads the machine it is shown on)
     machines = []
@@ -337,7 +509,7 @@ def overhead(rec: Optional[Dict[str, Any]]) -> Dict[str, Any]:
             machines.append(m)
     return {"measured": True, "run_id": rec.get("run_id"), "ended_at": rec.get("ended_at"), "rows": rows,
             "machine": machines or "not kept: no passing trial of this run kept the machine it ran on",
-            "said": "measured in one process on the machine named here, for the work each row names and nothing else"}
+            "said": "measured on one machine, named here, for the work each row names and nothing else"}
 
 
 # ── what a trial's child runs (agentic_core/lab/drives.py) ──────────────────────────────────────────────────────
@@ -348,7 +520,7 @@ def observe(setting: str, seed: str) -> Dict[str, Any]:
         rows = drift(value)
         return {"rows": rows, "measures": {"offers": len(rows), "accepted": sum(r["accepted"] for r in rows)}}
     if what == "revision":
-        got = revisions(value)
+        got = every_revision(value)
         return {**got, "measures": {k: sum(r[k] for r in got["rows"]) for k in ("breaking", "additive", "to_read")}}
     if what == "path":
         return measure(value, seed)

@@ -12,10 +12,13 @@ the first failure answering:
   3. the operation is one of OPERATIONS and its params exactly its members: amounts whole minor units, no float;
   4. the recording (RECORDING, read whole) holds this exact request, else refused: nothing is made up for a request
      that was not recorded, and there is no other place to ask;
-  5. the recorded object says livemode false and repeats the request's own amount and currency, else refused.
+  5. the recorded object says livemode false (a refund, which carries no such member, says none) and repeats the
+     request's own amount and currency under the names its object gives them (ECHOED), else refused.
 
 THE RECORDINGS ARE STAND-INS, written by hand to the shape of a processor's test API; their file says so. No processor
-is chosen (P17.41, the Owner's), so none was recorded (FU-3059). No checkout is made in this mode (modes.usable refuses
+is chosen (P17.41, the Owner's), so none was recorded (FU-3059). Their answers carry only members one processor's own
+published sample objects have (G166: fixtures/processor_samples.json, with its source, date and licence; it is read by
+the guard alone, never by a call, and it is a sample of each object, not a recording of an exchange). No checkout is made in this mode (modes.usable refuses
 it whatever is set) and no route, tool or loop calls this module. The real-money switch is never read here: nothing
 here would act on it. No float.
 
@@ -42,6 +45,9 @@ OPERATIONS: Dict[str, Tuple[str, ...]] = {
     "payment_intent.confirm": ("payment_intent",),
     "refund.create": ("payment_intent", "amount"),
 }
+#  (operation, what was asked) -> the answer's member that repeats it, where its object names it otherwise
+ECHOED = {("checkout_session.create", "amount"): "amount_total"}
+UNMARKED = ("refund.create",)                       # a refund object has no livemode member
 OFF = f"refused: the processor sandbox is off ({SWITCH} is not exactly \"true\"); nothing was read"
 KEY_REFUSED = ("refused: {cls}; the processor sandbox takes only an explicit test key (sk_test_ or rk_test_), and "
                "nothing was read or called")
@@ -103,8 +109,8 @@ def call(operation: Any, params: Any, *, key: Any) -> Dict[str, Any]:
     if len(hit) != 1 or not isinstance(hit[0].get("response"), dict):
         raise Refused(NOT_RECORDED)
     obj = json.loads(json.dumps(hit[0]["response"]))
-    if obj.get("livemode") is not False:
+    if obj.get("livemode", False if operation in UNMARKED else None) is not False:
         raise Refused("refused: the recorded answer does not say it is test mode")
-    if any(k in asked and obj.get(k) != asked[k] for k in ("amount", "currency")):
+    if any(k in asked and obj.get(ECHOED.get((operation, k), k)) != asked[k] for k in ("amount", "currency")):
         raise Refused("refused: the recorded answer is for another amount or currency")
     return {"mode": modes.SANDBOX, "recorded": True, "object": obj, "said": SAID}

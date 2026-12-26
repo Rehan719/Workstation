@@ -223,7 +223,7 @@
    "trials": 1,
    "drive": {
     "name": "protocol_lab",
-    "digest": "7a402b669eee37e57b172fb5947ef998d02625aa5af16c4f2c9403abfb9fe0ee"
+    "digest": "17c602be7905836207b867fbbfa7d7fb9a4ef889d07e53d5fcf96cfef14e5317"
    },
    "verifier": {
     "name": "e4_no_downgrade",
@@ -261,16 +261,16 @@
    "arms_are": "settings",
    "baseline": {
     "setting": "revision=same",
-    "said": "each vendored schema against itself"
+    "said": "each vendored schema, and each vendored release of several files, against itself"
    },
    "candidates": [
     {
      "setting": "revision=breaking",
-     "said": "a made-up revision with a definition and a property gone and a property newly required"
+     "said": "a made-up revision with a definition (or a release's file) and a property gone and a property newly required"
     },
     {
      "setting": "revision=additive",
-     "said": "a made-up revision with a definition and an optional property added"
+     "said": "a made-up revision with a definition (or a release's file) and an optional property added"
     }
    ],
    "seeds": [
@@ -279,7 +279,7 @@
    "trials": 1,
    "drive": {
     "name": "protocol_lab",
-    "digest": "7a402b669eee37e57b172fb5947ef998d02625aa5af16c4f2c9403abfb9fe0ee"
+    "digest": "17c602be7905836207b867fbbfa7d7fb9a4ef889d07e53d5fcf96cfef14e5317"
    },
    "verifier": {
     "name": "e5_revision_read",
@@ -313,7 +313,7 @@
    "id": "E6",
    "kind": "comparison",
    "calibrates": false,
-   "hypothesis": "native against protocol overhead (P17.34; AP-35, W3334): what one synthetic operation costs through each protocol's codec and checks here, against the same operation called directly, measured in one process (no listener, sign-in, admission or network)",
+   "hypothesis": "native against protocol overhead (P17.34; AP-35, W3334; G166): what one synthetic operation costs through each protocol's codec and checks here, against the same operation called directly, in one process (no listener, sign-in, admission or network); and what the MCP call costs through a listener on the loopback with sign-in on, in the arm's own sandbox",
    "arms_are": "settings",
    "baseline": {
     "setting": "path=native",
@@ -327,6 +327,10 @@
     {
      "setting": "path=a2a",
      "said": "the operation through A2A's codec and core types"
+    },
+    {
+     "setting": "path=mcp_listener",
+     "said": "the same MCP call over HTTP, through a loopback listener with sign-in on"
     }
    ],
    "seeds": [
@@ -336,7 +340,7 @@
    "trials": 3,
    "drive": {
     "name": "protocol_lab",
-    "digest": "7a402b669eee37e57b172fb5947ef998d02625aa5af16c4f2c9403abfb9fe0ee"
+    "digest": "17c602be7905836207b867fbbfa7d7fb9a4ef889d07e53d5fcf96cfef14e5317"
    },
    "verifier": {
     "name": "e6_figure_is_measured",
@@ -367,5 +371,5 @@
    "data": "synthetic"
   }
  ],
- "digest": "e85df24d3cc01f3e0b5c3858abf5c020687ec6287317c3c14695cca302a100b1"
+ "digest": "c796c1162f02ddba772d09e7c07ab0c4c820706bb145aa524e15b5a884c9bbdb"
 }

@@ -865,12 +865,101 @@ HTTP_RULES = (
      "what": "a private answer is not shared by a cache", "ours": "Cache-Control: no-store on every answer",
      "state": "conforms (stricter: nothing is cached)", "mended": None},
 )
-HTTP_NOT_READ = ("the revision's own transport page, which is not in the tree: whether the method and name headers are "
-                 "required of a client (here a sent one must match and an absent one is let through), the status of any "
-                 "other error, of an accepted notification (202 here) and of an ended session (404 here), and the Origin "
-                 "rule (403 here)",
-                 "the official client driven against remote access over loopback: the locked official package here holds "
-                 "the types and no client")
+HTTP_NOT_READ: Tuple[str, ...] = ()
+#  G166 (FU-3051, P14.10) - THE TRANSPORT'S OWN PAGES, READ. The tree holds none of them: each is named by its place in the
+#  publisher's repository, the commit it was read at, the sha256 of its bytes and the date, and a rule quotes only the few
+#  words it rests on. What the server answers is not claimed here but driven: HTTP_DRIVEN is the table of what a real
+#  client got over a real loopback socket, and test_g166_fu3051_ drives every row of it again on every run
+HTTP_PAGES = {
+    "repository": "modelcontextprotocol/modelcontextprotocol", "commit": "aa5ff743903c20d5e6af50f16eeb0418705ea063",
+    "read_on": "2026-12-26",
+    "pages": [
+        {"id": "transport", "path": "docs/specification/2026-07-28/basic/transports/streamable-http.mdx",
+         "sha256": "c51ecfeb62b154f300c19598b14a1949c88ea97358368da56a57cc54cfdc0562"},
+        {"id": "basic", "path": "docs/specification/2026-07-28/basic/index.mdx",
+         "sha256": "274e405d220d3a9a93e81fc787f7518ae942d0499390cd31b0e23a9206771c4a"},
+        {"id": "caching", "path": "docs/specification/2026-07-28/server/utilities/caching.mdx",
+         "sha256": "7fe6ef085068e64340cb2874c83c31a535992bcbe5d307a54c99cb7755dfa39b"},
+        {"id": "transport_2025_11_25", "path": "docs/specification/2025-11-25/basic/transports.mdx",
+         "sha256": "a247fdbb3cc25c805ef43124db18d9b60a56669b3e65bd163dffb76f4129dfc0"}]}
+_G166 = "G166: "
+HTTP_TRANSPORT = (
+    {"page": "transport", "rule": "Mcp-Method is required on every request, Mcp-Name on tools/call and resources/read; one "
+     "missing is a HeaderMismatch", "ours": "400 and -32020", "state": "conforms",
+     "mended": _G166 + "an absent one was let through"},
+    {"page": "transport", "rule": "a name sent as =?base64?...?= is decoded before it is compared", "ours": "decoded; one "
+     "that does not decode is 400 and -32020", "state": "conforms",
+     "mended": _G166 + "an encoded name that matched was refused as a mismatch"},
+    {"page": "transport", "rule": "a method not implemented is 404 with -32601", "ours": "404 and -32601",
+     "state": "conforms", "mended": _G166 + "it was 200 with -32601"},
+    {"page": "basic", "rule": "a request without a required _meta field is -32602, and over HTTP 400",
+     "ours": "400 and -32602", "state": "conforms", "mended": _G166 + "one without clientCapabilities was 200"},
+    {"page": "caching", "rule": "cacheScope public says the answer holds nothing of one user's and any cache may share it",
+     "ours": "private on every answer of a grant's surface; public on the reference surface's fixed text and discover",
+     "state": "conforms", "mended": _G166 + "a person's own records said public (over HTTP and over stdio)"},
+    {"page": "transport", "rule": "a session id beside a 2026-07-28 request is ignored and none is minted",
+     "ours": "ignored; none is answered", "state": "conforms", "mended": _G166 + "one not open was 404"},
+    {"page": "transport", "rule": "an accepted notification is 202 with no body", "ours": "202, empty",
+     "state": "conforms", "mended": None},
+    {"page": "transport", "rule": "an Origin that is present and invalid is 403", "ours": "403; and a missing one is 403 too",
+     "state": "deviates, stricter: the page lets a request with no Origin through",
+     "why": "every remote client is listed by the Owner with its one Origin, and a request that names none is no listed "
+            "client's. A client that sends none by itself (the official one) must be given its Origin to send", "mended": None},
+    {"page": "transport", "rule": "a server of this revision alone answers GET and DELETE 405", "ours": "GET is 405; DELETE "
+     "ends a 2025-11-25 session", "state": "deviates, by design: both revisions are served",
+     "why": "DELETE is the 2025-11-25 page's own way to end a session, and touches nothing of a 2026-07-28 client's",
+     "mended": None},
+    {"page": "basic", "rule": "every result should name the server in its _meta", "ours": "server/discover alone does",
+     "state": "deviates: a should, not kept", "why": "the page itself says the name is for display and never relied on",
+     "mended": None},
+    {"page": "transport_2025_11_25", "rule": "a request without the session it needs is 400, one naming an ended session is "
+     "404", "ours": "400; 404, another token's session alike", "state": "conforms", "mended": None},
+    {"page": "transport_2025_11_25", "rule": "GET is an event stream or 405", "ours": "405", "state": "conforms",
+     "mended": None},
+)
+#  what a client got: (what was sent, whose, the HTTP status, the JSON-RPC error's code or None)
+HTTP_DRIVEN = (
+    ("server/discover", "honest", 200, None), ("tools/list", "honest", 200, None),
+    ("resources/read of the person's own entities", "honest", 200, None),
+    ("the same read, its name header in the Base64 form", "honest", 200, None),
+    ("the same read, an ended session's id beside it", "honest", 200, None),
+    ("a 2025-11-25 session: initialize, a list, and DELETE", "honest", 204, None),
+    ("a notification", "honest", 202, None),
+    ("no Origin", "hostile", 403, None), ("another site's Origin", "hostile", 403, None),
+    ("another Host", "hostile", 403, None),
+    ("no key", "hostile", 401, None), ("a made-up key", "hostile", 401, None), ("a key its person ended", "hostile", 401, None),
+    ("no version header", "hostile", 400, -32020), ("a version header that is not the message's", "hostile", 400, -32020),
+    ("a version not served", "hostile", 400, -32022), ("no method header", "hostile", 400, -32020),
+    ("a version header sent twice", "hostile", 400, -32020), ("a path with a slash too many", "hostile", 404, None),
+    ("another method in the header", "hostile", 400, -32020), ("a read with no name header", "hostile", 400, -32020),
+    ("a read with another name in the header", "hostile", 400, -32020),
+    ("a name header that does not decode", "hostile", 400, -32020),
+    ("no client capabilities", "hostile", 400, -32602), ("a method not served", "hostile", 404, -32601),
+    ("a 2025-11-25 list with no session", "hostile", 400, -32602),
+    ("a session ended and used again", "hostile", 404, None), ("another person's session", "hostile", 404, None),
+    ("a body over the limit", "hostile", 413, None), ("a body that is not JSON", "hostile", 400, -32700),
+    ("a batch", "hostile", 400, -32600), ("a body not said to be JSON", "hostile", 415, None),
+    ("GET", "hostile", 405, None),
+)
+#  the official client's own run, over loopback, in a throwaway environment outside the repository. test_g166_fu3051_ makes
+#  the run again, and holds it to `got`, wherever MCP_SDK_PYTHON names such an environment's python; elsewhere this is a
+#  record of the day's run and the test says so
+HTTP_OFFICIAL: Dict[str, Any] = {
+    "package": SDK_PACKAGE, "version": "2.3.0", "on": "2026-12-26",
+    "where": "a throwaway environment outside the repository, on a machine whose network was the loopback alone; the "
+             "product's own environments never hold it, and this run is not the Owner's recording (transcripts)",
+    "did": "signed in with a made-up person's key; listed the tools and resources, read the person's own entities, and "
+           "called a tool there is none of, in each of its modes",
+    "driven_again": "only where MCP_SDK_PYTHON names a python that holds the client; anywhere else this is that day's run "
+                    "and no guard drives it",
+    "got": {
+        **{m: {"protocol": dispatch.MODERN, "resources": True, "read": True, "unknown_tool": -32602, "statuses": [200]}
+           for m in ("auto", dispatch.MODERN)},
+        "legacy": {"protocol": dispatch.LEGACY, "resources": True, "read": True, "unknown_tool": -32602,
+                   "statuses": [200, 202, 204, 405]},
+        "auto, given no Origin": {"ended": "refused", "statuses": [403]}},
+    "library_move": "less needed: the official client reads this server whole in both revisions with no library here, and "
+                    "each fault found was mended in place (FU-3050 is not decided by this)"}
 
 
 def http_section() -> Dict[str, Any]:
@@ -887,9 +976,13 @@ def http_section() -> Dict[str, Any]:
             raise ValueError(f"the vendored revision does not say {r['words']!r} at {'/'.join(r['at'])}")
         rules.append({**r, "at": "$defs/" + "/".join(r["at"])})
     return {"about": ("Remote access (agentic_core/mcp/remote.py, off) read against what the vendored 2026-07-28 schema "
-                      "says of HTTP, on 26 Dec 2026 (G149, FU-3051). No listener was started for it."),
+                      "says of HTTP (G149) and against the published transport pages, and driven over a loopback socket "
+                      "with an honest client, a hostile one and the official one (G166, FU-3051), on 26 Dec 2026."),
             "read_from": {"file": path.relative_to(ROOT).as_posix(), "sha256": hashlib.sha256(raw).hexdigest()},
-            "rules": rules, "not_read": list(HTTP_NOT_READ)}
+            "rules": rules, "not_read": list(HTTP_NOT_READ), "pages": HTTP_PAGES,
+            "transport": [dict(r) for r in HTTP_TRANSPORT],
+            "driven": [{"sent": a, "client": b, "status": c, "error": d} for a, b, c, d in HTTP_DRIVEN],
+            "official_client": HTTP_OFFICIAL}
 
 
 def rendered(transcripts: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:

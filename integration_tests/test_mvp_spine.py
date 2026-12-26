@@ -5476,6 +5476,7 @@ def test_invariants_sweep_the_never_tested_absolutes(client):
 
     # (5) SINGLE ROUTER-MOUNT POINT — every include_router call in the live tree belongs to
     # app_mvp (agent_hub is a helper the same app calls; _archive excluded).
+    import ast as _ast
     import re as _re
     import subprocess as _sp
     _files = _sp.run(["git", "grep", "-l", "include_router("], capture_output=True, text=True,
@@ -5486,6 +5487,11 @@ def test_invariants_sweep_the_never_tested_absolutes(client):
             continue
         _src = open(_p, encoding="utf-8", errors="replace").read()
         if _re.search(r"^\s*\w+\.include_router\(", _src, _re.M):
+            #  CHANGED ON PURPOSE (G166's landing, W3524): the lab's listener child is a program kept as text; it mounts sign-in
+            #  on its own app, in its own sandbox, never on the platform's. That one file passes while its own code mounts none
+            if _p == "agentic_core/lab/drives.py" and not any(
+                    isinstance(_n, _ast.Attribute) and _n.attr == "include_router" for _n in _ast.walk(_ast.parse(_src))):
+                continue
             _offenders.append(_p)
     assert _offenders == [], _offenders
 
@@ -120757,6 +120763,24 @@ _W1677_THIRD_PARTY = {
         why="its pledge, standards and enforcement paragraph follow the covenant's wording, credited in the file",
         holds=(_W1677_COVENANT, "In the interest of fostering an open and welcoming environment, we as contributors "
                "and maintainers pledge to making participation in our project")),
+    #  CHANGED ON PURPOSE (G166's landing, W3524): the payment publisher's own sample objects, kept with the notice its MIT
+    #  licence asks to go with every copy. The notice is the publisher's; the rest of the file is held to every check
+    "agentic_core/adapters/fixtures/processor_samples.json": dict(
+        kind="quoted", licence="Stripe, Inc., MIT (stripe/openapi)",
+        why="the publisher's own sample objects, kept so the stand-ins are held to their shape (G166, FU-3059); its licence asks "
+            "that its notice go with every copy",
+        notice=('The MIT License\\n\\nCopyright (c) 2011- Stripe, Inc. (https://stripe.com)\\n\\nPermission is hereby granted,'
+                ' free of charge, to any person obtaining a copy\\nof this software and associated documentation files (the'
+                ' \\"Software\\"), to deal\\nin the Software without restriction, including without limitation the rights\\nto'
+                ' use, copy, modify, merge, publish, distribute, sublicense, and/or sell\\ncopies of the Software, and to p'
+                'ermit persons to whom the Software is\\nfurnished to do so, subject to the following conditions:\\n\\nThe ab'
+                'ove copyright notice and this permission notice shall be included in\\nall copies or substantial portions '
+                'of the Software.\\n\\nTHE SOFTWARE IS PROVIDED \\"AS IS\\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\\nIMPLIED'
+                ', INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\\nFITNESS FOR A PARTICULAR PURPOSE AND N'
+                'ONINFRINGEMENT. IN NO EVENT SHALL THE\\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR O'
+                'THER\\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\\nOUT OF OR IN CONNECT'
+                'ION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\\nTHE SOFTWARE.\\n',),
+        holds=('"licence": "MIT",', '"repository": "stripe/openapi",')),
     "docs/CARE_REVIEW_CALIBRATION.json": dict(
         kind="quoted", licence="NICE's terms for its guidance",
         why="quotes NICE NG249 recommendation 1.1.1 word for word; whether that is within NICE's terms is a written "
@@ -129987,6 +130011,10 @@ def test_w1701_the_owners_archive_and_fields_stay_on_the_owners_install_and_each
                        for rel in [p_.relative_to(root.parent).as_posix()] if rel not in mine
                        for txt in [p_.read_text(encoding="utf-8", errors="replace")]
                        if door.search(txt) and door.search(_code_only(txt)))
+        #  G183: G159's bundle names the Horizon stores in the table of what it leaves out, and reads none (driven:
+        #  test_g183_the_stores_left_out_are_read_by_no_bundle_); a name anywhere else there is a door again
+        from bundle_left_out import only_left_out
+        doors = [d_ for d_ in doors if not only_left_out(d_, door.pattern)]
         assert doors == sorted(OTHER_DOORS), ("a module reads these stores and is not judged here", doors)
         #  the Horizon page says the route's sentence for a refused archive, and types none of it
         app_src = root.parent / "apps/workstation-superapp/src"
@@ -136135,7 +136163,11 @@ def test_w1728_the_childrens_gate_opens_only_on_a_dated_owner_release_record_and
         #  still read above
         if ap.RELEASE_STORE in text and rel not in ("agentic_core/religious_domain/approval_pack.py",
                                                     "agentic_core/api/_waiting_census.py"):
-            named.append(rel)
+            #  G183: G159's bundle names it in the table of what it leaves out, and reads it nowhere (driven:
+            #  test_g183_the_stores_left_out_are_read_by_no_bundle_); its name anywhere else there is still named
+            from bundle_left_out import only_left_out
+            if not only_left_out(rel, re.escape(ap.RELEASE_STORE)):
+                named.append(rel)
     assert importers == [] and named == [], (importers, named)
     assert not [r_.path for r_ in app.routes if isinstance(r_, APIRoute)
                 and getattr(r_.endpoint, "__module__", "") == "agentic_core.owner_records"]
@@ -138942,6 +138974,9 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
         "agentic_core/auth/account_origin.py": "G146 (FU-3134) - a made-up tester an invitation sealed, or one in a "
                                                "marked tester sandbox, is not refused as an account no route made; it "
                                                "reads to refuse every other",
+        #  CHANGED ON PURPOSE (G169 review 1, FU-3256): whether an outside user can sign in, for a latent seat's condition
+        "agentic_core/org/design.py": "G169 review 1 (FU-3256) - an AI tester's account is no outside user, so it never "
+                                      "meets a seat's condition; it reads to leave out",
         #  CHANGED ON PURPOSE (2026-12-19, merged round G49, FU-2075): the vetting record refuses a tester's account
         "agentic_core/auth/teacher_vetting.py": "G49 (FU-2075) - no vetting record is kept for an AI tester's or a "
                                                 "tester-role account, so neither is linked to a child; it reads to refuse",
@@ -145080,6 +145115,11 @@ def test_w1729_nothing_about_a_signed_in_learner_is_kept_before_their_opt_in_and
         if "__pycache__" in f.parts or f.name == "consent.py":
             continue
         t = f.read_text(encoding="utf-8", errors="replace")
+        #  G183: G159's bundle names both in the table of what it leaves out, and reads neither (driven:
+        #  test_g183_the_stores_left_out_are_read_by_no_bundle_); a name anywhere else there is still refused
+        from bundle_left_out import only_left_out
+        if only_left_out(f.relative_to(root).as_posix(), f"{re.escape(_c.APPROVAL_STORE)}|{re.escape(_c.SIGNOFF_STORE)}"):
+            continue
         assert _c.APPROVAL_STORE not in t and _c.SIGNOFF_STORE not in t, f
     assert "def append(" in (root / "agentic_core/religious_domain/consent.py").read_text(encoding="utf-8")
     from agentic_core.app_mvp import app as _app
@@ -191652,7 +191692,11 @@ def test_w2808_the_owners_command_alone_writes_either_kind(client, monkeypatch, 
             #  (test_g149_the_waiting_census_opens_no_store_); its imports and its calls are still read here
             if (H.MANIFEST_STORE in code or H.DOCUMENT_STORE in code) and rel not in (
                     "agentic_core/holds.py", "agentic_core/api/_waiting_census.py"):
-                named.append(rel)
+                #  G183: G159's bundle names both in the table of what it leaves out, and reads neither (driven:
+                #  test_g183_the_stores_left_out_are_read_by_no_bundle_)
+                from bundle_left_out import only_left_out
+                if not only_left_out(rel, f"{re.escape(H.MANIFEST_STORE)}|{re.escape(H.DOCUMENT_STORE)}"):
+                    named.append(rel)
             if rel != "agentic_core/holds.py" and re.search(r"\b(?:manifest|document)_path\(\)", code):
                 named.append(rel)
     assert importers == [] and named == [], (importers, named)
@@ -195566,6 +195610,9 @@ def test_w2114_a_snapshot_is_verified_by_a_restore_and_an_erased_person_stays_er
     #  L6 - nothing in the snapshot folder is served
     hits = [p.relative_to(root).as_posix() for p in (root / "agentic_core").rglob("*.py")
             if S.FOLDER in p.read_text(encoding="utf-8") and p.name != "snapshots.py" and "retention" not in p.name]
+    #  G183: G159's bundle names the folder in the table of what it leaves out, and its code names it nowhere else
+    from bundle_left_out import only_left_out
+    hits = [h for h in hits if not only_left_out(h, S.FOLDER)]
     assert hits == [], hits
     from starlette.routing import Mount
     dr = pathlib.Path(data_path()).resolve()

@@ -50214,7 +50214,7 @@
       "slot": "P5.1",
       "status": "open",
       "closed_by": null,
-      "note": "G80 (merged round, 2026-12-23): BUILT in part, LEFT OPEN. A PYTHON child a test starts is now inside the guard: for the session conftest puts integration_tests/_child_socket_guard first on PYTHONPATH (its sitecustomize checks the child's own connect, connect_ex, sendto, sendmsg and name lookups as the test process's are checked, refusing another machine's address, another machine's name and the proxies' addresses, and then hands over to the sitecustomize it stands in front of), names a record file the child writes each refusal to, and the per-test teardown counts the child's refusals as the test's own, so a test whose child tried fails even when the child swallowed the error (driven: a throwaway test whose child dialled a reserved outside address failed at teardown naming it). The Windows proactor half was closed by W-OUT's review 2 (test_wout_review2_). Left open, precisely: a child that is not Python (curl, node, a compiled program), and a Python child started with -I, -E or -S or with an environment that drops PYTHONPATH, still reach the system's network stack unrefused; closing those needs an OS-level network namespace or firewall for the test run. Guards so far: test_g80_checks.py test_fu3006_. G80 review 1 (2026-12-24): a multiprocessing 'fork' child's refusal was kept in the child's own copy of the list (refused, but its swallowed attempt failed no test): now written to the record file; and a child's reverse lookup of another machine's address (gethostbyaddr, getnameinfo) is refused as the parent's is. Also left open: a socket a Python child opens below the socket module (the _socket module, a C extension's own sockets). Guard: test_g80_checks.py test_fu3006_review1_. G149 (2026-12-26): ON LINUX CLOSED UNDERNEATH: conftest moves the whole run, before it starts anything, into a network namespace that holds the loopback alone (integration_tests/_net_seal.py), so a child of any kind, -I or not Python, has no route to another machine nor to the machine's proxy; tried in a throwaway fork first, and where the machine refuses it nothing is changed and state() says why. Seen sealed on this machine (as root); the ordinary-user way is for the Linux CI runner, whose log has not been read. LEFT OPEN: Windows and macOS have no such thing in a process: there conftest refuses to start curl, wget, ssh and their like toward another machine, and _net_seal.OPEN lists what stays outside (a program of another kind, an isolated Python child, a socket below the socket module). A per-program outbound block on the Windows runner would close it. Guards test_g149_safety.py test_fu3006_.",
+      "note": "G80 (merged round, 2026-12-23): BUILT in part, LEFT OPEN. A PYTHON child a test starts is now inside the guard: for the session conftest puts integration_tests/_child_socket_guard first on PYTHONPATH (its sitecustomize checks the child's own connect, connect_ex, sendto, sendmsg and name lookups as the test process's are checked, refusing another machine's address, another machine's name and the proxies' addresses, and then hands over to the sitecustomize it stands in front of), names a record file the child writes each refusal to, and the per-test teardown counts the child's refusals as the test's own, so a test whose child tried fails even when the child swallowed the error (driven: a throwaway test whose child dialled a reserved outside address failed at teardown naming it). The Windows proactor half was closed by W-OUT's review 2 (test_wout_review2_). Left open, precisely: a child that is not Python (curl, node, a compiled program), and a Python child started with -I, -E or -S or with an environment that drops PYTHONPATH, still reach the system's network stack unrefused; closing those needs an OS-level network namespace or firewall for the test run. Guards so far: test_g80_checks.py test_fu3006_. G80 review 1 (2026-12-24): a multiprocessing 'fork' child's refusal was kept in the child's own copy of the list (refused, but its swallowed attempt failed no test): now written to the record file; and a child's reverse lookup of another machine's address (gethostbyaddr, getnameinfo) is refused as the parent's is. Also left open: a socket a Python child opens below the socket module (the _socket module, a C extension's own sockets). Guard: test_g80_checks.py test_fu3006_review1_. G149 (2026-12-26): ON LINUX CLOSED UNDERNEATH: conftest moves the whole run, before it starts anything, into a network namespace that holds the loopback alone (integration_tests/_net_seal.py), so a child of any kind, -I or not Python, has no route to another machine nor to the machine's proxy; tried in a throwaway fork first, and where the machine refuses it nothing is changed and state() says why. Seen sealed on this machine (as root); the ordinary-user way is for the Linux CI runner, whose log has not been read. LEFT OPEN: Windows and macOS have no such thing in a process: there conftest refuses to start curl, wget, ssh and their like toward another machine, and _net_seal.OPEN lists what stays outside (a program of another kind, an isolated Python child, a socket below the socket module). A per-program outbound block on the Windows runner would close it. Guards test_g149_safety.py test_fu3006_. G169 (2026-12-26): THE LINUX RUNNER'S LOG WAS READ, AND IT DOES NOT SAY. The run is the spine workflow's Backend job on Ubuntu 26.04 at commit c61b0c558. It lifts the machine's restriction first (kernel.apparmor_restrict_unprivileged_userns = 0) and runs pytest -q -n 4 as an ordinary user. The two test_fu3006_ guards of test_g149_safety.py are not among its 21 failures, but the first passes both on a sealed run and on one whose trial the machine refuses, and nothing in the log prints which: that runner's seal stays unread. So a run now prints it in one line at its end, -q included (_net_seal.line(), written by conftest's terminal summary: 'network seal (FU-3006): SEALED as an ordinary user, linux: a user and network namespace', or NOT SEALED and why); the next run's log answers it. The ordinary-user way itself was driven on the build machine under an account that is not root: sealed, and an isolated Python child found no route out. Guard test_g169_fu3006_. LEFT OPEN: that line read in a CI log, and what G149 left open on Windows and macOS.",
       "slot_source": "a suite-isolation rider, beside the suite-reliability rows already on this item (FU-1085)",
       "tier": 2
     },
@@ -51351,7 +51351,7 @@
       "slot": "P14.10",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G166 (2026-12-26): the HTTP record FU-3051 asked for makes this move LESS needed: read against the publisher's transport pages, driven over loopback and with the official client 2.3.0, our transport conforms or differs for a recorded reason, and the six faults found were small and are mended (docs/MCP_CONFORMANCE.json, http).",
       "slot_source": "P14.10's statement names this part and G95 did not build it, so its row rides the same item",
       "tier": 3
     },
@@ -51369,10 +51369,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P14.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3524",
       "note": "G149 (2026-12-26): remote access read against what the vendored 2026-07-28 schema says of HTTP, recorded in docs/MCP_CONFORMANCE.json (http), each rule's words read from the vendored file at every check. One difference mended: a header that does not match the message, or is missing or sent twice, answered 400 with -32600 and now answers 400 with -32020 (HeaderMismatchError). LEFT OPEN: the revision's transport page is not in the tree (whether the method and name headers are required, the status of other errors), and the official client was not driven (the locked package holds types only). Guard test_g149_safety.py test_fu3051_.",
-      "slot_source": "P14.10's statement names this part and G95 did not build it, so its row rides the same item"
+      "slot_source": "P14.10's statement names this part and G95 did not build it, so its row rides the same item",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G166: docs/MCP_CONFORMANCE.json's http section now holds the transport read against the publisher's own four pages (their commit, digests and date recorded), our server driven over a real loopback socket (33 requests and answers, honest and hostile) and the official client 2.3.0 driven against it. Six faults were found and mended: a request without its method or name header was let through; a Base64-written name was refused; an unknown method was answered 200, not 404; missing client capabilities were answered 200, not 400; a signed-in person's records were marked as cacheable by anyone (over stdio too); a stale session id beside a stateless request ended it. What differs on purpose is recorded with its reason (a missing Origin is refused; DELETE is served for 2025-11-25). The record makes the move to the official library (FU-3050) less needed. Review 2 drove what the pages do not cover (a slow, dropped, malformed or upgraded request, a flood of sign-ins, two listeners on one store) and mended seven faults: test_g166r2_. test_g166_fu3051_ Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3052",
@@ -51533,7 +51538,7 @@
       "slot": "P17.27",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G166 (2026-12-26): one payment processor publishes sample objects under the MIT licence; three are kept with their source, commit, date and licence (agentic_core/adapters/fixtures/processor_samples.json), and the stand-ins' answers now carry only members those objects have (two names were wrong and a refund carries no mode mark; mended; test_g166_fu3059_). They are samples of single objects, not recordings of an exchange, and choose no processor. LEFT, an outside act: the Owner's choice of a processor, then test-mode exchanges recorded at the Owner's terminal.",
       "slot_source": "P17.27: built further when the Owner chooses a payment processor for agent checkouts",
       "tier": 3,
       "batched_into": {
@@ -51598,8 +51603,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P17.34",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3524",
       "note": "",
       "slot_source": "P17.34's own experiments: what G98's do not cover",
       "tier": 3,
@@ -51608,7 +51613,12 @@
         "file": "agentic_core/interop/protocol_lab.py",
         "by": "W3334",
         "on": "2026-12-24"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G166: `revision NS FOLDER --version V` reads a release file by file against the vendored one (files gone, new and each difference by its file; a .proto through the pinned generator; a declared file nobody has vendored is named as not compared); E5 plants a made-up release for each namespace of several files; E6 has a path through a loopback listener with sign-in on in the arm's own sandbox (a synthetic person's token checked at every call; an unsigned call and a made-up token refused), its figure from its own readings. A namespace whose schema is still pending (AP2 here) stays named as not run. No figure is kept in the tree: E6 is run by the Owner's command. test_g166_fu3062_ Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3063",
@@ -56150,7 +56160,7 @@
       "slot": "P18.7",
       "status": "done",
       "closed_by": "W3521",
-      "note": "",
+      "note": "G169 (W3523, 2026-12-26): read again on every request the page makes, taken from its source: a signed-out caller is refused 401; a member of an entity, a person in one of its seats and an entity's owner 404, as for an id that names nothing; an issued key, the administrator's own included, 403 or 404; and none of them writes anything (test_g169_fu3255_). The page was drawn at 375px and 320px, light and dark, from the routes' own answers with nothing cut off, and driven by keyboard alone. Nothing of the page was changed.",
       "slot_source": "P18.7 is G113's item (Workstation's roster changed from the page); G135 files the page's remainder on it",
       "tier": 3,
       "because": "built",
@@ -56174,7 +56184,7 @@
       "slot": "P18.6",
       "status": "done",
       "closed_by": "W3521",
-      "note": "",
+      "note": "G169 (W3523, 2026-12-26): one part of an entity's loop was still missing here, and is added: a latent seat whose own condition a recorded fact now meets is proposed active, by the rule an entity's growth re-read uses (design.condition_met); never a Board or IVVA seat, once, and applying nothing (test_g169_fu3256_). G169 review 1: the condition of the CISO's seat and the security centre's is sign-in on FOR OUTSIDE USERS, so sign-in being on is not enough: it is met when sign-up is open to the public, or when an account the platform's own route made for someone other than the Owner can sign in; what cannot be told is never a yes (design.outside_users; the entities' re-read uses the same). A person's refusal, or their making the seat latent again, stands until the condition lapses and is met anew (design.answered; test_g169_review1_). No ruling recorded in G164 settles this row another way. A role made active after its owner gave a standing order is not covered by that order until it is given again (standing_order.terms_given; test_g169_a_role_made_active_).",
       "slot_source": "P18.6 is G112's item (the organisation learns; its loop proposes role changes); G135 files Workstation's remainder on it",
       "tier": 2,
       "because": "built",
@@ -56406,11 +56416,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P2.40",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3524",
       "note": "",
       "slot_source": "P7.13 (the loop's rule) is DONE (W2012); P2.40 holds the organism's handed area, where the loop's open work rides",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G166: scripts/organism_exercise.py waits_on() reads the condition a row's ACCEPT opens with (when, once or after something is built, vendored, chosen or closed); eligible() puts a waiting row aside and choose() names each with its reason. A row it names by id counts as built once that row is closed. THE LIMIT: it reads the words of the opening condition, not whether the page exists; a condition written later in the text is not read. test_g166_fu3421_ Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3422",
@@ -57247,8 +57262,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P4.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3524",
       "note": "",
       "slot_source": "the testers' sandbox (P4.2's row, W1675) is what would serve them",
       "tier": 3,
@@ -57257,7 +57272,12 @@
         "file": "integration_tests/journeys.py",
         "by": "W3500",
         "on": "2026-12-26"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G166: journey R drives the REST source against a loopback stand-in as a second source, in the suite's process and in the served run (docs/REFERENCE_JOURNEYS.json served): three pages read behind a named made-up credential, landed in the mandate's raw zone in the sandbox, staged and accounted in a ledger; every other connection refused, one made on purpose among them. The SFTP, PostgreSQL and MySQL sources are asked and refused, since no driver is registered (FU-3042), and the record says they are not driven. No act of the product runs a pull, so the driver runs the source itself: FU-3530. test_g166_fu3457_ test_w3123_ Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3458",
@@ -58277,6 +58297,45 @@
       "note": "",
       "tier": 1,
       "slot_source": "P4.2: the erasure's own item; rows it cannot reach because they carry no owner"
+    },
+    {
+      "id": "FU-3530",
+      "title": "No act of the product runs a pull from a customer's own system: a pulled source is read only by code that calls it",
+      "why": "G166 drove the REST source in journey R and found that no route, job or page of the product asks RestSource, SftpSource or ServerSqlSource to read (agentic_core/migration/sources/remote.py): the journey's driver does, and lands the records as one uploaded file. A representative can name a source's hosts on the mandate, see a paused source and resume it, and can start none. ACCEPT: a representative's act, refused while MIGRATION_PULL_ENABLED is off, reads one source their mandate names through the one pull gate, lands its records in the mandate's raw zone with each record's own reference, moves the checkpoint only once they are kept, and is refused to everyone else as an id that names nothing; journey R uses that act in place of its own step.",
+      "source": "G166 (2026-12-26: five open rows)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/migration/sources/remote.py",
+        "agentic_core/api/migrations.py",
+        "integration_tests/journeys.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.27",
+      "status": "open",
+      "closed_by": null,
+      "note": "G166 review 2 (2026-12-26) read P16.27 and P16.25 word by word: neither needs this act before the audit. P16.27: \"What is built is P16.18's switch, off\"; its clauses are \"(1) no round sets the switch; (2) a pull with the switch off is refused\"; its WHEN is \"on the Owner's word, after completion ... it never holds the audit and is listed after it\". P16.25's clauses are the attack rows' guards, the five levels and the list of build items; its statement, \"The synthetic SME migrated end to end through the running application\", names no pulled source, and the SME's own records go in through the served upload. The act is needed before the switch is of any use.",
+      "slot_source": "the pull switch's own item: switched on, there is still nothing to start a pull",
+      "tier": 2
+    },
+    {
+      "id": "FU-3531",
+      "title": "P17.34's completion: its two clauses read against the built lab, and the item marked, at G166's landing",
+      "why": "G166 closed P17.34's last open row (FU-3062) and may not mark the item: a landing does, after a review. ACCEPT: at the landing the two clauses of P17.34 (results recorded as data; no weighted total) are read against their guards with G166's release reading and listener path in place, a clause not held is a new row, and the item is marked.",
+      "source": "G166 (2026-12-26: five open rows)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/interop/protocol_lab.py",
+        "agentic_core/lab/drives.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P17.34",
+      "status": "open",
+      "closed_by": null,
+      "note": "G166 review 1 (2026-12-26) read the two clauses against the code and both hold: (1) each trial keeps its rows, differences or clock readings, and a figure is computed again from them; (2) a score-like key is refused in a definition, an arm's measures and a kept record. The sentence after them (nothing here sets a switch, listens, or sends anything to anyone) is no longer true to the letter: E6's child listens on 127.0.0.1 with sign-in on in that one process, as FU-3062 asked. The landing says so when it marks the item. G166 review 2 (2026-12-26): the listener cannot be moved to the test driver and FU-3062 stay met: its ACCEPT asks that E6 itself gain the path \"through the loopback listener with sign-in on in the arm's sandbox\", and E6 is run by the lab's own runner at the Owner's command, so what starts the listener is the product's lab. P17.34 therefore STAYS OPEN: its sentence \"nothing here sets a switch, listens\" is not true of that one path. It closes when the Owner says that a loopback listener inside a trial's own sandbox is allowed there, or when that path is taken out and FU-3062 opened again. No landing marks it before.",
+      "slot_source": "the item whose last row this round closed",
+      "tier": 2
     }
   ],
   "routes": [

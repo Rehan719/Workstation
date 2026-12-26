@@ -12,7 +12,7 @@
   "helper": 1,
   "listing_filtered": 21,
   "own_record": 16,
-  "platform_op": 145
+  "platform_op": 146
  },
  "unclassified": 0,
  "sites": [
@@ -156,7 +156,7 @@
    "function": "decide_ratification",
    "kind": "role_test",
    "n": 1,
-   "line": 898,
+   "line": 899,
    "class": "platform_op",
    "why": "the Board's ratification is an administrator's act on a change record, never an entity's record"
   },
@@ -255,7 +255,7 @@
    "function": "_caller_may_see_change",
    "kind": "role_test",
    "n": 1,
-   "line": 363,
+   "line": 372,
    "class": "platform_op",
    "why": "a change record is the platform's governance record, never an entity's"
   },
@@ -264,7 +264,7 @@
    "function": "immune_reconfigure",
    "kind": "admin_route",
    "n": 1,
-   "line": 2179,
+   "line": 2192,
    "class": "platform_op",
    "why": "the immune system's configuration: the platform's own"
   },
@@ -273,7 +273,7 @@
    "function": "immune_reconfigure_revert",
    "kind": "admin_route",
    "n": 1,
-   "line": 2196,
+   "line": 2209,
    "class": "platform_op",
    "why": "the immune system's configuration: the platform's own"
   },
@@ -282,7 +282,7 @@
    "function": "immune_day_list",
    "kind": "admin_route",
    "n": 1,
-   "line": 2229,
+   "line": 2242,
    "class": "platform_op",
    "why": "the day's held immune defences (G88, FU-2942): the immune system's configuration levers, the platform's own"
   },
@@ -291,7 +291,7 @@
    "function": "immune_day_approve",
    "kind": "admin_route",
    "n": 1,
-   "line": 2253,
+   "line": 2266,
    "class": "platform_op",
    "why": "the Owner's one act over the day's held immune defences (G88, FU-2942): the immune system's configuration, the platform's own"
   },
@@ -300,7 +300,7 @@
    "function": "regulatory_fields_list",
    "kind": "admin_route",
    "n": 1,
-   "line": 2270,
+   "line": 2283,
    "class": "platform_op",
    "why": "the regulatory rows' drafted fields and what the Owner confirmed of them (G146, FU-3265): the platform's own register, no person's or entity's record"
   },
@@ -309,7 +309,7 @@
    "function": "review_change",
    "kind": "role_test",
    "n": 1,
-   "line": 2631,
+   "line": 2644,
    "class": "platform_op",
    "why": "an administrator's decision in Change Control's own administration"
   },
@@ -318,7 +318,7 @@
    "function": "review_change",
    "kind": "role_test",
    "n": 2,
-   "line": 2654,
+   "line": 2667,
    "class": "platform_op",
    "why": "an administrator's decision in Change Control's own administration"
   },
@@ -327,7 +327,7 @@
    "function": "review_change",
    "kind": "role_test",
    "n": 3,
-   "line": 2793,
+   "line": 2808,
    "class": "platform_op",
    "why": "an administrator's decision in Change Control's own administration"
   },
@@ -336,7 +336,7 @@
    "function": "implement_change",
    "kind": "role_test",
    "n": 1,
-   "line": 3082,
+   "line": 3097,
    "class": "platform_op",
    "why": "implementing a decided change: Change Control's own administration"
   },
@@ -345,7 +345,7 @@
    "function": "implement_change",
    "kind": "role_test",
    "n": 2,
-   "line": 3083,
+   "line": 3098,
    "class": "platform_op",
    "why": "implementing a decided change: Change Control's own administration"
   },
@@ -354,7 +354,7 @@
    "function": "safeguarding_queue",
    "kind": "admin_route",
    "n": 1,
-   "line": 256,
+   "line": 263,
    "class": "platform_op",
    "why": "safeguarding reports about people (a duty of the platform), no business record"
   },
@@ -363,7 +363,7 @@
    "function": "_admin",
    "kind": "role_test",
    "n": 1,
-   "line": 374,
+   "line": 378,
    "class": "platform_op",
    "why": "the loop's commissions: the platform's own work"
   },
@@ -444,7 +444,7 @@
    "function": "books_reconciliation",
    "kind": "admin_route",
    "n": 1,
-   "line": 2613,
+   "line": 2615,
    "class": "listing_filtered",
    "why": "every entity's id across the four populations, invoices and set-asides: a customer business's only under a grant (listed)"
   },
@@ -453,7 +453,7 @@
    "function": "list_invoices",
    "kind": "role_test",
    "n": 1,
-   "line": 3068,
+   "line": 3070,
    "class": "platform_op",
    "why": "who may list invoices without naming an entity; the rows pass owner_ids.listed_rows (a customer business's only under a grant)"
   },
@@ -985,7 +985,7 @@
    "function": "_dcms_key",
    "kind": "role_test",
    "n": 1,
-   "line": 336,
+   "line": 345,
    "class": "own_record",
    "why": "a person's own document versions, keyed by their account"
   },
@@ -994,7 +994,7 @@
    "function": "backbone_health",
    "kind": "everyone",
    "n": 1,
-   "line": 418,
+   "line": 427,
    "class": "listing_filtered",
    "why": "the backbone's cards counted: a card naming a customer business only under a grant (listed)"
   },
@@ -1021,7 +1021,7 @@
    "function": "_theirs_rec",
    "kind": "role_test",
    "n": 1,
-   "line": 246,
+   "line": 248,
    "class": "own_record",
    "why": "an unowned record waits on an administrator; owned records by is_mine"
   },
@@ -1030,7 +1030,7 @@
    "function": "_theirs",
    "kind": "role_test",
    "n": 1,
-   "line": 255,
+   "line": 257,
    "class": "own_record",
    "why": "an unowned record waits on an administrator; an entity by its bound account"
   },
@@ -1039,7 +1039,7 @@
    "function": "_reviewer",
    "kind": "role_test",
    "n": 1,
-   "line": 378,
+   "line": 380,
    "class": "platform_op",
    "why": "the review roster's waiting items"
   },
@@ -1048,7 +1048,7 @@
    "function": "_gmp",
    "kind": "role_test",
    "n": 1,
-   "line": 442,
+   "line": 444,
    "class": "own_record",
    "why": "a person's own GMP records"
   },
@@ -1057,7 +1057,7 @@
    "function": "_owners_call",
    "kind": "role_test",
    "n": 1,
-   "line": 479,
+   "line": 481,
    "class": "platform_op",
    "why": "the Owner's own decisions waiting"
   },
@@ -1528,7 +1528,7 @@
    "function": "is_open",
    "kind": "role_test",
    "n": 1,
-   "line": 1269,
+   "line": 1398,
    "class": "platform_op",
    "why": "whether a held feature opens for an account: the platform's holds"
   },
@@ -1645,7 +1645,7 @@
    "function": "may_read",
    "kind": "admin_reach",
    "n": 1,
-   "line": 977,
+   "line": 1027,
    "class": "entity_record",
    "why": "which of a customer business's own stores its bundle holds for an administrator who is not its owner: only under a current grant that covers the record; without one they are left out (G159 review)"
   },
@@ -1654,7 +1654,7 @@
    "function": "authorise",
    "kind": "admin_reach",
    "n": 1,
-   "line": 1448,
+   "line": 1586,
    "class": "entity_record",
    "why": "a customer business's bundle is an export of its records: an administrator who is not its owner has it only under a current grant, logged to the customer (G37, BM-18)"
   },
@@ -1672,7 +1672,7 @@
    "function": "_standing",
    "kind": "role_test",
    "n": 1,
-   "line": 228,
+   "line": 249,
    "class": "platform_op",
    "why": "whether a ratifier is still on the Board"
   },
@@ -1681,7 +1681,7 @@
    "function": "_recipient",
    "kind": "role_test",
    "n": 1,
-   "line": 438,
+   "line": 441,
    "class": "platform_op",
    "why": "an administrator-only or operators' notice kind's audience"
   },
@@ -1690,7 +1690,7 @@
    "function": "_recipient",
    "kind": "role_test",
    "n": 2,
-   "line": 443,
+   "line": 446,
    "class": "platform_op",
    "why": "an administrator-only or operators' notice kind's audience"
   },
@@ -1731,11 +1731,20 @@
    "why": "the Owner's one act for the day's held immune defences (G88, FU-2942): the Owner's own administrator account, compared by account id; the immune system's configuration is the platform's own"
   },
   {
+   "file": "agentic_core/org/design.py",
+   "function": "outside_users",
+   "kind": "role_test",
+   "n": 1,
+   "line": 788,
+   "class": "platform_op",
+   "why": "the condition \"sign-in on for outside users\" (G169, W3523) leaves an administrator's account out of its evidence: it opens nothing, and proposes only; never an entity's record"
+  },
+  {
    "file": "agentic_core/org/platform_org.py",
    "function": "person_refusal",
    "kind": "role_test",
    "n": 1,
-   "line": 129,
+   "line": 148,
    "class": "platform_op",
    "why": "G135: whether the caller is Workstation's own organisation's owner (an administrator, a person); reads the caller only, never an entity's record"
   },
@@ -1744,7 +1753,7 @@
    "function": "switch_here",
    "kind": "role_test",
    "n": 1,
-   "line": 150,
+   "line": 169,
    "class": "platform_op",
    "why": "G135: whether Workstation's own organisation has a live administrator to own the switch's filing; reads the accounts' roles only, never an entity's record"
   },
@@ -1753,7 +1762,7 @@
    "function": "opener_refusal",
    "kind": "role_test",
    "n": 1,
-   "line": 161,
+   "line": 180,
    "class": "platform_op",
    "why": "G135: whether the administrator who opened Workstation's own work may still have it run; reads that account only, never an entity's record"
   },
@@ -1825,7 +1834,7 @@
    "function": "_account",
    "kind": "role_test",
    "n": 1,
-   "line": 1506,
+   "line": 1510,
    "class": "platform_op",
    "why": "the erasure refuses to erase the administrator's account"
   },
@@ -1834,7 +1843,7 @@
    "function": "_account",
    "kind": "role_test",
    "n": 2,
-   "line": 1506,
+   "line": 1510,
    "class": "platform_op",
    "why": "the erasure refuses to erase the administrator's account"
   }
