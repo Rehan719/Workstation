@@ -460,6 +460,8 @@ PROCESS_MEMORY = {
     "agentic_core/organism/immune.py:immune": _pm(False, "error events' times and kinds; no person's words"),
     "agentic_core/organism/nervous.py:nervous": _pm(False, "the platform's signals and totals"),
     "agentic_core/organism/self_healing.py:self_healer": _pm(False, "circuit states and healing events"),
+    "agentic_core/religious_domain/api.py:_ASKING": _pm(False, "the addresses of published texts being fetched now"),
+    "agentic_core/religious_domain/api.py:_NO_TEXT_SINCE": _pm(False, "the addresses of published texts not given, and when"),
     "agentic_core/religious_domain/api.py:_SURAH_NAMES_CACHE": _pm(False, "a published catalogue's names"),
     "agentic_core/religious_domain/subject_screen.py:_SINGLE_TERMS_1720R2": _pm(False, "a screen's fixed terms"),
     "agentic_core/request_guard.py:_SAID_OFF": _pm(False, _COUNTS),

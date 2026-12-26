@@ -49637,11 +49637,14 @@ def test_w640_a_translation_of_the_meanings_is_fetched_named_and_never_taken_for
             return _Resp(_Client.payload)
 
     monkeypatch.setattr(_rd.httpx, "AsyncClient", _Client)
+    _Client.stream = __import__("fixtures.publisher_stand_in", fromlist=["stream"]).stream   # review 2 of G156: read as a stream
+    monkeypatch.setenv("QURAN_TEXT_FETCH", "true")      # G156 (on purpose): the publisher is stood in here; off, nobody is asked
     monkeypatch.setattr(_rd, "_cache_read", lambda name: None)
     _written = []
     monkeypatch.setattr(_rd, "_cache_write", lambda name, data: _written.append(name))
 
-    _Client.payload = {"data": {"text": "Lo! We have given thee Abundance;",
+    #  the review of G156 (on purpose): an answer says which verse it is, as the publisher's does, or it is refused
+    _Client.payload = {"data": {"text": "Lo! We have given thee Abundance;", "surah": {"number": 108}, "numberInSurah": 1,
                                 "edition": {"identifier": "en.pickthall"}}}
     _ok = client.get("/api/v1/qep/translation/108/1")
     assert _ok.status_code == 200, _ok.text[:300]
@@ -49660,11 +49663,13 @@ def test_w640_a_translation_of_the_meanings_is_fetched_named_and_never_taken_for
                                 "edition": {"identifier": "en.sahih"}}}
     _other = client.get("/api/v1/qep/translation/108/1")
     assert _other.status_code == 502 and "en.sahih" in _other.text, (_other.status_code, _other.text[:200])
+    _rd._NO_TEXT_SINCE.clear()      # G156 (on purpose): a refused answer is not asked for again by the next load
     _Client.payload = {"data": {"text": "   ", "edition": {"identifier": "en.pickthall"}}}
     assert client.get("/api/v1/qep/translation/108/1").status_code == 502
     assert _written == [], ("an answer that was refused was cached, so the next read would serve it", _written)
 
     # (e) the source is down and nothing is cached: said, and nothing composed
+    _rd._NO_TEXT_SINCE.clear()
     _Client.fail = True
     _down = client.get("/api/v1/qep/translation/108/1")
     assert _down.status_code == 503 and "Nothing was composed" in _down.text, (_down.status_code, _down.text[:200])
@@ -55452,7 +55457,8 @@ def test_p3a_r2_a_record_holds_what_happened(client, monkeypatch):
     assert _recall(114, 7).status_code == 422 and _fetched == [], ("a fetch was attempted for an ayah that does not exist", _fetched)
     _down = _recall(1, 3)
     assert _down.status_code == 503 and _fetched == [(1, 3)], (_down.status_code, _fetched)
-    assert "unreachable" in _down.json()["detail"] and "no such ayah" not in _down.json()["detail"], _down.text[:300]
+    #  review 2 of G156 (on purpose): the source may not have been asked, so the words are G156's, not "unreachable"
+    assert "its source was not read and no copy is kept here" in _down.json()["detail"] and "no such ayah" not in _down.json()["detail"], _down.text[:300]
     assert _recall(114, 6).status_code == 503, "the last ayah of a surah is refused as not existing"
     monkeypatch.undo()
 
@@ -71245,6 +71251,9 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     #  CHANGED ON PURPOSE (W2402, merged round D02, 2026-12-06): the appearance smoke refuses a route
                     #  table that parsed to nothing ("examined nothing", exit 1), before any browser starts
                     "scripts/appearance_smoke.mjs",
+                    #  CHANGED ON PURPOSE (G156, FU-3446, 2026-12-26): the design slice's pictures refuse a record that
+                    #  names no view ("examined nothing", exit 1), before any browser starts
+                    "scripts/design_views.mjs",
                     #  CHANGED ON PURPOSE (2026-12-06, W2706): the dependency audit's check refuses a record
                     #  or a lock that holds nothing ("examined nothing", exit 2)
                     "scripts/dependency_audit.py",
@@ -71505,7 +71514,10 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         #  appearance step imports, not a census: it evaluates the installed rule engine in a page the step loaded; its
         #  --planted leg exits 1 when the engine does not name a planted unlabelled control (finding nothing is no pass)
         "scripts/a11y_axe.mjs": "evaluates the installed accessibility rule engine (axe-core, tests only) in a page the "
-                                "appearance step loaded (--planted exits 1 when it does not name the planted control)"}
+                                "appearance step loaded (--planted exits 1 when it does not name the planted control)",
+        #  CHANGED ON PURPOSE (G156, FU-3446): a module the appearance step and design_views.mjs import, not a census
+        "scripts/design_drawn.mjs": "what a page of the design slice draws (headings, colours, tokens), for the two "
+                                    "scripts that compare it with the record of its picture"}
     _tracked = _sp.run(["git", "ls-files", "scripts/*.py", "scripts/round_tools/*.py", "scripts/*.mjs"],
                        cwd=_root, capture_output=True, text=True, check=True).stdout.split()
     assert _tracked, "git listed no scripts, so the census examined nothing"
@@ -87140,7 +87152,8 @@ def test_w1019_fu399_the_business_model_dashboard_is_rendered_and_a_simulation_i
         async def _reply(prompt, _out=json.dumps(want), _by=fx[case]["answer"]["served_by"], **_kw):
             return {"output": _out, "served_by": _by, "is_external": False}
         monkeypatch.setattr(_sa.gateway, "query_meta", _reply)
-        again = client.post("/api/v1/synthesis/generate", json=ask)
+        #  CHANGED ON PURPOSE (merged round G165's second review): a figure is shown as the person's only where they gave it
+        again = client.post("/api/v1/synthesis/generate", json={**ask, "instructions": ask["instructions"] + ", with 2 vans shared"})
         assert again.status_code == 200, again.text[:300]
         made = json.loads(again.json()["content"])
         assert ({k: v for k, v in made.items() if k != "timestamp"}
@@ -123495,8 +123508,9 @@ def test_w1685_the_deliverables_refuse_a_reserved_instrument_send_a_care_plan_to
     #  ... the entity a deliverable is grounded in reaches the prompt, so the rule reads it too
     grounding = _dv._grounding
     monkeypatch.setattr(_dv, "_grounding", lambda v: "\nGround this deliverable in the live VSB: W1685 Al-Noor Madrasah.")
-    #  CHANGED ON PURPOSE (G172, 2026-12-26): since G150 (W3496, FU-3070) the rule reads a surah by its name too, and
-    #  this made-up name holds one ("Al-Noor"). What it does to an entity that is no school of religion is FU-3470
+    #  CHANGED ON PURPOSE (G165; G172 found it): since G150 (W3496, FU-3070) the rule reads a surah by its name too, and this
+    #  name holds one. It is a school of religion's, so the whole name is read; an ordinary business's is not (FU-3470,
+    #  test_g165_fu3470_)
     assert refused(P, {"type": "report", "brief": "Write a lesson plan on fractions for Year 5"})["matched"] == [
         "madrasah", "a surah by its name (24)"]
     monkeypatch.setattr(_dv, "_grounding", grounding)
@@ -134383,10 +134397,13 @@ def _w1723_plant(monkeypatch, verses=None, extra=None):
     stamp = "2026-11-28T00:00:00Z"
     table = {}
     for (s, a), text in verses.items():
-        d = {"data": {"text": text, "juz": 7, "page": 400 + a, "surah": {"name": "w1723 made-up name"}}}
+        #  review 2 of G156 (on purpose): a kept copy says which text it is, as the publisher's does, or it is not shown
+        d = {"data": {"text": text, "juz": 7, "page": 400 + a, "surah": {"number": s, "name": "w1723 made-up name"},
+                      "numberInSurah": a, "edition": {"identifier": "quran-uthmani"}}}
         for name in (f"ayah_{s}_{a}_quran-uthmani", f"ayah_full_{s}_{a}_quran-uthmani"):
             table[name] = {"fetched_at": stamp, "data": d}
     table["surah_1_quran-uthmani"] = {"fetched_at": stamp, "data": {"data": {
+        "number": 1, "edition": {"identifier": "quran-uthmani"},
         "name": "w1723 made-up name", "englishNameTranslation": "w1723 made-up",
         "ayahs": [{"numberInSurah": a, "text": verses[(1, a)]} for a in range(1, 8) if (1, a) in verses]}}}
     table.update(extra or {})
@@ -134771,7 +134788,8 @@ def test_w1725_every_quran_answer_carries_its_sources_credit_register_row_permit
     rows = {r["id"]: r for r in json.loads((root / "docs/SOURCES.json").read_text(encoding="utf-8"))["rows"]}
     tr_text = "W1725 made up: placeholder words standing in for a translation of 1:2"
     _q, verses = _w1723_plant(monkeypatch, extra={"translation_1_2_en.pickthall": {
-        "fetched_at": "2026-11-28T00:00:00Z", "data": {"data": {"text": tr_text, "edition": {"identifier": "en.pickthall"}}}}})
+        "fetched_at": "2026-11-28T00:00:00Z", "data": {"data": {"text": tr_text, "surah": {"number": 1},
+                                                                       "numberInSurah": 2, "edition": {"identifier": "en.pickthall"}}}}})
     PID = "quran-uthmani/hafs-an-asim/1:2"
 
     def credited(ans, ids):
@@ -135307,9 +135325,13 @@ def test_w1722_a_quoted_provision_that_differs_by_one_character_is_refused_and_e
                     return None
 
                 def json(self):
-                    return {"data": {"edition": {"identifier": "en.pickthall"}, "text": "w1722 made-up words"}}
+                    #  the review of G156 (on purpose): an answer says which verse it is, as the publisher's does
+                    return {"data": {"edition": {"identifier": "en.pickthall"}, "text": "w1722 made-up words",
+                                     "surah": {"number": 1}, "numberInSurah": 2}}
             return _R()
     monkeypatch.setattr(_rd.httpx, "AsyncClient", _Tr)
+    _Tr.stream = __import__("fixtures.publisher_stand_in", fromlist=["stream"]).stream   # review 2 of G156: read as a stream
+    monkeypatch.setenv("QURAN_TEXT_FETCH", "true")      # G156 (on purpose): the publisher is stood in here; off, nobody is asked
     monkeypatch.setattr(_rd, "_cache_read", lambda key: None)
     monkeypatch.setattr(_rd, "_cache_write", lambda key, data: None)
     one = client.get("/api/v1/qep/translation/1/2").json()
@@ -135773,14 +135795,16 @@ def _w1728_the_owner_releases_the_current_pack(monkeypatch):
         return _sg2710.sign_digest(_w2808_key(), _sg2710.signing_digest(
             _or1728.prepared("release-manifest", "release", att, None, fields)))
     _m1 = {"commit": "0" * 40, "configurations": ["w1728-test"], "holds": [_ap1728.CHILDREN_HOLD],
-           "audience": "public", "jurisdictions": ["w1728-test"], "integrations": [], "data_classes": [], "documents": []}
+           "audience": "public", "jurisdictions": ["w1728-test"], "integrations": [],
+           "data_classes": sorted(_h1728.DATA_CLASSES), "documents": []}              # G182 (FU-3487)
     _or1728.record("release-manifest", "release", {"manifest_read_whole": {"answer": "yes", "on": today}},
                    fields=_m1, signature=_signed1728(_m1))
     #  CHANGED ON PURPOSE (W2808 review 2): the manifest names H01 alone above; each children's tool with a row of its
     #  own (H02 the tajwid companion, H03 the circle total) needs its own entry, which the Owner's newer manifest adds,
     #  so the gate's tools all open as before (each row's own refusal is test_w2808_review2_'s)
     _m2 = {"commit": "0" * 40, "configurations": ["w1728-test"], "holds": [_ap1728.CHILDREN_HOLD, "H02", "H03"],
-           "audience": "public", "jurisdictions": ["w1728-test"], "integrations": [], "data_classes": [], "documents": []}
+           "audience": "public", "jurisdictions": ["w1728-test"], "integrations": [],
+           "data_classes": sorted(_h1728.DATA_CLASSES), "documents": []}              # G182 (FU-3487)
     _or1728.record("release-manifest", "release", {"manifest_read_whole": {"answer": "yes", "on": today}},
                    fields=_m2, signature=_signed1728(_m2))
     return rec
@@ -135881,7 +135905,10 @@ def test_w1728_the_childrens_gate_opens_only_on_a_dated_owner_release_record_and
             return None
 
         def json(self):
-            return {"data": {"text": "tok1 tok2 tok3 tok4"}}
+            #  the review of G156 (on purpose): an answer says which verse it is, as the publisher's does
+            s, a = self.url.split("/")[-2].split(":")
+            return {"data": {"text": "tok1 tok2 tok3 tok4", "surah": {"number": int(s)}, "numberInSurah": int(a),
+                             "edition": {"identifier": self.url.rsplit("/", 1)[1]}}}
 
     class _Client:
         def __init__(self, *a, **k):
@@ -135896,6 +135923,8 @@ def test_w1728_the_childrens_gate_opens_only_on_a_dated_owner_release_record_and
         async def get(self, url, *a, **k):
             return _Resp(url)
     monkeypatch.setattr(qep, "httpx", types.SimpleNamespace(AsyncClient=_Client))
+    _Client.stream = __import__("fixtures.publisher_stand_in", fromlist=["stream"]).stream   # review 2 of G156: read as a stream
+    monkeypatch.setenv("QURAN_TEXT_FETCH", "true")      # G156 (on purpose): the publisher is stood in here; off, nobody is asked
     cache = data_path("quran_cache", f"w1728-{tag}")
     cache.mkdir(parents=True, exist_ok=True)
     monkeypatch.setattr(qep, "_QURAN_CACHE", cache)
@@ -136288,7 +136317,10 @@ def test_w1813_the_childrens_pack_is_decided_whole_and_every_tool_is_held_on_a_s
                 raise RuntimeError("w1813 a verse the stand-in source does not serve")
 
         def json(self):
-            return {"data": {"text": "tok1 tok2 tok3 tok4"}}
+            #  the review of G156 (on purpose): an answer says which verse it is, as the publisher's does
+            s, a = self.url.split("/")[-2].split(":")
+            return {"data": {"text": "tok1 tok2 tok3 tok4", "surah": {"number": int(s)}, "numberInSurah": int(a),
+                             "edition": {"identifier": self.url.rsplit("/", 1)[1]}}}
 
     class _Client:
         def __init__(self, *a, **k):
@@ -136303,6 +136335,8 @@ def test_w1813_the_childrens_pack_is_decided_whole_and_every_tool_is_held_on_a_s
         async def get(self, url, *a, **k):
             return _Resp(url)
     monkeypatch.setattr(qep, "httpx", types.SimpleNamespace(AsyncClient=_Client))
+    _Client.stream = __import__("fixtures.publisher_stand_in", fromlist=["stream"]).stream   # review 2 of G156: read as a stream
+    monkeypatch.setenv("QURAN_TEXT_FETCH", "true")      # G156 (on purpose): the publisher is stood in here; off, nobody is asked
     monkeypatch.setattr(qep, "_QURAN_CACHE", tmp_path / "quran_cache")
     (tmp_path / "quran_cache").mkdir()
 
@@ -152513,6 +152547,7 @@ def test_w1774_listening_is_offered_beside_practice_with_its_reciter_and_riwayah
         return reply["content"]
     monkeypatch.setattr(qf, "_credentials", lambda: ("w1774-made-up-id", "w1774-made-up-secret"))
     monkeypatch.setattr(qf.httpx, "AsyncClient", lambda **kw: _real(transport=httpx.MockTransport(_answer), **kw))
+    monkeypatch.setenv("QURAN_TEXT_FETCH", "true")      # review 2 of G156 (on purpose): the words of a verse are asked for only while it is on
     for tok, body in ((None, httpx.Response(200, text="<html>w1774 made-up page</html>")),
                       (None, httpx.Response(200, json=["w1774 made-up list"])),
                       (httpx.Response(200, text="w1774 made-up token page"), None)):
@@ -152545,6 +152580,25 @@ def test_w1774_listening_is_offered_beside_practice_with_its_reciter_and_riwayah
         assert b["timings_text"]["matches"] is False and RD.TIMINGS_DIFFER in b["timings_text"]["said"], (why, b)
         assert "w1774x" not in json.dumps(b), "the publisher's words reached the answer"
     words["now"] = shown.split()
+    #  review 2 of G156 - the publisher's words are its text of the Qur'an, asked of an outside host: with the one setting
+    #  off they are not asked for, the audio still plays and nothing lights; and never with no text here to compare
+    asked = []
+
+    async def _heard(path, params=None):
+        asked.append(path)
+        return await _get(path, params)
+    with monkeypatch.context() as m:
+        m.setattr(qf, "_get", _heard)
+        m.delenv("QURAN_TEXT_FETCH")
+        off = heard()
+        assert off["audio_url"] and off["timings_text"] == {"verse_key": "1:1", "matches": False, "said": RD.TIMINGS_NOT_ASKED}
+        m.setenv("QURAN_TEXT_FETCH", "true")
+
+        async def _none(s, a):
+            return None
+        m.setattr(RD, "fetch_ayah_arabic", _none)
+        assert heard()["timings_text"]["matches"] is False
+        assert len(asked) == 2 and not [p for p in asked if "/verses/" in p], asked
     assert "timings_text" not in client.get("/api/v1/qep/recitation/audio/1?reciter_id=7").json()
     assert client.get("/api/v1/qep/recitation/audio/1?reciter_id=7&verse=8").status_code == 422
     #  the marks are not counted, as a written recall's letters are compared (made-up words with a made-up mark)
@@ -161294,7 +161348,16 @@ def test_w1951_scoring_stays_inside_its_stated_scope_on_the_machine_and_is_held(
         assert r.status_code == 200, r.text[:400]
         ans = r.json()
         assert sorted((x.relative_to(data).as_posix(), x.read_bytes()) for x in data.rglob("*") if x.is_file()) == before
-        assert [(f["rule"], f["word"]) for f in ans["findings"]] == [("madd_natural", 1)], ans["findings"]
+        #  CHANGED ON PURPOSE (2026-12-26, G167 review 2, FU-3495): with no rule calibrated nothing is shown to anyone, and
+        #  the answer says not assessed, never nothing found; the planted fault is shown once its rule is calibrated
+        assert (ans["findings"], ans["rules"], ans["assessed_said"]) == ([], [], pipeline.NOTHING_ASSESSED), ans
+        from agentic_core.religious_domain.recitation_scoring import calibration as _cal9273
+        figs = {"rule": "madd_natural", "instances": 250, "pipeline_kappa_lowest": 0.71, "teachers_kappa": 0.8, "reliability": {
+            "bins": [{"n": 0, "observed_error_share": 0.5}] * _cal9273.BINS, "pooled_error_share": 0.6}}
+        with monkeypatch.context() as m:
+            m.setattr(_cal9273, "state", lambda: {"calibrated": {"madd_natural": figs}, "made_up": False, "said": "made up"})
+            shown = client.post(f"{S}/score/2/7", json=body).json()
+        assert [(f["rule"], f["word"]) for f in shown["findings"]] == [("madd_natural", 1)], shown["findings"]
         assert (ans["verse"], ans["hold"], ans["band"], ans["kept"], ans["content_role"]) == (
             "2:7", rs.HOLD, holds.delivered_line(rs.HOLD), False, "platform"), {k: ans[k] for k in ("verse", "hold", "kept")}
         assert not ct.holds_arabic_script(json.dumps(ans, ensure_ascii=False)) and verse not in r.text
@@ -161363,7 +161426,8 @@ def test_w1951_scoring_stays_inside_its_stated_scope_on_the_machine_and_is_held(
         heads[k] = {"Authorization": f"Bearer {t.json()['access_token']}"}
     assert client.get(f"{S}/scope", headers=heads["adult"]).json()["open"] is True
     r = client.post(f"{S}/score/2/7", json=body, headers=heads["adult"])
-    assert r.status_code == 200 and [f["rule"] for f in r.json()["findings"]] == ["madd_natural"], r.text[:300]
+    #  CHANGED ON PURPOSE (2026-12-26, FU-3495): scored for the adult, and no uncalibrated finding shown
+    assert r.status_code == 200 and r.json()["findings"] == [] and r.json()["assessed_said"] == pipeline.NOTHING_ASSESSED, r.text[:300]
     monkeypatch.setenv("SELF_SERVE_SIGNUP_ENABLED", "true")   # CHANGED ON PURPOSE (2026-12-05, W2702): sign-up open: a religious delivery opens for review accounts only, as before
     for k in ("user", "view", "rev"):           # CHANGED ON PURPOSE (2026-12-05, W2702): the administrator sees every built hold
         assert client.get(f"{S}/scope", headers=heads[k]).json()["open"] is False, k
@@ -164111,19 +164175,24 @@ def test_w1952_a_rule_reaches_a_learner_only_when_the_generated_report_calls_it_
     lines = {r["rule"]: r for r in ans["rules"]}
     assert [k for k, r in lines.items() if r["shown_to_a_learner"]] == ["madd_natural"], lines
     assert lines["madd_natural"]["calibration_said"].startswith(cal.said_for("madd_natural"))
-    assert all(r["calibration_said"].startswith("not calibrated") for k, r in lines.items() if k != "madd_natural")
-    got = {f["rule"]: f for f in ans["findings"]}
-    assert set(got) == {"madd_natural", "qalqalah_sakin"}, ans["findings"]
+    #  CHANGED ON PURPOSE (2026-12-26, G167 review 2, FU-3495): the route's answer holds the calibrated rule only, and says
+    #  the others were not assessed; the pipeline's own draft (shown to nobody) still holds both
+    assert set(lines) == {"madd_natural"} == {f["rule"] for f in ans["findings"]} and "qalqalah_sakin" not in whole, ans
+    assert "Not assessed, because not measured" in ans["assessed_said"]
+    draft = pipeline.run(p, audio.read_wav(wav), stand)
+    assert all(r["calibration_said"].startswith("not calibrated") for r in draft["rules"] if r["rule"] != "madd_natural")
+    got = {f["rule"]: f for f in draft["findings"]}
+    assert set(got) == {"madd_natural", "qalqalah_sakin"}, draft["findings"]
     assert got["madd_natural"]["calibrated"] is True and got["madd_natural"]["said"].endswith(cal.said_for("madd_natural") + ".")
     assert got["qalqalah_sakin"]["calibrated"] is False and got["qalqalah_sakin"]["said"].endswith(scope.NOT_CALIBRATED + ".")
     seen = pipeline.learner_view(ans)
     assert [r["rule"] for r in seen["rules"]] == ["madd_natural"] and [f["rule"] for f in seen["findings"]] == ["madd_natural"]
     #     review 2: a result claiming a rule calibrated that the report does not calibrate carries nothing to a learner
-    forged = {**ans, "rules": [dict(r, calibrated=True, shown_to_a_learner=True) for r in ans["rules"]],
-              "findings": [dict(f, calibrated=True) for f in ans["findings"]]}
+    forged = {**draft, "rules": [dict(r, calibrated=True, shown_to_a_learner=True) for r in draft["rules"]],
+              "findings": [dict(f, calibrated=True) for f in draft["findings"]]}
     assert [r["rule"] for r in pipeline.learner_view(forged)["rules"]] == ["madd_natural"]
     assert {f["rule"] for f in pipeline.learner_view(forged)["findings"]} == {"madd_natural"}
-    assert ans["calibrated"] is False and ans["calibration"]["calibrated_rules"] == ["madd_natural"]
+    assert draft["calibrated"] is False and ans["calibration"]["calibrated_rules"] == ["madd_natural"]
     #     with the tracked (made-up) report again: nothing reaches a learner
     monkeypatch.setattr(cal, "_data_dir", lambda: no_data)
     cal._cache["key"] = None
@@ -171169,8 +171238,10 @@ def test_w1975_the_quran_list_writes_its_cache_on_first_touch_and_the_read_censu
             return None
 
         def json(self):
-            return {"data": [{"number": 1, "name": "w1975 made-up name", "englishName": "w1975", "numberOfAyahs": 7,
-                              "englishNameTranslation": "w1975 made-up", "revelationType": "w1975"}]}
+            #  the review of G156 (on purpose): an index that is not the 114 chapters with their counts is refused
+            return {"data": [{"number": n, "name": "w1975 made-up name", "englishName": "w1975", "numberOfAyahs": c,
+                              "englishNameTranslation": "w1975 made-up", "revelationType": "w1975"}
+                             for n, c in enumerate(_qa._AYAH_COUNTS) if n]}
 
     class _Client:
         def __init__(self, *a, **k):
@@ -171186,8 +171257,10 @@ def test_w1975_the_quran_list_writes_its_cache_on_first_touch_and_the_read_censu
             fetched.append(url)
             return _Resp()
     monkeypatch.setattr(_qa.httpx, "AsyncClient", _Client)
+    _Client.stream = __import__("fixtures.publisher_stand_in", fromlist=["stream"]).stream   # review 2 of G156: read as a stream
+    monkeypatch.setenv("QURAN_TEXT_FETCH", "true")      # G156 (on purpose): the publisher is stood in here; off, nobody is asked
     first = client.get("/api/v1/qep/suwar")
-    assert first.status_code == 200 and first.json()["total"] == 1, first.text[:300]
+    assert first.status_code == 200 and first.json()["total"] == 114, first.text[:300]
     files = sorted(x.name for x in (tmp_path / "w1975-cache").iterdir() if x.suffix != ".lock")   # its lock is kept
     assert files == ["suwar_index.json"] and len(fetched) == 1, (files, fetched)
     before = (tmp_path / "w1975-cache" / "suwar_index.json").stat().st_mtime_ns
@@ -175051,7 +175124,8 @@ def test_w1911_search_returns_only_verbatim_sourced_passages_and_the_companion_p
     raw = _rd._BOM + prefix + " " + body_
     (cache / "surah_5_quran-uthmani.json").write_text(json.dumps({"fetched_at": "2026-12-05T09:00:00Z", "data": {
         "data": {"ayahs": [{"numberInSurah": 1, "text": raw}]}}}), encoding="utf-8")
-    (cache / "ayah_quran-uthmani_1_1_basmala_ref.json").write_text(json.dumps({"data": {"data": {"text": prefix}}}),
+    (cache / "ayah_quran-uthmani_1_1_basmala_ref.json").write_text(json.dumps({"data": {"data": {
+        "text": prefix, "surah": {"number": 1}, "numberInSurah": 1, "edition": {"identifier": "quran-uthmani"}}}}),
                                                                    encoding="utf-8")
     got = client.post(S, json={"query": ra_ + za_}, headers=LA).json()
     assert got["passages"] == [] and got["matched"] == 0, ("the prepended Basmala was searched as the ayah", got)
@@ -178491,7 +178565,14 @@ def test_w2700_the_demo_backend_keeps_its_own_store_sets_no_held_switch_seeds_of
 
     #  (6) THE CHECK ON THE SEEDED STORE: the seed is found; the offline leg refuses the network and names what a page
     #  still asks of it (the Quran pages' source, until `prepare` has fetched it into this fresh store)
+    #  G156 (on purpose): the platform asks that source only where the Owner has the setting on, so this leg has it on;
+    #  with it off the same item fails without an attempt, saying that the text is not here yet
+    off = run("check", store=mine, port=free).stdout
+    assert [ln for ln in off.splitlines() if ln.startswith("FAIL  " + demo.ITEMS[5]) and "switched off on this machine" in ln
+            and "outbound connection" not in ln], off[-2000:]
+    base_env["QURAN_TEXT_FETCH"] = "true"
     r = run("check", store=mine, port=free)
+    base_env.pop("QURAN_TEXT_FETCH")
     assert any(ln.startswith(f"PASS  {demo.ITEMS[2]}: ") for ln in r.stdout.splitlines()), r.stdout[-2000:]
     six = [ln for ln in r.stdout.splitlines() if ln.startswith(("PASS  " + demo.ITEMS[5], "FAIL  " + demo.ITEMS[5]))]
     assert len(six) == 1 and six[0].startswith("FAIL") and "outbound connection(s) were tried" in six[0], six
@@ -191232,8 +191313,11 @@ def _w2808_rec(H, kind, action, at="2026-12-01T10:00:00Z", **subject):
 
 
 def _w2808_manifest(H, holds, documents=(), **over):
+    #  CHANGED ON PURPOSE (G182, FU-3487): a manifest whose data list leaves out a class it keeps names nothing, so
+    #  these made-up ones name every class of the list; what a short one gets is test_g182_'s
     fields = {"commit": "c0ffee" + "0" * 34, "configurations": ["w2808-config"], "holds": list(holds),
-              "audience": "public", "jurisdictions": ["w2808-jurisdiction"], "integrations": [], "data_classes": [],
+              "audience": "public", "jurisdictions": ["w2808-jurisdiction"], "integrations": [],
+              "data_classes": sorted(H.DATA_CLASSES),
               "documents": [{"digest": d, "for": list(f)} for d, f in documents]}
     fields.update(over)
     return _w2808_rec(H, H.MANIFEST_KIND, "release", manifest_hash=H.manifest_hash(fields), **fields)
@@ -191443,7 +191527,8 @@ def test_w2808_the_owners_command_alone_writes_either_kind(client, monkeypatch, 
     doc = {"doc_kind": "w2808-report", "issuer": "w2808 issuer as stated", "digest": D, "issued": "2026-12-01",
            "expiry": "2099-12-31"}
     man = {"commit": "c0ffee" + "0" * 34, "configurations": ["w2808-config"], "holds": [target], "audience": "public",
-           "jurisdictions": ["w2808-jurisdiction"], "integrations": [], "data_classes": [],
+           "jurisdictions": ["w2808-jurisdiction"], "integrations": [],
+           "data_classes": sorted(H.DATA_CLASSES),                # G182 (FU-3487): every class kept is named
            "documents": [{"digest": D, "for": [target]}]}
 
     def refused(*a, **k):

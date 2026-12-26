@@ -23,6 +23,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 from agentic_core.api._ai_provenance import ai_text, person_said
+from agentic_core.ai.forecast_rule import NO_FIGURES     # G165 (FU-3443)
 from agentic_core.auth.core import get_current_user
 from agentic_core.organism.biobus import biobus
 
@@ -116,7 +117,7 @@ async def generate_qms(req: QMSRequest):
         + "\nDraft an outline of a quality management system under these headings (name no edition of any "
           "standard and claim no alignment, compliance or certification):\n"
         "## 1. Quality Policy Statement\n"
-        "## 2. Quality Objectives (5 SMART objectives with KPIs)\n"
+        "## 2. Quality Objectives (5 SMART objectives, what each measures)\n"
         "## 3. Process Map (key processes with SIPOC for top 3)\n"
         "## 4. Document Control Procedure\n"
         "## 5. Non-Conformance and CAPA Procedure\n"
@@ -178,6 +179,7 @@ async def generate_bms(req: BMSRequest):
         "## Performance Review Cadence (daily/weekly/monthly/quarterly rhythms)\n"
         "## Dashboard Metrics (top 10 metrics to display)\n"
         "## Decision Rights Matrix (RACI for strategic decisions)\n"
+        + NO_FIGURES
     )
 
     biobus.fire_signal("sensory", "mgmt.bms", f"BMS generation: {req.organisation_name}", 0.5)
@@ -314,6 +316,7 @@ async def generate_risk_register(req: RiskRegisterRequest):
         "## Top 3 Priority Risks (detailed analysis)\n"
         "## Risk Appetite Statement\n"
         "## Risk Review Cadence\n"
+        + NO_FIGURES
     )
 
     biobus.fire_signal("cognitive", "mgmt.risk", f"Risk register: {req.organisation_name}", 0.6)

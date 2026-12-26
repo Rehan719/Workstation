@@ -15,6 +15,8 @@ outputs_final/
 *.wav
 *.mp3
 *.txt
+# the Qur'an text file the Owner chose (FU-2164): git add refused it, and the pins would have gone in without it
+!docs/quran/*.txt
 # ...but the import-integrity baseline MUST be tracked: without it, CI has no record of the
 # pre-existing dangling imports and scripts/check_import_integrity.py fails on all of them.
 # That is exactly what happened on 2026-08-31 — `git add -A` silently skipped it under *.txt.

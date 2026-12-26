@@ -280,6 +280,66 @@ own code on a copy, with the real published files, and the refusal here; the Pow
 there. A guard runs it on Windows, in Windows PowerShell 5.1 and in PowerShell 7, on a made-up repository with made-up downloads
 (test_g160_on_windows_); it first runs in the Windows run after this lands, so wait for that run to be green before you paste it.
 
+## The Qur'an text file (P6.18, FU-2164; written by G167 on 26 December 2026; about 15 minutes, any day)
+
+You chose this file on 4 December: Tanzil's Uthmani text, version 1.1 (`quran-uthmani.txt`, 1,396,684 bytes, 6,236 verse
+lines and the publisher's notice, by that day's record). Your laptop session found it on 26 December, one copy, its
+SHA-256 the recorded one. The command takes that exact file and no other, and only copies it: the original stays where it
+is. Never type, paste or correct any of the text, and never open the file and save it: that can change it. If a step does
+not go as written, stop there and tell the cloud session what you saw; nothing is lost by stopping.
+
+1. In PowerShell, in the clone, with its venv active: `git status --short` must print nothing (if it prints a line, stop).
+   `git fetch origin`
+   `git switch -c quran-text-file origin/int-base`
+   `Test-Path scripts\pin_quran_text.py` must say `True`. If it says `False`, the command has not landed yet: stop.
+2. The file is in a folder of its own. Type this line as it is, double quotes included (PowerShell puts your own home
+   folder in place of `$HOME`); the steps below use the short name it makes, so stay in this window:
+   `$q = "$HOME\.workstation\datasets\quran-text\tanzil-uthmani-v1.1\quran-uthmani.txt"`
+   `Test-Path $q` must say `True`. If it says `False`, stop; only if the file is really gone, see "If the file is gone".
+3. Beside it is a note of where the file came from. Read it yourself, and tell the cloud session in your own words the
+   date, the web address and which boxes were ticked for the download, or that the note does not say. A round writes that
+   into docs/SOURCES.json and FU-2164. Leave out folder paths and names. Nothing is guessed here, and steps 4 to 7 do not
+   wait for it.
+4. `python scripts\pin_quran_text.py --check "$q"`
+   It must say `this is the file the Owner chose, whole; nothing was written`.
+   If it says `refused`, it lists the size, the number of verses, the line ends and whether the notice is there, and never a
+   verse. Send those lines to the cloud session and stop. Never edit the file to make it pass.
+5. Put it in:
+   `python scripts\pin_quran_text.py "$q"`
+   It must say `written unchanged to docs/quran/tanzil-uthmani-v1.1.txt and pinned`. If it says `refused`, stop.
+   `git add docs/quran/tanzil-uthmani-v1.1.txt docs/SOURCES.json scripts/quran_content_scan.py`
+   `git commit -m "The Qur'an text file the Owner chose on 4 December, pinned (FU-2164)"`
+6. Check that git really holds the file: `git ls-files docs/quran` must print `docs/quran/tanzil-uthmani-v1.1.txt`. If it
+   prints nothing, stop. Then check that git kept the same bytes. These two must print the same line of letters and digits:
+   `git hash-object --no-filters "$q"`
+   `git rev-parse HEAD:docs/quran/tanzil-uthmani-v1.1.txt`
+   If they differ, do not push: stop.
+7. `git push -u origin quran-text-file`, then tell the cloud session it is pushed. Do not merge it: its checks will be red,
+   because seven tests (named on FU-2164) still expect no file. A round changes them, writes the guard that quotes the real file
+   through a page's route, and lands it.
+
+If the file is gone (the exception only): NOT CHECKED, the cloud session cannot open tanzil.net, so the names of the choices
+here are from general knowledge of the page. In a browser open `https://tanzil.net/download/`. Quran text type: Uthmani.
+Output file format: Text (with aya numbers), the one that writes each verse as surah number, bar, verse number, bar, text.
+If either choice is not there under that name, or the page shows another version than 1.1, stop: do not pick the nearest
+one. Boxes for pause marks and other signs: as your note says; if it does not say, as the page first shows them. Download,
+set `$q` to the new file's path in double quotes, and go to step 4. A new download can be refused with nothing wrong in it
+(the publisher may have changed its notice, or a box was ticked differently), and the command cannot tell that from a
+changed verse. Then only your dated line can make the new one your file; a round enters its digest and says what differs,
+in counts.
+
+What the command checks: the file is byte for byte the one you recorded on 4 December (its SHA-256), so not one letter,
+mark or line end differs; it holds 6,236 verses, each once; the publisher's notice is present. It then copies the same
+bytes, enters the digest in two places, and reads the file back. If any of that fails, nothing is left written. It never
+prints or records the folder the file came from.
+
+What stays held afterwards: H23 (the study companion) and H34 (the AI quoting the Qur'an) both stay on, so no
+visitor sees anything new. The command cannot say that the edition is the right one: a scholar still confirms it (FU-2164),
+and approves the explanation sources, before any release. The text is used only as Tanzil allows: exact copies, credit to
+the Tanzil Project with a link, its notice kept. Its licence page does not mention commercial use, its FAQ says "for
+non-commercial purposes", and your question to Tanzil is not answered yet, so nothing that is sold may use the text until
+it is.
+
 ## What the ruling of 12 December decided without a sitting
 
 - FU-2641: a customer's emergency-access notice is always on and cannot be turned off; the Board's review window is 72

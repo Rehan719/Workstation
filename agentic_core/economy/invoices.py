@@ -217,6 +217,9 @@ def approve(invoice_id: str, who: str, basis: str) -> Dict[str, Any]:
     def _f(inv):
         if inv.get("state") != "draft":
             raise InvoiceRefused(409, f"Invoice {invoice_id} is {inv.get('state')}, not a draft. Nothing was written.")
+        why = held(inv, paying=True)                         # G165 (FU-3441): one drafted before the rule
+        if why:
+            raise InvoiceRefused(409, f"Not approved. {why['said']}")
         inv.update({"state": "approved", "approved_by": who, "approved_at": _now(), "approved_basis": basis})
     return _mutate(invoice_id, _f)
 
@@ -234,6 +237,10 @@ def claim(invoice_id: str, token: str, stale_after: float = 120.0) -> Dict[str, 
             raise InvoiceRefused(409, (f"Invoice {invoice_id} is {inv.get('state')}: only an approved invoice is "
                                        f"settled. Nothing was paid."))
         cl = inv.get("settling") if isinstance(inv.get("settling"), dict) else {}
+        if _reads_as(inv)["reads"] != "settled":             # G165 (FU-3441): not paid, unless an attempt already debited it
+            why = held(inv, paying=True)
+            if why:
+                raise InvoiceRefused(409, f"Nothing was paid. {why['said']}")
         if cl.get("claim") and time.time() - float(cl.get("at_epoch") or 0) < stale_after:
             raise InvoiceRefused(409, (f"A settlement of invoice {invoice_id} is already in progress (since "
                                        f"{cl.get('at')}): this request paid nothing. Settle again when it has finished."))
@@ -275,7 +282,42 @@ def read(invoice_id: str) -> Dict[str, Any]:
     return {**inv, **reads_as(inv)}
 
 
+def _contract_of(inv: Dict[str, Any]) -> Any:
+    """The contract an invoice bills, or None when it names none that is kept. Raises when the contracts cannot be read."""
+    if not inv.get("contract_id"):
+        return None
+    from agentic_core.api.economy import _read_contracts
+    return next((c for c in _read_contracts() if c.get("id") == inv["contract_id"]), None)
+
+
+def held(inv: Dict[str, Any], paying: bool = False) -> Optional[Dict[str, Any]]:
+    """G165 (FU-3441) - why an invoice that carries the Qur'an's sourced text is held, or None. Read whole, whatever field
+    holds it; and the contract it bills is read with it (second review: "work as agreed" paid for a held contract). Where
+    that contract cannot be read, a payment or an approval waits and a reading says nothing about it."""
+    from agentic_core.economy.not_for_sale import held as _held
+    #  the lines' own words first and together, so a verse in parts across them is read as one; then every other text
+    lines = [x.get("description") for x in inv.get("lines") or [] if isinstance(x, dict)]
+    why = _held(lines) or _held(inv)
+    if why is not None:
+        return why
+    try:
+        contract = _contract_of(inv)
+    except Exception as e:                       # noqa: BLE001 - not known: nothing is paid or approved on it
+        if not paying:
+            return None
+        raise InvoiceRefused(503, (f"The contract this invoice bills could not be read ({type(e).__name__}), so whether it is "
+                                   f"held is not known. Nothing was written and nothing was paid.")) from None
+    return _held(contract) if contract else None
+
+
 def reads_as(inv: Dict[str, Any]) -> Dict[str, Any]:
+    """How it reads now, and, for one approved before the rule that carries the Qur'an's text, that it is held and why:
+    the sentence stands in reads_basis, which every page that shows an invoice draws."""
+    out, why = _reads_as(inv), held(inv)
+    return out if why is None else {**out, "not_for_sale": why, "reads_basis": f"{out['reads_basis']}. {why['said']}"}
+
+
+def _reads_as(inv: Dict[str, Any]) -> Dict[str, Any]:
     try:
         posting = _payer_posting(inv)
     except Exception as e:                       # noqa: BLE001 - said, never read as either answer

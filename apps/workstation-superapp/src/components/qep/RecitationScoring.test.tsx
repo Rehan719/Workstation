@@ -7,7 +7,7 @@ import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { RecitationScoring } from './RecitationScoring';
-import { readScoringHold, SCORING_HELD, type ScoringHold } from '../../lib/recitationScoring';
+import { NOT_SAID, readScoringHold, SCORING_HELD, type ScoringHold } from '../../lib/recitationScoring';
 
 const ROUTE = '/api/v1/qep/recitation-scoring/score/2/7';
 const OPEN: ScoringHold = {
@@ -159,6 +159,23 @@ describe('RecitationScoring: held, sent once at the learner\'s choice, every fin
     expect(screen.getByTestId('ai-label-missing').textContent).toContain('without its AI-generated label');
     expect(screen.queryByTestId('recitation-scoring-scope')).toBeNull();
     expect(screen.queryByTestId('recitation-scoring-not-assessed')).toBeNull();
+  });
+
+  //  G167 review 2: a rule that is not calibrated is shown to nobody: the page says the server's "not assessed"
+  //  sentence, never that nothing was found, and says the same itself when the answer does not say
+  it('says not assessed, never that nothing was found, when no rule was assessed', async () => {
+    vi.stubGlobal('OfflineAudioContext', FakeOffline);
+    for (const said of ['Not assessed: made-up reason.', undefined]) {
+      serve({ status: 200, body: { ...RESULT, rules: [], findings: [], assessed_said: said } });
+      const { unmount } = render(<RecitationScoring verseRef="2:7" take={madeUpTake()} hold={OPEN} />);
+      fireEvent.click(screen.getByTestId('recitation-send'));
+      await waitFor(() => expect(screen.getByTestId('recitation-assessed').textContent).toBe(said ?? NOT_SAID));
+      expect(screen.getByTestId('recitation-result').textContent).not.toMatch(/no finding|nothing was found|nothing was flagged/i);
+      expect(screen.queryByTestId('recitation-rule')).toBeNull();
+      expect(screen.queryByRole('table')).toBeNull();
+      unmount();
+    }
+    expect(NOT_SAID).toMatch(/^Not assessed: /);
   });
 
   it('says the server refusal in its own words and draws no finding', async () => {
