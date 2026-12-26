@@ -97,15 +97,24 @@ def _folders(tmp):
     return copy, work, prog, kitf
 
 
+def _made_up_settings():
+    """G148: the made-up agents' own settings, known at the made-up release their pins name (an agent whose setting
+    names are not known at its pinned version starts nothing)."""
+    from agentic_core.adapters.agents import kit
+    return kit.ReleaseSettings(version="made up", source="this test", env={"WS_AGENT_BASE_URL": "{stub}/v1"},
+                               needs={"address": ("WS_AGENT_BASE_URL",), "telemetry": "it has none",
+                                      "update": "it has none"})
+
+
 def _fixture_agent(hosted=False):
     from agentic_core.adapters.agents import kit
     return kit.Agent(name="fixture_acp", product="the made-up ACP agent", transport="acp", licence="made up",
-                     brief="G27's guard", hosted=hosted)
+                     brief="G27's guard", hosted=hosted, settings=_made_up_settings())
 
 
 def _pins(prog):
     from agentic_core.adapters.agents import kit
-    return {"fixture_acp": {"status": "pinned", "program_sha256": kit.sha256_file(prog / "fake_agent.py")}}
+    return {"fixture_acp": {"status": "pinned", "version": "made up", "program_sha256": kit.sha256_file(prog / "fake_agent.py")}}
 
 
 class Scripted:
@@ -285,24 +294,25 @@ def test_w3010_the_stub_answers_only_what_was_recorded_on_a_loopback_literal_and
         assert not [k for k in cfg if __import__("agentic_core.sandbox.contain", fromlist=["x"]).forbidden_name(k)]
     a = kit.AGENTS["codex_cli"]
     base = kit.stub_config(a, port)
-    for bad in ({"OPENAI_BASE_URL": "https://provider.invalid/v1"},
-                {"OPENAI_BASE_URL": "http://127.0.0.1:18090/v1"},
-                {"OPENAI_BASE_URL": "https://127.0.0.1:18089/v1"},
+    #  G148: the names are the pinned release's own (openai_base_url), no longer one it does not read
+    for bad in ({"openai_base_url": "https://provider.invalid/v1"},
+                {"openai_base_url": "http://127.0.0.1:18090/v1"},
+                {"openai_base_url": "https://127.0.0.1:18089/v1"},
                 {"nested": {"servers": ["http://127.0.0.1:18089/v1", "ws://provider.invalid/x"]}},
                 {"HTTPS_PROXY_URL": "http://127.0.0.1:18089"},
                 {"CODEX_TELEMETRY": "on"}, {"analytics": True}):
         assert kit.config_refusal(a, dict(base, **bad), port), bad
-    assert kit.config_refusal(a, "OPENAI_BASE_URL=x", port)
+    assert kit.config_refusal(a, "openai_base_url=x", port)
 
     #  L3 - every other condition met for a local agent: the configuration is what refuses
     g27["mp"].setenv("AGENT_OPENCODE", "true")
     prog = g27["tmp"] / "opencode.bin"
     prog.write_bytes(b"made-up\n")
-    pins = {"opencode": {"status": "pinned", "program_sha256": kit.sha256_file(prog)}}
+    pins = {"opencode": {"status": "pinned", "version": "v2.6.7", "program_sha256": kit.sha256_file(prog)}}
     g27["mp"].setattr(kit.namespace, "availability", lambda: {"available": True, "why": "made up", "bwrap": "bwrap"})
     assert kit.start_refusal(kit.AGENTS["opencode"], program=prog, pins=pins, port=port) is None
     why = kit.start_refusal(kit.AGENTS["opencode"], program=prog, pins=pins, port=port,
-                            config={"OPENCODE_BASE_URL": "https://provider.invalid/v1"})
+                            config={"providers": {"x": {"settings": {"baseURL": "https://provider.invalid/v1"}}}})
     assert why and "other than the stub" in why, why
     assert g27["spy"] == []
 
@@ -332,7 +342,7 @@ def test_w3010_an_agent_runs_only_in_the_box_where_it_reaches_the_stub_and_nothi
         m.setattr(NS, "_linux", lambda: True)
         m.setattr(NS, "bwrap_path", lambda: None)
         with pytest.raises(kit.Refused) as no:
-            kit.run_cli(kit.Agent("fixture_cli", "x", "cli", "x", "x", False), argv, program=prog / "fake_agent.py",
+            kit.run_cli(kit.Agent("fixture_cli", "x", "cli", "x", "x", False, settings=_made_up_settings()), argv, program=prog / "fake_agent.py",
                         copy=copy, work=work, recording=FIX / "stub_recording.json", kit_folder=kitf,
                         pins={"fixture_cli": _pins(prog)["fixture_acp"]})
         assert "bubblewrap is absent" in str(no.value)
@@ -385,7 +395,8 @@ def test_w3010_the_kit_launches_every_agent_only_through_the_namespace_wrap_and_
     g27["mp"].setattr(contain, "run_argv", record)
     g27["mp"].setattr(NS, "availability", lambda: {"available": True, "why": "made up", "bwrap": "/usr/bin/bwrap"})
     g27["mp"].setattr(NS, "bwrap_path", lambda: "/usr/bin/bwrap")
-    A, C = _fixture_agent(), kit.Agent("fixture_cli", "the made-up cli agent", "cli", "made up", "G27", False)
+    A, C = _fixture_agent(), kit.Agent("fixture_cli", "the made-up cli agent", "cli", "made up", "G27", False,
+                                         settings=_made_up_settings())
     for ag in (A, C):
         g27["mp"].setenv(ag.switch, "true")
     pins = {"fixture_acp": _pins(prog)["fixture_acp"], "fixture_cli": _pins(prog)["fixture_acp"]}

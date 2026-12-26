@@ -33,8 +33,21 @@ cuda-* are left out, and the rest is installed with --no-deps, as the image inst
 `test_w1972_ci_installs_the_images_floor_with_the_dockerfiles_own_filter`. G29's guard (test_w2509_) checks that the
 image and CI still install no accelerator library.
 
-The first runs' measured install-step time is **not recorded in the tree**. The CI runs are GitHub's, and this round
-read none of them. The step in section 5 records it.
+The first runs' measured install-step time. Read by round G148 on 2026-12-26 from this repository's own GitHub Actions
+runs (each step's start and finish, in whole seconds; every install step named here succeeded, whatever its run did
+later). W1972 landed at commit fc0e7e7b on 2026-12-04 at 20:58 UTC.
+
+| Run | Started (UTC, 2026-12-04) | Commit | Backend on Linux | Browser smoke on Linux | Backend on Windows |
+|---|---|---|---|---|---|
+| 47312411738, before the change | 10:04 | 9c8949f9 | 108 s | 93 s | no such step |
+| 47436035020, the first finished after it | 22:12 | 583642c9 | 44 s | 60 s | 134 s |
+| 47436899477 | 22:18 | 139c0dd2 | 50 s | 65 s | no such step |
+| 47436968019 | 22:18 | 139c0dd2 | 57 s | 51 s | 142 s |
+| 47441781088 | 22:50 | cd96aa41 | 73 s | 46 s | no such step |
+| 47445720808 | 23:18 | 4546c3a6 | 52 s | 51 s | 173 s |
+| 47445724138 | 23:18 | 4546c3a6 | 61 s | 50 s | no such step |
+
+One run before the change is shown, so these times are a record and not a measured saving.
 
 ## 3. Phase 12's completion record (clause 3)
 
@@ -76,9 +89,10 @@ downloaded.
    page was read again by the Owner's laptop session and its row above completed; "not adopted" stands. NeMo's page
    and the licence modified on 14 December 2026, read whole, are still to be read (FU-3017). G78 (2026-12-23): the Owner's
    laptop session read NeMo's pages, the licence and its AI product terms, and NIM's FAQ; the rows above are completed
-   from them, and "not adopted" stands. Item 2 is what is left of FU-3017.
-2. The coordinating session reads the install step's time from the first spine runs after F03 through the Actions
-   API, and a round records it in section 2.
+   from them, and "not adopted" stands. What is left is the table's last row: the input's own list of NVIDIA options,
+   and the 4 Dec reading of each, are not in this repository, and NVIDIA's documentation host is not open to a round's
+   session (FU-3432).
+2. Done: the install step's time is in section 2 (G148, 2026-12-26), which closed FU-3017.
 
 Both were the FOLLOWUPS row FU-2757 ("docs/ACCELERATION_OPTIONS.md: the 4 Dec NVIDIA readings and the first CI runs'
 install-step time"), which rode P12.10; G76 closed it on the 2026-12-22 read and carried what is left to FU-3017. Neither is data the Owner supplies, and nothing is adopted either way (MQ40).

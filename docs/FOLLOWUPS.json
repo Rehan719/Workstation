@@ -39399,7 +39399,7 @@
       "slot": "P15.14",
       "status": "open",
       "closed_by": null,
-      "note": "G27 (W3010, W3011, 2026-12-20) built OS-03b and OS-03c: clauses (1)-(3) driven by test_w3010_ and test_w3011_ (integration_tests/test_g27_agents.py); the item stays open on FU-2622, FU-2950 and FU-2951. G93 (W3425, 2026-12-24): the pins' part moved on (FU-2949: four of five pinned, the program's own sha256 compared); the item stays open on FU-2950, FU-2951 and what is left of FU-2949.",
+      "note": "G27 (W3010, W3011, 2026-12-20) built OS-03b and OS-03c: clauses (1)-(3) driven by test_w3010_ and test_w3011_ (integration_tests/test_g27_agents.py); the item stays open on FU-2622, FU-2950 and FU-2951. G93 (W3425, 2026-12-24): the pins' part moved on (FU-2949: four of five pinned, the program's own sha256 compared); the item stays open on FU-2950, FU-2951 and what is left of FU-2949. G148 (2026-12-26): FU-2950's names are read and corrected; the item stays open on FU-2950's runs and FU-2951.",
       "slot_source": "W3024 charters P15.14 and registers this row so the plan's tooling measures it; the item's own round closes it"
     },
     {
@@ -44434,7 +44434,7 @@
       "slot": "P13.16",
       "status": "open",
       "closed_by": null,
-      "note": "G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A8), and the row stays open until that read is entered. G61 entered dp-charges-regulations-2018 (named and not read), the primary source uk-dp-fee lacks. G76 (2026-12-22), in part: the data protection fee Regulations read (the fee 52, 78 or 3,763 pounds; dp-charges-regulations-2018 current, named on uk-dp-fee) and the EU Cyber Resilience Act read (its rules apply from 11 December 2027; eu-cyber-resilience-act-2024-2847, named on eu-cyber-resilience); the UK cryptoasset regime's expected start of 25 October 2027 is in the tokenisation and custody rows' notes, its page to be named (FU-3014). Not read: the medical devices regulator's guidance (a PDF file), and the simulated WST and subscription rows' sources. Every row stays unresolved. G78 (2026-12-23, the Owner's laptop sitting E): in part: the regulator's cryptoasset page (\"The new cryptoasset regime is expected to come into force on 25 October 2027.\") and the Cryptoassets Regulations 2026 (S.I. 2026/102, regulation 1(2) and (3)) are rows of docs/SOURCES.json, named on uk-money-tokenisation and uk-money-custody (FU-3014, closed); the cyber resilience row's earlier dates (Article 14 from 11 September 2026, Chapter IV from 11 June 2026) are in its note. Every row stays unresolved.",
+      "note": "G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A8), and the row stays open until that read is entered. G61 entered dp-charges-regulations-2018 (named and not read), the primary source uk-dp-fee lacks. G76 (2026-12-22), in part: the data protection fee Regulations read (the fee 52, 78 or 3,763 pounds; dp-charges-regulations-2018 current, named on uk-dp-fee) and the EU Cyber Resilience Act read (its rules apply from 11 December 2027; eu-cyber-resilience-act-2024-2847, named on eu-cyber-resilience); the UK cryptoasset regime's expected start of 25 October 2027 is in the tokenisation and custody rows' notes, its page to be named (FU-3014). Not read: the medical devices regulator's guidance (a PDF file), and the simulated WST and subscription rows' sources. Every row stays unresolved. G78 (2026-12-23, the Owner's laptop sitting E): in part: the regulator's cryptoasset page (\"The new cryptoasset regime is expected to come into force on 25 October 2027.\") and the Cryptoassets Regulations 2026 (S.I. 2026/102, regulation 1(2) and (3)) are rows of docs/SOURCES.json, named on uk-money-tokenisation and uk-money-custody (FU-3014, closed); the cyber resilience row's earlier dates (Article 14 from 11 September 2026, Chapter IV from 11 June 2026) are in its note. Every row stays unresolved. G148 (2026-12-26), in part: read whole at their publishers and named on their rows: the medical devices regulator's page on software and AI as a medical device and its guidance on intended purpose (uk-care-intended-purpose), and the financial regulator's page on the commercial agent exclusion (uk-money-marketplace; cited, nothing copied). HOST REFUSED: legislation.gov.uk gave the first instrument files asked for and then answered every request with a bot challenge, which was not worked around, so no instrument is entered. Still without a primary source: uk-money-simulated-wst, uk-money-subscription, uk-money-swf; still short of theirs: the Medical Devices Regulations 2002, the Payment Services Regulations 2017, investment and incorporation. Every row stays unresolved.",
       "slot_source": "P13.16's register: a row's primary source read and dated",
       "tier": 3
     },
@@ -48696,8 +48696,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P14.14",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3488",
       "note": "G85 landing (W3427, 2026-12-24): FU-3019 and FU-3020 closed, so this row no longer rode open work in agentic_core/mcp/client.py and its batch round W2915 has landed; it names the pinned types file its ACCEPT checks against (locks/worker/mcp_types.txt), so it rides FU-2982's revision move.",
       "slot_source": "P14.14 is the revision move these Task messages wait for",
       "tier": 3,
@@ -48706,7 +48706,12 @@
         "file": "agentic_core/mcp/client.py",
         "by": "W2913",
         "on": "2026-12-20"
-      }
+      },
+      "because": "already_satisfied",
+      "because_means": "measured as satisfied by an earlier round; nothing was built for it here",
+      "close_note": "G148 (2026-12-26): its ACCEPT's second half: the record says not published and nothing changes (docs/PROTOCOL_REGISTER.json revision_watch, read again in the protocol's own repository). Guard test_g148_p14_14_. The re-check at a release is FU-2982's own ACCEPT. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2947",
@@ -48794,7 +48799,7 @@
       "slot": "P15.14",
       "status": "open",
       "closed_by": null,
-      "note": "G93 (W3425, 2026-12-24): the pins exist for OpenCode, Gemini CLI and Codex CLI, but no release is in this tree and nothing is fetched in a round, so the configuration names are still unread and no real agent has run.",
+      "note": "G93 (W3425, 2026-12-24): the pins exist for OpenCode, Gemini CLI and Codex CLI, but no release is in this tree and nothing is fetched in a round, so the configuration names are still unread and no real agent has run. G148 (2026-12-26), in part: the names were read in each maker's own repository at the pinned tag (OpenCode, Gemini CLI, Codex CLI, the OpenHands SDK) and corrected; four names from memory did not exist and one did not set the address (kit.SETTINGS). An agent whose names are not known at its pin's version now starts nothing (kit.settings_refusal), Grok Build among them: no release is published to read. A guard confirms in the box that a program that ignores every setting still reaches only the stub. LEFT: each real agent run once in the box against the stub, which needs the programs on the Linux machine; and the stub answers in the chat completions and responses forms only, so Gemini CLI, which speaks its maker's own form, would find it and get no answer from it.",
       "slot_source": "merged round G27: the clause this row carries is P15.14's"
     },
     {
@@ -49450,7 +49455,7 @@
       "slot": "P14.14",
       "status": "open",
       "closed_by": null,
-      "note": "G76 (2026-12-22): the MCP registry's documentation was read by the Owner's laptop session: the registry is in preview, with no guarantees (docs/SOURCES.json mcp-registry-docs; docs/MCP_REGISTRY_ENTRY.json registry_read). Its entry schema's version and required fields were not carried, and the next revision check is at or after 2027-03-30, so this row stays open. G78 (2026-12-23, the Owner's laptop sitting E): the registry's terms of service (effective 2025-09-02) and its aggregators page were read for their addresses (docs/SOURCES.json mcp-registry-docs); the entry schema's version and required fields were not, so this row stays open.",
+      "note": "G76 (2026-12-22): the MCP registry's documentation was read by the Owner's laptop session: the registry is in preview, with no guarantees (docs/SOURCES.json mcp-registry-docs; docs/MCP_REGISTRY_ENTRY.json registry_read). Its entry schema's version and required fields were not carried, and the next revision check is at or after 2027-03-30, so this row stays open. G78 (2026-12-23, the Owner's laptop sitting E): the registry's terms of service (effective 2025-09-02) and its aggregators page were read for their addresses (docs/SOURCES.json mcp-registry-docs); the entry schema's version and required fields were not, so this row stays open. G148 (2026-12-26): the protocol's own repository read: still not published, the newest release is 2026-07-28 and the target 2027-03-30 (docs/PROTOCOL_REGISTER.json revision_watch.read_again). The registry's draft entry schema was read at its own repository (docs/SOURCES.json mcp-registry-server-json); the dated schema's own file was not (the project's website is not open to this session). FU-2946 closed on the record; its re-check of the Task messages stays this row's. This row waits on a release, so it cannot close before 2027-03-30.",
       "slot_source": "P14.14: the revision move G61 recorded as not published",
       "tier": 2
     },
@@ -50388,11 +50393,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P12.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3488",
       "note": "G78 (2026-12-23, the Owner's laptop sitting E): NeMo's documentation and its Framework overview, the NVIDIA Software License Agreement and its Product Specific Terms for AI Products (both last modified 14 December 2026, version 4 December 2026), and NIM's General FAQ were read by the Owner's laptop session and entered (docs/SOURCES.json nvidia-nemo-docs, nvidia-software-license-agreement, nvidia-ai-product-terms, nvidia-nim-faq; docs/ACCELERATION_OPTIONS.md section 1). Nothing is adopted (MQ40). Still open: the first CI runs' install-step time (section 2), which the coordinating session reads from the Actions API.",
       "slot_source": "P12.10: FU-2757's rest, which G76 closed on the NIM re-read",
-      "tier": 3
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G148 (2026-12-26): the first runs' install-step times read from the repository's own Actions runs and entered in docs/ACCELERATION_OPTIONS.md section 2; NeMo's page and the licence were entered by G78. Guard test_g148_p12_10_. What P12.10 clause (1) still lacks is FU-3432. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3018",
@@ -53009,7 +53019,7 @@
       "slot": "P18.14",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G148 (2026-12-26): not read. HOST REFUSED: legislation.gov.uk answered with a bot challenge, which was not worked around, so no instrument's row is entered and the consumer row is unchanged. The instruments to read whole: the Consumer Contracts (Information, Cancellation and Additional Charges) Regulations 2013; the Consumer Rights Act 2015, Part 1, chapters 3 and 4; the Digital Markets, Competition and Consumers Act 2024, Part 4, chapters 1 and 2.",
       "slot_source": "P18.14 is G123's item (the gate that reads the matrix); placeholder row of G123, renumbered and reslotted P13.16 -> P18.14 at its landing (W3455), as G121's were",
       "tier": 2
     },
@@ -56176,6 +56186,45 @@
       "closed_by": null,
       "note": "",
       "slot_source": "the pool's evidence (P12.7), built at the start of G139"
+    },
+    {
+      "id": "FU-3431",
+      "title": "The UK subscription-contract rules are reported to start on 1 January 2027, and neither instrument is read at its source",
+      "why": "A reading of 26 December 2026, made through a fetch that summarises, reported that S.I. 2026/1365 brings the subscription chapter of the Digital Markets, Competition and Consumers Act 2024 (Part 4, Chapter 2) into force on 1 January 2027, and that S.I. 2026/1275 (cancellation and information) starts the same day; other pages found by search still say spring 2027. G148 tried to read both whole at legislation.gov.uk: the host answered with a bot challenge, which was not worked around, so the date is NOT VERIFIED and nothing is entered as a source or put to the solicitor on the strength of it. ACCEPT: both instruments read whole at the publisher; if the date holds, each is a dated row of docs/SOURCES.json named on uk-money-subscription and uk-consumer-terms, and the solicitor's questions (docs/compliance/CONSUMER_INFORMATION_QUESTIONS_DRAFT.md) ask, with no conclusion, whether any of it reaches a subscription or a free account here; if it does not hold, the row records what the instruments say.",
+      "source": "G148 (merged round, 2026-12-26), from the open-sources reading of the same day",
+      "files": [
+        "docs/REGULATORY_APPLICABILITY.json",
+        "docs/SOURCES.json",
+        "docs/compliance/CONSUMER_INFORMATION_QUESTIONS_DRAFT.md"
+      ],
+      "severity": "medium",
+      "slot": "P13.16",
+      "slot_source": "P13.16's register: a row's primary source read and dated, as FU-2754",
+      "tier": 2,
+      "found": "2026-12-26",
+      "owner_gated": false,
+      "status": "open",
+      "closed_by": null,
+      "note": ""
+    },
+    {
+      "id": "FU-3432",
+      "title": "docs/ACCELERATION_OPTIONS.md cannot name every NVIDIA option the input named: that list and the 4 Dec readings are not in the tree",
+      "why": "P12.10 clause (1) asks for each NVIDIA option the input named, with what its primary page said, its address and the date read. The table gives NIM, NeMo and the CUDA libraries, and its last row says the input's list is not in the tree. G148 closed FU-3017 (the CI install-step times) and looked for the list in the tree and the round's notes: it is in neither, and NVIDIA's documentation host is not open to a round's session. ACCEPT: the list is found or given again, each option on it is a row of the table with its page read and dated in docs/SOURCES.json, and the last row goes; or the Owner's dated word narrows the clause to the options the tree records.",
+      "source": "G148 (merged round, 2026-12-26), judging P12.10 clause by clause",
+      "files": [
+        "docs/ACCELERATION_OPTIONS.md",
+        "docs/SOURCES.json"
+      ],
+      "severity": "low",
+      "slot": "P12.10",
+      "slot_source": "P12.10 clause (1): what FU-3017 did not carry",
+      "tier": 3,
+      "found": "2026-12-26",
+      "owner_gated": false,
+      "status": "open",
+      "closed_by": null,
+      "note": ""
     }
   ],
   "routes": [

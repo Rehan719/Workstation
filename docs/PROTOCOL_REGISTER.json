@@ -305,8 +305,16 @@
         "ruling": "OD-R2 (decision C22, 11 Dec): move if published by about 21 Dec, otherwise stay on 2026-07-28, recorded",
         "recorded_by": "merged round G61 (MCP-F01, W2915; P14.14), on 2026-12-22",
         "rides_the_next_release": [
-          "FU-2946",
           "FU-2982"
+        ],
+        "read_again": [
+          {
+            "on": "2026-12-26",
+            "by": "round G148, the protocol's own repository (modelcontextprotocol/modelcontextprotocol) at commit c33716f4d9605b149876361fe8a924518018e89d of 2026-12-25",
+            "state": "not published",
+            "said": "the newest release tag, dated schema folder and dated specification folder are 2026-07-28, and the only thing after it is the draft; no tag, schema or specification is dated 2026-12-15. The roadmap (last updated 2026-11-16) targets 2027-03-30 for the next release and says this replaces the December 2026 target",
+            "not_read": "the project's website, which is not open to this session, and the repository's releases page (its tags were read)"
+          }
         ]
       }
     },

@@ -340,7 +340,10 @@
    "activity": "Care's tools and any clinical score",
    "jurisdiction": "UK",
    "obligation_class": "medical devices: whether software has a medical purpose (software as a medical device)",
-   "sources": [],
+   "sources": [
+    "mhra-software-ai-as-medical-device",
+    "mhra-samd-intended-purpose"
+   ],
    "professional": "a medical device regulatory professional, engaged only when a Care tool with a possible medical purpose is to go public",
    "status": "unresolved",
    "covers": [
@@ -355,7 +358,7 @@
     "Care's tools and any clinical score"
    ],
    "basis": "held at launch (decision E11)",
-   "note": "No primary source on medical device software is read in the tree yet. General care information stays on the in-house model. The regulator's guidance is a PDF file and was not read at the Owner's laptop sitting of 2026-12-22 (FU-2754).",
+   "note": "Read so far (G148, 2026-12-26): the regulator's page on software and AI as a medical device, and its guidance on stating an intended purpose, each read whole. Not read: the Medical Devices Regulations 2002 themselves (legislation.gov.uk answered with a bot challenge) and the regulator's PDF guidance on standalone software, which was not read at the Owner's laptop sitting of 2026-12-22 either (FU-2754). Whether any Care tool has a medical purpose is not decided here. General care information stays on the in-house model.",
    "release_item": "the applicability row uk-care-intended-purpose resolved by a professional's answer",
    "intended_purpose": {
     "value": "to give general wellbeing and care information and tools, and any clinical score",
@@ -526,7 +529,9 @@
    "activity": "the marketplace: one person's listing bought by another",
    "jurisdiction": "UK",
    "obligation_class": "payment services: whether taking money for another seller is a payment service",
-   "sources": [],
+   "sources": [
+    "fca-commercial-agent-exclusion"
+   ],
    "professional": "a solicitor (the one engagement before launch, decision B3), within the scope the Owner engages",
    "status": "unresolved",
    "covers": [
@@ -540,7 +545,7 @@
    "every": false,
    "surfaces": [],
    "basis": "a sale in virtual WST only at launch (decision D1)",
-   "note": "No primary source is read in the tree yet; at launch every sale is in virtual WST.",
+   "note": "Read so far (G148, 2026-12-26): the regulator's page on one exclusion from the payment services rules, the commercial agent's. Not read: the Payment Services Regulations 2017 themselves (legislation.gov.uk answered with a bot challenge) and the regulator's perimeter guidance (FU-2754). Whether the marketplace is within either is not decided here; at launch every sale is in virtual WST.",
    "release_item": "the applicability row uk-money-marketplace resolved by a professional's answer",
    "intended_purpose": {
     "value": "to let one person buy another person's listing in the marketplace",

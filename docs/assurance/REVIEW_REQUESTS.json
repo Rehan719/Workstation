@@ -10,13 +10,13 @@
  ],
  "states_said": "prepared is IVVA's; sent, answered and recorded are the Owner's acts only, by the Owner's own command; the platform sends nothing, and before the product is complete nothing leaves",
  "measure": {
-  "questions": 82,
+  "questions": 83,
   "kept_in_house": 1,
   "rows_asked": 17,
   "per_professional": [
    {
     "role": "a solicitor",
-    "questions": 36,
+    "questions": 37,
     "rows_unblocked": 14,
     "holds_unblocked": 69
    },
@@ -399,6 +399,16 @@
      "says": "the register states the activity, the jurisdiction and the obligation class to be asked about, and its status: unresolved"
     },
     {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#mhra-software-ai-as-medical-device",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#mhra-samd-intended-purpose",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
      "class": "E1",
      "pointer": "docs/TOUCH_CENSUS.json#uk-care-intended-purpose",
      "says": "it touches 1 hold(s), by the holds' census facts (care) (scripts/touch_census.py, checked)"
@@ -569,6 +579,11 @@
      "class": "E0",
      "pointer": "docs/REGULATORY_APPLICABILITY.json#uk-money-marketplace",
      "says": "the register states the activity, the jurisdiction and the obligation class to be asked about, and its status: unresolved"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#fca-commercial-agent-exclusion",
+     "says": "a primary source read in-house on 2026-12-26"
     },
     {
      "class": "E1",
@@ -2971,7 +2986,7 @@
    "kind": "IP and licence",
    "role": "a solicitor",
    "register": "docs/IP_LICENCE_PACK.json#S9",
-   "question_as_written": "The licence of 119 packages (106 of them used at run time) is recorded as unknown. Which of them need their licence read before the product is distributed or offered as a service?",
+   "question_as_written": "The licence of 37 packages (36 of them used at run time) is recorded as unknown. Which of them need their licence read before the product is distributed or offered as a service?",
    "asks": "The question quoted here, as G128's inventory words it, on the records stated in the IP and licence pack.",
    "established": [
     {
@@ -3040,7 +3055,30 @@
    "kind": "IP and licence",
    "role": "a solicitor",
    "register": "docs/IP_LICENCE_PACK.json#S12",
-   "question_as_written": "15 published schema files are kept in the repository, and 0 licence or notice files are kept beside them. What notice, if any, must accompany each?",
+   "question_as_written": "fpdf2 is recorded under the LGPL-3.0-only and runs, unchanged, inside the platform's own process, on the Owner's word of 26 Dec 2026. If the software itself is ever handed to customers rather than offered as a service, what would that licence require of the product, its notices and its source?",
+   "asks": "The question quoted here, as G128's inventory words it, on the records stated in the IP and licence pack.",
+   "established": [
+    {
+     "class": "E1",
+     "pointer": "docs/IP_LICENCE_PACK.json#third_party",
+     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751"
+    }
+   ],
+   "not_asked": "the commit record, the licence boundary and the package census, stated in the pack",
+   "unblocks": {
+    "rows": [],
+    "holds": []
+   },
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-IP-S13",
+   "kind": "IP and licence",
+   "role": "a solicitor",
+   "register": "docs/IP_LICENCE_PACK.json#S13",
+   "question_as_written": "18 published schema files are kept in the repository, and 0 licence or notice files are kept beside them. What notice, if any, must accompany each?",
    "asks": "The question quoted here, as G128's inventory words it, on the records stated in the IP and licence pack.",
    "established": [
     {
@@ -3059,10 +3097,10 @@
    "flags": []
   },
   {
-   "id": "Q-IP-S13",
+   "id": "Q-IP-S14",
    "kind": "IP and licence",
    "role": "a solicitor",
-   "register": "docs/IP_LICENCE_PACK.json#S13",
+   "register": "docs/IP_LICENCE_PACK.json#S14",
    "question_as_written": "Each entity repository's README carries the terms statement quoted in part 5. On what terms should a founder receive the files the platform writes, and the parts of them that are the platform's own templates?",
    "asks": "The question quoted here, as G128's inventory words it, on the records stated in the IP and licence pack.",
    "established": [
@@ -3082,10 +3120,10 @@
    "flags": []
   },
   {
-   "id": "Q-IP-S14",
+   "id": "Q-IP-S15",
    "kind": "IP and licence",
    "role": "a solicitor",
-   "register": "docs/IP_LICENCE_PACK.json#S14",
+   "register": "docs/IP_LICENCE_PACK.json#S15",
    "question_as_written": "Until terms are chosen, what may a founder who has already received such a repository do with it?",
    "asks": "The question quoted here, as G128's inventory words it, on the records stated in the IP and licence pack.",
    "established": [
@@ -3113,7 +3151,7 @@
    "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
    "before_launch": true,
    "state": "prepared",
-   "scope": "36 question(s): 14 regulatory row(s) and 69 hold(s) their answers unblock; and G128's IP and licence questions",
+   "scope": "37 question(s): 14 regulatory row(s) and 69 hold(s) their answers unblock; and G128's IP and licence questions",
    "questions": [
     "Q-uk-childrens-code",
     "Q-uk-consumer-terms",
@@ -3143,6 +3181,7 @@
     "Q-IP-S12",
     "Q-IP-S13",
     "Q-IP-S14",
+    "Q-IP-S15",
     "Q-IP-S2",
     "Q-IP-S3",
     "Q-IP-S4",
@@ -3153,7 +3192,7 @@
     "Q-IP-S9"
    ],
    "measure": {
-    "questions": 36,
+    "questions": 37,
     "rows_unblocked": 14,
     "holds_unblocked": 69,
     "per_question": [
@@ -3294,6 +3333,11 @@
      },
      {
       "question": "Q-IP-S14",
+      "rows": 0,
+      "holds": 0
+     },
+     {
+      "question": "Q-IP-S15",
       "rows": 0,
       "holds": 0
      },
@@ -3544,6 +3588,10 @@
      "missing": "a professional's answer"
     },
     {
+     "question": "Q-IP-S15",
+     "missing": "a professional's answer"
+    },
+    {
      "question": "Q-IP-S2",
      "missing": "a professional's answer"
     },
@@ -3611,7 +3659,7 @@
    "fee": "to be quoted",
    "leaves": "nothing: the Owner sends outside the platform, once, after Phase 18 is built",
    "order": 1,
-   "digest": "1d8cef4f5ffd6bd2233b0c313fc6ea5c77ce7909565e9abd4bdfa09e29c7fd26"
+   "digest": "ef0c142f4837f0d30ba0626c7ab4c5999494c0cbaf69b86b1d7921db3e28aeb3"
   },
   {
    "id": "pack-scholar",
@@ -4103,6 +4151,7 @@
    "cites": [
     "docs/HOLD_READINESS.json",
     "docs/REGULATORY_APPLICABILITY.json",
+    "docs/SOURCES.json",
     "docs/TOUCH_CENSUS.json"
    ],
    "includes": [],
@@ -4123,7 +4172,7 @@
    "fee": "to be quoted",
    "leaves": "nothing: the Owner sends outside the platform, once, after Phase 18 is built",
    "order": 5,
-   "digest": "9179bb62e18ea1f743f53a050d1a2117787b2f513ae7f93343e2dca1e4670afc"
+   "digest": "e64c9f51ba9dcc79c271cc973d3bb4ba5723777bf1f0406c14007101dd57296a"
   },
   {
    "id": "pack-eu-regulatory",

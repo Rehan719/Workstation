@@ -289,7 +289,8 @@ def test_g78_nemo_and_the_nim_licence_are_entered_and_nothing_is_adopted():
     assert "Not recorded in the tree: the 4 Dec reading is outside it." not in acc
     assert acc.count("**Not adopted.**") >= 2
     fu = _fus()["FU-3017"]
-    assert fu["status"] == "open" and "install-step time" in fu["note"]
+    #  CHANGED ON PURPOSE (G148, 2026-12-26): the install-step times are in the document's section 2
+    assert fu["status"] == "done" and "install-step time" in fu["note"]
 
 
 # ── T9 ISO, the LSB and prayer times ─────────────────────────────────────────────────────────────────────────────────

@@ -120,7 +120,9 @@ def test_p14_14_the_record_says_not_published_and_the_platform_stays_on_2026_07_
     assert w["revision"] == "2026-12-15" and w["state"] == "not published"
     assert w["checked_on"] == "2026-12-20" and w["next_expected"] == "2027-03-30"
     assert datetime.date.fromisoformat(w["next_expected"]) > datetime.date.fromisoformat(w["checked_on"])
-    assert "OD-R2" in w["ruling"] and set(w["rides_the_next_release"]) == {"FU-2946", "FU-2982"}
+    #  CHANGED ON PURPOSE (G148, 2026-12-26): FU-2946 closed on this record ("or the record says not published and
+    #  nothing changes"); the re-check at a release is FU-2982's own ACCEPT, which still rides it
+    assert "OD-R2" in w["ruling"] and w["rides_the_next_release"] == ["FU-2982"]
     #  not published: the pin stays, and the unpublished revision is neither accepted nor served
     assert mcp["pinned_version"] == dispatch.MODERN == "2026-07-28"
     assert w["revision"] not in mcp["accepted"] and w["revision"] != dispatch.MODERN
@@ -130,7 +132,7 @@ def test_p14_14_the_record_says_not_published_and_the_platform_stays_on_2026_07_
     assert re.search(r"^# status: pending$", lock, re.M) and "not published by 21 Dec" in lock
     fus = {r["id"]: r for r in json.loads((ROOT / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]}
     assert fus["FU-2982"]["status"] == "open" and fus["FU-2982"]["slot"] == "P14.14"
-    assert fus["FU-2946"]["status"] == "open"
+    assert fus["FU-2946"]["status"] == "done" and "FU-2946" in fus["FU-2982"]["why"]
 
 
 def test_p14_14_the_registry_entry_is_prepared_and_no_code_path_sends_it():

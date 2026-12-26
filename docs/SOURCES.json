@@ -4497,6 +4497,83 @@
    "read_by": "the Owner's laptop session, reported 2026-12-23",
    "says": "Reported 2026-12-23: the Trial Balance exports as PDF or CSV; journals come from the Audit Trail report (Type = Journal), PDF or CSV; the Aged Debtors and Aged Creditors reports export as CSV or PDF. The Aged Debtors report's ageing columns: by days, < 30, < 60, < 90, < 120, Older; by calendar month, Current, 1 month, 2 months, 3 months, Older. The journal IMPORT template (CSV, columns A to L: Reference, Date, Description, Nominal Code, Details, Include on VAT/Tax Return?, Debit, Credit, Analysis Type 1, Analysis Type 2, Analysis Type 3, Exchange Rate) is an import, not an export, so it is noted only. The pages give no exported file's column names in order (the report's words, paraphrased).",
    "not_read": "an exported file's column names in order: no page gives them, so a real export or a trial account is needed (FU-3011)"
+  },
+  {
+   "id": "mhra-software-ai-as-medical-device",
+   "names": [
+    "Software and artificial intelligence (AI) as a medical device (MHRA)"
+   ],
+   "kind": "regulator guidance",
+   "nation": [
+    "UK"
+   ],
+   "status": "current",
+   "page": "https://www.gov.uk/government/publications/software-and-artificial-intelligence-ai-as-a-medical-device/software-and-artificial-intelligence-ai-as-a-medical-device",
+   "page_title": "Software and artificial intelligence (AI) as a medical device - GOV.UK",
+   "page_date": "first published 6 April 2023; last updated 3 February 2025",
+   "read_on": "2026-12-26",
+   "read_by": "round G148, the publisher's own page fetched and its text read whole, not through a summary",
+   "says": "The regulator's index page on software, AI included, as a medical device. It says many software products used in health and social care are regulated in the UK as medical devices or as in vitro diagnostic devices, and points to its guidance on when software is considered a medical device, on the classification of digital mental health technology, on stating an intended purpose, on reporting adverse incidents, and to its change programme of 17 October 2022. Sections relied on: Classify your software; UK regulatory framework; Post-market and vigilance. What the page covers only: whether any of it reaches this product is a professional's answer.",
+   "not_read": "the pages and PDF files it links to, among them the guidance on when software applications are considered a medical device",
+   "licence_named": "Open Government Licence v3.0, as the page states, except where otherwise stated",
+   "notice": "Contains public sector information licensed under the Open Government Licence v3.0. Crown copyright 2025."
+  },
+  {
+   "id": "mhra-samd-intended-purpose",
+   "names": [
+    "Crafting an intended purpose in the context of software as a medical device (SaMD) (MHRA)"
+   ],
+   "kind": "regulator guidance",
+   "nation": [
+    "UK"
+   ],
+   "status": "current",
+   "page": "https://www.gov.uk/government/publications/crafting-an-intended-purpose-in-the-context-of-software-as-a-medical-device-samd/crafting-an-intended-purpose-in-the-context-of-software-as-a-medical-device-samd",
+   "page_title": "Crafting an intended purpose in the context of software as a medical device (SaMD) - GOV.UK",
+   "page_date": "published 22 March 2023",
+   "read_on": "2026-12-26",
+   "read_by": "round G148, the publisher's own page fetched and its text read whole, not through a summary",
+   "says": "Guidance for manufacturers of software that is a medical device in its own right, standalone software and apps included. Section 3 takes the definition of intended purpose from the Medical Devices Regulations 2002: the use the manufacturer's labelling, instructions and promotional materials give, read objectively. Section 5.1 names four elements to state: the device's structure and function, the intended population, the intended user, and the intended use environment. Section 5.4 lists four common faults: a vague purpose, several unrelated purposes in one product, function creep (which it says matters especially for software that is not yet a medical device), and a purpose its evidence does not support. Sections relied on: 2, 3, 5.1 and 5.4. What the guidance covers only: whether any of it reaches this product is a professional's answer.",
+   "not_read": "the flow chart in section 5.3 (an image); the Medical Devices Regulations 2002 themselves",
+   "licence_named": "Open Government Licence v3.0, as the page states, except where otherwise stated",
+   "notice": "Contains public sector information licensed under the Open Government Licence v3.0. Crown copyright 2023."
+  },
+  {
+   "id": "fca-commercial-agent-exclusion",
+   "names": [
+    "Commercial agent exclusion (CAE) (Financial Conduct Authority)"
+   ],
+   "kind": "regulator guidance",
+   "nation": [
+    "UK"
+   ],
+   "status": "current",
+   "page": "https://www.fca.org.uk/firms/commercial-agent-exclusion-cae",
+   "page_title": "Commercial agent exclusion (CAE) | FCA",
+   "page_date": "first published 22/09/2017; last updated 17/02/2023",
+   "read_on": "2026-12-26",
+   "read_by": "round G148, the publisher's own page fetched and its text read whole, not through a summary",
+   "says": "Paraphrased, nothing copied: the regulator's account of one exclusion from the Payment Services Regulations 2017, the one for payments made through a commercial agent. It covers when the exclusion is open to an agent acting for one side of a sale, what the page says of a business acting for both sides or holding the money in an account it controls, and what having the authority to conclude a sale means. What the page covers only: whether any of it reaches this product is a professional's answer.",
+   "not_read": "the Regulations' own text, Schedule 1 included, and the regulator's perimeter guidance, chapter 15, which the page relies on",
+   "licence_named": "none: the page is the regulator's copyright, all rights reserved, so it is cited and no word of it is copied"
+  },
+  {
+   "id": "mcp-registry-server-json",
+   "names": [
+    "the MCP registry's server.json schema"
+   ],
+   "kind": "registry documentation",
+   "nation": [
+    "any"
+   ],
+   "status": "current",
+   "page": "https://github.com/modelcontextprotocol/registry/blob/main/docs/reference/server-json/draft/server.schema.json",
+   "page_title": "the registry's own repository, docs/reference/server-json: its changelog and the draft schema",
+   "page_date": "commit 1b35b2fa8b6628459199bb0482daec036ef25da5 of 2026-12-24",
+   "read_on": "2026-12-26",
+   "read_by": "round G148, the registry's own repository read at that commit (the draft schema whole, and its changelog's draft and first dated headings)",
+   "says": "The changelog's newest dated schema is 2025-12-11; what is listed after it is a draft, not released. In the draft an entry must have a name (a reverse-DNS namespace, one slash, then the server's name; 3 to 200 characters), a description (1 to 100 characters) and a version (at most 255 characters); a title, repository, website, icons, packages and remotes are optional. A package must have registryType, identifier and transport; a repository must have url and source.",
+   "not_read": "the dated schema's own file, which is published at the project's website: that host is not open to this session"
   }
  ]
 }

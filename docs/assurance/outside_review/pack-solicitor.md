@@ -6,8 +6,8 @@ Prepared by IVVA's Outside Review Preparer; rendered by scripts/dossier.py; do n
 
 - When: before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)
 - State: prepared
-- Scope: 36 question(s): 14 regulatory row(s) and 69 hold(s) their answers unblock; and G128's IP and licence questions
-- Measure (counts, never costs): 36 question(s), 14 row(s) and 69 hold(s) unblocked
+- Scope: 37 question(s): 14 regulatory row(s) and 69 hold(s) their answers unblock; and G128's IP and licence questions
+- Measure (counts, never costs): 37 question(s), 14 row(s) and 69 hold(s) unblocked
 - Fee: to be quoted
 - Independence asked: a professional who had no part in building the platform answers in writing to the Owner; no AI answers any question
 - Requested work: a written answer to each question, on what is established here; nothing more
@@ -308,6 +308,7 @@ Established in-house (classes are labels, never scores; below E4 is not independ
 | Class | Pointer | What it says |
 |---|---|---|
 | E0 | docs/REGULATORY_APPLICABILITY.json#uk-money-marketplace | the register states the activity, the jurisdiction and the obligation class to be asked about, and its status: unresolved |
+| E0 | docs/SOURCES.json#fca-commercial-agent-exclusion | a primary source read in-house on 2026-12-26 |
 | E1 | docs/TOUCH_CENSUS.json#uk-money-marketplace | it touches 2 hold(s), by the holds' census facts (money:real, money:sale) (scripts/touch_census.py, checked) |
 | E1 | docs/HOLD_READINESS.json | the touched holds' highest evidence held: 2 at E1 |
 
@@ -665,7 +666,27 @@ Established in-house (classes are labels, never scores; below E4 is not independ
 
 The question as G128's inventory words it:
 
-> 15 published schema files are kept in the repository, and 0 licence or notice files are kept beside them. What notice, if any, must accompany each?
+> fpdf2 is recorded under the LGPL-3.0-only and runs, unchanged, inside the platform's own process, on the Owner's word of 26 Dec 2026. If the software itself is ever handed to customers rather than offered as a service, what would that licence require of the product, its notices and its source?
+
+Asked: The question quoted here, as G128's inventory words it, on the records stated in the IP and licence pack.
+
+Not asked: the commit record, the licence boundary and the package census, stated in the pack.
+
+Unblocks: rows none; holds none.
+
+When: before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2).
+
+Established in-house (classes are labels, never scores; below E4 is not independently verified):
+
+| Class | Pointer | What it says |
+|---|---|---|
+| E1 | docs/IP_LICENCE_PACK.json#third_party | read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751 |
+
+### 27. Q-IP-S13 (IP and licence; register: docs/IP_LICENCE_PACK.json#S13)
+
+The question as G128's inventory words it:
+
+> 18 published schema files are kept in the repository, and 0 licence or notice files are kept beside them. What notice, if any, must accompany each?
 
 Asked: The question quoted here, as G128's inventory words it, on the records stated in the IP and licence pack.
 
@@ -681,7 +702,7 @@ Established in-house (classes are labels, never scores; below E4 is not independ
 |---|---|---|
 | E1 | docs/IP_LICENCE_PACK.json#vendored | read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751 |
 
-### 27. Q-IP-S13 (IP and licence; register: docs/IP_LICENCE_PACK.json#S13)
+### 28. Q-IP-S14 (IP and licence; register: docs/IP_LICENCE_PACK.json#S14)
 
 The question as G128's inventory words it:
 
@@ -701,7 +722,7 @@ Established in-house (classes are labels, never scores; below E4 is not independ
 |---|---|---|
 | E1 | docs/IP_LICENCE_PACK.json#templates | read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751 |
 
-### 28. Q-IP-S14 (IP and licence; register: docs/IP_LICENCE_PACK.json#S14)
+### 29. Q-IP-S15 (IP and licence; register: docs/IP_LICENCE_PACK.json#S15)
 
 The question as G128's inventory words it:
 
@@ -721,7 +742,7 @@ Established in-house (classes are labels, never scores; below E4 is not independ
 |---|---|---|
 | E1 | docs/IP_LICENCE_PACK.json#templates | read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751 |
 
-### 29. Q-IP-S2 (IP and licence; register: docs/IP_LICENCE_PACK.json#S2)
+### 30. Q-IP-S2 (IP and licence; register: docs/IP_LICENCE_PACK.json#S2)
 
 The question as G128's inventory words it:
 
@@ -741,7 +762,7 @@ Established in-house (classes are labels, never scores; below E4 is not independ
 |---|---|---|
 | E1 | docs/IP_LICENCE_PACK.json#authorship | read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751 |
 
-### 30. Q-IP-S3 (IP and licence; register: docs/IP_LICENCE_PACK.json#S3)
+### 31. Q-IP-S3 (IP and licence; register: docs/IP_LICENCE_PACK.json#S3)
 
 The question as G128's inventory words it:
 
@@ -761,7 +782,7 @@ Established in-house (classes are labels, never scores; below E4 is not independ
 |---|---|---|
 | E1 | docs/IP_LICENCE_PACK.json#authorship | read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751 |
 
-### 31. Q-IP-S4 (IP and licence; register: docs/IP_LICENCE_PACK.json#S4)
+### 32. Q-IP-S4 (IP and licence; register: docs/IP_LICENCE_PACK.json#S4)
 
 The question as G128's inventory words it:
 
@@ -781,7 +802,7 @@ Established in-house (classes are labels, never scores; below E4 is not independ
 |---|---|---|
 | E1 | docs/IP_LICENCE_PACK.json#licence_boundary | read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751 |
 
-### 32. Q-IP-S5 (IP and licence; register: docs/IP_LICENCE_PACK.json#S5)
+### 33. Q-IP-S5 (IP and licence; register: docs/IP_LICENCE_PACK.json#S5)
 
 The question as G128's inventory words it:
 
@@ -801,7 +822,7 @@ Established in-house (classes are labels, never scores; below E4 is not independ
 |---|---|---|
 | E1 | docs/IP_LICENCE_PACK.json#licence_boundary | read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751 |
 
-### 33. Q-IP-S6 (IP and licence; register: docs/IP_LICENCE_PACK.json#S6)
+### 34. Q-IP-S6 (IP and licence; register: docs/IP_LICENCE_PACK.json#S6)
 
 The question as G128's inventory words it:
 
@@ -821,7 +842,7 @@ Established in-house (classes are labels, never scores; below E4 is not independ
 |---|---|---|
 | E1 | docs/IP_LICENCE_PACK.json#licence_boundary | read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751 |
 
-### 34. Q-IP-S7 (IP and licence; register: docs/IP_LICENCE_PACK.json#S7)
+### 35. Q-IP-S7 (IP and licence; register: docs/IP_LICENCE_PACK.json#S7)
 
 The question as G128's inventory words it:
 
@@ -841,7 +862,7 @@ Established in-house (classes are labels, never scores; below E4 is not independ
 |---|---|---|
 | E1 | docs/IP_LICENCE_PACK.json#licence_boundary | read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751 |
 
-### 35. Q-IP-S8 (IP and licence; register: docs/IP_LICENCE_PACK.json#S8)
+### 36. Q-IP-S8 (IP and licence; register: docs/IP_LICENCE_PACK.json#S8)
 
 The question as G128's inventory words it:
 
@@ -861,11 +882,11 @@ Established in-house (classes are labels, never scores; below E4 is not independ
 |---|---|---|
 | E1 | docs/IP_LICENCE_PACK.json#licence_boundary | read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751 |
 
-### 36. Q-IP-S9 (IP and licence; register: docs/IP_LICENCE_PACK.json#S9)
+### 37. Q-IP-S9 (IP and licence; register: docs/IP_LICENCE_PACK.json#S9)
 
 The question as G128's inventory words it:
 
-> The licence of 119 packages (106 of them used at run time) is recorded as unknown. Which of them need their licence read before the product is distributed or offered as a service?
+> The licence of 37 packages (36 of them used at run time) is recorded as unknown. Which of them need their licence read before the product is distributed or offered as a service?
 
 Asked: The question quoted here, as G128's inventory words it, on the records stated in the IP and licence pack.
 
@@ -911,6 +932,7 @@ Established in-house (classes are labels, never scores; below E4 is not independ
 - Q-IP-S12: a professional's answer
 - Q-IP-S13: a professional's answer
 - Q-IP-S14: a professional's answer
+- Q-IP-S15: a professional's answer
 - Q-IP-S2: a professional's answer
 - Q-IP-S3: a professional's answer
 - Q-IP-S4: a professional's answer
