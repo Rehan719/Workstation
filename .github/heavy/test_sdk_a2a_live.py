@@ -24,7 +24,7 @@ import time
 import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT))
+sys.path[:0] = [str(ROOT), str(ROOT / "integration_tests")]     # its conftest's own folder: owner_key_helper
 from integration_tests import test_g32_a2a as G                                                 # noqa: E402
 from integration_tests.test_g32_a2a import g32                                                  # noqa: E402,F401
 
