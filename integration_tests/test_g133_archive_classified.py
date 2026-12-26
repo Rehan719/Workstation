@@ -337,7 +337,10 @@ def test_g133_the_committed_report_is_what_the_tree_gives(ac):
     rep = ac.stored(ROOT)
     tracked = {p for p in ac.index(ROOT) if p.startswith(A)}
     paths = [f["path"] for f in rep["files"]]
-    assert len(paths) == len(set(paths)) and set(paths) == tracked and len(tracked) > 2000
+    #  CHANGED ON PURPOSE (W3485): the floor was > 2000 while 2,648 files were archived; the Owner's act 9 of 2026-12-25
+    #  (FU-3097) moved the 1,099 obsolete ones out (docs/ARCHIVE_MOVED.json) and 8 flagged ones left (FU-3115), leaving
+    #  1,541. The floor still means what it meant: the real archive was read, not an empty or cut-short index.
+    assert len(paths) == len(set(paths)) and set(paths) == tracked and len(tracked) > 1500
     assert all(f["class"] in ac.CLASSES and re.fullmatch(r"[0-9a-f]{64}", f["sha256"]) for f in rep["files"])
     held = [m for m in rep["dry_run_manifest"]["files"] if m["original_commit"]]
     assert held
