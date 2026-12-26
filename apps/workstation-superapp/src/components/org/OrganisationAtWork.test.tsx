@@ -119,7 +119,7 @@ describe('OrganisationAtWork, rendered', () => {
     unmount();
     vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 503, statusText: '', json: async () => ({ detail: 'made-up: not read' }) })));
     render(<OrganisationAtWork scope="platform" />);
-    await waitFor(() => expect(screen.getByTestId('at-work-unread').textContent).toBe('Could not read the organisation at work — made-up: not read'));
+    await waitFor(() => expect(screen.getByTestId('at-work-unread').textContent).toBe('Could not read the organisation at work — Failed (HTTP 503): made-up: not read'));
   });
 
   it('shows no violation of the rule engine', async () => {

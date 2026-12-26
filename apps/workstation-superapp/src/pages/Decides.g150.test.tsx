@@ -84,7 +84,7 @@ describe('what a person deciding, or about to rely on something, sees (captured)
     expect(within(card).getByTestId('cca-awaiting-ratification')).toBe(a[0]);
     expect(within(card).queryByRole('button', { name: /Implement/ })).toBeNull();
     //  G168 (FU-3445)
-    await waitFor(() => expect(screen.getByTestId('cca-decision-source').textContent).toBe('decided by: the reviewing model’s decision marker — approved by a review, awaiting Board ratification'));
+    await waitFor(() => expect(screen.getByTestId('cca-decision-source').textContent).toBe('decided by: the reviewing model’s decision marker — approved by review — awaiting Board ratification'));
   });
 
   it('G164 review 2: a change the customer\'s representative said yes to is never said to be a review\'s', async () => {
