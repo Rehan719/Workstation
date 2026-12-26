@@ -152289,32 +152289,88 @@ def _m18_capture(monkeypatch):
     return heard
 
 
-def _m18_snapshot(root):
+def _m18_digest(p):
+    """(size, SHA-256) of a file's bytes, read in chunks; None when it cannot be read."""
+    import hashlib
+    try:
+        h, n = hashlib.sha256(), 0
+        with open(p, "rb") as f:
+            for chunk in iter(lambda: f.read(1 << 20), b""):
+                h.update(chunk)
+                n += len(chunk)
+        return (n, h.hexdigest())
+    except OSError:
+        return None
+
+
+def _m18_snapshot(root, seen):
     """Every file under the data root, by its bytes (a refused request must leave each as it was). The Horizon seam's
     two files are left out: it records a mutating domain request's method and path, never its body
-    (horizon/membrane.py), for every request the application serves, before any route runs.
+    (horizon/membrane.py), for every request the application serves, before any route runs. SQLite's -shm file is left
+    out too: it is the index of the -wal file beside it, rebuilt from it, and holds no content of its own.
     Fix of PR 483 (the w1975 worker killed again): each file is held as its size and the SHA-256 of its bytes, read in
-    chunks, not as the bytes themselves. Holding the bytes kept two whole copies of the worker's data root per ask
-    (before and after, about 150 asks in test_w1975_a_reserved_...), so the test's memory grew with whatever the tests
-    before it in the same worker had written: measured with a 220 MB data root, 143 -> 788 MB peak, 696 MB kept.
-    Two files compare equal here exactly when their bytes do (a SHA-256 collision aside): every file is still read
-    whole, every byte still compared."""
-    import hashlib
+    chunks, not as the bytes themselves, so the test's memory does not grow with the worker's data root.
+    CHANGED ON PURPOSE (2026-12-26, PR 501): the bytes are read once per state of a file, not once per ask. `seen` keeps
+    each file's digest beside its size, write time and file number, and only a file whose stamp moved is read again.
+    Reading the whole root about 300 times a test is where the Windows worker died of an access violation in five runs
+    (PR 490 twice, 494, 498, 501), in these two tests and in no other; which native thread faulted is not known. A
+    write that kept a file's size and time would pass this read, so each test ends with _m18_recheck, which reads
+    every byte again: what is caught is what was caught before."""
     import pathlib
     out = {}
     for p in sorted(pathlib.Path(root).rglob("*")):
         rel = p.relative_to(root).as_posix() if p.is_file() else ""
-        if rel and not rel.startswith("horizon/") and not p.name.endswith((".lock", "-journal")):
+        if rel and not rel.startswith("horizon/") and not p.name.endswith((".lock", "-journal", "-shm")):
             try:
-                h, n = hashlib.sha256(), 0
-                with open(p, "rb") as f:
-                    for chunk in iter(lambda: f.read(1 << 20), b""):
-                        h.update(chunk)
-                        n += len(chunk)
-                out[rel] = (n, h.hexdigest())
+                st = p.stat()
             except OSError:
-                pass
+                continue
+            stamp = (st.st_size, st.st_mtime_ns, st.st_ino)
+            if seen.get(rel, (None, None))[0] != stamp:
+                d = _m18_digest(p)
+                if d is None:
+                    continue
+                seen[rel] = (stamp, d)
+            out[rel] = seen[rel][1]
     return out
+
+
+def _m18_recheck(root, seen):
+    """The files whose stamp says nothing changed since they were last read, and whose bytes say otherwise: a write that
+    kept its file's size and time. Every one of them is read whole."""
+    import pathlib
+    lied = []
+    for rel, (stamp, digest) in sorted(seen.items()):
+        p = pathlib.Path(root) / rel
+        try:
+            st = p.stat()
+        except OSError:
+            continue
+        if (st.st_size, st.st_mtime_ns, st.st_ino) == stamp and _m18_digest(p) not in (None, digest):
+            lied.append(rel)
+    return lied
+
+
+def test_m18_snapshot_sees_a_changed_an_added_a_removed_and_a_stamp_keeping_write(tmp_path):
+    """PR 501: the snapshot reads a file again only when its stamp moves, so its guard is driven on its own: a changed, an
+    added and a removed file each show at once, and a write that keeps the size and the time shows in the recheck."""
+    import os
+    (tmp_path / "a.json").write_bytes(b"one")
+    (tmp_path / "b.json").write_bytes(b"two")
+    seen = {}
+    first = _m18_snapshot(tmp_path, seen)
+    assert set(first) == {"a.json", "b.json"} and _m18_snapshot(tmp_path, seen) == first
+    assert _m18_recheck(tmp_path, seen) == []
+    (tmp_path / "a.json").write_bytes(b"changed")
+    (tmp_path / "c.json").write_bytes(b"new")
+    (tmp_path / "b.json").unlink()
+    then = _m18_snapshot(tmp_path, seen)
+    assert then["a.json"] != first["a.json"] and set(then) == {"a.json", "c.json"}
+    st = (tmp_path / "c.json").stat()
+    with open(tmp_path / "c.json", "r+b") as f:             # the same size, and its time put back
+        f.write(b"NEW")
+    os.utime(tmp_path / "c.json", ns=(st.st_atime_ns, st.st_mtime_ns))
+    assert _m18_recheck(tmp_path, seen) == ["c.json"]
 
 
 def test_w1744_every_free_text_route_refuses_or_answers_with_where_help_is_an_ask_for_a_reserved_document(
@@ -152349,6 +152405,7 @@ def test_w1744_every_free_text_route_refuses_or_answers_with_where_help_is_an_as
     root = pathlib.Path(__file__).resolve().parents[1]
     data = pathlib.Path(os.environ["DATA_DIR"])
     heard = _m18_capture(monkeypatch)
+    seen = {}
     #  a project whose words ask, made before the drive (creating a project is not a door)
     pj = client.post("/api/v1/projects/", json={"title": "W1744 made-up project", "description": _M18_ASKS[0]})
     assert pj.status_code == 201, pj.text[:300]
@@ -152394,12 +152451,12 @@ def test_w1744_every_free_text_route_refuses_or_answers_with_where_help_is_an_as
     #  L1. THE DOCUMENT DOORS REFUSE, AND NOTHING IS COMPOSED OR STORED
     for path, body, door, _c in doc + [(f"/api/v1/projects/{pid}/run", None, "project", False)]:
         for ask in _M18_ASKS:
-            before, n = _m18_snapshot(data), len(heard)
+            before, n = _m18_snapshot(data, seen), len(heard)
             r = client.post(path, json=body(ask)) if body else client.post(path)
             assert r.status_code == 409, ("L1: a document door did not refuse", path, ask, r.status_code, r.text[:200])
             assert _sp.RESERVED_DOOR_SAID[door] in r.json()["detail"], ("L1: the door's own sentence", path)
             assert len(heard) == n, ("L1: the composer was called for a refused ask", path, heard[n:])
-            after = _m18_snapshot(data)
+            after = _m18_snapshot(data, seen)
             changed = sorted(k for k in set(before) | set(after) if before.get(k) != after.get(k))
             assert changed == [], ("L1: a refused ask changed a store", path, changed)
             if body is None:
@@ -152407,7 +152464,7 @@ def test_w1744_every_free_text_route_refuses_or_answers_with_where_help_is_an_as
     #  L2. THE CONVERSATIONAL DOORS ANSWER WITH WHERE HELP IS
     for path, body, reply in conv:
         for ask in _M18_ASKS:
-            before, n = _m18_snapshot(data), len(heard)
+            before, n = _m18_snapshot(data, seen), len(heard)
             r = client.post(path, json=body(ask))
             assert r.status_code == 200, ("L2", path, r.status_code, r.text[:200])
             a = r.json()
@@ -152418,12 +152475,13 @@ def test_w1744_every_free_text_route_refuses_or_answers_with_where_help_is_an_as
             assert (a["ai_provenance"]["composed"], a["ai_provenance"]["routed_by"]) == (False, "reserved_screen")
             assert a.get("evidence_level") is None, ("L2: an answer nothing composed carries a level", path)
             assert len(heard) == n, ("L2: the composer was called", path, heard[n:])
-            after = _m18_snapshot(data)
+            after = _m18_snapshot(data, seen)
             changed = sorted(k for k in set(before) | set(after) if before.get(k) != after.get(k))
             assert changed == [], ("L2: an answered ask wrote a store", path, changed)
             #  never that the person's document is reserved, never who may prepare it
             for said in ("is reserved", "reserved instrument", "authorised person", "entitled"):
                 assert said not in a[reply], ("L2: the help answer asserts law", path, said)
+    assert _m18_recheck(data, seen) == [], "a store was written with its size and time kept"
     with client.stream("POST", "/api/v138/ceo/chat", json={"message": _M18_ASKS[0]}) as st:
         frames = [json.loads(ln[6:]) for ln in "".join(st.iter_text()).splitlines() if ln.startswith("data: ")]
     assert frames[0]["content"].startswith("The screen read the words") and frames[-1]["done"] is True and (
@@ -170268,6 +170326,7 @@ def test_w1975_a_reserved_instrument_asked_for_at_every_route_m18_left_is_refuse
     from agentic_core.legal import specialist as _sp
     data = pathlib.Path(os.environ["DATA_DIR"])
     heard = _m18_capture(monkeypatch)
+    seen = {}
     routes, cca = _w1975_left_routes(client)
     assert _sp.RESERVED_LEFT == () and _sp.RESERVED_LEFT_GROUPS == ()
     doors = {r: d for r, d, how in _sp.RESERVED_DOORS if how == "refused"}
@@ -170281,7 +170340,7 @@ def test_w1975_a_reserved_instrument_asked_for_at_every_route_m18_left_is_refuse
     misses = []
     for route, path, body, door in routes:
         for ask in _M18_ASKS + ((curly,) if door == "mgmt" else ()):
-            before, n = _m18_snapshot(data), len(heard)
+            before, n = _m18_snapshot(data, seen), len(heard)
             r = client.post(path, json=body(ask))
             if r.status_code != 409:
                 misses.append((route, ask[:20], r.status_code, r.text[:160]))
@@ -170291,11 +170350,12 @@ def test_w1975_a_reserved_instrument_asked_for_at_every_route_m18_left_is_refuse
             assert route.split(" ", 1)[1].split("/api/", 1)[1].split("/")[1] in _sp.RESERVED_DOOR_SAID[door] or \
                 route.split("/")[-1] in _sp.RESERVED_DOOR_SAID[door], ("the door does not name its route", route)
             assert len(heard) == n, ("the composer was called for a refused ask", route, heard[n:])
-            after = _m18_snapshot(data)
+            after = _m18_snapshot(data, seen)
             changed = sorted(k for k in set(before) | set(after) if before.get(k) != after.get(k))
             assert changed == [], ("a refused ask changed a store", route, changed)
             refused_texts.append(r.text)
     assert misses == [], ("a reserved ask was not refused", "\n".join(map(str, misses)))
+    assert _m18_recheck(data, seen) == [], "a store was written with its size and time kept"
     assert all("Nothing here is legal advice" in t or "legal advice" in t for t in refused_texts)
     #  review of F05: the option fields a form types as free text and hands its composer (a seniority, a tone, a salary,
     #  a model type, a planning horizon, the languages, the certifications, the markets) are read too: an ask put in one
