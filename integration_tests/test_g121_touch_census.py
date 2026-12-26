@@ -93,8 +93,8 @@ def test_g121_c1_the_census_is_clean_rendered_and_the_register_still_checks():
     assert _problems(reg, hreg, bpr, fus, _rendered()) == []
     assert TC.main(["--check"]) == 0
     assert _mod("regulatory_register").main(["--check"]) == 0
-    #  CHANGED ON PURPOSE (G123): the consumer row the core's gate names makes eighteen
-    assert set(TC.RULES) == {r["id"] for r in reg["rows"]} and len(reg["rows"]) == 18
+    #  CHANGED ON PURPOSE (G123): the consumer row the core's gate names makes eighteen; (G178, FU-9330) six rules no row named make 24
+    assert set(TC.RULES) == {r["id"] for r in reg["rows"]} and len(reg["rows"]) == 24
     assert len(hreg["holds"]) == 69 and all(isinstance(h.get("census"), dict) for h in hreg["holds"])
 
 
@@ -196,9 +196,10 @@ def test_g121_c5_every_unscoped_item_still_gates_every_hold(monkeypatch):
     #  CHANGED ON PURPOSE (G137a, 25 Dec 2026): the release list gains one supply-chain item, the Python advisories a
     #  local scan leaves open in the release image (rendered from docs/DEPENDENCY_AUDIT.json's python_local_scan); it
     #  names no hold, so it gates every hold (was 23 unscoped and 11 every-hold)
-    assert len(unscoped) == 24 and all(i["status"] == "open" for i in unscoped)
+    #  CHANGED ON PURPOSE (G178, FU-9330): six rows more, each with its item (was 24), four of them every-hold (was 12)
+    assert len(unscoped) == 30 and all(i["status"] == "open" for i in unscoped)
     still = [i for i in unscoped if i.get("kind") != "regulatory" or i["what"] in every]
-    assert len(still) == 12 and all(i["hold_ids"] == [] for i in still)
+    assert len(still) == 16 and all(i["hold_ids"] == [] for i in still)
     rec = json.loads(_rendered()["census"])
     assert [u["what"] for u in rec["unscoped_items"]] == [i["what"] for i in unscoped]
     assert all(u["gates_today"].startswith("every hold") is (u["hold_ids"] == []) for u in rec["unscoped_items"])

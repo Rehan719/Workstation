@@ -147,10 +147,11 @@ def test_g170_a_role_is_said_where_a_rule_puts_a_duty_on_one_and_no_professional
 
 
 # ── drafted, never confirmed; no hold moves ─────────────────────────────────────────────────────────────────────────
-def test_g170_all_72_fields_are_drafted_and_nothing_reads_as_a_confirmation():
+def test_g170_all_the_fields_are_drafted_and_nothing_reads_as_a_confirmation():
     rows, page = _rows(), (DOCS / "OWNER_CONFIRM_REGULATORY_FIELDS.md").read_text(encoding="utf-8")
     fields = [r[k] for r in rows.values() for k in TC.PURPOSE_FIELDS]
-    assert len(fields) == 72 and {f["status"] for f in fields} == {TC.DRAFTED}
+    #  CHANGED ON PURPOSE (G178, FU-9330): six rows more, 24 by four
+    assert len(fields) == 96 and {f["status"] for f in fields} == {TC.DRAFTED}
     assert not [f for f in fields if "owner_record" in f]
     assert "None is confirmed" in page and "- [x]" not in page.lower() and page == TC.confirm_md(_load(
         "REGULATORY_APPLICABILITY.json"))

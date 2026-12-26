@@ -696,11 +696,11 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-3107 (G146, 26 Dec 2026): each regulatory row's four drafted fields wait for you. With sign-in on, open
     Change Control, "A regulatory row's drafted fields", and confirm each as shown or correct it; or mark
     docs/OWNER_CONFIRM_REGULATORY_FIELDS.md. Default if you say nothing: they stay drafts, and the gate reads none.
-  - FU-9330 (G170, 26 Dec 2026): some rules may reach the product and have no row among the eighteen regulatory
-    rows (what is kept on a person's device and marketing messages, data sent abroad, EU rules for an EU audience,
-    reporting sellers to the tax authority, gifts, accessibility). Say which become rows. Default if you say nothing:
-    none is added, and the row stays open.
-  - FU-9331 (G170, 26 Dec 2026): confirming the drafted fields takes 72 confirmations, one at a time. A quicker way is
+  - FU-9330 (G170 and G178, 26 Dec 2026): six rules had no row among the regulatory rows (what is kept on a
+    person's device and marketing messages, data sent abroad, EU rules for an EU audience, reporting sellers to the
+    tax authority, gifts, accessibility). Under your standing ruling all six are now drafted as rows, none confirmed.
+    Say if any should go or be split. Default if you say nothing: they stay as drafts, and the row stays open.
+  - FU-9331 (G170, 26 Dec 2026): confirming the drafted fields takes 96 confirmations, one at a time. A quicker way is
     proposed, not built: each different wording shown once with the rows it stands on, and a dated record kept for
     each field. Say yes or no. Default if you say nothing: you confirm one at a time, as now.
   - From G146 (26 Dec 2026): with sign-in on, an account written into the users store by hand, or made before that

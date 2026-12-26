@@ -678,7 +678,7 @@
    "guards": [
     "test_w786_"
    ],
-   "open_rows": 6
+   "open_rows": 8
   },
   {
    "id": "P2.41",
@@ -1475,7 +1475,7 @@
     "test_w1808_",
     "test_w1809_"
    ],
-   "open_rows": 2
+   "open_rows": 3
   },
   {
    "id": "P5.21",
@@ -5062,7 +5062,7 @@
   }
  ],
  "release_lists": {
-  "docs/BEFORE_PUBLIC_RELEASE.json": 71,
+  "docs/BEFORE_PUBLIC_RELEASE.json": 77,
   "docs/SCHOLAR_REVIEW_LIST.json": 24
  },
  "slices": [
@@ -5265,7 +5265,7 @@
   },
   "docs/REGULATORY_APPLICABILITY.json": {
    "changed_by": "a value",
-   "rows": 18,
+   "rows": 24,
    "statuses": 3
   }
  },

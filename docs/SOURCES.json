@@ -5407,6 +5407,188 @@
    "says": "A manufacturer is \"A natural or legal person who develops or manufactures products with digital elements or has products with digital elements designed, developed or manufactured, and markets them under its name or trademark, whether for payment, monetisation or free of charge.\" The Act safeguards \"consumers and businesses\" (the Commission's own page on the Act, last update 23 November 2026). What the page says only: whether any of it reaches this product is a professional's answer.",
    "not_read": "the summary's parts on notified bodies, market surveillance and penalties; the Commission's guidance of 27 July 2026",
    "licence_named": "not read: the site's own legal notice was not opened, so only short quotes are kept"
+  },
+  {
+   "id": "gov-duaa-pec-factsheet",
+   "names": [
+    "Data (Use and Access) Act factsheet: PEC Regulations (GOV.UK)"
+   ],
+   "kind": "public guidance",
+   "nation": [
+    "UK"
+   ],
+   "status": "current",
+   "page": "https://www.gov.uk/government/publications/data-use-and-access-act-2025-factsheets/data-use-and-access-act-factsheet-pec-regulations",
+   "page_title": "Data (Use and Access) Act factsheet: PEC Regulations - GOV.UK",
+   "page_date": "published 27 June 2025",
+   "read_on": "2026-12-26",
+   "read_by": "round G178, the publisher's own page fetched and read in part, not through a summary: the parts on calls, breaches, storage on a device and charities' email",
+   "says": "On keeping things on a person's device: the revised rule \"maintains the prohibition on storing or accessing information on a user’s device, unless one of the exceptions in new schedule A1 to the PEC Regulations applies.\" Kept from before: where the person agreed, or where the storage \"is strictly necessary to deliver a requested service\". New exceptions include counting how a service is used in order to improve it. The Act comes into force in stages. What the page says only: whether any of it reaches this product is a professional's answer.",
+   "not_read": "the 2003 Regulations; Schedule A1's list of exceptions; the regulator's guidance (its site refused); the day this part started",
+   "licence_named": "Open Government Licence v3.0, as the site states, except where otherwise stated",
+   "notice": "Contains public sector information licensed under the Open Government Licence v3.0."
+  },
+  {
+   "id": "gov-direct-marketing",
+   "names": [
+    "Marketing and advertising: the law: direct marketing (GOV.UK)"
+   ],
+   "kind": "public guidance",
+   "nation": [
+    "UK"
+   ],
+   "status": "current",
+   "page": "https://www.gov.uk/marketing-advertising-law/direct-marketing",
+   "page_title": "Marketing and advertising: the law: Direct marketing - GOV.UK",
+   "page_date": "the page shows no date",
+   "read_on": "2026-12-26",
+   "read_by": "round G178, the publisher's own page fetched and its text read whole, not through a summary",
+   "says": "\"You’re only allowed to send marketing emails to individual customers if they’ve given you permission.\" Every marketing email must let the person unsubscribe. On cookies: \"You must tell visitors to your website how your site uses cookies, and ask if they want to accept them.\" What the page says only: whether any of it reaches this product is a professional's answer.",
+   "not_read": "the guide's other parts; the regulator's guidance the page links to",
+   "licence_named": "Open Government Licence v3.0, as the site states, except where otherwise stated",
+   "notice": "Contains public sector information licensed under the Open Government Licence v3.0."
+  },
+  {
+   "id": "gov-uk-us-data-bridge-factsheet",
+   "names": [
+    "UK-US data bridge: factsheet for UK organisations (GOV.UK)"
+   ],
+   "kind": "public guidance",
+   "nation": [
+    "UK"
+   ],
+   "status": "current",
+   "page": "https://www.gov.uk/government/publications/uk-us-data-bridge-supporting-documents/uk-us-data-bridge-factsheet-for-uk-organisations",
+   "page_title": "UK-US data bridge: factsheet for UK organisations - GOV.UK",
+   "page_date": "published 21 September 2023",
+   "read_on": "2026-12-26",
+   "read_by": "round G178, the publisher's own page fetched and its text read whole, not through a summary",
+   "says": "From 12 October 2023 personal data may go to a United States organisation that is certified to the \"UK Extension\" without the further safeguards named there. \"UK organisations cannot simply transfer personal data to any data importer/recipient in the US\": the recipient must be on the public list, and the sender checks it first. Data on health or religion counts as sensitive; genetic data, voice or face data used to identify a person, sexual orientation and criminal offence data must be marked as sensitive by the sender. Without the bridge, an international data transfer agreement or the like is used, and perhaps a risk assessment. What the page says only: whether any of it reaches this product is a professional's answer.",
+   "not_read": "the public list itself, so whether any provider is on it is not known; the regulator's guidance on sending data abroad; whether the bridge has changed since 2023",
+   "licence_named": "Open Government Licence v3.0, as the site states, except where otherwise stated",
+   "notice": "Contains public sector information licensed under the Open Government Licence v3.0."
+  },
+  {
+   "id": "gov-using-personal-data-eu",
+   "names": [
+    "Using personal data in your business or other organisation (GOV.UK)"
+   ],
+   "kind": "public guidance",
+   "nation": [
+    "UK"
+   ],
+   "status": "current",
+   "page": "https://www.gov.uk/guidance/using-personal-data-in-your-business-or-other-organisation",
+   "page_title": "Using personal data in your business or other organisation - GOV.UK",
+   "page_date": "published 31 December 2020; last updated 28 June 2021",
+   "read_on": "2026-12-26",
+   "read_by": "round G178, the publisher's own page fetched and its text read whole, not through a summary",
+   "says": "Written for UK organisations that send data to or receive it from abroad, or that \"operate in the EEA\". The EU's decisions of 2021 let personal data flow from the EU to the UK; nothing changed in sending it from the UK to the EU. It sends the reader to the regulator for every other country. What the page says only: whether any of it reaches this product is a professional's answer.",
+   "not_read": "whether the EU's 2021 decisions still stand; the EU's own regulation (2016/679) and the Commission's page on whom it reaches, both on sites this session's network refuses",
+   "licence_named": "Open Government Licence v3.0, as the site states, except where otherwise stated",
+   "notice": "Contains public sector information licensed under the Open Government Licence v3.0."
+  },
+  {
+   "id": "gov-equality-act-service-providers-disability",
+   "names": [
+    "Disability: quick start guide for service providers (GOV.UK)"
+   ],
+   "kind": "public guidance",
+   "nation": [
+    "England",
+    "Wales",
+    "Scotland"
+   ],
+   "status": "current",
+   "page": "https://www.gov.uk/government/publications/equality-act-guidance/disability-quick-start-guide-for-service-providers-html",
+   "page_title": "Disability: quick start guide for service providers (HTML) - GOV.UK",
+   "page_date": "first published July 2010; updated 8 March 2013; its words not changed since",
+   "read_on": "2026-12-26",
+   "read_by": "round G178, the publisher's own page fetched and its text read whole, not through a summary",
+   "says": "\"The Act applies to all service providers and those providing goods and facilities in Great Britain.\" \"It applies to all your services, whether or not a charge is made for them.\" \"The Equality Act 2010 requires that service providers must think ahead and take steps to address barriers that impede disabled people.\" Reasonable changes are asked for where a disabled person would be at a substantial disadvantage, information in an accessible format among them. What the page says only: whether any of it reaches this product is a professional's answer.",
+   "not_read": "the Act's parts on services; the statutory code of practice and the equality regulator's pages (its site is refused by this session's network); Northern Ireland's own law; the guides for the other protected characteristics",
+   "licence_named": "Open Government Licence v3.0, as the site states, except where otherwise stated",
+   "notice": "Contains public sector information licensed under the Open Government Licence v3.0."
+  },
+  {
+   "id": "ec-digital-services-act",
+   "names": [
+    "The Digital Services Act (European Commission)"
+   ],
+   "kind": "official guidance",
+   "nation": [
+    "EU"
+   ],
+   "status": "current",
+   "page": "https://digital-strategy.ec.europa.eu/en/policies/digital-services-act",
+   "page_title": "The Digital Services Act | Shaping Europe’s digital future",
+   "page_date": "last update 1 October 2026",
+   "read_on": "2026-12-26",
+   "read_by": "round G178, the publisher's own page fetched and its text read whole, not through a summary",
+   "says": "\"All online services operating in the European Union are required to comply with the DSA.\" Social networks and marketplaces are among its examples. \"Micro and small companies have lighter requirements based on their size\". Platforms explain a removal, offer an appeal, protect minors, and marketplaces check and show who their sellers are. What the page says only: whether any of it reaches this product is a professional's answer.",
+   "not_read": "the regulation's text (2022/2065); what counts as operating in the EU for a provider outside it; the questions and answers page in full",
+   "licence_named": "not read: the site's own legal notice was not opened, so only short quotes are kept"
+  },
+  {
+   "id": "gov-hmrc-check-digital-platform-operator",
+   "names": [
+    "Check if you need to register as a digital platform operator (HMRC)"
+   ],
+   "kind": "public guidance",
+   "nation": [
+    "UK"
+   ],
+   "status": "current",
+   "page": "https://www.gov.uk/guidance/check-if-you-need-to-register-as-a-digital-platform-operator",
+   "page_title": "Check if you need to register as a digital platform operator - GOV.UK",
+   "page_date": "published 1 August 2024; last updated 21 July 2026",
+   "read_on": "2026-12-26",
+   "read_by": "round G178, the publisher's own page fetched and its text read whole, not through a summary",
+   "says": "A site is a digital platform when it connects sellers to customers and its operator knows, or can easily work out, what the sellers are paid; one that only lists or advertises is not. Under the heading of who does not need to register, the page names those who only \"run a digital platform as a sole trader\". A company resident, formed or managed in the UK that runs one registers. Sellers of goods with fewer than 30 sales and 2,000 euros or less in a year are not reported; that exception does not reach services. What the page says only: whether any of it reaches this product is a professional's answer.",
+   "not_read": "the regulations; HMRC's internal manual, which the page relies on; how virtual tokens are treated",
+   "licence_named": "Open Government Licence v3.0, as the site states, except where otherwise stated",
+   "notice": "Contains public sector information licensed under the Open Government Licence v3.0."
+  },
+  {
+   "id": "gov-hmrc-collect-seller-information",
+   "names": [
+    "Collect and verify digital platform seller information (HMRC)"
+   ],
+   "kind": "public guidance",
+   "nation": [
+    "UK"
+   ],
+   "status": "current",
+   "page": "https://www.gov.uk/guidance/collect-and-verify-digital-platform-seller-information",
+   "page_title": "Collect and verify digital platform seller information - GOV.UK",
+   "page_date": "published 19 September 2025; last updated 10 February 2026",
+   "read_on": "2026-12-26",
+   "read_by": "round G178, the publisher's own page fetched and its text read whole, not through a summary",
+   "says": "An operator who reports collects and checks each person's full name, home address, date of birth and National Insurance number, and a business's legal name, address and registration number, by 31 December of the year. \"You may have to pay a penalty if you do not verify seller information.\" What the page says only: whether any of it reaches this product is a professional's answer.",
+   "not_read": "the internal manual; the reporting format",
+   "licence_named": "Open Government Licence v3.0, as the site states, except where otherwise stated",
+   "notice": "Contains public sector information licensed under the Open Government Licence v3.0."
+  },
+  {
+   "id": "charity-commission-cc20",
+   "names": [
+    "Charity fundraising: a guide to trustee duties, CC20 (Charity Commission)"
+   ],
+   "kind": "regulator guidance",
+   "nation": [
+    "England",
+    "Wales"
+   ],
+   "status": "current",
+   "page": "https://www.gov.uk/government/publications/charity-fundraising-a-guide-to-trustee-duties-cc20/charities-and-fundraising",
+   "page_title": "Charity fundraising: a guide to trustee duties - GOV.UK",
+   "page_date": "the publication was last updated 11 November 2026, as GOV.UK's own search gives it",
+   "read_on": "2026-12-26",
+   "read_by": "round G178, the publisher's own page fetched and read in part, not through a summary: the overview, statements to givers, commercial participators, records and complaints",
+   "says": "Written for charity trustees. \"There are laws that apply to fundraising, and some are detailed and complex.\" A commercial participator is \"a company or person who states that money they make from selling goods or services, or from some other commercial activity, will be donated to a charity or charities\"; it has an agreement with the charity and states how much of the money goes there. Charities follow the Code of Fundraising Practice. What the page says only: whether any of it reaches this product is a professional's answer.",
+   "not_read": "the Charities Act; the Code of Fundraising Practice (the fundraising regulator's site is refused by this session's network); Scotland's and Northern Ireland's rules; whether gifts held by a business that is not a charity are a trust",
+   "licence_named": "Open Government Licence v3.0, as the site states, except where otherwise stated",
+   "notice": "Contains public sector information licensed under the Open Government Licence v3.0."
   }
  ]
 }

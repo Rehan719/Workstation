@@ -10,14 +10,14 @@
  ],
  "states_said": "prepared is IVVA's; sent, answered and recorded are the Owner's acts only, by the Owner's own command; the platform sends nothing, and before the product is complete nothing leaves",
  "measure": {
-  "questions": 88,
+  "questions": 94,
   "kept_in_house": 1,
-  "rows_asked": 17,
+  "rows_asked": 23,
   "per_professional": [
    {
     "role": "a solicitor",
-    "questions": 42,
-    "rows_unblocked": 14,
+    "questions": 47,
+    "rows_unblocked": 19,
     "holds_unblocked": 69
    },
    {
@@ -46,8 +46,8 @@
    },
    {
     "role": "an EU regulatory professional",
-    "questions": 2,
-    "rows_unblocked": 2,
+    "questions": 3,
+    "rows_unblocked": 3,
     "holds_unblocked": 69
    },
    {
@@ -1082,6 +1082,264 @@
     ],
     "holds": "every",
     "release_item": "the applicability row uk-consumer-terms resolved by a professional's answer"
+   },
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-uk-device-storage-and-marketing",
+   "kind": "regulatory row",
+   "role": "a solicitor",
+   "register": "docs/REGULATORY_APPLICABILITY.json#uk-device-storage-and-marketing",
+   "activity": "keeping things on a person's own device, and sending marketing messages",
+   "obligation": "privacy in electronic communications: what may be kept on a device without asking, what a person is told, and consent before marketing",
+   "asks": "Given what is established here, does the obligation quoted with this question apply to the activity quoted with it (UK); and if it does, what must be in place before the platform opens to the public (the row touches every hold)?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/REGULATORY_APPLICABILITY.json#uk-device-storage-and-marketing",
+     "says": "the register states the activity, the jurisdiction and the obligation class to be asked about, and its status: unresolved"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#gov-duaa-pec-factsheet",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#gov-direct-marketing",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/TOUCH_CENSUS.json#uk-device-storage-and-marketing",
+     "says": "it touches every hold (scripts/touch_census.py, checked)"
+    }
+   ],
+   "not_asked": "what is established here: the activity, the features it touches and the sources read",
+   "unblocks": {
+    "rows": [
+     "uk-device-storage-and-marketing"
+    ],
+    "holds": "every",
+    "release_item": "the applicability row uk-device-storage-and-marketing resolved by a professional's answer"
+   },
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-uk-dp-transfers-abroad",
+   "kind": "regulatory row",
+   "role": "a solicitor",
+   "register": "docs/REGULATORY_APPLICABILITY.json#uk-dp-transfers-abroad",
+   "activity": "keeping or sending personal data outside the UK",
+   "obligation": "data protection: sending personal data to another country, and the safeguard each transfer rests on",
+   "asks": "Given what is established here, does the obligation quoted with this question apply to the activity quoted with it (UK); and if it does, what must be in place before the platform opens to the public (the row touches every hold)?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/REGULATORY_APPLICABILITY.json#uk-dp-transfers-abroad",
+     "says": "the register states the activity, the jurisdiction and the obligation class to be asked about, and its status: unresolved"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#gov-uk-us-data-bridge-factsheet",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/TOUCH_CENSUS.json#uk-dp-transfers-abroad",
+     "says": "it touches every hold (scripts/touch_census.py, checked)"
+    }
+   ],
+   "not_asked": "what is established here: the activity, the features it touches and the sources read",
+   "unblocks": {
+    "rows": [
+     "uk-dp-transfers-abroad"
+    ],
+    "holds": "every",
+    "release_item": "the applicability row uk-dp-transfers-abroad resolved by a professional's answer"
+   },
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-uk-equality-accessibility",
+   "kind": "regulatory row",
+   "role": "a solicitor",
+   "register": "docs/REGULATORY_APPLICABILITY.json#uk-equality-accessibility",
+   "activity": "offering the service to the public, disabled people among them",
+   "obligation": "equality: reasonable adjustments and fair treatment by a provider of services to the public",
+   "asks": "Given what is established here, does the obligation quoted with this question apply to the activity quoted with it (UK); and if it does, what must be in place before the platform opens to the public (the row touches every hold)?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/REGULATORY_APPLICABILITY.json#uk-equality-accessibility",
+     "says": "the register states the activity, the jurisdiction and the obligation class to be asked about, and its status: unresolved"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#gov-equality-act-service-providers-disability",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/TOUCH_CENSUS.json#uk-equality-accessibility",
+     "says": "it touches every hold (scripts/touch_census.py, checked)"
+    }
+   ],
+   "not_asked": "what is established here: the activity, the features it touches and the sources read",
+   "unblocks": {
+    "rows": [
+     "uk-equality-accessibility"
+    ],
+    "holds": "every",
+    "release_item": "the applicability row uk-equality-accessibility resolved by a professional's answer"
+   },
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-eu-dp-and-online-platforms",
+   "kind": "regulatory row",
+   "role": "an EU regulatory professional",
+   "register": "docs/REGULATORY_APPLICABILITY.json#eu-dp-and-online-platforms",
+   "activity": "any EU audience's personal data, posts and sales",
+   "obligation": "EU data protection law, and the EU's rules for online platforms",
+   "asks": "Given what is established here, does the obligation quoted with this question apply to the activity quoted with it (EU); and if it does, what must be in place before the platform opens to the public (the row touches every hold)?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/REGULATORY_APPLICABILITY.json#eu-dp-and-online-platforms",
+     "says": "the register states the activity, the jurisdiction and the obligation class to be asked about, and its status: unresolved"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#ec-digital-services-act",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#gov-using-personal-data-eu",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/TOUCH_CENSUS.json#eu-dp-and-online-platforms",
+     "says": "it touches every hold (scripts/touch_census.py, checked)"
+    }
+   ],
+   "not_asked": "what is established here: the activity, the features it touches and the sources read",
+   "unblocks": {
+    "rows": [
+     "eu-dp-and-online-platforms"
+    ],
+    "holds": "every",
+    "release_item": "the applicability row eu-dp-and-online-platforms resolved by a professional's answer"
+   },
+   "when": "later: before any EU audience",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-uk-platform-seller-reporting",
+   "kind": "regulatory row",
+   "role": "a solicitor",
+   "register": "docs/REGULATORY_APPLICABILITY.json#uk-platform-seller-reporting",
+   "activity": "reporting marketplace sellers to the tax authority",
+   "obligation": "tax: a digital platform operator's duty to collect, check and report sellers' details",
+   "asks": "Given what is established here, does the obligation quoted with this question apply to the activity quoted with it (UK); and if it does, what must be in place before the 2 held feature(s) it touches open to the public?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/REGULATORY_APPLICABILITY.json#uk-platform-seller-reporting",
+     "says": "the register states the activity, the jurisdiction and the obligation class to be asked about, and its status: unresolved"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#gov-hmrc-check-digital-platform-operator",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#gov-hmrc-collect-seller-information",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#gov-hmrc-selling-on-a-digital-platform",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/TOUCH_CENSUS.json#uk-platform-seller-reporting",
+     "says": "it touches 2 hold(s), by the holds' census facts (money:real, money:sale) (scripts/touch_census.py, checked)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json",
+     "says": "the touched holds' highest evidence held: 2 at E1"
+    }
+   ],
+   "not_asked": "what is established here: the activity, the features it touches and the sources read",
+   "unblocks": {
+    "rows": [
+     "uk-platform-seller-reporting"
+    ],
+    "holds": [
+     "H25",
+     "H38"
+    ],
+    "release_item": "the applicability row uk-platform-seller-reporting resolved by a professional's answer"
+   },
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-uk-gifts-and-fundraising",
+   "kind": "regulatory row",
+   "role": "a solicitor",
+   "register": "docs/REGULATORY_APPLICABILITY.json#uk-gifts-and-fundraising",
+   "activity": "taking gifts, and saying that part of a price goes to charity",
+   "obligation": "fundraising and charity law: gifts taken, held and passed on, and statements made to givers and buyers",
+   "asks": "Given what is established here, does the obligation quoted with this question apply to the activity quoted with it (UK); and if it does, what must be in place before the 2 held feature(s) it touches open to the public?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/REGULATORY_APPLICABILITY.json#uk-gifts-and-fundraising",
+     "says": "the register states the activity, the jurisdiction and the obligation class to be asked about, and its status: unresolved"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#charity-commission-cc20",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/TOUCH_CENSUS.json#uk-gifts-and-fundraising",
+     "says": "it touches 2 hold(s), by the holds' census facts (money:held-for-another, money:real) (scripts/touch_census.py, checked)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json",
+     "says": "the touched holds' highest evidence held: 2 at E1"
+    }
+   ],
+   "not_asked": "what is established here: the activity, the features it touches and the sources read",
+   "unblocks": {
+    "rows": [
+     "uk-gifts-and-fundraising"
+    ],
+    "holds": [
+     "H18",
+     "H25"
+    ],
+    "release_item": "the applicability row uk-gifts-and-fundraising resolved by a professional's answer"
    },
    "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
    "state": "prepared",
@@ -3407,21 +3665,26 @@
    "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
    "before_launch": true,
    "state": "prepared",
-   "scope": "42 question(s): 14 regulatory row(s) and 69 hold(s) their answers unblock; G128's IP and licence questions; and those the sources' own rows hold",
+   "scope": "47 question(s): 19 regulatory row(s) and 69 hold(s) their answers unblock; G128's IP and licence questions; and those the sources' own rows hold",
    "questions": [
     "Q-SRC-dmcca-2024-part-4-chapter-2-1",
     "Q-SRC-dmcca-2024-part-4-chapter-2-2",
     "Q-uk-childrens-code",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility",
     "Q-uk-dp-dpia",
     "Q-uk-osa-user-to-user",
     "Q-uk-money-simulated-wst",
     "Q-uk-incorporation-trigger-1",
     "Q-uk-money-subscription",
+    "Q-uk-gifts-and-fundraising",
     "Q-uk-money-custody",
     "Q-uk-money-investment",
     "Q-uk-money-marketplace",
+    "Q-uk-platform-seller-reporting",
     "Q-uk-law-reserved",
     "Q-uk-money-swf",
     "Q-uk-money-tokenisation",
@@ -3453,8 +3716,8 @@
     "Q-SRC-tanzil-text-licence-2"
    ],
    "measure": {
-    "questions": 42,
-    "rows_unblocked": 14,
+    "questions": 47,
+    "rows_unblocked": 19,
     "holds_unblocked": 69,
     "per_question": [
      {
@@ -3478,7 +3741,22 @@
       "holds": 69
      },
      {
+      "question": "Q-uk-device-storage-and-marketing",
+      "rows": 1,
+      "holds": 69
+     },
+     {
       "question": "Q-uk-dp-complaints",
+      "rows": 1,
+      "holds": 69
+     },
+     {
+      "question": "Q-uk-dp-transfers-abroad",
+      "rows": 1,
+      "holds": 69
+     },
+     {
+      "question": "Q-uk-equality-accessibility",
       "rows": 1,
       "holds": 69
      },
@@ -3508,6 +3786,11 @@
       "holds": 3
      },
      {
+      "question": "Q-uk-gifts-and-fundraising",
+      "rows": 1,
+      "holds": 2
+     },
+     {
       "question": "Q-uk-money-custody",
       "rows": 1,
       "holds": 2
@@ -3519,6 +3802,11 @@
      },
      {
       "question": "Q-uk-money-marketplace",
+      "rows": 1,
+      "holds": 2
+     },
+     {
+      "question": "Q-uk-platform-seller-reporting",
       "rows": 1,
       "holds": 2
      },
@@ -3778,7 +4066,19 @@
      "missing": "a professional's answer"
     },
     {
+     "question": "Q-uk-device-storage-and-marketing",
+     "missing": "a professional's answer"
+    },
+    {
      "question": "Q-uk-dp-complaints",
+     "missing": "a professional's answer"
+    },
+    {
+     "question": "Q-uk-dp-transfers-abroad",
+     "missing": "a professional's answer"
+    },
+    {
+     "question": "Q-uk-equality-accessibility",
      "missing": "a professional's answer"
     },
     {
@@ -3802,6 +4102,10 @@
      "missing": "a professional's answer"
     },
     {
+     "question": "Q-uk-gifts-and-fundraising",
+     "missing": "a professional's answer"
+    },
+    {
      "question": "Q-uk-money-custody",
      "missing": "a professional's answer"
     },
@@ -3811,6 +4115,10 @@
     },
     {
      "question": "Q-uk-money-marketplace",
+     "missing": "a professional's answer"
+    },
+    {
+     "question": "Q-uk-platform-seller-reporting",
      "missing": "a professional's answer"
     },
     {
@@ -3963,7 +4271,7 @@
    "fee": "to be quoted",
    "leaves": "nothing: the Owner sends outside the platform, once, after Phase 18 is built",
    "order": 1,
-   "digest": "72db750c331330d0cb96c78951f404d22b0e0a8b259f99c3a137fbc31f7854ff"
+   "digest": "0ea95758ce686ccd738fdee516493bc19a523c775b13747d952a084d5cbdd84d"
   },
   {
    "id": "pack-scholar",
@@ -4485,14 +4793,15 @@
    "when": "later: before any EU audience",
    "before_launch": false,
    "state": "prepared",
-   "scope": "2 question(s): 2 regulatory row(s) and 69 hold(s) their answers unblock",
+   "scope": "3 question(s): 3 regulatory row(s) and 69 hold(s) their answers unblock",
    "questions": [
     "Q-eu-ai-act",
-    "Q-eu-cyber-resilience"
+    "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms"
    ],
    "measure": {
-    "questions": 2,
-    "rows_unblocked": 2,
+    "questions": 3,
+    "rows_unblocked": 3,
     "holds_unblocked": 69,
     "per_question": [
      {
@@ -4502,6 +4811,11 @@
      },
      {
       "question": "Q-eu-cyber-resilience",
+      "rows": 1,
+      "holds": 69
+     },
+     {
+      "question": "Q-eu-dp-and-online-platforms",
       "rows": 1,
       "holds": 69
      }
@@ -4522,6 +4836,10 @@
     {
      "question": "Q-eu-cyber-resilience",
      "missing": "a professional's answer"
+    },
+    {
+     "question": "Q-eu-dp-and-online-platforms",
+     "missing": "a professional's answer"
     }
    ],
    "drafts": [],
@@ -4532,7 +4850,7 @@
    "fee": "to be quoted",
    "leaves": "nothing: the Owner sends outside the platform, once, after Phase 18 is built",
    "order": 6,
-   "digest": "2f53701ab6c747013a3d705cb51e9ed19b6a84ffdd9dd9ce9727e14ffe05bcbd"
+   "digest": "9330253e4f692058375c7b39dd850470a633f63001a51d98456105da628bed7b"
   },
   {
    "id": "pack-qualified-person",

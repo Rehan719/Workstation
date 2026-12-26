@@ -251,7 +251,8 @@ def test_g146_c6_no_ai_path_key_or_machine_satisfies_either_exit(monkeypatch, tm
     want = {"jurisdictions": ["UK"], "configurations": [fp]}
     owners = _w2808_manifest(H, ["H41"], **want)
     t["write"]("man", [owners])                          # the Owner's own signed manifest does satisfy both
-    assert set(exits()["rows"]) == {"eu-ai-act", "eu-cyber-resilience"} and exits()["activation"] is True
+    #  CHANGED ON PURPOSE (G178, FU-9330): a third EU row
+    assert set(exits()["rows"]) == {"eu-ai-act", "eu-cyber-resilience", "eu-dp-and-online-platforms"} and exits()["activation"] is True
     assert _gate(H) != before
 
     #  (1) what an AI or a machine can put in the store itself: unsigned, another's signature, its own key's signature,
@@ -358,7 +359,8 @@ def test_g146_fu3265_the_owner_confirms_or_corrects_a_field_and_the_gate_is_unch
     register = (ROOT / "docs" / "REGULATORY_APPLICABILITY.json").read_bytes()
     before = _gate(H)
     d = client.get(LIST, headers=h["owner"]).json()
-    assert d["fields"] == 72 == d["not_confirmed"] and d["may_confirm"] is True and d["refusal"] is None, d["refusal"]
+    #  CHANGED ON PURPOSE (G178, FU-9330): 24 rows by four fields
+    assert d["fields"] == 96 == d["not_confirmed"] and d["may_confirm"] is True and d["refusal"] is None, d["refusal"]
     row = d["rows"][0]
     f = row["fields"]["customer_group"]
     r = client.post(ACT, headers=h["owner"], json={"row": row["id"], "field": "customer_group", "shown": f["shown"]})
@@ -376,7 +378,7 @@ def test_g146_fu3265_the_owner_confirms_or_corrects_a_field_and_the_gate_is_unch
     assert r.status_code == 200, r.text
     d = client.get(LIST, headers=h["owner"]).json()
     got = d["rows"][0]["fields"]
-    assert d["not_confirmed"] == 69 and got["intended_purpose"]["confirmed"]["value"] == said
+    assert d["not_confirmed"] == 93 and got["intended_purpose"]["confirmed"]["value"] == said
     assert got["customer_group"]["confirmed"]["of_this_draft"] is True and got["decision_owner"]["confirmed"] is None
     #  the confirmed field stands in the register's own shape: the census's check takes it as confirmed
     from touch_census import field_problems
