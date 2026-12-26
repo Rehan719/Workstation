@@ -43,8 +43,15 @@ export interface ScoringResult {
   verse: string; band: string; rules: RuleLine[]; findings: Finding[]; not_assessed_said: string;
   calibration_said: string; teacher_said: string; kept_said: string; human_recitation_said: string;
   ai_label?: AiLabelBlock;             // W1953 - a result without it draws no finding (the page fails closed)
+  assessed_said?: string;              // G167 review 2 - the server's sentence: which rules were assessed here, and which were not
   for_your_teacher?: ForYourTeacher | null;   // G81 - the findings sealed to this account, to keep if they choose
 }
+
+//  G167 review 2 - what is said of a result beside its findings, on every page that draws one: the server's own sentence. An
+//  answer that does not carry it is said as not assessed, never as nothing found.
+export const NOT_SAID = 'Not assessed: the answer did not say which rules were assessed, so nothing is said of this recitation, for or against.';
+export const assessedSaid = (r: ScoringResult): string =>
+  (typeof r.assessed_said === 'string' && r.assessed_said.trim() ? r.assessed_said : NOT_SAID);
 
 export const SCORING_HELD: ScoringHold = { hold: '', open: false, said: '' };
 

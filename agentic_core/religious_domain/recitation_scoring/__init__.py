@@ -6,8 +6,9 @@ WHAT IT DOES. A learner who recorded themselves reciting the verse under review 
 memory until they choose to send it) sends that one take; on this machine it is aligned to the verse's sounds derived
 by rule from the verified text the platform cached (phonemes.py), and one detector per rule of the stated scope
 (scope.json: words omitted, added or substituted; madd natural, connected, separated, necessary; ghunnah where
-required; qalqalah on its letters when sakin) says each finding by rule, word number, time span and confidence, every
-one "not calibrated". Everything else is said as not assessed in version 1, on every result. The take and the
+required; qalqalah on its letters when sakin) says each finding by rule, word number, time span and confidence. Only a
+rule the calibration report calibrates is shown, to anyone (G167 review 2): today none is, so every rule is said as not
+assessed. Everything else is said as not assessed in version 1, on every result. The take and the
 findings are never kept, logged or sent anywhere: nothing of them is written, so there is nothing to consent to
 keeping, export or erase. W1953 (merged round G53): every result and the scope answer carry the one label
 (label.py); a teacher's review is optional, a later spot-check, never a gate; the child's form fills child mode's seam
@@ -34,6 +35,7 @@ data (fixtures.py builds made-up signals only); Arabic in an answer (a word is n
 """
 from __future__ import annotations
 
+import asyncio
 import base64
 import binascii
 import json
@@ -108,11 +110,13 @@ async def recitation_scoring_scope(user: dict | None = Depends(get_current_user)
     said = {"hold": HOLD, "open": bool(opened), "said": _holds.delivered_line(HOLD) if opened else HELD, "opens_when": OPENS_WHEN,
             "basis": (f"the holds register's row {HOLD}, decided for the account signed in by the server")}
     if opened:
-        said.update(scope=_scope.summary(), model=_model.said(), calibrated=False, calibration=_calibration.summary(),
+        model_said = await asyncio.to_thread(_model.said)     # G167 review 2 - the first hash of the weights takes seconds
+        said.update(scope=_scope.summary(), model=model_said, calibrated=False, calibration=_calibration.summary(),
                     calibration_said=_pipeline.CALIBRATION_SAID, teacher_said=_pipeline.TEACHER_SAID,
                     kept=False, kept_said=_pipeline.KEPT_SAID, human_recitation_said=_pipeline.HUMAN_SAID,
                     hear_yourself_said=HEAR_SAID, most_seconds=_audio.MOST_SECONDS,
-                    ai_label=_label.block())    # W1953 - the one label, on the scope answer as on every result
+                    #  W1953 - the one label, on the scope answer as on every result; G167 review 2 - of the rules shown today
+                    ai_label=_label.block([r for r in _scope.RULES if _calibration.is_calibrated(r)]))
     return said
 
 
@@ -191,12 +195,13 @@ async def score_verse(s: int, a: int, request: Request) -> dict:
         passage = _phonemes.derive(text, from_dataset=True)
     except _phonemes.NotReadable as e:
         raise HTTPException(status_code=422, detail=f"Nothing was scored: {e}.")
-    m, why = _model.load()
+    m, why = await asyncio.to_thread(_model.load)
     if m is None:
         raise HTTPException(status_code=503, detail=why)
     samples = await _take(request)
     try:
-        result = _pipeline.run(passage, samples, m)
+        #  G167 - off the event loop: a model's process can take minutes, and the other requests go on meanwhile
+        result = await asyncio.to_thread(_pipeline.run, passage, samples, m)
     except ValueError as e:
         if isinstance(e, _scope.OutOfScope):
             raise
@@ -204,7 +209,8 @@ async def score_verse(s: int, a: int, request: Request) -> dict:
     finally:
         del samples
     q = _q()
-    return {"verse": f"{s}:{a}", **result,
+    #  G167 review 2 - only what a learner may be shown, whoever asked: a rule that is not calibrated is "not assessed"
+    return {"verse": f"{s}:{a}", **_pipeline.learner_view(result),
             "passage_basis": ("the verse's sounds were derived by this version's rules from the sourced text the "
                               "platform cached (" + q.PRACTICE_EDITION + "); a word is named by its number in the "
                               "verse, the text split on spaces as the page shows it"),
@@ -222,7 +228,7 @@ CHILD_TAKE_SAID = "That recording could not be read. Try recording again. Nothin
 
 
 async def child_score(acct: dict, body: bytes, verse) -> dict:
-    st = _pipeline.child_status()
+    st = await asyncio.to_thread(_pipeline.child_status)
     if not st["ready"]:
         return {"scored": False, "kept": False, "said": st["child_said"], "label": _label.CHILD_LABEL,
                 "ai_label": _label.block(child=True)}
@@ -237,9 +243,12 @@ async def child_score(acct: dict, body: bytes, verse) -> dict:
     except (_phonemes.NotReadable, _audio.NotATake):
         return {"scored": False, "kept": False, "said": CHILD_TAKE_SAID, "label": _label.CHILD_LABEL,
                 "ai_label": _label.block(child=True)}
-    m, _why = _model.load()
+    m, _why = await asyncio.to_thread(_model.load)
+    if m is None:     # G167 review 2 - the model went away, or its files changed, after the status above was read
+        return {"scored": False, "kept": False, "said": _pipeline.CHILD_NOT_READY, "label": _label.CHILD_LABEL,
+                "ai_label": _label.block(child=True)}
     try:
-        result = _pipeline.run(passage, samples, m)
+        result = await asyncio.to_thread(_pipeline.run, passage, samples, m)     # G167 - as score_verse
     except ValueError as e:     # review 1 (G53) - a take the pipeline cannot read (shorter than the verse's sounds) is
         if isinstance(e, _scope.OutOfScope):    # said in a child's words, as the adult's route says it (422), never a
             raise                               # server error and a failure record for a child's request

@@ -344,6 +344,8 @@ def gate_e(computed: Dict[str, Any], run: Dict[str, Any], release: Optional[Dict
             named = [str(h) for h in manifest.get("holds") or []]
             reasons += hold_release_refusals([h for h in named if h != CORE_SCOPE])
             #  G123 (P18.14 clause 4) - a manifest that names the core is read against the core's own gate
+            from agentic_core.holds import manifest_data_refusals           # G182 (FU-3487)
+            reasons += manifest_data_refusals(manifest)
             if CORE_SCOPE in named:
                 reasons += ["the core: " + w for w in core_release_refusals()]
         for name in manifest.get("configurations") or []:

@@ -1,6 +1,7 @@
 """G158 (P6.18, FU-2164; the Owner's ruling E6 of 11 Dec 2026) - PUT THE CHOSEN QUR'AN TEXT FILE IN THE TREE AND PIN IT.
 
-    python scripts/pin_quran_text.py --check FILE    say whether FILE is the file the Owner chose; writes nothing
+    python scripts/pin_quran_text.py --check FILE    say whether FILE is the file the Owner chose, and (G167) what it
+                                                     has and lacks when it is not; writes nothing
     python scripts/pin_quran_text.py FILE            copy its exact bytes to PLACE and enter its pin in both places
 
 The Owner chose one file on 4 December 2026 (Tanzil, Uthmani, v1.1) and recorded its SHA-256 (CHOSEN_SHA256). This takes
@@ -16,11 +17,13 @@ from __future__ import annotations
 import hashlib
 import json
 import pathlib
+import re
 import sys
 from typing import Dict, List, Optional, Tuple
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CHOSEN_SHA256 = "7f30c647331a61100ebf24a80507dc0fcdd9f2df97f1312b5b2dfcb982a7f326"
+CHOSEN_BYTES = 1_396_684                         # as the Owner's record of 4 December 2026 gives it
 VERSES = 6_236
 PLACE = "docs/quran/tanzil-uthmani-v1.1.txt"
 ROW = "tanzil-text-licence"
@@ -60,6 +63,21 @@ def verify(raw: bytes, chosen: str = CHOSEN_SHA256, verses: int = VERSES) -> str
     return sha
 
 
+def seen(raw: bytes) -> List[str]:
+    """G167 - what a file has, in counts only (never a verse), so a refused one can be told from the chosen one."""
+    try:
+        lines = [x.rstrip("\r") for x in raw.decode("utf-8").split("\n")]
+    except UnicodeDecodeError:
+        return [f"size: {len(raw)} bytes (the chosen file: {CHOSEN_BYTES})", "it is not UTF-8 text"]
+    body = [x for x in lines if x and not x.startswith("#")]
+    keys = {tuple(x.split("|", 2)[:2]) for x in body if re.fullmatch(r"[0-9]+\|[0-9]+\|.+", x)}
+    ends = "Windows (CRLF)" if raw.count(b"\r\n") == raw.count(b"\n") > 0 else "not all Windows (CRLF)"
+    return [f"size: {len(raw)} bytes (the chosen file: {CHOSEN_BYTES})",
+            f"lines written SURAH|AYAH|TEXT: {len(keys)} different verses in {len(body)} lines (the chosen file: {VERSES})",
+            f"line ends: {ends} (the chosen file: Windows, CRLF)",
+            "the publisher's notice: " + ("present" if any(x.startswith("#") and "Tanzil" in x for x in lines) else "missing")]
+
+
 def place(raw: bytes, root: Optional[pathlib.Path] = None, chosen: str = CHOSEN_SHA256,
           verses: int = VERSES) -> Tuple[str, str]:
     """(where, sha256) once the file is in the tree, pinned in both places and read back by the gate."""
@@ -67,7 +85,9 @@ def place(raw: bytes, root: Optional[pathlib.Path] = None, chosen: str = CHOSEN_
     sha = verify(raw, chosen, verses)
     src, scan = root / "docs" / "SOURCES.json", root / SCAN
     had_src, had_scan = src.read_bytes(), scan.read_bytes()
-    text = had_scan.decode("utf-8")
+    #  G167 review 1 - a Windows checkout gives the two registers CRLF line ends: read either, write back the same
+    ends = {p: b"\r\n" if b"\r\n" in had else b"\n" for p, had in ((src, had_src), (scan, had_scan))}
+    text = had_scan.decode("utf-8").replace("\r\n", "\n")
     doc = json.loads(had_src.decode("utf-8"))
     row = next(r for r in doc["rows"] if r.get("id") == ROW)
     if row.get("dataset_pins") != {} or text.count(NO_PINS) != 1:
@@ -81,8 +101,9 @@ def place(raw: bytes, root: Optional[pathlib.Path] = None, chosen: str = CHOSEN_
     to.parent.mkdir(parents=True, exist_ok=True)
     try:
         to.write_bytes(raw)
-        src.write_bytes(new_src.encode("utf-8"))
-        scan.write_bytes(text.replace(NO_PINS, f"DATASET_PINS: Dict[str, str] = {json.dumps(pins)}\n").encode("utf-8"))
+        src.write_bytes(new_src.encode("utf-8").replace(b"\n", ends[src]))
+        new_scan = text.replace(NO_PINS, f"DATASET_PINS: Dict[str, str] = {json.dumps(pins)}\n")
+        scan.write_bytes(new_scan.encode("utf-8").replace(b"\n", ends[scan]))
         got = _gate().dataset(root=root)
         if got is None or len(got) != verses:
             raise Refused(NOT_SHAPED)
@@ -109,6 +130,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         where, sha = place(raw)
     except (OSError, Refused) as e:
         print(e if isinstance(e, Refused) else "refused: the file could not be read; nothing was written")
+        if str(e) == NOT_CHOSEN:
+            print("\n".join("  " + x for x in seen(raw)))
         return 2
     print(f"written unchanged to {where} and pinned ({sha}). Now run the gate's guard, test_w1956_, and the content scan.")
     return 0

@@ -33,7 +33,8 @@ command line):
   * a program started from inside the copy or its work folder (an interpreter copied there with its own pyvenv.cfg);
   * any change to the block's own folder (the block emptied from inside), and an argument naming it.
 W2904 (MCP-A04, merged round G10): WS_SANDBOX_NET=none, a mode the outbound MCP client's children run under (unset
-for every other command, whose block is unchanged): EVERY connection, bind, datagram and name lookup is refused,
+for every other command, whose block is unchanged): EVERY connection, bind, datagram and name lookup is refused, and
+(G167 review 2) no internet socket is made at all, so nothing can listen either,
 the loopback and a local (AF_UNIX) socket included. Read once as the block loads, frozen like the other settings,
 and a child Python must carry the same value.
 It imports only the standard library and reads only its own settings."""
@@ -529,6 +530,12 @@ def _hook(event, args):
         import socket as _s
         if fam in (_s.AF_INET, getattr(_s, "AF_INET6", -1)) and address is not None and not _loopback(address):
             raise ConnectionRefusedError(_MARK)
+    elif event == "socket.__new__":
+        #  G167 review 2 - a socket that is listened on without being bound raises no other event: the system chooses a port
+        #  on every address, and the outside could then call in. With the network none, only a local (AF_UNIX) socket is made
+        #  (asyncio's own pair); -1 is the raw module's "not said", which means an internet socket, so it is refused too.
+        if _NET_NONE and args[1] != 1:
+            raise ConnectionRefusedError(_NET_MARK)
     elif event in ("socket.bind", "socket.getnameinfo"):
         if _NET_NONE:
             raise ConnectionRefusedError(_NET_MARK)

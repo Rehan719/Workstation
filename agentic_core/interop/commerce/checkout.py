@@ -483,6 +483,10 @@ async def complete(session_id: Any, raw: Any, *, principal: Any, user: Any = Non
             else:
                 receipt = _pay_synthetic(d, s, label, total)
         except Refused:
+            #  FU-3510 - refused AFTER the debit (neither the receipt nor the refund could be written): the sale is open
+            #  and will be finished, so the session is not made ready to be paid a second time; _recover settles it
+            if s["mode"] == modes.WST and _sale_is_open(s):
+                raise
             _give_back(consumed, s, "the purchase did not complete")
             _unfinished(d, s)
             raise
@@ -506,14 +510,28 @@ def _unfinished(d: Dict[str, Any], s: Dict[str, Any]) -> None:
         write(d)
 
 
+def _sale_is_open(s: Dict[str, Any]) -> bool:
+    """FU-3510: whether the wallet store still names a debit made for this session whose receipt or refund is to come
+    (marketplace.py settle_sales). A store that cannot be read is answered yes: it is not known that nothing was paid."""
+    from agentic_core.commercial.token_ledger import TokenLedger
+    ledger = TokenLedger()
+    return bool(ledger.load_error) or any(
+        (x.get("receipt") or {}).get("reference") == s["id"] for x in ledger.open_sales.values())
+
+
 def _recover(d: Dict[str, Any], s: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     """G44a (P17.35 J, "nothing lost"): a WST session whose completion was cut off. Its purchase is the marketplace
     receipt that names this session (purchase()'s reference): found, the order is made from it once, with the approval
     that was spent, and nothing is bought again; not found, nothing was bought, and the session is ready again. Called
-    with the store's lock held; moves no money, so the stop does not keep a paid order from its buyer."""
+    with the store's lock held; buys nothing, so the stop does not keep a paid order from its buyer.
+    FU-3510: the marketplace's open sales are settled FIRST (a debit whose receipt is still to come is finished or given
+    back, once); while this session's is still open, whether it was paid is not known and it is refused (503)."""
     import json as _json
+    from agentic_core.api import marketplace as M
     from agentic_core.config import data_path
     from agentic_core.interop.commerce import orders
+    M.settle_sales()
+    still_open = _sale_is_open(s)                        # read before the receipts: a sale closed after this has its own
     paid = None
     folder = data_path("marketplace/receipts")
     for p in sorted(folder.glob("*.json")) if folder.is_dir() else []:
@@ -525,6 +543,9 @@ def _recover(d: Dict[str, Any], s: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         if isinstance(r, dict) and r.get("reference") == s["id"]:
             paid = r
             break
+    if paid is None and still_open:
+        raise Refused("refused: this checkout was charged and its sale is not finished yet; nothing was charged now, and "
+                      "it is finished, or the charge given back, once, when the wallet store can be written", 503)
     if paid is None:
         _unfinished(d, s)
         return None

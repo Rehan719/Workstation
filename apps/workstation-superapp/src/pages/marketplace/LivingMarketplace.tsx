@@ -401,7 +401,7 @@ export const LivingMarketplace: React.FC = () => {
           <p className="text-xs text-ink-muted font-bold mt-2">
             Open any listing to set its price (virtual WST), edit it, or get help setting the price.
             {' '}A listing that carries the Qur&apos;an&apos;s text takes no price. That check reads typed text only: it does not
-            see a quotation under five words, words mixed with others, or text inside a picture or a recording, so please keep
+            see a quotation under five words, a verse this platform holds no copy of, words mixed with others, or text inside a picture or a recording, so please keep
             those out of anything you price.
           </p>
         )}
