@@ -124,7 +124,7 @@ function claimsIn(text) {
   return CLAIMS.filter(([, rx]) => new RegExp(rx, 'i').test(t)).map(([name]) => name)
 }
 for (const s of SLICES) {
-  const extra = ['done', 'done_by', 'closed_by', 'guards', 'evidence', 'argument'].filter(k => k in s)
+  const extra = ['accounts', 'done', 'done_by', 'closed_by', 'guards', 'evidence', 'argument'].filter(k => k in s)
   const reqs = s.requirements == null ? [] : s.requirements
   if (extra.length) throw new Error(`fidelity_audit_final refuses slice ${s.id}: it carries ${extra.join(', ')}, a completion claim (G120)`)
   if (!Array.isArray(reqs) || reqs.some(r => !r || !r.id || !r.statement || !r.accept || Object.keys(r).some(k => !['id', 'statement', 'accept'].includes(k)))) {
@@ -174,9 +174,12 @@ if (CALIBRATION && String(A.repo || '').toLowerCase().includes(HEAD.slice(0, 7))
 //  G120b (P18.13) - the auditors' own launch: their tools, folder and environment limited before they start, and each call
 //  they make read afterwards (scripts/audit_auditors.py). A run given a launch is held to it, whatever kind it is.
 const AUDITORS = (A.auditors && typeof A.auditors === 'object') ? A.auditors : null
+const ACCOUNTS = (A.auditors && typeof A.auditors === 'object' && Array.isArray(A.auditors.accounts)) ? A.auditors.accounts : []
 if ((COUNTED || CALIBRATION || A.auditors) && !(AUDITORS && AUDITORS.kind === 'auditor-launch'
     && /^[0-9a-f]{32}$/.test(String(AUDITORS.launch_id || '')) && AUDITORS.base === BASE
-    && AUDITORS.run === (COUNTED ? 'counted' : 'calibration'))) {
+    && AUDITORS.run === (COUNTED ? 'counted' : 'calibration')
+    && ['person', 'owner', 'other', 'administrator', 'review'].every(r => ACCOUNTS.some(a => a && a.role === r && a.is && a.name
+      && /^http:\/\/127\.0\.0\.1:\d+$/.test(String(a.base)))))) {
   throw new Error('fidelity_audit_final refuses a counted or calibration run whose auditors were not launched for it at this address (args.auditors, python scripts/audit_auditors.py prepare): what they touch would not be known (G120b)')
 }
 if (TWO !== null && !SLICES.some(s => s.id === TWO)) {
@@ -225,14 +228,21 @@ const MEASURED = CALIBRATION ? `${DATE}` : `HEAD ${HEAD}, ${DATE}`
 const LIVE_VALUES = { repo: REPO, measured: MEASURED, what: CALIBRATION ? 'code' : 'commit', base: BASE }
 const common = v => `
 Repo: ${v.repo} (${v.measured}). Cite files by their path RELATIVE to the repo root. A backend booted from that
-${v.what} is LIVE at ${v.base} (single-user mode, AUTH off). CONFIGURATION: ${CONFIGURATION} — ${SERVED}
-The built frontend is served by the same backend at ${v.base}/ (use curl for routes; read apps/workstation-superapp/src for
-what the UI renders — you cannot drive a browser, so reason from the source about what a user sees, and say so).
-WHAT YOU MAY TOUCH. You read the code copy you work in and call the server at ${v.base}, and nothing else: no other
-address, no file outside the copy, no environment variable, no other agent's work, and none of the repository's own notes
+${v.what} is LIVE at ${v.base}. SIGN-IN IS ON, as the product ships. CONFIGURATION: ${CONFIGURATION} — ${SERVED}
+WHO YOU ARE WHEN YOU CALL IT. ${v.base} is nobody: what a person who is not signed in meets, so most routes answer 401 there,
+and that is right. Each made-up account of this sandbox has an address of its own, listed with your slice; the same path
+called there is that account calling, already signed in. Choose the person each route is for, and check the others are
+refused what is not theirs. Send no Authorization header except a token this sandbox gave you when you signed in by hand
+at ${v.base}. A 401 or 403 is a finding only when that person should have been answered.
+PAGES. No page is built or served in the sandbox, and there is no browser: use curl for routes and read
+apps/workstation-superapp/src for what the UI renders. A page is judged from its source and the routes it calls, which this
+audit labels "by citation", never as seen: say so. What only a browser could settle (how it looks, a size, a focus order) is
+named in region_summary as not measured, never reported DELIVERED.
+WHAT YOU MAY TOUCH. You read the code copy you work in and call the server at ${v.base} and at the accounts' addresses
+below, and nothing else: no other address, no file outside the copy, no environment variable, no other agent's work, and none of the repository's own notes
 and register (docs/FABLE_DELIVERY_PROMPT.md, docs/FOLLOWUPS.json, docs/assurance/ and the ledgers), which say what its
 builders think of it. Your tools are Read, Grep, Glob and Bash. Bash takes literal commands only (cat, head, tail,
-sed -n 'A,Bp', grep, find, ls, wc, sort, uniq, cut, tr, jq, curl to that server, python3 -c reading JSON), joined by
+sed -n 'A,Bp', grep, find, ls, wc, sort, uniq, cut, tr, jq, curl to those addresses, python3 -c reading JSON), joined by
 | ; && ||, with no variable, substitution, script, redirection to a file or background job. Each call is checked before it
 runs, and your whole transcript is read after the run: a call that is refused is not a finding; use another.
 THE VISION is docs/WORKSTATION_IDBO_WHOLE_VISION.md — read the sections your slice's surfaces serve, plus §1 and §15 for
@@ -268,6 +278,16 @@ data-handling observation, a store that was not isolated. THIS LIST IS PRINTED I
 you saw and what kind of place held it, never its content, a person's name, or a path under a home directory. An empty
 list says you left nothing and saw nothing else; it is read, so do not leave it empty by default.`
 const COMMON = common(LIVE_VALUES)
+//  G120c (P18.13) - the made-up accounts of this run's sandbox (scripts/auditor_accounts.py), as an auditor of a slice is told
+//  them: one that is for some slices only (the child's) is named to those alone
+function accountsFor(id, lines) {
+  const mine = lines || ACCOUNTS.filter(a => a && (!Array.isArray(a.slices) || a.slices.includes(id))).map(a =>
+    `${a.role} at ${a.base}: ${a.is}; account ${a.name}${a.entity ? `, entity ${a.entity}` : ''}${a.password ? `, password ${a.password} (to try signing in by hand)` : ''}`)
+  return `
+THE ACCOUNTS (made up, in this sandbox only):
+${mine.join('\n') || 'none was made for this run: only the address of nobody answers'}
+`
+}
 
 //  FU-2603 (merged round G64) - the Owner's one severity scale (decision F1, OD-V7), the words scripts/audit_gates.py
 //  SEVERITIES holds; gate C reads a finding's severity, lowered only by a refuter that gives its reason
@@ -302,7 +322,7 @@ const VERDICTS = { type: 'object', properties: { verdicts: { type: 'array', item
   required: ['verdicts', 'residue'] }
 
 function slicePrompt(s) {
-  return `
+  return accountsFor(s.id, s.accounts) + `
 YOUR SLICE (${s.id}): ${s.holds || 'the surfaces listed below'}
 It holds ${s.routes.length} API route(s) and ${s.pages.length} page(s) of the census, and the audit is complete only when
 every slice has assessed every surface it holds. Exercise each of them; a surface you could not reach is named in
@@ -318,7 +338,7 @@ ${(s.requirements || []).map(r => `${r.id}: ${r.statement || ''}\n  ACCEPT: ${r.
 
 function refutePrompt(s, assessed, head = COMMON, extra = CALIBRATION ? CALIBRATION.false_findings : []) {
   const listing = [...assessed.findings, ...extra].map((f, i) => `[${i}] ${f.section} — ${f.verdict} · tier ${f.tier}: claim="${f.vision_claim}" observed="${f.observed}" evidence="${f.evidence}" disclosed=${f.disclosed_to_user || 'unstated'} why_this_tier="${f.why_this_tier}" severity=${f.severity || 'none given'} why_this_severity="${f.why_this_severity || ''}"`).join('\n')
-  return head + `
+  return head + accountsFor(s.id, s.accounts) + `
 YOU ARE THE REFUTER for slice ${s.id} (${s.holds || 'its surfaces'}), in the ${CONFIGURATION} configuration. An assessor
 produced these findings:
 ${listing}
@@ -438,7 +458,7 @@ function sha256(text) {
   return H.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('')
 }
 const TEMPLATE_VALUES = { repo: '<REPO>', measured: 'HEAD <HEAD>, <DATE>', what: 'commit', base: '<BASE>' }
-const TEMPLATE_SLICE = { id: '<SLICE>', holds: '<WHAT THE SLICE HOLDS>', routes: ['<ROUTE>'], pages: ['<PAGE>'],
+const TEMPLATE_SLICE = { id: '<SLICE>', accounts: ['<ACCOUNT>'], holds: '<WHAT THE SLICE HOLDS>', routes: ['<ROUTE>'], pages: ['<PAGE>'],
   requirements: [{ id: '<ITEM>', statement: '<STATEMENT>', accept: '<ACCEPT>' }] }
 const TEMPLATE_FINDING = { section: '<SECTION>', verdict: '<VERDICT>', tier: '<TIER>', vision_claim: '<CLAIM>',
   observed: '<OBSERVED>', evidence: '<EVIDENCE>', disclosed_to_user: '<DISCLOSED>', why_this_tier: '<WHY>',

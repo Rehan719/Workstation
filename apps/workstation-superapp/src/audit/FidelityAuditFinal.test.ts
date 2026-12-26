@@ -160,7 +160,9 @@ const FALSE_FINDINGS = [0, 1, 2, 3, 4, 5].map(i => ({ section: `w1790 a planted 
   why_this_tier: 'planted', vision_claim: 'the claim', observed: `observed ${i}`, evidence: 'GET /api/v1/w977/one' }));
 const LAUNCH = { kind: 'w2800-launch-check', sandbox: '/sandboxes/box', isolated: true, reasons: [] };
 //  G120b (P18.13): the auditors' own launch, as scripts/audit_auditors.py prepare makes it
-const AUDITORS = { kind: 'auditor-launch', launch_id: '3'.repeat(32), base: ARGS.base, run: 'counted' };
+const AUDITORS = { kind: 'auditor-launch', launch_id: '3'.repeat(32), base: ARGS.base, run: 'counted',
+  accounts: ['person', 'owner', 'other', 'administrator', 'review', 'child'].map((role, i) => ({ role, is: `the ${role}`, name: `made-up-${role}`,
+    base: `http://127.0.0.1:${8100 + i}`, ...(role === 'child' ? { slices: ['w977-two'] } : {}) })) };
 const CAL_ARGS = { ...ARGS, slices: { slices: [SLICES.slices[0]] },
   calibration: { pass: 0, slice: 'w977-one', false_findings: FALSE_FINDINGS }, launch: LAUNCH,
   auditors: { ...AUDITORS, run: 'calibration' } };
@@ -300,7 +302,9 @@ describe('the auditors are launched and named (G120b)', () => {
     for (const base of [counted, CAL_ARGS]) {
       const mine = { ...AUDITORS, run: base === counted ? 'counted' : 'calibration' };
       for (const auditors of [undefined, { ...mine, launch_id: 'x' }, { ...mine, base: 'http://127.0.0.1:9' },
-        { ...mine, kind: 'x' }, { ...mine, run: 'reproduction' }]) {
+        { ...mine, kind: 'x' }, { ...mine, run: 'reproduction' },
+        { ...mine, accounts: [] }, { ...mine, accounts: mine.accounts.filter(a => a.role !== 'other') },
+        { ...mine, accounts: mine.accounts.map(a => ({ ...a, base: 'https://example.test' })) }]) {
         let calls = 0;
         await expect(run({ ...base, auditors }, () => { calls += 1; return FOUND; })).rejects.toThrow('auditors were not launched');
         expect(calls).toBe(0);
@@ -313,6 +317,13 @@ describe('the auditors are launched and named (G120b)', () => {
         expect(calls[i].prompt.endsWith(`\nEND OF AUDITOR CALL ${c.call}`)).toBe(true);
         expect(c.prompt_sha256).toMatch(/^[0-9a-f]{64}$/);
       });
+      //  G120c: sign-in is said to be on, the accounts are named, and the child's only to a slice that covers children
+      for (const c of calls) {
+        expect(c.prompt).toContain('SIGN-IN IS ON');
+        expect(c.prompt).not.toContain('AUTH off');
+        expect(c.prompt).toContain('owner at http://127.0.0.1:8101: the owner; account made-up-owner');
+        expect(c.prompt.includes('made-up-child')).toBe(c.label.endsWith('w977-two'));
+      }
       expect(new Set(result.auditors.calls.map((c: { call: string }) => c.call)).size).toBe(calls.length);
     }
   });
@@ -320,7 +331,7 @@ describe('the auditors are launched and named (G120b)', () => {
   it('tells every auditor what it may touch, and that the notes and the register are not for it', async () => {
     const { calls } = await run(ARGS, plantedRun);
     for (const c of calls) {
-      expect(c.prompt).toContain(`call the server at ${ARGS.base}, and nothing else`);
+      expect(c.prompt).toContain(`call the server at ${ARGS.base} and at the accounts' addresses`);
       expect(c.prompt).toContain('docs/FOLLOWUPS.json');
     }
   });

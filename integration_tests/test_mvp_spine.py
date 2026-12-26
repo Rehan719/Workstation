@@ -71442,6 +71442,9 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                                          "each reason when it is not, 2 when it could not be measured)",
         #  CHANGED ON PURPOSE (G120b, P18.13, 2026-12-26): the guard of one tool call of an auditor, run by Claude Code
         #  before the call: not a census; it exits 2 when the call cannot be read, which refuses it
+        #  CHANGED ON PURPOSE (G120c, P18.13): the door to the auditors' made-up accounts, a process of the launch, not a census
+        "scripts/auditor_accounts.py": "makes the auditors' throwaway accounts in one sandbox and passes their requests on "
+                                       "at a loopback address each (exits 2 when it is not given its three arguments)",
         "scripts/auditor_guard.py": "refuses one tool call of an auditor before it runs, and starts the auditors' session "
                                     "(exits 2 on any refusal to start or a call it cannot read)",
         #  CHANGED ON PURPOSE (merged round G48, W1904, 2026-12-18): a generator of each locale's stated coverage from
@@ -189897,7 +189900,9 @@ def test_w2800_the_launcher_refuses_a_readable_pristine_tree_and_a_not_counted_c
                 "launch": {"kind": ac.LAUNCH_KIND, "sandbox": "/sandboxes/w2800", "isolated": True, "reasons": []},
                 #  CHANGED ON PURPOSE (G120b, P18.13): and the auditors' own launch (scripts/audit_auditors.py prepare)
                 "base": "http://127.0.0.1:8024", "auditors": {
-                    "kind": "auditor-launch", "launch_id": "3" * 32, "base": "http://127.0.0.1:8024", "run": "calibration"}}
+                    "kind": "auditor-launch", "launch_id": "3" * 32, "base": "http://127.0.0.1:8024", "run": "calibration",
+                    "accounts": [{"role": r, "is": r, "name": r, "base": f"http://127.0.0.1:{8100 + i}"} for i, r in enumerate(
+                        ("person", "owner", "other", "administrator", "review"))]}}
     driver = r"""
 const fs = require('fs');
 const [src, argsJson] = [fs.readFileSync(process.argv[2], 'utf8'), process.argv[3]];
@@ -190808,7 +190813,9 @@ f(JSON.parse(argsJson), agent, pipeline, () => {}).then(r => console.log(JSON.st
                  "launch": {"kind": ac.LAUNCH_KIND, "sandbox": "/sandboxes/w2801", "isolated": True, "reasons": []},
                  #  CHANGED ON PURPOSE (G120b, P18.13): the auditors' own launch
                  "base": "http://127.0.0.1:8024", "auditors": {
-                     "kind": "auditor-launch", "launch_id": "3" * 32, "base": "http://127.0.0.1:8024", "run": "calibration"}})
+                     "kind": "auditor-launch", "launch_id": "3" * 32, "base": "http://127.0.0.1:8024", "run": "calibration",
+                    "accounts": [{"role": r, "is": r, "name": r, "base": f"http://127.0.0.1:{8100 + i}"} for i, r in enumerate(
+                        ("person", "owner", "other", "administrator", "review"))]}})
     assert cal["ok"] and [a["prompt_sha256"] for a in cal["r"]["agents"]] == [a["prompt_sha256"] for a in agents], \
         "a calibration and a counted run of one script carry different prompt digests"
     named = drive({**base, "models": {"assessor": "w2801-stand-in-one", "refuter": "w2801-stand-in-two"}})

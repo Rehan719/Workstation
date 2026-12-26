@@ -98,6 +98,7 @@ def measure(root: Path, configuration: str, launch: Optional[Dict[str, Any]], en
             "commit": said.get("made_from_commit"), "recipe": said.get("recipe"), "code": said.get("code"),
             "code_as_made": code_as_made(root, said), "answer_files": len(sb.answer_files_in(root / "code")),
             "plants": len((plants or {}).get("ids") or ["unnamed"]) if plants else 0, "launch": verdict,
+            "sign_in": "on" if env.get("AUTH_ENABLED") == "true" else "off",
             "outside_model": "off" if env.get("AI_ALLOW_" + "EXTERNAL") == "false" else "on",
             "provider_keys": sum(1 for k, v in env.items() if k.endswith(("_API_KEY", "_SECRET_KEY")) and v),
             "sandbox_id": hashlib.sha256(f"{said.get('seed_digest')}|{said.get('made_at')}".encode()).hexdigest()[:16]}

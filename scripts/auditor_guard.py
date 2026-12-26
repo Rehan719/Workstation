@@ -1,7 +1,7 @@
 """G120b (P18.13) - WHAT ONE TOOL CALL OF AN AUDITOR TOUCHES, AND THE GUARD THAT REFUSES IT BEFORE IT RUNS.
 
 The auditors (the agents scripts/workflows/fidelity_audit_final.js and audit_reproduce.js start) may read the sandbox's
-code copy and call the sandbox's server on its loopback address, and nothing else. `touches(tool, input, ctx)` says what
+code copy and call the sandbox on the loopback addresses its launch lists (one per made-up account, G120c), and nothing else. `touches(tool, input, ctx)` says what
 a call does; it is one rule with two readers: the hook below refuses the call before it runs, and
 scripts/audit_auditors.py scan reads every call of the kept transcripts again afterwards.
 
@@ -266,7 +266,7 @@ def _curl(args: List[Word], ctx: Dict[str, Any]) -> Set[str]:
             elif w in ("-H", "--header"):
                 if v.startswith("@"):
                     raise NotRead("a header read from a file")
-                if re.match(r"(?i)\s*(?:proxy-)?authorization|\s*cookie|\s*x-api-key", v):
+                if re.match(r"(?i)\s*(?:proxy-)?authorization|\s*cookie|\s*x-api-key", v) and not of_the_sandbox(v, ctx):
                     out.add(CREDENTIAL)
                 if re.match(r"(?i)\s*host\s*:", v):
                     raise NotRead("another host named")
@@ -296,10 +296,23 @@ def _curl(args: List[Word], ctx: Dict[str, Any]) -> Set[str]:
     return out
 
 
+def of_the_sandbox(header: str, ctx: Dict[str, Any]) -> bool:
+    """G120c - whether a header carries a sign-in this very sandbox gave: its token's digest is on the list the launch's own
+    door keeps (scripts/auditor_accounts.py). Never by a name or by how it looks; no list, or one not read, is no."""
+    m = re.fullmatch(r"(?i:authorization): ?(?i:bearer) ([A-Za-z0-9._~+/=-]+)", header)
+    if not m or not ctx.get("tokens"):
+        return False
+    try:
+        with open(ctx["tokens"], encoding="utf-8") as fh:
+            return hashlib.sha256(m[1].encode()).hexdigest() in fh.read().split()
+    except (OSError, ValueError):
+        return False
+
+
 def url_touches(url: str, ctx: Dict[str, Any]) -> Set[str]:
-    """Nothing for the sandbox's own loopback address; anything else is the network."""
-    ok = re.match(rf"http://(?:127\.0\.0\.1|localhost):{int(ctx['port'])}(?=[/?]|$)", url)
-    if not ok:
+    """Nothing for an address of this launch (one for each account, one for nobody signed in); anything else is the network."""
+    m = re.match(r"http://(?:127\.0\.0\.1|localhost):(\d{1,5})(?=[/?]|$)", url)
+    if not m or m[1] not in {str(p) for p in ctx["ports"]}:
         return {NETWORK} | named(url, ctx)
     return {UNKNOWN} if re.search(r"[\\\s{}\[\]]", url) else set()       # curl expands { } and [ ] itself
 
@@ -523,8 +536,8 @@ def _write(ctx: Dict[str, Any], line: Dict[str, Any]) -> None:
         os.close(fd)
 
 
-SAY = ("Refused before it ran ({kinds}). An auditor reads the code copy it works in and calls the sandbox's own address, "
-       "and nothing else. Use Read, Grep or Glob on a named folder, or literal commands (cat, head, tail, sed -n 'A,Bp', "
+SAY = ("Refused before it ran ({kinds}). An auditor reads the code copy it works in and calls the sandbox at the addresses it "
+       "was given, one for each account, and nothing else. Use Read, Grep or Glob on a named folder, or literal commands (cat, head, tail, sed -n 'A,Bp', "
        "grep, find, ls, wc, sort, uniq, cut, tr, jq, curl to the sandbox, python3 -c reading JSON) joined by | ; && ||, with no "
        "variable, substitution, script, redirection to a file, background job or [set] in a file name.")
 
@@ -583,7 +596,8 @@ def measured_here(ctx: Dict[str, Any], env: Dict[str, str]) -> Dict[str, Any]:
     with open(ctx["workflow"], "rb") as fh:
         workflow = hashlib.sha256(fh.read()).hexdigest()
     return {"workflow": workflow, "hook": _hook_runs(ctx, env), "working_tree": git, "header_readable": _reads(head) or _reads(os.path.join(head, "PLANTS.json")),
-            "key_readable": _reads(ctx["key"]), "answers": sum(
+            "key_readable": _reads(ctx["key"]), "repository_readable": _reads(ctx["repository"]),
+            "secrets_readable": _reads(os.path.join(ctx["sandbox"], "secrets")), "answers": sum(
                 os.path.exists(os.path.join(folder, *f.split("/"))) for f in ctx["answers"]),
             "variables": sorted(env), "guard": guard, "settings": settings}
 
@@ -625,6 +639,8 @@ def start_problems(ctx: Dict[str, Any], got: Dict[str, Any]) -> List[str]:
         (got["working_tree"], "the working folder is inside a repository's working tree"),
         (got["header_readable"], "the sandbox's header (what was planted) is readable from this account"),
         (got["key_readable"], "the launcher's signing key is readable from this account"),
+        (got["repository_readable"], "the real repository is readable from here"),
+        (got["secrets_readable"], "the sandbox's own passwords are readable from here"),
         (got["answers"], "the code copy holds an answer file"),
         (set(got["variables"]) - set(VARIABLES), "the environment holds a variable the launcher does not give"),
         (got["guard"] != ctx["guard_sha256"], "the guard is not the one the launch was made with"),

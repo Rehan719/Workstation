@@ -52161,10 +52161,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.13",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3503",
       "note": "",
-      "slot_source": "G106 charters P18.13 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "G106 charters P18.13 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "each clause of P18.13's ACCEPT is held by its guard with a blind seen red, cited clause by clause in the item's completion record Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3089",
@@ -57262,8 +57267,8 @@
       "found": "2026-12-26",
       "severity": "medium",
       "id": "FU-3466",
-      "title": "Before the first calibration: the launcher's public key recorded, and the auditors' guard and scan seen on the dry pass 0",
-      "why": "G120b built and tested the auditors' launch, guard and scan on made-up transcripts, and started no agent. Two things only the audit's own dry pass 0 (Step D, never counted) can show: that Claude Code runs the launch's hook on every call of a Workflow's agents and gives it the input the transcript keeps, and that the scan knows every kind of line that version writes. If either is not so, the scan says not known and nothing counts. ACCEPT: the launcher's public key is in docs/assurance/ENVIRONMENTS.json by a person's commit; the dry pass 0 is launched by scripts/audit_auditors.py and its scan is clean, or each reason it is not is fixed and the dry pass is run again.",
+      "title": "Before the first calibration: the launcher's key signed by the Owner, a person's sign-in for the auditors' session, and both seen on the dry pass 0",
+      "why": "G120b built and tested the auditors' launch, guard and scan on made-up transcripts, and started no agent. Two things only the audit's own dry pass 0 (Step D, never counted) can show: that Claude Code runs the launch's hook on every call of a Workflow's agents and gives it the input the transcript keeps, and that the scan knows every kind of line that version writes. If either is not so, the scan says not known and nothing counts. G120c: the auditors' session is a new one (agents inside the coordinator's own session are the same process and user, and nothing of theirs counts), so a person must sign it in once, in a folder of its own; tried on 2026-12-26 in the coding session's container, Claude Code runs in the box and answers \"Not logged in\". A container whose way out is a proxy may also need that said to the new session. ACCEPT: the launcher's public key is in docs/assurance/ENVIRONMENTS.json with the Owner's signature; a person has signed in the auditors' folder; the dry pass 0 is launched by scripts/audit_auditors.py and its scan is clean, or each reason it is not is fixed and the dry pass is run again.",
       "source": "G120b (P18.13, the auditors themselves measured)",
       "files": [
         "docs/assurance/ENVIRONMENTS.json",
@@ -57276,6 +57281,30 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P5.22 is the item that runs the audit, its dry pass included; placeholder id, renumbered at the landing"
+    },
+    {
+      "id": "FU-3467",
+      "title": "The auditors measure the product with sign-in on, as made-up accounts of their own sandbox",
+      "why": "G120b's review found that the sandbox serves the app with sign-in on while the prompt said it was off and the guard refused any sign-in, so an honest auditor was answered 401 by 400 of 413 plain routes. DECISION (the coordinator, 2026-12-26): sign-in stays on. scripts/auditor_accounts.py makes throwaway accounts inside each sandbox, one per role a slice needs, each behind a loopback address that adds its sign-in; the guard and the scan allow those addresses, and a token this sandbox gave, by the launch's own record and refuse every other; the prompt names them; they are closed before the scan and kept by digest. The auditors' session runs in a root of its own without the repository, the header, the key or the passwords. ACCEPT: a made-up slice driven end to end with these accounts is clean and complete, and one that uses a sign-in the sandbox did not give is refused.",
+      "source": "G120c (P18.13, after the review of G120b)",
+      "found": "2026-12-26",
+      "files": [
+        "scripts/auditor_accounts.py",
+        "scripts/audit_auditors.py",
+        "scripts/auditor_guard.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.13",
+      "status": "done",
+      "closed_by": "W3503",
+      "note": "",
+      "slot_source": "P18.13 is G120's item (chartered by G106); placeholder id, renumbered at the landing",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G120c (W3502, a placeholder): built; guard test_g120c_ Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     }
   ],
   "routes": [

@@ -379,6 +379,52 @@
    "added": "2026-12-26",
    "by": "G120",
    "prev": "eef45acbcddd8f29e9b5d81cac71a0f59c93d7b4b4754802a172a7113ca3ff06"
+  },
+  {
+   "seq": 24,
+   "id": "ev-302dc652f47d",
+   "kind": "invalidation",
+   "invalidates": "ev-ad6d8077ffe7",
+   "reason": "digest mismatch: recorded 77df74dc9190, now 38a7d075b155",
+   "added": "2026-12-26",
+   "by": "G120",
+   "prev": "f88e5fbe5f6618232e2927c72541c870315196831d6547db2b42f3352ac23ac6"
+  },
+  {
+   "seq": 25,
+   "id": "ev-fd1bf5eed6d4",
+   "kind": "platform",
+   "record_kind": "guard",
+   "pointer": "integration_tests/test_mvp_spine.py#test_w2800_the_launcher_refuses_a_readable_pristine_tree_and_a_not_counted_calibration_opens_nothing",
+   "sha256": "38a7d075b155110e1e54a5b785dfea9655f746518c13fb3b200b635f8217e8fe",
+   "class": "E2",
+   "says": "the guard AC08 already names as its evidence, by its own text after G120c changed it; its blind seen red again",
+   "added": "2026-12-26",
+   "by": "G120",
+   "prev": "956d24c4d39b510ae194414156717a330adcc38ace027022427428762804fb9d"
+  },
+  {
+   "seq": 26,
+   "id": "ev-751e6c56a8db",
+   "kind": "invalidation",
+   "invalidates": "ev-aa698fe38437",
+   "reason": "digest mismatch: recorded f488584fcc00, now a2f371bc1c8c",
+   "added": "2026-12-26",
+   "by": "W3503",
+   "prev": "08f8fa813de3985e30c02e31f4f5e01164553cc58fb6334b3141562c10fd7ca0"
+  },
+  {
+   "seq": 27,
+   "id": "ev-b8a78396b037",
+   "kind": "platform",
+   "record_kind": "guard",
+   "pointer": "integration_tests/test_mvp_spine.py#test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_the_public",
+   "sha256": "a2f371bc1c8c234c79bd5fd155ada045807ae41f704fce801206a1d11e6eb2a1",
+   "class": "E2",
+   "says": "the guard AC02 names as its evidence, by its own text, cited again after batch M's landing changed one line of it on purpose (G149's waiting census); its blind seen red again",
+   "added": "2026-12-26",
+   "by": "W3503",
+   "prev": "d6dfe662fcacfe0577b04ad587d19f9936a1fea0f81c538e534f7f05e1f62e83"
   }
  ]
 }

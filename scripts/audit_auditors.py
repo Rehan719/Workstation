@@ -5,11 +5,19 @@
         # prints its public half and the digest the Owner signs on their own laptop with their one signing key
         # (python -m agentic_core.owner_signing sign --key ... --digest DIGEST). {"key", "signature"} is then added to
         # docs/assurance/ENVIRONMENTS.json "launcher_keys"; a key the Owner's pinned key did not sign counts for nothing
-    python scripts/audit_auditors.py prepare ROOT CONFIGURATION LAUNCH.json --into DIR --base http://127.0.0.1:PORT
-                                             --run counted|calibration|reproduction [--args ARGS.json]
-        # DIR: the guard, the settings, the workflow, args.json (with this launch as args.auditors) and statement.json, the
-        # environment as measured here and signed. Then, in the account that runs the agents:
-        #     python3 -I DIR/guard.py start DIR/launch.json --login CONFIGURATION_FOLDER -- -p "..."
+    python scripts/audit_auditors.py serve ROOT         # the sandbox's server, in a box too: an auditor signed in as its
+        # administrator asks it for things, so it must not be able to read the repository, the plants' header or the key
+    python scripts/audit_auditors.py prepare ROOT CONFIGURATION --into DIR --run counted|calibration|reproduction
+                                             [--args ARGS.json] [--launch LAUNCH.json]
+        # of a sandbox being served. launch-check is taken inside the box the auditors will run in (or LAUNCH.json's verdict is
+        # read); the sandbox's made-up accounts are opened, one per role, each behind a loopback address of its own
+        # (scripts/auditor_accounts.py). DIR: the guard, the settings, the workflow, args.json (with this launch as
+        # args.auditors) and statement.json, the environment as measured here and signed
+    python scripts/audit_auditors.py start DIR --login CONFIGURATION_FOLDER [--claude FILE] -- -p "..."
+        # the session, in the box: a root of its own that holds the system, the code copy (read only) and the launch, and
+        # neither the repository, the plants' header, the key, the passwords nor any other session's files
+        # (in a separate account instead: python3 -I DIR/guard.py start DIR/launch.json --login ... there)
+    python scripts/audit_auditors.py close DIR          # the accounts closed and the sandbox sealed: before the scan
     python scripts/audit_auditors.py scan RECORD.json DIR TRANSCRIPTS... > SCAN.json
         # exit 0 clean, 1 not clean or not known (each reason), 2 nothing could be read
     python scripts/audit_auditors.py verify SCAN.json TRANSCRIPTS...    # every transcript still the one that was scanned
@@ -25,7 +33,10 @@ as the guard saw it, and no call touched anything named in auditor_guard.KINDS. 
 SIGNED: the environment statement and the scan are signed with the launcher's key, so a hand-written one is refused
 wherever it is read (`sealed_problem`). THE LIMIT: whoever holds that key, or can rewrite the transcripts and the ledger
 together before the scan, can still make a false one; a file on one machine cannot prove otherwise. So the key is kept
-in the coordinator's account, and the start refuses when the agents' account can read it. THE OWNER'S SIGNATURE on the
+from the auditors (the box does not hold it), and the start refuses when they could read it. THE OTHER LIMIT, of agents that run
+inside the coordinator's own session (a Workflow started there, with no session of its own): they are the same process and
+the same user, so no file can be kept from them, no launch-check can call them isolated, and nothing they do is taken as
+E3, E4 or E5. The auditors' session is therefore always a new one, and a person signs it in. THE OWNER'S SIGNATURE on the
 public half says that the Owner accepted this key for the audit, so no session can record one of its own; it does not say
 that the machine, or the coordinator who holds the private half, told the truth.
 """
@@ -46,6 +57,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from scripts import auditor_accounts as acc  # noqa: E402
 from scripts import auditor_guard as ag  # noqa: E402
 
 GUARD = ROOT / "scripts" / "auditor_guard.py"
@@ -159,20 +171,27 @@ def launch_digest(ctx: Dict[str, Any]) -> str:
     return digest({k: v for k, v in ctx.items() if k != "statement_sha256"})
 
 
-def prepare(root: Path, configuration: str, launch: Dict[str, Any], into: Path, base: str, run: str,
-            args: Optional[Dict[str, Any]] = None, key: Optional[Path] = None) -> Dict[str, Any]:
-    """The launch's folder written, and its signed statement of the environment. A counted run or a reproduction whose
+def prepare(root: Path, configuration: str, launch: Dict[str, Any], into: Path, doors: Dict[int, str],
+            accounts: List[Dict[str, Any]], run: str, args: Optional[Dict[str, Any]] = None, key: Optional[Path] = None,
+            repository: Path = ROOT) -> Dict[str, Any]:
+    """The launch's folder written, and its signed statement of the environment. `doors` is {port: role} of the accounts'
+    loopback addresses, `accounts` what open_accounts made (kept in the statement by digest only). A counted run or a reproduction whose
     environment is not the one it needs is refused here; a calibration's sandbox holds its kit's plants and nothing else."""
     from scripts import audit_environments as ae
     from scripts import tester_sandbox as sb
     if run not in WORKFLOWS:
         raise ValueError("a launch is of a counted run, a calibration or a reproduction")
     root, into, key = Path(root).resolve(), Path(into).resolve(), Path(key or key_path())
-    port = _port(base)
+    at = {r: f"http://127.0.0.1:{int(p)}" for p, r in doors.items()}
+    if len(at) != len(doors) or set(at) != {acc.NOBODY, *(a["role"] for a in accounts)} or not accounts:
+        raise ValueError("each account of a launch has one address of its own, and one address is nobody's")
+    base = at[acc.NOBODY]
+    for u in at.values():
+        _port(u)
     for a, b in ((into, root), (into, ROOT), (into, sb.header_dir(root))):
         if a == b or b in a.parents or a in b.parents:
             raise ValueError("a launch's folder is outside the sandbox, its header and the repository")
-    if into.exists() and any(into.iterdir()):
+    if into.exists() and any(p.name not in ("door.json", "tokens.txt") for p in into.iterdir()):
         raise ValueError("a launch's folder is new: each launch is started once")
     if not key.is_file():
         raise ValueError("this machine has no launcher key (python scripts/audit_auditors.py key)")
@@ -190,27 +209,147 @@ def prepare(root: Path, configuration: str, launch: Dict[str, Any], into: Path, 
     guard, workflow, settings = into / "guard.py", into / "workflow.js", into / "settings.json"
     shutil.copyfile(GUARD, guard)
     shutil.copyfile(ROOT / "scripts" / "workflows" / WORKFLOWS[run], workflow)
-    python = f'"{sys.executable}" -I "{guard}" hook "{into / "launch.json"}"'
+    #  the system's own Python, not a virtual environment's: it is there in the box, and the guard needs nothing else
+    python = f'"{os.path.realpath(sys.executable)}" -I "{guard}" hook "{into / "launch.json"}"'
     settings.write_text(json.dumps({
         "permissions": {"allow": list(ag.SESSION_TOOLS), "deny": ["WebFetch", "WebSearch", "Agent", "Task", "Write", "Edit",
                                                                   "NotebookEdit", "Skill", "mcp__*"]},
         "hooks": {"PreToolUse": [{"matcher": "*", "hooks": [{"type": "command", "command": python, "timeout": 60}]}]}},
         indent=1) + "\n", encoding="utf-8", newline="\n")
     ctx = {"kind": LAUNCH, "launch_id": os.urandom(16).hex(), "run": run, "sandbox": str(root), "folder": str(root / "code"),
-           "port": port, "base": base, "dir": str(into), "ledger": str(into / "agents" / "ledger.jsonl"), "settings": str(settings),
+           "ports": sorted(int(p) for p in doors), "tokens": str(into / "tokens.txt"), "repository": str(repository), "base": base, "dir": str(into), "ledger": str(into / "agents" / "ledger.jsonl"), "settings": str(settings),
            "workflow": str(workflow), "key": str(key), "notes": list(NOTES), "answers": list(sb.ANSWER_FILES),
            "guard_sha256": digest(guard.read_bytes()), "settings_sha256": digest(settings.read_bytes()),
            "workflow_sha256": digest(workflow.read_bytes())}
     statement = seal({"kind": STATEMENT, **st, "run": run, "launch_id": ctx["launch_id"], "auditor_tools": list(ag.TOOLS),
                       "auditor_folder": "the code copy", "auditor_variables": list(ag.VARIABLES), "auditor_servers": 0,
+                      "accounts": [{"role": a["role"], "sha256": acc.account_digest(a)} for a in accounts],
                       "guard_sha256": ctx["guard_sha256"], "workflow_sha256": ctx["workflow_sha256"],
                       "launch_sha256": launch_digest(ctx), "measured_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, key)
     ctx["statement_sha256"] = digest(statement)
-    told = {"kind": LAUNCH, "launch_id": ctx["launch_id"], "base": base, "run": run}
+    #  what an auditor is told of each account: who it is and its address; one password, the ordinary person's, so that signing in
+    #  can be tried by hand
+    told = {"kind": LAUNCH, "launch_id": ctx["launch_id"], "base": base, "run": run, "accounts": [
+        {"role": a["role"], "is": acc.ROLES[a["role"]], "name": a["name"], "base": at[a["role"]],
+         **({"entity": a["entity"]} if a.get("entity") else {}), **({"password": a["password"]} if a["role"] == "person" else {}),
+         **({"slices": list(acc.CHILD_SLICES)} if a["role"] == "child" else {})} for a in accounts]}
     for name, doc in (("launch.json", ctx), ("statement.json", statement),
                       ("args.json", {**(args or {}), "base": base, "auditors": told})):
         (into / name).write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8", newline="\n")
     return statement
+
+
+def open_launch(root: Path, configuration: str, into: Path, run: str, args: Optional[Dict[str, Any]] = None,
+                launch: Optional[Dict[str, Any]] = None, key: Optional[Path] = None) -> Dict[str, Any]:
+    """A launch of a sandbox being served: launch-check, its accounts, their door, and what prepare writes. What was opened is
+    closed again when the launch is refused."""
+    from scripts import tester_sandbox as sb
+    root, into = Path(root).resolve(), Path(into).resolve()
+    port = ((sb.marker(root) or {}).get("serving") or {}).get("port")
+    if not port:
+        raise ValueError("the sandbox is not being served (python scripts/tester_sandbox.py serve ROOT)")
+    if into.exists() and any(into.iterdir()):
+        raise ValueError("a launch's folder is new: each launch is started once")
+    #  the auditors reach the server signed in, its administrator included, and the guard does not see what it then does
+    seen = None if launch else server_sees((sb.marker(root) or {})["serving"].get("pid"), (ROOT, sb.header_dir(root), Path(key or key_path())))
+    if seen:
+        raise ValueError(f"{seen}: serve it with python scripts/audit_auditors.py serve ROOT")
+    launch = launch or launch_check(root)
+    said = (args or {}).get("slices")
+    slices = [str(s.get("id")) for s in (said.get("slices") if isinstance(said, dict) else None) or [] if isinstance(s, dict)]
+    into.mkdir(parents=True, exist_ok=True)
+    try:
+        held = acc.open_accounts(root, f"http://127.0.0.1:{port}", slices)
+        return prepare(root, configuration, launch, into, acc.open_door(root, port, into), held, run, args, key)
+    except (OSError, ValueError, sb.Refused) as why:
+        acc.close_accounts(root, into)
+        raise ValueError(f"no launch was made, and the sandbox is closed ({why})") from None
+
+
+# ── the box ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+_SYSTEM = ("/etc/ssl", "/etc/ca-certificates", "/etc/pki", "/etc/resolv.conf", "/etc/hosts", "/etc/nsswitch.conf", "/etc/passwd",
+           "/etc/group", "/etc/localtime", "/etc/ld.so.cache", "/etc/alternatives")
+
+
+def box(read: Iterable[Any], write: Iterable[Any], cwd: Any, server: bool = False) -> List[str]:
+    """The start of a command run in a root of its own (bubblewrap): the system's programs, what is named here, and nothing
+    else of this machine; no capability, no other process seen. The network is the machine's, because the sandbox answers
+    on its loopback and the session reaches its model service: the guard, not the box, holds the auditors to the loopback. `server`: it outlives the command that starts it and keeps
+    the environment it is given (tester_sandbox.env, made new)."""
+    tool = shutil.which("bwrap")
+    if not tool:
+        raise ValueError("this machine has no bubblewrap (bwrap), so the auditors cannot be kept from the coordinator's files "
+                         "here: run the start in a separate account of the machine (IVVA_SESSION.md), or on another machine")
+    out = [tool, "--ro-bind", "/usr", "/usr", "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp"]
+    for d in ("bin", "sbin", "lib", "lib32", "lib64"):
+        if os.path.islink(f"/{d}"):
+            out += ["--symlink", os.readlink(f"/{d}"), f"/{d}"]
+        elif os.path.isdir(f"/{d}"):
+            out += ["--ro-bind", f"/{d}", f"/{d}"]
+    for p in _SYSTEM:
+        out += ["--ro-bind-try", p, p]
+    for how, paths in (("--ro-bind", read), ("--bind", write)):
+        for p in paths:
+            out += [how, str(p), str(p)]
+    out += ["--unshare-pid", "--unshare-ipc", "--unshare-uts", "--cap-drop", "ALL", "--chdir", str(cwd)]
+    return out if server else out + ["--die-with-parent", "--new-session", "--clearenv", "--setenv", "PATH", "/usr/local/bin:/usr/bin:/bin"]
+
+
+def serve(root: Path, bound: float = 180.0) -> Dict[str, Any]:
+    """The sandbox's server in a box of its own: its code read only, its stores, and nothing of the coordinator's."""
+    from scripts import tester_sandbox as sb
+    root = Path(root).resolve()
+    extra = [Path(p) for p in {sys.prefix} if not p.startswith("/usr")]
+    return sb.serve(root, bound, wrap=box([root / "code", root / "SANDBOX.json", *extra], [root / "box"], root / "code", server=True))
+
+
+def server_sees(pid: Any, hidden: Iterable[Path]) -> Optional[str]:
+    """Why the server's own processes could read what is kept from the auditors, or None: looked at in the root each runs in
+    (Linux, /proc), never taken from what the start said."""
+    looked = 0
+    for p in Path("/proc").glob("[0-9]*"):
+        try:
+            if os.getpgid(int(p.name)) != int(pid) or b"bwrap" in (p / "cmdline").read_bytes().split(b"\0")[0]:
+                continue
+            looked += 1
+            if any(os.path.exists(f"{p}/root{Path(h).resolve()}") for h in hidden):
+                return "the sandbox's server can read the repository, the plants' header or the key"
+        except (OSError, ValueError, TypeError):
+            continue
+    return None if looked else "the sandbox's server could not be looked at"
+
+
+def launch_check(root: Path) -> Dict[str, Any]:
+    """launch-check's own verdict (scripts/audit_calibration.py, unchanged) taken inside the box, where the auditors will be:
+    its code alone is shown to it, never the repository."""
+    import subprocess
+    root = Path(root).resolve()
+    code = ("import json, sys; sys.path.insert(0, '/instrument'); from scripts import audit_calibration as ac; "
+            "from pathlib import Path; print(json.dumps(ac.launch_check(Path(sys.argv[1]), Path(sys.argv[2]))))")
+    extra = [Path(p) for p in {sys.prefix} if not p.startswith("/usr")]
+    cmd = box([root / "code", root / "SANDBOX.json", *extra], [], root) + [
+        "--ro-bind", str(ROOT / "scripts"), "/instrument/scripts", "--ro-bind", str(ROOT / "agentic_core"), "/instrument/agentic_core",
+        "--setenv", "PYTHONDONTWRITEBYTECODE", "1", sys.executable, "-c", code, str(root), str(ROOT)]
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+    try:
+        return json.loads(r.stdout.strip().splitlines()[-1])
+    except (IndexError, ValueError):
+        raise ValueError("launch-check could not be taken in the box: " + (r.stderr.strip().splitlines() or ["?"])[-1][:200]) from None
+
+
+def start(into: Path, login: Path, claude: str, args: List[str]) -> int:
+    """The auditors' session in the box: guard.py's own start, which measures there what it can read before anything runs."""
+    import subprocess
+    into, login = Path(into).resolve(), Path(login).resolve()
+    ctx = json.loads((into / "launch.json").read_text(encoding="utf-8"))
+    found = shutil.which(claude)
+    if not found or not login.is_dir():
+        raise ValueError("--claude names Claude Code's file and --login a folder a person has signed it in to")
+    real = Path(os.path.realpath(found))
+    cmd = box([Path(ctx["folder"]), into, *([] if str(real).startswith("/usr/") else [real.parent])],
+              [into / "agents", login], ctx["folder"])
+    return subprocess.run([*cmd, os.path.realpath(sys.executable), "-I", str(into / "guard.py"), "start", str(into / "launch.json"),
+                           "--login", str(login), "--claude", str(real), "--", *args]).returncode
 
 
 # ── the transcripts ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -358,6 +497,8 @@ def scan(record: Dict[str, Any], ctx: Dict[str, Any], statement: Dict[str, Any],
         count("the launch's statement is not the one the launcher signed")
     if statement.get("launch_sha256") != launch_digest(ctx):
         count("the launch's limits are not the ones the launcher signed")
+    if acc.still_open(Path(ctx["sandbox"]), ctx.get("ports") or []):
+        count("the sandbox's made-up accounts are still open (python scripts/audit_auditors.py close)")
     if ctx.get("guard_sha256") != digest(GUARD.read_bytes()):
         count("the launch's guard is not this repository's")
     try:
@@ -369,6 +510,7 @@ def scan(record: Dict[str, Any], ctx: Dict[str, Any], statement: Dict[str, Any],
     begun = [x for x in lines if x.get("k") == "start"]
     if len(begun) != 1 or begun[0].get("launch") != ctx["launch_id"] or ag.start_problems(
             {**ctx, "ledger": os.devnull + "/none"}, {"working_tree": True, "header_readable": True, "key_readable": True, "answers": 1,
+                                                      "repository_readable": True, "secrets_readable": True,
                                                       "variables": ["?"], "guard": None, "settings": None,
                                                       "workflow": None, "hook": None, **(begun[0] if begun else {})}):
         count("the auditors were not started by this launch")
@@ -415,7 +557,7 @@ def scan(record: Dict[str, Any], ctx: Dict[str, Any], statement: Dict[str, Any],
     return seal({"kind": SCAN, "run": ctx["run"], "launch_id": ctx["launch_id"], "run_id": record.get("run_id"),
                  "sandbox_id": statement.get("sandbox_id"), "commit": statement.get("commit"),
                  "configuration": statement.get("configuration"), "statement_sha256": digest(statement),
-                 "work_sha256": work_digest(record), "ledger_sha256": digest(raw_ledger), "guard_sha256": ctx["guard_sha256"],
+                 "work_sha256": work_digest(record), "ledger_sha256": digest(raw_ledger), "accounts": statement.get("accounts"), "guard_sha256": ctx["guard_sha256"],
                  "auditors": len(expected), "transcripts": sorted(rows, key=lambda r: r["sha256"]), "calls": calls,
                  "refused_before_they_ran": dict(sorted(refused.items())), "found": dict(sorted(found.items())),
                  "not_read": dict(sorted(why.items())), "clean": not found and not why and bool(rows),
@@ -467,14 +609,20 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(prog="python scripts/audit_auditors.py", description=(__doc__ or "").split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("key")
+    sub.add_parser("serve").add_argument("root")
     pr = sub.add_parser("prepare")
     pr.add_argument("root")
     pr.add_argument("configuration", choices=("floor", "local_model"))
-    pr.add_argument("launch", help="launch-check's verdict on ROOT")
+    pr.add_argument("--launch", help="launch-check's verdict on ROOT, taken in the agents' own account; without it, in the box")
     pr.add_argument("--into", required=True)
-    pr.add_argument("--base", required=True)
     pr.add_argument("--run", required=True, choices=sorted(WORKFLOWS))
     pr.add_argument("--args")
+    st_ = sub.add_parser("start")
+    st_.add_argument("dir")
+    st_.add_argument("--login", required=True)
+    st_.add_argument("--claude", default="claude")
+    cl = sub.add_parser("close")
+    cl.add_argument("dir")
     sc = sub.add_parser("scan")
     sc.add_argument("record")
     sc.add_argument("dir")
@@ -482,7 +630,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     ve = sub.add_parser("verify")
     ve.add_argument("scan")
     ve.add_argument("transcripts", nargs="+")
-    a = ap.parse_args(argv)
+    given = list(sys.argv[1:] if argv is None else argv)
+    cut = given.index("--") if given[:1] == ["start"] and "--" in given else len(given)
+    a = ap.parse_args(given[:cut])
     read = lambda p: json.loads(Path(p).read_text(encoding="utf-8"))  # noqa: E731
     try:
         if a.cmd == "key":
@@ -491,8 +641,17 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(json.dumps({"key": public, "the_owner_signs_digest": owner_signing.signing_digest(key_record(public))}, indent=1))
             return 0
         if a.cmd == "prepare":
-            st = prepare(Path(a.root), a.configuration, read(a.launch), Path(a.into), a.base, a.run, read(a.args) if a.args else None)
-            print(json.dumps(st, indent=1))
+            print(json.dumps(open_launch(Path(a.root), a.configuration, Path(a.into), a.run, read(a.args) if a.args else None,
+                                         read(a.launch) if a.launch else None), indent=1))
+            return 0
+        if a.cmd == "serve":
+            print(f"serving on 127.0.0.1:{serve(Path(a.root))['port']}, in a root of its own")
+            return 0
+        if a.cmd == "start":
+            return start(Path(a.dir), Path(a.login), a.claude, given[cut + 1:])
+        if a.cmd == "close":
+            acc.close_accounts(Path(read(Path(a.dir) / "launch.json")["sandbox"]), Path(a.dir))
+            print("closed: the accounts' door is shut, the server stopped, the sandbox sealed and the passwords removed")
             return 0
         files = files_in(Path(t) for t in a.transcripts)
         if not files:

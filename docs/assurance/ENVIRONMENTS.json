@@ -20,6 +20,7 @@
     "answer_files": 0,
     "plants": 0,
     "launch": "isolated",
+    "sign_in": "on",
     "outside_model": "off",
     "provider_keys": 0
    }
@@ -35,6 +36,7 @@
     "answer_files": 0,
     "plants": 0,
     "launch": "isolated",
+    "sign_in": "on",
     "outside_model": "off",
     "provider_keys": 0
    }
@@ -47,5 +49,5 @@
   "auditor_folder": "the code copy",
   "auditor_servers": 0
  },
- "said": "G120b: the statement of B and C is written and signed by scripts/audit_auditors.py prepare from what it measured. The agents' own session is limited when it starts (its tools, its folder, its environment; scripts/auditor_guard.py refuses a call before it runs) and every call in its transcripts is read afterwards; a record is counted only with that scan, clean. THE LIMIT: whoever holds the launcher's key, or can rewrite the transcripts and the guard's ledger together before the scan, can make a false one; no file on one machine proves otherwise. The model service the agents run on is reached by Claude Code itself, not by an auditor's call, and is not measured. outside_model and provider_keys are read from the environment tester_sandbox.py builds for the sandbox's server."
+ "said": "G120b: the statement of B and C is written and signed by scripts/audit_auditors.py prepare from what it measured. The agents' own session is limited when it starts (its tools, its folder, its environment; scripts/auditor_guard.py refuses a call before it runs) and every call in its transcripts is read afterwards; a record is counted only with that scan, clean. G120c: sign-in is on, as the product ships; the launcher makes throwaway accounts inside each sandbox (scripts/auditor_accounts.py), each reached at a loopback address of its own, kept here by digest only and closed before the scan. The session runs in a root of its own that does not hold the repository, the plants' header, the key or the passwords. Agents started inside the coordinator's own session are the same process and user, so nothing can be kept from them and nothing of theirs is counted. THE LIMIT: whoever holds the launcher's key, or can rewrite the transcripts and the guard's ledger together before the scan, can make a false one; no file on one machine proves otherwise. The model service the agents run on is reached by Claude Code itself, not by an auditor's call, and is not measured. outside_model and provider_keys are read from the environment tester_sandbox.py builds for the sandbox's server."
 }

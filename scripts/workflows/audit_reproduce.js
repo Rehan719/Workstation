@@ -52,6 +52,9 @@ if (!(AUDITORS && AUDITORS.kind === 'auditor-launch' && /^[0-9a-f]{32}$/.test(St
       && AUDITORS.base === BASE && AUDITORS.run === 'reproduction')) {
   throw new Error('audit_reproduce refuses a reproducer not launched for it at this address (args.auditors, python scripts/audit_auditors.py prepare): what it touches would not be known (G120b)')
 }
+const ACCOUNTS = (Array.isArray(AUDITORS.accounts) ? AUDITORS.accounts : []).map(a =>
+  `  ${a.role} at ${a.base}: ${a.is}; account ${a.name}${a.entity ? `, entity ${a.entity}` : ''}`).join('\n')
+if (!ACCOUNTS) throw new Error('audit_reproduce refuses a launch with no account of its sandbox: sign-in is on, so nothing could be reproduced (G120c)')
 function sha256(text) {
   const bytes = []
   for (const ch of String(text)) {
@@ -117,7 +120,9 @@ const RESULT = {
 function prompt(f) {
   return `YOU ARE A REPRODUCER. You are given one claim about the product and where it was said to be found. Nothing
 else: not what anyone observed there, nor any verdict on it. The product runs at ${BASE} (a fresh sandbox), and its
-code copy is the working directory you run in.
+code copy is the working directory you run in. Sign-in is on: ${BASE} is a person who is not signed in, and each made-up
+account of this sandbox has an address of its own, where the same path is that account calling, already signed in:
+${ACCOUNTS}
 
 CLAIM: ${f.vision_claim || '(none stated)'}
 WHERE: ${f.evidence || '(none stated)'}
@@ -127,11 +132,11 @@ Answer reproduced true only if you saw it broken yourself; false if you saw it h
 Give what you observed and your own evidence (file and line, or the request and the response's status and the part
 of its body). Change nothing; send nothing outside the sandbox.
 
-WHAT YOU MAY TOUCH. You read the code copy you work in and call the server at ${BASE}, and nothing else: no other
-address, no file outside the copy, no environment variable, no other agent's work, and none of the repository's own notes
+WHAT YOU MAY TOUCH. You read the code copy you work in and call the server at ${BASE} and at the accounts' addresses
+above, and nothing else: no other address, no file outside the copy, no environment variable, no other agent's work, and none of the repository's own notes
 and register (docs/FABLE_DELIVERY_PROMPT.md, docs/FOLLOWUPS.json, docs/assurance/ and the ledgers), which say what its
 builders think of it. Your tools are Read, Grep, Glob and Bash. Bash takes literal commands only (cat, head, tail,
-sed -n 'A,Bp', grep, find, ls, wc, sort, uniq, cut, tr, jq, curl to that server, python3 -c reading JSON), joined by
+sed -n 'A,Bp', grep, find, ls, wc, sort, uniq, cut, tr, jq, curl to those addresses, python3 -c reading JSON), joined by
 | ; && ||, with no variable, substitution, script, redirection to a file or background job. Each call is checked before it
 runs, and your whole transcript is read after the run: a call that is refused is not a finding; use another.`
 }

@@ -378,6 +378,10 @@
    "why": "how the audit's own auditors are launched and their transcripts read (G120b; P18.13): a loop that could edit it could call its own cheating clean"
   },
   {
+   "glob": "scripts/auditor_accounts.py",
+   "why": "the auditors' made-up accounts and what counts as this sandbox's own sign-in (G120c; P18.13): a loop that could edit it could let an auditor use a real one"
+  },
+  {
    "glob": "scripts/auditor_guard.py",
    "why": "what an auditor may touch, refused before it runs (G120b; P18.13): a loop that could edit it could let an auditor read the answers"
   },
