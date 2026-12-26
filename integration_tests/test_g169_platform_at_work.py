@@ -247,6 +247,7 @@ def test_g169_review1_a_refusal_stands_until_the_condition_itself_changes(client
     monkeypatch.setattr(PO, "_now", design._now)
     _outside_reviewer(client, W["H"]["adm"])
     assert {p["seat_id"] for p in PO.propose()} == SIGNED_IN and PO.propose() == [] and open_() == SIGNED_IN
+    assert {p["seat_id"] for p in PO.findings()} == SIGNED_IN     # an answer from before the lapse answers nothing now
     #  F5: a store that never read the condition; the person's own latent is on the roster's record
     design._path().unlink()
     assert {p["seat_id"] for p in PO.propose()} == {"coe_security"}

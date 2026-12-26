@@ -138731,6 +138731,9 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
         "agentic_core/auth/account_origin.py": "G146 (FU-3134) - a made-up tester an invitation sealed, or one in a "
                                                "marked tester sandbox, is not refused as an account no route made; it "
                                                "reads to refuse every other",
+        #  CHANGED ON PURPOSE (G169 review 1, FU-3256): whether an outside user can sign in, for a latent seat's condition
+        "agentic_core/org/design.py": "G169 review 1 (FU-3256) - an AI tester's account is no outside user, so it never "
+                                      "meets a seat's condition; it reads to leave out",
         #  CHANGED ON PURPOSE (2026-12-19, merged round G49, FU-2075): the vetting record refuses a tester's account
         "agentic_core/auth/teacher_vetting.py": "G49 (FU-2075) - no vetting record is kept for an AI tester's or a "
                                                 "tester-role account, so neither is linked to a child; it reads to refuse",
