@@ -122,6 +122,11 @@ class Agent:
     #  G148: None is "not known", and an agent whose setting names are not known starts nothing
     settings: Optional[ReleaseSettings] = field(default=None, compare=False)
     notes: Tuple[str, ...] = ()
+    #  G157 (FU-2951): one sentence saying why this agent may not be installed at all (a licence), or None: it starts nothing
+    not_installed: Optional[str] = None
+    #  G157 (FU-2950): the address space the agent is held to, in MB. A program that reserves more than this at its start
+    #  (never the memory it uses) cannot run under it; what each real program was seen to need is in docs/agent_runs_*
+    address_mb: int = 4096
     bundle: bool = False                       # G99 (FU-3055): its release is a folder of files, each of them checked
 
     @property
@@ -196,6 +201,10 @@ AGENTS: Dict[str, Agent] = {
     "openhands": Agent(
         name="openhands", settings=SETTINGS["openhands"], product="OpenHands software agent SDK (the framework)", transport="openhands_sdk",
         licence="MIT", brief="OS-03b (W3010)", hosted=False,
+        #  read 2026-12-26 on the package index, in each file's own metadata (docs/agent_runs_2026-12-26.json, licences)
+        not_installed="its own requirements (lmnr 0.7.60 or later, in every version it accepts) bring in a program with "
+                      "no open licence (lmnr-claude-code-proxy: \"All rights reserved\", or no licence at all in its "
+                      "earlier releases), so it is not installed",
         notes=("its terminal runs inside OS-03a's box, as the agent does", "evaluated against N05's native loop on "
                "O03's environments by OS-02a, never promoted here", "its telemetry and its model library's outside "
                "providers are off in its configuration and unreachable by the box's network rule")),
@@ -610,6 +619,8 @@ def start_refusal(agent: Agent, *, program: Any, config: Optional[Dict[str, Any]
         why = environment_refusal(agent)
         if why:
             return why
+    if agent.not_installed:                             # G157 (FU-2951): whatever else is met
+        return f"refused: {agent.product}: {agent.not_installed}; nothing was started"
     why = pin_refusal(agent, program, pins) or settings_refusal(agent, pins)
     if why:
         return why
@@ -627,16 +638,19 @@ def launch_platform_refusal() -> Optional[str]:
 
 
 def box_argv(agent: Agent, argv: List[str], *, copy: pathlib.Path, work: pathlib.Path, kit: Dict[str, str],
-             env: Dict[str, str], program: Any) -> List[str]:
+             env: Dict[str, str], program: Any, watch: Optional[Tuple[Any, int]] = None) -> List[str]:
     """The box's argv: the launcher (stub first, then the agent), the kit folder and the program's folder read-only,
-    the work folder the box's working folder. Refused off Linux (launch_platform_refusal)."""
+    the work folder the box's working folder. Refused off Linux (launch_platform_refusal). `watch` (G157, FU-2950; a
+    person's run only): (a file in the work folder, a port open on the machine's own loopback): the launcher writes there
+    what the box can reach and the stub one line per request, never a word of one."""
     import sys
     why = launch_platform_refusal()
     if why:
         raise Refused(why)
     port = namespace.stub_port()
     inner = [sys.executable, kit["launcher"], "--stub", kit["stub"], "--recording", kit["recording"],
-             "--port", str(port), "--", *argv]
+             "--port", str(port), *(["--seen", os.path.realpath(str(watch[0])), "--host-port", str(int(watch[1]))] if watch
+                                        else []), "--", *argv]
     extra = [kit["folder"], os.path.dirname(os.path.realpath(str(program)))]
     return namespace.wrap(inner, copy=copy, work=work, env=env, cwd=work, bwrap=namespace.bwrap_path(),
                           extra_ro=extra)
@@ -645,7 +659,7 @@ def box_argv(agent: Agent, argv: List[str], *, copy: pathlib.Path, work: pathlib
 def open_acp(agent: Agent, argv: List[str], *, program: Any, copy: pathlib.Path, work: pathlib.Path,
              recording: Any, kit_folder: pathlib.Path, pins: Optional[Dict[str, Dict[str, Any]]] = None,
              rows: Optional[Dict[str, Dict[str, Any]]] = None, cpu_seconds: int = 300,
-             address_mb: int = 4096) -> "contain.Pipes":
+             address_mb: Optional[int] = None) -> "contain.Pipes":
     """An ACP agent started in the box, its stdio kept open for the client (interop/acp_client/session.py). Every
     refusal of start_refusal comes first; nothing is started on one."""
     if agent.transport != "acp":
@@ -658,7 +672,8 @@ def open_acp(agent: Agent, argv: List[str], *, program: Any, copy: pathlib.Path,
     kit = prepare_kit(kit_folder, recording)
     env = contain.scrubbed_env(str(work), launch_env(agent, cfg, kit))
     full = box_argv(agent, argv, copy=copy, work=work, kit=kit, env=env, program=program)
-    return contain.spawn_pipes(full, str(work), env, cpu_seconds=cpu_seconds, address_mb=address_mb)
+    return contain.spawn_pipes(full, str(work), env, cpu_seconds=cpu_seconds,
+                               address_mb=agent.address_mb if address_mb is None else address_mb)
 
 
 def run_cli(agent: Agent, argv: List[str], *, program: Any, copy: pathlib.Path, work: pathlib.Path, recording: Any,
@@ -678,7 +693,7 @@ def run_cli(agent: Agent, argv: List[str], *, program: Any, copy: pathlib.Path, 
     kit = prepare_kit(kit_folder, recording)
     env = contain.scrubbed_env(str(work), launch_env(agent, cfg, kit))
     full = box_argv(agent, argv, copy=copy, work=work, kit=kit, env=env, program=program)
-    return contain.run_argv(full, str(work), env, timeout, cpu_seconds=int(timeout), address_mb=4096)
+    return contain.run_argv(full, str(work), env, timeout, cpu_seconds=int(timeout), address_mb=agent.address_mb)
 
 
 def availability(agent: Agent) -> Dict[str, Any]:
