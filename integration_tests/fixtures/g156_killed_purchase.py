@@ -8,6 +8,7 @@ ended at one of its lines, then run to its end, then run again; what the buyer, 
 printed as one JSON line per case."""
 import asyncio
 import json
+import linecache
 import os
 import sys
 
@@ -18,7 +19,8 @@ from agentic_core.economy import revenue
 
 FILES = ("marketplace.py", "token_ledger.py", "revenue.py")
 WATCHED = ("purchase", "consume_tokens", "_save_snapshot", "_save", "_recognise", "_record_sale_1787", "record_event",
-           "record_sale", "close_sale", "recover_sales", "_settle", "credit_tokens", "_on_the_books")
+           "record_sale", "close_sale", "recover_sales", "settle_sales", "_settle", "credit_tokens", "credit_now",
+           "_on_the_books")
 PRICE = 40.0
 
 
@@ -34,9 +36,12 @@ def ended_at(k, make):
         def line(frame, event, _arg):
             if event == "line":
                 seen[0] += 1
-                if seen[0] == k:
-                    if hasattr(os, "fork"):
-                        os._exit(9)
+                if seen[0] == k and hasattr(os, "fork"):
+                    os._exit(9)
+                #  raised, not ended: on a `with` or `try:` line CPython would skip the lock's release (a real end
+                #  releases it), so it is raised at the next line instead
+                if seen[0] >= k and not linecache.getline(frame.f_code.co_filename, frame.f_lineno).lstrip().startswith(
+                        ("with ", "try:")):
                     raise Killed()
             return line
 

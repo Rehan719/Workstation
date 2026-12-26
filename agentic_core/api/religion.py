@@ -483,11 +483,11 @@ async def quran_tafsir(req: QuranTafsirRequest):
         # The reader sees the whole sourced text above the notes (arabic_text); the notes never repeat it.
         + (f"Subject: tafsir of {reference} — the sourced Arabic is shown to the reader above these notes and is not "
            "repeated in them\n\n" if arabic_text else
-           # (refutation) the source was unreachable: nothing is shown above, so the subject says so
+           # (refutation) the source was not read (G156: it may not have been asked): nothing is shown above, so the subject says so
            f"Subject: tafsir of {reference} — the authoritative Arabic text could not be fetched and is not quoted\n\n")
         + (f"THE AUTHENTIC ARABIC TEXT (sourced from alquran.cloud — quote ONLY this; never "
            f"produce Quranic Arabic from memory):\n{arabic_text}\n\n" if arabic_text else
-           "NOTE: the authoritative text source is unreachable. Do NOT reproduce the Arabic text "
+           "NOTE: the authoritative text is not available here. Do NOT reproduce the Arabic text "
            "from memory — write the tafsir ABOUT the referenced passage without quoting Arabic.\n\n")
         + f"Approach: {req.tafsir_approach}\n"
         f"{approach_instructions}\n\n"
@@ -556,7 +556,7 @@ async def quran_tafsir(req: QuranTafsirRequest):
         floor_note = ("served by the deterministic native floor — no translation or transliteration is "
                       "offered (" + _TRANSLATION_BASIS + "; the floor composes headings, not meaning). "
                       + ("The sourced Arabic above is authentic; " if arabic_text else
-                         "No Arabic is shown because the authoritative source was unreachable; ")
+                         "No Arabic is shown because it is not kept here and was not read from its source; ")
                       + "no exegesis, linguistic analysis, cross-references or lessons are offered here: the "
                         "floor composes headings, not scholarship, and those sections are withheld. Study "
                         "this passage with a qualified teacher.")
@@ -566,7 +566,7 @@ async def quran_tafsir(req: QuranTafsirRequest):
         "reference": reference,
         "arabic_text": arabic_text,
         "arabic_source": ("alquran.cloud — authentic sourced text, never AI-generated" if arabic_text
-                          else "unavailable — source unreachable; the Arabic is never AI-generated, "
+                          else "unavailable — not kept here and not read from its source; the Arabic is never AI-generated, "
                                "so none is shown"),
         **({"range_note": range_note} if range_note else {}),
         "surah": surah,

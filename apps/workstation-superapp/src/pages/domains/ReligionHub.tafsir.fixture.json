@@ -61,7 +61,7 @@
    "tafsir_id": "619d93a475",
    "reference": "Surah 2:1-10",
    "arabic_text": null,
-   "arabic_source": "unavailable — source unreachable; the Arabic is never AI-generated, so none is shown",
+   "arabic_source": "unavailable — not kept here and not read from its source; the Arabic is never AI-generated, so none is shown",
    "range_note": "range capped at 10 ayaat per request — this tafsir covers 2:1-10, not the requested end 20",
    "surah": 2,
    "ayah_start": 1,
@@ -82,7 +82,7 @@
     "sourced_route": "/api/v1/qep/translation/2/1",
     "basis": "by the Owner's ruling a model never translates or transliterates Qur'anic text here, whatever model is available (ruling A.9.3 names translation); a named translator's sourced rendering of the meanings is served, fetched and never composed, at GET /api/v1/qep/translation/{surah}/{ayah}"
    },
-   "floor_note": "served by the deterministic native floor — no translation or transliteration is offered (by the Owner's ruling a model never translates or transliterates Qur'anic text here, whatever model is available (ruling A.9.3 names translation); a named translator's sourced rendering of the meanings is served, fetched and never composed, at GET /api/v1/qep/translation/{surah}/{ayah}; the floor composes headings, not meaning). No Arabic is shown because the authoritative source was unreachable; no exegesis, linguistic analysis, cross-references or lessons are offered here: the floor composes headings, not scholarship, and those sections are withheld. Study this passage with a qualified teacher.",
+   "floor_note": "served by the deterministic native floor — no translation or transliteration is offered (by the Owner's ruling a model never translates or transliterates Qur'anic text here, whatever model is available (ruling A.9.3 names translation); a named translator's sourced rendering of the meanings is served, fetched and never composed, at GET /api/v1/qep/translation/{surah}/{ayah}; the floor composes headings, not meaning). No Arabic is shown because it is not kept here and was not read from its source; no exegesis, linguistic analysis, cross-references or lessons are offered here: the floor composes headings, not scholarship, and those sections are withheld. Study this passage with a qualified teacher.",
    "ai_provenance": {
     "posture": "in-house-first",
     "served_by": "native",

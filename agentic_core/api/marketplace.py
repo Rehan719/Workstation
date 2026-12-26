@@ -1178,7 +1178,7 @@ def _on_the_books(receipt_id: str) -> dict | None:
     return {"revenue_event": kept["revenue"], "cost_event": kept.get("cost")} if "revenue" in kept else None
 
 
-async def _settle(ledger, rid: str, sale: dict) -> str:
+def _settle(ledger, rid: str, sale: dict) -> str:
     receipt = dict(sale["receipt"])
     path = data_path("marketplace/receipts") / f"{rid}.json"
     try:
@@ -1187,9 +1187,8 @@ async def _settle(ledger, rid: str, sale: dict) -> str:
         listing = None
     if not path.exists():
         if listing is None:
-            await ledger.credit_tokens(sale["payer_key"], sale["amount_wst"],
-                                       f"refund: the listing {receipt['listing_id']} of a purchase cut off is gone",
-                                       closes=rid)
+            ledger.credit_now(sale["payer_key"], sale["amount_wst"],
+                              f"refund: the listing {receipt['listing_id']} of a purchase cut off is gone", closes=rid)
             return "refunded"
         if listing.sales_count < sale["sales_before"] + receipt["quantity"]:
             listing.sales_count = sale["sales_before"] + receipt["quantity"]
@@ -1212,6 +1211,11 @@ async def _settle(ledger, rid: str, sale: dict) -> str:
 
 
 async def recover_sales() -> dict:
+    """settle_sales, for a caller that awaits it."""
+    return settle_sales()
+
+
+def settle_sales() -> dict:
     """Settle every open sale (above). Never raises: {"completed", "closed", "refunded", "open"}, counts only."""
     said = {"completed": 0, "closed": 0, "refunded": 0, "open": 0}
     from agentic_core.config import store_lock
@@ -1220,7 +1224,7 @@ async def recover_sales() -> dict:
             from agentic_core.commercial.token_ledger import TokenLedger
             for rid, sale in list(TokenLedger().open_sales.items()):
                 try:                                     # each on a fresh read: a failed one changes no other's figures
-                    said[await _settle(TokenLedger(), rid, sale)] += 1
+                    said[_settle(TokenLedger(), rid, sale)] += 1
                 except Exception as exc:                 # noqa: BLE001 - said; it stays open for the next time
                     said["open"] += 1
                     logger.error("marketplace: the open sale %s was not settled (%s)", rid, type(exc).__name__)

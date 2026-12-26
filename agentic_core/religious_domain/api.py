@@ -126,7 +126,9 @@ def _cache_write(name: str, data, fetched_at: str | None = None) -> None:
 #    2. else asks only where text_refusal() finds nothing against it: the setting QURAN_TEXT_FETCH is the exact word
 #       "true" (the Owner's, off by default as every outbound setting is; no tracked file sets it), nothing is stopped by
 #       the Owner's stop, and the publisher's row of docs/SOURCES.json is current, names this host and permits a copy;
-#    3. asks once per text: two loads at the same time share one request, what is answered is kept, and a text that did
+#    3. keeps and shows an answer only where answer_fault() finds nothing wrong with it: the edition, chapter and verse
+#       that were asked for, whole (review of G156: an answer cut short was kept for good and shown as the chapter);
+#    4. asks once per text: two loads at the same time share one request, what is answered is kept, and a text that did
 #       not come is not asked for again for ASK_AGAIN_S (kept in this process: a restart forgets the pause).
 #  The request carries a chapter or verse number and an edition's name; nothing about the person. When it may not ask or
 #  got no answer, the reader is told that the text is not here yet: no other text is put in its place.
@@ -136,6 +138,8 @@ ASK_AGAIN_S = 3600
 TEXT_OFF = "asking its publisher for it is switched off on this machine, and no copy of it is kept here"
 TEXT_TERMS = "the publisher's terms are not recorded as current and permitting a copy, so it was not asked for"
 TEXT_NO_ANSWER = "its publisher was asked and did not answer with it; it is not asked for again for up to an hour"
+TEXT_NOT_WHOLE = ("its publisher's answer was not the whole text that was asked for, so it was not kept or shown; it is not "
+                  "asked for again for up to an hour")
 _NO_TEXT_SINCE: dict = {}                                      # path -> (monotonic time, why): the texts that did not come
 _ASKING: dict = {}                                             # (event loop, path) -> the lock its readers share
 
@@ -165,6 +169,37 @@ def text_refusal() -> str | None:
     if (row.get("status") != "current" or urlsplit(_QURAN_API).hostname not in (row.get("hosts") or [])
             or not any("keep a copy" in str(x) for x in row.get("permits") or [])):
         return TEXT_TERMS
+    return None
+
+
+def answer_fault(path: str, doc) -> str | None:
+    """What is wrong with the publisher's answer to `path`, or None: another edition, chapter or verse, a chapter whose
+    verses are not all there in order, a verse with no text, an index that is not the 114 chapters with their counts. It
+    cannot tell a changed word: no dataset of the text is held here to compare with."""
+    data = doc.get("data") if isinstance(doc, dict) else None
+    if path == "/surah":
+        rows = data if isinstance(data, list) and all(isinstance(r, dict) for r in data) else []
+        if [(r.get("number"), r.get("numberOfAyahs")) for r in rows] != list(enumerate(_AYAH_COUNTS))[1:]:
+            return "not the 114 chapters with their counts of verses"
+        named = all(isinstance(r.get(k), str) for r in rows for k in ("name", "englishName", "englishNameTranslation"))
+        return None if named else "a chapter with no name"
+    m = re.fullmatch(r"/(surah|ayah)/(\d+)(?::(\d+))?/([\w.-]+)", path)
+    if not m or not isinstance(data, dict):
+        return "not a text"
+    what, surah, ayah, edition = m.group(1), int(m.group(2)), m.group(3), m.group(4)
+    if not isinstance(data.get("edition"), dict) or data["edition"].get("identifier") != edition:
+        return "another edition"
+    if what == "surah":
+        verses, said, wanted = data.get("ayahs"), data.get("number"), list(range(1, _AYAH_COUNTS[surah] + 1))
+    else:
+        verses, said = [data], (data["surah"].get("number") if isinstance(data.get("surah"), dict) else None)
+        wanted = [int(ayah)]
+    if said != surah:
+        return "another chapter"
+    if not isinstance(verses, list) or [v.get("numberInSurah") if isinstance(v, dict) else None for v in verses] != wanted:
+        return "not the verses asked for, all and in order"
+    if not all(isinstance(v.get("text"), str) and v["text"].strip() for v in verses):
+        return "a verse with no text"
     return None
 
 
@@ -211,8 +246,8 @@ async def publisher_text(name: str, path: str, timeout: float = 10.0, check=None
             if why:
                 raise TextNotHere(why)
             since = _NO_TEXT_SINCE.get(path)
-            if since is not None and time.monotonic() - since < ASK_AGAIN_S:
-                raise TextNotHere(TEXT_NO_ANSWER)
+            if since is not None and time.monotonic() - since[0] < ASK_AGAIN_S:
+                raise TextNotHere(since[1])
             try:
                 async with httpx.AsyncClient(timeout=timeout) as client:
                     resp = await client.get(f"{_QURAN_API}{path}")
@@ -220,11 +255,15 @@ async def publisher_text(name: str, path: str, timeout: float = 10.0, check=None
                     data = resp.json()
                 if check is not None:
                     check(data)
-            except HTTPException:
-                _NO_TEXT_SINCE[path] = time.monotonic()
+                fault = answer_fault(path, data)
+                if fault:
+                    logger.warning("the Qur'an text's publisher's answer was refused: %s", fault)
+                    raise TextNotHere(TEXT_NOT_WHOLE)
+            except (HTTPException, TextNotHere):
+                _NO_TEXT_SINCE[path] = (time.monotonic(), TEXT_NOT_WHOLE)
                 raise
             except Exception as exc:
-                _NO_TEXT_SINCE[path] = time.monotonic()
+                _NO_TEXT_SINCE[path] = (time.monotonic(), TEXT_NO_ANSWER)
                 logger.warning("the Qur'an text's publisher did not answer (%s)", type(exc).__name__)
                 raise TextNotHere(TEXT_NO_ANSWER) from None
             _NO_TEXT_SINCE.pop(path, None)
@@ -2384,8 +2423,8 @@ async def tajweed_analyse(req: WrittenRecallRequest):
         reference = await fetch_ayah_arabic(req.surah, req.ayah)
         if not reference:
             raise HTTPException(status_code=503, detail=(
-                f"the authoritative text of {req.surah}:{req.ayah} could not be fetched (the source is "
-                f"unreachable and no cached copy exists) - nothing is compared against text the platform did "
+                f"the authoritative text of {req.surah}:{req.ayah} could not be fetched (its source was "
+                f"not read and no copy is kept here) - nothing is compared against text the platform did "
                 f"not source"))
         source = {"reference_source": "fetched", "reference": f"{req.surah}:{req.ayah} quran-uthmani",
                   "reference_basis": "the reference Arabic was fetched by the server from the sourced edition"}

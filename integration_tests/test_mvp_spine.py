@@ -49625,7 +49625,8 @@ def test_w640_a_translation_of_the_meanings_is_fetched_named_and_never_taken_for
     _written = []
     monkeypatch.setattr(_rd, "_cache_write", lambda name, data: _written.append(name))
 
-    _Client.payload = {"data": {"text": "Lo! We have given thee Abundance;",
+    #  the review of G156 (on purpose): an answer says which verse it is, as the publisher's does, or it is refused
+    _Client.payload = {"data": {"text": "Lo! We have given thee Abundance;", "surah": {"number": 108}, "numberInSurah": 1,
                                 "edition": {"identifier": "en.pickthall"}}}
     _ok = client.get("/api/v1/qep/translation/108/1")
     assert _ok.status_code == 200, _ok.text[:300]
@@ -135173,7 +135174,9 @@ def test_w1722_a_quoted_provision_that_differs_by_one_character_is_refused_and_e
                     return None
 
                 def json(self):
-                    return {"data": {"edition": {"identifier": "en.pickthall"}, "text": "w1722 made-up words"}}
+                    #  the review of G156 (on purpose): an answer says which verse it is, as the publisher's does
+                    return {"data": {"edition": {"identifier": "en.pickthall"}, "text": "w1722 made-up words",
+                                     "surah": {"number": 1}, "numberInSurah": 2}}
             return _R()
     monkeypatch.setattr(_rd.httpx, "AsyncClient", _Tr)
     monkeypatch.setenv("QURAN_TEXT_FETCH", "true")      # G156 (on purpose): the publisher is stood in here; off, nobody is asked
@@ -135748,7 +135751,10 @@ def test_w1728_the_childrens_gate_opens_only_on_a_dated_owner_release_record_and
             return None
 
         def json(self):
-            return {"data": {"text": "tok1 tok2 tok3 tok4"}}
+            #  the review of G156 (on purpose): an answer says which verse it is, as the publisher's does
+            s, a = self.url.split("/")[-2].split(":")
+            return {"data": {"text": "tok1 tok2 tok3 tok4", "surah": {"number": int(s)}, "numberInSurah": int(a),
+                             "edition": {"identifier": self.url.rsplit("/", 1)[1]}}}
 
     class _Client:
         def __init__(self, *a, **k):
@@ -136152,7 +136158,10 @@ def test_w1813_the_childrens_pack_is_decided_whole_and_every_tool_is_held_on_a_s
                 raise RuntimeError("w1813 a verse the stand-in source does not serve")
 
         def json(self):
-            return {"data": {"text": "tok1 tok2 tok3 tok4"}}
+            #  the review of G156 (on purpose): an answer says which verse it is, as the publisher's does
+            s, a = self.url.split("/")[-2].split(":")
+            return {"data": {"text": "tok1 tok2 tok3 tok4", "surah": {"number": int(s)}, "numberInSurah": int(a),
+                             "edition": {"identifier": self.url.rsplit("/", 1)[1]}}}
 
     class _Client:
         def __init__(self, *a, **k):
@@ -171000,8 +171009,10 @@ def test_w1975_the_quran_list_writes_its_cache_on_first_touch_and_the_read_censu
             return None
 
         def json(self):
-            return {"data": [{"number": 1, "name": "w1975 made-up name", "englishName": "w1975", "numberOfAyahs": 7,
-                              "englishNameTranslation": "w1975 made-up", "revelationType": "w1975"}]}
+            #  the review of G156 (on purpose): an index that is not the 114 chapters with their counts is refused
+            return {"data": [{"number": n, "name": "w1975 made-up name", "englishName": "w1975", "numberOfAyahs": c,
+                              "englishNameTranslation": "w1975 made-up", "revelationType": "w1975"}
+                             for n, c in enumerate(_qa._AYAH_COUNTS) if n]}
 
     class _Client:
         def __init__(self, *a, **k):
@@ -171019,7 +171030,7 @@ def test_w1975_the_quran_list_writes_its_cache_on_first_touch_and_the_read_censu
     monkeypatch.setattr(_qa.httpx, "AsyncClient", _Client)
     monkeypatch.setenv("QURAN_TEXT_FETCH", "true")      # G156 (on purpose): the publisher is stood in here; off, nobody is asked
     first = client.get("/api/v1/qep/suwar")
-    assert first.status_code == 200 and first.json()["total"] == 1, first.text[:300]
+    assert first.status_code == 200 and first.json()["total"] == 114, first.text[:300]
     files = sorted(x.name for x in (tmp_path / "w1975-cache").iterdir() if x.suffix != ".lock")   # its lock is kept
     assert files == ["suwar_index.json"] and len(fetched) == 1, (files, fetched)
     before = (tmp_path / "w1975-cache" / "suwar_index.json").stat().st_mtime_ns

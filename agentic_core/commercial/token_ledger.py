@@ -245,6 +245,10 @@ class TokenLedger:
             self._save_snapshot()
 
     async def credit_tokens(self, user_id: str, amount: float, reason: str, closes: Optional[str] = None):
+        """credit_now, for a caller that awaits it."""
+        self.credit_now(user_id, amount, reason, closes=closes)
+
+    def credit_now(self, user_id: str, amount: float, reason: str, closes: Optional[str] = None) -> None:
         """`closes` (G156): the open sale this credit refunds, taken out in the same write as the credit. A sale that is
         not open any more was settled already, so nothing is credited a second time."""
         if closes is not None and str(closes) not in self.open_sales:

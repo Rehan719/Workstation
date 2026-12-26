@@ -1147,7 +1147,8 @@ and against the variables `startup.sh` passes. This guide names these settings; 
   row alquran-cloud-terms) for a chapter, a verse or a translation of the meanings that a page shows and the machine
   does not keep yet. OFF BY DEFAULT, which CHANGES what a machine does that has none of this set: every text already in
   its `quran_cache` goes on being shown; a text that is not is no longer fetched when a page opens, and the page says
-  it is not available here yet. To let it fetch, the Owner sets it: on the server
+  it is not available here yet. A fresh installation keeps none, so with this off it shows none of the Qur'an. An answer
+  that is not the whole text asked for is refused, not kept. To let it fetch, the Owner sets it: on the server
   `gcloud compute instances add-metadata workstation --metadata=quran-text-fetch=true` and a restart; on a laptop
   QURAN_TEXT_FETCH=true in that machine's own environment. On, each text is asked for once and kept, a text that did not
   come is not asked for again for up to an hour, and the request carries a chapter or verse number and an edition's

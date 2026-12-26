@@ -11,6 +11,7 @@ import ast
 import asyncio
 import hashlib
 import json
+import linecache
 import os
 import pathlib
 import re
@@ -19,6 +20,8 @@ import sys
 import types
 
 import pytest
+
+from test_g35_commerce import _approve_checkout, _balance, _buyer, _complete, _k, _listing, _open_wallet, _session, g35  # noqa: F401
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
@@ -37,11 +40,24 @@ ROUTES = {                                   # each text route, and what it asks
 }
 
 
+def whole_answer(q, url):
+    """What the publisher answers to one address, in its own shape, in made-up words."""
+    if url.endswith("/surah"):
+        return {"data": [{"number": n, "name": "x", "englishName": "x", "englishNameTranslation": "x", "numberOfAyahs": c}
+                         for n, c in enumerate(q._AYAH_COUNTS) if n]}
+    kind, ref, edition = url.split("/")[-3:]
+    if kind == "surah":
+        return {"data": {"number": int(ref), "name": "x", "edition": {"identifier": edition},
+                         "ayahs": [{"numberInSurah": a, "text": WORDS} for a in range(1, q._AYAH_COUNTS[int(ref)] + 1)]}}
+    s, a = ref.split(":")
+    return {"data": {"text": WORDS, "edition": {"identifier": edition}, "surah": {"number": int(s)}, "numberInSurah": int(a)}}
+
+
 @pytest.fixture
 def publisher(monkeypatch, tmp_path):
     """The publisher stood in: what it was asked for, and an answer of made-up words or a failure."""
     from agentic_core.religious_domain import api as q
-    seen = types.SimpleNamespace(asked=[], sent=[], fail=False, slow=0.0, api=q)
+    seen = types.SimpleNamespace(asked=[], sent=[], fail=False, slow=0.0, api=q, change=lambda doc: None)
 
     class _Resp:
         def __init__(self, url):
@@ -52,11 +68,9 @@ def publisher(monkeypatch, tmp_path):
                 raise RuntimeError("g156 the stand-in is down")
 
         def json(self):
-            if self.url.endswith("/surah"):
-                return {"data": [{"number": 1, "name": "x", "englishName": "x", "englishNameTranslation": "x", "numberOfAyahs": 7}]}
-            if "/surah/" in self.url:
-                return {"data": {"name": "x", "ayahs": [{"numberInSurah": 2, "text": WORDS}]}}
-            return {"data": {"text": WORDS, "edition": {"identifier": self.url.rsplit("/", 1)[1]}}}
+            doc = whole_answer(q, self.url)
+            seen.change(doc)
+            return doc
 
     class _Client:
         def __init__(self, *a, **k):
@@ -129,6 +143,7 @@ def test_g156_with_the_setting_on_a_text_is_asked_for_once_and_the_request_says_
     assert all(a == () and k == {} for a, k in (x for x in publisher.sent if isinstance(x, tuple)))
     assert all(set(k) == {"timeout"} for k in publisher.sent if isinstance(k, dict))
     assert all(re.fullmatch(re.escape(q._QURAN_API) + r"/(surah|ayah)[\w/:.-]*", u) for u in publisher.asked)
+    before = list(publisher.asked)                               # a whole chapter asked for its opening line, 1:1, too
     publisher.asked.clear()
     assert asyncio.run(q.fetch_ayah_arabic(2, 5)) == WORDS and publisher.asked == []             # kept by the verse route
     publisher.slow = 0.05
@@ -140,7 +155,7 @@ def test_g156_with_the_setting_on_a_text_is_asked_for_once_and_the_request_says_
     asyncio.run(q._basmala_prefix())
     asyncio.run(q.fetch_ayah_arabic(1, 1))
     assert client.get("/api/v1/qep/ayah/1/1").status_code == 200
-    assert sum(u.endswith("/ayah/1:1/quran-uthmani") for u in publisher.asked) == 1, publisher.asked
+    assert sum(u.endswith("/ayah/1:1/quran-uthmani") for u in before + publisher.asked) == 1, publisher.asked
 
 
 def test_g156_a_text_that_did_not_come_is_not_asked_for_again_by_the_next_load(client, publisher, monkeypatch):
@@ -157,7 +172,7 @@ def test_g156_a_text_that_did_not_come_is_not_asked_for_again_by_the_next_load(c
     publisher.fail = False
     assert client.get("/api/v1/qep/ayah/2/5").status_code == 503 and len(publisher.asked) == 1
     path = "/ayah/2:5/quran-uthmani"
-    q._NO_TEXT_SINCE[path] -= q.ASK_AGAIN_S
+    q._NO_TEXT_SINCE[path] = (q._NO_TEXT_SINCE[path][0] - q.ASK_AGAIN_S, "")
     assert client.get("/api/v1/qep/ayah/2/5").status_code == 200 and len(publisher.asked) == 2
     #  L3
     from agentic_core.interop import admit
@@ -170,6 +185,54 @@ def test_g156_a_text_that_did_not_come_is_not_asked_for_again_by_the_next_load(c
             m.setattr(q._passages, "register_rows", lambda c=change: {**rows, q.TEXT_ROW: {**rows[q.TEXT_ROW], **c}})
             assert q.text_refusal() == q.TEXT_TERMS, change
     assert len(publisher.asked) == 2 and q.text_refusal() is None
+
+
+def test_g156r_an_answer_cut_short_or_of_another_text_is_not_kept_or_shown(client, publisher, monkeypatch):
+    """Review of G156. A kept text is never asked for again, so a wrong one would be shown for good. L1 for each route, an
+    answer that is not the text asked for, whole, is refused in plain words, nothing of it is shown or kept, and it is
+    not asked for again at once; L2 the same for the verse put into a tool; L3 the whole answer is then kept."""
+    q = publisher.api
+    monkeypatch.setenv("QURAN_TEXT_FETCH", "true")
+
+    def put(*path, to):
+        def change(doc):
+            at = doc["data"]
+            for k in path[:-1]:
+                at = at[k]
+            at[path[-1]] = to
+        return change
+
+    def cut(doc):
+        (doc["data"] if isinstance(doc["data"], list) else doc["data"]["ayahs"]).pop()
+
+    def swapped(doc):
+        doc["data"]["ayahs"][3:5] = doc["data"]["ayahs"][4:2:-1]
+    verse = [put("text", to=" "), put("text", to=None), put("numberInSurah", to=6), put("surah", to={"number": 3}),
+             put("surah", to=None), put("edition", to={"identifier": "g156-other"})]
+    wrong = {
+        "/api/v1/qep/suwar": [cut, put(4, "numberOfAyahs", to=1), put(4, "name", to=None), lambda d: d.update(data=None)],
+        "/api/v1/qep/surah/2": [cut, swapped, put("ayahs", 9, "text", to=""), put("ayahs", 9, to=None), put("number", to=3),
+                                put("ayahs", to=None), put("edition", to=None), lambda d: d.update(data=[])],
+        "/api/v1/qep/ayah/2/5": verse, "/api/v1/qep/translation/2/5": verse[2:5]}
+    assert set(wrong) == set(ROUTES)
+    for route, changes in wrong.items():
+        for n, change in enumerate(changes):
+            publisher.change = change
+            publisher.asked.clear()
+            q._NO_TEXT_SINCE.clear()
+            for _ in range(2):
+                r = client.get(route)
+                assert r.status_code == 503 and "not the whole text that was asked for" in r.json()["detail"], (route, n, r.text)
+                assert WORDS not in r.text and publisher.asked == [q._QURAN_API + ROUTES[route]], (route, n)
+            assert list(q._QURAN_CACHE.glob("*.json")) == [], (route, n)
+            if "/ayah/" in route:
+                q._NO_TEXT_SINCE.clear()
+                assert asyncio.run(q.fetch_ayah_arabic(2, 5)) is None and list(q._QURAN_CACHE.glob("*.json")) == [], n
+        publisher.change = lambda doc: None
+        q._NO_TEXT_SINCE.clear()
+        assert client.get(route).status_code == 200, route
+        for p in q._QURAN_CACHE.glob("*.json"):
+            p.unlink()
 
 
 def test_g156_the_outside_call_has_one_door_and_is_declared(monkeypatch):
@@ -270,6 +333,122 @@ def test_g156_a_refund_that_failed_leaves_the_sale_open_and_the_start_settles_it
     assert asyncio.run(M.recover_sales()) == {"completed": 1, "closed": 0, "refunded": 0, "open": 0}
     assert TokenLedger().open_sales == {} and TokenLedger().ledgers["g156-buyer"]["balance"] == balance
     assert "recover_sales()" in inspect.getsource(app_mvp._startup)
+
+
+# ── FU-8980: a checkout whose purchase was cut off between the debit and the receipt ─────────────────────────────────
+class _Cut(BaseException):
+    """The process's end, as the store sees it: nothing catches it, so nothing is refunded, recorded or cleaned up."""
+
+
+def _stores(M, C):
+    """What the buyer was charged and holds: receipts (all, and those naming a session), orders, open sales."""
+    from agentic_core.commercial.token_ledger import TokenLedger
+    folder = M.data_path("marketplace/receipts")
+    named = [json.loads(p.read_text(encoding="utf-8")).get("reference") for p in folder.glob("*.json")] if folder.is_dir() else []
+    return {"receipts": named, "orders": [o["session_id"] for o in C.read()["orders"].values()],
+            "open": len(TokenLedger().open_sales), "had": _balance(_buyer())}
+
+
+def test_g156r_a_checkout_cut_off_after_the_debit_is_paid_for_once(g35):  # noqa: F811
+    """FU-8980. L1 the purchase of an approved checkout is ended at each line after the debit: the next completion (the
+    same approval, or another's session) gives the one order, with one receipt and one charge, and a cancel gives it too
+    instead of cancelling a paid session; L2 ended before the debit, nothing was paid and it is ready again."""
+    from agentic_core.commercial import token_ledger as T
+    gM, C = g35, g35["C"]
+    M = gM["M"]
+    _listing(M, "l-one")
+    _open_wallet()
+
+    def ended(k, call):
+        n = [0]
+
+        def line(frame, event, _arg):
+            if event == "line":
+                n[0] += 1
+                #  not on a `with` or `try:` line, where CPython would skip the lock's release (a real end releases it)
+                if n[0] >= k and not linecache.getline(frame.f_code.co_filename, frame.f_lineno).lstrip().startswith(
+                        ("with ", "try:")):
+                    raise _Cut()
+            return line
+
+        def enter(frame, event, _arg):
+            c = frame.f_code
+            own = (c.co_name, os.path.basename(c.co_filename)) in {
+                ("purchase", "marketplace.py"), ("consume_tokens", "token_ledger.py"), ("close_sale", "token_ledger.py"),
+                ("_save_snapshot", "token_ledger.py")}
+            return line if own else None
+        old = sys.gettrace()
+        sys.settrace(enter)
+        try:
+            call()
+            return False
+        except _Cut:
+            return True
+        finally:
+            sys.settrace(old)
+    met, k = {"after": 0, "before": 0}, 0
+    while True:
+        k += 1
+        s = _session(C)
+        cid = _approve_checkout(gM, s)
+        had = _balance(_buyer())
+        cut = ended(k, lambda: _complete(C, s["id"], cid))
+        paid = _balance(_buyer()) != had
+        if not cut:
+            break
+        assert C.read()["sessions"][s["id"]]["status"] == "in_progress", k
+        if not paid:
+            met["before"] += 1
+            k += 5                                               # before the debit every sixth line; after it, every line
+            C.cancel(s["id"], json.dumps({"idempotency_key": _k()}), principal="platform")
+            assert C.read()["sessions"][s["id"]]["status"] == "canceled", k
+        elif k % 2:
+            met["after"] += 1
+            assert _complete(C, s["id"], cid)["session_id"] == s["id"], k
+        else:
+            met["after"] += 1
+            with pytest.raises(C.Refused, match="completed; it is not cancelled"):
+                C.cancel(s["id"], json.dumps({"idempotency_key": _k()}), principal="platform")
+        now = _stores(M, C)
+        assert (now["receipts"].count(s["id"]), now["orders"].count(s["id"])) == ((1, 1) if paid else (0, 0)), (k, now)
+        assert now["open"] == 0 and round(had - now["had"], 2) == (5.0 if paid else 0.0), (k, now)
+    assert met["after"] > 10 and met["before"] > 5, met
+    assert T.TokenLedger().open_sales == {}
+
+
+def test_g156r_a_checkout_refused_after_the_debit_is_not_made_ready_to_be_paid_again(g35):  # noqa: F811
+    """FU-8980, with the process alive. L1 neither the receipt nor the refund can be written: the session is not ready
+    for payment again; L2 while the receipt still cannot be written, a completion or a cancel is refused (503) and
+    charges nothing; L3 once it can, the completion gives the one order: one receipt, one charge."""
+    from agentic_core.commercial.token_ledger import TokenLedger
+    M, C, mp = g35["M"], g35["C"], g35["mp"]
+    _listing(M, "l-one")
+    _open_wallet()
+    s = _session(C)
+    cid = _approve_checkout(g35, s)
+    had, real = _balance(_buyer()), M.atomic_write_json
+
+    def _no_receipt(path, data):
+        if "receipts" in str(path):
+            raise OSError("g156r")
+        return real(path, data)
+
+    async def _no_credit(self, *a, **k):
+        raise OSError("g156r")
+    with mp.context() as m:
+        m.setattr(M, "atomic_write_json", _no_receipt)
+        m.setattr(TokenLedger, "credit_tokens", _no_credit)
+        with pytest.raises(C.Refused, match="is kept open"):
+            _complete(C, s["id"], cid)
+        assert C.read()["sessions"][s["id"]]["status"] == "in_progress"
+        for act in (lambda: _complete(C, s["id"], cid),
+                    lambda: C.cancel(s["id"], json.dumps({"idempotency_key": _k()}), principal="platform")):
+            with pytest.raises(C.Refused, match="its sale is not finished yet") as e:
+                act()
+            assert e.value.status == 503 and round(had - _balance(_buyer()), 2) == 5.0
+    assert _complete(C, s["id"], cid)["session_id"] == s["id"]
+    now = _stores(M, C)
+    assert now == {"receipts": [s["id"]], "orders": [s["id"]], "open": 0, "had": had - 5.0}, now
 
 
 # ── FU-3446 ─────────────────────────────────────────────────────────────────────────────────────────────────────────

@@ -71923,7 +71923,7 @@
     "guards": "none",
     "register": "in the register",
     "writers": [
-     "agentic_core/api/marketplace.py:recover_sales",
+     "agentic_core/api/marketplace.py:settle_sales",
      "agentic_core/commercial/token_ledger.py:__init__",
      "agentic_core/interop/commerce/refunds.py:_wst"
     ]
@@ -86210,6 +86210,7 @@
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
+     "agentic_core/commercial/token_ledger.py",
      "agentic_core/config.py",
      "agentic_core/economy/governance.py",
      "agentic_core/interop/ap2/trust.py",

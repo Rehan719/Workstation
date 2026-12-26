@@ -69,31 +69,31 @@
    "drawn": "79c46cb3c4aa03b5dcef16f2ca9f683036cc0fe7d1a3dcaa6bd1be22c2cb22eb",
    "file": "home-light.jpg",
    "bytes": 95777,
-   "sha256": "040ec87ef56c4788c86544dfcad13db255edb74f040615dac5c2dbb4e381d3aa"
+   "sha256": "6a94a3bd97a40998682018f844a96243526a47cd70e125675c0c2a71dd612047"
   },
   {
    "view": "domains",
    "theme": "light",
    "drawn": "f9e15654fc98b9dc6483f9045096eb70c2cdf96dbdd192d8ed68126f6c9fb720",
    "file": "domains-light.jpg",
-   "bytes": 74299,
-   "sha256": "56f28640a03cf4b58563e9feb40467974e409405d11166cbc4a38a2c217398c4"
+   "bytes": 74294,
+   "sha256": "08eabfd4f4071f8d2c2f459e29c7b11d92bdd09409a1c6da1ef1bb296d059168"
   },
   {
    "view": "deliverables",
    "theme": "light",
    "drawn": "51c1aa0fb280c56b624adef0c5f8b34f2617926ec360e3b3e603f5182700ad11",
    "file": "deliverables-light.jpg",
-   "bytes": 77742,
-   "sha256": "e4331bfc8141be9fea76bef00e011ca74ef9ded65ef46506e64d21b02b0624c2"
+   "bytes": 77713,
+   "sha256": "377d7e59dd8b036f90533fee56e7b2364d50f98d6c75192149b96cd19680a253"
   },
   {
    "view": "change-control",
    "theme": "light",
-   "drawn": "a61e16c53f4aef220c698100feddd809240a64d5fc3680cb57bcca59e7fe35ab",
+   "drawn": "cf4373ea313272de05fdb211eceecd822b617ec5aca554434936af394a3e9b74",
    "file": "change-control-light.jpg",
-   "bytes": 90554,
-   "sha256": "c47cc58ed110f308c8ac0d057215f324fa3d3a09f9b0a322b41a29e2fb39e05b"
+   "bytes": 96649,
+   "sha256": "56ecec7697bae78a7ec3625cd3a468ee2a430243e8fc61c9087e5242b6b5990c"
   },
   {
    "view": "genesis",
@@ -124,8 +124,8 @@
    "theme": "light",
    "drawn": "827c5a411a416876d96f22293686db3edad563ef1a7f688f025743c19111ef1f",
    "file": "governance-hub-light.jpg",
-   "bytes": 71610,
-   "sha256": "653eca078fd1f76756ecc463cec7e31b5df990eb36eae3215eea0f88265ea539"
+   "bytes": 71603,
+   "sha256": "26da5bd89071d3b818d5c8fcd3d88a4edc119ff2a565c27f1d8314cf38ba814c"
   },
   {
    "view": "marketplace",
@@ -156,40 +156,40 @@
    "theme": "dark",
    "drawn": "084a7bb3994408781f36f70dcbaee9b7d3fbed73e2db252fed32396360f087a3",
    "file": "home-dark.jpg",
-   "bytes": 105214,
-   "sha256": "6b01330a0c14ea7672eff01b6345f0c6a30bd7626d8ed67dbfdeeb0e9f1de2fc"
+   "bytes": 105217,
+   "sha256": "9e7f1c8c70e87a4bb6811ad98613772f9d69c44ff92d471ccedd58fdd9b2a632"
   },
   {
    "view": "domains",
    "theme": "dark",
    "drawn": "e2a6213e909488bbd02338fe1c78eecffc630127ab20e2b2fcee01a19dfd3fb0",
    "file": "domains-dark.jpg",
-   "bytes": 80459,
-   "sha256": "686d4caab3b4e4427803edde7996da89b124ddb2969e62e7997160e25604933e"
+   "bytes": 80443,
+   "sha256": "a4758f356be22971a38282900f1bcbe8e4a477ca2cfbd5590ac3ee89b334ee11"
   },
   {
    "view": "deliverables",
    "theme": "dark",
    "drawn": "173be27d47e1a57089ecfcd22198ca5a402a82abb0e5ed70a8a69ac7022f4275",
    "file": "deliverables-dark.jpg",
-   "bytes": 82391,
-   "sha256": "d946e3f8e48007d4b986b0620d86263a187182b0c4918ed83b3f2ad9d1269a26"
+   "bytes": 82406,
+   "sha256": "c9f0b9969cbd45be111a82728a964770bfefb54ee190aeb77b512f12018c1a52"
   },
   {
    "view": "change-control",
    "theme": "dark",
-   "drawn": "87a752e1ee4df0369982c472a5b96eaa30b13e98d3ea4729894ca8313f9bafe9",
+   "drawn": "90dfcab7a7edeb545fc64bd53545de67c02ebfe3a71db1cb2438387a0bffbcbd",
    "file": "change-control-dark.jpg",
-   "bytes": 97847,
-   "sha256": "6fff806b97b7e8f342769838f2c1388d24fc1d2b0dcfe24186dc8bf30b68c738"
+   "bytes": 104798,
+   "sha256": "f25ce371efa1896c02eff27c2c747cc6eeca09b8b4ad718472ffd5a43e5e7320"
   },
   {
    "view": "genesis",
    "theme": "dark",
    "drawn": "9c765d0fe09d23287c9bec5c6a8320be1764ea9e3b9ee5442aaee85b08951b49",
    "file": "genesis-dark.jpg",
-   "bytes": 100086,
-   "sha256": "b0cb0f459bf50b7a81f6fd1b65c046386d84d79059edbae4300694c5990d6b50"
+   "bytes": 100126,
+   "sha256": "b6ba59e7ed456a0a5ebccc3908b6492af1de73c725a516a0724fc032419b70a6"
   },
   {
    "view": "economy",
@@ -213,7 +213,7 @@
    "drawn": "889e363701080d2481191fb185888ec01701a13a5267e771aed766c297cd20a9",
    "file": "governance-hub-dark.jpg",
    "bytes": 75339,
-   "sha256": "86ee22ab966968a649a0cad0bee80a42511419be8a0dd9aaaec894125684ad99"
+   "sha256": "f8bf84ae9676606a25eece98d5abe41e314c6555a54c9f65f20da4f3d77b6503"
   },
   {
    "view": "marketplace",

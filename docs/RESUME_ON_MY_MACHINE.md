@@ -747,7 +747,7 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-8981 (G156): whether a machine may ask the Qur'an text's publisher for a chapter or verse that it does not keep
     yet (QURAN_TEXT_FETCH). On this laptop too: set it to true in the laptop's own environment, and for the run of
     scripts/demo_backend.py prepare. Default if you say nothing: it is off; the texts already kept are shown, and the
-    page says that any other is not available here yet.
+    page says that any other is not available here yet. A fresh installation keeps none, so it shows none of the Qur'an.
   - FU-2856 (G50, W1912 and W1913): the reflection prompts, the Fitrah aid's aspect list (from a named scholar), the
     topics of ayat and the guidance texts are empty; name the sources and the scholar. Default if you say nothing:
     each list says it is empty.
