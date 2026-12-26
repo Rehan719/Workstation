@@ -303,7 +303,10 @@ def test_g135_fu3253_workstation_runs_duties_lessons_and_a_loop_on_its_own_recor
     #  the loop: the AI CEO's observation proposes a roster change; nothing applies itself; a person decides it
     monkeypatch.setattr(obs, "_entities", lambda: [])
     out = json.loads(obs.scheduled())
-    assert out["proposed"]["workstation"] == 1, out
+    #  CHANGED ON PURPOSE (G169, FU-3256): sign-in is on in this scene, the own condition of two latent seats
+    assert out["proposed"]["workstation"] == 3, out
+    assert {(p["seat_id"], p["propose"]) for p in PO.proposals()} == {
+        ("cascade_cfo", "latent"), ("cascade_ciso", "active"), ("coe_security", "active")}
     prop = next(p for p in PO.proposals() if p["seat_id"] == "cascade_cfo")
     #  CHANGED ON PURPOSE (G145, FU-3256): Workstation's loop proposes the state an entity's does (latent), not a retirement
     assert prop["state"] == "proposed" and prop["needs"]["names"] == "platform_roster:cascade_cfo:latent"

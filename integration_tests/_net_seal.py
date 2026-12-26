@@ -117,6 +117,14 @@ def state():
     return dict(_STATE)
 
 
+def line():
+    """The one line a run prints at its end (conftest's terminal summary, -q included), so its log alone says whether it was
+    sealed, how, and as whom (root or an ordinary user, never a name)."""
+    st = state()
+    who = "" if not hasattr(os, "geteuid") else " as root" if os.geteuid() == 0 else " as an ordinary user"
+    return f"network seal (FU-3006): {'SEALED' if st['sealed'] else 'NOT SEALED'}{who}, {sys.platform}: {st['how']}"
+
+
 def net_program_refusal(args, is_this_machine):
     """Why a program whose business is the network may not be started with these arguments where the run is not sealed,
     or None. `is_this_machine(host)` answers for one host; a script or a program of another name is not read."""

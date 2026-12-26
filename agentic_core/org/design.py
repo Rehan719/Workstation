@@ -791,6 +791,14 @@ def _signals(vsb: Dict[str, Any]) -> Dict[str, str]:
     return out
 
 
+def condition_met(seat_id: str, condition: Any, sig: Dict[str, str]) -> Optional[Dict[str, Any]]:
+    """The proposal a latent role's own condition calls for once a recorded fact meets it, or None. One rule for an entity's
+    roles and Workstation's own (G169, FU-3256)."""
+    if condition not in sig:
+        return None
+    return {"seat_id": seat_id, "propose": ACTIVE, "why": f"its condition, {condition}, is met: {sig[condition]}"}
+
+
 def _found(vsb: Dict[str, Any]) -> List[Dict[str, Any]]:
     """What a re-read would propose now (nothing filed): see reread."""
     now = current(vsb)
@@ -802,9 +810,9 @@ def _found(vsb: Dict[str, Any]) -> List[Dict[str, Any]]:
                                                                     for h in now["history"]):
             found.append({"seat_id": r["seat_id"], "propose": ACTIVE, "why": f"the record calls for it: {r['calls_for']}"})
             continue
-        if r["state"] == LATENT and r.get("condition") in sig:
-            found.append({"seat_id": r["seat_id"], "propose": ACTIVE,
-                          "why": f"its condition, {r['condition']}, is met: {sig[r['condition']]}"})
+        met = condition_met(r["seat_id"], r.get("condition"), sig) if r["state"] == LATENT else None
+        if met:
+            found.append(met)
         f = fresh.get(r["seat_id"])
         if f and f["state"] != r["state"] and not any(x["seat_id"] == r["seat_id"] for x in found) \
                 and not any(h.get("seat_id") == r["seat_id"] for h in now["history"]):

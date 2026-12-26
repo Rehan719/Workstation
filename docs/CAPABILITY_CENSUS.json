@@ -89115,6 +89115,7 @@
     "file": "agentic_core/org/role_run.py",
     "is": null,
     "imports": [
+     "agentic_core/ai/forecast_rule.py",
      "agentic_core/ai/native/__init__.py",
      "agentic_core/api/commissions.py",
      "agentic_core/api/instrument_cell.py",

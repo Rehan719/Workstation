@@ -478,11 +478,14 @@ def test_g145_fu3175_the_morning_brief_says_workstations_own_loops_and_no_entity
     es.main(["make", P])
     _decided(client, W["H"]["adm"], P, "cascade_cpo", [False, False, False])
     from agentic_core.org import platform_org as PO
-    assert [p["propose"] for p in PO.propose()] == ["latent"]
+    #  CHANGED ON PURPOSE (G169, FU-3256): sign-in is on in this scene, the own condition of two latent seats
+    filed = {p["seat_id"]: p for p in PO.propose()}
+    assert {s: p["propose"] for s, p in filed.items()} == {
+        "cascade_cpo": "latent", "cascade_ciso": "active", "coe_security": "active"}
     got = brief.build(day)["sections"]["waiting_for_owner"]["lines"]
     lines = [x for x in got if x.get("record_kind", "").startswith("org_")]
-    pid = PO.proposals()[-1]["proposal_id"]
-    assert {x["record_id"] for x in lines} == {P, pid} and any("3 sent back" in x["text"] for x in lines)
+    pid = filed["cascade_cpo"]["proposal_id"]
+    assert {x["record_id"] for x in lines} == {P} | {p["proposal_id"] for p in filed.values()} and any("3 sent back" in x["text"] for x in lines)
     assert vid not in json.dumps(got) and W["N"]["adm_id"] not in json.dumps(got) and REASON not in json.dumps(got)
     #  a line whose record is gone is refused and its text not kept
     monkeypatch.setattr(PO, "proposals", lambda: [])
@@ -546,7 +549,9 @@ def test_g145_fu3217_fu3256_workstations_roster_takes_the_three_states_and_its_l
     _decided(client, adm, P, seat, [True, True, True])
     _decided(client, adm, P, "cascade_cpo", [False, False, True])
     filed = {p["seat_id"]: p for p in PO.propose()}
-    assert {s: p["propose"] for s, p in filed.items()} == {seat: "active", "cascade_cpo": "latent"}
+    assert {s: p["propose"] for s, p in filed.items()} == {
+        seat: "active", "cascade_cpo": "latent",
+        "cascade_ciso": "active", "coe_security": "active"}    # G169 (on purpose): two latent seats' own condition is met
     assert state(seat) == "P" and state("cascade_cpo") == "A"
     #  applied from the page: the proposal's own move, on its ratified record, once
     p = filed["cascade_cpo"]

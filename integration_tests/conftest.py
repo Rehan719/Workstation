@@ -1052,6 +1052,8 @@ def pytest_testnodedown(node, error):
 def pytest_terminal_summary(terminalreporter, exitstatus, config):
     if hasattr(config, "workerinput"):
         return
+    #  G169 (FU-3006) - the run says whether it was sealed: a passing suite looks the same either way
+    terminalreporter.write_line(_net_seal.line())
     if _LIMITER_BY_WORKER:
         figures = dict(_LIMITER_BY_WORKER)
     elif config.pluginmanager.has_plugin("dsession"):

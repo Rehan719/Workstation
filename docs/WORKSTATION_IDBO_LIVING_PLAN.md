@@ -636,6 +636,10 @@ under a lockstep test, so the API dropped with it in the same commit.
 ---
 
 ## 8. Changelog (dated, append-only)
+- **2026-12-26 (G169; P18.6, P18.7 and P5.1)** — Workstation's own loop now also proposes a latent role active once a
+  recorded fact meets the role's own condition, as an entity's growth re-read does; a person still decides each. Every
+  request its organisation-at-work page makes was driven by each caller it is not for, and each is refused by the server.
+  A test run prints in one line whether its network was sealed: the Linux runner's last log did not say (FU-3006, open).
 - **2026-12-26 (G164; P18.4, and the Owner's rulings of the day)** — The Owner ruled what must be true before a business's
   AI roles do their routine drafting work, "Switch + owner's order": the Owner's switch on and a standing order its owner
   gives once, in person, for up to 92 days; a duty prepares a draft only and a person accepts each. P18.4's first clause is
