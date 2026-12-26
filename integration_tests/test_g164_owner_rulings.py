@@ -441,6 +441,19 @@ def test_g164_p1625_an_ordinary_representative_and_the_board_make_a_business_liv
     m.post("rep", f"{base}/approvals", {"vsb_id": own}, 409)
 
 
+def test_g164_p184_a_seats_stage_asked_for_a_forecast_figure_reaches_no_floor(monkeypatch):
+    """The seat's stages compose on the floor itself, past the gateway: the forecast rule is read first (FU-3037)."""
+    from agentic_core.ai import forecast_rule as FR
+    from agentic_core.ai.native import native_engine
+    from agentic_core.org import role_run as RR
+    reached = []
+    monkeypatch.setattr(type(native_engine), "generate", lambda self, *a, **k: reached.append("floor") or "made up")
+    with pytest.raises(ValueError, match=FR.SAID[:40]):
+        RR.stages([{"id": "made-up"}], "the seat", {"objective": "Forecast next year's revenue as a figure"})
+    assert reached == []
+    assert RR.stages([{"id": "made-up"}], "the seat", {"objective": "Write up last week's visits"})[0]["text"] == "made up"
+
+
 # ══ the day's records ═════════════════════════════════════════════════════════════════════════════════════════════════
 def test_g164_records_each_ruling_is_on_its_item_with_its_date_and_words_and_a_mark_only_where_its_clauses_are_met():
     """The Owner's rulings of 26 Dec 2026, read back from the plan, the register and the records they settle: P14.14 and

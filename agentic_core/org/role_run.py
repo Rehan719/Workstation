@@ -589,8 +589,12 @@ def stages(contracts: List[Dict[str, Any]], seat_mat: str, a: Dict[str, Any]) ->
     """G145 (P18.4; FU-3154 (a), draft row 4162) - THE SEAT'S OWN COMPOSITION: one stage for each capability contract the
     work goes through (at most swarm._MAX_AGENTS_PER_RUN), each composed on the native floor and saying what served it.
     Platform text and the assignment's own words only, as material: nothing of another scope, nothing outward."""
+    from agentic_core.ai import forecast_rule
     from agentic_core.ai.native import native_engine
     from agentic_core.api import swarm as _swarm
+    #  G164 (FU-3037) - this door composes on the floor itself, past the gateway's one point: the same rule, read first
+    if forecast_rule.refusal(str(a.get("objective") or "")):
+        raise ValueError(f"{forecast_rule.SAID} Nothing was composed.")
     out = []
     for c in contracts[:_swarm._MAX_AGENTS_PER_RUN]:
         text = str(native_engine.generate(
@@ -666,10 +670,10 @@ def run_job(job: Dict[str, Any]) -> str:
     drafted = _duty_draft(vid, opened, p.get("seat_id"))
     #  G145 (FU-3154 (a), (g)) - the seat's stages, one per contract, on the native floor; and the run's size counted
     #  against its reservation BEFORE its commission composes: past it, nothing is delivered
-    staged = stages(contracts, seat_mat, opened)
-    used = sum(x["tokens"] for x in staged) + tokens_of(seat_mat, lesson_mat, (drafted or {}).get("text"))
     #  composes on the native floor, as the identity, with the seat's own material (G110b); delivers
     try:
+        staged = stages(contracts, seat_mat, opened)
+        used = sum(x["tokens"] for x in staged) + tokens_of(seat_mat, lesson_mat, (drafted or {}).get("text"))
         if used > int(p.get("budget_tokens") or 0):
             raise ValueError(f"past the seat's budget: the run needs {used} tokens and {p.get('budget_tokens')} were "
                              "reserved for it; nothing was delivered")

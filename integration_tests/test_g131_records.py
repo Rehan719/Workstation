@@ -94,7 +94,8 @@ def test_g131_fu3257_the_marks_are_exactly_the_met_items_and_each_open_one_is_sa
             assert done[slot]["done_by"] == "W3481" and "Marked done W3481." in " ".join(blocks[slot].split()), slot
             assert all(c["held"] for c in W.clause_state(slot, f["defined"])), slot
         if slot in MARKED_G145:
-            assert done[slot]["done_by"] == "W3950" and "Marked done W3950." in " ".join(blocks[slot].split()), slot
+            by = "W3951" if slot == "P18.4" else "W3950"             # G164 marked P18.4, on the Owner's ruling
+            assert done[slot]["done_by"] == by and f"Marked done {by}." in " ".join(blocks[slot].split()), slot
         if slot not in done:
             st = W.clause_state(slot, f["defined"])
             #  an open item is open for a reason the pass names: a clause not held, something unbuilt, or a row
