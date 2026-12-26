@@ -15593,7 +15593,7 @@ PHASE P16 — BUSINESS MIGRATION AND PORTABILITY (Tier 16; delivered_by: build; 
       OWNER RULING 2026-12-26 (in chat, recorded as the coordinator passed it on), asked "May a person's download leave out
       safety, security and administration records, as long as it names each kind and says why?": "Yes". Clause (4) read
       "a person's bundle reaches everything erasure reaches" and is reworded to that and no wider.
-      OPEN AGAIN (2026-12-26, W3525; it was marked done by W3119): clause (4) is not met as reworded. The erasure also
+      OPEN AGAIN (2026-12-26, at G159's join; it was marked done by W3119): clause (4) is not met as reworded. The erasure also
       reaches records that are none of the three kinds and that the bundle names and does not carry: FU-3516 lists them.
       Clauses (1) to (3) stand, held by test_w3119_.
  P16.22 ✅ DONE W3120 RESTORE, ROUND TRIP AND EXIT, WITH NO DELETE.
