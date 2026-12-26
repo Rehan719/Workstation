@@ -6978,8 +6978,8 @@
   }
  ],
  "timing": {
-  "full_run_seconds": 0.6,
-  "history_read_seconds": 0.3,
+  "full_run_seconds": 1.0,
+  "history_read_seconds": 0.4,
   "basis": "one run on the machine that wrote this file; not compared by --check"
  }
 }

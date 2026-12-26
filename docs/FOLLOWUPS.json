@@ -56968,12 +56968,17 @@
       ],
       "severity": "low",
       "owner_gated": false,
-      "status": "open",
-      "closed_by": null,
-      "note": "",
+      "status": "done",
+      "closed_by": "W3506",
+      "note": "Known and accepted at G171's review (2026-12-26): a git read that times out after a commit was made (rev-parse, rev-list) still falls to the hash chain and says 'git unavailable', as before this round.",
       "tier": 2,
       "slot": "P5.1",
-      "slot_source": "the entity's own repository, one tenant from concept to output"
+      "slot_source": "the entity's own repository, one tenant from concept to output",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G171 (W3506, 2026-12-26): every git step's result is read (agentic_core/api/vsb.py, _version_control_commit). A commit git refuses answers with no id, recorded False and a note naming the step and how it ended, on the repository, ship and cascade routes and wherever only the id is carried (_commit_said); git's own words go to the log only, since they can hold a server path. The files are kept and the next commit carries them; nothing to commit is not called refused. The hash chain is used, as before, only where git cannot be started. The cockpit says 'not committed' with the reason. Guards: test_g171_a_commit_git_refused_ and a test in VSBCockpit.repo.test.tsx, each seen red without the fix. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3453",
