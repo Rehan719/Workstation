@@ -13,11 +13,11 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 0,
   "scan_only_no_open_clause": 32,
-  "pages": 311,
-  "rendered_test_files": 437,
-  "testids_declared": 2956,
-  "testids_exercised": 2131,
-  "testids_not_exercised": 825,
+  "pages": 313,
+  "rendered_test_files": 438,
+  "testids_declared": 2985,
+  "testids_exercised": 2151,
+  "testids_not_exercised": 834,
   "testid_templates": 197,
   "testid_templates_exercised": 136
  },
@@ -6382,7 +6382,7 @@
    "driving_a_route": 0,
    "rendered_tests": 1,
    "testids": 6,
-   "testids_exercised": 6
+   "testids_exercised": 4
   },
   "apps/workstation-superapp/src/components/ChecklistsPanel.tsx": {
    "tests": 1,
@@ -6884,6 +6884,16 @@
    "testids": 0,
    "testids_exercised": 0
   },
+  "apps/workstation-superapp/src/components/SafeguardingLeadNotice.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 1,
+   "testids_exercised": 1
+  },
   "apps/workstation-superapp/src/components/SearchMeshModal.tsx": {
    "tests": 1,
    "seen": 0,
@@ -7040,9 +7050,9 @@
    "source": 0,
    "unclassified": 1,
    "driving_a_route": 2,
-   "rendered_tests": 1,
-   "testids": 7,
-   "testids_exercised": 7
+   "rendered_tests": 2,
+   "testids": 9,
+   "testids_exercised": 9
   },
   "apps/workstation-superapp/src/components/WhereHelpIs.tsx": {
    "tests": 4,
@@ -8324,6 +8334,16 @@
    "testids": 32,
    "testids_exercised": 23
   },
+  "apps/workstation-superapp/src/pages/Safeguarding.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 22,
+   "testids_exercised": 15
+  },
   "apps/workstation-superapp/src/pages/SetPassword.tsx": {
    "tests": 1,
    "seen": 0,
@@ -8421,8 +8441,8 @@
    "unclassified": 1,
    "driving_a_route": 2,
    "rendered_tests": 3,
-   "testids": 25,
-   "testids_exercised": 18
+   "testids": 27,
+   "testids_exercised": 20
   },
   "apps/workstation-superapp/src/pages/children/ChildRecitation.tsx": {
    "tests": 1,
@@ -9120,9 +9140,9 @@
    "source": 1,
    "unclassified": 0,
    "driving_a_route": 3,
-   "rendered_tests": 2,
-   "testids": 4,
-   "testids_exercised": 4
+   "rendered_tests": 1,
+   "testids": 6,
+   "testids_exercised": 6
   },
   "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx": {
    "tests": 68,
@@ -10627,7 +10647,6 @@
    "drives_route": true,
    "kind": "source",
    "rendered_tests": [
-    "apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.test.tsx",
@@ -11894,6 +11913,7 @@
     "apps/workstation-superapp/src/components/WaitingPanel.test.tsx",
     "apps/workstation-superapp/src/components/law/EquipmentPanel.test.tsx",
     "apps/workstation-superapp/src/components/law/PremisesPanel.test.tsx",
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
     "apps/workstation-superapp/src/pages/domains/LawHub.test.tsx"
    ]
@@ -11909,7 +11929,8 @@
     "apps/workstation-superapp/src/components/WaitingPanel.test.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.fu399.test.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.test.tsx",
-    "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx"
+    "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
    ],
    "held_by_render": [
     "WaitingPanel: says what waits soonest first, each with the record it is on and where it is acted on",
@@ -18294,7 +18315,6 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
-    "apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx",
     "apps/workstation-superapp/src/pages/BTOCatalog.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/evolution/SovereignEvolution.test.tsx",
@@ -23502,7 +23522,8 @@
     "apps/workstation-superapp/src/components/WaitingPanel.test.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.fu399.test.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.test.tsx",
-    "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx"
+    "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
    ],
    "held_by_render": [
     "DashboardNew: the levers are the heartbeat's own: none on; one set while the heartbeat is stopped; and unread",
@@ -25140,6 +25161,15 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/components/conversation/ConversationView.test.tsx"
+   ]
+  },
+  "assumptions": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.test.tsx"
    ]
   },
   "atlas-edge": {
@@ -27978,19 +28008,15 @@
    "pages": [
     "apps/workstation-superapp/src/components/ChartFrame.tsx"
    ],
-   "exercised": true,
-   "queried_by": [
-    "apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx"
-   ]
+   "exercised": false,
+   "queried_by": []
   },
   "chart-units": {
    "pages": [
     "apps/workstation-superapp/src/components/ChartFrame.tsx"
    ],
-   "exercised": true,
-   "queried_by": [
-    "apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx"
-   ]
+   "exercised": false,
+   "queried_by": []
   },
   "checkin-chosen": {
    "pages": [
@@ -30005,6 +30031,104 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/pages/organism/OrganismDashboard.test.tsx"
+   ]
+  },
+  "concern": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "concern-act": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
+   ]
+  },
+  "concern-acts": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
+   ]
+  },
+  "concern-back": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
+   ]
+  },
+  "concern-child": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "concern-failed": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
+   ]
+  },
+  "concern-note": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
+   ]
+  },
+  "concern-open": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
+   ]
+  },
+  "concern-openings": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "concern-send": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "concern-typed": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "concern-words": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
    ]
   },
   "config-edit-nested": {
@@ -38437,6 +38561,15 @@
     "apps/workstation-superapp/src/pages/synthesis/SynthesisNexus.test.tsx"
    ]
   },
+  "no-assumptions": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.test.tsx"
+   ]
+  },
   "no-link": {
    "pages": [
     "apps/workstation-superapp/src/pages/SetPassword.tsx"
@@ -38525,7 +38658,7 @@
    "exercised": false,
    "queried_by": []
   },
-  "no-sim-parameters": {
+  "no-scenarios": {
    "pages": [
     "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.tsx"
    ],
@@ -41075,15 +41208,6 @@
    "queried_by": [
     "apps/workstation-superapp/src/pages/projects/ProjectsHub.test.tsx",
     "apps/workstation-superapp/src/pages/projects/ProjectsHub.waiting.test.tsx"
-   ]
-  },
-  "projections-chart": {
-   "pages": [
-    "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.tsx"
-   ],
-   "exercised": true,
-   "queried_by": [
-    "apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx"
    ]
   },
   "projects-scope-note": {
@@ -44732,6 +44856,33 @@
    "exercised": false,
    "queried_by": []
   },
+  "safeguarding-cannot": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
+   ]
+  },
+  "safeguarding-failed": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
+   ]
+  },
+  "safeguarding-help": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
+   ]
+  },
   "safeguarding-lead": {
    "pages": [
     "apps/workstation-superapp/src/components/org/Mentoring.tsx"
@@ -44739,6 +44890,74 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/components/org/Mentoring.test.tsx"
+   ]
+  },
+  "safeguarding-lead-notice": {
+   "pages": [
+    "apps/workstation-superapp/src/components/SafeguardingLeadNotice.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
+   ]
+  },
+  "safeguarding-name-a-lead": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
+   ]
+  },
+  "safeguarding-none": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "safeguarding-not-opened": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
+   ]
+  },
+  "safeguarding-page": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "safeguarding-status": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
+   ]
+  },
+  "safeguarding-unread": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
+   ]
+  },
+  "safeguarding-waits": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
    ]
   },
   "sanctum-error": {
@@ -44779,6 +44998,15 @@
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "scenarios": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.test.tsx"
+   ]
   },
   "scene": {
    "pages": [
@@ -47413,12 +47641,22 @@
    "exercised": false,
    "queried_by": []
   },
+  "tell-a-moderator-first": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/ChildMode.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx"
+   ]
+  },
   "tell-a-moderator-open": {
    "pages": [
     "apps/workstation-superapp/src/pages/children/ChildMode.tsx"
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
     "apps/workstation-superapp/src/pages/children/TellAModerator.test.tsx"
    ]
   },
@@ -47428,6 +47666,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
     "apps/workstation-superapp/src/pages/children/TellAModerator.test.tsx"
    ]
   },
@@ -47437,6 +47676,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
     "apps/workstation-superapp/src/pages/children/TellAModerator.test.tsx"
    ]
   },
@@ -47450,6 +47690,15 @@
    ]
   },
   "tell-someone": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/ChildMode.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx"
+   ]
+  },
+  "tell-someone-first": {
    "pages": [
     "apps/workstation-superapp/src/pages/children/ChildMode.tsx"
    ],
@@ -48273,6 +48522,24 @@
    ]
   },
   "waiting-reads": {
+   "pages": [
+    "apps/workstation-superapp/src/components/WaitingPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/WaitingPanel.test.tsx"
+   ]
+  },
+  "waiting-safeguarding-link": {
+   "pages": [
+    "apps/workstation-superapp/src/components/WaitingPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
+   ]
+  },
+  "waiting-safeguarding-said": {
    "pages": [
     "apps/workstation-superapp/src/components/WaitingPanel.tsx"
    ],

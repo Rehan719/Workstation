@@ -56643,7 +56643,7 @@
       "slot": "P2.40",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": " G162 (W3508, 2026-12-26): the platform's queue and its busy answer (503) are built, FU-3472 and FU-3476's limits included. Left: the point where the image refuses, under the release machine's caps, measured by the next heavy-caps run on GitHub's runner.",
       "tier": 2
     },
     {
@@ -56783,10 +56783,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P3.30",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3508",
       "note": "",
-      "slot_source": "the same slot FU-3037 rode: the tier-3 queue for the forecast rule's reach"
+      "slot_source": "the same slot FU-3037 rode: the tier-3 queue for the forecast rule's reach",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G155 (2026-12-26): the Owner's standing rulings (no valuation, no investors' material, no invented figure) decide what the row waited for. Every prompt, template and tool description that asked a model for a forecast, a valuation, a market's size, a budget or a unit cost asks for the person's own stated figures or the assumptions they must fill in, under one rule (agentic_core/ai/figures_rule.py); projections a model returns all the same are dropped and said in the plan and the simulation; the simulation's page, the marketplace's price help and the factory's presentation were changed to match. And one check on every model's answer, at the gateway's ways out (agentic_core/ai/answer_figures.py): a sum of money nobody gave is withheld, a percentage or count ahead marked, before anything is kept. Guards test_g155_audit_gaps.py test_fu3443_ (a census red for a new prompt; the doors driven; every ask G149's reviews held, with invented answers in nine languages; fifty ordinary answers unchanged), blinds B16-B21 and B33-B42 red. What is left: FU-3474 Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3444",
@@ -56801,10 +56806,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.15",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3508",
       "note": "",
-      "slot_source": "the item that extended the one list last (W1817)"
+      "slot_source": "the item that extended the one list last (W1817)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G155 (2026-12-26): the one list reads the nineteen kinds (agentic_core/api/_waiting_people.py), each through its own module and to whoever that module lets act. A safeguarding concern comes first, marked urgent, to the safeguarding lead's own account only: that one waits, how long and where to open it, never the child's name or words; where no account is known as the lead's, an administrator is told the list cannot show one. A machine or an issued key is shown none. A store not read says could not be read. An outside agent's task or run waits on its Change Control record, already read. Guards test_g155_audit_gaps.py test_fu3444_, blinds B1-B15 red. What is left: FU-3471 Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3445",
@@ -57382,6 +57392,203 @@
       "closed_by": null,
       "note": "",
       "slot_source": "the item of the deliverables' teaching rule (W1685, FU-1986)"
+    },
+    {
+      "id": "FU-3472",
+      "title": "The platform's queue counts everyone not signed in as one caller behind a proxy",
+      "why": "G155's bounded queue (agentic_core/overload.py) gives one caller at most half of the places. A caller is a signed-in account or the connection's address. Behind the release machine's proxy every connection has the proxy's address, and a forwarded address is not believed (W865: anyone can write one), so the people not signed in share one half between them: a flood from one of them can have the others told the platform is busy, signing in included, though never a signed-in person, and never the pages that are always answered. ACCEPT: the operator names the proxy whose forwarded address may be believed, and only its own; each address then has its own share; or the reason to leave it is recorded.",
+      "source": "G155 (FU-3436)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/overload.py",
+        "docs/DEPLOYMENT.md"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "done",
+      "closed_by": "W3508",
+      "note": "",
+      "slot_source": "the item FU-3436 rides",
+      "tier": 2,
+      "because": "already_satisfied",
+      "because_means": "measured as satisfied by an earlier round; nothing was built for it here",
+      "close_note": "G155 review 1 (2026-12-26): the operator already names the proxy whose forwarded address is believed (FORWARDED_ALLOW_IPS, read by uvicorn before the queue; deploy/gcp/startup.sh names its own front), so on the release machine each address has its own share and a forged header changes nothing. Added: everyone not signed in holds at most 48 of the 64 places and 4 of the 7 changes together, an IPv6 address counts by its first 64 bits, and a sender whose body does not come gives its place up. A school behind one address: each person signed in has their own share. Guard test_fu3436_many_addresses Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3473",
+      "title": "No request that composes or changes something has been measured under the release machine's caps, so the queue's limit for them is a cautious guess",
+      "why": "docs/release_caps_2026-12-26.json (G151) holds reads only, and its ramp of 1,024 callers asked one read already computed. G155 set the limit of 7 changes worked at once from the heaviest read's time and memory as a stand-in (agentic_core/overload.py WRITES_AT_ONCE), and says so. Neither a composing request, nor several different heavy requests together, nor the release machine's own processor has been measured. ACCEPT: the heavy-caps run measures a composing request on the floor and a mixture of heavy requests at once, the ramp shows the 503 and where it starts, and the limits are set again from it.",
+      "source": "G155 (FU-3436)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/overload.py",
+        "scripts/release_caps_measure.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the item FU-3436 rides",
+      "tier": 2
+    },
+    {
+      "id": "FU-3474",
+      "title": "What the check on a model's answer cannot see: a given figure used as a forecast, an invented past figure, and business said in words it does not hold",
+      "why": "G155 reads every model's answer at the gateway's ways out (agentic_core/ai/answer_figures.py): a sum of money that was not given, nor one simple sum on what was, is withheld where the answer is about what a business sells, earns or is worth, and a percentage or count ahead is marked. Its module says what passes: a figure that was given, or follows from one by a single sum, used as next year's; an invented figure said of a past year; an illustration while the person named no time to come; a sum spelled out in a language whose number words it does not hold; and business said only in English words it does not hold, or in a language outside the nine it reads (marked there, when it can tell the language is not English). It was driven with made-up answers, never with a real model's. ACCEPT: a set of answers by the platform's own local models to asks for a forecast in at least five languages is read by a person, each figure judged given or not, and the check's misses and wrong marks are counted and stated; each miss is mended or recorded.",
+      "source": "G155 (FU-3443, and G149's FU-3037)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/ai/answer_figures.py",
+        "agentic_core/ai/forecast_rule.py",
+        "integration_tests/g162_answers.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P3.30",
+      "status": "open",
+      "closed_by": null,
+      "note": "Review 2 (26 Dec 2026) drove 285 made-up answers, whole and streamed: 23 of 167 ordinary ones were damaged and 52 of 118 invented figures were shown; now none and 3 (a share's price, a grant to come, a price to charge). The same person wrote the answers and the mending, so the row stays open for answers by a real model. G162 (26 Dec 2026) joined the two reviews. Review 2's list was not kept, so a new one is (integration_tests/g162_answers.py, with the lists of test_g155_audit_gaps.py): 171 ordinary answers, none damaged, and 126 made-up figures, none shown; on the same list review 1's check alone damaged 24 and showed 46, and review 2's alone damaged 1 and showed 33. Five more are known to pass and are listed there (STILL_SHOWN). A page of many numbers pasted makes some sums of two of them pass. The reading's time is bounded. The answers are still made up, so the row stays open.",
+      "slot_source": "the slot FU-3443 rode",
+      "tier": 2
+    },
+    {
+      "id": "FU-3471",
+      "title": "A safeguarding concern can never be marked as dealt with, so it stays on the one waiting list for good, and no page opens the queue",
+      "why": "G155 put a safeguarding concern first on the one list of what waits on a person, for the safeguarding lead only (agentic_core/api/_waiting_people.py). The queue is an append-only file of what children sent (agentic_core/auth/child_accounts.py queue_path) with no record of who read a concern, when, or what was done, so every concern ever sent is listed as waiting, and the lead reads the queue only at GET /api/v1/child-mode/safeguarding: no page opens it. ACCEPT: the lead records, by their own act at a signed-in session, that a concern was read and what was done, appended beside it and never replacing it; the list then shows only those not dealt with; a page of the lead's own opens the queue; nobody else reads either.",
+      "source": "G155 (FU-3444)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/auth/child_accounts.py",
+        "agentic_core/api/child_mode.py",
+        "agentic_core/api/_waiting_people.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.15",
+      "status": "done",
+      "closed_by": "W3508",
+      "note": "",
+      "slot_source": "the item the one waiting list rides (FU-3444)",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G155 review 1 (2026-12-26): the safeguarding lead alone, at their own signed-in session, marks a concern dealt with, saying what was done, or opens it again, saying why (POST /api/v1/child-mode/safeguarding/{id}/dealt-with and /reopen). Each act is one more line of the queue, dated, with the account that made it, beside the concern and never in place of it; nothing is deleted. A concern dealt with leaves the waiting list and comes back when opened again. The queue is now read by the lead alone, never a key, an AI or another administrator; where no lead is known an administrator reads it at their own session and is told what to do. Guard test_g155_audit_gaps.py test_fu3471_. What is left: the page that opens the queue, its own row Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3475",
+      "title": "The safeguarding lead reads the queue and marks a concern dealt with through the API only: no page opens it",
+      "why": "G155 review 1 built the act (FU-3471): the lead reads the queue at GET /api/v1/child-mode/safeguarding and marks a concern dealt with, or opens it again, at two POST routes. No page shows it, so a lead who does not use the API cannot read what a child wrote. ACCEPT: a page of the lead's own opens the queue, shows each concern with what was done, and marks or reopens one with a note; every other account is refused in words.",
+      "source": "G155 review 1 (FU-3471)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/api/child_mode.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P5.15",
+      "status": "done",
+      "closed_by": "W3508",
+      "note": "",
+      "slot_source": "the item the one waiting list rides (FU-3444)",
+      "tier": 1,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G162 (2026-12-26): the Safeguarding page (apps/workstation-superapp/src/pages/Safeguarding.tsx, /safeguarding). The lead at their own session sees when each concern was sent and what stands, unread first and then the oldest, with no word of any; opening one writes down who and when before its words are shown, and one that cannot be written down is not shown; dealt with takes a note and the words typed; reopen takes a reason; nothing deletes. It says what the platform cannot do and where help is by place, from the platform's own dated lines. While no lead is known an administrator is told so above every page and on the waiting list, and the page says how to name one. Guards test_fu3475_ and the page's own tests.",
+      "closed_on": "2026-12-26"
+    },
+    {
+      "id": "FU-3476",
+      "title": "Two signed-in accounts can hold every place of the platform's queue between them",
+      "why": "Each signed-in account holds at most 32 of the 64 places (agentic_core/overload.py), so two accounts used together can have others told the platform is busy. Accounts are made by an administrator and self sign-up is off, the always-answered pages and stops still answer, and an administrator can revoke either account while the queue is full. ACCEPT: before self sign-up is opened, a signed-in account's share is set so that several accounts of one person cannot fill the queue, or the reason to leave it is recorded.",
+      "source": "G155 review 1 (FU-3436)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/overload.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "done",
+      "closed_by": "W3508",
+      "note": "",
+      "slot_source": "the item the queue rides (FU-3436)",
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G162 (2026-12-26): a caller who holds some places is given one more only while more are free than it holds, and the last eight go to callers with nothing in hand, so two accounts used together hold at most 48 of the 64 and three 56; the changes worked at once are shared the same way, a free turn to whoever holds the fewest. The help pages and every safeguarding route are always answered. Eleven accounts used together can still hold every place, which agentic_core/overload.py says. Guard test_fu3476_.",
+      "closed_on": "2026-12-26"
+    },
+    {
+      "id": "FU-3477",
+      "title": "The safeguarding lead is told of a new concern only on the first screen's waiting list: nothing reaches them on another page or away from the platform",
+      "why": "G162 built the lead's page (FU-3475) and says on it that the platform does not remind anyone. A concern is first on the one waiting list, drawn on the dashboard and the Law page; a lead working on another page, or not signed in, learns of it when they next look. ACCEPT: the lead is told on every page, in words that say only that one waits, for how long and where to open it (never the child, the sender or a word of it), and the Owner has decided whether anything is sent to them away from the platform, and through what; a guard with a blind for each.",
+      "source": "G162 (FU-3475)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/auth/child_accounts.py",
+        "apps/workstation-superapp/src/components/SafeguardingLeadNotice.tsx"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P5.15",
+      "status": "open",
+      "closed_by": null,
+      "note": "Security review of G162 (26 Dec 2026): the first half is built. The lead is told above every page that one waits, and nothing of it, from the same line of the session's answer as 'no lead is known'; it is asked again at each page, after an act and every five minutes (test_fu3475_, Safeguarding.test.tsx). Left: how long it has waited is said on the list alone, and nothing reaches a lead who is not signed in: the Owner decides whether anything is sent, and through what. THE LIMIT, IN PLAIN WORDS: a lead who is not signed in here is not told that a child has written, however long it waits. Telling them needs something sent outside the platform (an email, a text message or a call), nothing here sends one, and sending one is the Owner's to decide. Until then the child's page says that the lead can read a message and that nobody can say when.",
+      "slot_source": "the item FU-3475 rides",
+      "tier": 1
+    },
+    {
+      "id": "FU-3478",
+      "title": "One line of the safeguarding queue that cannot be read keeps the lead from every concern in it",
+      "why": "The queue is read whole or not at all (agentic_core/auth/child_accounts.py _concerns), so that a concern is never left out unseen. A line cut short by a full disk or a hand's edit then closes the page to every other concern until whoever runs the machine opens the file; the page and the list say so. ACCEPT: the concerns that can be read are shown and opened, with the number of lines that cannot be read said first and as urgent, and an act on a readable concern still works; a guard that a broken line is never passed over in silence.",
+      "source": "G162 (FU-3475)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/auth/child_accounts.py",
+        "agentic_core/api/child_mode.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.15",
+      "status": "done",
+      "closed_by": "W3508",
+      "note": "",
+      "slot_source": "the item FU-3475 rides",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Security review of G162 (2026-12-26): a line that cannot be read is counted and said first, as urgent, on the page, the waiting list and the notice above every page; the other concerns are listed, opened and marked under their own numbers (test_fu3478_).",
+      "closed_on": "2026-12-26"
+    },
+    {
+      "id": "FU-3479",
+      "title": "While no safeguarding lead is known, nobody can read a concern: the Owner has not said whether an administrator may in the meantime",
+      "why": "Review 1 of G155 kept the queue readable by an administrator at their own session while no account is known as the lead's, so that a child's words still have a reader; G162 kept it and records each reading by account. Naming a lead takes a person at the machine, so this can last. ACCEPT: the Owner rules that an administrator may read in the lead's absence, or that nobody may until a lead is named; the page, its words and the guard say what was ruled.",
+      "source": "G162 (FU-3475)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/auth/child_accounts.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "done",
+      "closed_by": "W3508",
+      "note": "Security review of G162 (26 Dec 2026): built as the coordinator recommends to the Owner, the stricter way: an administrator is told that one waits and how to name the lead, and is shown no word, name or id (test_fu3475_). The Owner's answer can only loosen it (child_accounts.may_read_queue).",
+      "slot_source": "the item FU-3475 rides",
+      "tier": 2,
+      "close_note": "G162 (W3508, 2026-12-26): closed on the safe default. While no lead is named, nobody reads a concern: an administrator, or a key, is told only that one waits and how to name the lead, and is shown no word, name or id (test_fu3475_). Decided under the Owner's standing ruling (go with the recommendation), as the wave's coordinator recorded it on 26 Dec 2026; the Owner was not asked this question by itself, and may still loosen it (child_accounts.may_read_queue). Learned: nothing new was learned",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     }
   ],
   "routes": [

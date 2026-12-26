@@ -14945,6 +14945,57 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/child-mode/safeguarding/{concern_id}/dealt-with",
+   "kind": "route",
+   "owner": "agentic_core.api.child_mode",
+   "sources": [
+    "agentic_core/api/child_mode.py#POST /api/v1/child-mode/safeguarding/{concern_id}/dealt-with",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/child-mode/safeguarding/{concern_id}/dealt-with",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/child-mode/safeguarding/{concern_id}/open",
+   "kind": "route",
+   "owner": "agentic_core.api.child_mode",
+   "sources": [
+    "agentic_core/api/child_mode.py#POST /api/v1/child-mode/safeguarding/{concern_id}/open",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/child-mode/safeguarding/{concern_id}/open",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/child-mode/safeguarding/{concern_id}/reopen",
+   "kind": "route",
+   "owner": "agentic_core.api.child_mode",
+   "sources": [
+    "agentic_core/api/child_mode.py#POST /api/v1/child-mode/safeguarding/{concern_id}/reopen",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/child-mode/safeguarding/{concern_id}/reopen",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/child-mode/tell-someone",
    "kind": "route",
    "owner": "agentic_core.api.child_mode",
@@ -32975,6 +33026,35 @@
    }
   },
   {
+   "id": "page:/safeguarding",
+   "kind": "page",
+   "owner": "apps/workstation-superapp/src/pages/Safeguarding.tsx",
+   "what": "Safeguarding",
+   "sources": [
+    "apps/workstation-superapp/src/App.tsx#<Route path=\"/safeguarding\" element={<Safeguarding />}>",
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx#Safeguarding"
+   ],
+   "exists": true,
+   "reached": "page route /safeguarding",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "operations": {
+    "kind": "page",
+    "criticality": "optional",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json: the row for every page (proposed, not yet declared)",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "route_group:agentic_core/api/child_mode.py"
+    ],
+    "guards": "none",
+    "depends_on_basis": "the API paths the page's own file names, matched to the routes that serve them; the components it imports are not followed"
+   }
+  },
+  {
    "id": "page:/science",
    "kind": "page",
    "owner": "apps/workstation-superapp/src/pages/domains/ScienceHub.tsx",
@@ -43409,7 +43489,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 437 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 438 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -43674,6 +43754,7 @@
     "apps/workstation-superapp/src/pages/OperationalExcellence.test.tsx",
     "apps/workstation-superapp/src/pages/OutsideSignInCallback.test.tsx",
     "apps/workstation-superapp/src/pages/Pricing.test.tsx",
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
     "apps/workstation-superapp/src/pages/SetPassword.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
@@ -46261,7 +46342,7 @@
     "package-lock.json#axe-core"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/enterprise/EntityAssetsPanel.test.tsx, apps/workstation-superapp/src/components/enterprise/EntityIvvaCard.test.tsx and 5 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/enterprise/EntityAssetsPanel.test.tsx, apps/workstation-superapp/src/components/enterprise/EntityIvvaCard.test.tsx and 6 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -46292,7 +46373,8 @@
     "apps/workstation-superapp/src/components/org/CoverageMatrix.test.tsx",
     "apps/workstation-superapp/src/components/org/OrganisationTree.test.tsx",
     "apps/workstation-superapp/src/components/org/RoleActs.test.tsx",
-    "apps/workstation-superapp/src/components/org/RoleDetail.test.tsx"
+    "apps/workstation-superapp/src/components/org/RoleDetail.test.tsx",
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
    ],
    "function": "not one of the 25 functions: a part the platform is built from",
    "lifecycle": "not tracked",
@@ -46307,7 +46389,7 @@
     "package-lock.json#axios"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/components/BiometricStatus.test.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 132 more",
+   "reached": "apps/workstation-superapp/src/components/BiometricStatus.test.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 133 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -46362,6 +46444,7 @@
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2708.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/lib/auth.ts",
+    "apps/workstation-superapp/src/lib/busy.test.ts",
     "apps/workstation-superapp/src/lib/pageSignIn.test.tsx",
     "apps/workstation-superapp/src/lib/session.othertab.test.ts",
     "apps/workstation-superapp/src/lib/session.race.test.ts",
@@ -52360,7 +52443,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 758 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 761 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -52514,6 +52597,7 @@
     "apps/workstation-superapp/src/components/RichText.test.tsx",
     "apps/workstation-superapp/src/components/RichText.tsx",
     "apps/workstation-superapp/src/components/RichText.w2701.test.tsx",
+    "apps/workstation-superapp/src/components/SafeguardingLeadNotice.tsx",
     "apps/workstation-superapp/src/components/SearchMeshModal.tsx",
     "apps/workstation-superapp/src/components/SecurityPanel.tsx",
     "apps/workstation-superapp/src/components/ServingNow.tsx",
@@ -52850,6 +52934,8 @@
     "apps/workstation-superapp/src/pages/OutsideSignInCallback.tsx",
     "apps/workstation-superapp/src/pages/Pricing.test.tsx",
     "apps/workstation-superapp/src/pages/Pricing.tsx",
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx",
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
     "apps/workstation-superapp/src/pages/SetPassword.test.tsx",
     "apps/workstation-superapp/src/pages/SetPassword.tsx",
@@ -53159,7 +53245,7 @@
     "package-lock.json#react-dom"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/main.tsx, packages/ui/src/toaster.tsx",
+   "reached": "apps/workstation-superapp/src/main.tsx, apps/workstation-superapp/src/pages/Safeguarding.tsx, packages/ui/src/toaster.tsx",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -53184,6 +53270,7 @@
    "advisories": [],
    "imported_by": [
     "apps/workstation-superapp/src/main.tsx",
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx",
     "packages/ui/src/toaster.tsx"
    ],
    "function": "not one of the 25 functions: a part the platform is built from",
@@ -53506,7 +53593,7 @@
     "package-lock.json#react-router-dom"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 237 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 239 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -53545,6 +53632,7 @@
     "apps/workstation-superapp/src/components/GenesisIdeas.tsx",
     "apps/workstation-superapp/src/components/LearnTeachModule.test.tsx",
     "apps/workstation-superapp/src/components/LearnTeachModule.tsx",
+    "apps/workstation-superapp/src/components/SafeguardingLeadNotice.tsx",
     "apps/workstation-superapp/src/components/SearchMeshModal.tsx",
     "apps/workstation-superapp/src/components/StartProjectCTA.tsx",
     "apps/workstation-superapp/src/components/avatar/AvatarWidget.figure.test.tsx",
@@ -53615,6 +53703,7 @@
     "apps/workstation-superapp/src/pages/Notifications.tsx",
     "apps/workstation-superapp/src/pages/OutsideSignInCallback.test.tsx",
     "apps/workstation-superapp/src/pages/OutsideSignInCallback.tsx",
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
     "apps/workstation-superapp/src/pages/SetPassword.test.tsx",
     "apps/workstation-superapp/src/pages/SetPassword.tsx",
@@ -54011,7 +54100,7 @@
     "package-lock.json#recharts"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/pages/enterprise/CapitalDashboard.tsx, apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.tsx",
+   "reached": "apps/workstation-superapp/src/pages/enterprise/CapitalDashboard.tsx",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -54035,8 +54124,7 @@
    "commercial_use": "permitted",
    "advisories": [],
    "imported_by": [
-    "apps/workstation-superapp/src/pages/enterprise/CapitalDashboard.tsx",
-    "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.tsx"
+    "apps/workstation-superapp/src/pages/enterprise/CapitalDashboard.tsx"
    ],
    "function": "not one of the 25 functions: a part the platform is built from",
    "lifecycle": "incumbent",
@@ -56026,7 +56114,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 455 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 457 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -56255,6 +56343,7 @@
     "apps/workstation-superapp/src/lib/agui.test.ts",
     "apps/workstation-superapp/src/lib/api.test.ts",
     "apps/workstation-superapp/src/lib/auth.test.ts",
+    "apps/workstation-superapp/src/lib/busy.test.ts",
     "apps/workstation-superapp/src/lib/drafts.test.ts",
     "apps/workstation-superapp/src/lib/genesisIdea.test.ts",
     "apps/workstation-superapp/src/lib/navRegistry.test.ts",
@@ -56308,6 +56397,7 @@
     "apps/workstation-superapp/src/pages/OperationalExcellence.test.tsx",
     "apps/workstation-superapp/src/pages/OutsideSignInCallback.test.tsx",
     "apps/workstation-superapp/src/pages/Pricing.test.tsx",
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
     "apps/workstation-superapp/src/pages/SetPassword.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
@@ -57700,7 +57790,7 @@
     "poetry.lock#fastapi"
    ],
    "exists": true,
-   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_irreversible.py and 175 more",
+   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_irreversible.py and 176 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -57728,6 +57818,7 @@
     "agentic_core/ai/use_register.py",
     "agentic_core/api/_irreversible.py",
     "agentic_core/api/_review_misses.py",
+    "agentic_core/api/_waiting_people.py",
     "agentic_core/api/a2ui.py",
     "agentic_core/api/access_grants.py",
     "agentic_core/api/agent_card.py",
@@ -73436,6 +73527,7 @@
     "depends_on": [
      "gateway",
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/figures_rule.py",
      "module:agentic_core/ai/forecast_rule.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/auth/owner_ids.py",
@@ -73643,7 +73735,7 @@
    "id": "route_group:agentic_core/api/child_mode.py",
    "kind": "route_group",
    "owner": "agentic_core.api.child_mode",
-   "what": "16 route path(s) whose handlers are written in agentic_core/api/child_mode.py",
+   "what": "19 route path(s) whose handlers are written in agentic_core/api/child_mode.py",
    "sources": [
     "agentic_core/api/child_mode.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -74342,6 +74434,7 @@
      "gateway",
      "heartbeat",
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/figures_rule.py",
      "module:agentic_core/ai/native/model_resource.py",
      "module:agentic_core/ai/native/orchestrator.py",
      "module:agentic_core/ai/user_context.py",
@@ -74597,6 +74690,7 @@
     "depends_on": [
      "gateway",
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/figures_rule.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/legal/specialist.py",
      "route_group:agentic_core/auth/core.py",
@@ -74869,6 +74963,7 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/figures_rule.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/legal/specialist.py"
     ],
@@ -75541,6 +75636,7 @@
     "depends_on": [
      "gateway",
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/figures_rule.py",
      "module:agentic_core/ai/forecast_rule.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/auth/owner_ids.py",
@@ -76515,6 +76611,7 @@
     "depends_on": [
      "gateway",
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/figures_rule.py",
      "module:agentic_core/ai/native/homeostasis.py",
      "module:agentic_core/ai/native/orchestrator.py",
      "module:agentic_core/api/_ai_provenance.py",
@@ -76581,6 +76678,7 @@
     "depends_on": [
      "gateway",
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/figures_rule.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
@@ -77003,6 +77101,7 @@
     "depends_on": [
      "gateway",
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/figures_rule.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/legal/specialist.py",
      "module:agentic_core/taxonomy.py",
@@ -77074,6 +77173,7 @@
     "depends_on": [
      "gateway",
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/figures_rule.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/legal/specialist.py",
      "route_group:agentic_core/auth/core.py",
@@ -77320,6 +77420,7 @@
     "depends_on": [
      "module:agentic_core/api/_review_misses.py",
      "module:agentic_core/api/_waiting_census.py",
+     "module:agentic_core/api/_waiting_people.py",
      "module:agentic_core/auth/access_grants.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/avatars/core/ratifications.py",
@@ -77458,6 +77559,7 @@
      "module:agentic_core/ops/observations.py",
      "module:agentic_core/organism/biobus.py",
      "module:agentic_core/organism/host_observation.py",
+     "module:agentic_core/overload.py",
      "module:agentic_core/request_guard.py",
      "module:agentic_core/sandbox_request_log.py",
      "module:agentic_core/site_hosts.py",
@@ -78314,6 +78416,7 @@
     "depends_on": [
      "gateway",
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/figures_rule.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/legal/specialist.py",
@@ -78923,6 +79026,7 @@
     "depends_on": [
      "gateway",
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/figures_rule.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/design_tokens.py",
      "module:agentic_core/legal/specialist.py",
@@ -79864,6 +79968,7 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "check:immune",
+     "module:agentic_core/ai/answer_figures.py",
      "module:agentic_core/ai/data_class.py",
      "module:agentic_core/ai/forecast_rule.py",
      "module:agentic_core/ai/guardrails.py",
@@ -80958,6 +81063,14 @@
     "stores": []
    },
    {
+    "file": "agentic_core/ai/answer_figures.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/forecast_rule.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/ai/balance_record.py",
     "is": null,
     "imports": [
@@ -81011,6 +81124,12 @@
     "stores": []
    },
    {
+    "file": "agentic_core/ai/figures_rule.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
     "file": "agentic_core/ai/forecast_rule.py",
     "is": null,
     "imports": [
@@ -81023,6 +81142,7 @@
     "file": "agentic_core/ai/gateway.py",
     "is": "gateway",
     "imports": [
+     "agentic_core/ai/answer_figures.py",
      "agentic_core/ai/data_class.py",
      "agentic_core/ai/forecast_rule.py",
      "agentic_core/ai/guardrails.py",
@@ -81366,6 +81486,42 @@
     "stores": []
    },
    {
+    "file": "agentic_core/api/_waiting_people.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/commissions.py",
+     "agentic_core/api/sole_trader.py",
+     "agentic_core/auth/access_grants.py",
+     "agentic_core/auth/child_accounts.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/auth/record_returns.py",
+     "agentic_core/care/hold.py",
+     "agentic_core/economy/invoices.py",
+     "agentic_core/holds.py",
+     "agentic_core/migration/centre.py",
+     "agentic_core/migration/crosswalk.py",
+     "agentic_core/migration/reconcile.py",
+     "agentic_core/migration/staging.py",
+     "agentic_core/notifications.py",
+     "agentic_core/ops/alerts.py",
+     "agentic_core/ops/federation.py",
+     "agentic_core/ops/incidents.py",
+     "agentic_core/org/ai_participant.py",
+     "agentic_core/org/assignments.py",
+     "agentic_core/org/challenges.py",
+     "agentic_core/org/comms.py",
+     "agentic_core/org/meetings.py",
+     "agentic_core/org/mentoring.py",
+     "agentic_core/org/platform_org.py",
+     "agentic_core/religious_domain/authored_lessons/explanations.py",
+     "agentic_core/religious_domain/authored_lessons/store.py",
+     "agentic_core/religious_domain/moderation.py",
+     "agentic_core/religious_domain/translations.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/api/a2ui.py",
     "is": "route_group:agentic_core/api/a2ui.py",
     "imports": [
@@ -81585,6 +81741,7 @@
     "is": "route_group:agentic_core/api/capital_fund.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/figures_rule.py",
      "agentic_core/ai/forecast_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/api/_ai_provenance.py",
@@ -82038,6 +82195,7 @@
     "is": "route_group:agentic_core/api/genesis.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/figures_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/ai/native/model_resource.py",
      "agentic_core/ai/native/orchestrator.py",
@@ -82188,6 +82346,7 @@
     "is": "route_group:agentic_core/api/intelligence.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/figures_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/auth/core.py",
@@ -82322,6 +82481,7 @@
     "is": "route_group:agentic_core/api/mega_project.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/figures_rule.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/legal/specialist.py"
     ],
@@ -82671,6 +82831,7 @@
     "is": "route_group:agentic_core/api/products.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/figures_rule.py",
      "agentic_core/ai/forecast_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/api/_ai_provenance.py",
@@ -83139,6 +83300,7 @@
     "is": "route_group:agentic_core/api/swarm.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/figures_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/ai/native/homeostasis.py",
      "agentic_core/ai/native/orchestrator.py",
@@ -83183,6 +83345,7 @@
     "is": "route_group:agentic_core/api/synthesis_studio.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/figures_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/api/vsb.py",
@@ -83412,6 +83575,7 @@
     "is": "route_group:agentic_core/api/v290/ceo_generate.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/figures_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/auth/core.py",
@@ -83440,6 +83604,7 @@
     "is": "route_group:agentic_core/api/v310/business.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/figures_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/auth/core.py",
@@ -83559,6 +83724,7 @@
     "imports": [
      "agentic_core/api/_review_misses.py",
      "agentic_core/api/_waiting_census.py",
+     "agentic_core/api/_waiting_people.py",
      "agentic_core/api/agreements.py",
      "agentic_core/api/assets.py",
      "agentic_core/api/change_control.py",
@@ -83768,6 +83934,7 @@
      "agentic_core/organism/nervous.py",
      "agentic_core/organism/reconfiguration.py",
      "agentic_core/organism/self_healing.py",
+     "agentic_core/overload.py",
      "agentic_core/projects/api.py",
      "agentic_core/religious_domain/api.py",
      "agentic_core/request_guard.py",
@@ -83883,15 +84050,18 @@
     "file": "agentic_core/auth/child_accounts.py",
     "is": null,
     "imports": [
+     "agentic_core/api/care.py",
      "agentic_core/api/qep_children.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/auth/review_accounts.py",
      "agentic_core/config.py",
      "agentic_core/holds.py",
+     "agentic_core/org/meetings.py",
      "agentic_core/preview/__init__.py",
      "agentic_core/religious_domain/approval_pack.py",
-     "agentic_core/religious_domain/consent.py"
+     "agentic_core/religious_domain/consent.py",
+     "agentic_core/religious_domain/moderation.py"
     ],
     "stores": [
      "store:child_codes.json",
@@ -89299,6 +89469,7 @@
     "file": "agentic_core/org/mentoring.py",
     "is": null,
     "imports": [
+     "agentic_core/api/care.py",
      "agentic_core/auth/child_accounts.py",
      "agentic_core/auth/core.py",
      "agentic_core/config.py",
@@ -89636,6 +89807,14 @@
     ]
    },
    {
+    "file": "agentic_core/overload.py",
+    "is": null,
+    "imports": [
+     "agentic_core/auth/core.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/owner_records.py",
     "is": null,
     "imports": [
@@ -89787,6 +89966,7 @@
     "is": "route_group:agentic_core/projects/api.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/figures_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
@@ -91910,6 +92090,7 @@
     "is": "route_group:agentic_core/synthesis/api.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/figures_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/auth/core.py",

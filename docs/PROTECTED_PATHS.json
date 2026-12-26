@@ -498,6 +498,22 @@
    "why": "the one stated rule that refuses a forecast figure on ask (G84, FU-2903, P12.6 clause 1): AE10 reads it"
   },
   {
+   "glob": "agentic_core/ai/answer_figures.py",
+   "why": "the one check on a model's answer: a figure nobody gave is withheld or marked (G155, FU-3443)"
+  },
+  {
+   "glob": "agentic_core/ai/figures_rule.py",
+   "why": "the one stated rule that no prompt of the platform asks a model for a figure it cannot know (G155, FU-3443)"
+  },
+  {
+   "glob": "agentic_core/api/_waiting_people.py",
+   "why": "who the one waiting list shows a safeguarding concern and eighteen other kinds to (G155, FU-3444)"
+  },
+  {
+   "glob": "agentic_core/overload.py",
+   "why": "the bounded queue before every route: its limits, one caller's share and what is always answered (G155, FU-3436)"
+  },
+  {
    "glob": "locks/worker/**",
    "why": "the ONE set of pinned worker environments (W3012, integration I4, merged round G09)"
   },

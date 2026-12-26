@@ -23,14 +23,15 @@ CHILD MODE: answers keep to age-appropriate learning topics; a question about th
 "ask your teacher or your parent or guardian"; no ranking, streaks or nudges; a recording is scored on this platform's
 own machine (never sent out) and not kept unless the guardian switched keeping on; high privacy by default. Contact: a
 child account reaches only its own screens (core.child_may_call), so no adult it does not know can reach it; no
-messaging is built for a child. "Tell someone" is on every child page and goes to the safeguarding lead's queue, which the
-administrator's account reads; the lead is the Owner (the Owner's ruling of 2026-12-12, W3402), and the page shows the
-urgent routes.
+messaging is built for a child. "Tell someone" is on every child page and goes to the safeguarding lead's queue; the lead is
+the Owner (the Owner's ruling of 2026-12-12, W3402), who reads it on the Safeguarding page (G162), and the child's page
+shows the urgent routes.
 """
 from __future__ import annotations
 
 import datetime as _dt
 import json
+import os as _os
 import pathlib
 import re
 from typing import Protocol
@@ -129,18 +130,26 @@ KEEP_BUILT = ("Built: a recording is scored on this platform's own machine. With
 #  ── "TELL SOMEONE" AND THE SAFEGUARDING LEAD ─────────────────────────────────────────────────────────────────────
 #  W3402 (FU-2076) - the Owner's ruling of 2026-12-12 ("go with your recommendations"; E3 of 11 Dec): the Owner is the
 #  named safeguarding lead, for the review and preview stage (made-up children only). Named by role, never by a personal
-#  name. The queue stays the administrator's to read (GET /api/v1/child-mode/safeguarding), the Owner's own account, so a
-#  child's "tell someone" message still reaches the Owner. The lead's training is after build complete (FU-2076, open).
+#  name. The queue is the lead's to read (the Safeguarding page, GET /api/v1/child-mode/safeguarding), so a child's
+#  "tell someone" message reaches the Owner. The lead's training is after build complete (FU-2076, open).
 SAFEGUARDING_LEAD = "the Owner"
 TELL_SOMEONE = ("If something online or offline has upset you or made you feel unsafe, you can tell someone here. "
-                "A grown-up whose job is keeping children safe will read it.")
-NO_LEAD_YET = ("No safeguarding lead is named yet, so a message here is kept for the platform's Owner to read and pass "
-               "on. If you need help now, use one of the ways below.")
+                "A grown-up whose job is keeping children safe can read it. We cannot say when they will.")
+#  THE CHILD IS TOLD WHAT IS TRUE NOW (G162's review, the coordinator's direction of 2026-12-26). While no account is known
+#  as the lead's nobody can read a message (may_read_queue), so nothing a child reads says that anybody can: it says first to
+#  tell a grown-up they trust, then the ways above, then that the words are kept. Read again each time the words are shown,
+#  and once more after a message is kept, so a lead gone in between leaves no promise standing. Child mode is in English only.
+TELL_NOBODY = "Tell a grown-up you trust now. Nobody here can read what you write in this box yet."
+KEPT_NOBODY = "If you write here, your words are kept, but nobody here can read them yet."
 URGENT = ("If you are in danger right now, tell a grown-up near you, or call 999.",
           "Childline is free and there for children any time, by phone or online.",
           "You can always talk to your teacher or your parent or guardian.")
-TOLD = ("Thank you for telling us. Your message has been kept safely for the grown-up who keeps children safe here. "
-        "You did the right thing.")
+TOLD = ("Thank you for telling us. Your message is kept, and the grown-up who keeps children safe here can read it. We "
+        "cannot say when they will. You did the right thing.")
+TOLD_NOBODY = ("Tell a grown-up you trust now. Your message is kept, but nobody here can read it yet. You did the right "
+               "thing.")
+KEPT_ONLY = "Your message is kept. You did the right thing."      # beside words the page could not ask about again
+MAY_NOT_BE_KEPT = "Tell a grown-up you trust now. Your message may not have been kept."
 #  the five children's tools (M07, W1813), in a child's words; each is done with a grown-up, as its screen says
 TOOL_PAGES = {"memorisation-practice": ("/children/memorisation-practice", "Practise remembering, with your grown-up"),
               "own-past-challenge": ("/children/own-past-challenge", "Beat your own last week, with your grown-up"),
@@ -427,7 +436,8 @@ def withdraw(user, child_name: str) -> dict:
         erased.append("the child's facts, limits and theme, any recordings kept, and any code issued for it")
     return {"child": acct["username"], "withdrawn_at": d[acct["user_id"]]["withdrawn_at"], "erased": erased,
             "kept": ("the withdrawal itself (who and when); any message the child sent with tell someone, a "
-                     "safeguarding record kept for the safeguarding lead")}
+                     "safeguarding record kept for the safeguarding lead"
+                     + ("" if can_be_read() else "; no lead is known yet, so nobody here can read it"))}
 
 
 def _feature_now(acct: dict, f: dict) -> dict:
@@ -443,22 +453,33 @@ def _feature_now(acct: dict, f: dict) -> dict:
     return out
 
 
+def can_be_read() -> bool:
+    """Whether anybody can read a child's message now. With sign-in off the one person is the Owner, who can. Whatever cannot
+    be read about the accounts answers no (lead_known)."""
+    from agentic_core.auth import core
+    return SAFEGUARDING_LEAD is not None and (not core.auth_enabled() or lead_known())
+
+
 def tell_someone_said() -> dict:
-    return {"said": TELL_SOMEONE, "lead_named": SAFEGUARDING_LEAD is not None,
-            "lead_said": NO_LEAD_YET if SAFEGUARDING_LEAD is None else "", "urgent": list(URGENT)}
+    """What a child reads beside "tell someone", as it stands at this moment."""
+    known = can_be_read()
+    return {"said": TELL_SOMEONE if known else TELL_NOBODY, "lead_named": known,
+            "lead_said": "" if known else KEPT_NOBODY, "urgent": list(URGENT), "sent_said": TOLD if known else TOLD_NOBODY,
+            "kept_only": KEPT_ONLY, "may_not_be_kept": MAY_NOT_BE_KEPT}
 
 
 def home(acct: dict) -> dict:
     """What the child's own screen shows."""
     from agentic_core import holds
-    from agentic_core.religious_domain import approval_pack as ap
+    from agentic_core.religious_domain import approval_pack as ap, moderation
     c = acct["child"]
     return {"display_name": c["display_name"], "age_band": c["age_band"], "band": holds.BAND,
             "hello": f"Hello, {c['display_name']}! What would you like to do?",
             "tools": [{"id": t["id"], "path": TOOL_PAGES[t["id"]][0], "name": TOOL_PAGES[t["id"]][1]}
                       for t in ap.CHILDREN_TOOLS if t["id"] in TOOL_PAGES],
             "learning": [_feature_now(acct, f) for f in FEATURES],
-            "tell_someone": tell_someone_said(), "no_ranking": NO_RANKING, "privacy": PRIVACY,
+            "tell_someone": {**tell_someone_said(), "saw_here": moderation.child_reads_first(acct)},
+            "no_ranking": NO_RANKING, "privacy": PRIVACY,
             "theme": child_theme(acct)}        # G47 (W1920) - the theme the guardian chose; the child cannot change it
 
 
@@ -506,18 +527,342 @@ def tell(acct: dict, text: str, page: str) -> dict:
         raise NotChildMode("Write a few words first, then press send.")
     line = {"at": _now(), "child": acct["username"], "display_name": acct["child"]["display_name"],
             "page": (page or "")[:PAGE_MOST], "text": text[:TELL_MOST], "to": "the safeguarding lead",
-            "lead_named": SAFEGUARDING_LEAD is not None}
-    queue_path().parent.mkdir(parents=True, exist_ok=True)
-    with open(queue_path(), "a", encoding="utf-8") as fh:
-        fh.write(json.dumps(line, ensure_ascii=False) + "\n")
-    return {**tell_someone_said(), "sent": True, "said": TOLD}
+            "lead_named": can_be_read(), "id": f"sg-{_secrets.token_hex(8)}"}
+    _append(line)
+    now = tell_someone_said()                           # asked again once it is kept: what stood before may not stand now
+    return {"sent": True, "said": now["sent_said"], "tell_someone": now,
+            "lead_named": now["lead_named"], "lead_said": now["lead_said"], "urgent": now["urgent"]}
+
+
+def _append(line: dict) -> None:
+    """One line added to the queue, whole. Nothing in the queue is ever changed or taken out."""
+    from agentic_core.config import store_lock
+    p = queue_path()
+    p.parent.mkdir(parents=True, exist_ok=True)
+    with store_lock(p):
+        _add(p, line)
+
+
+def _add(p: pathlib.Path, line: dict) -> None:          # under the queue's lock
+    whole, size = True, p.stat().st_size if p.exists() else 0
+    if size:
+        with open(p, "rb") as fh:                       # a line cut short before (a full disk) never takes this one with it
+            fh.seek(-1, 2)
+            whole = fh.read(1) == b"\n"
+    try:
+        with open(p, "a", encoding="utf-8", errors="replace") as fh:
+            fh.write(("" if whole else "\n") + json.dumps(line, ensure_ascii=False) + "\n")
+            fh.flush()
+            _os.fsync(fh.fileno())                      # on the disk before a word is shown (security review of G162)
+    except OSError:                                     # G162 - half a line left by a full disk would close the whole queue
+        with open(p, "r+b") as fh:
+            fh.truncate(size)
+        raise
+
+
+#  G155 (FU-3444) - who the one waiting list tells that a concern waits. The queue's route asks for an administrator
+#  (require_admin); the list asks more: the lead is the Owner (SAFEGUARDING_LEAD), so of the administrators only the
+#  Owner's own account (core.is_owners_own_name: the configured owner's name, or the Owner's dated record by account id)
+def is_the_lead(user) -> bool:
+    """Whether this caller is the safeguarding lead's own account: an administrator's account that is the Owner's own.
+    With sign-in off there is one person, the Owner."""
+    from agentic_core.auth import core
+    if not core.auth_enabled():
+        from agentic_core import preview
+        return not preview.is_preview_person(user)      # review 1 - never as one of the preview's made-up people
+    return (isinstance(user, dict) and user.get("role") == "admin" and bool(user.get("user_id"))
+            and SAFEGUARDING_LEAD == "the Owner" and core.is_owners_own_name(user.get("username"), user["user_id"]))
+
+
+def lead_known() -> bool:
+    """Whether any account that stands on this platform is the lead's, by the same rule. A users store that cannot be
+    read answers no: the caller then says the lead is not known, never that nothing waits."""
+    from agentic_core.auth import core
+    try:
+        return any(is_the_lead(a) and not core.access_revoked(a) and not core.is_suspended(a)
+                   for a in core._load_users_strict().values() if isinstance(a, dict))
+    except Exception:                                   # noqa: BLE001 - not known
+        return False
+
+
+#  G155 review 1 (FU-3471) - A CONCERN MARKED DEALT WITH. The lead's act is one more line of the queue, beside the concern
+#  and never in place of it: which concern, what was done in the lead's own words, when, and by which account. It can be
+#  opened again, with a reason, by another line. A concern is waiting while its last act is not "dealt with". Nothing here
+#  deletes: the queue is only ever added to.
+#  G162 (FU-3475) - AN OPENING IS RECORDED. A concern's words are shown one concern at a time, by open_concern(), which adds
+#  a line saying which concern, when and by which account BEFORE it hands the words on; one that cannot be recorded is not
+#  shown. The list says when each was sent and what stands, and no word of any.
+DEALT_WITH, REOPENED, OPENED = "dealt with", "opened again", "read"
+NOTE_MOST = 2000
+TYPED = DEALT_WITH                      # what the lead types, beside the note, so that the act is meant
+LEAD_ONLY = ("Only the safeguarding lead, signed in as themselves, can do this: never a key, a job, an AI or another "
+             "account. Nothing was changed.")
+QUEUE_LEAD_ONLY = ("The safeguarding queue is read by the safeguarding lead, signed in as themselves: never by a key, a "
+                   "job, an AI or another account.")
+NO_CONCERN = "No concern in the queue has that id, so nothing was changed."
+NOTE_WANTED = "Write what was done, in a sentence or more. It is kept with the concern. Nothing was changed."
+WHY_WANTED = "Write why it is opened again. It is kept with the concern. Nothing was changed."
+NOTE_LONG = f"The note is longer than {NOTE_MOST} characters, so it was not kept. Shorten it. Nothing was changed."
+TYPE_IT = f'Type the words "{TYPED}" to say you mean it. Nothing was changed.'
+NOT_RECORDED = ("This opening could not be written down, so the concern was not shown: every opening is recorded. If it says "
+                "so again, whoever runs the machine makes room on its disk, or opens the file safeguarding_queue.jsonl beside "
+                "the accounts' store: every message sent is in it.")
+QUEUE_BROKEN = ("The safeguarding queue could not be read, so a concern may be waiting that is not shown here. Nothing was "
+                "changed. Whoever runs the machine opens its file, safeguarding_queue.jsonl beside the accounts' store: every "
+                "message sent is in it.")
+#  what the Safeguarding page says of the platform itself, and of its order
+CANNOT = ("This platform does not call or message anyone for you: not the police, not a council, not a parent. It does not "
+          "read a concern to decide how serious it is, and it reminds you only on its own pages. A person has to act.")
+ORDER = ("A concern nobody has read yet comes first, then the one that has waited longest. No machine reads the words to "
+         "decide which is more urgent, so read each one.")
+NAME_A_LEAD = (
+    "No safeguarding lead is known on this platform, so nobody can mark a concern dealt with.",
+    "The lead is the Owner. The platform has to be told which account is the Owner's own.",
+    "The person who runs the machine does this there, not on this page. Either they set WORKSTATION_OWNER_ID to the user "
+    "name of the Owner's administrator account and start the platform again, or the Owner runs: python -m "
+    "agentic_core.owner_records owner-own-accounts release --account NAME=ACCOUNT_ID --attest "
+    "each_account_is_the_owners_own=yes:YYYY-MM-DD",
+    "The account must be an administrator's and must be able to sign in. Then sign in as that account and open the "
+    "Safeguarding page.",
+    "Until then nobody can read a concern here, an administrator included. If you think a child may be in danger, do not wait "
+    "for this: use the help above.")
+LEAD_MISSING = ("No safeguarding lead is known, so nobody can read a child's concern here or mark it dealt with. The Safeguarding "
+                "page says how to name one.")
+#  security review of G162 - told on every page: that one waits, and nothing of it
+WAITS = "A safeguarding concern is waiting."
+MAY_WAIT = "The safeguarding queue could not be read whole, so a concern may be waiting that is not shown."
+NONE_WAITS = "No concern is waiting now."
+
+
+def unread_said(n: int) -> str:
+    """What is said of the lines that cannot be read: first, and never passed over (FU-3478)."""
+    return (("One concern could not be read." if n == 1 else f"{n} concerns could not be read.") + " What it says, or what was "
+            "done about it, is not shown here. Whoever runs the machine opens the file safeguarding_queue.jsonl beside the "
+            "accounts' store: every message sent is in it. The other concerns are shown as usual.")
+
+
+class NotTheLead(NotChildMode):
+    pass
+
+
+class NoConcern(NotChildMode):
+    pass
+
+
+class NotNow(NotChildMode):
+    pass
+
+
+class NoteWanted(NotChildMode):
+    pass
+
+
+class NotRecorded(NotChildMode):
+    pass
+
+
+def _a_person(user) -> bool:
+    from agentic_core.auth import owner_ids
+    from agentic_core.org.meetings import is_ai
+    return owner_ids.person_refusal(user) is None and not is_ai(user)
+
+
+def may_read_queue(user) -> bool:
+    """The lead alone, at their own session (security review of G162, FU-3479). While no account is known as the lead's
+    nobody reads a concern: an administrator is told that one waits and how to name the lead (may_be_told). The Owner may
+    loosen this; until the Owner says so, nothing else does."""
+    return _a_person(user) and is_the_lead(user)
+
+
+def may_be_told(user) -> bool:
+    """An administrator at their own session while no lead is known: told that a concern waits, never a word of one."""
+    from agentic_core.auth import core
+    return (core.auth_enabled() and isinstance(user, dict) and user.get("role") == "admin" and _a_person(user)
+            and not is_the_lead(user) and not lead_known())
+
+
+def waits_said() -> str:
+    """That a concern waits, or may, in words that say nothing else; "" when none does."""
+    try:
+        rows, unread = read_queue()
+    except OSError:
+        return MAY_WAIT
+    return WAITS if any(c["waiting"] for c in rows) else MAY_WAIT if unread else ""
+
+
+def _line(raw: str):
+    """One line of the queue as a record; None when it is not one."""
+    try:
+        row = json.loads(raw)
+    except (ValueError, RecursionError):
+        return None
+    if not isinstance(row, dict):
+        return None
+    if "act" in row:
+        good = row["act"] in (DEALT_WITH, REOPENED, OPENED) and all(isinstance(row.get(k), str) for k in ("of", "at", "by")) \
+            and isinstance(row.get("note", ""), str)
+    else:
+        good = isinstance(row.get("text"), str) and all(
+            row.get(k) is None or isinstance(row[k], str) for k in ("at", "id", "child", "display_name", "page"))
+    return row if good else None
+
+
+def _concerns(data: bytes) -> tuple:
+    """(the queue's concerns in the order sent, each with its id, the lead's acts on it and whether it waits; how many could
+    not be read). A line that is not a record never hides another and is never passed over: it is counted, and said
+    (FU-3478). An act on a concern that is not there counts that concern once."""
+    out, by, seen, lost, acts, missing = [], {}, {}, 0, 0, set()
+    #  split at the line's end alone: a child's words may hold another of the characters splitlines breaks at (U+2028)
+    for line in (x for x in data.split(b"\n") if x.strip()):
+        try:
+            raw = line.decode("utf-8")
+            row = _line(raw)
+        except UnicodeDecodeError:
+            row = None
+        if row is None:
+            if b'"act"' not in line:
+                lost += 1
+                continue
+            acts += 1                                   # which act is not known, so the concern it names waits
+            of = re.search(rb'"of": ?"([^"]{1,80})"', line)
+            c = by.get(of.group(1).decode("utf-8", "replace")) if of else None
+            if c:
+                c["waiting"] = True
+            continue
+        if "act" in row:
+            if row["of"] not in by:
+                missing.add(row["of"])
+                continue
+            c = by[row["of"]]
+            if row["act"] == OPENED:
+                c["openings"].append({k: row.get(k) for k in ("at", "by")})
+                continue
+            c["acts"].append({k: row.get(k) for k in ("act", "at", "by", "note")})
+            c["waiting"] = row["act"] != DEALT_WITH
+            continue
+        cid = row.get("id")
+        if not cid or cid in by:                        # sent before ids were kept: its own words name it, never shown
+            d = _hashlib.sha256(raw.strip().encode("utf-8")).hexdigest()[:16]
+            seen[d] = seen.get(d, 0) + 1
+            cid = f"sg-{d}-{seen[d]}"
+        #  its place among the concerns sent, one that cannot be read included, so that a number stays its own
+        by[cid] = {**row, "id": cid, "number": len(out) + lost + 1, "acts": [], "openings": [], "waiting": True}
+        out.append(by[cid])
+    return out, max(lost, len(missing)) + acts
+
+
+def read_queue() -> tuple:
+    """(the concerns that can be read, how many cannot)."""
+    p = queue_path()
+    return _concerns(p.read_bytes()) if p.exists() else ([], 0)
 
 
 def queue() -> list:
-    p = queue_path()
-    if not p.exists():
-        return []
-    return [json.loads(x) for x in p.read_text(encoding="utf-8").splitlines() if x.strip()]
+    return read_queue()[0]
+
+
+def _me(user) -> str:
+    from agentic_core.auth import core
+    return user["user_id"] if core.auth_enabled() else SAFEGUARDING_LEAD
+
+
+def _head(c: dict, me: str, words: bool = False) -> dict:
+    """A concern as it is handed on, its place in the queue its only name. Its words, who sent it and the
+    lead's notes only when it is being opened. Who acted or read is "you" or an account id, never a name."""
+    def who(by) -> str:
+        return "you" if by == me else f"another account ({by})"
+    read = c["openings"]
+    out = {"id": c["id"], "number": c["number"], "at": c.get("at"), "waiting": c["waiting"], "read": len(read),
+           "last_read": read[-1]["at"] if read else None,
+           "acts": [{"act": a["act"], "at": a["at"], "by": who(a["by"]), **({"note": a["note"]} if words else {})}
+                    for a in c["acts"]]}
+    if words:
+        out.update(text=c.get("text"), child=c.get("display_name"), child_account=c.get("child"), page=c.get("page"),
+                   openings=[{"at": o["at"], "by": who(o["by"])} for o in read])
+    return out
+
+
+def listed(user) -> tuple:
+    """The queue without a word of any concern: what waits first (what nobody has read, then the oldest), then what was
+    dealt with, the latest first; and how many could not be read."""
+    me = _me(user)
+    got, unread = read_queue()
+    rows = [_head(c, me) for c in got]
+    done = [r for r in rows if not r["waiting"]]
+    return (sorted((r for r in rows if r["waiting"]), key=lambda r: (r["read"] > 0, str(r["at"] or ""), r["number"]))
+            + sorted(done, key=lambda r: str(r["acts"][-1]["at"] or ""), reverse=True)), unread
+
+
+def open_concern(user, concern_id: str) -> dict:
+    """One concern with its words, to whoever may read the queue, once this opening is on the record."""
+    from agentic_core.config import store_lock
+    if not may_read_queue(user):
+        raise NotTheLead(QUEUE_LEAD_ONLY)
+    if not queue_path().exists():
+        raise NoConcern(NO_CONCERN)
+    with store_lock(queue_path()):
+        c = next((x for x in queue() if x["id"] == concern_id), None)
+        if c is None:
+            raise NoConcern(NO_CONCERN)
+        line = {"act": OPENED, "of": concern_id, "at": _now(), "by": _me(user)}
+        try:
+            _add(queue_path(), line)
+        except OSError:
+            raise NotRecorded(NOT_RECORDED) from None
+        c["openings"].append({"at": line["at"], "by": line["by"]})
+        return _head(c, _me(user), words=True)
+
+
+def help_for_a_child() -> list:
+    """Where to turn for a child in danger, by place: from the lines the platform already holds and dates (agentic_core/
+    api/care.py, which reads its register of sources). A place it holds nothing for is said."""
+    from agentic_core.api import care
+    return [{"place": "Anywhere in the United Kingdom", "said": care.RISK_URGENT},
+            {"place": "England", "said": care.childrens_route()[:1].upper() + care.childrens_route()[1:] + "."},
+            {"place": "Northern Ireland", "said": care.NI_CHILD_AT_RISK},
+            {"place": "Wales and Scotland", "said": ("This platform holds no page for a child at risk there. Ask the local "
+                                                     "council for the area, or call 999 if anyone is in immediate danger.")},
+            {"place": "Outside the United Kingdom", "said": ("This platform holds no help for other countries. Use that "
+                                                             "country's own emergency number and child-protection service.")}]
+
+
+def said_to_an_admin(user):
+    """For an administrator at their own session, on every page: that they are the lead, and that a concern waits when one
+    does (FU-3477); or that no lead is known, and whether one waits. No word of any. None for anyone else, another
+    administrator included while a lead is known."""
+    from agentic_core.auth import core
+    if not core.auth_enabled() or not isinstance(user, dict) or user.get("role") != "admin" or not _a_person(user):
+        return None
+    if is_the_lead(user):
+        said = waits_said()
+        return {"lead": True, **({"said": said} if said else {})}
+    return {"lead": False, "said": f"{waits_said()} {LEAD_MISSING}".strip()} if may_be_told(user) else None
+
+
+def mark(user, concern_id: str, act: str, note: str, typed: str = "") -> dict:
+    """The lead's act on one concern: dealt with (what was done, and the act typed out), or opened again (why). The
+    answer says what stands now and carries no word of the concern: only an opening shows those."""
+    from agentic_core.config import store_lock
+    if not (_a_person(user) and is_the_lead(user)):
+        raise NotTheLead(LEAD_ONLY)
+    note = (note or "").strip()
+    if not any(c.isalnum() for c in note):
+        raise NoteWanted(NOTE_WANTED if act == DEALT_WITH else WHY_WANTED)
+    if len(note) > NOTE_MOST:
+        raise NoteWanted(NOTE_LONG)
+    if act == DEALT_WITH and " ".join(str(typed or "").split()).casefold() != TYPED:
+        raise NoteWanted(TYPE_IT)
+    if not queue_path().exists():
+        raise NoConcern(NO_CONCERN)
+    with store_lock(queue_path()):
+        c = next((x for x in queue() if x["id"] == concern_id), None)
+        if c is None:
+            raise NoConcern(NO_CONCERN)
+        if c["waiting"] is (act == REOPENED):
+            raise NotNow("This concern is " + ("still waiting" if c["waiting"] else "marked dealt with already")
+                         + ", so nothing was changed.")
+        _add(queue_path(), {"act": act, "of": concern_id, "at": _now(), "by": _me(user), "note": note})
+        return next(_head(x, _me(user)) for x in queue() if x["id"] == concern_id)
 
 
 def guardian_page(user) -> dict:

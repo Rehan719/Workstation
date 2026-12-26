@@ -48,6 +48,9 @@ ORG_TESTS = tuple(APP + "/src/components/org/" + n + ".test.tsx"
                   for n in ("CoverageMatrix", "OrganisationTree", "RoleActs", "RoleDetail")) + tuple(
     #  CHANGED ON PURPOSE (G136c): the Cockpit's make control and an entity's assets run the same engine, tests only
     APP + "/src/components/enterprise/" + n + ".test.tsx" for n in ("ServiceIdentityPanel", "EntityAssetsPanel"))
+#  CHANGED ON PURPOSE (G162): the Safeguarding page's test asks the same engine, held to the same rules
+ORG_TESTS = (*ORG_TESTS, APP + "/src/pages/Safeguarding.test.tsx")
+
 #  the lock entries G105's one change moved; every other entry is as W3423 (G91) wrote it
 MOVED = ("", "node_modules/axe-core", "node_modules/parse5", "node_modules/entities")
 REST_SHA = "c26a3c9308f8488f5361335b1cbc4b3956bce0d001d192c4930aaa4af9d6c24d"

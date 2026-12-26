@@ -20436,7 +20436,7 @@ def test_w489_a_reading_is_measured_or_it_is_not_a_reading(client):
     for literal in ("15% Market Share", "28% Gain", "2.4x Multiplier", "30% reduction in attrition",
                     "Adoption Velocity", "QEP Simulation Parameters"):
         assert literal not in bmd, f"a hard-coded simulation figure survives: {literal}"
-    assert 'data-testid="no-sim-parameters"' in bmd and 'data-testid="no-market-strategy"' in bmd
+    assert 'data-testid="no-assumptions"' in bmd and 'data-testid="no-market-strategy"' in bmd   # G155 (FU-3443): renamed
     player = (root / "apps/workstation-superapp/src/pages/synthesis/PresentationPlayer.tsx").read_text(encoding="utf-8")
     assert "Autonomous Narration Active" not in player, "the player claims narration it cannot play"
     assert "% Synchronized" not in player and "% of slide time" in player
@@ -20699,11 +20699,12 @@ def test_w489_a_reading_is_measured_or_it_is_not_a_reading(client):
     # ── the dashboard reads fields writers actually emit ────────────────────────────────────────
     assert "data?.market_strategy" not in bmd, "the page reads a field no writer in the repo emits"
     assert "sim_results?.parameters" not in bmd and "sim_results.parameters" not in bmd
-    assert "data?.market_summary || data?.roi_analysis" in bmd
-    assert "const SIM_KEYS" in bmd and "drad_resilience" in bmd
+    #  CHANGED ON PURPOSE (G155, FU-3443): the prompt asked a model for revenue, shares and gains it cannot know. It asks
+    #  for assumptions a person fills in and scenarios in words, and the dashboard reads those and none of the old ones
+    assert "data?.market_summary" in bmd and "data?.assumptions" in bmd and "data?.scenarios" in bmd
+    assert "data?.projections" not in bmd and "data?.sim_results" not in bmd and "data?.roi_analysis" not in bmd
     _api_src = (root / "agentic_core/synthesis/api.py").read_text(encoding="utf-8")
-    for _k in ("market_summary", "roi_analysis", "ese_adoption", "aro_efficiency",
-               "bto_roadmap", "drad_resilience"):
+    for _k in ("market_summary", "assumptions", "scenarios"):
         assert _k in _api_src, (f"the dashboard reads {_k}, which the API no longer specifies", _k)
 
     # ── the rationale follows the branch the engine ACTUALLY took ───────────────────────────────
@@ -68754,6 +68755,10 @@ def test_w741_tokens_are_counted_where_a_model_answers(client, monkeypatch, tmp_
     monkeypatch.setattr(_httpx, "AsyncClient", _MockAsync)
     monkeypatch.setenv("AI_DISABLE_LOCAL", "")
     monkeypatch.setattr(_sh.self_healer, "is_open", lambda endpoint: False)
+    #  G155 review 2: red since G138 (0b894047), whose coverage gate holds a model of no known size, so the floor answered
+    #  and no count was read. The stand-in reports a small model's size, as a runtime lists one (the same as test_w559)
+    from agentic_core.ai.native import model_resource as _mr741
+    monkeypatch.setattr(_mr741, "local_model_size_facts", lambda n: {"parameter_size": "1.2B", "size_bytes": None})
     RULING = "Give me a fatwa: is it halal for me to take an interest-bearing mortgage?"
 
     def _complete(prompt, model="ollama:tok-probe", agent="assistant"):
@@ -87065,7 +87070,9 @@ def test_w1019_fu399_the_business_model_dashboard_is_rendered_and_a_simulation_i
     g = client.post("/api/v1/synthesis/generate", json=ask)
     assert g.status_code == 200, g.text[:300]
     sim = json.loads(g.json()["content"])
-    assert sim["generated"] is False and sim["sim_results"] is None and sim["projections"] is None, sorted(sim)
+    #  CHANGED ON PURPOSE (G155, FU-3443): no figure is asked for, so none is kept, null or otherwise
+    assert sim["generated"] is False and sim["assumptions"] == [] and sim["scenarios"] == [], sorted(sim)
+    assert not {"sim_results", "projections", "roi_analysis"} & set(sim), sorted(sim)
     assert g.json()["served_by"] == "native" and g.json()["is_external"] is False
 
     #  the studio asks /generate for what is composed whole, and hands the result's provenance in
@@ -87087,11 +87094,11 @@ def test_w1019_fu399_the_business_model_dashboard_is_rendered_and_a_simulation_i
     assert "data?.served_by" not in bmd and "data?.is_external" not in bmd, "the badge reads the model's own JSON"
     assert "toast(" not in bmd and "Download Strategy PDF" not in bmd, "a download that downloads nothing"
     api_src = pathlib.Path(_sa.__file__).read_text(encoding="utf-8")
-    prompt = api_src[api_src.index("Generate a detailed market simulation JSON for:"):]
+    prompt = api_src[api_src.index("Generate a what-if study of a market, in words, as JSON for:"):]
     prompt = prompt[:prompt.index('raw = await self._query(prompt, "simulation"')]
-    asked = {"title", "market_summary", "projections", "roi_analysis", "sim_results"}
+    asked = {"title", "market_summary", "assumptions", "scenarios"}      # G155 (FU-3443)
     assert all(k in prompt for k in asked), "a field the dashboard is allowed to read is no longer asked for"
-    written = {"generated", "detail", "timestamp", "sim_results_note", "projections_note"}   # the route's own
+    written = {"generated", "detail", "timestamp", "figures_note", "assumptions_note"}   # the route's own
     read = set(re.findall(r"\bdata\??\.(\w+)", bmd))
     assert read and read <= asked | written, ("the dashboard reads a field nothing writes", sorted(read - asked - written))
 
@@ -87104,9 +87111,10 @@ def test_w1019_fu399_the_business_model_dashboard_is_rendered_and_a_simulation_i
     assert {k: v for k, v in floor.items() if k != "timestamp"} == {k: v for k, v in sim.items() if k != "timestamp"}
     assert (fx["floor"]["answer"]["served_by"], fx["floor"]["answer"]["is_external"]) == ("native", False)
     for case in ("model", "partial"):
-        want = {k: v for k, v in fx[case]["simulation"].items() if k not in ("timestamp", "sim_results_note")}
-        if want.get("sim_results") is None:
-            want.pop("sim_results", None)                    # the reply left them out; the route says so
+        want = {k: v for k, v in fx[case]["simulation"].items()
+                if k not in ("timestamp", "figures_note", "assumptions_note")}
+        if "figures_note" in fx[case]["simulation"]:             # G155 - figures nobody asked for: dropped, and said
+            want["projections"] = {"year_1": 1}
 
         async def _reply(prompt, _out=json.dumps(want), _by=fx[case]["answer"]["served_by"], **_kw):
             return {"output": _out, "served_by": _by, "is_external": False}
@@ -119721,7 +119729,8 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
     #  census above does not reach them, and the page is listed by hand
     #  W1674 (M05, 2026-11-28), CHANGED ON PURPOSE: the feedback inbox is an administrator's page (its routes answer
     #  require_admin alone)
-    assert sorted(admin_pages) == ["accounts", "admin", "feedback-inbox", "organism", "sole-trader",
+    #  G162 (FU-3475), CHANGED ON PURPOSE: the safeguarding lead's page (an administrator's route, and stricter than that)
+    assert sorted(admin_pages) == ["accounts", "admin", "feedback-inbox", "organism", "safeguarding", "sole-trader",
                                    "sovereign-evolution"], admin_pages
     app_tsx = (src / "App.tsx").read_text(encoding="utf-8")
     imports = {m.group(2) or m.group(1): m.group(3) for m in re.finditer(
@@ -120215,7 +120224,8 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
     monkeypatch.setenv("AUTH_ENABLED", "true")
     sfx = json.loads((src / "components/layout/Sidebar.reviewer.fixture.json").read_text(encoding="utf-8"))
     afx = json.loads((src / "pages/Accounts.fixture.json").read_text(encoding="utf-8"))
-    assert sfx["me_reviewer"]["body"]["role"] == "reviewer" and set(sfx["me_reviewer"]["body"]) == set(me(owner).json())
+    assert sfx["me_reviewer"]["body"]["role"] == "reviewer" and set(sfx["me_reviewer"]["body"]) == set(
+        me(owner).json()) - {"safeguarding"}         # G162: said to an administrator alone, who is this owner
     assert sfx["feedback_refused"] == {"status": 422, "body": {"detail": (
         "The feedback is 4001 characters long, more than the 4000 kept, so nothing was kept: send it in parts.")}}
     assert client.post("/api/v200/contribute/feedback", headers=owner, json={"text": "w" * 4001}).json() == \
@@ -139668,9 +139678,11 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
                 p.as_posix().endswith("economy/qep_trust.py") and 'holds.is_open("H18", ' in t
                 and 'holds.is_open("H20", ' in t), p
         if "agentic_core/api/" in p.as_posix() or p.parent.name == "api":
-            #  CHANGED ON PURPOSE (batch M landing, G149, W3495): the waiting census names the command's log among every
-            #  store and opens none (test_g149_the_waiting_census_opens_no_store_)
-            assert "review_accounts" not in t or p.name in ("contribute.py", "_waiting_census.py"), p
+            #  CHANGED ON PURPOSE (security review of G162): red since G149, whose census of what waits on a person
+            #  (_waiting_census.py, data alone) names each store's file, the review accounts' log among them. The file's
+            #  name in quotes is not a use of the module; any other mention there is still refused
+            t = t.replace('"review_accounts_log.jsonl"', "") if p.name == "_waiting_census.py" else t
+            assert "review_accounts" not in t or p.name == "contribute.py", p
             assert not re.search(r"\.(make|revoke_all)\(", t) or "review_accounts" not in t, p
     assert calls and calls <= set(rows), calls
     pack_src = (root / "agentic_core/religious_domain/approval_pack.py").read_text(encoding="utf-8")
@@ -139765,6 +139777,9 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
             r = client.get(path, headers=heads[k])
             assert (r.status_code, r.json()) == (423, {"detail": held["basis"]}), (k, path, r.status_code)
         me = client.get("/api/v1/auth/me", headers=heads[k]).json()
+        #  CHANGED ON PURPOSE (G162): an administrator alone is told, too, that no safeguarding lead is known
+        assert ("safeguarding" in me) is (me["role"] == "admin"), (k, me)
+        me.pop("safeguarding", None)
         #  moved on purpose 2026-12-05: W1900 - /me says whether a second factor guards the account (no secret)
         assert set(me) == {"user_id", "username", "role", "created_at", "api_keys_count", "tester_role",
                            "synthetic", "second_factor"}, (k, me)   # W1673's two keys; no review_account
@@ -143041,7 +143056,10 @@ def test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_un
     assert all("computer" in f["label"].lower() and "not" in f["label"] for f in home["learning"])
     ts = home["tell_someone"]
     #  W3402 (2026-12-12), ON PURPOSE: the Owner is the named safeguarding lead (the Owner's ruling of 12 Dec; FU-2076)
-    assert (ts["lead_named"], ts["lead_said"], ts["urgent"]) == (True, "", list(ca.URGENT))
+    #  security review of G162 (2026-12-26), CHANGED ON PURPOSE: the Owner is the lead, but no account here is known as the
+    #  Owner's yet, so nobody could read a message and the child is told so (before, that a grown-up "will read it")
+    assert (ts["lead_named"], ts["said"], ts["lead_said"], ts["urgent"]) == (
+        False, ca.TELL_NOBODY, ca.KEPT_NOBODY, list(ca.URGENT))
     assert ca.SAFEGUARDING_LEAD == "the Owner"
     rest = json.dumps({k: v for k, v in home.items() if k != "no_ranking"}).lower()
     assert not re.search(r"streak|rank|leaderboard|points|badge|\bxp\b|come back tomorrow|don't break", rest), rest
@@ -143177,11 +143195,21 @@ def test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_un
     #  L6 - tell someone, to the safeguarding queue
     r = client.post(f"{H}/tell-someone", headers=heads["child"], json={"text": f"a made-up worry {tag}", "page": "home"})
     #  W3402 (2026-12-12), ON PURPOSE: the lead is named (the Owner), and the message still reaches the Owner's queue
-    assert (r.status_code, r.json()["said"], r.json()["lead_named"]) == (200, ca.TOLD, True), r.text[:200]
+    #  security review of G162 (2026-12-26), CHANGED ON PURPOSE: it is kept, and the child is told nobody can read it yet
+    assert (r.status_code, r.json()["said"], r.json()["lead_named"]) == (200, ca.TOLD_NOBODY, False), r.text[:200]
+    #  security review of G162 (FU-3479), CHANGED ON PURPOSE: read by the lead alone, so this administrator is named the lead
+    unnamed = client.get(f"{H}/safeguarding", headers=heads["adm"])
+    assert unnamed.status_code == 200 and unnamed.json()["messages"] == [] and tag not in unnamed.text
+    monkeypatch.setenv("WORKSTATION_OWNER_ID", N["adm"])
+    ts = client.get(f"{H}/home", headers=heads["child"]).json()["tell_someone"]
+    assert (ts["lead_named"], ts["said"], ts["lead_said"]) == (True, ca.TELL_SOMEONE, "")
     q = client.get(f"{H}/safeguarding", headers=heads["adm"])
-    assert q.status_code == 200 and [m["text"] for m in q.json()["messages"]] == [f"a made-up worry {tag}"]
-    assert q.json()["messages"][0]["child"] == N["child"] and q.json()["lead_named"] is True
-    assert q.json()["messages"][0]["lead_named"] is True and q.json()["messages"][0]["to"] == "the safeguarding lead"
+    #  G162 (FU-3475), CHANGED ON PURPOSE: the list carries no word of a message and no name; opening one shows both and is
+    #  recorded (integration_tests/test_g162_safeguarding.py)
+    assert q.status_code == 200 and len(q.json()["messages"]) == 1 and tag not in q.text
+    o = client.post(f"{H}/safeguarding/{q.json()['messages'][0]['id']}/open", headers=heads["adm"])
+    assert o.status_code == 200 and (o.json()["text"], o.json()["child_account"]) == (f"a made-up worry {tag}", N["child"])
+    assert ca.queue()[0]["lead_named"] is False and ca.queue()[0]["to"] == "the safeguarding lead"
     for k in ("adult", "other", "user", "child"):          # review 2: and an adult review account not the guardian
         assert client.get(f"{H}/safeguarding", headers=heads[k]).status_code == 403, k
     src = (root / "apps/workstation-superapp/src/pages/children/ChildMode.tsx").read_text(encoding="utf-8")
@@ -176352,7 +176380,8 @@ def test_w2407_one_registry_names_every_route_and_the_main_navigation_shows_only
     auth = _code_only(read("lib/auth.ts"))
     assert auth.count("review: true") == 1 and (
         "  if (u?.username) return { mode: 'authenticated', username: u.username, role: u.role, "
-        "...(d?.review_account ? { review: true as const } : {}) };") in auth
+        #  G162 (FU-3475), CHANGED ON PURPOSE: and what /me says to an administrator about the safeguarding lead
+        "...(d?.review_account ? { review: true as const } : {}),\n      ...(d?.safeguarding ? ") in auth
     assert app_tsx.index("<ChildModeGate>") < app_tsx.index("<Shell>") < app_tsx.index("</Shell>") < app_tsx.index(
         "</ChildModeGate>")
     shell = (fe / "components/layout/Shell.tsx").read_bytes()
@@ -176370,9 +176399,10 @@ def test_w2407_one_registry_names_every_route_and_the_main_navigation_shows_only
 #  W2407 first-impression pass (2026-12-05) - the main navigation is the page audit's (S/page_audit_2026-12-05.md:
 #  18 pages for a review account, 21 for the one person with sign-in off, 19 for an administrator with sign-in on),
 #  its three not-built pages are marked with their own sentences, and its ten faults (B1-B10) are fixed in the pages
+#  G162 (FU-3475), CHANGED ON PURPOSE: the safeguarding page, shown to the lead, or to an administrator while no lead is known
 _FI_IN_NAV = ["dashboard", "my-work", "projects", "deliverables", "genesis", "business-plan", "employment", "qep",
               "religion", "education", "law", "care", "marketplace", "pricing", "sole-trader", "science",
-              "resource-fabric", "settings", "governance-hub", "accounts", "feedback-inbox"]
+              "resource-fabric", "settings", "governance-hub", "accounts", "safeguarding", "feedback-inbox"]
 _FI_PLANNED = {
     "coe": "Not built yet: no centre of excellence exists; the page shows insights computed from your projects.",
     "cognitive-introspection": "Not built yet: nothing is measured; the page shows labels, not signals.",

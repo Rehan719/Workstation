@@ -19,6 +19,7 @@ from fastapi import APIRouter
 from pydantic import BaseModel
 
 from agentic_core.api._ai_provenance import ai_text, person_said
+from agentic_core.ai.figures_rule import SAID_TO_THE_MODEL as _FIGURES   # G155 (FU-3443): no invented figure
 
 router = APIRouter(prefix="/api/v1/mega-project", tags=["mega-project"])
 
@@ -44,9 +45,9 @@ async def synthesise(req: SynthesiseRequest):
     from agentic_core.legal import specialist as _sp1744
     _sp1744.refuse_at_door("this synthesis", "mega_project", ("the concept", req.concept), ("the domain", req.domain))
     prompt = (
-        "You are the Mega-Project Synthesis Engine. Produce honest, investor-grade deliverables for a "
-        "large-scale concept. Do NOT invent specific figures — frame valuations, ROI and confidence as "
-        "to-be-modelled with the method to derive them.\n\n"
+        "You are the Mega-Project Synthesis Engine. Produce honest planning documents for a "
+        "large-scale concept. They are for the person planning it, never for investors, and "
+        "give no valuation. " + _FIGURES + "\n\n"
         f"Concept: {req.concept}\nDomain: {req.domain}\n\n"
         + "\n".join(f"## {s}" for s in _SECTIONS)
     )

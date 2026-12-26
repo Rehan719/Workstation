@@ -36,6 +36,7 @@ from agentic_core.api.vsb import _operating_means
 from agentic_core.api import develop_artefact as _develop
 from agentic_core.taxonomy import (PRODUCT_LABELS, REALM_LABELS, normalise_product,
                                    normalise_realm, realm_directive)
+from agentic_core.ai.figures_rule import SAID_TO_THE_MODEL as _FIGURES   # G155 (FU-3443): no invented figure
 from agentic_core.taxonomy import is_realm as _is_realm
 from agentic_core.vbs.quality import assure_delivery
 
@@ -1245,12 +1246,13 @@ async def genesis_journey(req: JourneyRequest, request: Request = None,
     #    permits three artefacts; there is no factory/forge package in this repository and a runnable
     #    prototype spec has nothing here to run it, so this is the one that can be checked at all.
     develop = _blocked_body if _blocked else await _q(
-        "You are the IDBO Develop engine (\u00a74.6). Turn the design into a BUILDABLE artefact: a costed "
+        "You are the IDBO Develop engine (\u00a74.6). Turn the design into a BUILDABLE artefact: a "
         "bill of materials for the solution as designed.\n\n"
         f"Design: {design[:800]}\nDomain: {req.domain}\n\n"
         "Give ONE LINE PER COMPONENT in the form `item | quantity x unit cost | line total`, then a single "
-        "`Total: <sum>` line, then your assumptions. Use real components for this domain and realistic "
-        "unit costs; do not state a total that does not match the lines.\n\n"
+        "`Total: <sum>` line, then your assumptions. Use real components for this domain. A unit cost is one "
+        "the person stated; where none is stated write `not stated` for the unit cost and the line total, and "
+        "`Total: not stated`. Do not state a total that does not match the lines.\n\n"
         "## Bill of Materials\n## Total\n## Assumptions",
         "genesis_develop",
     )
@@ -1274,7 +1276,7 @@ async def genesis_journey(req: JourneyRequest, request: Request = None,
         f"Concept: {concept[:500]}\nDesign: {design[:500]}\nOperational intelligence: {operations[:500]}\n"
         f"Domain: {req.domain}\n\n"
         "## Go-To-Market Strategy\n## Revenue Model\n"
-        "## VSB Blueprint (AI CEO + C-Suite → CoE → BTO; living BMS/QMS/DCS/EMS)\n## First 90 Days",
+        "## VSB Blueprint (AI CEO + C-Suite → CoE → BTO; living BMS/QMS/DCS/EMS)\n## First 90 Days\n\n" + _FIGURES,
         "genesis_commercial",
     )
 
@@ -1801,8 +1803,9 @@ _DERIVED_STAGE_SPECS = {
     "economics": {
         "agent": "genesis_economics",
         "sections": ["Costs", "Value", "Economic Viability"],
-        "prompt": ("You are the IDBO Economics engine. Assess this solution's costs, the value it creates and "
-                   "whether it is economically viable.\n\n## Costs\n## Value\n## Economic Viability"),
+        "prompt": ("You are the IDBO Economics engine. Say what this solution spends on, the value it creates and "
+                   "what would have to be true for it to pay its way.\n\n## Costs\n## Value\n## Economic Viability\n\n"
+                   + _FIGURES),
     },
     "implementation": {
         "agent": "genesis_implementation",
