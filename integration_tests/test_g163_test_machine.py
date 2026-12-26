@@ -11,6 +11,7 @@ import os
 import pathlib
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import time
@@ -461,12 +462,29 @@ def test_g163_fu3430_the_layout_readers_producers_on_a_stand_in_and_its_real_fal
     assert {k: v["floor_served"] for k, v in fb["cases"].items()} == {"absent": True, "slow": True, "refused": True}
     with monkeypatch.context() as m:
         m.setattr(documents, "_docling", lambda data, kind: documents._plain(data, kind))
-        recs = {k: _finished(cp.make(k, key, "ocr_layout", folder), key) for k in ("weights", "eval", "screens", "capacity")}
+        recs = {k: _finished(cp.make(k, key, "ocr_layout", folder), key) for k in ("weights", "eval", "screens")}
+        cap = cp.make("capacity", key, "ocr_layout", folder)
+    #  CHANGED ON PURPOSE (G183): on Windows this check says it is not finished, and why; nowhere else is that an answer
+    if os.name == "nt":
+        assert cap["outcome"] == "not finished" and "read on Linux only" in cap["why"], cap
+    else:
+        _finished(cap, key)
     assert (recs["weights"]["weight_format"], recs["weights"]["parameter_count"]) == ("safetensors", 15)
     assert recs["eval"]["value"] == recs["eval"]["floor_value"] == 2 and recs["screens"]["passed"] is True
     #  the product's own path: promoted and failing, the incumbent reads and says so; named by the caller, it never does
     doc = cp.document(cp.DOC_LINES[0])
     monkeypatch.setattr(documents, "current_adapter", lambda: {"adapter": "docling"})
+    #  G183: a system that starts no worker environment (Windows) leaves the document to the incumbent too, and says so
+    from agentic_core.lab import ext_runner
+    from agentic_core.sandbox import contain
+    with monkeypatch.context() as m:
+        m.setattr(contain, "POSIX", False)
+        m.setattr(ext_runner, "lock", lambda lib, folder=None: {"status": "pinned", "adapter": "made-up", "lib": lib})
+        m.setattr(documents, "docling_state", lambda: {"installed": True})
+        got = documents.read_document(doc, "made-up.pdf")
+        assert got["adapter"] == "plain" and "on POSIX only: nothing was launched" in got["fell_back"], got
+        with pytest.raises(documents.DocRefused, match="not started"):
+            documents.read_document(doc, "made-up.pdf", adapter="docling")
     got = documents.read_document(doc, "made-up.pdf")
     assert got["adapter"] == "plain" and "the promoted adapter did not read it" in got["fell_back"]
     with pytest.raises(documents.DocRefused):
@@ -689,20 +707,24 @@ def test_g163_what_a_command_started_is_ended_with_what_it_started_and_one_left_
 
 def test_g163_review_ctrl_c_waits_for_what_was_started_to_be_stopped(tmp_path, monkeypatch):
     """The person's Ctrl-C reaches both programs. The first one waits: it never kills the second in the middle of stopping
-    the runtime and the step."""
+    the runtime and the step. G183: a Windows process group can be sent Ctrl-Break alone, so there both programs hear it as
+    they hear Ctrl-C; and a run started in a shell's background is born deaf to Ctrl-C, so both listen for it by name."""
+    nt = os.name == "nt"
+    hears = "import signal; signal.signal(signal.%s, signal.default_int_handler)\n" % ("SIGBREAK" if nt else "SIGINT")
     child = tmp_path / "child.py"
-    child.write_text("import pathlib, sys, time\nhere = pathlib.Path(sys.argv[1])\ntry:\n    (here / 'up').write_text('x')\n"
+    child.write_text(hears + "import pathlib, sys, time\nhere = pathlib.Path(sys.argv[1])\ntry:\n    (here / 'up').write_text('x')\n"
                      "    time.sleep(60)\nexcept KeyboardInterrupt:\n    time.sleep(1.5)\n    (here / 'cleaned').write_text('x')\n"
                      "    sys.exit(130)\n")
-    outer = (f"import pathlib, sys; sys.path.insert(0, {str(ROOT)!r}); from scripts import test_machine as tm; "
+    outer = (hears + f"import pathlib, sys; sys.path.insert(0, {str(ROOT)!r}); from scripts import test_machine as tm; "
              f"tm.__file__ = {str(child)!r}; tm.venv_python = lambda f: pathlib.Path(sys.executable); "
              f"sys.exit(tm.in_own_python(pathlib.Path({str(tmp_path)!r}), [{str(tmp_path)!r}]))")
-    p = subprocess.Popen([sys.executable, "-c", outer], start_new_session=True, stdout=subprocess.DEVNULL)
+    alone = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if nt else {"start_new_session": True}
+    p = subprocess.Popen([sys.executable, "-c", outer], stdout=subprocess.DEVNULL, **alone)
     for _ in range(300):
         if (tmp_path / "up").exists():
             break
         time.sleep(0.1)
-    os.killpg(p.pid, 2)
+    os.kill(p.pid, signal.CTRL_BREAK_EVENT) if nt else os.killpg(p.pid, signal.SIGINT)
     assert p.wait(30) == 130 and (tmp_path / "cleaned").exists()
     text = (ROOT / "scripts" / "test_machine.py").read_text(encoding="utf-8")
     assert "subprocess.run([str(venv_python(folder)), str(pathlib.Path(__file__)" not in text      # and no other way in
