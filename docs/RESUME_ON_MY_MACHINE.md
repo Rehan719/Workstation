@@ -662,10 +662,11 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     whether a pinned worker environment's own library may load it, or whether these two tools stay out. Default if you
     say nothing: the block is unchanged and the CI run's DuckDB and Docling jobs stay red.
   - FU-3102 (G126, 24 Dec 2026): a local Python scan names 158 advisories in 19 pinned packages (18 in the release
-    image). You wrote the Python dependency record on 25 Dec 2026, on the lock as it was before the update you approved
-    (G137a, landed by W3486), so it has to be made once more: in a plain terminal,
-    `python scripts/dependency_audit.py --write-pip --online`, then commit docs/DEPENDENCY_AUDIT.json on your branch.
-    Default if you say nothing: the two checks that read the record stay red.
+    image). Your Python dependency record of 26 Dec 2026 (sitting I) is this lock's: 10 packages fixed, 8 still open, each
+    with its reason (docs/DEPENDENCY_AUDIT.json). Nothing to run now.
+  - FU-3480 and FU-3481 (G173, 26 Dec 2026): four packages outside the release image hold an advisory with a fix: black,
+    pygments, pytest and torch. Recommended: allow one lock change for them; torch's new release also lets setuptools
+    take its fix (FU-3427). Default if you say nothing: they stay as recorded and nothing in the lock moves.
   - FU-3424, FU-3425, FU-3426, FU-3427 (G137a, your word of 25 Dec 2026): eleven release-image packages moved to their
     fixed releases; five advisories stay in four packages: ecdsa, python-jose and one of pillow's have no fixed release,
     and setuptools' fix is held back by torch (outside the image). Fix or accept each by your dated record, then sign off
@@ -809,9 +810,6 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-3048 (G103): the Science reviewer among the AI testers cannot do its main task until a qualified reviewer sets
     up the hazard screen. Have that done first, or rule that its composing steps are left out of the passes until then.
     Default if you say nothing: the screen stays closed and that role's task counts as not done.
-  - FU-3105 (G128): the pip record was made at your sitting H (25 Dec 2026, landed by W3485): 105 licences read as the
-    index declares them. Left: the open Python advisories each fixed or recorded with its reason, and the lock's packages
-    with no licence entry yet. Default if you say nothing: those stay open, and the solicitor's pack says so.
   - The two sittings (docs/OWNER_SITTINGS.md, W3402), as you ruled on 12 December: Sitting 1 about Tuesday 22
     December (the E1 lab run, FU-2683, and the agent environments' live run, FU-2684, G09 having landed; the MCP protocol
     test runs, OD-M3; the signing key, FU-2453; installing Docling, FU-2687), and Sitting 2 at build complete, about
@@ -836,7 +834,14 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     agentic_core.lab env all --root DIR --model lead_model_<n>`, the floor's `... env all --root DIR` and `python -m
     agentic_core.lab run E2 --root DIR`. A promotion, if you choose one, cites both runs and your capability.promote
     approval (decided at the console with sign-in off: `python -m agentic_core.ops.approvals decide <cca_id>`).
-  - AE02 measured once on the slot it timed out on (FU-3423, G153), in PowerShell, on the development worker. The lab
+  - Two tests of the sandbox's box that need Node, in the Ubuntu under WSL (FU-2954, G173): your run of 26 December
+    2026 passed 20 and skipped these two. In the clone, with its Python environment active:
+
+        sudo apt-get install -y nodejs npm && python -m pytest integration_tests/test_g72_mcp_sandbox.py -k fu2622 -rs
+
+    Wanted: 2 passed, none skipped.
+  - (Done on 26 December 2026: it finished in 94.6 seconds of its 120, one run; kept here for a later measurement.)
+    AE02 measured once on the slot it timed out on (FU-3423, G153), in PowerShell, on the development worker. The lab
     sends only what you signed, and your signature is in the data folder of the clone you signed in
     (data\lab\requests_signature.json): run it from that clone; from a new checkout first point `$env:DATA_DIR` at that
     clone's data folder, or the run refuses and sends nothing. The local model's runtime must be running, with no other work

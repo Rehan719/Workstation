@@ -2887,7 +2887,7 @@
   {
    "id": "P12.6",
    "phase": "P12",
-   "done_by": null,
+   "done_by": "W2505",
    "guards": [
     "test_w2503_",
     "test_w2505_",
@@ -2895,7 +2895,7 @@
     "test_w2509_",
     "test_w2600_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P12.7",

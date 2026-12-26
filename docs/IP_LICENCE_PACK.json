@@ -3849,8 +3849,8 @@
     "weak_copyleft": 1
    },
    "pypi": {
-    "permissive": 77,
-    "unknown": 37,
+    "permissive": 78,
+    "unknown": 36,
     "weak_copyleft": 4
    }
   },
@@ -3895,13 +3895,13 @@
     "ecosystem": "pypi",
     "scope": "runtime",
     "class": "permissive",
-    "packages": 66
+    "packages": 67
    },
    {
     "ecosystem": "pypi",
     "scope": "runtime",
     "class": "unknown",
-    "packages": 36
+    "packages": 35
    },
    {
     "ecosystem": "pypi",
@@ -3924,7 +3924,7 @@
    "BSD": 3,
    "BSD License": 4,
    "BSD-2-Clause": 5,
-   "BSD-3-Clause": 21,
+   "BSD-3-Clause": 22,
    "BlueOak-1.0.0": 1,
    "CC-BY-4.0": 1,
    "CC0-1.0": 1,
@@ -3945,7 +3945,7 @@
    "NVIDIA Proprietary Software": 1,
    "PSF-2.0": 1,
    "PSFL": 1,
-   "unknown": 15
+   "unknown": 14
   },
   "not_permissive_or_unknown": [
    {
@@ -4027,14 +4027,6 @@
     "declared": true,
     "licence": "LGPL-3.0-only",
     "class": "weak_copyleft"
-   },
-   {
-    "package": "httpx2-jsfetch",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
    },
    {
     "package": "jinja2",
@@ -4700,8 +4692,8 @@
     "environment": ".github/heavy/a2a.requirements.txt",
     "package": "pyasn1",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "BSD-2-Clause",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/a2a.requirements.txt",
@@ -5386,8 +5378,8 @@
     "environment": ".github/heavy/docling.requirements.txt",
     "package": "pillow",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT-CMU",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/docling.requirements.txt",
@@ -5792,8 +5784,8 @@
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "anyio",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
@@ -5813,8 +5805,8 @@
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "certifi",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MPL-2.0",
+    "licence_class": "weak_copyleft"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
@@ -5904,8 +5896,8 @@
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "filelock",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
@@ -5918,15 +5910,15 @@
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "fpdf2",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "LGPL-3.0-only",
+    "licence_class": "weak_copyleft"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "fsspec",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "BSD-3-Clause",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
@@ -5939,8 +5931,8 @@
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "httpcore2",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "BSD-3-Clause",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
@@ -5953,8 +5945,8 @@
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "httpx2",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "BSD-3-Clause",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
@@ -5967,8 +5959,8 @@
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "idna",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "BSD-3-Clause",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
@@ -6072,8 +6064,8 @@
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "opentelemetry-api",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "Apache-2.0",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
@@ -6100,8 +6092,8 @@
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "pillow",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT-CMU",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
@@ -6114,8 +6106,8 @@
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "pyasn1",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "BSD-2-Clause",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
@@ -6548,8 +6540,8 @@
     "environment": ".github/heavy/pm4py.requirements.txt",
     "package": "pillow",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT-CMU",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/pm4py.requirements.txt",
@@ -6944,7 +6936,7 @@
   {
    "id": "S9",
    "part": "third_party",
-   "question": "The licence of 37 packages (36 of them used at run time) is recorded as unknown. Which of them need their licence read before the product is distributed or offered as a service?"
+   "question": "The licence of 36 packages (35 of them used at run time) is recorded as unknown. Which of them need their licence read before the product is distributed or offered as a service?"
   },
   {
    "id": "S10",
@@ -6978,8 +6970,8 @@
   }
  ],
  "timing": {
-  "full_run_seconds": 2.1,
-  "history_read_seconds": 0.8,
+  "full_run_seconds": 1.6,
+  "history_read_seconds": 0.7,
   "basis": "one run on the machine that wrote this file; not compared by --check"
  }
 }

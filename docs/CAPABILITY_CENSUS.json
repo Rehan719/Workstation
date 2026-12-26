@@ -57043,7 +57043,7 @@
     "5f471de0ed6527f35613f7f0b0d1ac2d138671b6f33c622c1d8d37cfb712fd0f"
    ],
    "licence_declared": "MIT",
-   "licence_basis": "as the installed package's own metadata declares it for this version, read in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json python_licences_read_here)",
+   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
    "licence_class": "permissive",
    "commercial_use": "permitted",
    "advisories": [],
@@ -57196,7 +57196,7 @@
     "cd087039fe58216475e41c5dc829798ec221912f53df446e84d3a932564bbc28"
    ],
    "licence_declared": "MPL-2.0",
-   "licence_basis": "as the installed package's own metadata declares it for this version, read in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json python_licences_read_here)",
+   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
    "licence_class": "weak_copyleft",
    "commercial_use": "permitted",
    "advisories": [],
@@ -57383,7 +57383,7 @@
     "3bb1c719ee3a113b2ec829da3e599976afec3b01513cff6a82924bfec60c1297"
    ],
    "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
+   "licence_basis": "unknown in the Owner's pip record: PyPI's License field holds the whole licence text, which the record does not keep, and the script did not then read the classifier (corrected in G173). Its own wheel's metadata, read in a delivery round and not by the Owner, says BSD License (Classifier); not taken as the licence here (docs/DEPENDENCY_AUDIT.json python_licences_unread)",
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
@@ -57545,7 +57545,7 @@
     "32d13dd8d86bdad94ee967b6a3ab7113e2d9a0d7e1b2a409a83804e1c20f9f71"
    ],
    "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
+   "licence_basis": "unknown in the Owner's pip record: PyPI's entry for this version states no licence: no expression, no License field, no classifier. Its own wheel's metadata, read in a delivery round and not by the Owner, says nothing about a licence; not taken as the licence here (docs/DEPENDENCY_AUDIT.json python_licences_unread)",
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
@@ -57582,7 +57582,7 @@
     "e6dbf2e29b44c79937324d9e4235ffd404262306c344c9606f4cfec4aeb24727"
    ],
    "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
+   "licence_basis": "unknown in the Owner's pip record: PyPI's License field holds the whole licence text, which the record does not keep, and the script did not then read the classifier (corrected in G173). Its own wheel's metadata, read in a delivery round and not by the Owner, says BSD License (Classifier); not taken as the licence here (docs/DEPENDENCY_AUDIT.json python_licences_unread)",
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
@@ -58026,7 +58026,7 @@
     "912fd0a5c8fbf6b12a0c7fc3b871db1f33845d2063ac38853eab79ed9a6e8e98"
    ],
    "licence_declared": "MIT",
-   "licence_basis": "as the installed package's own metadata declares it for this version, read in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json python_licences_read_here)",
+   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
    "licence_class": "permissive",
    "commercial_use": "permitted",
    "advisories": [],
@@ -58100,7 +58100,7 @@
     "3c1a75d8ef63bab8b873073e35a66d7c997f429be1087ddd16fb28adfbb727a9"
    ],
    "licence_declared": "LGPL-3.0-only",
-   "licence_basis": "as the installed package's own metadata declares it for this version, read in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json python_licences_read_here)",
+   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
    "licence_class": "weak_copyleft",
    "commercial_use": "permitted",
    "advisories": [],
@@ -58140,7 +58140,7 @@
     "02e605425cb0b1c4cbe922d42777e7c282e9870183006dc345e0ab1cd70bc47f"
    ],
    "licence_declared": "BSD-3-Clause",
-   "licence_basis": "as the installed package's own metadata declares it for this version, read in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json python_licences_read_here)",
+   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
    "licence_class": "permissive",
    "commercial_use": "permitted",
    "advisories": [],
@@ -58251,7 +58251,7 @@
     "eab5898d6e3da4ef57918abe65fa22138d0aeb056c09881c9eb7502e96f1ddab"
    ],
    "licence_declared": "BSD-3-Clause",
-   "licence_basis": "as the installed package's own metadata declares it for this version, read in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json python_licences_read_here)",
+   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
    "licence_class": "permissive",
    "commercial_use": "permitted",
    "advisories": [],
@@ -58341,7 +58341,7 @@
     "f7eeb8b6077592a61a1aef2ee33fe32bdd943bd8bb1249f0d618d9a5b3281bac"
    ],
    "licence_declared": "BSD-3-Clause",
-   "licence_basis": "as the installed package's own metadata declares it for this version, read in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json python_licences_read_here)",
+   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
    "licence_class": "permissive",
    "commercial_use": "permitted",
    "advisories": [],
@@ -58377,10 +58377,10 @@
    "hashes": [
     "b5b737accba7670b5d3ad5405f4f7ca8d2441c56f2e7f3d7d1581c10a67c8a58"
    ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
+   "licence_declared": "BSD-3-Clause",
+   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
+   "licence_class": "permissive",
+   "commercial_use": "permitted",
    "advisories": [],
    "imported_by": [],
    "function": "not one of the 25 functions: a part the platform is built from",
@@ -58415,7 +58415,7 @@
     "e195d262f32a9800a4e39e5b62c7d2cb16e4e54df504ac0acde36c90746b1233"
    ],
    "licence_declared": "BSD-3-Clause",
-   "licence_basis": "as the installed package's own metadata declares it for this version, read in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json python_licences_read_here)",
+   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
    "licence_class": "permissive",
    "commercial_use": "permitted",
    "advisories": [],
@@ -58643,7 +58643,7 @@
     "de52394bfc5fecce1e414262db0402983128d192184c8b5f09959f82807c3898"
    ],
    "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
+   "licence_basis": "unknown in the Owner's pip record: PyPI's License field holds the whole licence text, which the record does not keep, and the script did not then read the classifier (corrected in G173). Its own wheel's metadata, read in a delivery round and not by the Owner, says BSD License (Classifier); not taken as the licence here (docs/DEPENDENCY_AUDIT.json python_licences_unread)",
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
@@ -58791,7 +58791,7 @@
     "9e308a8da3d6b1fb739dc0dfce9faf43e58d980a768d906a76e152cc32fb565a"
    ],
    "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
+   "licence_basis": "unknown in the Owner's pip record: PyPI's License field holds the whole licence text, which the record does not keep, and the script did not then read the classifier (corrected in G173). Its own wheel's metadata, read in a delivery round and not by the Owner, says Python Software Foundation License (Classifier); not taken as the licence here (docs/DEPENDENCY_AUDIT.json python_licences_unread)",
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
@@ -58980,7 +58980,7 @@
     "d9e62bcf0b1597ee92ce09ffe8b25c412ec847438db0b4f3f262310a6fb4569d"
    ],
    "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
+   "licence_basis": "unknown in the Owner's pip record: PyPI's entry for this version states no licence: no expression, no License field, no classifier. Its own wheel's metadata, read in a delivery round and not by the Owner, says MIT (License-Expression); not taken as the licence here (docs/DEPENDENCY_AUDIT.json python_licences_unread)",
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
@@ -59057,7 +59057,7 @@
     "c392a6b6dcf71fc2017629e26bdedf42efde764bf8eb214b5657adaad8c42160"
    ],
    "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
+   "licence_basis": "unknown in the Owner's pip record: PyPI's License field holds the whole licence text, which the record does not keep, and the script did not then read the classifier (corrected in G173). Its own wheel's metadata, read in a delivery round and not by the Owner, says BSD License (Classifier); not taken as the licence here (docs/DEPENDENCY_AUDIT.json python_licences_unread)",
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
@@ -59119,7 +59119,7 @@
     "9e8bb028f7ef7fc53b9e5873fba1887e92f3101daa7953cc09ab7372c634c1e2"
    ],
    "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
+   "licence_basis": "unknown in the Owner's pip record: PyPI's entry for this version states no licence: no expression, no License field, no classifier. Its own wheel's metadata, read in a delivery round and not by the Owner, says LicenseRef-NVIDIA-Proprietary (License-Expression); not taken as the licence here (docs/DEPENDENCY_AUDIT.json python_licences_unread)",
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
@@ -59230,7 +59230,7 @@
     "f42cd6deaa9c5b0f8cb62af3958c78a6034ca1cb6d34f1a39972c552c4083c58"
    ],
    "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
+   "licence_basis": "unknown in the Owner's pip record: PyPI's entry for this version states no licence: no expression, no License field, no classifier. Its own wheel's metadata, read in a delivery round and not by the Owner, says LicenseRef-NVIDIA-Proprietary (License-Expression); not taken as the licence here (docs/DEPENDENCY_AUDIT.json python_licences_unread)",
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
@@ -59267,7 +59267,7 @@
     "d6b7427cf04308ac85b6a038709036dabebebb912d5c6b3423a07bf46a8288ca"
    ],
    "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
+   "licence_basis": "unknown in the Owner's pip record: PyPI's entry for this version states no licence: no expression, no License field, no classifier. Its own wheel's metadata, read in a delivery round and not by the Owner, says LicenseRef-NVIDIA-Proprietary (License-Expression); not taken as the licence here (docs/DEPENDENCY_AUDIT.json python_licences_unread)",
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
@@ -59526,7 +59526,7 @@
     "395559b1807eaa7be61f40419b999a233db71567821e21eb9f8f4ce72f261f85"
    ],
    "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
+   "licence_basis": "unknown in the Owner's pip record: PyPI's entry for this version states no licence: no expression, no License field, no classifier. Its own wheel's metadata, read in a delivery round and not by the Owner, says LicenseRef-NVIDIA-Proprietary (License-Expression); not taken as the licence here (docs/DEPENDENCY_AUDIT.json python_licences_unread)",
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
@@ -59600,7 +59600,7 @@
     "2f905dbb79c75fbb9140d3bc152ceb3b9b9ddcc7fde50a6400f8559e64e16ac1"
    ],
    "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
+   "licence_basis": "unknown in the Owner's pip record: PyPI's entry for this version states no licence: no expression, no License field, no classifier. Its own wheel's metadata, read in a delivery round and not by the Owner, says LicenseRef-NVIDIA-Proprietary (License-Expression); not taken as the licence here (docs/DEPENDENCY_AUDIT.json python_licences_unread)",
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
@@ -59757,7 +59757,7 @@
     "31611585b4c9b17d672dc77051bc806a0f939fcd34954ec5c2bedc7536d69fb4"
    ],
    "licence_declared": "Apache-2.0",
-   "licence_basis": "as the installed package's own metadata declares it for this version, read in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json python_licences_read_here)",
+   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
    "licence_class": "permissive",
    "commercial_use": "permitted",
    "advisories": [],
@@ -59831,7 +59831,7 @@
     "ba8294c0eb55d9be56c04d5ef4596b35c43e287c4ad4c46ea0866b4dcd602cb5"
    ],
    "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
+   "licence_basis": "unknown in the Owner's pip record: PyPI's License field holds the whole licence text, which the record does not keep, and the script did not then read the classifier (corrected in G173). Its own wheel's metadata, read in a delivery round and not by the Owner, says BSD License (Classifier); not taken as the licence here (docs/DEPENDENCY_AUDIT.json python_licences_unread)",
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
@@ -59945,11 +59945,11 @@
     "39baa3c412e0fc1b120ec82a2d22c607037f420c89497d3e77d8b291e5f750ab"
    ],
    "licence_declared": "MIT-CMU",
-   "licence_basis": "as the installed package's own metadata declares it for this version, read in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json python_licences_read_here)",
+   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
    "licence_class": "permissive",
    "commercial_use": "permitted",
    "advisories": [
-    "CVE-2026-137940"
+    "GHSA-rr9w-vmjp-9cg9"
    ],
    "imported_by": [],
    "function": "not one of the 25 functions: a part the platform is built from",
@@ -60099,7 +60099,7 @@
     "2bd195c07feb166eb391f0c9bc711526c149b719e561b25ffa4fd32ff30562be"
    ],
    "licence_declared": "BSD-2-Clause",
-   "licence_basis": "as the installed package's own metadata declares it for this version, read in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json python_licences_read_here)",
+   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
    "licence_class": "permissive",
    "commercial_use": "permitted",
    "advisories": [],
@@ -61062,7 +61062,7 @@
     "e216f75a4c7feb4b822d45e8041f7d0179bd74b12176a90624b4e60707467df4"
    ],
    "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
+   "licence_basis": "unknown in the Owner's pip record: PyPI's License field holds the whole licence text, which the record does not keep, and the script did not then read the classifier (corrected in G173). Its own wheel's metadata, read in a delivery round and not by the Owner, says BSD License (Classifier); not taken as the licence here (docs/DEPENDENCY_AUDIT.json python_licences_unread)",
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
@@ -92502,8 +92502,8 @@
      "weak_copyleft": 1
     },
     "pypi": {
-     "permissive": 77,
-     "unknown": 37,
+     "permissive": 78,
+     "unknown": 36,
      "weak_copyleft": 4
     }
    },
@@ -93158,10 +93158,10 @@
      "package": "pyasn1",
      "version": "0.6.5",
      "pinned": true,
-     "licence_declared": "unknown",
-     "licence_class": "unknown",
-     "commercial_use": "unknown",
-     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "licence_declared": "BSD-2-Clause",
+     "licence_class": "permissive",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
      "outside_product": true
     },
     {
@@ -94334,10 +94334,10 @@
      "package": "pillow",
      "version": "13.0.0",
      "pinned": true,
-     "licence_declared": "unknown",
-     "licence_class": "unknown",
-     "commercial_use": "unknown",
-     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "licence_declared": "MIT-CMU",
+     "licence_class": "permissive",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
      "outside_product": true
     },
     {
@@ -95030,10 +95030,10 @@
      "package": "anyio",
      "version": "4.14.2",
      "pinned": true,
-     "licence_declared": "unknown",
-     "licence_class": "unknown",
-     "commercial_use": "unknown",
-     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "licence_declared": "MIT",
+     "licence_class": "permissive",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
      "outside_product": true
     },
     {
@@ -95066,10 +95066,10 @@
      "package": "certifi",
      "version": "2026.10.18",
      "pinned": true,
-     "licence_declared": "unknown",
-     "licence_class": "unknown",
-     "commercial_use": "unknown",
-     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "licence_declared": "MPL-2.0",
+     "licence_class": "weak_copyleft",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
      "outside_product": true
     },
     {
@@ -95222,10 +95222,10 @@
      "package": "filelock",
      "version": "4.3.0",
      "pinned": true,
-     "licence_declared": "unknown",
-     "licence_class": "unknown",
-     "commercial_use": "unknown",
-     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "licence_declared": "MIT",
+     "licence_class": "permissive",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
      "outside_product": true
     },
     {
@@ -95246,10 +95246,10 @@
      "package": "fpdf2",
      "version": "2.8.8",
      "pinned": true,
-     "licence_declared": "unknown",
-     "licence_class": "unknown",
-     "commercial_use": "unknown",
-     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "licence_declared": "LGPL-3.0-only",
+     "licence_class": "weak_copyleft",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
      "outside_product": true
     },
     {
@@ -95258,10 +95258,10 @@
      "package": "fsspec",
      "version": "2026.6.0",
      "pinned": true,
-     "licence_declared": "unknown",
-     "licence_class": "unknown",
-     "commercial_use": "unknown",
-     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "licence_declared": "BSD-3-Clause",
+     "licence_class": "permissive",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
      "outside_product": true
     },
     {
@@ -95282,10 +95282,10 @@
      "package": "httpcore2",
      "version": "2.12.0",
      "pinned": true,
-     "licence_declared": "unknown",
-     "licence_class": "unknown",
-     "commercial_use": "unknown",
-     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "licence_declared": "BSD-3-Clause",
+     "licence_class": "permissive",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
      "outside_product": true
     },
     {
@@ -95306,10 +95306,10 @@
      "package": "httpx2",
      "version": "2.12.0",
      "pinned": true,
-     "licence_declared": "unknown",
-     "licence_class": "unknown",
-     "commercial_use": "unknown",
-     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "licence_declared": "BSD-3-Clause",
+     "licence_class": "permissive",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
      "outside_product": true
     },
     {
@@ -95330,10 +95330,10 @@
      "package": "idna",
      "version": "3.18",
      "pinned": true,
-     "licence_declared": "unknown",
-     "licence_class": "unknown",
-     "commercial_use": "unknown",
-     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "licence_declared": "BSD-3-Clause",
+     "licence_class": "permissive",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
      "outside_product": true
     },
     {
@@ -95510,10 +95510,10 @@
      "package": "opentelemetry-api",
      "version": "1.45.2",
      "pinned": true,
-     "licence_declared": "unknown",
-     "licence_class": "unknown",
-     "commercial_use": "unknown",
-     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "licence_declared": "Apache-2.0",
+     "licence_class": "permissive",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
      "outside_product": true
     },
     {
@@ -95558,10 +95558,10 @@
      "package": "pillow",
      "version": "13.0.0",
      "pinned": true,
-     "licence_declared": "unknown",
-     "licence_class": "unknown",
-     "commercial_use": "unknown",
-     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "licence_declared": "MIT-CMU",
+     "licence_class": "permissive",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
      "outside_product": true
     },
     {
@@ -95582,10 +95582,10 @@
      "package": "pyasn1",
      "version": "0.6.5",
      "pinned": true,
-     "licence_declared": "unknown",
-     "licence_class": "unknown",
-     "commercial_use": "unknown",
-     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "licence_declared": "BSD-2-Clause",
+     "licence_class": "permissive",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
      "outside_product": true
     },
     {
@@ -96326,10 +96326,10 @@
      "package": "pillow",
      "version": "13.0.0",
      "pinned": true,
-     "licence_declared": "unknown",
-     "licence_class": "unknown",
-     "commercial_use": "unknown",
-     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "licence_declared": "MIT-CMU",
+     "licence_class": "permissive",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
      "outside_product": true
     },
     {
