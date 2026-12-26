@@ -15399,7 +15399,7 @@ PHASE P16 — BUSINESS MIGRATION AND PORTABILITY (Tier 16; delivered_by: build; 
       an administrator without a grant as an unknown id, and a machine 403. FU-2749, FU-2815 and FU-2849 closed by it.
       Held by test_g44a_fu2749_, test_g44a_fu2815_, test_g44a_fu2849_, test_g44a_every_new_route_ and
       MandateWork.test.tsx.
-      COMPLETION RECORD (landing of merged round G44a, W3500, 2026-12-26; FU-3458): the three clauses read against the whole page
+      COMPLETION RECORD (landing of merged round G44a, 2026-12-26; FU-3458): the three clauses read against the whole page
       by its review 2, which found and repaired what the new part missed. (1) no percentage or single score: test_w3121_,
       Centre.test.tsx, and MandateWork.test.tsx over the four new parts; (2) not run where nothing ran: the same, each
       new list says "Not run" (it drew nothing), and a level reads verified only over what was verified (a staged record
@@ -17203,8 +17203,9 @@ PHASE P18 — THE LIVING ORGANISATION WORKS, AND IVVA RUNS IN-HOUSE (Tier 18; de
       ROUNDS: G120 (two reviews).
       COMPLETION RECORD (G120, W3501, with its two reviews; G120b, W3502, and G120c, W3503, each with its review;
       2026-12-26): each clause of the ACCEPT is held by its guard in integration_tests/test_g120_audit_evidence.py with a
-      blind seen red: (1) test_g120_c1_, (2) test_g120_c2_, (3) test_g120_c3_, (4) test_g120_c4_, (5) test_g120_c5_, and
-      the honest model line by test_g136b_fu3211_. The auditors themselves are measured
+      blind seen red (G120's blinds note): (1) test_g120_c1_ (B1 to B4b); (2) test_g120_c2_ (B5 to B7c); (3)
+      test_g120_c3_ (B8 to B10); (4) test_g120_c4_ (B11 to B14b); (5) test_g120_c5_ (B15 to B18); and the honest model
+      line by test_g136b_fu3211_ (B19). The auditors themselves are measured
       (integration_tests/test_g120b_auditors.py): scripts/auditor_guard.py refuses what they may not touch before it runs;
       scripts/audit_auditors.py launches them, reads every call of their transcripts afterwards and signs the environment
       and the scan; the auditors are signed in as made-up accounts of their own sandbox (scripts/auditor_accounts.py,
@@ -17213,10 +17214,11 @@ PHASE P18 — THE LIVING ORGANISATION WORKS, AND IVVA RUNS IN-HOUSE (Tier 18; de
       THE STATED LIMITS (docs/assurance/ENVIRONMENTS.json): whoever holds the launcher's key, or rewrites the transcripts
       and the ledger together before the scan, can make a false record; the network is not cut by the box, the guard holds
       the auditors to the loopback; how a page looks is not judged by this audit's auditors, who read its source; the
-      vision's own section 16 is barred by the prompt's words only; no real Claude Code session has been driven, and no
+      vision's own section 16 is barred by the prompt's words only; no real session of the agents' client has been driven, and no
       counted run, reproduction or calibration was run and no holdout was opened. G44's and G45's gates are unchanged.
       The launcher's key and its signature, a person's sign-in and the first real session wait for the Owner on FU-3466
-      (P5.22), before the calibration. FU-3088 closed under W3503. The registers it joined: its scripts are instruments
+      (P5.22), before the calibration. The rows FU-3088 and FU-3459 to FU-3465 and FU-3467 are closed.
+      The registers it joined: its scripts are instruments
       that refuse to examine nothing (test_w749_). Marked done W3503.
  P18.14 ✅ DONE W3492 THE APPLICABILITY MATRIX, AND THE GATE THAT READS IT.
       [chartered G106 · G121, G123 · waves 4 and 4b, re-planned 24 Dec 2026]
@@ -17339,8 +17341,8 @@ PHASE P18 — THE LIVING ORGANISATION WORKS, AND IVVA RUNS IN-HOUSE (Tier 18; de
       time limit set from its measured figure, in one place with its margin and its record
       (test_g153_fu3435_each_ivva_kinds_limit_, test_g153_fu3435_a_work_that_did_not_finish_; blinds G153 B3 to B5); and the
       four supply-chain checks in IVVA's registry, filed when a landed commit changes a lock (FU-3442, found by this
-      reading: test_g153_fu3442_; blinds G153 B6, B7). Nothing here is above E3 or independently verified. The charter row
-      FU-3092 closed under W3494. Marked done W3494.
+      reading: test_g153_fu3442_; blinds G153 B6, B7). Nothing here is above E3 or independently verified. The rows FU-3092
+      (the item's charter), FU-3435 and FU-3442 closed under W3494. Marked done W3494.
       ROUNDS: G126 (one review), G127 (one review), G153 (one review).
  P18.18 ✅ DONE W3490 EACH ENTITY'S OWN IVVA.
       [chartered G106 · G130 · waves 4 and 4b, re-planned 24 Dec 2026]

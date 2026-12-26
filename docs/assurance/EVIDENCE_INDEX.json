@@ -425,6 +425,29 @@
    "added": "2026-12-26",
    "by": "W3503",
    "prev": "d6dfe662fcacfe0577b04ad587d19f9936a1fea0f81c538e534f7f05e1f62e83"
+  },
+  {
+   "seq": 28,
+   "id": "ev-55e9ee7422af",
+   "kind": "invalidation",
+   "invalidates": "ev-0b00a242152f",
+   "reason": "digest mismatch: recorded 719a43ec067f, now 00d46ff496a4",
+   "added": "2026-12-26",
+   "by": "W3503",
+   "prev": "ae6a29539819a1775b2a356e2fa59ed7bd91340bfa8405cb9ccd9021c88d40fc"
+  },
+  {
+   "seq": 29,
+   "id": "ev-b529404c2f24",
+   "kind": "platform",
+   "record_kind": "guard",
+   "pointer": "integration_tests/test_g11_evidence_requirements.py#test_w2324_only_the_owners_dated_record_clears_and_the_design_is_filed_high",
+   "sha256": "00d46ff496a4052b90241f07915c0787cb2449aed89fecae9bc8c89266e9a5d1",
+   "class": "E2",
+   "says": "the guard its case names as evidence, by its own text, cited again after batch P's landing changed one line of it on purpose (G149's waiting census); its blind seen red again",
+   "added": "2026-12-26",
+   "by": "W3503",
+   "prev": "33f552b0535ea72f8b04056b7a2f680ab4fb92034c4397cd5c4d24103b741508"
   }
  ]
 }

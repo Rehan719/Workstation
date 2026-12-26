@@ -62,10 +62,10 @@ def test_g131_fu3257_the_check_is_green_on_the_tree_and_refuses_a_mark_without_a
     for record, says in (("", "no completion record"),
                          ("held by test_g999_nothing_here, a blind seen red.", "cites no guard"),
                          ("held by test_g116_fu3194_.", "names no blind")):
-        planted = _mark(text, "P18.19", record)          # P18.13 is marked now, with its record (W3503)
-        assert next(i for i in pf.plan_items(planted) if i["slot"] == "P18.19")["done"]
+        planted = _mark(text, "P18.7", record)           # P18.13 is marked now, with its record (W3503)
+        assert next(i for i in pf.plan_items(planted) if i["slot"] == "P18.7")["done"]
         got = W.mark_problems(planted, f["defined"])
-        assert any("P18.19" in p and says in p for p in got), (record, got)
+        assert any("P18.7" in p and says in p for p in got), (record, got)
     #  with a held guard and a blind the mark passes P18.19's clause 1 ...
     #  CHANGED ON PURPOSE (G147, then G153): P18.11, P18.17 and (G146) P18.16 are marked; P18.19 is the open one
     ok = _mark(text, "P18.19", "held by test_g124_fu3243_sent_is_refused_ (G124's: a blind seen red).")

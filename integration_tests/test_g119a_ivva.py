@@ -40,6 +40,7 @@ def iv(monkeypatch, tmp_path):
     from agentic_core.auth import entity_service as es
     from agentic_core.ivva import agency, worker  # noqa: F401 - the Owner's worker registers the three runners
     from agentic_core.organism import jobs
+    from agentic_core import plan_followups  # noqa: F401 - imported before its root is set below, so it keeps the tree's
     monkeypatch.setenv("AUTH_ENABLED", "false")
     monkeypatch.setattr(jobs, "jobs_dir", lambda: tmp_path / "jobs")
     monkeypatch.setattr(agency, "store_path", lambda: tmp_path / "ivva" / "runs.json")

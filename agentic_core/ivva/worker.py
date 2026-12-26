@@ -74,7 +74,8 @@ def run_script(root: pathlib.Path, rel: str, args) -> List[Dict[str, Any]]:
     if done.returncode == 0:
         return []
     if done.returncode != 1:
-        raise C.NotRun(f"{rel} exited {done.returncode}: {done.stderr.strip()[-200:]}")
+        #  batch P landing: a script that refuses says why on its own output, not always on the error stream
+        raise C.NotRun(f"{rel} exited {done.returncode}: {(done.stderr.strip() or done.stdout.strip())[-200:]}")
     lines = [ln.strip() for ln in done.stdout.splitlines() if ln.strip()]
     #  G153 - the supply-chain script's own summary line ("supply_chain.x: FAIL {...}") is no finding either
     lines = [ln for ln in lines if not re.match(r"^(\d+ problem\(s\)|supply_chain\.\w+: (ok|FAIL) \{.*\})$",

@@ -178,7 +178,10 @@ def test_w2324_only_the_owners_dated_record_clears_and_the_design_is_filed_high(
         imports = re.findall(r"^\s*(?:from\s+[\w.]*owner_records\b|import\s+[\w.]*owner_records\b|"
                              r"from\s+agentic_core\s+import\s+[^\n]*\bowner_records\b)", src, re.M)
         assert not imports, rel
-        assert I.CLEARANCE_STORE not in src or rel == "agentic_core/science/instruments.py", rel
+        #  CHANGED ON PURPOSE (batch P landing): G149's waiting census names every store in a table and opens none
+        #  (test_g149_the_waiting_census_opens_no_store_)
+        assert I.CLEARANCE_STORE not in src or rel in ("agentic_core/science/instruments.py",
+                                                       "agentic_core/api/_waiting_census.py"), rel
 
 
 def test_w2324_a_clearance_refuses_a_rejected_withdrawn_or_superseded_filing(tmp_path, monkeypatch):

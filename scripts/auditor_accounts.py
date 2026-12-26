@@ -57,7 +57,7 @@ CHILD_SLICES = ("quran-children-and-scholar",)
 #  from the public), so it is written as the register route writes it; the review pair is made by the platform's own maker
 _MAKER = """
 import json, sys, time, uuid
-from agentic_core.auth import core, review_accounts as ra
+from agentic_core.auth import account_origin, core, review_accounts as ra
 asks = json.load(sys.stdin)
 with core._users_mutation():
     users = core._load_users_strict()
@@ -65,6 +65,9 @@ with core._users_mutation():
         if a["role"] in ("person", "owner", "other"):
             users[a["name"]] = {"user_id": str(uuid.uuid4()), "username": a["name"], "hashed_password": core._pwd_ctx.hash(a["password"]),
                                 "role": "user", "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "api_keys": []}
+            #  the record that route leaves too (G146): sealed with this throwaway sandbox's own secret, it stands for an
+            #  account made once the core's gate is clear, and opens nothing outside this sandbox
+            account_origin.stamp(users[a["name"]], "register", gate_asked=True)
     core._save_users(users)
 for a in asks:
     if a["role"] in ("review", "child"):
