@@ -471,6 +471,29 @@
    "added": "2026-12-26",
    "by": "W3508",
    "prev": "6087ca06754ef01e6ded67c67894e9f876ba3b823573638cf5120bfc220897b0"
+  },
+  {
+   "seq": 32,
+   "id": "ev-b122ecc22cdc",
+   "kind": "invalidation",
+   "invalidates": "ev-e9b1bb57adfe",
+   "reason": "digest mismatch: recorded b81db0c663a8, now 53903153df30",
+   "added": "2026-12-26",
+   "by": "G183",
+   "prev": "a88e48b27b0db552f24815adb7f808d95fc36372a45178fff81fc6012b8f457b"
+  },
+  {
+   "seq": 33,
+   "id": "ev-e8c4163b6856",
+   "kind": "platform",
+   "record_kind": "guard",
+   "pointer": "integration_tests/test_mvp_spine.py#test_w2805_five_gates_by_rule_each_driven_red_and_a_skipped_configuration_is_not_qualified",
+   "sha256": "53903153df305bdc4f762f245b77cb34fe07ddaac04071b48b55afc39cc3c365",
+   "class": "E2",
+   "says": "the guard AC07 already names as its evidence, by its own text after G183 changed it for G182's rule on a manifest's data list; its blind seen red again",
+   "added": "2026-12-26",
+   "by": "G183",
+   "prev": "f9eea1acfae415e60cccbdcbdf132f244b1cf7fbc9acdb02c522475d1e22f58e"
   }
  ]
 }
