@@ -192,6 +192,32 @@ def test_g157_p15_14_the_real_runs_are_recorded_each_agent_in_its_box_and_the_tw
     assert rows["FU-2950"]["status"] == "done" and rows["FU-2951"]["status"] == "open"
 
 
+def test_g157_w3504_the_run_by_the_products_own_start_functions_is_recorded_with_its_limit():
+    """FU-3451: the run on the landed tree, allowed by the Owner: each agent refused by the door while off, then started
+    by the product's own function for its transport, the task done over the loopback alone; the record says the stub is
+    scripted; the run is among the live runs; and the row is closed on it."""
+    from agentic_core import model_tag as mt
+    from agentic_core.adapters.agents import kit
+    doc, pins = _doc("agent_runs_2026-12-26_w3504.json"), kit.read_pins()
+    got = {a["agent"]: a for a in doc["agents"]}
+    assert {n: a["path"] for n, a in got.items()} == {
+        "opencode": "kit.open_acp", "gemini_cli": "kit.open_acp", "codex_cli": "kit.run_cli"}
+    for n, a in got.items():
+        assert a["version"] == pins[n]["version"], n
+        assert (a["done"], a["check_before"], a["file_changed"], a["check_after"], a["said_done"], a["only_the_box"]) == (
+            True, False, True, True, True, True), n
+        assert a["box"] == {"interfaces": ["lo"], "routes": 0, "host_port_answers": False}, n
+        assert a["host_port_open_outside"] is True and a["door"].startswith(f"refused: {kit.AGENTS[n].switch} is off"), n
+        assert [x["step"] for x in a["stub"] if x["status"] == 200] == [0, 1], n
+    assert "The stub is scripted" in doc["what_it_shows"] and "nothing here is shown about a real model" in doc["what_it_shows"]
+    run = next(r for r in _doc("ci_live_runs_2026-12-26.json")["runs"] if r["run"] == doc["run"])
+    assert run["commit"] == doc["commit"] and run["jobs"]["heavy-agents"] == {"seconds": doc["seconds"], "result": "success"}
+    raw = json.dumps(doc)
+    assert not mt.MODEL_ID.search(raw) and "://" not in raw
+    row = _rows()["FU-3451"]
+    assert (row["status"], row["closed_by"]) == ("done", "W3504") and str(doc["run"]) in row["close_note"]
+
+
 def test_g157_p15_14_openhands_starts_nothing_while_a_requirement_of_its_has_no_open_licence(worker, monkeypatch):
     """FU-2951: its switch on and its environment written all the same, the licence is the refusal; and with the reason
     taken away the next rule speaks, so it is this rule that refused."""

@@ -56933,12 +56933,17 @@
       ],
       "severity": "low",
       "owner_gated": false,
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3504",
       "note": "",
       "tier": 2,
       "slot": "P15.14",
-      "slot_source": "P15.14 is the coding agents' item"
+      "slot_source": "P15.14 is the coding agents' item",
+      "close_note": "W3504 (2026-12-26): the Owner allowed one more run. Run 51941245579 on c61b0c558, job heavy-agents, green in 54 s: OpenCode v2.6.7 and Gemini CLI v0.74.1 by kit.open_acp, Codex CLI rust-v0.180.0 by kit.run_cli, each refused by the door first, each did the made-up task over the box's loopback alone. Record docs/agent_runs_2026-12-26_w3504.json and docs/ci_live_runs_2026-12-26.json; guard test_g157_w3504_. The stub is scripted, so nothing is shown about a real model. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3452",

@@ -11,8 +11,9 @@ that one call this process sets the agent's switch in its own environment (allow
 a hosted agent is given a made-up permitted-use row as an argument, never written: docs/PERMITTED_USE.json is read first
 and must say admission false. The box is the kit's: network none but its own loopback, where the stub answers from a
 recording made here. No account, no key, no model: the "model" is a list of made-up answers.
-(The run of 2026-12-26 that is on record, 51914570323, was of this file's first version, which built the same box from
-the kit's parts and did not go through those two functions: docs/agent_runs_2026-12-26.json, "path".)
+(Two runs of 2026-12-26 are on record. 51914570323 was of this file's first version, which built the same box from the
+kit's parts and did not go through those two functions: docs/agent_runs_2026-12-26.json, "path". 51941245579 was of this
+version and went through them: docs/agent_runs_2026-12-26_w3504.json.)
 
 THE TASK, made up: crates.py rounds down where it must round up, and check_crates.py fails because of it. The recorded
 answers tell the agent to write the corrected file by its own file or shell tool, then to say it is done. The task is
