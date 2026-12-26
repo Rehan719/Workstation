@@ -1,0 +1,171 @@
+"""merged round G186 (FU-3517, P4.2) - WHOSE WORDS A MODEL CALL CARRIES, READ ONCE WHERE THE GATEWAY LOGS THEM.
+
+Every person is made up; sign-in is on only in the drive's own process or by monkeypatch; nothing leaves the machine."""
+from __future__ import annotations
+
+import ast
+import datetime
+import json
+import os
+import pathlib
+import sqlite3
+import subprocess
+import sys
+
+import pytest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+CODE = ROOT / "agentic_core"
+
+
+@pytest.fixture(scope="module")
+def drove(tmp_path_factory):
+    """words_owner_drive.py, once, in a process of its own on a fresh root."""
+    tmp = tmp_path_factory.mktemp("g186")
+    data = tmp / "data"
+    data.mkdir()
+    env = {**os.environ, "DATA_DIR": str(data), "WORKSTATION_DATA_DIR": str(data), "WORKSTATION_UEG_PATH": str(data / "ueg.json"),
+           "LISTINGS_DIR": str(data / "marketplace"), "PROJECTS_DIR": str(data / "projects"), "AI_DISABLE_LOCAL": "1",
+           "AUTH_ENABLED": "true", "PYTHONPATH": str(ROOT), "PYTHONIOENCODING": "utf-8"}
+    r = subprocess.run([sys.executable, str(ROOT / "integration_tests" / "words_owner_drive.py"), str(tmp / "out.json")],
+                       cwd=str(ROOT), env=env, capture_output=True, text=True, encoding="utf-8", timeout=600)
+    assert r.returncode == 0, r.stderr[-3000:]
+    return json.loads((tmp / "out.json").read_text(encoding="utf-8"))
+
+
+WAYS = ("query_meta", "query", "ai_text", "stream", "background", "task", "worker", "to_thread")
+
+
+def test_g186_people_asking_at_once_each_keep_their_own_and_no_route_names_an_owner(drove):
+    from agentic_core.ai import words_owner as W
+    assert drove["codes"] == [200]
+    rows = drove["rows"]
+    for way in WAYS:
+        for who in ("alice", "bobby", "carol"):
+            got = [r for r in rows if r[0] == f"g186_{way}" and r[1] == who]
+            assert len(got) == 6 and {(r[2], r[3], r[4]) for r in got} == {(who, W.BY_REQUEST, False)}, (way, who, got)
+    assert not [r for r in rows if r[1] and r[1] != r[2]], "words under another name, or under none"
+    assert not [m for m in drove["memory"] if m[1] and m[1] != m[2]]
+    #  a caller that names someone else does not move the words to them
+    assert [r[1:4] for r in rows if r[0] == "g186_named"] == [["alice", "alice", W.BY_REQUEST]]
+
+
+def test_g186_words_nobody_owns_are_not_kept_and_an_ended_account_keeps_nothing_more(drove):
+    from agentic_core.ai import words_owner as W
+    nobody = [r for r in drove["rows"] if r[3] == W.NOBODY]
+    assert {r[0] for r in nobody} == {f"g186_{w}" for w in (*WAYS, "pool")}       # a pool's thread carries no request
+    assert all(r[4] and r[1] is None and r[2] is None and not r[5] for r in nobody)
+    #  an erased asker, and one whose name is another account's now, with the answer still being written
+    assert [(r[1], r[2], r[3], r[4]) for r in drove["rows"] if r[0] == "g186_slow"] == [(None, None, W.ENDED, True)] * 2
+    assert not [m for m in drove["memory"] if m[0] in ("g186_slow", "g186_pool")]
+    assert drove["recalled"] == [], "words whose caller named no owner are recalled into no later call"
+
+
+def test_g186_a_beat_and_a_job_run_in_a_persons_request_are_the_platforms_and_the_person_comes_back_after(drove):
+    from agentic_core.ai import words_owner as W
+    jobs = [r for r in drove["rows"] if r[0] == "g186_job"]
+    assert len(jobs) == 18 and {(r[2], r[3]) for r in jobs} == {(None, W.WORK + "a queued job (ops.observe)")}
+    assert {(r[1], r[2]) for r in drove["rows"] if r[0] == "g186_after_the_job"} == {(p, p) for p in ("alice", "bobby", "carol")}
+    assert drove["seen"]["beat"][1].startswith(W.WORK + "the heartbeat") and drove["seen"]["beat"][2] == "the heartbeat"
+
+
+#  every place that starts work beside the request, and whose the work is. "carries": the task or thread is given the
+#  request's own context, so its words keep their owner. "platform": it outlives requests and says so (words_owner). "none":
+#  it asks no model (or is a thread with no context: what it asked would not be kept)
+STARTS = {
+    "ai/gateway.py": ("none", 1), "api/_client_left.py": ("carries", 2), "api/migrations.py": ("none", 1),
+    "api/science.py": ("carries", 2), "api/v138/ceo.py": ("platform", 1), "app_mvp.py": ("none", 1),
+    "avatars/output/multimodal_renderer.py": ("none", 2), "avatars/tools/event_bus.py": ("platform", 1),
+    "interop/agui/adapter.py": ("carries", 3), "ivva/capacity.py": ("none", 4), "lab/drives.py": ("none", 1),
+    "mcp/wire.py": ("none", 1), "organism/heartbeat.py": ("platform", 1), "organism/host_observation.py": ("none", 1),
+    "organism/jobs.py": ("platform", 1), "religious_domain/recitation_scoring/acoustic_runtime.py": ("none", 1),
+    "sandbox/contain.py": ("none", 4), "sandbox/runner.py": ("none", 2), "sandbox/verifier.py": ("none", 1),
+    "science/runs.py": ("none", 1), "swarm/signaling_protocol.py": ("none", 1)}
+STARTERS = ("create_task", "ensure_future", "Thread", "ThreadPoolExecutor", "run_in_executor", "add_task", "Timer",
+            "run_coroutine_threadsafe", "ProcessPoolExecutor", "TaskGroup")
+
+
+def _calls(names):
+    for f in sorted(CODE.rglob("*.py")):
+        text = f.read_text(encoding="utf-8")
+        if not any(n in text for n in names):
+            continue
+        for x in ast.walk(ast.parse(text)):
+            if isinstance(x, ast.Call):
+                n = x.func.attr if isinstance(x.func, ast.Attribute) else getattr(x.func, "id", None)
+                if n in names:
+                    yield f.relative_to(CODE).as_posix(), n, x
+
+
+def test_g186_only_the_gateways_one_point_keeps_a_calls_words_and_every_start_of_other_work_is_read():
+    """A new route is covered by the one point, whatever it passes. What could go round it goes red here: another writer of
+    the two stores, or work started beside the request that nobody has read."""
+    kept = {}
+    for f, n, x in _calls(("log_interaction", "add_memory")):
+        kept.setdefault((f, n), []).append(x)
+    assert set(kept) == {("ai/gateway.py", "log_interaction"), ("ai/gateway.py", "add_memory")}, kept.keys()
+    tree = ast.parse((CODE / "ai" / "gateway.py").read_text(encoding="utf-8"))
+    one = next(x for x in ast.walk(tree) if isinstance(x, ast.FunctionDef) and x.name == "_keep_call")
+    assert all(one.lineno <= x.lineno <= one.end_lineno for x in kept[("ai/gateway.py", "log_interaction")])
+    for x in kept[("ai/gateway.py", "add_memory")]:
+        assert ast.unparse(next(k.value for k in x.keywords if k.arg == "owner_id")) == "_who186.owner_id"
+    found = {}
+    for f, _n, _x in _calls(STARTERS):
+        found[f] = found.get(f, 0) + 1
+    assert found == {f: n for f, (_w, n) in STARTS.items()}, "work started beside the request: say whose it is (words_owner.py)"
+    for f, (whose, _n) in STARTS.items():
+        text = (CODE / ("ai/improvement_engine.py" if f == "api/v138/ceo.py" else f)).read_text(encoding="utf-8")
+        assert (whose == "platform") == ("words_owner" in text and "platform_work" in text) or f == "ai/gateway.py", (f, whose)
+
+
+def test_g186_with_sign_in_off_a_row_is_kept_as_it_was(monkeypatch):
+    from agentic_core.ai import words_owner as W
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    assert W.of() == W.Owner(None, W.SIGN_IN_OFF, True) and W.of("default").owner_id == "default"
+    with W.platform_work("the heartbeat"):
+        assert W.of() == W.Owner(None, W.SIGN_IN_OFF, True)
+
+
+def test_g186_what_an_earlier_version_kept_under_no_name_ages_out_by_the_registers_figure(monkeypatch, tmp_path):
+    from agentic_core import retention as R
+    from agentic_core import store_paths
+    from agentic_core.ai import logger as L, words_owner as W
+    from agentic_core.auth import core
+    db, mem = tmp_path / "interactions.db", tmp_path / "memory.json"
+    monkeypatch.setattr(L.interaction_logger, "db_path", str(db))
+    monkeypatch.setattr(store_paths, "MEMORY_FILE", mem)
+    L.interaction_logger._init_db()
+    log = L.interaction_logger.log_interaction
+    log("genesis_vsb_name", "zqold words", "an answer")
+    log("cca_triage", "the platform's", "own", basis=W.WORK + "the heartbeat")
+    log("law_researcher", "the one person's", "own", basis=W.SIGN_IN_OFF)
+    log("law_researcher", "somebody's", "own", owner_id="somebody", basis=W.BY_REQUEST)
+    log("law_researcher", "[NOT KEPT: 9 characters]", "[NOT KEPT: 9 characters]", basis=W.NOBODY)
+    old = (datetime.datetime.now() - datetime.timedelta(days=40)).isoformat()
+    con = sqlite3.connect(str(db))
+    con.execute("UPDATE logs SET timestamp = ?", [old])
+    con.commit()
+    con.close()
+    log("genesis_vsb_name", "zqnew words", "an answer")
+    rows = [{"text": "User: zqundated", "metadata": {"owner_id": "unattributed", "agent": "x"}},
+            {"text": "User: zqmine", "metadata": {"owner_id": "somebody", "agent": "x", "made_at": "2020-01-01T00:00:00Z"}},
+            {"text": "User: zqdated", "metadata": {"owner_id": "unattributed", "agent": "x", "made_at": "2020-01-01T00:00:00Z"}}]
+    mem.write_text(json.dumps(rows), encoding="utf-8")
+    assert R.unowned() == {"interactions.db": 3, "memory.json": 2, "platform_rows": 1}
+    reg = {"stores": [{"store": s, "unowned_days": 30} for s in R.UNOWNED_STORES]}
+    monkeypatch.setattr(core, "auth_enabled", lambda: False)
+    assert set(R.age_out_unowned(reg=reg).values()) == {"sign-in is off: every record is the one person's"}
+    monkeypatch.setattr(core, "auth_enabled", lambda: True)
+    #  as the register stands the figure is the Owner's to give: nothing goes, and the erasure's report says so
+    assert set(R.age_out_unowned().values()) == {R.NOT_DECIDED} and R.unowned()["interactions.db"] == 3
+    said = R._unowned_said()
+    assert "3 row(s) of the interaction log and 2 of the AI memory store are under nobody's name" in said
+    assert R.NOT_DECIDED in said and "nothing ages them out" in said
+    assert R.age_out_unowned(reg=reg) == {"interactions.db": 2, "memory.json": 1}
+    raw = db.read_bytes()
+    assert b"zqold" not in raw and b"zqnew" in raw and b"the one person's" in raw and b"somebody's" in raw
+    left = json.loads(mem.read_text(encoding="utf-8"))
+    assert [m["text"] for m in left] == ["User: zqundated", "User: zqmine"] and left[0]["metadata"]["made_at"]
+    later = datetime.datetime.now() + datetime.timedelta(days=31)
+    assert R.age_out_unowned(now=later, reg=reg)["memory.json"] == 1

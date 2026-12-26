@@ -16,6 +16,8 @@ import sqlite3
 import sys
 import threading
 
+from fastapi import BackgroundTasks
+
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import bundle_marks_drive as M  # noqa: E402
 
@@ -24,7 +26,7 @@ TIMES = 6
 
 def routes(app, held, seen):
     """Routes as a round might add them tomorrow: each hands the gateway the person's words and names no owner."""
-    from fastapi import BackgroundTasks, FastAPI
+    from fastapi import FastAPI
     from fastapi.responses import StreamingResponse
     from agentic_core.ai import words_owner
     from agentic_core.ai.gateway import gateway
