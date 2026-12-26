@@ -1909,7 +1909,7 @@
    "written_by": [
     "W1256"
    ],
-   "how": "W1256: the ingestion router's answer to a pasted text sent as a plain-text file, and the listing after it, on a fresh temporary data root (the fixture's _captured_by); the script was not kept."
+   "how": "W1256: the ingestion router's answer to a pasted text sent as a plain-text file, and the listing after it, on a fresh temporary data root (the fixture's _captured_by); the script was not kept. G183 drove the same two requests again and entered the one field added since (reader_fell_back, null)."
   },
   "integration_tests/fixtures/a2a_messages.json": {
    "written_by": [
@@ -1923,6 +1923,12 @@
     "W3306"
    ],
    "how": "Not captured: a TEST STAND-IN for the vendored A2A 1.0 schema, written by hand from the published shapes for merged round G26's guard, which hands it to versions.schema() by monkeypatch only (merged round G32 added the stream's update events and the push configuration, by hand, for test_g32_a2a.py); it is not the vendored file (the Owner's sitting (1) vendors that) and there is nothing to capture."
+  },
+  "integration_tests/fixtures/g163_standin_runtime.py": {
+   "written_by": [
+    "W3513"
+   ],
+   "how": "Not captured: a program written by hand for merged round G163's guards (test_g163_test_machine.py), a made-up local model runtime on the loopback address alone, with a file it makes itself and no weights; there is nothing to capture."
   },
   "integration_tests/fixtures/guidance_sample_w1807.json": {
    "written_by": [
