@@ -1303,3 +1303,26 @@ def test_g159_review3_words_holding_any_character_come_back_as_they_were(biz):
     z, _man = _person(biz)
     assert RS.restore(z, biz["tmp"] / "back", by=biz["rep"])["round_trip"] == EQUAL
     assert json.loads((biz["tmp"] / "back" / "projects" / "p1.json").read_text(encoding="utf-8"))["title"] == words
+
+
+def test_g159_review3_a_prompt_written_about_anothers_business_is_not_the_askers(biz):
+    """The platform writes a business's words and its owner's name into a prompt, and kept it as the asker's: found by the
+    marks drive in an administrator's own file."""
+    from agentic_core.migration import bundle as B
+    me = biz["rep"]
+    _put(biz["data"], "vsb_entities/vsb-00000000cc.json", {
+        "vsb_id": "vsb-00000000cc", "name": "Theirs", "challenge": "a problem only that business wrote down",
+        "owner_account_id": biz["who"]["b"]["user_id"], "owner_id": biz["who"]["b"]["username"]})
+    _put(biz["data"], "vsb_entities/vsb-00000000dd.json", {
+        "vsb_id": "vsb-00000000dd", "name": "Shop Two", "challenge": "tea", "owner_account_id": biz["who"]["b"]["user_id"]})
+
+    def ask(text):
+        return {"text": f"User: {text}", "metadata": {"owner_id": me["username"], "owner_account_id": me["user_id"],
+                                                      "made_at": "2026-12-02T00:00:00Z"}}
+    _put(biz["data"], "memory.json", [ask("KEEP my own words about tea and about Theirs"),
+                                      ask("DROP Mission: a problem only that business wrote down"),
+                                      ask("DROP board pack for Shop Two: tea"), ask("DROP vsb-00000000cc")])
+    z, man = _person(biz)
+    whole = _whole(z)
+    assert "KEEP" in whole and "DROP" not in whole and "vsb-00000000cc" not in whole
+    assert any(o["why"] == B.ASKS_SAID and o["count"] == 0 for o in man["omitted"])

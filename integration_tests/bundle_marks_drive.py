@@ -6,7 +6,7 @@ Run only by test_g159_bundle.py (and by hand), in a process of its own, on a fre
 fresh. Sign-in is on and the holds are answered as for a review account IN THIS PROCESS ONLY; the tree sets no switch and no
 hold. Every outward connection is refused.
 
-    python integration_tests/bundle_marks_drive.py OUT.json [fast]
+    python integration_tests/bundle_marks_drive.py OUT.json
 
 HOW IT WRITES. Each POST, PUT and PATCH route of the application's own schema is called by each person with a body made from
 the route's schema, the mark in every free text; a refusal that names what it wants is answered once with that. What a route
@@ -25,6 +25,7 @@ import time
 import uuid
 import zipfile
 
+os.environ.setdefault("GATEWAY_RPM", "6000")                          # as the suite's own conftest sets it
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 PEOPLE = ("alice", "bobby", "carol", "david", "paren", "kiddo", "adama")
 MARK = {p: f"zq{p}zq" for p in PEOPLE}
@@ -103,7 +104,7 @@ class Drive:
         """What a field's name says it takes: a date, a currency, an id this person was answered."""
         n = str(name)
         if n in ("vsb_id", "entity", "entity_id", "issuer_vsb", "client_vsb", "provider_vsb", "concerns_entity"):
-            return self.biz.get(who) or self.biz["alice"]
+            return self.biz.get(who) or "vsb-0000000000"
         if n in ("uid", "username", "learner", "user_id"):
             return self.names[who]
         if n == "child":
@@ -252,6 +253,9 @@ class Drive:
                 self.fuzz(who, m, p, op)
                 if time.time() - t > 3 and self.loud:
                     print(round(time.time() - t, 1), who, m, p, flush=True)
+                if time.time() - t > 5:                             # one person's is enough of a long one; said in OUT
+                    self.long = getattr(self, "long", []) + [f"{m} {p}: {who} alone"]
+                    break
             self.spent.append((round(time.time() - t0, 1), m, p))
 
 
@@ -313,7 +317,7 @@ def world(d, data):
         d.biz[p] = d.got(p, "POST", "/api/v1/genesis/establish", {
             "problem": d.word(p, "venture"), "ship_output": False, "name": f"Venture {MARK[p]}"})["vsb_id"]
     ea, eb = d.biz["alice"], d.biz["bobby"]
-    d.biz.update(carol=ea, david=ea, adama=ea, paren=ea, kiddo=ea)
+    d.biz.update(carol=ea, david=ea, paren=ea, kiddo=ea)          # adama, an administrator, writes into no one's
     free = [x["seat_id"] for x in d.got("alice", "GET", f"/api/v1/people/{ea}/seats")["seats"]
             if x["fill"]["kind"] == "platform_resource"]
     d.seat = {}
@@ -355,6 +359,8 @@ def world(d, data):
     doc = json.loads(p.read_text(encoding="utf-8"))
     doc["messages"][0]["imported"] = True
     p.write_text(json.dumps(doc), encoding="utf-8")
+    #  an administrator asks about her business: the platform writes its words, and hers, into the prompt it keeps as theirs
+    d.got("adama", "POST", "/api/v1/avatar/chat", {"message": d.word("adama", "question"), "vsb_id": ea})
     #  the pair's channel, under both owners' agreement, made at the terminal as the Owner's act is
     os.environ["A2A_ENTITIES"] = "true"
     from agentic_core.mcp import federation as F
@@ -417,3 +423,113 @@ def held(data):
             if who:
                 out[rel] = who
     return out
+
+
+def search(d, tag, out, expect=None, gone=()):
+    """Every person's and every business's file, read for every mark, name and id that is not its own; and every store that
+    holds a person's mark and has a rule for them, which their file must then hold a mark of theirs from. EXPECT is
+    {who: status} for a bundle that is refused."""
+    from agentic_core.migration import bundle as B
+    files, found, lost = {}, {}, {}
+    data = pathlib.Path(os.environ["DATA_DIR"])
+    stores = held(data)
+    owner = {k: next(p for p in PEOPLE if d.uid[p] == json.loads((data / "vsb_entities" / f"{d.biz[k]}.json").read_text(
+        encoding="utf-8"))["owner_account_id"]) for k in ("alice", "bobby")}
+    for who, vid in [(p, None) for p in PEOPLE if p not in gone] + [(owner[k], d.biz[k]) for k in ("alice", "bobby")]:
+        code = 200 if vid else (expect or {}).get(who, 200)
+        raw, heads = bundle(d, who, vid, code)
+        if code != 200:
+            continue
+        files[(who, vid)] = raw
+        places = read(raw, heads)
+        for k, v in foreign(d, places, (who,)).items():
+            found[f"{tag} {who} {'business' if vid else 'own'} {k}"] = v
+        if vid:
+            continue
+        ruled = {f: B.person_rules(f) for f, ps in stores.items() if who in ps}
+        whole = places["files/bundle/data.jsonl"] if "files/bundle/data.jsonl" in places else "".join(
+            v for k, v in places.items() if k.startswith(("data.jsonl", "organisation.jsonl", "own_parts.jsonl")))
+        for f, r in ruled.items():
+            if r and f not in whole:
+                lost[f"{tag} {who} {f}"] = "a rule names it, their mark is in it, and no row of it is in their file"
+    out["found"].update(found)
+    out["lost"].update(lost)
+    out.setdefault("sizes", {})[tag] = {f"{w} {v or 'own'}": len(x) for (w, v), x in files.items()}
+    return files
+
+
+def erase(name):
+    """The administrator's own command, its question answered."""
+    import builtins
+    from agentic_core.auth import erase_person as EP
+    real, builtins.input = builtins.input, lambda *a: name
+    try:
+        return EP.main([name])
+    finally:
+        builtins.input = real
+
+
+def main(to):
+    data = pathlib.Path(os.environ["DATA_DIR"])
+    if any(data.iterdir()):
+        raise SystemExit("the drive runs on a fresh data root alone")
+    t0, d = time.time(), start(data)
+    from agentic_core.auth import core
+    from agentic_core.migration import restore as RS
+    out = {"found": {}, "lost": {}, "took": {}}
+
+    def took(what):
+        out["took"][what] = round(time.time() - t0)
+    world(d, data)
+    d.everything([p for p in PEOPLE])
+    took("written")
+    ok = {(m, p) for (_w, m, p), st in d.status.items() if st in (200, 201)}
+    out.update(routes=d.ops, answered=len(ok), long=getattr(d, "long", []), stores=len(held(data)),
+               unanswered=sorted({f"{m} {p}" for (_w, m, p) in d.status} - {f"{m} {p}" for m, p in ok}))
+    child = {"kiddo": 403}                                          # a child has no such door: their guardian asks
+    first = search(d, "first", out, child)
+    took("first")
+    ea, eb = d.biz["alice"], d.biz["bobby"]
+    #  a rename of a business and of an account; a member taken out; a member erased; a business that changes hands
+    was = d.names["bobby"]
+    users = core._load_users()
+    users["renamed-bobby"] = {**users.pop(was), "username": "renamed-bobby"}
+    core._save_users(users)
+    d.names["bobby"] = "renamed-bobby"
+    d.sign_in("bobby")
+    out["seat"] = d.got("alice", "PUT", f"/api/v1/people/{ea}/seats/{d.seat['carol']}/fill/state",
+                        {"state": "ended", "reason": "by the owner"}).get("state")
+    out["erased"] = erase(d.names["david"])
+    p = data / "vsb_entities" / f"{eb}.json"
+    rec = json.loads(p.read_text(encoding="utf-8"))
+    p.write_text(json.dumps({**rec, "name": "Renamed business", "owner_id": d.names["carol"],
+                             "owner_account_id": d.uid["carol"]}), encoding="utf-8")
+    after = search(d, "after", out, child, gone=("david",))
+    took("after")
+    #  every older file refused or restored whole, and a restored one read again
+    out["restored"] = {}
+    for tag, files in (("first", first), ("after", after)):
+        for (who, vid), raw in files.items():
+            z = data.parent / f"{data.name}-{tag}-{who}-{vid or 'own'}.zip"
+            into = z.with_suffix(".root")
+            z.write_bytes(raw)
+            try:
+                acct = core._load_users().get(d.names[who]) or {"username": d.names[who], "user_id": d.uid[who], "role": "user"}
+                got = RS.restore(z, into, by=acct, entity=vid)["round_trip"]
+                bad = foreign(d, {f.relative_to(into).as_posix(): f.as_posix()[len(into.as_posix()):] + f.read_bytes().decode(
+                    "utf-8", "replace") for f in into.rglob("*") if f.is_file()}, (who,))
+                out["found"].update({f"{tag} {who} {vid or 'own'} restored {k}": v for k, v in bad.items()})
+            except RS.Refused as exc:
+                got = f"refused {exc.status}: {exc}"
+            out["restored"][f"{tag} {who} {'business' if vid else 'own'}"] = got
+            z.unlink()
+            if into.exists():
+                import shutil
+                shutil.rmtree(into)
+    took("restored")
+    pathlib.Path(to).write_text(json.dumps(out, indent=1, sort_keys=True), encoding="utf-8", newline="\n")
+    os._exit(0)                                                     # nothing of its threads is waited for
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])
