@@ -568,7 +568,7 @@ def _keep_call(agent, prompt, text, owner_id, keep_text: bool = True, said=None)
     from agentic_core.ai import words_owner as _wo
     who = _wo.of(owner_id)
     who = who._replace(keep=who.keep and keep_text)
-    left = _wo.material()
+    left, said = _wo.material(), _wo.typed(said)
     if left and who.keep:                        # G186 - other people's material: named here, kept in its own store only
         interaction_logger.log_interaction(agent, left, f"[NOT KEPT: {MATERIAL_BASIS}]", owner_id=who.owner_id,
                                            basis=who.basis, said=said or None)

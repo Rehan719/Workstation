@@ -213,6 +213,9 @@ def _load_scoped(project_id: str, user: dict | None) -> Project:
     project = _load(project_id)
     if not _oi2707.may_reach(user, project):                  # W2707 - by the account id, never the name
         raise HTTPException(status_code=404, detail=f"Project {project_id} not found")
+    from agentic_core.ai import words_owner as _wo186         # G186 review 1 - whose words the project holds
+    _wo186.reads_anothers(user, lambda: _oi2707.is_mine(user, project), f"the project {project_id}", project.title,
+                          project.description)
     return project
 
 
