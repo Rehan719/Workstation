@@ -383,7 +383,7 @@ class _Stand(http.server.BaseHTTPRequestHandler):
             return self._send(200, {"message": "Logged In"})
         if self.path.endswith("setup_wizard.setup_complete"):
             a = body["args"]
-            assert a["company_name"] == "Fixtureby Foods Ltd (made up)" and a["email"].endswith("@example.invalid")
+            assert a["company_name"] == "Fixtureby Foods Ltd (made up)" and a["email"].endswith("@example.com")
             return self._send(200, {"message": {"status": "ok"}})
         if self.path.endswith("user.generate_keys"):
             k, s = self.key.split(":")
@@ -476,6 +476,9 @@ def test_g100_driver_says_only_the_repositorys_lines_and_sets_the_switch_only_in
         calls.append((cmd, env))
         if "pytest" in cmd:
             body = ("twenty: differs\nGET /rest/people: status recorded [200], live [200]\n"
+                    "  GET /rest/people: status recorded [200], live [200]\n    only live: data.people[].position\n"
+                    f"    kinds differ: data.people[].name recorded str, live null\n    only live: {key}, a value\n"
+                    "  a line of another form: 7\n"
                     f"twenty: Only live, under data.people[]: position\nsomething else {key}\ntwenty: {key}\n"
                     "F\n1 failed in 3.21s\n")
             return subprocess.CompletedProcess(cmd, 1, body, "")
@@ -497,6 +500,10 @@ def test_g100_driver_says_only_the_repositorys_lines_and_sets_the_switch_only_in
     assert "--tb=no" in calls[2][0] and "live_owner" in calls[2][0]
     said = run.said
     assert said == ["twenty: empty", "twenty: loaded; 9 record(s)", "twenty: differs",
+                    #  G151: the report's own lines are said (names and kinds), any other indented line is not
+                    "twenty: GET /rest/people: status recorded [200], live [200]",
+                    "twenty: only live: data.people[].position",
+                    "twenty: kinds differ: data.people[].name recorded str, live null",
                     "twenty: Only live, under data.people[]: position",
                     "twenty: (a line was withheld: it held something this run made)", "1 failed in 3.21s"], said
     assert not any(key in ln for ln in out.getvalue().splitlines())
@@ -514,9 +521,10 @@ def test_g100_driver_connects_only_to_the_loopback_literal_with_no_proxy_and_no_
     assert not re.search(r"\bimport (requests|httpx|socket)\b", src)
     op = A._opener()
     assert not any(isinstance(x, A.urllib.request.ProxyHandler) and x.proxies for x in op.handlers)
-    #  the made-up details only: every address at example.invalid; the company and workspace say "(made up)"
+    #  the made-up details only: every address at a domain reserved for examples (ERPNext v16 refuses .invalid: the
+    #  first live run, 26 Dec 2026); the company and workspace say "(made up)"
     assert re.findall(r"[\w.]+@[\w.]+", src) == ["ardelo.mockridge@example.invalid",
-                                                 "corvane.synthwick@example.invalid"]
+                                                 "corvane.synthwick@example.com"]
     assert A.TWENTY_WORKSPACE.endswith("(made up)") and A.ERP_WIZARD["company_name"].endswith("(made up)")
     #  the switch and credential are never typed: named through the service register only
     assert not re.search(r"SERVICE_(TWENTY|ERPNEXT)", src)
@@ -526,3 +534,37 @@ def test_g100_driver_connects_only_to_the_loopback_literal_with_no_proxy_and_no_
     rows = {r["id"]: r for r in json.loads((ROOT / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]}
     for rid in ("FU-2845", "FU-2955", "FU-2956", "FU-2957", "FU-2962"):
         assert rows[rid]["status"] == "open" and "G100" in rows[rid]["note"], rid
+
+
+def test_g151_driver_shows_the_missing_and_the_wrong_credential_refused_and_fails_when_either_is_not(monkeypatch):
+    """FU-2957: before anything is loaded, the live test is run with no credential (its refusal names the variable) and
+    with a wrong one (the service's status); a run in which either was not refused so is not a green run."""
+    import act8_ci as A
+    from agentic_core.adapters import service as SV
+    tw = SV.SERVICES["twenty"]
+    key = "made-up-key-" + uuid.uuid4().hex
+    answers = {}
+
+    def fake(env):
+        cred = env.get(tw.credential_env)
+        assert cred != key, "the real credential was used where a refusal is looked for"
+        return subprocess.CompletedProcess([], *answers["none" if cred is None else "wrong"], "")
+    monkeypatch.setattr(A, "live_test", fake)
+    missing = f"twenty: the run stopped: {SV.REFUSE_NO_CREDENTIAL.format(env=tw.credential_env)}\n"
+    good = {"none": (1, missing), "wrong": (1, "twenty: the run stopped: the service answered 401\n")}
+    answers.update(good)
+    run = A.Run("twenty", 3000, io.StringIO())
+    run.keep(key)
+    assert A.refusal_steps(run, key) == 0
+    assert run.said[0].startswith(f"twenty: with no credential: {tw.credential_env} is not set") and \
+        run.said[1] == "twenty: with a wrong credential: the service answered 401", run.said
+    for k, bad in (("none", (0, "1 passed\n")), ("wrong", (0, "twenty: read whole\n")),
+                   ("wrong", (1, "twenty: the run stopped: the service answered 500\n")),
+                   ("none", (1, "twenty: the run stopped: the service answered 401\n"))):
+        answers.update(good)
+        answers[k] = bad
+        run = A.Run("twenty", 3000, io.StringIO())
+        assert A.refusal_steps(run, key) == 1 and "not refused as expected" in "\n".join(run.said), (k, run.said)
+    #  each wrong credential is in the service's own form, so it reaches the service and is refused there
+    for name, wrong in A.WRONG.items():
+        assert SV.CREDENTIAL_FORMS[SV.SERVICES[name].credential_form][0].fullmatch(wrong), name

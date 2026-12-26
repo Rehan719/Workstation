@@ -138,7 +138,7 @@ on the Owner's laptop it waits for another machine or a cloud worker with Docker
     (some minutes).
 18. In the browser open `http://127.0.0.1:8080`, sign in as Administrator with the password of step 15, and complete
     the setup wizard with made-up details only: language English, country United Kingdom, time zone Europe/London,
-    currency GBP; the user Corvane Synthwick, `corvane.synthwick@example.invalid`; the company exactly
+    currency GBP; the user Corvane Synthwick, `corvane.synthwick@example.com`; the company exactly
     "Fixtureby Foods Ltd (made up)", abbreviation `FFL`, chart of accounts Standard, the financial year it offers. Add no
     customer, supplier or item when it offers.
 19. The API key and secret: open the User list, then Administrator, then its API Access section, and press
