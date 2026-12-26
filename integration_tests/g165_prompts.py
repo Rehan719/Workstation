@@ -18,11 +18,12 @@ ASKS = re.compile(r"\A_?(?:query_meta|stream_meta|query|q|dq|ai_text|complete|ru
 #  a prompt that speaks of any of these says that no figure is to be made up (forecast_rule.NO_FIGURES)
 MONEY = re.compile(r"\b(?:TAM|SAM|(?i:revenues?|pricing|price|financials?|market (?:size|share)|unit economics|budgets?|funding|"
                    r"valuations?|valued|ROI|break-?even|cash|turnover|profits?|commercial(?:isation)?|costs?|"
-                   r"business (?:plan|model|case)|KPIs?|projections?|projected|forecast\w*|predict\w*|go-to-market))\b")
+                   r"business (?:plan|model|case)|salar(?:y|ies)|KPIs?|projections?|projected|forecast\w*|predict\w*|go-to-market))\b")
 #  and none, whatever else it says, asks for one
 ASKED = re.compile(r"projections?\b|\bprojected\b|\bproject (?:the|revenue|sales)\b|\bforecast\b|\b(?:ARR|MRR|EBITDA|USD)\b|\b(?:growth|revenue|EBITDA|profit) trajectory\b|"
                    r"\bexit multiple|\brevenue (?:target|potential|estimate)|\bTAM\b|"
-                   r"\b(?:use|with|specific) (?:specific )?(?:numbers|figures)\b|specific with numbers|"
+                   r"\b(?:use|with|specific|concrete) (?:specific )?(?:numbers|figures)\b|\bconfidence %|\bestimated recovery time\b|"
+                   r"\brating: 1-10\b|\bStart \| Mid \| End\b|specific with numbers|"
                    r"[\u00a3$][^\n]{0,14}\bestimates?\b|\bmarket size estimate|\"?\brevenue\"?\s*:\s*number|"
                    r"\b(?:years?|months?) 1\b[^\n]*\b(?:revenue|customers|sales|projection|quarterly|estimates?)\b|\bestimate \(total cost", re.I)
 
@@ -33,6 +34,8 @@ DENIED = re.compile(r"\b(?:[Gg]ive no|[Ss]tate no|[Dd]o not (?:give|state|invent
 #  the texts shaped like a prompt, or asking for an amount, that this rule leaves, each with why (file, its first words)
 LEFT = {
     ("agentic_core/api/business_plan.py", "Deliver this objective: "): "the person's own objective and KPI, in their words",
+    ("agentic_core/api/employment.py", "The candidate's location, salary"): "the label over the person's own words; its prompt "
+        "carries the rule",
     ("agentic_core/api/genesis.py", "You are the IDBO Develop engine"): "a bill of materials: today's cost of each part, whose "
         "sum is checked. Its unit costs are the model's; FU-9210 holds that",
     ("agentic_core/api/intelligence.py", "Design revenue model"): "a stage's name on a page; its prompt carries the rule",

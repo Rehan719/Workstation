@@ -153,7 +153,7 @@ _BDP_PROMPTS = {
         "## Market & Competitive Risks (demand risk, competitive response, timing risk)\n"
         "## Team & Execution Risks (key person dependency, capability gaps, culture)\n"
         "## Contingency Plans (trigger conditions and response for each top risk)\n"
-        "## Risk Score Card (overall risk rating: 1-10 per dimension)\n"
+        "## Risk Summary (high, medium or low per dimension, and why)\n"
         "## Risk Mitigation Roadmap (priority order and timeline for risk reduction)\n"
     ),
     "executive_summary": (
@@ -1364,7 +1364,7 @@ _DDPIE_PROMPTS = {
         "## Module Breakdown (all implementation modules: name, description, owner, dependencies, effort)\n"
         "## Development Phases (Foundation / Core / Integration / Polish / Launch — what each phase ships)\n"
         "## Sprint Plan (10 sprints, 2-week cadence — deliverables and acceptance criteria per sprint)\n"
-        "## Effort Estimation (T-shirt sizing per module: XS/S/M/L/XL with confidence %)\n"
+        "## Effort Estimation (T-shirt sizing per module: XS/S/M/L/XL, and what makes each uncertain)\n"
         "## Team Structure Recommendation (roles, squad composition, skills required)\n"
         "## Development Environment Setup (local / staging / production environments)\n"
         "## Code Quality Standards (linting, formatting, PR review process, naming conventions)\n"

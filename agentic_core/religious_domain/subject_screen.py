@@ -413,12 +413,17 @@ _ABOUT_165 = re.compile(r"\A(?:(?:an?|the|our|year [0-9]+|ks[1-5]|introducing|in
                         r"class|course|curriculum|story|life|learning|teaching|on|about|to|of|for|part [0-9]+) )*([a-z']+)(?: part [0-9]+)?\Z")
 
 
+#  G165's review - everyday English words the one-spelling reading takes for such a name ("Tin", "Tour", "Feel"): a lesson
+#  on tin is not asked who Tin is. Only the word as typed; the screens that flag a surah do not read this list
+_EVERYDAY_165 = frozenset("tin sad room rum rooms tour feel feeling fill hood teen".split())
+
+
 def shared_name_alone(*fields: Any) -> Any:
     """The first field that says nothing but a name a surah and a person share, as typed; None says nothing about it."""
     for f in fields:
         m = _ABOUT_165.match(" ".join(re.sub(r"[^a-z0-9' ]", " ", _fold81(f).lower()).split()))
         n = _BY_NAME_81.get(_same81(m.group(1))) if m else None
-        if n is not None and n not in _ALONE_81:
+        if n is not None and n not in _ALONE_81 and m.group(1) not in _EVERYDAY_165:
             return " ".join(str(f).split())
     return None
 
@@ -445,7 +450,8 @@ def business_name_as_read(name: Any, *beside: Any) -> str:
     left = [w for w in words if w not in _TRADE_165 and w not in _ARTICLES_81]
     joined = [w for w in left if _same81(w) not in _BY_NAME_81
               and not any(w.startswith(a) and _same81(w[len(a):]) in _BY_NAME_81 for a in ("al", "an", "ar", "as", "at", "el"))]
-    if len(left) != 1 or joined or _OF_THE_NAME_165.search(_words(" . ".join(str(b or "") for b in beside))):
+    trade = any(w in _TRADE_165 and w not in ("the", "and") for w in words)     # review: "Al-Fatiha" alone is no trade's name
+    if len(left) != 1 or joined or not trade or _OF_THE_NAME_165.search(_words(" . ".join(str(b or "") for b in beside))):
         return typed
     return " ".join(w for w in words if w in _TRADE_165)
 

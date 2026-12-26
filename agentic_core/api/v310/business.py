@@ -11,7 +11,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from agentic_core.ai.gateway import gateway
-from agentic_core.ai.forecast_rule import NO_FIGURES, figures_dropped     # G165 (FU-3443)
+from agentic_core.ai.forecast_rule import NO_FIGURES, assumptions_asked, figures_dropped     # G165 (FU-3443)
 from agentic_core.api._ai_provenance import (reply_evidence as _reply_evidence)   # W727
 
 router = APIRouter(prefix="/entrepreneur", tags=["Entrepreneurial Hub"])
@@ -83,9 +83,8 @@ async def generate_business_plan(req: PlanRequest) -> Dict[str, Any]:
     #  G165 (FU-3443) - a figure to come that the model gave unasked is not passed on, and the answer says so
     if figures_dropped(result):
         result["financial_projections_note"] = "The model gave projected figures. They are not shown: the platform gives none."
-    _asks = result.get("assumptions_to_supply")
-    if isinstance(_asks, list):
-        result["assumptions_to_supply"] = [{**a, "value": None} if isinstance(a, dict) else a for a in _asks]
+    if "assumptions_to_supply" in result:
+        result["assumptions_to_supply"] = [{**a, "value": None} for a in assumptions_asked(result["assumptions_to_supply"])]
     result["status"] = "plan_synthesized" if result["generated"] is True else "not_generated"
     result["served_by"] = _br.get("served_by")
     result["generated_at"] = time.time() if result["generated"] is True else None

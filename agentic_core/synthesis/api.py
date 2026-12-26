@@ -14,7 +14,7 @@ import uuid
 
 from agentic_core.store_paths import DATA_DIR
 from agentic_core.ai.gateway import gateway
-from agentic_core.ai.forecast_rule import NO_FIGURES, figures_dropped     # G165 (FU-3443)
+from agentic_core.ai.forecast_rule import NO_FIGURES, assumptions_asked, figures_dropped     # G165 (FU-3443)
 #  W1020 - the two template modules, synthesis/presentation.py and synthesis/business_model.py, are removed: their
 #  last callers were the audiobook's and the canvas's fallbacks below, which handed a template over as the topic's
 #  content when the model's reply did not parse
@@ -455,10 +455,7 @@ class SynthesisManager:
             model["projections"] = None
             model["projections_note"] = ("No projected figure is given: the platform gives none. What a person must "
                                          "supply to work one out is listed.")
-            _asks = model.get("assumptions_to_supply")
-            model["assumptions_to_supply"] = [
-                {k: str(a[k])[:400] for k in ("assumption", "why_it_matters") if a.get(k)}
-                for a in (_asks if isinstance(_asks, list) else []) if isinstance(a, dict) and a.get("assumption")]
+            model["assumptions_to_supply"] = assumptions_asked(model.get("assumptions_to_supply"))
             content = json.dumps(model, indent=2)
             metadata.update(format="json", title=model["title"])
 

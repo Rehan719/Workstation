@@ -52,18 +52,31 @@ SAID = ("Refused: this platform gives no forecast figure. A forecast is not a me
         "estimated here. The records you hold, and what they say has happened, can be read instead.")
 
 
-def figures_dropped(answer: Dict[str, Any]) -> bool:
-    """G165 (FU-3443) - take out of a model's JSON answer, in place, each part that by its name holds figures to come or a
-    simulation's, which no prompt asks for; True when one was there, so the caller can say so. It reads names, not values."""
+def figures_dropped(answer: Any) -> bool:
+    """G165 (FU-3443) - take out of a model's JSON answer, in place and however deep (its review), each part that by its name
+    holds figures to come or a simulation's, which no prompt asks for; True when one was there, so the caller can say so. It
+    reads names, not values: a figure in a sentence, or under a name it does not know, is not found."""
+    if isinstance(answer, list):
+        return any([figures_dropped(a) for a in answer])
+    if not isinstance(answer, dict):
+        return False
     named = [k for k in answer if re.search(r"projection|projected|forecast|sim_results|valuation", str(k), re.I)]
-    return any([bool(answer.pop(k)) for k in named])
+    return any([bool(answer.pop(k)) for k in named] + [figures_dropped(v) for v in answer.values()])
+
+
+def assumptions_asked(asks: Any) -> list:
+    """G165's review - the assumptions a model names for a person to supply, in words alone: the two fields the prompt asks
+    for, so a figure under any other name, or an answer in another shape, is not passed on as an assumption."""
+    return [{k: str(a[k])[:400] for k in ("assumption", "why_it_matters") if a.get(k)}
+            for a in (asks if isinstance(asks, list) else []) if isinstance(a, dict) and a.get("assumption")]
 
 
 #  G165 (FU-3443) - THE PLATFORM'S OWN PROMPTS ASK FOR NO FIGURE EITHER (the Owner bars invented figures). Each prompt that
 #  speaks of money or of a market ends with these words, and none asks for a figure to come: the guard reads every prompt
 #  the product writes (integration_tests/g165_prompts.py), so a new one is held to it too
 NO_FIGURES = ("\nMake up no figure. An amount of money, a percentage, a price, a market size or share, a rate of growth or a number "
-              "of customers is written only when the text above gives it, and none is given for a time to come. Where one is "
+              "of customers is written only when the request itself gives it, or when it is worked from figures the request gives and "
+              "the working is shown. None is made up for a time to come. Where one is "
               "needed, name the assumption a person must supply, say why it matters, and leave a marked blank, written as "
               "[yours to supply].\n")
 
