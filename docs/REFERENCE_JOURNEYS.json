@@ -209,7 +209,7 @@
   "on": "2026-12-26",
   "sandbox": {
    "configuration": "floor",
-   "code": "528654bee3d9ce9a8650fafeffa0e1d3b1c5121c72d24bce935ee64b82de7cc3",
+   "code": "28e070834894c0d54340de4f1f0a6f53b8bd875320708080800d5bf0e798f8c1",
    "recipe": "w2800"
   },
   "sign_in": true,
@@ -442,7 +442,7 @@
   ],
   "subject": {
    "agentic_core/interop": "2b6ca45766e55499b4218010af8e36bef59264aba5b08cf68df6bbafe03afbd8",
-   "agentic_core/migration": "e899c612cef9a54ed92b2762618b778f859f9f82b491f966fd9af7bd1e938290",
+   "agentic_core/migration": "3a9f513fbec848191f0a50e2ee0b19e7839d633086b49259510abb53e61615cd",
    "agentic_core/api/ap2_surface.py": "016d6a168bc285404670583c3c1bc06e10450396431d75cab0b236648f180cda",
    "agentic_core/api/agent_commerce.py": "e16248a7f131d597fea971da1edfa4de527e99dbdc0d5003aff8a3ad12739923",
    "agentic_core/api/migrations.py": "8d4fe13bf4e8383e2a66f952d3d32bc56321b6948e554db0277f828ea137a157",
