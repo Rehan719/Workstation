@@ -157,6 +157,31 @@ def test_g170_all_72_fields_are_drafted_and_nothing_reads_as_a_confirmation():
     assert {r["status"] for r in rows.values()} == {"unresolved"}
 
 
+def test_g170_review_the_osa_and_dpia_rows_name_what_sharing_and_reporting_keep():
+    for rid in ("uk-osa-user-to-user", "uk-dp-dpia"):
+        assert {"family", "criminal_matters"} <= set(_rows()[rid]["data_classes"]["value"]), rid
+        assert "sharing and reporting" in TC.ROW_PLACES[rid], rid
+
+
+def test_g170_review_a_duty_a_professional_must_settle_is_not_said_as_settled():
+    for rid in ("uk-osa-user-to-user", "uk-money-subscription", "uk-consumer-terms", "eu-ai-act", "eu-cyber-resilience"):
+        assert "if it applies" in (v := _rows()[rid]["decision_owner"]["value"]) or "if the rule applies" in v, rid
+
+
+def test_g170_review_the_drafted_manifest_names_what_every_release_keeps(monkeypatch):
+    """FU-9332: the draft offered for the Owner's signature took the holds' classes alone, so it left out who a person
+    is, family and criminal matters though every release has accounts and the Law and Care pages."""
+    from agentic_core.ivva import readiness as R
+    kept = {c for p in ("an account", "the Law pages", "Care's tools") for c in TC.PLACES[p]}
+    assert set(R.CORE_KEEPS) == kept
+    hold = {"id": "H41", "phase": R.HELD, "phase_why": "", "built": True, "gate_refuses": False, "gate_says": [],
+            "open_items": {"this hold": 0, "every hold": 0}}
+    d = R.manifest_draft("a" * 40, readiness={"holds": [hold]},
+                         tables={"table": {"H41": {"census": {"data_classes": ["religious"]}}}})
+    assert d["fields_valid"] and set(d["fields"]["data_classes"]) == kept | {"religious"}
+    assert d["released"] == []
+
+
 def test_g170_no_holds_census_took_a_new_class_so_no_holds_answer_moves():
     """The holds' own census is as it was (FU-9332 is the row that asks for it), and the gate's answers are the same with
     the fields taken out."""

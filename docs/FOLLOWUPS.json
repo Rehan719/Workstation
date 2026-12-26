@@ -57129,12 +57129,13 @@
     },
     {
       "id": "FU-9332",
-      "title": "A hold's census, and so the drafted release manifest, does not name identity, family or criminal matters",
-      "why": "G170 added the classes identity_contact, family and criminal_matters to the vocabulary (scripts/touch_census.py) for the regulatory rows only, because a hold's answer may not move in that round. The release manifest's draft and an entity's own rows read the holds' census (agentic_core/ivva/readiness.py, agentic_core/ivva/entity_ivva.py), so they still leave the three out. ACCEPT: each hold's census says the three where its code keeps them, the manifest's draft names them for a release that has accounts, and a guard shows that no hold is released or held by it.",
+      "title": "The release gate accepts a manifest whose data list leaves out what the release keeps, and no hold's census names identity, family or criminal matters",
+      "why": "G170 added the classes identity_contact, family and criminal_matters to the vocabulary (scripts/touch_census.py) for the regulatory rows only, because a hold's answer may not move in that round. The release manifest's draft and an entity's own rows read the holds' census (agentic_core/ivva/readiness.py, agentic_core/ivva/entity_ivva.py), so they left the three out. The review of G170 repaired the draft: it now adds what every release keeps (agentic_core/ivva/readiness.py CORE_KEEPS). Still open: holds.manifest_fields checks the form of the Owner's data list and compares it with nothing, so a signed manifest that leaves out any class, these three or a hold's own, would pass the gate without naming such data. Nothing passes today: no manifest is recorded and every hold is refused. ACCEPT: before the first public release, each hold's census says the three where its code keeps them; the gate refuses a manifest whose list lacks a class of a hold it names or one every release keeps, saying which; and a guard shows it.",
       "source": "G170 (FU-3107, the regulatory rows' drafted fields, researched; 2026-12-26)",
       "found": "2026-12-26",
       "files": [
         "docs/HOLDS_REGISTER.json",
+        "agentic_core/holds.py",
         "agentic_core/ivva/readiness.py",
         "scripts/touch_census.py"
       ],
