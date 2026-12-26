@@ -39,7 +39,10 @@ import threading
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 SETTING = "INTEROP_WITNESS_DIR"
-ROLLED_BACK = ("it is older than what this platform last read of it (put back or cut short)")
+#  G149 review 2 - each refusal says what the operator does next; the steps are in docs/DEPLOYMENT.md
+STEPS = "docs/DEPLOYMENT.md, An older copy of the ledger put back"
+ROLLED_BACK = ("it is older than what this platform last read of it (put back or cut short). What to do: put the newest "
+               f"copy of the ledger's files back; if there is none, follow the steps in {STEPS}")
 _HEX = re.compile(r"^[0-9a-f]{64}\Z")
 _SEEN: Dict[str, Tuple[int, str]] = {}
 _LOCK = threading.Lock()
@@ -62,7 +65,8 @@ def _file(record: Any) -> Optional[pathlib.Path]:
     if d is None:
         return None
     if not d.is_absolute() or not d.is_dir():
-        raise Broken("the folder its witness is kept in is not there")
+        raise Broken(f"the folder its witness is kept in is not there. What to do: connect that disk, or correct {SETTING}, "
+                     "and start the platform again")
     p = pathlib.Path(os.path.abspath(str(record)))
     try:
         said = p.relative_to(os.path.abspath(str(data_path()))).as_posix()
@@ -82,7 +86,7 @@ def _kept(f: Optional[pathlib.Path]) -> Optional[Tuple[int, str]]:
         if isinstance(n, bool) or not isinstance(n, int) or n < 1 or not _HEX.match(str(h)):
             raise ValueError
     except (OSError, ValueError, KeyError, TypeError):
-        raise Broken("its witness could not be read whole") from None
+        raise Broken(f"its witness could not be read whole. What to do: follow the steps in {STEPS}") from None
     return n, h
 
 
@@ -135,7 +139,7 @@ def _write(f: pathlib.Path, n: int, h: str) -> None:
             if now is None or now[0] < n:
                 atomic_write_json(f, {"n": n, "h": h})
     except OSError:
-        raise Broken("its witness could not be written") from None
+        raise Broken(f"its witness could not be written. What to do: see that the {SETTING} folder can be written") from None
 
 
 def state() -> Dict[str, Any]:
@@ -151,7 +155,8 @@ def state() -> Dict[str, Any]:
         said = ("a rollback made while the platform runs is refused; one made while it was stopped is not seen, as no "
                 f"folder on another disk is named ({SETTING})")
     elif not there:
-        said = "the witness folder is named and is not there, so nothing in the ledger is current"
+        said = ("the witness folder is named and is not there, so nothing in the ledger is current: connect that disk, or "
+                f"correct {SETTING}, and start the platform again")
     elif not apart:
         said = ("the witness folder is on the data's own disk, so a hand on that disk reaches both: a rollback made while "
                 "the platform was stopped is not proved")

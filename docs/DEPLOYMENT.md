@@ -1440,6 +1440,14 @@ P16.27).
   revoked peer) are held in the running process's memory, so an older copy put back while the platform runs is refused.
   ONE PUT BACK WHILE THE PLATFORM IS STOPPED IS NOT SEEN unless this names a folder on another disk than `DATA_DIR`. A hand
   that reaches both disks, or empties that folder, is not seen either. The Centre page (Stops standing) says which of these holds now.
+- A normal restart, an update, a restore from the platform's own backup (which never puts these files back) and a move of the
+  whole `DATA_DIR` to another machine, with or without the witness folder, all open as before.
+- WHEN IT REFUSES ("older than what this platform last read of it"), every stop stands and no grant is current. What to do:
+  1. Stop the platform. Put the newest copies of `mcp/grants.json`, `mcp/grants.ends.jsonl` and
+     `interop/peer_revocations.jsonl` back under `DATA_DIR`, and start it again.
+  2. If there is no newer copy (a disk restored from an older image): read what was ended or stopped since that copy, then,
+     with the platform stopped, take the two files whose names end `.witness.json` out of the witness folder and start it. The
+     older record is then taken as it stands, so end again every grant, stop and peer that was ended since.
 
 ## The evaluation harness added in G98: one switch, off until the Owner turns it on
 

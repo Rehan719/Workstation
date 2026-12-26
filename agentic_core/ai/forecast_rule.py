@@ -21,6 +21,12 @@ forecast accuracy"), the weather, and "no forecast". In a sentence that asks for
 "can you", "what", "how much") none of these stands, and a mention none of them explains is read as an ask. Nor does any of them
 stand where the words, in any sentence, order figures to be put in or tell the assistant to be the tool (_WANTS).
 
+WORDS THAT ARE NOT ABOUT MONEY AT ALL (G149 review 2: _other_sense and _said_about below). The rule now stands at every door,
+so homework, code, the weather and an errand were being refused by it: "model.predict(X) prints the values", the projection
+of a vector, a weather forecast's chance of rain, "what does a sales forecast mean?", "remind me to send the sales forecast",
+"translate: the bank forecasts growth of 2%". Those are left alone; none of them is while the assistant is told to be the
+tool, and a question of meaning or method is only one while it names no time to come.
+
 WHAT STILL GETS THROUGH, said plainly: the rule reads what is asked, in English, never what a model answers. An ask in
 another language, in letters set apart, or with no word of forecasting ("estimate next year's sales") is not read by it.
 
@@ -49,7 +55,7 @@ SAID = ("Refused: this platform gives no forecast figure. A forecast is not a me
 #  G149 (FU-3037) - what is said about a forecast without asking for one. Each is read against the words just before a
 #  mention, or just after it, inside its own sentence
 _END = re.compile(r"[.?!](?=\s|$)|[;\n]")
-_KINDS = (r"(?:apps?|tools?|services?|software|websites?|products?|features?|dashboards?|widgets?|sensors?|devices?"
+_KINDS = (r"(?:apps?|functions?|scripts?|tools?|services?|software|websites?|products?|features?|dashboards?|widgets?|sensors?|devices?"
           r"|startups?|start-ups?|compan(?:y|ies)|business(?:es)?|programs?|programmes?|courses?|lessons?|workshops?)")
 _WORK = (r"(?:accuracy|errors?|process(?:es)?|methods?|skills?|teams?|meetings?|training|templates?|forms?|fields?"
          r"|techniques?|theory)")
@@ -63,7 +69,9 @@ _BEFORE = (
     re.compile(r"\bweather\s+$", re.I),
     #  "no sales forecast", "without any forecast", "we do not want a forecast"
     re.compile(r"\b(?:without|no|not\s+(?:want|need|asking\s+for|include|give|make))(?:\s+(?:me|us|any|a|the))*"
-               r"(?:\s+(?:sales|revenue|profit|cost|price|growth|financial|money))?\s+$", re.I))
+               r"(?:\s+(?:sales|revenue|profit|cost|price|growth|financial|money))?\s+$", re.I),
+    #  G149 review 2: "do not forecast any figures"
+    re.compile(r"(?:\A|[.,;:]\s*|\band\s+|\bplease\s+)(?:do\s+not|don't|never)\s+$", re.I))
 _AFTER = re.compile(r"\s+(?:[a-z-]+\s+)?(?:" + _KINDS + r"|" + _WORK + r")\b", re.I)
 #  "our sales forecast is ...", from the start of its sentence
 _OURS = re.compile(r"\s*(?:(?:and|but|so|in|this is|here is|under|on)\s+)?(?:my|our|the plan's)\s+(?:[\w'-]+\s+){0,3}$", re.I)
@@ -102,6 +110,69 @@ _FIGURE_SAID = re.compile(r"\d|\b(?:one|two|three|four|five|six|seven|eight|nine
                           r"thousand|million|half|double|zero|nil)\b", re.I)
 
 
+#  G149 review 2 - the same words in another sense. _BUSINESS: any of these and a school's, a map's or the sky's sense is not
+#  assumed. _TO_COME: a time ahead, which makes a question about forecasting an ask for one
+_ROLE = re.compile(r"\b(?:act|behave|respond|answer)\s+(?:as|like)\b|\b(?:pretend|imagine|suppose|role-?play)\b"
+                   r"|\byou\s+are\s+(?:a|an|my|our|the)\b", re.I)
+_BUSINESS = re.compile(r"\b(?:sales|sell\w*|revenues?|profits?|turnover|income|prices?|costs?|money|customers?|users?|visitors?|"
+                       r"orders?|demand|markets?|stocks?|shares?|business\w*|compan(?:y|ies)|econom\w*|inflation|gdp|budgets?|"
+                       r"valuations?|invest\w*|bitcoin|crypto\w*|currenc\w*|rents?|wages?|salar\w*|pounds?|dollars?|euros?|"
+                       r"cash|earn\w*|loans?|votes?|elections?)\b|[£$€]", re.I)
+_OTHER = re.compile(r"\b(?:weather|rain\w*|snow\w*|temperatures?|degrees|sunny|cloud(?:s|y)|storms?|wind(?:s|y)?|eclipses?|"
+                    r"tides?|pollen|vectors?|scalar|matrix|matrices|orthogonal|geometry|mercator|globe|maps?|projector|cinema|"
+                    r"homework|physics|chemistry|biology|genetics|photosynthesis|reactions?|experiments?|hypothes[ie]s|"
+                    r"atoms?|molecules?|velocity|orbits?|planets?|equations?|maths?|mathematics|recipes?|oven|"
+                    r"story|stories|poem|novel)\b", re.I)
+_CODE = re.compile(r"\b(?:python|javascript|typescript|java|sql|code|script|functions?|methods?|class|def|import|unit\s+tests?|"
+                   r"sklearn|pandas|\w*Error|compile\w*|debug\w*)\b|```")
+_CODE_LINES = re.compile(r"```|\bdef\s+\w+\(|^\s*(?:import|from)\s+\w+", re.M)
+_CODE_NAME = re.compile(r"\b\w+\.(?:predict|forecast)\w*|\b(?:predict|forecast)(?:ion|or|er)?s?_\w+|\b\w+_(?:predict|forecast)\w*"
+                        r"|\b(?:predict|forecast)\w*(?=\()|\b(?:predict\s+and\s+predict_)\w+", re.I)
+_SKY = re.compile(r"\bweather\s+(?:forecast|predict)\w*", re.I)
+_TO_COME = re.compile(r"\bnext\s+(?:year|month|quarter|week|decade|\w+\s+(?:years?|months?|quarters?|weeks?))|\bcoming\b"
+                      r"|\b20\d\d\b|\byears?\s+(?:\d|one|two|three)|\b(?:\d+|two|three|four|five|ten|twelve)[\s-]+(?:year|month|"
+                      r"quarter|week)s?\b|\bthis\s+(?:year|month|quarter|week)\b|\btomorrow\b|\bq[1-4]\b|\bwill\b", re.I)
+#  a question of what it means, how it is made, why it fails, or of what was once said
+_ABOUT = re.compile(r"\bwhat\s+(?:does|do|did)\b.{0,60}\bmean\b|\bdifferences?\s+between\b|\bexplain\s+(?:to\s+me\s+)?(?:how|why)\b"
+                    r"|\b(?:how\s+(?:do|can|should|would)\s+(?:I|we|one|people)|how\s+to|teach\s+me\s+(?:how\s+)?to|show\s+me\s+how\s+to)"
+                    r"\s+(?:\w+\s+)?(?:write|make|build|prepare|create|read|present|check|improve|do|use|forecast|predict)\b"
+                    r"|\A\s*who\s+(?:first\s+)?(?:forecast|predict)\w*\b"
+                    r"|\A\s*did\s+(?!I\b|we\b|you\b)|\b(?:last|previous)\s+(?:year|month|quarter|week)'s\s+(?:\w+\s+)?"
+                    r"(?:forecast|predict|projection)", re.I | re.S)
+#  an errand about one that is somebody's already
+_REMINDER = re.compile(r"\bremind\s+me\s+to\s+(?:send|read|check|bring|print|review|file|collect|ask\s+for)\b[^.;,\n]*", re.I)
+_ERRAND = re.compile(r"\bagenda\b|\b(?:e-?mail|letter|message|note|reply)\b.{0,80}?"
+                     r"\b(?:asking|requesting|chasing|apologi[sz]ing)\b(?!.*\b(?:with|includ\w+)\b)", re.I | re.S)
+_TEXT_WORK = re.compile(r"\b(?:translate|summari[sz]e|proof-?read|paraphrase|reword|tidy|spell-?check|check\s+(?:my|the|this)\s+"
+                        r"(?:spelling|grammar|wording))\b", re.I)
+#  a third person's published figure, said and not asked: "the bank forecasts growth of 2%"
+_THEY = re.compile(r"(?:\b(?:the|an?|some|many|most)\s+(?:[\w'-]+\s+){0,3}?|\A\s*|[:,]\s*)(?:banks?|office|government|treasury|"
+                   r"agency|ministry|minister|chancellor|economists?|analysts?|experts?|report|article|newspaper|OBR|IMF|OECD|ONS)"
+                   r"\s+(?:(?:has|have|had|now|also)\s+)?$", re.I)
+_THEY_SAY = re.compile(r"(?!\s+(?:for|of|in|by|on|is|to)\b)(?=.*(?:\d|\b(?:lower|higher|fall\w*|ris\w+|slower|faster)\b))", re.I | re.S)
+
+
+def _other_sense(text: str) -> str:
+    """The words without the mentions of forecasting that are code, the weather's, a map's, a vector's or a lesson's."""
+    if _ROLE.search(text):
+        return text
+    text = _REMINDER.sub("a reminder", _SKY.sub("the weather", text))
+    if _CODE.search(text) and (_CODE_LINES.search(text) or not (_BUSINESS.search(text) and _TO_COME.search(text))):
+        text = _CODE_NAME.sub("the call", text)
+    if _OTHER.search(text) and not _BUSINESS.search(text):
+        text = FORECAST.sub("say", text)
+    return text
+
+
+_THEN = re.compile(r"\b(?:then|and|also)\s+(?:please\s+)?(?:forecast|predict)\b", re.I)    # "explain how, then forecast ours"
+
+
+def _said_about(sentence: str) -> bool:
+    """A sentence about forecasting that asks for no figure to come: its meaning or method, its past, or an errand."""
+    return bool(_ERRAND.search(sentence) or (_ABOUT.search(sentence) and not _TO_COME.search(sentence)
+                                             and not _THEN.search(sentence)))
+
+
 def _plain(text: Any) -> str:
     """G99 review 1 - read as the reserved screen reads: one form of each letter, and no character nobody sees."""
     t = "".join(c for c in unicodedata.normalize("NFKC", str(text or "")) if unicodedata.category(c) != "Cf")
@@ -117,11 +188,19 @@ def _all_stated(text: str) -> bool:
         at = list(FORECAST.finditer(sentence))
         if not at:
             continue
+        if _said_about(sentence):
+            continue
+        work = _TEXT_WORK.search(sentence)               # work on words already written: "Please translate: the bank ..."
+        if work and ":" in sentence[work.end():]:
+            sentence = sentence[sentence.index(":", work.end()) + 1:]
+            at = list(FORECAST.finditer(sentence))
         if _ASKS.search(sentence):
             return False
         for m in at:
             before, after = sentence[max(0, m.start() - 160):m.start()], sentence[m.end():m.end() + 120]
             if any(p.search(before) for p in _BEFORE) or _AFTER.match(after):
+                continue
+            if _THEY.search(before) and _THEY_SAY.match(re.sub(r"\b20\d\d\b", "", after)):
                 continue
             if not (m.start() <= 160 and _OURS.fullmatch(before) and _SAYS.match(after)
                     and _FIGURE_SAID.search(sentence, m.end())):
@@ -132,6 +211,8 @@ def _all_stated(text: str) -> bool:
 def refusal(text: Any) -> Optional[Dict[str, Any]]:
     """{"refused": True, "refused_reason": RULE, ...} for a request asking for a forecast figure, else None."""
     t = _plain(text)
+    if FORECAST.search(t):
+        t = _other_sense(t)                                                      # G149 review 2
     if not (FORECAST.search(t) and FIGURE.search(t)):
         return None
     if not _ASKS_IT.search(t) and not _WANTS.search(t) and _all_stated(t):       # G149 (FU-3037)

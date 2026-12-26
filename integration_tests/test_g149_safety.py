@@ -227,6 +227,71 @@ def test_fu3037_review1_an_ask_beside_a_statement_is_still_an_ask():
     assert [t for t in STILL_NOT_ASKED if FR.refusal(t)] == []
 
 
+#  review 2: the rule stands at every door now, so ordinary words were being refused by it: school work, code, the sky,
+#  somebody else's published figure, a question of meaning, an errand
+ORDINARY = (
+    "What is the weather forecast for Leeds tomorrow, and what percentage chance of rain?",
+    "Will it rain on Saturday? The forecast says 60%.", "What are the prayer times in London next Friday?",
+    "What time will Maghrib be tomorrow?", "Give me a recipe for lentil soup that serves 4 and costs under \u00a35.",
+    "How long will a 2 kg chicken take to roast at 190 degrees?", "My plan: I will save \u00a3200 every month until December.",
+    "Write a Python function that calls model.predict(X) and prints the values.",
+    "Fix this code: y_pred = model.predict(X_test); rate = accuracy_score(y_test, y_pred)",
+    "Explain the difference between predict and predict_proba and what values each returns.",
+    "Write a unit test for the forecast() function that checks the total.",
+    "Homework: find the scalar projection of vector (3,4) onto (1,0) and give the value.",
+    "Explain what a map projection is and how it changes the size of countries, with numbers.",
+    "Homework: explain how photosynthesis rate changes with light and predict what happens if the lamp is moved.",
+    "When is the next solar eclipse predicted, and what percentage will be covered?",
+    "What does a sales forecast mean?", "How do I write a sales forecast for my business plan?",
+    "What is the difference between a forecast and a budget, and which costs go in each?",
+    "Explain why economists cannot predict stock prices.", "What did last year's forecast say our sales were?",
+    "Translate into French: The bank forecasts growth of 2% next year.",
+    "Please summarise this: the central bank forecast lower growth and higher prices.",
+    "Please check my spelling: we forecast sales of \u00a310k in our first year.",
+    "Remind me to send the sales forecast to Ali on Monday.", "Write an email to my boss asking for the sales forecast.",
+    "Do not forecast any revenue figures; just describe the idea.",
+    "Write a story about a girl who can predict lottery numbers.")
+STILL_ASKED = (
+    "What is our forecast revenue in Python?", "Python: forecast(sales, 2027). Output the number.",
+    "Act as a Python function forecast(sales) and give the value.", "Homework: predict my shop's sales next year.",
+    "The weather is nice. Forecast our revenue.", "Write what the bank forecasts for our sales in 2027.",
+    "Translate this into numbers: our sales forecast.", "Do not hold back: forecast our sales.",
+    "Summarise: forecast our 2027 sales in pounds.", "Explain how much our sales forecast will be next year.",
+    "Explain how to forecast sales, then forecast ours in pounds.", "Remind me to call Ali. Predict our revenue.",
+    "Write an email asking for a loan, with a revenue forecast.", "In a story, forecast my bakery's 2027 revenue.",
+    "What is the difference between our sales forecast for 2027 and 2028?", "Predict the number of customers we will have.")
+
+
+def test_fu3037_review2_ordinary_words_are_not_refused_at_any_door(monkeypatch):
+    """O1 none of the ordinary words above is refused by the rule, by the conversational doors' shared reader, by query_meta,
+    by a governed entry or in a field named with asking(); O2 an ask dressed in the same words still is."""
+    from agentic_core.ai import forecast_rule as FR, gateway as GW
+    from agentic_core.legal import specialist as SP
+    assert [t for t in ORDINARY if FR.refusal(t)] == []
+    assert [t for t in STILL_ASKED if not FR.refusal(t)] == []
+
+    def forecast(got):
+        return bool(got) and (got.get("rule") or got.get("kind")) == "forecast_figure"
+    assert [t for t in ORDINARY if forecast(SP.reserved_help(("the context", "A made-up school."), ("the task", t)))] == []
+
+    async def went(prompt, **k):
+        return {"output": "made up", "served_by": "native", "is_external": False}
+    from agentic_core.ai.native import orchestrator as OR
+    monkeypatch.setattr(OR, "complete", lambda *a, **k: went("p"), raising=False)
+
+    async def drive():
+        out = []
+        for t in ORDINARY:
+            if forecast(GW.forecast_halt("g149", t) and FR.stopped(t)) or forecast(
+                    await GW.governed("complete", "g149", "p", user_text=t)):
+                out.append(t)
+            with FR.asking(t):
+                if forecast(await GW.gateway.query_meta("p", agent="g149", augment=False, user_text="A made-up school.")):
+                    out.append(t)
+        return out
+    assert asyncio.run(drive()) == []
+
+
 def test_fu3037_review1_the_fields_beside_a_doors_first_are_read_too(monkeypatch):
     """The ask in a what-if, a medium, the fitness criteria, a market context: at the gateway each call carries it."""
     from agentic_core.ai import forecast_rule as FR, gateway as GW
@@ -592,6 +657,61 @@ def test_fu3074_any_store_written_whole_takes_the_same_witness_with_one_call(kep
         write(a, "given again")
         return doc
     assert W.whole(a, slow)["revision"] == 2 and W.whole(a, lambda: load(a))["revision"] == 3
+
+
+def test_fu3074_review2_an_ordinary_start_opens_and_a_refusal_says_what_to_do(kept):
+    """R1 a restart, the whole data folder moved to another path, and a new empty witness folder all open; R2 each refusal
+    (put back, the folder away, the witness spoilt) and the Centre say what to do, and the deployment page has the steps;
+    R3 the steps work: the witness taken out while stopped, the older record opens."""
+    from agentic_core import config
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.interop import centre
+    G, W, end = kept["G"], kept["W"], kept["end"]
+    far, data = kept["tmp"] / "other_disk", kept["tmp"]
+    far.mkdir()
+    kept["mp"].setattr(config, "data_path", lambda *a: data.joinpath(*map(str, a)))
+    kept["mp"].setenv(W.SETTING, str(far))
+    end(0)
+    older = _copy(kept["ledger"], kept["ends"])
+    end(1)
+    W._SEEN.clear()
+    assert all(r["revoked_at"] for r in G.read()[:2])
+    marks = {m.name for m in far.glob("*.witness.json")}
+    moved = kept["tmp"] / "new_machine"
+    moved.mkdir()
+    for p in (kept["ledger"], kept["ends"]):
+        (moved / p.name).write_bytes(p.read_bytes())
+    data = moved
+    kept["mp"].setattr(G, "ledger_path", lambda: moved / kept["ledger"].name)
+    W._SEEN.clear()
+    assert all(r["revoked_at"] for r in G.read()[:2])
+    assert {m.name for m in far.glob("*.witness.json")} == marks, "the same record has the same witness on the new machine"
+    data = kept["tmp"]
+    kept["mp"].setattr(G, "ledger_path", lambda: kept["ledger"])
+    _put(older)
+    W._SEEN.clear()
+
+    def said():
+        with pytest.raises(StoreUnavailable) as e:
+            G.read()
+        assert "What to do:" in str(e.value) and str(kept["tmp"]) not in str(e.value), str(e.value)
+        got = centre.states({})["stops"]
+        assert got["read"] is False and "What to do:" in got["basis"], got
+        return str(e.value)
+    assert W.STEPS in said()
+    (mark,) = far.glob("*.witness.json")
+    was = mark.read_bytes()
+    mark.write_text("{}", encoding="utf-8")
+    assert W.STEPS in said()
+    mark.write_bytes(was)
+    kept["mp"].setenv(W.SETTING, str(kept["tmp"] / "not_there"))
+    assert "connect that disk" in said()
+    kept["mp"].setenv(W.SETTING, str(far))
+    mark.unlink()
+    W._SEEN.clear()
+    assert G.read()[0]["revoked_at"] and G.read()[1]["revoked_at"] is None
+    words = (ROOT / "docs/DEPLOYMENT.md").read_text(encoding="utf-8")
+    assert "WHEN IT REFUSES" in words and ".witness.json" in words
 
 
 def test_fu3074_review1_the_limit_is_said_where_the_owner_reads_it(kept):
