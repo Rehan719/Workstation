@@ -568,7 +568,12 @@ def _keep_call(agent, prompt, text, owner_id, keep_text: bool = True, said=None)
     from agentic_core.ai import words_owner as _wo
     who = _wo.of(owner_id)
     who = who._replace(keep=who.keep and keep_text)
-    if who.keep:
+    left = _wo.material()
+    if left and who.keep:                        # G186 - other people's material: named here, kept in its own store only
+        interaction_logger.log_interaction(agent, left, f"[NOT KEPT: {MATERIAL_BASIS}]", owner_id=who.owner_id,
+                                           basis=who.basis, said=said or None)
+        who = who._replace(keep=False)
+    elif who.keep:
         interaction_logger.log_interaction(agent, prompt, text, owner_id=who.owner_id, basis=who.basis,
                                            said=said or None)
     else:                                        # W952 (FU-1189) - that the call was made, and not what was in it
@@ -577,6 +582,15 @@ def _keep_call(agent, prompt, text, owner_id, keep_text: bool = True, said=None)
     from agentic_core.retention import sweep_unowned
     sweep_unowned()                              # what an earlier version kept under nobody's name ages out by its rule
     return who
+
+
+MATERIAL_BASIS = ("it was drafted from records other people wrote; it is kept where it was asked for, behind that "
+                  "record's own readers' rule, and nothing of it enters the recall store")
+
+
+def _material186():
+    from agentic_core.ai import words_owner as _wo
+    return _wo.material()
 
 
 def _recall_note(who) -> dict:
@@ -1012,6 +1026,7 @@ class ModelGateway:
                     None if _stored else
                     f"{GATE_UNAVAILABLE}: the policy gate never checked this answer, so nothing of it was"
                     " stored for recall" if _unchecked2900 else
+                    MATERIAL_BASIS if _material186() else
                     NOT_KEPT_BASIS if not keep_text else
                     RECALL_OFF_BASIS if not recall else
                     "the deterministic floor served this, so its structured prose was withheld from the "

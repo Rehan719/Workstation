@@ -467,7 +467,10 @@ def unowned(data):
 
 def theirs_too(d, place, whose, vid, owner):
     """What is left of a finding once a business's own records are read as its own: the account ids of the people in its
-    channels; and what its former owner wrote in it, once it changed hands."""
+    channels; a record its members wrote for the whole entity, which its owner reads on its own page (org/knowledge.py
+    readable: scope entity); and what its former owner wrote in it, once it changed hands."""
+    if vid and place.endswith(f"org/{vid}/knowledge.json"):
+        whose = [w for w in whose if w.split(":")[0] not in ("carol", "david")]
     if vid and place.endswith("channels.json"):
         whose = [w for w in whose if not w.endswith(":id")]
     if owner["bobby"] != "bobby" and (vid == d.biz["bobby"] or place.endswith(f"vsb_entities/{d.biz['bobby']}.json")):

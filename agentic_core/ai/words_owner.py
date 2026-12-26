@@ -85,6 +85,56 @@ def as_platform_work(who: str):
     return deco
 
 
+_MATERIAL: "contextvars.ContextVar[Optional[str]]" = contextvars.ContextVar("g186_material", default=None)
+
+
+@contextlib.contextmanager
+def others_material(kept_as: str) -> Iterator[None]:
+    """A call made inside carries material other people wrote, which the asker may read now and may not read later (a
+    member who leaves, a record withdrawn, its writer erased). The interaction log keeps `kept_as` in place of the
+    prompt, a sentence in place of the answer, and what the asker typed; the recall store keeps nothing. The material
+    stays only in its own store, behind that store's own readers' rule."""
+    tok = _MATERIAL.set(str(kept_as)[:2000])
+    try:
+        yield
+    finally:
+        _MATERIAL.reset(tok)
+
+
+def material() -> Optional[str]:
+    """What the log keeps in place of a prompt that carries other people's material, or None."""
+    return _MATERIAL.get()
+
+
+def asker(user: Any = None) -> Optional[dict]:
+    """The signed-in person whose words and rights a prompt is composed for: the caller's `user`, else the person of the
+    request (an in-code call that passed none). None with sign-in off and for the platform's own work."""
+    if not _signed_in() or _WORK.get():
+        return None
+    if isinstance(user, dict):
+        return user
+    from agentic_core.api._ai_provenance import request_account_id, request_user
+    name = request_user()
+    if not name:
+        return None
+    try:
+        return _account(name, request_account_id()) or {"username": name, "role": "ended"}
+    except Exception:                                     # noqa: BLE001 - not read: a person with no right
+        return {"username": name, "role": "unread"}
+
+
+def platform_records_open(user: Any = None) -> bool:
+    """WHO READS THE PLATFORM'S OWN BOARD AND PLAN INTO A PROMPT. The existing rules, by name: the Board's router is an
+    administrator's (app_mvp: require_admin; W505, P2.6) and the platform's plan is reached by an administrator only
+    (business_plan.caller_may_reach; owner_ids.admin_reach). With sign-in off, and for the platform's own work, as
+    before. A signed-in person who is no administrator composes nothing from either."""
+    who = asker(user)
+    if who is None:
+        return True
+    from agentic_core.api.business_plan import caller_may_reach
+    return who.get("role") == "admin" and caller_may_reach(who, "workstation")
+
+
 def business_owner(entity: Any) -> Optional[str]:
     """The live account whose business this record is, by the account id it is bound to; None with sign-in off, for a
     record bound to none, and while the stores cannot be read whole."""
