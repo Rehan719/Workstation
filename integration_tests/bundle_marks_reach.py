@@ -34,6 +34,8 @@ NOT_THEIRS = (                                          # (store, field) as regu
     (r"qep_circle\.json", r"shares/.*", "a learner's words to their teacher: the learner's own file"),
     (r"qep_circle\.json", r".*(/circle|/id)", "an id of a row carried by its words"),
     (r"qep_circle\.json|qep_translations\.json", r".*/named_by", "the command that named them"),
+    (r"science/gmp_records\.json|qep_authored_lessons/.*|qep_lesson_completions/.*", r".*(body_hash|text_hash)",
+     "a digest of words the file holds beside it; no field named like a credential is exported"),
     (r"people/seats\.json", r".*/(entered_by|owner_id|by)", "another person, the business's owner"),
     (r"org/.*/meetings\.json", r".*/drafts/.*", "an AI draft of everybody's notes"),
     (r"org/.*/(ai_roles|meeting_records|meetings|knowledge|assignments)\.json", r".*(envelope|sources|call|read|source_ids)/.*",
@@ -50,7 +52,7 @@ def leaves(v, path, out):
         for x in v:
             leaves(x, path + ("[]",), out)
     elif isinstance(v, (str, int, float)) and not isinstance(v, bool) and str(v) != "":
-        out.append((path, str(v)))
+        out.append((path, str(int(v) if isinstance(v, float) and v.is_integer() else v)))      # 1.0 is written 1 in a bundle
 
 
 def read(root):

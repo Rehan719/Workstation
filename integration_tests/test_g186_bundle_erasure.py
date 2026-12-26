@@ -15,36 +15,25 @@ import pytest
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from integration_tests.bundle_erasure_table import ERASED_AND_CARRIED, wrong  # noqa: E402
 from integration_tests.test_g47_guardian import _family, _g47_child_signs_in, client  # noqa: E402,F401
-from integration_tests.test_g159_bundle import _held, _person, _put, _whole, biz  # noqa: E402,F401
+from integration_tests.test_g159_bundle import EQUAL, _held, _person, _put, _whole, biz  # noqa: E402,F401
 
-
-def _tables(erasers=None, hooks=None):
-    """What is wrong between the erasure's own table and the bundle's rules, said; [] when nothing is."""
-    from agentic_core import retention as R
-    from agentic_core.auth import erase_person as EP
-    from agentic_core.migration import bundle as B
-    erased = set(R.ERASERS if erasers is None else erasers) | set(EP.HOOKS if hooks is None else hooks)
-    carried, left = set(B.ERASED_AND_CARRIED), {s for *_said, stores in B.THE_EXCEPTION for s in stores}
-    rules = {r[0] for r in B.PERSON_STORES} | {r[0] for r in B.PERSON_PARTS} | set(B.PERSON_READ)
-    return ([f"{k}: the erasure takes it, and the person's file neither carries it nor says why not" for k in sorted(erased - carried - left)]
-            + [f"{k}: said twice" for k in sorted(carried & left)] + [f"{k}: no eraser" for k in sorted((carried | left) - erased)]
-            + [f"{k}: no rule reads {p}" for k, ps in B.ERASED_AND_CARRIED.items() for p in ps if p not in rules]
-            + [f"{k}: not one of the three kinds" for k, *_rest in B.THE_EXCEPTION if k not in ("safety", "security", "administration")])
+CONSENT, DAYS = "a child's consent record", "a child's days, limits and theme"
 
 
 def test_g186_the_erasures_own_table_and_the_files_rules_say_the_same(monkeypatch):
     from agentic_core import retention as R
     from agentic_core.auth import erase_person as EP
     from agentic_core.migration import bundle as B
-    assert _tables() == []
+    assert wrong() == []
     #  two rows take nothing of a person's that is not elsewhere: said here, so a third is a decision
-    assert [k for k, v in B.ERASED_AND_CARRIED.items() if not v] == ["pricing_terms_kept.json", "migration_bundles"]
+    assert [k for k, v in ERASED_AND_CARRIED.items() if not v] == ["pricing_terms_kept.json", "migration_bundles"]
     #  a store added tomorrow to either half of the erasure's table is red until it is in one of the two
-    assert _tables(erasers={**R.ERASERS, "tomorrow.json": 1}) and _tables(hooks={**EP.HOOKS, "tomorrow": 1})
+    assert wrong(erasers={**R.ERASERS, "tomorrow.json": 1}) and wrong(hooks={**EP.HOOKS, "tomorrow": 1})
     #  a rule taken away is red for the store it read
     monkeypatch.setattr(B, "PERSON_PARTS", tuple(r for r in B.PERSON_PARTS if r[0] != "people/seats.json"))
-    assert _tables() == ["people/seats.json: no rule reads people/seats.json"]
+    assert wrong() == ["people/seats.json: no rule reads people/seats.json"]
 
 
 def test_g186_the_file_names_each_exception_with_why_and_how_to_ask_and_the_same_to_everybody(biz):  # noqa: F811
@@ -52,7 +41,7 @@ def test_g186_the_file_names_each_exception_with_why_and_how_to_ask_and_the_same
     from agentic_core.migration import bundle as B
     _z, man = _person(biz)
     said = {o["path"]: o["why"] for o in man["omitted"]}
-    for kind, what, why, _stores in B.THE_EXCEPTION:
+    for kind, what, why in B.THE_EXCEPTION:
         assert said[f"{kind}: {what}"] == f"{kind} records: {why}. {B.ASK}"
     assert all(len(w) <= 300 for w in said.values()) and all(len(p) <= 200 for p in said)
     assert "a score still held" in " ".join(said) and "the answer composed" in " ".join(said)     # two safety records by field
@@ -95,7 +84,7 @@ def test_g186_a_person_takes_what_they_sent_and_what_was_streamed_to_them(biz): 
     assert [r["rows"][0]["event"]["delta"] for r in rows["agui/*"]] == ["MY-STREAM"]
     assert [o["count"] for o in man["omitted"] if o["why"] == B.FILE_SECRET_SAID] == [1]
     assert "THEIR-STREAM" not in _whole(z)
-    assert all(RS.restore(z, biz["tmp"] / "back", by=me)["round_trip"].values())
+    assert RS.restore(z, biz["tmp"] / "back", by=me)["round_trip"] == EQUAL
     assert "MY-STREAM" in (biz["tmp"] / "back" / "migration_bundle" / "own_parts.jsonl").read_text(encoding="utf-8")
 
 
@@ -124,7 +113,7 @@ def _family_files(client, monkeypatch, tmp_path):  # noqa: F811
 
 
 def _childs(z):
-    return {(r["kept_in"], r["record"]["child"]): r["record"] for r in _held(z)["own_parts"] if r["kept_in"].startswith("child_")}
+    return {(r["kept_in"], r["record"]["child"]): r["record"] for r in _held(z)["own_parts"] if r["kept_in"] in (CONSENT, DAYS)}
 
 
 def test_g186_a_childs_records_are_in_its_own_guardians_file_as_the_page_shows_them_and_in_nobody_elses(client, monkeypatch, tmp_path):  # noqa: F811
@@ -133,14 +122,14 @@ def test_g186_a_childs_records_are_in_its_own_guardians_file_as_the_page_shows_t
     N, hd, A, file = _family_files(client, monkeypatch, tmp_path)
     z = file("g1")
     got = _childs(z)
-    assert set(got) == {("child_consent.json", N["c1"]), ("child_facts.json", N["c1"])}
+    assert set(got) == {(CONSENT, N["c1"]), (DAYS, N["c1"])}
     page = client.get(f"/api/v1/child-mode/guardian/{N['c1']}/view", headers=hd["g1"]).json()
-    assert got["child_facts.json", N["c1"]] == page and page["days"], "wider or narrower than the guardian's page"
+    assert got[DAYS, N["c1"]] == page and page["days"], "wider or narrower than the guardian's page"
     kid = next(k for k in client.get("/api/v1/child-mode/guardian", headers=hd["g1"]).json()["children"] if k["child"] == N["c1"])
-    assert got["child_consent.json", N["c1"]] == {k: v for k, v in kid.items() if k != "notice"}
+    assert got[CONSENT, N["c1"]] == {k: v for k, v in kid.items() if k != "notice"}
     #  another guardian has their own child and no other; the made-up names are of a fixed list, so accounts tell them apart
     two = file("g2")
-    assert set(_childs(two)) == {("child_consent.json", N["c2"]), ("child_facts.json", N["c2"])}
+    assert set(_childs(two)) == {(CONSENT, N["c2"]), (DAYS, N["c2"])}
     for f, other in ((z, "c2"), (two, "c1")):
         assert N[other] not in _whole(f) and A[other]["user_id"] not in _whole(f)
     for f in (z, two, file("user"), file("adm")):
@@ -151,6 +140,7 @@ def test_g186_a_childs_records_are_in_its_own_guardians_file_as_the_page_shows_t
     child = {"Authorization": "Bearer " + _g47_child_signs_in(client, hd["g1"], N["g1"], N["c1"]).json()["access_token"]}
     assert client.post("/api/v1/migrations/bundles/me", headers=child).status_code == 403
     #  a store of the children's that cannot be read whole gives nothing of it, and no file that says it is whole
+    got = _childs(file("g1"))                                                       # the child's sign-in is of their day too
     raw = CA.facts_path().read_bytes()
     CA.facts_path().write_bytes(b"{torn")
     assert file("g1") == 503
@@ -205,13 +195,13 @@ def test_g186_a_guardians_ended_link_ends_what_their_file_holds_of_the_child(cli
     assert done and e.value.status in (403, 404, 409), e.value
     #  their account as it is now, its rows as the rules give them: the page's consent record alone while only H17 is shut
     after = B.live_parts(g1["user_id"])
-    assert {r["kept_in"] for r in after if r["kept_in"].startswith("child_")} == (
-        {"child_consent.json"} if how == "hold shut" else set())
+    assert {r["kept_in"] for r in after if r["kept_in"] in (CONSENT, DAYS)} == (
+        {CONSENT} if how == "hold shut" else set())
     with pytest.raises(RS.Refused) as e:
         RS.restore(old, tmp_path / "back", by={**core._load_users()[N["g1"]], "user_id": g1["user_id"]})
     assert e.value.status in (403, 409) and not (tmp_path / "back" / "migration_bundle").exists(), e.value
     theirs = {k for k, _kid in _childs(file("g2")) if _kid == N["c1"]}
-    assert theirs == ({"child_consent.json", "child_facts.json"} if how == "another guardian now" else set())
+    assert theirs == ({CONSENT, DAYS} if how == "another guardian now" else set())
     if how == "adult now":                                  # no children's rule gives a grown child these: the file says so
         now = B.live_parts(A["c1"]["user_id"])
         assert {r["kept_in"] for r in now} == {"users.json"}
@@ -249,6 +239,69 @@ def test_g186_a_score_is_in_the_file_once_a_reviewer_released_it_and_not_before(
         "SCORE-released", "NOTE-released", "NOTE-declined"] and "h-held" in text
 
 
+def test_g186_a_circles_learner_teacher_and_other_learner_each_take_their_own(client, monkeypatch, tmp_path):  # noqa: F811
+    """Finished files, over the route. `rep` is a learner who has not opted in now (the rows are from before): what is held of
+    a person is theirs whatever a gate says now (circle.export_of). The teacher takes what they wrote and set, never who a
+    learner is or what one wrote; no learner takes another's."""
+    from integration_tests.test_g37_migration4 import _people
+    from agentic_core import config
+    from agentic_core.religious_domain import circle, consent
+    data = tmp_path / "data"
+    data.mkdir()
+    monkeypatch.setitem(config.settings.__dict__, "data_dir", str(data))
+    full, who, pw = _people(monkeypatch, tmp_path, "g186c", users=("one", "two", "teach"), admins=("adm",))
+    one, two, teach = who["one"], who["two"], who["teach"]
+    d = circle._empty()
+
+    def L(p):
+        return {"learner": p["username"], "learner_id": p["user_id"]}
+    T = {"educator": teach["username"], "educator_id": teach["user_id"]}
+    d["educators"] = [{"account": teach["username"], "account_id": teach["user_id"], "named_on": "2026-12-01", "named_by": "x"}]
+    d["circles"] = [{"id": "c-1", **T, "made_on": "2026-12-01", "learners": [
+        {"account": p["username"], "account_id": p["user_id"], "added_on": "2026-12-01"} for p in (one, two)]}]
+    for k, p in (("ONE", one), ("TWO", two)):
+        d["assignments"].append({"id": f"a-{k}", "circle": "c-1", **L(p), "passage": "madinah/hafs/1:1", "instruction": f"SET-{k}",
+                                 "assigned_on": "2026-12-02", "opened_on": None, "done_on": None})
+        d["shares"].append({"id": f"s-{k}", "circle": "c-1", **L(p), "with": teach["username"], "with_id": teach["user_id"],
+                            "what": "note", "assignment": None, "note": f"SHARED-{k}", "shared_on": "2026-12-02", "until": None})
+        d["notes"].append({"id": f"n-{k}", **L(p), "passage": "madinah/hafs/1:1", "note": f"PINNED-{k}", "pinned_on": "2026-12-02"})
+        d["word_notes"].append({"id": f"w-{k}", "circle": "c-1", **T, **L(p), "assignment": f"a-{k}", "passage": "1:1", "word": 1,
+                                "note": f"WORD-{k}", "pinned_on": "2026-12-02"})
+        d["attestations"].append({"id": f"t-{k}", "circle": "c-1", **T, **L(p), "attested": f"ATTESTED-{k}",
+                                  "attested_on": "2026-12-02", "recorded_on": "2026-12-02", "wording": "v1"})
+        d["feedback"].append({"id": f"fb-{k}", "circle": "c-1", "share": f"s-{k}", **T, **L(p), "text": f"FEEDBACK-{k}",
+                              "written_on": "2026-12-02"})
+        d["lesson_assignments"].append({"id": f"la-{k}", "circle": "c-1", **L(p), "lesson": "L-1", "instruction": f"LESSON-{k}",
+                                        "assigned_on": "2026-12-02", "done_on": None})
+        d["challenges"].append({"id": f"p-{k}", **L(p), "fact": f"FACT-{k}", "against": "last_week", "set_on": "2026-12-02"})
+    d["announcements"] = [{"id": "an-1", "circle": "c-1", **T, "text": "ANNOUNCED", "posted_on": "2026-12-02"}]
+    d["events"] = [{"id": "e-1", "circle": "c-1", "organiser": teach["username"], "organiser_id": teach["user_id"], "title": "EVENT",
+                    "criteria": [{"name": "CRITERION", "most": 10}], "judges": [{"account": two["username"], "account_id": two["user_id"]}],
+                    "made_on": "2026-12-02", "opened_on": None, "scheme": None, "entrants": [], "marks": [], "practice_ai": False,
+                    "prize": None}]
+    _put(data, "qep_circle.json", d)
+    assert consent.stands(consent.key_of(one), one)[0] is False
+    whole = {}
+    for k in ("one", "two", "teach"):
+        t = client.post("/api/v1/auth/token", data={"username": full[k], "password": pw})
+        r = client.post("/api/v1/migrations/bundles/me", headers={"Authorization": f"Bearer {t.json()['access_token']}"})
+        assert r.status_code == 200, r.text[:300]
+        (tmp_path / f"{k}.zip").write_bytes(r.content)
+        whole[k] = _whole(tmp_path / f"{k}.zip")
+    of_a_learner = ("SET", "SHARED", "PINNED", "WORD", "ATTESTED", "FEEDBACK", "LESSON", "FACT")
+    for k, mine, other in (("one", "ONE", "TWO"), ("two", "TWO", "ONE")):
+        assert [w for w in of_a_learner if f"{w}-{mine}" not in whole[k]] == [], k
+        assert [w for w in of_a_learner if f"{w}-{other}" in whole[k]] == [], k
+        assert not [w for w in ("ANNOUNCED", "EVENT", "CRITERION") if w in whole[k]], k      # the teacher's, of nobody's learning
+    for w in ("SET", "WORD", "ATTESTED", "FEEDBACK", "LESSON"):
+        assert f"{w}-ONE" in whole["teach"] and f"{w}-TWO" in whole["teach"], w
+    assert not [w for w in ("SHARED", "PINNED", "FACT") for k in ("ONE", "TWO") if f"{w}-{k}" in whole["teach"]]
+    assert all(w in whole["teach"] for w in ("ANNOUNCED", "EVENT", "CRITERION"))
+    for k, text in whole.items():
+        for p in ("one", "two", "teach"):
+            assert p == k or full[p] not in text and who[p]["user_id"] not in text, (k, p)
+
+
 def test_g186_a_judge_of_a_challenge_takes_their_place_in_it_and_none_of_its_words(biz):  # noqa: F811
     me, b = biz["rep"], biz["who"]["b"]
     _put(biz["data"], "org/vsb-00000000aa/challenges.json", {"challenges": [
@@ -282,3 +335,31 @@ def test_g186_an_erasure_says_in_its_own_record_what_it_could_not_reach(biz, mon
     monkeypatch.setattr(EP, "_append", lambda row: kept.append(row) or row)
     EP.journal_erased("made-up", {"user_id": "made-up-id"}, {"done": [], "unowned": said, "not_reached": "and these stores"})
     assert kept[0]["not_reached"] == [said, "and these stores"]
+
+
+def test_g186_a_seat_is_in_its_holders_file_when_it_stands_and_when_it_ended(biz):  # noqa: F811
+    """A snapshot does not copy people/seats.json, so it is read where it is kept."""
+    me, b = biz["rep"], biz["who"]["b"]
+
+    def seat(p, word, state):
+        return {"kind": "person", "label": word, "account_id": p["user_id"], "entered_by": b["username"], "owner_id": b["username"],
+                "state": state, "history": [{"fact": state, "on": "2026-12-02T00:00:00Z", "by": b["username"]}]}
+    _put(biz["data"], "people/seats.json", {"vsb-00000000aa": {
+        "chief": seat(me, "MY-SEAT", "appointed"), "sales": seat(me, "MY-OLD-SEAT", "ended"), "legal": seat(b, "THEIR-SEAT", "appointed")}})
+    z, _man = _person(biz)
+    mine = [r["record"] for r in _held(z)["own_parts"] if r["kept_in"] == "people/seats.json"]
+    assert sorted((r["label"], r["state"]) for r in mine) == [("MY-OLD-SEAT", "ended"), ("MY-SEAT", "appointed")]
+    assert "THEIR-SEAT" not in _whole(z) and "vsb-00000000aa" not in _whole(z) and b["username"] not in json.dumps(mine)
+
+
+def test_g186_an_ask_is_kept_with_what_its_asker_typed_when_the_answer_carries_anothers_words():
+    from agentic_core.migration import bundle as B
+    row = {"record": {"user_query": "MY-QUESTION", "ai_response": "THEIR-WORDS", "said": "MY-QUESTION", "task_type": "chat"}}
+    kept = B._ask_kept(row, lambda v: v.startswith("THEIR-"))["record"]
+    assert kept == {**row["record"], "ai_response": B.NOT_YOUR_WORDS}
+    assert B._ask_kept(row, lambda v: False) is row
+
+
+def test_g186_the_words_about_what_is_left_out_fit_their_places(biz):  # noqa: F811
+    _z, man = _person(biz)
+    assert len(man["omitted"]) <= 40 and len(json.dumps(man["omitted"])) < 14000, (len(man["omitted"]), len(json.dumps(man["omitted"])))

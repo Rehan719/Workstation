@@ -606,6 +606,7 @@ def main(to, only=None):
     took("first")
     out["missing"] = taken_and_missing(data, [d.names[k] for k in ("alice", "bobby", "carol", "david", "paren")])
     took("missing")
+    never = set(unwritten(data))                                    # before anyone's are erased
     ea, eb = d.biz["alice"], d.biz["bobby"]
     #  a business renamed (the platform renames no account); a member taken out; a member erased; a business that changes hands
     out["seat"] = str(d.got("alice", "PUT", f"/api/v1/people/{ea}/seats/{d.seat['carol']}/fill/state",
@@ -619,7 +620,7 @@ def main(to, only=None):
     #  the finished files again: a member whose seat ended (carol), a business's old owner (bobby) and its new one (carol)
     out["missing after"] = taken_and_missing(data, [d.names["bobby"], d.names["carol"], "--handed-over"])
     took("after")
-    left, named = set(unwritten(data)), {p for _why, ps in UNWRITTEN for p in ps}
+    left, named = never & set(unwritten(data)), {p for _why, ps in UNWRITTEN for p in ps}
     out["unwritten"] = {"not named": sorted(left - named), "named and written": sorted(named - left)}
     #  every older file refused or restored whole, and a restored one read again
     out["restored"] = {}

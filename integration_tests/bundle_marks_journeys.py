@@ -316,6 +316,7 @@ class Journeys:
 #  empty of a rule for that: a store with a person's part is tested on a made row (test_g159_bundle.py, every store and every
 #  part). A store of the register neither written nor named here turns the marks test red, and so does one named here and written
 UNWRITTEN = (
+    ("a lock alone, held for one act: this count reads no lock file", ("economy_gate_locks/*", "jobs/jobs.lock")),
     ("a key, a sign-in or a permission record: its door needs a second person, a device, an outside peer or a server "
      "that no made-up person has here; never carried",
      ("access_grant_log.jsonl", "avatar_keys.json", "second_factor.json", "second_factor.key", "audit_model_tag.key",

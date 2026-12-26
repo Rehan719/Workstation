@@ -478,6 +478,19 @@ class _Live:
         return was if B.canonical(was) in self.whole else None
 
 
+def _the_same_but_for_others(was: Any, now: Any) -> bool:
+    """G186: whether a live row is the one a person's bundle holds without its other people (bundle.py without_others): each
+    value the same, or said there to be another's; a row or a field that named another may be gone from the bundle's."""
+    if isinstance(was, str) and any(x in was for x in (B.NOT_YOU, B.NOT_YOUR_BUSINESS, B.NOT_YOUR_WORDS)):
+        return isinstance(now, str)
+    if isinstance(was, dict) and isinstance(now, dict):
+        return all(_the_same_but_for_others(v, now[k]) if k in now else B.NOT_YOUR_BUSINESS in k for k, v in was.items())
+    if isinstance(was, list) and isinstance(now, list):
+        left = iter(now)
+        return all(any(_the_same_but_for_others(x, y) for y in left) for x in was)
+    return B.canonical(was) == B.canonical(now)
+
+
 def _ended_in(was: Any, now: Any, depth: int = 0) -> Optional[str]:
     """Whether a record of the business's own stores that the bundle holds in force carries a mark of its end in the live
     store: the same record, by its place or its id, down to the rows within a row."""
@@ -633,7 +646,7 @@ def _refuse_ended_person(b: Dict[str, Any], parts: Dict[str, List[Any]]) -> None
         for r in rows:
             was, key = r.get("record"), r.get("key")
             if str(key).startswith(("item", "sqlite:")):
-                now = listed.of(was)
+                now = listed.of(was) or next((x["record"] for x in live if _the_same_but_for_others(was, x.get("record"))), None)
             else:
                 now = keyed.get(key)
             if now is None:

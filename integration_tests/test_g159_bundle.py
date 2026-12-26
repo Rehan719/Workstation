@@ -1206,7 +1206,8 @@ def test_g159_review3_a_person_takes_their_own_part_of_every_record_a_rule_names
             return {**out, **dict(more)}
         rel = pat.replace("migrations/mandates/*", "migrations/mandates/mandate-000000000001").replace("*", "x1")
         d = docs.setdefault(rel, {"rows": []})
-        named = {f: b["username"] for f in fields if "." not in f}
+        #  a word of a state or a kind may be an account's name; an account's id is another's wherever it stands
+        named = {f: b["user_id"] if f in B._NOT_A_NAME else b["username"] for f in fields if "." not in f}
         both = row(me, "BOTH", {"at": b["username"], **named}.items())
         for f in fields:
             if "." in f and isinstance(both[f.split(".")[0]], list):
@@ -1352,8 +1353,10 @@ def test_g159_review3_a_prompt_written_about_anothers_business_is_not_the_askers
     assert "KEEP" in whole and "DROP" not in whole
     assert any(o["why"] == B.ASKS_SAID and o["count"] == 0 for o in man["omitted"])
     assert any(o["why"] == B.UNOWNED_SAID and o["count"] == 0 for o in man["omitted"])
-    #  its place among the rows carried: a gap told that one was left out, and the restore did not equal the bundle
-    assert [r["key"] for r in _held(z)["data"] if r["store"] == "interactions.db"] == ["sqlite:logs:1", "sqlite:logs:2"]
+    #  G186 (FU-3516): the asker's own row is in the file, for the erasure takes it; its prompt says whose words it held
+    asks = [r for r in _held(z)["data"] if r["store"] == "interactions.db"]
+    assert [r["key"] for r in asks] == ["sqlite:logs:1", "sqlite:logs:2", "sqlite:logs:3"]
+    assert [r["record"]["user_query"] for r in asks] == ["KEEP-1", B.NOT_YOUR_WORDS, "KEEP-2"]
     assert __import__("agentic_core.migration.restore", fromlist=["x"]).restore(
         z, biz["tmp"] / "back", by=me)["round_trip"] == EQUAL
 
@@ -1407,7 +1410,9 @@ def test_g183_the_stores_left_out_are_read_by_no_bundle_and_named_only_in_its_ta
     now = got["files"]["as it is"]
     assert len(now) == 5 and all(f["read"] > 0 for f in now.values()), now
     for who, f in [*now.items(), *got["files"]["copied too"].items()]:
-        assert f["marked"] == [] and f["opened"] == 0 and f["others"] == [], (who, f)
+        #  G186 (FU-3516): a guardian's file asks the children's own rules (auth/child_accounts.py) for their child's records, and
+        #  they open their two stores, never this module by a name of its own; none of the planted rows is in it
+        assert f["marked"] == [] and f["opened"] == (2 if who == "paren own" else 0) and f["others"] == [], (who, f)
         assert f["own note"] is (who in ("alice own", "paren own")), (who, f)
     #  the business's assets go to its own owner's file alone, and stay as they were
     assert [w for w, f in now.items() if f["assets"]] == ["alice business"] and got["assets as they were"] is True, now
