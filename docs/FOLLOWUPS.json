@@ -44190,7 +44190,7 @@
       "tier": 3,
       "because": "built",
       "because_means": "the work this row asked for was done in this round, not found already done",
-      "close_note": "G174 (W3520), the Owner's sitting I of 26 Dec 2026 (docs/OWNER_SITTING_I_2026-12-26.md): the three pages were read and all ten values of docs/instruments/cus/scales.json match. The three docs/SOURCES.json rows are current, with the date, the reader and the licence words as the reading gives them (the IAU's two files carry none of their own, and the row says so); the day's description is corrected. The five values that rest on the IAU's files stay withheld, cleared or not, until its permission is recorded (FU-3515, G174 review 2); the SI Brochure's are shown only after the Gate-4 clearance of CUS, which is not touched. Guards test_g174_s1_ and test_g174_s2_. Learned: nothing new was learned",
+      "close_note": "G174 (W3520), the Owner's sitting I of 26 Dec 2026 (docs/OWNER_SITTING_I_2026-12-26.md): the three pages were read and all ten values of docs/instruments/cus/scales.json match. The three docs/SOURCES.json rows are current, with the date, the reader and the licence words as the reading gives them (the IAU's two files carry none of their own, and the row says so); the day's description is corrected. The five values that rest on the IAU's files stay withheld, cleared or not, until its permission is recorded (FU-3521, G174 review 2); the SI Brochure's are shown only after the Gate-4 clearance of CUS, which is not touched. Guards test_g174_s1_ and test_g174_s2_. Learned: nothing new was learned",
       "closed_on": "2026-12-26",
       "learned": "nothing new was learned"
     },
@@ -56770,7 +56770,7 @@
       "tier": 3,
       "because": "built",
       "because_means": "the work this row asked for was done in this round, not found already done",
-      "close_note": "G174 (W3520), the Owner's sitting I of 26 Dec 2026 (docs/OWNER_SITTING_I_2026-12-26.md): the provisions on forming and registering a company were read whole (docs/SOURCES.json companies-act-2006-forming-a-company) and named on uk-incorporation-trigger-1, which stays unresolved. What was not read is kept as not read, so first filings are read only as far as registration (the rest: FU-3516). It opens nothing and is not legal advice. Guard test_g174_k1_. Learned: nothing new was learned",
+      "close_note": "G174 (W3520), the Owner's sitting I of 26 Dec 2026 (docs/OWNER_SITTING_I_2026-12-26.md): the provisions on forming and registering a company were read whole (docs/SOURCES.json companies-act-2006-forming-a-company) and named on uk-incorporation-trigger-1, which stays unresolved. What was not read is kept as not read, so first filings are read only as far as registration (the rest: FU-3522). It opens nothing and is not legal advice. Guard test_g174_k1_. Learned: nothing new was learned",
       "closed_on": "2026-12-26",
       "learned": "nothing new was learned"
     },
@@ -57411,7 +57411,7 @@
       "learned": "nothing new was learned"
     },
     {
-      "id": "FU-3512",
+      "id": "FU-3518",
       "title": "The telephone numbers of Northern Ireland's children's Gateway teams are not read: nidirect's child page gives them on another page",
       "why": "nidirect's page on reporting child abuse, copied for Care's safeguarding answer (G174, FU-3016), says to contact the Gateway team of the Trust where the child lives and links to a list for the numbers. The Owner's reading of 2026-12-26 did not open that list, so a person in Northern Ireland worried about a child is given a link and no local number, where the adult page gives each Trust's. ACCEPT: the list is read at nidirect and its rows copied word for word into the child block with its address and date, or the Owner says the link is enough.",
       "source": "G174 (merged round, 2026-12-26), the Owner's sitting I, part b (NOT read)",
@@ -57430,7 +57430,7 @@
       "tier": 3
     },
     {
-      "id": "FU-3513",
+      "id": "FU-3519",
       "title": "Childline's own page is not read: whether a call is free, its hours and the nations it serves are not said on the child page",
       "why": "agentic_core/auth/child_accounts.py told a child that Childline is free and there at any time; no page read here says either. G174 (2026-12-26) took both out. The child page gives the number and the age nidirect prints (0800 1111, under 19), and nothing more; nidirect's page is written for Northern Ireland. ACCEPT: Childline's own page is read (the number, the cost, the hours, the ages and the nations), entered in docs/SOURCES.json, and the child page's line says what that page says.",
       "source": "G174 (merged round, 2026-12-26), the comparison with the Owner's sitting I, part b2",
@@ -57449,7 +57449,7 @@
       "tier": 2
     },
     {
-      "id": "FU-3514",
+      "id": "FU-3520",
       "title": "On the child's page the 999 line is drawn in the smallest type, below the words about writing a message",
       "why": "ChildMode.tsx draws the ways to get help (999 first, then Childline's number) as a small list under the \"Tell someone\" button and its words. G162's security review set that order on the same day, on another branch, for a child who has no lead to read a message, so G174's review did not change it. ACCEPT: the 999 line and Childline's number are drawn at the page's ordinary text size and before the words about writing a message, in both cases (a lead known, none known), or the coordinator says the order stands.",
       "source": "G174 review 1 (merged round, 2026-12-26)",
@@ -57467,7 +57467,7 @@
       "tier": 2
     },
     {
-      "id": "FU-3515",
+      "id": "FU-3521",
       "title": "OWNER: ask the IAU whether its licence covers its resolutions: the five scale values that rest on them are withheld until it says so",
       "why": "The Owner's reading of 2026-12-26 found no licence words in either file (IAU 2012 Resolution B2; IAU 2015 Resolution B3), and the IAU's copyright page, which puts the web texts of its site under Creative Commons Attribution 4.0 International, does not name the resolutions. The coordinator decided on 2026-12-26 that silence is not permission, so the astronomical unit, the time light takes to cross it and the nominal radii of the Earth, Jupiter and the Sun are not shown, and the Owner's Gate-4 clearance alone does not open them. The SI Brochure's Table 8, whose licence was read, also gives the astronomical unit; resting that value on it instead would be a decision of its own. ACCEPT: the IAU's own words that its licence covers the two files, or its recorded answer, entered as the permission of iau-2012-resolution-b2 and iau-2015-resolution-b3 in docs/SOURCES.json, dated, and pinned in agentic_core/science/cus/scales.py; or the Owner's dated word that the values stay withheld.",
       "source": "G174 review 2 (2026-12-26), the coordinator's decision of the same day on the Owner's sitting I, part a",
@@ -57486,7 +57486,7 @@
       "tier": 3
     },
     {
-      "id": "FU-3516",
+      "id": "FU-3522",
       "title": "OWNER: read what a new company meets after registration in the Companies Act 2006, before trigger 1 is reached",
       "why": "FU-3440 closed on the provisions on forming and registering a company. Its reading of 2026-12-26 says what it did not read, so a company's first filings are read only as far as registration: Part 5 (names), sections 22 to 28, Part 21A (the register of people with significant control), Part 24 (the yearly confirmation statement), Part 10 (directors' duties), section 1110B, the regulations that prescribe the forms, model articles, fees and identity checks, and Companies House's own guidance (docs/SOURCES.json, companies-act-2006-forming-a-company, not_read). Nothing opens meanwhile. ACCEPT: each of these read at the publisher and entered as a dated row, or said by the Owner, dated, not to be needed.",
       "source": "G174 review 2 (2026-12-26), the Owner's sitting I, part e (NOT read)",

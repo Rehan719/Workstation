@@ -4214,7 +4214,7 @@
    "reading": "docs/OWNER_SITTING_I_2026-12-26.md a",
    "licence_says": "The file itself carries no licence words. The IAU's copyright page puts the images, videos and web texts on its site under Creative Commons Attribution 4.0 International (the credit in full, a link, no suggestion of endorsement, the logo excluded) and does not name the resolutions; whether \"web texts\" covers this file is not stated. The value is a fact and nothing of the resolution's words is quoted.",
    "licence_page": "https://www.iau.org/Iau/Iau/Copyright.aspx",
-   "says": "Recommendation 1 gives the astronomical unit as 149 597 870 700 m, exactly: the value docs/instruments/cus/scales.json holds. The time light takes to cross it is computed here and not printed in the resolution; both inputs match. NOT SHOWN, cleared or not: silence is not permission (the coordinator's decision of 2026-12-26). What would open it: the IAU's own words that its licence covers this file, or its recorded answer, entered here as permission and pinned in agentic_core/science/cus/scales.py (FU-3515); the Owner's Gate-4 clearance is needed as well and does not open it alone.",
+   "says": "Recommendation 1 gives the astronomical unit as 149 597 870 700 m, exactly: the value docs/instruments/cus/scales.json holds. The time light takes to cross it is computed here and not printed in the resolution; both inputs match. NOT SHOWN, cleared or not: silence is not permission (the coordinator's decision of 2026-12-26). What would open it: the IAU's own words that its licence covers this file, or its recorded answer, entered here as permission and pinned in agentic_core/science/cus/scales.py (FU-3521); the Owner's Gate-4 clearance is needed as well and does not open it alone.",
    "not_read": "Resolutions B3 and B4 in the same file (B2 was read whole, and B1)",
    "used_by": [
     "agentic_core/science/cus/scales.py"
@@ -4238,7 +4238,7 @@
    "reading": "docs/OWNER_SITTING_I_2026-12-26.md a",
    "licence_says": "The file itself carries no licence words. The IAU's copyright page puts the images, videos and web texts on its site under Creative Commons Attribution 4.0 International (the credit in full, a link, no suggestion of endorsement, the logo excluded) and does not name the resolutions; whether \"web texts\" covers this file is not stated. The values are facts and nothing of the resolution's words is quoted.",
    "licence_page": "https://www.iau.org/Iau/Iau/Copyright.aspx",
-   "says": "The three nominal radii docs/instruments/cus/scales.json holds match: the Earth's equatorial radius 6.3781 x 10^6 m, Jupiter's 7.1492 x 10^7 m, the Sun's 6.957 x 10^8 m. They are conversion factors chosen close to the best estimates and not the true properties of the bodies; the Earth's is the \"zero tide\" equatorial radius and Jupiter's the radius at one bar of pressure. NOT SHOWN, cleared or not: silence is not permission (the coordinator's decision of 2026-12-26). What would open it: the IAU's own words that its licence covers this file, or its recorded answer, entered here as permission and pinned in agentic_core/science/cus/scales.py (FU-3515); the Owner's Gate-4 clearance is needed as well and does not open it alone.",
+   "says": "The three nominal radii docs/instruments/cus/scales.json holds match: the Earth's equatorial radius 6.3781 x 10^6 m, Jupiter's 7.1492 x 10^7 m, the Sun's 6.957 x 10^8 m. They are conversion factors chosen close to the best estimates and not the true properties of the bodies; the Earth's is the \"zero tide\" equatorial radius and Jupiter's the radius at one bar of pressure. NOT SHOWN, cleared or not: silence is not permission (the coordinator's decision of 2026-12-26). What would open it: the IAU's own words that its licence covers this file, or its recorded answer, entered here as permission and pinned in agentic_core/science/cus/scales.py (FU-3521); the Owner's Gate-4 clearance is needed as well and does not open it alone.",
    "not_read": "the papers it cites",
    "used_by": [
     "agentic_core/science/cus/scales.py"
@@ -4601,7 +4601,7 @@
     "online": "https://www.childline.org.uk/get-support/contacting-childline/",
     "shown_at": "agentic_core/auth/child_accounts.py URGENT, the child page",
     "decided": "the coordinator, 2026-12-26, under the Owner's standing ruling, and told to the Owner the same day: the child page gives the number as this page prints it",
-    "not_read": "Childline's own page: what a call costs, its hours, and the nations it serves (FU-3513). The child page says none of them"
+    "not_read": "Childline's own page: what a call costs, its hours, and the nations it serves (FU-3519). The child page says none of them"
    },
    "read_again": {
     "on": "2026-12-23",
