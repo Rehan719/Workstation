@@ -763,7 +763,7 @@ def test_g159_fu3456_an_entitys_card_names_only_what_the_lane_answers(g42):  # n
     assert "BM-03" in E.card(EC)["unreachable"] and E.problems({**E.card(EC), "skills": [{"id": E.RIDER}]})
 
 
-def test_w3503_p16_25_is_marked_on_its_three_clauses_and_nothing_of_it_waits_unsaid():
+def test_w3525_p16_25_is_marked_on_its_three_clauses_and_nothing_of_it_waits_unsaid():
     """P16.25 ACCEPT: (1) every attack row names its guard; (2) each of the five levels is verified or not assessed, with
     its basis (as the served run in the tester sandbox recorded them); (3) every P16 build item is listed before P5.22.
     The item is marked only so; the rows that wait for the Owner are on the Owner's list, and none is on the item."""
@@ -796,7 +796,7 @@ def test_w3503_p16_25_is_marked_on_its_three_clauses_and_nothing_of_it_waits_uns
         assert s in pf.ORDERED_AFTER_ITEMS["P5.22"] and s not in pf.ORDERED_AFTER_AUDIT["P5.22"], (3, s)
     #  marked, with nothing left on it, and what waits for a real export said where it waits
     reg = {r["id"]: r for r in read("docs/FOLLOWUPS.json")["items"]}
-    assert items["P16.25"]["done_by"] == "W3503" == reg["FU-2380"]["closed_by"]
+    assert items["P16.25"]["done_by"] == "W3525" == reg["FU-2380"]["closed_by"]
     assert [r["id"] for r in reg.values() if r["slot"] == "P16.25" and r["status"] == "open"] == []
     for i in ("FU-2750", "FU-2846", "FU-3010", "FU-3011"):
         assert reg[i]["status"] != "open" or reg[i]["slot"] == "OWNER" and "P16.26" in reg[i]["slot_source"], i
@@ -849,7 +849,7 @@ def test_g159_a_backup_keeps_each_files_time_so_the_order_of_requests_is_the_sam
     assert got == (0, ["change_control/cca-a.json"])
 
 
-# ── FU-9450: a person's own bundle takes a store by its rule alone, and says what it leaves out ──────────────────────
+# ── FU-3515: a person's own bundle takes a store by its rule alone, and says what it leaves out ──────────────────────
 
 def _rows_of_rules(root, uid, name, word, more=()):
     """A row of one person in every store PERSON_STORES names, as its rule reads whose it is: each field it carries, and a
@@ -902,7 +902,7 @@ def _person(b, by=None, name="p.zip"):
     return pathlib.Path(shutil.copyfile(made["path"], b["tmp"] / name)), made["manifest"]
 
 
-def test_g159_fu9450_a_persons_bundle_holds_every_named_stores_own_rows_and_named_fields_and_no_one_elses(biz):
+def test_g159_fu3515_a_persons_bundle_holds_every_named_stores_own_rows_and_named_fields_and_no_one_elses(biz):
     from agentic_core.migration import bundle as B, restore as RS
     me, b = biz["rep"], biz["who"]["b"]
     before = _person(biz, name="p0.zip")[1]["omitted"]
@@ -918,7 +918,7 @@ def test_g159_fu9450_a_persons_bundle_holds_every_named_stores_own_rows_and_name
     assert RS.restore(z, biz["tmp"] / "p", by=me)["round_trip"] == EQUAL
 
 
-def test_g159_fu9450_every_register_store_has_a_rule_or_a_reason_and_the_bundle_says_each_reason(biz):
+def test_g159_fu3515_every_register_store_has_a_rule_or_a_reason_and_the_bundle_says_each_reason(biz):
     from agentic_core import retention
     from agentic_core.migration import bundle as B
     for scope in ("person", "entity"):
@@ -944,7 +944,7 @@ def test_g159_fu9450_every_register_store_has_a_rule_or_a_reason_and_the_bundle_
             and platform & set(e["lives"])] == []
 
 
-def test_g159_fu9450_a_store_added_tomorrow_is_out_said_and_red_with_a_second_persons_rows_in_it(biz):
+def test_g159_fu3515_a_store_added_tomorrow_is_out_said_and_red_with_a_second_persons_rows_in_it(biz):
     from agentic_core import retention
     from agentic_core.migration import bundle as B
     reg, me, b = retention.load_register(), biz["rep"], biz["who"]["b"]
@@ -966,7 +966,7 @@ def test_g159_fu9450_a_store_added_tomorrow_is_out_said_and_red_with_a_second_pe
         assert all(f"{p}: this kind of record" in {o["path"] for o in _made(biz)[1]["omitted"]} for p in new)
 
 
-def test_g159_fu9450_a_rule_or_a_reason_taken_away_leaves_the_store_out_says_so_and_is_red(biz):
+def test_g159_fu3515_a_rule_or_a_reason_taken_away_leaves_the_store_out_says_so_and_is_red(biz):
     from agentic_core.migration import bundle as B
     me = biz["rep"]
     _rows_of_rules(biz["data"], me["user_id"], me["username"], "MINE")
@@ -994,7 +994,7 @@ def test_g159_fu9450_a_rule_or_a_reason_taken_away_leaves_the_store_out_says_so_
                     "economy_funding/*.json", "economy_obligations/*.json"), pat
 
 
-def test_g159_fu9450_a_name_an_earlier_account_held_brings_none_of_its_records(biz, monkeypatch):
+def test_g159_fu3515_a_name_an_earlier_account_held_brings_none_of_its_records(biz, monkeypatch):
     """The name was another account's until 1 November; the account that holds it now was made on the 29th."""
     from agentic_core.auth import names
     from agentic_core.migration import bundle as B
@@ -1020,7 +1020,7 @@ OUT_ON_PURPOSE = {"care/holds.json": {"score", "reviewer", "note", "reviewed_by"
                   "support_claims.json": {"named_owner"}}
 
 
-def test_g159_fu9450_the_rules_name_every_field_the_platforms_own_writers_keep(tmp_path, monkeypatch):
+def test_g159_fu3515_the_rules_name_every_field_the_platforms_own_writers_keep(tmp_path, monkeypatch):
     """The retention drive: a made-up person writes through every flow of the platform's own routes, in a process of its own
     on a fresh root. Every store the drive fills with their words is carried by a rule or left out for a reason, and no
     field of theirs is cut that is not said."""
@@ -1064,7 +1064,7 @@ def test_g159_fu9450_the_rules_name_every_field_the_platforms_own_writers_keep(t
             "vsb_entities/*.json"} <= seen, seen
 
 
-def test_g159_fu9450_a_rating_someone_typed_another_persons_name_on_is_not_theirs(biz):
+def test_g159_fu3515_a_rating_someone_typed_another_persons_name_on_is_not_theirs(biz):
     """The ratings' own page counts a rating as a person's only where the server stamped it as their account's."""
     me, b = biz["rep"]["username"], biz["who"]["b"]["username"]
     _put(biz["data"], "user_satisfaction.json", [

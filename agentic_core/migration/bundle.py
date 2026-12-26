@@ -49,7 +49,7 @@ never from the live stores, in a fixed order, streamed line by line into the bun
 (partition, count, byte offset, omissions so far); a resume after a kill truncates the open partition to its checkpoint
 and goes on, so it makes the same partition digests as a run that was never killed. The manifest is written last.
 
-A PERSON'S OWN BUNDLE (clause 4; FU-9450) works by the same rule as a business's. PERSON_STORES names each store that keeps
+A PERSON'S OWN BUNDLE (clause 4; FU-3515) works by the same rule as a business's. PERSON_STORES names each store that keeps
 a person's own records, whose each row is (its owner's field, its key or its file's name, matched as the erasure matches
 it: by the account's id, or by a name only for the time the account held it) and which fields are carried. No other store
 is opened. Every store the retention register names has such a rule or a recorded reason (LEFT_OUT), and census() lists
@@ -57,7 +57,7 @@ one that has neither: it is left out, and the guard is red until a person decide
 never cut silently: the manifest says, in the same fixed words to everyone, every kind of record left out, why, and how to
 ask for it (person_said), and PERSON_PARTS carries what they wrote or did in a record that is
 not theirs (own_parts). The clause's own words, that a person's bundle reaches everything erasure reaches, are NOT met: the
-erasure also reaches safety, sign-in and children's records and rows with no rule, which are said and not carried (FU-9900). The business's bundle has the
+erasure also reaches safety, sign-in and children's records and rows with no rule, which are said and not carried (FU-3516). The business's bundle has the
 same census: a store is the business's (ENTITY_STORES, MADE_BY, its partitions), a person's own, or left out with a reason.
 
 WHO. A person only (never a model, a loop principal, the biobus or an MCP client): an entity's bundle by its owner (by
@@ -195,7 +195,7 @@ PLATFORM_SAID = "none is kept as a person's record: not included. If you think o
 OTHER_FIELD_SAID = ("a bundle carries the fields its rules name, and leaves out one added since: not included. " + ASK)
 EARLIER_SAID = ("a record that states no time, under a name an earlier account also held: whose it is is not known, so it is not "
                 "included. " + ASK)
-#  FU-9450 (G159 review 2) - WHAT OF THE PLATFORM'S STORES IS A PERSON'S. One row a store: (the store, the part of its
+#  FU-3515 (G159 review 2) - WHAT OF THE PLATFORM'S STORES IS A PERSON'S. One row a store: (the store, the part of its
 #  document its rows are under or None, the fields that say whose a row is - the first a row gives decides -, and the
 #  fields carried with those). The account's id decides; a name decides only for the time its account held it (whose()).
 #  KEY and FILE read whose a row is from its key or its file's name; "field|user:" a name written after that word and
@@ -1243,7 +1243,7 @@ def person_rules(rel: str) -> List[Tuple]:
 
 
 def census(scope: str) -> Tuple[List[str], List[str]]:
-    """FU-9450: (the register's patterns with neither a rule nor a recorded reason for this kind of bundle, the recorded
+    """FU-3515: (the register's patterns with neither a rule nor a recorded reason for this kind of bundle, the recorded
     ones the register does not hold). Both are empty, or the guard is red (integration_tests/test_g159_bundle.py)."""
     from agentic_core import retention
     reg = retention.load_register()
@@ -1412,7 +1412,7 @@ def person_said(omissions: Dict[str, Dict[str, Any]]) -> None:
 ASKS = ("interactions.db", "memory.json")
 ASKS_SAID = ("a prompt the platform composed about a business that is not yours holds that business's words, so an ask that "
              "carries them is left out, whether or not there is one. " + ASK)
-#  most of the platform's composers (some 90 agents in the marks drive) log a prompt with no owner: FU-9901
+#  most of the platform's composers (some 90 agents in the marks drive) log a prompt with no owner: FU-3517
 UNOWNED_SAID = ("many of the platform's tools keep the prompt they composed from your words with nobody's name on it: it "
                 "cannot be told to be yours, so it is not included. " + ASK)
 
@@ -1444,7 +1444,7 @@ def _anothers_words(root: pathlib.Path, account_id: str):
 def person_partitions(root: pathlib.Path, account_id: str, names: List[str], others: Tuple[set, set],
                       omissions: Dict[str, Dict[str, Any]], meta: Dict[str, Any]) -> Dict[str, Iterator]:
     """A person's own bundle: of each store PERSON_STORES names, the rows and the fields its rule says are theirs. No
-    other store is opened (FU-9450)."""
+    other store is opened (FU-3515)."""
     from agentic_core.auth import owner_ids
     walked: List[str] = []
     times: Dict[str, int] = {}

@@ -30,7 +30,7 @@ import contextlib
 import json
 import pathlib
 import re
-from typing import Any, Callable, Dict, Iterator, List, Tuple
+from typing import Any, Callable, Dict, Iterator, List, Optional, Tuple
 
 NEVER_INHERITED: Tuple[str, ...] = ("members", "messages", "transcripts", "knowledge", "assignments", "pay runs",
                                     "private records", "credentials", "governance privileges")
@@ -164,17 +164,51 @@ def _genome_said(vsb_id: str) -> Dict[str, Any]:
         return {"unreadable": type(e).__name__}
 
 
-def census(vsb_id: str) -> Dict[str, Any]:
-    """What one entity holds in every P9 store and N07's scope, as counts: a fresh entity reads zero in each."""
+#  Review 1 of G164 (OWNER RULING 2026-12-26: the entity's owner is not told that a private channel exists) - what a
+#  reader of the census is counted in these stores: only the channels they read, and what is kept with those. The
+#  sentence is the same whatever is there, so it tells nothing either.
+COUNTED = ("channels, their messages, the AI drafts asked for in them and the knowledge kept for one are counted only "
+           "where you read them; whatever the counts, nothing here says whether there is a channel you are not in")
+
+
+def _read_by(vsb_id: str, reader: str, here: Any) -> Dict[str, Callable[[str], int]]:
+    from agentic_core.org import ai_participant, comms, knowledge
+
+    def yours() -> List[str]:
+        return [str(c.get("channel_id")) for c in comms.read_channels(vsb_id)
+                if reader in comms.readers(c, here) or (c.get("kind") == comms.COMMUNITY and not c.get("archived_at"))]
+
+    def read() -> set:
+        return {str(c.get("channel_id")) for c in comms.read_channels(vsb_id) if reader in comms.readers(c, here)}
+
+    def roles(_v: str) -> int:
+        doc, mine = ai_participant._read(vsb_id), read()
+        return (sum(1 for r in doc["roles"] if isinstance(r, dict) and r.get("channel_id") in mine)
+                + sum(1 for d in doc["drafts"] if isinstance(d, dict) and d.get("asked_by") == reader))
+
+    def kept(_v: str) -> int:
+        doc = knowledge._read(vsb_id)
+        return (sum(1 for r in doc["records"] if not knowledge.of_an_unread_channel(r, vsb_id, reader, here))
+                + sum(1 for d in doc.get("derived") or [] if isinstance(d, dict) and d.get("asked_by") == reader))
+    return {"channels and communities": lambda _v: len(yours()),
+            "messages": lambda _v: sum(comms.open_log(vsb_id, c).head()["seq"] for c in read()),
+            "AI roles and drafts": roles, "knowledge records and answers": kept}
+
+
+def census(vsb_id: str, reader: Optional[str] = None, here: Any = None) -> Dict[str, Any]:
+    """What one entity holds in every P9 store and N07's scope, as counts: a fresh entity reads zero in each. With a
+    reader (the route's), what is kept in channels is counted only where they read it (COUNTED)."""
     rows: List[Dict[str, Any]] = []
+    theirs = _read_by(vsb_id, reader, here) if reader else {}
     for what, count in STORES:
+        count = theirs.get(what, count)
         try:
             rows.append({"store": what, "records": int(count(vsb_id))})
         except Exception as e:                          # noqa: BLE001 - said, never read as empty
             rows.append({"store": what, "records": None, "unreadable": type(e).__name__})
     return {"vsb_id": vsb_id, "stores": rows, "inherited": list(INHERITED), "never_inherited": list(NEVER_INHERITED),
             "lab": LAB, "inter_entity": INTER_ENTITY, "interop_genome": _genome_said(vsb_id),
-            "fresh": all(r["records"] == 0 for r in rows)}
+            "fresh": all(r["records"] == 0 for r in rows), **({"counted": COUNTED} if reader else {})}
 
 
 # ── FU-2580 (merged round G59; P9.14) - the census of lineage writers ─────────────────────────────────────────────────

@@ -182,6 +182,9 @@ def _builtin() -> Dict[str, Dict[str, Any]]:
                                        label="Meeting changed"),
         "announcement_posted": kind_record("Announcement posted in {entity}, channel {channel}",
                                            (f"{org}.comms", "agentic_core.api.comms"), label="Announcement posted"),
+        #  G164 (FU-3068; the Owner's ruling of 26 Dec 2026) - told to the others in the channel, never to anyone else
+        "channel_repaired": kind_record("A channel's record was repaired in {entity}: {channel}",
+                                        ("agentic_core.api.comms",), label="Channel repaired"),
         "decision_recorded": kind_record("Decision filed from a meeting in {entity}: {title}, change record {ref}",
                                          (f"{org}.meetings",), label="Decision filed"),
         "seat_state_changed": kind_record("Your seat in {entity} is {state}", ("agentic_core.api.people",),

@@ -657,7 +657,7 @@ export const OrganismDashboard: React.FC = () => {
               <a href="/ceo?tab=board" data-testid="organism-awaiting-ratification"
                  className="mt-2 flex items-center gap-2 text-xs text-orange-300 font-mono bg-orange-500/10 border border-orange-500/20 rounded-lg p-2">
                 <AlertTriangle size={12} />
-                {operations.change_control.awaiting_board_ratification} approved by review — awaiting Board ratification
+                {operations.change_control.awaiting_board_ratification} approved and awaiting the Board
               </a>
             )}
           </div>

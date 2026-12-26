@@ -1448,13 +1448,18 @@ never in the environment. Each is off by default, and no round turns one on.
   is composed on the native floor over the entity's own records and delivered as a draft; never an outside model,
   never code.
 - `auto_organisation_observation` (job kind `organisation_observation`, FU-2717): the AI CEO's observations, counted
-  for each entity once a UK day; it files no commission and stops with the loop's suspension record. From G112
+  for each entity once a UK day; it stops with the loop's suspension record. From G112
   (FU-3172) the same run re-reads each designed entity and files the designer's proposals (a role change read from its
   seats' outcomes, or a latent role whose condition is met): proposals only, each applied by nobody but the entity's
-  owner with a person's approved Change Control record.
+  owner with a person's approved Change Control record. Each proposal is also proposed as a commission of its scope for a
+  person to decide (G145, FU-3175); no job works on one.
 - `auto_role_duties` (job kind `org.role_duties`, G110b, FU-3167): each active role's recurring duties that are due,
-  filed as assignments of their entity; it opens, authorises and accepts nothing (a person opens each, and the
-  review seat the catalogue names accepts or returns it). Off, a person files and opens each due duty by hand.
+  filed as assignments of their entity, and each standing IVVA finding filed to the role that owns it. It accepts nothing.
+  A person opens each, by hand or by the standing order their organisation's owner gives in person for its standing
+  duties (G145: POST /api/v1/org/{vsb_id}/duties/standing-order, the id typed back, at most 92 days, withdrawable; none by
+  default; read again at each job's claim); the named person accepts or returns each draft. Off, nothing is filed or
+  opened by itself, order or no order, and work already opened on an order waits unclaimed; work running on an order when
+  the switch, the order or its giver goes ends as failed and delivers nothing.
 - `auto_ivva` (job kinds `ivva.check`, `ivva.request`, `ivva.ingest`, G119a, FU-3200): IVVA's runs, each started
   by the Owner (POST /api/v1/ivva/start) and run as the platform's ivva identity, read-only; nothing schedules one.
   They run only by the Owner's command on a development machine (`python -m agentic_core.ivva.worker [--once]`);
@@ -1530,6 +1535,10 @@ P16.27).
   revoked peer) are held in the running process's memory, so an older copy put back while the platform runs is refused.
   ONE PUT BACK WHILE THE PLATFORM IS STOPPED IS NOT SEEN unless this names a folder on another disk than `DATA_DIR`. A hand
   that reaches both disks, or empties that folder, is not seen either. The Centre page (Stops standing) says which of these holds now.
+- An organisation's standing order for its roles' duties (`org/<id>/standing_order.json`, G164) is witnessed the same way:
+  an older copy put back over a withdrawal opens nothing. While the platform runs this needs no setting; across a restart it
+  needs this folder. Put the newest copy back; if there is none, the order is given again once its witness file is removed
+  while the platform is stopped.
 - A normal restart, an update, a restore from the platform's own backup (which never puts these files back) and a move of the
   whole `DATA_DIR` to another machine, with or without the witness folder, all open as before.
 - WHEN IT REFUSES ("older than what this platform last read of it"), every stop stands and no grant is current. What to do:

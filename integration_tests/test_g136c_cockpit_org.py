@@ -267,7 +267,7 @@ def test_g136c_fu3217a_the_owner_applies_a_ratified_roster_record_from_the_page_
         _done(W)
     acts = _src(ACTS)
     assert "`/api/v1/org/platform/roster/${encodeURIComponent(seatId)}`" in acts
-    assert "op: act.act, cca_id: record.trim(), typed } });" in acts
+    assert "op: act.act, cca_id: record.trim(), typed, ...(act.held_with ? { holder: holder.trim() } : {}) } });" in acts
     assert "    if (!act || typed !== seatId || !record.trim()) return;\n" in acts
 
 

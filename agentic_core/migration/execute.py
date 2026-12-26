@@ -52,6 +52,15 @@ REFUSED_AUTONOMY = ("A3", "A4", "A5")
 KINDS = ("migration.activate", "migration.cutover", "migration.remediate_sensitive", "migration.exclude",
          "migration.release")
 HIGH_KINDS = ("migration.activate", "migration.cutover", "migration.remediate_sensitive")
+#  OWNER RULING 2026-12-26 (in chat; G164, FU-3454), asked who approves the final switch-over and going live of a
+#  customer's business: "Both must agree". The mandate's own representative says yes at their own signed-in session
+#  (api/change_control.representative_decision, or their own decision there when they are an administrator) AND the Board
+#  confirms it, another person (ops/approvals.authorise refuses one person as both). Neither alone; an administrator
+#  who is not the representative never stands for the customer; no key, model or machine counts; with sign-in off there
+#  is one person only, so nothing is agreed. migration.remediate_sensitive is not in the ruling: it stays as it was.
+AGREED_KINDS = ("migration.activate", "migration.cutover")
+BOTH_SAID = ("both must agree: the customer's own representative, at their own sign-in, and the Board, another person; "
+             "with sign-in off there is one person only, so nothing is agreed")
 MAX_ATTEMPTS = 3
 JOB_KIND = "migration.step"
 MIGRATION_STATES = ("draft", "planned", "rehearsing", "running", "verifying", "accepted", "superseded")
@@ -210,12 +219,24 @@ def execution_args(mandate_id: str, st: Dict[str, Any]) -> Dict[str, Any]:
     return {"step_id": st["step_id"], "digest": st["digest"], "version": st["version"]}
 
 
-def _standing(rec: Dict[str, Any], approver: Dict[str, Any], ratifier: Optional[Dict[str, Any]]) -> Optional[str]:
-    """Why the approver (or the ratifier) no longer has standing, or None."""
+def _standing(rec: Dict[str, Any], approver: Dict[str, Any], ratifier: Optional[Dict[str, Any]],
+              kind: Optional[str] = None) -> Optional[str]:
+    """Why the approver (or the ratifier) no longer has standing, or None; for an AGREED_KINDS act, also why the two
+    have not both agreed (the Owner's ruling above)."""
     from agentic_core.auth import loop_principals, owner_ids
     from agentic_core.auth.core import auth_enabled
     from agentic_core.auth import core as _core
     rep = (rec["versions"][-1].get("representative") or {})
+    if kind in AGREED_KINDS and (not auth_enabled() or ratifier is None
+                                 or ratifier.get("user_id") == approver.get("user_id")):
+        return BOTH_SAID
+    if kind in AGREED_KINDS and M.lapsed(rec):          # review 1 of G164 - no one speaks for the customer under it now
+        return f"{M.lapsed(rec)}, so the customer's yes no longer stands"
+    if kind in AGREED_KINDS:                            # review 1 of G164 - nor is an AI tester's account either of them
+        from agentic_core.auth import testers
+        for who in (approver, ratifier):
+            if not testers.counts_as_decision(owner_ids.account_by_id(who.get("user_id"))):
+                return testers.NOT_A_DECISION
     if auth_enabled():
         if not approver.get("user_id") or approver.get("user_id") != rep.get("account_id"):
             return "the person who approved this step is no longer the mandate's representative"
@@ -226,7 +247,7 @@ def _standing(rec: Dict[str, Any], approver: Dict[str, Any], ratifier: Optional[
     if ratifier is not None:
         acct = owner_ids.account_by_id(ratifier.get("user_id")) if auth_enabled() else {"role": "admin"}
         if not (isinstance(acct, dict) and acct.get("role") == "admin" and not loop_principals.is_loop_principal(acct)
-                and not acct.get("revoked_at")):
+                and not acct.get("revoked_at") and not _core.is_suspended(acct) and not _core.access_revoked(acct)):
             return "the Board person who ratified this step is no longer on the Board"
     return None
 
@@ -255,7 +276,7 @@ def authority(mandate_id: str, st: Dict[str, Any], doc: Dict[str, Any]) -> Optio
     if st["kind"] in HIGH_KINDS and ok.get("ratifier") is None:
         return "a HIGH migration step needs the Board's ratification of a person's approval"
     rec = M.current(mandate_id)
-    return _standing(rec, ok["approver"], ok.get("ratifier"))
+    return _standing(rec, ok["approver"], ok.get("ratifier"), st["kind"])
 
 
 # ── the writes (upserts keyed by the crosswalk) ──────────────────────────────────────────────────────────────────
@@ -459,7 +480,8 @@ def state(mandate_id: str) -> Dict[str, Any]:
 #       refused);
 #    5. the entity was made restricted under this very mandate and is restricted now;
 #    6. a person's exact approval of migration.activate (HIGH), bound to {vsb_id, blueprint_digest}, RATIFIED by the
-#       Board (another person), its approver still the representative and its ratifier still on the Board
+#       Board (another person), its approver still the representative and its ratifier still on the Board: both must
+#       agree (AGREED_KINDS above; the representative may be an ordinary account)
 #       (ops/approvals.authorise, then claim_exact: single use).
 #  It then APPENDS the activation to the entity's record (activations, and established.activated) and so to its one
 #  profile (migration_profile gains the activation on this write: assurance/entity.py), lifts restricted, and restores
@@ -471,6 +493,23 @@ ACTIVE_STATUS = "active: a customer business, activated by a person"
 
 def activation_args(vsb_id: str, blueprint_digest: str) -> Dict[str, Any]:
     return {"vsb_id": vsb_id, "blueprint_digest": blueprint_digest}
+
+
+def activation_request(mandate_id: str, vsb_id: Any) -> Dict[str, Any]:
+    """G164 (FU-3454) - the arguments an activation's approval is asked for: a restricted business of this mandate and its
+    blueprint's current digest, itself approved. Refused where the act could not follow (activate reads it all again)."""
+    from agentic_core.api import vsb as _V
+    from agentic_core.migration import blueprint as BP
+    ent = _V._load_vsb(vsb_id) if isinstance(vsb_id, str) and len(vsb_id) <= 40 else None
+    est = ent.get("established") if isinstance(ent, dict) else None
+    if not isinstance(est, dict) or est.get("mandate_id") != mandate_id:
+        raise Refused("No such business under this mandate.", 404)
+    if ent.get("restricted") is not True:
+        raise Refused("the business is not restricted: it is activated once", 409)
+    ok_bp, bp = BP.approved(mandate_id), BP.current(mandate_id)
+    if ok_bp is None or bp is None or ok_bp.get("digest") != bp["digest"]:
+        raise Refused("no person's approval of the blueprint's current digest is in force, so no activation is asked", 409)
+    return activation_args(vsb_id, bp["digest"])
 
 
 def activate(mandate_id: Any, vsb_id: Any, approval_id: Any, *, by: Any) -> Dict[str, Any]:
@@ -514,7 +553,7 @@ def activate(mandate_id: Any, vsb_id: Any, approval_id: Any, *, by: Any) -> Dict
     if ok.get("ratifier") is None:
         raise Refused("an activation is HIGH: a person's approval needs the Board's ratification by another person",
                       403)
-    why = _standing(rec, ok["approver"], ok.get("ratifier"))
+    why = _standing(rec, ok["approver"], ok.get("ratifier"), ACTIVATE_KIND)
     if why:
         raise Refused(why, 403)
     try:
@@ -525,6 +564,10 @@ def activate(mandate_id: Any, vsb_id: Any, approval_id: Any, *, by: Any) -> Dict
            "approver": (ok.get("approver") or {}).get("user_id"),
            "ratified_by": (ok.get("ratifier") or {}).get("user_id"),
            "blueprint_digest": bp["digest"], "mandate_id": mandate_id}
+    #  G164 review 2 - both who agreed, and the mandate, read again just before the write (they may go while this was made)
+    why = _standing(M.current(mandate_id), ok["approver"], ok.get("ratifier"), ACTIVATE_KIND)
+    if why:
+        raise Refused(why, 403)
     ent = _V._load_vsb(vsb_id)
     if not isinstance(ent, dict) or ent.get("restricted") is not True:
         raise Refused("the business is not restricted: it is activated once", 409)

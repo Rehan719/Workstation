@@ -663,6 +663,76 @@
    "every": true,
    "touches": [],
    "surfaces": []
+  },
+  {
+   "id": "uk-device-storage-and-marketing",
+   "jurisdiction": "UK",
+   "status": "unresolved",
+   "every": true,
+   "touches": [],
+   "surfaces": []
+  },
+  {
+   "id": "uk-dp-transfers-abroad",
+   "jurisdiction": "UK",
+   "status": "unresolved",
+   "every": true,
+   "touches": [],
+   "surfaces": []
+  },
+  {
+   "id": "uk-equality-accessibility",
+   "jurisdiction": "UK",
+   "status": "unresolved",
+   "every": true,
+   "touches": [],
+   "surfaces": []
+  },
+  {
+   "id": "eu-dp-and-online-platforms",
+   "jurisdiction": "EU",
+   "status": "unresolved",
+   "every": true,
+   "touches": [],
+   "surfaces": []
+  },
+  {
+   "id": "uk-platform-seller-reporting",
+   "jurisdiction": "UK",
+   "status": "unresolved",
+   "every": false,
+   "touches": [
+    {
+     "hold": "H25",
+     "because": "money:real",
+     "reason": "real-money operation, off at launch"
+    },
+    {
+     "hold": "H38",
+     "because": "money:sale",
+     "reason": "one person's listing bought by another"
+    }
+   ],
+   "surfaces": []
+  },
+  {
+   "id": "uk-gifts-and-fundraising",
+   "jurisdiction": "UK",
+   "status": "unresolved",
+   "every": false,
+   "touches": [
+    {
+     "hold": "H18",
+     "because": "money:held-for-another",
+     "reason": "gifts held in QEP's trust's ledger for QEP (virtual)"
+    },
+    {
+     "hold": "H25",
+     "because": "money:real",
+     "reason": "real-money operation, off at launch"
+    }
+   ],
+   "surfaces": []
   }
  ],
  "holds": [
@@ -681,7 +751,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {}
   },
@@ -700,7 +774,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {}
   },
@@ -719,7 +797,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {
     "shares": "a total over numbered children shown to their circle: no person's content reaches another (never one child's count)"
@@ -742,7 +824,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {
     "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
@@ -764,7 +850,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {
     "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
@@ -786,7 +876,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {
     "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
@@ -810,7 +904,11 @@
     "uk-care-intended-purpose",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {}
   },
@@ -830,7 +928,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {}
   },
@@ -848,7 +950,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {}
   },
@@ -865,7 +971,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {}
   },
@@ -885,7 +995,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {
     "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
@@ -907,7 +1021,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {
     "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
@@ -928,7 +1046,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {}
   },
@@ -949,7 +1071,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {
     "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
@@ -972,7 +1098,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {
     "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
@@ -993,7 +1123,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {}
   },
@@ -1015,7 +1149,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {}
   },
@@ -1039,7 +1177,12 @@
     "uk-money-custody",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms",
+    "uk-gifts-and-fundraising"
    ],
    "declined": {}
   },
@@ -1057,7 +1200,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {
     "shares": "a launch from an institution's platform carries no person's content to another (no grade passback, no learner data returned)"
@@ -1081,7 +1228,11 @@
     "uk-money-investment",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {}
   },
@@ -1103,7 +1254,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {}
   },
@@ -1124,7 +1279,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {
     "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
@@ -1145,7 +1304,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {}
   },
@@ -1166,7 +1329,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {}
   },
@@ -1193,7 +1360,13 @@
     "uk-incorporation-trigger-1",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms",
+    "uk-platform-seller-reporting",
+    "uk-gifts-and-fundraising"
    ],
    "declined": {}
   },
@@ -1214,7 +1387,11 @@
     "uk-money-simulated-wst",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {}
   },
@@ -1233,7 +1410,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {}
   },
@@ -1254,7 +1435,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {
     "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
@@ -1275,7 +1460,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {}
   },
@@ -1293,7 +1482,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {}
   },
@@ -1317,7 +1510,11 @@
     "uk-incorporation-trigger-1",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {}
   },
@@ -1337,7 +1534,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {
     "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
@@ -1354,7 +1555,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {}
   },
@@ -1372,7 +1577,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {}
   },
@@ -1393,7 +1602,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {
     "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
@@ -1418,7 +1631,11 @@
     "uk-incorporation-trigger-1",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {}
   },
@@ -1437,7 +1654,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {}
   },
@@ -1462,7 +1683,12 @@
     "uk-incorporation-trigger-1",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms",
+    "uk-platform-seller-reporting"
    ],
    "declined": {
     "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
@@ -1479,7 +1705,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {}
   },
@@ -1494,7 +1724,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {
     "health": "'health' is the service health beat, not a person's health"
@@ -1511,7 +1745,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {}
   },
@@ -1529,7 +1767,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {}
   },
@@ -1548,7 +1790,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {}
   },
@@ -1567,7 +1813,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {
     "children": "never a child's account: the route asks child mode to refuse"
@@ -1585,7 +1835,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {
     "children": "never a child's account: the route asks child mode to refuse"
@@ -1602,7 +1856,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {
     "religious": "'scholarly' is academic retrieval, not religious content"
@@ -1619,7 +1877,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {}
   },
@@ -1635,7 +1897,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {
     "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
@@ -1652,7 +1918,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {}
   },
@@ -1668,7 +1938,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {
     "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
@@ -1689,7 +1963,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {}
   },
@@ -1708,7 +1986,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {}
   },
@@ -1726,7 +2008,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {}
   },
@@ -1747,7 +2033,11 @@
     "uk-law-reserved",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {}
   },
@@ -1767,7 +2057,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {
     "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
@@ -1784,7 +2078,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {}
   },
@@ -1799,7 +2097,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {}
   },
@@ -1822,7 +2124,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {}
   },
@@ -1842,7 +2148,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {
     "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
@@ -1862,7 +2172,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {
     "religious": "no sacred text enters the workflow (X10): interface strings only",
@@ -1883,7 +2197,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {}
   },
@@ -1902,7 +2220,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {}
   },
@@ -1922,7 +2244,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {}
   },
@@ -1944,7 +2270,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {
     "children": "the children's access assessment its condition names is the Online Safety row's; no child's account joins"
@@ -1967,7 +2297,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {
     "children": "the children's access assessment its condition names is the Online Safety row's; no child's account joins"
@@ -1986,7 +2320,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {}
   },
@@ -2005,7 +2343,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {
     "children": "never a child's account: the route asks child mode to refuse"
@@ -2022,7 +2364,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {
     "shares": "'listing' is an MCP tool listing, not a person's listing"
@@ -2041,7 +2387,11 @@
     "uk-dp-complaints",
     "eu-ai-act",
     "eu-cyber-resilience",
-    "uk-consumer-terms"
+    "uk-consumer-terms",
+    "uk-device-storage-and-marketing",
+    "uk-dp-transfers-abroad",
+    "uk-equality-accessibility",
+    "eu-dp-and-online-platforms"
    ],
    "declined": {}
   }
@@ -2431,6 +2781,60 @@
    "hold_ids": [],
    "gates_today": "every hold (hold_ids empty: B1, FU-2310)",
    "census_would_name": "every hold"
+  },
+  {
+   "what": "the applicability row uk-device-storage-and-marketing resolved by a professional's answer",
+   "kind": "regulatory",
+   "hold_ids": [],
+   "gates_today": "every hold (hold_ids empty: B1, FU-2310)",
+   "census_would_name": "every hold"
+  },
+  {
+   "what": "the applicability row uk-dp-transfers-abroad resolved by a professional's answer",
+   "kind": "regulatory",
+   "hold_ids": [],
+   "gates_today": "every hold (hold_ids empty: B1, FU-2310)",
+   "census_would_name": "every hold"
+  },
+  {
+   "what": "the applicability row uk-equality-accessibility resolved by a professional's answer",
+   "kind": "regulatory",
+   "hold_ids": [],
+   "gates_today": "every hold (hold_ids empty: B1, FU-2310)",
+   "census_would_name": "every hold"
+  },
+  {
+   "what": "the applicability row eu-dp-and-online-platforms resolved by a professional's answer",
+   "kind": "regulatory",
+   "hold_ids": [],
+   "gates_today": "every hold (hold_ids empty: B1, FU-2310)",
+   "census_would_name": "every hold"
+  },
+  {
+   "what": "the applicability row uk-platform-seller-reporting resolved by a professional's answer",
+   "kind": "regulatory",
+   "hold_ids": [
+    "H25",
+    "H38"
+   ],
+   "gates_today": "its hold_ids (G123: the row's holds and the holds they gate)",
+   "census_would_name": [
+    "H25",
+    "H38"
+   ]
+  },
+  {
+   "what": "the applicability row uk-gifts-and-fundraising resolved by a professional's answer",
+   "kind": "regulatory",
+   "hold_ids": [
+    "H18",
+    "H25"
+   ],
+   "gates_today": "its hold_ids (G123: the row's holds and the holds they gate)",
+   "census_would_name": [
+    "H18",
+    "H25"
+   ]
   }
  ],
  "findings": []

@@ -456,7 +456,7 @@ def test_w3119_the_bundle_is_a08s_format_holds_no_secret_names_every_omission_an
 
 
 def test_w3119_a_persons_bundle_reaches_what_erasure_reaches_and_never_another_persons_records(monkeypatch, tmp_path):
-    """W3119 (BM-18, P16.21) clause 4. Each store the person's bundle takes is named with its rule (FU-9450): a record kept by the
+    """W3119 (BM-18, P16.21) clause 4. Each store the person's bundle takes is named with its rule (FU-3515): a record kept by the
     account's name (support tickets), one kept by the account's id (feedback), the account's own file (the
     workspace) and a SQLite row, each a store the erasure reaches by that same key, are all in it; another person's
     records in the same stores never are, nor a record naming them too; only the person has their own bundle."""

@@ -323,10 +323,11 @@ def test_g44a_fu2980_each_heavy_tool_is_off_and_says_so_and_on_its_text_is_kept_
     else:
         ST.erase_mandate(mid, by=rep, reason="made-up")
     assert not kept.exists(), "an upload's text outlived the upload"
-    #  the activation: the page says whose three acts it needs, offers no filing that could never be approved, and the
-    #  act is refused before the release
-    assert "another administrator files" in c.get(base).json()["tools"]["activation_needs"]
-    assert c.post(f"/api/v1/migrations/{mid}/approvals", json={"vsb_id": vid}).status_code == 422
+    #  the activation (CHANGED ON PURPOSE, G164: the Owner's ruling of 26 Dec 2026, "Both must agree"): the page says whose
+    #  two yeses it needs, a request that could not follow is not filed, and the act is refused before the release
+    assert "both must agree" in c.get(base).json()["tools"]["activation_needs"]
+    ask = lambda v: c.post(f"/api/v1/migrations/{mid}/approvals", json={"vsb_id": v})        # noqa: E731
+    assert ask("vsb-0000000000").status_code == 404 and ask(vid).json()["request"]["tier"] == "high"
     from agentic_core.migration import execute as X
     with pytest.raises(X.Refused) as e:
         X.activate(mid, vid, "CCA-NONE", by=rep)
