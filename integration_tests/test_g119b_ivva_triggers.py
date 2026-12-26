@@ -184,7 +184,7 @@ def test_g119b_fu3205_a_fix_is_re_verified_against_its_commit_and_ivva_closes_no
 
 
 # ══ FU-3206: the cadence, behind its own switch, only files ════════════════════════════════════════════════════
-def test_g119b_fu3206_the_cadence_is_off_behind_its_own_switch_and_only_files(iv, sw):
+def test_g119b_fu3206_the_cadence_is_off_behind_its_own_switch_and_only_files(iv, sw, monkeypatch):
     from agentic_core.ivva import triggers as T
     from agentic_core.organism.heartbeat import heartbeat
     agency, jobs = iv["agency"], iv["jobs"]
@@ -208,6 +208,11 @@ def test_g119b_fu3206_the_cadence_is_off_behind_its_own_switch_and_only_files(iv
     filed = [r for r in agency.runs() if (r.get("started_by") or {}).get("trigger") == "cadence"]
     assert {r["check"] for r in filed} == set(T.cadence_checks()) and all(r["state"] == "queued" for r in filed)
     assert T.cadence_due() is False, "due again within its days"
+    #  batch K landing (2026-12-26): a check the cap leaves out is named, never dropped in silence
+    monkeypatch.setattr(T, "FILE_CAP", 1)
+    monkeypatch.setattr(T, "file", lambda *a, **k: {"filed": None, "said": "made up"})
+    said = T.cadence()["said"]
+    assert all(c in said for c in T.cadence_checks()[1:]), said
 
 
 # ══ FU-3207: a request for a separate verification session, which the Owner starts ═════════════════════════════

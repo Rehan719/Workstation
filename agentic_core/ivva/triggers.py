@@ -32,7 +32,9 @@ CADENCE_SWITCH = "auto_ivva_cadence"
 CADENCE_KIND = "ivva.cadence"
 CADENCE_ENV = "IVVA_CADENCE"               # whole days between cadences (the Owner's setting); 7 by default
 CADENCE_DEFAULT_DAYS = 7
-FILE_CAP = 10                              # at most this many runs one trigger files at once; the rest are said
+#  12 since the batch K landing (2026-12-26): G138's model_coverage is the cadence's eleventh check, and at 10 it was
+#  dropped with nothing said
+FILE_CAP = 12                              # at most this many runs one trigger files at once; the rest are said
 ROW = re.compile(r"FU-\d{1,6}")
 KEY = re.compile(r"[0-9a-f]{16}")
 
@@ -231,9 +233,12 @@ def cadence() -> Dict[str, Any]:
     ok, why = armed("cadence")
     if not ok:
         return {"filed": [], "said": why}
-    got = [file("cadence", c, {}, {"every_days": cadence_days()}) for c in cadence_checks()[:FILE_CAP]]
+    every = cadence_checks()
+    got = [file("cadence", c, {}, {"every_days": cadence_days()}) for c in every[:FILE_CAP]]
+    left = every[FILE_CAP:]
     return {"filed": [g["filed"] for g in got if g.get("filed")],
-            "said": "; ".join(sorted({g["said"] for g in got})) or "no check is registered"}
+            "said": ("; ".join(sorted({g["said"] for g in got})) or "no check is registered")
+            + (f"; beyond the cap of {FILE_CAP}, not filed: {', '.join(left)}" if left else "")}
 
 
 def cadence_job_refusal(job: Dict[str, Any]) -> Optional[str]:
