@@ -559,16 +559,18 @@ NOT_KEPT_BASIS = ("this call carried a person's own words and no signed-in perso
                   "kept: nothing a person types is stored before sign-in")
 
 
-def _keep_call(agent, prompt, text, owner_id, keep_text: bool = True):
+def _keep_call(agent, prompt, text, owner_id, keep_text: bool = True, said=None):
     """G186 (FU-3517) - THE ONE PLACE A CALL'S WORDS ARE LOGGED, AND THE ONE PLACE THEIR OWNER IS READ
     (agentic_core/ai/words_owner.py): the signed-in person of the request that began the work, whatever the caller
     passed; the platform's own work said so; and with sign-in on, words nobody owns are not kept. Returns that owner,
-    its keep narrowed by the caller's keep_text, for the recall store."""
+    its keep narrowed by the caller's keep_text, for the recall store. `said`: what the person typed, where the caller
+    says it, kept beside the prompt composed from it (a person's file carries it when the prompt holds others' words)."""
     from agentic_core.ai import words_owner as _wo
     who = _wo.of(owner_id)
     who = who._replace(keep=who.keep and keep_text)
     if who.keep:
-        interaction_logger.log_interaction(agent, prompt, text, owner_id=who.owner_id, basis=who.basis)
+        interaction_logger.log_interaction(agent, prompt, text, owner_id=who.owner_id, basis=who.basis,
+                                           said=said or None)
     else:                                        # W952 (FU-1189) - that the call was made, and not what was in it
         interaction_logger.log_interaction(agent, not_kept(prompt), not_kept(text), owner_id=who.owner_id,
                                            basis=who.basis)
@@ -968,7 +970,7 @@ class ModelGateway:
         if _unchecked2900:
             response = f"[CONSTITUTIONAL REFUSAL] {GATE_UNAVAILABLE}"
 
-        _who186 = _keep_call(agent, prompt, response, owner_id, keep_text)      # G186 - whose words, read once
+        _who186 = _keep_call(agent, prompt, response, owner_id, keep_text, user_text)      # G186 - whose words, read once
         keep_text = _who186.keep
         # W505 (P2.1) — the FLOOR'S OUTPUT is not stored for recall; the USER'S OWN WORDS still are.
         # A first cut dropped the whole "User: … | AI: …" record when the floor served, which also threw
@@ -1225,7 +1227,7 @@ class ModelGateway:
 
         def _log(text: str, served_by: str | None = None) -> None:
             try:
-                _who186 = _keep_call(agent, prompt, text, owner_id)      # G186 - whose words, read once
+                _who186 = _keep_call(agent, prompt, text, owner_id, said=user_text)      # G186 - whose words, read once
                 # W505 (P2.1) — the same rule as query_meta, at the second writer. A truth fix is done
                 # only when EVERY writer says the new truth (W475), and this path stores too: the user's
                 # words are kept, the floor's prose is not.
@@ -1325,7 +1327,7 @@ class ModelGateway:
                     full if ok else _NOTICE.strip())
             if _unchecked:
                 try:
-                    _keep_call(agent, prompt, _out, owner_id)
+                    _keep_call(agent, prompt, _out, owner_id, said=user_text)
                 except Exception:
                     pass
             else:

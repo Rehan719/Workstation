@@ -25,14 +25,15 @@ class InteractionLogger:
         conn.commit()
         conn.close()
 
-    def log_interaction(self, agent, query, response, feedback=0, owner_id=None, basis=None):
+    def log_interaction(self, agent, query, response, feedback=0, owner_id=None, basis=None, said=None):
         conn = sqlite3.connect(self.db_path, timeout=LOG_WAIT_SECONDS)
         c = conn.cursor()
         _kept_ids(c, fill=False)        # review 2 of M18: the legacy rows were given ids when the log opened
-        c.execute("INSERT INTO logs (timestamp, agent, user_query, ai_response, feedback, owner_id, kept_id, owner_basis) "
-                  "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        c.execute("INSERT INTO logs (timestamp, agent, user_query, ai_response, feedback, owner_id, kept_id, owner_basis, "
+                  "said) "
+                  "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                   (datetime.datetime.now().isoformat(), agent, query, response, feedback, owner_id,
-                   uuid.uuid4().hex[:16], basis))
+                   uuid.uuid4().hex[:16], basis, said))
         conn.commit()
         conn.close()
 
@@ -46,8 +47,10 @@ def _kept_ids(c, fill: bool = True) -> None:
         c.execute("ALTER TABLE logs ADD COLUMN kept_id TEXT")
     #  G186 (FU-3517) - how the owner was read (words_owner.py's fixed strings; it names no person). NULL: a row kept
     #  before the owner was read at one place. Here, not only when the log is made: a restore may put back an older log
-    if "owner_basis" not in cols:
-        c.execute("ALTER TABLE logs ADD COLUMN owner_basis TEXT")
+    #  said: what the person typed, where the caller of the gateway says it, beside the prompt composed from it
+    for col in ("owner_basis", "said"):
+        if col not in cols:
+            c.execute(f"ALTER TABLE logs ADD COLUMN {col} TEXT")
     if fill:
         c.execute("UPDATE logs SET kept_id = lower(hex(randomblob(8))) WHERE kept_id IS NULL")
 

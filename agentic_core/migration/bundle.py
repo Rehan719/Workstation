@@ -219,7 +219,7 @@ PERSON_STORES = (
     ("feedback.json", None, ("owner_id",),
         ("feedback_id", "text", "page", "left_at", "form_role", "answers", "how_much")),
     ("interactions.db", None, ("owner_id",),
-        ("timestamp", "agent", "user_query", "ai_response", "feedback", "kept_id", "owner_basis")),
+        ("timestamp", "agent", "user_query", "ai_response", "feedback", "kept_id", "owner_basis", "said")),
     ("memory.json", None, ("metadata.owner_id",),
         ("text", "metadata")),
     ("wellbeing/entries.json", "entries", ("owner",),
@@ -1406,7 +1406,7 @@ def person_said(omissions: Dict[str, Dict[str, Any]]) -> None:
         omit(omissions, what, why, 0)
     omit(omissions, "a record of any store that names another person", OTHER_PERSON_SAID, 0)
     omit(omissions, "a record of any store that names a customer business the person does not own", OTHER_BUSINESS_SAID, 0)
-    omit(omissions, "an ask that carries the words of a business the person does not own", ASKS_SAID, 0)
+    omit(omissions, "a prompt or an answer that carries another person's words, or a business's the person does not own", ASKS_SAID, 0)
     omit(omissions, "interactions.db: an ask kept with no person's name on it", UNOWNED_SAID, 0)
     omit(omissions, "a field of any store that no rule names", OTHER_FIELD_SAID, 0)
     omit(omissions, "a record of any store kept under a name an earlier account held", EARLIER_SAID, 0)
@@ -1417,8 +1417,15 @@ def person_said(omissions: Dict[str, Dict[str, Any]]) -> None:
 #  G159 review 3: the platform writes a business's name, words and its owner's name into the prompts it composes about it, and
 #  keeps the prompt as the asker's (an administrator's board pack, a former owner's). Those words are the business's
 ASKS = ("interactions.db", "memory.json")
-ASKS_SAID = ("a prompt the platform composed about a business that is not yours holds that business's words, so an ask that "
-             "carries them is left out, whether or not there is one. " + ASK)
+ASKS_SAID = ("a prompt the platform composed about a business that is not yours, or from a record another person wrote, holds "
+             "their words, so such a prompt or answer is left out and what you typed is carried in its place, whether or not "
+             "there is one. " + ASK)
+#  G186 - the fields of a PERSON_PARTS row, and of a Board directive, that hold what its writer wrote; a prompt is known to
+#  carry them by their first WORDS_LONG characters (a shorter text is never told apart from a common phrase)
+WORDS = ("title", "description", "rationale", "rollback_plan", "body", "words", "objective", "expertise", "text", "label",
+         "what", "evidence", "reason", "instruction")
+WORDS_LONG = 24
+DIRECTIVES = "## Board directives"                      # the heading the AI CEO's prompt sets them under (v138/ceo.py)
 #  G186 (FU-3517): the gateway reads the owner itself, so a signed-in person's prompt is under their name; what an earlier
 #  version kept with no name cannot be told to be anyone's and is aged out by the retention rule
 UNOWNED_SAID = ("a prompt an earlier version of the platform composed from your words may have been kept with nobody's name "
@@ -1426,10 +1433,14 @@ UNOWNED_SAID = ("a prompt an earlier version of the platform composed from your 
                 "is included. " + ASK)
 
 
-def _anothers_words(root: pathlib.Path, account_id: str):
-    """(text) -> whether it carries the words of a business this person does not own: its problem as written, or a short
-    problem together with its name (an id they typed themselves is not its words)."""
-    theirs, own = [], set()
+def _anothers_words(root: pathlib.Path, account_id: str, keys: Dict[str, Optional[str]]):
+    """(text) -> whether it carries another's words: a business's this person does not own (its problem as written, or a
+    short problem together with its name; an id they typed themselves is not its words), or what another person wrote in a
+    record the platform composes prompts from (a PERSON_PARTS store, a Board directive)."""
+    theirs, own, begun, mine = [], set(), set(), set()
+
+    def flat(v: Any) -> str:
+        return " ".join(str(v).split())
     for f in _files(root):
         if f.startswith("vsb_entities/") and f.count("/") == 1 and f.endswith(".json"):
             rec = _load(root, f)
@@ -1441,13 +1452,48 @@ def _anothers_words(root: pathlib.Path, account_id: str):
                     own.add(said)
                 else:
                     theirs.append((said, str(rec.get("name") or "").strip()))
+        by = {x for r in PERSON_PARTS if fnmatch.fnmatchcase(f, r[0]) and f.count("/") == r[0].count("/") for x in r[1]}
+        if f == "board_directives.json":
+            by = {"owner"}
+        if not by:
+            continue
+        stack = [_load(root, f)]
+        while stack:
+            v = stack.pop()
+            if isinstance(v, (dict, list)):
+                stack.extend(v.values() if isinstance(v, dict) else v)
+            if not isinstance(v, dict):
+                continue
+            who = {x.removeprefix("account:") for b in by for x in [v.get(b)] if isinstance(x, str) and x}
+            if not who:
+                continue
+            words = {flat(x)[:WORDS_LONG] for k in ("", "need") for at in [v.get(k) if k else v] if isinstance(at, dict)
+                     for w, x in at.items() if w in WORDS and isinstance(x, str) and len(flat(x)) >= WORDS_LONG}
+            (mine if who & set(keys) else begun).update(words)
+            if f == "board_directives.json" and not who & set(keys):
+                begun.add(DIRECTIVES)                   # cut short in the prompt: the heading says they are in it
+    begun -= mine
 
-    def carries(rec: Any) -> bool:
-        text = "\n".join(str(rec.get(k) or "") for k in ("user_query", "ai_response", "text")) if isinstance(
-            rec, dict) else ""
-        return any(said and said not in own and said in text and (len(said) >= 24 or name and name in text)
-                   for said, name in theirs)
+    def carries(text: Any) -> bool:
+        text = str(text or "")
+        if any(said and said not in own and said in text and (len(said) >= WORDS_LONG or name and name in text)
+               for said, name in theirs):
+            return True
+        if DIRECTIVES in begun and DIRECTIVES in text:
+            return True
+        line = flat(text) if begun else ""
+        return any(line[n:n + WORDS_LONG] in begun for n in range(len(line) - WORDS_LONG + 1))
     return carries
+
+
+def _ask_kept(row: Dict[str, Any], anothers: Any) -> Optional[Dict[str, Any]]:
+    """An ask as its asker's file may hold it: whole; or without the prompt or the answer that carries another's words,
+    what they typed still there; or None when nothing of it is left to carry."""
+    rec = row["record"] if isinstance(row.get("record"), dict) else {}
+    out = {k: v for k, v in rec.items() if not (k in ("user_query", "ai_response", "text", "said") and anothers(v))}
+    if len(out) == len(rec):
+        return row
+    return {**row, "record": out} if out.get("said") or out.get("ai_response") else None
 
 
 def person_partitions(root: pathlib.Path, account_id: str, names: List[str], others: Tuple[set, set],
@@ -1480,11 +1526,13 @@ def person_partitions(root: pathlib.Path, account_id: str, names: List[str], oth
                 continue
             walked.append(f)
             parts = {r[1] for r in rules}
-            anothers = _anothers_words(root, account_id) if f in ASKS else None
+            anothers = _anothers_words(root, account_id, keys) if f in ASKS else None
             place: Dict[str, int] = {}
             for row in owner_ids._walk(lambda: list(person_rows(root, f, account_id, keys))):
                 row = sifted(row, row["key"] if row["key"] in parts else None)
-                if row is None or anothers and anothers(row["record"]):
+                if row is not None and anothers:
+                    row = _ask_kept(row, anothers)
+                if row is None:
                     continue
                 if str(row["key"]).startswith("sqlite:"):       # its place among the rows carried, as a restore reads it
                     table = row["key"].rpartition(":")[0]
