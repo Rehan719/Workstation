@@ -56,7 +56,7 @@ import model from '../pages/synthesis/BusinessModelDashboard.fixture.json';
 import { ResourceFabric } from '../pages/synthesis/ResourceFabric';
 import forms from '../pages/synthesis/ResourceFabric.forms.fixture.json';
 import immersive from './Immersive.g168.fixture.json';
-import { type Answer, type Table, UNREAD, WHY, ok, serve } from './answers';
+import { type Answer, type Table, UNREAD, WHY, ok, serve } from './__tests__/answers';
 
 type Kept = Record<string, Answer>;
 const asGets = (kept: unknown): Table => Object.fromEntries(Object.entries(kept as Kept).map(([k, v]) => [`GET ${k}`, v]));

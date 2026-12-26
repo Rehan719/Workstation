@@ -11,7 +11,7 @@ import { ResourceFabric } from '../pages/synthesis/ResourceFabric';
 import fx from '../pages/synthesis/ResourceFabric.fixture.json';
 import forms from '../pages/synthesis/ResourceFabric.forms.fixture.json';
 import held from '../pages/synthesis/ResourceFabric.held.fixture.json';
-import { type Table, ok, serve } from './answers';
+import { type Table, ok, serve } from './__tests__/answers';
 
 const reads = (f: any): Table => ({ 'GET /api/v1/resources/compositions': ok(f.compositions), 'GET /api/v1/resources': ok(f.resources),
   'GET /api/v1/resources/compositions/runs': ok({ runs: [], listing_is_incomplete: false }),

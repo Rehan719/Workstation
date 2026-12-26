@@ -27,7 +27,7 @@ import { VSBSpawnStudio } from '../pages/enterprise/VSBSpawnStudio';
 import spawn from '../pages/enterprise/VSBSpawnStudio.fixture.json';
 import { GenesisJourney } from '../pages/synthesis/GenesisJourney';
 import genesis from '../pages/synthesis/GenesisJourney.fixture.json';
-import { UNREAD, WHY, no, ok, serve } from './answers';
+import { UNREAD, WHY, no, ok, serve } from './__tests__/answers';
 
 type Answer = { status: number; body: any };
 type Kept = { vsb_id: string; answers: Record<string, Answer> };

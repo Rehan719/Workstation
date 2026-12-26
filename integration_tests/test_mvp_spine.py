@@ -101565,7 +101565,10 @@ fi
                                                                    "on a copy; sign-in on only through monkeypatch"),
                  #  CHANGED ON PURPOSE (2026-12-05, after W2204): W2204's kept capture script, the same kind
                  "scripts/round_tools/captures/w2204_capture.py": ("W2204's kept capture script, a pytest module run "
-                                                                   "on a copy; sign-in on only through monkeypatch")}
+                                                                   "on a copy; sign-in on only through monkeypatch"),
+                 #  CHANGED ON PURPOSE (G168's review, 2026-12-26): G168's kept capture script, the same kind
+                 "scripts/round_tools/captures/g168_capture.py": ("G168's kept capture script, a pytest module run "
+                                                                  "on a copy; sign-in on only through monkeypatch")}
     skip = {".git", "node_modules", "data", "logs", "__pycache__", "dist", "build", ".venv", "venv", "fidelity_runs",
             "_archive", ".pytest_cache", "integration_tests", "tests", "__tests__", "e2e", "test-results", "coverage"}
     setting_on = re.compile(r"\bAUTH_ENABLED\b[\"']?\s*[=:]\s*[\"']?\s*true\b", re.I)
@@ -126367,7 +126370,9 @@ def test_w1692_the_sole_trader_pack_reads_a_bank_export_counts_only_what_the_own
     assert re.findall(r"apiJson<[^(]*\(\s*`\$\{API\}([^`?]+)", page) == ["/ledger", "/summary", "/ledger/import",
                                                                          "/ledger/confirm", "/ledger/reverse"]
     spec = read("apps/workstation-superapp/src/pages/SoleTrader.test.tsx")
-    assert spec.count("\n  it('") == 7 and "import captured from './SoleTrader.fixture.json';" in spec
+    #  CHANGED ON PURPOSE (G168, 2026-12-26): one case more, a pack that could not be read is never said to be off
+    assert spec.count("\n  it('") == 8 and "import captured from './SoleTrader.fixture.json';" in spec
+    assert "it('G168 a pack that could not be read says so with the reason, never as a pack that is off'" in spec
     assert "<Route" not in spec
     fx = json.loads(read("apps/workstation-superapp/src/pages/SoleTrader.fixture.json"))
     #  the routes answer the fixture, on a fresh data root, the times aside

@@ -32,7 +32,7 @@ import { NAVIGATOR_URL, PATTERNS_URL, ScienceIncrements } from '../components/sc
 import { HELD_URL, ScienceObservatory, TOPICS_URL } from '../components/science/ScienceObservatory';
 import { DEVICE_FEATURES_ROUTE } from '../lib/deviceHold';
 import { SCOPE_ROUTE } from '../lib/recitationScoring';
-import { no, ok, serve } from './answers';
+import { no, ok, serve } from './__tests__/answers';
 
 const press = (id: string) => fireEvent.click(screen.getByTestId(id));
 const LABEL: any = { label: 'made-up label: AI-generated', spot_check: 'made-up spot-check', never: 'made-up never',

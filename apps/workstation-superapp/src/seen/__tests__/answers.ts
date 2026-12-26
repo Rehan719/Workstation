@@ -4,7 +4,7 @@
 import axios, { AxiosError } from 'axios';
 import { vi } from 'vitest';
 
-import agreements from '../components/AgreementsPanel.fixture.json';
+import agreements from '../../components/AgreementsPanel.fixture.json';
 
 export type Answer = { status: number; body: unknown };
 export type Table = Record<string, Answer | ((body: any, url: string) => Answer)>;

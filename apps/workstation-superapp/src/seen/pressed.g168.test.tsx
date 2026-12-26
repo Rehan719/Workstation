@@ -39,7 +39,7 @@ import PremisesPanel from '../components/law/PremisesPanel';
 import { markListening } from '../lib/listening';
 import { Messages } from '../pages/Messages';
 import channels from '../pages/Messages.fixture.json';
-import { OWNER, UNREAD, WHY, no, ok, serve } from './answers';
+import { OWNER, UNREAD, WHY, no, ok, serve } from './__tests__/answers';
 
 const press = (id: string) => fireEvent.click(screen.getByTestId(id));
 

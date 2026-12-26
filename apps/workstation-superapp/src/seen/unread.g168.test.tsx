@@ -1,5 +1,5 @@
 // G168 (FU-3445) - WHAT A PAGE SAYS WHEN A READ IS REFUSED. Each panel below is rendered while the server answers its
-// read with a refusal captured from a route (seen/answers.ts UNREAD), and the refusal is read in the server's own words
+// read with a refusal captured from a route (seen/__tests__/answers.ts UNREAD), and the refusal is read in the server's own words
 // where the page says it. A page that says nothing, or draws an empty list in its place, fails here.
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
@@ -37,7 +37,7 @@ import { EconomyForAccount } from '../pages/enterprise/EconomyForAccount';
 import { ImmuneDayList } from '../pages/enterprise/ImmuneDayList';
 import { OpsIncidents } from '../pages/ops/OpsIncidents';
 import ledger from '../pages/SoleTrader.fixture.json';
-import { OWNER, PERSON, UNREAD, WHY, ok, serve } from './answers';
+import { OWNER, PERSON, UNREAD, WHY, ok, serve } from './__tests__/answers';
 
 const V = 'vsb-0123456789';
 const at = (node: React.ReactElement, path = '/') => render(<MemoryRouter initialEntries={[path]}>{node}</MemoryRouter>);

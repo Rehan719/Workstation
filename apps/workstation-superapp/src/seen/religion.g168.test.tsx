@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AdaptiveUIProvider } from '../components/AdaptiveUIProvider';
 import { ReligionHub } from '../pages/domains/ReligionHub';
 import captured from '../pages/domains/ReligionHub.fixture.json';
-import { ok, serve } from './answers';
+import { ok, serve } from './__tests__/answers';
 
 const mount = (tab: string) => render(
   <MemoryRouter initialEntries={[`/religion?tab=${tab}`]}><AdaptiveUIProvider><ReligionHub /></AdaptiveUIProvider></MemoryRouter>);

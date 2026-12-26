@@ -61,7 +61,7 @@ describe('HistoricalSettings: through the scene module, sourced and scholar-appr
     expect(screen.getByTestId('setting-draft-problems').textContent).toBe('made-up problem');
     expect(screen.queryByTestId('scene-narrative')).toBeNull();
     expect(screen.getByTestId('scene-narrative-withheld').textContent).toBe('made-up problem');
-    //  G168 (FU-3445)
+    //  G168
     await waitFor(() => expect(screen.getByTestId('setting-withheld').textContent).toContain('draft, not approved by a scholar'));
   });
 });

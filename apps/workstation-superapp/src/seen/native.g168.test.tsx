@@ -10,7 +10,7 @@ import { setTechnicalDetails } from '../components/TechnicalDetails';
 import { NativeAI } from '../pages/developers/NativeAI';
 import captured from '../pages/developers/NativeAI.fixture.json';
 import saved from '../pages/developers/NativeAI.saved.fixture.json';
-import { type Table, UNREAD, WHY, ok, serve } from './answers';
+import { type Table, UNREAD, WHY, ok, serve } from './__tests__/answers';
 
 const kept: Record<string, any> = { ...captured.answers, ...saved.answers };
 const reads: Table = Object.fromEntries(Object.entries(kept).map(([k, a]) => [`GET ${k}`, a]));

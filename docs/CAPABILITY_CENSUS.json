@@ -46648,7 +46648,7 @@
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.preview.g62.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx",
-    "apps/workstation-superapp/src/seen/answers.ts",
+    "apps/workstation-superapp/src/seen/__tests__/answers.ts",
     "apps/workstation-superapp/src/seen/enterprise.g168.test.tsx",
     "apps/workstation-superapp/src/seen/scans.g168.test.tsx"
    ],
@@ -56727,7 +56727,7 @@
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.firststep.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.preview.g62.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx",
-    "apps/workstation-superapp/src/seen/answers.ts",
+    "apps/workstation-superapp/src/seen/__tests__/answers.ts",
     "apps/workstation-superapp/src/seen/cell.g168.test.tsx",
     "apps/workstation-superapp/src/seen/enterprise.g168.test.tsx",
     "apps/workstation-superapp/src/seen/fabric.g168.test.tsx",

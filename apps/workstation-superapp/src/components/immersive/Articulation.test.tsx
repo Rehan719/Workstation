@@ -93,7 +93,7 @@ describe('Articulation: teaches where a letter is said, only as a scholar approv
     fireEvent.click(screen.getByTestId('articulation-letter'));
     await waitFor(() => expect(screen.getAllByTestId('scene-item').map(i => i.textContent)).toEqual([
       '1. a made-up point: A made-up approved text.', '2. a made-up second point', '3. The group: the lips']));
-    //  G168 (FU-3445)
+    //  G168
     await waitFor(() => expect(screen.getByTestId('articulation-approved').textContent).toBe('Approved by a made-up scholar.'));
   });
 

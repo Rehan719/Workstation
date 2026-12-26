@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import captured from '../components/InstrumentCellPanel.fixture.json';
 import { InstrumentCellPanel } from '../components/InstrumentCellPanel';
-import { UNREAD, WHY, ok, serve } from './answers';
+import { UNREAD, WHY, ok, serve } from './__tests__/answers';
 
 const c = captured as any;
 const SPEC = c.specification.body;
