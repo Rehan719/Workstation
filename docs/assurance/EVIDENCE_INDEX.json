@@ -497,17 +497,40 @@
   },
   {
    "seq": 34,
-   "id": "ev-60bd71144719",
+   "id": "ev-7be30b7fa0be",
+   "kind": "invalidation",
+   "invalidates": "ev-b529404c2f24",
+   "reason": "digest mismatch: recorded 00d46ff496a4, now 18f86e34b3c1",
+   "added": "2026-12-26",
+   "by": "G183",
+   "prev": "e2f6687870fc54ec59958cfb168f01b4715b0b242050176f4b580110ba18fcd4"
+  },
+  {
+   "seq": 35,
+   "id": "ev-ef40c3af0129",
+   "kind": "platform",
+   "record_kind": "guard",
+   "pointer": "integration_tests/test_g11_evidence_requirements.py#test_w2324_only_the_owners_dated_record_clears_and_the_design_is_filed_high",
+   "sha256": "18f86e34b3c1b33d932e9b483279c382dae4bb05f0a14c6ff0d7123e213c1973",
+   "class": "E2",
+   "says": "the guard its case names as evidence, by its own text, cited again after it was told to tell a name in the bundle's left-out table from a read; its blind seen red again",
+   "added": "2026-12-26",
+   "by": "G183",
+   "prev": "4dbe0940b3252b0dacb289060086d3be48dcb47b35613105637aee1d4bad6aca"
+  },
+  {
+   "seq": 36,
+   "id": "ev-1dd8c99e318e",
    "kind": "invalidation",
    "invalidates": "ev-5ca4141950a1",
    "reason": "digest mismatch: recorded 1a482c2075a9, now a14ea8894a54",
    "added": "2026-12-26",
    "by": "G187",
-   "prev": "e2f6687870fc54ec59958cfb168f01b4715b0b242050176f4b580110ba18fcd4"
+   "prev": "9de891bef55426ec88fdd2db9cf2a6a79636f8a02226f87152beb73b28299d05"
   },
   {
-   "seq": 35,
-   "id": "ev-8582a2d850ab",
+   "seq": 37,
+   "id": "ev-a2a5ba0abf08",
    "kind": "platform",
    "record_kind": "guard",
    "pointer": "integration_tests/test_mvp_spine.py#test_w1957_the_companion_quotes_by_id_and_explains_only_from_approved_texts",
@@ -516,7 +539,7 @@
    "says": "the guard AC04 already names as its evidence, by its own text after G187 changed it (its no-pin legs now take the tree's one pin away); its blind seen red again",
    "added": "2026-12-26",
    "by": "G187",
-   "prev": "249e3dae8ff7163ebdacd2000b7792dc7a4aac778148644bef6252a2e22a42f7"
+   "prev": "eafa279a35b937ea57a4225df7c257abd0d8ee5632d36914ebe3e26649711f98"
   }
  ]
 }
