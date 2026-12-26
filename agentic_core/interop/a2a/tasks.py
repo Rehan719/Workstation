@@ -513,10 +513,12 @@ async def ask_gateway(adm: Any, text: str, agent: str) -> Dict[str, Any]:
     r = AD.revalidate(adm, presented_peer=adm.peer_id)
     if r is not None:
         return {"ran": False, "why": f"refused at {r.step}"}
+    from agentic_core.ai import forecast_rule as _fr3037
     fenced = dc.peer_fenced(text)                          # the fence's mark rides the text: the gateway reads it
     try:
         #  the one per-domain rule at the call (by_rule), no recall, and no person's typed text: the peer wrote it
-        with dc.kept_here(KEPT_HERE), dc.by_rule([], fenced):
+        #  G149 (FU-3037) - what the peer asks is read by the forecast-figure rule at the gateway's one point
+        with dc.kept_here(KEPT_HERE), dc.by_rule([], fenced), _fr3037.asking(text):
             out = await gateway.query_meta(fenced, agent=agent, augment=False, user_text=None)
     except dc.PeerMaterialRefused as e:
         AD.evidence(adm, "model_refused:peer_material")

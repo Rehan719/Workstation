@@ -883,6 +883,10 @@ def run_entity_job(job: Dict[str, Any]) -> str:
     ent = _vsb._load_vsb(str(c["scope"])) or {}
     own = {k: str(ent.get(k) or "")[:300] for k in ("name", "domain", "concept")}
     need = c.get("need") or {}
+    #  G149 (FU-3037) - this door composes on the floor itself, past the gateway's one point: the same rule read here
+    from agentic_core.ai import forecast_rule as _fr3037
+    if _fr3037.refusal(need.get("what")):
+        raise ValueError(f"{_fr3037.SAID} Nothing was composed.")
     material = (f"The entity: {own['name']} ({own['domain']}). Its concept: {own['concept']}\n"
                 f"What is needed: {str(need.get('what') or '')[:600]}\nWhere: {str(need.get('where') or '')[:200]}")
     if job.get("seat_material"):                         # G110b (draft row 4162) - a seat's run: its own record's contracts
@@ -1148,3 +1152,81 @@ async def get_trace(commission_id: str, user: dict | None = Depends(get_current_
     """W2014 - one commission's chain (see trace), or 404 as for an id that names nothing. Writes nothing."""
     user = user if isinstance(user, dict) else None
     return {"trace": trace(_visible(commission_id, user))}
+
+
+#  G149 (FU-3067; P17.37) - A PERSON ASKS FOR A CODING AGENT'S TURN ON A PAGE THAT SHOWS THE EXACT PROMPT. An administrator's
+#  only, and only for a platform commission (an entity's commission is never code): anyone else is answered as for an id that
+#  names nothing. The prompt is shown whole beside the digest its approval is bound to, from the memory of the process it
+#  was asked in; while a turn could not run here the answer says why and nobody is asked for an approval. Nothing here
+#  approves, moves the commission or flips a switch: the approval is a person's, on the approvals page.
+TURNS_SAID = ("Each prompt is shown exactly as it was written; its approval is bound to the digest beside it. It is held in "
+              "this process's memory only, for an hour at most, and is never written down: after a restart, or on another "
+              "process, it is asked again.")
+
+
+class AgentTurnRequest(BaseModel):
+    model_config = STRICT
+    agent: str
+    prompt: str
+
+
+class AgentTurnStart(BaseModel):
+    model_config = STRICT
+    approval_id: str
+
+
+def _turns_commission(cid: str, user) -> Dict[str, Any]:
+    from agentic_core.auth.loop_principals import is_loop_principal
+    c = _visible(cid, user)
+    if c.get("scope") != "platform" or is_loop_principal(user) or not _admin(user):
+        raise _not_found(cid)
+    return c
+
+
+def _turn_principal(user) -> Any:
+    return user if auth_enabled() else "platform"
+
+
+@router.get("/{commission_id}/agent-turns")
+async def agent_turns(commission_id: str, user: dict | None = Depends(get_current_user)):
+    """FU-3067 - the coding agents, why each could not run now, and the turns asked here with their exact prompts."""
+    from agentic_core.interop.acp_client import cascade
+    user = user if isinstance(user, dict) else None
+    c = _turns_commission(commission_id, user)
+    return {"agents": [{"name": n, "product": a.product, "cannot": cascade.cannot(a)}
+                       for n, a in sorted(cascade.agents().items())],
+            "turns": cascade.shown(c["id"]), "said": TURNS_SAID}
+
+
+@router.post("/{commission_id}/agent-turns")
+async def ask_agent_turn(commission_id: str, req: AgentTurnRequest, user: dict | None = Depends(get_current_user)):
+    """FU-3067 - ask a person's approval of one exact prompt: refused, with nothing filed, while it could not run."""
+    from agentic_core.interop import delegation as D
+    from agentic_core.interop.acp_client import cascade
+    from agentic_core.ops import approvals
+    user = user if isinstance(user, dict) else None
+    c = _turns_commission(commission_id, user)
+    if len(req.prompt) > 20_000:
+        raise Refused("PROMPT_TOO_LONG", "a turn's prompt is at most 20,000 characters; nothing was filed", 422).http()
+    try:
+        return {"turn": await cascade.ask_shown(c["id"], req.agent, req.prompt, principal=_turn_principal(user)),
+                "said": TURNS_SAID}
+    except (cascade.Refused, D.Refused, approvals.Refused) as r:
+        raise Refused("NOT_ASKED", str(r)).http() from None
+
+
+@router.post("/{commission_id}/agent-turns/start")
+async def start_agent_turn(commission_id: str, req: AgentTurnStart, user: dict | None = Depends(get_current_user)):
+    """FU-3067 - start the turn a person approved, from the process that holds its prompt; anywhere else it is refused
+    and nothing is spent."""
+    from agentic_core.interop import delegation as D
+    from agentic_core.interop.acp_client import cascade
+    from agentic_core.ops import approvals
+    user = user if isinstance(user, dict) else None
+    c = _turns_commission(commission_id, user)
+    try:
+        got = cascade.start_shown(c["id"], req.approval_id)
+    except (cascade.Refused, D.Refused, approvals.Refused) as r:
+        raise Refused("NOT_STARTED", str(r)).http() from None
+    return {"job": got["job"], "replay": got["replay"],
+            "said": "the turn's job is queued in this process, which holds its prompt; its run is recorded on the trace"}

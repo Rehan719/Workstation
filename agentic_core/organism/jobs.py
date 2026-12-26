@@ -637,6 +637,12 @@ def claim(kinds: Iterable[str], now: Optional[datetime.datetime] = None, *, phas
                 continue                             # never claimed with its switch off; nothing written
             if phase is not None and phase not in k["phases"]:
                 continue
+            if j["kind"] == "acp.turn":
+                #  G149 (FU-3067) - a turn runs only where its prompt is held: left queued for that process, not claimed
+                #  here to be refused with its person's single-use delegation spent
+                from agentic_core.interop.acp_client import cascade as _c3067
+                if _c3067.held_elsewhere(j, at):
+                    continue
             if j["kind"] in IDENTITY_KINDS:
                 from agentic_core.auth import entity_service as _es111
                 refused, _acct111 = _es111.job_refusal(j)

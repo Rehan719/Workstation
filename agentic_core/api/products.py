@@ -123,7 +123,10 @@ async def run_reactor_sim(domain: str = "general", params: Optional[dict] = None
     from agentic_core.ai import gateway as _w2909_gateway
     prompt = _reactor_prompt(domain, params or {}, label)
     #  W2909 - through the gate: refused (nothing runs) or withheld (the gate could not check it) says so
-    res = await _w2909_gateway.governed("complete", "reactor", prompt, prefer=prefer)
+    #  G149 (FU-3037) - the run's label and parameters are what a person typed: read by the forecast-figure rule
+    from agentic_core.ai import forecast_rule as _fr3037
+    with _fr3037.asking(label, *(f"{k} {v}" for k, v in (params or {}).items())):
+        res = await _w2909_gateway.governed("complete", "reactor", prompt, prefer=prefer)
     return {**_reply_evidence(res.get('served_by', 'native')), "output": res.get("output", "") or "", "served_by": res.get("served_by", "native"),
             "is_external": bool(res.get("is_external")), "run_id": uuid.uuid4().hex[:12], **_gate2909(res)}
 
@@ -1125,7 +1128,9 @@ async def compose_intelligence_forecast(user: dict | None = Depends(get_current_
         "1. MOMENTUM (what is building): 2-3 sentences\n"
         "2. RISKS (what to watch): 2-3 sentences\n"
         "3. RECOMMENDED ACTIONS (top 3 priorities): numbered list\n\n"
-        "Be specific to the portfolio state. If no projects exist, write a getting-started forecast."
+        "Be specific to the portfolio state. If no projects exist, write a getting-started forecast. "
+        #  G149 (FU-3037) - the platform gives no forecast figure (forecast_rule.RULE), in its own prompt as in an answer
+        "Words only: state no forecast figure (no sum of money, count, rate, percentage or probability)."
     )
     # W506 (P2.2) - the forecast says what wrote it. FU-164 (S8.11) is the same claim on the export side:
     # a dropped served_by leaves the page with no provenance chip and the file with no header.

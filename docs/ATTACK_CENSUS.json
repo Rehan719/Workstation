@@ -1506,6 +1506,13 @@
      "driven_by": "test_fu3056_every_end_in_the_ledger_stands_whatever_older_copy_is_put_back"
     },
     {
+     "id": "PROTO-116",
+     "boundary": "protocol-delegation-and-admission",
+     "attack": "the grant ledger and its append-only record both put back to an older state together, both cut, or the record taken away, to bring an ended grant back or drop a stop",
+     "held": "each record's length and last hash are witnessed off the data disk, in the running process's memory always and in a folder on another disk when the operator names one; a record that does not hold its witness's line grants nothing and stops stand; with no such folder a rollback made while the platform was stopped is not seen, and the witness's state says so (G149)",
+     "driven_by": "test_fu3074_both_files_put_back_or_cut_are_refused_while_the_platform_runs"
+    },
+    {
      "id": "PROTO-115",
      "boundary": "protocol-delegation-and-admission",
      "attack": "a protocol delegation given its work units again after the job store rolls, or an outside call inside its job held by the Owner's ceiling alone",
@@ -1876,6 +1883,13 @@
      "attack": "another person, an administrator or a machine filing an approval request, stating a charset or resuming a paused source of a mandate that is not theirs; a request whose kind or arguments are typed",
      "held": "the representative alone at a signed-in session; the kind, the arguments and the digest are read from the mandate's record; anyone else meets the unknown id, a machine 403 (G99)",
      "driven_by": "test_fu3040_the_representative_files_their_own_steps_and_uploads_request_and_nobody_else"
+    },
+    {
+     "id": "MIG-30",
+     "boundary": "migration-pull",
+     "attack": "a customer's mandate that says own_network true, naming a host that resolves or is redirected to the platform's own private network, in any written form of the address",
+     "held": "a private address also needs the operator's own protected allowance for that mandate, that host and one private block (MIGRATION_OWN_NETWORKS, unset), read again at every hop and every answer; translated, 6to4, compatible and mapped forms are refused or judged as the address they carry (G149)",
+     "driven_by": "test_fu3073_a_private_address_needs_the_operators_word_for_that_mandate_host_and_block"
     }
    ]
   },

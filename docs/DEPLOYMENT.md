@@ -1422,6 +1422,9 @@ P16.27).
 - `MIGRATION_PULL_ENABLED`: left unset by the image and by `startup.sh`, so it is off, and every pull is refused before
   anything is opened, the loopback included. It is a protected setting, among `contain.SWITCHES`, read as exactly
   `true` and nothing else. Switching it on is the Owner's word (P16.27), never a round's.
+- `MIGRATION_OWN_NETWORKS` (G149, FU-3073): unset, so no private address is opened, whatever a mandate says of the
+  customer's own network. The operator allows one with an entry `<mandate id>|<host>|<private block>` (comma-separated):
+  that mandate, that host and addresses inside that block only, read again at every hop and every request.
 - The hosts a pull may open are the mandate's own: the `hosts` each source of the mandate names, written by its
   representative. A redirect or a next page to a host off that list is refused. In a test, and in a contained process,
   only `127.0.0.1` or `::1` is opened.

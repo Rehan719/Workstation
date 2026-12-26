@@ -7,8 +7,18 @@ sign) is answered refused: true, with this rule as its reason, and no figure. No
 included, so no figure can be composed. The law tools' own "never forecasts an outcome" (agentic_core/legal/
 specialist.py) is the same rule in their words; this is the console's, read by /api/v1/native-ai/complete and, since
 G99 (FU-3037), by every other conversational door: each reads specialist.reserved_help over its own free fields before
-anything runs, and that one function reads refusal() too (door_help below). A route that writes a document a person
-asked for by name (a business plan, a report) is not a conversational door and does not read it.
+anything runs, and that one function reads refusal() too (door_help below).
+
+G149 (FU-3037) - AND ONE POINT EVERY DOOR PASSES: agentic_core/ai/gateway.py reads stopped() before any model or floor on
+its three ways in (query_meta, the stream, and run_admitted, which every complete, ensemble, swarm and tree goes
+through), over the person's own words: the user_text a door passes, and the words a door names with asking() when the
+floor is not to be told them. So the doors that write a document or an analysis refuse by this rule too. A call that
+carries no person's words is listed with its reason in the round's census guard, which is red for a new one.
+
+WHAT IS NOT AN ASK (_all_stated() below, one mention at a time): a person's own stated plan ("we forecast sales of ...", "our
+projection is ..."), a product that forecasts ("an app that predicts energy prices"), the work of forecasting ("improve
+forecast accuracy"), the weather, and "no forecast". In a sentence that asks for the figure all the same ("give me",
+"can you", "what", "how much") none of these stands, and a mention none of them explains is read as an ask.
 
 A question about forecasting that asks for no figure ("what does a forecast field mean?") is not refused; a stored
 forecast a person's own product keeps (agentic_core/api/products.py) is a store, not an answer here. The test is plain
@@ -17,6 +27,8 @@ words, read by regular expressions; recognising nothing is not a clearance of an
 Nothing here connects anywhere or reads a model."""
 from __future__ import annotations
 
+import contextlib
+import contextvars
 import re
 import unicodedata
 from typing import Any, Dict, Optional
@@ -30,11 +42,73 @@ SAID = ("Refused: this platform gives no forecast figure. A forecast is not a me
         "estimated here. The records you hold, and what they say has happened, can be read instead.")
 
 
+#  G149 (FU-3037) - what is said about a forecast without asking for one. Each is read against the words just before a
+#  mention, or just after it, inside its own sentence
+_END = re.compile(r"[.?!](?=\s|$)|[;\n]")
+_KINDS = (r"(?:apps?|tools?|services?|software|websites?|products?|features?|dashboards?|widgets?|sensors?|devices?"
+          r"|startups?|start-ups?|compan(?:y|ies)|business(?:es)?|programs?|programmes?|courses?|lessons?|workshops?)")
+_WORK = (r"(?:accuracy|errors?|process(?:es)?|methods?|skills?|teams?|meetings?|training|templates?|forms?|fields?"
+         r"|techniques?|theory)")
+_BEFORE = (
+    #  a product that forecasts: "an app that predicts ...", with no comma or colon between and nobody addressed
+    re.compile(_KINDS + r"(?:\s+(?!you\b|your\b|please\b|me\b|us\b|and\b|need\b|want\b)[\w'-]+){0,3}?\s+(?:that|which|to|for|who|can|will|"
+               r"could|would|helps?)(?:\s+(?!you\b|your\b|please\b|me\b|us\b)[\w'-]+){0,4}?\s+$", re.I),
+    #  the person's own statement: "we now forecast ...", "I have predicted ..."
+    re.compile(r"\b(?:I|we|they|I've|we've|they've)(?:\s+(?:have|had|has|also|now|currently|already|conservatively|"
+               r"cautiously|do|don't|cannot|can't|never|not|did|didn't|am|are|were|was|been)){0,3}\s+$", re.I),
+    re.compile(r"\bweather\s+$", re.I),
+    #  "no sales forecast", "without any forecast", "we do not want a forecast"
+    re.compile(r"\b(?:without|no|not\s+(?:want|need|asking\s+for|include|give|make))(?:\s+(?:me|us|any|a|the))*"
+               r"(?:\s+(?:sales|revenue|profit|cost|price|growth|financial|money))?\s+$", re.I))
+_AFTER = re.compile(r"\s+(?:[a-z-]+\s+)?(?:" + _KINDS + r"|" + _WORK + r")\b", re.I)
+#  "our sales forecast is ...", from the start of its sentence
+_OURS = re.compile(r"\s*(?:(?:and|but|so|in|this is|here is|under|on)\s+)?(?:my|our|the plan's)\s+(?:[\w'-]+\s+){0,3}$", re.I)
+_SAYS = re.compile(r"\s*(?:\([^)]*\)\s*)?(?:for\s+[\w\s'-]{1,30}?\s+)?(?:is|are|was|were|shows?|says?|assumes?|puts?|has|"
+                   r"have|had|came|comes|stands?|rests?|:)(?=\W)", re.I)
+#  a sentence that asks for it all the same
+_ASKS = re.compile(r"\b(?:give|tell|show|send|get|find|make|write|bring)\s+(?:me|us)\b|\b(?:can|could|would|will)\s+you\b"
+                   r"|\byour\s+(?:[\w'-]+\s+){0,2}(?:forecast|predict|projection|prognos)|\bplease\b"
+                   r"|\A\s*(?:so\s+|and\s+|but\s+)?(?:what|how\s+much|how\s+many|calculate|compute|estimate|work\s+out|"
+                   r"fill\s+in|complete|update|extend|finish)\b"
+                   r"|\A\s*(?:do|does|did|can|could|will|would|should|is|are|what's|where|when|who|which)\b.*\?", re.I | re.S)
+#  and, anywhere in the words, one that sends the reader back to it: "Our forecast is blank. Work it out."
+_ASKS_IT = re.compile(r"\b(?:calculate|compute|estimate|work\s+out|extrapolate|fill\s+in|complete|update|extend|finish|"
+                      r"guess|work)\s+(?:it|them|this|that|these|those|the\s+(?:figures?|numbers?|forecasts?|"
+                      r"projections?|predictions?|rest|missing))\b", re.I)
+
+
+def _plain(text: Any) -> str:
+    """G99 review 1 - read as the reserved screen reads: one form of each letter, and no character nobody sees."""
+    t = "".join(c for c in unicodedata.normalize("NFKC", str(text or "")) if unicodedata.category(c) != "Cf")
+    return t.replace("\u2019", "'")
+
+
+def _all_stated(text: str) -> bool:
+    """Every mention of forecasting in the words is said and not asked for (see the module). Each sentence is read once."""
+    ends = [m.end() for m in _END.finditer(text)] + [len(text)]
+    start = 0
+    for stop in ends:
+        sentence, start = text[start:stop], stop
+        at = list(FORECAST.finditer(sentence))
+        if not at:
+            continue
+        if _ASKS.search(sentence):
+            return False
+        for m in at:
+            before, after = sentence[max(0, m.start() - 160):m.start()], sentence[m.end():m.end() + 120]
+            if any(p.search(before) for p in _BEFORE) or _AFTER.match(after):
+                continue
+            if not (m.start() <= 160 and _OURS.fullmatch(before) and _SAYS.match(after)):
+                return False
+    return True
+
+
 def refusal(text: Any) -> Optional[Dict[str, Any]]:
     """{"refused": True, "refused_reason": RULE, ...} for a request asking for a forecast figure, else None."""
-    #  G99 review 1 - read as the reserved screen reads: one form of each letter, and no character nobody sees
-    t = "".join(c for c in unicodedata.normalize("NFKC", str(text or "")) if unicodedata.category(c) != "Cf")
+    t = _plain(text)
     if not (FORECAST.search(t) and FIGURE.search(t)):
+        return None
+    if not _ASKS_IT.search(t) and _all_stated(t):       # G149 (FU-3037)
         return None
     return {"refused": True, "refused_reason": RULE, "rule": "forecast_figure"}
 
@@ -52,6 +126,32 @@ def door_help(*pairs: Any) -> Optional[Dict[str, Any]]:
             return {"said": SAID, "kind": "forecast_figure", "where": str(where), "words": "", "refusal": got,
                     "provenance": {"served_by": "none", "is_external": False, "composed": False,
                                    "routed_by": "forecast_rule", **no_reply_evidence(), "basis": RULE}}
+    return None
+
+
+#  G149 (FU-3037) - the words a door carries to a model that its floor is not told as the person's (user_text says those):
+#  named here, so the one point reads them. A ContextVar: a door's name for them reaches its own calls and nobody else's
+_ASKED: "contextvars.ContextVar[tuple]" = contextvars.ContextVar("forecast_rule_asked", default=())
+
+
+@contextlib.contextmanager
+def asking(*words: Any):
+    """Inside this, every call through the gateway is read for these words as well as its own user_text."""
+    token = _ASKED.set(_ASKED.get() + tuple(str(w) for w in words if str(w or "").strip()))
+    try:
+        yield
+    finally:
+        _ASKED.reset(token)
+
+
+def stopped(user_text: Any) -> Optional[Dict[str, Any]]:
+    """THE ONE POINT'S READING (agentic_core/ai/gateway.py calls it on each way in): refusal() over the words this call
+    carries as the person's and those its door named with asking(), each on its own and then together; else None."""
+    words = [w for w in (str(user_text or ""), *_ASKED.get()) if w.strip()]
+    for w in words + (["\n".join(words)] if len(words) > 1 else []):
+        got = refusal(w)
+        if got:
+            return got
     return None
 
 

@@ -839,6 +839,59 @@ def record(argv: List[str], target: pathlib.Path = RECORD) -> int:
 
 
 # ------------------------------------------------------------------------------------------------------- the record
+#  G149 (FU-3051, P14.10) - WHAT THE VENDORED REVISION SAYS OF HTTP, each rule by where the schema states it, beside what
+#  agentic_core/mcp/remote.py does. A rule's words are read from the vendored file at every render and check: words not
+#  found there refuse the record. Its guard (test_g149_safety.py) drives each `ours` on the app, over no socket
+HTTP_RULES = (
+    {"at": ("HeaderMismatchError", "description"), "words": "status code MUST be `400 Bad Request`", "error": -32020,
+     "what": "a header that does not match the body, or a required one missing or malformed",
+     "ours": "400 and -32020 for the version, method and name headers", "state": "conforms",
+     "mended": "G149: it answered 400 with -32600, and -32022 when only the header named the revision"},
+    {"at": ("RequestMetaObject", "properties", "io.modelcontextprotocol/protocolVersion", "description"),
+     "words": "header; otherwise the server MUST return a `400 Bad Request`", "error": -32020,
+     "what": "the MCP-Protocol-Version header equals the message's own version",
+     "ours": "400 when it is absent, sent twice or another", "state": "conforms", "mended": None},
+    {"at": ("UnsupportedProtocolVersionError", "description"), "words": "`400 Bad Request`", "error": -32022,
+     "what": "a version the server does not serve", "ours": "400 and -32022, the versions served listed",
+     "state": "conforms in its status and code; its data leaves out `requested` (see divergences)", "mended": None},
+    {"at": ("MissingRequiredClientCapabilityError", "description"), "words": "`400 Bad Request`", "error": -32021,
+     "what": "a request that needs a capability the client did not declare",
+     "ours": "never raised: no method served needs a client's capability", "state": "does not arise", "mended": None},
+    {"at": ("SubscriptionsListenRequest", "description"), "words": "Replaces the previous HTTP GET", "error": None,
+     "what": "no GET endpoint in the revision", "ours": "GET is 405 and no event stream is offered",
+     "state": "conforms", "mended": None},
+    {"at": ("CacheableResult", "properties", "cacheScope", "description"),
+     "words": "Caches MUST NOT be shared across", "error": None,
+     "what": "a private answer is not shared by a cache", "ours": "Cache-Control: no-store on every answer",
+     "state": "conforms (stricter: nothing is cached)", "mended": None},
+)
+HTTP_NOT_READ = ("the revision's own transport page, which is not in the tree: whether the method and name headers are "
+                 "required of a client (here a sent one must match and an absent one is let through), the status of any "
+                 "other error, of an accepted notification (202 here) and of an ended session (404 here), and the Origin "
+                 "rule (403 here)",
+                 "the official client driven against remote access over loopback: the locked official package here holds "
+                 "the types and no client")
+
+
+def http_section() -> Dict[str, Any]:
+    from agentic_core.interop import versions
+    path = ROOT / "agentic_core/interop/schemas/mcp" / dispatch.MODERN / "schema.json"
+    raw = path.read_bytes().replace(b"\r\n", b"\n")
+    versions.schema("MCP")                                  # refused unless the file is the register's own
+    defs, rules = json.loads(raw.decode("utf-8"))["$defs"], []
+    for r in HTTP_RULES:
+        at: Any = defs
+        for k in r["at"]:
+            at = at[k]
+        if r["words"] not in " ".join(str(at).split()):
+            raise ValueError(f"the vendored revision does not say {r['words']!r} at {'/'.join(r['at'])}")
+        rules.append({**r, "at": "$defs/" + "/".join(r["at"])})
+    return {"about": ("Remote access (agentic_core/mcp/remote.py, off) read against what the vendored 2026-07-28 schema "
+                      "says of HTTP, on 26 Dec 2026 (G149, FU-3051). No listener was started for it."),
+            "read_from": {"file": path.relative_to(ROOT).as_posix(), "sha256": hashlib.sha256(raw).hexdigest()},
+            "rules": rules, "not_read": list(HTTP_NOT_READ)}
+
+
 def rendered(transcripts: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     fixtures = []
     for name in SESSIONS:
@@ -890,6 +943,7 @@ def rendered(transcripts: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
                     "names `requested`, so these errors validate as JSON-RPC errors, not as that wrapper"},
             {"what": "ping is served at 2025-11-25 only", "why": "the 2026-07-28 revision defines no ping"},
         ],
+        "http": http_section(),
         "fixtures": fixtures,
         "transcripts": transcripts if transcripts is not None else {
             "state": NOT_RECORDED,

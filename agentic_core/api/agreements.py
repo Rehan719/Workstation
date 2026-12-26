@@ -105,6 +105,7 @@ LIMITS = {"name": 200, "read_from": 300, "registered_on": 200, "registered_numbe
 #  W1085 (P5.18 clauses 3 and 7) - OBLIGATIONS AND DATES FROM THE TEXT, AND A PERSON'S DOCUMENT AS DATA
 NOTICE_UNKNOWN = "The notice period is not known: none has been entered from the text."
 UNCONFIRMED = "Not confirmed by a person yet."
+UNAPPROVED = "Reviewed, and not approved yet: the approval is yours to record."     # G149 (FU-3046)
 NO_DATE = "No date is entered for it."
 DATE_BASIS = ("A date here is a person's entry from the text: none is computed by this platform, and none is taken from "
               "a model.")
@@ -1324,6 +1325,13 @@ def falling_due(user, within_days: int) -> dict:
     for a in _read(AGREEMENTS):
         if not _yours(user, a) or a.get("ended"):   # W1087 - its maker's, never an administrator's reach
             continue
+        #  G149 (FU-3046) - the current text reviewed and not approved waits on its maker's approval; a draft no person
+        #  has reviewed is work in progress and waits on nobody
+        cur = _current(a)
+        if not a.get("approval") and not a.get("executed") and any(r.get("hash") == cur.get("hash") for r in a.get("reviews") or []):
+            items.append({"agreement_id": a["id"], "agreement_title": a.get("title"), "obligation_id": None,
+                          "what": "its current text", "clause": None, "due_on": None, "confirmed": None,
+                          "kind": "approval", "said": UNAPPROVED})
         for o in a.get("obligations") or []:
             base = {"agreement_id": a["id"], "agreement_title": a.get("title"), "obligation_id": o["id"],
                     "what": o.get("what"), "clause": o.get("clause"), "due_on": o.get("due_on"),

@@ -15,6 +15,15 @@ process's memory only (_PENDING: bounded, dropped when the job ends or its deleg
 are not held is refused. Without a delegation, or with another act's or another agent's, nothing is queued. No model
 decides any of it: a permission the agent asks for is still answered by policy or by a person (session.py).
 
+THE PAGE THAT ASKS (G149, FU-3067): the commission trace (components/governance/CommissionTrace.tsx) and its three routes
+(api/commissions.py, agent-turns). ask_shown() files the approval and keeps the exact prompt in this process's memory
+(_ASKED: bounded, dropped with its approval's hour), and shown() gives it back word for word beside the digest the
+approval is bound to, so the person deciding reads what they decide. cannot() is read BEFORE anything is filed: while a
+turn could not run here (the agent's switch, its admission, the job's switch, no heartbeat in this process, no way to
+open a session set up on this machine) nobody is asked for an approval. start_shown() spends nothing unless this process
+holds the turn. A queued turn is claimed only by the process that holds it (held_elsewhere, read by organism/jobs.claim);
+once its hour is past any process ends it.
+
 run_job(job, check), the acp.turn runner:
   0. the job's limits are inside its delegation's ceilings (delegation.carried); the admission is read again (its replay,
      the digest recomputed from the prompt held); opening the session, sending the prompt and each thing the agent has
@@ -71,6 +80,15 @@ NOT_HELD = "refused: this turn's prompt is not held in this process, so the turn
 #  retention.PROCESS_MEMORY's row)
 _PENDING: Dict[str, Dict[str, Any]] = {}
 _PENDING_LOCK = threading.Lock()
+
+
+#  G149 (FU-3067) - the approvals asked on the page: approval id -> what was asked, its prompt included (process memory
+#  only); and how a session with an agent is opened on this machine: agent -> commission id -> opener. None is set up in
+#  this tree; installing one is the Owner's sitting's work, and a test stands one in
+_ASKED: Dict[str, Dict[str, Any]] = {}
+_OPENERS: Dict[str, Callable[[str], Callable[[], S.Session]]] = {}
+NOT_ASKED_HERE = ("refused: this turn was not asked in this process, or its hour is past, so its prompt is not held here; "
+                  "no approval and no delegation was used")
 
 
 class Refused(ValueError):
@@ -277,6 +295,118 @@ def run(commission_id: str, agent: kit.Agent, prompt: str, *, open_session: Call
     if isinstance(adm, AD.Refused):
         raise Refused(f"refused at {adm.step}: {adm.why}")
     return {"job": adm.job, "replay": adm.replay}
+
+
+# ── G149 (FU-3067): the page that asks, and the process that holds what was asked ───────────────────────────────────
+def install_opener(agent_name: str, factory: Optional[Callable[[str], Callable[[], S.Session]]]) -> None:
+    """How a session with this agent is opened on this machine (None takes it out)."""
+    if factory is None:
+        _OPENERS.pop(agent_name, None)
+    else:
+        _OPENERS[agent_name] = factory
+
+
+def agents() -> Dict[str, kit.Agent]:
+    """The coding agents that speak ACP."""
+    return {n: a for n, a in kit.AGENTS.items() if a.transport == "acp"}
+
+
+def cannot(agent: kit.Agent) -> List[str]:
+    """Every reason a turn of this agent could not run in this process now ([] when it could): said before anybody is
+    asked for an approval."""
+    from agentic_core.organism import jobs as J
+    from agentic_core.organism.heartbeat import heartbeat
+    from agentic_core.sandbox import contain
+    out = []
+    if contain.contained():
+        out.append("this is a contained process, which starts no agent")
+    if not kit.switch_on(agent):
+        out.append(f"the agent's switch {agent.switch} is off, and only the Owner sets it")
+    why = kit.activation_refusal(agent)
+    if why:
+        out.append(why)
+    switch = J.JOB_KINDS[JOB_KIND]["switch"]
+    if not J._switch_on(switch):
+        out.append(f"the job's switch {switch} is off, and only the Owner sets it")
+    if not heartbeat.running:
+        out.append("this process runs no jobs (its heartbeat is not running), and a turn runs only where its prompt is held")
+    if agent.name not in _OPENERS:
+        out.append("no way to open a session with this agent is set up on this machine")
+    return out
+
+
+def _now_iso() -> str:
+    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+async def ask_shown(commission_id: str, agent_name: Any, prompt: Any, *, principal: Any = "platform") -> Dict[str, Any]:
+    """The page's ask: refused while a turn could not run here; else the approval is filed and the prompt held."""
+    agent = agents().get(str(agent_name))
+    if agent is None:
+        raise Refused("refused: no coding agent of that name is known here")
+    _leg(commission_id, agent, prompt, S.CLASS)
+    why = cannot(agent)
+    if why:
+        raise Refused("refused: this turn could not run, so nobody is asked to approve it: " + "; ".join(why))
+    got = await ask(commission_id, agent, prompt, principal=principal)
+    p = {"commission_id": str(commission_id), "agent": agent, "prompt": prompt, "asked": got, "principal": principal,
+         "expires_at": got["args"]["expires_at"]}
+    with _PENDING_LOCK:
+        now = _now_iso()
+        for k in [k for k, v in _ASKED.items() if str(v["expires_at"]) <= now]:
+            _ASKED.pop(k)
+        while len(_ASKED) >= PENDING_MOST:
+            _ASKED.pop(next(iter(_ASKED)))
+        _ASKED[got["approval_id"]] = p
+    return _said(got["approval_id"], p)
+
+
+def _said(approval_id: str, p: Dict[str, Any]) -> Dict[str, Any]:
+    return {"approval_id": approval_id, "agent": p["agent"].name, "prompt": p["prompt"],
+            "payload_digest": p["asked"]["args"]["payload_digest"], "expires_at": p["expires_at"],
+            "cannot": cannot(p["agent"])}
+
+
+def shown(commission_id: Any) -> List[Dict[str, Any]]:
+    """The turns asked for this commission in this process and not yet started: each exact prompt, with the digest its
+    approval is bound to (recomputed from the words held, never carried beside them)."""
+    now = _now_iso()
+    with _PENDING_LOCK:
+        held = [(k, dict(v)) for k, v in _ASKED.items()
+                if v["commission_id"] == str(commission_id) and str(v["expires_at"]) > now]
+    return [_said(k, v) for k, v in held
+            if turn_digest(v["commission_id"], v["agent"], v["prompt"]) == v["asked"]["args"]["payload_digest"]]
+
+
+def start_shown(commission_id: Any, approval_id: Any) -> Dict[str, Any]:
+    """The turn a person approved, started from the process that holds it: refused, with nothing spent, anywhere else and
+    while it could not run."""
+    with _PENDING_LOCK:
+        p = _ASKED.get(str(approval_id))
+    if p is None or p["commission_id"] != str(commission_id) or str(p["expires_at"]) <= _now_iso():
+        raise Refused(NOT_ASKED_HERE)
+    why = cannot(p["agent"])
+    if why:
+        raise Refused("refused: this turn could not run, and its approval was not used: " + "; ".join(why))
+    did = delegate(p["asked"], principal=p["principal"])            # a person's decision of this very approval, or refused
+    got = run(p["commission_id"], p["agent"], p["prompt"], open_session=_OPENERS[p["agent"].name](p["commission_id"]),
+              delegation_id=did, principal=p["principal"])
+    with _PENDING_LOCK:
+        _ASKED.pop(str(approval_id), None)
+    return got
+
+
+def held_elsewhere(job: Dict[str, Any], at: datetime.datetime) -> bool:
+    """Whether a queued turn is left for the process that holds its prompt: it is not held here and its hour is not past
+    (past it nothing holds it, so whichever process claims it ends it with NOT_HELD)."""
+    from agentic_core.organism import jobs as J
+    if str(job.get("commission_id")) in _PENDING:
+        return False
+    try:
+        made = J.instant(job.get("enqueued_at"))
+    except (TypeError, ValueError):
+        return False
+    return at - made < datetime.timedelta(hours=APPROVAL_HOURS)
 
 
 async def run_job(job: Dict[str, Any], check: Any) -> str:

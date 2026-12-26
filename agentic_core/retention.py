@@ -375,6 +375,13 @@ PROCESS_MEMORY = {
         True, "per scope (a scope: one person's single-use delegation, G86; no route reads it): one admitted turn's "
               "prompt to a coding agent (repository text), its commission and delegation ids; ends when its job runs or "
               "its delegation expires"),
+    #  G149 (FU-3067) - the turns asked on the commission trace and not started yet: at most 50, an hour each
+    "agentic_core/interop/acp_client/cascade.py:_ASKED": _pm(
+        True, "per scope (a scope: one platform commission, shown to an administrator only, G149): one asked turn's prompt "
+              "to a coding agent (repository text) and its approval's id; ends when it is started or its hour is past"),
+    "agentic_core/interop/acp_client/cascade.py:_OPENERS": _pm(False, _PLATFORM),
+    #  G149 (FU-3074) - how many lines each of the ledger's two append-only records last had, and the last one's hash
+    "agentic_core/interop/witness.py:_SEEN": _pm(False, _COUNTS),
     "agentic_core/api/agent_hub.py:_SSE_CLIENTS": _pm(False, "open stream connections per account (W1703); "
                                                              "no record"),
     "agentic_core/api/agent_hub.py:_HANDOFFS_INDEX": _pm(False, "per file: its owner stamp and channel (W1703); "
@@ -409,7 +416,6 @@ PROCESS_MEMORY = {
                                                   "read through _load_vsb, kept beside that record object only for its "
                                                   "own write's "
                                                   "merge (FU-2582); answered by no route; the last 512, then dropped"),
-    "agentic_core/api/waiting.py:NOT_READ_YET": _pm(False, _COUNTS),
     "agentic_core/app_mvp.py:_ws": _pm(False, "open sockets and their held sign-in claims (W1712); no record"),
     "agentic_core/auth/child_accounts.py:SEAMS": _pm(False, "the child mode's named seams, fixed at import"),
     "agentic_core/auth/child_accounts.py:SEAM_STATUS": _pm(False, "each filled seam's status reader, fixed at import (W1953, G53)"),

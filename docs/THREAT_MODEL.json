@@ -990,6 +990,7 @@
     "agentic_core/ai/data_class.py (peer_material)",
     "agentic_core/interop/revocations.py (the append-only, chained record of revoked peers and keys, read with every peer record)",
     "agentic_core/interop/ledger_ends.py (the append-only, chained record of every other end in the grant ledger, of stops and of held peers, laid over it at every read and write)",
+    "agentic_core/interop/witness.py (the length and last hash of both append-only records, witnessed off the data disk: a rollback grants nothing)",
     "agentic_core/interop/a2ui/act.py (the one A2UI action that acts, only as admitted by the one order; G97 W3321)",
     "agentic_core/interop/protocol_lab.py (G98: drift, a revision and overhead read as data; adopts nothing)"
    ],

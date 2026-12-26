@@ -731,6 +731,12 @@ def test_g94_the_record_is_append_only_written_first_and_fails_closed(two):
     path.rmdir()
     # the record gone, the ledger's own marks still refuse, and the next write records them again
     assert PE.peer(r["id"]) is None
+    #  CHANGED ON PURPOSE (G149, FU-3074): a record taken away while the platform runs is a rollback, so nothing is
+    #  written on it until the platform is started again (its memory of the record emptied here)
+    with pytest.raises(config.StoreUnavailable):
+        PE.record_health(q["id"])
+    from agentic_core.interop import witness
+    M["mp"].setattr(witness, "_SEEN", {})
     PE.record_health(q["id"])
     assert r["id"] in RV.marks().peers
     # no restore puts an older copy back, and nothing in the module cuts, replaces or removes it
