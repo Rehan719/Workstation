@@ -84,7 +84,9 @@ PRIVATE_FOLDERS = (
     "_archive/legacy-archive/Employment/", "_archive/agentic_core/domains/law/", "_archive/legacy-archive/law-grand-operation",
     # W740 - the Owner's child's school material, moved to the Owner's private Education folder
     "_archive/outputs/education/sats_2026/", "outputs/education/sats_2026/",
-    "_archive/agentic_core/identity/sats_persona.py")
+    "_archive/agentic_core/identity/sats_persona.py",
+    # W3485 - the Owner's book drafts, kept private on the Owner's word of 2026-12-26
+    "knowledge/Religion/General/Book_Idea/")
 KINDS = ("credential", "case_number", "personal_document", "private_folder", "private_marker")
 MAX_BYTES = 32_000_000          # a larger file is LISTED as not read, never skipped silently
 

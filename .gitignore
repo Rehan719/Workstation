@@ -132,6 +132,8 @@ _archive/outputs/audit/sovereign_audit_log.jsonl
 _archive/outputs/education/sats_2026/
 outputs/education/sats_2026/
 _archive/agentic_core/identity/sats_persona.py
+# W3485 - the Owner's book drafts (Book_Idea) are kept in the Owner's private store, on the Owner's word of 2026-12-26
+knowledge/Religion/General/Book_Idea/
 # W1680 - the two key-and-vault pairs (master.key, vault.json) committed with W555 as test state were removed: each
 # vault decrypted to an empty object, the code that wrote them is archived, and nothing live reads them
 agentic_core/governance/credentials/

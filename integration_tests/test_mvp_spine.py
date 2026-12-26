@@ -67791,6 +67791,34 @@ def test_w732_the_public_tree_holds_no_privacy_exposure(client, tmp_path, monkey
     assert _body["history_scanned"] is False and _down["history_scanned"] is False, (_body.get("scope"), _down)
 
 
+#  W3485 - THE OWNER'S BOOK DRAFTS ARE PRIVATE. On the Owner's word of 2026-12-26 ("Yes, make it private") the nine
+#  drafts in knowledge/Religion/General/Book_Idea/ and their manifest.json left this tree; the Owner holds them
+#  privately and the history is not rewritten. This holds it: the folder holds no file, it is ignored and left out of
+#  the image, the privacy screen names it, nothing live reads it, and the app still starts without it.
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w3485_the_owners_book_drafts_are_not_in_the_public_tree(client):
+    import pathlib
+    import subprocess
+    from agentic_core.privacy_exposure import PRIVATE_FOLDERS
+    _root = pathlib.Path(__file__).resolve().parents[1]
+    _book = "knowledge/Religion/General/Book_Idea/"
+    _tracked = subprocess.run(["git", "-C", str(_root), "ls-files", "-z", "--", _book], capture_output=True).stdout
+    assert _tracked == b"", ("the Owner's book drafts are back in the public tree", _tracked[:200])
+    assert not [p for p in (_root / _book).rglob("*") if p.is_file()] if (_root / _book).is_dir() else True
+    assert _book in (_root / ".gitignore").read_text(encoding="utf-8").splitlines()
+    assert _book in (_root / ".dockerignore").read_text(encoding="utf-8").splitlines()
+    assert _book in PRIVATE_FOLDERS
+    #  nothing live names the folder or its manifest (only the three lines that keep it out, and this guard)
+    _named = subprocess.run(["git", "-C", str(_root), "grep", "-l", "-I", "-e", "Book_Idea", "-e", "Journey of Faith"],
+                            capture_output=True, text=True).stdout.split()
+    _live = [p for p in _named if not p.startswith("_archive/") and p not in
+             {".gitignore", ".dockerignore", "agentic_core/privacy_exposure.py", "integration_tests/test_mvp_spine.py"}]
+    assert _live == [], ("a live file still reads the Owner's book folder", _live)
+    #  the app starts and answers without the folder
+    assert client.get("/health").json().get("status") == "healthy"
+    assert client.get("/api/v1/health").status_code == 200
+
+
 #  W3485 (landing Owner sitting H, commit 25b0fc72) - THE MOVER COMPARES WHOLE FOLDER NAMES. It compared letters,
 #  so the Owner's true sibling "Workstation archived" was refused as inside "Workstation". Every way of naming a
 #  place INSIDE the repository is still refused; a sibling whose name only begins with the repository's is not.
