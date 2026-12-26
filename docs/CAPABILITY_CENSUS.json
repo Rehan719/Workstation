@@ -33032,12 +33032,15 @@
    "what": "Safeguarding",
    "sources": [
     "apps/workstation-superapp/src/App.tsx#<Route path=\"/safeguarding\" element={<Safeguarding />}>",
-    "apps/workstation-superapp/src/pages/Safeguarding.tsx#Safeguarding"
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx#Safeguarding",
+    "docs/PAGE_GUARD_CENSUS.json#tests naming apps/workstation-superapp/src/pages/Safeguarding.tsx"
    ],
    "exists": true,
    "reached": "page route /safeguarding",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1691_a_renewal_answered_after_a_change_of_who_is_signed_in_stores_nothing_removes_nothing_and_tells_nobody"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "nature": "not classified",
@@ -33050,7 +33053,9 @@
     "depends_on": [
      "route_group:agentic_core/api/child_mode.py"
     ],
-    "guards": "none",
+    "guards": [
+     "test_w1691_a_renewal_answered_after_a_change_of_who_is_signed_in_stores_nothing_removes_nothing_and_tells_nobody"
+    ],
     "depends_on_basis": "the API paths the page's own file names, matched to the routes that serve them; the components it imports are not followed"
    }
   },

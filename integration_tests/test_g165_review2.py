@@ -24,6 +24,9 @@ from test_mvp_spine import client                                               
 _WORDS = VERSE.split()
 #  the first shape of each letter as an old font's own code point (NFKC reads it as the plain letter)
 _OLD_FONT = {0x628: 0xFE91, 0x62A: 0xFE97, 0x62B: 0xFE9B, 0x62C: 0xFE9F, 0x62F: 0xFEA9, 0x631: 0xFEAD}
+#  the sign that stretches a word, and one vowel mark: two code points, no word (G183: apart, so no run of Arabic is written)
+STRETCH = chr(0x640)
+A_VOWEL = chr(0x64E)
 
 
 def _line(text):
@@ -32,7 +35,7 @@ def _line(text):
 
 HELD = {
     "in an old font's letters": {"lines": [_line(VERSE.translate(_OLD_FONT))]},
-    "stretched and marked": {"lines": [_line("\u0640\u064e".join(VERSE))]},
+    "stretched and marked": {"lines": [_line((STRETCH + A_VOWEL).join(VERSE))]},
     "as web entities": {"lines": [_line("".join(f"&#{ord(c)};" if c != " " else c for c in VERSE))]},
     "a word on each line": {"lines": [_line(w) for w in _WORDS]},
     "between other words": {"lines": [_line(" and then ".join(_WORDS))]},

@@ -1,5 +1,5 @@
 {
-  "_captured_by": "w1256 capture_paste.py: the ingestion router on a fresh temporary data root, a pasted text sent as a plain-text file",
+  "_captured_by": "w1256 capture_paste.py: the ingestion router on a fresh temporary data root, a pasted text sent as a plain-text file; G183: driven again, one field since added to the answer (reader_fell_back, null here) entered",
   "pasted_text": "W1256 made up: notes on a community bakery's weekly orders, typed straight into the studio.",
   "ingest": {
     "status": 200,
@@ -13,6 +13,7 @@
       "status": "EXTRACTED",
       "extraction_method": "read as UTF-8 text from disk",
       "extraction_basis": "the file is plain text and was read in full",
+      "reader_fell_back": null,
       "in_knowledge_base": true,
       "owner_id": "default",
       "category": null
@@ -31,6 +32,7 @@
         "status": "EXTRACTED",
         "extraction_method": "read as UTF-8 text from disk",
         "extraction_basis": "the file is plain text and was read in full",
+        "reader_fell_back": null,
         "in_knowledge_base": true,
         "owner_id": "default",
         "category": null
