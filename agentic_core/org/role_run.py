@@ -425,7 +425,8 @@ def open_on_order(vsb: Dict[str, Any], rows: List[Dict[str, Any]], kinds: Dict[s
     kept = J.enqueue_many(JOB_KIND, [{"commission_id": a["commission_id"], "tokens": run["budget_tokens"],
                                       "payload": {**carried, "seat_id": run["seat_id"],
                                                   "assignment_id": a["assignment_id"], "act": run["act"],
-                                                  "budget_tokens": run["budget_tokens"]}} for a, run in ready], within)
+                                                  "budget_tokens": run["budget_tokens"],
+                                                  "standing_order": run["standing_order"]}} for a, run in ready], within)
     ids = {j["id"] for j in kept}
     for a, run in ready:
         if run.get("job_id") in ids:

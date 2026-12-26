@@ -165,7 +165,7 @@ def file_by_switch(vid: str, here, rows, kinds, runs, by: str, cap: int = 5) -> 
 
 def is_role(name: Any) -> bool:
     """Whether an act is made in the name of a seat of the catalogue (a role), not a person's or a round's."""
-    return bool(SEAT_NAME.match(str(name or "").strip().lower()))
+    return bool(SEAT_NAME.match(re.sub(r"[\s-]+", "_", str(name or "").strip().lower())))
 
 
 def closing_refusal(by: Any = None, *, vid: str = PLATFORM, key: Any = None) -> Optional[str]:

@@ -680,6 +680,8 @@ def claim(kinds: Iterable[str], now: Optional[datetime.datetime] = None, *, phas
             k = JOB_KINDS[j["kind"]]
             if not on(k["switch"]):
                 continue                             # never claimed with its switch off; nothing written
+            if (j.get("payload") or {}).get("standing_order") and not on("auto_role_duties"):
+                continue                             # G145 review 1 - opened on a standing order: that switch holds it too
             if phase is not None and phase not in k["phases"]:
                 continue
             if j["kind"] == "acp.turn":

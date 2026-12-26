@@ -5606,7 +5606,7 @@
     "method": "agentic_core.retention.erase, the hook table's row \"org_g17\" (agentic_core/auth/erase_person.py HOOKS; agentic_core/org/__init__.py erase_hook): the giver's account id becomes \"an erased account\", and an order whose giver is erased opens nothing (G145)",
     "key": "the account's id (orders' by)"
    },
-   "holds": "per organisation (an entity's, or Workstation's own under 'platform'; G145, P18.4): each standing order its owner gave in person for its standing duties - its id, the giver's account id, when, until when, a digest of each duty it covers, and when it was withdrawn or replaced; no words a person typed"
+   "holds": "per organisation (an entity's, or Workstation's own under 'platform'; G145, P18.4): each standing order its owner gave in person for its standing duties - its id, the giver's account id, when, until when, a digest of each duty it covers, a seal over them, and when it was withdrawn or replaced; no words a person typed"
   },
   {
    "store": "computed:agentic_core/org/knowledge.py:_path",

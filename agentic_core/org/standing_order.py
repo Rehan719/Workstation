@@ -16,8 +16,14 @@ organisation's standing duties may be opened as they are filed. It is the person
         withdrawn, or its giver no longer the owner or their access revoked, and nothing is opened or run on it.
     IT ACCEPTS NOTHING: a delivered draft waits for the named person's check (assignments.check), always.
 
-Both of the Owner's switches still stand before it: auto_role_duties (nothing is filed or opened while it is off) and
-auto_entity_commission (nothing queued runs while it is off); both ship OFF.
+Both of the Owner's switches still stand before it: auto_role_duties (nothing is filed or opened while it is off, and
+work already opened on an order is not claimed: jobs.claim) and auto_entity_commission (nothing queued runs while it is
+off); both ship OFF.
+
+IT IS SEALED (review 1): a keyed digest, by the server's own secret, over the organisation, the giver, the dates, the state
+and the terms. An order edited in its file (a later date, another duty, a withdrawn one made to stand), or copied to
+another organisation, stands no longer (a withdrawn or replaced one loses its seal); nor does one dated past MAX_DAYS from today, whatever its seal. A new secret ends
+every order. Putting back the whole file as it was before a withdrawal is not seen: such an order still ends on its date.
 
 THE STORE: org/{vsb_id}/standing_order.json - the order now and those before it: its id, the giver's account id, when it
 was given, until when, the terms, when it was withdrawn. The erasure's hook "org_g17" takes the account id out, and an
@@ -27,6 +33,7 @@ from __future__ import annotations
 
 import datetime
 import hashlib
+import hmac
 import json
 import pathlib
 import time
@@ -34,6 +41,7 @@ import uuid
 from typing import Any, Dict, List, Optional
 
 MAX_DAYS = 92
+SEALED = ("order_id", "state", "by", "at", "until", "terms")
 KEPT = 50
 ERASED = "an erased account"
 NOT_A_PERSON = ("A standing order is given and withdrawn by the organisation's owner, a person at their own session: "
@@ -81,6 +89,14 @@ def _write(vsb_id: str, doc: Dict[str, Any]) -> None:
     atomic_write_json(_path(vsb_id), doc)
 
 
+def _seal(vsb_id: str, o: Dict[str, Any]) -> str:
+    """The keyed digest of an order as its giver gave it, for this organisation alone."""
+    from agentic_core.auth import core
+    said = json.dumps([str(vsb_id), *(o.get(k) for k in SEALED)], sort_keys=True)
+    return hmac.new(b"g145-standing-order:" + core._JWT_SECRET.encode("utf-8"), said.encode("utf-8"),
+                    hashlib.sha256).hexdigest()
+
+
 def duty_digest(d: Dict[str, Any]) -> str:
     """The digest of a duty as its catalogue record reads: a reworded duty is another duty."""
     return hashlib.sha256(json.dumps([d.get("duty"), d.get("output"), d.get("acceptance"), list(d.get("uses") or []),
@@ -115,13 +131,14 @@ def give(vsb_id: str, me: str, here, user: Any, typed: Any, days: int) -> Dict[s
     at = _now()
     order = {"order_id": f"so-{uuid.uuid4().hex[:12]}", "state": "given", "by": me, "at": at,
              "until": (_today() + datetime.timedelta(days=days)).isoformat(), "terms": terms(), "withdrawn_at": None}
+    order["seal"] = _seal(vsb_id, order)
     path = _path(vsb_id)
     path.parent.mkdir(parents=True, exist_ok=True)
     with store_lock(path):
         doc = _read(vsb_id)
         for o in doc["orders"]:
             if o.get("state") == "given":
-                o.update(state="replaced", withdrawn_at=at)
+                o.update(state="replaced", withdrawn_at=at, seal=None)
         doc["orders"] = (doc["orders"] + [order])[-KEPT:]
         _write(vsb_id, doc)
     return order
@@ -140,7 +157,7 @@ def withdraw(vsb_id: str, me: str, here, user: Any) -> Dict[str, Any]:
         o = next((x for x in doc["orders"] if x.get("state") == "given"), None)
         if o is None:
             raise Refused(409, "No standing order is given for this organisation. Nothing was written.")
-        o.update(state="withdrawn", withdrawn_at=_now())
+        o.update(state="withdrawn", withdrawn_at=_now(), seal=None)
         _write(vsb_id, doc)
     return o
 
@@ -156,6 +173,8 @@ def giver_refusal(vsb_id: str, giver: Any) -> Optional[str]:
         return "the person who gave the standing order has no account now"
     if core.auth_enabled() and core.access_revoked(acct):
         return "the access of the person who gave the standing order was revoked"
+    if core.is_child_account(acct):
+        return "the person who gave the standing order has a child's account now"
     if membership.members(vsb_id).owner_account != giver:
         return "the person who gave the standing order is not the organisation's owner now"
     return None
@@ -168,7 +187,10 @@ def live(vsb_id: str) -> Optional[Dict[str, Any]]:
         if not _path(vsb_id).exists():
             return None
         o = next((x for x in _read(vsb_id)["orders"] if isinstance(x, dict) and x.get("state") == "given"), None)
-        if o is None or str(o.get("until") or "") < _today().isoformat() or giver_refusal(vsb_id, o.get("by")):
+        if o is None or not hmac.compare_digest(str(o.get("seal") or ""), _seal(vsb_id, o)):
+            return None                                 # not as its giver gave it, or not this organisation's
+        left = (datetime.date.fromisoformat(str(o.get("until"))) - _today()).days
+        if not 0 <= left <= MAX_DAYS or giver_refusal(vsb_id, o.get("by")):
             return None
         return o
     except Exception:                                   # noqa: BLE001 - not read whole: nothing is opened (fail closed)

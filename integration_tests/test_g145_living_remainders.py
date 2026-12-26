@@ -598,3 +598,52 @@ def test_g145_fu3255_workstations_organisation_at_work_answers_its_administrator
     _beat(jobs, DUTIES_ON)                                             # no service identity: opened by nothing, said
     assert not any(a.get("run") for a in _duty_rows(P).values())
     assert (runs.read_bytes() if runs.exists() else None) == before
+
+
+# review 1: the order's file edited, and the duties' switch turned off after the work was opened
+def test_g145_review1_an_order_edited_on_disk_opens_nothing_and_the_duties_switch_holds_its_work(
+        client, scene, monkeypatch):
+    import datetime
+    from agentic_core.auth import core
+    from agentic_core.org import ivva_findings as IF, standing_order as SO
+    W, jobs = scene
+    monkeypatch.setattr(SO, "_path", lambda v: W["tmp"] / "org" / v / "standing_order.json")
+    vid, own = _entity(client, W)
+    _got(_order(client, own, vid, days=5))
+    raw = SO._path(vid).read_text(encoding="utf-8")
+    assert SO.live(vid) is not None
+
+    def live_with(where=vid, seal=False, **k):
+        d = json.loads(raw)
+        o = d["orders"][-1]
+        o.update(k)
+        if seal:
+            o["seal"] = SO._seal(where, o)
+        SO._path(where).parent.mkdir(parents=True, exist_ok=True)
+        SO._path(where).write_text(json.dumps(d), encoding="utf-8")
+        return SO.live(where) is not None
+    assert live_with()
+    later = (datetime.date.today() + datetime.timedelta(days=30)).isoformat()
+    #  a later date, another duty, no date, no seal, another organisation of the same owner: none stands
+    assert not live_with(until=later) and not live_with(terms={**SO.terms(), "made-up#0": "0" * 64})
+    assert not live_with(until="zzz", seal=True) and not live_with(at="2026-01-01T00:00:00Z")
+    assert not live_with(where=_establish(client, SHOP, own))
+    with monkeypatch.context() as m:
+        m.setattr(core, "is_child_account", lambda u: isinstance(u, dict) and u.get("user_id") == W["N"]["ann_id"])
+        assert not live_with()
+    #  past MAX_DAYS from today even with a good seal
+    assert live_with(until=later, seal=True) and not live_with(until="2999-01-01", seal=True)
+    #  a withdrawn order made to read as given
+    SO._path(vid).write_text(raw, encoding="utf-8")
+    _got(_order(client, own, vid, given=False))
+    raw = SO._path(vid).read_text(encoding="utf-8")
+    assert not live_with(state="given") and not live_with(state="given", withdrawn_at=None)
+    #  opened on the order, then the duties' switch off: held unclaimed, with the other switch on; claimed once both are
+    _got(_order(client, own, vid, days=5))
+    _beat(jobs, DUTIES_ON)
+    assert any(a.get("run") for a in _duty_rows(vid).values())
+    assert jobs.claim(["entity.commission"], switch_on=lambda s: s == "auto_entity_commission") is None
+    assert jobs.claim(["entity.commission"], switch_on=ON) is not None
+    #  a role's name in another spelling is still the role's
+    assert all(IF.closing_refusal(n) == IF.CLOSE_REFUSED for n in ("coe_quality", "COE Quality", "coe-quality"))
+    assert IF.closing_refusal("W3488") is None
