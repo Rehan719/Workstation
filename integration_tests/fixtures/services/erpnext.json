@@ -356,37 +356,194 @@
     "message": {
      "result": [
       {
-       "account": "Bank - FFL",
+       "account": "Application of Funds (Assets) - FFL",
+       "parent_account": null,
+       "indent": 0,
+       "from_date": "2026-04-01",
+       "to_date": "2027-03-31",
+       "currency": "GBP",
+       "is_group_account": 1,
+       "acc_name": "Application of Funds (Assets)",
+       "acc_number": "",
+       "account_name": "Application of Funds (Assets)",
+       "opening_debit": 0.0,
+       "opening_credit": 0.0,
        "debit": 6250.0,
-       "credit": 0.0
+       "credit": 1250.0,
+       "closing_debit": 5000.0,
+       "closing_credit": 0.0,
+       "has_value": true,
+       "warn_if_negative": true
+      },
+      {
+       "account": "Bank - FFL",
+       "parent_account": "Application of Funds (Assets) - FFL",
+       "indent": 1,
+       "from_date": "2026-04-01",
+       "to_date": "2027-03-31",
+       "currency": "GBP",
+       "is_group_account": 0,
+       "acc_name": "Bank",
+       "acc_number": "",
+       "account_name": "Bank",
+       "opening_debit": 0.0,
+       "opening_credit": 0.0,
+       "debit": 6250.0,
+       "credit": 0.0,
+       "closing_debit": 6250.0,
+       "closing_credit": 0.0,
+       "has_value": true,
+       "warn_if_negative": true
       },
       {
        "account": "Capital Stock - FFL",
+       "parent_account": "Application of Funds (Assets) - FFL",
+       "indent": 1,
+       "from_date": "2026-04-01",
+       "to_date": "2027-03-31",
+       "currency": "GBP",
+       "is_group_account": 0,
+       "acc_name": "Capital Stock",
+       "acc_number": "",
+       "account_name": "Capital Stock",
+       "opening_debit": 0.0,
+       "opening_credit": 0.0,
        "debit": 0.0,
-       "credit": 5000.0
+       "credit": 5000.0,
+       "closing_debit": 0.0,
+       "closing_credit": 5000.0,
+       "has_value": true,
+       "warn_if_negative": true
       },
       {
        "account": "Cost of Goods Sold - FFL",
+       "parent_account": "Application of Funds (Assets) - FFL",
+       "indent": 1,
+       "from_date": "2026-04-01",
+       "to_date": "2027-03-31",
+       "currency": "GBP",
+       "is_group_account": 0,
+       "acc_name": "Cost of Goods Sold",
+       "acc_number": "",
+       "account_name": "Cost of Goods Sold",
+       "opening_debit": 0.0,
+       "opening_credit": 0.0,
        "debit": 400.5,
-       "credit": 0.0
+       "credit": 0.0,
+       "closing_debit": 400.5,
+       "closing_credit": 0.0,
+       "has_value": true,
+       "warn_if_negative": true
       },
       {
        "account": "Creditors - FFL",
+       "parent_account": "Application of Funds (Assets) - FFL",
+       "indent": 1,
+       "from_date": "2026-04-01",
+       "to_date": "2027-03-31",
+       "currency": "GBP",
+       "is_group_account": 0,
+       "acc_name": "Creditors",
+       "acc_number": "",
+       "account_name": "Creditors",
+       "opening_debit": 0.0,
+       "opening_credit": 0.0,
        "debit": 0.0,
-       "credit": 400.5
+       "credit": 400.5,
+       "closing_debit": 0.0,
+       "closing_credit": 400.5,
+       "has_value": true,
+       "warn_if_negative": true
       },
       {
        "account": "Debtors - FFL",
+       "parent_account": "Application of Funds (Assets) - FFL",
+       "indent": 1,
+       "from_date": "2026-04-01",
+       "to_date": "2027-03-31",
+       "currency": "GBP",
+       "is_group_account": 0,
+       "acc_name": "Debtors",
+       "acc_number": "",
+       "account_name": "Debtors",
+       "opening_debit": 0.0,
+       "opening_credit": 0.0,
        "debit": 1250.0,
-       "credit": 1250.0
+       "credit": 1250.0,
+       "closing_debit": 0.0,
+       "closing_credit": 0.0,
+       "has_value": true,
+       "warn_if_negative": true
       },
       {
        "account": "Sales - FFL",
+       "parent_account": "Application of Funds (Assets) - FFL",
+       "indent": 1,
+       "from_date": "2026-04-01",
+       "to_date": "2027-03-31",
+       "currency": "GBP",
+       "is_group_account": 0,
+       "acc_name": "Sales",
+       "acc_number": "",
+       "account_name": "Sales",
+       "opening_debit": 0.0,
+       "opening_credit": 0.0,
        "debit": 0.0,
-       "credit": 1250.0
+       "credit": 1250.0,
+       "closing_debit": 0.0,
+       "closing_credit": 1250.0,
+       "has_value": true,
+       "warn_if_negative": true
+      },
+      {},
+      {
+       "account": "'Total'",
+       "account_name": "'Total'",
+       "warn_if_negative": true,
+       "opening_debit": 0.0,
+       "opening_credit": 0.0,
+       "debit": 7900.5,
+       "credit": 7900.5,
+       "closing_debit": 5400.5,
+       "closing_credit": 5400.5,
+       "parent_account": null,
+       "indent": 0,
+       "has_value": true,
+       "currency": "GBP"
       }
-     ]
-    }
+     ],
+     "columns": [
+      {
+       "fieldname": "account",
+       "label": "Account",
+       "fieldtype": "Link",
+       "options": "Account",
+       "width": 300
+      },
+      {
+       "fieldname": "currency",
+       "label": "Currency",
+       "fieldtype": "Link",
+       "options": "Currency",
+       "hidden": 1
+      },
+      {
+       "fieldname": "debit",
+       "label": "Debit",
+       "fieldtype": "Currency",
+       "options": "currency",
+       "width": 120
+      }
+     ],
+     "message": null,
+     "chart": null,
+     "report_summary": null,
+     "skip_total_row": 0,
+     "status": null,
+     "execution_time": 0.05,
+     "add_total_row": 0
+    },
+    "_link_titles": {}
    }
   }
  ]

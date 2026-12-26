@@ -60,7 +60,7 @@ ERP_WIZARD = {
 #  G151 (FU-3045): the live test's report lines under its verdict, endpoint by endpoint (agentic_core/adapters/shapes.py
 #  lines(): endpoints, status codes, field names and kinds; never a value); any other line is dropped as before
 REPORT_LINE = re.compile(r"^(  (GET|POST) /[A-Za-z0-9_./ ]{1,80}: (same \(status \[[0-9, ]*\]\)|status recorded .{1,120})"
-                         r"|    (missing live|only live): [A-Za-z0-9_$.\[\] ]{1,200}"
+                         r"|    missing live: [A-Za-z0-9_$.\[\] ]{1,200}|    only live: [A-Za-z0-9_$.\[\] ]{1,200} \([a-z/ ]{1,60}\)"
                          r"|    kinds differ: [A-Za-z0-9_$.\[\] ]{1,200} recorded [a-z/]{1,60}, live [a-z/]{1,60})$")
 RESULT_LINE = re.compile(r"^=*\s*\d+ (passed|failed|skipped|error|errors|deselected)\b.*$")
 
