@@ -59,6 +59,17 @@ describe("OrganisationView, rendered against the organisation route's own answer
     expect(screen.getByTestId('organisation-view').textContent).not.toMatch(/score|rank/i);
   });
 
+  it('lists each service identity in the server\'s own words, live or revoked, never as a seat (G136c)', async () => {
+    serve({ status: 200, body: { ...captured.owner, service_identities: [
+      { said: 'service identity: entity', kind: 'entity_service', revoked: false, seat: false, counted_as_person: false },
+      { said: 'service identity: ivva', kind: 'ivva_service', revoked: true, seat: false, counted_as_person: false }] } });
+    render(<OrganisationView vsbId={captured.vsb_id} />);
+    const list = await waitFor(() => screen.getByTestId('org-service-identities'));
+    const items = Array.from(list.querySelectorAll('li')).map(li => li.textContent);
+    expect(items).toEqual(['service identity: entity', 'service identity: ivva (revoked)']);
+    expect(list.textContent).not.toContain('undefined');
+  });
+
   it("shows the holder their own seat's terms only", async () => {
     serve({ status: 200, body: captured.as_holder });
     render(<OrganisationView vsbId={captured.vsb_id} />);

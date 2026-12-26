@@ -2097,6 +2097,9 @@ def _kit_qa_coverage(manifest: dict) -> None:
                                    "archetype": cov.get("archetype"), "measured_by": cov.get("measured_by"),
                                    "basis": ("measured from the bytes written (agentic_core/vbs/kits.py measure); "
                                              "an archetype with no kit, or a kit missing a module, does not pass")}
+        #  G136b (FU-3183) - and the coverage gates the content score: a required module missing holds the gate
+        from agentic_core.vbs.quality import gate_on_workflow_coverage
+        gate_on_workflow_coverage(qa, cov)
 
 
 def _refuse_kit_outbound(files: dict) -> None:

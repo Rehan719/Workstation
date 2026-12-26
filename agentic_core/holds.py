@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import pathlib
 import time
 
@@ -220,12 +221,15 @@ def matrix_rows() -> dict:
     return {r["id"]: r for r in rs}
 
 
-def matrix_refusals(items: list, matrix: dict) -> list:
+def matrix_refusals(items: list, matrix: dict, exits=frozenset()) -> list:
     """G123 - refusals of EVERY hold the matrix itself makes: a row the gate knows (MATRIX_ROWS) that the register no
-    longer holds, and an unresolved row whose release item is not on the list."""
+    longer holds, and an unresolved row whose release item is not on the list. G136a - a row the Owner's current
+    manifest answers by its jurisdiction (jurisdiction_exits) is not asked."""
     out, listed = [], {i.get("what") for i in items}
     for rid in MATRIX_ROWS:
         r = matrix.get(rid)
+        if rid in exits and r is not None:
+            continue
         if r is None:
             out.append(f"the row {rid} of the release matrix is not in the regulatory register: every hold is refused")
         elif r.get("status") not in MATRIX_RESOLVED and r.get("release_item") not in listed:
@@ -252,6 +256,119 @@ def item_gates(item: dict, table: dict, matrix: dict = None):
             return None
     out = set(named) | {k for k, r in table.items() if isinstance(r, dict) and r.get("what") == item.get("what")}
     return out or None
+
+
+#  G136a (FU-3132, FU-3133; wave 4b's draft rows 4352 and 4353, decision D-W4b-1) - TWO EXITS, EACH ON EXACT EVIDENCE
+#  OF THE OWNER'S CURRENT SIGNED MANIFEST FOR THIS BUILD (manifest_state: read whole, every release signed by the pinned
+#  key, not withdrawn, its commit and a configuration the running build's, audience the public). Nothing else opens
+#  either, and each lets only ITEMS THAT GATE EVERY HOLD stop refusing; every other item, row and refusal is asked as
+#  before, so the gate is the same for every hold otherwise.
+#    (1) jurisdiction: a row of the matrix whose id is not a UK row's (not "uk-") and whose jurisdiction is not a UK
+#        one is answered while every jurisdiction the manifest names is a UK one (UK_JURISDICTIONS, exact words, case
+#        folded): a manifest naming anything else - the EU, a member state, "worldwide", a word not on the list - opens
+#        nothing. Never a UK row; never the children's code (NEVER_EXIT_ROWS), whatever its words say.
+#        Nor a row whose jurisdiction names the UK beside another place ("UK and EU"): it fails closed (_names_uk).
+#    (2) configuration: the two activation items (ACTIVATION_ITEMS, exactly) are answered while the running image's
+#        own configuration has external AI off (its value read from this process's environment, one of EXTERNAL_OFF)
+#        and the manifest names exactly one configuration, the running one's fingerprint: never the manifest's words.
+UK_JURISDICTIONS = ("uk", "united kingdom", "great britain", "gb", "england", "wales", "scotland", "northern ireland",
+                    "england and wales")
+NEVER_EXIT_ROWS = ("uk-childrens-code",)
+ACTIVATION_KIND = "activation"
+ACTIVATION_ITEMS = ("activation: the outside model's first live run on the development worker, reconciled",
+                    "activation: the outside model's runtime role on the release machine")
+EXTERNAL_AI = "AI_ALLOW_" + "EXTERNAL"
+EXTERNAL_OFF = ("", "false", "0", "no", "off")
+
+
+def _uk(word) -> bool:
+    return isinstance(word, str) and word.strip().lower() in UK_JURISDICTIONS
+
+
+#  Batch H landing (security review): a row's jurisdiction that NAMES THE UK ANYWHERE - alone or beside another place
+#  ("UK and EU", "EU, UK", ["EU", "UK"], "EU; England and Wales") - is never answered by the exit: the exit is for
+#  rows wholly outside the UK, so a mixed row fails closed (a word of the UK list, or britain/u.k., read as a word).
+_UK_WORD = re.compile(r"(?<![a-z])(?:" + "|".join(sorted((re.escape(w) for w in UK_JURISDICTIONS + ("britain", "u.k.")),
+                                                         key=len, reverse=True)) + r")(?![a-z])")
+
+
+def _names_uk(jurisdiction) -> bool:
+    """True when the row's jurisdiction (a string, a list, anything) names the UK or a part of it anywhere."""
+    return bool(_UK_WORD.search(str(jurisdiction).lower())) if jurisdiction is not None else False
+
+
+def exit_manifest():
+    """G136a - the Owner's current signed manifest for this build (its fields), or None: anything unknown is None."""
+    try:
+        st = manifest_state()
+        cur = st.get("current")
+        if (st.get("readable") is True and st.get("this_build") is True and isinstance(cur, dict)
+                and cur.get("audience") == AUDIENCE_PUBLIC):
+            return cur
+    except Exception:                       # noqa: BLE001 - fail closed: no exit
+        pass
+    return None
+
+
+def jurisdiction_exits(matrix: dict, cur) -> set:
+    """G136a (FU-3132) - the non-UK rows the manifest `cur` answers: none unless it names at least one jurisdiction
+    and every one it names is a UK one."""
+    if not isinstance(cur, dict):
+        return set()
+    js = cur.get("jurisdictions")
+    if not (isinstance(js, list) and js and all(_uk(j) for j in js)):
+        return set()
+    return {rid for rid, r in matrix.items() if isinstance(rid, str) and not rid.startswith("uk-")
+            and rid not in NEVER_EXIT_ROWS and isinstance(r, dict) and str(r.get("jurisdiction") or "").strip()
+            and not _uk(r.get("jurisdiction")) and not _names_uk(r.get("jurisdiction"))}
+
+
+def external_ai_off() -> bool:
+    """G136a (FU-3133) - the running image's own configuration says external AI is off (read here, never set)."""
+    return (os.environ.get(EXTERNAL_AI) or "").strip().lower() in EXTERNAL_OFF
+
+
+def activation_exit(cur) -> bool:
+    """G136a (FU-3133) - True only when the running configuration has external AI off and the manifest `cur` names
+    exactly one configuration, the running one's fingerprint (so it covers no configuration with external AI on)."""
+    try:
+        return bool(isinstance(cur, dict) and external_ai_off()
+                    and list(cur.get("configurations") or []) == [configuration_fingerprint()])
+    except Exception:                       # noqa: BLE001 - fail closed
+        return False
+
+
+def exited_items(matrix: dict, cur) -> set:
+    """G136a - the `what` of each item the two exits answer (each an item that gates every hold)."""
+    out = {matrix[rid].get("release_item") for rid in jurisdiction_exits(matrix, cur)}
+    if activation_exit(cur):
+        out |= set(ACTIVATION_ITEMS)
+    return out
+
+
+def _exited(item: dict, answered: set, matrix: dict) -> bool:
+    """An item the exits answer: named exactly, of its own kind, and gating every hold (no hold ids)."""
+    if item.get("what") not in answered or item.get(ITEM_HOLDS):
+        return False
+    if item.get("kind") == ACTIVATION_KIND:
+        return item.get("what") in ACTIVATION_ITEMS
+    return item.get("kind") == MATRIX_KIND and any(
+        isinstance(r, dict) and r.get("release_item") == item.get("what") and r.get("every") is True
+        for r in matrix.values())
+
+
+def gate_exits() -> dict:
+    """G136a - what the two exits answer now (the rows and the items, and why), read-only, for the Owner's checks."""
+    try:
+        matrix = matrix_rows()
+        cur = exit_manifest()
+        return {"rows": sorted(jurisdiction_exits(matrix, cur)), "activation": activation_exit(cur),
+                "items": sorted(x for x in exited_items(matrix, cur) if x),
+                "said": ("Answered by the Owner's current signed manifest for this build: a non-UK row while the "
+                         "manifest names only UK jurisdictions, and the two activation items while the running "
+                         "configuration has external AI off and is the manifest's one configuration.")}
+    except Exception:                       # noqa: BLE001
+        return {"rows": [], "activation": False, "items": [], "said": "not read: no exit"}
 
 
 CENSUS_MISSING = ("a hold of the register has no census facts ({ids}), so no row's scoped item can be shown to reach "
@@ -299,8 +416,10 @@ def hold_release_refusals(hold_ids) -> list:
     except Exception:                       # noqa: BLE001
         return [MATRIX_UNREAD]
     whats = {str(r.get("what")) for r in table.values() if isinstance(r, dict)}
-    unsigned = [i for i in scholar + other if i.get("status") != SIGNED_OFF]
-    out, seen, gated = matrix_refusals(scholar + other, matrix), set(), {}
+    cur = exit_manifest()                   # G136a - the two exits, on the Owner's current signed manifest only
+    answered = exited_items(matrix, cur)
+    unsigned = [i for i in scholar + other if i.get("status") != SIGNED_OFF and not _exited(i, answered, matrix)]
+    out, seen, gated = matrix_refusals(scholar + other, matrix, jurisdiction_exits(matrix, cur)), set(), {}
     out += census_refusals(unsigned, table, matrix)
     for i in unsigned:
         g = item_gates(i, table, matrix)
@@ -403,8 +522,11 @@ def core_release_refusals() -> list:
         return [MATRIX_UNREAD + " (or the list before public release)"]
     items = {i["what"]: i for i in other}
     out = []
+    exits = jurisdiction_exits(matrix, exit_manifest())     # G136a (FU-3132) - a non-UK row, by the manifest only
     for rid in core_rows(matrix):
         r = matrix.get(rid)
+        if rid in exits and r is not None:
+            continue
         if r is None:
             out.append(f"{rid}: a row of the core is not in the regulatory register")
             continue
@@ -980,6 +1102,7 @@ def preview_view() -> dict:
     whole raises (the caller says so)."""
     table = rows()
     gate = release_gate()
+    ready = readiness_rows()                    # G136a (FU-3224) - display only
     items = {}
     for i in (gate.get("scholar_review") or []) + (gate.get("before_public_release") or []):
         items.setdefault(i.get("what"), []).append(i.get("status"))
@@ -998,8 +1121,47 @@ def preview_view() -> dict:
                     and k not in NEVER_OPENS and not stays_held(r),
                     "public_waits_for": r.get("opens_to_the_public_when"),
                     "list_status": items.get(r.get("what"), []),
-                    "site": (r.get("site") or {}).get("file") if isinstance(r.get("site"), dict) else None})
-    return {"rows": out, "release_refused": gate["refused"], "release_said": gate["said"], "said": PREVIEW_SAID}
+                    "site": (r.get("site") or {}).get("file") if isinstance(r.get("site"), dict) else None,
+                    **readiness_line(ready, k)})
+    return {"rows": out, "release_refused": gate["refused"], "release_said": gate["said"], "said": PREVIEW_SAID,
+            "readiness_said": READINESS_SAID if ready is not None else READINESS_UNREAD}
+
+
+#  G136a (FU-3224; G122's draft row 4343) - THE PREVIEW SHOWS EACH HOLD'S READINESS, read-only: IVVA's rendered pack
+#  (docs/HOLD_READINESS.json, scripts/hold_readiness.py) gives each row its ready_for_owner and the roles that act on
+#  its blocking gaps. Read for display only: released(), release_gate() and is_open() never read it, so it changes no
+#  answer of theirs; a render that cannot be read whole shows "not read" on every row, and nothing else changes.
+READINESS = REGISTER.parent / "HOLD_READINESS.json"
+READINESS_SAID = ("Each row's readiness is IVVA's preparation (docs/HOLD_READINESS.json): ready for the Owner, and who "
+                  "acts on its blocking gaps. It is information only: only the Owner releases a hold.")
+READINESS_UNREAD = "IVVA's hold readiness (docs/HOLD_READINESS.json) could not be read whole: no row shows its readiness."
+
+
+def readiness_rows():
+    """G136a (FU-3224) - IVVA's readiness packs by hold id, or None when the render cannot be read whole."""
+    try:
+        d = json.loads(READINESS.read_text(encoding="utf-8"))
+        packs = d["holds"]
+        if not isinstance(packs, list) or not all(isinstance(p, dict) and isinstance(p.get("id"), str)
+                                                  and isinstance(p.get("ready_for_owner"), bool)
+                                                  and isinstance(p.get("gaps"), list) for p in packs):
+            return None
+        return {p["id"]: p for p in packs}
+    except Exception:                       # noqa: BLE001 - not read whole: no row shows readiness
+        return None
+
+
+def readiness_line(ready, hold_id: str) -> dict:
+    """G136a (FU-3224) - one preview row's readiness: ready_for_owner and who acts on its blocking gaps (roles only)."""
+    p = (ready or {}).get(hold_id)
+    if p is None:
+        return {"ready_for_owner": None, "who_acts": [], "readiness": "not read"}
+    who = []
+    for g in p["gaps"]:
+        if isinstance(g, dict) and g.get("blocks") is True:
+            who += [w for w in (g.get("who") or []) if isinstance(w, str) and w not in who]
+    return {"ready_for_owner": p["ready_for_owner"], "who_acts": who,
+            "readiness": "ready for the Owner" if p["ready_for_owner"] else "not ready for the Owner"}
 
 
 def review_opened() -> list:

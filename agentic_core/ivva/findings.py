@@ -27,7 +27,7 @@ import sys
 from typing import Any, Dict, Optional
 
 from agentic_core.ivva import checks as C
-from agentic_core.ivva.evidence import CLASSES, COMMIT, NOT_INDEPENDENT, verified_word  # noqa: F401
+from agentic_core.ivva.evidence import CLASSES, COMMIT, MODEL_NONE, NOT_INDEPENDENT, verified_word  # noqa: F401
 FILE_CAP = 5
 RUN_ENV = "WORKSTATION_IVVA_RUN"           # the row writer refuses every act but add while this is set
 ADD_SECONDS = 180
@@ -94,7 +94,7 @@ def file_finding(run_id: str, check_id: str, finding: Dict[str, Any], commit: An
         why = (f"Found by IVVA (G119a, P18.12): check {check_id} ({spec['what']}), played by the seat "
                f"{spec['seat']}, at commit {commit}. Evidence class {cls}; {said}"
                + (" (no reproduction, calibration or outside review: E4 or above)" if said == NOT_INDEPENDENT else "")
-               + f". What it found: {detail or title}. The owning role remedies and closes this row; IVVA sets no "
+               + f". What it found: {detail or title}. {MODEL_NONE[0].upper() + MODEL_NONE[1:]}. The owning role remedies and closes this row; IVVA sets no "
                  f"status but open, never closes it, and re-verifies it on the fix's landing (G119b). "
                  f"ivva-key:{key} ivva-run:{run_id}")
         base = ["--title", f"IVVA {check_id}: {title}"[:200], "--why", why,
@@ -114,6 +114,6 @@ def file_finding(run_id: str, check_id: str, finding: Dict[str, Any], commit: An
         row = m.group(1)
     from agentic_core.vbs.registry import qms
     rec = qms.open_ivva_finding(row=row, check=check_id, seat=spec["seat"], commit=commit, evidence_class=cls,
-                                title=title, run_id=run_id, verified=said)
+                                title=title, run_id=run_id, verified=said, model=MODEL_NONE)
     return {"key": key, "row": row, "qms": rec.get("id"), "class": cls, "commit": commit, "verified": said,
-            "new": new, "title": title}
+            "new": new, "title": title, "model": MODEL_NONE}

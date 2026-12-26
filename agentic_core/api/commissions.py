@@ -119,6 +119,19 @@ ENTITY_RECORDS = ("plan", "compliance_screens", "deliverables", "books_read_only
 #  W2013 - the loop's code kinds, never a job of an entity's commission
 CODE_KINDS = ("loop_sandbox_build", "loop_verify", "loop_review", "loop_replay")
 ENTITY_FOUNDER = "entity founder"
+#  G135 (P18.8; FU-3253) - WORKSTATION'S OWN ORGANISATION'S WORK. An assignment of Workstation's own
+#  organisation (agentic_core/org/platform_org.py: scope "platform", its roles' standing duties) proposes a commission of
+#  kind "organisation" in the platform's scope. It is NOT the loop's work: it is moved as an entity's is (authorised by
+#  Workstation's own Board - an administrator, a person, never a loop principal - its work on its own records only,
+#  never code), runs as Workstation's own service identity, and keeps its run outcomes. Every other platform commission
+#  is the loop's, unchanged.
+PLATFORM_ORG_BOARD = "Workstation's own Board (an administrator, a person)"
+
+
+def org_platform(c: Any) -> bool:
+    """Whether this commission is Workstation's own organisation's work (G135), not the loop's."""
+    return isinstance(c, dict) and c.get("scope") == "platform" and c.get("kind") == "organisation" \
+        and (c.get("source") or {}).get("kind") == "organisation_assignment"
 ERASED = "an erased account"
 MOVES = {"proposed": ("authorised", "deferred", "dormant"), "authorised": ("in_progress", "deferred"),
          "in_progress": ("delivered", "failed", "deferred"), "delivered": ("verified", "failed")}
@@ -244,52 +257,100 @@ def propose(*, source_kind: str, source_ref: Any, need: Dict[str, Any], criteria
     W3007 (OS-02b, P15.11; merged round G29): a commission may NAME a capability lead (lead_id); naming one is a
     proposal and nothing more. It never writes the leads (the register), the lifecycle module or a lock: a change record
     naming any of them is CRITICAL (docs/PROTECTED_PATHS.json), so a person decides it."""
+    from agentic_core.config import store_lock
+    args = dict(source_kind=source_kind, source_ref=source_ref, need=need, criteria=criteria, scope=scope,
+                cca_id=cca_id, effective_tier=effective_tier, ic_spec_digest=ic_spec_digest,
+                max_exposure=max_exposure, by_principal=by_principal, principal_id=principal_id, kind=kind,
+                opened_by=opened_by, lead_id=lead_id, bd=bd)
+    _proposal_valid(**args)
+    with store_lock(_store()):
+        d = read_all()
+        rec = _propose_into(d, **args)
+        _write(d)
+    return rec
+
+
+def propose_many(items: List[Dict[str, Any]]) -> List[Any]:
+    """G135 (review 2) - several proposals, each exactly as propose() makes it (the same checks, the same dedupe read
+    under the lock), with ONE read and ONE write of the store: an entity's due duties filed in one pass. Returns, in
+    order, each proposal's record or the Refused/ValueError that stopped it (that one written nothing)."""
+    from agentic_core.config import store_lock
+    out: List[Any] = [None] * len(items)
+    ok = []
+    for i, it in enumerate(items):
+        try:
+            _proposal_valid(**it)
+            ok.append(i)
+        except (Refused, ValueError) as e:
+            out[i] = e
+    if not ok:
+        return out
+    with store_lock(_store()):
+        d = read_all()
+        for i in ok:
+            try:
+                out[i] = _propose_into(d, **items[i])
+            except (Refused, ValueError) as e:
+                out[i] = e
+        if any(isinstance(out[i], dict) for i in ok):
+            _write(d)
+    return out
+
+
+def _proposal_valid(*, source_kind, lead_id=None, max_exposure=None, kind=None, scope="platform", **_):
     if source_kind not in SOURCE_KINDS:
         raise ValueError(f"source kind {source_kind!r} is not one of {SOURCE_KINDS}")
     if lead_id is not None and not re.fullmatch(r"lead_[a-z0-9_\-]{1,72}", str(lead_id)):
         raise ValueError("a commission names a lead by its lead id (lead_...), never a model's name")
     if max_exposure is not None and (isinstance(max_exposure, bool) or not isinstance(max_exposure, int)):
         raise ValueError("max_exposure is an integer")
-    if kind is not None and (kind not in KINDS or not scope or scope == "platform"):
-        raise ValueError(f"a commission's kind is one of {KINDS}, and only for an entity's scope")
-    from agentic_core.config import store_lock
+    if kind is not None and (kind not in KINDS or not scope or (scope == "platform" and not (
+            kind == "organisation" and source_kind == "organisation_assignment"))):
+        raise ValueError(f"a commission's kind is one of {KINDS}, and only for an entity's scope (or Workstation's own "
+                         "organisation's assignment, G135)")
+
+
+def _propose_into(d: Dict[str, Any], *, source_kind: str, source_ref: Any, need: Dict[str, Any],
+                  criteria: Optional[List[Any]] = None, scope: str = "platform", cca_id: Optional[str] = None,
+                  effective_tier: Optional[str] = None, ic_spec_digest: Optional[str] = None,
+                  max_exposure: Optional[int] = None, by_principal: str = "system",
+                  principal_id: Optional[str] = None, kind: Optional[str] = None, opened_by: Optional[str] = None,
+                  lead_id: Optional[str] = None, bd: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """The proposal made in the store read under its lock (`d`); the caller writes it."""
     criteria = list(criteria or [])
     digest = digest_of(source_kind, need, criteria, str(scope or "platform"))
     at = _now()
-    with store_lock(_store()):
-        d = read_all()
-        held = _same_digest(d, digest)
-        if held:
-            raise dedupe_refusal(held)
-        cid = f"cm-{uuid.uuid4().hex[:12]}"
-        rec = {"id": cid, "scope": str(scope or "platform"), "source": {"kind": source_kind, "ref": source_ref},
-               "need": {"what": need.get("what"), "where": need.get("where"), "when": need.get("when") or at,
-                        "evidence": need.get("evidence")},
-               "authority": {"cca_id": cca_id, "effective_tier": effective_tier, "ratified": False},
-               "resources": {"ic_spec_digest": ic_spec_digest}, "outcome": {"criteria": criteria},
-               "verification": {"verify_run_id": None, "result": None}, "max_exposure": max_exposure,
-               "state": "proposed", "digest": digest,
-               "principals": ({"proposer": principal_id} if principal_id else {}),
-               "holds": NO_PERSON,
-               "history": [{"from": None, "to": "proposed", "by_principal": by_principal, "at": at,
-                            "evidence": {"source": {"kind": source_kind, "ref": source_ref}, "cca_id": cca_id}}]}
-        if lead_id is not None:                          # W3007 (OS-02b) - the lead it names: a proposal, no more
-            rec["lead_id"] = str(lead_id)
-            rec["lead_said"] = ("names a capability lead: a proposal; it never searches, screens, evaluates, promotes "
-                                "or retires, and a person decides")
-        if kind is not None:                             # W2208 (G17) - an organisation's commission says so
-            rec["kind"] = kind
-            rec["opened_by"] = opened_by
-            rec["works_on"] = ("a person decides it: the organisation's own record (W2208, W2215); never code, never an "
-                               "outside model")
-            rec["holds"] = ("the words of the member who opened it (the need) and their account id; erased with them, "
-                            "never deleted (W2208)")
-        if bd is not None:                               # G108a (FU-3163) - the opportunity's path, on this record
-            if source_kind != "bd_opportunity":
-                raise ValueError("only a bd_opportunity commission carries a business development path")
-            rec["bd"] = bd
-        d["commissions"][cid] = rec
-        _write(d)
+    held = _same_digest(d, digest)
+    if held:
+        raise dedupe_refusal(held)
+    cid = f"cm-{uuid.uuid4().hex[:12]}"
+    rec = {"id": cid, "scope": str(scope or "platform"), "source": {"kind": source_kind, "ref": source_ref},
+           "need": {"what": need.get("what"), "where": need.get("where"), "when": need.get("when") or at,
+                    "evidence": need.get("evidence")},
+           "authority": {"cca_id": cca_id, "effective_tier": effective_tier, "ratified": False},
+           "resources": {"ic_spec_digest": ic_spec_digest}, "outcome": {"criteria": criteria},
+           "verification": {"verify_run_id": None, "result": None}, "max_exposure": max_exposure,
+           "state": "proposed", "digest": digest,
+           "principals": ({"proposer": principal_id} if principal_id else {}),
+           "holds": NO_PERSON,
+           "history": [{"from": None, "to": "proposed", "by_principal": by_principal, "at": at,
+                        "evidence": {"source": {"kind": source_kind, "ref": source_ref}, "cca_id": cca_id}}]}
+    if lead_id is not None:                          # W3007 (OS-02b) - the lead it names: a proposal, no more
+        rec["lead_id"] = str(lead_id)
+        rec["lead_said"] = ("names a capability lead: a proposal; it never searches, screens, evaluates, promotes "
+                            "or retires, and a person decides")
+    if kind is not None:                             # W2208 (G17) - an organisation's commission says so
+        rec["kind"] = kind
+        rec["opened_by"] = opened_by
+        rec["works_on"] = ("a person decides it: the organisation's own record (W2208, W2215); never code, never an "
+                           "outside model")
+        rec["holds"] = ("the words of the member who opened it (the need) and their account id; erased with them, "
+                        "never deleted (W2208)")
+    if bd is not None:                               # G108a (FU-3163) - the opportunity's path, on this record
+        if source_kind != "bd_opportunity":
+            raise ValueError("only a bd_opportunity commission carries a business development path")
+        rec["bd"] = bd
+    d["commissions"][cid] = rec
     return rec
 
 
@@ -350,6 +411,14 @@ def for_entity(vsb_id: str) -> List[Dict[str, Any]]:
             and str(vsb_id) != "platform"]
 
 
+def for_organisation(vsb_id: str) -> List[Dict[str, Any]]:
+    """G135 (FU-3253) - an organisation's own commissions: an entity's (for_entity), or, for "platform", Workstation's
+    own organisation's (org_platform), never the loop's."""
+    if str(vsb_id) != "platform":
+        return for_entity(vsb_id)
+    return [c for c in read_all()["commissions"].values() if org_platform(c)]
+
+
 def scope_of(cid: Any) -> Optional[str]:
     """W2013 - the scope a commission id names, read whole (None when it names none). Raises the store's 503 when it
     cannot be read (the money ledger refuses then: fail closed)."""
@@ -371,7 +440,7 @@ def record_run_outcome(cid: str, scope: str, row: Dict[str, Any]) -> Dict[str, A
     with store_lock(_store()):
         d = read_all()
         c = d["commissions"].get(str(cid))
-        if not isinstance(c, dict) or c.get("scope") != str(scope) or str(scope) == "platform":
+        if not isinstance(c, dict) or c.get("scope") != str(scope) or (str(scope) == "platform" and not org_platform(c)):
             raise ValueError("no commission of this entity by that id; no outcome was kept")
         rows = [x for x in (c.get("run_outcomes") or []) if isinstance(x, dict)]
         c["run_outcomes"] = (rows + [dict(row)])[-RUN_OUTCOMES_CAP:]
@@ -520,7 +589,7 @@ def _first(a: Dict[str, Any], state: str) -> Optional[Dict[str, Any]]:
 def _prerequisite(c: Dict[str, Any], to: str, ev: Dict[str, Any]) -> Dict[str, Any]:
     """What the move's prerequisite read (kept on the history line), or Refused naming the one not met."""
     if to == "authorised":
-        if c.get("scope") != "platform":
+        if c.get("scope") != "platform" or org_platform(c):     # G135 - Workstation's own organisation's: its Board
             #  W2013 (P7.14 clause 1) - an entity's authority is its own Board's ratification, made by its founder
             if ev.get("board_ratified") is not True:
                 raise Refused("AUTHORITY_AWAITS_RATIFICATION", (
@@ -546,7 +615,7 @@ def _prerequisite(c: Dict[str, Any], to: str, ev: Dict[str, Any]) -> Dict[str, A
         if not job or job.get("commission_id") != c.get("id") or job.get("state") not in ("queued", "leased", "done"):
             raise Refused("NO_JOB", ("the job named is not this commission's in the job store (unknown, another "
                                      "commission's, or failed or abandoned), so the work has not started"))
-        if c.get("scope") != "platform" and job.get("kind") in CODE_KINDS:
+        if (c.get("scope") != "platform" or org_platform(c)) and job.get("kind") in CODE_KINDS:
             raise Refused("ENTITY_NO_CODE", ("an entity's commission works on its own records only, never code: a job of "
                                              "the loop's code kinds is not its work"))
         return {"job_id": str(ev["job_id"])[:120], "job_kind": job.get("kind")}
@@ -589,6 +658,13 @@ def _who(c: Dict[str, Any], to: str, user) -> Dict[str, Any]:
     if not auth_enabled():
         return {"by_principal": "single-user-mode", "principal_id": None, "role": None}
     pid = principal_id(user)
+    if org_platform(c):
+        #  G135 (FU-3253) - Workstation's own organisation's work is moved by its Board: an administrator, a person;
+        #  never a loop principal (it is not the loop's work)
+        if is_loop_principal(user) or not _admin(user):
+            raise Refused("PRINCIPAL_NOT_NAMED", ("this move is made by Workstation's own Board, an administrator; "
+                                                  "nothing was changed"), status=403)
+        return {"by_principal": PLATFORM_ORG_BOARD, "principal_id": pid, "role": "founder"}
     if c.get("scope") != "platform":
         #  W2013 (P7.14) - an entity's commission is moved by its founder only (a person: the entity's loop runs on the
         #  floor and its Board is its founder); may_see already answered anyone else as an id that names nothing
@@ -790,7 +866,8 @@ def run_entity_job(job: Dict[str, Any]) -> str:
     cid = str(job.get("commission_id") or "")
     c = read_all()["commissions"].get(cid)
     started = next((h for h in reversed((c or {}).get("history") or []) if h.get("to") == "in_progress"), None)
-    if (not c or c.get("scope") in (None, "platform") or c.get("state") != "in_progress" or not started
+    if (not c or (c.get("scope") in (None, "platform") and not org_platform(c)) or c.get("state") != "in_progress"
+            or not started
             or (started.get("evidence") or {}).get("job_id") != job.get("id")):
         raise ValueError("this job is not the work of an entity's commission in progress (its commission, scope, "
                          "state or job does not match); nothing was composed")

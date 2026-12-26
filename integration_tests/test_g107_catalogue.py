@@ -87,7 +87,8 @@ def test_g107_fu3117_every_record_holds_its_fields_and_reserves_every_human_act(
         assert s["authority"]["decides"] is False and s["authority"]["never"] == list(swarm.HUMAN_RESERVED)
         assert s["engagement"] is None                                    # decision 8: G132 builds the one word
         assert s["fill"] in (swarm.FILL, swarm.CHIEF_FILL)
-        assert s["duties"] or s["duties_basis"] == swarm.NO_DUTY_YET
+        #  CHANGED ON PURPOSE (G135, FU-3254): every seat that can be active has a duty; IVVA's say why they have none
+        assert s["duties"] or s["duties_basis"] == swarm.IVVA_NO_DUTY
         assert s["default_state"] in swarm.STATES and (s["default_state"] != "L" or s["activation"])
     #  no person's data: no address, e-mail or model id in any record
     text = json.dumps(seats)

@@ -1033,7 +1033,7 @@
    "guards": [
     "test_w639_"
    ],
-   "open_rows": 2
+   "open_rows": 1
   },
   {
    "id": "P3.31",
@@ -4479,35 +4479,37 @@
    "phase": "P18",
    "done_by": null,
    "guards": [],
-   "open_rows": 3
+   "open_rows": 2
   },
   {
    "id": "P18.5",
    "phase": "P18",
-   "done_by": null,
-   "guards": [],
-   "open_rows": 2
+   "done_by": "W3481",
+   "guards": [
+    "test_w1075_"
+   ],
+   "open_rows": 0
   },
   {
    "id": "P18.6",
    "phase": "P18",
    "done_by": null,
    "guards": [],
-   "open_rows": 2
+   "open_rows": 3
   },
   {
    "id": "P18.7",
    "phase": "P18",
    "done_by": null,
    "guards": [],
-   "open_rows": 2
+   "open_rows": 3
   },
   {
    "id": "P18.8",
    "phase": "P18",
    "done_by": null,
    "guards": [],
-   "open_rows": 2
+   "open_rows": 1
   },
   {
    "id": "P18.9",
@@ -4521,9 +4523,12 @@
   {
    "id": "P18.10",
    "phase": "P18",
-   "done_by": null,
-   "guards": [],
-   "open_rows": 2
+   "done_by": "W3481",
+   "guards": [
+    "test_w936_",
+    "test_w938_"
+   ],
+   "open_rows": 0
   },
   {
    "id": "P18.11",
@@ -4547,21 +4552,23 @@
    "phase": "P18",
    "done_by": null,
    "guards": [],
-   "open_rows": 2
+   "open_rows": 1
   },
   {
    "id": "P18.14",
    "phase": "P18",
    "done_by": null,
    "guards": [],
-   "open_rows": 9
+   "open_rows": 4
   },
   {
    "id": "P18.15",
    "phase": "P18",
-   "done_by": null,
-   "guards": [],
-   "open_rows": 3
+   "done_by": "W3481",
+   "guards": [
+    "test_w749_"
+   ],
+   "open_rows": 0
   },
   {
    "id": "P18.16",
@@ -4575,7 +4582,7 @@
    "phase": "P18",
    "done_by": null,
    "guards": [],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P18.18",
@@ -4588,7 +4595,9 @@
    "id": "P18.19",
    "phase": "P18",
    "done_by": null,
-   "guards": [],
+   "guards": [
+    "test_w2807_"
+   ],
    "open_rows": 1
   },
   {
@@ -4596,14 +4605,14 @@
    "phase": "P18",
    "done_by": null,
    "guards": [],
-   "open_rows": 3
+   "open_rows": 2
   },
   {
    "id": "P18.21",
    "phase": "P18",
    "done_by": null,
    "guards": [],
-   "open_rows": 1
+   "open_rows": 2
   }
  ],
  "holds": [
@@ -5129,7 +5138,7 @@
   },
   {
    "id": "organisation-and-generated-enterprise",
-   "routes": 95,
+   "routes": 96,
    "pages": 0
   },
   {
@@ -5179,7 +5188,7 @@
   }
  ],
  "census": {
-  "routes": 1336,
+  "routes": 1337,
   "pages": 75,
   "capability_kinds": {
    "agent_adapter": 5,
@@ -5201,10 +5210,10 @@
    "realm": 4,
    "resource": 88,
    "role": 81,
-   "route": 1336,
+   "route": 1337,
    "route_group": 150,
    "step": 29,
-   "store": 287,
+   "store": 288,
    "volume": 1
   }
  },
@@ -5231,7 +5240,7 @@
   }
  },
  "retention": {
-  "rows": 287,
+  "rows": 288,
   "erasure_hooks": [
    "agent_registry",
    "agui_runs",
@@ -5938,7 +5947,8 @@
   {
    "slice": "agents-and-swarm",
    "requirements": [
-    "P3.25"
+    "P3.25",
+    "P18.4"
    ],
    "configurations": {
     "floor": "E3: not run (no counted audit run record)",

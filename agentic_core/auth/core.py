@@ -1769,9 +1769,14 @@ async def register(req: RegisterRequest, _admin: dict = Depends(require_admin)):
 SELF_SERVE_MARK = "self_serve_signup"
 
 
-def is_owners_own_name(username) -> bool:
+def is_owners_own_name(username, user_id=None) -> bool:
     """G123 - whether an account under this name is the Owner's own: the configured single-user owner's name (W864:
-    the one name only the Owner's own account, made by an admin, may hold), written exactly as configured."""
+    the one name only the Owner's own account, made by an admin, may hold), written exactly as configured. G136a
+    (FU-3135) - or an account the Owner's dated record names as the Owner's own (agentic_core/auth/owner_accounts.py):
+    an existing account (its `user_id` given) by its account id only, one about to be made by its exact name."""
+    from agentic_core.auth import owner_accounts as _oa136
+    if _oa136.is_owners_own(username, user_id):
+        return True
     from agentic_core.config import single_user_owner
     who = single_user_owner()
     if who.get("source") != "configured":        # the role word names no one: no name is the Owner's by it

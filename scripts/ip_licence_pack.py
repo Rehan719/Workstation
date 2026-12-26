@@ -364,8 +364,16 @@ def third_party(census: Dict[str, Any]) -> Dict[str, Any]:
             f"{d['kind']}, {'a permitted use recorded' if d['permits_recorded'] else 'no permitted use recorded'}"
             for d in lic["datasets"]).items())),
         "data_and_model_terms_basis": "the census's rows of docs/SOURCES.json, by kind; each row's terms are read there",
-        "not_covered": ("the census reads the product's two lock files; the separate worker environments under "
-                        "locks/worker/ and the retired code under _archive/ are not in it"),
+        #  G136b (FU-3106) - the packages outside the product, as the census's licence rows hold them
+        #  (the version is the census's: a four-part version reads as an address to this pack's screen, so the pack
+        #  names the package and its pin file, and the census row beside it holds the version)
+        "outside_product": [{k: r[k] for k in ("environment", "package", "pinned", "licence_declared",
+                                               "licence_class")} for r in lic.get("outside_product") or []],
+        "outside_product_basis": ("the packages pinned for the separate worker environments (locks/worker/) and the CI "
+                                  "heavy tools (.github/heavy/), and the worker modules still pending, each installed "
+                                  "in an environment of its own and never in the product: as the census's licence "
+                                  "rows hold them (the Owner's pip record's word, else unknown)"),
+        "not_covered": "the retired code under _archive/ is not in the census",
     }
 
 
@@ -572,6 +580,11 @@ def render(d: Dict[str, Any]) -> str:
                                                     for r in t["separate_programs"]])
     o += [f"Data and model terms: {t['data_and_model_terms_basis']}.", ""]
     o += _md_table(["Kind", "Rows"], [[k, n] for k, n in t["data_and_model_terms"].items()])
+    _out = collections.Counter(r["licence_class"] for r in t["outside_product"])
+    o += [f"Outside the product ({len(t['outside_product'])} packages in {len({r['environment'] for r in t['outside_product']})} "
+          f"pin files): {t['outside_product_basis']}. By class: "
+          + (", ".join(f"{k.replace('_', ' ')} {n}" for k, n in sorted(_out.items())) or "none")
+          + f". Each is listed in `{OUT_JSON}`.", ""]
     o += [f"Font files tracked: {t['tracked_font_files']}. Not covered: {t['not_covered']}.", "",
           "## 4. Vendored schemas and their source licences", "", f"Carried from {v['source']}; {v['basis']}.", ""]
     o += _md_table(["Protocol", "Version", "File", "Licence", "Source repository", "Source commit", "Read on"],

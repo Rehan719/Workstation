@@ -35,7 +35,7 @@ import sys
 from typing import Any, Callable, Dict, List, Optional
 
 from agentic_core.ivva import checks as C
-from agentic_core.ivva.evidence import COMMIT
+from agentic_core.ivva.evidence import COMMIT, MODEL_NONE, model_line_for_record
 
 BY = "IVVA"
 NONE_YET = "no audit records yet"
@@ -220,7 +220,9 @@ def intake(root: pathlib.Path = C.ROOT, index: Optional[pathlib.Path] = None, wr
         if (r["pointer"], ei.digest_of(r["pointer"], root)) in have:
             continue
         try:
-            added.append(ei.add(doc, r["record_kind"], r["pointer"], r["class"], r["says"], BY, root=root)["id"])
+            ml = model_line_for_record(r["record_kind"])   # G136b (FU-3211; review: the agents' records say so)
+            added.append(ei.add(doc, r["record_kind"], r["pointer"], r["class"],
+                                r["says"][:300 - len(ml) - 2] + "; " + ml, BY, root=root)["id"])
         except ei.Refused as x:
             refused.append(f"{r['pointer'][:90]}: {x}")
     invalidated = []
@@ -229,6 +231,7 @@ def intake(root: pathlib.Path = C.ROOT, index: Optional[pathlib.Path] = None, wr
         why = (f"digest mismatch: recorded {e['sha256'][:12]}, now " + (now[:12] if now else "not there")
                if now != e["sha256"] else slice_changed(e, root, changed_since))
         if why:
+            why = why[:300 - len(MODEL_NONE) - 2] + "; " + MODEL_NONE                    # G136b (FU-3211)
             ei._append(doc, {"kind": "invalidation", "invalidates": e["id"], "reason": why[:300],
                              "added": __import__("time").strftime("%Y-%m-%d", __import__("time").gmtime()), "by": BY})
             invalidated.append({"entry": e["id"], "reason": why[:300]})
@@ -243,4 +246,4 @@ def intake(root: pathlib.Path = C.ROOT, index: Optional[pathlib.Path] = None, wr
             f"{len(counted)} audit record(s) counted", "added": added, "invalidated": invalidated,
             "refused": refused, "counted_by_class": by_class, "counted": [e["id"] for e in counted],
             "regraded": graded, "written": bool(write and (added or invalidated)),
-            "decides": "nothing: the index records evidence by class; a person decides"}
+            "decides": "nothing: the index records evidence by class; a person decides", "model": MODEL_NONE}

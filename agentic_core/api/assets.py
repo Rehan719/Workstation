@@ -531,10 +531,12 @@ def _plain(value, field: str) -> str:
     #  G132's landing (W3457; review 1's residual): the platform's one privacy screen (contribute.personal_shapes, as
     #  the feedback export and the testers' rows use it) reads the text too - an email, a phone number's, a UK
     #  postcode's, a National Insurance number's or a card's shape, a credential, and the Owner's private markers (the
-    #  names on the Owner's list, read when that list is present). The shape is named, never the text. A person's name
-    #  that is on no list has no screen here (FU-3160, open).
-    from agentic_core.api.v200.contribute import personal_shapes
-    shapes = personal_shapes(s)
+    #  names on the Owner's list, read when that list is present). The shape is named, never the text. G136a (FU-3160,
+    #  narrowed): and the platform's shared name screen (contribute.person_name_shapes) - a name after a title, or two
+    #  capitalised words after a word that says a person acted ("serviced by", "spoke to", "named"), never a firm's
+    #  style; a bare capitalised name with no title or cue reads as a make or model's and is not caught (FU-3160 open).
+    from agentic_core.api.v200.contribute import person_name_shapes, personal_shapes
+    shapes = personal_shapes(s) + person_name_shapes(s)
     if shapes:
         raise HTTPException(status_code=422, detail=(
             f"Field '{field}' says what the thing is, and holds no person's data: it carries {shapes[0]}. Nothing "

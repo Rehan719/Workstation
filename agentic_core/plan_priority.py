@@ -248,10 +248,33 @@ def _resolve(name: str, tracked: List[str]) -> Optional[str]:
     """A name a row's text cites, as the ONE tracked file it can mean ('genesis.py' → agentic_core/api/genesis.py); a
     name several files end with ('api.py') resolves to none — never a guess."""
     name = name.lstrip("./")
-    if name in tracked:
+    whole, ends = _tracked_index(tracked)
+    if name in whole:
         return name
-    hits = [f for f in tracked if f.endswith("/" + name)]
+    hits = ends.get(name) or ()
     return hits[0] if len(hits) == 1 else None
+
+
+_INDEX: Dict[str, Any] = {"of": None, "n": -1, "whole": frozenset(), "ends": {}}
+
+
+def _tracked_index(tracked: List[str]) -> Tuple[frozenset, Dict[str, Tuple[str, ...]]]:
+    """FU-3131 (G136b) - the tracked files indexed once per list: the whole paths, and each path under every name it
+    ends with at a '/' ('api/genesis.py', 'genesis.py'), so _resolve looks a name up instead of scanning 6,000 paths
+    on every call. Kept for the one list it was built from (the same object and length); the answer is the scan's:
+    the one file a name can mean, or none when several end with it."""
+    if _INDEX["of"] is tracked and _INDEX["n"] == len(tracked):
+        return _INDEX["whole"], _INDEX["ends"]
+    ends: Dict[str, List[str]] = {}
+    for f in tracked:
+        parts = f.split("/")
+        for i in range(1, len(parts)):
+            got = ends.setdefault("/".join(parts[i:]), [])
+            if len(got) < 2 and (not got or got[-1] != f):
+                got.append(f)
+    _INDEX.update({"of": tracked, "n": len(tracked), "whole": frozenset(tracked),
+                   "ends": {k: tuple(v) for k, v in ends.items()}})
+    return _INDEX["whole"], _INDEX["ends"]
 
 
 def files_of(row: Dict[str, Any], cfg: Optional[Dict[str, Any]] = None) -> Tuple[List[str], bool]:
@@ -363,8 +386,59 @@ def _phase(slot: str) -> str:
     return slot.split(".")[0] if isinstance(slot, str) and "." in slot else slot
 
 
+#  FU-3131 (G136b) - ONE SCORE PER ROW PER READ. A read of the register scores each row about fifteen times (schedule is
+#  called by plan_now, forecast, batches, bundles and both renders inside check, each loading the weights again). A
+#  score is a function of the weights, the tracked files and the row's own fields below, so it is kept by exactly those
+#  and given again; any other row, weights or files are scored afresh. The answer is the computation's, never a guess.
+_SCORED_FIELDS = ("title", "why", "files", "area", "reach", "tier", "severity", "findings", "owner_gated", "slot")
+_SCORE_MEMO: Dict[Any, Dict[str, Any]] = {}
+_CFG_FP: List[Tuple[Dict[str, Any], str]] = []
+_MEMO_CAP = 50000
+
+
+def _cfg_fingerprint(cfg: Dict[str, Any]) -> str:
+    for c, fp in _CFG_FP:
+        if c is cfg:
+            return fp
+    import hashlib
+    body = json.dumps({k: v for k, v in cfg.items() if k != "_tracked"}, sort_keys=True, default=str)
+    fp = hashlib.sha256((body + "\0" + "\n".join(cfg.get("_tracked") or [])).encode("utf-8")).hexdigest()
+    _CFG_FP.insert(0, (cfg, fp))
+    del _CFG_FP[4:]
+    return fp
+
+
+def _score_key(row: Dict[str, Any], cfg: Dict[str, Any], gate_phase: Optional[str], as_open: bool) -> Any:
+    vals = []
+    for k in _SCORED_FIELDS:
+        v = row.get(k, _SCORED_FIELDS)
+        if isinstance(v, list):
+            v = ("list",) + tuple(v)
+        vals.append(v)
+    key = (_cfg_fingerprint(cfg), gate_phase, bool(as_open), tuple(vals))
+    try:
+        hash(key)
+    except TypeError:
+        return None                               # a field of a shape not keyed: scored afresh
+    return key
+
+
 def score_row(row: Dict[str, Any], cfg: Dict[str, Any], gate_phase: Optional[str], as_open: bool = True) -> Dict[str, Any]:
-    """The row's priority and every part of it. `as_open=False` scores a closed row as if it were open (for completion)."""
+    """The row's priority and every part of it. `as_open=False` scores a closed row as if it were open (for completion).
+    FU-3131: kept by the weights, the tracked files and the row's scored fields (_score_key) and given again."""
+    key = _score_key(row, cfg, gate_phase, as_open)
+    got = _SCORE_MEMO.get(key) if key is not None else None
+    if got is not None:
+        return got
+    got = _score_row(row, cfg, gate_phase, as_open)
+    if key is not None:
+        if len(_SCORE_MEMO) >= _MEMO_CAP:
+            _SCORE_MEMO.clear()
+        _SCORE_MEMO[key] = got
+    return got
+
+
+def _score_row(row: Dict[str, Any], cfg: Dict[str, Any], gate_phase: Optional[str], as_open: bool = True) -> Dict[str, Any]:
     area, area_basis = area_of(row, cfg)
     vision = float(area["weight"]) if area else float(cfg.get("unmapped_weight", 0.5))
     tier = tier_of(row)

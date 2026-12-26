@@ -302,10 +302,10 @@ def _g123_older_guards_make_accounts_with_the_core_gate_off(request):
     """G123 (P18.14 clause 4) - making an account for someone other than the Owner, and self-serve sign-up, read the
     release gate and are refused while the core's rows are open (agentic_core/holds.py CORE_GATE_ENFORCED, True in the
     product). The suite's older guards make ordinary accounts to test other things; for them the gate is turned off
-    by monkeypatch, for the length of the test only, as W1900's fixture does. test_g123_ runs with it on, as the
-    product does: nothing in the tree outside this fixture turns it off (test_g123_gate_matrix.py holds that)."""
+    by monkeypatch, for the length of the test only, as W1900's fixture does. test_g123_ (and G136a's guard of the
+    Owner's own accounts, test_g136a_fu3135_) runs with it on, as the product does: nothing in the tree outside this fixture turns it off (test_g123_gate_matrix.py holds that)."""
     mp = pytest.MonkeyPatch()
-    if not request.node.name.startswith("test_g123_"):
+    if not request.node.name.startswith(("test_g123_", "test_g136a_fu3135_")):     # G136a - the Owner's own accounts
         from agentic_core import holds as _h123
         mp.setattr(_h123, "CORE_GATE_ENFORCED", False)
     try:

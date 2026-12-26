@@ -115,7 +115,10 @@ def _supply_root(tmp_path, change_lock=None):
                 "docs/LICENCE_ADMISSIONS.json"):
         (r / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / rel, r / rel)
-    for rel in ("agentic_core", "apps/workstation-superapp/src", "packages", "scripts"):
+    #  CHANGED ON PURPOSE (batch H landing, G136b W3478, FU-3106): the separate worker environments' pin files under
+    #  locks/worker and the CI heavy tools' under .github/heavy are a source of the licences section (outside_product),
+    #  so the root links them as well
+    for rel in ("agentic_core", "apps/workstation-superapp/src", "packages", "scripts", "locks", ".github/heavy"):
         (r / rel).parent.mkdir(parents=True, exist_ok=True)
         (r / rel).symlink_to(ROOT / rel, target_is_directory=True)
     if change_lock:
@@ -177,6 +180,11 @@ def test_w2807_a_critical_advisory_without_the_owners_acceptance_adds_a_release_
     #  release item stays open until the Owner signs it off)
     if not da.criticals_unaccepted(record):
         next(e for e in record["entries"] if e["package"] == "tinypool")["status"] = "open"
+        #  CHANGED ON PURPOSE (G136a, FU-3110): the item carries the audit's words (scripts/touch_census.py
+        #  audit_words), so the drive renders tinypool's item from the entry it opened, as `write` would
+        from scripts import touch_census as _tc136
+        _ent = next(e for e in record["entries"] if e["package"] == "tinypool")
+        next(i for i in bpr["items"] if i["what"].endswith("npm package tinypool")).update(_tc136.audit_words(_ent))
     crit = da.criticals_unaccepted(record)
     assert crit, "the record holds no open critical advisory to drive"
     assert da.release_problems(record, bpr) == []

@@ -39,10 +39,14 @@ IVVA_LINE = "independent_assurance"
 IVVA_SAID = ("The independent assurance agency stands beside the Board, outside the AI CEO's line: it reports to the "
              "Owner and the Board, its sponsor is the Director of Governance & Compliance, and it is read here only. "
              "Nothing on this page directs, re-scopes or silences it.")
-#  wave 4 batch F landing: G119a's runner and its status read (GET /api/v1/ivva/status) landed before G113, so the
-#  sentence no longer says they are not built; this page still does not read them (FU-3217 (b))
-IVVA_RUNS_SAID = ("No IVVA run, finding or readiness report is shown here: this page does not read IVVA's runs yet; "
-                  "IVVA's own status read (G119, GET /api/v1/ivva/status) holds them.")
+#  G136c (FU-3217 (b)) - the tree's IVVA node reads IVVA's runs now, read only: Workstation's from the agency's own
+#  status read (G119, agentic_core/ivva/agency.py status(), served as GET /api/v1/ivva/status), an entity's from its own
+#  IVVA (G130, entity_ivva.entity_runs). Nothing here starts, re-scopes, silences or directs a run.
+IVVA_RUNS_SAID = ("IVVA's runs, findings and readiness reports are shown on the tree's IVVA node as IVVA's own status read "
+                  "holds them (G119, GET /api/v1/ivva/status; an entity's own IVVA, G130, for an entity): read only, and "
+                  "nothing on this page directs a run.")
+IVVA_RUNS_KEYS = ("read_from", "switch_on", "runs", "open_requests", "rows_filed", "readiness_reports", "read_only",
+                  "directs", "said")
 OWNER_SAID = {PLATFORM: "the Owner, a person", "entity": "the entity's owner, a person"}
 CHARTER_ONLY_SAID = ("held {state}, but nothing in the code engages this seat (the catalogue's measured 'charter only'), "
                      "so it is shown charter only")
@@ -54,8 +58,10 @@ PLATFORM_RUNS_SAID = ("Workstation's own seats keep no assignments: what runs fo
 ACT_SAID = ("This page only starts an act: it files a Change Control request, and a person decides it there. A role "
             "becomes active only by its owner's act with that approved record; a machine, a loop principal or a "
             "service identity is refused, and an approval no person made activates nothing.")
-APPLY_PLATFORM_SAID = ("Workstation's roster change is applied with its ratified record by "
-                       "agentic_core/api/people.py change_platform_roster; no route applies it yet (FU-3217).")
+#  G136c (FU-3217 (a)) - the Owner applies the ratified record from the role's page, a person at their own session
+APPLY_PLATFORM_SAID = ("Once the record is approved by a person and ratified by the Board on the Owner's direction, the "
+                       "Owner applies it here, typing the seat's id back (POST /api/v1/org/platform/roster/{seat_id}); "
+                       "a machine, a service identity or an issued key is refused, and the record applies once.")
 
 
 class NotFound(Exception):
@@ -139,10 +145,46 @@ def tree(scope: str, vsb: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         "designed": now["designed"], "basis": now["basis"], "levels": levels,
         "beside_the_board": {"agency": agency, "seats": [n for n in ivva if n["tier"] == "ivva_seat"],
                              "line": IVVA_LINE, "reports_to": ["owner", "board"], "sponsor": "dir_governance",
-                             "read_only": True, "directs": False, "said": IVVA_SAID, "runs": IVVA_RUNS_SAID},
+                             "read_only": True, "directs": False, "said": IVVA_SAID, "runs": IVVA_RUNS_SAID,
+                             "ivva_runs": ivva_runs(scope, vsb)},
         "left_out": left_out, "counts": counts, "states": list(SHOWN_STATES),
         "applies_nothing": "this tree reads; it changes no role",
     }
+
+
+def ivva_runs(scope: str, vsb: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    """G136c (FU-3217 (b)) - IVVA's runs for the tree's IVVA node, read only: Workstation's from the agency's status read
+    (G119), an entity's from its own IVVA (G130). A read that fails is said, never guessed; no act is offered."""
+    base = {"read_only": True, "directs": False, "said": IVVA_RUNS_SAID}
+    try:
+        if scope == PLATFORM:
+            from agentic_core.ivva import agency
+            st = agency.status()
+            runs = [{"check": k, "state": (v or {}).get("state"), "finished_at": (v or {}).get("finished_at"),
+                     "said": (v or {}).get("said")} for k, v in sorted((st.get("last_runs_by_check") or {}).items())]
+            from agentic_core.ivva import readiness
+            try:
+                rep = readiness.report()
+                reports = [{"read_from": "GET /api/v1/ivva/readiness (G122)", "counts": rep.get("counts"),
+                            "information_only": True, "acts": []}]
+            except readiness.NotRead as e:
+                reports = [{"read_from": "GET /api/v1/ivva/readiness (G122)", "said": str(e)}]
+            return {"read_from": "GET /api/v1/ivva/status (G119)", "switch_on": bool((st.get("switch") or {}).get("on")),
+                    "runs": runs, "open_requests": len(st.get("open_requests") or []),
+                    "rows_filed": list(st.get("rows_filed") or []),
+                    "readiness_reports": list(st.get("readiness_reports") or []) + reports, **base}
+        from agentic_core.ivva import entity_ivva
+        vid = str((vsb or {}).get("vsb_id") or "")
+        runs = [{"check": r.get("check"), "state": r.get("state"), "finished_at": r.get("finished_at"),
+                 "said": r.get("said")} for r in entity_ivva.entity_runs(vid)][-20:]
+        return {"read_from": "this entity's own IVVA (G130)", "switch_on": bool(entity_ivva.switch_state(vid).get("on")),
+                "runs": runs, "open_requests": sum(1 for r in entity_ivva.entity_runs(vid, entity_ivva.REQUEST_KIND)
+                                                   if r.get("state") == "prepared"),
+                "rows_filed": [], "readiness_reports": [], **base}
+    except Exception as e:                              # noqa: BLE001 - said, never guessed
+        return {"read_from": None, "switch_on": None, "runs": [], "open_requests": 0, "rows_filed": [],
+                "readiness_reports": [], **base,
+                "said": f"IVVA's runs could not be read ({type(e).__name__}), so none is shown. " + IVVA_RUNS_SAID}
 
 
 # ── one role's page ─────────────────────────────────────────────────────────────────────────────────────────────────

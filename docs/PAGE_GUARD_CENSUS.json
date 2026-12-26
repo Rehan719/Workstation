@@ -13,13 +13,13 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 43,
-  "pages": 304,
-  "rendered_test_files": 422,
-  "testids_declared": 2871,
-  "testids_exercised": 2031,
-  "testids_not_exercised": 840,
-  "testid_templates": 177,
-  "testid_templates_exercised": 118
+  "pages": 306,
+  "rendered_test_files": 425,
+  "testids_declared": 2886,
+  "testids_exercised": 2042,
+  "testids_not_exercised": 844,
+  "testid_templates": 181,
+  "testid_templates_exercised": 122
  },
  "overrides": {
   "test_w3400_pr479_a_page_served_without_preview_asks_nothing_of_preview": {
@@ -6692,6 +6692,16 @@
    "testids": 2,
    "testids_exercised": 1
   },
+  "apps/workstation-superapp/src/components/enterprise/EntityAssetsPanel.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 4,
+   "testids_exercised": 3
+  },
   "apps/workstation-superapp/src/components/enterprise/EntityBooksView.tsx": {
    "tests": 0,
    "seen": 0,
@@ -6778,8 +6788,18 @@
    "source": 0,
    "unclassified": 0,
    "driving_a_route": 1,
-   "rendered_tests": 2,
-   "testids": 6,
+   "rendered_tests": 3,
+   "testids": 8,
+   "testids_exercised": 7
+  },
+  "apps/workstation-superapp/src/components/enterprise/ServiceIdentityPanel.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 8,
    "testids_exercised": 5
   },
   "apps/workstation-superapp/src/components/governance/CommissionTrace.tsx": {
@@ -7089,8 +7109,8 @@
    "unclassified": 0,
    "driving_a_route": 0,
    "rendered_tests": 1,
-   "testids": 8,
-   "testids_exercised": 6
+   "testids": 9,
+   "testids_exercised": 7
   },
   "apps/workstation-superapp/src/components/org/OrganisationView.tsx": {
    "tests": 1,
@@ -13816,6 +13836,7 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/components/enterprise/SeatsPanel.engagement.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/SeatsPanel.said.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/SeatsPanel.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/Downloads.test.tsx",
@@ -30175,6 +30196,40 @@
    "exercised": false,
    "queried_by": []
   },
+  "entity-assets": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/EntityAssetsPanel.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "entity-assets-listed": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/EntityAssetsPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/EntityAssetsPanel.test.tsx"
+   ]
+  },
+  "entity-assets-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/EntityAssetsPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/EntityAssetsPanel.test.tsx"
+   ]
+  },
+  "entity-assets-unread": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/EntityAssetsPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/EntityAssetsPanel.test.tsx"
+   ]
+  },
   "entity-books": {
    "pages": [
     "apps/workstation-superapp/src/components/enterprise/EntityBooksView.tsx"
@@ -30320,8 +30375,10 @@
    "pages": [
     "apps/workstation-superapp/src/components/enterprise/SeatsPanel.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/SeatsPanel.engagement.test.tsx"
+   ]
   },
   "entity-specialists": {
    "pages": [
@@ -44110,6 +44167,13 @@
     "apps/workstation-superapp/src/components/live/LiveParts.test.tsx"
    ]
   },
+  "seat-engagement-choice": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/SeatsPanel.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "seats-basis": {
    "pages": [
     "apps/workstation-superapp/src/components/enterprise/SeatsPanel.tsx"
@@ -44127,6 +44191,15 @@
    "queried_by": [
     "apps/workstation-superapp/src/components/enterprise/SeatsPanel.said.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/SeatsPanel.test.tsx"
+   ]
+  },
+  "seats-employees": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/SeatsPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/SeatsPanel.engagement.test.tsx"
    ]
   },
   "seats-refused": {
@@ -44215,6 +44288,72 @@
    "queried_by": [
     "apps/workstation-superapp/src/pages/Settings.test.tsx"
    ]
+  },
+  "service-identity": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/ServiceIdentityPanel.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "service-identity-basis": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/ServiceIdentityPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/ServiceIdentityPanel.test.tsx"
+   ]
+  },
+  "service-identity-make": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/ServiceIdentityPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/ServiceIdentityPanel.test.tsx"
+   ]
+  },
+  "service-identity-refused": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/ServiceIdentityPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/ServiceIdentityPanel.test.tsx"
+   ]
+  },
+  "service-identity-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/ServiceIdentityPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/ServiceIdentityPanel.test.tsx"
+   ]
+  },
+  "service-identity-state": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/ServiceIdentityPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/ServiceIdentityPanel.test.tsx"
+   ]
+  },
+  "service-identity-typed": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/ServiceIdentityPanel.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "service-identity-unread": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/ServiceIdentityPanel.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
   },
   "serving-by-configuration": {
    "pages": [
@@ -46086,6 +46225,15 @@
     "apps/workstation-superapp/src/components/org/OrganisationTree.test.tsx"
    ]
   },
+  "tree-ivva-run-list": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationTree.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/OrganisationTree.test.tsx"
+   ]
+  },
   "tree-ivva-runs": {
    "pages": [
     "apps/workstation-superapp/src/components/org/OrganisationTree.tsx"
@@ -47628,6 +47776,18 @@
    ],
    "exercised": true
   },
+  "entity-asset-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/EntityAssetsPanel.tsx"
+   ],
+   "exercised": true
+  },
+  "entity-asset-records-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/EntityAssetsPanel.tsx"
+   ],
+   "exercised": true
+  },
   "entity-profile-field-": {
    "pages": [
     "apps/workstation-superapp/src/components/enterprise/EntityProfilePanel.tsx"
@@ -48186,6 +48346,12 @@
    ],
    "exercised": true
   },
+  "seat-engagement-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/SeatsPanel.tsx"
+   ],
+   "exercised": true
+  },
   "seat-history-": {
    "pages": [
     "apps/workstation-superapp/src/components/enterprise/SeatsPanel.tsx"
@@ -48219,6 +48385,12 @@
   "sent-": {
    "pages": [
     "apps/workstation-superapp/src/pages/governance/MethodAppraisal.tsx"
+   ],
+   "exercised": true
+  },
+  "service-identity-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/ServiceIdentityPanel.tsx"
    ],
    "exercised": true
   },

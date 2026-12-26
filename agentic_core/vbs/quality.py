@@ -192,6 +192,44 @@ def gate_word(verdict: Optional[bool]) -> str:
     return "pass" if verdict is True else "fail" if verdict is False else "not assessable"
 
 
+#  G136b (FU-3183; P18.9's statement: the QMS gate measures workflow coverage) - AN APP MISSING A REQUIRED MODULE IS
+#  HELD BY THE GATE. The coverage is measured from the bytes written (agentic_core/vbs/kits.py measure), after the
+#  content gate has run, so it is applied to the app's quality record here: a module its archetype requires and the
+#  written page does not carry holds the gate (qms_gate_passed False, the module named) when the content gate gave a
+#  verdict; a content gate that was not assessable keeps None (W616: templated headings seal no verdict), the hold said;
+#  a whole kit leaves the content gate's verdict as it was. The content gate's own verdict is kept beside it
+#  (content_gate_passed), and the document-controlled record sealed before the page was written holds that verdict.
+COVERAGE_HELD = "held by workflow coverage: the app lacks the required module(s) {mods} of its {arch} archetype"
+COVERAGE_WHOLE = "workflow coverage whole: every module of its {arch} archetype is in the page as written ({covered})"
+
+
+def gate_on_workflow_coverage(qa: Any, coverage: Any) -> Optional[bool]:
+    """Apply the measured coverage to the quality record's gate in place. Returns False when held, True when whole,
+    None when there is no coverage measured to apply (nothing is changed then)."""
+    q = qa.get("quality") if isinstance(qa, dict) else None
+    if not isinstance(q, dict) or not isinstance(coverage, dict) or not coverage.get("required"):
+        return None
+    missing = [str(m) for m in coverage.get("missing") or []]
+    labels = {str(r.get("module")): str(r.get("label") or r.get("module")) for r in coverage.get("modules") or []
+              if isinstance(r, dict)}
+    arch = str(coverage.get("archetype") or "unnamed").replace("_", " ")
+    q.setdefault("content_gate_passed", q.get("qms_gate_passed"))
+    if missing:
+        said = COVERAGE_HELD.format(mods=", ".join(labels.get(m, m) for m in missing), arch=arch)
+        #  PR 501 CI fix (W616 P2.22(a) kept): a content gate that was NOT ASSESSABLE (its headings templated by
+        #  construction) seals no verdict, and the hold does not seal one for it either: the verdict stays None, the
+        #  hold is recorded beside it and said in the basis. A content gate that ran and passed is turned to False.
+        if q.get("content_gate_passed") is not None:
+            q["qms_gate_passed"] = False
+        else:
+            q["qms_basis"] = f"{q.get('qms_basis') or NOT_ASSESSABLE_BASIS}; and {said}"
+        q["workflow_coverage_gate"] = {"held": True, "missing": missing, "said": said}
+        return False
+    q["workflow_coverage_gate"] = {"held": False, "missing": [],
+                                   "said": COVERAGE_WHOLE.format(arch=arch, covered=coverage.get("covered"))}
+    return True
+
+
 def _measure_bar(coverage: float, stub: bool, qms_passed: Optional[bool], min_coverage: float,
                  compliance: Dict[str, Any], evidence: Optional[Dict[str, Any]],
                  floor_served: bool = False,

@@ -74,6 +74,13 @@ CHECKS: Dict[str, Dict[str, Any]] = {
                              "recorded; past the allowance its work falls back to the native floor, never billed "
                              "(agentic_core/economy/units.py)",
                      "seat": "ivva_slice_assessor", "class": "E1", "reads": "entity_units"},
+    #  G136b (FU-3108; G121's touch census, P18.14 clauses 1-2) - the Regulatory Applicability Analyst's check: the
+    #  touch census's own --check (the census facts, the derived rows, the rendered touches, the built agreement and the
+    #  findings); each problem it prints is one finding, filed as a row; it signs off and releases nothing
+    "touch_census": {"what": "the touch census is what the holds and regulatory registers give: its facts, derived "
+                             "rows, rendered touches, built agreement and findings (scripts/touch_census.py --check)",
+                     "seat": "ivva_regulatory_analyst", "class": "E1",
+                     "script": ("scripts/touch_census.py", ("--check",))},
 }
 SLICE = re.compile(r"[a-z0-9_-]{1,60}")
 

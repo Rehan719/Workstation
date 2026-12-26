@@ -138,6 +138,9 @@ def role_state(vsb: Dict[str, Any], seat_id: str) -> Dict[str, Any]:
     """The role's state for this entity now: its design's (G109), or its catalogue default for an entity made before
     the designer; with the pool it is held by, when pooled."""
     from agentic_core.org import design as _design
+    from agentic_core.org import platform_org as _po135
+    if _po135.is_platform(vsb):                         # G135 (FU-3253) - Workstation's own roles: its roster's states
+        return _po135.role_state(seat_id)
     rec = _design.current(vsb) if isinstance(vsb, dict) else None
     if rec is not None:
         r = next((x for x in rec.get("roles") or [] if x.get("seat_id") == seat_id), None)
@@ -155,13 +158,26 @@ def role_state(vsb: Dict[str, Any], seat_id: str) -> Dict[str, Any]:
             "basis": "the catalogue's default state (this entity was made before the organisation designer)"}
 
 
+def role_states(vsb: Dict[str, Any]) -> Dict[str, Optional[str]]:
+    """G135 - role_state's state for every seat at once (one read of the design or the roster)."""
+    from agentic_core.org import design as _design
+    from agentic_core.org import platform_org as _po135
+    if _po135.is_platform(vsb):
+        from agentic_core.api import people
+        return {s["seat_id"]: _po135.STATE_OF.get(s.get("state")) for s in people.platform_roster_seats()}
+    rec = _design.current(vsb) if isinstance(vsb, dict) else None
+    if rec is not None:
+        return {r["seat_id"]: r.get("state") for r in rec.get("roles") or []}
+    return {s["seat_id"]: DEFAULT_STATE.get(s.get("default_state")) for s in _design.catalogue_now()}
+
+
 def _day(at: Any) -> str:
     return str(at or "")[:10]
 
 
-def _seat_jobs(vsb_id: str, seat_id: str) -> List[Dict[str, Any]]:
+def _seat_jobs(vsb_id: str, seat_id: str, folded: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
     from agentic_core.organism import jobs as J
-    return [j for j in J.fold(J.read_rows()).values()
+    return [j for j in (J.fold(J.read_rows()) if folded is None else folded).values()
             if j.get("kind") == JOB_KIND and isinstance(j.get("payload"), dict)
             and j["payload"].get("vsb_id") == vsb_id and j["payload"].get("seat_id") == seat_id]
 
@@ -170,9 +186,10 @@ def _never_ran(j: Dict[str, Any]) -> bool:
     return j.get("state") == "failed" and str(j.get("reason") or "").startswith("refused")
 
 
-def reserved_today(vsb_id: str, seat_id: str, but: Optional[str] = None) -> int:
+def reserved_today(vsb_id: str, seat_id: str, but: Optional[str] = None,
+                   folded: Optional[Dict[str, Any]] = None) -> int:
     today = time.strftime("%Y-%m-%d", time.gmtime())
-    return sum(int(j["payload"].get("budget_tokens") or 0) for j in _seat_jobs(vsb_id, seat_id)
+    return sum(int(j["payload"].get("budget_tokens") or 0) for j in _seat_jobs(vsb_id, seat_id, folded)
                if j.get("id") != but and _day(j.get("enqueued_at")) == today and not _never_ran(j))
 
 
@@ -202,13 +219,19 @@ def bounds(vsb: Dict[str, Any], seat_id: str) -> Dict[str, Any]:
 
 
 def refusal(vsb: Dict[str, Any], seat_id: str, act: str, uses: List[str], budget_tokens: int,
-            job_id: Optional[str] = None) -> Optional[str]:
-    """Why this seat may not run this work now (its state, its permission, its budget), or None."""
+            job_id: Optional[str] = None, shared: Optional[Dict[str, Any]] = None) -> Optional[str]:
+    """Why this seat may not run this work now (its state, its permission, its budget), or None.
+    G135 (review 2): `shared` - what a caller reading many duties at once has read ONCE for all of them and hands in
+    (the same answers): "catalogue" (swarm.catalogue()), "census" (the census ids), "jobs" (the queue folded) and
+    "states" (role_states(); used only for an ACTIVE role, whose answer needs no pool)."""
     from agentic_core.api import swarm as _swarm
-    seat = _seat(seat_id)
+    shared = shared or {}
+    cat = shared.get("catalogue")
+    seat = _seat(seat_id) if cat is None else next((s for s in cat if s.get("seat_id") == seat_id), None)
     if seat is None:
         return "the seat is not in the catalogue, so it has no bounds and runs nothing"
-    st = role_state(vsb, seat_id)
+    st_now = (shared.get("states") or {}).get(seat_id)
+    st = {"state": ACTIVE} if st_now == ACTIVE else role_state(vsb, seat_id)
     if st["state"] == LATENT:
         return "the role is latent for this entity: defined, running nothing until a person activates it"
     if st["state"] not in (ACTIVE, POOLED):
@@ -224,7 +247,7 @@ def refusal(vsb: Dict[str, Any], seat_id: str, act: str, uses: List[str], budget
                 if j.get("id") != job_id and j.get("state") in ("queued", "leased")]
         if busy:
             return "the role is pooled beyond its bounds: its pool is serving another run now (one at a time)"
-    census = _swarm._census_ids()
+    census = _swarm._census_ids() if shared.get("census") is None else shared["census"]
     if not executable(seat, census):
         return ("the role has nothing executable in the census (it plays no capability that runs), so it may not be "
                 "active: it is latent or pooled until it does")
@@ -244,7 +267,7 @@ def refusal(vsb: Dict[str, Any], seat_id: str, act: str, uses: List[str], budget
     if budget_tokens > SEAT_BUDGET["tokens_per_run"]:
         return (f"over budget: {budget_tokens} tokens asked, more than the seat's {SEAT_BUDGET['tokens_per_run']} "
                 "per run")
-    left = SEAT_BUDGET["tokens_per_day"] - reserved_today(vid, seat_id, but=job_id)
+    left = SEAT_BUDGET["tokens_per_day"] - reserved_today(vid, seat_id, but=job_id, folded=shared.get("jobs"))
     if budget_tokens > left:
         return f"over budget: {budget_tokens} tokens asked, and the seat has {max(0, left)} left today"
     return None
@@ -343,6 +366,14 @@ def opener_refusal(vid: str, seat_id: str, opener: str) -> Optional[str]:
     from agentic_core.auth import core as _core
     from agentic_core.org import assignments as A
     from agentic_core.org import comms as _comms
+    from agentic_core.org import platform_org as _po135
+    if vid == _po135.PLATFORM:
+        #  G135 (FU-3253) - Workstation's own work: the opener is still an administrator, a person, with access
+        why = _po135.opener_refusal(opener)
+        if why:
+            return why
+        return None if A.seat_kind(vid, _po135.Here(opener), seat_id) == "ai" else (
+            "the seat is not an AI seat of Workstation's roster now (its fill changed after the work was opened)")
     try:
         here = _comms.Here(vid)
     except Exception:                                   # noqa: BLE001 - members not read whole: nothing runs
@@ -379,8 +410,9 @@ def job_refusal(job: Dict[str, Any]) -> Optional[str]:
     from agentic_core.org import assignments as A
     p = job["payload"]
     vid, seat_id, aid = str(p.get("vsb_id") or ""), str(p.get("seat_id") or ""), str(p.get("assignment_id") or "")
+    from agentic_core.org import platform_org as _po135
     try:
-        vsb = _vsb._load_vsb(vid)
+        vsb = _po135.scope_record(vid) if vid == _po135.PLATFORM else _vsb._load_vsb(vid)
         rows = A.read_all(vid)
     except Exception:                                   # noqa: BLE001 - a store not read whole runs nothing
         return "refused: the entity or its assignments could not be read whole, so the seat's bounds are not checked"
@@ -460,6 +492,28 @@ def lessons_material(vid: str, seat_id: Any) -> tuple:
                                                     for x in got]
 
 
+DUTY_DRAFTER = "agentic_core/org/duty_drafts.py"
+COMPOSED_NOTE = ("the native floor's composition, kept beside the draft as a note: the draft's figures are the records' "
+                 "(duty_drafts), never this note's")
+
+
+def _duty_draft(vid: str, a: Dict[str, Any], seat_id: Any) -> Optional[Dict[str, Any]]:
+    """G135 (FU-3254) - a standing duty's deterministic draft from the scope's own records, or None for other work."""
+    duty = a.get("from_duty") if isinstance(a.get("from_duty"), dict) else None
+    if not duty:
+        return None
+    from agentic_core.org import duty_drafts, platform_org
+    from agentic_core.org import role_duties
+    rec = platform_org.scope_record(vid)
+    seat = _seat(str(seat_id or "")) or {}
+    d = next((x for x in role_duties.recurring(seat) if x["key"] == duty.get("duty_key")), None) if seat else None
+    if not isinstance(rec, dict) or d is None or str(seat_id) not in duty_drafts.DRAFTERS:
+        return None
+    from agentic_core.org import knowledge
+    return duty_drafts.draft(vid, rec, str(seat_id), d, str(duty.get("period") or ""),
+                             knowledge.lessons_for(vid, str(seat_id)))
+
+
 def run_job(job: Dict[str, Any]) -> str:
     """The seat's run: the entity's commission job (run as its service identity), its draft recorded on the
     assignment with its provenance, a draft until the named person checks it."""
@@ -476,6 +530,10 @@ def run_job(job: Dict[str, Any]) -> str:
                                                          or []], opened)
     #  G112 (FU-3174) - the seat's lessons kept in THIS entity's knowledge, read as material and cited
     lesson_mat, cited = lessons_material(vid, p.get("seat_id"))
+    #  G135 (FU-3254) - a standing duty's DRAFT is deterministic, from this scope's own records (duty_drafts): read now,
+    #  as the scope's identity; the composition below is a note beside it, never its figures, and the draft is not fed
+    #  into it (the seat's material stays platform text, G110b)
+    drafted = _duty_draft(vid, opened, p.get("seat_id"))
     #  composes on the native floor, as the identity, with the seat's own material (G110b); delivers
     try:
         said = cm.run_entity_job({**job, "seat_material": seat_mat, "lesson_material": lesson_mat})
@@ -491,7 +549,8 @@ def run_job(job: Dict[str, Any]) -> str:
         a = next((x for x in rows if x.get("assignment_id") == aid), None)
         if a is None or a.get("state") != "open":
             raise ValueError("the assignment moved first; the commission holds the draft, the assignment nothing")
-        a["output"] = {"text": str(art.get("text") or "")[:A.OUTPUT_CAP], "by": None, "draft": True, "at": _now(),
+        text = drafted["text"] if drafted else str(art.get("text") or "")
+        a["output"] = {"text": text[:A.OUTPUT_CAP], "by": None, "draft": True, "at": _now(),
                        "seat": p.get("seat_id"), "label": DRAFT_LABEL,
                        "provenance": {"job_id": job.get("id"), "commission_id": job.get("commission_id"),
                                       "seat_id": p.get("seat_id"), "as": me.get("account_id"),
@@ -499,7 +558,13 @@ def run_job(job: Dict[str, Any]) -> str:
                                       "evidence_level": art.get("evidence_level"),
                                       "bounds_digest": (a.get("run") or {}).get("bounds_digest"),
                                       "composed_through": contracts,
-                                      "lessons_cited": cited},
+                                      "lessons_cited": cited,
+                                      **({"drafted_from": {"scope": drafted["scope"], "readers": drafted["readers"],
+                                                           "figures": len(drafted["figures"]),
+                                                           "prepares_only": drafted["prepares_only"],
+                                                           "drafter": DUTY_DRAFTER}} if drafted else {})},
+                       **({"composed_note": str(art.get("text") or "")[:2000],
+                           "composed_note_is": COMPOSED_NOTE} if drafted else {}),
                        "executed": EXECUTED, "recorded_only": RECORDED_ONLY}
         a["ic_check"] = ic_check(str(a.get("acceptance_criterion") or ""), art)
         a["state"] = "delivered"

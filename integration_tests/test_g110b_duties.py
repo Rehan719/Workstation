@@ -182,8 +182,11 @@ def test_g110b_fu3167_a_person_files_a_due_duty_by_hand_and_a_latent_role_is_nev
         assert client.post(fl, headers=H["bo"], json={"duty_key": CFO}).status_code == 403
         assert client.post(fl, headers=H["r"], json={"duty_key": CFO}).status_code == 404
         real = role_run.role_state
+        real_all = role_run.role_states
         with monkeypatch.context() as m:
             m.setattr(role_run, "role_state", lambda v, s: {"state": "latent"} if s == "cascade_cfo" else real(v, s))
+            #  CHANGED ON PURPOSE (G135): due() reads every role's state at once (role_states)
+            m.setattr(role_run, "role_states", lambda v: {**real_all(v), "cascade_cfo": "latent"})
             assert _duties(client, W)[CFO]["state"] == "not active"
             r = client.post(fl, headers=H["ann"], json={"duty_key": CFO})
             assert r.status_code == 409 and "not due" in r.text

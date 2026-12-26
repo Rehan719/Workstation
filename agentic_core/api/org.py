@@ -712,6 +712,21 @@ class FailIn(_BM2207):
     error: str = _F2207(..., min_length=1, max_length=400)
 
 
+def _org_gate(vsb_id: str, user):
+    """G135 (FU-3253) - the gate of an organisation's assignments and duties: an entity's (its members, _meeting_gate);
+    Workstation's own ("platform") to an administrator, a person, only - anyone else as for an id that names nothing."""
+    from agentic_core.org import platform_org
+    if str(vsb_id) != platform_org.PLATFORM:
+        return _meeting_gate(vsb_id, user)
+    from agentic_core.api import comms as comms_api
+    u = comms_api._caller(user if isinstance(user, dict) else None)
+    if platform_org.person_refusal(u):
+        raise HTTPException(status_code=404, detail=comms_api.NOT_FOUND)
+    comms_api._hold(u)
+    me = str(u["user_id"])
+    return platform_org.PLATFORM, u, me, platform_org.Here(me)
+
+
 def _a_shown(a, vid, me, here):
     from agentic_core.org import assignments
     return _g17(assignments.shown, a, vid, me, here)
@@ -721,7 +736,7 @@ def _a_shown(a, vid, me, here):
 def assignments_list(vsb_id: str, user: dict | None = Depends(get_current_user)):
     """The assignments this caller reads (the owner, its maker, the person responsible, the person reviewing)."""
     from agentic_core.org import assignments
-    vid, u, me, here = _meeting_gate(vsb_id, user)
+    vid, u, me, here = _org_gate(vsb_id, user)
     return {"vsb_id": vid, "assignments": [_a_shown(a, vid, me, here) for a in _g17(assignments.mine, vid, me, here)],
             "draft_label": assignments.AI_DRAFT_LABEL}
 
@@ -730,7 +745,7 @@ def assignments_list(vsb_id: str, user: dict | None = Depends(get_current_user))
 def assignment_make(vsb_id: str, body: AssignmentIn, user: dict | None = Depends(get_current_user)):
     """A member makes an assignment on the owner's word or an approved Change Control record of this entity."""
     from agentic_core.org import assignments
-    vid, u, me, here = _meeting_gate(vsb_id, user)
+    vid, u, me, here = _org_gate(vsb_id, user)
     f = body.model_dump()
     f["evidence"] = [dict(x) for x in f.get("evidence") or []]
     a = _g17(assignments.create, vid, me, here, **f)
@@ -740,7 +755,7 @@ def assignment_make(vsb_id: str, body: AssignmentIn, user: dict | None = Depends
 @router.get("/{vsb_id}/assignments/{assignment_id}")
 def assignment_read(vsb_id: str, assignment_id: str, user: dict | None = Depends(get_current_user)):
     from agentic_core.org import assignments
-    vid, u, me, here = _meeting_gate(vsb_id, user)
+    vid, u, me, here = _org_gate(vsb_id, user)
     return _a_shown(_g17(assignments.find, vid, str(assignment_id)[:20], me, here), vid, me, here)
 
 
@@ -767,7 +782,7 @@ async def assignment_ai_draft(vsb_id: str, assignment_id: str, user: dict | None
 def assignment_check(vsb_id: str, assignment_id: str, body: CheckIn, user: dict | None = Depends(get_current_user)):
     """The named reviewer's check against the criterion: met accepts it; not met keeps it open. Never an AI's."""
     from agentic_core.org import assignments
-    vid, u, me, here = _meeting_gate(vsb_id, user)
+    vid, u, me, here = _org_gate(vsb_id, user)
     _g17(assignments.find, vid, str(assignment_id)[:20], me, here)
     return _a_shown(_g17(assignments.check, vid, str(assignment_id), me, here, u, body.met, body.note), vid, me, here)
 
@@ -776,7 +791,7 @@ def assignment_check(vsb_id: str, assignment_id: str, body: CheckIn, user: dict 
 def assignment_failed(vsb_id: str, assignment_id: str, body: FailIn, user: dict | None = Depends(get_current_user)):
     """A failed execution, recorded as failed with its error (never as done)."""
     from agentic_core.org import assignments
-    vid, u, me, here = _meeting_gate(vsb_id, user)
+    vid, u, me, here = _org_gate(vsb_id, user)
     _g17(assignments.find, vid, str(assignment_id)[:20], me, here)
     return _a_shown(_g17(assignments.fail, vid, str(assignment_id), me, here, body.error), vid, me, here)
 
@@ -803,7 +818,7 @@ def assignment_open_work(vsb_id: str, assignment_id: str, body: OpenWorkIn,
     """G110a (FU-3150) - the entity's owner opens an AI seat's assignment's work: admitted within the seat's permission
     and budget, one entity.commission job is queued, running as the entity's service identity. Decides nothing."""
     from agentic_core.org import assignments, role_run
-    vid, u, me, here = _meeting_gate(vsb_id, user)
+    vid, u, me, here = _org_gate(vsb_id, user)
     _g17(assignments.find, vid, str(assignment_id)[:20], me, here)
     try:
         got = role_run.open_work(here.vsb or {}, str(assignment_id)[:20], me, here, u, body.act,
@@ -823,10 +838,11 @@ def assignment_open_work(vsb_id: str, assignment_id: str, body: OpenWorkIn,
 #  entity's owner (a person) files a due duty by hand as an assignment, whatever the switch says; it runs only when a
 #  person opens it (the route above). An Agent Hub work-order the owner can read becomes an assignment of the entity the
 #  same way: the hub runs nothing, and a filed work-order's status is its assignment's.
-def _owner_here(vsb_id: str, user):
+def _owner_here(vsb_id: str, user, platform: bool = False):
     from agentic_core.auth import entity_service as es
     from agentic_core.org import design as _design
-    vid, u, me, here = _meeting_gate(vsb_id, user)
+    #  G135 (FU-3253) - the duties' routes read Workstation's own too (an administrator's); the hub's never
+    vid, u, me, here = _org_gate(vsb_id, user) if platform else _meeting_gate(vsb_id, user)
     if _design.is_machine(u) or es.looks_like(u) or es.acting() is not None:
         raise HTTPException(status_code=403, detail=("A machine, a loop principal or a service identity never files "
                                                      "work: a person does. Nothing was written."))
@@ -840,7 +856,7 @@ def duties_read(vsb_id: str, user: dict | None = Depends(get_current_user)):
     """G110b - the entity's owner reads each active role's recurring duties now (due, filed, waiting or not active)
     and the Owner's switch. Reads only."""
     from agentic_core.org import role_duties
-    vid, u, me, here = _owner_here(vsb_id, user)
+    vid, u, me, here = _owner_here(vsb_id, user, platform=True)
     return {"vsb_id": vid, "duties": _g17(role_duties.due, here.vsb or {}, here), "switch": role_duties.switch_said()}
 
 
@@ -854,7 +870,7 @@ def duty_file(vsb_id: str, body: DutyFileIn, user: dict | None = Depends(get_cur
     """G110b - the entity's owner files one due duty by hand as an assignment (its commission proposed). Opens
     nothing: the work runs when a person opens it."""
     from agentic_core.org import role_duties
-    vid, u, me, here = _owner_here(vsb_id, user)
+    vid, u, me, here = _owner_here(vsb_id, user, platform=True)
     a = _g17(role_duties.file, here.vsb or {}, body.duty_key, me, here, u)
     return {"assignment": _a_shown(a, vid, me, here), "opened": False,
             "said": "Filed: a person opens its work; the review seat the catalogue names accepts or returns it."}
@@ -1507,6 +1523,59 @@ async def organisation_role(vsb_id: str, seat_id: str, user: dict | None = Depen
         return _hierarchy113(hierarchy.role, scope, vsb, str(seat_id)[:64])
     except hierarchy.NotFound:
         raise HTTPException(status_code=404, detail=f"No role '{str(seat_id)[:64]}' is in this organisation's tree.")
+
+
+#  ══ G136c (P18.7; FU-3217 (a)) - WORKSTATION'S ROSTER CHANGE APPLIED FROM THE ROLE'S PAGE, BY A PERSON ══════════════
+#  The one applying writer stays people.change_platform_roster, with its ratified platform_roster record (HIGH, a
+#  person's approval, the Board's ratification on the Owner's direction, naming exactly this change): this route only
+#  lets the Owner, a person at their own session, ask it to apply that record, typing the seat's id back. Anyone but an
+#  administrator is answered as for Workstation's tree (404); a machine, a loop principal, a service identity, a job
+#  running as one, or a request made with an issued key (an administrator's key included, G114 review 1) is refused
+#  403 before anything is read; a child's account is refused before any of this (core.child_may_call). The record is
+#  applied once; nothing activates by itself, and the page never approves or ratifies.
+from pydantic import BaseModel as _BM136c, ConfigDict as _CD136c, Field as _F136c   # noqa: E402
+
+ROSTER_TYPED_REFUSED = "Type the seat's id back to confirm: what was typed is not it. Nothing was written."
+
+
+class RosterApplyIn(_BM136c):
+    model_config = _CD136c(extra="forbid")
+    op: _Lit111["retire", "restore", "hold_with"]
+    cca_id: str = _F136c(..., min_length=1, max_length=40)
+    holder: str | None = _F136c(None, max_length=64)
+    typed: str = _F136c(..., max_length=64)
+
+
+@router.post("/platform/roster/{seat_id}")
+async def apply_platform_roster(seat_id: str, body: RosterApplyIn, user: dict | None = Depends(get_current_user)):
+    """G136c (FU-3217 (a)) - the Owner applies one ratified platform_roster record to Workstation's own roster."""
+    from agentic_core.api import people
+    from agentic_core.auth import entity_service as es, loop_principals, owner_ids
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.org import hierarchy
+    _hierarchy_scope113(hierarchy.PLATFORM, user)              # an administrator, else 404 as for the tree
+    u = user if isinstance(user, dict) else None
+    if es.refusal(u) or loop_principals.acting() is not None:
+        raise HTTPException(status_code=403, detail=es.DECIDE_REFUSAL)
+    why = owner_ids.person_refusal(u)
+    if why:
+        raise HTTPException(status_code=403, detail=why)
+    from agentic_core.auth import testers
+    if not testers.counts_as_decision(u):              # G136c review 1 - an AI tester's account is no person (G103)
+        raise HTTPException(status_code=403, detail=owner_ids.PERSON_ONLY)
+    sid = str(seat_id)[:64]
+    if body.typed != sid:
+        raise HTTPException(status_code=422, detail=ROSTER_TYPED_REFUSED)
+    try:
+        rec = people.change_platform_roster(sid, body.op, body.cca_id, body.holder,
+                                            by="the Owner, a person at their own session")
+    except people.RosterRefused as e:
+        raise HTTPException(status_code=409, detail=str(e))
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"{e}. Nothing was written.")
+    return {"applied": rec, "said": (f"Applied with record {rec['cca_id']}: {sid} {body.op}"
+                                     f"{' ' + str(body.holder) if body.op == 'hold_with' else ''}. The roster reads "
+                                     "this change from now on; the record applies once.")}
 
 
 @router.get("/{vsb_id}/ivva")

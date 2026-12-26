@@ -256,17 +256,31 @@ def test_g121_c7_h64_and_h65_name_the_online_safety_row():
 def test_g121_c8_the_list_and_the_dependency_audit_disagree_as_findings_rows():
     reg, hreg, bpr, fus = _world()
     f = TC.findings(bpr)
-    assert [(x["what"].rsplit(" ", 1)[1], x["row"]) for x in f] == [("tinypool", "FU-3110"), ("vitest", "FU-3111")], f
+    #  CHANGED ON PURPOSE (G136a, FU-3110 / FU-3111): the list's items now carry the audit's words (touch_census.py
+    #  audit_words, written by `write`), so the two registers no longer disagree and no finding is left; the items stay
+    #  open until the Owner's dated sign-off. A disagreement is still a finding with its row (held in
+    #  test_g136a_wave4_close.py)
+    assert f == [], f
     rows = {r["id"]: r for r in fus["items"]}
+    assert rows["FU-3110"]["owner_gated"] is True and rows["FU-3111"]["owner_gated"] is True
+    for pkg in ("tinypool", "vitest"):
+        it = next(i for i in bpr["items"] if i["what"] == f"a critical advisory open on the npm package {pkg}")
+        assert it["status"] == "open" and it["audit_status"] == "fixed", pkg
+    #  a list that disagrees with the audit again (its words put back as they stood) is a finding with its row
+    stale = copy.deepcopy(bpr)
+    for i in stale["items"]:
+        if i["what"].endswith(("package vitest", "package tinypool")):
+            i["fix"] = "only through vitest@5.1.2 (a major version: breaking)"
+    f = TC.findings(stale)
+    assert [(x["what"].rsplit(" ", 1)[1], x["row"]) for x in f] == [("tinypool", "FU-3110"), ("vitest", "FU-3111")], f
     for x in f:
-        assert rows[x["row"]]["status"] == "open" and rows[x["row"]]["owner_gated"] is True
-        item = next(i for i in bpr["items"] if i["what"] == x["what"])
+        item = next(i for i in stale["items"] if i["what"] == x["what"])
         assert item["status"] == "open", "a finding closes nothing"
         assert x["audit_says"].startswith("fixed (2026-12-23")
     monkeypatch_findings = dict(TC.FINDINGS)
     try:
         TC.FINDINGS.pop("a critical advisory open on the npm package vitest")
-        got = _problems(reg, hreg, bpr, fus)
+        got = _problems(reg, hreg, stale, fus)
         assert any(p.startswith("a critical advisory open on the npm package vitest: fixed") and "no row" in p
                    for p in got), got
     finally:
@@ -274,7 +288,7 @@ def test_g121_c8_the_list_and_the_dependency_audit_disagree_as_findings_rows():
         TC.FINDINGS.update(monkeypatch_findings)
     f2 = copy.deepcopy(fus)
     next(r for r in f2["items"] if r["id"] == "FU-3110")["status"] = "done"
-    assert any("its finding row FU-3110 is not an open row" in p for p in _problems(reg, hreg, bpr, f2))
+    assert any("its finding row FU-3110 is not an open row" in p for p in _problems(reg, hreg, stale, f2))
 
 
 # ── C9 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────

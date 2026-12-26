@@ -88,8 +88,9 @@ CREDENTIAL_STORES = {
 #  owner_records.py, kept by the Owner's user at 0600; an older copy put back would undo a withdrawal), the K_local
 #  model-tag key and the plain model ids beside it (scripts/audit_calibration.py TAG_KEY, SIDECAR_DIR), and the Owner's
 #  local preview store's markers (W3400: the preview's made-up people are never the platform's data)
-#  G124: the outside-review states (owner_outside_review_states.json) are the Owner's records too
-OWNER_RECORDS = re.compile(r"^owner_(release|external|qep|outside)_[a-z_]*\.json$")
+#  G124: the outside-review states (owner_outside_review_states.json) are the Owner's records too; G136a: and the
+#  record of the Owner's own accounts (owner_own_accounts.json, FU-3135)
+OWNER_RECORDS = re.compile(r"^owner_(release|external|qep|outside|own)_[a-z_]*\.json$")
 NEVER_COPIED = {
     "audit_model_tag.key": "the K_local model-tag key (audit_calibration.py): a key, never copied",
     "audit_model_ids": "the plain model ids beside the K_local key (audit_calibration.py): never copied",

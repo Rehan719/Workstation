@@ -613,6 +613,13 @@ def _named(route):
     named = [f for f in fields if (f.endswith("_id") or f == "id") and f not in NOT_A_RECORD]
     return pn, named
 
+#  G136c (FU-3217 (a)) - Workstation's own roster: a seat of the one catalogue, applied with its ratified record by the
+#  Owner only; every account but an administrator is answered 404 as for Workstation's tree, before any id is read
+ROUTE_CLASS[("POST", "/api/v1/org/platform/roster/{seat_id}")] = (
+    PLATFORM, "a seat of Workstation's own catalogue (G107), the platform's own roster: only an administrator, a person "
+              "at their own session, reaches it (every other account is answered 404 as for Workstation's tree before "
+              "the id is read), and it applies nothing without the ratified platform_roster record (G136c)")
+
 
 def id_census(app=None) -> list:
     """Every mounted route (method and path) keyed on a record id, each with its class and why: [{method, path,

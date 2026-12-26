@@ -33,6 +33,8 @@ KEPT, NEVER DELETED (FU-3148): a role made latent stays in the design with its h
 """
 from __future__ import annotations
 
+import contextlib
+import contextvars
 import hashlib
 import json
 import re
@@ -530,12 +532,42 @@ def designed(vsb: Any) -> bool:
         isinstance(vsb["organisation_design"].get("roles"), list)
 
 
+#  PR 501 CI fix (G135 review 2's bound kept): the duties job reads the catalogue ONCE a run and each scope's design
+#  ONCE a run. Within read_once(), current() builds its pools from the catalogue the run already read (never one build
+#  per call: a scope's Here, its members, its seats and its role states each asked current(), and each call built the
+#  catalogue and its census again), and a scope's design is read once and handed out as a copy.
+_ONE_READ: contextvars.ContextVar = contextvars.ContextVar("org_design_one_read", default=None)
+
+
+@contextlib.contextmanager
+def read_once(seats: Optional[List[Dict[str, Any]]]):
+    """Within it, the catalogue is `seats` (read once by the caller) and each entity's design is read once."""
+    token = _ONE_READ.set({"seats": seats, "current": {}})
+    try:
+        yield
+    finally:
+        _ONE_READ.reset(token)
+
+
+def catalogue_now() -> List[Dict[str, Any]]:
+    """The one catalogue: the one read_once() holds, else built now (agentic_core/api/swarm.py)."""
+    held = _ONE_READ.get()
+    if held is not None and held.get("seats") is not None:
+        return held["seats"]
+    from agentic_core.api import swarm as _swarm
+    return _swarm.catalogue()
+
+
 def current(vsb: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     """The entity's design now: its birth design with its history's acts applied in order, its proposals beside it.
     None for an entity born before the designer (it reads as before)."""
     if not designed(vsb):
         return None
     import copy
+    held = _ONE_READ.get()
+    key = (str(vsb.get("vsb_id") or ""), str(vsb["organisation_design"].get("digest") or ""))
+    if held is not None and vsb.get("vsb_id") and key in held["current"]:
+        return copy.deepcopy(held["current"][key])
     rec = copy.deepcopy(vsb["organisation_design"])
     kept = (_store().get(str(vsb.get("vsb_id"))) or {}) if vsb.get("vsb_id") else {}
     by = {r["seat_id"]: r for r in rec["roles"]}
@@ -547,11 +579,12 @@ def current(vsb: Dict[str, Any]) -> Optional[Dict[str, Any]]:
             r.pop("held_by", None)
             if h["to"] == LATENT:
                 r.setdefault("condition", "the entity's owner activates it")
-    from agentic_core.api import swarm as _swarm
-    rec["pools"] = _pool(rec["roles"], _swarm.catalogue())
+    rec["pools"] = _pool(rec["roles"], catalogue_now())
     rec["history"] = list(kept.get("history") or [])
     rec["proposals"] = list(kept.get("proposals") or [])
     rec["birth_digest"] = rec.get("digest")
+    if held is not None and vsb.get("vsb_id"):
+        held["current"][key] = copy.deepcopy(rec)
     return rec
 
 

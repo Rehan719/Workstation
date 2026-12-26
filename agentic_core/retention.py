@@ -387,6 +387,11 @@ PROCESS_MEMORY = {
                                                               "the platform's own files; no person's data"),
     "agentic_core/api/living_plan.py:_READ_LOCKS": _pm(False, "the computation running per plan-file digest, while it runs; "
                                                               "no person's data"),
+    #  G136b (FU-3131) - the register's scores kept for one read, by the weights, the tracked files and a row's scored
+    #  fields; and the weights' fingerprints (the platform's own plan files: no person's data)
+    "agentic_core/plan_priority.py:_SCORE_MEMO": _pm(False, "the register's row scores, the platform's own files; no "
+                                                            "person's data"),
+    "agentic_core/plan_priority.py:_CFG_FP": _pm(False, "the priority weights' fingerprints; no person's data"),
     "agentic_core/api/native_ai.py:_BLOCKS_COUNTED": _pm(False, _COUNTS),
     "agentic_core/api/native_ai.py:_LEVEL_STATED": _pm(False, _COUNTS),
     "agentic_core/api/native_ai.py:_RIGOR_BY_ACCOUNT": _pm(False, "per account: a rigour setting, no words"),

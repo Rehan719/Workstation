@@ -617,7 +617,18 @@
     "H01's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-H01-named-reviewer",
+    "Q-H01-safeguarding-lead",
+    "Q-H01-scholar",
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-dpia"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -1019,7 +1030,16 @@
     "H02's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-H02-scholar",
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-dpia"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -1420,7 +1440,15 @@
     "H03's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-dpia"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -1431,7 +1459,7 @@
    "phase": "held",
    "phase_why": "",
    "built": false,
-   "condition": "the listening policy and the Owner's dated release",
+   "condition": "the listening policy, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
    "items": [
     {
      "list": "the list before public release",
@@ -1506,7 +1534,7 @@
     },
     {
      "kind": "the hold's own condition",
-     "for": "the listening policy and the Owner's dated release",
+     "for": "the listening policy, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
      "who": [
       "the Owner"
      ],
@@ -1603,7 +1631,16 @@
     "H04's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-dpia",
+    "Q-uk-osa-user-to-user"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -1614,7 +1651,7 @@
    "phase": "held",
    "phase_why": "",
    "built": false,
-   "condition": "a scholar reviews its wording",
+   "condition": "a scholar reviews its wording; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)",
    "items": [
     {
      "list": "the scholar review list",
@@ -1691,7 +1728,7 @@
     },
     {
      "kind": "the hold's own condition",
-     "for": "a scholar reviews its wording",
+     "for": "a scholar reviews its wording; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)",
      "who": [
       "the Owner",
       "a roster scholar"
@@ -1790,7 +1827,17 @@
     "H05's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-H05-scholar",
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-dpia",
+    "Q-uk-osa-user-to-user"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -1801,7 +1848,7 @@
    "phase": "held",
    "phase_why": "",
    "built": false,
-   "condition": "a real marking scheme",
+   "condition": "a real marking scheme; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)",
    "items": [
     {
      "list": "the scholar review list",
@@ -1877,7 +1924,7 @@
     },
     {
      "kind": "the hold's own condition",
-     "for": "a real marking scheme",
+     "for": "a real marking scheme; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)",
      "who": [
       "the Owner"
      ],
@@ -1975,7 +2022,16 @@
     "H06's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-dpia",
+    "Q-uk-osa-user-to-user"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -2157,7 +2213,17 @@
     "H07's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-H07-solicitor",
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-care-intended-purpose",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-dpia"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -2309,7 +2375,15 @@
     "H08's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-dpia"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -2465,7 +2539,16 @@
     "H09's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-H09-scholar",
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-dpia"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -2595,7 +2678,15 @@
     "H10's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-H10-solicitor",
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -2606,7 +2697,7 @@
    "phase": "held",
    "phase_why": "",
    "built": true,
-   "condition": "the first stage's review",
+   "condition": "the first stage's review; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)",
    "items": [
     {
      "list": "the list before public release",
@@ -2713,7 +2804,7 @@
    "gaps": [
     {
      "kind": "the hold's own condition",
-     "for": "the first stage's review",
+     "for": "the first stage's review; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)",
      "who": [
       "the Owner",
       "a named reviewer"
@@ -2832,7 +2923,17 @@
     "H11's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-H11-named-reviewer",
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-dpia",
+    "Q-uk-osa-user-to-user"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -2843,7 +2944,7 @@
    "phase": "held",
    "phase_why": "",
    "built": true,
-   "condition": "the first stage's review",
+   "condition": "the first stage's review; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)",
    "items": [
     {
      "list": "the list before public release",
@@ -2934,7 +3035,7 @@
    "gaps": [
     {
      "kind": "the hold's own condition",
-     "for": "the first stage's review",
+     "for": "the first stage's review; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)",
      "who": [
       "the Owner",
       "a named reviewer"
@@ -3043,7 +3144,17 @@
     "H12's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-H12-named-reviewer",
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-dpia",
+    "Q-uk-osa-user-to-user"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -3199,7 +3310,16 @@
     "H13's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-H13-scholar",
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-dpia"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -3210,7 +3330,7 @@
    "phase": "held",
    "phase_why": "",
    "built": true,
-   "condition": "a roster scholar",
+   "condition": "a roster scholar; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)",
    "items": [
     {
      "list": "the scholar review list",
@@ -3283,7 +3403,7 @@
    "gaps": [
     {
      "kind": "the hold's own condition",
-     "for": "a roster scholar",
+     "for": "a roster scholar; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)",
      "who": [
       "the Owner",
       "a roster scholar"
@@ -3381,7 +3501,17 @@
     "H14's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-H14-scholar",
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-dpia",
+    "Q-uk-osa-user-to-user"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -3392,7 +3522,7 @@
    "phase": "held",
    "phase_why": "",
    "built": true,
-   "condition": "P5.17 clause 4's review, a policy and the Owner's media relay",
+   "condition": "P5.17 clause 4's review, a policy and the Owner's media relay; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)",
    "items": [
     {
      "list": "the list before public release",
@@ -3463,7 +3593,7 @@
    "gaps": [
     {
      "kind": "the hold's own condition",
-     "for": "P5.17 clause 4's review, a policy and the Owner's media relay",
+     "for": "P5.17 clause 4's review, a policy and the Owner's media relay; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)",
      "who": [
       "the Owner"
      ],
@@ -3559,7 +3689,16 @@
     "H15's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-dpia",
+    "Q-uk-osa-user-to-user"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -3740,7 +3879,15 @@
     "H16's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-dpia"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -3751,7 +3898,7 @@
    "phase": "held",
    "phase_why": "",
    "built": true,
-   "condition": "as H01",
+   "condition": "as H01; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)",
    "items": [
     {
      "list": "the scholar review list",
@@ -3960,7 +4107,7 @@
    "gaps": [
     {
      "kind": "the hold's own condition",
-     "for": "as H01",
+     "for": "as H01; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)",
      "who": [
       "the Owner"
      ],
@@ -4141,7 +4288,16 @@
     "H17's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-dpia",
+    "Q-uk-osa-user-to-user"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -4345,7 +4501,17 @@
     "H18's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-dpia",
+    "Q-uk-money-custody",
+    "Q-uk-money-simulated-wst"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -4497,7 +4663,15 @@
     "H19's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-dpia"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -4675,7 +4849,16 @@
     "H20's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-dpia",
+    "Q-uk-money-investment"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -4686,7 +4869,7 @@
    "phase": "held",
    "phase_why": "",
    "built": true,
-   "condition": "teachers' calibration set, agreement met, a scholar on scope wording, the solicitor and the Owner's release",
+   "condition": "teachers' calibration set, agreement met, a scholar on scope wording, the solicitor and the Owner's release; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)",
    "items": [
     {
      "list": "the scholar review list",
@@ -4765,7 +4948,7 @@
    "gaps": [
     {
      "kind": "the hold's own condition",
-     "for": "teachers' calibration set, agreement met, a scholar on scope wording, the solicitor and the Owner's release",
+     "for": "teachers' calibration set, agreement met, a scholar on scope wording, the solicitor and the Owner's release; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)",
      "who": [
       "the Owner",
       "a roster scholar",
@@ -4869,7 +5052,19 @@
     "H21's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-H21-scholar",
+    "Q-H21-solicitor",
+    "Q-H21-teachers",
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-dpia",
+    "Q-uk-osa-user-to-user"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -4880,7 +5075,7 @@
    "phase": "held",
    "phase_why": "",
    "built": true,
-   "condition": "a named scholar rostered, the source corpus approved, the solicitor has read it and the Owner's dated release",
+   "condition": "a named scholar rostered, the source corpus approved, the solicitor has read it, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
    "items": [
     {
      "list": "the scholar review list",
@@ -4955,7 +5150,7 @@
    "gaps": [
     {
      "kind": "the hold's own condition",
-     "for": "a named scholar rostered, the source corpus approved, the solicitor has read it and the Owner's dated release",
+     "for": "a named scholar rostered, the source corpus approved, the solicitor has read it, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
      "who": [
       "the Owner",
       "a roster scholar",
@@ -5055,7 +5250,18 @@
     "H22's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-H22-scholar",
+    "Q-H22-solicitor",
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-dpia",
+    "Q-uk-osa-user-to-user"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -5263,7 +5469,16 @@
     "H23's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-H23-scholar",
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-dpia"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -5667,7 +5882,18 @@
     "H24's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-H24-safeguarding-lead",
+    "Q-H24-solicitor",
+    "Q-H24-teachers",
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-dpia"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -6182,7 +6408,21 @@
     "H25's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-incorporation-trigger-1",
+    "Q-uk-money-custody",
+    "Q-uk-money-investment",
+    "Q-uk-money-marketplace",
+    "Q-uk-money-subscription",
+    "Q-uk-money-swf",
+    "Q-uk-money-tokenisation"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -6334,7 +6574,15 @@
     "H26's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-money-simulated-wst"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -6489,7 +6737,15 @@
     "H27's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-dpia"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -6500,7 +6756,7 @@
    "phase": "held",
    "phase_why": "",
    "built": true,
-   "condition": "the Owner's dated release, once the first stage has been reviewed and the privacy notice says what a circle keeps; a shared recording also waits for QEP_SHARED_RECORDINGS_ENABLED, which the Owner turns on after the solicitor has read the notice's section for it",
+   "condition": "the Owner's dated release, once the first stage has been reviewed and the privacy notice says what a circle keeps; a shared recording also waits for QEP_SHARED_RECORDINGS_ENABLED, which the Owner turns on after the solicitor has read the notice's section for it; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)",
    "items": [
     {
      "list": "the list before public release",
@@ -6591,7 +6847,7 @@
    "gaps": [
     {
      "kind": "the hold's own condition",
-     "for": "the Owner's dated release, once the first stage has been reviewed and the privacy notice says what a circle keeps; a shared recording also waits for QEP_SHARED_RECORDINGS_ENABLED, which the Owner turns on after the solicitor has read the notice's section for it",
+     "for": "the Owner's dated release, once the first stage has been reviewed and the privacy notice says what a circle keeps; a shared recording also waits for QEP_SHARED_RECORDINGS_ENABLED, which the Owner turns on after the solicitor has read the notice's section for it; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -6701,7 +6957,18 @@
     "H28's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-H28-named-reviewer",
+    "Q-H28-solicitor",
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-dpia",
+    "Q-uk-osa-user-to-user"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -6882,7 +7149,15 @@
     "H29's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-dpia"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -7038,7 +7313,16 @@
     "H30's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-H30-scholar",
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-dpia"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -7242,7 +7526,17 @@
     "H31's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-incorporation-trigger-1",
+    "Q-uk-money-simulated-wst",
+    "Q-uk-money-subscription"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -7253,7 +7547,7 @@
    "phase": "held",
    "phase_why": "",
    "built": true,
-   "condition": "the Owner's dated release, once the teaching circle (H28) is released; the attestation is shown to a learner only once a scholar on the roster has approved its wording; a judged event opens to learners only once the Owner records that a real marking scheme was read",
+   "condition": "the Owner's dated release, once the teaching circle (H28) is released; the attestation is shown to a learner only once a scholar on the roster has approved its wording; a judged event opens to learners only once the Owner records that a real marking scheme was read; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)",
    "items": [
     {
      "list": "the scholar review list",
@@ -7379,7 +7673,7 @@
    "gaps": [
     {
      "kind": "the hold's own condition",
-     "for": "the Owner's dated release, once the teaching circle (H28) is released; the attestation is shown to a learner only once a scholar on the roster has approved its wording; a judged event opens to learners only once the Owner records that a real marking scheme was read",
+     "for": "the Owner's dated release, once the teaching circle (H28) is released; the attestation is shown to a learner only once a scholar on the roster has approved its wording; a judged event opens to learners only once the Owner records that a real marking scheme was read; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)",
      "who": [
       "the Owner",
       "a roster scholar"
@@ -7510,7 +7804,17 @@
     "H32's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-H32-scholar",
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-dpia",
+    "Q-uk-osa-user-to-user"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -7640,7 +7944,14 @@
     "H33's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -7800,7 +8111,16 @@
     "H34's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-H34-scholar",
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-dpia"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -7811,7 +8131,7 @@
    "phase": "held",
    "phase_why": "",
    "built": true,
-   "condition": "the Owner's dated release, once a scholar on the roster is rostered for a track and the Owner has named a lesson author; each lesson and explanation is shown only in a version a scholar approved",
+   "condition": "the Owner's dated release, once a scholar on the roster is rostered for a track and the Owner has named a lesson author; each lesson and explanation is shown only in a version a scholar approved; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)",
    "items": [
     {
      "list": "the scholar review list",
@@ -7900,7 +8220,7 @@
    "gaps": [
     {
      "kind": "the hold's own condition",
-     "for": "the Owner's dated release, once a scholar on the roster is rostered for a track and the Owner has named a lesson author; each lesson and explanation is shown only in a version a scholar approved",
+     "for": "the Owner's dated release, once a scholar on the roster is rostered for a track and the Owner has named a lesson author; each lesson and explanation is shown only in a version a scholar approved; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)",
      "who": [
       "the Owner",
       "a roster scholar"
@@ -8008,7 +8328,17 @@
     "H35's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-H35-scholar",
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-dpia",
+    "Q-uk-osa-user-to-user"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -8216,7 +8546,17 @@
     "H36's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-incorporation-trigger-1",
+    "Q-uk-money-simulated-wst",
+    "Q-uk-money-subscription"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -8450,7 +8790,16 @@
     "H37's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-H37-scholar",
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-dpia"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -8461,7 +8810,7 @@
    "phase": "held",
    "phase_why": "",
    "built": true,
-   "condition": "sign-in on for the public, both reviews of M38 passed and the Owner's dated release",
+   "condition": "sign-in on for the public, both reviews of M38 passed, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
    "items": [
     {
      "list": "the list before public release",
@@ -8566,7 +8915,7 @@
    "gaps": [
     {
      "kind": "the hold's own condition",
-     "for": "sign-in on for the public, both reviews of M38 passed and the Owner's dated release",
+     "for": "sign-in on for the public, both reviews of M38 passed, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
      "who": [
       "the Owner",
       "a build round"
@@ -8684,7 +9033,18 @@
     "H38's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-incorporation-trigger-1",
+    "Q-uk-money-marketplace",
+    "Q-uk-money-simulated-wst",
+    "Q-uk-osa-user-to-user"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -8822,7 +9182,14 @@
     "H39's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -8956,7 +9323,14 @@
     "H40's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -9082,7 +9456,14 @@
     "H41's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -9238,7 +9619,16 @@
     "H42's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-H42-scholar",
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-dpia"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -9394,7 +9784,16 @@
     "H43's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-H43-scholar",
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-dpia"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -9405,7 +9804,7 @@
    "phase": "held",
    "phase_why": "",
    "built": true,
-   "condition": "the solicitor has given a view on it (HQ9), a post no longer costs more as its channel grows, and the Owner's dated release",
+   "condition": "the solicitor has given a view on it (HQ9), a post no longer costs more as its channel grows, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
    "items": [
     {
      "list": "the list before public release",
@@ -9462,7 +9861,7 @@
    "gaps": [
     {
      "kind": "the hold's own condition",
-     "for": "the solicitor has given a view on it (HQ9), a post no longer costs more as its channel grows, and the Owner's dated release",
+     "for": "the solicitor has given a view on it (HQ9), a post no longer costs more as its channel grows, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
      "who": [
       "the Owner",
       "a solicitor"
@@ -9550,7 +9949,16 @@
     "H44's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-H44-solicitor",
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-osa-user-to-user"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -9561,7 +9969,7 @@
    "phase": "held",
    "phase_why": "",
    "built": true,
-   "condition": "every registered kind's wording has been read aloud and reviewed (no nudge, guilt, urgency or comparison) and the Owner's dated release",
+   "condition": "every registered kind's wording has been read aloud and reviewed (no nudge, guilt, urgency or comparison), the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
    "items": [
     {
      "list": "the list before public release",
@@ -9618,7 +10026,7 @@
    "gaps": [
     {
      "kind": "the hold's own condition",
-     "for": "every registered kind's wording has been read aloud and reviewed (no nudge, guilt, urgency or comparison) and the Owner's dated release",
+     "for": "every registered kind's wording has been read aloud and reviewed (no nudge, guilt, urgency or comparison), the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
      "who": [
       "the Owner",
       "a named reviewer"
@@ -9706,7 +10114,16 @@
     "H45's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-H45-named-reviewer",
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-osa-user-to-user"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -9832,7 +10249,14 @@
     "H46's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -9962,7 +10386,14 @@
     "H47's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -9973,7 +10404,7 @@
    "phase": "held",
    "phase_why": "",
    "built": true,
-   "condition": "the appraisal tools' terms rows read whole and current (RoB 2, ROBINS-I, AMSTAR 2), the reviews' workflow read by a qualified person, and the Owner's dated release",
+   "condition": "the appraisal tools' terms rows read whole and current (RoB 2, ROBINS-I, AMSTAR 2), the reviews' workflow read by a qualified person, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
    "items": [
     {
      "list": "the list before public release",
@@ -10030,7 +10461,7 @@
    "gaps": [
     {
      "kind": "the hold's own condition",
-     "for": "the appraisal tools' terms rows read whole and current (RoB 2, ROBINS-I, AMSTAR 2), the reviews' workflow read by a qualified person, and the Owner's dated release",
+     "for": "the appraisal tools' terms rows read whole and current (RoB 2, ROBINS-I, AMSTAR 2), the reviews' workflow read by a qualified person, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
      "who": [
       "the Owner",
       "a qualified person"
@@ -10118,7 +10549,16 @@
     "H48's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-H48-qualified-person",
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-osa-user-to-user"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -10244,7 +10684,14 @@
     "H49's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -10255,7 +10702,7 @@
    "phase": "held",
    "phase_why": "",
    "built": true,
-   "condition": "the document reader's limits read by a qualified person, the library's erasure drill run on made-up accounts, and the Owner's dated release",
+   "condition": "the document reader's limits read by a qualified person, the library's erasure drill run on made-up accounts, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
    "items": [
     {
      "list": "the list before public release",
@@ -10314,7 +10761,7 @@
    "gaps": [
     {
      "kind": "the hold's own condition",
-     "for": "the document reader's limits read by a qualified person, the library's erasure drill run on made-up accounts, and the Owner's dated release",
+     "for": "the document reader's limits read by a qualified person, the library's erasure drill run on made-up accounts, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
      "who": [
       "the Owner",
       "a qualified person",
@@ -10404,7 +10851,16 @@
     "H50's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-H50-qualified-person",
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-osa-user-to-user"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -10560,7 +11016,16 @@
     "H51's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-H51-scholar",
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-dpia"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -10716,7 +11181,16 @@
     "H52's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-H52-scholar",
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-dpia"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -10872,7 +11346,16 @@
     "H53's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-H53-scholar",
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-dpia"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -11054,7 +11537,17 @@
     "H54's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-H54-scholar",
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-dpia",
+    "Q-uk-law-reserved"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -11065,7 +11558,7 @@
    "phase": "held",
    "phase_why": "",
    "built": true,
-   "condition": "the privacy notice says what an institution's space keeps, a safeguarding review of adults-only spaces, and the Owner's dated release",
+   "condition": "the privacy notice says what an institution's space keeps, a safeguarding review of adults-only spaces, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
    "items": [
     {
      "list": "the list before public release",
@@ -11138,7 +11631,7 @@
    "gaps": [
     {
      "kind": "the hold's own condition",
-     "for": "the privacy notice says what an institution's space keeps, a safeguarding review of adults-only spaces, and the Owner's dated release",
+     "for": "the privacy notice says what an institution's space keeps, a safeguarding review of adults-only spaces, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
      "who": [
       "the Owner",
       "the safeguarding lead"
@@ -11236,7 +11729,17 @@
     "H55's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-H55-safeguarding-lead",
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-dpia",
+    "Q-uk-osa-user-to-user"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -11370,7 +11873,15 @@
     "H56's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-H56-named-reviewer",
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -11500,7 +12011,15 @@
     "H57's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-H57-named-reviewer",
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -11511,7 +12030,7 @@
    "phase": "held",
    "phase_why": "",
    "built": true,
-   "condition": "the Owner's answer to question 50 (who moderates at public release; deferred to release by the Owner's ruling of 28 Nov 2026, the Owner moderating during review: FU-2890, closed), a roster of at least two people other than the Owner's own accounts with the appeal check reading a person, not an account, the privacy notice saying what a report keeps, and the Owner's dated release",
+   "condition": "the Owner's answer to question 50 (who moderates at public release; deferred to release by the Owner's ruling of 28 Nov 2026, the Owner moderating during review: FU-2890, closed), a roster of at least two people other than the Owner's own accounts with the appeal check reading a person, not an account, the privacy notice saying what a report keeps, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
    "items": [
     {
      "list": "the list before public release",
@@ -11582,7 +12101,7 @@
    "gaps": [
     {
      "kind": "the hold's own condition",
-     "for": "the Owner's answer to question 50 (who moderates at public release; deferred to release by the Owner's ruling of 28 Nov 2026, the Owner moderating during review: FU-2890, closed), a roster of at least two people other than the Owner's own accounts with the appeal check reading a person, not an account, the privacy notice saying what a report keeps, and the Owner's dated release",
+     "for": "the Owner's answer to question 50 (who moderates at public release; deferred to release by the Owner's ruling of 28 Nov 2026, the Owner moderating during review: FU-2890, closed), a roster of at least two people other than the Owner's own accounts with the appeal check reading a person, not an account, the privacy notice saying what a report keeps, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
      "who": [
       "the Owner"
      ],
@@ -11678,7 +12197,16 @@
     "H58's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-dpia",
+    "Q-uk-osa-user-to-user"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -11689,7 +12217,7 @@
    "phase": "held",
    "phase_why": "",
    "built": true,
-   "condition": "H58's release, the privacy notice saying a local model reads posted words to flag them for a person, a calibration of the assist's flags read by the Owner, and the Owner's dated release",
+   "condition": "H58's release, the privacy notice saying a local model reads posted words to flag them for a person, a calibration of the assist's flags read by the Owner, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
    "items": [
     {
      "list": "the list before public release",
@@ -11746,7 +12274,7 @@
    "gaps": [
     {
      "kind": "the hold's own condition",
-     "for": "H58's release, the privacy notice saying a local model reads posted words to flag them for a person, a calibration of the assist's flags read by the Owner, and the Owner's dated release",
+     "for": "H58's release, the privacy notice saying a local model reads posted words to flag them for a person, a calibration of the assist's flags read by the Owner, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
      "who": [
       "the Owner",
       "IVVA"
@@ -11834,7 +12362,15 @@
     "H59's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-osa-user-to-user"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -11845,7 +12381,7 @@
    "phase": "held",
    "phase_why": "",
    "built": true,
-   "condition": "the volunteers' terms (what a volunteer gives and keeps), named translators and a named reviewer other than the Owner, and the Owner's dated release",
+   "condition": "the volunteers' terms (what a volunteer gives and keeps), named translators and a named reviewer other than the Owner, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
    "items": [
     {
      "list": "the list before public release",
@@ -11903,7 +12439,7 @@
    "gaps": [
     {
      "kind": "the hold's own condition",
-     "for": "the volunteers' terms (what a volunteer gives and keeps), named translators and a named reviewer other than the Owner, and the Owner's dated release",
+     "for": "the volunteers' terms (what a volunteer gives and keeps), named translators and a named reviewer other than the Owner, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
      "who": [
       "the Owner",
       "a named reviewer",
@@ -11993,7 +12529,17 @@
     "H60's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-H60-named-reviewer",
+    "Q-H60-translators",
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-osa-user-to-user"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -12149,7 +12695,16 @@
     "H61's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-H61-named-reviewer",
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-dpia"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -12305,7 +12860,16 @@
     "H62's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-H62-named-reviewer",
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-dpia"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -12316,7 +12880,7 @@
    "phase": "held",
    "phase_why": "",
    "built": true,
-   "condition": "child accounts released (H24), a safeguarding review of the vetting the Owner records, and the Owner's dated release",
+   "condition": "child accounts released (H24), a safeguarding review of the vetting the Owner records, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
    "items": [
     {
      "list": "the scholar review list",
@@ -12525,7 +13089,7 @@
    "gaps": [
     {
      "kind": "the hold's own condition",
-     "for": "child accounts released (H24), a safeguarding review of the vetting the Owner records, and the Owner's dated release",
+     "for": "child accounts released (H24), a safeguarding review of the vetting the Owner records, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
      "who": [
       "the Owner",
       "the safeguarding lead"
@@ -12707,7 +13271,17 @@
     "H63's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-H63-safeguarding-lead",
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-dpia",
+    "Q-uk-osa-user-to-user"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -12889,7 +13463,17 @@
     "H64's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-H64-moderators",
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-dpia",
+    "Q-uk-osa-user-to-user"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -13067,7 +13651,16 @@
     "H65's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-dpia",
+    "Q-uk-osa-user-to-user"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -13201,7 +13794,15 @@
     "H66's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-H66-named-reviewer",
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -13212,7 +13813,7 @@
    "phase": "held",
    "phase_why": "",
    "built": true,
-   "condition": "the solicitor's view on organisation channels (HQ9, as for H44), a post no longer costs more as its channel grows (FU-2816), the entity lane's switch set by the Owner, and the Owner's dated release",
+   "condition": "the solicitor's view on organisation channels (HQ9, as for H44), a post no longer costs more as its channel grows (FU-2816), the entity lane's switch set by the Owner, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
    "items": [
     {
      "list": "the list before public release",
@@ -13269,7 +13870,7 @@
    "gaps": [
     {
      "kind": "the hold's own condition",
-     "for": "the solicitor's view on organisation channels (HQ9, as for H44), a post no longer costs more as its channel grows (FU-2816), the entity lane's switch set by the Owner, and the Owner's dated release",
+     "for": "the solicitor's view on organisation channels (HQ9, as for H44), a post no longer costs more as its channel grows (FU-2816), the entity lane's switch set by the Owner, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
      "who": [
       "the Owner",
       "a solicitor"
@@ -13357,7 +13958,16 @@
     "H67's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-H67-solicitor",
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-osa-user-to-user"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -13483,7 +14093,14 @@
     "H68's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -13621,7 +14238,15 @@
     "H69's item is not signed off"
    ],
    "gate_refuses": true,
-   "requests": [],
+   "requests": [
+    "Q-H69-qa-signatory",
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience",
+    "Q-uk-childrens-code",
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints"
+   ],
    "ready_for_owner": false,
    "state": "held",
    "acts": "IVVA prepares this pack; only the Owner releases a hold"
@@ -13635,8 +14260,8 @@
     "H05",
     "H32"
    ],
-   "text": "{\"built\":false,\"hold_ids\":[\"H05\",\"H32\"],\"review\":\"a scholar reviews its wording\",\"stays_held\":null,\"what\":\"the educator's attestation\",\"where\":\"not built yet: nothing shows\"}",
-   "digest": "b9d6bc9eac0e9e4def812109b04570a6a5684d82ad46d47989e33eab541812fa",
+   "text": "{\"built\":false,\"hold_ids\":[\"H05\",\"H32\"],\"review\":\"a scholar reviews its wording; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)\",\"stays_held\":null,\"what\":\"the educator's attestation\",\"where\":\"not built yet: nothing shows\"}",
+   "digest": "481348bd7176ce74890cf6673c24b884637d7309914d043b533ec84631d10fe5",
    "status": "awaiting scholar",
    "who": [
     "a roster scholar"
@@ -13650,8 +14275,8 @@
     "H06",
     "H32"
    ],
-   "text": "{\"built\":false,\"hold_ids\":[\"H06\",\"H32\"],\"review\":\"a real marking scheme\",\"stays_held\":null,\"what\":\"the judged event\",\"where\":\"not built yet: nothing shows\"}",
-   "digest": "29bb10c7318deda898ca4b774e3d0d8f9b1b3cd5b659b28cd69d5d96b8672cf7",
+   "text": "{\"built\":false,\"hold_ids\":[\"H06\",\"H32\"],\"review\":\"a real marking scheme; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)\",\"stays_held\":null,\"what\":\"the judged event\",\"where\":\"not built yet: nothing shows\"}",
+   "digest": "0ef445e8c14bc4f28fd05e39fa2d31fbe24caf95899fd9c21207af1c0e6be43b",
    "status": "awaiting scholar",
    "who": [
     "a roster scholar"
@@ -13702,8 +14327,8 @@
    "hold_ids": [
     "H14"
    ],
-   "text": "{\"built\":true,\"hold_ids\":[\"H14\"],\"review\":\"a roster scholar\",\"stays_held\":null,\"what\":\"Ask a Scholar by people\",\"where\":\"/api/v1/qep/community/scholar (agentic_core/api/qep_community.py; components/qep/AskAScholar.tsx): answers a rostered scholar wrote, each released by that scholar through the gate\"}",
-   "digest": "b43bedad473319d8b593e50c2fff00e0fae0648e7bb4f86a05e0bf9c3cbc4bae",
+   "text": "{\"built\":true,\"hold_ids\":[\"H14\"],\"review\":\"a roster scholar; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)\",\"stays_held\":null,\"what\":\"Ask a Scholar by people\",\"where\":\"/api/v1/qep/community/scholar (agentic_core/api/qep_community.py; components/qep/AskAScholar.tsx): answers a rostered scholar wrote, each released by that scholar through the gate\"}",
+   "digest": "c88cae9b8b49a349e549ec9d84f9349f6487effdbaa103d4bab98a76ac7bf4af",
    "status": "awaiting scholar",
    "who": [
     "a roster scholar"
@@ -13730,8 +14355,8 @@
    "hold_ids": [
     "H21"
    ],
-   "text": "{\"built\":true,\"hold_ids\":[\"H21\"],\"review\":\"teachers' calibration set, agreement met, a scholar on scope wording, the solicitor and the Owner's release\",\"stays_held\":null,\"what\":\"recitation scores\",\"where\":\"apps/workstation-superapp/src/lib/recitationScoring.ts (GET /api/v1/qep/recitation-scoring/scope), read by components/QEPStudio.tsx and components/qep/RecitationScoring.tsx; and POST /api/v1/qep/recitation-scoring/score/{surah_number}/{ayah_number}\"}",
-   "digest": "a036334bde39bd46e5d6082552ed6ef0cafa795863397ad405e5745da7750deb",
+   "text": "{\"built\":true,\"hold_ids\":[\"H21\"],\"review\":\"teachers' calibration set, agreement met, a scholar on scope wording, the solicitor and the Owner's release; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)\",\"stays_held\":null,\"what\":\"recitation scores\",\"where\":\"apps/workstation-superapp/src/lib/recitationScoring.ts (GET /api/v1/qep/recitation-scoring/scope), read by components/QEPStudio.tsx and components/qep/RecitationScoring.tsx; and POST /api/v1/qep/recitation-scoring/score/{surah_number}/{ayah_number}\"}",
+   "digest": "88dd5231a510ea86c09f3728162af33e7d5a391d8971167c1f23dfb605708c0a",
    "status": "awaiting scholar",
    "who": [
     "a roster scholar"
@@ -13744,8 +14369,8 @@
    "hold_ids": [
     "H22"
    ],
-   "text": "{\"built\":true,\"hold_ids\":[\"H22\"],\"review\":\"a named scholar rostered, the source corpus approved, the solicitor has read it and the Owner's dated release\",\"stays_held\":null,\"what\":\"AI Ask-a-Scholar drafts and answers\",\"where\":\"agentic_core/religious_domain/ask_scholar/api.py (GET and POST /api/v1/qep/ask-scholar-ai, and the asker's GET of its answers), read by components/qep/AskAScholarAI.tsx, mounted once in components/QEPStudio.tsx\"}",
-   "digest": "0d14699236a4a32e5cbab834cbdae59b213a9aee68a7576635edd24b061901d7",
+   "text": "{\"built\":true,\"hold_ids\":[\"H22\"],\"review\":\"a named scholar rostered, the source corpus approved, the solicitor has read it, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release\",\"stays_held\":null,\"what\":\"AI Ask-a-Scholar drafts and answers\",\"where\":\"agentic_core/religious_domain/ask_scholar/api.py (GET and POST /api/v1/qep/ask-scholar-ai, and the asker's GET of its answers), read by components/qep/AskAScholarAI.tsx, mounted once in components/QEPStudio.tsx\"}",
+   "digest": "ec7ac4ae5bbbdac95704433dc5fc1081fe1d600bd41ddf4645dd8aef2af34525",
    "status": "awaiting scholar",
    "who": [
     "a roster scholar"
@@ -13814,8 +14439,8 @@
    "hold_ids": [
     "H32"
    ],
-   "text": "{\"built\":true,\"hold_ids\":[\"H32\"],\"review\":\"the Owner's dated release, once the teaching circle (H28) is released; the attestation is shown to a learner only once a scholar on the roster has approved its wording; a judged event opens to learners only once the Owner records that a real marking scheme was read\",\"stays_held\":null,\"what\":\"the Quran platform's circle extras: the educator's note pinned to a word, the educator's attestation held for a scholar's review of its wording, the personal challenge, the circle's shared total and the judged event held for a real marking scheme\",\"where\":\"agentic_core/religious_domain/circle_extras/__init__.py (every route of /api/v1/qep/circle/teaching, /circle/word-notes, /circle/attestations, /challenge, /circle/total and /circle/events), read by components/qep/CircleTeaching.tsx and components/qep/Competitions.tsx\"}",
-   "digest": "8dc9f7d4de244444ad559929e6518b2bd6c4708dee70f72d11712bad311afd3a",
+   "text": "{\"built\":true,\"hold_ids\":[\"H32\"],\"review\":\"the Owner's dated release, once the teaching circle (H28) is released; the attestation is shown to a learner only once a scholar on the roster has approved its wording; a judged event opens to learners only once the Owner records that a real marking scheme was read; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)\",\"stays_held\":null,\"what\":\"the Quran platform's circle extras: the educator's note pinned to a word, the educator's attestation held for a scholar's review of its wording, the personal challenge, the circle's shared total and the judged event held for a real marking scheme\",\"where\":\"agentic_core/religious_domain/circle_extras/__init__.py (every route of /api/v1/qep/circle/teaching, /circle/word-notes, /circle/attestations, /challenge, /circle/total and /circle/events), read by components/qep/CircleTeaching.tsx and components/qep/Competitions.tsx\"}",
+   "digest": "6ccbb21fe57fa38329f47882500a373e11a47cb6b3699224fe65319bca5a0680",
    "status": "awaiting scholar",
    "who": [
     "a roster scholar"
@@ -13844,8 +14469,8 @@
     "H35",
     "H37"
    ],
-   "text": "{\"built\":true,\"hold_ids\":[\"H23\",\"H35\",\"H37\"],\"review\":\"the Owner's dated release, once a scholar on the roster is rostered for a track and the Owner has named a lesson author; each lesson and explanation is shown only in a version a scholar approved\",\"stays_held\":null,\"what\":\"human-authored Quran lessons and their explanations: a lesson's version a scholar approved, shown to a learner, and a learner's request for an explanation of a passage, answered only by a scholar's approved text\",\"where\":\"agentic_core/religious_domain/authored_lessons/api.py (GET /api/v1/qep/authored-lessons and /authored-lessons/{qep_lesson_id}, POST and GET /api/v1/qep/explanation-requests and /explanation-requests/{explanation_request_id}), read by components/qep/LessonAuthoring.tsx and components/qep/ExplainRequest.tsx\"}",
-   "digest": "e7793f2703e0d337e626a0bb813e81e8099a70fb6795b5c5528b8f485417a4c1",
+   "text": "{\"built\":true,\"hold_ids\":[\"H23\",\"H35\",\"H37\"],\"review\":\"the Owner's dated release, once a scholar on the roster is rostered for a track and the Owner has named a lesson author; each lesson and explanation is shown only in a version a scholar approved; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)\",\"stays_held\":null,\"what\":\"human-authored Quran lessons and their explanations: a lesson's version a scholar approved, shown to a learner, and a learner's request for an explanation of a passage, answered only by a scholar's approved text\",\"where\":\"agentic_core/religious_domain/authored_lessons/api.py (GET /api/v1/qep/authored-lessons and /authored-lessons/{qep_lesson_id}, POST and GET /api/v1/qep/explanation-requests and /explanation-requests/{explanation_request_id}), read by components/qep/LessonAuthoring.tsx and components/qep/ExplainRequest.tsx\"}",
+   "digest": "e7169c0b5e2e0d3f834ed43ffce3dd8d7f1e162983dc0f4a8de0879bc778eda2",
    "status": "awaiting scholar",
    "who": [
     "a roster scholar"

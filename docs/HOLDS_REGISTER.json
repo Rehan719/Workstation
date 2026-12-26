@@ -104,7 +104,7 @@
    "built": false,
    "site": null,
    "how": "gate",
-   "opens_to_the_public_when": "the listening policy and the Owner's dated release",
+   "opens_to_the_public_when": "the listening policy, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "the review account's own recordings, with consent",
@@ -120,7 +120,9 @@
      "shares_between_people": "a recording one person shares with their circle's educator, kept 30 days",
      "religious": "a person's use of the Quran platform records their religious practice"
     },
-    "not": {}
+    "not": {
+     "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
+    }
    }
   },
   {
@@ -130,7 +132,7 @@
    "built": false,
    "site": null,
    "how": "gate",
-   "opens_to_the_public_when": "a scholar reviews its wording",
+   "opens_to_the_public_when": "a scholar reviews its wording; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)",
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "marked 'wording not reviewed'",
@@ -146,7 +148,9 @@
      "shares_between_people": "the educator's attestation is shown to a learner",
      "religious": "a person's use of the Quran platform records their religious practice"
     },
-    "not": {}
+    "not": {
+     "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
+    }
    }
   },
   {
@@ -156,7 +160,7 @@
    "built": false,
    "site": null,
    "how": "gate",
-   "opens_to_the_public_when": "a real marking scheme",
+   "opens_to_the_public_when": "a real marking scheme; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)",
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "on the made-up scheme",
@@ -172,7 +176,9 @@
      "shares_between_people": "a judged event among a circle's members",
      "religious": "a person's use of the Quran platform records their religious practice"
     },
-    "not": {}
+    "not": {
+     "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
+    }
    }
   },
   {
@@ -299,7 +305,7 @@
     "asked_by": "agentic_core/religious_domain/teachers.py second_educator (GET /api/v1/qep/teacher, GET /api/v1/qep/admin/identity), and agentic_core/religious_domain/circle.py more_circles (make_circle's cap; the educator's view at GET /api/v1/qep/circle, read by components/qep/CirclePanel.tsx)"
    },
    "how": "gate",
-   "opens_to_the_public_when": "the first stage's review",
+   "opens_to_the_public_when": "the first stage's review; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)",
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "a review account that is the circle's educator makes up to five circles of its own (G49, P6.5 clause 2), each circle's facts its own; a second educator is named by no one (G46: the cap of one educator is the Owner's ruling of 2026-11-22, decision 18) and its held answer is shown only",
@@ -314,7 +320,9 @@
      "shares_between_people": "an educator and the learners of more circles share assignments and records",
      "religious": "a person's use of the Quran platform records their religious practice"
     },
-    "not": {}
+    "not": {
+     "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
+    }
    }
   },
   {
@@ -328,7 +336,7 @@
     "asked_by": "agentic_core/religious_domain/circle_extras/__init__.py (GET and POST /api/v1/qep/circle/board, through board.caller after circle.caller), read by components/qep/CircleCoursework.tsx"
    },
    "how": "gate",
-   "opens_to_the_public_when": "the first stage's review",
+   "opens_to_the_public_when": "the first stage's review; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)",
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "opt-in, adults only and private to one circle: shown to its educator and to its learners who chose to be on it, ordered by this week's assignments marked done (dated facts, never a recitation score); no badge or streak on it; never a child's account (X5)",
@@ -343,7 +351,9 @@
      "shares_between_people": "a circle's board shown to its educator and to its learners who chose to be on it",
      "religious": "a person's use of the Quran platform records their religious practice"
     },
-    "not": {}
+    "not": {
+     "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
+    }
    }
   },
   {
@@ -387,7 +397,7 @@
     "asked_by": "agentic_core/api/qep_community.py (every route under /api/v1/qep/community/scholar, through scholar_questions.caller); the answers' release by agentic_core/api/scholar_review.py (POST /api/v1/scholar-review/decide, the key scholar-answer:<question>:v<n>)"
    },
    "how": "gate",
-   "opens_to_the_public_when": "a roster scholar",
+   "opens_to_the_public_when": "a roster scholar; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)",
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "as built: a question is a signed-in adult's own words; only a scholar on the roster, from their own plain account (never the administrator's, a child's, a tester's or one of the Owner's review accounts), reads the queue and writes an answer; an answer is shown under the scholar's name only once that scholar releases its exact version through the scholar review's gate; before then one of the Owner's review accounts sees it marked 'draft, not approved by a scholar'; no model asks, answers or rewrites; the surface says no scholar is verified",
@@ -405,7 +415,9 @@
      "shares_between_people": "a person's question is read by a scholar and the answer published under the scholar's name",
      "religious": "a person's use of the Quran platform records their religious practice"
     },
-    "not": {}
+    "not": {
+     "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
+    }
    }
   },
   {
@@ -419,7 +431,7 @@
     "asked_by": "agentic_core/api/org.py (_hold_live, on every route under /api/v1/org/{vsb_id}/meetings/{meeting_id}/live and /records, after the organisation's channels' gate and the meeting's own readers), read by components/org/LiveMeeting.tsx; second site (G52): agentic_core/religious_domain/teaching_sessions.py caller, asked by every route of agentic_core/api/qep_teaching.py (/api/v1/qep/teaching...) after the teaching circle's gate (H28), read by components/qep/TeachingSession.tsx"
    },
    "how": "gate",
-   "opens_to_the_public_when": "P5.17 clause 4's review, a policy and the Owner's media relay",
+   "opens_to_the_public_when": "P5.17 clause 4's review, a policy and the Owner's media relay; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)",
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "no media relay is hosted (MQ15): a live meeting works browser to browser on the platform's own network, host candidates only; recording and transcription stay held for every account (\"held: no recording policy is approved\"); the store holds made-up synthetic signals only, made by the machine's command; never a child's account; live teaching (G52): a session is led by the circle's onboarded teacher for learners of their own circle only, never a child's account; captions are typed by people; recording, transcription and X16's live transcription are held for every account, review accounts included, and the teaching records hold made-up items only",
@@ -435,7 +447,9 @@
      "shares_between_people": "a live session: people see, hear and share screens and materials with each other",
      "religious": "a person's use of the Quran platform records their religious practice"
     },
-    "not": {}
+    "not": {
+     "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
+    }
    }
   },
   {
@@ -478,7 +492,7 @@
     "asked_by": "agentic_core/api/child_mode.py (GET /api/v1/child-mode/guardian/digest, GET /guardian/{child}/view, POST /guardian/{child}/portions, /limits, /theme, /code and /hand-over, through child_accounts._own_child), read by components/GuardianPanel.tsx"
    },
    "how": "gate",
-   "opens_to_the_public_when": "as H01",
+   "opens_to_the_public_when": "as H01; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)",
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "made-up children only; the guardian sees its own children's facts only (portions it noted, minutes of each sitting), never a score, a rank or a comparison; limits and theme are the guardian's; the digest is in the app only, never emailed or pushed; a child signs in only through its guardian's device session or a one-time code its guardian issues (H24 asked for the child)",
@@ -605,7 +619,7 @@
     "asked_by": "apps/workstation-superapp/src/lib/recitationScoring.ts (GET /api/v1/qep/recitation-scoring/scope), read by components/QEPStudio.tsx and components/qep/RecitationScoring.tsx; and POST /api/v1/qep/recitation-scoring/score/{surah_number}/{ayah_number}; W1953: POST /api/v1/qep/circle/events/{event_id}/practice/{surah_number}/{ayah_number} (X2's adult practice, after the circle's gate and the event's), and child mode's POST /api/v1/child-mode/recording (the child's form, after H24, the child's consent and the guardian's switch)"
    },
    "how": "gate",
-   "opens_to_the_public_when": "teachers' calibration set, agreement met, a scholar on scope wording, the solicitor and the Owner's release",
+   "opens_to_the_public_when": "teachers' calibration set, agreement met, a scholar on scope wording, the solicitor and the Owner's release; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)",
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "every result labelled 'AI-generated, not reviewed by a teacher/scholar' with its scope, confidence and sources (W1953; a teacher's review is optional, a later spot-check, never a gate); a rule not calibrated never reaches a learner or a child; the child's form only for a made-up child in child mode (H24), its guardian told at sign-up, the consent naming it, the guardian's switch asked at every request, nothing kept; X2's practice competitions for adults only, held closed until a real marking scheme is read, prizes judged by people; never a rank or a comparison; nothing of a take or its findings is kept; a review account approves, marks or releases nothing",
@@ -638,7 +652,7 @@
     "asked_by": "agentic_core/religious_domain/ask_scholar/api.py (GET and POST /api/v1/qep/ask-scholar-ai, and the asker's GET of its answers), read by components/qep/AskAScholarAI.tsx, mounted once in components/QEPStudio.tsx"
    },
    "how": "gate",
-   "opens_to_the_public_when": "a named scholar rostered, the source corpus approved, the solicitor has read it and the Owner's dated release",
+   "opens_to_the_public_when": "a named scholar rostered, the source corpus approved, the solicitor has read it, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "a review account asks a question and reads the answer: drafted by the platform's own model only from the approved corpus (scholar-approved explanations, the named 1930 rendering as cached, the verified text by reference), every sentence cited and checked against its source or the whole answer blocked, labelled AI-generated with its sources; a ruling on the asker's own case refused with a pointer to a local scholar; an answer type the generated calibration report does not show is not shown (none is today); a scholar on the roster may review an answer later (name and date shown, every edit kept), never a gate; never a child's account here (a child asks only through child mode, behind the guardian's switch and H24); it approves, releases and edits nothing",
@@ -655,7 +669,9 @@
      "shares_between_people": "users' questions and scholars' answers shared between people",
      "religious": "a person's use of the Quran platform records their religious practice"
     },
-    "not": {}
+    "not": {
+     "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
+    }
    }
   },
   {
@@ -814,7 +830,7 @@
     "asked_by": "agentic_core/religious_domain/api.py (every route of /api/v1/qep/circle and /api/v1/qep/notes, through circle.caller), read by components/qep/CirclePanel.tsx"
    },
    "how": "gate",
-   "opens_to_the_public_when": "the Owner's dated release, once the first stage has been reviewed and the privacy notice says what a circle keeps; a shared recording also waits for QEP_SHARED_RECORDINGS_ENABLED, which the Owner turns on after the solicitor has read the notice's section for it",
+   "opens_to_the_public_when": "the Owner's dated release, once the first stage has been reviewed and the privacy notice says what a circle keeps; a shared recording also waits for QEP_SHARED_RECORDINGS_ENABLED, which the Owner turns on after the solicitor has read the notice's section for it; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)",
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "never for a child's or a reviewer's account; a review account names no educator (the Owner's command does), approves and releases nothing, and its own recordings are shared only after its own opt-in",
@@ -830,7 +846,9 @@
      "shares_between_people": "the teaching circle: assignments, the share record and the shared recording between an educator and learners",
      "religious": "a person's use of the Quran platform records their religious practice"
     },
-    "not": {}
+    "not": {
+     "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
+    }
    }
   },
   {
@@ -934,7 +952,7 @@
     "asked_by": "agentic_core/religious_domain/circle_extras/__init__.py (every route of /api/v1/qep/circle/teaching, /circle/word-notes, /circle/attestations, /challenge, /circle/total and /circle/events), read by components/qep/CircleTeaching.tsx and components/qep/Competitions.tsx"
    },
    "how": "gate",
-   "opens_to_the_public_when": "the Owner's dated release, once the teaching circle (H28) is released; the attestation is shown to a learner only once a scholar on the roster has approved its wording; a judged event opens to learners only once the Owner records that a real marking scheme was read",
+   "opens_to_the_public_when": "the Owner's dated release, once the teaching circle (H28) is released; the attestation is shown to a learner only once a scholar on the roster has approved its wording; a judged event opens to learners only once the Owner records that a real marking scheme was read; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)",
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "never for a child's account (adults only; no child takes part or is placed); a review account sees and acts on its own records only and never approves, attests or releases anything: the educator named by the Owner's command attests, a scholar on the roster approves the wording",
@@ -950,7 +968,9 @@
      "shares_between_people": "the circle's extras: the educator's pinned note, the attestation, the circle's shared total and the judged event",
      "religious": "a person's use of the Quran platform records their religious practice"
     },
-    "not": {}
+    "not": {
+     "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
+    }
    }
   },
   {
@@ -1017,7 +1037,7 @@
     "asked_by": "agentic_core/religious_domain/authored_lessons/api.py (GET /api/v1/qep/authored-lessons and /authored-lessons/{qep_lesson_id}, POST and GET /api/v1/qep/explanation-requests and /explanation-requests/{explanation_request_id}), read by components/qep/LessonAuthoring.tsx and components/qep/ExplainRequest.tsx"
    },
    "how": "gate",
-   "opens_to_the_public_when": "the Owner's dated release, once a scholar on the roster is rostered for a track and the Owner has named a lesson author; each lesson and explanation is shown only in a version a scholar approved",
+   "opens_to_the_public_when": "the Owner's dated release, once a scholar on the roster is rostered for a track and the Owner has named a lesson author; each lesson and explanation is shown only in a version a scholar approved; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)",
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "never for a child's account (adults only, Q-B1); a review account sees drafts in a reviewer view only, banded, and never approves, releases or writes a lesson; its requests carry the review mark",
@@ -1034,7 +1054,9 @@
      "shares_between_people": "a learner's request for an explanation is answered by a scholar's approved text",
      "religious": "a person's use of the Quran platform records their religious practice"
     },
-    "not": {}
+    "not": {
+     "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
+    }
    }
   },
   {
@@ -1109,7 +1131,7 @@
     "asked_by": "POST /api/v1/marketplace/listings/{listing_id}/purchase for a listing made from an entity's deliverable, before anything is read or debited; a hand listing is not held"
    },
    "how": "gate",
-   "opens_to_the_public_when": "sign-in on for the public, both reviews of M38 passed and the Owner's dated release",
+   "opens_to_the_public_when": "sign-in on for the public, both reviews of M38 passed, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "virtual WST only: the buyer's token ledger is debited, the seller's entity records the sale as a revenue event and the deliverable's declared cost once; no real money moves",
@@ -1128,7 +1150,9 @@
      "money:sale": "one person's listing bought by another",
      "shares_between_people": "a listing one entity's owner made is read and bought by another person"
     },
-    "not": {}
+    "not": {
+     "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
+    }
    }
   },
   {
@@ -1275,7 +1299,7 @@
     "asked_by": "agentic_core/api/comms.py (every route under /api/v1/org/{vsb_id}/channels and /api/v1/org/{vsb_id}/messages/export, after sign-in, child mode and the entity's membership are checked); and, from W2205 (merged round R04), every route under /api/v1/org/{vsb_id}/meetings (agentic_core/api/org.py, through the same gate), read by pages/Messages.tsx and components/org/Meetings.tsx; and, from G17 (W2206, W2208, W2209, W2213, W2214, W2215), every route under /api/v1/org/{vsb_id}/channels/{channel_id}/ai, /api/v1/org/{vsb_id}/assignments, /api/v1/org/{vsb_id}/knowledge, /api/v1/org/{vsb_id}/knowledge-answers and /api/v1/org/{vsb_id}/observations, and the meetings' actions, live and records routes, through the same gate, read by components/org/ (AiDrafter, Assignments, Knowledge, LiveMeeting, Observations)"
    },
    "how": "gate",
-   "opens_to_the_public_when": "the solicitor has given a view on it (HQ9), a post no longer costs more as its channel grows, and the Owner's dated release",
+   "opens_to_the_public_when": "the solicitor has given a view on it (HQ9), a post no longer costs more as its channel grows, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "a review account that is a member of an entity (its owner, or the holder of an appointed person fill in one of its seats) reads and writes that entity's channels; an administrator holding no seat is answered as for an id that names nothing; nothing is sent outside the platform; never a child's account",
@@ -1305,7 +1329,7 @@
     "asked_by": "agentic_core/api/notifications.py (every route under /api/v1/notifications, after sign-in and child mode are checked), read by pages/Notifications.tsx, the header's bell and the Settings section"
    },
    "how": "gate",
-   "opens_to_the_public_when": "every registered kind's wording has been read aloud and reviewed (no nudge, guilt, urgency or comparison) and the Owner's dated release",
+   "opens_to_the_public_when": "every registered kind's wording has been read aloud and reviewed (no nudge, guilt, urgency or comparison), the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "a review account reads only its own notices; every kind is off until the account switches it on; nothing is sent outside the platform; never a child's account",
@@ -1383,7 +1407,7 @@
     "asked_by": "agentic_core/api/science.py (every route under /api/v1/science/reviews: the list, a review made, read and acted on, a deliverable read, and from G25 (FU-2729) the native model's screening suggestion; through _g15_hold and _g25_hold), and from G25 (W2320) every dossier route: GET /api/v1/science/dossier/types, POST /api/v1/science/dossier, GET /api/v1/science/dossiers, GET /api/v1/science/dossier/{dossier_id} and POST /api/v1/science/dossier/{dossier_id}/remake (_g25_hold), and a dossier's or a review's export, GET /api/v1/deliverables/science/{record_id}/export (agentic_core/api/deliverables.py), and the evidence atlas over a review or a dossier, GET /api/v1/science/atlas (with H50); read by pages/domains/ScienceHub.tsx's Review tab (components/science/ScienceReview.tsx, components/science/ScienceDossier.tsx)"
    },
    "how": "gate",
-   "opens_to_the_public_when": "the appraisal tools' terms rows read whole and current (RoB 2, ROBINS-I, AMSTAR 2), the reviews' workflow read by a qualified person, and the Owner's dated release",
+   "opens_to_the_public_when": "the appraisal tools' terms rows read whole and current (RoB 2, ROBINS-I, AMSTAR 2), the reviews' workflow read by a qualified person, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "a review or a dossier is its owner's (and a review its named screeners') only, each screener blind to the others' decisions until both are recorded; no model screens, extracts or appraises, and a model's suggestion is kept as one and applied only by a person; a dossier's translation part is never advice; never a child's account",
@@ -1395,7 +1419,9 @@
     "why": {
      "shares_between_people": "a review's named screeners each record decisions on the same review, read by the others once both are recorded"
     },
-    "not": {}
+    "not": {
+     "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
+    }
    }
   },
   {
@@ -1433,7 +1459,7 @@
     "asked_by": "agentic_core/api/science.py (every route under /api/v1/science/library: the library read, a collection made, changed and deleted, an import, a source entered by its DOI or PMID, a PDF read through the one ingestion path, a note made and edited, a source deleted and everything deleted; and GET /api/v1/science/atlas; through _g25_hold), and a collection's export, GET /api/v1/deliverables/science/{record_id}/export (agentic_core/api/deliverables.py); read by pages/domains/ScienceHub.tsx's Manage tab (components/science/ScienceLibrary.tsx) and Explore tab (components/science/ScienceAtlas.tsx)"
    },
    "how": "gate",
-   "opens_to_the_public_when": "the document reader's limits read by a qualified person, the library's erasure drill run on made-up accounts, and the Owner's dated release",
+   "opens_to_the_public_when": "the document reader's limits read by a qualified person, the library's erasure drill run on made-up accounts, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "a library is its owner's only (and their entity's, when made in its scope): an uploaded PDF and its text are never shared, sent outside the platform or given to a model outside the machine; a PDF that is too large, has too many pages, is an archive, is encrypted or carries a script or an embedded file is refused with its reason; an import makes no lookup; never a child's account",
@@ -1445,7 +1471,9 @@
     "why": {
      "shares_between_people": "a library made in an entity's scope is read by that entity's members"
     },
-    "not": {}
+    "not": {
+     "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
+    }
    }
   },
   {
@@ -1580,7 +1608,7 @@
     "asked_by": "agentic_core/api/qep_identity.py (every route under /api/v1/qep/institutions, through institutions.caller)"
    },
    "how": "gate",
-   "opens_to_the_public_when": "the privacy notice says what an institution's space keeps, a safeguarding review of adults-only spaces, and the Owner's dated release",
+   "opens_to_the_public_when": "the privacy notice says what an institution's space keeps, a safeguarding review of adults-only spaces, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "institutions are made only by the Owner's command; a made-up institution for review; one institution's people read nothing of another's (the same 404 as for no institution); never a child's or a reviewer's account; nothing is deleted",
@@ -1595,7 +1623,9 @@
      "shares_between_people": "an institution's space: its administrator, members and circles",
      "religious": "a person's use of the Quran platform records their religious practice"
     },
-    "not": {}
+    "not": {
+     "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
+    }
    }
   },
   {
@@ -1657,7 +1687,7 @@
     "asked_by": "agentic_core/api/qep_moderation.py (every route under /api/v1/qep/moderation and child mode's tell-someone, through moderation.caller and moderation.child_caller)"
    },
    "how": "gate",
-   "opens_to_the_public_when": "the Owner's answer to question 50 (who moderates at public release; deferred to release by the Owner's ruling of 28 Nov 2026, the Owner moderating during review: FU-2890, closed), a roster of at least two people other than the Owner's own accounts with the appeal check reading a person, not an account, the privacy notice saying what a report keeps, and the Owner's dated release",
+   "opens_to_the_public_when": "the Owner's answer to question 50 (who moderates at public release; deferred to release by the Owner's ruling of 28 Nov 2026, the Owner moderating during review: FU-2890, closed), a roster of at least two people other than the Owner's own accounts with the appeal check reading a person, not an account, the privacy notice saying what a report keeps, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "while access is review-only the Owner moderates: only the administrator's account or one of the Owner's review accounts is rostered, by the Owner's command; every decision is a rostered moderator's under their name; an appeal goes to a different moderator or waits, said so; a takedown keeps the thing; nothing is deleted",
@@ -1689,7 +1719,7 @@
     "asked_by": "moderation_assist.consider, called by a kind's own writer (G51's board posts); never by a route"
    },
    "how": "gate",
-   "opens_to_the_public_when": "H58's release, the privacy notice saying a local model reads posted words to flag them for a person, a calibration of the assist's flags read by the Owner, and the Owner's dated release",
+   "opens_to_the_public_when": "H58's release, the privacy notice saying a local model reads posted words to flag them for a person, a calibration of the assist's flags read by the Owner, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "reads only words of the Owner's review accounts; local model only (kept on the platform by data_class.by_rule); never a child's words; only flags into a named moderator's queue (a census: MODEL_CALLS)",
@@ -1703,7 +1733,9 @@
     "why": {
      "shares_between_people": "a local model reads posted words to flag them into a moderator's queue"
     },
-    "not": {}
+    "not": {
+     "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
+    }
    }
   },
   {
@@ -1717,7 +1749,7 @@
     "asked_by": "agentic_core/api/qep_moderation.py (every route under /api/v1/qep/translations, through translations.caller)"
    },
    "how": "gate",
-   "opens_to_the_public_when": "the volunteers' terms (what a volunteer gives and keeps), named translators and a named reviewer other than the Owner, and the Owner's dated release",
+   "opens_to_the_public_when": "the volunteers' terms (what a volunteer gives and keeps), named translators and a named reviewer other than the Owner, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "while held only the administrator's account or one of the Owner's review accounts is named translator or reviewer; people translate and a named person reviews; no model translates; no sacred text enters the workflow (X10)",
@@ -1730,7 +1762,8 @@
      "shares_between_people": "volunteers' proposed interface strings are approved by a reviewer and shown to everyone"
     },
     "not": {
-     "religious": "no sacred text enters the workflow (X10): interface strings only"
+     "religious": "no sacred text enters the workflow (X10): interface strings only",
+     "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
     }
    }
   },
@@ -1801,7 +1834,7 @@
     "asked_by": "the Owner's command python -m agentic_core.auth.teacher_vetting (record, link, unlink); no route and no page reads a link"
    },
    "how": "command",
-   "opens_to_the_public_when": "child accounts released (H24), a safeguarding review of the vetting the Owner records, and the Owner's dated release",
+   "opens_to_the_public_when": "child accounts released (H24), a safeguarding review of the vetting the Owner records, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "made-up children only: the Owner's command records a vetting (type, date, reference; never the certificate) and links a teacher only on one; nothing reads a link to give a teacher any view of a child (no circle holds a child)",
@@ -1918,7 +1951,7 @@
     "asked_by": "agentic_core/api/comms.py between_gate, asked by between_post and between_read before org/comms.py's A2A carrier, after sign-in and child mode; and (G82, FU-2987) GET and POST /api/v1/org/{vsb_id}/between/{other}, which ask it after the entity's membership and before the other id is looked at, read by components/org/BetweenChannel.tsx on pages/Messages.tsx; then the one admission order's entity lane (A2A_ENTITIES off)"
    },
    "how": "gate",
-   "opens_to_the_public_when": "the solicitor's view on organisation channels (HQ9, as for H44), a post no longer costs more as its channel grows (FU-2816), the entity lane's switch set by the Owner, and the Owner's dated release",
+   "opens_to_the_public_when": "the solicitor's view on organisation channels (HQ9, as for H44), a post no longer costs more as its channel grows (FU-2816), the entity lane's switch set by the Owner, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "while held only the Owner's review accounts that are members of an entity post or read its pair channels, and only under an agreement in force; QEP content never crosses; never a child's account; nothing is sent outside the platform",

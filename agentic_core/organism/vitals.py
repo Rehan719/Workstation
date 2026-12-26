@@ -55,6 +55,11 @@ SIGNS: Dict[str, Dict[str, Any]] = {
                           "unit": "share"},
     "errors_recorded": {"what": "failures recorded on the entity's assignments and its jobs that ended failed or "
                                 "abandoned", "unit": "count"},
+    #  G136b (FU-3210) - business development by stage (G108b's opportunities): the entity's commissions that carry a
+    #  business-development block, counted by the step each is in (agentic_core/org/bd.py STEPS), read from the same
+    #  commissions read above; no forecast, no value, no money
+    "bd_opportunities_by_stage": {"what": "the entity's business-development opportunities, counted by the step each "
+                                          "is in", "unit": "counts"},
 }
 RANGED = tuple(k for k, v in SIGNS.items() if v["unit"] in ("count", "share"))
 
@@ -148,6 +153,20 @@ def readings(vsb_id: str) -> List[Dict[str, Any]]:
         out.append(_sign("commission_verified_share", _share(ver, len(res)), [c_src],
                          f"{ver} of {len(res)} resolved commission(s) verified" if res
                          else "no commission of the entity is resolved (verified, failed or deferred)"))
+    if comms is None:
+        out.append(_sign("bd_opportunities_by_stage", None, [c_src], c_err))
+    else:
+        bd_by: Dict[str, int] = {}
+        for c in comms:
+            if isinstance(c.get("bd"), dict):
+                st = str(c["bd"].get("step") or "no step recorded")
+                bd_by[st] = bd_by.get(st, 0) + 1
+        #  a recorded zero is a measurement: commissions recorded and none an opportunity reads {} (assessable)
+        out.append(_sign("bd_opportunities_by_stage", dict(sorted(bd_by.items())) if comms else None, [c_src],
+                         f"the entity's {sum(bd_by.values())} business-development opportunit(ies) by the step each "
+                         "is in" if bd_by else (f"none of the entity's {len(comms)} commission(s) is a "
+                                                "business-development opportunity" if comms else
+                                                "the entity has no commission, so no opportunity is recorded")))
     js, j_err = (None, c_err or "the entity's commissions could not be read, so its jobs are not known") \
         if comms is None else _jobs({c.get("id") for c in comms})
     j_src = {"source": "jobs/jobs.jsonl (the live rows; only jobs of the entity's own commissions)",

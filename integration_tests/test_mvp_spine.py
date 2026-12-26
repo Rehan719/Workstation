@@ -71096,7 +71096,11 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     "scripts/organisation_coverage.py",
                     #  CHANGED ON PURPOSE (round G117, P18.11, 2026-12-25): the unused regulators' archive refuses a walk
                     #  that reached nothing past its roots ("examined nothing", exit 2, nothing written)
-                    "scripts/unused_regulators_archive.py"]
+                    "scripts/unused_regulators_archive.py",
+                    #  CHANGED ON PURPOSE (round G131, P18.19, 2026-12-25): the records pass, the worklist and the
+                    #  briefing refuse a plan with no Phase 18 item or a register with no row ("examined nothing",
+                    #  exit 2, nothing written)
+                    "scripts/wave4_records.py"]
 
     def _emitted(src):
         """The strings a module can print or return - its docstrings left out, since a docstring saying the tool
@@ -116625,6 +116629,11 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
         "agentic_core/vbs/entity_repo.py::_platform_paths": [],
         #  CHANGED ON PURPOSE (2026-12-25, round G130, P18.18): an entity's own IVVA reads two tracked registers under
         #  docs/, which the image copies whole (entity_ivva.DOCS); a register not read is an empty list, said as such
+        #  CHANGED ON PURPOSE (2026-12-25, round G136a, FU-3248): the Owner's outside-review summary is screened for a
+        #  name against the registers' own words: outside_review.INPUTS, tracked files under docs/ (the image copies
+        #  docs/ whole); one not read whole is NotRead, and the summary is refused (fail closed)
+        "agentic_core/ivva/outside_review.py::register_vocabulary": [t for t in __import__(
+            "agentic_core.ivva.outside_review", fromlist=["INPUTS"]).INPUTS.values() if not held(t)],
         "agentic_core/ivva/entity_ivva.py::_doc": [t for t in __import__("agentic_core.ivva.entity_ivva",
                                                                          fromlist=["DOCS"]).DOCS if not held(t)],
         #  CHANGED ON PURPOSE (G04, W3001, 2026-12-11): the model tag's key and sidecar refuse a place git would track:
@@ -122144,7 +122153,10 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
     #  CHANGED ON PURPOSE (2026-12-24, PR 498): the Windows suite job rose with the suite again (100 -> 130; its step
     #  90 -> 120): about 2,750 tests, a run reached 99% with no failing test when the 90-minute step limit ended it
     #  CHANGED ON PURPOSE (2026-12-24, PR 499): the Linux suite job rose with the suite (60 -> 85; its step 50 -> 75)
-    limits = {"backend": 85, "backend-windows": 130, "import-integrity": 5, "browser-smoke": 20, "frontend": 15,
+    #  CHANGED ON PURPOSE (2026-12-25, PR 501): both suites rose with the suite again (about 3,390 tests): a Windows
+    #  run reached 99% with no failing test when its 120-minute step limit ended it; Linux 85 -> 100 (step 75 -> 90),
+    #  Windows 130 -> 170 (step 120 -> 160)
+    limits = {"backend": 100, "backend-windows": 170, "import-integrity": 5, "browser-smoke": 20, "frontend": 15,
               "lint-and-sync": 40, "release-image": 10,
               #  G100 (2026-12-23) - act 8 in CI, not yet measured on a runner: the install (about 10 minutes, as the
               #  backend job's), Twenty's start, ERPNext's 1.59 GB image, its site's creation and setup wizard; 90
@@ -122226,7 +122238,8 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
                     #  W1739 (merged round M23, 2026-11-29), ON PURPOSE: the suite step sets the stall watchdog's
                     #  folder and its own limit, and the upload of the stacks on a failure follows it (FU-301)
                     #  CHANGED ON PURPOSE (2026-12-24, PR 499): only the suite step's limit moved, 50 -> 75
-                    ("Integration suite (AI tests auto-skip without a key)", "41415b475db4"),
+                    #  CHANGED ON PURPOSE (2026-12-25, PR 501): only the suite step's limit moved, 75 -> 90
+                    ("Integration suite (AI tests auto-skip without a key)", "7ebea017c719"),
                     ("Upload the stall watchdog's stacks (Linux, only when the suite failed)", "48a65ac7b5f6")],
         "backend-windows": [("Keep line endings as committed (as on the Owner's machine)", "9917fbf02a02"),
                             ("actions/checkout@v4", "19a6bf0668d5"), ("actions/setup-python@v5", "ee8a8309fa42"),
@@ -122243,7 +122256,8 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
                             ("The sandbox block's fresh-copy refusal through a real shared library (FU-2421)",
                              "4a778349c8bc"),
                             #  CHANGED ON PURPOSE (2026-12-24, PR 498): only the suite step's limit moved, 90 -> 120
-                            ("Integration suite", "77e20eef6727"),
+                            #  CHANGED ON PURPOSE (2026-12-25, PR 501): only the suite step's limit moved, 120 -> 160
+                            ("Integration suite", "2dd0b1943d15"),
                             ("Upload the stall watchdog's stacks (Windows, only when the suite failed)",
                              "84ea232eb5c2")],
         "import-integrity": [("actions/checkout@v4", "766ebdf12b41"), ("actions/setup-python@v5", "ee8a8309fa42"),
@@ -133654,6 +133668,8 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
     #  W3311 (merged round G94, 2026-12-24), ON PURPOSE: G94's entry (Phase 17's private mesh) is above G36's, later too
     #  G106 (2026-12-24), ON PURPOSE: G106's entry (Phase 18 chartered) is above G94's, later too
     #  G114 (W3476, 2026-12-25), ON PURPOSE: G114's entry (P18.8, wave 4's last round) is above G106's, later too
+    #  G131 (2026-12-25), ON PURPOSE: G131's entry (P18.19, wave 4b's last round) is above G114's, later too
+    #  G135 (2026-12-25), ON PURPOSE (merged with G131 on the closing rounds' tree): G135's entry is above G114's too
     assert all("(W1949)" in h or "(W2600)" in h or "(W2822)" in h or "(W3024)" in h or "(W3401)" in h
                or "(W3402)" in h or "(W3301, W3302; merged round G13)" in h
                or "(W3303, W3304, W3305; merged round G19)" in h
@@ -133665,6 +133681,8 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
                or "(W3311; merged round G94)" in h
                or "(G106; Phase 18 chartered)" in h
                or "(G114; P18.8, the last round of wave 4)" in h
+               or "(G131; P18.19, the records pass for Phase 18's IVVA items, the last round of wave 4b)" in h
+               or "(G135; P18.4 and P18.8, a wave 4 gap round)" in h
                for h in re.findall(r"^- \*\*[^*]+\*\*", log[:_at1740],
                                                                    re.M)), (
         "an entry above W1740's is not a later round's")
@@ -151252,10 +151270,11 @@ def test_w1739_the_ci_record_closes_what_it_can_and_a_future_stall_names_its_sta
     assert var == "WORKSTATION_STALL_DUMP" and thr_var == "WORKSTATION_STALL_DUMP_S"
     #  (a)
     #  CHANGED ON PURPOSE (2026-12-24, PR 499): the Linux bound rose with the suite (about 3,000 tests), 60 -> 85
-    suites = {"backend": ("Integration suite (AI tests auto-skip without a key)", 85),
+    #  CHANGED ON PURPOSE (2026-12-25, PR 501): Linux 85 -> 100, Windows 130 -> 170 (about 3,390 tests)
+    suites = {"backend": ("Integration suite (AI tests auto-skip without a key)", 100),
               #  CHANGED ON PURPOSE (2026-12-13): the Windows bound rose with the suite (about 1,950 tests)
               #  CHANGED ON PURPOSE (2026-12-24, PR 498): and again (about 2,750 tests), 100 -> 130
-              "backend-windows": ("Integration suite", 130)}
+              "backend-windows": ("Integration suite", 170)}
     for jn, (step_name, bound) in suites.items():
         job = jobs[jn]
         assert job["timeout-minutes"] == bound, (jn, "(a) the job's bound moved", job["timeout-minutes"])
@@ -152116,32 +152135,88 @@ def _m18_capture(monkeypatch):
     return heard
 
 
-def _m18_snapshot(root):
+def _m18_digest(p):
+    """(size, SHA-256) of a file's bytes, read in chunks; None when it cannot be read."""
+    import hashlib
+    try:
+        h, n = hashlib.sha256(), 0
+        with open(p, "rb") as f:
+            for chunk in iter(lambda: f.read(1 << 20), b""):
+                h.update(chunk)
+                n += len(chunk)
+        return (n, h.hexdigest())
+    except OSError:
+        return None
+
+
+def _m18_snapshot(root, seen):
     """Every file under the data root, by its bytes (a refused request must leave each as it was). The Horizon seam's
     two files are left out: it records a mutating domain request's method and path, never its body
-    (horizon/membrane.py), for every request the application serves, before any route runs.
+    (horizon/membrane.py), for every request the application serves, before any route runs. SQLite's -shm file is left
+    out too: it is the index of the -wal file beside it, rebuilt from it, and holds no content of its own.
     Fix of PR 483 (the w1975 worker killed again): each file is held as its size and the SHA-256 of its bytes, read in
-    chunks, not as the bytes themselves. Holding the bytes kept two whole copies of the worker's data root per ask
-    (before and after, about 150 asks in test_w1975_a_reserved_...), so the test's memory grew with whatever the tests
-    before it in the same worker had written: measured with a 220 MB data root, 143 -> 788 MB peak, 696 MB kept.
-    Two files compare equal here exactly when their bytes do (a SHA-256 collision aside): every file is still read
-    whole, every byte still compared."""
-    import hashlib
+    chunks, not as the bytes themselves, so the test's memory does not grow with the worker's data root.
+    CHANGED ON PURPOSE (2026-12-26, PR 501): the bytes are read once per state of a file, not once per ask. `seen` keeps
+    each file's digest beside its size, write time and file number, and only a file whose stamp moved is read again.
+    Reading the whole root about 300 times a test is where the Windows worker died of an access violation in five runs
+    (PR 490 twice, 494, 498, 501), in these two tests and in no other; which native thread faulted is not known. A
+    write that kept a file's size and time would pass this read, so each test ends with _m18_recheck, which reads
+    every byte again: what is caught is what was caught before."""
     import pathlib
     out = {}
     for p in sorted(pathlib.Path(root).rglob("*")):
         rel = p.relative_to(root).as_posix() if p.is_file() else ""
-        if rel and not rel.startswith("horizon/") and not p.name.endswith((".lock", "-journal")):
+        if rel and not rel.startswith("horizon/") and not p.name.endswith((".lock", "-journal", "-shm")):
             try:
-                h, n = hashlib.sha256(), 0
-                with open(p, "rb") as f:
-                    for chunk in iter(lambda: f.read(1 << 20), b""):
-                        h.update(chunk)
-                        n += len(chunk)
-                out[rel] = (n, h.hexdigest())
+                st = p.stat()
             except OSError:
-                pass
+                continue
+            stamp = (st.st_size, st.st_mtime_ns, st.st_ino)
+            if seen.get(rel, (None, None))[0] != stamp:
+                d = _m18_digest(p)
+                if d is None:
+                    continue
+                seen[rel] = (stamp, d)
+            out[rel] = seen[rel][1]
     return out
+
+
+def _m18_recheck(root, seen):
+    """The files whose stamp says nothing changed since they were last read, and whose bytes say otherwise: a write that
+    kept its file's size and time. Every one of them is read whole."""
+    import pathlib
+    lied = []
+    for rel, (stamp, digest) in sorted(seen.items()):
+        p = pathlib.Path(root) / rel
+        try:
+            st = p.stat()
+        except OSError:
+            continue
+        if (st.st_size, st.st_mtime_ns, st.st_ino) == stamp and _m18_digest(p) not in (None, digest):
+            lied.append(rel)
+    return lied
+
+
+def test_m18_snapshot_sees_a_changed_an_added_a_removed_and_a_stamp_keeping_write(tmp_path):
+    """PR 501: the snapshot reads a file again only when its stamp moves, so its guard is driven on its own: a changed, an
+    added and a removed file each show at once, and a write that keeps the size and the time shows in the recheck."""
+    import os
+    (tmp_path / "a.json").write_bytes(b"one")
+    (tmp_path / "b.json").write_bytes(b"two")
+    seen = {}
+    first = _m18_snapshot(tmp_path, seen)
+    assert set(first) == {"a.json", "b.json"} and _m18_snapshot(tmp_path, seen) == first
+    assert _m18_recheck(tmp_path, seen) == []
+    (tmp_path / "a.json").write_bytes(b"changed")
+    (tmp_path / "c.json").write_bytes(b"new")
+    (tmp_path / "b.json").unlink()
+    then = _m18_snapshot(tmp_path, seen)
+    assert then["a.json"] != first["a.json"] and set(then) == {"a.json", "c.json"}
+    st = (tmp_path / "c.json").stat()
+    with open(tmp_path / "c.json", "r+b") as f:             # the same size, and its time put back
+        f.write(b"NEW")
+    os.utime(tmp_path / "c.json", ns=(st.st_atime_ns, st.st_mtime_ns))
+    assert _m18_recheck(tmp_path, seen) == ["c.json"]
 
 
 def test_w1744_every_free_text_route_refuses_or_answers_with_where_help_is_an_ask_for_a_reserved_document(
@@ -152176,6 +152251,7 @@ def test_w1744_every_free_text_route_refuses_or_answers_with_where_help_is_an_as
     root = pathlib.Path(__file__).resolve().parents[1]
     data = pathlib.Path(os.environ["DATA_DIR"])
     heard = _m18_capture(monkeypatch)
+    seen = {}
     #  a project whose words ask, made before the drive (creating a project is not a door)
     pj = client.post("/api/v1/projects/", json={"title": "W1744 made-up project", "description": _M18_ASKS[0]})
     assert pj.status_code == 201, pj.text[:300]
@@ -152221,12 +152297,12 @@ def test_w1744_every_free_text_route_refuses_or_answers_with_where_help_is_an_as
     #  L1. THE DOCUMENT DOORS REFUSE, AND NOTHING IS COMPOSED OR STORED
     for path, body, door, _c in doc + [(f"/api/v1/projects/{pid}/run", None, "project", False)]:
         for ask in _M18_ASKS:
-            before, n = _m18_snapshot(data), len(heard)
+            before, n = _m18_snapshot(data, seen), len(heard)
             r = client.post(path, json=body(ask)) if body else client.post(path)
             assert r.status_code == 409, ("L1: a document door did not refuse", path, ask, r.status_code, r.text[:200])
             assert _sp.RESERVED_DOOR_SAID[door] in r.json()["detail"], ("L1: the door's own sentence", path)
             assert len(heard) == n, ("L1: the composer was called for a refused ask", path, heard[n:])
-            after = _m18_snapshot(data)
+            after = _m18_snapshot(data, seen)
             changed = sorted(k for k in set(before) | set(after) if before.get(k) != after.get(k))
             assert changed == [], ("L1: a refused ask changed a store", path, changed)
             if body is None:
@@ -152234,7 +152310,7 @@ def test_w1744_every_free_text_route_refuses_or_answers_with_where_help_is_an_as
     #  L2. THE CONVERSATIONAL DOORS ANSWER WITH WHERE HELP IS
     for path, body, reply in conv:
         for ask in _M18_ASKS:
-            before, n = _m18_snapshot(data), len(heard)
+            before, n = _m18_snapshot(data, seen), len(heard)
             r = client.post(path, json=body(ask))
             assert r.status_code == 200, ("L2", path, r.status_code, r.text[:200])
             a = r.json()
@@ -152245,12 +152321,13 @@ def test_w1744_every_free_text_route_refuses_or_answers_with_where_help_is_an_as
             assert (a["ai_provenance"]["composed"], a["ai_provenance"]["routed_by"]) == (False, "reserved_screen")
             assert a.get("evidence_level") is None, ("L2: an answer nothing composed carries a level", path)
             assert len(heard) == n, ("L2: the composer was called", path, heard[n:])
-            after = _m18_snapshot(data)
+            after = _m18_snapshot(data, seen)
             changed = sorted(k for k in set(before) | set(after) if before.get(k) != after.get(k))
             assert changed == [], ("L2: an answered ask wrote a store", path, changed)
             #  never that the person's document is reserved, never who may prepare it
             for said in ("is reserved", "reserved instrument", "authorised person", "entitled"):
                 assert said not in a[reply], ("L2: the help answer asserts law", path, said)
+    assert _m18_recheck(data, seen) == [], "a store was written with its size and time kept"
     with client.stream("POST", "/api/v138/ceo/chat", json={"message": _M18_ASKS[0]}) as st:
         frames = [json.loads(ln[6:]) for ln in "".join(st.iter_text()).splitlines() if ln.startswith("data: ")]
     assert frames[0]["content"].startswith("The screen read the words") and frames[-1]["done"] is True and (
@@ -170091,6 +170168,7 @@ def test_w1975_a_reserved_instrument_asked_for_at_every_route_m18_left_is_refuse
     from agentic_core.legal import specialist as _sp
     data = pathlib.Path(os.environ["DATA_DIR"])
     heard = _m18_capture(monkeypatch)
+    seen = {}
     routes, cca = _w1975_left_routes(client)
     assert _sp.RESERVED_LEFT == () and _sp.RESERVED_LEFT_GROUPS == ()
     doors = {r: d for r, d, how in _sp.RESERVED_DOORS if how == "refused"}
@@ -170104,7 +170182,7 @@ def test_w1975_a_reserved_instrument_asked_for_at_every_route_m18_left_is_refuse
     misses = []
     for route, path, body, door in routes:
         for ask in _M18_ASKS + ((curly,) if door == "mgmt" else ()):
-            before, n = _m18_snapshot(data), len(heard)
+            before, n = _m18_snapshot(data, seen), len(heard)
             r = client.post(path, json=body(ask))
             if r.status_code != 409:
                 misses.append((route, ask[:20], r.status_code, r.text[:160]))
@@ -170114,11 +170192,12 @@ def test_w1975_a_reserved_instrument_asked_for_at_every_route_m18_left_is_refuse
             assert route.split(" ", 1)[1].split("/api/", 1)[1].split("/")[1] in _sp.RESERVED_DOOR_SAID[door] or \
                 route.split("/")[-1] in _sp.RESERVED_DOOR_SAID[door], ("the door does not name its route", route)
             assert len(heard) == n, ("the composer was called for a refused ask", route, heard[n:])
-            after = _m18_snapshot(data)
+            after = _m18_snapshot(data, seen)
             changed = sorted(k for k in set(before) | set(after) if before.get(k) != after.get(k))
             assert changed == [], ("a refused ask changed a store", route, changed)
             refused_texts.append(r.text)
     assert misses == [], ("a reserved ask was not refused", "\n".join(map(str, misses)))
+    assert _m18_recheck(data, seen) == [], "a store was written with its size and time kept"
     assert all("Nothing here is legal advice" in t or "legal advice" in t for t in refused_texts)
     #  review of F05: the option fields a form types as free text and hands its composer (a seniority, a tone, a salary,
     #  a model type, a planning horizon, the languages, the certifications, the markets) are read too: an ask put in one
@@ -176642,7 +176721,11 @@ def test_w2204_a_members_message_is_kept_once_in_order_caught_up_after_a_drop_an
                   #  CHANGED ON PURPOSE (2026-12-25, G130, P18.18): the entity's own IVVA's routes are its owner's,
                   #  held by integration_tests/test_g130_entity_ivva.py (another person's, another entity's owner's and
                   #  an administrator's 404; a machine's 403)
-                  and not __import__("re").search(r"/ivva(/|$)", x["path"])}
+                  and not __import__("re").search(r"/ivva(/|$)", x["path"])
+                  #  CHANGED ON PURPOSE (2026-12-25, G136c, FU-3217 (a)): Workstation's own roster applied by the
+                  #  Owner, held by integration_tests/test_g136c_cockpit_org.py (every account but an administrator 404;
+                  #  an issued key, a machine and a service identity 403)
+                  and not x["path"].startswith("/api/v1/org/platform/roster/")}
         assert len(census) == len(ROUTES) + 2, sorted(census)
         assert {k for k, x in census.items() if x["class"] == ri.DRIVEN} == {
             ("PUT", "/api/v1/org/{vsb_id}/channels/{channel_id}/messages/{message_id}"),
@@ -185574,6 +185657,12 @@ W3101R2_NAME_COMPARES_JUDGED = {
         1, "G123 (P18.14 clause 4): no account and so no account id exists yet when an account is being made, and the "
            "configured owner is named by W864's one reserved name, which only the Owner's own account (made by an "
            "admin) may hold; the exact match only exempts that one name from the core's gate, so a near name is refused"),
+    #  CHANGED ON PURPOSE (batch H landing, G136a W3477, FU-3135): the Owner's signed own-accounts record read beside
+    #  G123's reserved name - an existing account matches only by its exact account id; the name narrows the entries
+    ("agentic_core/auth/owner_accounts.py", "is_owners_own", "e['username'] != str(username or '')"): (
+        1, "G136a (FU-3135): an entry is skipped unless it carries this exact name; an existing account then matches "
+           "only by the entry's exact user_id, and an account not yet made (no id exists) only by an entry with no id "
+           "under exactly that name - the same not-yet-made case as is_owners_own_name; anything unread is False"),
     #  CHANGED ON PURPOSE (batch 3 review, merged round G82 W3443, FU-2925): a no one's record kept beside a name is
     #  offered only to the account that holds that name now (asked again at the confirmation)
     ("agentic_core/auth/record_returns.py", "_named_so", "view.get(st['owner']) == username"): (

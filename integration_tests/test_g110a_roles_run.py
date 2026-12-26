@@ -186,7 +186,9 @@ def test_g110a_fu3149_fu3152_a_latent_or_pooled_beyond_bounds_role_runs_nothing(
         #  an active role with nothing executable: refused here (and at the owner's activation, below)
         with monkeypatch.context() as m:
             m.setattr(role_run, "role_state", lambda vs, s: {"state": "active"})
-            assert "nothing executable" in role_run.refusal(v, "cascade_forecasting", "draft", ["x"], 100)
+            #  CHANGED ON PURPOSE (G135, FU-3254): the forecasting officer now plays what its duty reads; an IVVA seat
+            #  (playing nothing a seat runs) is the example of a role with nothing executable
+            assert "nothing executable" in role_run.refusal(v, "ivva_chief_verification_officer", "draft", ["x"], 100)
             assert role_run.refusal(v, SEAT, "draft", USES, 100) is None
     finally:
         _done(W)
