@@ -232,7 +232,7 @@ export const Login: React.FC = () => {
       )}
 
       {/* G176 (FU-9334) - a person with no account is sent here, so the page anyone may complain on is named here */}
-      <p className="text-sm"><DataComplaintLink /></p>
+      <p className="text-sm"><DataComplaintLink to="/data-complaint" /></p>
       {/* G47 (FU-2838) - a child signs in only with the one-time code its guardian gave (or the guardian's device) */}
       {who?.mode !== 'authenticated' && !step && <ChildCodeSignIn onSignedIn={signedIn} />}
       {/* G58 (FU-2862) - sign-in with an outside provider: drawn only when the server says it is open (hold H10) */}

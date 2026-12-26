@@ -502,7 +502,7 @@ export const Support: React.FC = () => {
       {/* G176 (FU-9334) - a complaint about how a person's data is used has a page of its own, open to anyone */}
       <section className="border border-subtle rounded-2xl p-6 bg-surface/40 space-y-2">
         <h2 className="text-xl font-black uppercase tracking-wider text-ink-secondary">Your data</h2>
-        <p className="text-sm"><DataComplaintLink /></p>
+        <p className="text-sm"><DataComplaintLink to="/data-complaint" /></p>
         <p className="text-ink-muted text-sm">Anyone can use that page. You do not need an account.</p>
       </section>
       {/* W953 (P5.20 clause 6) - the one page of where help is: a qualified scholar, legal help, how to complain */}

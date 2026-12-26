@@ -300,9 +300,8 @@ def test_g176_fund_words_say_practice_or_virtual():
 
 
 def test_g176_the_page_is_linked_where_data_is_spoken_of():
-    link = "DataComplaintLink"
     for rel in ("pages/Settings.tsx", "pages/support/Support.tsx", "pages/Login.tsx", "components/qep/CommunityLinks.tsx"):
-        assert f"<{link} />" in (APP / rel).read_text(encoding="utf-8"), rel
+        assert '<DataComplaintLink to="/data-complaint" />' in (APP / rel).read_text(encoding="utf-8"), rel
     page = (APP / "pages/DataComplaint.tsx").read_text(encoding="utf-8")
     inbox = (APP / "components/DataComplaintsInbox.tsx").read_text(encoding="utf-8")
     for text in (page, inbox):

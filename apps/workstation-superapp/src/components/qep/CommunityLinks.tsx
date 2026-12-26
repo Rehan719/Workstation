@@ -25,7 +25,7 @@ export const PostingLinks: React.FC<{ legal: Legal | null | undefined }> = ({ le
   );
   return (
     <p data-testid="posting-links" className={small}>
-      {one(legal.terms_of_use)} · {one(legal.privacy_notice)} · <DataComplaintLink />
+      {one(legal.terms_of_use)} · {one(legal.privacy_notice)} · <DataComplaintLink to="/data-complaint" />
     </p>
   );
 };

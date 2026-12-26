@@ -30,7 +30,7 @@ describe('the administrators\' side of a data complaint', () => {
   it('draws a stranger\'s words as text', async () => {
     serve();
     render(<DataComplaintsInbox />);
-    expect((await screen.findByTestId('data-complaint-item-words')).textContent).toBe(WORDS);
+    await waitFor(() => expect(screen.getByTestId('data-complaint-item-words').textContent).toBe(WORDS));
     expect(document.querySelector('script')).toBeNull();
   });
 
@@ -59,7 +59,7 @@ describe('the administrators\' side of a data complaint', () => {
   it('says a failed read, and never that there are none', async () => {
     serve({ status: 503, body: { detail: 'the store could not be read' } });
     render(<DataComplaintsInbox />);
-    expect((await screen.findByRole('alert')).textContent).toContain('the store could not be read');
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('the store could not be read'));
     expect(screen.queryByText('None here.')).toBeNull();
   });
 });

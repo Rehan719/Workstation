@@ -54,7 +54,7 @@ describe('a complaint about how a person\'s data is used', () => {
     await screen.findByText(ABOUT.who_reads);
     say('You keep my address for no reason');
     fireEvent.click(screen.getByRole('button', { name: 'Send the complaint' }));
-    expect((await screen.findByTestId('data-complaint-key')).textContent).toBe(KEY);
+    await waitFor(() => expect(screen.getByTestId('data-complaint-key').textContent).toBe(KEY));
     expect(screen.getByTestId('data-complaint-reference').textContent).toBe(REFERENCE);
     expect(document.activeElement?.textContent).toBe('We have your complaint');
     expect(calls.filter(c => c.method === 'POST')).toEqual([{ method: 'POST', url: AT, body: { words: 'You keep my address for no reason' } }]);
@@ -68,7 +68,7 @@ describe('a complaint about how a person\'s data is used', () => {
     await screen.findByText(ABOUT.who_reads);
     say('A complaint that is refused');
     fireEvent.click(screen.getByRole('button', { name: 'Send the complaint' }));
-    expect((await screen.findByRole('alert')).textContent).toContain('Try again later.');
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Try again later.'));
     expect(screen.getByDisplayValue('A complaint that is refused')).toBeTruthy();
   });
 
@@ -91,7 +91,7 @@ describe('a complaint about how a person\'s data is used', () => {
   it('says to call 999 when the page could not be read', async () => {
     serve({});
     show();
-    expect((await screen.findByRole('alert')).textContent).toContain('call 999 now');
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('call 999 now'));
   });
 
   it('is never sent away to sign in, however its address is written', async () => {

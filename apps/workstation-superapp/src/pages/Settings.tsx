@@ -420,7 +420,7 @@ export const Settings: React.FC = () => {
           your own account and follow you across devices; in single-user mode they live only in this browser.
           Clearing removes both copies.
         </p>
-        <p className="text-sm"><DataComplaintLink /></p>
+        <p className="text-sm"><DataComplaintLink to="/data-complaint" /></p>
         <Button type="button" onClick={() => setAsking(asking === 'data' ? null : 'data')}
           variant="outline" className="text-xs border-subtle text-ink-muted w-fit">
           <Trash2 size={14} /> Clear preferences & history
