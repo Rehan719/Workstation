@@ -61,7 +61,7 @@ class Refused(Exception):
 
 UNREAD = "The complaints could not be read whole, so nothing was shown or changed."
 FULL = ("This page cannot take another complaint now: the number it can keep has been reached. Nothing you typed was "
-        "kept. You can go to the regulator, whose page is named here.")
+        "kept. This page names a regulator you can ask instead.")
 NO_SUCH = "No complaint here has that reference and key. Check both, whole, as they were shown to you."
 NONE_BY_THAT = "No complaint has that reference."
 MOVED = "This complaint has moved on since you read it. Read it again; nothing was changed."

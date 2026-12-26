@@ -10,10 +10,12 @@ import { goToSignIn } from '../lib/auth';
 import { DataComplaint } from './DataComplaint';
 
 const FIRST = { said: 'If anyone is in immediate danger, call 999 now. Nobody watches this page all the time.', routes: [],
-  a_child: 'A made-up line about a child.', a_child_elsewhere: 'A made-up line for Northern Ireland.' };
+  a_child: 'A made-up line about a child.', a_child_elsewhere: 'A made-up line for Northern Ireland.',
+  if_you_are_a_child: 'A made-up line for a child.' };
 const REGULATOR = { said: 'You may also go to the regulator.', page: 'https://regulator.invalid/', name: 'A page of theirs', read_on: '2026-11-20' };
 const ABOUT = { first: FIRST, who_reads: 'The administrators read it.', what_happens: ['They record the outcome.'],
   no_date: 'We cannot tell you a day.', kept: 'It is kept.', contact_said: 'You need not say.', regulator: REGULATOR,
+  words_said: 'You can write for someone else.', lost_key: 'Nobody can give you another key.',
   words_least: 10, words_most: 3000, contact_most: 200 };
 const REFERENCE = 'DC-AAAAA-BBBBB-CCCCC';
 const KEY = 'g176-made-up-stand-in-not-a-key';
@@ -86,6 +88,31 @@ describe('a complaint about how a person\'s data is used', () => {
     expect(document.querySelector('img')).toBeNull();
     expect(calls.filter(c => c.url !== `${AT}/about`)).toEqual([{ method: 'POST', url: `${AT}/read`, body: { reference: REFERENCE, key: KEY } }]);
     expect((screen.getByLabelText('Key') as HTMLInputElement).value).toBe('');
+  });
+
+  it('says what to do about a lost key, and lets a person write again only when they say they kept both', async () => {
+    serve({ [`GET ${AT}/about`]: { status: 200, body: ABOUT }, [`POST ${AT}`]: { status: 200, body: MADE } });
+    show();
+    expect((await screen.findByTestId('data-complaint-lost-key')).textContent).toContain(ABOUT.lost_key);
+    expect(screen.getByText(FIRST.if_you_are_a_child)).toBeTruthy();
+    say('A first made-up complaint');
+    fireEvent.click(screen.getByRole('button', { name: 'Send the complaint' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'I have kept both. Make another complaint' }));
+    expect(screen.queryByTestId('data-complaint-key')).toBeNull();
+    expect((screen.getByLabelText(/What happened, and what you want put right/) as HTMLTextAreaElement).value).toBe('');
+    await waitFor(() => expect(document.activeElement?.textContent).toBe('Make a complaint'));
+  });
+
+  it('never says an answer is still to come once a complaint was removed', async () => {
+    serve({ [`GET ${AT}/about`]: { status: 200, body: ABOUT }, [`POST ${AT}/read`]: { status: 200, body: {
+      reference: REFERENCE, state: 'removed', steps: [{ did: 'removed', at: '2026-12-26T10:00:00Z' }], answers: [],
+      no_date: 'x', regulator: REGULATOR } } });
+    show();
+    fireEvent.change(screen.getByLabelText('Reference'), { target: { value: REFERENCE } });
+    fireEvent.change(screen.getByLabelText('Key'), { target: { value: KEY } });
+    fireEvent.click(screen.getByRole('button', { name: 'Read it' }));
+    await waitFor(() => expect(screen.getByTestId('data-complaint-removed').textContent).toContain('No answer will come here'));
+    expect(screen.queryByText(/There is no answer yet/)).toBeNull();
   });
 
   it('says to call 999 when the page could not be read', async () => {

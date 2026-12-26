@@ -140,6 +140,7 @@ export const CapitalDashboard: React.FC = () => {
         <div>
           <h1 className="text-2xl @[480px]:text-3xl @[680px]:text-5xl font-black text-ink uppercase italic break-words">Sovereign Capital</h1>
           <p className="text-ink-muted font-bold tracking-widest uppercase text-xs mt-2">Practice money shared among the entities (virtual WST)</p>
+          <p data-testid="fund-not-offered" className="text-sm text-ink-secondary mt-2">It is not offered to anyone. No real money goes in or comes out, and no return is promised.</p>
         </div>
         <div className="flex gap-4 flex-wrap shrink-0">
             {/* W495 (FU-133, S2.5) - this badge was a literal with no data behind it, while this same

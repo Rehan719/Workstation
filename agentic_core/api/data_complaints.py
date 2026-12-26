@@ -36,7 +36,8 @@ _NO_STORE = {"Cache-Control": "no-store", "Pragma": "no-cache"}
 #  the regulator's page the register of sources holds (docs/SOURCES.json)
 REGULATOR_ROW = "ico-duaa-2025"
 
-WHO_READS = "An administrator of this platform reads it. Nobody is sent a message when it arrives, and no AI reads it."
+WHO_READS = ("An administrator of this platform reads it, even if it is about an administrator. Nobody is sent a message "
+             "when it arrives, and no AI reads it.")
 WHO_READS_OFF = ("Sign-in is off on this copy of the platform, so anyone who can open this copy can read complaints in the "
                  "administrator's list. Nobody is sent a message when one arrives, and no AI reads it.")
 WHAT_HAPPENS = (
@@ -48,13 +49,29 @@ WHAT_HAPPENS = (
 NO_DATE = ("We cannot tell you a day by which you will have an answer: nobody has set one.")
 KEPT = ("Kept: what you write, a way to reach you if you give one, the time, and each step taken. Not kept with it: "
         "your account, if you are signed in, or your network address. How long a complaint is kept has not been "
-        "decided. You can ask for what you wrote to be removed: make another complaint and give the reference.")
+        "decided. You can ask for what you wrote to be removed: make another complaint, give the reference and say what "
+        "it was about, so that an administrator can see it was yours.")
 CONTACT_SAID = ("You do not have to give this. If you do, administrators can see it and could use it to reach you "
                 "themselves.")
-REGULATOR_SAID = ("You may also go to the regulator for data protection in the United Kingdom, the Information "
-                  "Commissioner's Office. We do not ask you to wait for our answer first. What they take, and when, is "
-                  "theirs to say. The link is to a page of theirs that we have read. It is not a complaint form: we "
-                  "have not read theirs.")
+#  review 2: it says only what the register's row holds. No row says what the regulator takes, or that a person may or must
+#  go there (FU-9541), so none of that is said
+REGULATOR_SAID = ("There is a regulator, the Information Commissioner's Office. We do not ask you to come to us first, or "
+                  "to wait for our answer, before you ask it. What it takes, and when, is for it to say: we have not "
+                  "read its page about complaints. The link is to another page of its own, about a change in the law, "
+                  "which we have read. It is not a complaint form.")
+WORDS_SAID = ("Leave out anything about you or others that we do not need. You can write for someone else: say that you "
+              "are. Whoever has the key can read the answer.")
+#  a lost key: nobody can tell from a reference who is asking, so no key is made again and no answer is moved across
+LOST_KEY = ("If you have lost the key, nobody can give you another or open the complaint for you: we keep only a "
+            "fingerprint of the key, and a reference alone does not show who is asking. An administrator still reads "
+            "the complaint. To get an answer you can read, make a new complaint, say again what happened, and give the "
+            "old reference if you have it. You will get a new reference and a new key.")
+#  what an administrator is told above the list, after the line to call 999 (care.RISK_URGENT)
+ADMIN_FIRST = ("Read each one for danger before anything else. If it says a person is being harmed or is at risk, act on "
+               "that first: an answer here reaches nobody until they come back to read it.")
+ADMIN_WHOSE = ("A reference does not prove who is asking. If someone says they lost a key, answer their new complaint from "
+               "what it says, and do not repeat what the old one said or how it was answered. If someone asks for a "
+               "complaint to be removed, check that they know what it was about. A removal cannot be undone.")
 KEEP_THESE = ("Keep the reference and the key together. The key is shown only now, and we cannot show it again or make "
               "another: we keep only a fingerprint of it.")
 NOT_JSON = "This page could not read what was sent. Nothing was kept."
@@ -107,6 +124,7 @@ def _first() -> Dict[str, Any]:
     """What comes before a complaint: the lines this platform already holds for a person in danger, someone seriously
     ill, a crisis, and a child. Always first, whatever is typed, so no reading of the words decides who sees them."""
     from agentic_core.api import care
+    from agentic_core.auth import child_accounts
     from agentic_core.legal import urgent
     routes = urgent.shown() + urgent.shown(domain="care")
     wanted = ("danger_from_a_person", "seriously_ill_or_injured", "mental_health_crisis")
@@ -114,7 +132,8 @@ def _first() -> Dict[str, Any]:
     return {"said": care.RISK_URGENT + " Nobody watches this page all the time.",
             "routes": [by_id[i] for i in wanted],
             "a_child": "If you are worried about a child: in England, " + care.childrens_route() + ".",
-            "a_child_elsewhere": care.ni_at_risk("child at risk")}
+            "a_child_elsewhere": care.ni_at_risk("child at risk"),
+            "if_you_are_a_child": "If you are a child: " + " ".join(child_accounts.URGENT)}
 
 
 def _regulator() -> Dict[str, Any]:
@@ -131,6 +150,7 @@ def about_data_complaints():
     """What the page says before anything is typed. It names nobody and says nothing of any complaint."""
     return {"first": _first(), "who_reads": WHO_READS if core.auth_enabled() else WHO_READS_OFF,
             "what_happens": list(WHAT_HAPPENS), "no_date": NO_DATE, "kept": KEPT, "contact_said": CONTACT_SAID,
+            "words_said": WORDS_SAID, "lost_key": LOST_KEY,
             "regulator": _regulator(), "words_least": dc.WORDS_LEAST, "words_most": dc.WORDS_MOST,
             "contact_most": dc.CONTACT_MOST}
 
@@ -187,7 +207,10 @@ def list_data_complaints(show: str = "waiting", offset: int = 0, _admin: dict = 
     if show not in ("waiting", "finished"):
         raise HTTPException(status_code=422, detail="Show what is waiting, or what is finished.")
     try:
-        return _said({**dc.listed(show, offset), "outcomes": dc.OUTCOMES})
+        from agentic_core.api import care
+        return _said({**dc.listed(show, offset), "outcomes": dc.OUTCOMES,
+                      "first": [f"{care.RISK_URGENT} {ADMIN_FIRST}",
+                                "If it is about a child: in England, " + care.childrens_route() + ".", ADMIN_WHOSE]})
     except dc.Refused as exc:
         raise _refused(exc) from None
 

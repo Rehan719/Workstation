@@ -10,10 +10,11 @@ import { apiJson, errorMessage } from '../lib/api';
 
 const COMPLAINTS = '/api/v1/support/data-complaints';
 
-type First = { said: string; routes: UrgentRoute[]; a_child: string; a_child_elsewhere: string };
+type First = { said: string; routes: UrgentRoute[]; a_child: string; a_child_elsewhere: string; if_you_are_a_child: string };
 type Regulator = { said: string; page: string | null; name: string | null; read_on: string | null };
 type About = {
   first: First; who_reads: string; what_happens: string[]; no_date: string; kept: string; contact_said: string;
+  words_said: string; lost_key: string;
   regulator: Regulator; words_least: number; words_most: number; contact_most: number;
 };
 type Made = {
@@ -33,6 +34,7 @@ export const day = (at: string) => `${at.slice(0, 10)} at ${at.slice(11, 16)} UT
 const FirstLines: React.FC<{ first: First }> = ({ first }) => (
   <section data-testid="data-complaint-first" aria-label="If someone is in danger" className="space-y-2">
     <p className="text-sm font-bold text-danger">{first.said}</p>
+    <p data-testid="data-complaint-if-a-child" className="text-sm text-ink break-words">{first.if_you_are_a_child}</p>
     <p className="text-sm text-ink break-words">{first.a_child}</p>
     <p className={small}>{first.a_child_elsewhere}</p>
     <details>
@@ -72,12 +74,17 @@ export const DataComplaint: React.FC = () => {
   const [read, setRead] = useState<Read | null>(null);
   const madeAt = useRef<HTMLHeadingElement>(null);
   const readAt = useRef<HTMLHeadingElement>(null);
+  const formAt = useRef<HTMLHeadingElement>(null);
+  const again = useRef(false);
 
   useEffect(() => {
     apiJson<About>(`${COMPLAINTS}/about`).then(setAbout).catch(e => setAboutError(errorMessage(e)));
   }, []);
   //  what changed is where a keyboard or a screen reader is taken
-  useEffect(() => { if (made) madeAt.current?.focus(); }, [made]);
+  useEffect(() => {
+    if (made) madeAt.current?.focus();
+    else if (again.current) { again.current = false; formAt.current?.focus(); }
+  }, [made]);
   useEffect(() => { if (read) readAt.current?.focus(); }, [read]);
 
   const send = async (ev: React.FormEvent) => {
@@ -156,6 +163,9 @@ export const DataComplaint: React.FC = () => {
               {made.what_happens.map(s => <li key={s}>{s}</li>)}
               <li>{made.no_date}</li>
             </ul>
+            <Button type="button" onClick={() => { again.current = true; setMade(null); setCopied(''); }} className="bg-surface-raised text-ink text-sm">
+              I have kept both. Make another complaint
+            </Button>
           </Card>
           <TheRegulator regulator={made.regulator} />
         </>
@@ -163,7 +173,7 @@ export const DataComplaint: React.FC = () => {
         <>
           <FirstLines first={about.first} />
           <Card className="p-5 space-y-4">
-            <h2 className={h2}>Make a complaint</h2>
+            <h2 ref={formAt} tabIndex={-1} className={h2}>Make a complaint</h2>
             <p data-testid="data-complaint-who-reads" className="text-sm text-ink">{about.who_reads}</p>
             <form onSubmit={send} className="space-y-4" aria-label="Make a complaint">
               <label className="block text-sm font-bold text-ink">What happened, and what you want put right
@@ -172,7 +182,7 @@ export const DataComplaint: React.FC = () => {
                   aria-describedby="data-complaint-words-help" className={`${field} font-normal`} />
               </label>
               <p id="data-complaint-words-help" className={small}>
-                Up to {about.words_most} characters. Leave out anything about you or others that we do not need.
+                Up to {about.words_most} characters. {about.words_said}
               </p>
               <label className="block text-sm font-bold text-ink">How to reach you (optional)
                 <input value={contact} onChange={e => setContact(e.target.value)} maxLength={about.contact_most}
@@ -197,6 +207,12 @@ export const DataComplaint: React.FC = () => {
 
       <Card className="p-5 space-y-4">
         <h2 className={h2}>Read what happened to a complaint</h2>
+        {about && (
+          <details data-testid="data-complaint-lost-key">
+            <summary className="text-sm text-ink underline cursor-pointer">I have lost my key</summary>
+            <p className="text-sm text-ink-secondary pt-2">{about.lost_key}</p>
+          </details>
+        )}
         <form onSubmit={look} className="space-y-4" aria-label="Read a complaint">
           <label className="block text-sm font-bold text-ink">Reference
             <input value={reference} onChange={e => setReference(e.target.value)} required autoComplete="off" spellCheck={false}
@@ -225,7 +241,10 @@ export const DataComplaint: React.FC = () => {
                 <p dir="auto" className="text-sm text-ink whitespace-pre-wrap break-words">{a.answer}</p>
               </div>
             ))}
-            {read.answers.length === 0 && <p className="text-sm text-ink-secondary">There is no answer yet. {read.no_date}</p>}
+            {/* review 2: a removed complaint has no answer to wait for */}
+            {read.state === 'removed'
+              ? <p data-testid="data-complaint-removed" className="text-sm text-ink-secondary">What this complaint said has been removed, with any answer. No answer will come here.</p>
+              : read.answers.length === 0 && <p className="text-sm text-ink-secondary">There is no answer yet. {read.no_date}</p>}
             <TheRegulator regulator={read.regulator} />
           </div>
         )}

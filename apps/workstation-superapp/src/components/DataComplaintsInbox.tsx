@@ -15,7 +15,7 @@ type Complaint = {
 };
 type Listed = {
   complaints: Complaint[]; waiting: number; finished: number; more_not_shown: number; offset: number; kept: number;
-  kept_most: number; outcomes: Record<string, string>;
+  kept_most: number; outcomes: Record<string, string>; first: string[];
 };
 
 const field = 'block w-full mt-1 rounded bg-surface border border-subtle p-2 text-sm text-ink font-normal';
@@ -129,6 +129,9 @@ export const DataComplaintsInbox: React.FC = () => {
       {failed && <p role="alert" data-testid="data-complaints-failed" className="text-sm text-danger font-bold">The complaints could not be read: {failed}</p>}
       {listed && (
         <>
+          <div data-testid="data-complaints-first" className="text-sm text-ink space-y-1 break-words">
+            {listed.first.map((s, i) => <p key={s} className={i === 0 ? 'font-bold text-danger' : ''}>{s}</p>)}
+          </div>
           <p data-testid="data-complaints-counts" className="text-xs text-ink-secondary">
             Waiting: {listed.waiting}. Answered or removed: {listed.finished}. Kept: {listed.kept} of at most {listed.kept_most};
             at that number the page takes no more until some are removed.
