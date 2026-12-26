@@ -29,6 +29,7 @@ tool, and a question of meaning or method is only one while it names no time to 
 
 WHAT STILL GETS THROUGH, said plainly: the rule reads what is asked, in English, never what a model answers. An ask in
 another language, in letters set apart, or with no word of forecasting ("estimate next year's sales") is not read by it.
+What a model ANSWERS is read by agentic_core/ai/answer_figures.py (G155), at the same one point: it says what it cannot see.
 
 A question about forecasting that asks for no figure ("what does a forecast field mean?") is not refused; a stored
 forecast a person's own product keeps (agentic_core/api/products.py) is a store, not an answer here. The test is plain
@@ -249,6 +250,11 @@ def asking(*words: Any):
         yield
     finally:
         _ASKED.reset(token)
+
+
+def asked() -> tuple:
+    """The words the doors named with asking() around this call (answer_figures reads them as the person's)."""
+    return _ASKED.get()
 
 
 def stopped(user_text: Any) -> Optional[Dict[str, Any]]:

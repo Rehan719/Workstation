@@ -533,7 +533,7 @@ def test_g156r2_a_wallet_given_back_a_sale_sums_again(monkeypatch):
         assert wallet() == (1085.0, 15.0) and asyncio.run(M.recover_sales())["refunded"] == 0
 
 
-# ── FU-8980: a checkout whose purchase was cut off between the debit and the receipt ─────────────────────────────────
+# ── FU-3510: a checkout whose purchase was cut off between the debit and the receipt ─────────────────────────────────
 class _Cut(BaseException):
     """The process's end, as the store sees it: nothing catches it, so nothing is refunded, recorded or cleaned up."""
 
@@ -548,7 +548,7 @@ def _stores(M, C):
 
 
 def test_g156r_a_checkout_cut_off_after_the_debit_is_paid_for_once(g35):  # noqa: F811
-    """FU-8980. L1 the purchase of an approved checkout is ended at each line after the debit: the next completion (the
+    """FU-3510. L1 the purchase of an approved checkout is ended at each line after the debit: the next completion (the
     same approval, or another's session) gives the one order, with one receipt and one charge, and a cancel gives it too
     instead of cancelling a paid session; L2 ended before the debit, nothing was paid and it is ready again."""
     from agentic_core.commercial import token_ledger as T
@@ -615,7 +615,7 @@ def test_g156r_a_checkout_cut_off_after_the_debit_is_paid_for_once(g35):  # noqa
 
 
 def test_g156r_a_checkout_refused_after_the_debit_is_not_made_ready_to_be_paid_again(g35):  # noqa: F811
-    """FU-8980, with the process alive. L1 neither the receipt nor the refund can be written: the session is not ready
+    """FU-3510, with the process alive. L1 neither the receipt nor the refund can be written: the session is not ready
     for payment again; L2 while the receipt still cannot be written, a completion or a cancel is refused (503) and
     charges nothing; L3 once it can, the completion gives the one order: one receipt, one charge."""
     from agentic_core.commercial.token_ledger import TokenLedger

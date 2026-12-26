@@ -1,0 +1,89 @@
+{
+  "run_id": "lab-env-d3c2511794",
+  "kind": "environments",
+  "experiment": "env:AE02",
+  "definition_digest": "370450e1271d660959c5ac53adae5f0e2337b93b4b8324d829b2ebd96aab9459",
+  "register_digest": null,
+  "owner": "the Owner",
+  "data": "synthetic",
+  "nondeterminism": "nondeterministic",
+  "model_slot": "lead_model_8",
+  "trials": [
+    {
+      "experiment": "env:AE02",
+      "arm": "AE02",
+      "commit_or_setting": "lead_model_8",
+      "seed": "00000000000000000000000000000000",
+      "trial": 0,
+      "outcome": "pass",
+      "why": "5 nodes ran, each naming what served it, none outside",
+      "measures": {
+        "seconds": 94.6,
+        "cap_seconds": 120.0
+      },
+      "verifier": "",
+      "verifier_digest": "",
+      "drive": "",
+      "drive_digest": "",
+      "started_at": "2026-12-26T12:41:02Z",
+      "ended_at": "2026-12-26T12:41:02Z"
+    }
+  ],
+  "arms": {
+    "environments": {
+      "cases": [
+        {
+          "environment": "AE02",
+          "measures": {
+            "seconds": 94.6,
+            "cap_seconds": 120.0
+          },
+          "outcome": "pass",
+          "why": "5 nodes ran, each naming what served it, none outside"
+        }
+      ],
+      "passing": 1,
+      "denominator": 1,
+      "of": 1,
+      "not_finished": [],
+      "not_run": [
+        "AE01",
+        "AE03",
+        "AE04",
+        "AE05",
+        "AE06",
+        "AE07",
+        "AE08",
+        "AE09",
+        "AE10",
+        "AE11",
+        "AE12"
+      ]
+    }
+  },
+  "data_root_digest_before": {
+    "files": 17952,
+    "digest": "e25761b56b7074f31f69e20d7385cd6766c1bdbaa587160d6063750663fe99ee"
+  },
+  "data_root_digest_after": {
+    "files": 17952,
+    "digest": "e25761b56b7074f31f69e20d7385cd6766c1bdbaa587160d6063750663fe99ee"
+  },
+  "data_root_unchanged": true,
+  "stopped": false,
+  "started_at": "2026-12-26T12:38:08Z",
+  "ended_at": "2026-12-26T12:41:02Z",
+  "calibrated": null,
+  "wait_seconds": 1800.0,
+  "calibrated_why": "an environment run is not a calibration; `calibrate` reads the plants",
+  "set_version": {
+    "version": 4,
+    "digest": "77c7794fbee96460273c1392631808b6e74997185eba386a843aafdea43e84a9"
+  },
+  "set_calibrated": true,
+  "requests_signed": true,
+  "set_calibrated_basis": "each verifier read every plant of its environment (FAIL wanted) and its clean reference end state (PASS wanted); calibrated only when every plant fails and every reference passes",
+  "shadow": true,
+  "model_tag_sha256": "14316704286ddeae99db8699c13d8c5a9e010aea7edd980f5691c2760284158d",
+  "shadow_basis": "the environment set only, each request sent by the lab to the arm's own loopback server: no person's request is served by a candidate (P12.8 clause 3)"
+}

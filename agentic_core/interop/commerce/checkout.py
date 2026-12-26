@@ -483,7 +483,7 @@ async def complete(session_id: Any, raw: Any, *, principal: Any, user: Any = Non
             else:
                 receipt = _pay_synthetic(d, s, label, total)
         except Refused:
-            #  FU-8980 - refused AFTER the debit (neither the receipt nor the refund could be written): the sale is open
+            #  FU-3510 - refused AFTER the debit (neither the receipt nor the refund could be written): the sale is open
             #  and will be finished, so the session is not made ready to be paid a second time; _recover settles it
             if s["mode"] == modes.WST and _sale_is_open(s):
                 raise
@@ -511,7 +511,7 @@ def _unfinished(d: Dict[str, Any], s: Dict[str, Any]) -> None:
 
 
 def _sale_is_open(s: Dict[str, Any]) -> bool:
-    """FU-8980: whether the wallet store still names a debit made for this session whose receipt or refund is to come
+    """FU-3510: whether the wallet store still names a debit made for this session whose receipt or refund is to come
     (marketplace.py settle_sales). A store that cannot be read is answered yes: it is not known that nothing was paid."""
     from agentic_core.commercial.token_ledger import TokenLedger
     ledger = TokenLedger()
@@ -524,7 +524,7 @@ def _recover(d: Dict[str, Any], s: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     receipt that names this session (purchase()'s reference): found, the order is made from it once, with the approval
     that was spent, and nothing is bought again; not found, nothing was bought, and the session is ready again. Called
     with the store's lock held; buys nothing, so the stop does not keep a paid order from its buyer.
-    FU-8980: the marketplace's open sales are settled FIRST (a debit whose receipt is still to come is finished or given
+    FU-3510: the marketplace's open sales are settled FIRST (a debit whose receipt is still to come is finished or given
     back, once); while this session's is still open, whether it was paid is not known and it is refused (503)."""
     import json as _json
     from agentic_core.api import marketplace as M

@@ -11,3 +11,7 @@ agentic_core/sandbox/fixtures/snoop.sh text eol=lf
 # G62 (FU-2189) - the SPA's Content-Security-Policy admits index.html's pre-paint script by the SHA-256 of its text
 # (agentic_core/spa_csp.py), so the file keeps Unix line endings on every checkout, Windows included
 apps/workstation-superapp/index.html text eol=lf
+# G158 - a model file is bytes the viewer checks, never text
+*.glb binary
+# G158 (P6.18, FU-2164) - the licensed Qur'an text is kept as its exact bytes: git never changes a line ending in it
+docs/quran/*.txt -text

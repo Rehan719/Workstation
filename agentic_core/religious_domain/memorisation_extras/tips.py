@@ -11,9 +11,9 @@ translates a tip, and nothing here composes one. A tip reaches a learner only wh
    changed text withheld). No tester, AI tester or review account decides (that gate's own refusals).
 A review account (hold H09 open) also sees each tip not approved, in a reviewer view only, marked
 "draft, not approved by a scholar". No tip is a card: the trouble-spot cards stay the only cards (W957).
-WAITS ON W1905: submitting a tip for a scholar's review, and keeping every version's decision when a tip is edited,
-are W1905's versioned gate (submit appending versions, a history per key). Until it lands no tip can be submitted
-from here; the read side below asks the gate only by the versioned key, so it is unchanged when W1905 lands.
+A tip is entered in docs/SCHOLAR_TEXTS.json (scholar_texts.py, G158: its source, its place, its digest, the Owner's
+sign-off), and the Owner's command there submits it through the versioned gate (W1905: a submit keeps every version's
+decision). Until one is entered, signed and approved, nothing is shown.
 TIPS is empty in this tree: no method source has been read, so no tip text exists to enter.
 """
 from __future__ import annotations
@@ -30,8 +30,13 @@ SOURCE_NOT_READ = ("held: no reviewed method source yet. Method tips are fixed t
 NONE_ENTERED = ("No method tip has been entered: tips are taken word for word from the method source once a person has "
                 "read it, and none is written here.")
 GATE_BASIS = ("each tip is shown only in the exact text a scholar on the roster approved at its version (the review "
-              "gate's key tip:<id>:v<n>, its text's hash bound to the decision); no model writes or rewords a tip; "
-              "submitting a tip for review, and keeping each version's decision, wait on the versioned gate (W1905)")
+              "gate's key tip:<id>:v<n>, its text's hash bound to the decision); no model writes or rewords a tip")
+
+
+def _entered() -> Tuple[Dict[str, Any], ...]:
+    """G158 - the tips entered by a person in docs/SCHOLAR_TEXTS.json with nothing wrong (none today)."""
+    from agentic_core.religious_domain import scholar_texts as _st
+    return TIPS or _st.entered("tip")
 
 
 def review_key(tip: Dict[str, Any]) -> str:
@@ -59,7 +64,8 @@ def tips_answer(review_view: bool, rows: Optional[Dict[str, Any]] = None) -> Dic
     row, row_said = _source_row(rows)
     shown: List[Dict[str, Any]] = []
     drafts: List[Dict[str, Any]] = []
-    for tip in TIPS:
+    entered = _entered()
+    for tip in entered:
         text = str(tip.get("text") or "")
         if row is None:
             state, why, body = "withheld", SOURCE_NOT_READ, None
@@ -71,10 +77,10 @@ def tips_answer(review_view: bool, rows: Optional[Dict[str, Any]] = None) -> Dic
         elif review_view:
             drafts.append({"tip_id": tip.get("id"), "version": tip.get("version"), "text": text,
                            "where": tip.get("where"), "band": DRAFT_BAND, "withheld_because": why})
-    said = (SOURCE_NOT_READ if row is None else (NONE_ENTERED if not TIPS else
-            f"{len(shown)} of {len(TIPS)} method tip(s) approved by a scholar on the roster at their current text"))
+    said = (SOURCE_NOT_READ if row is None else (NONE_ENTERED if not entered else
+            f"{len(shown)} of {len(entered)} method tip(s) approved by a scholar on the roster at their current text"))
     out = {"tips": shown, "said": said, "source_row": METHOD_ROW, "source_said": row_said, "basis": GATE_BASIS,
-           "entered": len(TIPS), "deck": "none: the trouble-spot cards stay the only cards"}
+           "entered": len(entered), "deck": "none: the trouble-spot cards stay the only cards"}
     if review_view:
         out.update(drafts=drafts, drafts_band=DRAFT_BAND)
     return out

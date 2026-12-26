@@ -136,11 +136,21 @@ def owner_bound(register: Optional[pathlib.Path] = None) -> Optional[Dict[str, A
 
 
 def _load() -> Optional[List[float]]:
-    """The machine's own load averages (1, 5, 15 minutes): what else it was doing, beside the figures."""
+    """The machine's own load averages (1, 5, 15 minutes): what else it was doing, beside the figures. None where the
+    system keeps none (Windows has no os.getloadavg at all) or will not say: never a zero, and said in the record."""
     try:
         return [round(x, 2) for x in os.getloadavg()]
-    except OSError:
+    except (AttributeError, OSError):
         return None
+
+
+def machine_load(before: Optional[List[float]], after: Optional[List[float]]) -> Dict[str, Any]:
+    """The record's machine_load: the figures, or that they are not measurable on this system."""
+    said = ("this machine's load averages (1, 5, 15 minutes) before and after the run; the run itself is in the second"
+            if before is not None and after is not None else
+            f"not measurable on this system ({sys.platform}): it gave no load averages, so what else this machine was doing "
+            f"is not known; a missing figure is null, never a zero")
+    return {"said": said, "cpus": os.cpu_count(), "before": before, "after": after}
 
 
 def _instrument():
@@ -745,9 +755,7 @@ def measure(today: Optional[str] = None, commit: Optional[str] = None, jobs: boo
                 "first_read_alone": alone, "generation": gen,
                 "request_timeout_s": REQUEST_TIMEOUT_S, "bounds": {k: v["says"] for k, v in BOUNDS.items()},
                 "whole_run_seconds": whole, "signed_in": False,
-                "machine_load": {"said": "this machine's load averages (1, 5, 15 minutes) before and after the run; the run "
-                                         "itself is in the second", "cpus": os.cpu_count(), "before": load,
-                                 "after": _load()}})
+                "machine_load": machine_load(load, _load())})
     if job_rows is not None:
         rec["jobs"] = job_rows
         rec["jobs_said"] = ("each IVVA job kind's own work, one at a time, in a child inside the same groups: the seconds of "

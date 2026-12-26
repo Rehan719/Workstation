@@ -1317,6 +1317,24 @@ the 22 December run (that machine was busy with other work); before and after ar
 - `/health` asked while the plan's first read ran: one answer in 6.7347 s before (the computation held the event loop, so
   nothing else was answered), the slowest of 13 answers 0.19 s after.
 
+WHEN THE PLATFORM IS BUSY (G155, FU-3436), 2026-12-26: the queue before every route is bounded (agentic_core/overload.py,
+where every limit and its basis stand together). Past 64 requests in hand a caller is answered 503 with Retry-After and a
+sentence saying that nothing was started; one caller holds at most half; at most 7 requests that change or compose
+something are worked at once, and one past them waits for up to 30 s first. The 64 is a quarter or less of what the sum of the
+kept record's own times allows (`docs/release_caps_2026-12-26.json`: the two heaviest reads' first answers, 7.8 s and 1.9 s,
+and 0.062 s for each caller of a read already computed). The 7 is not measured: the record holds no request that changes
+or composes anything, so it is the cautious figure, taken as if each cost what the heaviest measured read did. The
+release machine's own processor has not been measured, nor has any mixture of heavy requests. The pages and
+their files, the health checks, where help is, telling someone, signing out, and every stop are always answered.
+Everyone not signed in holds at most 48 of the 64 and 4 of the 7 together, from however many addresses, so the last places
+stay for the people signed in. A caller who holds some places is given one more only while more are free than it holds, and
+the last eight go to callers with nothing in hand (G162, FU-3476): two accounts used together hold at most 48 of the 64,
+three 56, and eleven could still hold them all. A request whose own body does not come within 5 s gives its place up until it has come. A
+caller not signed in is counted by the connection's address: on this machine that is the address the front saw, since
+`FORWARDED_ALLOW_IPS` names the front alone; behind a proxy nobody named, all of them are one caller (FU-3472). A page sends
+a call answered so again by itself, at most twice, after the time the answer names, and says the sentence if it is still
+busy (src/lib/busy.ts).
+
 CAPACITY AS AN IVVA CHECK (G127, P18.17 clause 4; FU-3226, FU-3227), 2026-12-25: the capped run is now IVVA's check
 `capacity` (agentic_core/ivva/capacity.py; class E3, seat ivva_release_readiness), started only by the Owner
 (POST /api/v1/ivva/start {"kind": "check", "check": "capacity"}, then the worker, `python -m agentic_core.ivva.worker`),

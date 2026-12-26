@@ -244,7 +244,8 @@ def test_g126_the_local_scan_is_dated_and_the_python_record_stays_the_owners():
     #  CHANGED ON PURPOSE (W3485): the Owner made the Python record at their own machine at sitting H (act 7,
     #  25 Dec 2026); it is the Owner's (--write-pip --online), never this local scan's
     py = record.get("python")
-    assert py and py["audited_on"] == "2026-12-25" and "on the Owner's machine" in py["source"], (
+    #  CHANGED ON PURPOSE (G173): the Owner made it again for the new lock at sitting I (act 1, 26 Dec 2026)
+    assert py and py["audited_on"] == "2026-12-26" and "on the Owner's machine" in py["source"], (
         "the Python dependency record is the Owner's step")
     md = (ROOT / da.MD).read_text(encoding="utf-8")
     sec = md.split("<!-- g126:local-scan -->", 1)[1].split("## The table", 1)[0]
