@@ -46,7 +46,7 @@ KNOWN: Tuple[Tuple[str, str, str, str], ...] = (
      f"{APP}/components/TechnicalDetails.tsx", "Show technical details"),
     ("Only part of the platform is translated. What its AI writes comes in English.",
      "Your browser can translate a page.", f"{APP}/pages/Settings.tsx", "not every screen"),
-    ("Voice typing depends on your browser, and is not offered on the pages of faith, care or law.",
+    ("Voice typing depends on your browser, and is not offered on the pages of faith, children, care or law.",
      "Type, or use the voice typing of your own device if you trust where it sends your voice.",
      f"{APP}/lib/browserSpeech.ts", "Voice typing is not offered here"),
     ("The checks open pages. They do not open the documents you download.",

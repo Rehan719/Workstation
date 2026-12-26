@@ -8,7 +8,7 @@ import { signInNow, stillSignedIn } from '../lib/outputHistory';   // W1700 - th
 import { CONVERSATION_WORDS } from '../lib/deleteWords';   // G58 (FU-2703)
 import { voiceable } from '../lib/arabicVoice';   // W1826 (M40) - no synthesised voice reads Arabic script
 import { arabicDictation, heardArabic } from '../components/DictateButton';   // F03 (W1972) - the dictation button's own reads
-import { browserReads, closedPage, READ_NOT_HERE, readAloud } from '../lib/browserSpeech';   // G185 (FU-3512)
+import { browserReads, READ_NOT_HERE, readAloud, stopReading, useClosedBesideThePage } from '../lib/browserSpeech';   // G185 (FU-3512)
 import { VOICE_ROUTE } from '../components/LocalVoiceButton';   // FU-2915 (G82) - the local transcriber's route, one spelling
 import { blobToWav } from '../lib/wav';   // FU-2915 (G82) - the recording made a WAV in this tab
 
@@ -177,6 +177,10 @@ export function useAvatarSession(asks: boolean = true) {
   const voiceAllowedRef = useRef(voiceAllowed);
   voiceAllowedRef.current = voiceAllowed;
 
+  const readsNothing = useClosedBesideThePage(location.pathname);   // G185 (review 1) - no reply is read aloud here
+  const readsNothingNow = useRef(readsNothing);
+  readsNothingNow.current = readsNothing;
+
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [messages, setMessages] = useState<AvatarMessage[]>([]);
   const [input, setInput] = useState('');
@@ -259,28 +263,33 @@ export function useAvatarSession(asks: boolean = true) {
     return () => { if (rafRef.current) cancelAnimationFrame(rafRef.current); };
   }, [speaking, recording]);
 
+  //  G185 (review 1) - a reply still being read when the page becomes a closed one is stopped
+  useEffect(() => {
+    if (!readsNothing) return;
+    stopReading();
+    audioPlayerRef.current?.pause();
+    setSpeaking(false);
+  }, [readsNothing]);
+
   const speakText = useCallback(async (text: string) => {
     // W325, corrected by G185 (FU-3512) — the browser's own voice first (opened by
     // lib/browserSpeech.ts). It is not this platform's: a browser may send the words to its maker to be read, so a voice
-    // it marks as on this device is used when it names one, the sentence beside the control says which, and on the pages
-    // of faith, care and law only such a voice reads. The /speak path is the Owner-gated outside accelerant.
-    const deviceOnly = closedPage(location.pathname);
+    // it marks as on this device is used when it names one, and the sentence beside the control says which. Beside a
+    // page of faith, children, care or law nothing is read aloud (review 1: closed as the reply was asked, or now), by
+    // the browser or by the /speak path, the Owner-gated outside accelerant.
+    if (readsNothing || readsNothingNow.current) { setNotice(READ_NOT_HERE); return; }
     if (browserReads()) {
       try {
         setSpeaking(true);
         //  W1826 (M40, P5.17 clause 6) - Arabic script is not handed to the voice: the other words, then the sentence
         //  that points to the human recitation
         const done = () => { setSpeaking(false); setAmplitude(0); };
-        if (!readAloud(voiceable(text.slice(0, 1200)).text, { volume, deviceOnly, done })) {
-          setSpeaking(false);
-          setNotice(READ_NOT_HERE);
-        }
+        readAloud(voiceable(text.slice(0, 1200)).text, { volume, done });
         //  W1076 - a reply the browser speaks is no audio element and cannot be rewound: the rewind control was
         //  offered for it and did nothing
         return;
       } catch { setSpeaking(false); }
     }
-    if (deviceOnly) { setNotice(READ_NOT_HERE); return; }   // G185 - nor by the outside voice
     try {
       setSpeaking(true);
       const resp = await axios.post('/api/v1/avatar/speak', { text: voiceable(text).text }, { responseType: 'blob' });   // W1826
@@ -307,7 +316,7 @@ export function useAvatarSession(asks: boolean = true) {
       setSpeaking(false);
       setNotice(axiosDetail(err, 'Voice output is currently unavailable.'));
     }
-  }, [volume, location.pathname]);
+  }, [volume, readsNothing]);
 
   const sendMessage = useCallback(async (overrideText?: string) => {
     const text = (overrideText ?? input).trim();

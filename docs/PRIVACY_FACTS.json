@@ -281,7 +281,8 @@
     "/qep",
     "/children",
     "/care",
-    "/law"
+    "/law",
+    "/safeguarding"
    ],
    "closed_subjects": [
     "religion",
@@ -293,7 +294,7 @@
     "HEARD_ON_DEVICE": "Your browser says it turns your voice into words on this device. This platform receives only the words.",
     "READ_ELSEWHERE": "Spoken replies: your browser may send the words to the company that makes it, perhaps in another country, to read them aloud.",
     "READ_ON_DEVICE": "Spoken replies: your browser says its voice for this is on this device.",
-    "READ_NOT_HERE": "Replies are not read aloud here: your browser names no voice on this device, and on this page the words are not sent anywhere to be spoken.",
+    "READ_NOT_HERE": "Replies are not read aloud here. A browser may send words to the company that makes it, so its voice is not used for faith, health or legal matters, or by a child.",
     "NO_BROWSER_VOICE": "Voice typing is not offered here. A browser may send a voice to the company that makes it, so it is not used for faith, health or legal matters, or by a child. Type the words instead."
    },
    "on_this_device_said_only_when": "the browser answers that this language is recognised on the device, and is then told to keep it there; or marks the voice it reads with as local",

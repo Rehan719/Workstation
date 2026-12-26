@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { KeptHere } from './KeptHere';
 import { KEPT_HERE } from '../lib/keptHere.generated';
 import { goToSignIn, openPage } from '../lib/auth';
+import { clearKept } from '../lib/clearKept';
 import { forgetGenesisAtSignOut, recallGenesis, rememberGenesis } from '../lib/genesisIdea';
 import { readRecents, recentsKey, rememberOpened } from '../lib/recents';
 import { getPrefs } from '../lib/userPrefs';
@@ -86,6 +87,7 @@ describe('what this browser keeps (G185, FU-3513)', () => {
     rememberGenesis({ idea: 'a made-up idea' });
     sessionStorage.setItem('ws_genesis_seed_1', '{}');
     sessionStorage.setItem('ws_draft_genesis-idea', '{}');
+    sessionStorage.setItem('ws_draft_cockpit-converse:made-up', '{}');     // review 1
     const by = Object.keys(localStorage).find(k => k.startsWith('ws_genesis_memory_v1:'))!.slice('ws_genesis_memory_v1:'.length);
     forgetGenesisAtSignOut();
     localStorage.removeItem('workstation_token');
@@ -95,6 +97,15 @@ describe('what this browser keeps (G185, FU-3513)', () => {
     expect(recallGenesis(by)).toBeNull();
     localStorage.setItem('workstation_token', token('one'));      // they sign in again: their own, kept as before
     expect(rememberGenesis({ idea: 'again' }, by)).toBe(true);
+  });
+
+  it('clears, and an answer still on its way for the person signed in then is not kept again (review 1)', async () => {
+    localStorage.setItem('workstation_token', `x.${btoa(JSON.stringify({ sub: 'two', uid: 'two' }))}.x`);
+    rememberGenesis({ idea: 'a made-up idea' });
+    const by = Object.keys(localStorage).find(k => k.startsWith('ws_genesis_memory_v1:'))!.slice('ws_genesis_memory_v1:'.length);
+    await clearKept();
+    expect(rememberGenesis({ resultId: 'late' }, by)).toBe(false);
+    expect(Object.keys(localStorage)).toEqual([]);
   });
 
   it('is never sent away from to sign in, nor is the accessibility page', () => {

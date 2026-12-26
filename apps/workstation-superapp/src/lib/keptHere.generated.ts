@@ -85,14 +85,14 @@ export const KEPT_HERE: KeptItem[] = [
     "key": "ws_draft_*",
     "name": "What you were typing",
     "what": "The words in the Genesis idea box or in an enterprise's message box, so they are there after you sign in again.",
-    "goes": "Goes once it has been sent, or when you close the tab."
+    "goes": "Goes once it has been sent, when you sign out in this tab, or when you close the tab."
   },
   {
     "kind": "sessionStorage",
     "key": "ws_genesis_*",
     "name": "Something handed to Genesis",
     "what": "The title, question and answer you chose to take from another page to Genesis.",
-    "goes": "Goes when Genesis opens it, when you sign out, or when you close the tab."
+    "goes": "Goes when Genesis opens it, when you sign out in this tab, or when you close the tab."
   },
   {
     "kind": "sessionStorage",

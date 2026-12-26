@@ -334,7 +334,7 @@ SPEECH_HEARS = {f"{APP}/src/components/DictateButton.tsx": f"{APP}/src/component
                 f"{APP}/src/pages/enterprise/VSBCockpit.tsx": f"{APP}/src/pages/enterprise/VSBCockpit.tsx"}
 SPEECH_READS = {f"{APP}/src/hooks/useAvatarSession.ts": f"{APP}/src/components/avatar/ConversationPanel.tsx",
                 f"{APP}/src/pages/enterprise/VSBCockpit.tsx": f"{APP}/src/pages/enterprise/VSBCockpit.tsx"}
-SPEECH_CLOSED = {"/religion", "/qep", "/children", "/care", "/law"}
+SPEECH_CLOSED = {"/religion", "/qep", "/children", "/care", "/law", "/safeguarding"}
 _SPEECH_NAME = re.compile(r"\b\w*(?:SpeechRecognition|[sS]peechSynthesis)\w*")
 
 
@@ -356,9 +356,9 @@ def browser_speech(root: pathlib.Path) -> Dict[str, Any]:
         text, rel = p.read_text(encoding="utf-8", errors="replace"), p.relative_to(root).as_posix()
         if _SPEECH_NAME.search(text):
             names.append(rel)
-        if rel != SPEECH_MODULE and re.search(r"\bopenRecogniser\(", text):
+        if rel != SPEECH_MODULE and re.search(r"\bopenRecogniser\b", text):      # review 1: under any other name too
             hears.append(rel)
-        if rel != SPEECH_MODULE and re.search(r"\breadAloud\(", text):
+        if rel != SPEECH_MODULE and re.search(r"\breadAloud\b", text):
             reads.append(rel)
     said = {n: "".join(re.findall(r"'([^']*)'", m.group(1))) for n in ("HEARD_ELSEWHERE", "HEARD_ON_DEVICE",
             "READ_ELSEWHERE", "READ_ON_DEVICE", "READ_NOT_HERE", "NO_BROWSER_VOICE")
@@ -395,6 +395,54 @@ def speech_findings(root: pathlib.Path = ROOT) -> List[str]:
     if len(d["said_beside_the_control"]) != 6:
         out.append(f"{SPEECH_MODULE} does not hold its six sentences")
     return out
+
+
+#  G185 (review 1) - WHAT browser_storage() CANNOT READ, FOUND. It reads a kept item from the plain call that keeps it, in
+#  src/ (and public/ for the device stores). A key written any other way (a store handed to a variable, an assignment, a
+#  library's own keeping, a cookie written by script, a file outside those folders) was in no fact, so the page that says
+#  it lists every item said nothing of it. Each such way is a finding; the uses that keep nothing are named here.
+_STORES = r"(?:localStorage|sessionStorage|indexedDB|caches)"
+_PLAIN = {"localStorage": "getItem|setItem|removeItem|key|length", "sessionStorage": "getItem|setItem|removeItem|key|length",
+          "indexedDB": "open|deleteDatabase|databases", "caches": "open|delete|has|match|keys"}
+STORE_HELD = {f"{APP}/src/lib/clearKept.ts": "reads and removes what the page lists; it calls no setItem",
+              f"{APP}/src/lib/pageSignIn.ts": "compares the store an event names; it calls no setItem"}
+_KEEPS_ITSELF = re.compile(r"\bcookieStore\b|\bdocument\s*\.\s*cookie\b|\bnavigator\s*\.\s*storage\b|\bzustand/middleware\b|"
+                           r"\bcreateJSONStorage\b|\bautoSaveId\b|\bScrollRestoration\b|\bcreateSessionStorage\b")
+
+
+def _code(text: str) -> str:
+    """Page code with its comments blanked (a '//' after a ':' or a quote is an address, not a comment)."""
+    text = re.sub(r"/\*.*?\*/", " ", text, flags=re.S)
+    return re.sub(r"(?m)(?<![:'\"`\\])//.*$", "", text)
+
+
+def storage_findings(root: pathlib.Path = ROOT) -> List[str]:
+    """Each way page code keeps something in the browser that the facts would not hold."""
+    out = []
+    measured = f"{APP}/src/"
+    public = f"{APP}/public/"
+    for p in _page_files(root):
+        rel = p.relative_to(root).as_posix()
+        if not (rel.startswith((measured, public, "packages/")) or rel == f"{APP}/index.html"):
+            continue                                    # not built and not served
+        code = _code(p.read_text(encoding="utf-8", errors="replace"))
+        for m in re.finditer(rf"(['\"]?)\b({_STORES})\b(['\"]?)", code):
+            after = code[m.end():]
+            if re.match(rf"\s*(?:\?\.|\.)\s*(?:{_PLAIN[m.group(2)]})\b", after):
+                continue
+            quoted = m.group(1) and m.group(3) and not code[:m.start()].rstrip().endswith("[")
+            typeof = re.search(r"typeof\s+(?:window\s*\.\s*)?$", code[:m.start()])
+            if not (quoted or typeof or rel in STORE_HELD):
+                out.append(f"{rel} uses {m.group(2)} otherwise than by its plain calls, so what it keeps is not measured")
+        if len(re.findall(r"\.\s*setItem\s*\(", code)) != len(_SET.findall(code)):
+            out.append(f"{rel} keeps an item by a setItem whose store or key is not read")
+        if _KEEPS_ITSELF.search(code):
+            out.append(f"{rel} keeps something by {_KEEPS_ITSELF.search(code).group(0)}, which is not measured")
+        kept = _SET.search(code) or _OPEN.search(code) or _WORKER.search(code)
+        read = p.suffix in (".ts", ".tsx") if rel.startswith(measured) else rel.startswith(public) and not _SET.search(code)
+        if kept and not read:
+            out.append(f"{rel} keeps something in the browser and is not among the files the facts are read from")
+    return sorted(set(out))
 
 
 def _key(arg: str, consts: Dict[str, str]) -> str:
@@ -466,9 +514,10 @@ def main(argv=None) -> int:
         print(f"examined nothing: {e} is not in the tree at {root}, so no fact was measured")
         return 2
     out = pathlib.Path(a.facts) if a.facts else root / OUT
-    found = speech_findings(root)                        # G185 (FU-3512) - red whether writing or checking
+    #  G185 (FU-3512, FU-3513) - red whether writing or checking
+    found = ["SPEECH " + f for f in speech_findings(root)] + ["STORAGE " + f for f in storage_findings(root)]
     for line in found:
-        print("SPEECH " + line)
+        print(line)
     if found:
         return 1
     if not a.check:

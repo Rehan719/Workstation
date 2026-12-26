@@ -41,7 +41,8 @@ def test_fu3512_a_planted_opener_and_a_silent_control_are_each_found(tmp_path):
     for planted, why in (("const S = (window as any).webkitSpeechRecognition;", "names the browser's speech engine itself"),
                          ("window['speechSynthesis'].speak(u);", "names the browser's speech engine itself"),
                          ("const r = openRecogniser('en-GB', false);", "opens the browser's voice into words and is not"),
-                         ("readAloud(text, { deviceOnly: false });", "opens the browser's words into voice and is not")):
+                         ("import { openRecogniser as listen } from '../lib/browserSpeech';", "opens the browser's voice into words and is not"),
+                         ("readAloud(text, {});", "opens the browser's words into voice and is not")):
         new.write_text(planted, encoding="utf-8")
         assert [f for f in PF.speech_findings(tmp_path) if "New.tsx" in f and why in f], planted
     new.unlink()
@@ -64,8 +65,12 @@ def test_fu3512_nothing_calls_the_browsers_engine_in_house_and_the_outside_parti
     assert "The maker of the person's browser" in _text("docs/compliance/PROCESSORS_AND_DPO_QUESTIONS_DRAFT.md")
     #  a closed page or subject opens neither, and the outside voice does not stand in for the browser's there
     hook = _text(f"{SRC}/hooks/useAvatarSession.ts")
-    assert hook.index("if (deviceOnly) { setNotice(READ_NOT_HERE); return; }") < hook.index("axios.post('/api/v1/avatar/speak'")
+    #  review 1: neither voice reads there, not even one the browser marks as local, and the companion asks what is on screen
+    shut = hook.index("if (readsNothing || readsNothingNow.current) { setNotice(READ_NOT_HERE); return; }")
+    assert shut < hook.index("readAloud(voiceable(") < hook.index("axios.post('/api/v1/avatar/speak'")
+    assert "const readsNothing = useClosedBesideThePage(location.pathname);" in hook
     cockpit = _text(f"{SRC}/pages/enterprise/VSBCockpit.tsx")
+    assert "!text || voiceClosed || voiceClosedNow.current) return;" in cockpit and "detail.vsb_id !== selected" in cockpit
     assert "if (!canHear || voiceClosed) return;" in cockpit and "{canHear && !voiceClosed && (" in cockpit
     for page in ("components/DomainTool.tsx", "pages/enterprise/VSBCockpit.tsx", "pages/synthesis/GenesisJourney.tsx"):
         uses = re.findall(r"<DictateButton\b[^>]*", _text(f"{SRC}/{page}"))

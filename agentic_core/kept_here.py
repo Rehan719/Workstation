@@ -65,10 +65,10 @@ WORDS: Dict[Tuple[str, str], Tuple[str, str, str]] = {
         "The tour", "That you have seen the short tour, so it does not open again by itself.", UNTIL_CLEARED),
     ("sessionStorage", "ws_draft_*"): (
         "What you were typing", "The words in the Genesis idea box or in an enterprise's message box, so they are there "
-        "after you sign in again.", "Goes once it has been sent, or when you close the tab."),
+        "after you sign in again.", "Goes once it has been sent, when you sign out in this tab, or when you close the tab."),
     ("sessionStorage", "ws_genesis_*"): (
         "Something handed to Genesis", "The title, question and answer you chose to take from another page to Genesis.",
-        "Goes when Genesis opens it, when you sign out, or when you close the tab."),
+        "Goes when Genesis opens it, when you sign out in this tab, or when you close the tab."),
     ("sessionStorage", "ws_sign_in_ended_said"): (
         "Why your sign-in ended", "One sentence, so that the sign-in page can tell you why.",
         "Goes once the page has said it, or when you close the tab."),

@@ -6,31 +6,42 @@
 
 A person who cannot use a page may be unable to sign in, so this one write asks for no account. It is no open door:
   - a report is short text and nothing else: no file, no link opened, no field but the four below (extra ones refused);
-  - at most PER_ADDRESS from one address in WINDOW_S (counted in this process's memory, never written; an IPv6 home
-    counts once: overload._home; behind a proxy nobody named, everyone shares one count, as FU-3472 records);
-  - at most PER_DAY kept in any 24 hours from everyone together, and MOST_OPEN not yet answered: past either, 429 or 503,
-    nothing kept, and the sentence says so. The two together bound the store: an answered one is only text;
+  - ONE SENDER at most PER_ADDRESS in WINDOW_S and SENDER_A_DAY in 24 hours (review 1), so nobody uses up the room of
+    everyone: it takes six networks in one day to fill the open room. A sender is the account of a sign-in, or the network
+    of the connection (for the day an IPv6 one is its first 48 bits, which one customer may hold whole). It is counted in
+    this process's memory as a digest under a key made at each start and never kept, so neither the address nor the
+    account can be read from the count, and nothing of it is written. A restart starts the count again; behind a proxy
+    nobody named, everyone not signed in is one sender, as FU-3472 records (the release machine names its own);
+  - at most PER_DAY kept in any 24 hours from everyone together, the last FOR_SIGNED_IN of them only for people signed in,
+    and MOST_OPEN not yet answered: past either, 429 or 503, nothing kept, and the sentence says so and where another way
+    is. The two together bound the store: an answered one is only text;
   - it is shown only to an administrator, as text. No model reads it, nothing is sent anywhere and no one is e-mailed.
 WHO: the report holds no account and no address, whoever sends it: only the words, and a way to reply when the person
-gives one. The way to reply is removed when the report is marked answered. It is kept for the Owner; how long the words
-are kept is the Owner's to decide (docs/RETENTION_REGISTER.json).
+gives one. So an account's erasure and the copy a person downloads cannot find it, and the page says so. The way to reply
+is removed when the report is marked answered. Its words, which may be about anybody, are removed by an administrator who
+types its number back (review 1): the number, its kind and its times stay. How long the words are otherwise kept is the
+Owner's to decide (docs/RETENTION_REGISTER.json).
 The answer is a receipt: its number, the day and time, and what happens next. It promises no time and no outcome.
 """
 from __future__ import annotations
 
+import hashlib
+import hmac
+import ipaddress
 import re
+import secrets
 import threading
 import time
 import uuid
 from datetime import datetime, timedelta, timezone
-from typing import Any, Callable, Dict, List
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, StrictStr
 
 from agentic_core.auth.core import require_admin
 from agentic_core.config import StoreUnavailable, atomic_write_json, data_path, read_json_strict, store_lock
-from agentic_core.overload import _home
+from agentic_core.overload import caller_of
 
 router = APIRouter(prefix="/api/v1/support", tags=["accessibility"])
 
@@ -38,7 +49,9 @@ STORE = data_path("accessibility_reports.json")
 BARRIER, FORMAT = "barrier", "format"
 WORDS_MOST, PAGE_MOST, REPLY_MOST = 2000, 200, 200
 PER_ADDRESS, WINDOW_S = 3, 60 * 60
+SENDER_A_DAY, DAY_S = 5, 24 * 60 * 60
 PER_DAY = 40
+FOR_SIGNED_IN = 10                          # of PER_DAY: open to people signed in when the rest are used
 MOST_OPEN = 500
 WAITING = "waiting for the Owner"
 ANSWERED = "answered"
@@ -48,7 +61,9 @@ NO_REPLY_SAID = "You gave no way to reply, so nobody can write back to you."
 REPLY_SAID = "A reply goes to what you gave us. It is removed from the report once a person has answered it."
 
 _lock = threading.Lock()
-_from: Dict[str, List[float]] = {}          # an address's own times, in memory only: emptied as they pass WINDOW_S
+_from: Dict[str, List[float]] = {}          # a sender's own times by its digest, in memory only: emptied as they pass DAY_S
+_KEY = secrets.token_bytes(32)              # made at each start, never written: no address is read back from a digest
+OTHER_WAY = "What you wrote is still in the form, and the page says another way to tell us."
 _CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]")
 
 
@@ -60,17 +75,47 @@ class Report(BaseModel):
     reply_to: StrictStr = ""
 
 
+class Answered(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    remove_words: Optional[StrictStr] = None    # the report's own number, typed back: its words go, and cannot come back
+
+
 def _clean(text: str) -> str:
     return _CONTROL.sub("", text.replace("\r\n", "\n")).strip()
 
 
-def _wait(address: str) -> int:
-    """Seconds until this address may leave another, or 0."""
+def _senders(request: Request) -> Tuple[str, str, bool]:
+    """Who sends this, as two digests (for the hour and for the day), and whether they are signed in."""
+    caller = caller_of(request.scope)
+    kind, _, who = caller.partition(":")
+    day = who
+    if kind == "address":
+        try:
+            net = ipaddress.ip_network(who, strict=False)
+            day = str(net.supernet(new_prefix=48)) if net.version == 6 and net.prefixlen > 48 else who
+        except ValueError:
+            pass                                # a connection with no address: one sender by the name it has
+    digest = [hmac.new(_KEY, f"{span}:{kind}:{name}".encode("utf-8", "replace"), hashlib.sha256).hexdigest()[:32]
+              for span, name in (("hour", who), ("day", day))]
+    return digest[0], digest[1], kind == "account"
+
+
+def _wait(hour: str, day: str) -> int:
+    """Seconds until this sender may leave another, or 0."""
     now = time.monotonic()
-    for a in [a for a, t in _from.items() if not any(now - x < WINDOW_S for x in t)]:
+    for a in [a for a, t in _from.items() if not any(now - x < DAY_S for x in t)]:
         del _from[a]
-    mine = [x for x in _from.get(address, []) if now - x < WINDOW_S]
-    return 0 if len(mine) < PER_ADDRESS else max(1, int(WINDOW_S - (now - mine[-PER_ADDRESS])) + 1)
+    waits = [0]
+    for who, span, most in ((hour, WINDOW_S, PER_ADDRESS), (day, DAY_S, SENDER_A_DAY)):
+        mine = [x for x in _from.get(who, []) if now - x < span]
+        if len(mine) >= most:
+            waits.append(max(1, int(span - (now - mine[-most])) + 1))
+    return max(waits)
+
+
+def _in_about(seconds: int) -> str:
+    n, unit = (max(1, round(seconds / 60)), "minute") if seconds < 5400 else (max(1, round(seconds / 3600)), "hour")
+    return f"about {n} {unit}{'' if n == 1 else 's'}"
 
 
 def _change(change: Callable[[List[Dict[str, Any]]], Any]) -> Any:
@@ -111,29 +156,30 @@ def leave_a_report(body: Report, request: Request) -> Dict[str, Any]:
         if len(text) > most:
             raise HTTPException(status_code=422, detail=f"{name} is longer than the {most} characters kept here. Nothing "
                                                         f"was kept: make it shorter, or send it in parts.")
-    address = _home(getattr(request.client, "host", None) or "unknown")
+    hour, day, signed_in = _senders(request)
     now = datetime.now(timezone.utc)
 
     def keep(kept: List[Dict[str, Any]]) -> Dict[str, Any]:
-        if sum(1 for r in kept if _today(r, now)) >= PER_DAY:
+        if sum(1 for r in kept if _today(r, now)) >= PER_DAY - (0 if signed_in else FOR_SIGNED_IN):
             raise HTTPException(status_code=429, headers={"Retry-After": "86400"}, detail=(
-                f"This page keeps at most {PER_DAY} reports a day from everyone together, and today's are full. Nothing "
-                f"was kept: please come back tomorrow."))
+                f"This page keeps at most {PER_DAY} reports a day from everyone together, the last {FOR_SIGNED_IN} of them "
+                f"from people signed in, and today's are full. Nothing was kept. {OTHER_WAY}"))
         if sum(1 for r in kept if not (isinstance(r, dict) and r.get("state") == ANSWERED)) >= MOST_OPEN:
             raise HTTPException(status_code=503, detail="So many reports are waiting to be read that no more can be kept. "
-                                                        "Nothing was kept. We are sorry.")
+                                                        "Nothing was kept. We are sorry. " + OTHER_WAY)
         row = {"id": "AR-" + uuid.uuid4().hex[:12].upper(), "about": body.about, "words": words, "page": page,
                "reply_to": reply_to, "left_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "state": WAITING}
         kept.append(row)
         return row
     with _lock:
-        wait = _wait(address)
+        wait = _wait(hour, day)
         if wait:
             raise HTTPException(status_code=429, headers={"Retry-After": str(wait)}, detail=(
-                f"This page keeps at most {PER_ADDRESS} reports an hour from one place. Nothing was kept: try again in about "
-                f"{max(1, round(wait / 60))} minutes."))
+                f"This page keeps at most {PER_ADDRESS} reports an hour and {SENDER_A_DAY} a day from one place. Nothing was "
+                f"kept: try again in {_in_about(wait)}. {OTHER_WAY}"))
         row = _change(keep)
-        _from.setdefault(address, []).append(time.monotonic())
+        for who in {hour, day}:
+            _from.setdefault(who, []).append(time.monotonic())
     return {"receipt": row["id"], "kept_at": row["left_at"], "said": KEPT_SAID,
             "reply_said": REPLY_SAID if reply_to else NO_REPLY_SAID}
 
@@ -155,13 +201,22 @@ def list_reports(user: dict | None = Depends(require_admin)) -> Dict[str, Any]:
 
 
 @router.post("/accessibility-reports/{report_id}/answered")
-def mark_answered(report_id: str, user: dict | None = Depends(require_admin)) -> Dict[str, Any]:
-    """An administrator says a person has answered it, or that no reply was asked for. It sends nothing."""
+def mark_answered(report_id: str, body: Optional[Answered] = None, user: dict | None = Depends(require_admin)) -> Dict[str, Any]:
+    """An administrator says a person has answered it, or that no reply was asked for. It sends nothing. With the report's
+    number typed back in remove_words, what the person wrote is removed as well, for good."""
+    typed = body.remove_words if body else None
+    if typed is not None and typed != report_id:
+        raise HTTPException(status_code=422, detail="To remove its words, type the report's own number back. Nothing was "
+                                                    "changed.")
+
     def mark(kept: List[Dict[str, Any]]) -> Dict[str, Any]:
         row = next((r for r in kept if isinstance(r, dict) and r.get("id") == report_id), None)
         if row is None:
             raise HTTPException(status_code=404, detail="No report has that number.")
+        now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         if row.get("state") != ANSWERED:
-            row.update(state=ANSWERED, answered_at=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), reply_to="")
+            row.update(state=ANSWERED, answered_at=now, reply_to="")
+        if typed is not None and not row.get("words_removed_at"):
+            row.update(words="", page="", words_removed_at=now)
         return dict(row)
     return _change(mark)

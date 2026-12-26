@@ -275,7 +275,11 @@ export const VSBCockpit: React.FC = () => {
   //  microphone is closed for an entity of faith, care or law (and until the entity's domain has been read)
   const canHear = browserHears();
   const canSpeak = browserReads();
-  const voiceClosed = useClosedToBrowserVoice(detail?.domain) || !detail;
+  const closedSubject = useClosedToBrowserVoice(detail?.domain);
+  //  review 1 - and while the entity chosen is not the one read: another entity's domain says nothing of it
+  const voiceClosed = closedSubject || !detail || (!!detail.vsb_id && detail.vsb_id !== selected);
+  const voiceClosedNow = React.useRef(voiceClosed);
+  voiceClosedNow.current = voiceClosed;
   const hearsHere = useHearsOnDevice('en-GB');
   const readsHere = useReadsOnDevice();
 
@@ -736,8 +740,8 @@ export const VSBCockpit: React.FC = () => {
   };
 
   const speak = (text: string) => {
-    if (!speakReplies || !canSpeak || !text) return;
-    try { stopReading(); readAloud(voiceable(text.slice(0, 600)).text, { deviceOnly: voiceClosed }); } catch { silenceIsRight('reading a reply aloud is an optional browser feature; the reply is on the page')(); }
+    if (!speakReplies || !canSpeak || !text || voiceClosed || voiceClosedNow.current) return;
+    try { stopReading(); readAloud(voiceable(text.slice(0, 600)).text, {}); } catch { silenceIsRight('reading a reply aloud is an optional browser feature; the reply is on the page')(); }
   };
 
   //  W1253 - the Converse box holds what was being written to the entity on screen: kept in this tab as it is typed,
@@ -785,9 +789,10 @@ export const VSBCockpit: React.FC = () => {
     reader.readAsDataURL(file);
   };
 
-  //  G185 - a listening still open when the entity on screen becomes a closed one is stopped, its words dropped
+  //  G185 - a listening still open when the entity on screen becomes a closed one is stopped, its words dropped; and a
+  //  reply being read is stopped (review 1)
   useEffect(() => {
-    if (voiceClosed) { try { recognitionRef.current?.abort?.(); } catch { silenceIsRight('the browser speech recognition may already have stopped')(); } }
+    if (voiceClosed) { stopReading(); try { recognitionRef.current?.abort?.(); } catch { silenceIsRight('the browser speech recognition may already have stopped')(); } }
   }, [voiceClosed]);
 
   const listenVoice = () => {
@@ -2303,7 +2308,7 @@ export const VSBCockpit: React.FC = () => {
               {canHear && <p id="cockpit-voice-where" data-testid="cockpit-voice-where" className="text-xs text-ink-muted">
                 {voiceClosed ? NO_BROWSER_VOICE : hearsHere ? HEARD_ON_DEVICE : HEARD_ELSEWHERE}</p>}
               {canSpeak && <p id="cockpit-read-where" data-testid="cockpit-read-where" className="text-xs text-ink-muted">
-                {readsHere ? READ_ON_DEVICE : voiceClosed ? READ_NOT_HERE : READ_ELSEWHERE}</p>}
+                {voiceClosed ? READ_NOT_HERE : readsHere ? READ_ON_DEVICE : READ_ELSEWHERE}</p>}
               <p className="text-xs text-ink-muted">An image is read by a vision model on this platform when one is set up; the reply says which read it, and says so when none did.</p>
             </Card>
           )}

@@ -32,7 +32,7 @@ launch (decision E1), and the launch is adults only (decision E2) [file: docs/RE
 | The hosting provider's logging agent | not set by the tree; whether it is on is for the Owner to confirm on the machine | docs/PRIVACY_FACTS.json |
 | Outside model providers | a call leaves only with the Owner's switch on (off by default) and only with a data class that may leave; religious, care and health, children's education and legal-matter material never leave | agentic_core/app_mvp.py; agentic_core/ai/data_class.py |
 | The recitation audio publisher | sees the device's network address when play is pressed; nothing is loaded before | docs/PRIVACY_FACTS.json |
-| The maker of the person's browser | when a person presses the voice button, their browser may send the voice to its maker to be turned into words, and may send a reply's words to be read aloud; perhaps in another country; the page says so beside the control; closed on the faith, care and law pages and to a child, where only a voice the browser marks as on the device reads | docs/PRIVACY_FACTS.json |
+| The maker of the person's browser | when a person presses the voice button, their browser may send the voice to its maker to be turned into words, and may send a reply's words to be read aloud; perhaps in another country; the page says so beside the control; both are closed on the faith, children's, care, law and safeguarding pages, for an entity of faith, care or law, and to a child | docs/PRIVACY_FACTS.json |
 | The uptime check | reads the health page and e-mails the Owner when it fails; what else it carries: not stated in the records — for the professional to answer | docs/DEPLOYMENT.md |
 
 Each row of the table is cited here as well: [file: docs/DEPLOYMENT.md] [file: docs/PRIVACY_FACTS.json]

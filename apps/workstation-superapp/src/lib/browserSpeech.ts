@@ -7,9 +7,10 @@
 //  - "on this device" is said only where the browser itself answers so: SpeechRecognition.available(...) with
 //    processLocally answering 'available', and the recogniser is then told to stay on the device; a voice only where
 //    the browser marks it localService, and that voice is then the one used;
-//  - the pages where a voice is religious practice, health or a legal matter, and a child, never get the recogniser,
-//    whatever the browser answers; there a reply is read aloud only by a voice the browser marks as on the device.
-import { useContext, useEffect, useState } from 'react';
+//  - the pages where a voice is religious practice, health, a legal matter or about a child, and a child, never get
+//    either engine, whatever the browser answers: "local" is the browser's own word for a voice, which no page can check
+//    (review 1). A page about such a subject (an entity of care in the cockpit) closes the companion beside it too.
+import { useContext, useEffect, useState, useSyncExternalStore } from 'react';
 import { SessionAnswer } from './sessionAnswer';
 import { silenceIsRight } from '../components/ReadFailures';
 
@@ -20,13 +21,13 @@ export const HEARD_ON_DEVICE = 'Your browser says it turns your voice into words
 export const READ_ELSEWHERE = 'Spoken replies: your browser may send the words to the company that makes it, perhaps in '
   + 'another country, to read them aloud.';
 export const READ_ON_DEVICE = 'Spoken replies: your browser says its voice for this is on this device.';
-export const READ_NOT_HERE = 'Replies are not read aloud here: your browser names no voice on this device, and on this '
-  + 'page the words are not sent anywhere to be spoken.';
+export const READ_NOT_HERE = 'Replies are not read aloud here. A browser may send words to the company that makes it, so '
+  + 'its voice is not used for faith, health or legal matters, or by a child.';
 export const NO_BROWSER_VOICE = 'Voice typing is not offered here. A browser may send a voice to the company that makes '
   + 'it, so it is not used for faith, health or legal matters, or by a child. Type the words instead.';
 
 //  The pages and subjects closed to the browser's recogniser. /qep closes /qep-religion too.
-export const CLOSED_PAGES = ['/religion', '/qep', '/children', '/care', '/law'];
+export const CLOSED_PAGES = ['/religion', '/qep', '/children', '/care', '/law', '/safeguarding'];
 export const CLOSED_SUBJECTS = ['religion', 'care', 'law'];
 
 /** Whether this address is a closed page, read as the router reads it: without regard to case, with its escapes read. */
@@ -39,11 +40,33 @@ export function closedPage(pathname: string): boolean {
 const isChild = (session: unknown): boolean =>
   (session as { review_account?: { mode?: string } } | undefined)?.review_account?.mode === 'child';
 
-/** Whether the browser's recogniser is closed here: by the page, by the subject in hand, or because a child is signed in. */
+//  review 1 - the closed subjects on screen now, each by the control that shows one: the companion stands beside every
+//  page and cannot see its subject, so it reads this
+const onScreen = new Set<object>();
+const watching = new Set<() => void>();
+const watch = (f: () => void) => { watching.add(f); return () => { watching.delete(f); }; };
+const anyClosedSubject = (): boolean => onScreen.size > 0;
+
+/** Whether the browser's speech engines are closed here: by the page, by the subject in hand, or because a child is
+ *  signed in. A closed subject named here closes the companion beside the page for as long as it is on screen. */
 export function useClosedToBrowserVoice(subject?: string | null): boolean {
   const child = isChild(useContext(SessionAnswer));
   const here = typeof window === 'undefined' ? '' : window.location.pathname;
-  return child || closedPage(here) || CLOSED_SUBJECTS.includes(String(subject ?? '').trim().toLowerCase());
+  const closed = CLOSED_SUBJECTS.includes(String(subject ?? '').trim().toLowerCase());
+  useEffect(() => {
+    if (!closed) return undefined;
+    const me = {};
+    onScreen.add(me); watching.forEach(f => f());
+    return () => { onScreen.delete(me); watching.forEach(f => f()); };
+  }, [closed]);
+  return child || closedPage(here) || closed;
+}
+
+/** The same for what stands beside a page and has no subject of its own (the companion): closed as the page is, and
+ *  while anything on it is about a closed subject. */
+export function useClosedBesideThePage(pathname: string): boolean {
+  const beside = useSyncExternalStore(watch, anyClosedSubject, anyClosedSubject);
+  return useClosedToBrowserVoice() || closedPage(pathname) || beside;
 }
 
 type Recogniser = any;
@@ -105,17 +128,15 @@ export function useReadsOnDevice(): boolean {
   return yes;
 }
 
-/** Read words aloud with the browser. A voice on this device is used whenever the browser names one. Where only such a
- *  voice may read (a closed page) and there is none, nothing is spoken and false is returned. */
-export function readAloud(text: string, how: { volume?: number; deviceOnly: boolean; done?: () => void }): boolean {
+/** Read words aloud with the browser: with a voice it marks as on this device whenever it names one. Never called where
+ *  the browser's voice is closed: each caller asks useClosedToBrowserVoice or useClosedBesideThePage first. */
+export function readAloud(text: string, how: { volume?: number; done?: () => void }): void {
   const voice = voiceOnDevice();
-  if (how.deviceOnly && !voice) return false;
   const u = new SpeechSynthesisUtterance(text);
   if (voice) { u.voice = voice; u.lang = voice.lang; }
   if (how.volume !== undefined) u.volume = how.volume;
   if (how.done) { u.onend = how.done; u.onerror = how.done; }
   window.speechSynthesis.speak(u);
-  return true;
 }
 
 export function stopReading(): void {

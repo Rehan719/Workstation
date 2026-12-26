@@ -2,6 +2,7 @@
 // (lib/keptHere.generated.ts), so nothing named there is missed and nothing else of the browser's is touched. It says
 // what is still there afterwards, read back, never that all is gone because it was asked to go.
 import { clearToken } from './auth';
+import { forgetGenesisAtSignOut } from './genesisIdea';
 import { KEPT_HERE, type KeptItem } from './keptHere.generated';
 import { offlineSupported } from './offlinePack';
 
@@ -42,6 +43,7 @@ const dropDatabase = (name: string): Promise<void> => new Promise(done => {
 
 /** Clear every item, and give back the ones still there, or that cannot be read, afterwards. */
 export async function clearKept(): Promise<{ left: KeptItem[]; unread: KeptItem[] }> {
+  forgetGenesisAtSignOut();           // review 1: a Genesis answer still on its way is not kept again
   clearToken();                       // first: every panel lets go of what it holds for the person, then the stores go
   for (const item of KEPT_HERE) {
     try {

@@ -6,7 +6,7 @@ import type { UseAvatarSessionReturn } from '../../hooks/useAvatarSession';
 //  not come are drawn by the one conversation view the header's assistant and the Output column draw too; this panel
 //  gives it the footer's composer and its first-use hint
 import { ConversationView } from '../conversation/ConversationView';
-import { browserReads, closedPage, READ_ELSEWHERE, READ_NOT_HERE, READ_ON_DEVICE, useReadsOnDevice } from '../../lib/browserSpeech';   // G185 (FU-3512)
+import { browserReads, READ_ELSEWHERE, READ_NOT_HERE, READ_ON_DEVICE, useClosedBesideThePage, useReadsOnDevice } from '../../lib/browserSpeech';   // G185 (FU-3512)
 import { ClearConversationButton } from './ClearConversationButton';   // G58 (FU-2703) - asked by its words
 
 interface ConversationPanelProps {
@@ -34,7 +34,8 @@ export const ConversationPanel: React.FC<ConversationPanelProps> = ({ avatar }) 
 
   //  G185 (FU-3512) - where the words go to be read aloud, said beside the control before it is pressed
   const readsHere = useReadsOnDevice();
-  const readWhere = readsHere ? READ_ON_DEVICE : closedPage(window.location.pathname) ? READ_NOT_HERE : READ_ELSEWHERE;
+  const readsNothing = useClosedBesideThePage(window.location.pathname);
+  const readWhere = readsNothing ? READ_NOT_HERE : readsHere ? READ_ON_DEVICE : READ_ELSEWHERE;
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 

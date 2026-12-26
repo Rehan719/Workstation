@@ -38,7 +38,7 @@ export const KNOWN_HARD: { hard: string; helps: string }[] = [
     "helps": "Your browser can translate a page."
   },
   {
-    "hard": "Voice typing depends on your browser, and is not offered on the pages of faith, care or law.",
+    "hard": "Voice typing depends on your browser, and is not offered on the pages of faith, children, care or law.",
     "helps": "Type, or use the voice typing of your own device if you trust where it sends your voice."
   },
   {

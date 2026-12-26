@@ -54,13 +54,14 @@ export const KeptHere: React.FC = () => {
 
       <Card className="p-5 space-y-3">
         <h2 className="text-lg font-black text-ink">Clear it all</h2>
-        <p className="text-sm text-ink-secondary">This clears everything on the list from this browser. It does not delete
+        <p className="text-sm text-ink-secondary">This clears everything on the list from this browser, except the one
+          cookie, which goes by itself. It does not delete
           your account, or what the platform keeps for your account.</p>
         {asking
           ? <AskPerson question="Clear everything this platform keeps in this browser?" kind="confirmation"
               options={[
                 { id: 'keep', label: 'Keep it', differs: 'Nothing changes.', undo: 'Nothing to undo.', recommended: true },
-                { id: 'clear', label: 'Clear it', differs: 'You are signed out here, and everything on the list goes. Words you are typing, and learning progress you marked offline that has not been sent, go too.',
+                { id: 'clear', label: 'Clear it', differs: 'You are signed out here, and everything on the list goes, except the one cookie, which goes by itself. Words you are typing, and learning progress you marked offline that has not been sent, go too.',
                   undo: 'It cannot be undone.' }]}
               typeBack={{ optionId: 'clear', text: CLEAR_WORDS, label: `Type "${CLEAR_WORDS}" to clear it` }} onChoose={id => { void choose(id); }} />
           : <Button type="button" data-testid="kept-clear" disabled={busy} onClick={() => { setSaid(''); setAsking(true); }}

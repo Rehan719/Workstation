@@ -68,6 +68,45 @@ describe('the accessibility page (G185, FU-3514)', () => {
     expect(screen.queryByTestId('ax-receipt')).toBeNull();
   });
 
+  it('says another way that needs no form, and who reads a report, how long, and how to have it removed (review 1)', async () => {
+    serve(reply(401, { detail: 'Not authenticated' }), reply(429, { detail: 'Nothing was kept.' }));
+    await mount();
+    const made: Blob[] = [];
+    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: (b: Blob) => { made.push(b); return 'blob:made-up'; }, revokeObjectURL: () => undefined }));
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+    const other = screen.getByTestId('ax-other-way');
+    expect(other.textContent).toContain('give it to the person who gave you this address or your account');
+    expect(other.textContent).not.toContain('Leave feedback');            // it needs a sign-in, and there is none
+    expect(screen.getByTestId('ax-save')).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('What happened, or what do you need?'), { target: { value: 'I cannot reach the menu' } });
+    fireEvent.change(screen.getByLabelText('How can we reply? (only if you want an answer)'), { target: { value: 'a made-up way' } });
+    await act(async () => { fireEvent.click(screen.getByTestId('ax-send')); });
+    await waitFor(() => expect(screen.getByTestId('ax-refused')).toBeInTheDocument());
+    fireEvent.click(screen.getByTestId('ax-save'));
+    expect(click).toHaveBeenCalledTimes(1);
+    expect(made).toHaveLength(1);
+    expect(made[0].size).toBeGreaterThan('I cannot reach the menu'.length);
+    click.mockRestore();
+    const kept = document.body.textContent!;
+    for (const said of ['administrators can read it', 'No end date has been set', 'deleting your account does not remove it', 'the number on your receipt', "Leave out other people's names"])
+      expect(kept).toContain(said);
+  });
+
+  it('tells a person signed in of the feedback box, and removes a report\'s words only for its number typed back (review 1)', async () => {
+    localStorage.setItem('workstation_token', 'made-up');
+    serve(reply(200, { mode: 'authenticated', username: 'admin', role: 'admin' }), reply(201, RECEIPT), { reports: [{ id: 'AR-1', about: 'barrier',
+      words: 'made-up words', page: '/law', reply_to: '', left_at: '2026-12-26T10:00:00Z', state: 'answered' }] });
+    await mount();
+    await waitFor(() => expect(screen.getByTestId('ax-other-way').textContent).toContain('Leave feedback'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Remove the words of AR-1' }));
+    const go = screen.getByRole('button', { name: /^Remove it/ });
+    expect(go).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('Type "AR-1" to remove it'), { target: { value: 'AR-1' } });
+    await act(async () => { fireEvent.click(go); });
+    const sent = calls.find(([u, i]) => u === `${REPORTS}/AR-1/answered` && i?.method === 'POST')!;
+    expect(JSON.parse(String(sent[1]!.body))).toEqual({ remove_words: 'AR-1' });
+  });
+
   it('shows the reports to an administrator, as text', async () => {
     localStorage.setItem('workstation_token', 'made-up');
     serve(reply(200, { username: 'admin', role: 'admin' }), reply(201, RECEIPT), { reports: [{ id: 'AR-1', about: 'barrier',

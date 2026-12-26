@@ -165,7 +165,7 @@ export function recallGenesis(by: string | null = genesisPerson()): GenesisMemor
 }
 
 //  G185 (FU-3513) - SIGNING OUT CLEARS IT. A person who signs out of a shared browser leaves nothing of an idea behind: the
-//  memory, a seed handed to the page and the idea box's draft go. (A session that ends by itself is not a sign-out: the
+//  memory, a seed handed to the page and every draft kept in this tab go (review 1: an enterprise's message too). (A session that ends by itself is not a sign-out: the
 //  person is sent to sign in and finds their idea again, as W1253 and W1254 decided.) A journey's answer that comes back
 //  after the sign-out is not kept for that account either, in this tab or in another whose copy was removed.
 const signedOut = new Set<string>();
@@ -182,7 +182,7 @@ export function forgetGenesisAtSignOut(): void {
     const mine: string[] = [];
     for (let i = 0; i < sessionStorage.length; i += 1) {
       const k = sessionStorage.key(i);
-      if (k && (k.startsWith('ws_genesis_') || k === 'ws_draft_genesis-idea')) mine.push(k);
+      if (k && (k.startsWith('ws_genesis_') || k.startsWith('ws_draft_'))) mine.push(k);
     }
     mine.forEach(k => sessionStorage.removeItem(k));
   } catch { return; }

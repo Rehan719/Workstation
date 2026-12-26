@@ -68,7 +68,7 @@
    "n": 1,
    "line": 158,
    "class": "platform_op",
-   "why": "marks one accessibility report answered and removes the way to reply; no business record"
+   "why": "marks one accessibility report answered and removes the way to reply and, with its number typed back, its words; no business record"
   },
   {
    "file": "agentic_core/api/agent_card.py",

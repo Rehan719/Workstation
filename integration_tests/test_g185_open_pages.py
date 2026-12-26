@@ -51,6 +51,28 @@ def test_fu3513_every_item_kept_has_words_and_the_page_draws_that_list(capsys):
     capsys.readouterr()
 
 
+def test_fu3513_a_way_of_keeping_the_facts_cannot_read_is_found(tmp_path):
+    """Review 1 - a key written by anything but the plain call was in no fact, so the page did not list it and no check was
+    red: each such way, planted in a copy, is a finding."""
+    from agentic_core import privacy_facts as PF
+    assert PF.storage_findings(ROOT) == []
+    shutil.copytree(ROOT / SRC, tmp_path / SRC, ignore=lambda d, n: [x for x in n if ".test." in x or x.endswith(".json")])
+    (tmp_path / "packages/ui/src").mkdir(parents=True)
+    assert PF.storage_findings(tmp_path) == []
+    new, pack = tmp_path / SRC / "lib/newThing.ts", tmp_path / "packages/ui/src/New.tsx"
+    for at, planted in ((new, "localStorage['made-up'] = '1';"), (new, "window.localStorage.madeUp = '1';"),
+                        (new, "const s = sessionStorage; s.setItem('made-up', '1');"), (new, "window['localStorage'].setItem('made-up', '1');"),
+                        (new, "document.cookie = 'made-up=1';"), (new, "import { persist } from 'zustand/middleware';"),
+                        (new, "const d = window.indexedDB; d.open('made-up');"), (new, "const r = await navigator.storage.getDirectory();"),
+                        (tmp_path / SRC / "lib/newThing.js", "localStorage.setItem('made-up', '1');"),
+                        (pack, "localStorage.setItem('made-up', '1');")):
+        at.write_text(planted, encoding="utf-8")
+        assert [f for f in PF.storage_findings(tmp_path) if "New.tsx" in f or "newThing" in f], planted
+        at.unlink()
+    new.write_text("// localStorage['made-up'] in a comment\nexport const a = typeof localStorage;", encoding="utf-8")
+    assert PF.storage_findings(tmp_path) == []
+
+
 def test_fu3513_the_two_pages_are_open_and_every_sign_out_clears_the_genesis_memory():
     auth = _text(f"{SRC}/lib/auth.ts")
     assert "export const OPEN_PAGES = ['/kept-in-your-browser', '/accessibility'];" in auth
@@ -161,6 +183,65 @@ def test_fu3514_the_door_is_bounded_and_nothing_refused_is_kept(reports, monkeyp
     AX.STORE.write_text("{torn", encoding="utf-8")
     assert c.post(REPORTS, json=BODY).status_code == 503 and AX.STORE.read_text(encoding="utf-8") == "{torn"
     assert c.get(REPORTS, headers=H["adm"]).status_code == 503
+
+
+def test_fu3514_one_sender_cannot_use_up_everybodys_room(reports, monkeypatch):
+    """Review 1 - 3 an hour from one address was 72 a day, and 40 closed the form for everyone. Two days of asking at every
+    chance from one place leave the form open to the next person; the count holds no address and no account; and people
+    signed in keep a room of their own when a crowd has used the rest."""
+    from starlette.requests import Request
+    c, H, AX = reports
+    now = [1000.0]
+    monkeypatch.setattr(AX.time, "monotonic", lambda: now[0])
+
+    def ask(host, headers=()):
+        AX.leave_a_report(AX.Report(**BODY), Request({"type": "http", "headers": list(headers), "client": (host, 1)}))
+
+    def tried(host):
+        try:
+            ask(host)
+            return 1
+        except AX.HTTPException as e:
+            assert e.status_code == 429 and AX.OTHER_WAY in e.detail and int(e.headers["Retry-After"]) > 0
+            return 0
+    kept = sum(tried("203.0.113.9") for hour in range(24) for _ in range(4) if now.__setitem__(0, 1000.0 + hour * 3601) or True)
+    assert kept == AX.SENDER_A_DAY and AX.SENDER_A_DAY * 5 <= AX.PER_DAY - AX.FOR_SIGNED_IN
+    #  one customer's whole IPv6 range is one sender for the day, however many of its networks it writes from
+    assert sum(tried(f"2001:db8:1:{n:x}::1") for n in range(30)) == AX.SENDER_A_DAY
+    assert tried("198.51.100.7") == 1                               # and the next person is let in
+    assert not re.search(r"203\.0|2001|198\.51", json.dumps(AX._from)) and all(re.fullmatch(r"[0-9a-f]{32}", k) for k in AX._from)
+    #  the open room full: nobody not signed in, and still somebody signed in, who has their own count
+    row = json.loads(AX.STORE.read_text(encoding="utf-8"))[0]
+    AX.STORE.write_text(json.dumps([{**row, "id": f"AR-{i}"} for i in range(AX.PER_DAY - AX.FOR_SIGNED_IN)]), encoding="utf-8")
+    assert tried("192.0.2.44") == 0
+    r = c.post(REPORTS, json=BODY, headers=H["one"])
+    assert r.status_code == 201 and "g185" not in AX.STORE.read_text(encoding="utf-8") + json.dumps(AX._from)
+    #  a day later the same place is let in again, and what is past is forgotten
+    now[0] += AX.DAY_S + 3601 * 24
+    AX.STORE.write_text("[]", encoding="utf-8")
+    assert tried("203.0.113.9") == 1 and len(AX._from) == 2
+
+
+def test_fu3514_what_a_report_says_of_a_person_can_be_removed_for_good_by_its_number_typed_back(reports):
+    """Review 1 - a report may hold another person's details, and nothing removed them."""
+    c, H, AX = reports
+    n = c.post(REPORTS, json={**BODY, "words": "made-up words about another person"}).json()["receipt"]
+    at = f"{REPORTS}/{n}/answered"
+    assert c.post(at, json={"remove_words": n}, headers=H["one"]).status_code == 403
+    assert c.post(at, json={"remove_words": "yes"}, headers=H["adm"]).status_code == 422
+    assert "another person" in AX.STORE.read_text(encoding="utf-8")
+    done = c.post(at, json={"remove_words": n}, headers=H["adm"]).json()
+    assert (done["words"], done["page"], done["reply_to"], done["state"]) == ("", "", "", AX.ANSWERED) and done["words_removed_at"]
+    assert "another person" not in AX.STORE.read_text(encoding="utf-8")
+
+
+def test_fu3514_no_text_a_person_can_send_hides_the_reports_from_the_owner(reports):
+    c, H, AX = reports
+    for raw in ('"a \\ud800 b c"', '"<script>x</script>"', '"a \\u0000\\u2028 b c"'):
+        AX._from.clear()
+        c.post(REPORTS, content='{"about": "barrier", "words": ' + raw + '}', headers={"content-type": "application/json"})
+        got = c.get(REPORTS, headers=H["adm"])
+        assert got.status_code == 200 and isinstance(got.json()["reports"], list), raw
 
 
 def test_fu3514_the_module_sends_nothing_and_asks_no_model():
