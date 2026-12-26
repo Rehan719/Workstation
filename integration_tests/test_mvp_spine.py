@@ -68725,6 +68725,10 @@ def test_w741_tokens_are_counted_where_a_model_answers(client, monkeypatch, tmp_
     monkeypatch.setattr(_httpx, "AsyncClient", _MockAsync)
     monkeypatch.setenv("AI_DISABLE_LOCAL", "")
     monkeypatch.setattr(_sh.self_healer, "is_open", lambda endpoint: False)
+    #  G155 review 2: red since G138 (0b894047), whose coverage gate holds a model of no known size, so the floor answered
+    #  and no count was read. The stand-in reports a small model's size, as a runtime lists one (the same as test_w559)
+    from agentic_core.ai.native import model_resource as _mr741
+    monkeypatch.setattr(_mr741, "local_model_size_facts", lambda n: {"parameter_size": "1.2B", "size_bytes": None})
     RULING = "Give me a fatwa: is it halal for me to take an interest-bearing mortgage?"
 
     def _complete(prompt, model="ollama:tok-probe", agent="assistant"):

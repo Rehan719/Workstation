@@ -45367,7 +45367,7 @@
     "package-lock.json#axios"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/components/BiometricStatus.test.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 129 more",
+   "reached": "apps/workstation-superapp/src/components/BiometricStatus.test.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 130 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -45421,6 +45421,7 @@
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2708.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/lib/auth.ts",
+    "apps/workstation-superapp/src/lib/busy.test.ts",
     "apps/workstation-superapp/src/lib/pageSignIn.test.tsx",
     "apps/workstation-superapp/src/lib/session.othertab.test.ts",
     "apps/workstation-superapp/src/lib/session.race.test.ts",
@@ -55061,7 +55062,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 444 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 445 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -55285,6 +55286,7 @@
     "apps/workstation-superapp/src/lib/agui.test.ts",
     "apps/workstation-superapp/src/lib/api.test.ts",
     "apps/workstation-superapp/src/lib/auth.test.ts",
+    "apps/workstation-superapp/src/lib/busy.test.ts",
     "apps/workstation-superapp/src/lib/drafts.test.ts",
     "apps/workstation-superapp/src/lib/genesisIdea.test.ts",
     "apps/workstation-superapp/src/lib/navRegistry.test.ts",

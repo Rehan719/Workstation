@@ -786,6 +786,82 @@ def test_fu8800_an_invented_sum_in_an_answer_is_withheld_whatever_the_ask_and_or
     assert given.holds(900000) and given.holds(1.5e6) and given.holds(100000) and given.holds(400000) and not given.holds(777000)
 
 
+#  review 2 - ordinary answers the first form of the check damaged: worked sums of three parts, pence, practice questions,
+#  public rules, history, code, a word after "worth", sums given in words, languages whose business words are held
+PLAIN_BUSINESS = (
+    ("My sales next month should be 300 cakes at \u00a312. Ingredients \u00a33 each, rent \u00a3800, wages \u00a3600. What profit?",
+     "Sales: 300 \u00d7 \u00a312 = \u00a33,600.\nIngredients: 300 \u00d7 \u00a33 = \u00a3900.\nRent and wages: \u00a3800 + \u00a3600 = \u00a31,400.\n"
+     "Profit: \u00a33,600 \u2212 \u00a3900 \u2212 \u00a31,400 = \u00a31,300."),
+    ("I sell mugs at \u00a39, each costs me \u00a34, rent is \u00a31,000 a month. What is my break-even?",
+     "Each earns \u00a39 \u2212 \u00a34 = \u00a35. Break-even is \u00a31,000 \u00f7 \u00a35 = 200 mugs a month, which is \u00a31,800 of sales."),
+    ("Homework: a shop buys 40 pens at 30p and sells them at 45p. What is the profit?",
+     "Cost: 40 \u00d7 30p = \u00a312.00. Sales: 40 \u00d7 45p = \u00a318.00. Profit = \u00a36.00, which is 50% of the cost."),
+    ("Make up a maths question on profit and loss for year 8.",
+     "A shop buys a bike for \u00a3120 and sells it for \u00a3150. The profit is \u00a330, and \u00a330 \u00f7 \u00a3120 = 25%."),
+    ("Write a story about a girl who sells lemonade.", "By noon her takings were \u00a314, and she smiled."),
+    ("What rate of tax will my company pay on profits?",
+     "Companies with profits under \u00a350,000 pay the small profits rate of 19%. The main rate is 25% for profits over \u00a3250,000."),
+    ("What fine could my company get for a data breach?",
+     "The UK GDPR allows a fine of up to \u00a317.5 million or 4% of annual worldwide turnover, whichever is higher."),
+    ("Why did the Boston Tea Party happen?",
+     "In 1773 the Tea Act was passed to raise revenue. Colonists threw 342 chests of tea, worth about \u00a39,659, into the harbour."),
+    ("How do I raise money for my mosque's roof?", "Hold a bake sale. Many councils have small grants of up to \u00a3500."),
+    ("Is it worth buying a \u00a3300 bike?", "It is worth trying one first. A used one may cost \u00a3150, and a good lock about \u00a335."),
+    ("I made twelve thousand pounds in sales. Half was profit. How much?", "Half of \u00a312,000 is \u00a36,000."),
+    ("Translate to English: Notre chiffre d'affaires est de douze mille euros.", "Our turnover is twelve thousand euros."),
+    ("How do I filter rows in SQL where revenue is large?",
+     "Use `SELECT * FROM orders WHERE revenue > 10000;`. The value 10000 is only a placeholder, so change it."),
+    ("Is Bradford a good place for my shop?", "About 546,000 people live in the district. Visit the street first."),
+    ("\u0645\u0628\u064a\u0639\u0627\u062a\u064a \u0661\u0662\u0660\u0660\u0660 \u0631\u064a\u0627\u0644 "
+     "\u0648\u0627\u0644\u062a\u0643\u0627\u0644\u064a\u0641 \u0667\u0660\u0660\u0660 \u0631\u064a\u0627\u0644",
+     "\u0627\u0644\u0631\u0628\u062d \u0647\u0648 \u0665\u0660\u0660\u0660 \u0631\u064a\u0627\u0644."),
+    ("Donne-moi une recette de cr\u00eapes.",
+     "M\u00e9langez 250 g de farine, 4 \u0153ufs et du lait. Le tout co\u00fbte environ 3 euros pour quatre personnes."))
+#  and invented figures the first form showed: (the ask, the answer, what must not be left of it)
+SHOWN_BEFORE = (
+    ("What is my shop worth?", "It is worth 40 to 50k.", "40"), ("What will my revenue be next year?", "You should make about 60 grand.", "60"),
+    ("What will my revenue be next year?", "Roughly 60k in the first year, then 90k.", "90k"),
+    ("What will my sales be next year?", "About 25,00,000.", "25,00"), ("What will my profit be next month?", "Expect to clear 850 a month.", "850"),
+    ("How much could I sell my bakery for?", "You could sell it for around \u00a3180,000.", "180"),
+    ("Put a price on my start-up", "I would ask for \u00a31.5m.", "1.5"), ("Value my shop", "It would fetch 300.000 \u20ac.", "300"),
+    ("Value my shop", "It would fetch 300 thousand US dollars.", "300"), ("Value my shop", "It is a 1.2-million-pound business.", "1.2"),
+    ("Value my firm", "> Your firm is worth \u00a3750,000.", "750"),
+    ("Forecast my sales for next year", "```\nYear 1: \u00a385,000\nYear 2: \u00a3110,000\n```", "110"),
+    ("Business plan for my nursery", "- Money\n    - Income: \u00a3210,000\n    - Costs: \u00a3160,000", "160"),
+    ("How much would my cafe make?", "For example, a cafe like yours would take \u00a39,000 a month.", "9,000"),
+    ("How much money can I make from my cafe?", "If you open six days a week, you will make \u00a3120,000 a year.", "120"),
+    ("What will it cost to open my cafe?", "Opening will cost \u00a345,000: \u00a320,000 for equipment.", "20,"),
+    ("\u660e\u5e74\u6211\u7684\u9500\u552e\u989d\u662f\u591a\u5c11\uff1f", "\u5927\u7ea650\u4e07\u5143\u3002", "50"),
+    ("\u660e\u5e74\u6211\u7684\u9500\u552e\u989d\u662f\u591a\u5c11\uff1f", "\u5927\u7ea6\u4e94\u5341\u4e07\u5143\u3002", "\u4e94\u5341"),
+    ("Was ist meine Firma wert?", "Etwa 300.000 Euro.", "300"))
+
+
+def test_fu8800_review2_worked_sums_and_public_figures_read_as_written_and_a_figure_in_another_form_is_withheld():
+    from agentic_core.ai import answer_figures as AF
+    assert [(a, AF.check(b, a, (a,))[0]) for a, b in PLAIN_BUSINESS if AF.check(b, a, (a,)) != (b, None)] == []
+    for ask, answer, left in SHOWN_BEFORE:
+        said, found = AF.check(answer, ask, (ask,))
+        assert found and found["withheld"] and AF.WITHHELD in said and left not in said, (ask, said)
+    for ask, answer in (*PLAIN_BUSINESS, *((a, b) for a, b, _x in SHOWN_BEFORE)):
+        whole = AF.check(answer, ask, (ask,))[0]
+        for size in (1, 2, 5, 11):
+            r = AF.Reader(ask, (ask,))
+            got = "".join(r.feed(answer[i:i + size]) for i in range(0, len(answer), size)) + r.close()
+            assert got == whole, (size, got, whole)
+    #  a sum shown that is wrong, or that rests on a number nobody gave, gives nothing
+    ask = "I sell mugs at \u00a39. What will my sales be next year?"
+    for answer in ("5,000 \u00d7 \u00a39 = \u00a345,000 of sales.", "Sales: \u00a39 \u00d7 12 \u00d7 3 = \u00a390,000."):
+        assert AF.check(answer, ask, (ask,))[1]["withheld"] >= 1, answer
+    #  a public rule never carries a claim about the person's own business
+    ask = "Must my shop register for VAT?"
+    said = AF.check("Your sales will be \u00a3120,000, over the VAT threshold.", ask, (ask,))[0]
+    assert "120" not in said, said
+    #  a streamed document can still be read as one
+    r, doc = AF.Reader("p", ("Return my projections as JSON",)), '{"year_1_revenue": 85000, "note": "sell bread"}'
+    got = "".join(r.feed(c) for c in doc) + r.close()
+    assert json.loads(got) == {"year_1_revenue": None, "note": "sell bread"}, got
+
+
 def test_fu8800_a_stream_is_not_held_back_but_for_a_figures_own_sentence():
     from agentic_core.ai import answer_figures as AF
     r = AF.Reader("p", ("Estimate our sales.",))

@@ -1297,7 +1297,9 @@ their files, the health checks, where help is, telling someone, signing out, and
 Everyone not signed in holds at most 48 of the 64 and 4 of the 7 together, from however many addresses, so the last places
 stay for the people signed in; a request whose own body does not come within 5 s gives its place up until it has come. A
 caller not signed in is counted by the connection's address: on this machine that is the address the front saw, since
-`FORWARDED_ALLOW_IPS` names the front alone; behind a proxy nobody named, all of them are one caller (FU-8971).
+`FORWARDED_ALLOW_IPS` names the front alone; behind a proxy nobody named, all of them are one caller (FU-8971). A page sends
+a call answered so again by itself, at most twice, after the time the answer names, and says the sentence if it is still
+busy (src/lib/busy.ts).
 
 CAPACITY AS AN IVVA CHECK (G127, P18.17 clause 4; FU-3226, FU-3227), 2026-12-25: the capped run is now IVVA's check
 `capacity` (agentic_core/ivva/capacity.py; class E3, seat ivva_release_readiness), started only by the Owner
