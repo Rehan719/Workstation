@@ -215,7 +215,7 @@ PERSON_STORES = (
     ("feedback.json", None, ("owner_id",),
         ("feedback_id", "text", "page", "left_at", "form_role", "answers", "how_much")),
     ("interactions.db", None, ("owner_id",),
-        ("timestamp", "agent", "user_query", "ai_response", "feedback", "kept_id")),
+        ("timestamp", "agent", "user_query", "ai_response", "feedback", "kept_id", "owner_basis")),
     ("memory.json", None, ("metadata.owner_id",),
         ("text", "metadata")),
     ("wellbeing/entries.json", "entries", ("owner",),
@@ -1412,9 +1412,11 @@ def person_said(omissions: Dict[str, Dict[str, Any]]) -> None:
 ASKS = ("interactions.db", "memory.json")
 ASKS_SAID = ("a prompt the platform composed about a business that is not yours holds that business's words, so an ask that "
              "carries them is left out, whether or not there is one. " + ASK)
-#  most of the platform's composers (some 90 agents in the marks drive) log a prompt with no owner: FU-3517
-UNOWNED_SAID = ("many of the platform's tools keep the prompt they composed from your words with nobody's name on it: it "
-                "cannot be told to be yours, so it is not included. " + ASK)
+#  G186 (FU-3517): the gateway reads the owner itself, so a signed-in person's prompt is under their name; what an earlier
+#  version kept with no name cannot be told to be anyone's and is aged out by the retention rule
+UNOWNED_SAID = ("a prompt an earlier version of the platform composed from your words may have been kept with nobody's name "
+                "on it, and a prompt of the platform's own work names nobody: neither can be told to be yours, so neither "
+                "is included. " + ASK)
 
 
 def _anothers_words(root: pathlib.Path, account_id: str):

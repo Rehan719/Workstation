@@ -25,14 +25,14 @@ class InteractionLogger:
         conn.commit()
         conn.close()
 
-    def log_interaction(self, agent, query, response, feedback=0, owner_id=None):
+    def log_interaction(self, agent, query, response, feedback=0, owner_id=None, basis=None):
         conn = sqlite3.connect(self.db_path, timeout=LOG_WAIT_SECONDS)
         c = conn.cursor()
         _kept_ids(c, fill=False)        # review 2 of M18: the legacy rows were given ids when the log opened
-        c.execute("INSERT INTO logs (timestamp, agent, user_query, ai_response, feedback, owner_id, kept_id) "
-                  "VALUES (?, ?, ?, ?, ?, ?, ?)",
+        c.execute("INSERT INTO logs (timestamp, agent, user_query, ai_response, feedback, owner_id, kept_id, owner_basis) "
+                  "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
                   (datetime.datetime.now().isoformat(), agent, query, response, feedback, owner_id,
-                   uuid.uuid4().hex[:16]))
+                   uuid.uuid4().hex[:16], basis))
         conn.commit()
         conn.close()
 
@@ -44,6 +44,10 @@ def _kept_ids(c, fill: bool = True) -> None:
     cols = {r[1] for r in c.execute("PRAGMA table_info(logs)").fetchall()}
     if "kept_id" not in cols:
         c.execute("ALTER TABLE logs ADD COLUMN kept_id TEXT")
+    #  G186 (FU-3517) - how the owner was read (words_owner.py's fixed strings; it names no person). NULL: a row kept
+    #  before the owner was read at one place. Here, not only when the log is made: a restore may put back an older log
+    if "owner_basis" not in cols:
+        c.execute("ALTER TABLE logs ADD COLUMN owner_basis TEXT")
     if fill:
         c.execute("UPDATE logs SET kept_id = lower(hex(randomblob(8))) WHERE kept_id IS NULL")
 
@@ -195,3 +199,47 @@ def erase_owner(owner_id: str, db_path=None) -> int:
     out; a log that is not there takes out none."""
     #  W1745 (M18) - the one deleting path: delete_rows, for every row of the owner
     return delete_rows(owner_id, None, None, db_path)
+
+
+#  G186 (FU-3517, P4.2) - THE ROWS WITH NO OWNER. A row kept before the owner was read at one place, and a row of the
+#  platform's own work, is under nobody's name, so no erasure by name reaches it. They are counted for the erasure's
+#  report and aged out by the retention rule (agentic_core/retention.py); a row kept with sign-in off says so in its
+#  basis and is never among them: it is the one person's own.
+_UNOWNED = "owner_id IS NULL AND (owner_basis IS NULL OR owner_basis <> ?) AND user_query NOT LIKE '[NOT KEPT:%'"
+
+
+def unowned_rows(db_path=None) -> dict:
+    """{"rows", "oldest", "platform"}: the rows under no name, the oldest's time, and how many say whose work they are."""
+    from agentic_core.ai.words_owner import SIGN_IN_OFF, WORK
+    path = str(db_path or interaction_logger.db_path)
+    if not os.path.exists(path):
+        return {"rows": 0, "oldest": None, "platform": 0}
+    conn = _open_strict(path)
+    try:
+        n, oldest, ours = conn.execute(
+            "SELECT COUNT(*), MIN(timestamp), COALESCE(SUM(owner_basis LIKE ? || '%'), 0) FROM logs WHERE " + _UNOWNED,
+            [WORK, SIGN_IN_OFF]).fetchone()
+        return {"rows": n, "oldest": oldest, "platform": ours}
+    except sqlite3.DatabaseError as exc:
+        raise LogUnreadable(f"the interaction log could not be read whole ({exc.__class__.__name__})") from None
+    finally:
+        conn.close()
+
+
+def delete_unowned(before: str, db_path=None) -> int:
+    """The rows under no name written before this time taken out, as delete_rows takes a person's (secure_delete, then
+    VACUUM when any went). Returns how many."""
+    from agentic_core.ai.words_owner import SIGN_IN_OFF
+    path = str(db_path or interaction_logger.db_path)
+    if not os.path.exists(path):
+        return 0
+    conn = _open_strict(path)
+    try:
+        conn.execute("PRAGMA secure_delete=ON")
+        n = conn.execute("DELETE FROM logs WHERE " + _UNOWNED + " AND timestamp < ?", [SIGN_IN_OFF, before]).rowcount
+        conn.commit()
+        if n:
+            conn.execute("VACUUM")
+        return n
+    finally:
+        conn.close()

@@ -58,6 +58,9 @@ def no_connect() -> None:
 
 class Drive:
     loud = False
+    #  bodies of the routes whose refusal a body made from the schema alone does not pass, kept from the capture scripts
+    #  (scripts/round_tools/captures) and the rounds' own tests; "$name" is a value the drive knows by that name
+    bodies = json.loads((pathlib.Path(__file__).with_name("bundle_marks_bodies.json")).read_text(encoding="utf-8"))
 
     def __init__(self, client, app):
         self.c, self.app, self.doc = client, app, app.openapi()
@@ -122,6 +125,20 @@ class Drive:
             return f"marks-{who}-{self.n}"
         return None
 
+    def taken(self, v, who, name=""):
+        """A kept body as this person would send it: its ids and dates theirs, its free text carrying their mark."""
+        if isinstance(v, dict):
+            return {k: self.taken(x, who, k) for k, x in v.items()}
+        if isinstance(v, list):
+            return [self.taken(x, who, name) for x in v]
+        if not isinstance(v, str) or not v:
+            return v
+        if v.startswith("$"):                                       # "$word", or a name the drive knows by another field
+            return self.known(v[1:], who) or self.word(who, name)
+        if name.endswith("_id") or name in ("entity", "uid", "username", "learner", "child"):
+            return self.known(name, who) or v
+        return f"{MARK[who]} {v}" if " " in v.strip() and len(v) > 8 else v
+
     def path(self, tmpl, who):
         base = tmpl
         for p in re.findall(r"\{(\w+)\}", tmpl):
@@ -180,9 +197,11 @@ class Drive:
         content = ((op.get("requestBody") or {}).get("content") or {})
         kind = next(iter(content), None)
         st = js = None
-        for some in (False, True):
+        for some in (False, True, *self.bodies.get(f"{method} {tmpl}", ())):
             kw = {"params": q} if q else {}
-            if kind and "json" in kind:
+            if isinstance(some, dict):                              # a body kept from a capture or a round's own test
+                kw["json"] = self.taken(some, who)
+            elif kind and "json" in kind:
                 sch = content[kind].get("schema") or {}
                 b = self.value(sch, "body", who, 0, some)
                 if not b:                                           # a body no schema describes: what its handler reads
@@ -200,7 +219,7 @@ class Drive:
                 if st not in (400, 422) or not isinstance(kw.get("json"), dict) or not self.mend(kw["json"], js, who):
                     break
                 st, js = self.ask(who, method, url, **kw)
-            if isinstance(st, int) and st < 300 or st in (401, 403, 404, 423) or not kind:
+            if isinstance(st, int) and st < 300 or st in (401, 403, 423) or not kind:
                 break
         self.status[(who, method, tmpl)] = st if isinstance(st, int) and st < 400 else f"{st} {json.dumps(js, default=str)[:220]}"
         if isinstance(st, int) and st < 300:
@@ -246,9 +265,12 @@ class Drive:
                if m in ("post", "put", "patch") and not SKIP.search(p) and (only is None or only(p))]
         ops.sort(key=lambda x: (x[0].count("{"), x[0], x[1]))       # what makes a thing before what names it
         self.spent, self.ops = [], len(ops)
-        for p, m, op in ops:
+        late = [x for x in ops if "{" in x[0]]                      # once more, when what they name has been made
+        for n, (p, m, op) in enumerate(ops + late):
             t0 = time.time()
             for who in whos:
+                if n >= len(ops) and self.status.get((who, m, p)) in (200, 201, 202):
+                    continue
                 t = time.time()
                 self.fuzz(who, m, p, op)
                 if time.time() - t > 3 and self.loud:
@@ -429,6 +451,20 @@ def held(data):
     return out
 
 
+def unowned(data):
+    """What the gateway kept of anyone's words under nobody's name: {agent: how many} (G186, FU-3517: none)."""
+    import sqlite3
+    out, con = {}, sqlite3.connect(str(data / "interactions.db"))
+    rows = [(a, f"{q} {r}") for a, q, r in con.execute("SELECT agent, user_query, ai_response FROM logs WHERE owner_id IS NULL")]
+    con.close()
+    rows += [(m["metadata"].get("agent"), m["text"]) for m in json.loads((data / "memory.json").read_text(encoding="utf-8"))
+             if m["metadata"].get("owner_id") in (None, "platform", "unattributed")]
+    for agent, text in rows:
+        if any(m in text for m in MARK.values()):
+            out[str(agent)] = out.get(str(agent), 0) + 1
+    return out
+
+
 def theirs_too(d, place, whose, vid, owner):
     """What is left of a finding once a business's own records are read as its own: the account ids of the people in its
     channels; and what its former owner wrote in it, once it changed hands."""
@@ -500,9 +536,14 @@ def main(to, only=None):
     world(d, data)
     d.everything(PEOPLE, only and re.compile(only).search)
     took("written")
-    ok = {(m, p) for (_w, m, p), st in d.status.items() if st in (200, 201)}
+    ok = {(m, p) for (_w, m, p), st in d.status.items() if st in (200, 201, 202)}
     out.update(routes=d.ops, answered=len(ok), long=getattr(d, "long", []), stores=len(held(data)),
                unanswered=sorted({f"{m} {p}" for (_w, m, p) in d.status} - {f"{m} {p}" for m, p in ok}))
+    out["reasons"] = {}
+    for (_w, m, p), st in d.status.items():
+        if (m, p) not in ok:
+            out["reasons"].setdefault(f"{m} {p}", {})[_w] = st
+    out["unowned"] = unowned(data)
     child = {"kiddo": 403}                                          # a child has no such door: their guardian asks
     first = search(d, "first", out, child)
     took("first")

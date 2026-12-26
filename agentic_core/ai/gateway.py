@@ -559,6 +559,30 @@ NOT_KEPT_BASIS = ("this call carried a person's own words and no signed-in perso
                   "kept: nothing a person types is stored before sign-in")
 
 
+def _keep_call(agent, prompt, text, owner_id, keep_text: bool = True):
+    """G186 (FU-3517) - THE ONE PLACE A CALL'S WORDS ARE LOGGED, AND THE ONE PLACE THEIR OWNER IS READ
+    (agentic_core/ai/words_owner.py): the signed-in person of the request that began the work, whatever the caller
+    passed; the platform's own work said so; and with sign-in on, words nobody owns are not kept. Returns that owner,
+    its keep narrowed by the caller's keep_text, for the recall store."""
+    from agentic_core.ai import words_owner as _wo
+    who = _wo.of(owner_id)
+    who = who._replace(keep=who.keep and keep_text)
+    if who.keep:
+        interaction_logger.log_interaction(agent, prompt, text, owner_id=who.owner_id, basis=who.basis)
+    else:                                        # W952 (FU-1189) - that the call was made, and not what was in it
+        interaction_logger.log_interaction(agent, not_kept(prompt), not_kept(text), owner_id=who.owner_id,
+                                           basis=who.basis)
+    from agentic_core.retention import sweep_unowned
+    sweep_unowned()                              # what an earlier version kept under nobody's name ages out by its rule
+    return who
+
+
+def _recall_note(who) -> dict:
+    """G186 - the recall entry's word on an owner read from the request and not named by the caller: the person's own to
+    be given and erased, and recalled into no later call, as an entry with no owner never was (W496)."""
+    return {"owner_read_from_request": True} if who.from_request else {}
+
+
 def not_kept(text) -> str:
     return f"[NOT KEPT: {len(str(text or ''))} characters - {NOT_KEPT_BASIS}]"
 
@@ -944,10 +968,8 @@ class ModelGateway:
         if _unchecked2900:
             response = f"[CONSTITUTIONAL REFUSAL] {GATE_UNAVAILABLE}"
 
-        if keep_text:
-            interaction_logger.log_interaction(agent, prompt, response, owner_id=owner_id)
-        else:                                    # W952 (FU-1189) - that the call was made, and not what was in it
-            interaction_logger.log_interaction(agent, not_kept(prompt), not_kept(response), owner_id=owner_id)
+        _who186 = _keep_call(agent, prompt, response, owner_id, keep_text)      # G186 - whose words, read once
+        keep_text = _who186.keep
         # W505 (P2.1) — the FLOOR'S OUTPUT is not stored for recall; the USER'S OWN WORDS still are.
         # A first cut dropped the whole "User: … | AI: …" record when the floor served, which also threw
         # away the half recall exists for: what the person said. The interaction LOG above keeps both
@@ -964,13 +986,14 @@ class ModelGateway:
                                         # W507 (FU-256c) — whether THIS row was produced from a prompt that
                                         # had another request's content prepended. Only a write can know it,
                                         # and without it no per-row disclosure is possible at all.
+                                        **_recall_note(_who186),
                                         **({"from_augmented_prompt": True} if augment else {})},
-                              owner_id=owner_id)   # W333 — tenant-stamped
+                              owner_id=_who186.owner_id)   # W333 — tenant-stamped
         else:
             memory.add_memory(f"User: {prompt} | AI: {response}",
-                              metadata={"agent": agent,
+                              metadata={"agent": agent, **_recall_note(_who186),
                                         **({"from_augmented_prompt": True} if augment else {})},
-                              owner_id=owner_id)   # W333 — tenant-stamped
+                              owner_id=_who186.owner_id)   # W333 — tenant-stamped
         # W428 — DISCLOSED, not silent. A profile that shapes output without the caller being able
         # to tell is the same opacity §10 spent this cycle removing from the quality record.
         return {"output": response, "served_by": served_by, "is_external": is_external,
@@ -1202,23 +1225,23 @@ class ModelGateway:
 
         def _log(text: str, served_by: str | None = None) -> None:
             try:
-                interaction_logger.log_interaction(agent, prompt, text, owner_id=owner_id)
+                _who186 = _keep_call(agent, prompt, text, owner_id)      # G186 - whose words, read once
                 # W505 (P2.1) — the same rule as query_meta, at the second writer. A truth fix is done
                 # only when EVERY writer says the new truth (W475), and this path stores too: the user's
                 # words are kept, the floor's prose is not.
-                if not recall:
-                    pass                         # W1745 (M18) - a call kept for no recall
+                if not recall or not _who186.keep:
+                    pass                         # W1745 (M18) - a call kept for no recall; G186 - or not kept at all
                 elif self._is_floor(served_by):
                     memory.add_memory(f"User: {prompt}",
                                       metadata={"agent": agent, "ai_reply_withheld": "served by the "
-                                                "deterministic floor",
+                                                "deterministic floor", **_recall_note(_who186),
                                                 **({"from_augmented_prompt": True} if augment else {})},
-                                      owner_id=owner_id)
+                                      owner_id=_who186.owner_id)
                 else:
                     memory.add_memory(f"User: {prompt} | AI: {text}",
-                                      metadata={"agent": agent,
+                                      metadata={"agent": agent, **_recall_note(_who186),
                                                 **({"from_augmented_prompt": True} if augment else {})},
-                                      owner_id=owner_id)
+                                      owner_id=_who186.owner_id)
             except Exception:
                 pass
 
@@ -1302,7 +1325,7 @@ class ModelGateway:
                     full if ok else _NOTICE.strip())
             if _unchecked:
                 try:
-                    interaction_logger.log_interaction(agent, prompt, _out, owner_id=owner_id)
+                    _keep_call(agent, prompt, _out, owner_id)
                 except Exception:
                     pass
             else:

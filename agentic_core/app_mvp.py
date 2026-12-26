@@ -170,7 +170,7 @@ async def _horizon_observe(request, call_next):
     #  request and never grants anything: an unresolvable token leaves no user, and the route's own auth
     #  dependency, where it has one, still decides access.
     try:
-        from agentic_core.api._ai_provenance import set_request_user
+        from agentic_core.api._ai_provenance import set_request_account, set_request_user
         set_request_user("")
         _authz = request.headers.get("authorization") or ""
         if _authz.lower().startswith("bearer "):
@@ -193,6 +193,7 @@ async def _horizon_observe(request, call_next):
                         _u = None
                 if _u and _u.get("username"):
                     set_request_user(_u["username"])
+                    set_request_account(_u.get("user_id"))           # G186 (FU-3517)
     except Exception:          # noqa: BLE001 - an invalid token is the route's 401 to give, not this layer's
         pass
     _status, _raised = None, None

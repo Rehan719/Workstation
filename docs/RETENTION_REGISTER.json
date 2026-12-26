@@ -1694,13 +1694,15 @@
     "key": "the account's name (owner_id)",
     "persons_own": "with sign-in on, the person's own: their questions on the Law page and on the Care, Education, Science, Employment and Religion pages are listed to them and deleted by them, one at a time or all (GET and DELETE /api/v1/law/kept and /api/v1/kept/{page}; agentic_core/api/kept.py, through agentic_core.ai.logger.delete_rows under secure_delete and VACUUM, and agentic_core.ai.memory.VectorMemory.forget), beside the administrator's erasure; a Law question is kept for no recall (W1745, W1758)"
    },
-   "unattributed": "a deliverable's model call (POST /api/v1/deliverables/produce) keeps its prompt here with no owner, so an erasure by the owner's key does not reach those rows: registered by title (\"A deliverable's model call keeps the person's brief in the AI memory store and the interaction log with no owner, so an erasure cannot reach it\")",
+   "unattributed": "G186 (FU-3517): the gateway reads whose words a call carries once, where it logs them (agentic_core/ai/words_owner.py): with sign-in on every signed-in person's prompt and answer is under their name, the platform's own work says so and names no person who did not write it, and words nobody owns are not kept. What an earlier version kept under nobody's name is aged out by unowned_days (agentic_core/retention.py age_out_unowned) and counted in every erasure's report as not reached",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "unowned_days": null,
+   "unowned_days_says": "not decided: the Owner's. While it is null nothing under nobody's name is aged out; 30 days is recommended, as an AG-UI run is kept"
   },
   {
    "store": "jobs",
@@ -2014,13 +2016,15 @@
     "key": "the account's name (metadata.owner_id); G58 (FU-2425): each entry made from then carries its writer's account id and when it was made, and the kept-questions pages count and forget only the caller's own by the account-id rule; the erasure keeps its by-name sweep",
     "persons_own": "with sign-in on, the person's own: their questions on the Law page and on the Care, Education, Science, Employment and Religion pages are listed to them and deleted by them, one at a time or all (GET and DELETE /api/v1/law/kept and /api/v1/kept/{page}; agentic_core/api/kept.py, through agentic_core.ai.logger.delete_rows under secure_delete and VACUUM, and agentic_core.ai.memory.VectorMemory.forget), beside the administrator's erasure; a Law question is kept for no recall (W1745, W1758)"
    },
-   "unattributed": "a deliverable's model call (POST /api/v1/deliverables/produce) keeps its prompt here with no owner, so an erasure by the owner's key does not reach those rows: registered by title (\"A deliverable's model call keeps the person's brief in the AI memory store and the interaction log with no owner, so an erasure cannot reach it\")",
+   "unattributed": "G186 (FU-3517): the gateway reads whose words a call carries once, where it logs them (agentic_core/ai/words_owner.py): with sign-in on every signed-in person's prompt and answer is under their name, the platform's own work says so and names no person who did not write it, and words nobody owns are not kept. What an earlier version kept under nobody's name is aged out by unowned_days (agentic_core/retention.py age_out_unowned) and counted in every erasure's report as not reached",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "unowned_days": null,
+   "unowned_days_says": "not decided: the Owner's. While it is null nothing under nobody's name is aged out; 30 days is recommended, as an AG-UI run is kept"
   },
   {
    "store": "meta/gaas_v5_ueg.json",
