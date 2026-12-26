@@ -14,6 +14,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import uuid
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -28,6 +29,22 @@ from test_g136c_cockpit_org import _issued_key, _roster_record  # noqa: E402
 PAGE = ROOT / "apps/workstation-superapp/src/components/org/OrganisationAtWork.tsx"
 BASE = f"/api/v1/org/{P}"
 SIGNED_IN = {"cascade_ciso", "coe_security"}       # the latent seats the catalogue activates on "sign-in on for outside users"
+
+
+def _outside_reviewer(client, adm):
+    """An outside person's account, made by the platform's own register route (a made-up reviewer's). Its name."""
+    name = f"g169-outside-{uuid.uuid4().hex[:8]}"
+    _got(client.post("/api/v1/auth/register", headers=adm, json={
+        "username": name, "password": "a made-up password 169", "role": "reviewer", "reviewer_days": 7}))
+    return name
+
+
+def _account(name, **fields):
+    from agentic_core.auth import core
+    with core._users_mutation():
+        users = core._load_users_strict()
+        users[name].update(fields)
+        core._save_users(users)
 
 
 def _files(tmp):
@@ -65,6 +82,7 @@ def test_g169_fu3255_only_an_administrator_in_person_reaches_workstations_organi
     es.main(["make", P])
     duty = _got(client.post(f"{BASE}/duties/file", headers=adm, json={"duty_key": "cascade_cto#0"}))["assignment"]
     aid = duty["assignment_id"]
+    _outside_reviewer(client, adm)
     prop = next(p for p in PO.propose() if p["seat_id"] == "cascade_ciso")
     cid = _roster_record([prop["needs"]["names"]])
     acts = _acts(aid, prop["seat_id"], cid, prop["proposal_id"])
@@ -118,20 +136,23 @@ def test_g169_fu3255_only_an_administrator_in_person_reaches_workstations_organi
 
 
 def test_g169_fu3256_a_latent_seat_whose_own_condition_is_met_is_proposed_as_an_entitys_is(client, scene, monkeypatch):
-    """S1 with sign-in on, each latent seat whose own condition that is is proposed active by Workstation's loop, in the
-    words an entity's re-read uses; S2 no other latent seat is, and never the Board's or IVVA's; S3 it is proposed once and applies
-    nothing; S4 with sign-in off nothing is proposed; S5 a seat already active is not."""
+    """S1 with sign-in on for an outside user, each latent seat whose own condition that is is proposed active by Workstation's
+    loop, in the words an entity's re-read uses; S2 no other latent seat is, and never the Board's or IVVA's; S3 it is proposed
+    once and applies nothing; S4 with sign-in off, or on for no outside user, nothing is proposed; S5 a seat already active
+    is not."""
     from agentic_core.api import people
     from agentic_core.org import design, platform_org as PO
     W, _jobs = scene
+    assert PO.findings() == []                                                                 # S4: sign-in on alone
+    _outside_reviewer(client, W["H"]["adm"])
     with monkeypatch.context() as m:
         m.setenv("AUTH_ENABLED", "false")
         assert PO.findings() == []                                                             # S4
     roster = json.dumps(people.platform_roster_seats(), sort_keys=True)
     found = PO.findings()
     assert {(p["seat_id"], p["propose"]) for p in found} == {(s, "active") for s in SIGNED_IN}   # S1, S2
-    assert next(p for p in found if p["seat_id"] == "cascade_ciso") == design.condition_met("cascade_ciso", "sign-in on for outside users",
-                                            {"sign-in on for outside users": "sign-in is on"})
+    assert next(p for p in found if p["seat_id"] == "cascade_ciso") == design.condition_met(
+        "cascade_ciso", design.OUTSIDE_USERS, design._signals(PO.record()))
     with monkeypatch.context() as m:                    # every condition met: the fixed tiers still take no move
         m.setattr(design, "_signals", lambda v: {s["activation"]: "made up" for s in design.catalogue_now()
                                                  if s.get("activation")})
@@ -144,6 +165,103 @@ def test_g169_fu3256_a_latent_seat_whose_own_condition_is_met_is_proposed_as_an_
     assert json.dumps(people.platform_roster_seats(), sort_keys=True) == roster
     people.change_platform_roster("cascade_ciso", "active", _roster_record(["platform_roster:cascade_ciso:active"]))
     assert {p["seat_id"] for p in PO.findings()} == SIGNED_IN - {"cascade_ciso"}               # S5
+
+
+def test_g169_review1_sign_in_on_is_not_sign_in_on_for_outside_users(client, scene, monkeypatch):
+    """O1 with sign-in on, the administrator's, the Owner's review accounts and an account whose maker is not recorded are no
+    outside user, and what is not known is None, never a yes; O2 an account the platform's own route made for someone else
+    is one, while it can sign in; O3 a users store that is not read whole is not known; O4 an entity's re-read reads the same
+    fact; O5 sign-up open to the public meets it, and sign-up switched on behind the core's gate does not."""
+    from agentic_core.auth import core
+    from agentic_core.org import design, platform_org as PO
+    W, _jobs = scene
+    adm = W["H"]["adm"]
+    assert core.auth_enabled() and design.outside_users()[0] is None                           # O1: a plain account, unrecorded
+    with core._users_mutation():
+        users = core._load_users_strict()
+        for n in [n for n, a in users.items() if a.get("role") != "admin" and not core._review_kind_of(a)]:
+            del users[n]
+        core._save_users(users)
+    assert design.outside_users()[0] is False and design.OUTSIDE_USERS not in design._signals(PO.record())
+    name = _outside_reviewer(client, adm)                                                      # O2
+    assert design.outside_users()[0] is True
+    assert design._signals({"vsb_id": W["ea"]})[design.OUTSIDE_USERS] == design.outside_users()[1]   # O4
+    assert name not in design.outside_users()[1]
+    for held in ({"access_revoked": True}, {"suspended": True}, {"synthetic": True}):
+        kept = core._load_users_strict()[name]
+        _account(name, **held)
+        assert design.outside_users()[0] is not True, held
+        with core._users_mutation():
+            users = core._load_users_strict()
+            users[name] = kept
+            core._save_users(users)
+    assert design.outside_users()[0] is True
+    with monkeypatch.context() as m:                                                           # O3
+        m.setattr(core, "_load_users_strict", lambda: (_ for _ in ()).throw(OSError("made up")))
+        assert design.outside_users()[0] is None and design.OUTSIDE_USERS not in design._signals(PO.record())
+    _account(name, access_revoked=True)                                                        # O5
+    monkeypatch.setenv("SELF_SERVE_SIGNUP_" + "ENABLED", "true")
+    monkeypatch.setattr(core, "core_gate_refusal", lambda **_k: "made up: the core's rows are open")
+    assert design.outside_users()[0] is not True
+    monkeypatch.setattr(core, "core_gate_refusal", lambda **_k: "")
+    assert design.outside_users()[0] is True
+
+
+def test_g169_review1_a_refusal_stands_until_the_condition_itself_changes(client, scene, monkeypatch):
+    """F1 a proposal a person deferred is closed and is not filed again while the condition stays met; F2 a seat applied and
+    made latent again by a person is not proposed again; F3 a store not read is no change of the condition; F4 once the
+    condition lapsed and is met again, each is proposed once; F5 a seat a person made latent before the loop first read the
+    condition is left alone; F6 an entity's re-read keeps the same rule."""
+    from agentic_core.api import commissions as cm, people
+    from agentic_core.auth import core
+    from agentic_core.org import design, platform_org as PO
+    W, _jobs = scene
+    adm = core._load_users()["admin"]
+    name = _outside_reviewer(client, W["H"]["adm"])
+    filed = {p["seat_id"]: p for p in PO.propose()}
+    assert set(filed) == SIGNED_IN
+    cm.transition(filed["coe_security"]["commission_id"], "proposed", "deferred", {"reason": "made up: not now"}, adm)
+
+    def open_():
+        return {p["seat_id"] for p in PO.proposals() if p["state"] == "proposed"}
+
+    def move(op):
+        people.change_platform_roster("cascade_ciso", op, _roster_record([f"platform_roster:cascade_ciso:{op}"]))
+    assert PO.propose() == [] and open_() == {"cascade_ciso"}                                  # F1
+    PO.apply(filed["cascade_ciso"]["proposal_id"], _roster_record(["platform_roster:cascade_ciso:active"]), adm)
+    move("latent")
+    assert PO.propose() == [] and PO.propose() == [] and open_() == set()                      # F2
+    with monkeypatch.context() as m:                                                           # F3
+        m.setattr(core, "_load_users_strict", lambda: (_ for _ in ()).throw(OSError("made up")))
+        assert PO.propose() == []
+    assert PO.propose() == [] and open_() == set()
+    _account(name, access_revoked=True)                                                        # F4
+    with core._users_mutation():
+        users = core._load_users_strict()
+        for n in [n for n, a in users.items() if a.get("role") != "admin" and not core._review_kind_of(a) and n != name]:
+            del users[n]
+        core._save_users(users)
+    assert design.outside_users()[0] is False and PO.propose() == []
+    clock = [design.time.time() + 5]
+    monkeypatch.setattr(design, "_now", lambda: design.time.strftime("%Y-%m-%dT%H:%M:%SZ", design.time.gmtime(clock[0])))
+    monkeypatch.setattr(PO, "_now", design._now)
+    _outside_reviewer(client, W["H"]["adm"])
+    assert {p["seat_id"] for p in PO.propose()} == SIGNED_IN and PO.propose() == [] and open_() == SIGNED_IN
+    #  F5: a store that never read the condition; the person's own latent is on the roster's record
+    design._path().unlink()
+    assert {p["seat_id"] for p in PO.propose()} == {"coe_security"}
+    #  F6: the entity's own store, the same rule
+    vid = _establish(client, SHOP, W["H"]["ann"])
+    from agentic_core.api import vsb as _vsb
+    e = _vsb._load_vsb(vid)
+    mine = {p["seat_id"]: p for p in design.reread(e, "made up") if p.get("condition") == design.OUTSIDE_USERS}
+    assert "cascade_ciso" in mine
+    doc = json.loads(design._path().read_text(encoding="utf-8"))
+    doc[vid]["proposals"] = [{**p, "state": "acted on by the owner"} if p["seat_id"] == "cascade_ciso" else p
+                             for p in doc[vid]["proposals"]]
+    design._path().write_text(json.dumps(doc), encoding="utf-8")
+    assert "cascade_ciso" not in {p["seat_id"] for p in design.reread(e, "made up again")}
+    assert "cascade_ciso" not in design.pending(e)
 
 
 def test_g169_fu3006_a_quiet_run_says_in_one_line_whether_its_network_was_sealed(tmp_path):

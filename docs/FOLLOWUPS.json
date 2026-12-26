@@ -56137,7 +56137,7 @@
       "slot": "P18.6",
       "status": "done",
       "closed_by": "W3950",
-      "note": "G169 (2026-12-26): one part of an entity's loop was still missing here, and is added: a latent seat whose own condition a recorded fact now meets is proposed active, by the rule an entity's growth re-read uses (design.condition_met); never a Board or IVVA seat, once, and applying nothing (test_g169_fu3256_). With sign-in on, the CISO's seat and the security centre's are so proposed. No ruling recorded in G164 settles this row another way.",
+      "note": "G169 (2026-12-26): one part of an entity's loop was still missing here, and is added: a latent seat whose own condition a recorded fact now meets is proposed active, by the rule an entity's growth re-read uses (design.condition_met); never a Board or IVVA seat, once, and applying nothing (test_g169_fu3256_). G169 review 1: the condition of the CISO's seat and the security centre's is sign-in on FOR OUTSIDE USERS, so sign-in being on is not enough: it is met when sign-up is open to the public, or when an account the platform's own route made for someone other than the Owner can sign in; what cannot be told is never a yes (design.outside_users; the entities' re-read uses the same). A person's refusal, or their making the seat latent again, stands until the condition lapses and is met anew (design.answered; test_g169_review1_). No ruling recorded in G164 settles this row another way.",
       "slot_source": "P18.6 is G112's item (the organisation learns; its loop proposes role changes); G135 files Workstation's remainder on it",
       "tier": 2,
       "because": "built",

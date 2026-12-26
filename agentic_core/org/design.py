@@ -767,28 +767,61 @@ def change_terms(vsb: Dict[str, Any], seat_id: str, what: str, value: Any, reaso
 
 
 # ── the growth re-read (FU-3146): proposals only ───────────────────────────────────────────────────────────────────
-def _signals(vsb: Dict[str, Any]) -> Dict[str, str]:
-    """The recorded facts a latent role's condition is compared with, each with where it was read."""
+OUTSIDE_USERS = "sign-in on for outside users"
+
+
+def outside_users() -> "tuple[Optional[bool], str]":
+    """G169 review 1 - whether sign-in is on FOR OUTSIDE USERS, as the condition says, with where it was read: True, False,
+    or None when it cannot be told (never taken for a yes). Sign-in being on is not enough: the Owner signs in to their own
+    machine, and so do administrators, the made-up testers, the review accounts the Owner's command makes and the platform's
+    machine identities. It is met when sign-up is open to the public (its switch on and the core's gate clear), or when an
+    account that can sign in now was made by the platform's own register, invitation or sign-up for someone else (an
+    outside reviewer's included). An account whose maker is not recorded is no one's evidence."""
+    from agentic_core.auth import account_origin, core, entity_service, loop_principals, owner_ids, testers
+    try:
+        if not core.auth_enabled():
+            return False, "sign-in is off"
+        if core.self_serve_signup_enabled() and not core.core_gate_refusal(review=False):
+            return True, "sign-in is on and sign-up is open to the public"
+        unknown = False
+        for name, a in core._load_users_strict().items():
+            if (not isinstance(a, dict) or a.get("role") == "admin" or testers.is_synthetic(a)
+                    or a.get("ai_simulated") is True or core._review_kind_of(a) or entity_service.looks_like(a)
+                    or loop_principals.is_loop_principal(a) or a.get("account_kind") in owner_ids.NOT_PERSON_KINDS
+                    or core.is_owners_own_name(name, user_id=str(a.get("user_id") or ""))
+                    or core.sign_in_refusal(a)):
+                continue
+            if account_origin.record_of(a) is not None:
+                return True, "sign-in is on and an account made for someone other than the Owner can sign in"
+            unknown = True
+    except Exception as e:                              # noqa: BLE001 - not read: not known, never a yes
+        return None, f"not read ({type(e).__name__})"
+    if unknown:
+        return None, "sign-in is on; who the other accounts are for is not recorded"
+    return False, "sign-in is on, and no outside user has an account"
+
+
+def _readings(vsb: Dict[str, Any]) -> "Dict[str, tuple[Optional[bool], str]]":
+    """Each condition a recorded fact answers: (met, where it was read); None is not known, and is never a yes."""
     vid = str(vsb.get("vsb_id") or "")
-    out: Dict[str, str] = {}
+    out: "Dict[str, tuple[Optional[bool], str]]" = {}
+    person = "a person fills one of the entity's seats"
     try:
         from agentic_core.api import people
         from agentic_core.config import read_json_strict
         seats = (read_json_strict(people._seats_path(), dict, expect=dict).get(vid) or {})
-        if any(isinstance(v, dict) and v.get("kind") == "person" and people.state_of(v) == people.APPOINTED
-               for v in seats.values()):
-            out["a person fills one of the entity's seats"] = "people/seats.json holds a person's appointed fill"
-    except Exception:                                   # noqa: BLE001 - a store not read gives no signal
-        pass
-    try:
-        from agentic_core.auth.core import auth_enabled
-        if auth_enabled():
-            out["sign-in on for outside users"] = "sign-in is on"
-    except Exception:                                   # noqa: BLE001
-        pass
-    if vsb.get("customers"):
-        out["the entity's first data records"] = "the entity's record holds customer records"
+        out[person] = (any(isinstance(v, dict) and v.get("kind") == "person" and people.state_of(v) == people.APPOINTED
+                           for v in seats.values()), "people/seats.json holds a person's appointed fill")
+    except Exception as e:                              # noqa: BLE001 - a store not read gives no signal
+        out[person] = (None, f"not read ({type(e).__name__})")
+    out[OUTSIDE_USERS] = outside_users()
+    out["the entity's first data records"] = (bool(vsb.get("customers")), "the entity's record holds customer records")
     return out
+
+
+def _signals(vsb: Dict[str, Any]) -> Dict[str, str]:
+    """The recorded facts that meet a latent role's condition now, each with where it was read."""
+    return {c: basis for c, (met, basis) in _readings(vsb).items() if met is True}
 
 
 def condition_met(seat_id: str, condition: Any, sig: Dict[str, str]) -> Optional[Dict[str, Any]]:
@@ -796,7 +829,60 @@ def condition_met(seat_id: str, condition: Any, sig: Dict[str, str]) -> Optional
     roles and Workstation's own (G169, FU-3256)."""
     if condition not in sig:
         return None
-    return {"seat_id": seat_id, "propose": ACTIVE, "why": f"its condition, {condition}, is met: {sig[condition]}"}
+    return {"seat_id": seat_id, "propose": ACTIVE, "condition": condition,
+            "why": f"its condition, {condition}, is met: {sig[condition]}"}
+
+
+#  G169 review 1 - A PERSON'S ANSWER STANDS UNTIL THE CONDITION ITSELF CHANGES. The re-read filed a condition's proposal again
+#  whenever none was open: after the owner made the role latent again it came back at every run. The store keeps, for each
+#  condition, whether it was met when last read and since when; a condition that lapsed and is met again is a new fact.
+def note_conditions(mine: Dict[str, Any], readings: "Dict[str, tuple[Optional[bool], str]]") -> bool:
+    """Keep what each condition reads now (the caller holds the store's lock); whether anything changed. One not known now
+    is left as it was: a store not read is no change of the condition."""
+    kept, moved = mine.setdefault("conditions", {}), False
+    for c, (met, _basis) in readings.items():
+        was = kept.get(c)
+        if met is None or (was and was.get("met") is met):
+            continue
+        #  the first reading cannot say when the condition was met: "" - every answer already kept stands
+        kept[c] = {"met": met, "since": _now() if was else ""}
+        moved = True
+    return moved
+
+
+def answered(p: Dict[str, Any], mine: Dict[str, Any], made_latent: List[str]) -> bool:
+    """Whether a person already answered this condition's proposal since the condition was last met: a proposal of it no
+    longer open (refused, applied, or acted on another way), or the role made latent by a person (made_latent: when)."""
+    c = p.get("condition")
+    if not c:
+        return False
+    was = (mine.get("conditions") or {}).get(c)
+    if was and was.get("met") is False:
+        return False                                    # it was not met when last read: met anew
+    since = str((was or {}).get("since") or "")
+    said = [str(x.get("at") or "") for x in mine.get("proposals") or []
+            if x.get("seat_id") == p["seat_id"] and x.get("propose") == ACTIVE and x.get("state") != "proposed"
+            and (x.get("condition") == c or str(x.get("why") or "").startswith(f"its condition, {c},"))]
+    return any(at >= since for at in said + list(made_latent))
+
+
+def close_refused(mine: Dict[str, Any]) -> bool:
+    """A condition's open proposal whose commission a person deferred is refused: no longer open (the caller holds the
+    store's lock). A commission store not read closes nothing."""
+    from agentic_core.api import commissions as cm
+    waiting = [p for p in mine.get("proposals") or [] if p.get("state") == "proposed" and p.get("condition")
+               and p.get("commission_id")]
+    if not waiting:
+        return False
+    try:
+        rows = cm.read_all()["commissions"]
+        states = {r.get("id"): r.get("state") for r in (rows.values() if isinstance(rows, dict) else rows)}
+    except Exception:                                   # noqa: BLE001 - not read: left open, never guessed
+        return False
+    shut = [p for p in waiting if states.get(p["commission_id"]) in ("deferred", "dormant")]
+    for p in shut:
+        p["state"] = "refused by a person: its commission was deferred"
+    return bool(shut)
 
 
 def _found(vsb: Dict[str, Any]) -> List[Dict[str, Any]]:
@@ -804,6 +890,7 @@ def _found(vsb: Dict[str, Any]) -> List[Dict[str, Any]]:
     now = current(vsb)
     fresh = {r["seat_id"]: r for r in design(vsb)["roles"]}
     sig = _signals(vsb)
+    kept = _store().get(str(vsb.get("vsb_id") or "")) or {}
     found: List[Dict[str, Any]] = []
     for r in now["roles"]:
         if r["state"] == LATENT and r.get("calls_for") and not any(h.get("seat_id") == r["seat_id"]
@@ -811,7 +898,8 @@ def _found(vsb: Dict[str, Any]) -> List[Dict[str, Any]]:
             found.append({"seat_id": r["seat_id"], "propose": ACTIVE, "why": f"the record calls for it: {r['calls_for']}"})
             continue
         met = condition_met(r["seat_id"], r.get("condition"), sig) if r["state"] == LATENT else None
-        if met:
+        if met and not answered(met, kept, [str(h.get("at") or "") for h in now["history"]
+                                            if h.get("seat_id") == r["seat_id"] and h.get("to") == LATENT]):
             found.append(met)
         f = fresh.get(r["seat_id"])
         if f and f["state"] != r["state"] and not any(x["seat_id"] == r["seat_id"] for x in found) \
@@ -837,6 +925,11 @@ def reread(vsb: Dict[str, Any], change: str) -> List[Dict[str, Any]]:
     from agentic_core.config import atomic_write_json, read_json_strict, store_lock
     if not designed(vsb):
         return []
+    readings, vid, path = _readings(vsb), str(vsb.get("vsb_id") or ""), _path()
+    with store_lock(path):                              # G169 review 1 - what a person refused is closed first
+        doc = read_json_strict(path, dict, expect=dict)
+        if vid in doc and close_refused(doc[vid]):
+            atomic_write_json(path, doc)
     found = _found(vsb)
     try:
         from agentic_core.org import learning as _l112
@@ -845,13 +938,10 @@ def reread(vsb: Dict[str, Any], change: str) -> List[Dict[str, Any]]:
     except Exception as e:                              # noqa: BLE001 - outcomes not read: said in the log, re-read kept
         import logging
         logging.getLogger("agentic_core.org.design").warning("G112 role findings not read (%s)", type(e).__name__)
-    if not found:
-        return []
-    vid = str(vsb.get("vsb_id") or "")
-    path = _path()
     with store_lock(path):
         doc = read_json_strict(path, dict, expect=dict)
         mine = doc.setdefault(vid, {"history": [], "proposals": []})
+        noted = note_conditions(mine, readings)
         open_ = {(p.get("seat_id"), p.get("propose")) for p in mine.get("proposals") or []
                  if p.get("state") == "proposed"}
         filed = []
@@ -870,5 +960,6 @@ def reread(vsb: Dict[str, Any], change: str) -> List[Dict[str, Any]]:
             filed[-1]["commission_id"] = _rt145.commission_for(vid, filed[-1])     # G145 (FU-3175 (c))
         if filed:
             mine.setdefault("proposals", []).extend(filed)
+        if filed or noted:
             atomic_write_json(path, doc)
     return filed

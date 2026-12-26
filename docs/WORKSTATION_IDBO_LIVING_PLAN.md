@@ -636,6 +636,10 @@ under a lockstep test, so the API dropped with it in the same commit.
 ---
 
 ## 8. Changelog (dated, append-only)
+- **2026-12-26 (G169 review 1; P18.6)** — A seat that waits for sign-in "for outside users" is now proposed only when an
+  outside person can sign in, not whenever sign-in is on; and once a person refuses such a proposal, or makes the role
+  latent again, it stays so until the condition itself changes. A new test runs the register check scripts and fails if any
+  asks anything outside the tree; none does.
 - **2026-12-26 (G169; P18.6, P18.7 and P5.1)** — Workstation's own loop now also proposes a latent role active once a
   recorded fact meets the role's own condition, as an entity's growth re-read does; a person still decides each. Every
   request its organisation-at-work page makes was driven by each caller it is not for, and each is refused by the server.
