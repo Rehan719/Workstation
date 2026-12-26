@@ -125,6 +125,9 @@ ORGANISATION_SAID = ("an organisation's own records, which hold other people's w
 PRIVATE_SAID = ("words or marks only the people in them may read (a private channel, a meeting, a draft, a mentoring pair, "
                 "a person's own progress or notices): never in a business's bundle; they stay on this installation, and "
                 "each person takes their own words from the channels' own export")
+#  G159 joined with G164: the store came with the join, and the census went red until it was named
+ORDER_SAID = ("an order its owner gave in person, sealed by this installation: it opens work here alone and never travels, and "
+              "after a restore the owner gives a new one")
 NOT_YOURS_SAID = ("only the mandate's representative, or an administrator under a current grant, reads these records of "
                   "the migration, and the person who asked for this bundle is neither: they stay on this installation")
 STEP_VALUES_SAID = ("the customer's values a step was given: no page shows them, and the imported records are the data "
@@ -169,6 +172,7 @@ FIXED_SAID = (
     ("org: mentoring, the AI roles' drafts, a person's own progress and milestones", PRIVATE_SAID),
     ("org: a link to a channel, a meeting or a record that is not here", PRIVATE_SAID),
     ("notifications: a person's own notices", PRIVATE_SAID),
+    ("org: the standing order its owner gave for its roles' duties", ORDER_SAID),
     (COMMERCE, COMMERCE_SAID),
     ("the generated repository's files and its version history", REPOSITORY_SAID),
     ("the platform's other stores (operations, support, safety, approvals, jobs, logs, and the channel two businesses "
@@ -369,6 +373,7 @@ PERSON_PARTS = (
     ("org/*/mentoring.json", ("mentee",), ("mentee_at", "state", "items.kind", "items.text", "items.at")),
     ("org/*/challenges.json", ("by", "created_by"), ("title", "words", "team", "milestone", *DID)),
     ("org/*/pathways.json", ("created_by",), ("title", "created_at")),
+    ("org/*/standing_order.json", ("by",), ("until", "withdrawn_at", *DID)),
     ("commissions.json", ("opened_by", "principal_id"), ("title", "need.what", "need.evidence", *DID)),
     ("qep_community.json", ("author_id", "account_id", "by_id"), ("title", "text", *DID)),
     ("qep_count_permissions.json", ("account_id",), ("on",)),
@@ -416,6 +421,8 @@ LEFT_OUT = {
         "org/{vsb_id}/knowledge.json", "org/{vsb_id}/meeting_records.json", "org/{vsb_id}/mentoring.json",
         "org/{vsb_id}/challenges.json", "org/{vsb_id}/observations.json", "org/{vsb_id}/pathways.json",
         "org/{vsb_id}/vital_setpoints.json", "org_between/*", "people/seats.json", "people/pay_runs.json")),
+    "order": ("org: the standing order an organisation's owner gave for its roles' duties", ORGANISATION_SAID, ORDER_SAID,
+        ("org/{vsb_id}/standing_order.json",)),
     "business": ("a business's own records", BUSINESS_SAID, None,
         ("business_plans/*", "entity_profiles/*.json", "economy/*", "economy_funding/*.json", "economy_funding/*",
         "economy_obligations/*.json", "economy_obligations/*", "vsb_board_packs/*", "vsb_repos/*", "vsb_assurance/*",
