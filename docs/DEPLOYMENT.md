@@ -1295,7 +1295,9 @@ or composes anything, so it is the cautious figure, taken as if each cost what t
 release machine's own processor has not been measured, nor has any mixture of heavy requests. The pages and
 their files, the health checks, where help is, telling someone, signing out, and every stop are always answered.
 Everyone not signed in holds at most 48 of the 64 and 4 of the 7 together, from however many addresses, so the last places
-stay for the people signed in; a request whose own body does not come within 5 s gives its place up until it has come. A
+stay for the people signed in. A caller who holds some places is given one more only while more are free than it holds, and
+the last eight go to callers with nothing in hand (G162, FU-8975): two accounts used together hold at most 48 of the 64,
+three 56, and eleven could still hold them all. A request whose own body does not come within 5 s gives its place up until it has come. A
 caller not signed in is counted by the connection's address: on this machine that is the address the front saw, since
 `FORWARDED_ALLOW_IPS` names the front alone; behind a proxy nobody named, all of them are one caller (FU-8971). A page sends
 a call answered so again by itself, at most twice, after the time the answer names, and says the sentence if it is still

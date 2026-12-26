@@ -34,8 +34,16 @@ one request takes.
   A SLOW SENDER a request whose own body has not come within BODY_WAIT seconds gives its place up; when the
                 body has come it takes one again and is worked: a place is for work, never for a sender that says nothing.
 A school behind one address: each person signed in has their own share, whatever the address; those signing in at the same
-moment share the address's half, and one told to try again has lost nothing. Two accounts used together can still hold
-every place (FU-8975): accounts are an administrator's to make and to revoke, and a revocation is always answered.
+moment share the address's half, and one told to try again has lost nothing.
+  SHARED FAIRLY (G162, FU-8975) a caller who holds some places is given one more only while MORE places are free than it holds:
+                one alone reaches its half, a second a quarter of all, a third an eighth, and a caller with nothing in hand is
+                let in while any place is free. The last NEWCOMERS places go only to callers with nothing in hand. So two
+                accounts used together hold at most 48 of the 64 and three 56, where two held all 64 before; as their
+                requests end the shares even out, since whoever holds less is let in sooner. The changes worked at once are
+                shared by the same rule, and a turn that comes free goes to the waiter who holds the fewest. WHAT IT DOES NOT
+                STOP, said plainly: eleven accounts used together can still hold every place. Accounts are an
+                administrator's to make and to revoke, and a revocation, the help pages and the safeguarding pages are
+                always answered.
 
 ALWAYS ANSWERED, never counted and never refused here (always()): the pages and their files, the health checks, where help
 is, everything a child or a worried person needs to tell someone, the safeguarding lead's queue, signing out, and every
@@ -66,6 +74,7 @@ CALLER_WRITES = (WRITES_AT_ONCE + 1) // 2
 OPEN_IN_HAND = IN_HAND * 3 // 4                 # everyone not signed in, together (sign-in on)
 BODY_WAIT = 5.0             # seconds a place is kept for a body still being sent: a browser sends one at once
 WAIT_MOST = 30.0            # the longest a change waits for its turn: half of WAIT_COMMON
+NEWCOMERS = IN_HAND // 8    # the last places, for callers with nothing in hand (G162, FU-8975)
 RETRY_AFTER = 10            # seconds: the heaviest measured request (7.8 s), rounded up
 BUSY = ("The platform is busy, so this request was not started and nothing was changed. Try again in about "
         f"{RETRY_AFTER} seconds. If you or someone else needs help now, the help pages still open.")
@@ -79,7 +88,7 @@ ALWAYS = frozenset((
     ("GET", "/api/v1/child-mode/safeguarding"), ("POST", "/api/v1/auth/sign-out-everywhere"),
     #  review 1 - a page asks who is signed in, and renews a sign-in, before it shows the child's screen that tells someone
     ("GET", "/api/v1/auth/me"), ("POST", "/api/v1/auth/refresh")))
-_CONCERN = re.compile(r"^/api/v1/child-mode/safeguarding/[^/]+/(?:dealt-with|reopen)$")
+_CONCERN = re.compile(r"^/api/v1/child-mode/safeguarding/[^/]+/(?:open|dealt-with|reopen)$")
 _ENDS = re.compile(r"/(?:stop|revoke|suspend)$")
 NOT_A_HEAVY_WRITE = ("/api/v1/auth/",)
 _READS = ("GET", "HEAD", "OPTIONS")
@@ -134,6 +143,7 @@ class Overload:
         self.open_most = open_in_hand or (OPEN_IN_HAND if in_hand is None else in_hand)
         self.open_writes_most = open_writes or (CALLER_WRITES if writes is None else writes)
         self.body_wait = body_wait
+        self.newcomers = self.most // 8
         self.open = 0                   # in hand and changing something, of callers not signed in
         self.open_writes = 0
         self.wait_most = WAIT_MOST if wait_most is None else wait_most
@@ -150,12 +160,21 @@ class Overload:
         with self._lock:
             if self.in_hand >= self.most:
                 return BUSY
-            if self.by_caller[who] >= self.caller_most:
+            if self._held(self.by_caller, who) >= self.caller_most:
                 return YOURS
             if self._open(who) and self.open >= self.open_most:
                 return BUSY
+            free = self.most - self.in_hand
+            held = self._held(self.by_caller, who)
+            if held and (held >= free or free <= self.newcomers):
+                return BUSY                                 # the places left are for whoever holds fewer
             self._count(who)
             return None
+
+    @staticmethod
+    def _held(c: Counter, who: str) -> int:
+        """How many a caller holds, without keeping a name that holds none."""
+        return c.get(who, 0)
 
     def _count(self, who: str) -> None:
         self.open += self._open(who)
@@ -185,7 +204,8 @@ class Overload:
             self._less(self.by_caller, who)
 
     def _may_write(self, who: str) -> bool:
-        return (self.writing < self.writes_most and self.writes_by[who] < self.caller_writes
+        held = self._held(self.writes_by, who)
+        return (held < min(self.caller_writes, self.writes_most - self.writing)
                 and not (self._open(who) and self.open_writes >= self.open_writes_most))
 
     def _wrote(self, who: str, n: int) -> None:
@@ -198,19 +218,19 @@ class Overload:
             self._less(self.writes_by, who)
 
     def _next(self) -> None:
-        """Give a free turn to the first waiter who may take it (the lock is held): one person's own waiters never hold
-        up another's."""
-        for w in list(self.waiting):
-            who, loop, turn = w
-            if self.writing >= self.writes_most:
+        """Give each free turn to the waiter who has waited longest of those who may take it (the lock is held). Turns come free
+        one at a time and _may_write asks that more are free than a caller holds, so whoever holds the fewest is first."""
+        while True:
+            w = next((w for w in self.waiting if self._may_write(w[0])), None)
+            if w is None:
                 return
-            if self._may_write(who):
-                self.waiting.remove(w)
-                self._wrote(who, 1)
-                try:
-                    loop.call_soon_threadsafe(lambda t=turn: t.done() or t.set_result(True))
-                except RuntimeError:                        # the waiter's loop is closed: its turn goes back
-                    self._wrote(who, -1)
+            who, loop, turn = w
+            self.waiting.remove(w)
+            self._wrote(who, 1)
+            try:
+                loop.call_soon_threadsafe(lambda t=turn: t.done() or t.set_result(True))
+            except RuntimeError:                            # the waiter's loop is closed: its turn goes back
+                self._wrote(who, -1)
 
     async def _turn(self, who: str) -> bool:
         """A turn to change something, waiting for one at most wait_most seconds. False: none came."""

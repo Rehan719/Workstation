@@ -11,6 +11,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { apiJson, asClause, errorMessage } from '../lib/api';
 
+//  G162 (FU-8974) - what waits for the safeguarding lead, and naming one, have a page: a plain link, so it works wherever
+//  the panel is drawn
+const SafeguardingLink = () => (
+  <a href="/safeguarding" data-testid="waiting-safeguarding-link" className="underline font-semibold text-info">Open the Safeguarding page</a>
+);
+
 const keyOf = (i: any) =>
   `${i.source}-${i.kind}-${i.waiting_id ?? i.obligation_id ?? i.proposal_id ?? i.evidence_id ?? i.cca_id ?? i.on}`;
 
@@ -41,7 +47,7 @@ export default function WaitingPanel() {
         <p key={u.store} data-testid="waiting-store-unread" className="text-xs text-danger">{u.said}</p>
       ))}
       {w && w.safeguarding_said && (
-        <p data-testid="waiting-safeguarding-said" className="text-xs text-warn">{w.safeguarding_said}</p>
+        <p data-testid="waiting-safeguarding-said" className="text-sm text-warn">{w.safeguarding_said} <SafeguardingLink /></p>
       )}
       {w && (items.length === 0 ? (
         <p data-testid="waiting-none" className="text-xs text-ink-muted">{w.said}</p>
@@ -52,6 +58,7 @@ export default function WaitingPanel() {
               className={i.urgent ? 'text-sm font-semibold text-danger' : 'text-xs text-ink-secondary'}>
               {i.urgent && 'Urgent: '}
               {`${i.what} (${i.ref ? `${i.ref}, ` : ''}on ${i.on}): ${asClause(String(i.said ?? ''))}${i.kind === 'falls_due' && !i.confirmed ? '; not confirmed by a person yet' : ''}. It is acted on in ${i.where}.`}
+              {i.page === '/safeguarding' && <> <SafeguardingLink /></>}
             </li>
           ))}
         </ul>

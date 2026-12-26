@@ -219,6 +219,7 @@ export const NAV: NavEntry[] = [
     FINDER + 'telemetry of recorded requests; its archive is the administrator\'s'),
   //  Administration (an administrator's pages: lib/roles.ts ADMIN_PAGES)
   page('accounts',       '/accounts',     'Accounts',           'admin', Users, { roles: 'admin' }),        // W1672
+  page('safeguarding',   '/safeguarding', 'Safeguarding',       'admin', ShieldAlert, { roles: 'admin' }),  // G162 (FU-8974)
   page('feedback-inbox', '/feedback-inbox','Feedback inbox',    'admin', Inbox, { roles: 'admin' }),        // W1674
   detail('organism',     '/organism',     'Organism',           'admin', Activity,
     FINDER + 'the administrator\'s health page; its own words: "ATP here is a SIMULATION"', { roles: 'admin', reachedFrom: ['/'] }),

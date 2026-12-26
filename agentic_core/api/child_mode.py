@@ -3,14 +3,14 @@
 The child's own screen (home, ask, recording, tell someone) answers only a made-up child's review account in child mode
 (agentic_core/auth/child_accounts.child_of); the guardian's page (the consent record, each AI feature's switch, keeping
 recordings, withdrawal) answers only that child's guardian, an adult review account; the safeguarding queue answers the
-administrator, the Owner's account (the Owner is the named safeguarding lead, W3402). Every other account is refused 403 with the sentence, and with
+safeguarding lead, the Owner's own account (W3402). Every other account is refused 403 with the sentence, and with
 sign-in off there is no child at all (404). Nothing here grants anything: no account is made or changed but the
 guardian's own switches and withdrawal. A child account reaches no route outside this prefix and the children's tools
 (core.child_may_call), so no adult it does not know can reach it.
 """
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
 from agentic_core.auth import child_accounts as ca
@@ -62,6 +62,8 @@ def _run(fn, *a):
         raise _refused(exc, 404) from None
     except ca.NoteWanted as exc:
         raise _refused(exc, 422) from None
+    except ca.NotRecorded as exc:                      # G162 - an opening that could not be recorded shows nothing
+        raise _refused(exc, 503) from None
     except ca.NotNow as exc:
         raise _refused(exc, 409) from None
     except ca.NotChildMode as exc:
@@ -246,28 +248,47 @@ async def guardian_hand_over(child: str, user: dict | None = Depends(get_current
 
 
 @router.get("/safeguarding")
-async def safeguarding_queue(user: dict = Depends(require_admin)):
+async def safeguarding_queue(response: Response, user: dict = Depends(require_admin)):
     """The safeguarding queue, for the safeguarding lead at their own session (the Owner, W3402). G155 review 1: never a
     key, a job, an AI or another administrator's account; where no account is known as the lead's, an administrator at
-    their own session, so that a concern still has a reader. Each concern says what was done about it and when."""
+    their own session, so that a concern still has a reader. G162 (FU-8974): what the Safeguarding page draws. When each concern was sent, whether
+    it waits, how often it was read and what was done; never its words or who sent it (safeguarding_open shows those)."""
     if not isinstance(user, dict):
         raise HTTPException(status_code=401, detail="Not authenticated")
     if not ca.may_read_queue(user):
         raise HTTPException(status_code=403, detail=ca.QUEUE_LEAD_ONLY)
-    return {"lead_named": ca.SAFEGUARDING_LEAD is not None, "messages": _run(ca.queue),
-            "said": ca.NO_LEAD_YET if ca.SAFEGUARDING_LEAD is None else ""}
+    response.headers["Cache-Control"] = "no-store"
+    lead = ca.is_the_lead(user)
+    try:
+        messages = ca.listed(user)
+    except (OSError, ValueError):
+        raise HTTPException(status_code=503, detail=ca.QUEUE_BROKEN) from None
+    return {"lead": lead, "messages": messages, "order": ca.ORDER, "cannot": ca.CANNOT,
+            "help": ca.help_for_a_child(), "type_this": ca.TYPED, "note_most": ca.NOTE_MOST,
+            **({} if lead else {"name_a_lead": list(ca.NAME_A_LEAD)})}
 
 
+#  the length is checked by the act itself: a field check's refusal repeats what was typed, and a note may name a child
 class ConcernNote(BaseModel):
     model_config = {"extra": "forbid"}
-    note: str = Field(..., max_length=ca.NOTE_MOST)
+    note: str
+    typed: str = ""
+
+
+@router.post("/safeguarding/{concern_id}/open")
+async def safeguarding_open(concern_id: str, response: Response, user: dict | None = Depends(get_current_user)):
+    """G162 (FU-8974) - one concern, with its words and what was done, to whoever may read the queue. Who opened it and when
+    is written down before a word is shown; an opening that cannot be written down shows nothing."""
+    response.headers["Cache-Control"] = "no-store"
+    return _run(ca.open_concern, user if isinstance(user, dict) else None, concern_id)
 
 
 @router.post("/safeguarding/{concern_id}/dealt-with")
 async def safeguarding_dealt_with(concern_id: str, req: ConcernNote, user: dict | None = Depends(get_current_user)):
-    """G155 review 1 (FU-8970) - the safeguarding lead marks one concern dealt with, saying what was done. The concern and
-    every note stay in the queue; it leaves the list of what waits, and can be opened again."""
-    return _run(ca.mark, user if isinstance(user, dict) else None, concern_id, ca.DEALT_WITH, req.note)
+    """G155 review 1 (FU-8970) - the safeguarding lead marks one concern dealt with, saying what was done and typing
+    the act out (G162). The concern and every note stay in the queue; it leaves the list of what waits, and can be opened
+    again."""
+    return _run(ca.mark, user if isinstance(user, dict) else None, concern_id, ca.DEALT_WITH, req.note, req.typed)
 
 
 @router.post("/safeguarding/{concern_id}/reopen")

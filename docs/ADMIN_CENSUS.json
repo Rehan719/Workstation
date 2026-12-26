@@ -12,7 +12,7 @@
   "helper": 1,
   "listing_filtered": 21,
   "own_record": 16,
-  "platform_op": 143
+  "platform_op": 144
  },
  "unclassified": 0,
  "sites": [
@@ -21,7 +21,7 @@
    "function": "safeguarding_said",
    "kind": "role_test",
    "n": 1,
-   "line": 140,
+   "line": 139,
    "class": "platform_op",
    "why": "a fixed sentence that no account is known as the safeguarding lead's; no record is read"
   },
@@ -30,7 +30,7 @@
    "function": "_moderation.read",
    "kind": "role_test",
    "n": 1,
-   "line": 210,
+   "line": 209,
    "class": "platform_op",
    "why": "how many reports wait with no moderator named: a count of the Quran platform's own queue, no report and no business record"
   },
@@ -39,7 +39,7 @@
    "function": "_sole_trader",
    "kind": "role_test",
    "n": 1,
-   "line": 393,
+   "line": 392,
    "class": "own_record",
    "why": "the sole trader's own ledger, by pack_owner's own rule: how many entries have no category, no entry shown"
   },
@@ -48,7 +48,7 @@
    "function": "_operations",
    "kind": "role_test",
    "n": 1,
-   "line": 482,
+   "line": 481,
    "class": "platform_op",
    "why": "the platform's own open alerts and incidents; an entity's incident is left out (federation.platform_only)"
   },
@@ -354,7 +354,7 @@
    "function": "safeguarding_queue",
    "kind": "admin_route",
    "n": 1,
-   "line": 249,
+   "line": 251,
    "class": "platform_op",
    "why": "safeguarding reports about people (a duty of the platform), no business record"
   },
@@ -1211,7 +1211,7 @@
    "function": "is_the_lead",
    "kind": "role_test",
    "n": 1,
-   "line": 529,
+   "line": 534,
    "class": "platform_op",
    "why": "whether an account is the safeguarding lead's own; no record is read"
   },
@@ -1220,9 +1220,18 @@
    "function": "may_read_queue",
    "kind": "role_test",
    "n": 1,
-   "line": 587,
+   "line": 626,
    "class": "platform_op",
    "why": "safeguarding reports about people (a duty of the platform), no business record: the lead, or an administrator where no lead is known"
+  },
+  {
+   "file": "agentic_core/auth/child_accounts.py",
+   "function": "said_to_an_admin",
+   "kind": "role_test",
+   "n": 1,
+   "line": 735,
+   "class": "platform_op",
+   "why": "tells an administrator that they are the safeguarding lead or that none is known; no record is read"
   },
   {
    "file": "agentic_core/auth/core.py",
@@ -1274,7 +1283,7 @@
    "function": "list_users",
    "kind": "admin_route",
    "n": 1,
-   "line": 1998,
+   "line": 2005,
    "class": "platform_op",
    "why": "account administration: the accounts, never a business's records"
   },
@@ -1283,7 +1292,7 @@
    "function": "revoke_account_access",
    "kind": "admin_route",
    "n": 1,
-   "line": 2035,
+   "line": 2042,
    "class": "platform_op",
    "why": "account administration"
   },
@@ -1292,7 +1301,7 @@
    "function": "revoke_account_access",
    "kind": "role_test",
    "n": 1,
-   "line": 2046,
+   "line": 2053,
    "class": "platform_op",
    "why": "an account's access revoked: account administration"
   },
@@ -1301,7 +1310,7 @@
    "function": "returns_counted",
    "kind": "admin_route",
    "n": 1,
-   "line": 2114,
+   "line": 2121,
    "class": "platform_op",
    "why": "returning people counted: account metadata"
   },

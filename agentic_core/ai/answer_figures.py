@@ -189,7 +189,7 @@ _AHEAD = re.compile(
     r"would|could|grow\w*|year\s+(?:\d|one|two|three)|month\s+\d|q[1-4]|first\s+year|prochaine?s?|prévisions?|prévu\w*|estim\w+|"
     r"pr[oó]xim[oa]s?|previst[oa]s?|previsi[oó]n|estimad[oa]s?|nächste[nrms]?|prognose|erwartet\w*|voraussichtlich\w*|"
     r"prossim[oa]|previsti|gelecek|tahmin\w*)\b|القادم|المقبل|متوقع|اگلے|متوقع|अगले|अनुमान|明年|预计|预测", re.I)
-_LONG_AGO = re.compile(r"\b(?:in|by|of|since|from|until|around|about)\s+1[0-8]\d\d\b(?!\s+(?!(?:its|his|was|is|has)\b)(?:[a-z]+s)\b)", re.I)
+_LONG_AGO = re.compile(r"\b(?:in|by|of|since|from|until|around|about)\s+1[0-8]\d\d\b(?!\s+(?!(?:its|h?is|was|has)\b)(?:[a-z]+s)\b)", re.I)
 _LIKE = re.compile(r"\b(?:for\s+(?:example|instance)|e\.g\.|say,|say\s+(?:you|an?|each|that|it)|suppose|imagine|pretend|made[- ]up|as\s+an\s+example|if\s+(?:you|a|an|each|they)|"
                    r"par\s+exemple|por\s+ejemplo|zum\s+beispiel)", re.I)
 _YEARS = re.compile(r"(?<!\d)(?:19|20)\d\d(?!\d)")
@@ -388,9 +388,12 @@ class Given:
 
     def _holds(self, v: float) -> bool:
         def same(x: float) -> bool:
-            return abs(x - v) <= max(0.005, abs(v) * 0.005)
+            return abs(x - v) <= near
+        near = max(0.005, abs(v) * 0.005)
         if any(same(x) for x in self.all):
             return True
+        if len(self._base) > 30:            # of a page of numbers, some two add up to nearly anything: the sum is then exact
+            near = 0.01
         for i, a in enumerate(self._base):
             if any(same(a * k) or same(a / k) for k in self._by if k) or \
                     any(same(a * s) or same(a * (1 + s)) or same(a * (1 - s)) for s in self._shares):

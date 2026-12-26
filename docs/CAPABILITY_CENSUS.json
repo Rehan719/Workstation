@@ -14794,6 +14794,23 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/child-mode/safeguarding/{concern_id}/open",
+   "kind": "route",
+   "owner": "agentic_core.api.child_mode",
+   "sources": [
+    "agentic_core/api/child_mode.py#POST /api/v1/child-mode/safeguarding/{concern_id}/open",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/child-mode/safeguarding/{concern_id}/open",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/child-mode/safeguarding/{concern_id}/reopen",
    "kind": "route",
    "owner": "agentic_core.api.child_mode",
@@ -32666,6 +32683,35 @@
    }
   },
   {
+   "id": "page:/safeguarding",
+   "kind": "page",
+   "owner": "apps/workstation-superapp/src/pages/Safeguarding.tsx",
+   "what": "Safeguarding",
+   "sources": [
+    "apps/workstation-superapp/src/App.tsx#<Route path=\"/safeguarding\" element={<Safeguarding />}>",
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx#Safeguarding"
+   ],
+   "exists": true,
+   "reached": "page route /safeguarding",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "operations": {
+    "kind": "page",
+    "criticality": "optional",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json: the row for every page (proposed, not yet declared)",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "route_group:agentic_core/api/child_mode.py"
+    ],
+    "guards": "none",
+    "depends_on_basis": "the API paths the page's own file names, matched to the routes that serve them; the components it imports are not followed"
+   }
+  },
+  {
    "id": "page:/science",
    "kind": "page",
    "owner": "apps/workstation-superapp/src/pages/domains/ScienceHub.tsx",
@@ -42481,7 +42527,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 426 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 427 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -42740,6 +42786,7 @@
     "apps/workstation-superapp/src/pages/OperationalExcellence.test.tsx",
     "apps/workstation-superapp/src/pages/OutsideSignInCallback.test.tsx",
     "apps/workstation-superapp/src/pages/Pricing.test.tsx",
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx",
     "apps/workstation-superapp/src/pages/SetPassword.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.staletab.test.tsx",
@@ -45322,7 +45369,7 @@
     "package-lock.json#axe-core"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/enterprise/EntityAssetsPanel.test.tsx, apps/workstation-superapp/src/components/enterprise/ServiceIdentityPanel.test.tsx and 4 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/enterprise/EntityAssetsPanel.test.tsx, apps/workstation-superapp/src/components/enterprise/ServiceIdentityPanel.test.tsx and 5 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -45352,7 +45399,8 @@
     "apps/workstation-superapp/src/components/org/CoverageMatrix.test.tsx",
     "apps/workstation-superapp/src/components/org/OrganisationTree.test.tsx",
     "apps/workstation-superapp/src/components/org/RoleActs.test.tsx",
-    "apps/workstation-superapp/src/components/org/RoleDetail.test.tsx"
+    "apps/workstation-superapp/src/components/org/RoleDetail.test.tsx",
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
    ],
    "function": "not one of the 25 functions: a part the platform is built from",
    "lifecycle": "not tracked",
@@ -51418,7 +51466,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 743 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 746 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -51572,6 +51620,7 @@
     "apps/workstation-superapp/src/components/RichText.test.tsx",
     "apps/workstation-superapp/src/components/RichText.tsx",
     "apps/workstation-superapp/src/components/RichText.w2701.test.tsx",
+    "apps/workstation-superapp/src/components/SafeguardingLeadNotice.tsx",
     "apps/workstation-superapp/src/components/SearchMeshModal.tsx",
     "apps/workstation-superapp/src/components/SecurityPanel.tsx",
     "apps/workstation-superapp/src/components/ServingNow.tsx",
@@ -51901,6 +51950,8 @@
     "apps/workstation-superapp/src/pages/OutsideSignInCallback.tsx",
     "apps/workstation-superapp/src/pages/Pricing.test.tsx",
     "apps/workstation-superapp/src/pages/Pricing.tsx",
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx",
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx",
     "apps/workstation-superapp/src/pages/SetPassword.test.tsx",
     "apps/workstation-superapp/src/pages/SetPassword.tsx",
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
@@ -52549,7 +52600,7 @@
     "package-lock.json#react-router-dom"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 233 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 235 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -52588,6 +52639,7 @@
     "apps/workstation-superapp/src/components/GenesisIdeas.tsx",
     "apps/workstation-superapp/src/components/LearnTeachModule.test.tsx",
     "apps/workstation-superapp/src/components/LearnTeachModule.tsx",
+    "apps/workstation-superapp/src/components/SafeguardingLeadNotice.tsx",
     "apps/workstation-superapp/src/components/SearchMeshModal.tsx",
     "apps/workstation-superapp/src/components/StartProjectCTA.tsx",
     "apps/workstation-superapp/src/components/avatar/AvatarWidget.figure.test.tsx",
@@ -52656,6 +52708,7 @@
     "apps/workstation-superapp/src/pages/Notifications.tsx",
     "apps/workstation-superapp/src/pages/OutsideSignInCallback.test.tsx",
     "apps/workstation-superapp/src/pages/OutsideSignInCallback.tsx",
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx",
     "apps/workstation-superapp/src/pages/SetPassword.test.tsx",
     "apps/workstation-superapp/src/pages/SetPassword.tsx",
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
@@ -55062,7 +55115,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 445 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 446 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -55339,6 +55392,7 @@
     "apps/workstation-superapp/src/pages/OperationalExcellence.test.tsx",
     "apps/workstation-superapp/src/pages/OutsideSignInCallback.test.tsx",
     "apps/workstation-superapp/src/pages/Pricing.test.tsx",
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx",
     "apps/workstation-superapp/src/pages/SetPassword.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.staletab.test.tsx",
@@ -72634,7 +72688,7 @@
    "id": "route_group:agentic_core/api/child_mode.py",
    "kind": "route_group",
    "owner": "agentic_core.api.child_mode",
-   "what": "18 route path(s) whose handlers are written in agentic_core/api/child_mode.py",
+   "what": "19 route path(s) whose handlers are written in agentic_core/api/child_mode.py",
    "sources": [
     "agentic_core/api/child_mode.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -82894,6 +82948,7 @@
     "file": "agentic_core/auth/child_accounts.py",
     "is": null,
     "imports": [
+     "agentic_core/api/care.py",
      "agentic_core/api/qep_children.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",

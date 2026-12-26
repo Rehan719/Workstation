@@ -43,8 +43,7 @@ READS = [
     "an outside agent's task or paused run, on the Change Control record its decision is made on"]
 
 WHERE = {
-    "safeguarding": "the safeguarding queue (no page yet: the lead reads it at GET /api/v1/child-mode/safeguarding, and says "
-                    "what was done at POST /api/v1/child-mode/safeguarding/{id}/dealt-with)",
+    "safeguarding": "the Safeguarding page",
     "access_request": "the access request (no page yet: POST /api/v1/access-grants/{grant_id}/consent answers it)",
     "care_hold": "the held score (no page yet: POST /api/v1/care/holds/{hold_id}/review releases or declines it)",
     "moderation": "the moderators' queue on the Quran platform",
@@ -62,14 +61,14 @@ WHERE = {
     "ops": "the platform's operations, on the Operational Excellence page"}
 
 KIND_URGENT = "safeguarding"
+PAGE = "/safeguarding"                  # the lead's page (G162): never a concern's id or a name in an address
 UNREADABLE = "{what} could not be read ({why}), so {lost} may not be shown."
 LEAD_NOT_KNOWN = ("No account on this platform is recorded as the Owner's own, so this list cannot tell which account is "
                   "the safeguarding lead's and shows no safeguarding concern to anyone, whether or not one waits. What "
-                  "to do now: signed in as an administrator, read the queue itself (GET /api/v1/child-mode/safeguarding). "
-                  "What to do next: on the machine, the Owner records their own account (python -m "
-                  "agentic_core.owner_records owner-own-accounts release, or the setting WORKSTATION_OWNER_ID).")
+                  "to do now: signed in as an administrator, open the Safeguarding page and read what is there. What to do "
+                  "next: name the lead. The same page says how, step by step.")
 QUEUE_UNREAD = ("URGENT: the safeguarding queue could not be read, so a concern may be waiting that is not shown here. "
-                "Read the queue itself now (GET /api/v1/child-mode/safeguarding); if it says the same, whoever runs the "
+                "Open the Safeguarding page now; if it says the same, whoever runs the "
                 "machine opens its file, safeguarding_queue.jsonl beside the accounts' store: every message sent is in it.")
 
 
@@ -126,7 +125,7 @@ def _safeguarding(user: Any) -> Got:
     try:
         rows = ca.queue()
         items = [_item("safeguarding", KIND_URGENT, f"safeguarding-{n}", "a safeguarding concern to read now",
-                       "the safeguarding queue", WHERE["safeguarding"], r["at"], urgent=True)
+                       "the safeguarding queue", WHERE["safeguarding"], r["at"], urgent=True, page=PAGE)
                  for n, r in enumerate(rows, 1) if r["waiting"]]
     except Exception:                                   # noqa: BLE001 - said, and said first; never an empty queue
         return [], [{"store": "safeguarding", "said": QUEUE_UNREAD, "urgent": True}]

@@ -678,7 +678,7 @@
    "guards": [
     "test_w786_"
    ],
-   "open_rows": 4
+   "open_rows": 3
   },
   {
    "id": "P2.41",
@@ -1371,7 +1371,7 @@
     "test_w1195c_",
     "test_w1195d_"
    ],
-   "open_rows": 3
+   "open_rows": 4
   },
   {
    "id": "P5.16",
@@ -5149,7 +5149,7 @@
   {
    "id": "platform",
    "routes": 54,
-   "pages": 25
+   "pages": 26
   },
   {
    "id": "projects-and-workspace",
@@ -5158,7 +5158,7 @@
   },
   {
    "id": "quran-children-and-scholar",
-   "routes": 57,
+   "routes": 58,
    "pages": 7
   },
   {
@@ -5188,8 +5188,8 @@
   }
  ],
  "census": {
-  "routes": 1342,
-  "pages": 75,
+  "routes": 1343,
+  "pages": 76,
   "capability_kinds": {
    "agent_adapter": 5,
    "check": 2,
@@ -5204,13 +5204,13 @@
    "mcp_server_row": 12,
    "mcp_tool": 16,
    "outside_service": 8,
-   "page": 75,
+   "page": 76,
    "protocol": 10,
    "provider": 3,
    "realm": 4,
    "resource": 88,
    "role": 81,
-   "route": 1342,
+   "route": 1343,
    "route_group": 150,
    "step": 29,
    "store": 288,

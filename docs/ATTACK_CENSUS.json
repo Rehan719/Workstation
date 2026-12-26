@@ -2147,6 +2147,13 @@
      "attack": "an administrator who is not the safeguarding lead, an entity's owner, a reviewer, an AI's account or a machine carrying the lead's key learns from the one waiting list that a child told someone, who, or what they said; or an unread queue is shown as nothing waiting",
      "held": "the list shows a concern to the lead's own account only, at a person's session: that one waits, how long and where to open it, never a name or a word; a queue that cannot be read, and a lead who is not known, are said in fixed words (G155)",
      "driven_by": "test_fu8801_a_safeguarding_concern_comes_first_to_the_lead_only_and_says_nothing_of_its_words"
+    },
+    {
+     "id": "CH-19",
+     "boundary": "adult-child",
+     "attack": "a child's concern is read with nobody able to tell who read it, by an account other than the lead's while a lead is known, or by the lead's own key; or the child's name or words reach the list, an address, a header, a refusal, a log line or another administrator",
+     "held": "the safeguarding page's list carries no word of a concern; opening one writes who and when before its words are answered, and an opening that cannot be written down answers none; every other caller is refused before any concern is looked up (G162, FU-8974)",
+     "driven_by": "test_fu8974_the_list_has_no_word_of_a_concern_and_an_opening_is_recorded_before_one_is_shown"
     }
    ]
   },

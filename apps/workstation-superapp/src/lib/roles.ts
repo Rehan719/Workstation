@@ -10,8 +10,8 @@ export const REVIEWER_ROLE = 'reviewer';
  *  left, the organism (half its reads are the platform's own state, admin-only since W505), the Owner's sole-trader
  *  pack (W1692: its routes answer the administrator alone, by their own gate) and sovereign evolution (every read
  *  admin-only). test_w1672 holds that every sidebar page whose reads are all admin-only is listed here. */
-export const ADMIN_PAGES: readonly string[] = ['accounts', 'admin', 'feedback-inbox', 'organism', 'sole-trader',
-  'sovereign-evolution'];   // W1674 - the feedback inbox: its routes answer the administrator alone (require_admin)
+export const ADMIN_PAGES: readonly string[] = ['accounts', 'admin', 'feedback-inbox', 'organism', 'safeguarding',
+  'sole-trader', 'sovereign-evolution'];   // W1674 - the feedback inbox: its routes answer the administrator alone (require_admin)
 
 /** Whether the session is one an administrator's pages are shown to. */
 export function seesAdminPages(identity: WhoAmI | null): boolean {
@@ -28,5 +28,7 @@ export const SIGNED_IN_PAGES: readonly string[] = ['messages', 'notifications'];
 /** Whether the sidebar shows the page with this id to this session. */
 export function shownTo(identity: WhoAmI | null, id: string): boolean {
   if (SIGNED_IN_PAGES.includes(id) && identity?.mode !== 'authenticated') return false;
+  //  G162 (FU-8974) - the safeguarding lead's page: to the lead, and to an administrator while no lead is known
+  if (id === 'safeguarding' && identity?.mode === 'authenticated' && !identity.safeguarding) return false;
   return !ADMIN_PAGES.includes(id) || seesAdminPages(identity);
 }

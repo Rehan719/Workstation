@@ -71,7 +71,7 @@ def test_fu8801_a_safeguarding_concern_comes_first_to_the_lead_only_and_says_not
     got = _list(people, "lead")
     first, second = got["items"][:2]
     assert {first["kind"], second["kind"]} == {"safeguarding"} and first["urgent"] is second["urgent"] is True
-    assert first["said"].startswith("waiting ") and "child-mode/safeguarding" in first["where"]
+    assert first["said"].startswith("waiting ") and "Safeguarding page" in first["where"] and first["page"] == "/safeguarding"
     assert first["waiting_id"] != second["waiting_id"] and "safeguarding_said" not in got
     for said in (WORDS, CHILD["username"], CHILD["child"]["display_name"], "made-up-page"):
         assert said not in json.dumps(got), ("the list says more than that one waits", said)
@@ -81,7 +81,8 @@ def test_fu8801_a_safeguarding_concern_comes_first_to_the_lead_only_and_says_not
         if who in people["H"]:
             r = people["client"].get("/api/v1/waiting", headers=people["H"][who])
             assert r.status_code != 200 or "safeguarding" not in json.dumps([
-                [i for i in r.json()["items"] if i["source"] != "followup"], r.json()["unread"]]), who
+                [i for i in r.json()["items"] if i["source"] not in ("followup", "defect")],     # a defect names its tool: care_safeguarding
+                r.json()["unread"]]), who
     U = people["users"]
     lead = U["g155-lead"]
     assert WP._safeguarding(lead)[0]
@@ -541,7 +542,7 @@ def test_fu8750_past_the_limit_a_caller_is_told_the_platform_is_busy_and_nothing
         done = []
         app, gate = _held_app(done)
         layer = OV.Overload(app, in_hand=6, writes=4)
-        let_in = [asyncio.create_task(_asked(layer, path=f"/api/v1/r{i}", who=str(i % 3))) for i in range(6)]
+        let_in = [asyncio.create_task(_asked(layer, path=f"/api/v1/r{i}", who=str(i))) for i in range(6)]
         await asyncio.sleep(0.01)
         status, head, body = await _asked(layer, who="9")
         assert status == 503 and head[b"retry-after"] == str(OV.RETRY_AFTER).encode()
@@ -583,9 +584,10 @@ def test_fu8750_one_person_cannot_fill_the_queue_and_a_made_up_token_gives_no_se
         status, _h, body = await _asked(layer, token=ann, who="77")
         assert status == 503 and json.loads(body)["detail"] == OV.YOURS, "one person took more than half"
         #  not signed in: one address is one caller, whatever token it writes
-        mine += [asyncio.create_task(_asked(layer, token=f"made-up-{i}")) for i in range(4)]
+        mine += [asyncio.create_task(_asked(layer, token=f"made-up-{i}")) for i in range(2)]
         await asyncio.sleep(0.01)
-        assert layer.by_caller == {"account:g155-ann": 4, "address:1": 4}
+        assert layer.by_caller == {"account:g155-ann": 4, "address:1": 2}
+        assert (await _asked(layer, token="made-up-3"))[0] == 503       # G162: a second caller leaves places to a third
         gate.set()
         await asyncio.gather(*mine)
         assert (await _asked(layer, token=bo))[0] == 200
@@ -956,7 +958,7 @@ def test_fu8970_the_lead_alone_marks_a_concern_dealt_with_keeps_it_and_can_open_
     before = ca.queue_path().read_bytes()
     Q = "/api/v1/child-mode/safeguarding"
     got = _got(c.get(Q, headers=H["lead"]))["messages"]
-    assert [m["waiting"] for m in got] == [True, True] and len({m["id"] for m in got}) == 2 and got[0]["text"] == old["text"]
+    assert [m["waiting"] for m in got] == [True, True] and len({m["id"] for m in got}) == 2 and WORDS not in json.dumps(got)
     one = got[0]["id"]
     done, again = f"{Q}/{one}/dealt-with", f"{Q}/{one}/reopen"
     assert OV.always("POST", done) and OV.always("POST", again)
@@ -982,18 +984,19 @@ def test_fu8970_the_lead_alone_marks_a_concern_dealt_with_keeps_it_and_can_open_
     #  what is wanted, said, and nothing changed
     assert c.post(done, headers=H["lead"], json={"note": " . "}).status_code == 422
     assert c.post(again, headers=H["lead"], json={"note": "why"}).status_code == 409
-    assert c.post(f"{Q}/sg-none/dealt-with", headers=H["lead"], json={"note": "x"}).status_code == 404
+    assert c.post(f"{Q}/sg-none/dealt-with", headers=H["lead"], json={"note": "x", "typed": ca.TYPED}).status_code == 404
     assert ca.queue_path().read_bytes() == before
-    r = _got(c.post(done, headers=H["lead"], json={"note": "g155 spoke to the made-up school"}))
-    act = r["acts"][-1]
+    typed = {"typed": ca.TYPED}                 # G162: the act is typed out, and its answer carries no word (test_fu8974_)
+    r = _got(c.post(done, headers=H["lead"], json={"note": "g155 spoke to the made-up school", **typed}))
+    act = ca.queue()[0]["acts"][-1]
     assert r["waiting"] is False and act["note"] == "g155 spoke to the made-up school" and act["at"].endswith("Z")
-    assert act["by"] == lead["user_id"] and c.post(done, headers=H["lead"], json={"note": "twice"}).status_code == 409
+    assert act["by"] == lead["user_id"] and c.post(done, headers=H["lead"], json={"note": "twice", **typed}).status_code == 409
     assert ca.queue_path().read_bytes().startswith(before), "a concern was changed or taken out"
     waits = lambda: [i["waiting_id"] for i in _list(people, "lead")["items"] if i["kind"] == "safeguarding"]  # noqa: E731
     assert waits() == ["safeguarding-2"] and "made-up school" not in json.dumps(_list(people, "lead"))
     _got(c.post(again, headers=H["lead"], json={"note": "g155 a new made-up worry"}))
     assert waits() == ["safeguarding-1", "safeguarding-2"]
-    assert [a["act"] for a in _got(c.get(Q, headers=H["lead"]))["messages"][0]["acts"]] == [ca.DEALT_WITH, ca.REOPENED]
+    assert [a["act"] for a in ca.queue()[0]["acts"]] == [ca.DEALT_WITH, ca.REOPENED]
     assert not [r for r in caplog.records if WORDS in r.getMessage() or "made-up school" in r.getMessage()]
     #  no lead known: an administrator is told what to do, and it works; nobody marks
     monkeypatch.setenv("WORKSTATION_OWNER_ID", "")

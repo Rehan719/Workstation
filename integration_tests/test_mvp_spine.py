@@ -119603,7 +119603,8 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
     #  census above does not reach them, and the page is listed by hand
     #  W1674 (M05, 2026-11-28), CHANGED ON PURPOSE: the feedback inbox is an administrator's page (its routes answer
     #  require_admin alone)
-    assert sorted(admin_pages) == ["accounts", "admin", "feedback-inbox", "organism", "sole-trader",
+    #  G162 (FU-8974), CHANGED ON PURPOSE: the safeguarding lead's page (an administrator's route, and stricter than that)
+    assert sorted(admin_pages) == ["accounts", "admin", "feedback-inbox", "organism", "safeguarding", "sole-trader",
                                    "sovereign-evolution"], admin_pages
     app_tsx = (src / "App.tsx").read_text(encoding="utf-8")
     imports = {m.group(2) or m.group(1): m.group(3) for m in re.finditer(
@@ -120090,7 +120091,8 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
     monkeypatch.setenv("AUTH_ENABLED", "true")
     sfx = json.loads((src / "components/layout/Sidebar.reviewer.fixture.json").read_text(encoding="utf-8"))
     afx = json.loads((src / "pages/Accounts.fixture.json").read_text(encoding="utf-8"))
-    assert sfx["me_reviewer"]["body"]["role"] == "reviewer" and set(sfx["me_reviewer"]["body"]) == set(me(owner).json())
+    assert sfx["me_reviewer"]["body"]["role"] == "reviewer" and set(sfx["me_reviewer"]["body"]) == set(
+        me(owner).json()) - {"safeguarding"}         # G162: said to an administrator alone, who is this owner
     assert sfx["feedback_refused"] == {"status": 422, "body": {"detail": (
         "The feedback is 4001 characters long, more than the 4000 kept, so nothing was kept: send it in parts.")}}
     assert client.post("/api/v200/contribute/feedback", headers=owner, json={"text": "w" * 4001}).json() == \
@@ -143006,9 +143008,12 @@ def test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_un
     #  W3402 (2026-12-12), ON PURPOSE: the lead is named (the Owner), and the message still reaches the Owner's queue
     assert (r.status_code, r.json()["said"], r.json()["lead_named"]) == (200, ca.TOLD, True), r.text[:200]
     q = client.get(f"{H}/safeguarding", headers=heads["adm"])
-    assert q.status_code == 200 and [m["text"] for m in q.json()["messages"]] == [f"a made-up worry {tag}"]
-    assert q.json()["messages"][0]["child"] == N["child"] and q.json()["lead_named"] is True
-    assert q.json()["messages"][0]["lead_named"] is True and q.json()["messages"][0]["to"] == "the safeguarding lead"
+    #  G162 (FU-8974), CHANGED ON PURPOSE: the list carries no word of a message and no name; opening one shows both and is
+    #  recorded (integration_tests/test_g162_safeguarding.py)
+    assert q.status_code == 200 and len(q.json()["messages"]) == 1 and tag not in q.text
+    o = client.post(f"{H}/safeguarding/{q.json()['messages'][0]['id']}/open", headers=heads["adm"])
+    assert o.status_code == 200 and (o.json()["text"], o.json()["child_account"]) == (f"a made-up worry {tag}", N["child"])
+    assert ca.queue()[0]["lead_named"] is True and ca.queue()[0]["to"] == "the safeguarding lead"
     for k in ("adult", "other", "user", "child"):          # review 2: and an adult review account not the guardian
         assert client.get(f"{H}/safeguarding", headers=heads[k]).status_code == 403, k
     src = (root / "apps/workstation-superapp/src/pages/children/ChildMode.tsx").read_text(encoding="utf-8")
@@ -176152,7 +176157,8 @@ def test_w2407_one_registry_names_every_route_and_the_main_navigation_shows_only
     auth = _code_only(read("lib/auth.ts"))
     assert auth.count("review: true") == 1 and (
         "  if (u?.username) return { mode: 'authenticated', username: u.username, role: u.role, "
-        "...(d?.review_account ? { review: true as const } : {}) };") in auth
+        #  G162 (FU-8974), CHANGED ON PURPOSE: and what /me says to an administrator about the safeguarding lead
+        "...(d?.review_account ? { review: true as const } : {}),\n      ...(d?.safeguarding ? ") in auth
     assert app_tsx.index("<ChildModeGate>") < app_tsx.index("<Shell>") < app_tsx.index("</Shell>") < app_tsx.index(
         "</ChildModeGate>")
     shell = (fe / "components/layout/Shell.tsx").read_bytes()
@@ -176170,9 +176176,10 @@ def test_w2407_one_registry_names_every_route_and_the_main_navigation_shows_only
 #  W2407 first-impression pass (2026-12-05) - the main navigation is the page audit's (S/page_audit_2026-12-05.md:
 #  18 pages for a review account, 21 for the one person with sign-in off, 19 for an administrator with sign-in on),
 #  its three not-built pages are marked with their own sentences, and its ten faults (B1-B10) are fixed in the pages
+#  G162 (FU-8974), CHANGED ON PURPOSE: the safeguarding page, shown to the lead, or to an administrator while no lead is known
 _FI_IN_NAV = ["dashboard", "my-work", "projects", "deliverables", "genesis", "business-plan", "employment", "qep",
               "religion", "education", "law", "care", "marketplace", "pricing", "sole-trader", "science",
-              "resource-fabric", "settings", "governance-hub", "accounts", "feedback-inbox"]
+              "resource-fabric", "settings", "governance-hub", "accounts", "safeguarding", "feedback-inbox"]
 _FI_PLANNED = {
     "coe": "Not built yet: no centre of excellence exists; the page shows insights computed from your projects.",
     "cognitive-introspection": "Not built yet: nothing is measured; the page shows labels, not signals.",

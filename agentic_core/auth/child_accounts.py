@@ -23,9 +23,9 @@ CHILD MODE: answers keep to age-appropriate learning topics; a question about th
 "ask your teacher or your parent or guardian"; no ranking, streaks or nudges; a recording is scored on this platform's
 own machine (never sent out) and not kept unless the guardian switched keeping on; high privacy by default. Contact: a
 child account reaches only its own screens (core.child_may_call), so no adult it does not know can reach it; no
-messaging is built for a child. "Tell someone" is on every child page and goes to the safeguarding lead's queue, which the
-administrator's account reads; the lead is the Owner (the Owner's ruling of 2026-12-12, W3402), and the page shows the
-urgent routes.
+messaging is built for a child. "Tell someone" is on every child page and goes to the safeguarding lead's queue; the lead is
+the Owner (the Owner's ruling of 2026-12-12, W3402), who reads it on the Safeguarding page (G162), and the child's page
+shows the urgent routes.
 """
 from __future__ import annotations
 
@@ -118,8 +118,8 @@ KEEP_BUILT = ("Built: a recording is scored on this platform's own machine. With
 #  ── "TELL SOMEONE" AND THE SAFEGUARDING LEAD ─────────────────────────────────────────────────────────────────────
 #  W3402 (FU-2076) - the Owner's ruling of 2026-12-12 ("go with your recommendations"; E3 of 11 Dec): the Owner is the
 #  named safeguarding lead, for the review and preview stage (made-up children only). Named by role, never by a personal
-#  name. The queue stays the administrator's to read (GET /api/v1/child-mode/safeguarding), the Owner's own account, so a
-#  child's "tell someone" message still reaches the Owner. The lead's training is after build complete (FU-2076, open).
+#  name. The queue is the lead's to read (the Safeguarding page, GET /api/v1/child-mode/safeguarding), so a child's
+#  "tell someone" message reaches the Owner. The lead's training is after build complete (FU-2076, open).
 SAFEGUARDING_LEAD = "the Owner"
 TELL_SOMEONE = ("If something online or offline has upset you or made you feel unsafe, you can tell someone here. "
                 "A grown-up whose job is keeping children safe will read it.")
@@ -507,13 +507,18 @@ def _append(line: dict) -> None:
 
 
 def _add(p: pathlib.Path, line: dict) -> None:          # under the queue's lock
-    whole = True
-    if p.exists() and p.stat().st_size:
+    whole, size = True, p.stat().st_size if p.exists() else 0
+    if size:
         with open(p, "rb") as fh:                       # a line cut short before (a full disk) never takes this one with it
             fh.seek(-1, 2)
             whole = fh.read(1) == b"\n"
-    with open(p, "a", encoding="utf-8", errors="replace") as fh:
-        fh.write(("" if whole else "\n") + json.dumps(line, ensure_ascii=False) + "\n")
+    try:
+        with open(p, "a", encoding="utf-8", errors="replace") as fh:
+            fh.write(("" if whole else "\n") + json.dumps(line, ensure_ascii=False) + "\n")
+    except OSError:                                     # G162 - half a line left by a full disk would close the whole queue
+        with open(p, "r+b") as fh:
+            fh.truncate(size)
+        raise
 
 
 #  G155 (FU-8801) - who the one waiting list tells that a concern waits. The queue's route asks for an administrator
@@ -545,8 +550,12 @@ def lead_known() -> bool:
 #  and never in place of it: which concern, what was done in the lead's own words, when, and by which account. It can be
 #  opened again, with a reason, by another line. A concern is waiting while its last act is not "dealt with". Nothing here
 #  deletes: the queue is only ever added to.
-DEALT_WITH, REOPENED = "dealt with", "opened again"
+#  G162 (FU-8974) - AN OPENING IS RECORDED. A concern's words are shown one concern at a time, by open_concern(), which adds
+#  a line saying which concern, when and by which account BEFORE it hands the words on; one that cannot be recorded is not
+#  shown. The list says when each was sent and what stands, and no word of any.
+DEALT_WITH, REOPENED, OPENED = "dealt with", "opened again", "read"
 NOTE_MOST = 2000
+TYPED = DEALT_WITH                      # what the lead types, beside the note, so that the act is meant
 LEAD_ONLY = ("Only the safeguarding lead, signed in as themselves, can do this: never a key, a job, an AI or another "
              "account. Nothing was changed.")
 QUEUE_LEAD_ONLY = ("The safeguarding queue is read by the safeguarding lead, signed in as themselves: never by a key, a "
@@ -554,6 +563,32 @@ QUEUE_LEAD_ONLY = ("The safeguarding queue is read by the safeguarding lead, sig
 NO_CONCERN = "No concern in the queue has that id, so nothing was changed."
 NOTE_WANTED = "Write what was done, in a sentence or more. It is kept with the concern. Nothing was changed."
 WHY_WANTED = "Write why it is opened again. It is kept with the concern. Nothing was changed."
+NOTE_LONG = f"The note is longer than {NOTE_MOST} characters, so it was not kept. Shorten it. Nothing was changed."
+TYPE_IT = f'Type the words "{TYPED}" to say you mean it. Nothing was changed.'
+NOT_RECORDED = ("This opening could not be written down, so the concern was not shown: every opening is recorded. If it says "
+                "so again, whoever runs the machine makes room on its disk, or opens the file safeguarding_queue.jsonl beside "
+                "the accounts' store: every message sent is in it.")
+QUEUE_BROKEN = ("The safeguarding queue could not be read whole, so a concern may be waiting that is not shown here. Nothing was "
+                "changed. Whoever runs the machine opens its file, safeguarding_queue.jsonl beside the accounts' store: every "
+                "message sent is in it.")
+#  what the Safeguarding page says of the platform itself, and of its order
+CANNOT = ("This platform does not call or message anyone for you: not the police, not a council, not a parent. It does not "
+          "read a concern to decide how serious it is, and it does not remind you. A person has to act.")
+ORDER = ("A concern nobody has read yet comes first, then the one that has waited longest. No machine reads the words to "
+         "decide which is more urgent, so read each one.")
+NAME_A_LEAD = (
+    "No safeguarding lead is known on this platform, so nobody can mark a concern dealt with.",
+    "The lead is the Owner. The platform has to be told which account is the Owner's own.",
+    "The person who runs the machine does this there, not on this page. Either they set WORKSTATION_OWNER_ID to the user "
+    "name of the Owner's administrator account and start the platform again, or the Owner runs: python -m "
+    "agentic_core.owner_records owner-own-accounts release --account NAME=ACCOUNT_ID --attest "
+    "each_account_is_the_owners_own=yes:YYYY-MM-DD",
+    "The account must be an administrator's and must be able to sign in. Then sign in as that account and open the "
+    "Safeguarding page.",
+    "Until then an administrator can read each concern on the Safeguarding page, and each reading is recorded. If a child "
+    "may be in danger, do not wait for this.")
+LEAD_MISSING = ("No safeguarding lead is known, so nobody can mark a child's concern dealt with. The Safeguarding page says how "
+                "to name one.")
 
 
 class NotTheLead(NotChildMode):
@@ -569,6 +604,10 @@ class NotNow(NotChildMode):
 
 
 class NoteWanted(NotChildMode):
+    pass
+
+
+class NotRecorded(NotChildMode):
     pass
 
 
@@ -598,9 +637,12 @@ def _concerns(text: str) -> list:
         if not isinstance(row, dict):
             raise ValueError("a line of the queue is not a record")
         if "act" in row:
-            if row.get("of") not in by or row["act"] not in (DEALT_WITH, REOPENED):
+            if row.get("of") not in by or row["act"] not in (DEALT_WITH, REOPENED, OPENED):
                 raise ValueError("an act in the queue is on no concern")
             c = by[row["of"]]
+            if row["act"] == OPENED:
+                c["openings"].append({k: row.get(k) for k in ("at", "by")})
+                continue
             c["acts"].append({k: row.get(k) for k in ("act", "at", "by", "note")})
             c["waiting"] = row["act"] != DEALT_WITH
             continue
@@ -611,7 +653,7 @@ def _concerns(text: str) -> list:
             cid = f"sg-{d}-{seen[d]}"
         if cid in by:
             raise ValueError("two concerns in the queue have one id")
-        by[cid] = {**row, "id": cid, "acts": [], "waiting": True}
+        by[cid] = {**row, "id": cid, "acts": [], "openings": [], "waiting": True}
         out.append(by[cid])
     return out
 
@@ -621,15 +663,95 @@ def queue() -> list:
     return _concerns(p.read_text(encoding="utf-8")) if p.exists() else []
 
 
-def mark(user, concern_id: str, act: str, note: str) -> dict:
-    """The lead's act on one concern: dealt with (what was done), or opened again (why)."""
+def _me(user) -> str:
     from agentic_core.auth import core
+    return user["user_id"] if core.auth_enabled() else SAFEGUARDING_LEAD
+
+
+def _head(c: dict, n: int, me: str, words: bool = False) -> dict:
+    """A concern as it is handed on, `n` its place in the queue, which is its only name. Its words, who sent it and the
+    lead's notes only when it is being opened. Who acted or read is "you" or an account id, never a name."""
+    def who(by) -> str:
+        return "you" if by == me else f"another account ({by})"
+    read = c["openings"]
+    out = {"id": c["id"], "number": n, "at": c.get("at"), "waiting": c["waiting"], "read": len(read),
+           "last_read": read[-1]["at"] if read else None,
+           "acts": [{"act": a["act"], "at": a["at"], "by": who(a["by"]), **({"note": a["note"]} if words else {})}
+                    for a in c["acts"]]}
+    if words:
+        out.update(text=c.get("text"), child=c.get("display_name"), child_account=c.get("child"), page=c.get("page"),
+                   openings=[{"at": o["at"], "by": who(o["by"])} for o in read])
+    return out
+
+
+def listed(user) -> list:
+    """The queue without a word of any concern: what waits first (what nobody has read, then the oldest), then what was
+    dealt with, the latest first."""
+    me = _me(user)
+    rows = [_head(c, n, me) for n, c in enumerate(queue(), 1)]
+    done = [r for r in rows if not r["waiting"]]
+    return (sorted((r for r in rows if r["waiting"]), key=lambda r: (r["read"] > 0, str(r["at"] or ""), r["number"]))
+            + sorted(done, key=lambda r: str(r["acts"][-1]["at"] or ""), reverse=True))
+
+
+def open_concern(user, concern_id: str) -> dict:
+    """One concern with its words, to whoever may read the queue, once this opening is on the record."""
+    from agentic_core.config import store_lock
+    if not may_read_queue(user):
+        raise NotTheLead(QUEUE_LEAD_ONLY)
+    if not queue_path().exists():
+        raise NoConcern(NO_CONCERN)
+    with store_lock(queue_path()):
+        rows = queue()
+        n = next((i for i, x in enumerate(rows, 1) if x["id"] == concern_id), 0)
+        if not n:
+            raise NoConcern(NO_CONCERN)
+        line = {"act": OPENED, "of": concern_id, "at": _now(), "by": _me(user)}
+        try:
+            _add(queue_path(), line)
+        except OSError:
+            raise NotRecorded(NOT_RECORDED) from None
+        rows[n - 1]["openings"].append({"at": line["at"], "by": line["by"]})
+        return _head(rows[n - 1], n, _me(user), words=True)
+
+
+def help_for_a_child() -> list:
+    """Where to turn for a child in danger, by place: from the lines the platform already holds and dates (agentic_core/
+    api/care.py, which reads its register of sources). A place it holds nothing for is said."""
+    from agentic_core.api import care
+    return [{"place": "Anywhere in the United Kingdom", "said": care.RISK_URGENT},
+            {"place": "England", "said": care.childrens_route()[:1].upper() + care.childrens_route()[1:] + "."},
+            {"place": "Northern Ireland", "said": care.NI_CHILD_AT_RISK},
+            {"place": "Wales and Scotland", "said": ("This platform holds no page for a child at risk there. Ask the local "
+                                                     "council for the area, or call 999 if anyone is in immediate danger.")},
+            {"place": "Outside the United Kingdom", "said": ("This platform holds no help for other countries. Use that "
+                                                             "country's own emergency number and child-protection service.")}]
+
+
+def said_to_an_admin(user):
+    """For an administrator at their own session: that they are the lead, or that no lead is known. None for anyone else,
+    another administrator included while a lead is known."""
+    from agentic_core.auth import core
+    if not core.auth_enabled() or not isinstance(user, dict) or user.get("role") != "admin" or not _a_person(user):
+        return None
+    if is_the_lead(user):
+        return {"lead": True}
+    return None if lead_known() else {"lead": False, "said": LEAD_MISSING}
+
+
+def mark(user, concern_id: str, act: str, note: str, typed: str = "") -> dict:
+    """The lead's act on one concern: dealt with (what was done, and the act typed out), or opened again (why). The
+    answer says what stands now and carries no word of the concern: only an opening shows those."""
     from agentic_core.config import store_lock
     if not (_a_person(user) and is_the_lead(user)):
         raise NotTheLead(LEAD_ONLY)
     note = (note or "").strip()
     if not any(c.isalnum() for c in note):
         raise NoteWanted(NOTE_WANTED if act == DEALT_WITH else WHY_WANTED)
+    if len(note) > NOTE_MOST:
+        raise NoteWanted(NOTE_LONG)
+    if act == DEALT_WITH and " ".join(str(typed or "").split()).casefold() != TYPED:
+        raise NoteWanted(TYPE_IT)
     if not queue_path().exists():
         raise NoConcern(NO_CONCERN)
     with store_lock(queue_path()):
@@ -639,9 +761,8 @@ def mark(user, concern_id: str, act: str, note: str) -> dict:
         if c["waiting"] is (act == REOPENED):
             raise NotNow("This concern is " + ("still waiting" if c["waiting"] else "marked dealt with already")
                          + ", so nothing was changed.")
-        by = user["user_id"] if core.auth_enabled() else SAFEGUARDING_LEAD
-        _add(queue_path(), {"act": act, "of": concern_id, "at": _now(), "by": by, "note": note[:NOTE_MOST]})
-        return next(x for x in queue() if x["id"] == concern_id)
+        _add(queue_path(), {"act": act, "of": concern_id, "at": _now(), "by": _me(user), "note": note})
+        return next(_head(x, n, _me(user)) for n, x in enumerate(queue(), 1) if x["id"] == concern_id)
 
 
 def guardian_page(user) -> dict:
