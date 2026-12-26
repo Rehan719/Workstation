@@ -57009,7 +57009,7 @@
       "owner_gated": false,
       "status": "open",
       "closed_by": null,
-      "note": "G164 (2026-12-26): the coordinating session recorded that the Owner was asked among the same four to \"let me run the coding-agent test once more on GitHub's machines, after a safety check paused a repeat run\" and answered \"Agree to all four\". One run is agreed; G164 did not start it. The coordinating session starts it on the landed tree.",
+      "note": "G164 (2026-12-26): the coordinating session recorded that the Owner was asked among the same four to \"let me run the coding-agent test once more on GitHub's machines, after a safety check paused a repeat run\" and answered \"Agree to all four\". G164 did not start it. Whoever starts it, on the landed tree, confirms that word first.",
       "tier": 2,
       "slot": "P15.14",
       "slot_source": "P15.14 is the coding agents' item"

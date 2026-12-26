@@ -646,8 +646,9 @@ under a lockstep test, so the API dropped with it in the same commit.
   confirmation ("Both must agree"): an ordinary representative asks for and agrees to each on the Command Centre.
   Four small rulings ("Agree to all four"): P14.14 is marked done on its record that the next protocol revision is not
   published, the move itself built after launch; P12.10 is marked done, the hardware record covering the NVIDIA options it
-  already names; the OpenHands coding agent is dropped, and the kit refuses it; the coding-agent run may be made once more
-  on GitHub's machines (not made here). P15.14 stays open on that run and on two test files on the Owner's laptop.
+  already names; the OpenHands coding agent is dropped, and the kit refuses it. The fourth, one more coding-agent run on
+  GitHub's machines, is noted from the coordinating session's record and was not made here. P15.14 stays open on that run
+  and on two test files on the Owner's laptop.
 - **2026-12-26 (G145; P18.4, P18.6, P18.7 and P18.8, the living organisation's remainders)** — An organisation's owner may
   give, once and in person, a dated standing order for its roles' standing duties: with the Owner's switch on, every
   active role of a fresh Owner-only entity then reaches a delivered draft on its own cadence, and only a person accepts

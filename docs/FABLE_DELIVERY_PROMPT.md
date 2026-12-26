@@ -14805,7 +14805,8 @@ PHASE P15 — CAPABILITY LIFECYCLE AND CONTINUAL UPDATE (Tier 15; delivered_by: 
       PROGRESS (merged round G164, 2026-12-26): NOT marked done. The three ACCEPT clauses are held by their guards; what is
       left is two runs. FU-2954: test_g72_mcp_sandbox.py and test_g27_agents.py, both green, on the Owner's laptop, in its
       Ubuntu under WSL. FU-3451: the three pinned agents started once more by the product's own functions on GitHub's
-      machines (heavy-agents); the same ruling agreed to that one run, and G164 did not start it.
+      machines (heavy-agents). The coordinating session's record says the Owner agreed to that one run too; G164 did not
+      start it, and whoever does confirms that word first.
  P15.15 ✅ DONE W3439 AN EVALUATION HARNESS IN ITS OWN ENVIRONMENT.
       [chartered W3024 · W3013, OS-04b · the OSICAE design of 6 Dec 2026]
       STATEMENT: An evaluation harness (Inspect AI) in its own environment over O03's environments and the review-cell
