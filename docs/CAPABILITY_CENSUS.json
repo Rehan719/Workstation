@@ -11029,6 +11029,25 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/support/accessibility-reports",
+   "kind": "route",
+   "owner": "agentic_core.api.accessibility",
+   "sources": [
+    "agentic_core/api/accessibility.py#GET /api/v1/support/accessibility-reports",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/support/accessibility-reports",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/support/claims",
    "kind": "route",
    "owner": "agentic_core.api.support_claims",
@@ -24313,6 +24332,40 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/support/accessibility-reports",
+   "kind": "route",
+   "owner": "agentic_core.api.accessibility",
+   "sources": [
+    "agentic_core/api/accessibility.py#POST /api/v1/support/accessibility-reports",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/support/accessibility-reports",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/support/accessibility-reports/{report_id}/answered",
+   "kind": "route",
+   "owner": "agentic_core.api.accessibility",
+   "sources": [
+    "agentic_core/api/accessibility.py#POST /api/v1/support/accessibility-reports/{report_id}/answered",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/support/accessibility-reports/{report_id}/answered",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/support/ask",
    "kind": "route",
    "owner": "agentic_core.api.support",
@@ -30103,6 +30156,35 @@
    }
   },
   {
+   "id": "page:/accessibility",
+   "kind": "page",
+   "owner": "apps/workstation-superapp/src/pages/Accessibility.tsx",
+   "what": "Accessibility",
+   "sources": [
+    "apps/workstation-superapp/src/App.tsx#<Route path=\"/accessibility\" element={<Accessibility />}>",
+    "apps/workstation-superapp/src/pages/Accessibility.tsx#Accessibility"
+   ],
+   "exists": true,
+   "reached": "page route /accessibility",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "operations": {
+    "kind": "page",
+    "criticality": "optional",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json: the row for every page (proposed, not yet declared)",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "route_group:agentic_core/api/accessibility.py"
+    ],
+    "guards": "none",
+    "depends_on_basis": "the API paths the page's own file names, matched to the routes that serve them; the components it imports are not followed"
+   }
+  },
+  {
    "id": "page:/accounts",
    "kind": "page",
    "owner": "apps/workstation-superapp/src/pages/Accounts.tsx",
@@ -31876,6 +31958,33 @@
      "test_w1957b_the_search_says_how_much_it_holds_and_the_rendering_is_fetched_whole_only_on_the_owners_command",
      "test_w479_intelligence_engines_say_what_served_each_stage_and_count_only_stages"
     ],
+    "depends_on_basis": "the API paths the page's own file names, matched to the routes that serve them; the components it imports are not followed"
+   }
+  },
+  {
+   "id": "page:/kept-in-your-browser",
+   "kind": "page",
+   "owner": "apps/workstation-superapp/src/pages/KeptHere.tsx",
+   "what": "KeptHere",
+   "sources": [
+    "apps/workstation-superapp/src/App.tsx#<Route path=\"/kept-in-your-browser\" element={<KeptHere />}>",
+    "apps/workstation-superapp/src/pages/KeptHere.tsx#KeptHere"
+   ],
+   "exists": true,
+   "reached": "page route /kept-in-your-browser",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "operations": {
+    "kind": "page",
+    "criticality": "optional",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json: the row for every page (proposed, not yet declared)",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [],
+    "guards": "none",
     "depends_on_basis": "the API paths the page's own file names, matched to the routes that serve them; the components it imports are not followed"
    }
   },
@@ -43490,7 +43599,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 439 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 442 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -43712,11 +43821,13 @@
     "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
+    "apps/workstation-superapp/src/lib/browserSpeech.test.tsx",
     "apps/workstation-superapp/src/lib/pageSignIn.test.tsx",
     "apps/workstation-superapp/src/lib/probeAnswer.g80.test.tsx",
     "apps/workstation-superapp/src/lib/sessionOnce.g62b.test.tsx",
     "apps/workstation-superapp/src/lib/signedOut.g62.test.tsx",
     "apps/workstation-superapp/src/pages/AIToolsCatalogue.test.tsx",
+    "apps/workstation-superapp/src/pages/Accessibility.test.tsx",
     "apps/workstation-superapp/src/pages/Accounts.reserved.test.tsx",
     "apps/workstation-superapp/src/pages/Accounts.test.tsx",
     "apps/workstation-superapp/src/pages/BTOCatalog.test.tsx",
@@ -43738,6 +43849,7 @@
     "apps/workstation-superapp/src/pages/FeedbackInbox.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
     "apps/workstation-superapp/src/pages/IntelligenceLab.test.tsx",
+    "apps/workstation-superapp/src/pages/KeptHere.test.tsx",
     "apps/workstation-superapp/src/pages/LivingOrganisationHub.test.tsx",
     "apps/workstation-superapp/src/pages/Login.session.test.tsx",
     "apps/workstation-superapp/src/pages/Login.test.tsx",
@@ -52445,7 +52557,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 763 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 770 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -52545,6 +52657,7 @@
     "apps/workstation-superapp/src/components/InvitePanel.test.tsx",
     "apps/workstation-superapp/src/components/InvitePanel.tsx",
     "apps/workstation-superapp/src/components/JourneySummary.tsx",
+    "apps/workstation-superapp/src/components/KeepRecents.tsx",
     "apps/workstation-superapp/src/components/KeptQuestions.test.tsx",
     "apps/workstation-superapp/src/components/KeptQuestions.tsx",
     "apps/workstation-superapp/src/components/LawKeptPanel.tsx",
@@ -52869,6 +52982,8 @@
     "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
+    "apps/workstation-superapp/src/lib/browserSpeech.test.tsx",
+    "apps/workstation-superapp/src/lib/browserSpeech.ts",
     "apps/workstation-superapp/src/lib/circleRecordingShare.ts",
     "apps/workstation-superapp/src/lib/i18n.tsx",
     "apps/workstation-superapp/src/lib/layoutMemory.ts",
@@ -52880,6 +52995,8 @@
     "apps/workstation-superapp/src/main.tsx",
     "apps/workstation-superapp/src/pages/AIToolsCatalogue.test.tsx",
     "apps/workstation-superapp/src/pages/AIToolsCatalogue.tsx",
+    "apps/workstation-superapp/src/pages/Accessibility.test.tsx",
+    "apps/workstation-superapp/src/pages/Accessibility.tsx",
     "apps/workstation-superapp/src/pages/Accounts.reserved.test.tsx",
     "apps/workstation-superapp/src/pages/Accounts.test.tsx",
     "apps/workstation-superapp/src/pages/Accounts.tsx",
@@ -52911,6 +53028,8 @@
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
     "apps/workstation-superapp/src/pages/IntelligenceLab.test.tsx",
     "apps/workstation-superapp/src/pages/IntelligenceLab.tsx",
+    "apps/workstation-superapp/src/pages/KeptHere.test.tsx",
+    "apps/workstation-superapp/src/pages/KeptHere.tsx",
     "apps/workstation-superapp/src/pages/LivingOrganisationHub.test.tsx",
     "apps/workstation-superapp/src/pages/LivingOrganisationHub.tsx",
     "apps/workstation-superapp/src/pages/Login.session.test.tsx",
@@ -53597,7 +53716,7 @@
     "package-lock.json#react-router-dom"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 240 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 244 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -53675,6 +53794,8 @@
     "apps/workstation-superapp/src/main.tsx",
     "apps/workstation-superapp/src/pages/AIToolsCatalogue.test.tsx",
     "apps/workstation-superapp/src/pages/AIToolsCatalogue.tsx",
+    "apps/workstation-superapp/src/pages/Accessibility.test.tsx",
+    "apps/workstation-superapp/src/pages/Accessibility.tsx",
     "apps/workstation-superapp/src/pages/BTOCatalog.test.tsx",
     "apps/workstation-superapp/src/pages/BTOCatalog.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.handed.test.tsx",
@@ -53690,6 +53811,8 @@
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
     "apps/workstation-superapp/src/pages/IntelligenceLab.test.tsx",
+    "apps/workstation-superapp/src/pages/KeptHere.test.tsx",
+    "apps/workstation-superapp/src/pages/KeptHere.tsx",
     "apps/workstation-superapp/src/pages/LivingOrganisationHub.test.tsx",
     "apps/workstation-superapp/src/pages/LivingOrganisationHub.tsx",
     "apps/workstation-superapp/src/pages/Login.session.test.tsx",
@@ -56119,7 +56242,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 458 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 461 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -56349,6 +56472,7 @@
     "apps/workstation-superapp/src/lib/agui.test.ts",
     "apps/workstation-superapp/src/lib/api.test.ts",
     "apps/workstation-superapp/src/lib/auth.test.ts",
+    "apps/workstation-superapp/src/lib/browserSpeech.test.tsx",
     "apps/workstation-superapp/src/lib/busy.test.ts",
     "apps/workstation-superapp/src/lib/drafts.test.ts",
     "apps/workstation-superapp/src/lib/genesisIdea.test.ts",
@@ -56364,6 +56488,7 @@
     "apps/workstation-superapp/src/lib/sessionOnce.g62b.test.tsx",
     "apps/workstation-superapp/src/lib/signedOut.g62.test.tsx",
     "apps/workstation-superapp/src/pages/AIToolsCatalogue.test.tsx",
+    "apps/workstation-superapp/src/pages/Accessibility.test.tsx",
     "apps/workstation-superapp/src/pages/Accounts.reserved.test.tsx",
     "apps/workstation-superapp/src/pages/Accounts.test.tsx",
     "apps/workstation-superapp/src/pages/BTOCatalog.test.tsx",
@@ -56385,6 +56510,7 @@
     "apps/workstation-superapp/src/pages/FeedbackInbox.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
     "apps/workstation-superapp/src/pages/IntelligenceLab.test.tsx",
+    "apps/workstation-superapp/src/pages/KeptHere.test.tsx",
     "apps/workstation-superapp/src/pages/LivingOrganisationHub.test.tsx",
     "apps/workstation-superapp/src/pages/Login.session.test.tsx",
     "apps/workstation-superapp/src/pages/Login.test.tsx",
@@ -57796,7 +57922,7 @@
     "poetry.lock#fastapi"
    ],
    "exists": true,
-   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_irreversible.py and 176 more",
+   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_irreversible.py and 177 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -57827,6 +57953,7 @@
     "agentic_core/api/_waiting_people.py",
     "agentic_core/api/a2ui.py",
     "agentic_core/api/access_grants.py",
+    "agentic_core/api/accessibility.py",
     "agentic_core/api/agent_card.py",
     "agentic_core/api/agent_commerce.py",
     "agentic_core/api/agent_hub.py",
@@ -60160,7 +60287,7 @@
     "poetry.lock#pydantic"
    ],
    "exists": true,
-   "reached": "agentic_core/api/_strict_models.py, agentic_core/api/agent_hub.py, agentic_core/api/agreements.py and 100 more",
+   "reached": "agentic_core/api/_strict_models.py, agentic_core/api/accessibility.py, agentic_core/api/agent_hub.py and 101 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -60185,6 +60312,7 @@
    "advisories": [],
    "imported_by": [
     "agentic_core/api/_strict_models.py",
+    "agentic_core/api/accessibility.py",
     "agentic_core/api/agent_hub.py",
     "agentic_core/api/agreements.py",
     "agentic_core/api/ai_orchestration.py",
@@ -64050,6 +64178,37 @@
     "register": "in the register",
     "writers": [
      "agentic_core/auth/access_grants.py:log_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:accessibility_reports.json",
+   "kind": "store",
+   "owner": "agentic_core/api/accessibility.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#accessibility_reports.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/api/accessibility.py:<module>"
     ]
    },
    "exists": true,
@@ -73083,6 +73242,37 @@
    "nature": "not classified"
   },
   {
+   "id": "route_group:agentic_core/api/accessibility.py",
+   "kind": "route_group",
+   "owner": "agentic_core.api.accessibility",
+   "what": "2 route path(s) whose handlers are written in agentic_core/api/accessibility.py",
+   "sources": [
+    "agentic_core/api/accessibility.py#the routes whose handlers are written here",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "operations": {
+    "kind": "route_group",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every route_group",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "module:agentic_core/config.py",
+     "module:agentic_core/overload.py",
+     "route_group:agentic_core/auth/core.py",
+     "store:accessibility_reports.json"
+    ],
+    "guards": "none"
+   },
+   "exists": true,
+   "reached": "the routes whose handlers are written in agentic_core/api/accessibility.py",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "route_group:agentic_core/api/agent_card.py",
    "kind": "route_group",
    "owner": "agentic_core.api.agent_card",
@@ -77575,6 +77765,7 @@
      "route_group:agentic_core/ai/use_register.py",
      "route_group:agentic_core/api/a2ui.py",
      "route_group:agentic_core/api/access_grants.py",
+     "route_group:agentic_core/api/accessibility.py",
      "route_group:agentic_core/api/agent_card.py",
      "route_group:agentic_core/api/agent_commerce.py",
      "route_group:agentic_core/api/agent_hub.py",
@@ -80957,6 +81148,12 @@
     "stores": []
    },
    {
+    "file": "agentic_core/accessibility_page.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
     "file": "agentic_core/adapters/__init__.py",
     "is": null,
     "imports": [],
@@ -81500,6 +81697,7 @@
     "file": "agentic_core/api/_waiting_people.py",
     "is": null,
     "imports": [
+     "agentic_core/api/accessibility.py",
      "agentic_core/api/commissions.py",
      "agentic_core/api/sole_trader.py",
      "agentic_core/auth/access_grants.py",
@@ -81553,6 +81751,18 @@
      "agentic_core/auth/core.py"
     ],
     "stores": []
+   },
+   {
+    "file": "agentic_core/api/accessibility.py",
+    "is": "route_group:agentic_core/api/accessibility.py",
+    "imports": [
+     "agentic_core/auth/core.py",
+     "agentic_core/config.py",
+     "agentic_core/overload.py"
+    ],
+    "stores": [
+     "store:accessibility_reports.json"
+    ]
    },
    {
     "file": "agentic_core/api/agent_card.py",
@@ -83802,6 +84012,7 @@
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/api/a2ui.py",
      "agentic_core/api/access_grants.py",
+     "agentic_core/api/accessibility.py",
      "agentic_core/api/agent_card.py",
      "agentic_core/api/agent_commerce.py",
      "agentic_core/api/agent_hub.py",
@@ -87274,6 +87485,12 @@
     "stores": [
      "store:ivva/returns"
     ]
+   },
+   {
+    "file": "agentic_core/kept_here.py",
+    "is": null,
+    "imports": [],
+    "stores": []
    },
    {
     "file": "agentic_core/lab/__init__.py",

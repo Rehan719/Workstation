@@ -30,6 +30,26 @@
    }
   },
   {
+   "store": "accessibility_reports.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/accessibility.py:<module>"
+   ],
+   "lives": [
+    "accessibility_reports.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: a report holds no account (it may be sent with none), and the drive's people send none; driven by test_fu9602_",
+   "holds": "per report: its number, what it is about (a barrier, or another format asked for), the person's words, the page they name, a way to reply when they gave one, when it was left and whether a person has answered it; no account and no address, whoever sends it",
+   "kept": "kept by rule: a report is the platform's record of a barrier, and holds no account an erasure could find it by; the way to reply, the one part made to reach a person, is removed when an administrator marks the report answered; a person who quotes their report's number can ask for the rest",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
    "store": "agent_hub_retention.json",
    "kind": "beside_a_store",
    "writer": [

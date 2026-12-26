@@ -5909,7 +5909,9 @@ def test_avatar_grounding_live_and_honest(client):
     assert "resolveGroundingVsb()" in hook and "prefLanguageName()" in hook
     #  CHANGED ON PURPOSE (merged round G82, FU-2915): the voice is heard by this platform's local transcriber only (the
     #  browser's recogniser may send it to its maker), so the hook names no recogniser and no outside route
-    assert "speechSynthesis" in _code_only(hook) and "axios.post(VOICE_ROUTE, formData)" in _code_only(hook)
+    #  CHANGED ON PURPOSE (2026-12-26, merged round G185, FU-9600): the browser's voices are reached through lib/browserSpeech.ts alone
+    assert "readAloud(" in _code_only(hook) and "speechSynthesis" not in _code_only(hook)
+    assert "axios.post(VOICE_ROUTE, formData)" in _code_only(hook)
     assert "SpeechRecognition" not in hook and "avatar/transcribe" not in hook, "the companion's voice can leave the platform"
     panel = open("apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx",
                  encoding="utf-8").read()
@@ -25732,8 +25734,9 @@ def test_w505_p23_avatar_and_profile_honesty(client):
     assert "dictationAvailable" in _code_only(settings), "the claim is not conditional on the browser's capability"
     # the EXPRESSION, not the bare identifier: my own comment used to name the identifier, so a blind
     # that removed the check left the guard green off the prose (W503 recorded this twice; C08 is the third)
-    assert ("!!((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition)"
-            in settings), "Settings does not check the same constructor DictateButton needs"
+    #  CHANGED ON PURPOSE (2026-12-26, merged round G185, FU-9600): the one check, lib/browserSpeech.ts's, which the button asks too
+    assert "const dictationAvailable = browserHears();" in settings, "Settings does not check what DictateButton needs"
+    assert "browserHears()" in (root / "apps/workstation-superapp/src/components/DictateButton.tsx").read_text(encoding="utf-8")
     assert "{dictationAvailable ? (" in settings, "the two dictation states are not gated"
 
 
@@ -63692,9 +63695,11 @@ def test_w683_every_mounted_route_asks_or_is_declared_public_and_the_strict_chec
     #  known; off (QEP_LAUNCH_ENABLED) and held (hold H19), it keeps only a used nonce's hash and signs no one in
     #  CHANGED ON PURPOSE (2026-12-15, merged round G47, FU-2838): a child signs in with its guardian's one-time code
     #  before any token is held; single-use, short-lived, bound to the child, counted per address, 404 with sign-in off
+    #  CHANGED ON PURPOSE (2026-12-26, merged round G185, FU-9602): a person who cannot use a page may be unable to sign in, so a
+    #  barrier is reported with no account; short text only, bounded per address, per day and in all, and sent nowhere
     assert public_writes == ["/api/v1/auth/child-code", "/api/v1/auth/refresh", "/api/v1/auth/second-factor/verify",
                              "/api/v1/auth/set-password", "/api/v1/auth/signup", "/api/v1/auth/token",
-                             "/api/v1/qep/launch"], public_writes
+                             "/api/v1/qep/launch", "/api/v1/support/accessibility-reports"], public_writes
     #  every declared line names a route that is really mounted (a line for a route that is gone is dead weight)
     import json as _json
     #  (the two page routes are mounted only where the pages have been built - not on the build server, and not
@@ -90401,7 +90406,7 @@ def test_w1076_fu1264_the_avatar_session_is_one_conversation_for_one_person_answ
     assert hook.count("if (text) sendLatest.current(text);") == 1 and hook.count("sendLatest.current(") == 1
     assert "if (text) sendMessage(text);" not in hook
     #  no rewind offered for a reply the browser speaks
-    spoken = hook[hook.index("window.speechSynthesis.speak(u);"):hook.index("const resp = await axios.post('/api/v1/avatar/speak'")]
+    spoken = hook[hook.index("if (!readAloud("):hook.index("const resp = await axios.post('/api/v1/avatar/speak'")]
     assert "setHasPlayedAudio(true)" not in spoken
     #  CHANGED ON PURPOSE (2026-12-06, W2404): the reply notes moved whole from "components/avatar/ConversationPanel.tsx"
     #  (which renders them, as the header's assistant and the Output column do) to the one conversation view
@@ -125052,7 +125057,9 @@ def test_w1691_a_renewal_answered_after_a_change_of_who_is_signed_in_stores_noth
     hook = code["lib/useIdentity.ts"]
     assert "setItem(" not in hook and "removeItem(" not in hook, "the identity hook writes the token it only reads"
     side = code["components/layout/Sidebar.tsx"]
-    assert side.count("clearToken(") == 1 and "onClick={() => { clearToken(); window.location.assign('/login'); }}" in side, (
+    assert side.count("clearToken(") == 1 and (
+        #  CHANGED ON PURPOSE (G185, FU-9601): the Genesis memory is cleared in the same press, before the token goes
+        "onClick={() => { forgetGenesisAtSignOut(); clearToken(); window.location.assign('/login'); }}") in side, (
         "the sidebar's sign-out waits before it removes the token")
     login = code["pages/Login.tsx"]
     lg = login[login.index("  const login = async () => {"):]
@@ -125072,7 +125079,7 @@ def test_w1691_a_renewal_answered_after_a_change_of_who_is_signed_in_stores_noth
             and "      if (!r.ok) { setError(refusal(r, d)); setCode(''); setBusy(false); return; }" in vf
             and vf.count("signedIn(") == 1 and login.count("signedIn(") == 2
             and login.count("setToken(") == 1 and login.count("setRefreshToken(") == 1), "the sign-in stores otherwise"
-    assert "  const logout = async () => { clearToken(); setWho(await whoami()); };" in login and login.count(
+    assert "  const logout = async () => { forgetGenesisAtSignOut(); clearToken(); setWho(await whoami()); };" in login and login.count(
         "clearToken(") == 1, "the sign-in page's sign-out waits before it removes the token"
     #  CHANGED ON PURPOSE (merged round G58, FU-2190, 2026-12-19): one more removal, whose the browser's preferences
     #  were (ws_user_prefs_for_v1), taken away with them at every change of who is signed in; it stores no token
@@ -176422,7 +176429,9 @@ def test_w2407_one_registry_names_every_route_and_the_main_navigation_shows_only
     assert rd.index("  forgetOtherSignIns();") < rd.index("localStorage.getItem(recentsKey())")
     assert "typeof id === 'string' && id in NAV_BY_ID" in rd and ".slice(0, RECENTS_MAX)" in rd
     rm = rec[rec.index("export function rememberOpened("):]
-    assert ("  if (!(id in NAV_BY_ID)) return;" in rm and "localStorage.setItem(RECENTS_PREFIX + signedInAs(), JSON.stringify(next))" in rm
+    #  CHANGED ON PURPOSE (2026-12-26, merged round G185, FU-9601): none is kept until the person chose it, and any kept before is removed
+    assert ("  if (getPrefs().keepRecents !== true) { forgetRecents(); return []; }" in rd)
+    assert ("  if (!(id in NAV_BY_ID) || getPrefs().keepRecents !== true) return;" in rm and "localStorage.setItem(RECENTS_PREFIX + signedInAs(), JSON.stringify(next))" in rm
             and rec.count("localStorage.setItem(") == 1)
     assert ("if (k && k.startsWith(RECENTS_PREFIX) && k !== keep) other.push(k);" in rec
             and "other.forEach(k => localStorage.removeItem(k));" in rec)

@@ -88,8 +88,13 @@ def _change(change: Callable[[List[Dict[str, Any]]], Any]) -> Any:
                                                     "again.") from None
 
 
-def _since(row: Dict[str, Any]) -> datetime:
-    return datetime.strptime(row["left_at"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+def _today(row: Any, now: datetime) -> bool:
+    """Kept in the last 24 hours. A row whose time cannot be read counts: the limit closes, never opens."""
+    try:
+        left = datetime.strptime(row["left_at"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+    except (KeyError, TypeError, ValueError):
+        return True
+    return now - left < timedelta(hours=24)
 
 
 @router.post("/accessibility-reports", status_code=201)
@@ -110,11 +115,11 @@ def leave_a_report(body: Report, request: Request) -> Dict[str, Any]:
     now = datetime.now(timezone.utc)
 
     def keep(kept: List[Dict[str, Any]]) -> Dict[str, Any]:
-        if sum(1 for r in kept if now - _since(r) < timedelta(hours=24)) >= PER_DAY:
+        if sum(1 for r in kept if _today(r, now)) >= PER_DAY:
             raise HTTPException(status_code=429, headers={"Retry-After": "86400"}, detail=(
                 f"This page keeps at most {PER_DAY} reports a day from everyone together, and today's are full. Nothing "
                 f"was kept: please come back tomorrow."))
-        if sum(1 for r in kept if r.get("state") != ANSWERED) >= MOST_OPEN:
+        if sum(1 for r in kept if not (isinstance(r, dict) and r.get("state") == ANSWERED)) >= MOST_OPEN:
             raise HTTPException(status_code=503, detail="So many reports are waiting to be read that no more can be kept. "
                                                         "Nothing was kept. We are sorry.")
         row = {"id": "AR-" + uuid.uuid4().hex[:12].upper(), "about": body.about, "words": words, "page": page,
