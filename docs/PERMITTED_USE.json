@@ -397,9 +397,13 @@
     }
    ],
    "status": "held",
-   "admission": false,
+   "admission": true,
    "status_basis": "held: admission is false until the Owner's dated decision (seam 25); W2304's egress admits only from this row",
-   "changed_by": "the Owner, by editing this file through a round"
+   "changed_by": "the Owner, by editing this file through a round",
+   "admission_decision": {
+    "by": "the Owner",
+    "on": "2026-12-25"
+   }
   },
   {
    "id": "retrieval_europe_pmc",
@@ -415,9 +419,13 @@
     }
    ],
    "status": "held",
-   "admission": false,
+   "admission": true,
    "status_basis": "held: admission is false until the Owner's dated decision (seam 25); W2304's egress admits only from this row",
-   "changed_by": "the Owner, by editing this file through a round"
+   "changed_by": "the Owner, by editing this file through a round",
+   "admission_decision": {
+    "by": "the Owner",
+    "on": "2026-12-25"
+   }
   },
   {
    "id": "retrieval_openalex",
