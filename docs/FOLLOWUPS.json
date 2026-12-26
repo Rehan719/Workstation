@@ -58253,11 +58253,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.21",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3525",
       "note": "",
       "tier": 2,
-      "slot_source": "P16.21: its clause (4), in the Owner's word of 2026-12-26"
+      "slot_source": "P16.21: its clause (4), in the Owner's word of 2026-12-26",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built by G186, whose own number is given at its landing (W3525 is the round of the bundle it completes). bundle.py THE_EXCEPTION, live_parts and own_parts; held by integration_tests/test_g186_bundle_erasure.py, bundle_erasure_table.py and the marks drive on the finished files Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3517",
@@ -58295,6 +58300,63 @@
       "closed_by": null,
       "note": "",
       "slot_source": "a period of keeping is the Owner's; placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-9906",
+      "title": "A snapshot copies neither the seats, nor the pay runs, nor the organisations' own stores, so a restore from one loses them",
+      "why": "Found by G186: agentic_core/ops/snapshots.py copies the stores the retention register's walk finds. people/seats.json and people/pay_runs.json stand in the register as entries not yet built (\"pending\"), though both are written now, and realms/ has no entry. A backup restored after a loss would hold no seat and no pay run. A person's own bundle reads seats where they are kept (bundle.py NOT_IN_A_SNAPSHOT), so it is not affected. ACCEPT: the three are in the register as built, a snapshot copies them, a restore returns them, and a store that is written and not copied is red.",
+      "source": "G186 (FU-3516, 2026-12-26)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/ops/snapshots.py",
+        "docs/RETENTION_REGISTER.json"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.2: the retention register says which stores a snapshot copies",
+      "tier": 2
+    },
+    {
+      "id": "FU-9907",
+      "title": "OWNER: whether a child who is now an adult takes the records kept while they were a child, and whether a guardian's file names the recordings a child kept",
+      "why": "G186 (FU-3516): the children's rules give a child's records to their own guardian while the link stands, and end them with it. No act of the platform turns a child's account into an adult's, so nobody is without them today; were one made, no rule says what the grown person takes, those records would be in nobody's file and an erasure would still take them; the person's file says that a child's records go to a guardian alone. A recording the child chose to keep was promised to the child only (\"Only for you\"), so no file holds it or says it is there. RECOMMENDED: the grown person takes their own sittings, portions and consent record, because the records are about them and nobody else can ask; and a guardian's file says that kept recordings are never in it, without saying whether there are any, so the promise to the child stands. ACCEPT: the Owner's dated word, then the rule in agentic_core/auth/child_accounts.py and the file to it.",
+      "source": "G186 (FU-3516, 2026-12-26)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/auth/child_accounts.py",
+        "agentic_core/migration/bundle.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "who reads a child's records is the Owner's; placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-9908",
+      "title": "After the audit: the write routes the marks drive calls and gets no answer from, driven with a body they take",
+      "why": "G186 (FU-3517): the marks drive calls each of 622 write routes as seven made-up people, and 258 answer none of them with success (a refusal, a hold, a missing second person or a body the drive cannot make). That a person's prompt is kept under their name does not rest on them: the gateway keeps every prompt in one place, and a guard holds that no other writer stands beside it (integration_tests/test_g186_words_owner.py). Nor do the stores they would write: each is named with its reason (bundle_marks_journeys.py UNWRITTEN) and its rule is tested on a made row. ACCEPT: each such route is driven to an answer or named with the reason it cannot be, and the marks drive then finds nothing of another's, nothing lost and nothing missing.",
+      "source": "G186 (FU-3516, 2026-12-26)",
+      "found": "2026-12-26",
+      "files": [
+        "integration_tests/bundle_marks_drive.py",
+        "integration_tests/bundle_marks_journeys.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.2: whose words are kept, beside FU-3517; after the audit",
       "tier": 2
     }
   ],
