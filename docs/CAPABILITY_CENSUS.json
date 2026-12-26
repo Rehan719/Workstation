@@ -91291,6 +91291,50 @@
      "on": "2026-12-23",
      "said": "yes approve axe-core for tests and allow the parse5 fix",
      "gap_ref": "FU-2241"
+    },
+    {
+     "ecosystem": "pypi",
+     "package": "certifi",
+     "licence": "MPL-2.0",
+     "licence_class": "weak_copyleft",
+     "scope": "shipped_unmodified",
+     "decided_by": "the Owner",
+     "on": "2026-12-26",
+     "said": "yes allow all four, on those terms",
+     "gap_ref": "FU-3422"
+    },
+    {
+     "ecosystem": "pypi",
+     "package": "fpdf2",
+     "licence": "LGPL-3.0-only",
+     "licence_class": "weak_copyleft",
+     "scope": "shipped_unmodified",
+     "decided_by": "the Owner",
+     "on": "2026-12-26",
+     "said": "yes allow all four, on those terms",
+     "gap_ref": "FU-3422"
+    },
+    {
+     "ecosystem": "pypi",
+     "package": "pathspec",
+     "licence": "Mozilla Public License 2.0 (MPL 2.0)",
+     "licence_class": "weak_copyleft",
+     "scope": "development",
+     "decided_by": "the Owner",
+     "on": "2026-12-26",
+     "said": "yes allow all four, on those terms",
+     "gap_ref": "FU-3422"
+    },
+    {
+     "ecosystem": "pypi",
+     "package": "tqdm",
+     "licence": "MPL-2.0 AND MIT",
+     "licence_class": "weak_copyleft",
+     "scope": "shipped_unmodified",
+     "decided_by": "the Owner",
+     "on": "2026-12-26",
+     "said": "yes allow all four, on those terms",
+     "gap_ref": "FU-3422"
     }
    ],
    "outside_product": [

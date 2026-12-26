@@ -83,40 +83,72 @@ Carried from docs/CAPABILITY_CENSUS.json (its own check: scripts/capability_cens
 | npm | development | permissive | 249 |
 | npm | development | weak copyleft | 1 |
 | npm | runtime | permissive | 183 |
-| pypi | development | unknown | 13 |
-| pypi | runtime | unknown | 106 |
+| pypi | development | permissive | 11 |
+| pypi | development | unknown | 1 |
+| pypi | development | weak copyleft | 1 |
+| pypi | runtime | permissive | 68 |
+| pypi | runtime | unknown | 35 |
+| pypi | runtime | weak copyleft | 3 |
 
 | Licence, as declared | Packages |
 | --- | --- |
 | (MIT OR CC0-1.0) | 1 |
 | 0BSD | 1 |
-| Apache-2.0 | 14 |
+| Apache 2.0 | 3 |
+| Apache License, Version 2.0 | 1 |
+| Apache Software License | 1 |
+| Apache Software License AND BSD License | 1 |
+| Apache-2.0 | 23 |
+| Apache-2.0 AND CNRI-Python | 1 |
 | Apache-2.0 AND MIT | 11 |
-| BSD-2-Clause | 2 |
-| BSD-3-Clause | 5 |
+| Apache-2.0 OR BSD-3-Clause | 1 |
+| BSD | 3 |
+| BSD License | 4 |
+| BSD-2-Clause | 5 |
+| BSD-3-Clause | 21 |
 | BlueOak-1.0.0 | 1 |
 | CC-BY-4.0 | 1 |
 | CC0-1.0 | 1 |
+| Dual License | 1 |
 | ISC | 25 |
-| MIT | 367 |
+| LGPL-3.0-only | 1 |
+| LicenseRef-NVIDIA-Proprietary | 8 |
+| LicenseRef-NVIDIA-SOFTWARE-LICENSE | 1 |
+| MIT | 407 |
 | MIT AND ISC | 1 |
+| MIT License | 3 |
+| MIT OR Apache-2.0 | 1 |
 | MIT-0 | 2 |
-| MPL-2.0 | 1 |
-| unknown | 119 |
+| MIT-CMU | 1 |
+| MPL-2.0 | 2 |
+| MPL-2.0 AND MIT | 1 |
+| Mozilla Public License 2.0 (MPL 2.0) | 1 |
+| NVIDIA Proprietary Software | 1 |
+| PSF-2.0 | 1 |
+| PSFL | 1 |
+| unknown | 14 |
 
 Recorded with a licence class other than permissive or unknown:
 
 | Package | Scope | Licence | Class |
 | --- | --- | --- | --- |
 | axe-core | development | MPL-2.0 | weak copyleft |
+| certifi | runtime | MPL-2.0 | weak copyleft |
+| fpdf2 | runtime | LGPL-3.0-only | weak copyleft |
+| pathspec | development | Mozilla Public License 2.0 (MPL 2.0) | weak copyleft |
+| tqdm | runtime | MPL-2.0 AND MIT | weak copyleft |
 
 The Owner's admissions of such a package:
 
 | Package | Licence | For | On |
 | --- | --- | --- | --- |
 | axe-core | MPL-2.0 | development | 2026-12-23 |
+| certifi | MPL-2.0 | shipped_unmodified | 2026-12-26 |
+| fpdf2 | LGPL-3.0-only | shipped_unmodified | 2026-12-26 |
+| pathspec | Mozilla Public License 2.0 (MPL 2.0) | development | 2026-12-26 |
+| tqdm | MPL-2.0 AND MIT | shipped_unmodified | 2026-12-26 |
 
-Licence recorded as unknown and declared directly by the product (28): anthropic, charset-normalizer, cryptography, fastapi, fpdf2, jsonschema, matplotlib, mesa, networkx, numpy, openai, openpyxl, passlib, psutil, pydantic, pypdf, python-docx, python-dotenv, python-jose, python-multipart, python-pptx, pyyaml, regex, scipy, torch, torchsde, uvicorn, websockets. Every other one recorded as unknown is listed in `docs/IP_LICENCE_PACK.json`.
+Licence recorded as unknown and declared directly by the product (7): matplotlib, networkx, numpy, passlib, regex, scipy, torchsde. Every other one recorded as unknown is listed in `docs/IP_LICENCE_PACK.json`.
 
 Separate programs: programs the platform may talk to, as the census records them, none in the product's lock files.
 
@@ -145,7 +177,7 @@ Data and model terms: the census's rows of docs/SOURCES.json, by kind; each row'
 | model licence, no permitted use recorded | 1 |
 | translation of the meanings, no permitted use recorded | 1 |
 
-Outside the product (270 packages in 18 pin files): the packages pinned for the separate worker environments (locks/worker/) and the CI heavy tools (.github/heavy/), and the worker modules still pending, each installed in an environment of its own and never in the product: as the census's licence rows hold them (the Owner's pip record's word, else unknown). By class: unknown 270. Each is listed in `docs/IP_LICENCE_PACK.json`.
+Outside the product (270 packages in 18 pin files): the packages pinned for the separate worker environments (locks/worker/) and the CI heavy tools (.github/heavy/), and the worker modules still pending, each installed in an environment of its own and never in the product: as the census's licence rows hold them (the Owner's pip record's word, else unknown). By class: permissive 81, unknown 186, weak copyleft 3. Each is listed in `docs/IP_LICENCE_PACK.json`.
 
 Font files tracked: 0. Not covered: the retired code under _archive/ is not in the census.
 
@@ -156,6 +188,8 @@ Carried from docs/PROTOCOL_REGISTER.json (its own check: scripts/protocol_regist
 | Protocol | Version | File | Licence | Source repository | Source commit | Read on |
 | --- | --- | --- | --- | --- | --- | --- |
 | A2A | 1.0.1 | a2a.json | Apache-2.0 | a2aproject/A2A | `6298693d1b90` | 2026-12-23 |
+| A2A | 1.0.1 | a2a.proto | Apache-2.0 | a2aproject/A2A | `3303592588e3` | 2026-12-25 |
+| A2A | 1.0.1 | a2a_from_proto.json | Apache-2.0 | a2aproject/A2A | `3303592588e3` | 2026-12-25 |
 | A2UI | 1.0 | agent_capabilities.json | Apache-2.0 | google/A2UI | `64e7a9d541b5` | 2026-12-23 |
 | A2UI | 1.0 | agent_to_renderer.json | Apache-2.0 | google/A2UI | `64e7a9d541b5` | 2026-12-23 |
 | A2UI | 1.0 | agent_to_renderer_list.json | Apache-2.0 | google/A2UI | `64e7a9d541b5` | 2026-12-23 |
@@ -170,8 +204,9 @@ Carried from docs/PROTOCOL_REGISTER.json (its own check: scripts/protocol_regist
 | ACP_CLIENT | 1 | schema.json | Apache-2.0 (read from the repository: the package's index entry carries no licence field) | agentclientprotocol/agent-client-protocol | `0514d64fa228` | 2026-12-18 |
 | ACP_COMMERCE | 2026-04-17 | schema.json | Apache-2.0 (the specification) | agentic-commerce-protocol/agentic-commerce-protocol | `17adf494cf8b` | 2026-12-23 |
 | AG_UI | 1.0 | ag_ui.json | MIT | ag-ui-protocol/ag-ui | `034e315fb6e2` | 2026-12-18 |
+| MCP | 2026-07-28 | schema.json | MIT | modelcontextprotocol/modelcontextprotocol | `5f5440bb26a6` | 2026-12-25 |
 
-Licence or notice files kept beside them: 0. Named in the register but not yet in the tree: 3. Written in this project, not vendored: 2.
+Licence or notice files kept beside them: 0. Named in the register but not yet in the tree: 0. Written in this project, not vendored: 2.
 
 ## 5. Templates the platform writes into an entity's repository
 
@@ -225,9 +260,10 @@ Raised by the parts above. No answer is given or suggested here.
 6. 384 commits before the change are not later than any LICENSE file. On what terms, if any, does a person hold a version published from one of them? (part 2)
 7. What evidence of which versions were published, and when, should be kept, given that git dates commits and not publications? (part 2)
 8. LICENSE names its holder as the owner of the project, and the earlier text named a business name. What should the notice name as the holder? (part 2)
-9. The licence of 119 packages (106 of them used at run time) is recorded as unknown. Which of them need their licence read before the product is distributed or offered as a service? (part 3)
+9. The licence of 36 packages (35 of them used at run time) is recorded as unknown. Which of them need their licence read before the product is distributed or offered as a service? (part 3)
 10. For the packages recorded as permissive, what notices must accompany the product, and does serving it over a network rather than distributing it change that? (part 3)
 11. Some separate programs are recorded under the GPL or the AGPL, each run as its own process. Does the way the platform talks to them place any duty on the platform's own code? (part 3)
-12. 15 published schema files are kept in the repository, and 0 licence or notice files are kept beside them. What notice, if any, must accompany each? (part 4)
-13. Each entity repository's README carries the terms statement quoted in part 5. On what terms should a founder receive the files the platform writes, and the parts of them that are the platform's own templates? (part 5)
-14. Until terms are chosen, what may a founder who has already received such a repository do with it? (part 5)
+12. fpdf2 is recorded under the LGPL-3.0-only and runs, unchanged, inside the platform's own process, on the Owner's word of 26 Dec 2026. If the software itself is ever handed to customers rather than offered as a service, what would that licence require of the product, its notices and its source? (part 3)
+13. 18 published schema files are kept in the repository, and 0 licence or notice files are kept beside them. What notice, if any, must accompany each? (part 4)
+14. Each entity repository's README carries the terms statement quoted in part 5. On what terms should a founder receive the files the platform writes, and the parts of them that are the platform's own templates? (part 5)
+15. Until terms are chosen, what may a founder who has already received such a repository do with it? (part 5)

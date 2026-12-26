@@ -3420,7 +3420,9 @@
     "weak_copyleft": 1
    },
    "pypi": {
-    "unknown": 119
+    "permissive": 79,
+    "unknown": 36,
+    "weak_copyleft": 4
    }
   },
   "by_scope": [
@@ -3445,32 +3447,76 @@
    {
     "ecosystem": "pypi",
     "scope": "development",
+    "class": "permissive",
+    "packages": 11
+   },
+   {
+    "ecosystem": "pypi",
+    "scope": "development",
     "class": "unknown",
-    "packages": 13
+    "packages": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "scope": "development",
+    "class": "weak_copyleft",
+    "packages": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "scope": "runtime",
+    "class": "permissive",
+    "packages": 68
    },
    {
     "ecosystem": "pypi",
     "scope": "runtime",
     "class": "unknown",
-    "packages": 106
+    "packages": 35
+   },
+   {
+    "ecosystem": "pypi",
+    "scope": "runtime",
+    "class": "weak_copyleft",
+    "packages": 3
    }
   ],
   "licence_words": {
    "(MIT OR CC0-1.0)": 1,
    "0BSD": 1,
-   "Apache-2.0": 14,
+   "Apache 2.0": 3,
+   "Apache License, Version 2.0": 1,
+   "Apache Software License": 1,
+   "Apache Software License AND BSD License": 1,
+   "Apache-2.0": 23,
+   "Apache-2.0 AND CNRI-Python": 1,
    "Apache-2.0 AND MIT": 11,
-   "BSD-2-Clause": 2,
-   "BSD-3-Clause": 5,
+   "Apache-2.0 OR BSD-3-Clause": 1,
+   "BSD": 3,
+   "BSD License": 4,
+   "BSD-2-Clause": 5,
+   "BSD-3-Clause": 21,
    "BlueOak-1.0.0": 1,
    "CC-BY-4.0": 1,
    "CC0-1.0": 1,
+   "Dual License": 1,
    "ISC": 25,
-   "MIT": 367,
+   "LGPL-3.0-only": 1,
+   "LicenseRef-NVIDIA-Proprietary": 8,
+   "LicenseRef-NVIDIA-SOFTWARE-LICENSE": 1,
+   "MIT": 407,
    "MIT AND ISC": 1,
+   "MIT License": 3,
+   "MIT OR Apache-2.0": 1,
    "MIT-0": 2,
-   "MPL-2.0": 1,
-   "unknown": 119
+   "MIT-CMU": 1,
+   "MPL-2.0": 2,
+   "MPL-2.0 AND MIT": 1,
+   "Mozilla Public License 2.0 (MPL 2.0)": 1,
+   "NVIDIA Proprietary Software": 1,
+   "PSF-2.0": 1,
+   "PSFL": 1,
+   "unknown": 14
   },
   "not_permissive_or_unknown": [
    {
@@ -3482,91 +3528,19 @@
     "class": "weak_copyleft"
    },
    {
-    "package": "annotated-doc",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "annotated-types",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "anthropic",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": true,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "anyio",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "attrs",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "bcrypt",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "black",
-    "ecosystem": "pypi",
-    "scope": "development",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
     "package": "certifi",
     "ecosystem": "pypi",
     "scope": "runtime",
     "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "cffi",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "charset-normalizer",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": true,
-    "licence": "unknown",
-    "class": "unknown"
+    "licence": "MPL-2.0",
+    "class": "weak_copyleft"
    },
    {
     "package": "click",
     "ecosystem": "pypi",
     "scope": "runtime",
     "declared": false,
-    "licence": "unknown",
+    "licence": "BSD License",
     "class": "unknown"
    },
    {
@@ -3574,7 +3548,7 @@
     "ecosystem": "pypi",
     "scope": "runtime",
     "declared": false,
-    "licence": "unknown",
+    "licence": "BSD License",
     "class": "unknown"
    },
    {
@@ -3586,27 +3560,11 @@
     "class": "unknown"
    },
    {
-    "package": "cryptography",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": true,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
     "package": "cuda-bindings",
     "ecosystem": "pypi",
     "scope": "runtime",
     "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "cuda-pathfinder",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
+    "licence": "LicenseRef-NVIDIA-SOFTWARE-LICENSE",
     "class": "unknown"
    },
    {
@@ -3630,63 +3588,7 @@
     "ecosystem": "pypi",
     "scope": "runtime",
     "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "distro",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "docstring-parser",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "ecdsa",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "et-xmlfile",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "fastapi",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": true,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "filelock",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "fonttools",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
+    "licence": "PSFL",
     "class": "unknown"
    },
    {
@@ -3694,139 +3596,19 @@
     "ecosystem": "pypi",
     "scope": "runtime",
     "declared": true,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "fsspec",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "h11",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "httpcore",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "httpcore2",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "httpx",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "httpx2",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "idna",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "importlib-metadata",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "iniconfig",
-    "ecosystem": "pypi",
-    "scope": "development",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
+    "licence": "LGPL-3.0-only",
+    "class": "weak_copyleft"
    },
    {
     "package": "jinja2",
     "ecosystem": "pypi",
     "scope": "runtime",
     "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "jiter",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "jsonschema",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": true,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "jsonschema-specifications",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
+    "licence": "BSD License",
     "class": "unknown"
    },
    {
     "package": "kiwisolver",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "librt",
-    "ecosystem": "pypi",
-    "scope": "development",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "lxml",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "markupsafe",
     "ecosystem": "pypi",
     "scope": "runtime",
     "declared": false,
@@ -3842,35 +3624,11 @@
     "class": "unknown"
    },
    {
-    "package": "mcp-types",
-    "ecosystem": "pypi",
-    "scope": "development",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "mesa",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": true,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
     "package": "mpmath",
     "ecosystem": "pypi",
     "scope": "runtime",
     "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "mypy",
-    "ecosystem": "pypi",
-    "scope": "development",
-    "declared": false,
-    "licence": "unknown",
+    "licence": "BSD",
     "class": "unknown"
    },
    {
@@ -3886,7 +3644,7 @@
     "ecosystem": "pypi",
     "scope": "runtime",
     "declared": true,
-    "licence": "unknown",
+    "licence": "BSD License",
     "class": "unknown"
    },
    {
@@ -3910,7 +3668,7 @@
     "ecosystem": "pypi",
     "scope": "runtime",
     "declared": false,
-    "licence": "unknown",
+    "licence": "LicenseRef-NVIDIA-Proprietary",
     "class": "unknown"
    },
    {
@@ -3918,7 +3676,7 @@
     "ecosystem": "pypi",
     "scope": "runtime",
     "declared": false,
-    "licence": "unknown",
+    "licence": "LicenseRef-NVIDIA-Proprietary",
     "class": "unknown"
    },
    {
@@ -3942,7 +3700,7 @@
     "ecosystem": "pypi",
     "scope": "runtime",
     "declared": false,
-    "licence": "unknown",
+    "licence": "LicenseRef-NVIDIA-Proprietary",
     "class": "unknown"
    },
    {
@@ -3950,7 +3708,7 @@
     "ecosystem": "pypi",
     "scope": "runtime",
     "declared": false,
-    "licence": "unknown",
+    "licence": "LicenseRef-NVIDIA-Proprietary",
     "class": "unknown"
    },
    {
@@ -3958,7 +3716,7 @@
     "ecosystem": "pypi",
     "scope": "runtime",
     "declared": false,
-    "licence": "unknown",
+    "licence": "LicenseRef-NVIDIA-Proprietary",
     "class": "unknown"
    },
    {
@@ -3966,7 +3724,7 @@
     "ecosystem": "pypi",
     "scope": "runtime",
     "declared": false,
-    "licence": "unknown",
+    "licence": "LicenseRef-NVIDIA-Proprietary",
     "class": "unknown"
    },
    {
@@ -3974,7 +3732,7 @@
     "ecosystem": "pypi",
     "scope": "runtime",
     "declared": false,
-    "licence": "unknown",
+    "licence": "LicenseRef-NVIDIA-Proprietary",
     "class": "unknown"
    },
    {
@@ -3982,7 +3740,7 @@
     "ecosystem": "pypi",
     "scope": "runtime",
     "declared": false,
-    "licence": "unknown",
+    "licence": "NVIDIA Proprietary Software",
     "class": "unknown"
    },
    {
@@ -3998,7 +3756,7 @@
     "ecosystem": "pypi",
     "scope": "runtime",
     "declared": false,
-    "licence": "unknown",
+    "licence": "LicenseRef-NVIDIA-Proprietary",
     "class": "unknown"
    },
    {
@@ -4010,43 +3768,11 @@
     "class": "unknown"
    },
    {
-    "package": "nvidia-nvtx",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "openai",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": true,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "openpyxl",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": true,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "opentelemetry-api",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
     "package": "packaging",
     "ecosystem": "pypi",
     "scope": "runtime",
     "declared": false,
-    "licence": "unknown",
+    "licence": "Apache Software License AND BSD License",
     "class": "unknown"
    },
    {
@@ -4062,7 +3788,7 @@
     "ecosystem": "pypi",
     "scope": "runtime",
     "declared": true,
-    "licence": "unknown",
+    "licence": "BSD",
     "class": "unknown"
    },
    {
@@ -4070,183 +3796,15 @@
     "ecosystem": "pypi",
     "scope": "development",
     "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "pillow",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "platformdirs",
-    "ecosystem": "pypi",
-    "scope": "development",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "pluggy",
-    "ecosystem": "pypi",
-    "scope": "development",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "psutil",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": true,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "pyasn1",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "pycparser",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "pydantic",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": true,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "pydantic-core",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "pygments",
-    "ecosystem": "pypi",
-    "scope": "development",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "pyparsing",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "pypdf",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": true,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "pytest",
-    "ecosystem": "pypi",
-    "scope": "development",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "pytest-asyncio",
-    "ecosystem": "pypi",
-    "scope": "development",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
+    "licence": "Mozilla Public License 2.0 (MPL 2.0)",
+    "class": "weak_copyleft"
    },
    {
     "package": "python-dateutil",
     "ecosystem": "pypi",
     "scope": "runtime",
     "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "python-docx",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": true,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "python-dotenv",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": true,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "python-jose",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": true,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "python-multipart",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": true,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "python-pptx",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": true,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "pytz",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "pyyaml",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": true,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "referencing",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
+    "licence": "Dual License",
     "class": "unknown"
    },
    {
@@ -4254,31 +3812,7 @@
     "ecosystem": "pypi",
     "scope": "runtime",
     "declared": true,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "rpds-py",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "rsa",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "ruff",
-    "ecosystem": "pypi",
-    "scope": "development",
-    "declared": false,
-    "licence": "unknown",
+    "licence": "Apache-2.0 AND CNRI-Python",
     "class": "unknown"
    },
    {
@@ -4290,51 +3824,11 @@
     "class": "unknown"
    },
    {
-    "package": "setuptools",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "six",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "sniffio",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "starlette",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
     "package": "sympy",
     "ecosystem": "pypi",
     "scope": "runtime",
     "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "torch",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": true,
-    "licence": "unknown",
+    "licence": "BSD",
     "class": "unknown"
    },
    {
@@ -4342,7 +3836,7 @@
     "ecosystem": "pypi",
     "scope": "runtime",
     "declared": true,
-    "licence": "unknown",
+    "licence": "Apache Software License",
     "class": "unknown"
    },
    {
@@ -4350,88 +3844,8 @@
     "ecosystem": "pypi",
     "scope": "runtime",
     "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "trampoline",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "triton",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "truststore",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "typing-extensions",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "typing-inspection",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "tzdata",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "uvicorn",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": true,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "websockets",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": true,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "xlsxwriter",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
-   },
-   {
-    "package": "zipp",
-    "ecosystem": "pypi",
-    "scope": "runtime",
-    "declared": false,
-    "licence": "unknown",
-    "class": "unknown"
+    "licence": "MPL-2.0 AND MIT",
+    "class": "weak_copyleft"
    }
   ],
   "admissions": [
@@ -4443,6 +3857,42 @@
     "scope": "development",
     "decided_by": "the Owner",
     "on": "2026-12-23"
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "certifi",
+    "licence": "MPL-2.0",
+    "licence_class": "weak_copyleft",
+    "scope": "shipped_unmodified",
+    "decided_by": "the Owner",
+    "on": "2026-12-26"
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "fpdf2",
+    "licence": "LGPL-3.0-only",
+    "licence_class": "weak_copyleft",
+    "scope": "shipped_unmodified",
+    "decided_by": "the Owner",
+    "on": "2026-12-26"
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "pathspec",
+    "licence": "Mozilla Public License 2.0 (MPL 2.0)",
+    "licence_class": "weak_copyleft",
+    "scope": "development",
+    "decided_by": "the Owner",
+    "on": "2026-12-26"
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "tqdm",
+    "licence": "MPL-2.0 AND MIT",
+    "licence_class": "weak_copyleft",
+    "scope": "shipped_unmodified",
+    "decided_by": "the Owner",
+    "on": "2026-12-26"
    }
   ],
   "tracked_font_files": 0,
@@ -4666,8 +4116,8 @@
     "environment": ".github/heavy/docling.requirements.txt",
     "package": "attrs",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/docling.requirements.txt",
@@ -4729,7 +4179,7 @@
     "environment": ".github/heavy/docling.requirements.txt",
     "package": "defusedxml",
     "pinned": true,
-    "licence_declared": "unknown",
+    "licence_declared": "PSFL",
     "licence_class": "unknown"
    },
    {
@@ -4785,8 +4235,8 @@
     "environment": ".github/heavy/docling.requirements.txt",
     "package": "et-xmlfile",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/docling.requirements.txt",
@@ -4820,8 +4270,8 @@
     "environment": ".github/heavy/docling.requirements.txt",
     "package": "h11",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/docling.requirements.txt",
@@ -4834,8 +4284,8 @@
     "environment": ".github/heavy/docling.requirements.txt",
     "package": "httpcore",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "BSD-3-Clause",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/docling.requirements.txt",
@@ -4876,7 +4326,7 @@
     "environment": ".github/heavy/docling.requirements.txt",
     "package": "jinja2",
     "pinned": true,
-    "licence_declared": "unknown",
+    "licence_declared": "BSD License",
     "licence_class": "unknown"
    },
    {
@@ -4890,15 +4340,15 @@
     "environment": ".github/heavy/docling.requirements.txt",
     "package": "jsonschema",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/docling.requirements.txt",
     "package": "jsonschema-specifications",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/docling.requirements.txt",
@@ -4974,7 +4424,7 @@
     "environment": ".github/heavy/docling.requirements.txt",
     "package": "mpmath",
     "pinned": true,
-    "licence_declared": "unknown",
+    "licence_declared": "BSD",
     "licence_class": "unknown"
    },
    {
@@ -5128,8 +4578,8 @@
     "environment": ".github/heavy/docling.requirements.txt",
     "package": "openpyxl",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/docling.requirements.txt",
@@ -5170,8 +4620,8 @@
     "environment": ".github/heavy/docling.requirements.txt",
     "package": "psutil",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "BSD-3-Clause",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/docling.requirements.txt",
@@ -5233,8 +4683,8 @@
     "environment": ".github/heavy/docling.requirements.txt",
     "package": "python-docx",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/docling.requirements.txt",
@@ -5254,8 +4704,8 @@
     "environment": ".github/heavy/docling.requirements.txt",
     "package": "python-pptx",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/docling.requirements.txt",
@@ -5275,8 +4725,8 @@
     "environment": ".github/heavy/docling.requirements.txt",
     "package": "referencing",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/docling.requirements.txt",
@@ -5359,8 +4809,8 @@
     "environment": ".github/heavy/docling.requirements.txt",
     "package": "six",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/docling.requirements.txt",
@@ -5373,7 +4823,7 @@
     "environment": ".github/heavy/docling.requirements.txt",
     "package": "sympy",
     "pinned": true,
-    "licence_declared": "unknown",
+    "licence_declared": "BSD",
     "licence_class": "unknown"
    },
    {
@@ -5471,8 +4921,8 @@
     "environment": ".github/heavy/docling.requirements.txt",
     "package": "truststore",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/docling.requirements.txt",
@@ -5534,70 +4984,70 @@
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "annotated-doc",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "annotated-types",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT License",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "anthropic",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "Apache-2.0",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "anyio",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "attrs",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "bcrypt",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "Apache-2.0",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "certifi",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MPL-2.0",
+    "licence_class": "weak_copyleft"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "cffi",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "charset-normalizer",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "click",
     "pinned": true,
-    "licence_declared": "unknown",
+    "licence_declared": "BSD License",
     "licence_class": "unknown"
    },
    {
@@ -5611,8 +5061,8 @@
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "cryptography",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "Apache-2.0 OR BSD-3-Clause",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
@@ -5625,148 +5075,148 @@
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "defusedxml",
     "pinned": true,
-    "licence_declared": "unknown",
+    "licence_declared": "PSFL",
     "licence_class": "unknown"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "distro",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "Apache License, Version 2.0",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "docstring-parser",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "ecdsa",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "et-xmlfile",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "fastapi",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "filelock",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "fonttools",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "fpdf2",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "LGPL-3.0-only",
+    "licence_class": "weak_copyleft"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "fsspec",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "BSD-3-Clause",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "h11",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "httpcore2",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "BSD-3-Clause",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "httpcore",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "BSD-3-Clause",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "httpx2",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "BSD-3-Clause",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "httpx",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "BSD-3-Clause",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "idna",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "BSD-3-Clause",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "importlib-metadata",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "Apache-2.0",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "jinja2",
     "pinned": true,
-    "licence_declared": "unknown",
+    "licence_declared": "BSD License",
     "licence_class": "unknown"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "jiter",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT License",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "jsonschema-specifications",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "jsonschema",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
@@ -5779,15 +5229,15 @@
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "lxml",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "BSD-3-Clause",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "markupsafe",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "BSD-3-Clause",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
@@ -5800,21 +5250,21 @@
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "mesa",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "Apache 2.0",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "mpmath",
     "pinned": true,
-    "licence_declared": "unknown",
+    "licence_declared": "BSD",
     "licence_class": "unknown"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "networkx",
     "pinned": true,
-    "licence_declared": "unknown",
+    "licence_declared": "BSD License",
     "licence_class": "unknown"
    },
    {
@@ -5828,28 +5278,28 @@
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "openai",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "Apache-2.0",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "openpyxl",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "opentelemetry-api",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "Apache-2.0",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "packaging",
     "pinned": true,
-    "licence_declared": "unknown",
+    "licence_declared": "Apache Software License AND BSD License",
     "licence_class": "unknown"
    },
    {
@@ -5863,148 +5313,148 @@
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "passlib",
     "pinned": true,
-    "licence_declared": "unknown",
+    "licence_declared": "BSD",
     "licence_class": "unknown"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "pillow",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT-CMU",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "psutil",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "BSD-3-Clause",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "pyasn1",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "BSD-2-Clause",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "pycparser",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "BSD-3-Clause",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "pydantic-core",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "pydantic",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "pyparsing",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "pypdf",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "BSD-3-Clause",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "python-dateutil",
     "pinned": true,
-    "licence_declared": "unknown",
+    "licence_declared": "Dual License",
     "licence_class": "unknown"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "python-docx",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "python-dotenv",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "BSD-3-Clause",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "python-jose",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "python-multipart",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "Apache-2.0",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "python-pptx",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "pytz",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "pyyaml",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "referencing",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "regex",
     "pinned": true,
-    "licence_declared": "unknown",
+    "licence_declared": "Apache-2.0 AND CNRI-Python",
     "licence_class": "unknown"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "rpds-py",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "rsa",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "Apache-2.0",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
@@ -6017,106 +5467,106 @@
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "setuptools",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "six",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "sniffio",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT OR Apache-2.0",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "starlette",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "BSD-3-Clause",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "sympy",
     "pinned": true,
-    "licence_declared": "unknown",
+    "licence_declared": "BSD",
     "licence_class": "unknown"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "tqdm",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MPL-2.0 AND MIT",
+    "licence_class": "weak_copyleft"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "trampoline",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "truststore",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "typing-extensions",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "PSF-2.0",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "typing-inspection",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "tzdata",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "Apache-2.0",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "uvicorn",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "BSD-3-Clause",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "websockets",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "BSD-3-Clause",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "xlsxwriter",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "BSD-2-Clause",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "zipp",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/openlineage.requirements.txt",
@@ -6129,8 +5579,8 @@
     "environment": ".github/heavy/openlineage.requirements.txt",
     "package": "attrs",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/openlineage.requirements.txt",
@@ -6150,8 +5600,8 @@
     "environment": ".github/heavy/openlineage.requirements.txt",
     "package": "h11",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/openlineage.requirements.txt",
@@ -6213,8 +5663,8 @@
     "environment": ".github/heavy/openlineage.requirements.txt",
     "package": "truststore",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    },
    {
     "environment": ".github/heavy/openlineage.requirements.txt",
@@ -6388,7 +5838,7 @@
     "environment": ".github/heavy/pytest.requirements.txt",
     "package": "packaging",
     "pinned": true,
-    "licence_declared": "unknown",
+    "licence_declared": "Apache Software License AND BSD License",
     "licence_class": "unknown"
    },
    {
@@ -6409,8 +5859,8 @@
     "environment": ".github/heavy/pytest.requirements.txt",
     "package": "pytest",
     "pinned": true,
-    "licence_declared": "unknown",
-    "licence_class": "unknown"
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
    }
   ],
   "outside_product_basis": "the packages pinned for the separate worker environments (locks/worker/) and the CI heavy tools (.github/heavy/), and the worker modules still pending, each installed in an environment of its own and never in the product: as the census's licence rows hold them (the Owner's pip record's word, else unknown)",
@@ -6430,6 +5880,28 @@
     "source_commit": "6298693d1b905577c9d74b23d72c413ae019c332",
     "sha256": "ba4b702b5edbdcbfe972c272484eb38e1fcd72af3c0b7eaa114b50e97455d8dd",
     "read_on": "2026-12-23"
+   },
+   {
+    "protocol": "A2A",
+    "version": "1.0.1",
+    "path": "agentic_core/interop/schemas/a2a/1.0.1/a2a.proto",
+    "licence": "Apache-2.0",
+    "source_repository": "a2aproject/A2A",
+    "source_path": "specification/a2a.proto",
+    "source_commit": "3303592588e388e62e0f69f701af531d2f4e3991",
+    "sha256": "e195bf96ab630c69797851970203e1b2b6b19528f2e9803b7d904b91a5104016",
+    "read_on": "2026-12-25"
+   },
+   {
+    "protocol": "A2A",
+    "version": "1.0.1",
+    "path": "agentic_core/interop/schemas/a2a/1.0.1/a2a_from_proto.json",
+    "licence": "Apache-2.0",
+    "source_repository": "a2aproject/A2A",
+    "source_path": "specification/a2a.proto",
+    "source_commit": "3303592588e388e62e0f69f701af531d2f4e3991",
+    "sha256": "91eb433a0e9c73073fced001da811e7ce1b75a1782aeb049dea3a08c68e08853",
+    "read_on": "2026-12-25"
    },
    {
     "protocol": "A2UI",
@@ -6584,32 +6056,27 @@
     "source_commit": "034e315fb6e20772f99eb9af0ac7ea1bf1a1eb8e",
     "sha256": "4b5c93226838a0e72d88e6c5df20633c686c49fcb75d9be2815c6cbf9e48e71a",
     "read_on": "2026-12-18"
-   }
-  ],
-  "by_licence": {
-   "Apache-2.0": 12,
-   "Apache-2.0 (read from the repository: the package's index entry carries no licence field)": 1,
-   "Apache-2.0 (the specification)": 1,
-   "MIT": 1
-  },
-  "licence_or_notice_files_beside_them": 0,
-  "pending": [
-   {
-    "protocol": "A2A",
-    "path": "agentic_core/interop/schemas/a2a/1.0.1/a2a.proto",
-    "licence": "Apache-2.0"
-   },
-   {
-    "protocol": "A2A",
-    "path": "agentic_core/interop/schemas/a2a/1.0.1/a2a_from_proto.json",
-    "licence": "Apache-2.0"
    },
    {
     "protocol": "MCP",
+    "version": "2026-07-28",
     "path": "agentic_core/interop/schemas/mcp/2026-07-28/schema.json",
-    "licence": "MIT"
+    "licence": "MIT",
+    "source_repository": "modelcontextprotocol/modelcontextprotocol",
+    "source_path": "schema/2026-07-28/schema.json",
+    "source_commit": "5f5440bb26a62e2cf3440b92da5a667efa03b267",
+    "sha256": "0e41b4ad60f4d5b68129b608dc2569399379f5e165ab30069fc2cbcc354ce6a2",
+    "read_on": "2026-12-25"
    }
   ],
+  "by_licence": {
+   "Apache-2.0": 14,
+   "Apache-2.0 (read from the repository: the package's index entry carries no licence field)": 1,
+   "Apache-2.0 (the specification)": 1,
+   "MIT": 2
+  },
+  "licence_or_notice_files_beside_them": 0,
+  "pending": [],
   "written_here": [
    {
     "protocol": "WORKSTATION_LEGACY_A2A_V3",
@@ -6704,7 +6171,7 @@
   {
    "id": "S9",
    "part": "third_party",
-   "question": "The licence of 119 packages (106 of them used at run time) is recorded as unknown. Which of them need their licence read before the product is distributed or offered as a service?"
+   "question": "The licence of 36 packages (35 of them used at run time) is recorded as unknown. Which of them need their licence read before the product is distributed or offered as a service?"
   },
   {
    "id": "S10",
@@ -6718,23 +6185,28 @@
   },
   {
    "id": "S12",
-   "part": "vendored",
-   "question": "15 published schema files are kept in the repository, and 0 licence or notice files are kept beside them. What notice, if any, must accompany each?"
+   "part": "third_party",
+   "question": "fpdf2 is recorded under the LGPL-3.0-only and runs, unchanged, inside the platform's own process, on the Owner's word of 26 Dec 2026. If the software itself is ever handed to customers rather than offered as a service, what would that licence require of the product, its notices and its source?"
   },
   {
    "id": "S13",
+   "part": "vendored",
+   "question": "18 published schema files are kept in the repository, and 0 licence or notice files are kept beside them. What notice, if any, must accompany each?"
+  },
+  {
+   "id": "S14",
    "part": "templates",
    "question": "Each entity repository's README carries the terms statement quoted in part 5. On what terms should a founder receive the files the platform writes, and the parts of them that are the platform's own templates?"
   },
   {
-   "id": "S14",
+   "id": "S15",
    "part": "templates",
    "question": "Until terms are chosen, what may a founder who has already received such a repository do with it?"
   }
  ],
  "timing": {
   "full_run_seconds": 0.4,
-  "history_read_seconds": 0.2,
+  "history_read_seconds": 0.1,
   "basis": "one run on the machine that wrote this file; not compared by --check"
  }
 }

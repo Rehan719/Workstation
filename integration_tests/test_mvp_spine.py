@@ -67819,6 +67819,90 @@ def test_w3485_the_owners_book_drafts_are_not_in_the_public_tree(client):
     assert client.get("/api/v1/health").status_code == 200
 
 
+#  W3485 (FU-3422) - THE FOUR WEAK-COPYLEFT PYTHON PACKAGES, ON THE OWNER'S TERMS. The Owner's word of 26 Dec 2026, "yes
+#  allow all four, on those terms": certifi, fpdf2 and tqdm shipped as unchanged copies, pathspec for development only;
+#  each licence notice kept; fpdf2 asked of the solicitor if the software itself is handed to customers. The admission
+#  covers the licence it names only: a later version under other words, another package, or a changed copy is not covered.
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w3485_the_four_admitted_licences_hold_only_as_recorded_and_their_notices_are_kept(tmp_path):
+    import copy
+    import importlib.util
+    import json
+    import pathlib
+    import re
+    import sys
+    root = pathlib.Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root))
+    from scripts import capability_census as cc
+    want = {"certifi": ("MPL-2.0", "shipped_unmodified"), "fpdf2": ("LGPL-3.0-only", "shipped_unmodified"),
+            "pathspec": ("Mozilla Public License 2.0 (MPL 2.0)", "development"),
+            "tqdm": ("MPL-2.0 AND MIT", "shipped_unmodified")}
+    adm = json.loads((root / cc.LICENCE_ADMISSIONS).read_text(encoding="utf-8"))
+    mine = {a["package"]: a for a in adm["admissions"] if a.get("gap_ref") == "FU-3422"}
+    assert {k: (a["licence"], a["scope"]) for k, a in mine.items()} == want, mine
+    for a in mine.values():
+        assert a["said"] == "yes allow all four, on those terms" and a["on"] == "2026-12-26" and a["licence_text_read"]
+        assert "unchanged" in a["use"] and "changed copy" in a["use"] and "later version" in a["use"]
+    #  1. the tree passes, and the record's licence is the Owner's pip record's word for the locked version
+    rows, _sec = cc.library_rows(root)
+    assert cc.licence_admission_problems(rows, root) == []
+    lic = json.loads((root / "docs/DEPENDENCY_AUDIT.json").read_text(encoding="utf-8"))["python"]["licences"]
+    by = {r["id"].split(":", 2)[2]: r for r in rows if r["ecosystem"] == "pypi"}
+    for name, (words, scope) in want.items():
+        assert [lic[f"{name}@{v}"] for v in by[name]["versions"]] == [words], name
+        assert (by[name]["scope"] == "development") == (scope == "development"), name
+    #  2. a licence that changes (a later version under other words) is red again, for each of the four
+    for name in want:
+        planted = copy.deepcopy(rows)
+        next(r for r in planted if r["id"] == f"library:pypi:{name}")["licence_declared"] = "GPL-3.0-only"
+        next(r for r in planted if r["id"] == f"library:pypi:{name}")["licence_class"] = "weak_copyleft"
+        assert any(f"library:pypi:{name} is licensed GPL-3.0-only" in p for p in
+                   cc.licence_admission_problems(planted, root)), name
+    #  3. another package is not covered, and the development admission does not cover the shipped product
+    other = copy.deepcopy(rows)
+    r0 = next(r for r in other if r["id"] == "library:pypi:pathspec")
+    r0["scope"] = "runtime"
+    assert any("pathspec is admitted for development only" in p for p in cc.licence_admission_problems(other, root))
+    fake = copy.deepcopy(rows) + [dict(next(r for r in rows if r["id"] == "library:pypi:certifi"),
+                                       id="library:pypi:made-up-mpl")]
+    assert any("made-up-mpl" in p for p in cc.licence_admission_problems(fake, root))
+    #  4. the shipped scope is refused for npm, for strong copyleft, unread licence text, or a use not 'unchanged'
+    (tmp_path / "docs").mkdir()
+    for bad in ({"ecosystem": "npm"}, {"licence": "GPL-3.0-only", "licence_class": "strong_copyleft"},
+                {"licence_text_read": ""}, {"use": "a fork of ours"}):
+        doc = copy.deepcopy(adm)
+        doc["admissions"] = [dict(mine["certifi"], **bad)]
+        (tmp_path / cc.LICENCE_ADMISSIONS).write_text(json.dumps(doc), encoding="utf-8")
+        ok, probs = cc.licence_admissions(tmp_path)
+        assert ok == [] and probs, bad
+    #  5. the notices are kept: the image installs each wheel with pip, which keeps its dist-info licence file, and
+    #  nothing in the Dockerfile removes a dist-info or a licence file; where this machine has the same version
+    #  installed, its licence file is there and names the recorded licence's text
+    df = (root / "Dockerfile").read_text(encoding="utf-8")
+    assert "pip install --no-cache-dir --no-deps -r requirements-floor.txt" in df
+    assert not re.search(r"(?i)(dist-info|licen[cs]e)\S*\s*(?:-delete|\|\s*xargs\s+rm)|rm\s+-\S*\s+\S*(dist-info|licen[cs]e)", df)
+    import importlib.metadata as md
+    seen = 0
+    for name, (words, scope) in want.items():
+        if scope == "development":
+            continue
+        try:
+            dist = md.distribution(name)
+        except md.PackageNotFoundError:
+            continue
+        if dist.version not in by[name]["versions"]:
+            continue
+        files = [f for f in (dist.files or []) if re.search(r"(?i)licen[cs]e", f.name)]
+        assert files, (name, "the wheel carries no licence file")
+        text = "".join(pathlib.Path(dist.locate_file(f)).read_text(encoding="utf-8", errors="replace") for f in files)
+        assert ("Mozilla Public Licen" in text) if "MPL" in words else ("LESSER GENERAL PUBLIC LICENSE" in text), name
+        seen += 1
+    #  6. the solicitor's pack asks about fpdf2, with no conclusion of ours
+    pack = json.loads((root / "docs/IP_LICENCE_PACK.json").read_text(encoding="utf-8"))
+    q = [x["question"] for x in pack["questions"] if "fpdf2" in x["question"]]
+    assert len(q) == 1 and q[0].endswith("?") and "handed to customers" in q[0], q
+
+
 #  W3485 (landing Owner sitting H, commit 25b0fc72) - THE MOVER COMPARES WHOLE FOLDER NAMES. It compared letters,
 #  so the Owner's true sibling "Workstation archived" was refused as inside "Workstation". Every way of naming a
 #  place INSIDE the repository is still refused; a sibling whose name only begins with the repository's is not.
@@ -165974,7 +166058,11 @@ def test_w2001_a_use_or_feature_is_registered_with_its_quoted_term_and_training_
         assert not re.search(r"[$£€]|\b(?:USD|GBP)\b|\d+(?:\.\d+)?\s*%", f["fee_note"]), fid
     for pid in ("crossref", "europe_pmc", "openalex", "ncbi_eutilities", "arxiv", "clinicaltrials_gov"):
         u, f = uses[f"retrieval_{pid}"], feats[f"retrieval_{pid}"]
-        assert u["type"] == f["type"] == "retrieval, not a model" and u["admission"] is False is f["admission"], pid
+        #  CHANGED ON PURPOSE (W3485): the Owner admitted Crossref and Europe PMC on 25 Dec 2026 (sitting H act 5) in
+        #  PERMITTED_USE; the feature register and every other provider are as they were
+        owners = pid in ("crossref", "europe_pmc")
+        assert u["type"] == f["type"] == "retrieval, not a model" and u["admission"] is owners and f["admission"] is False, pid
+        assert not owners or u["admission_decision"] == {"by": "the Owner", "on": "2026-12-25"}, pid
         assert u["status"] == "held" and f["approved_for"] == "not approved", pid
         assert [t.get("state") for t in u["terms"]] == ["not checked"], pid
     reg = _ur.registers()
@@ -183600,6 +183688,11 @@ def _sc03_gate(monkeypatch, tmp_path, decided=("retrieval_crossref", "retrieval_
             r["admission"] = True
             r["admission_decision"] = {"by": "the Owner", "on": "2026-12-06"}
             named[r["id"]] = egress.sources_row_id(r)
+        elif r.get("type") == "retrieval, not a model":
+            #  CHANGED ON PURPOSE (W3485): the tree's Crossref and Europe PMC rows carry the Owner's admission of
+            #  25 Dec 2026 (sitting H act 5); a provider not in `decided` is put back undecided in the copy, as before
+            r["admission"] = False
+            r.pop("admission_decision", None)
     for s in srcs["rows"]:
         if s["id"] in named.values():
             s.update(status="current", page="https://made-up.example/terms", read_on=read_on or datetime.date.today()
@@ -183712,6 +183805,7 @@ def test_w2304_scholarly_requests_leave_only_through_one_gate_admitted_per_provi
     #  L2 - EACH PROVIDER ON THE OWNER'S DATED DECISION AND A CURRENT TERMS ROW; A KEY OR A HOST IS NOT ADMISSION
     monkeypatch.setenv("SCHOLARLY_RETRIEVAL", "true")
     assert egress.retrieval_on() is True
+    #  (W3485: L1's copy puts every provider back undecided, the Owner's admission of 25 Dec 2026 included)
     assert egress.admitted("retrieval_crossref") == (False, egress.NO_DECISION)
     assert egress.admitted("retrieval_made_up") == (False, egress.NO_ROW)
     egress_, clock, tried = _sc03_gate(monkeypatch, tmp_path, decided=())
@@ -184330,13 +184424,18 @@ def test_w2305_two_providers_fill_typed_records_with_notices_from_a_frozen_reduc
         #  admit nothing until a round enters them
         #  G76 CHANGED ON PURPOSE: the terms row (FU-2298) closed on the Owner's laptop reads of 2026-12-22 with its rest
         #  carried to FU-3013 (open); permits stay empty, so still nothing is admitted
+        #  CHANGED ON PURPOSE (W3485): FU-2297 closed on the Owner's admission of 25 Dec 2026 (sitting H act 5), its
+        #  close note naming FU-3013 (the terms still permit nothing)
         assert len(rows) == 1 and (rows[0]["status"] == "open" or (
-            rows[0]["closed_by"] == "W6176" and "FU-3013" in rows[0]["close_note"])) and (rows[0]["slot"] == "OWNER" or (
-            rows[0]["slot"] in ("P10.5", "P10.6") and _W3401_WORDS in rows[0]["note"])), (title, rows)
+            rows[0]["closed_by"] in ("W6176", "W3485") and "FU-3013" in rows[0]["close_note"])) and (
+            rows[0]["slot"] == "OWNER" or (rows[0]["slot"] in ("P10.5", "P10.6") and _W3401_WORDS in rows[0]["note"])), (
+            title, rows)
     uses = {r["id"]: r for r in json.loads((root / "docs/PERMITTED_USE.json").read_text(encoding="utf-8"))["rows"]}
     srcs = {r["id"]: r for r in json.loads((root / "docs/SOURCES.json").read_text(encoding="utf-8"))["rows"]}
     for pid in ("retrieval_crossref", "retrieval_europe_pmc"):
-        assert uses[pid]["admission"] is False and not uses[pid].get("admission_decision")
+        #  CHANGED ON PURPOSE (W3485): the Owner admitted both on 25 Dec 2026 (sitting H act 5); their terms rows still
+        #  permit nothing, so egress refuses both (TERMS_NOT_CURRENT) and nothing is sent or kept
+        assert uses[pid]["admission"] is True and uses[pid]["admission_decision"] == {"by": "the Owner", "on": "2026-12-25"}
         s = srcs[uses[pid]["terms"][0]["sources_row"]]
         #  G76 CHANGED ON PURPOSE: the terms rows are read for their rates and licence (2026-12-22), and permit nothing
         assert s["status"] in ("named_not_read", "current") and s["permits"] == [] and s["permits_keeping"] == []
@@ -195293,7 +195392,11 @@ def test_w2802_the_commitment_holds_only_digests_k_pools_dates_and_the_role():
     import json
     root, ac, am, _ = _g02_mods()
     doc = json.loads((root / "docs/AUDIT_HOLDOUT_COMMITMENTS.json").read_text(encoding="utf-8"))
-    assert am.validate_commitments(doc) == [] and doc["commitments"] == [] and doc["burned"] == []
+    #  CHANGED ON PURPOSE (W3485): the Owner made the commitment at their own terminal on 25 Dec 2026 (sitting H act 1);
+    #  the tree holds that one, whole, with only the permitted fields, and nothing burned
+    assert am.validate_commitments(doc) == [] and len(doc["commitments"]) == 1 and doc["burned"] == []
+    assert set(doc["commitments"][0]) == {"seed_sha256", "operators_sha256", "k", "pools", "made_on", "custodian"}
+    assert doc["commitments"][0]["seed_sha256"].startswith("11568486") and doc["commitments"][0]["custodian"] == "the Owner"
     pools = {op["id"]: 10 for op in am.OPERATORS}
     seed = bytes(range(32))
     c = am.commitment(seed, 1, pools, "2026-12-12", root)

@@ -786,9 +786,6 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-3105 (G128): the pip record was made at your sitting H (25 Dec 2026, landed by W3485): 105 licences read as the
     index declares them. Left: the open Python advisories each fixed or recorded with its reason, and the lock's packages
     with no licence entry yet. Default if you say nothing: those stay open, and the solicitor's pack says so.
-  - FU-3422 (W3485, from that record): four Python packages are weak copyleft: certifi and pathspec (MPL 2.0), fpdf2
-    (LGPL-3.0-only) and tqdm (MPL-2.0 AND MIT). Admit each under its licence's words, or have it replaced. Default if
-    you say nothing: the census holds each for your decision and its check stays red.
   - The two sittings (docs/OWNER_SITTINGS.md, W3402), as you ruled on 12 December: Sitting 1 about Tuesday 22
     December (the E1 lab run, FU-2683, and the agent environments' live run, FU-2684, G09 having landed; the MCP protocol
     test runs, OD-M3; the signing key, FU-2453; installing Docling, FU-2687), and Sitting 2 at build complete, about

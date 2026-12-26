@@ -1095,7 +1095,13 @@ def licence_release_problems(rows: List[Dict[str, Any]], root: pathlib.Path = RO
 LICENCE_ADMISSIONS = "docs/LICENCE_ADMISSIONS.json"
 ADMISSION_KEYS = ("ecosystem", "package", "licence", "licence_class", "scope", "use", "decided_by_kind",
                   "decided_by", "on", "said", "gap_ref", "recorded_by", "recorded_as")
-ADMISSION_SCOPES = ("development",)          # an admission never covers the shipped product
+#  W3485 (FU-3422, the Owner's word of 26 Dec 2026: "yes allow all four, on those terms") - an admission may cover the
+#  shipped product only as SHIPPED_SCOPE: a Python package, weak copyleft, used as an unchanged copy, with its licence
+#  text kept (the row names the licence text's version read, licence_text_read). It covers the licence it names and
+#  nothing else: a later version declared under other words is a problem again (the licence comparison below).
+ADMISSION_OPTIONAL_KEYS = ("licence_text_read",)
+SHIPPED_SCOPE = "shipped_unmodified"
+ADMISSION_SCOPES = ("development", SHIPPED_SCOPE)    # a development admission never covers the shipped product
 SHIP_MANIFEST_KEYS = ("dependencies", "optionalDependencies", "peerDependencies")
 _TEST_FILE = re.compile(r"(?:\.test\.[cm]?[jt]sx?$|/__tests__/)")
 
@@ -1116,7 +1122,14 @@ def licence_admissions(root: pathlib.Path = ROOT) -> Tuple[List[Dict[str, Any]],
         bad = [] if isinstance(a, dict) else ["not an object"]
         if isinstance(a, dict):
             bad += [f"{k} is missing" for k in ADMISSION_KEYS if not str(a.get(k) or "").strip()]
-            bad += [f"the key {k!r} is not in the admission's schema" for k in a if k not in ADMISSION_KEYS]
+            bad += [f"the key {k!r} is not in the admission's schema" for k in a
+                    if k not in ADMISSION_KEYS + ADMISSION_OPTIONAL_KEYS]
+            if a.get("scope") == SHIPPED_SCOPE and (a.get("ecosystem") != "pypi"
+                                                    or a.get("licence_class") != "weak_copyleft"
+                                                    or not str(a.get("licence_text_read") or "").strip()
+                                                    or "unchanged" not in str(a.get("use") or "")):
+                bad.append(f"the scope {SHIPPED_SCOPE!r} covers only a Python package, weak copyleft, used unchanged, "
+                           "with the licence text's version read (licence_text_read)")
             if not cl.decided_by_a_person(a):
                 bad.append("it is not a person's decision (decided_by_kind \"person\", named, never a machine)")
             if a.get("ecosystem") not in ("npm", "pypi"):
@@ -1159,11 +1172,13 @@ def licence_admission_problems(rows: List[Dict[str, Any]], root: pathlib.Path = 
             probs.append(f"{r['id']} is licensed {r.get('licence_declared')} ({cls}), held for the Owner's use "
                          f"decision, and {LICENCE_ADMISSIONS} holds no admission of the Owner's for it under those "
                          "words")
-        elif r.get("scope") != "development":
+        elif r.get("scope") != "development" and a.get("scope") != SHIPPED_SCOPE:
             probs.append(f"{r['id']} is admitted for development only (the Owner's word of {a['on']}) and the lock "
                          f"has it in the shipped product (scope {r.get('scope')})")
     copies = _image_copies(root)
     for (eco, name), a in sorted(by.items()):
+        if a.get("scope") == SHIPPED_SCOPE:
+            continue                         # admitted for the shipped product, unchanged (W3485)
         if eco == "npm":
             manifests = ["package.json"] + sorted(p.relative_to(root).as_posix() + "/package.json"
                                                   for base in ("apps", "packages") if (root / base).is_dir()

@@ -473,6 +473,9 @@ def questions(d: Dict[str, Any]) -> List[Dict[str, str]]:
          "serving it over a network rather than distributing it change that?"),
         ("third_party", "Some separate programs are recorded under the GPL or the AGPL, each run as its own process. "
          "Does the way the platform talks to them place any duty on the platform's own code?"),
+        ("third_party", "fpdf2 is recorded under the LGPL-3.0-only and runs, unchanged, inside the platform's own "
+         "process, on the Owner's word of 26 Dec 2026. If the software itself is ever handed to customers rather than "
+         "offered as a service, what would that licence require of the product, its notices and its source?"),
         ("vendored", f"{len(v['files'])} published schema files are kept in the repository, and "
          f"{v['licence_or_notice_files_beside_them']} licence or notice files are kept beside them. What notice, if any, "
          "must accompany each?"),

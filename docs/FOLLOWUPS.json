@@ -38308,7 +38308,7 @@
       "slot_source": "the Owner ruled on 2026-12-11 (C29): the two first providers, after their terms; P10.5 clause 4's register takes the admissions",
       "because": "built",
       "because_means": "the work this row asked for was done in this round, not found already done",
-      "close_note": "Owner sitting H, act 5 (2026-12-25, commit 04ac38dff): the Owner admitted Crossref and Europe PMC at their own terminal (source_admission.py admit): docs/PERMITTED_USE.json's retrieval_crossref and retrieval_europe_pmc rows carry admission true with {by: the Owner, on: 2026-12-25}. Both terms rows still permit nothing (FU-3013, open), so an admission alone sends nothing. Learned: nothing new was learned",
+      "close_note": "Owner sitting H, act 5 (2026-12-25, commit 04ac38dff): the Owner admitted Crossref and Europe PMC at their own terminal (source_admission.py admit): docs/PERMITTED_USE.json's retrieval_crossref and retrieval_europe_pmc rows carry admission true with {by: the Owner, on: 2026-12-25}. Both terms rows still permit nothing (FU-3013, open), so an admission alone sends nothing. Learned: nothing new was learned At the landing (W3485, 2026-12-26) agentic_core/science/egress.py still refuses both, rightly, because their terms rows record no words of their own (permits []): the refusal is left as it is and nothing is inferred (FU-3013).",
       "closed_on": "2026-12-26",
       "learned": "nothing new was learned"
     },
@@ -50310,7 +50310,7 @@
       "slot": "P10.6",
       "status": "open",
       "closed_by": null,
-      "note": "G78 (2026-12-23, the Owner's laptop sitting E): the Owner's laptop session read Crossref's access and authentication, REST API, tips and full-text pages and Europe PMC's web service and copyright pages; their addresses, dates, rates, contact advice, keeping and text and data mining terms and the documented field names are entered on the two rows of docs/SOURCES.json (documented_fields). Every field each adapter declares (agentic_core/science/providers/crossref.py and europepmc.py, metadata_fields) is among the documented names (guard test_g78_). Still open: the report paraphrased the terms, so no words are quoted; permits stays empty on both, as the register's rules require (only the Owner admits a provider, FU-2297); nothing is sent.",
+      "note": "G78 (2026-12-23, the Owner's laptop sitting E): the Owner's laptop session read Crossref's access and authentication, REST API, tips and full-text pages and Europe PMC's web service and copyright pages; their addresses, dates, rates, contact advice, keeping and text and data mining terms and the documented field names are entered on the two rows of docs/SOURCES.json (documented_fields). Every field each adapter declares (agentic_core/science/providers/crossref.py and europepmc.py, metadata_fields) is among the documented names (guard test_g78_). Still open: the report paraphrased the terms, so no words are quoted; permits stays empty on both, as the register's rules require (only the Owner admits a provider, FU-2297); nothing is sent. W3485 (2026-12-26): the Owner admitted Crossref and Europe PMC on 2026-12-25 (FU-2297 closed), and agentic_core/science/egress.py still refuses both, rightly: their terms rows record no words of their own (permits []). The refusal is left exactly as it is; nothing is inferred from the terms. This row stays open until each terms row is read.",
       "slot_source": "P10.6: FU-2298's rest, which G76 closed on the rates and licence read",
       "tier": 2
     },
@@ -50780,10 +50780,15 @@
       "severity": "medium",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3485",
       "note": "Owner sitting H (2026-12-25, landed by W3485): the Owner signed the environment set at their own terminal: version 4 (on main; 12 environments; digest a36d0004...); the signature is kept in the lab's data store on the Owner's machine, not in the tree. NARROWED: signed; the runs follow: AE01-AE12 run on a worker (the floor and a slot), each kept under docs/lab_runs/ as a new run with requests_signed true and set version 4 (the ACCEPT's 'version 3' reads version 4 now).",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Owner sitting H, act 3 (25-26 Dec 2026, commits a74163c7 and 14138ed4, landed by W3485): the Owner signed environment set version 4 (12 environments; the signed digest a36d0004..., set digest 77c7794f...) and ran env all on a worker: the floor, 12 of 12 pass (docs/lab_runs/env_all_floor_lab-env-7d31007e3d.json, sha256 a514be42...); the slot lead_model_8, 11 of 12 pass, AE02 an error (TimeoutError) (env_all_lead_model_8_lab-env-b4cec27007.json, sha256 333fd591...). Both new runs, requests_signed true, set version 4 (the ACCEPT's version 3 is the set before G98's re-digest), data root unchanged; both digests verified at the landing. AE02's failure is FU-3423. Nothing was promoted. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3037",
@@ -56010,9 +56015,32 @@
       "severity": "medium",
       "owner_gated": true,
       "slot": "OWNER",
+      "status": "done",
+      "closed_by": "W3485",
+      "note": "Reported by the laptop session on 26 Dec 2026 as allowed; waiting for the Owner's own word in the coordinator conversation. Nothing is written to docs/LICENCE_ADMISSIONS.json until then.",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "OWNER RULING 2026-12-26, in the Owner's words: 'yes allow all four, on those terms' (the laptop session had reported it first; recorded only on the Owner's own word in the coordinator conversation). docs/LICENCE_ADMISSIONS.json: certifi (MPL-2.0), fpdf2 (LGPL-3.0-only) and tqdm (MPL-2.0 AND MIT) shipped as unchanged copies (scope shipped_unmodified, added to scripts/capability_census.py for a Python weak-copyleft package used unchanged with its licence text read), pathspec (MPL 2.0) for development only; each with the licence text's version read. Their notices: the image installs each wheel with pip, which keeps its dist-info licence file, and nothing removes it; the repository's source archive vendors none of the four. fpdf2 is asked of the solicitor (docs/IP_LICENCE_PACK, question 12), no conclusion of ours. Not covered: another package, a changed copy, a later version under a different licence (the census check compares the admitted licence with the declared one). Held by test_w3485_the_four_admitted_licences_. capability_census.py --check and --check-supply ok. Their security advisories are separate (FU-3105, G137a). Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3423",
+      "title": "AE02 timed out on the lead_model_8 slot in the Owner's signed run of environment set v4",
+      "why": "W3485 (landing Owner sitting H, act 3, 26 Dec 2026): docs/lab_runs/env_all_lead_model_8_lab-env-b4cec27007.json (sha256 333fd591...) holds 11 of 12 passing; AE02's trial ended 'error: TimeoutError: timed out' at the same second it started, so its verifier never read an answer. The floor run (env_all_floor_lab-env-7d31007e3d.json, sha256 a514be42...) passed all 12. ACCEPT: the cause of AE02's timeout on a model slot is found (the runner's per-trial limit, the slot's first-token time, or the case) and fixed or recorded with its measure; AE02 run again on a slot and kept under docs/lab_runs/ as a new run.",
+      "source": "W3485 (FU-3036's ACCEPT: a case that fails there is a row)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/lab/runner.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P12.6",
       "status": "open",
       "closed_by": null,
       "note": "",
+      "slot_source": "P12.6: the agent environments' runs (G09, G84)",
       "tier": 2
     }
   ],

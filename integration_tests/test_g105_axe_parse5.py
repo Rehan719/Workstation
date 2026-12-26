@@ -84,15 +84,18 @@ def test_g105_a1_the_owners_admission_of_axe_core_is_recorded_as_the_owners_for_
     assert "the Owner's" in a["recorded_as"] and "no machine decided" in a["recorded_as"], a["recorded_as"]
     assert a["gap_ref"] == "FU-2241"
     admitted, probs = cc.licence_admissions(ROOT)
-    assert probs == [] and [x["package"] for x in admitted] == ["axe-core"], probs
+    #  CHANGED ON PURPOSE (W3485): the Owner admitted four Python packages on 26 Dec 2026 (FU-3422, held by
+    #  test_w3485_the_four_admitted_licences_); axe-core stays the one npm admission, for development only
+    assert probs == [] and [x["package"] for x in admitted] == ["axe-core", "certifi", "fpdf2", "pathspec", "tqdm"], probs
     #  the licence check passes on this tree, and the register carries the Owner's words
     rows, sections = cc.library_rows(ROOT)
     assert cc.licence_admission_problems(rows, ROOT) == []
     axe = next(r for r in rows if r["id"] == "library:npm:axe-core")
     assert (axe["scope"], axe["licence_class"], axe["versions"]) == ("development", "weak_copyleft", ["4.14.1"]), axe
-    assert sections["licences"]["admissions"] == [{k: a[k] for k in ("ecosystem", "package", "licence",
-                                                                     "licence_class", "scope", "decided_by", "on",
-                                                                     "said", "gap_ref")}]
+    assert sections["licences"]["admissions"][0] == {k: a[k] for k in ("ecosystem", "package", "licence",
+                                                                       "licence_class", "scope", "decided_by", "on",
+                                                                       "said", "gap_ref")}
+    assert [x["package"] for x in sections["licences"]["admissions"]] == [x["package"] for x in admitted]   # W3485
     reg = _json("docs/CAPABILITY_CENSUS.json")
     assert reg["supply_chain"]["licences"]["admissions"] == sections["licences"]["admissions"]
     src = (ROOT / "scripts/capability_census.py").read_text(encoding="utf-8")
