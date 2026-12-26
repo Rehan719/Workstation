@@ -125079,11 +125079,11 @@ def test_w1691_a_renewal_answered_after_a_change_of_who_is_signed_in_stores_noth
     #  CHANGED ON PURPOSE (2026-12-19, merged round G58, FU-2862): outside sign-in's callback page stores the pair the
     #  server handed out as the sign-in page stores one (setToken, setRefreshToken); held (H10), its switch off
     #  CHANGED ON PURPOSE (2026-12-26, merged round G185, FU-3513): lib/clearKept.ts asks for clearToken when a person clears what this
-    #  browser keeps, and lib/keptHere.generated.ts names the keys in its words; neither stores one
+    #  browser keeps, and lib/keptHere.generated.ts holds their names as words; neither stores one
     assert "clearToken()" in code["lib/clearKept.ts"] and "setItem(" not in code["lib/clearKept.ts"] + code["lib/keptHere.generated.ts"]
     assert "setToken" not in code["lib/clearKept.ts"] and "setRefreshToken" not in code["lib/clearKept.ts"]
     assert holders == ["components/GuardianPanel.tsx", "components/layout/Sidebar.tsx", "lib/auth.ts",
-                       "lib/clearKept.ts", "lib/keptHere.generated.ts", "lib/pageSignIn.ts", "lib/useIdentity.ts",
+                       "lib/clearKept.ts", "lib/pageSignIn.ts", "lib/useIdentity.ts",
                        "pages/Login.tsx", "pages/OutsideSignInCallback.tsx", "pages/Safeguarding.tsx"], (
         "a token is stored or removed from a file this guard has not read", holders)
     assert "localStorage.setItem(" not in code["lib/pageSignIn.ts"] and "localStorage.removeItem(" not in code[
