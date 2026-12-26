@@ -29,7 +29,9 @@ environments are in `docs/assurance/ENVIRONMENTS.json`: A is any working tree, B
 on, C the reproducer's own fresh sandbox.
 
 1. **Slices.** `python scripts/audit_census_partition.py CENSUS.json --surfaces` hands each slice with its requirements
-   and their ACCEPT text. A packet that would tell the assessor something is done is refused, there and in the workflow.
+   and their ACCEPT text. `python scripts/audit_auditors.py args --run RUN --date D --slices SLICES.json --into ARGS.json`
+   (`--kit KIT` for a calibration, `--packet PACKET.json` for a reproduction) makes one run's arguments and shows none of
+   them: nobody opens a kit to type them. A packet that would tell the assessor something is done is refused, there and in the workflow.
 2. **The launcher's key, once, before the calibration.** In the coordinator's account,
    `python scripts/audit_auditors.py key` makes the pair on that machine and prints the public half and a digest. The Owner,
    on their own laptop and outside any AI session, runs

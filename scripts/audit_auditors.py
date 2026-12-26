@@ -5,6 +5,10 @@
         # prints its public half and the digest the Owner signs on their own laptop with their one signing key
         # (python -m agentic_core.owner_signing sign --key ... --digest DIGEST). {"key", "signature"} is then added to
         # docs/assurance/ENVIRONMENTS.json "launcher_keys"; a key the Owner's pinned key did not sign counts for nothing
+    python scripts/audit_auditors.py args --run RUN --date D --into ARGS.json [--configuration C] [--commit C] [--slices SLICES.json]
+                                          [--kit KIT] [--packet PACKET.json]
+        # G183: the workflow's arguments for one run, written to a new file and never shown: a calibration's come out of its kit,
+        # which the coordinator does not open, and without that kit's own ids and reasons
     python scripts/audit_auditors.py serve ROOT         # the sandbox's server, in a box too: an auditor signed in as its
         # administrator asks it for things, so it must not be able to read the repository, the plants' header or the key
     python scripts/audit_auditors.py prepare ROOT CONFIGURATION --into DIR --run counted|calibration|reproduction
@@ -183,6 +187,43 @@ def _placed(root: Path, into: Path, run: str, key: Path) -> None:
         raise ValueError("a launch's folder is new: each launch is started once")
     if not key.is_file():
         raise ValueError("this machine has no launcher key (python scripts/audit_auditors.py key)")
+
+
+def arguments(run: str, configuration: str, commit: str, date: str, slices: Optional[Dict[str, Any]] = None, kit: Optional[str] = None,
+              packet: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """G183: what the workflow is given for one run (ARGS.json), or ValueError with what is missing.
+
+    A calibration's false findings are put to the refuter among the assessor's own, unmarked. So neither their id nor why they
+    are false is handed on, and a field an assessor always fills that a kit leaves out is filled here from the finding's own
+    words: left out, it read "undefined" to the refuter and marked each of them."""
+    from scripts import audit_calibration as ac
+    base = {"head": commit, "date": date}
+    if run == "reproduction":
+        if not isinstance(packet, dict) or packet.get("kind") != "reproduction-packet":
+            raise ValueError("a reproduction is given --packet, the file python scripts/audit_reproduce.py packet wrote")
+        if packet.get("measured_commit") != commit:
+            raise ValueError("the packet is of another commit: name the one the run measured with --commit")
+        return {**base, "packet": packet}
+    held = (slices or {}).get("slices") if isinstance(slices, dict) else None
+    if not held:
+        raise ValueError("--slices names the slices (python scripts/audit_census_partition.py CENSUS.json --surfaces)")
+    base.update(configuration=configuration, instrument=ac.instrument())
+    if run == "counted":
+        return {**base, "slices": slices, "counted": True, "calibrations": json.loads(ac.RESULTS.read_text(encoding="utf-8"))}
+    if not kit:
+        raise ValueError("a calibration names its kit (--kit)")
+    k = ac.load_kit(ac.kit_path(kit))
+    mine = [s for s in held if s.get("id") == k.get("slice")]
+    if len(mine) != 1:
+        raise ValueError("the slices do not hold the kit's slice once")
+
+    def shown(f: Dict[str, Any]) -> Dict[str, Any]:
+        filled = {"verdict": "PARTIAL", "tier": 2, "severity": "medium", "disclosed_to_user": "no", "why_this_tier": f["observed"],
+                  "why_this_severity": f"A person who relies on this is misled: {f['vision_claim']}"}
+        own = {x: f[x] for x in ("section", "vision_claim", "observed", "evidence", *filled) if f.get(x) not in (None, "")}
+        return {**filled, **own}
+    return {**base, "slices": {**slices, "slices": mine},
+            "calibration": {"pass": 0, "slice": k["slice"], "false_findings": [shown(f) for f in k["false_findings"]]}}
 
 
 def _measured(root: Path, configuration: str, launch: Dict[str, Any], run: str) -> Dict[str, Any]:
@@ -683,6 +724,14 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(prog="python scripts/audit_auditors.py", description=(__doc__ or "").split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("key")
+    ar = sub.add_parser("args")
+    ar.add_argument("--run", required=True, choices=sorted(WORKFLOWS))
+    ar.add_argument("--configuration", choices=("floor", "local_model"), default="floor")
+    ar.add_argument("--commit", default="HEAD")
+    ar.add_argument("--date", required=True)
+    for x in ("--slices", "--kit", "--packet"):
+        ar.add_argument(x)
+    ar.add_argument("--into", required=True)
     sub.add_parser("serve").add_argument("root")
     pr = sub.add_parser("prepare")
     pr.add_argument("root")
@@ -712,6 +761,21 @@ def main(argv: Optional[List[str]] = None) -> int:
             from agentic_core import owner_signing
             public = make_key()
             print(json.dumps({"key": public, "the_owner_signs_digest": owner_signing.signing_digest(key_record(public))}, indent=1))
+            return 0
+        if a.cmd == "args":
+            import subprocess
+            commit = subprocess.run(["git", "rev-parse", "--verify", "--quiet", a.commit + "^{commit}"], cwd=ROOT, capture_output=True,
+                                    text=True, timeout=60).stdout.strip()
+            if not commit:
+                raise ValueError("--commit names a commit of this repository")
+            into = Path(a.into).resolve()
+            if into.is_relative_to(ROOT) or into.exists():
+                raise ValueError("--into names a new file outside the repository")
+            got = arguments(a.run, a.configuration, commit, a.date, read(a.slices) if a.slices else None, a.kit,
+                            read(a.packet) if a.packet else None)
+            with os.fdopen(os.open(into, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8") as fh:
+                json.dump(got, fh)
+            print(f"written: the arguments of one {a.run} run of {commit[:12]} (not shown: a calibration's come from its kit)")
             return 0
         if a.cmd == "prepare":
             print(json.dumps(open_launch(Path(a.root), a.configuration, Path(a.into), a.run, read(a.args) if a.args else None,
