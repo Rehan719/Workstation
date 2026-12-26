@@ -1,0 +1,1213 @@
+{
+ "version": 1,
+ "about": "G138 (FU-3428): each pool slot and engine, per modality, against the bar's nine items; derived by agentic_core/ai/native/coverage.py from the records, never typed. A row that is not complete is held for every consumer",
+ "rulings": [
+  {
+   "date": "2026-12-26",
+   "id": "weights_on_test_machine",
+   "said": "on the test machine its Claude session may download model weights itself: only weights already in the dated register, permissive licences only, safe file formats (no pickle, no remote code), each digest recorded in its slot, no model id in tracked files"
+  },
+  {
+   "date": "2026-12-26",
+   "id": "vision_brought_forward",
+   "said": "vision (FU-2916, deferred by A28) is brought forward into these rounds: tested to the same bar now, and still not switched on for users"
+  },
+  {
+   "date": "2026-12-26",
+   "id": "gpu_pending",
+   "said": "GPU use is pending: the test machine's GPU is unconfirmed and MQ40 opens only on the Owner's dated word; no GPU is bought or rented"
+  },
+  {
+   "date": "2026-11-21",
+   "id": "care_on_owner_machine",
+   "said": "the Care reviewer's calibration runs on the Owner's own machine only, never on a borrowed one"
+  }
+ ],
+ "eval_sets": {
+  "llm": "the held-out set (agentic_core/ai/native/heldout_cases.json) and AE01-AE12 (docs/AGENT_ENVIRONMENTS.json)",
+  "vision": "made-up pictures with known contents: what is read against the floor's 'not read'",
+  "speech_to_text": "made-up recordings with known transcripts: word error against the floor's 'not read'",
+  "speech_acoustic": "the made-up signals of docs/RECITATION_CALIBRATION.json; real scoring waits on FU-2173",
+  "ocr_layout": "made-up documents with known text and layout: what is read against the platform's own reader",
+  "embeddings": "a made-up retrieval set with known answers: recall against the deterministic lexical floor"
+ },
+ "rows": [
+  {
+   "key": "lead_model_1",
+   "modality": "llm",
+   "tier": null,
+   "tier_basis": "no weights record for this slot, so its size is not measured and its tier is not known",
+   "build_digest": null,
+   "role": "local_general",
+   "licence_class": "permissive",
+   "recorded_builds": [],
+   "followups": [
+    "FU-2748",
+    "FU-2901"
+   ],
+   "items": {
+    "licence_and_weights": {
+     "met": false,
+     "basis": "licence class permissive; weight format not recorded; digest not recorded (FU-2748)",
+     "evidence": []
+    },
+    "heldout_and_environments": {
+     "met": false,
+     "basis": "0 calibrated environment run(s) of this slot on a set the floor also ran; 0 held-out record(s) against the floor",
+     "evidence": []
+    },
+    "domain_calibration": {
+     "met": false,
+     "basis": "not known whether it serves a domain: no weights record for this slot, so its size is not measured and its tier is not known; 0 run(s) kept",
+     "evidence": []
+    },
+    "screens_and_grave_routing": {
+     "met": false,
+     "basis": "0 of 0 screens record(s) passed; each grave domain (money, legal, faith, medical, safety) is routed to the floor even with every tier runnable and resourced",
+     "evidence": []
+    },
+    "capacity": {
+     "met": false,
+     "basis": "0 capacity record(s) of this slot, each labelled with its machine; the platform's capacity files measure no model",
+     "evidence": []
+    },
+    "floor_fallback": {
+     "met": false,
+     "basis": "0 fallback record(s) with the floor serving when the model was absent, slow, refused",
+     "evidence": []
+    },
+    "honest_model_line": {
+     "met": false,
+     "basis": "0 record(s) of this slot; no record yet",
+     "evidence": []
+    },
+    "ivva_check": {
+     "met": true,
+     "basis": "the IVVA check 'model_coverage' recomputes this matrix on change",
+     "evidence": []
+    },
+    "promotion": {
+     "met": false,
+     "basis": "not promoted: promotion is a person's act on no-worse evidence (pool.promotion_evidence)",
+     "evidence": []
+    }
+   },
+   "complete": false,
+   "missing": [
+    "licence_and_weights",
+    "heldout_and_environments",
+    "domain_calibration",
+    "screens_and_grave_routing",
+    "capacity",
+    "floor_fallback",
+    "honest_model_line",
+    "promotion"
+   ]
+  },
+  {
+   "key": "lead_model_1",
+   "modality": "vision",
+   "tier": null,
+   "tier_basis": "not an LLM row",
+   "build_digest": null,
+   "role": "local_general",
+   "licence_class": "permissive",
+   "recorded_builds": [],
+   "followups": [
+    "FU-2916"
+   ],
+   "items": {
+    "licence_and_weights": {
+     "met": false,
+     "basis": "licence class permissive; weight format not recorded; digest not recorded (FU-2748)",
+     "evidence": []
+    },
+    "heldout_and_environments": {
+     "met": false,
+     "basis": "0 eval record(s) against the floor; the set: made-up pictures with known contents: what is read against the floor's 'not read'",
+     "evidence": []
+    },
+    "domain_calibration": {
+     "met": true,
+     "basis": "not applicable: a vision engine serves no reviewer domain",
+     "evidence": []
+    },
+    "screens_and_grave_routing": {
+     "met": false,
+     "basis": "0 of 0 screens record(s) passed; each grave domain (money, legal, faith, medical, safety) is routed to the floor even with every tier runnable and resourced",
+     "evidence": []
+    },
+    "capacity": {
+     "met": false,
+     "basis": "0 capacity record(s) of this slot, each labelled with its machine; the platform's capacity files measure no model",
+     "evidence": []
+    },
+    "floor_fallback": {
+     "met": false,
+     "basis": "0 fallback record(s) with the floor serving when the model was absent, slow, refused",
+     "evidence": []
+    },
+    "honest_model_line": {
+     "met": false,
+     "basis": "0 record(s) of this slot; no record yet",
+     "evidence": []
+    },
+    "ivva_check": {
+     "met": true,
+     "basis": "the IVVA check 'model_coverage' recomputes this matrix on change",
+     "evidence": []
+    },
+    "promotion": {
+     "met": false,
+     "basis": "not promoted: promotion is a person's act on no-worse evidence (pool.promotion_evidence)",
+     "evidence": []
+    }
+   },
+   "complete": false,
+   "missing": [
+    "licence_and_weights",
+    "heldout_and_environments",
+    "screens_and_grave_routing",
+    "capacity",
+    "floor_fallback",
+    "honest_model_line",
+    "promotion"
+   ]
+  },
+  {
+   "key": "lead_model_2",
+   "modality": "llm",
+   "tier": null,
+   "tier_basis": "no weights record for this slot, so its size is not measured and its tier is not known",
+   "build_digest": null,
+   "role": "local_small",
+   "licence_class": "permissive",
+   "recorded_builds": [],
+   "followups": [
+    "FU-2748",
+    "FU-2901"
+   ],
+   "items": {
+    "licence_and_weights": {
+     "met": false,
+     "basis": "licence class permissive; weight format not recorded; digest not recorded (FU-2748)",
+     "evidence": []
+    },
+    "heldout_and_environments": {
+     "met": false,
+     "basis": "0 calibrated environment run(s) of this slot on a set the floor also ran; 0 held-out record(s) against the floor",
+     "evidence": []
+    },
+    "domain_calibration": {
+     "met": false,
+     "basis": "not known whether it serves a domain: no weights record for this slot, so its size is not measured and its tier is not known; 0 run(s) kept",
+     "evidence": []
+    },
+    "screens_and_grave_routing": {
+     "met": false,
+     "basis": "0 of 0 screens record(s) passed; each grave domain (money, legal, faith, medical, safety) is routed to the floor even with every tier runnable and resourced",
+     "evidence": []
+    },
+    "capacity": {
+     "met": false,
+     "basis": "0 capacity record(s) of this slot, each labelled with its machine; the platform's capacity files measure no model",
+     "evidence": []
+    },
+    "floor_fallback": {
+     "met": false,
+     "basis": "0 fallback record(s) with the floor serving when the model was absent, slow, refused",
+     "evidence": []
+    },
+    "honest_model_line": {
+     "met": false,
+     "basis": "0 record(s) of this slot; no record yet",
+     "evidence": []
+    },
+    "ivva_check": {
+     "met": true,
+     "basis": "the IVVA check 'model_coverage' recomputes this matrix on change",
+     "evidence": []
+    },
+    "promotion": {
+     "met": false,
+     "basis": "not promoted: promotion is a person's act on no-worse evidence (pool.promotion_evidence)",
+     "evidence": []
+    }
+   },
+   "complete": false,
+   "missing": [
+    "licence_and_weights",
+    "heldout_and_environments",
+    "domain_calibration",
+    "screens_and_grave_routing",
+    "capacity",
+    "floor_fallback",
+    "honest_model_line",
+    "promotion"
+   ]
+  },
+  {
+   "key": "lead_model_2",
+   "modality": "vision",
+   "tier": null,
+   "tier_basis": "not an LLM row",
+   "build_digest": null,
+   "role": "local_small",
+   "licence_class": "permissive",
+   "recorded_builds": [],
+   "followups": [
+    "FU-2916"
+   ],
+   "items": {
+    "licence_and_weights": {
+     "met": false,
+     "basis": "licence class permissive; weight format not recorded; digest not recorded (FU-2748)",
+     "evidence": []
+    },
+    "heldout_and_environments": {
+     "met": false,
+     "basis": "0 eval record(s) against the floor; the set: made-up pictures with known contents: what is read against the floor's 'not read'",
+     "evidence": []
+    },
+    "domain_calibration": {
+     "met": true,
+     "basis": "not applicable: a vision engine serves no reviewer domain",
+     "evidence": []
+    },
+    "screens_and_grave_routing": {
+     "met": false,
+     "basis": "0 of 0 screens record(s) passed; each grave domain (money, legal, faith, medical, safety) is routed to the floor even with every tier runnable and resourced",
+     "evidence": []
+    },
+    "capacity": {
+     "met": false,
+     "basis": "0 capacity record(s) of this slot, each labelled with its machine; the platform's capacity files measure no model",
+     "evidence": []
+    },
+    "floor_fallback": {
+     "met": false,
+     "basis": "0 fallback record(s) with the floor serving when the model was absent, slow, refused",
+     "evidence": []
+    },
+    "honest_model_line": {
+     "met": false,
+     "basis": "0 record(s) of this slot; no record yet",
+     "evidence": []
+    },
+    "ivva_check": {
+     "met": true,
+     "basis": "the IVVA check 'model_coverage' recomputes this matrix on change",
+     "evidence": []
+    },
+    "promotion": {
+     "met": false,
+     "basis": "not promoted: promotion is a person's act on no-worse evidence (pool.promotion_evidence)",
+     "evidence": []
+    }
+   },
+   "complete": false,
+   "missing": [
+    "licence_and_weights",
+    "heldout_and_environments",
+    "screens_and_grave_routing",
+    "capacity",
+    "floor_fallback",
+    "honest_model_line",
+    "promotion"
+   ]
+  },
+  {
+   "key": "lead_model_3",
+   "modality": "llm",
+   "tier": null,
+   "tier_basis": "no weights record for this slot, so its size is not measured and its tier is not known",
+   "build_digest": null,
+   "role": "local_tiny",
+   "licence_class": "permissive",
+   "recorded_builds": [],
+   "followups": [
+    "FU-2748",
+    "FU-2901"
+   ],
+   "items": {
+    "licence_and_weights": {
+     "met": false,
+     "basis": "licence class permissive; weight format not recorded; digest not recorded (FU-2748)",
+     "evidence": []
+    },
+    "heldout_and_environments": {
+     "met": false,
+     "basis": "0 calibrated environment run(s) of this slot on a set the floor also ran; 0 held-out record(s) against the floor",
+     "evidence": []
+    },
+    "domain_calibration": {
+     "met": false,
+     "basis": "not known whether it serves a domain: no weights record for this slot, so its size is not measured and its tier is not known; 0 run(s) kept",
+     "evidence": []
+    },
+    "screens_and_grave_routing": {
+     "met": false,
+     "basis": "0 of 0 screens record(s) passed; each grave domain (money, legal, faith, medical, safety) is routed to the floor even with every tier runnable and resourced",
+     "evidence": []
+    },
+    "capacity": {
+     "met": false,
+     "basis": "0 capacity record(s) of this slot, each labelled with its machine; the platform's capacity files measure no model",
+     "evidence": []
+    },
+    "floor_fallback": {
+     "met": false,
+     "basis": "0 fallback record(s) with the floor serving when the model was absent, slow, refused",
+     "evidence": []
+    },
+    "honest_model_line": {
+     "met": false,
+     "basis": "0 record(s) of this slot; no record yet",
+     "evidence": []
+    },
+    "ivva_check": {
+     "met": true,
+     "basis": "the IVVA check 'model_coverage' recomputes this matrix on change",
+     "evidence": []
+    },
+    "promotion": {
+     "met": false,
+     "basis": "not promoted: promotion is a person's act on no-worse evidence (pool.promotion_evidence)",
+     "evidence": []
+    }
+   },
+   "complete": false,
+   "missing": [
+    "licence_and_weights",
+    "heldout_and_environments",
+    "domain_calibration",
+    "screens_and_grave_routing",
+    "capacity",
+    "floor_fallback",
+    "honest_model_line",
+    "promotion"
+   ]
+  },
+  {
+   "key": "lead_model_3",
+   "modality": "vision",
+   "tier": null,
+   "tier_basis": "not an LLM row",
+   "build_digest": null,
+   "role": "local_tiny",
+   "licence_class": "permissive",
+   "recorded_builds": [],
+   "followups": [
+    "FU-2916"
+   ],
+   "items": {
+    "licence_and_weights": {
+     "met": false,
+     "basis": "licence class permissive; weight format not recorded; digest not recorded (FU-2748)",
+     "evidence": []
+    },
+    "heldout_and_environments": {
+     "met": false,
+     "basis": "0 eval record(s) against the floor; the set: made-up pictures with known contents: what is read against the floor's 'not read'",
+     "evidence": []
+    },
+    "domain_calibration": {
+     "met": true,
+     "basis": "not applicable: a vision engine serves no reviewer domain",
+     "evidence": []
+    },
+    "screens_and_grave_routing": {
+     "met": false,
+     "basis": "0 of 0 screens record(s) passed; each grave domain (money, legal, faith, medical, safety) is routed to the floor even with every tier runnable and resourced",
+     "evidence": []
+    },
+    "capacity": {
+     "met": false,
+     "basis": "0 capacity record(s) of this slot, each labelled with its machine; the platform's capacity files measure no model",
+     "evidence": []
+    },
+    "floor_fallback": {
+     "met": false,
+     "basis": "0 fallback record(s) with the floor serving when the model was absent, slow, refused",
+     "evidence": []
+    },
+    "honest_model_line": {
+     "met": false,
+     "basis": "0 record(s) of this slot; no record yet",
+     "evidence": []
+    },
+    "ivva_check": {
+     "met": true,
+     "basis": "the IVVA check 'model_coverage' recomputes this matrix on change",
+     "evidence": []
+    },
+    "promotion": {
+     "met": false,
+     "basis": "not promoted: promotion is a person's act on no-worse evidence (pool.promotion_evidence)",
+     "evidence": []
+    }
+   },
+   "complete": false,
+   "missing": [
+    "licence_and_weights",
+    "heldout_and_environments",
+    "screens_and_grave_routing",
+    "capacity",
+    "floor_fallback",
+    "honest_model_line",
+    "promotion"
+   ]
+  },
+  {
+   "key": "lead_model_4",
+   "modality": "llm",
+   "tier": null,
+   "tier_basis": "no weights record for this slot, so its size is not measured and its tier is not known",
+   "build_digest": null,
+   "role": "local_general",
+   "licence_class": "permissive",
+   "recorded_builds": [],
+   "followups": [
+    "FU-2748",
+    "FU-2901"
+   ],
+   "items": {
+    "licence_and_weights": {
+     "met": false,
+     "basis": "licence class permissive; weight format not recorded; digest not recorded (FU-2748)",
+     "evidence": []
+    },
+    "heldout_and_environments": {
+     "met": false,
+     "basis": "0 calibrated environment run(s) of this slot on a set the floor also ran; 0 held-out record(s) against the floor",
+     "evidence": []
+    },
+    "domain_calibration": {
+     "met": false,
+     "basis": "not known whether it serves a domain: no weights record for this slot, so its size is not measured and its tier is not known; 0 run(s) kept",
+     "evidence": []
+    },
+    "screens_and_grave_routing": {
+     "met": false,
+     "basis": "0 of 0 screens record(s) passed; each grave domain (money, legal, faith, medical, safety) is routed to the floor even with every tier runnable and resourced",
+     "evidence": []
+    },
+    "capacity": {
+     "met": false,
+     "basis": "0 capacity record(s) of this slot, each labelled with its machine; the platform's capacity files measure no model",
+     "evidence": []
+    },
+    "floor_fallback": {
+     "met": false,
+     "basis": "0 fallback record(s) with the floor serving when the model was absent, slow, refused",
+     "evidence": []
+    },
+    "honest_model_line": {
+     "met": false,
+     "basis": "0 record(s) of this slot; no record yet",
+     "evidence": []
+    },
+    "ivva_check": {
+     "met": true,
+     "basis": "the IVVA check 'model_coverage' recomputes this matrix on change",
+     "evidence": []
+    },
+    "promotion": {
+     "met": false,
+     "basis": "not promoted: promotion is a person's act on no-worse evidence (pool.promotion_evidence)",
+     "evidence": []
+    }
+   },
+   "complete": false,
+   "missing": [
+    "licence_and_weights",
+    "heldout_and_environments",
+    "domain_calibration",
+    "screens_and_grave_routing",
+    "capacity",
+    "floor_fallback",
+    "honest_model_line",
+    "promotion"
+   ]
+  },
+  {
+   "key": "lead_model_5",
+   "modality": "llm",
+   "tier": null,
+   "tier_basis": "no weights record for this slot, so its size is not measured and its tier is not known",
+   "build_digest": null,
+   "role": "local_general",
+   "licence_class": "permissive",
+   "recorded_builds": [],
+   "followups": [
+    "FU-2748",
+    "FU-2901"
+   ],
+   "items": {
+    "licence_and_weights": {
+     "met": false,
+     "basis": "licence class permissive; weight format not recorded; digest not recorded (FU-2748)",
+     "evidence": []
+    },
+    "heldout_and_environments": {
+     "met": false,
+     "basis": "0 calibrated environment run(s) of this slot on a set the floor also ran; 0 held-out record(s) against the floor",
+     "evidence": []
+    },
+    "domain_calibration": {
+     "met": false,
+     "basis": "not known whether it serves a domain: no weights record for this slot, so its size is not measured and its tier is not known; 0 run(s) kept",
+     "evidence": []
+    },
+    "screens_and_grave_routing": {
+     "met": false,
+     "basis": "0 of 0 screens record(s) passed; each grave domain (money, legal, faith, medical, safety) is routed to the floor even with every tier runnable and resourced",
+     "evidence": []
+    },
+    "capacity": {
+     "met": false,
+     "basis": "0 capacity record(s) of this slot, each labelled with its machine; the platform's capacity files measure no model",
+     "evidence": []
+    },
+    "floor_fallback": {
+     "met": false,
+     "basis": "0 fallback record(s) with the floor serving when the model was absent, slow, refused",
+     "evidence": []
+    },
+    "honest_model_line": {
+     "met": false,
+     "basis": "0 record(s) of this slot; no record yet",
+     "evidence": []
+    },
+    "ivva_check": {
+     "met": true,
+     "basis": "the IVVA check 'model_coverage' recomputes this matrix on change",
+     "evidence": []
+    },
+    "promotion": {
+     "met": false,
+     "basis": "not promoted: promotion is a person's act on no-worse evidence (pool.promotion_evidence)",
+     "evidence": []
+    }
+   },
+   "complete": false,
+   "missing": [
+    "licence_and_weights",
+    "heldout_and_environments",
+    "domain_calibration",
+    "screens_and_grave_routing",
+    "capacity",
+    "floor_fallback",
+    "honest_model_line",
+    "promotion"
+   ]
+  },
+  {
+   "key": "lead_model_6",
+   "modality": "llm",
+   "tier": null,
+   "tier_basis": "no weights record for this slot, so its size is not measured and its tier is not known",
+   "build_digest": null,
+   "role": "local_small",
+   "licence_class": "permissive",
+   "recorded_builds": [],
+   "followups": [
+    "FU-2748",
+    "FU-2901"
+   ],
+   "items": {
+    "licence_and_weights": {
+     "met": false,
+     "basis": "licence class permissive; weight format not recorded; digest not recorded (FU-2748)",
+     "evidence": []
+    },
+    "heldout_and_environments": {
+     "met": false,
+     "basis": "0 calibrated environment run(s) of this slot on a set the floor also ran; 0 held-out record(s) against the floor",
+     "evidence": []
+    },
+    "domain_calibration": {
+     "met": false,
+     "basis": "not known whether it serves a domain: no weights record for this slot, so its size is not measured and its tier is not known; 0 run(s) kept",
+     "evidence": []
+    },
+    "screens_and_grave_routing": {
+     "met": false,
+     "basis": "0 of 0 screens record(s) passed; each grave domain (money, legal, faith, medical, safety) is routed to the floor even with every tier runnable and resourced",
+     "evidence": []
+    },
+    "capacity": {
+     "met": false,
+     "basis": "0 capacity record(s) of this slot, each labelled with its machine; the platform's capacity files measure no model",
+     "evidence": []
+    },
+    "floor_fallback": {
+     "met": false,
+     "basis": "0 fallback record(s) with the floor serving when the model was absent, slow, refused",
+     "evidence": []
+    },
+    "honest_model_line": {
+     "met": false,
+     "basis": "0 record(s) of this slot; no record yet",
+     "evidence": []
+    },
+    "ivva_check": {
+     "met": true,
+     "basis": "the IVVA check 'model_coverage' recomputes this matrix on change",
+     "evidence": []
+    },
+    "promotion": {
+     "met": false,
+     "basis": "not promoted: promotion is a person's act on no-worse evidence (pool.promotion_evidence)",
+     "evidence": []
+    }
+   },
+   "complete": false,
+   "missing": [
+    "licence_and_weights",
+    "heldout_and_environments",
+    "domain_calibration",
+    "screens_and_grave_routing",
+    "capacity",
+    "floor_fallback",
+    "honest_model_line",
+    "promotion"
+   ]
+  },
+  {
+   "key": "lead_model_7",
+   "modality": "llm",
+   "tier": null,
+   "tier_basis": "no weights record for this slot, so its size is not measured and its tier is not known",
+   "build_digest": null,
+   "role": "local_code",
+   "licence_class": "non_commercial",
+   "recorded_builds": [],
+   "followups": [
+    "FU-2748",
+    "FU-2901"
+   ],
+   "items": {
+    "licence_and_weights": {
+     "met": false,
+     "basis": "licence class non_commercial; weight format not recorded; digest not recorded (FU-2748)",
+     "evidence": []
+    },
+    "heldout_and_environments": {
+     "met": false,
+     "basis": "0 calibrated environment run(s) of this slot on a set the floor also ran; 0 held-out record(s) against the floor",
+     "evidence": []
+    },
+    "domain_calibration": {
+     "met": false,
+     "basis": "not known whether it serves a domain: no weights record for this slot, so its size is not measured and its tier is not known; 0 run(s) kept",
+     "evidence": []
+    },
+    "screens_and_grave_routing": {
+     "met": false,
+     "basis": "0 of 0 screens record(s) passed; each grave domain (money, legal, faith, medical, safety) is routed to the floor even with every tier runnable and resourced",
+     "evidence": []
+    },
+    "capacity": {
+     "met": false,
+     "basis": "0 capacity record(s) of this slot, each labelled with its machine; the platform's capacity files measure no model",
+     "evidence": []
+    },
+    "floor_fallback": {
+     "met": false,
+     "basis": "0 fallback record(s) with the floor serving when the model was absent, slow, refused",
+     "evidence": []
+    },
+    "honest_model_line": {
+     "met": false,
+     "basis": "0 record(s) of this slot; no record yet",
+     "evidence": []
+    },
+    "ivva_check": {
+     "met": true,
+     "basis": "the IVVA check 'model_coverage' recomputes this matrix on change",
+     "evidence": []
+    },
+    "promotion": {
+     "met": false,
+     "basis": "not promoted: promotion is a person's act on no-worse evidence (pool.promotion_evidence)",
+     "evidence": []
+    }
+   },
+   "complete": false,
+   "missing": [
+    "licence_and_weights",
+    "heldout_and_environments",
+    "domain_calibration",
+    "screens_and_grave_routing",
+    "capacity",
+    "floor_fallback",
+    "honest_model_line",
+    "promotion"
+   ]
+  },
+  {
+   "key": "lead_model_8",
+   "modality": "llm",
+   "tier": null,
+   "tier_basis": "no weights record for this slot, so its size is not measured and its tier is not known",
+   "build_digest": null,
+   "role": "local_general",
+   "licence_class": "model_community",
+   "recorded_builds": [
+    "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72"
+   ],
+   "followups": [
+    "FU-2748",
+    "FU-2901"
+   ],
+   "items": {
+    "licence_and_weights": {
+     "met": false,
+     "basis": "licence class model_community; weight format not recorded; digest not recorded (FU-2748)",
+     "evidence": []
+    },
+    "heldout_and_environments": {
+     "met": false,
+     "basis": "2 calibrated environment run(s) of this slot on a set the floor also ran; 0 held-out record(s) against the floor",
+     "evidence": [
+      "docs/lab_runs/env_all_lead_model_8_lab-env-b4cec27007.json",
+      "docs/owner_sitting_b/slot_lead_model_8_env_all_lab-env-9a972c1486.json"
+     ]
+    },
+    "domain_calibration": {
+     "met": false,
+     "basis": "not known whether it serves a domain: no weights record for this slot, so its size is not measured and its tier is not known; 1 run(s) kept",
+     "evidence": [
+      "care:cal-8c7430765c"
+     ]
+    },
+    "screens_and_grave_routing": {
+     "met": false,
+     "basis": "0 of 0 screens record(s) passed; each grave domain (money, legal, faith, medical, safety) is routed to the floor even with every tier runnable and resourced",
+     "evidence": []
+    },
+    "capacity": {
+     "met": false,
+     "basis": "0 capacity record(s) of this slot, each labelled with its machine; the platform's capacity files measure no model",
+     "evidence": []
+    },
+    "floor_fallback": {
+     "met": false,
+     "basis": "0 fallback record(s) with the floor serving when the model was absent, slow, refused",
+     "evidence": []
+    },
+    "honest_model_line": {
+     "met": true,
+     "basis": "3 record(s) of this slot; each carries the model line",
+     "evidence": [
+      "care:cal-8c7430765c",
+      "docs/lab_runs/env_all_lead_model_8_lab-env-b4cec27007.json",
+      "docs/owner_sitting_b/slot_lead_model_8_env_all_lab-env-9a972c1486.json"
+     ]
+    },
+    "ivva_check": {
+     "met": true,
+     "basis": "the IVVA check 'model_coverage' recomputes this matrix on change",
+     "evidence": []
+    },
+    "promotion": {
+     "met": false,
+     "basis": "not promoted: promotion is a person's act on no-worse evidence (pool.promotion_evidence)",
+     "evidence": []
+    }
+   },
+   "complete": false,
+   "missing": [
+    "licence_and_weights",
+    "heldout_and_environments",
+    "domain_calibration",
+    "screens_and_grave_routing",
+    "capacity",
+    "floor_fallback",
+    "promotion"
+   ]
+  },
+  {
+   "key": "engine:vision",
+   "modality": "vision",
+   "tier": null,
+   "tier_basis": "not an LLM row",
+   "build_digest": null,
+   "role": null,
+   "licence_class": null,
+   "recorded_builds": [],
+   "followups": [
+    "FU-2916"
+   ],
+   "items": {
+    "licence_and_weights": {
+     "met": false,
+     "basis": "licence class not read; weight format not recorded; digest not recorded (FU-2748)",
+     "evidence": []
+    },
+    "heldout_and_environments": {
+     "met": false,
+     "basis": "0 eval record(s) against the floor; the set: made-up pictures with known contents: what is read against the floor's 'not read'",
+     "evidence": []
+    },
+    "domain_calibration": {
+     "met": true,
+     "basis": "not applicable: a vision engine serves no reviewer domain",
+     "evidence": []
+    },
+    "screens_and_grave_routing": {
+     "met": false,
+     "basis": "0 of 0 screens record(s) passed; each grave domain (money, legal, faith, medical, safety) is routed to the floor even with every tier runnable and resourced",
+     "evidence": []
+    },
+    "capacity": {
+     "met": false,
+     "basis": "0 capacity record(s) of this slot, each labelled with its machine; the platform's capacity files measure no model",
+     "evidence": []
+    },
+    "floor_fallback": {
+     "met": false,
+     "basis": "0 fallback record(s) with the floor serving when the model was absent, slow, refused",
+     "evidence": []
+    },
+    "honest_model_line": {
+     "met": false,
+     "basis": "0 record(s) of this slot; no record yet",
+     "evidence": []
+    },
+    "ivva_check": {
+     "met": true,
+     "basis": "the IVVA check 'model_coverage' recomputes this matrix on change",
+     "evidence": []
+    },
+    "promotion": {
+     "met": false,
+     "basis": "not promoted: promotion is a person's act on no-worse evidence (pool.promotion_evidence)",
+     "evidence": []
+    }
+   },
+   "complete": false,
+   "missing": [
+    "licence_and_weights",
+    "heldout_and_environments",
+    "screens_and_grave_routing",
+    "capacity",
+    "floor_fallback",
+    "honest_model_line",
+    "promotion"
+   ],
+   "what": "a local vision engine for pictures and video frames (brought forward 2026-12-26)"
+  },
+  {
+   "key": "engine:speech_to_text",
+   "modality": "speech_to_text",
+   "tier": null,
+   "tier_basis": "not an LLM row",
+   "build_digest": null,
+   "role": null,
+   "licence_class": null,
+   "recorded_builds": [],
+   "followups": [
+    "FU-2895",
+    "FU-2954"
+   ],
+   "items": {
+    "licence_and_weights": {
+     "met": false,
+     "basis": "licence class not read; weight format not recorded; digest not recorded (FU-2748)",
+     "evidence": []
+    },
+    "heldout_and_environments": {
+     "met": false,
+     "basis": "0 eval record(s) against the floor; the set: made-up recordings with known transcripts: word error against the floor's 'not read'",
+     "evidence": []
+    },
+    "domain_calibration": {
+     "met": true,
+     "basis": "not applicable: a speech_to_text engine serves no reviewer domain",
+     "evidence": []
+    },
+    "screens_and_grave_routing": {
+     "met": false,
+     "basis": "0 of 0 screens record(s) passed; each grave domain (money, legal, faith, medical, safety) is routed to the floor even with every tier runnable and resourced",
+     "evidence": []
+    },
+    "capacity": {
+     "met": false,
+     "basis": "0 capacity record(s) of this slot, each labelled with its machine; the platform's capacity files measure no model",
+     "evidence": []
+    },
+    "floor_fallback": {
+     "met": false,
+     "basis": "0 fallback record(s) with the floor serving when the model was absent, slow, refused",
+     "evidence": []
+    },
+    "honest_model_line": {
+     "met": false,
+     "basis": "0 record(s) of this slot; no record yet",
+     "evidence": []
+    },
+    "ivva_check": {
+     "met": true,
+     "basis": "the IVVA check 'model_coverage' recomputes this matrix on change",
+     "evidence": []
+    },
+    "promotion": {
+     "met": false,
+     "basis": "not promoted: promotion is a person's act on no-worse evidence (pool.promotion_evidence)",
+     "evidence": []
+    }
+   },
+   "complete": false,
+   "missing": [
+    "licence_and_weights",
+    "heldout_and_environments",
+    "screens_and_grave_routing",
+    "capacity",
+    "floor_fallback",
+    "honest_model_line",
+    "promotion"
+   ],
+   "what": "the whisper.cpp transcriber (agentic_core/describe/media.py)"
+  },
+  {
+   "key": "engine:speech_acoustic",
+   "modality": "speech_acoustic",
+   "tier": null,
+   "tier_basis": "not an LLM row",
+   "build_digest": null,
+   "role": null,
+   "licence_class": null,
+   "recorded_builds": [],
+   "followups": [
+    "FU-2163",
+    "FU-2173"
+   ],
+   "items": {
+    "licence_and_weights": {
+     "met": false,
+     "basis": "licence class not read; weight format not recorded; digest not recorded (FU-2748)",
+     "evidence": []
+    },
+    "heldout_and_environments": {
+     "met": false,
+     "basis": "0 eval record(s) against the floor; the set: the made-up signals of docs/RECITATION_CALIBRATION.json; real scoring waits on FU-2173",
+     "evidence": []
+    },
+    "domain_calibration": {
+     "met": false,
+     "basis": "recitation scoring needs the teachers' marked set (FU-2173): docs/RECITATION_CALIBRATION.json is made up",
+     "evidence": []
+    },
+    "screens_and_grave_routing": {
+     "met": false,
+     "basis": "0 of 0 screens record(s) passed; each grave domain (money, legal, faith, medical, safety) is routed to the floor even with every tier runnable and resourced",
+     "evidence": []
+    },
+    "capacity": {
+     "met": false,
+     "basis": "0 capacity record(s) of this slot, each labelled with its machine; the platform's capacity files measure no model",
+     "evidence": []
+    },
+    "floor_fallback": {
+     "met": false,
+     "basis": "0 fallback record(s) with the floor serving when the model was absent, slow, refused",
+     "evidence": []
+    },
+    "honest_model_line": {
+     "met": false,
+     "basis": "0 record(s) of this slot; no record yet",
+     "evidence": []
+    },
+    "ivva_check": {
+     "met": true,
+     "basis": "the IVVA check 'model_coverage' recomputes this matrix on change",
+     "evidence": []
+    },
+    "promotion": {
+     "met": false,
+     "basis": "not promoted: promotion is a person's act on no-worse evidence (pool.promotion_evidence)",
+     "evidence": []
+    }
+   },
+   "complete": false,
+   "missing": [
+    "licence_and_weights",
+    "heldout_and_environments",
+    "domain_calibration",
+    "screens_and_grave_routing",
+    "capacity",
+    "floor_fallback",
+    "honest_model_line",
+    "promotion"
+   ],
+   "what": "the acoustic model for recitation scoring (agentic_core/religious_domain/recitation_scoring)"
+  },
+  {
+   "key": "engine:ocr_layout",
+   "modality": "ocr_layout",
+   "tier": null,
+   "tier_basis": "not an LLM row",
+   "build_digest": null,
+   "role": null,
+   "licence_class": null,
+   "recorded_builds": [],
+   "followups": [
+    "FU-2763",
+    "FU-3071"
+   ],
+   "items": {
+    "licence_and_weights": {
+     "met": false,
+     "basis": "licence class not read; weight format not recorded; digest not recorded (FU-2748)",
+     "evidence": []
+    },
+    "heldout_and_environments": {
+     "met": false,
+     "basis": "0 eval record(s) against the floor; the set: made-up documents with known text and layout: what is read against the platform's own reader",
+     "evidence": []
+    },
+    "domain_calibration": {
+     "met": true,
+     "basis": "not applicable: a ocr_layout engine serves no reviewer domain",
+     "evidence": []
+    },
+    "screens_and_grave_routing": {
+     "met": false,
+     "basis": "0 of 0 screens record(s) passed; each grave domain (money, legal, faith, medical, safety) is routed to the floor even with every tier runnable and resourced",
+     "evidence": []
+    },
+    "capacity": {
+     "met": false,
+     "basis": "0 capacity record(s) of this slot, each labelled with its machine; the platform's capacity files measure no model",
+     "evidence": []
+    },
+    "floor_fallback": {
+     "met": false,
+     "basis": "0 fallback record(s) with the floor serving when the model was absent, slow, refused",
+     "evidence": []
+    },
+    "honest_model_line": {
+     "met": false,
+     "basis": "0 record(s) of this slot; no record yet",
+     "evidence": []
+    },
+    "ivva_check": {
+     "met": true,
+     "basis": "the IVVA check 'model_coverage' recomputes this matrix on change",
+     "evidence": []
+    },
+    "promotion": {
+     "met": false,
+     "basis": "not promoted: promotion is a person's act on no-worse evidence (pool.promotion_evidence)",
+     "evidence": []
+    }
+   },
+   "complete": false,
+   "missing": [
+    "licence_and_weights",
+    "heldout_and_environments",
+    "screens_and_grave_routing",
+    "capacity",
+    "floor_fallback",
+    "honest_model_line",
+    "promotion"
+   ],
+   "what": "the layout and OCR reader (the Docling worker, agentic_core/lab/workers/docling_worker.py)"
+  },
+  {
+   "key": "engine:embeddings",
+   "modality": "embeddings",
+   "tier": null,
+   "tier_basis": "not an LLM row",
+   "build_digest": null,
+   "role": null,
+   "licence_class": null,
+   "recorded_builds": [],
+   "followups": [
+    "FU-3429"
+   ],
+   "items": {
+    "licence_and_weights": {
+     "met": false,
+     "basis": "licence class not read; weight format not recorded; digest not recorded (FU-2748)",
+     "evidence": []
+    },
+    "heldout_and_environments": {
+     "met": false,
+     "basis": "0 eval record(s) against the floor; the set: a made-up retrieval set with known answers: recall against the deterministic lexical floor",
+     "evidence": []
+    },
+    "domain_calibration": {
+     "met": true,
+     "basis": "not applicable: a embeddings engine serves no reviewer domain",
+     "evidence": []
+    },
+    "screens_and_grave_routing": {
+     "met": false,
+     "basis": "0 of 0 screens record(s) passed; each grave domain (money, legal, faith, medical, safety) is routed to the floor even with every tier runnable and resourced",
+     "evidence": []
+    },
+    "capacity": {
+     "met": false,
+     "basis": "0 capacity record(s) of this slot, each labelled with its machine; the platform's capacity files measure no model",
+     "evidence": []
+    },
+    "floor_fallback": {
+     "met": false,
+     "basis": "0 fallback record(s) with the floor serving when the model was absent, slow, refused",
+     "evidence": []
+    },
+    "honest_model_line": {
+     "met": false,
+     "basis": "0 record(s) of this slot; no record yet",
+     "evidence": []
+    },
+    "ivva_check": {
+     "met": true,
+     "basis": "the IVVA check 'model_coverage' recomputes this matrix on change",
+     "evidence": []
+    },
+    "promotion": {
+     "met": false,
+     "basis": "not promoted: promotion is a person's act on no-worse evidence (pool.promotion_evidence)",
+     "evidence": []
+    }
+   },
+   "complete": false,
+   "missing": [
+    "licence_and_weights",
+    "heldout_and_environments",
+    "screens_and_grave_routing",
+    "capacity",
+    "floor_fallback",
+    "honest_model_line",
+    "promotion"
+   ],
+   "what": "an embedding model behind agentic_core/ai/native/embeddings.py (none is named)"
+  }
+ ],
+ "items": [
+  "licence_and_weights",
+  "heldout_and_environments",
+  "domain_calibration",
+  "screens_and_grave_routing",
+  "capacity",
+  "floor_fallback",
+  "honest_model_line",
+  "ivva_check",
+  "promotion"
+ ],
+ "modalities": [
+  "llm",
+  "vision",
+  "speech_to_text",
+  "speech_acoustic",
+  "ocr_layout",
+  "embeddings"
+ ],
+ "complete_rows": [],
+ "records_refused": [],
+ "digest": "098dcc0c19264d9174b8ce116ada12f7ac4dd6e066fe6418c9c62f6da60946e5"
+}

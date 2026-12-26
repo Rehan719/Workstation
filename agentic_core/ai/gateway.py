@@ -1219,6 +1219,7 @@ class ModelGateway:
             _dc_checks899.append({"provider": provider, "send": _pf["send"], "why": _pf["why"]})
             return _pf["send"]
 
+        _cov138_held: list = []        # G138 (FU-3428) - why the coverage gate held the local model, if it did
         def _final(full: str, served_by: str, is_external: bool, model_tokens: int | None = None,
                    model_tokens_basis: str | None = None, unchecked_post: dict | None = None) -> dict:
             """The terminal frame — and the guardrail is applied BEFORE anything is persisted (refuter
@@ -1260,6 +1261,8 @@ class ModelGateway:
                     "served_identity": served_identity_of(served_by),
                     #  W2002/W2003 - each outside provider considered, why one was skipped, and the money
                     "outside_call": list(_outside2002),
+                    #  G138 (FU-3428) - the local model the coverage gate held, and why (absent when none was)
+                    **({"coverage_gate": {"admitted": False, "why": _cov138_held[0]}} if _cov138_held else {}),
                     #  W899 (FU-610) - the class declared for what the stream carried, and what each check decided
                     "data_class": _dc899.provenance(data_class, _dc_checks899, is_external),
                     #  W1682 (FU-1941) - why no call of it left the platform, when the saved profile was flagged; else None
@@ -1281,8 +1284,17 @@ class ModelGateway:
         _scoped3007 = _cs3007.scoped_order(["ollama", "anthropic", "openai"])[0]
 
         # 1 — the OWNED local model: genuine token-by-token streaming
+        #  G138 (FU-3428) - THE COVERAGE GATE, read only when the local model would be tried: a model larger than the
+        #  reflex_routing band is streamed only when its slot's coverage row is complete; otherwise the floor serves
+        #  and the terminal frame's coverage_gate says why (a small model keeps its status from before G138)
+        def _gate138() -> bool:
+            from agentic_core.ai.native import coverage as _cov138
+            _g = _cov138.admit_local(self._effective_ollama_model)
+            if not _g["admitted"]:
+                _cov138_held.append(_g["why"])
+            return bool(_g["admitted"])
         if ("ollama" in _scoped3007 and os.getenv("AI_DISABLE_LOCAL", "").lower() not in ("1", "true", "yes")
-                and not self_healer.is_open("ollama")):
+                and not self_healer.is_open("ollama") and _gate138()):
             _t0 = time.perf_counter()
             _rec1762 = False          # W1762 - whether this attempt's outcome is recorded already
             try:

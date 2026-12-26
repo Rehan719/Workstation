@@ -35985,6 +35985,9 @@ def test_w559_a_tier_says_what_it_cannot_run_here_and_the_router_records_why_it_
     #  always ends at the floor. That makes the CHOSEN-A-MODEL arm unreachable from live state, and a
     #  leg that never drove it could not tell a router from a constant. The resource list is supplied.
     _real_models = _T.registry
+    #  G138 review 2: the coverage gate holds an unsized model, so the stand-in reports the size a runtime lists
+    _real_sf138 = _mr.local_model_size_facts
+    _mr.local_model_size_facts = lambda n: {"parameter_size": "1.2B", "size_bytes": None}
     try:
         def _with_model():
             _r = _real_models()
@@ -36006,6 +36009,7 @@ def test_w559_a_tier_says_what_it_cannot_run_here_and_the_router_records_why_it_
         assert any("grave" in c["why_not"] for c in _grave["considered"]), _grave["considered"]
     finally:
         _T.registry = _real_models
+        _mr.local_model_size_facts = _real_sf138
 
     # ── L6. THE SURFACE REPORTS BOTH, and names the Owner decision it was built under ────────────
     _r = client.get("/api/v1/native-ai/tiers")
@@ -71257,7 +71261,10 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     #  CHANGED ON PURPOSE (round G131, P18.19, 2026-12-25): the records pass, the worklist and the
                     #  briefing refuse a plan with no Phase 18 item or a register with no row ("examined nothing",
                     #  exit 2, nothing written)
-                    "scripts/wave4_records.py"]
+                    "scripts/wave4_records.py",
+                    #  CHANGED ON PURPOSE (G138, FU-3428): the model coverage check refuses a register that gives no slot
+                    #  and no engine row ("examined nothing", exit 2, nothing written)
+                    "scripts/model_coverage.py"]
 
     def _emitted(src):
         """The strings a module can print or return - its docstrings left out, since a docstring saying the tool
@@ -72205,6 +72212,11 @@ def test_w773_fu1101_the_avatar_vision_run_is_a_recorded_outcome(monkeypatch):
     monkeypatch.setattr(_ox, "record_outcome", lambda *a, **k: rows.append((a, k)))
     #  CHANGED ON PURPOSE (G04, W3002, critique F4): the avatar has no default vision model now; the machine names one
     monkeypatch.setenv("OLLAMA_VISION_MODEL", "w773-vision-stand-in")
+    #  CHANGED ON PURPOSE (G138, FU-3428): a picture is read only by a model whose vision coverage row is complete; the
+    #  stand-in's is made complete here, so this guard still drives the recorded outcome past the gate (the gate's own
+    #  guards are integration_tests/test_g138_model_coverage.py)
+    from agentic_core.ai.native import coverage as _cov138
+    monkeypatch.setattr(_cov138, "admit_vision", lambda name: {"admitted": True, "why": "made complete for this guard"})
 
     class _R:
         def __init__(self, body): self.status_code, self._b = 200, body
@@ -75217,6 +75229,9 @@ def test_w844_a_baseline_records_the_settings_it_sent_and_whose_defaults_applied
             return _Resp()
     monkeypatch.setattr(_hx844, "AsyncClient", _Client)
     monkeypatch.delenv("AI_DISABLE_LOCAL", raising=False)
+    #  G138 review 2: the coverage gate holds an unsized model, so the stand-in reports the size a runtime lists
+    from agentic_core.ai.native import model_resource as _mr844r2
+    monkeypatch.setattr(_mr844r2, "local_model_size_facts", lambda n: {"parameter_size": "1.2B", "size_bytes": None})
 
     async def _drain(gen):
         return [t async for t in gen]
@@ -112204,6 +112219,8 @@ def test_w1242_with_the_switch_on_and_no_in_house_model_a_declared_call_tries_th
     monkeypatch.setenv("AI_DISABLE_LOCAL", "")
     monkeypatch.setattr(_mr, "ollama_up", lambda: True)
     monkeypatch.setattr(_mr, "local_models", lambda: [])
+    #  G138 review 2: the coverage gate holds an unsized model, so the stand-in reports the size a runtime lists
+    monkeypatch.setattr(_mr, "local_model_size_facts", lambda n: {"parameter_size": "1.2B", "size_bytes": None})
     local = {"ok": True}
 
     async def _run_model(self, name, prompt, **_k):
@@ -165422,7 +165439,9 @@ def test_w1972_the_local_models_up_check_waits_for_a_slow_list_and_asks_again_be
                 time.sleep(1.0)                     # review 1: a runtime that does not answer in time
             if state["slow"]:
                 time.sleep(2.0)                     # as measured on the Owner's machine after a long generation
-            self._send(json.dumps({"models": [{"name": "w1972-made-up:latest", "digest": "w1972"}]}).encode())
+            #  G138 review 2: with the size a runtime lists (the coverage gate holds an unsized model)
+            self._send(json.dumps({"models": [{"name": "w1972-made-up:latest", "digest": "w1972", "size": 1300000000,
+                                               "details": {"parameter_size": "1.2B"}}]}).encode())
 
         def do_POST(self):
             self.rfile.read(int(self.headers.get("Content-Length") or 0))

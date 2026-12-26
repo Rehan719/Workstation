@@ -85,6 +85,7 @@ def _take_tags(now: float) -> None:
     digests: Dict[str, str] = {}
     caps: Dict[str, List[str]] = {}
     sizes: Dict[str, int] = {}                   # fix481e - each model's size on disk, as the list reports it
+    params: Dict[str, str] = {}                  # G138 (FU-3428) - each model's parameter size, as the list reports it
     #  W854 - whether this read of the runtime succeeded: an empty list from a runtime that did not answer
     #  is not a runtime that holds nothing
     _read926, _why926 = False, "no answer"
@@ -114,8 +115,12 @@ def _take_tags(now: float) -> None:
                 #  fix481e - the size the runtime reports (the installed fallback's rule reads it; never typed)
                 if short and isinstance(m.get("size"), int) and not isinstance(m.get("size"), bool):
                     sizes[short] = int(m["size"])
+                #  G138 (FU-3428) - the parameter size the runtime reports in the row's details (the tier's rule)
+                _det = m.get("details") if isinstance(m.get("details"), dict) else {}
+                if short and isinstance(_det.get("parameter_size"), str) and _det["parameter_size"].strip():
+                    params[short] = _det["parameter_size"].strip()
     except Exception as e:                       # noqa: BLE001 - not answering with a model is down
-        models, digests, caps, sizes = [], {}, {}, {}
+        models, digests, caps, sizes, params = [], {}, {}, {}, {}
         _read926, _why926 = False, e.__class__.__name__
         #  review 1 - a read that ran out of time (the runtime hung, or answered past UP_CHECK_TIMEOUT_S) is not read
         #  again by ollama_recheck before the cache's own time is up: each such read holds the caller for the whole
@@ -124,7 +129,7 @@ def _take_tags(now: float) -> None:
     waited = waited or time.monotonic() - now >= UP_CHECK_TIMEOUT_S
     _OLLAMA_CACHE.update(at=now, up=up, waited=waited)
     _MODELS_CACHE.update(at=now, models=models, digests=digests, capabilities=caps, sizes=sizes, read=_read926,
-                         why=_why926)
+                         why=_why926, params=params)
 
 
 #  W2708 (an adviser demo's laptop dry run, 6 Dec 2026) - WHEN THE LOCAL MODEL WAS THERE BUT DID NOT ANSWER IN TIME. On a
@@ -218,6 +223,15 @@ def local_model_capabilities(name: str) -> Optional[List[str]]:
     local_models()
     got = (_MODELS_CACHE.get("capabilities") or {}).get(name)
     return list(got) if isinstance(got, list) else None
+
+
+def local_model_size_facts(name: str) -> Dict[str, Any]:
+    """G138 (FU-3428) - a discovered model's size as the local runtime's list reports it: {parameter_size, size_bytes},
+    each None when the list states none. Read from the same cached list, never typed; the tier registry sizes a model
+    from these (agentic_core/ai/native/tiers.py tier_for_size), never from its name."""
+    local_models()
+    return {"parameter_size": (_MODELS_CACHE.get("params") or {}).get(name),
+            "size_bytes": (_MODELS_CACHE.get("sizes") or {}).get(name)}
 
 
 def local_model_digest(name: str) -> Optional[str]:

@@ -44321,7 +44321,7 @@
       "slot": "P12.7",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "OWNER RULING 2026-12-26 (G138, FU-3428), the Owner's \"Yes to both\": on the test machine its Claude session may download weights itself, only those already in the dated register, permissive licences only, safe formats (no pickle, no remote code), each digest recorded in its slot (a weights record under docs/model_coverage/, docs/BIG_MACHINE_RUNBOOK.md), no model id in tracked files.",
       "slot_source": "the pool by slot is P12.7's (W2507); the lifecycle read lists its slots",
       "tier": 2
     },
@@ -48187,7 +48187,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "ruled 2026-12-04 (standing instruction): not read for now; Florence-2 (MIT) a later candidate OWNER RULING 2026-12-23 (G101, W3426), the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A28): moved to after launch, as already ruled on 4 Dec (a video's pictures are not read for now; Florence-2 (MIT) is the later candidate). Deferred until after launch (the register marks a deferred row open and gated); its trigger: the Owner's install of a local vision engine. Still the Owner's; the row stays open.",
+      "note": "ruled 2026-12-04 (standing instruction): not read for now; Florence-2 (MIT) a later candidate OWNER RULING 2026-12-23 (G101, W3426), the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A28): moved to after launch, as already ruled on 4 Dec (a video's pictures are not read for now; Florence-2 (MIT) is the later candidate). Deferred until after launch (the register marks a deferred row open and gated); its trigger: the Owner's install of a local vision engine. Still the Owner's; the row stays open. OWNER RULING 2026-12-26 (G138, FU-3428), the Owner's \"Yes to both\": vision is BROUGHT FORWARD into the bigger-machine rounds (A28's deferral lifted for testing): tested to the same bar as the small models now (the matrix's vision rows, docs/MODEL_COVERAGE.json; the runbook's G140), and still not switched on for users: agentic_core/ai/native/coverage.py holds every vision use until its row is complete. GPU use stays pending the Owner's dated MQ40 word.",
       "tier": 3
     },
     {
@@ -51569,7 +51569,7 @@
       "slot": "OWNER",
       "status": "done",
       "closed_by": "W3485",
-      "note": "",
+      "note": "OWNER RULING 2026-12-26 (G138 review 2): keep the sandbox block on loading native libraries through ctypes (recommended); DuckDB and Docling run only in their own worker environments (agentic_core/lab/ext_runner.py) and in CI, never with the block relaxed. The block already holds that state (test_mvp_spine's sandbox guard holds the PermissionError on Linux). Closed by W3485 on the same ruling, before G138 landed (W3487); FU-2763 and FU-2979 stay open for their runs; docs/BIG_MACHINE_RUNBOOK.md carries the ruling",
       "slot_source": "the sandbox block's rule for native code (W2008), which only a person relaxes",
       "tier": 2,
       "because": "already_satisfied",
@@ -56122,6 +56122,60 @@
       "note": "",
       "slot_source": "the Owner's acts: an advisory with no fix in scope is fixed or accepted only on the Owner's word or dated record (as FU-3102)",
       "tier": 3
+    },
+    {
+      "id": "FU-3428",
+      "title": "The model coverage matrix holds every larger LLM and multimodal row until a test machine runs the bar (G139-G141) and a person promotes",
+      "why": "G138 (FU-3428): agentic_core/ai/native/coverage.py derives docs/MODEL_COVERAGE.json, each pool slot and engine per modality against the bar's nine items, from the records; every consumer reads the gate, so a slot or modality whose row is incomplete is held and the floor serves. Today no row is complete. ACCEPT: the runs of docs/BIG_MACHINE_RUNBOOK.md (G139 LLM slots, G140 multimodal with vision brought forward on 2026-12-26, G141 heavy services) land their records, scripts/model_coverage.py --check is green, and a row completes only on a person's promotion record.",
+      "source": "G138 (FU-3428)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/ai/native/coverage.py",
+        "docs/BIG_MACHINE_RUNBOOK.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P12.7",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the pool's coverage (P12.7), carried by the bigger-machine rounds"
+    },
+    {
+      "id": "FU-3429",
+      "title": "No embedding runner exists behind agentic_core/ai/native/embeddings.py: the deterministic lexical floor serves every call",
+      "why": "G138 (FU-3428): embeddings are a slot kind (engine:embeddings) with its interface and its floor (hashed word counts, L2-normalised); no consumer is wired. ACCEPT: an embedding model from the dated register's rules (permissive, safe format, digest in its slot) has a runner in a contained process, its coverage row completes on a test machine (a made-up retrieval set against the lexical floor) and a person promotes it; only then is a consumer (agentic_core/synthesis/knowledge_synthesis.py) wired to it.",
+      "source": "G138 (FU-3428)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/ai/native/embeddings.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P12.7",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the pool's embedding slot kind (P12.7)",
+      "tier": 2
+    },
+    {
+      "id": "FU-3430",
+      "title": "The coverage records a test machine writes (held-out, screens, capacity, fallback, weights, eval) have no producer command yet: written by hand they would be typed",
+      "why": "G138 (FU-3428): agentic_core/ai/native/coverage.py reads docs/model_coverage/*.json records and refuses one that lacks a field or names a model; the lab (environment runs) and scripts/calibration_results.py (reviewer runs) already produce theirs, but the held-out, screens, capacity, fallback, weights and multimodal eval records have no command that runs the check and writes the record. ACCEPT: G139 builds one producer per kind (each runs the check against the slot served and writes the record with its honest model line and the machine label), so no record is typed, and guards prove each against a stand-in.",
+      "source": "G138 (FU-3428)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/ai/native/coverage.py",
+        "scripts/model_coverage.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P12.7",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the pool's evidence (P12.7), built at the start of G139"
     }
   ],
   "routes": [

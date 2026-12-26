@@ -81,6 +81,11 @@ CHECKS: Dict[str, Dict[str, Any]] = {
                              "rows, rendered touches, built agreement and findings (scripts/touch_census.py --check)",
                      "seat": "ivva_regulatory_analyst", "class": "E1",
                      "script": ("scripts/touch_census.py", ("--check",))},
+    #  G138 (FU-3428) - the model coverage matrix recomputed from the records on every change: a typed or stale cell
+    #  and a REGRESSION (a cell met in the copy and not met now) are findings; it runs, downloads and promotes nothing
+    "model_coverage": {"what": "the model coverage matrix is what the records give, and no cell met before is lost "
+                               "(scripts/model_coverage.py --check)", "seat": "ivva_slice_assessor", "class": "E1",
+                       "script": ("scripts/model_coverage.py", ("--check",))},
 }
 SLICE = re.compile(r"[a-z0-9_-]{1,60}")
 

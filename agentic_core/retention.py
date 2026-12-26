@@ -296,6 +296,8 @@ PROCESS_MEMORY = {
     #  G83 (FU-2231) - the former model aliases, empty since they are refused
     "agentic_core/ai/model_roles.py:ALIASES": _pm(False, "empty: the former model-setting aliases, refused (FU-2231)"),
     "agentic_core/ai/native/orchestrator.py:LOCAL_REQUEST_OPTIONS": _pm(False, "the local model's request options"),
+    "agentic_core/ai/native/coverage.py:_FILE_DIGESTS": _pm(False, "G138 review 2 - the sha256 of an engine's model "
+                                                         "file, keyed by its path, size and time; no person's data"),
     #  W2001 (P7.4) - the registers' last reading per file, keyed on what the file is (path, inode, size, mtime, ctime)
     "agentic_core/ai/use_register.py:_CACHE": _pm(False, "the permitted-use and provider-feature registers' last "
                                                           "reading; the platform's own files, no person's data"),

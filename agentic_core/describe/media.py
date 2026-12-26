@@ -86,6 +86,16 @@ def transcriber_state() -> Dict[str, Any]:
     if not box["available"]:
         return {"installed": True, "state": "not evaluable here", "engine": "whisper.cpp",
                 "said": f"the local transcriber is installed, but the box it runs in is not: {box['why']}"}
+    #  G138 (FU-3428) - THE COVERAGE GATE: the transcriber is used only when its coverage row is complete
+    #  (agentic_core/ai/native/coverage.py, engine:speech_to_text); until then nothing is transcribed and this says why
+    from agentic_core.ai.native import coverage as _cov138
+    _g138 = _cov138.admit("engine:speech_to_text", "speech_to_text")
+    if _g138["admitted"]:
+        #  review 1 - and only the model file the row was made on (its sha256): another file is not covered by that row
+        _g138 = _cov138.admit("engine:speech_to_text", "speech_to_text", build=_cov138.file_digest(model))
+    if not _g138["admitted"]:
+        return {"installed": True, "state": "not evaluable here", "engine": "whisper.cpp",
+                "said": f"the local transcriber is installed, but it is held by the coverage gate: {_g138['why']}"}
     return {"installed": True, "state": "installed", "engine": "whisper.cpp", "exe": exe, "model": model,
             "said": "whisper.cpp, run in the namespace box with the network none"}
 

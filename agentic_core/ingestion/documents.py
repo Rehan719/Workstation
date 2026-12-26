@@ -266,6 +266,15 @@ def current_adapter() -> Dict[str, Any]:
     if not docling_state()["installed"]:
         return {"adapter": INCUMBENT, "incumbent": INCUMBENT, "promoted": prom,
                 "said": "a person promoted Docling, but it is not installed now, so the plain adapter reads"}
+    #  G138 review 2 (FU-3428) - THE COVERAGE GATE: Docling's layout model reads documents only when its coverage row
+    #  (engine:ocr_layout, agentic_core/ai/native/coverage.py) is complete; until then the plain adapter reads and
+    #  this says why. The administrator's comparison (an adapter named) stays the evaluation path
+    from agentic_core.ai.native import coverage as _cov138
+    _g138 = _cov138.admit("engine:ocr_layout", "ocr_layout")
+    if not _g138["admitted"]:
+        return {"adapter": INCUMBENT, "incumbent": INCUMBENT, "promoted": prom,
+                "said": f"a person promoted Docling, but it is held by the coverage gate, so the plain adapter reads: "
+                        f"{_g138['why']}"}
     return {"adapter": "docling", "incumbent": INCUMBENT, "promoted": prom,
             "said": f"Docling reads, promoted by {prom.get('by')} on {prom.get('at')}"}
 

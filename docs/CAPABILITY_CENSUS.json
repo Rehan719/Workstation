@@ -76671,6 +76671,7 @@
     "depends_on": [
      "gateway",
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/native/coverage.py",
      "module:agentic_core/ai/native/model_resource.py",
      "module:agentic_core/ai/native/tiers.py",
      "module:agentic_core/ai/quran_arabic_gate.py",
@@ -78727,6 +78728,7 @@
      "module:agentic_core/ai/memory.py",
      "module:agentic_core/ai/model_roles.py",
      "module:agentic_core/ai/native/__init__.py",
+     "module:agentic_core/ai/native/coverage.py",
      "module:agentic_core/ai/native/engine.py",
      "module:agentic_core/ai/native/model_resource.py",
      "module:agentic_core/ai/native/orchestrator.py",
@@ -79884,6 +79886,7 @@
      "agentic_core/ai/memory.py",
      "agentic_core/ai/model_roles.py",
      "agentic_core/ai/native/__init__.py",
+     "agentic_core/ai/native/coverage.py",
      "agentic_core/ai/native/engine.py",
      "agentic_core/ai/native/model_resource.py",
      "agentic_core/ai/native/orchestrator.py",
@@ -79978,6 +79981,26 @@
     "stores": []
    },
    {
+    "file": "agentic_core/ai/native/coverage.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/native/model_resource.py",
+     "agentic_core/ai/native/pool.py",
+     "agentic_core/ai/native/tiers.py",
+     "agentic_core/capability_lifecycle.py",
+     "agentic_core/ivva/checks.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/ai/native/embeddings.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/native/coverage.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/ai/native/engine.py",
     "is": null,
     "imports": [],
@@ -80012,6 +80035,7 @@
      "agentic_core/ai/data_class.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/ai/model_roles.py",
+     "agentic_core/ai/native/coverage.py",
      "agentic_core/ai/native/engine.py",
      "agentic_core/ai/native/homeostasis.py",
      "agentic_core/ai/native/model_resource.py",
@@ -80050,6 +80074,7 @@
     "file": "agentic_core/ai/native/tiers.py",
     "is": null,
     "imports": [
+     "agentic_core/ai/native/coverage.py",
      "agentic_core/ai/native/model_resource.py"
     ],
     "stores": []
@@ -82974,6 +82999,7 @@
     "imports": [
      "agentic_core/ai/data_class.py",
      "agentic_core/ai/gateway.py",
+     "agentic_core/ai/native/coverage.py",
      "agentic_core/ai/native/model_resource.py",
      "agentic_core/ai/native/tiers.py",
      "agentic_core/ai/quran_arabic_gate.py",
@@ -83830,6 +83856,7 @@
     "file": "agentic_core/describe/media.py",
     "is": null,
     "imports": [
+     "agentic_core/ai/native/coverage.py",
      "agentic_core/api/vsb.py",
      "agentic_core/avatars/output/multimodal_renderer.py",
      "agentic_core/describe/web.py",
@@ -84810,6 +84837,7 @@
     "file": "agentic_core/ingestion/documents.py",
     "is": null,
     "imports": [
+     "agentic_core/ai/native/coverage.py",
      "agentic_core/api/vsb.py",
      "agentic_core/config.py",
      "agentic_core/ingestion/api.py",

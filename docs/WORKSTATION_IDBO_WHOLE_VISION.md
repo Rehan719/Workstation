@@ -266,7 +266,7 @@ AI-mediated.
 >
 > **IVVA AND THE RECORDS, re-stated by G131 (P18.19, 25 Dec 2026), measured on the tree.** Phase 18 has 8 of 21 items
 > marked done, each with its guards and blinds cited; the IVVA agency runs only when a person starts it, every switch
-> off. Of wave 4's six IVVA riders 4 are met and 2 are not; 39 wave-4 rows stay open, each in
+> off. Of wave 4's six IVVA riders 4 are met and 2 are not; 37 wave-4 rows stay open, each in
 > docs/assurance/REASSESSMENT_WORKLIST.md with who acts and its size.
 
 ## 6. ★ THE CRITICAL MANDATE — Workstation's OWN AI Swarm · Models · Orchestration (native resources)
