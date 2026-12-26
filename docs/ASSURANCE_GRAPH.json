@@ -3514,7 +3514,7 @@
     "test_w3011_",
     "test_w3024_"
    ],
-   "open_rows": 3
+   "open_rows": 2
   },
   {
    "id": "P15.15",
@@ -5232,7 +5232,7 @@
   }
  ],
  "census": {
-  "routes": 1360,
+  "routes": 1363,
   "pages": 76,
   "capability_kinds": {
    "agent_adapter": 5,
@@ -5254,7 +5254,7 @@
    "realm": 4,
    "resource": 88,
    "role": 81,
-   "route": 1360,
+   "route": 1363,
    "route_group": 150,
    "step": 29,
    "store": 290,

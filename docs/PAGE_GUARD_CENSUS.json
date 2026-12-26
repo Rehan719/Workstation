@@ -13,13 +13,13 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 0,
   "scan_only_no_open_clause": 32,
-  "pages": 314,
-  "rendered_test_files": 439,
-  "testids_declared": 2987,
-  "testids_exercised": 2153,
-  "testids_not_exercised": 834,
-  "testid_templates": 198,
-  "testid_templates_exercised": 136
+  "pages": 315,
+  "rendered_test_files": 440,
+  "testids_declared": 3011,
+  "testids_exercised": 2170,
+  "testids_not_exercised": 841,
+  "testid_templates": 204,
+  "testid_templates_exercised": 142
  },
  "overrides": {
   "test_w3400_pr479_a_page_served_without_preview_asks_nothing_of_preview": {
@@ -25245,6 +25245,68 @@
    "queried_by": [
     "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.test.tsx"
    ]
+  },
+  "at-work-card": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationAtWork.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/OrganisationAtWork.test.tsx"
+   ]
+  },
+  "at-work-duties": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationAtWork.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "at-work-no-findings": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationAtWork.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "at-work-no-proposals": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationAtWork.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "at-work-none": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationAtWork.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "at-work-refused": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationAtWork.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/OrganisationAtWork.test.tsx"
+   ]
+  },
+  "at-work-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationAtWork.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/OrganisationAtWork.test.tsx"
+   ]
+  },
+  "at-work-unread": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationAtWork.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
   },
   "atlas-edge": {
    "pages": [

@@ -43550,7 +43550,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 439 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 440 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -46405,7 +46405,7 @@
     "package-lock.json#axe-core"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/enterprise/EntityAssetsPanel.test.tsx, apps/workstation-superapp/src/components/enterprise/EntityIvvaCard.test.tsx and 6 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/enterprise/EntityAssetsPanel.test.tsx, apps/workstation-superapp/src/components/enterprise/EntityIvvaCard.test.tsx and 7 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -52507,7 +52507,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 763 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 765 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -56183,7 +56183,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 458 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 459 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -74020,6 +74020,7 @@
      "module:agentic_core/interop/delegation.py",
      "module:agentic_core/ops/approvals.py",
      "module:agentic_core/org/bd_measures.py",
+     "module:agentic_core/org/role_run.py",
      "module:agentic_core/org/standing_order.py",
      "module:agentic_core/organism/jobs.py",
      "module:agentic_core/organism/loop_stop.py",
@@ -74063,6 +74064,7 @@
      "check:holds",
      "module:agentic_core/auth/held_sign_in.py",
      "module:agentic_core/auth/owner_ids.py",
+     "module:agentic_core/auth/testers.py",
      "module:agentic_core/config.py",
      "module:agentic_core/interop/a2a/entities.py",
      "module:agentic_core/mcp/federation.py",
@@ -82067,6 +82069,7 @@
      "agentic_core/interop/delegation.py",
      "agentic_core/ops/approvals.py",
      "agentic_core/org/bd_measures.py",
+     "agentic_core/org/role_run.py",
      "agentic_core/org/standing_order.py",
      "agentic_core/organism/jobs.py",
      "agentic_core/organism/loop_stop.py",
@@ -82084,6 +82087,7 @@
      "agentic_core/auth/core.py",
      "agentic_core/auth/held_sign_in.py",
      "agentic_core/auth/owner_ids.py",
+     "agentic_core/auth/testers.py",
      "agentic_core/config.py",
      "agentic_core/holds.py",
      "agentic_core/interop/a2a/entities.py",
@@ -88234,6 +88238,7 @@
     "file": "agentic_core/migration/authority.py",
     "is": null,
     "imports": [
+     "agentic_core/api/change_control.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
@@ -88372,6 +88377,7 @@
      "agentic_core/auth/core.py",
      "agentic_core/auth/loop_principals.py",
      "agentic_core/auth/owner_ids.py",
+     "agentic_core/auth/testers.py",
      "agentic_core/config.py",
      "agentic_core/migration/blueprint.py",
      "agentic_core/migration/crosswalk.py",
@@ -89505,7 +89511,9 @@
      "agentic_core/config.py",
      "agentic_core/mcp/federation.py",
      "agentic_core/mcp/grants.py",
+     "agentic_core/org/ai_participant.py",
      "agentic_core/org/comms.py",
+     "agentic_core/org/knowledge.py",
      "agentic_core/science/evidence.py"
     ],
     "stores": []

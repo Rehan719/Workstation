@@ -449,7 +449,10 @@ def test_g164r2_p1610_a_mandate_ended_leaves_nobody_to_say_yes_and_two_cutovers_
         m.post("rep", f"{base}/approvals/{r['cca_id']}/decide", {"decision": "approved", "payload_sha256": r["payload_sha256"]})
         m.ratify("board", r["cca_id"])
         return r["cca_id"]
-    r = m.post("rep", f"{base}/approvals", {"function": fn, "direction": "forward"})["request"]  # R1
+    from test_g164_owner_rulings import _soon                                                    # R1 (asked for by another)
+    r = m.post("filer", "/api/v1/ops/approvals", {
+        "action_id": "migration.cutover", "targets": [mid], "args": m.AU.cutover_args(mid, fn, "forward"),
+        "environment": m.A.machine_environment()[0], "expires_at": _soon()})
     real, ended = M.lapsed, []
     m.mp.setattr(M, "lapsed", lambda rec: "the mandate is revoked" if ended else real(rec))
     role("admin")
