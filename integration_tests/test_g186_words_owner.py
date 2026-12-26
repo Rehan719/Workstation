@@ -77,7 +77,7 @@ STARTS = {
     "ai/gateway.py": ("none", 1), "api/_client_left.py": ("carries", 2), "api/migrations.py": ("none", 1),
     "api/science.py": ("carries", 2), "api/v138/ceo.py": ("platform", 1), "app_mvp.py": ("none", 1),
     "avatars/output/multimodal_renderer.py": ("none", 2), "avatars/tools/event_bus.py": ("platform", 1),
-    "interop/agui/adapter.py": ("carries", 3), "ivva/capacity.py": ("none", 4), "lab/drives.py": ("none", 1),
+    "interop/agui/adapter.py": ("carries", 3), "ivva/capacity.py": ("none", 4),
     "mcp/wire.py": ("none", 1), "organism/heartbeat.py": ("platform", 1), "organism/host_observation.py": ("none", 1),
     "organism/jobs.py": ("platform", 1), "religious_domain/recitation_scoring/acoustic_runtime.py": ("none", 1),
     "sandbox/contain.py": ("none", 4), "sandbox/runner.py": ("none", 2), "sandbox/verifier.py": ("none", 1),
