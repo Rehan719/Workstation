@@ -120757,6 +120757,24 @@ _W1677_THIRD_PARTY = {
         why="its pledge, standards and enforcement paragraph follow the covenant's wording, credited in the file",
         holds=(_W1677_COVENANT, "In the interest of fostering an open and welcoming environment, we as contributors "
                "and maintainers pledge to making participation in our project")),
+    #  CHANGED ON PURPOSE (G166's landing, W3524): the payment publisher's own sample objects, kept with the notice its MIT
+    #  licence asks to go with every copy. The notice is the publisher's; the rest of the file is held to every check
+    "agentic_core/adapters/fixtures/processor_samples.json": dict(
+        kind="quoted", licence="Stripe, Inc., MIT (stripe/openapi)",
+        why="the publisher's own sample objects, kept so the stand-ins are held to their shape (G166, FU-3059); its licence asks "
+            "that its notice go with every copy",
+        notice=('The MIT License\\n\\nCopyright (c) 2011- Stripe, Inc. (https://stripe.com)\\n\\nPermission is hereby granted,'
+                ' free of charge, to any person obtaining a copy\\nof this software and associated documentation files (the'
+                ' \\"Software\\"), to deal\\nin the Software without restriction, including without limitation the rights\\nto'
+                ' use, copy, modify, merge, publish, distribute, sublicense, and/or sell\\ncopies of the Software, and to p'
+                'ermit persons to whom the Software is\\nfurnished to do so, subject to the following conditions:\\n\\nThe ab'
+                'ove copyright notice and this permission notice shall be included in\\nall copies or substantial portions '
+                'of the Software.\\n\\nTHE SOFTWARE IS PROVIDED \\"AS IS\\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\\nIMPLIED'
+                ', INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\\nFITNESS FOR A PARTICULAR PURPOSE AND N'
+                'ONINFRINGEMENT. IN NO EVENT SHALL THE\\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR O'
+                'THER\\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\\nOUT OF OR IN CONNECT'
+                'ION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\\nTHE SOFTWARE.\\n',),
+        holds=('"licence": "MIT",', '"repository": "stripe/openapi",')),
     "docs/CARE_REVIEW_CALIBRATION.json": dict(
         kind="quoted", licence="NICE's terms for its guidance",
         why="quotes NICE NG249 recommendation 1.1.1 word for word; whether that is within NICE's terms is a written "
