@@ -18,6 +18,7 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 from typing import Optional
 
+from agentic_core.ai.figures_rule import SAID_TO_THE_MODEL as _FIGURES   # G155 (FU-8800): no invented figure
 from agentic_core.ai.gateway import gateway
 from agentic_core.auth.core import get_current_user   # F04 (W1974)
 from agentic_core.api._ai_provenance import (reply_evidence as _reply_evidence)   # W727
@@ -79,22 +80,22 @@ _STAGE_INSTRUCTIONS: dict[str, str] = {
     "launch": (
         "Generate a Launch Playbook. Include:\n"
         "1. Go-to-Market Strategy (channels, messaging, timing)\n"
-        "2. Pricing Model (tiers, unit economics)\n"
+        "2. Pricing Model (tiers and what each price rests on)\n"
         "3. Customer Acquisition Plan (first 100 customers)\n"
         "4. Partnerships and Distribution\n"
         "5. Pipeline Components (launch workflow modules)\n"
         "6. 90-Day Launch KPIs\n"
-        "Be specific with numbers, named channels, and timelines."
+        "Be specific: named channels and timelines. " + _FIGURES + ""
     ),
     "commercialise": (
         "Generate a Commercialisation Playbook. Include:\n"
-        "1. Revenue Model (ARR projection, 12-month)\n"
+        "1. Revenue Model (how it earns, and the assumptions the person must fill in)\n"
         "2. Scaling Strategy (from pilot to growth)\n"
         "3. Enterprise Sales Process\n"
         "4. Partnership and Channel Strategy\n"
         "5. Pipeline Components (commercial operations modules)\n"
-        "6. Investment/Funding Readiness Checklist\n"
-        "Be specific with financial projections and named strategies."
+        "6. Readiness Checklist (what must be in place before each step)\n"
+        "Be specific: named strategies. " + _FIGURES + ""
     ),
 }
 

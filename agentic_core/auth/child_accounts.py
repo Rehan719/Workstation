@@ -499,6 +499,30 @@ def tell(acct: dict, text: str, page: str) -> dict:
     return {**tell_someone_said(), "sent": True, "said": TOLD}
 
 
+#  G155 (FU-8801) - who the one waiting list tells that a concern waits. The queue's route asks for an administrator
+#  (require_admin); the list asks more: the lead is the Owner (SAFEGUARDING_LEAD), so of the administrators only the
+#  Owner's own account (core.is_owners_own_name: the configured owner's name, or the Owner's dated record by account id)
+def is_the_lead(user) -> bool:
+    """Whether this caller is the safeguarding lead's own account: an administrator's account that is the Owner's own.
+    With sign-in off there is one person, the Owner."""
+    from agentic_core.auth import core
+    if not core.auth_enabled():
+        return True
+    return (isinstance(user, dict) and user.get("role") == "admin" and bool(user.get("user_id"))
+            and SAFEGUARDING_LEAD == "the Owner" and core.is_owners_own_name(user.get("username"), user["user_id"]))
+
+
+def lead_known() -> bool:
+    """Whether any account that stands on this platform is the lead's, by the same rule. A users store that cannot be
+    read answers no: the caller then says the lead is not known, never that nothing waits."""
+    from agentic_core.auth import core
+    try:
+        return any(is_the_lead(a) and not core.access_revoked(a) and not core.is_suspended(a)
+                   for a in core._load_users_strict().values() if isinstance(a, dict))
+    except Exception:                                   # noqa: BLE001 - not known
+        return False
+
+
 def queue() -> list:
     p = queue_path()
     if not p.exists():

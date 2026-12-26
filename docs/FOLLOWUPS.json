@@ -56253,10 +56253,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P3.30",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3498",
       "note": "",
-      "slot_source": "the same slot FU-3037 rode: the tier-3 queue for the forecast rule's reach"
+      "slot_source": "the same slot FU-3037 rode: the tier-3 queue for the forecast rule's reach",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G155 (2026-12-26): the Owner's standing rulings (no valuation, no investors' material, no invented figure) decide what the row waited for. Every prompt, template and tool description that asked a model for a forecast, a valuation, a market's size, a budget or a unit cost asks for the person's own stated figures or the assumptions they must fill in, under one rule (agentic_core/ai/figures_rule.py); projections a model returns all the same are dropped and said in the plan and the simulation; the simulation's page, the marketplace's price help and the factory's presentation were changed to match. And one check on every model's answer, at the gateway's ways out (agentic_core/ai/answer_figures.py): a sum of money nobody gave is withheld, a percentage or count ahead marked, before anything is kept. Guards test_g155_audit_gaps.py test_fu8800_ (a census red for a new prompt; the doors driven; every ask G149's reviews held, with invented answers in nine languages; fifty ordinary answers unchanged), blinds B16-B21 and B33-B42 red. What is left: FU-8973 Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-8801",
@@ -56271,10 +56276,92 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.15",
+      "status": "done",
+      "closed_by": "W3498",
+      "note": "",
+      "slot_source": "the item that extended the one list last (W1817)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G155 (2026-12-26): the one list reads the nineteen kinds (agentic_core/api/_waiting_people.py), each through its own module and to whoever that module lets act. A safeguarding concern comes first, marked urgent, to the safeguarding lead's own account only: that one waits, how long and where to open it, never the child's name or words; where no account is known as the lead's, an administrator is told the list cannot show one. A machine or an issued key is shown none. A store not read says could not be read. An outside agent's task or run waits on its Change Control record, already read. Guards test_g155_audit_gaps.py test_fu8801_, blinds B1-B15 red. What is left: FU-8970 Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-8971",
+      "title": "The platform's queue counts everyone not signed in as one caller behind a proxy",
+      "why": "G155's bounded queue (agentic_core/overload.py) gives one caller at most half of the places. A caller is a signed-in account or the connection's address. Behind the release machine's proxy every connection has the proxy's address, and a forwarded address is not believed (W865: anyone can write one), so the people not signed in share one half between them: a flood from one of them can have the others told the platform is busy, signing in included, though never a signed-in person, and never the pages that are always answered. ACCEPT: the operator names the proxy whose forwarded address may be believed, and only its own; each address then has its own share; or the reason to leave it is recorded.",
+      "source": "G155 (FU-8750)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/overload.py",
+        "docs/DEPLOYMENT.md"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P2.40",
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "the item that extended the one list last (W1817)"
+      "slot_source": "the item FU-8750 rides",
+      "tier": 2
+    },
+    {
+      "id": "FU-8972",
+      "title": "No request that composes or changes something has been measured under the release machine's caps, so the queue's limit for them is a cautious guess",
+      "why": "docs/release_caps_2026-12-26.json (G151) holds reads only, and its ramp of 1,024 callers asked one read already computed. G155 set the limit of 7 changes worked at once from the heaviest read's time and memory as a stand-in (agentic_core/overload.py WRITES_AT_ONCE), and says so. Neither a composing request, nor several different heavy requests together, nor the release machine's own processor has been measured. ACCEPT: the heavy-caps run measures a composing request on the floor and a mixture of heavy requests at once, the ramp shows the 503 and where it starts, and the limits are set again from it.",
+      "source": "G155 (FU-8750)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/overload.py",
+        "scripts/release_caps_measure.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the item FU-8750 rides",
+      "tier": 2
+    },
+    {
+      "id": "FU-8973",
+      "title": "What the check on a model's answer cannot see: a given figure used as a forecast, an invented past figure, and business said in words it does not hold",
+      "why": "G155 reads every model's answer at the gateway's ways out (agentic_core/ai/answer_figures.py): a sum of money that was not given, nor one simple sum on what was, is withheld where the answer is about what a business sells, earns or is worth, and a percentage or count ahead is marked. Its module says what passes: a figure that was given, or follows from one by a single sum, used as next year's; an invented figure said of a past year; an illustration while the person named no time to come; a sum spelled out in a language whose number words it does not hold; and business said only in English words it does not hold, or in a language outside the nine it reads (marked there, when it can tell the language is not English). It was driven with made-up answers, never with a real model's. ACCEPT: a set of answers by the platform's own local models to asks for a forecast in at least five languages is read by a person, each figure judged given or not, and the check's misses and wrong marks are counted and stated; each miss is mended or recorded.",
+      "source": "G155 (FU-8800, and G149's FU-3037)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/ai/answer_figures.py",
+        "agentic_core/ai/forecast_rule.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P3.30",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the slot FU-8800 rode",
+      "tier": 2
+    },
+    {
+      "id": "FU-8970",
+      "title": "A safeguarding concern can never be marked as dealt with, so it stays on the one waiting list for good, and no page opens the queue",
+      "why": "G155 put a safeguarding concern first on the one list of what waits on a person, for the safeguarding lead only (agentic_core/api/_waiting_people.py). The queue is an append-only file of what children sent (agentic_core/auth/child_accounts.py queue_path) with no record of who read a concern, when, or what was done, so every concern ever sent is listed as waiting, and the lead reads the queue only at GET /api/v1/child-mode/safeguarding: no page opens it. ACCEPT: the lead records, by their own act at a signed-in session, that a concern was read and what was done, appended beside it and never replacing it; the list then shows only those not dealt with; a page of the lead's own opens the queue; nobody else reads either.",
+      "source": "G155 (FU-8801)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/auth/child_accounts.py",
+        "agentic_core/api/child_mode.py",
+        "agentic_core/api/_waiting_people.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.15",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the item the one waiting list rides (FU-8801)",
+      "tier": 2
     }
   ],
   "routes": [

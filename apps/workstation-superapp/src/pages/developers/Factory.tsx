@@ -14,7 +14,7 @@ const PRODUCT_TYPES = [
   { id: 'business_model',   label: 'Business Model',    icon: Database  },
   { id: 'technical_spec',   label: 'Technical Spec',    icon: Settings  },
   { id: 'marketing_plan',   label: 'Marketing Plan',    icon: FileText  },
-  { id: 'pitch_deck',       label: 'Pitch Deck',        icon: FileText  },
+  { id: 'pitch_deck',       label: 'Presentation',      icon: FileText  },
   { id: 'research_report',  label: 'Research Report',   icon: FileText  },
   { id: 'operational_plan', label: 'Operational Plan',  icon: Settings  },
 ] as const;

@@ -271,13 +271,13 @@ def test_w2408_page_wave_one_draws_semantic_tokens_and_the_type_scale_and_each_c
     listed = re.search(r"export const CHART_CATEGORICAL = \[([^\]]+)\] as const;", cf).group(1)
     assert [s.strip(" '") for s in listed.split(",")] == tok["charts"]["categorical"]
     assert f"export const SIMULATED_DASH = '{tok['charts']['simulated_dash']}';" in cf
-    for rel, basis in (("pages/synthesis/BusinessModelDashboard.tsx", 'basis="simulated"'),
-                       ("pages/synthesis/ReactorStudio.tsx", 'basis="entered"'),
+    #  CHANGED ON PURPOSE (G155, FU-8800): the simulation's chart of projected revenue is gone, since no prompt asks a
+    #  model for a figure it cannot know; its page draws no chart
+    assert "<ChartFrame" not in _code("apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.tsx")
+    for rel, basis in (("pages/synthesis/ReactorStudio.tsx", 'basis="entered"'),
                        ("components/organism/SwarmIntelligence.tsx", 'basis="measured"')):
         code = _code("apps/workstation-superapp/src/" + rel)
         frame = code[code.index("<ChartFrame"):code.index("</ChartFrame>")]
         assert basis in frame and "table={{" in frame, (rel, "a chart without its frame, basis or table")
         assert not re.search(r"#[0-9a-fA-F]{3,6}\b", frame), (rel, "a hex literal in the chart's code")
-    assert "strokeDasharray={SIMULATED_DASH}" in _code("apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.tsx")
-    assert "<Cell " not in _code("apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.tsx")
-    _vitest("components/ChartFrame.w2408.test.tsx", tmp_path, 4)
+    _vitest("components/ChartFrame.w2408.test.tsx", tmp_path, 3)

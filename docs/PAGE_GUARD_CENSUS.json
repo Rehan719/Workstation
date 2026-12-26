@@ -15,9 +15,9 @@
   "scan_only_no_open_clause": 43,
   "pages": 306,
   "rendered_test_files": 426,
-  "testids_declared": 2892,
-  "testids_exercised": 2047,
-  "testids_not_exercised": 845,
+  "testids_declared": 2895,
+  "testids_exercised": 2048,
+  "testids_not_exercised": 847,
   "testid_templates": 184,
   "testid_templates_exercised": 125
  },
@@ -5940,7 +5940,7 @@
    "driving_a_route": 0,
    "rendered_tests": 1,
    "testids": 6,
-   "testids_exercised": 6
+   "testids_exercised": 4
   },
   "apps/workstation-superapp/src/components/ChecklistsPanel.tsx": {
    "tests": 1,
@@ -6589,8 +6589,8 @@
    "unclassified": 1,
    "driving_a_route": 2,
    "rendered_tests": 1,
-   "testids": 7,
-   "testids_exercised": 7
+   "testids": 8,
+   "testids_exercised": 8
   },
   "apps/workstation-superapp/src/components/WhereHelpIs.tsx": {
    "tests": 4,
@@ -8628,9 +8628,9 @@
    "source": 1,
    "unclassified": 0,
    "driving_a_route": 3,
-   "rendered_tests": 2,
-   "testids": 4,
-   "testids_exercised": 4
+   "rendered_tests": 1,
+   "testids": 6,
+   "testids_exercised": 6
   },
   "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx": {
    "tests": 69,
@@ -10084,7 +10084,6 @@
    "drives_route": true,
    "kind": "source",
    "rendered_tests": [
-    "apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.firststep.test.tsx",
@@ -17509,7 +17508,6 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
-    "apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx",
     "apps/workstation-superapp/src/pages/BTOCatalog.test.tsx",
     "apps/workstation-superapp/src/pages/evolution/SovereignEvolution.test.tsx",
     "apps/workstation-superapp/src/pages/evolution/SovereignEvolution.window.test.tsx",
@@ -24193,6 +24191,15 @@
     "apps/workstation-superapp/src/components/conversation/ConversationView.test.tsx"
    ]
   },
+  "assumptions": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.test.tsx"
+   ]
+  },
   "atlas-edge": {
    "pages": [
     "apps/workstation-superapp/src/components/science/ScienceAtlas.tsx"
@@ -26799,19 +26806,15 @@
    "pages": [
     "apps/workstation-superapp/src/components/ChartFrame.tsx"
    ],
-   "exercised": true,
-   "queried_by": [
-    "apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx"
-   ]
+   "exercised": false,
+   "queried_by": []
   },
   "chart-units": {
    "pages": [
     "apps/workstation-superapp/src/components/ChartFrame.tsx"
    ],
-   "exercised": true,
-   "queried_by": [
-    "apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx"
-   ]
+   "exercised": false,
+   "queried_by": []
   },
   "checkin-chosen": {
    "pages": [
@@ -36998,6 +37001,15 @@
     "apps/workstation-superapp/src/pages/synthesis/SynthesisNexus.test.tsx"
    ]
   },
+  "no-assumptions": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.test.tsx"
+   ]
+  },
   "no-link": {
    "pages": [
     "apps/workstation-superapp/src/pages/SetPassword.tsx"
@@ -37086,7 +37098,7 @@
    "exercised": false,
    "queried_by": []
   },
-  "no-sim-parameters": {
+  "no-scenarios": {
    "pages": [
     "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.tsx"
    ],
@@ -39627,15 +39639,6 @@
    "queried_by": [
     "apps/workstation-superapp/src/pages/projects/ProjectsHub.test.tsx",
     "apps/workstation-superapp/src/pages/projects/ProjectsHub.waiting.test.tsx"
-   ]
-  },
-  "projections-chart": {
-   "pages": [
-    "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.tsx"
-   ],
-   "exercised": true,
-   "queried_by": [
-    "apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx"
    ]
   },
   "projects-scope-note": {
@@ -43276,6 +43279,15 @@
    "exercised": false,
    "queried_by": []
   },
+  "scenarios": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.test.tsx"
+   ]
+  },
   "scene": {
    "pages": [
     "apps/workstation-superapp/src/components/immersive/Scene.tsx"
@@ -46707,6 +46719,15 @@
    ]
   },
   "waiting-reads": {
+   "pages": [
+    "apps/workstation-superapp/src/components/WaitingPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/WaitingPanel.test.tsx"
+   ]
+  },
+  "waiting-safeguarding-said": {
    "pages": [
     "apps/workstation-superapp/src/components/WaitingPanel.tsx"
    ],

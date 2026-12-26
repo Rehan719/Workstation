@@ -53015,7 +53015,7 @@
     "package-lock.json#recharts"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/pages/enterprise/CapitalDashboard.tsx, apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.tsx",
+   "reached": "apps/workstation-superapp/src/pages/enterprise/CapitalDashboard.tsx",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -53039,8 +53039,7 @@
    "commercial_use": "permitted",
    "advisories": [],
    "imported_by": [
-    "apps/workstation-superapp/src/pages/enterprise/CapitalDashboard.tsx",
-    "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.tsx"
+    "apps/workstation-superapp/src/pages/enterprise/CapitalDashboard.tsx"
    ],
    "function": "not one of the 25 functions: a part the platform is built from",
    "lifecycle": "incumbent",
@@ -56691,7 +56690,7 @@
     "poetry.lock#fastapi"
    ],
    "exists": true,
-   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_irreversible.py and 175 more",
+   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_irreversible.py and 176 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -56719,6 +56718,7 @@
     "agentic_core/ai/use_register.py",
     "agentic_core/api/_irreversible.py",
     "agentic_core/api/_review_misses.py",
+    "agentic_core/api/_waiting_people.py",
     "agentic_core/api/a2ui.py",
     "agentic_core/api/access_grants.py",
     "agentic_core/api/agent_card.py",
@@ -72391,6 +72391,7 @@
     "depends_on": [
      "gateway",
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/figures_rule.py",
      "module:agentic_core/ai/forecast_rule.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/auth/owner_ids.py",
@@ -73294,6 +73295,7 @@
      "gateway",
      "heartbeat",
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/figures_rule.py",
      "module:agentic_core/ai/native/model_resource.py",
      "module:agentic_core/ai/native/orchestrator.py",
      "module:agentic_core/ai/user_context.py",
@@ -73549,6 +73551,7 @@
     "depends_on": [
      "gateway",
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/figures_rule.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/legal/specialist.py",
      "route_group:agentic_core/auth/core.py",
@@ -73821,6 +73824,7 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/figures_rule.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/legal/specialist.py"
     ],
@@ -74480,6 +74484,7 @@
     "depends_on": [
      "gateway",
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/figures_rule.py",
      "module:agentic_core/ai/forecast_rule.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/auth/owner_ids.py",
@@ -75453,6 +75458,7 @@
     "depends_on": [
      "gateway",
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/figures_rule.py",
      "module:agentic_core/ai/native/homeostasis.py",
      "module:agentic_core/ai/native/orchestrator.py",
      "module:agentic_core/api/_ai_provenance.py",
@@ -75519,6 +75525,7 @@
     "depends_on": [
      "gateway",
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/figures_rule.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
@@ -75940,6 +75947,7 @@
     "depends_on": [
      "gateway",
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/figures_rule.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/legal/specialist.py",
      "module:agentic_core/taxonomy.py",
@@ -76011,6 +76019,7 @@
     "depends_on": [
      "gateway",
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/figures_rule.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/legal/specialist.py",
      "route_group:agentic_core/auth/core.py",
@@ -76256,6 +76265,7 @@
     "depends_on": [
      "module:agentic_core/api/_review_misses.py",
      "module:agentic_core/api/_waiting_census.py",
+     "module:agentic_core/api/_waiting_people.py",
      "module:agentic_core/auth/access_grants.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/avatars/core/ratifications.py",
@@ -76394,6 +76404,7 @@
      "module:agentic_core/ops/observations.py",
      "module:agentic_core/organism/biobus.py",
      "module:agentic_core/organism/host_observation.py",
+     "module:agentic_core/overload.py",
      "module:agentic_core/request_guard.py",
      "module:agentic_core/sandbox_request_log.py",
      "module:agentic_core/site_hosts.py",
@@ -77248,6 +77259,7 @@
     "depends_on": [
      "gateway",
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/figures_rule.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/legal/specialist.py",
@@ -77857,6 +77869,7 @@
     "depends_on": [
      "gateway",
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/figures_rule.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/design_tokens.py",
      "module:agentic_core/legal/specialist.py",
@@ -78798,6 +78811,7 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "check:immune",
+     "module:agentic_core/ai/answer_figures.py",
      "module:agentic_core/ai/data_class.py",
      "module:agentic_core/ai/forecast_rule.py",
      "module:agentic_core/ai/guardrails.py",
@@ -79892,6 +79906,14 @@
     "stores": []
    },
    {
+    "file": "agentic_core/ai/answer_figures.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/forecast_rule.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/ai/balance_record.py",
     "is": null,
     "imports": [
@@ -79945,6 +79967,12 @@
     "stores": []
    },
    {
+    "file": "agentic_core/ai/figures_rule.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
     "file": "agentic_core/ai/forecast_rule.py",
     "is": null,
     "imports": [
@@ -79957,6 +79985,7 @@
     "file": "agentic_core/ai/gateway.py",
     "is": "gateway",
     "imports": [
+     "agentic_core/ai/answer_figures.py",
      "agentic_core/ai/data_class.py",
      "agentic_core/ai/forecast_rule.py",
      "agentic_core/ai/guardrails.py",
@@ -80300,6 +80329,42 @@
     "stores": []
    },
    {
+    "file": "agentic_core/api/_waiting_people.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/commissions.py",
+     "agentic_core/api/sole_trader.py",
+     "agentic_core/auth/access_grants.py",
+     "agentic_core/auth/child_accounts.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/auth/record_returns.py",
+     "agentic_core/care/hold.py",
+     "agentic_core/economy/invoices.py",
+     "agentic_core/holds.py",
+     "agentic_core/migration/centre.py",
+     "agentic_core/migration/crosswalk.py",
+     "agentic_core/migration/reconcile.py",
+     "agentic_core/migration/staging.py",
+     "agentic_core/notifications.py",
+     "agentic_core/ops/alerts.py",
+     "agentic_core/ops/federation.py",
+     "agentic_core/ops/incidents.py",
+     "agentic_core/org/ai_participant.py",
+     "agentic_core/org/assignments.py",
+     "agentic_core/org/challenges.py",
+     "agentic_core/org/comms.py",
+     "agentic_core/org/meetings.py",
+     "agentic_core/org/mentoring.py",
+     "agentic_core/org/platform_org.py",
+     "agentic_core/religious_domain/authored_lessons/explanations.py",
+     "agentic_core/religious_domain/authored_lessons/store.py",
+     "agentic_core/religious_domain/moderation.py",
+     "agentic_core/religious_domain/translations.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/api/a2ui.py",
     "is": "route_group:agentic_core/api/a2ui.py",
     "imports": [
@@ -80516,6 +80581,7 @@
     "is": "route_group:agentic_core/api/capital_fund.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/figures_rule.py",
      "agentic_core/ai/forecast_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/api/_ai_provenance.py",
@@ -80966,6 +81032,7 @@
     "is": "route_group:agentic_core/api/genesis.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/figures_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/ai/native/model_resource.py",
      "agentic_core/ai/native/orchestrator.py",
@@ -81116,6 +81183,7 @@
     "is": "route_group:agentic_core/api/intelligence.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/figures_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/auth/core.py",
@@ -81250,6 +81318,7 @@
     "is": "route_group:agentic_core/api/mega_project.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/figures_rule.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/legal/specialist.py"
     ],
@@ -81586,6 +81655,7 @@
     "is": "route_group:agentic_core/api/products.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/figures_rule.py",
      "agentic_core/ai/forecast_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/api/_ai_provenance.py",
@@ -82053,6 +82123,7 @@
     "is": "route_group:agentic_core/api/swarm.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/figures_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/ai/native/homeostasis.py",
      "agentic_core/ai/native/orchestrator.py",
@@ -82097,6 +82168,7 @@
     "is": "route_group:agentic_core/api/synthesis_studio.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/figures_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/api/vsb.py",
@@ -82325,6 +82397,7 @@
     "is": "route_group:agentic_core/api/v290/ceo_generate.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/figures_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/auth/core.py",
@@ -82353,6 +82426,7 @@
     "is": "route_group:agentic_core/api/v310/business.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/figures_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/auth/core.py",
@@ -82471,6 +82545,7 @@
     "imports": [
      "agentic_core/api/_review_misses.py",
      "agentic_core/api/_waiting_census.py",
+     "agentic_core/api/_waiting_people.py",
      "agentic_core/api/agreements.py",
      "agentic_core/api/assets.py",
      "agentic_core/api/change_control.py",
@@ -82680,6 +82755,7 @@
      "agentic_core/organism/nervous.py",
      "agentic_core/organism/reconfiguration.py",
      "agentic_core/organism/self_healing.py",
+     "agentic_core/overload.py",
      "agentic_core/projects/api.py",
      "agentic_core/religious_domain/api.py",
      "agentic_core/request_guard.py",
@@ -88471,6 +88547,14 @@
     ]
    },
    {
+    "file": "agentic_core/overload.py",
+    "is": null,
+    "imports": [
+     "agentic_core/auth/core.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/owner_records.py",
     "is": null,
     "imports": [
@@ -88616,6 +88700,7 @@
     "is": "route_group:agentic_core/projects/api.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/figures_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
@@ -90688,6 +90773,7 @@
     "is": "route_group:agentic_core/synthesis/api.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/figures_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/auth/core.py",

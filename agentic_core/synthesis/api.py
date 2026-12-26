@@ -17,6 +17,7 @@ from agentic_core.ai.gateway import gateway
 #  W1020 - the two template modules, synthesis/presentation.py and synthesis/business_model.py, are removed: their
 #  last callers were the audiobook's and the canvas's fallbacks below, which handed a template over as the topic's
 #  content when the model's reply did not parse
+from agentic_core.ai.figures_rule import SAID_TO_THE_MODEL as _FIGURES   # G155 (FU-8800): no invented figure
 from agentic_core.api._ai_provenance import (reply_evidence as _reply_evidence)   # W727
 from agentic_core.api._ai_provenance import wrap_material as _wrap_material886      # W886 (FU-995)
 
@@ -410,16 +411,15 @@ class SynthesisManager:
         # ── Simulation ───────────────────────────────────────────────────────────
         elif otype == "simulation":
             prompt = (
-                f'Generate a detailed market simulation JSON for: "{topic}".{ctx_block}\n\n'
+                f'Generate a what-if study of a market, in words, as JSON for: "{topic}".{ctx_block}\n\n'
+                #  G155 (FU-8800) - it asked for revenue in years 1, 3 and 5, market shares and gains, which no model can
+                #  know. It asks for what a person must fill in, and for scenarios in words
                 "Return ONLY a JSON object with keys: "
-                "title, market_summary, projections ({{year_1, year_3, year_5}} as USD numbers), "
-                "roi_analysis (string), "
-                "sim_results (object with ese_adoption, aro_efficiency, bto_roadmap, drad_resilience — "
-                "matching the structure: ese_adoption has early_adopter/fast_follower/laggard each with revenue+market_share, "
-                "aro_efficiency has resource_optimization_gain+cost_reduction_per_patient, "
-                "bto_roadmap has implementation_speed_multiplier+milestone_confidence, "
-                "drad_resilience has adaptation_latency_ms). "
-                "No markdown — only the JSON object."
+                "title, market_summary (words only), "
+                "assumptions (array of {assumption, why_it_matters, stated: the figure the person stated above, or "
+                "\"not stated\"}), "
+                "scenarios (array of {name, what_changes, what_to_watch}, in words). "
+                + _FIGURES + " No markdown — only the JSON object."
             )
             raw = await self._query(prompt, "simulation", said=instructions)
             model = self._extract_json_object(raw)
@@ -446,14 +446,16 @@ class SynthesisManager:
             #
             # Absence is now reported as absence. The dashboard shows what the model produced and
             # says plainly when it produced no simulation.
-            if not isinstance(model.get("sim_results"), dict) or not model.get("sim_results"):
-                model["sim_results"] = None
-                model["sim_results_note"] = ("The model did not return simulation results. None are "
-                                             "shown, because any shown here would be invented.")
-            if not model.get("projections"):
-                model["projections"] = None
-                model["projections_note"] = ("The model did not return financial projections. None "
-                                             "are shown.")
+            #  G155 (FU-8800) - figures a model writes unasked are dropped and said, never kept or charted
+            _unasked = [k for k in ("projections", "roi_analysis", "sim_results") if model.pop(k, None)]
+            if _unasked:
+                model["figures_note"] = ("The model wrote figures it was not asked for. They are not shown: nothing "
+                                         "supports them.")
+            for _k in ("assumptions", "scenarios"):
+                _rows = model.get(_k)
+                model[_k] = [r for r in _rows if isinstance(r, dict)] if isinstance(_rows, list) else []
+            if model.get("generated") is not False and not model["assumptions"]:
+                model["assumptions_note"] = "The model listed no assumptions to fill in, so none are shown."
             content = json.dumps(model, indent=2)
             metadata.update(format="json", title=model["title"])
 

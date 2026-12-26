@@ -4,8 +4,8 @@
 // beside the result's own provenance. Until now it was read only as source text. This mounts the real dashboard
 // against POST /api/v1/synthesis/generate's answers (BusinessModelDashboard.fixture.json, captured on a fresh store):
 // the floor's, which says no simulation came back, and two replies made up for the capture and run through the
-// route, one whole and one without its simulation results. Each is drawn as the studio draws it: the content
-// parsed, and the result's served_by and is_external handed in beside it.
+// route, one whole and one with figures nobody asked for (G155, FU-8800: made again when the prompt stopped asking for
+// revenue). Each is drawn as the studio draws it: the content parsed, and the result's served_by and is_external handed in beside it.
 //
 // Rendering found three defects, fixed in this round:
 // - the badge read served_by from the simulation, which never carries it, so it said "provenance not recorded"
@@ -14,7 +14,7 @@
 // - a "Download Strategy PDF" button downloaded nothing; it showed a toast promising a later release.
 import { render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import captured from './BusinessModelDashboard.fixture.json';
 import { BusinessModelDashboard } from './BusinessModelDashboard';
@@ -28,70 +28,48 @@ function draw(answer: Answer) {
   );
 }
 
-// a card's figure: the line under its label
-const figure = (label: string) => screen.getByText(label).nextElementSibling?.textContent;
-
-const NONE_CHARTED = 'The model returned no financial projections, so none are charted.';
-const CHART = '.recharts-responsive-container';
-
 describe('BusinessModelDashboard, a simulation drawn as the route answered it', () => {
-  // jsdom has no layout and so no ResizeObserver, which the chart's container needs to mount. Its bars are not read
-  // here (jsdom measures nothing); only whether a chart is offered, or the sentence that none is.
-  beforeEach(() => {
-    vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
-  });
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
-
   it('the floor: says no simulation came back, shows no figure, and wears the floor badge', () => {
     const { answer, simulation } = captured.floor;
-    const { container } = draw(answer);
+    draw(answer);
     expect(screen.getByTestId('model-provenance').textContent).toBe('structured floor — not model analysis');
     expect(screen.getByRole('status').textContent).toBe(simulation.detail);
-    expect(figure('ROI Efficiency')).toBe('—');
-    expect(figure('Swarm Multiplier')).toBe('—');
-    expect(screen.getByText(NONE_CHARTED)).toBeTruthy();
-    expect(container.querySelector(CHART)).toBeNull();
     expect(screen.getByTestId('no-market-strategy').textContent).toBe('The model returned no market summary, so none is shown.');
-    expect(screen.getByTestId('no-sim-parameters').textContent).toContain(
-      'No simulation parameters were returned — the model produced no simulation for this model.');
+    expect(screen.getByTestId('no-assumptions')).toBeTruthy();
+    expect(screen.getByTestId('no-scenarios')).toBeTruthy();
     // nothing the route never asks for, and nothing offered that does not do what it says
     expect(screen.queryByText('Market Size')).toBeNull();
     expect(screen.queryByRole('button')).toBeNull();
   });
 
-  it('a whole reply: each figure the model gave, under its own label, and the badge names the model', () => {
+  it('a whole reply: the summary, what a person must fill in with what they stated, and the scenarios in words', () => {
     const { answer, simulation } = captured.model;
-    const { container } = draw(answer);
+    draw(answer);
     expect(screen.getByTestId('model-provenance').textContent).toBe(`in-house · ${answer.served_by}`);
     expect(screen.queryByRole('status')).toBeNull();                 // nothing is missing, so nothing is noted
-    expect(figure('ROI Efficiency')).toBe('18%');
-    expect(figure('Swarm Multiplier')).toBe('1.5x');
-    expect(figure('ESE Adoption')).toBe('4%');
-    expect(figure('ARO Efficiency')).toBe('18%');
-    expect(figure('BTO Velocity')).toBe('1.5x');
-    expect(figure('DRAD Resilience')).toBe('120ms');
     expect(screen.getByText(simulation.market_summary)).toBeTruthy();
-    expect(screen.getByText(simulation.roi_analysis)).toBeTruthy();
-    expect(screen.queryByText(NONE_CHARTED)).toBeNull();
-    expect(container.querySelector(CHART)).not.toBeNull();
-    expect(screen.queryByTestId('no-sim-parameters')).toBeNull();
-    expect(screen.queryByTestId('no-market-strategy')).toBeNull();
+    const cells = Array.from(screen.getByTestId('assumptions').querySelectorAll('tbody tr'))
+      .map(r => Array.from(r.querySelectorAll('td')).map(d => d.textContent));
+    expect(cells).toEqual(simulation.assumptions.map(a => [a.assumption, a.why_it_matters, a.stated]));
+    expect(cells.some(r => r[2] === 'not stated')).toBe(true);
+    for (const s of simulation.scenarios) expect(screen.getByTestId('scenarios').textContent).toContain(s.what_changes);
   });
 
-  it('a reply without simulation results: the route\'s note says so, and what the model did give is shown', () => {
+  it('a reply with figures nobody asked for: the route dropped them, the page says so and shows none', () => {
     const { answer, simulation } = captured.partial;
     const { container } = draw(answer);
-    expect(screen.getByRole('status').textContent).toBe(simulation.sim_results_note);
-    expect(figure('ROI Efficiency')).toBe('—');
-    expect(figure('Swarm Multiplier')).toBe('—');
-    const none = screen.getByTestId('no-sim-parameters').textContent;
-    expect(none).toContain('No simulation parameters were returned.');
-    expect(none).not.toContain('the model produced no simulation');  // it did; only its results are missing
-    expect(screen.queryByText(NONE_CHARTED)).toBeNull();                 // its projections came back
-    expect(container.querySelector(CHART)).not.toBeNull();
+    expect(screen.getByRole('status').textContent).toBe(`${simulation.figures_note} ${simulation.assumptions_note}`);
     expect(screen.getByText(simulation.market_summary)).toBeTruthy();
+    expect(container.textContent).not.toMatch(/projected|ROI|market share|180000/i);
+  });
+
+  it('a simulation saved before G155: its summary is shown and its invented figures are not', () => {
+    const old = { market_summary: 'made up: two vans', projections: { year_1: 180000 }, roi_analysis: 'pays back in year two',
+      sim_results: { ese_adoption: { early_adopter: { market_share: 0.04 } } } };
+    const { container } = render(<BusinessModelDashboard data={old} servedBy="native" />);
+    expect(screen.getByText('made up: two vans')).toBeTruthy();
+    expect(container.textContent).not.toMatch(/180000|pays back|4%/);
+    expect(container.querySelector('.recharts-responsive-container')).toBeNull();
   });
 
   it('reads the badge from the result alone: a simulation that names its own server is not believed', () => {

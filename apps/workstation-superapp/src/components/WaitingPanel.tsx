@@ -6,11 +6,13 @@
 //  with sign-in off, the route's sentence that agreement and asset records are kept only after sign-in is said. The
 //  list says what it reads and what it does not read yet, so an empty list says only that nothing it reads is
 //  waiting. A read that fails is said with its reason, never as nothing waiting.
+//  G155 (FU-8801) - what the route marks urgent (a safeguarding concern, to the safeguarding lead only) comes first in
+//  the route's order and is said "Urgent:" in words, never by colour alone.
 import React, { useCallback, useEffect, useState } from 'react';
 import { apiJson, asClause, errorMessage } from '../lib/api';
 
 const keyOf = (i: any) =>
-  `${i.source}-${i.kind}-${i.obligation_id ?? i.proposal_id ?? i.evidence_id ?? i.cca_id ?? i.on}`;
+  `${i.source}-${i.kind}-${i.waiting_id ?? i.obligation_id ?? i.proposal_id ?? i.evidence_id ?? i.cca_id ?? i.on}`;
 
 export default function WaitingPanel() {
   const [w, setW] = useState<any | null>(null);
@@ -38,12 +40,17 @@ export default function WaitingPanel() {
       {w && (w.unread ?? []).map((u: any) => (
         <p key={u.store} data-testid="waiting-store-unread" className="text-xs text-danger">{u.said}</p>
       ))}
+      {w && w.safeguarding_said && (
+        <p data-testid="waiting-safeguarding-said" className="text-xs text-warn">{w.safeguarding_said}</p>
+      )}
       {w && (items.length === 0 ? (
         <p data-testid="waiting-none" className="text-xs text-ink-muted">{w.said}</p>
       ) : (
         <ul className="space-y-1">
           {items.map((i: any) => (
-            <li key={keyOf(i)} data-testid="waiting-item" className="text-xs text-ink-secondary">
+            <li key={keyOf(i)} data-testid="waiting-item"
+              className={i.urgent ? 'text-sm font-semibold text-danger' : 'text-xs text-ink-secondary'}>
+              {i.urgent && 'Urgent: '}
               {`${i.what} (${i.ref ? `${i.ref}, ` : ''}on ${i.on}): ${asClause(String(i.said ?? ''))}${i.kind === 'falls_due' && !i.confirmed ? '; not confirmed by a person yet' : ''}. It is acted on in ${i.where}.`}
             </li>
           ))}

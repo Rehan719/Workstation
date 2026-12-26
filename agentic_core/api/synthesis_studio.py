@@ -40,6 +40,7 @@ from agentic_core.interop.agui.adapter import respond as agui_respond   # W3315 
 from agentic_core.auth.core import get_current_user
 from pydantic import BaseModel
 
+from agentic_core.ai.figures_rule import SAID_TO_THE_MODEL as _FIGURES   # G155 (FU-8800): no invented figure
 from agentic_core.ai.gateway import gateway
 from agentic_core.organism.biobus import biobus
 from agentic_core.api._ai_provenance import (reply_evidence as _reply_evidence)   # W727
@@ -122,7 +123,7 @@ _STAGE_PROMPTS: dict[str, str] = {
         "## Root Cause Analysis (5 Whys or Fishbone)\n"
         "## Opportunity Mapping (what value can be created)\n"
         "## Affected Stakeholders (who benefits and how)\n"
-        "## Market Size Estimate (TAM/SAM/SOM)\n"
+        "## Who Buys And How To Count Them (the published sources a person can look up; no figure)\n"
         "## Urgency and Impact Score (1-10 each with rationale)\n"
         "## Solution Feasibility Assessment\n"
     ),
@@ -158,12 +159,12 @@ _STAGE_PROMPTS: dict[str, str] = {
         "## Customer Segments (who are the early adopters, early majority)\n"
         "## Channels (how we reach and serve customers)\n"
         "## Customer Relationships (how we acquire, retain, grow)\n"
-        "## Revenue Streams (pricing model, revenue architecture, projections)\n"
+        "## Revenue Streams (pricing model and how each stream earns)\n"
         "## Key Resources (AI, IP, data, partnerships)\n"
         "## Key Activities (what must the VSB execute excellently)\n"
         "## Key Partnerships (who we need in the ecosystem)\n"
-        "## Cost Structure (fixed vs variable, unit economics)\n"
-        "## Financial Projections (Year 1, 2, 3 estimates with assumptions)\n"
+        "## Cost Structure (fixed vs variable)\n"
+        "## Assumptions To Fill In (customers, prices and costs: each the person's stated figure or \"not stated\")\n"
     ),
     "management_systems": (
         "Design the integrated management systems for this VSB entity.\n\n"
@@ -208,7 +209,7 @@ _STAGE_PROMPTS: dict[str, str] = {
         "## Marketing Strategy (content, digital, partnerships, events)\n"
         "## Partnerships and Distribution Strategy\n"
         "## Launch Campaign Design (pre-launch, launch, post-launch)\n"
-        "## 90-Day Commercial Targets (KPIs with specific numbers)\n"
+        "## 90-Day Measures (what to measure, and the targets the person must set)\n"
         "## Customer Success and Retention Strategy\n"
     ),
     "digital_twin": (
@@ -238,18 +239,20 @@ _STAGE_PROMPTS: dict[str, str] = {
         "   - Beta customer acquisition\n"
         "   - Product/market fit validation\n"
         "   - Regulatory clearances\n"
-        "   - First revenue target\n"
+        "   - The first sale: what it needs\n"
         "## Phase 3: Launch (Days 61-90)\n"
         "   - Public launch activities\n"
         "   - Scale-up plan\n"
-        "   - Investment/funding strategy\n"
-        "   - 12-month growth trajectory\n"
+        ""
+        "   - What the next year depends on\n"
         "## Critical Path (dependencies and blockers)\n"
-        "## Budget Estimate (total cost to launch)\n"
+        "## What Launching Spends On (each item's cost: the person's stated figure or \"not stated\")\n"
         "## Decision Gates (go/no-go criteria at each phase)\n"
     ),
 }
 
+
+_STAGE_PROMPTS = {k: v + "\n" + _FIGURES + "\n" for k, v in _STAGE_PROMPTS.items()}   # G155 (FU-8800)
 
 from agentic_core.ai import data_class as _dc1508      # W1508 - the one per-domain rule
 

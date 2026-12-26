@@ -254,6 +254,14 @@ class _ErasureHold2114:
 app.add_middleware(_ErasureHold2114)
 
 
+#  G155 (FU-8750) - THE BOUNDED QUEUE: past its limits (one place, with their basis: agentic_core/overload.py) a caller is
+#  told the platform is busy, 503 with Retry-After, and nothing of the request is started. Getting help, signing out, the
+#  stops, the health checks and the pages are always answered. Inside the two observers below, so a refusal has its
+#  request id and is counted; outside the erasure hold, whose own 503 holds whatever is in hand.
+from agentic_core.overload import Overload as _Overload8750  # noqa: E402
+app.add_middleware(_Overload8750)
+
+
 #  W2103 (P8.4) - THE REQUEST ID AND THE ROUTE LATENCY: two pure ASGI layers that observe and decide nothing. The first
 #  mints an id per request (never a client's), sets X-Request-Id and keeps the id for the outcome ledger's route_failure
 #  row and both audit chains; the second counts each answer per route group (no path, no person) with its time and the

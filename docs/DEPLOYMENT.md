@@ -1285,6 +1285,17 @@ the 22 December run (that machine was busy with other work); before and after ar
 - `/health` asked while the plan's first read ran: one answer in 6.7347 s before (the computation held the event loop, so
   nothing else was answered), the slowest of 13 answers 0.19 s after.
 
+WHEN THE PLATFORM IS BUSY (G155, FU-8750), 2026-12-26: the queue before every route is bounded (agentic_core/overload.py,
+where every limit and its basis stand together). Past 64 requests in hand a caller is answered 503 with Retry-After and a
+sentence saying that nothing was started; one caller holds at most half; at most 7 requests that change or compose
+something are worked at once, and one past them waits for up to 30 s first. The 64 is a quarter or less of what the sum of the
+kept record's own times allows (`docs/release_caps_2026-12-26.json`: the two heaviest reads' first answers, 7.8 s and 1.9 s,
+and 0.062 s for each caller of a read already computed). The 7 is not measured: the record holds no request that changes
+or composes anything, so it is the cautious figure, taken as if each cost what the heaviest measured read did. The
+release machine's own processor has not been measured, nor has any mixture of heavy requests. The pages and
+their files, the health checks, where help is, telling someone, signing out, and every stop are always answered. Behind a
+proxy, everyone not signed in counts as one caller (FU-8971).
+
 CAPACITY AS AN IVVA CHECK (G127, P18.17 clause 4; FU-3226, FU-3227), 2026-12-25: the capped run is now IVVA's check
 `capacity` (agentic_core/ivva/capacity.py; class E3, seat ivva_release_readiness), started only by the Owner
 (POST /api/v1/ivva/start {"kind": "check", "check": "capacity"}, then the worker, `python -m agentic_core.ivva.worker`),

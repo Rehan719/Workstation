@@ -126,6 +126,31 @@ def requested_counts() -> List[Dict[str, Any]]:
     return [{"passage": k, "learners": n} for k, n in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))]
 
 
+def waiting() -> tuple:
+    """G155 (FU-8801) - for a named author, on the one list of what waits on a person: each verse learners asked about
+    that no shown explanation answers yet, with how many learners asked and since when (never who), and how many request
+    files could not be read. A review account's requests are left out, as in requested_counts."""
+    from agentic_core.auth import core as _core
+    asked: Dict[str, list] = {}
+    unread = 0
+    for p in sorted(_dir().glob("*.json"))[:5000]:
+        try:
+            d = json.loads(p.read_text(encoding="utf-8"))
+            reqs = d.get("requests") or []
+            first: Dict[str, str] = {}
+            for r in [] if d.get(_core.REVIEW_MARK) else reqs:
+                if isinstance(r, dict) and not r.get(_core.REVIEW_MARK) and isinstance(r.get("passage"), str):
+                    at = str(r.get("asked_at") or "")
+                    first[r["passage"]] = min(first.get(r["passage"], at), at)
+        except (OSError, ValueError, AttributeError, TypeError):
+            unread += 1
+            continue
+        for v, at in first.items():
+            asked.setdefault(v, []).append(at)
+    return [{"passage": v, "learners": len(ats), "since": min(ats)} for v, ats in sorted(asked.items())
+            if not answers(v)], unread
+
+
 def export_of(key: str) -> Optional[List[Dict[str, Any]]]:
     """The learner's own requests, as kept (in their export); None when none is kept."""
     try:

@@ -20428,7 +20428,7 @@ def test_w489_a_reading_is_measured_or_it_is_not_a_reading(client):
     for literal in ("15% Market Share", "28% Gain", "2.4x Multiplier", "30% reduction in attrition",
                     "Adoption Velocity", "QEP Simulation Parameters"):
         assert literal not in bmd, f"a hard-coded simulation figure survives: {literal}"
-    assert 'data-testid="no-sim-parameters"' in bmd and 'data-testid="no-market-strategy"' in bmd
+    assert 'data-testid="no-assumptions"' in bmd and 'data-testid="no-market-strategy"' in bmd   # G155 (FU-8800): renamed
     player = (root / "apps/workstation-superapp/src/pages/synthesis/PresentationPlayer.tsx").read_text(encoding="utf-8")
     assert "Autonomous Narration Active" not in player, "the player claims narration it cannot play"
     assert "% Synchronized" not in player and "% of slide time" in player
@@ -20689,11 +20689,12 @@ def test_w489_a_reading_is_measured_or_it_is_not_a_reading(client):
     # ── the dashboard reads fields writers actually emit ────────────────────────────────────────
     assert "data?.market_strategy" not in bmd, "the page reads a field no writer in the repo emits"
     assert "sim_results?.parameters" not in bmd and "sim_results.parameters" not in bmd
-    assert "data?.market_summary || data?.roi_analysis" in bmd
-    assert "const SIM_KEYS" in bmd and "drad_resilience" in bmd
+    #  CHANGED ON PURPOSE (G155, FU-8800): the prompt asked a model for revenue, shares and gains it cannot know. It asks
+    #  for assumptions a person fills in and scenarios in words, and the dashboard reads those and none of the old ones
+    assert "data?.market_summary" in bmd and "data?.assumptions" in bmd and "data?.scenarios" in bmd
+    assert "data?.projections" not in bmd and "data?.sim_results" not in bmd and "data?.roi_analysis" not in bmd
     _api_src = (root / "agentic_core/synthesis/api.py").read_text(encoding="utf-8")
-    for _k in ("market_summary", "roi_analysis", "ese_adoption", "aro_efficiency",
-               "bto_roadmap", "drad_resilience"):
+    for _k in ("market_summary", "assumptions", "scenarios"):
         assert _k in _api_src, (f"the dashboard reads {_k}, which the API no longer specifies", _k)
 
     # ── the rationale follows the branch the engine ACTUALLY took ───────────────────────────────
@@ -86991,7 +86992,9 @@ def test_w1019_fu399_the_business_model_dashboard_is_rendered_and_a_simulation_i
     g = client.post("/api/v1/synthesis/generate", json=ask)
     assert g.status_code == 200, g.text[:300]
     sim = json.loads(g.json()["content"])
-    assert sim["generated"] is False and sim["sim_results"] is None and sim["projections"] is None, sorted(sim)
+    #  CHANGED ON PURPOSE (G155, FU-8800): no figure is asked for, so none is kept, null or otherwise
+    assert sim["generated"] is False and sim["assumptions"] == [] and sim["scenarios"] == [], sorted(sim)
+    assert not {"sim_results", "projections", "roi_analysis"} & set(sim), sorted(sim)
     assert g.json()["served_by"] == "native" and g.json()["is_external"] is False
 
     #  the studio asks /generate for what is composed whole, and hands the result's provenance in
@@ -87013,11 +87016,11 @@ def test_w1019_fu399_the_business_model_dashboard_is_rendered_and_a_simulation_i
     assert "data?.served_by" not in bmd and "data?.is_external" not in bmd, "the badge reads the model's own JSON"
     assert "toast(" not in bmd and "Download Strategy PDF" not in bmd, "a download that downloads nothing"
     api_src = pathlib.Path(_sa.__file__).read_text(encoding="utf-8")
-    prompt = api_src[api_src.index("Generate a detailed market simulation JSON for:"):]
+    prompt = api_src[api_src.index("Generate a what-if study of a market, in words, as JSON for:"):]
     prompt = prompt[:prompt.index('raw = await self._query(prompt, "simulation"')]
-    asked = {"title", "market_summary", "projections", "roi_analysis", "sim_results"}
+    asked = {"title", "market_summary", "assumptions", "scenarios"}      # G155 (FU-8800)
     assert all(k in prompt for k in asked), "a field the dashboard is allowed to read is no longer asked for"
-    written = {"generated", "detail", "timestamp", "sim_results_note", "projections_note"}   # the route's own
+    written = {"generated", "detail", "timestamp", "figures_note", "assumptions_note"}   # the route's own
     read = set(re.findall(r"\bdata\??\.(\w+)", bmd))
     assert read and read <= asked | written, ("the dashboard reads a field nothing writes", sorted(read - asked - written))
 
@@ -87030,9 +87033,10 @@ def test_w1019_fu399_the_business_model_dashboard_is_rendered_and_a_simulation_i
     assert {k: v for k, v in floor.items() if k != "timestamp"} == {k: v for k, v in sim.items() if k != "timestamp"}
     assert (fx["floor"]["answer"]["served_by"], fx["floor"]["answer"]["is_external"]) == ("native", False)
     for case in ("model", "partial"):
-        want = {k: v for k, v in fx[case]["simulation"].items() if k not in ("timestamp", "sim_results_note")}
-        if want.get("sim_results") is None:
-            want.pop("sim_results", None)                    # the reply left them out; the route says so
+        want = {k: v for k, v in fx[case]["simulation"].items()
+                if k not in ("timestamp", "figures_note", "assumptions_note")}
+        if "figures_note" in fx[case]["simulation"]:             # G155 - figures nobody asked for: dropped, and said
+            want["projections"] = {"year_1": 1}
 
         async def _reply(prompt, _out=json.dumps(want), _by=fx[case]["answer"]["served_by"], **_kw):
             return {"output": _out, "served_by": _by, "is_external": False}

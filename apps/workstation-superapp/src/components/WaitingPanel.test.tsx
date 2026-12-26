@@ -91,6 +91,19 @@ describe('WaitingPanel, rendered against its route\'s own answers (made-up recor
     expect(screen.queryByTestId('waiting-none')).toBeNull();
   });
 
+  //  G155 (FU-8801) - made up in the shape agentic_core/api/_waiting_people.py gives (test_fu8801_ holds the route to it)
+  it('says a safeguarding concern first, as urgent in words, each on its own line, and a queue that could not be read', async () => {
+    const concern = (n: number) => ({ source: 'safeguarding', kind: 'safeguarding', waiting_id: `safeguarding-${n}`, urgent: true,
+      what: 'a safeguarding concern to read now', on: 'the safeguarding queue', ref: null, where: 'the safeguarding queue',
+      since: '2026-12-20T08:00:00Z', said: 'waiting 3 hours' });
+    serve([{ status: 200, body: { ...C.waiting.body, items: [concern(1), concern(2), ...C.waiting.body.items],
+      safeguarding_said: 'made up: no account is known as the lead\'s' } }]);
+    render(<WaitingPanel />);
+    await waitFor(() => expect(items().slice(0, 2)).toEqual([concern(1), concern(2)].map(i => `Urgent: ${line(i)}`)));
+    expect(items().slice(2)).toEqual(C.waiting.body.items.map(line));
+    expect(screen.getByTestId('waiting-safeguarding-said').textContent).toContain('no account is known');
+  });
+
   it('says nothing waits only as the route says it', async () => {
     serve([C.waiting_none]);
     render(<WaitingPanel />);
