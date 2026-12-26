@@ -58,7 +58,17 @@ REQUIREMENTS = {n: HEAVY / f"{n}.requirements.txt" for n in ("docling", "duckdb"
                                                               "pytest")}
 SERVICE_PY = HEAVY / "pm4py_service.py"
 LAYOUT = HEAVY / "docling.layout.sha256"
-JOBS = {"heavy-tika", "heavy-cdc", "heavy-pm4py", "heavy-docling", "heavy-openlineage", "heavy-duckdb", "heavy-caps"}
+JOBS = {"heavy-tika", "heavy-cdc", "heavy-pm4py", "heavy-docling", "heavy-openlineage", "heavy-duckdb", "heavy-caps",
+        "heavy-agents"}
+#  CHANGED ON PURPOSE by G157 (2026-12-26, FU-2950): the eighth job drives the pinned coding agents. Its fetches are these
+#  alone: each pin's own release file from its maker's release page at the pin's version, held to the pin's sha256
+AGENT_REPOS = {"opencode": "anomalyco/opencode", "gemini_cli": "google-gemini/gemini-cli", "codex_cli": "openai/codex"}
+
+
+def _agent_fetches() -> dict:
+    pins = json.loads((ROOT / "locks/worker/agents.json").read_text(encoding="utf-8"))["agents"]
+    return {f'curl -fsSL --proto \'=https\' -o "$d/{pins[n]["release_file"]}" "https://github.com/{repo}/releases/download/'
+            f'{pins[n]["version"]}/{pins[n]["release_file"]}"': pins[n] for n, repo in AGENT_REPOS.items()}
 #  G151 (FU-1861): the release image under the release machine's caps, the one job that builds and starts an image; its
 #  docker lines are exactly these (the run's flags are release_image.yml's own with the processor's share added)
 CAPS_JOB = "heavy-caps"
@@ -147,7 +157,7 @@ def workflow_refusals(text: str) -> list:
         out.append("H3 an environment or default beyond the jobs' own (an env block can carry a secret)")
     jobs = doc.get("jobs") or {}
     if set(jobs) != JOBS:
-        out.append("H1 the jobs are not the seven")
+        out.append("H1 the jobs are not the eight")
         return out
     #  H3 (the whole file)
     if re.search(r"\$\{\{[^}]*\b(secrets|vars)\b", text) or re.search(r"github\.token|GITHUB_TOKEN|ACTIONS_RUNTIME",
@@ -210,6 +220,10 @@ def workflow_refusals(text: str) -> list:
         for r in runs:
             for ln in r.splitlines():
                 if not re.search(r"\bcurl\b", ln):
+                    continue
+                if jn == "heavy-agents" and ln.strip() in _agent_fetches() and re.search(
+                        r'\(cd "\$d" && sha256sum --check --strict --quiet "\$GITHUB_WORKSPACE/\.github/heavy/agents\.sha256"\)',
+                        r[r.index(ln):]):
                     continue
                 m = re.fullmatch(r"\s*curl -fsSL --proto '=https' -o \"\$d/\$f\" \"(?P<url>[^\"]+)\"\s*", ln)
                 if not m or not LAYOUT_URL.match(m.group("url")) or "sha256sum --check --strict" not in r or \
@@ -296,6 +310,16 @@ def workflow_refusals(text: str) -> list:
     if "run.env" not in str(last.get("run") or "") or "reference.properties" not in str(last.get("run") or ""):
         out.append("H6 the passwords' files are not removed last in a step that always runs")
     return out
+
+
+def test_g157_the_agents_checksums_are_the_pins_own():
+    want = {f'{p["release_sha256"]}  {p["release_file"]}' for p in _agent_fetches().values()}
+    assert set((HEAVY / "agents.sha256").read_text(encoding="utf-8").split("\n")) - {""} == want
+    text = WF.read_text(encoding="utf-8")
+    for a, b in (("v2.6.7/opencode", "v2.6.8/opencode"), ('(cd "$d" && sha256sum --check --strict --quiet "$GITHUB_W',
+                                                          '(cd "$d" && echo "$GITHUB_W')):
+        assert a in text and any("H4 heavy-agents: a fetch" in w for w in workflow_refusals(text.replace(a, b))), a
+    assert not workflow_refusals(text)
 
 
 def compose_refusals(service: str, text: str) -> list:

@@ -356,3 +356,43 @@ jobs:
           docker image rm --force workstation:ci > /dev/null 2>&1 || true
           rm -rf "$RUNNER_TEMP/heavy"
           echo "caps: removed (the container and the image)"
+
+  heavy-agents:
+    name: The coding agents at their pinned releases, in the box against our own stub, every switch off
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      #  both actions pinned by their full commit (a tag moves); the checkout keeps no token on the runner
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4 (v4.4.0)
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065   # v5 (v5.6.0)
+        with:
+          python-version: '3.12'
+      - name: Install dependencies (the backend job's floor, each package by the lock's hashes)
+        run: |
+          pip install --quiet --require-hashes --no-deps --only-binary :all: -r .github/heavy/floor.requirements.txt
+      #  as spine.yml's backend job makes the box possible on a throwaway runner
+      - name: Install bubblewrap and allow unprivileged user namespaces
+        run: |
+          sudo apt-get install -y bubblewrap > /dev/null
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      #  G157 (FU-2950): each release file from its maker's own release page, at the pin's version, held to the pin's sha256
+      #  before anything opens it (locks/worker/agents.json; the driver compares it again). OpenHands is not fetched (one of
+      #  its requirements has no open licence) and Grok Build has no release
+      - name: The agents' release files (pinned by version and sha256)
+        run: |
+          d="$RUNNER_TEMP/heavy/agents"
+          mkdir -p "$d"
+          curl -fsSL --proto '=https' -o "$d/opencode-linux-x64.tar.gz" "https://github.com/anomalyco/opencode/releases/download/v2.6.7/opencode-linux-x64.tar.gz"
+          curl -fsSL --proto '=https' -o "$d/gemini-cli-bundle.zip" "https://github.com/google-gemini/gemini-cli/releases/download/v0.74.1/gemini-cli-bundle.zip"
+          curl -fsSL --proto '=https' -o "$d/codex-x86_64-unknown-linux-musl.tar.gz" "https://github.com/openai/codex/releases/download/rust-v0.180.0/codex-x86_64-unknown-linux-musl.tar.gz"
+          (cd "$d" && sha256sum --check --strict --quiet "$GITHUB_WORKSPACE/.github/heavy/agents.sha256")
+          echo "agents: three release files placed and checked"
+      - name: The agents - each driven once in the box (no network but the box's own loopback)
+        run: python scripts/heavy_ci.py agents
+      - name: The agents - removal
+        if: ${{ always() }}
+        run: |
+          rm -rf "$RUNNER_TEMP/heavy"
+          echo "agents: removed (the release files deleted)"
