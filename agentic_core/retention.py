@@ -1593,8 +1593,15 @@ def unowned_days(store: str, reg: dict | None = None):
     return n if type(n) is int and n > 0 else None
 
 
+def _signed_off(md) -> bool:
+    from agentic_core.ai.words_owner import SIGN_IN_OFF
+    return md.get("owner_id") == "unattributed" and md.get("owner_basis") == SIGN_IN_OFF
+
+
 def _nobodys(r) -> bool:
     md = r.get("metadata") if isinstance(r, dict) else None
+    if isinstance(md, dict) and _signed_off(md):
+        return False                                       # kept with sign-in off: the one person's, as in the log
     return isinstance(md, dict) and (md.get("owner_id") == "unattributed" or
                                      md.get("owner_id") == "platform" and bool(md.get("agent")))
 
@@ -1664,10 +1671,29 @@ def sweep_unowned(every: float = 3600.0) -> None:
 
 def _unowned_said() -> str:
     """What an erasure by name could not reach in the two stores that keep a call's words."""
+    from agentic_core.ai import logger as _log
+    from agentic_core.auth.core import auth_enabled
+    from agentic_core.store_paths import MEMORY_FILE
     n, reg = unowned(), load_register()
-    days = unowned_days("interactions.db", reg)
-    rule = (f"they are aged out {days} days after they were kept" if days else
-            "how long they are kept is " + NOT_DECIDED + ", and until it is decided nothing ages them out")
+    try:
+        off = _log.signed_off_rows()
+    except _log.LogUnreadable as exc:
+        raise Refused(str(exc)) from None
+    rows = _strict(MEMORY_FILE, [], list) if pathlib.Path(MEMORY_FILE).exists() else []
+    off_m = sum(1 for r in rows if isinstance(r, dict) and isinstance(r.get("metadata"), dict) and _signed_off(r["metadata"]))
+    #  each store by its own figure, and as age_out_unowned acts: with sign-in off nothing is aged out
+    by = {s: unowned_days(s, reg) for s in UNOWNED_STORES}
+    undecided = "how long they are kept is " + NOT_DECIDED + ", and until it is decided nothing ages them out"
+    if not auth_enabled():
+        rule = "while sign-in is off nothing ages them out"
+    elif not any(by.values()):
+        rule = undecided
+    else:
+        rule = "; ".join(f"{said}: " + (f"aged out {by[s]} days after they were kept" if by[s] else undecided)
+                         for s, said in zip(UNOWNED_STORES, ("those of the log", "those of the memory store")))
+    if off or off_m:
+        rule += (f". {off} more row(s) of the log and {off_m} of the memory store were kept while sign-in was off, with no "
+                 "name: they are the one person's of that time, and this erasure does not reach them and nothing ages them out")
     return (f"{n['interactions.db']} row(s) of the interaction log and {n['memory.json']} of the AI memory store are under "
             f"nobody's name ({n['platform_rows']} of them the platform's own work), so an erasure by name does not reach "
             f"them and cannot tell whether any holds this person's words; {rule}. A question another person asked about "

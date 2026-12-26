@@ -1555,6 +1555,8 @@ async def cascade_orchestration(req: CascadeRequest,
                 _bp_save2(_fresh)
                 plan_binding.update({"advanced": True, "result": "review_written",
                                      "status": _tgt.get("status")})
+        except PermissionError as exc:                          # G186 - refused, and said as that: no error happened
+            plan_binding["result"] = str(exc)
         except Exception as exc:
             plan_binding["result"] = f"error: {exc}"[:120]
 

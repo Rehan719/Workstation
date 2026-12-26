@@ -43,14 +43,18 @@ def _kept_ids(c, fill: bool = True) -> None:
     Review 2 of M18: the rows without one are filled when the log opens and before a person's read or delete
     (fill), not at every write, which would read the whole table each time a question is logged."""
     cols = {r[1] for r in c.execute("PRAGMA table_info(logs)").fetchall()}
-    if "kept_id" not in cols:
-        c.execute("ALTER TABLE logs ADD COLUMN kept_id TEXT")
     #  G186 (FU-3517) - how the owner was read (words_owner.py's fixed strings; it names no person). NULL: a row kept
     #  before the owner was read at one place. Here, not only when the log is made: a restore may put back an older log
     #  said: what the person typed, where the caller of the gateway says it, beside the prompt composed from it
-    for col in ("owner_basis", "said"):
+    #  Review 2 of G186: owner_id with them (a log older still, put back while the platform runs, refused every row until
+    #  a restart), and a column another writer added between the read above and here is no failure
+    for col in ("owner_id", "kept_id", "owner_basis", "said"):
         if col not in cols:
-            c.execute(f"ALTER TABLE logs ADD COLUMN {col} TEXT")
+            try:
+                c.execute(f"ALTER TABLE logs ADD COLUMN {col} TEXT")
+            except sqlite3.OperationalError as exc:
+                if "duplicate column" not in str(exc):
+                    raise
     if fill:
         c.execute("UPDATE logs SET kept_id = lower(hex(randomblob(8))) WHERE kept_id IS NULL")
 
@@ -223,6 +227,22 @@ def unowned_rows(db_path=None) -> dict:
             "SELECT COUNT(*), MIN(timestamp), COALESCE(SUM(owner_basis LIKE ? || '%'), 0) FROM logs WHERE " + _UNOWNED,
             [WORK, SIGN_IN_OFF]).fetchone()
         return {"rows": n, "oldest": oldest, "platform": ours}
+    except sqlite3.DatabaseError as exc:
+        raise LogUnreadable(f"the interaction log could not be read whole ({exc.__class__.__name__})") from None
+    finally:
+        conn.close()
+
+
+def signed_off_rows(db_path=None) -> int:
+    """The rows under no name that say they were kept while sign-in was off: the one person's of that time, never aged
+    out, and in no erasure's reach by a name (its report says how many)."""
+    from agentic_core.ai.words_owner import SIGN_IN_OFF
+    path = str(db_path or interaction_logger.db_path)
+    if not os.path.exists(path):
+        return 0
+    conn = _open_strict(path)
+    try:
+        return conn.execute("SELECT COUNT(*) FROM logs WHERE owner_id IS NULL AND owner_basis = ?", [SIGN_IN_OFF]).fetchone()[0]
     except sqlite3.DatabaseError as exc:
         raise LogUnreadable(f"the interaction log could not be read whole ({exc.__class__.__name__})") from None
     finally:

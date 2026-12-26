@@ -564,7 +564,7 @@ def omit(omissions: Dict[str, Dict[str, Any]], what: str, why: str, n: int = 1) 
         raise Refused("an omission without a reason is refused: every omission says why")
     if not isinstance(what, str) or not what.strip():
         raise Refused("an omission names what was left out")
-    if len(why) > 300 or len(what) > 200:
+    if len(why) > 300:                                    # a long path in `what` is cut below: never a refused download
         raise Refused("an omission's reason is said whole or not at all: this one is too long")
     k = canonical([what, why])
     o = omissions.setdefault(k, {"path": what[:200], "why": why[:300], "count": 0})
@@ -1420,7 +1420,7 @@ def person_said(omissions: Dict[str, Dict[str, Any]]) -> None:
 #  keeps the prompt as the asker's (an administrator's board pack, a former owner's). Those words are the business's
 ASKS = ("interactions.db", "memory.json")
 ASKS_SAID = ("a prompt composed about a business that is not yours, or from another person's record, holds their words: it "
-             "is left out and what you typed is carried, whether or not there is one. " + ASK)
+             "is left out, and what you typed is carried where it was kept apart, whether or not there is one. " + ASK)
 #  G186 - the fields of a PERSON_PARTS row, and of a Board directive, that hold what its writer wrote; a prompt is known to
 #  carry them by their first WORDS_LONG characters (a shorter text is never told apart from a common phrase)
 WORDS = ("title", "description", "rationale", "rollback_plan", "body", "words", "objective", "expertise", "text", "label",

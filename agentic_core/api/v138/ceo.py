@@ -604,7 +604,7 @@ def _no_model_notice(facts: dict, recited: bool, kept: Optional[str] = None, slo
     d, o = int(facts.get("directives") or 0), int(facts.get("objectives") or 0)
     unread = [str(u) for u in facts.get("_unread") or []]
     if facts.get("not_yours"):
-        held = f"nothing it can hand you here: {facts['not_yours']}; a chat about your own entity is handed that entity's"
+        held = f"no directive and no objective it can hand you here: {facts['not_yours']}; a chat about your own entity is handed that entity's"
     elif unread:
         held = (f"they could not all be read here ({' and '.join(unread)} could not be read), so what it holds is "
                 f"not known in full")

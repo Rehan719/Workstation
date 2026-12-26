@@ -73,8 +73,9 @@ def main(to):
         out["answers"][f"said {who}"] = "an administrator's to read" in r.text
     ask("ceo-own", "alice", "POST", "/api/v138/ceo/chat", {"message": d.word("alice", "and my own?"), "scope": ea})
     ask("ceo-other", "carol", "POST", "/api/v138/ceo/chat", {"message": d.word("carol", "and theirs?"), "scope": ea})
-    ask("cascade", "alice", "POST", "/api/v1/swarm/cascade", {"mission": d.word("alice", "mission"), "csuite_roles": ["CTO"],
-                                                            "objective_id": oid})
+    r = ask("cascade", "alice", "POST", "/api/v1/swarm/cascade", {"mission": d.word("alice", "mission"), "csuite_roles": ["CTO"],
+                                                                "objective_id": oid})
+    out["bound"] = (r.json().get("plan_binding") or {}).get("result")
     ask("cascade", "adama", "POST", "/api/v1/swarm/cascade", {"mission": d.word("adama", "mission"), "csuite_roles": ["CTO"]})
     out["objective"] = [bool(oid), "org_cascade_run" in ask("plan-read", "adama", "GET", "/api/v1/business-plan").text]
     ask("align", "alice", "POST", "/api/v1/cognition/align", {"execute": True})

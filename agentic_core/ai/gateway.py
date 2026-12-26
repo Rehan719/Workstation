@@ -595,7 +595,11 @@ def _material186():
 
 def _recall_note(who) -> dict:
     """G186 - the recall entry's word on an owner read from the request and not named by the caller: the person's own to
-    be given and erased, and recalled into no later call, as an entry with no owner never was (W496)."""
+    be given and erased, and recalled into no later call, as an entry with no owner never was (W496). An entry kept with
+    no owner while sign-in is off says so, as its row in the log does: it is the one person's, and is never aged out."""
+    from agentic_core.ai.words_owner import SIGN_IN_OFF
+    if who.owner_id is None and who.basis == SIGN_IN_OFF:
+        return {"owner_basis": SIGN_IN_OFF}
     return {"owner_read_from_request": True} if who.from_request else {}
 
 

@@ -49,6 +49,8 @@ def test_g186_a_cascade_reads_and_changes_the_platforms_plan_for_an_administrato
     P = drove["prompts"]
     assert drove["codes"]["cascade alice"] == 200 and P["cascade alice"] == ["alice"] and drove["answers"]["cascade alice"] == ["alice"]
     assert drove["objective"] == [True, False], "the platform's objective took no word from a person who may not read it"
+    #  review 2: shown on her page as it stands, a refusal and no error, its sentence whole
+    assert drove["bound"] == "the platform's plan is an administrator's, so nothing was written to it"
     assert "adama" in P["cascade adama"]
     assert drove["codes"]["align alice"] == 403                          # the Board's and the evolution cycle's own rule
 

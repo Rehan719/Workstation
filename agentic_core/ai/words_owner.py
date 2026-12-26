@@ -27,6 +27,7 @@ SIGN_IN_OFF = "sign-in off: one person's install"
 BY_REQUEST = "the signed-in person whose request began it"
 BY_CALLER = "named by the caller, outside a request"
 ENDED = "the account that asked has ended, so its words are not kept"
+UNREAD = "the users store could not be read, so whose words these are is not known and they are not kept"
 NOBODY = "nobody signed in owns it, so its words are not kept"
 WORK = "the platform's own work: "
 MACHINE = WORK + "a machine's account"
@@ -48,9 +49,10 @@ def _signed_in() -> bool:
 
 
 def _account(name: str, account_id: str) -> Any:
-    """The live account of this name (and, where the request noted it, of this id); None once it is ended or gone."""
+    """The live account of this name (and, where the request noted it, of this id); None once it is ended or gone. The
+    store is read whole or this raises (review 2): one that cannot be read is not an account that has ended."""
     from agentic_core.auth import core
-    acct = core._get_user(name)
+    acct = core._get_user_strict(name)
     if not isinstance(acct, dict) or core.access_revoked(acct):
         return None
     if account_id and acct.get("user_id") != account_id:
@@ -169,7 +171,7 @@ def of(named: Optional[str] = None) -> Owner:
         try:
             acct = _account(name, request_account_id())
         except Exception:                                 # noqa: BLE001 - the users store cannot be read: nothing kept
-            acct = None
+            return Owner(None, UNREAD, False)
         if acct is None:
             return Owner(None, ENDED, False)
         if not entity_service.is_person(acct):

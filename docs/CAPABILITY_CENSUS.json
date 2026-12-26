@@ -91609,6 +91609,7 @@
     "is": null,
     "imports": [
      "agentic_core/ai/logger.py",
+     "agentic_core/ai/words_owner.py",
      "agentic_core/api/agreements.py",
      "agentic_core/api/assets.py",
      "agentic_core/api/capital_fund.py",

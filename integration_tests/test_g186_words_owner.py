@@ -169,3 +169,82 @@ def test_g186_what_an_earlier_version_kept_under_no_name_ages_out_by_the_registe
     assert [m["text"] for m in left] == ["User: zqundated", "User: zqmine"] and left[0]["metadata"]["made_at"]
     later = datetime.datetime.now() + datetime.timedelta(days=31)
     assert R.age_out_unowned(now=later, reg=reg)["memory.json"] == 1
+
+
+#  review 2 of G186
+def test_g186_r2_a_log_older_than_its_owner_column_put_back_while_the_platform_runs_takes_rows_again(monkeypatch, tmp_path):
+    from agentic_core.ai import logger as L, words_owner as W
+    db = tmp_path / "interactions.db"
+    con = sqlite3.connect(str(db))
+    con.execute("CREATE TABLE logs (timestamp TEXT, agent TEXT, user_query TEXT, ai_response TEXT, feedback INTEGER)")
+    con.execute("INSERT INTO logs VALUES ('2020-01-01T00:00:00', 'a', 'zqold', 'b', 0)")
+    con.commit()
+    con.close()
+    monkeypatch.setattr(L.interaction_logger, "db_path", str(db))
+    L.interaction_logger.log_interaction("law_researcher", "zqnew", "own", owner_id="somebody", basis=W.BY_REQUEST)
+    assert [r["question"] for r in L.rows_for("somebody", ["law_researcher"])] == ["zqnew"]
+    assert L.unowned_rows() == {"rows": 1, "oldest": "2020-01-01T00:00:00", "platform": 0}
+
+
+def test_g186_r2_a_users_store_that_cannot_be_read_is_not_said_to_be_an_ended_account(monkeypatch, tmp_path):
+    from agentic_core.ai import words_owner as W
+    from agentic_core.api import _ai_provenance as A
+    from agentic_core.auth import core
+    users = tmp_path / "users.json"
+    users.write_text('{"somebody": {"user', encoding="utf-8")
+    monkeypatch.setattr(core, "_USER_STORE", users)
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    was = A.request_user()
+    try:
+        A.set_request_user("somebody")
+        assert W.of() == W.Owner(None, W.UNREAD, False) and not W.platform_records_open()
+        users.write_text("{}", encoding="utf-8")
+        assert W.of() == W.Owner(None, W.ENDED, False)
+    finally:
+        A.set_request_user(was)
+
+
+def test_g186_r2_what_was_kept_with_sign_in_off_is_never_aged_out_and_an_erasure_says_it_did_not_reach_it(monkeypatch, tmp_path):
+    """The log's row said so and the memory entry beside it did not: turning sign-in on let the rule take the entry."""
+    from agentic_core import retention as R
+    from agentic_core import store_paths
+    from agentic_core.ai import gateway as G, logger as L, memory as M, words_owner as W
+    from agentic_core.auth import core
+    db, mem = tmp_path / "interactions.db", tmp_path / "memory.json"
+    monkeypatch.setattr(L.interaction_logger, "db_path", str(db))
+    monkeypatch.setattr(store_paths, "MEMORY_FILE", mem)
+    monkeypatch.setattr(M.memory, "storage_path", str(mem))
+    L.interaction_logger._init_db()
+    monkeypatch.setattr(core, "auth_enabled", lambda: False)
+    who = G._keep_call("law_researcher", "zqmine words", "own", None)
+    M.memory.add_memory("User: zqmine words", metadata={"agent": "law_researcher", **G._recall_note(who)}, owner_id=who.owner_id)
+    assert M.memory.query_memory("zqmine words") == []
+    later = datetime.datetime.now() + datetime.timedelta(days=400)
+    reg = {"stores": [{"store": s, "unowned_days": 30} for s in R.UNOWNED_STORES]}
+    assert "while sign-in is off nothing ages them out" in R._unowned_said()
+    monkeypatch.setattr(core, "auth_enabled", lambda: True)
+    assert R.unowned() == {"interactions.db": 0, "memory.json": 0, "platform_rows": 0}
+    assert R.age_out_unowned(now=later, reg=reg) == {"interactions.db": 0, "memory.json": 0}
+    assert "zqmine" in mem.read_text(encoding="utf-8")
+    assert "1 more row(s) of the log and 1 of the memory store were kept while sign-in was off" in R._unowned_said()
+    #  each store's own figure: one decided does not speak for the other
+    monkeypatch.setattr(R, "load_register", lambda: {"stores": [{"store": "interactions.db", "unowned_days": 30}]})
+    said = R._unowned_said()
+    assert "those of the log: aged out 30 days after they were kept" in said and "those of the memory store: how long" in said
+
+
+def test_g186_r2_the_ceos_notice_withholds_what_it_withheld_and_not_everything():
+    """The living plan's open items are still handed and quoted under the notice, which said "nothing it can hand you"."""
+    from agentic_core.api.v138 import ceo as C
+    said = C._no_model_notice({"scope": "workstation", "not_yours": C.NOT_YOURS186}, False)
+    assert "no directive and no objective it can hand you here: " + C.NOT_YOURS186 in said
+
+
+def test_g186_r2_a_download_is_not_refused_for_a_long_path_and_says_what_is_carried():
+    from agentic_core.migration import bundle as B
+    out = {}
+    B.omit(out, "migrations/m/" + "x" * 250, "a reason")
+    assert [len(o["path"]) for o in out.values()] == [200]
+    with pytest.raises(B.Refused):
+        B.omit(out, "a record", "y" * 301)
+    assert "what you typed is carried where it was kept apart" in B.ASKS_SAID and len(B.ASKS_SAID) <= 300
