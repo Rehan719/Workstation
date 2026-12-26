@@ -878,6 +878,105 @@
    "state": "journey",
    "today": "a person enrols an authenticator app (opt-in for a learner, required for administrator and scholar accounts), is shown their recovery codes once, and signs in with the password and then a six-digit code or a recovery code; repeated wrong codes lock the step out; the administrator's console acts only under the administrator's name. Built by W1900 (P6.1 clause 1); account recovery stays P4.1's. Row added by G46 review 2: P6.1's ACCEPT asks a row per clause",
    "driven_by": "test_w1900_a_second_factor_guards_sign_in_and_the_admin_console_acts_only_under_the_admins_name_and_removes_nothing"
+  },
+  {
+   "id": "qep-admin-console",
+   "domain": "Quran platform",
+   "nation": "any - the same everywhere",
+   "subject": "The Quran platform's administration console",
+   "state": "journey",
+   "today": "an administrator reads the accounts, their roles and the history of administrators' acts, changes a role, suspends an account and lifts the suspension under their own name, and keeps the platform's settings; a suspension removes nothing, and no switch or release is a setting (W1900, P6.2 clause 1)",
+   "driven_by": "test_w1900_a_second_factor_guards_sign_in_and_the_admin_console_acts_only_under_the_admins_name_and_removes_nothing"
+  },
+  {
+   "id": "qep-moderation",
+   "domain": "Quran platform",
+   "nation": "any - the same everywhere",
+   "subject": "Reporting something, and a person's decision and appeal",
+   "state": "journey",
+   "today": "a person reports a thing, a rostered moderator decides under their own name, the subject appeals to a different moderator, and a takedown is kept and can be lifted; the assist on the platform's own model only adds a case to a named moderator's queue. Built and held (H58, H59), on for review-access accounts, the Owner moderating (W1902, X11; P6.2 clause 2)",
+   "driven_by": "test_w1902_moderation_is_a_named_persons_decision_with_an_appeal_to_another_and_a_takedown_that_keeps"
+  },
+  {
+   "id": "qep-notices",
+   "domain": "Quran platform",
+   "nation": "any - the same everywhere",
+   "subject": "Notices inside the platform",
+   "state": "journey",
+   "today": "a person turns each kind of notice on for themselves (the emergency-access notice alone is always on, by the Owner's ruling), sets a quiet period and a digest, and reads notices worded as facts; nothing is sent by e-mail or push and a child receives none. Built and held (H45), on for review-access accounts (W2205; P6.2 clause 3, built at P9.5)",
+   "driven_by": "test_w2205_one_centre_tells_a_person_only_their_own_facts_when_they_asked_and_never_says_delivered_when_only_stored"
+  },
+  {
+   "id": "qep-stated-settings",
+   "domain": "Quran platform",
+   "nation": "any - the same everywhere",
+   "subject": "Settings worked out from what an adult states",
+   "state": "journey",
+   "today": "an adult states an age band, a role, a skill and how they like to learn, reads the theme, density, pacing, layout and navigation those four answers give, with the answer each came from, and applies them; nothing is inferred or kept by the server. Built and held (H57), on for review-access accounts (W1903; layout by G143; P6.2 clause 4)",
+   "driven_by": "test_w1903_settings_come_only_from_what_an_adult_stated_and_the_device_keeps_only_assets_its_row_allows"
+  },
+  {
+   "id": "qep-interface-translation",
+   "domain": "Quran platform",
+   "nation": "any - the same everywhere",
+   "subject": "Translating the interface into Bahasa",
+   "state": "journey",
+   "today": "a named translator proposes an interface string and a named reviewer approves it; no model translates, no sacred text enters, and each language's coverage is stated. The Bahasa dictionary holds no string yet (people's work, FU-2892). Built and held (H60), on for review-access accounts (W1904; P6.2 clause 5)",
+   "driven_by": "test_w1904_people_translate_a_named_person_reviews_no_sacred_text_enters_and_coverage_is_stated"
+  },
+  {
+   "id": "qep-offline-shell",
+   "domain": "Quran platform",
+   "nation": "any - the same everywhere",
+   "subject": "Opening the platform with no connection",
+   "state": "journey",
+   "today": "the shell opens offline with only the text whose register row permits device storage; a learner's own review made offline is queued and applied only after the server checks sign-in, consent and whose it is (W1903, FU-2879; P6.2 clause 6)",
+   "driven_by": "test_g58_fu2879_a_queued_review_is_applied_only_after_the_server_checks_sign_in_consent_and_whose_it_is"
+  },
+  {
+   "id": "qep-guardian-link",
+   "domain": "Quran platform",
+   "nation": "any - the same everywhere",
+   "subject": "A guardian's link to a child, with its consent record",
+   "state": "journey",
+   "today": "a guardian reads the consent record of their own made-up child, switches each AI feature on or off, and withdraws, which ends the child's access and erases its records; the link is a record, never a role. Built and held (H17, H24), on for the Owner's review accounts with made-up children only (W1958; P6.10 clause 1)",
+   "driven_by": "test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_unknown_adult"
+  },
+  {
+   "id": "qep-guardian-view",
+   "domain": "Quran platform",
+   "nation": "any - the same everywhere",
+   "subject": "A guardian's view of a child's facts, limits, theme and digest",
+   "state": "journey",
+   "today": "a guardian reads the portions noted and the minutes of each sitting of their own child, sets a sitting's and a day's limit and the theme, and reads a digest in the app; never a score, a rank or a comparison, and nothing is e-mailed. Built and held (H17), made-up children only (W1920; P6.10 clause 2)",
+   "driven_by": "test_w1920_the_guardian_sees_only_its_own_childs_facts_sets_limits_and_theme_and_reads_a_digest_never_a_score"
+  },
+  {
+   "id": "qep-giving",
+   "domain": "Quran platform",
+   "nation": "any - the same everywhere",
+   "subject": "Giving to the Quran platform's trust in virtual WST",
+   "state": "journey",
+   "today": "a person gives to a stated purpose through the Zakat or Sponsor-a-Student route; the gift is booked in the trust's own ledger, never the Workstation's books or the Capital Fund, and is spent on its purpose alone on a person's approval; the page rules on no one's obligation and no learner is named. Virtual WST only; real money is held (H25). Built and held (H18), on for review-access accounts (W1921; P6.11 clauses 1, 3-5, 7)",
+   "driven_by": "test_w1921_qep_keeps_its_own_books_and_no_posting_crosses_to_the_workstations_books_or_the_capital_fund"
+  },
+  {
+   "id": "qep-open-books",
+   "domain": "Quran platform",
+   "nation": "any - the same everywhere",
+   "subject": "Reading the Quran platform's published books",
+   "state": "journey",
+   "today": "a person reads income and spending by purpose for each closed month, worked out from the trust's ledger and never typed, with small groups withheld and no donor or learner named. Built and held (H18), on for review-access accounts (W1921; P6.11 clause 6)",
+   "driven_by": "test_w1921_the_published_books_are_generated_from_the_ledger_aggregate_and_name_no_donor_or_learner"
+  },
+  {
+   "id": "qep-governance",
+   "domain": "Quran platform",
+   "nation": "any - the same everywhere",
+   "subject": "Reading how the Quran platform is governed",
+   "state": "journey",
+   "today": "a person reads the proposed boards, divisions, council, committees and collaboration tiers, each marked proposed, not established, until the Owner's dated record; no body names a person and no registered status is claimed. Built and held (H20), on for review-access accounts (W1921; P6.11 clause 2)",
+   "driven_by": "test_w1921_governance_is_proposed_the_real_money_rail_is_held_and_no_registered_status_is_claimed"
   }
  ]
 }

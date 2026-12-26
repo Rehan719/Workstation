@@ -47294,8 +47294,8 @@
       },
       "because": "built",
       "because_means": "the work this row asked for was done in this round, not found already done",
-      "close_note": "G62 (P6.2): the ACCEPT's second branch: layout is no longer worked out from what an adult states (api/stated_settings.py SETTINGS and adapt; StatedSettings.tsx prefsFrom; lib/userPrefs.ts). Theme, density, pacing and navigation remain; the shell's own controls (focus mode, the dock) carry layout by hand. Learned: nothing new was learned",
-      "reachability_check": "grep of apps/workstation-superapp/src for a reader of the layout preference: none (the shell draws one layout for everyone); test_fu2878_ holds the settings worked out",
+      "close_note": "G62 (P6.2): the ACCEPT's second branch: layout is no longer worked out from what an adult states (api/stated_settings.py SETTINGS and adapt; StatedSettings.tsx prefsFrom; lib/userPrefs.ts). Theme, density, pacing and navigation remain; the shell's own controls (focus mode, the dock) carry layout by hand. Re-stated by W3489 (G143, 2026-12-26): P6.2's clause 4 names layout, so G143 put it back by the ACCEPT's first branch: layout is worked out again (api/stated_settings.py) and read by the shell at the start (lib/layoutMemory.ts startLayout, components/layout/Shell.tsx); 'simple' folds the dock and hides nothing for good. The row stays closed: every setting worked out is read by a page. Learned: nothing new was learned",
+      "reachability_check": "W3489 (G143): the shell reads the layout preference (components/layout/Shell.tsx through lib/layoutMemory.ts startLayout; Shell.stated.g143.test.tsx); test_fu2878_ holds the settings worked out. At G62, before that: grep of apps/workstation-superapp/src for a reader of the layout preference: none (the shell draws one layout for everyone); test_fu2878_ holds the settings worked out",
       "closed_on": "2026-12-22",
       "learned": "nothing new was learned"
     },
@@ -56225,6 +56225,25 @@
       "status": "open",
       "closed_by": null,
       "note": ""
+    },
+    {
+      "id": "FU-3433",
+      "title": "Two of the administrator's routes end or suspend a review account, which P6.20's ACCEPT says no HTTP route does",
+      "why": "Found in G143 reading P6.20's ACCEPT clause by clause: 'no HTTP route makes, changes or revokes a review account'. POST /api/v1/auth/users/{username}/revoke ends a review account's access (test_w1950_ drives it on a guardian, whose child's access then ends), and the admin console's suspend, lift and second-factor reset (W1900) act on one; the console refuses a role change only. Closing them for these accounts would leave the Owner's command on the machine as the one way to stop a reviewer; keeping them needs the clause to say so. WAITS FOR: the Owner's choice between the two. ACCEPT: either (a) recommended, the Owner's dated word that an administrator may end or suspend a review account over HTTP, the clause re-worded to 'makes or widens' and a guard that these routes only ever take access away; or (b) the routes refuse a review account and name the command; a guard and a blind either way, then P6.20 is marked.",
+      "source": "G143 (records pass A, P6.20's ACCEPT)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/auth/core.py",
+        "agentic_core/api/qep_admin.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.20",
+      "status": "done",
+      "closed_by": "W1950",
+      "note": "OWNER RULING 2026-12-26 (in chat, on the recommendation (a)): \"reword the rule, as recommended\" - an administrator may suspend, restore or cancel a review account, or reset its second sign-in step, but can never create one or give it more access. G143 review 2 re-worded P6.20's clause, added test_g143_p620_ and closed the one route that widened one (a seat in an administrator's entity). Closed at G143's landing (W3489), on the round that built the item.",
+      "slot_source": "P6.20's own ACCEPT clause",
+      "tier": 2
     }
   ],
   "routes": [

@@ -36242,6 +36242,26 @@
    "nature": "not classified"
   },
   {
+   "id": "domain:quran platform:qep-admin-console",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "The Quran platform's administration console",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-admin-console (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1900_a_second_factor_guards_sign_in_and_the_admin_console_acts_only_under_the_admins_name_and_removes_nothing"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
    "id": "domain:quran platform:qep-adult-memorisation-journey",
    "kind": "domain",
    "owner": "agentic_core.taxonomy",
@@ -36275,6 +36295,86 @@
    "executes": "not run here",
    "verified": [
     "test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or_assess"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-giving",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "Giving to the Quran platform's trust in virtual WST",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-giving (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1921_qep_keeps_its_own_books_and_no_posting_crosses_to_the_workstations_books_or_the_capital_fund"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-governance",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "Reading how the Quran platform is governed",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-governance (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1921_governance_is_proposed_the_real_money_rail_is_held_and_no_registered_status_is_claimed"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-guardian-link",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "A guardian's link to a child, with its consent record",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-guardian-link (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_unknown_adult"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-guardian-view",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "A guardian's view of a child's facts, limits, theme and digest",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-guardian-view (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1920_the_guardian_sees_only_its_own_childs_facts_sets_limits_and_theme_and_reads_a_digest_never_a_score"
    ],
    "effective": "not measured",
    "native": "optional external",
@@ -36360,6 +36460,26 @@
    "nature": "not classified"
   },
   {
+   "id": "domain:quran platform:qep-interface-translation",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "Translating the interface into Bahasa",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-interface-translation (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1904_people_translate_a_named_person_reviews_no_sacred_text_enters_and_coverage_is_stated"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
    "id": "domain:quran platform:qep-judged-event",
    "kind": "domain",
    "owner": "agentic_core.taxonomy",
@@ -36413,6 +36533,86 @@
    "executes": "not run here",
    "verified": [
     "test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or_assess"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-moderation",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "Reporting something, and a person's decision and appeal",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-moderation (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1902_moderation_is_a_named_persons_decision_with_an_appeal_to_another_and_a_takedown_that_keeps"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-notices",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "Notices inside the platform",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-notices (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w2205_one_centre_tells_a_person_only_their_own_facts_when_they_asked_and_never_says_delivered_when_only_stored"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-offline-shell",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "Opening the platform with no connection",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-offline-shell (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_g58_fu2879_a_queued_review_is_applied_only_after_the_server_checks_sign_in_consent_and_whose_it_is"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-open-books",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "Reading the Quran platform's published books",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-open-books (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1921_the_published_books_are_generated_from_the_ledger_aggregate_and_name_no_donor_or_learner"
    ],
    "effective": "not measured",
    "native": "optional external",
@@ -36553,6 +36753,26 @@
    "executes": "not run here",
    "verified": [
     "test_w684_similar_verses_are_counted_from_the_fetched_text_and_say_what_they_cover"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-stated-settings",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "Settings worked out from what an adult states",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-stated-settings (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1903_settings_come_only_from_what_an_adult_stated_and_the_device_keeps_only_assets_its_row_allows"
    ],
    "effective": "not measured",
    "native": "optional external",
@@ -42385,7 +42605,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 425 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 426 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -42519,6 +42739,7 @@
     "apps/workstation-superapp/src/components/layout/Header.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
     "apps/workstation-superapp/src/components/layout/Sidebar.nav.test.tsx",
     "apps/workstation-superapp/src/components/layout/Sidebar.reviewer.test.tsx",
     "apps/workstation-superapp/src/components/layout/Sidebar.test.tsx",
@@ -45270,7 +45491,7 @@
     "package-lock.json#axios"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/components/BiometricStatus.test.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 129 more",
+   "reached": "apps/workstation-superapp/src/components/BiometricStatus.test.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 130 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -45312,6 +45533,7 @@
     "apps/workstation-superapp/src/components/layout/FourthColumn.test.tsx",
     "apps/workstation-superapp/src/components/layout/FourthColumn.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.development.test.tsx",
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.test.tsx",
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.tsx",
@@ -52450,7 +52672,7 @@
     "package-lock.json#react-router-dom"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 233 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 234 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -52504,6 +52726,7 @@
     "apps/workstation-superapp/src/components/layout/Header.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.tsx",
     "apps/workstation-superapp/src/components/layout/Sidebar.nav.test.tsx",
     "apps/workstation-superapp/src/components/layout/Sidebar.reviewer.test.tsx",
@@ -54964,7 +55187,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 443 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 444 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -55103,6 +55326,7 @@
     "apps/workstation-superapp/src/components/layout/Header.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
     "apps/workstation-superapp/src/components/layout/Sidebar.nav.test.tsx",
     "apps/workstation-superapp/src/components/layout/Sidebar.reviewer.test.tsx",
     "apps/workstation-superapp/src/components/layout/Sidebar.test.tsx",

@@ -19,6 +19,7 @@ import { getToken } from './auth';
 import { accountOf } from './sameSignIn';
 import { silenceIsRight } from '../components/ReadFailures';
 import { useThemeIfProvided } from '../theme/ThemeContext';
+import { getPrefs } from './userPrefs';
 
 export const LAYOUT_PREFIX = 'ws:layout:';
 
@@ -36,6 +37,18 @@ export interface ShellLayout {
 
 export const DEFAULT_LAYOUT: ShellLayout = { sidebar: null, dockWidth: null, dockCollapsed: false, dockTab: 'assistant',
                                              footer: 96 };
+
+/** G143 (P6.2 clause 4) - the layout the person chose in Settings, worked out from what they stated and nothing else
+ *  (a change of who is signed in removes the last person's preferences first: lib/auth.ts setToken and clearToken). */
+export function statedLayout(): 'simple' | 'standard' {
+  return (getPrefs() as { layout?: unknown }).layout === 'simple' ? 'simple' : 'standard';
+}
+
+/** Where the shell starts with nothing kept: the defaults, with the dock folded to its rail where the person chose the
+ *  simple layout. Presentation only: the dock opens by hand as before, and what is kept for a sign-in still wins. */
+export function startLayout(): ShellLayout {
+  return { ...DEFAULT_LAYOUT, dockCollapsed: statedLayout() === 'simple' };
+}
 
 /** The part of the key that names the sign-in held now. */
 function signedInAs(): string {
@@ -69,7 +82,7 @@ export function readLayout(): ShellLayout {
   forgetOtherLayouts();
   try {
     const kept: unknown = JSON.parse(localStorage.getItem(layoutKey()) ?? 'null');
-    if (!kept || typeof kept !== 'object' || Array.isArray(kept)) return { ...DEFAULT_LAYOUT };
+    if (!kept || typeof kept !== 'object' || Array.isArray(kept)) return startLayout();
     const k = kept as Record<string, unknown>;
     return {
       sidebar: num(k.sidebar, 5, 60),
@@ -79,7 +92,7 @@ export function readLayout(): ShellLayout {
       footer: num(k.footer, 40, 600) ?? DEFAULT_LAYOUT.footer,
     };
   } catch {
-    return { ...DEFAULT_LAYOUT };   // storage refused or a value not written here: the defaults
+    return startLayout();   // storage refused or a value not written here: the defaults
   }
 }
 

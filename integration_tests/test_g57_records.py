@@ -347,7 +347,9 @@ def test_g57_the_p6_records_are_rendered_fresh_and_cite_every_guard(tmp_path, mo
     assert f["items"]["P6.17"]["complete"] is False and "built and held (H22" in f["items"]["P6.17"]["state"]
     assert f["items"]["P6.17"]["open_rows"] and "test_g54_" in f["items"]["P6.17"]["guards"]
     assert "test_g57_" in f["items"]["P6.14"]["guards"] and "test_g57_" in f["items"]["P6.21"]["guards"]
-    assert f["items"]["P6.20"]["guards"] == ["test_w1950_"]
+    #  CHANGED ON PURPOSE (G143): P6.20's text also cites the guards of its other clauses, and its record is COMPLETE
+    #  since the Owner re-worded the clause on the administrator's acts (2026-12-26)
+    assert {"test_w1950_", "test_w2702_"} <= set(f["items"]["P6.20"]["guards"]) and f["items"]["P6.20"]["complete"] is True
     #  an item with an open row is never COMPLETE
     assert all(not v["complete"] for v in f["items"].values() if v["open_rows"])
     xs = [x["id"] for x in f["rec"]["forbidden_forms"]]

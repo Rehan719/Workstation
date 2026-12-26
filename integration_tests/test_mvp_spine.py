@@ -143883,7 +143883,13 @@ def test_w1949_phase_6_is_in_the_plan_twenty_items_each_parsed_with_its_accept_i
     #  CHANGED ON PURPOSE (batch 2's landing and its review, 2026-12-24): P6.5 is marked done by W3434 (merged round G83,
     #  whose plan closes it: FU-2825, its last row, closed already satisfied by G49 and G48), on its completion record
     #  in the same form, its ACCEPT read clause by clause against its guards (test_w1909_, test_w1910_)
-    _W1949_DONE = {"P6.12": "W1922", "P6.1": "W3412", "P6.3": "W1907", "P6.19": "W1953", "P6.5": "W3434"}
+    _W1949_DONE = {"P6.12": "W1922", "P6.1": "W3412", "P6.3": "W1907", "P6.19": "W1953", "P6.5": "W3434",
+                   #  CHANGED ON PURPOSE (merged round G143, 2026-12-26): seven more marked on their records, each
+                   #  clause read against its guard and a blind
+                   "P6.2": "W1903", "P6.10": "W1920", "P6.11": "W1921", "P6.13": "W1923", "P6.14": "W1928",
+                   "P6.15": "W1926", "P6.21": "W3400",
+                   #  and P6.20, once the Owner had re-worded its clause (2026-12-26, G143 review 2)
+                   "P6.20": "W1950"}
     #  each item marked since G64 part 2 (P6.12 was marked by W1922 before it) carries that completion record
     _blocks_done = _fu._item_blocks(_fu.delivery_plan_body(fable))
     for _s in set(_W1949_DONE) - {"P6.12"}:
@@ -143977,7 +143983,8 @@ def test_w1949_phase_6_is_in_the_plan_twenty_items_each_parsed_with_its_accept_i
     #  CHANGED ON PURPOSE (merged round G64 part 2): P6.1, P6.3 and P6.19 are marked too, so four of the twenty-one
     #  CHANGED ON PURPOSE (batch 2's landing, 2026-12-24): P6.5 by W3434 (G83), so five of the twenty-one
     _n6 = f"P6 {len(_W1949_DONE)}/21"
-    assert _n6 == "P6 5/21" and _n6 in now and _n6 in _fu._block(living, _fu.PLAN_BEGIN, _fu.PLAN_END), now[-200:]
+    #  CHANGED ON PURPOSE (merged round G143, 2026-12-26): eight more marked, 13 of 21
+    assert _n6 == "P6 13/21" and _n6 in now and _n6 in _fu._block(living, _fu.PLAN_BEGIN, _fu.PLAN_END), now[-200:]
     assert living.count("- **2026-11-29 (W1949)**") == 1 and "\r\n- **2026-11-29 (W1949)**" in living
     #  L7
     assert not [r["id"] for r in reg["items"] if "W1949" in str(r.get("found", "")) + str(r.get("source", ""))]

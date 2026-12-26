@@ -14,7 +14,7 @@
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 43,
   "pages": 306,
-  "rendered_test_files": 425,
+  "rendered_test_files": 426,
   "testids_declared": 2886,
   "testids_exercised": 2042,
   "testids_not_exercised": 844,
@@ -6968,7 +6968,7 @@
    "source": 4,
    "unclassified": 1,
    "driving_a_route": 6,
-   "rendered_tests": 2,
+   "rendered_tests": 3,
    "testids": 6,
    "testids_exercised": 4
   },
@@ -8708,7 +8708,7 @@
    "source": 1,
    "unclassified": 1,
    "driving_a_route": 1,
-   "rendered_tests": 4,
+   "rendered_tests": 5,
    "testids": 0,
    "testids_exercised": 0
   }
@@ -11840,6 +11840,7 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
     "apps/workstation-superapp/src/components/layout/Sidebar.nav.test.tsx",
     "apps/workstation-superapp/src/components/layout/Sidebar.reviewer.test.tsx",
     "apps/workstation-superapp/src/components/layout/Sidebar.test.tsx",
@@ -12259,6 +12260,7 @@
     "apps/workstation-superapp/src/components/layout/Header.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.test.tsx",
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.withheld.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
@@ -12920,7 +12922,8 @@
    "kind": "source",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
-    "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx"
+    "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx"
    ]
   },
   "test_w1714_with_sign_in_on_a_founder_instructs_their_own_entitys_chief_and_no_one_elses": {
@@ -14086,6 +14089,7 @@
     "apps/workstation-superapp/src/components/ReviewBand.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
     "apps/workstation-superapp/src/lib/sessionOnce.g62b.test.tsx"
    ]
   },
@@ -15039,6 +15043,7 @@
     "apps/workstation-superapp/src/a11y/axe.test.tsx",
     "apps/workstation-superapp/src/components/AppearanceToggle.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
     "apps/workstation-superapp/src/theme/ThemeContext.test.tsx"
    ],
    "override": "W1976: it reads the theme context's migration code, the provider's place in App.tsx and the inline script of index.html (code that runs before paint); the tags it matched are index.html's"
@@ -15060,6 +15065,7 @@
     "apps/workstation-superapp/src/components/layout/Header.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.test.tsx",
@@ -15103,6 +15109,7 @@
     "apps/workstation-superapp/src/components/layout/Header.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.signin.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
@@ -15157,6 +15164,7 @@
     "apps/workstation-superapp/src/components/layout/Header.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
     "apps/workstation-superapp/src/components/ui/Dialog.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
@@ -15216,6 +15224,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
     "apps/workstation-superapp/src/components/qep/CirclePanel.test.tsx",
     "apps/workstation-superapp/src/components/qep/CirclePicker.test.tsx",
     "apps/workstation-superapp/src/components/qep/CircleTeaching.test.tsx",
@@ -15282,6 +15291,7 @@
     "apps/workstation-superapp/src/components/layout/CommandPalette.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
     "apps/workstation-superapp/src/components/layout/Sidebar.nav.test.tsx",
     "apps/workstation-superapp/src/components/layout/Sidebar.reviewer.test.tsx",
     "apps/workstation-superapp/src/components/layout/Sidebar.test.tsx",
@@ -15414,7 +15424,8 @@
    "kind": "source",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
-    "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx"
+    "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx"
    ]
   },
   "test_w2704_review2_ideas_and_websites_are_isolated_and_the_demo_path_reads_plainly": {
@@ -15592,6 +15603,7 @@
     "apps/workstation-superapp/src/components/layout/Header.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2708.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/SoleTraderDue.test.tsx",
@@ -44554,7 +44566,8 @@
    ],
    "exercised": true,
    "queried_by": [
-    "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx"
+    "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx"
    ]
   },
   "shell-nav": {
