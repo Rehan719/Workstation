@@ -410,7 +410,9 @@ def test_g44a_a_born_businesss_bundle_carries_its_records_and_never_a_person_era
     stores = {r["store"] for rs in rows.values() for r in rs}
     assert {f"migrations/mandates/{mid}.json", f"migrations/{mid}/crosswalk.json", f"migrations/{mid}/assimilated.json",
             f"org/{vid}/channels.json", B.CUSTOMER_LIST} <= stores, sorted(stores)
-    assert "made-up words of one" in json.dumps(rows) and any("blueprint.json" in o["path"] for o in man["omitted"])
+    assert "made-up words of one" in json.dumps(rows) and not any(
+        "blueprint.json" in o["path"] for o in man["omitted"])          # CHANGED ON PURPOSE (G159): the bundle carries it
+    assert f"migrations/{mid}/blueprint.json" in stores
     out = RS.restore(early, tmp_path / "f1", by=rep, entity=vid)
     assert out["round_trip"] == "equal on canonical forms", out
     #  another business's records are never in it

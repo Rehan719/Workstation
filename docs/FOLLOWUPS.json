@@ -57010,11 +57010,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.25",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3559",
       "note": "",
       "slot_source": "the migration's completion; needed before any real customer leaves with a bundle (P16.26)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G159 (W3559, a placeholder until its landing): the bundle (bundle/2) carries the finance records, the blueprint, the equivalence decisions, the product runs and the step history as five partitions, each only to whoever its own page shows them to, the rest listed with why. An erasure since is replayed on them before a byte is written; what a person ended since refuses the bundle; the round trip compares each; an older bundle opens and says what it lacks. Found on the way and repaired: an administrator whose grant named the entity alone was handed the mandate, the crosswalk and the imported records; the platform's whole commerce document was in a merchant's bundle; a mandate with no digest yet made a bundle nothing could restore; a subject's erasure left the values a step was given. Guards: test_g159_fu3455_ (blinds red, S/plan/G159.blinds.md). Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3456",
@@ -57028,8 +57033,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P17.36",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3559",
       "note": "",
       "slot_source": "P17's completion states what each protocol carries",
       "tier": 3,
@@ -57038,7 +57043,12 @@
         "file": "agentic_core/interop/a2a/entities.py",
         "by": "W3500",
         "on": "2026-12-26"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G159 (W3559, a placeholder until its landing): a card lists a skill only where the lane answers it (interop/admit.py entity_never_reached, asked by both), and a customer business's migration.status is under owner_reads, its owner's own. Guard: test_g159_fu3456_ (blinds red, S/plan/G159.blinds.md). Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3457",

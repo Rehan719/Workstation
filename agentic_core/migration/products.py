@@ -655,20 +655,26 @@ def erase_hook(mandate_id: str, source_refs: Optional[List[str]], who: Dict[str,
         return 0
     refs = None if source_refs is None else set(source_refs)
     tomb = ST.tombstone(who, reason)
-    n = 0
     with _lock(mandate_id):
         doc = _read(mandate_id)
-        for kind, key in (("roundtrips", "differences"), ("roundtrips", "unaccounted"), ("runs", "refusals")):
-            for rec in doc[kind].values():
-                for e in rec.get("exports") or []:
-                    kept = []
-                    for row in e.get(key) or []:
-                        hit = isinstance(row, dict) and (refs is None or row.get("source_ref") in refs)
-                        if hit and not row.get("erased"):
-                            row = {"source_ref": row.get("source_ref"), "erased": True, "tombstone": dict(tomb)}
-                            n += 1
-                        kept.append(row)
-                    e[key] = kept
+        n = tombstone_doc(doc, refs, tomb)
         if n:
             _write(mandate_id, doc)
+    return n
+
+
+def tombstone_doc(doc: Dict[str, Any], refs: Optional[set], tomb: Dict[str, Any]) -> int:
+    """The above on a products document in hand: the live store's, or a bundle's row a restore replays (G159)."""
+    n = 0
+    for kind, key in (("roundtrips", "differences"), ("roundtrips", "unaccounted"), ("runs", "refusals")):
+        for rec in doc[kind].values():
+            for e in rec.get("exports") or []:
+                kept = []
+                for row in e.get(key) or []:
+                    hit = isinstance(row, dict) and (refs is None or row.get("source_ref") in refs)
+                    if hit and not row.get("erased"):
+                        row = {"source_ref": row.get("source_ref"), "erased": True, "tombstone": dict(tomb)}
+                        n += 1
+                    kept.append(row)
+                e[key] = kept
     return n

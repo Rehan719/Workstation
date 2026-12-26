@@ -41,6 +41,7 @@ from __future__ import annotations
 import datetime
 import hashlib
 import json
+import re
 import time
 from typing import Any, Callable, Dict, List, Optional
 
@@ -304,6 +305,40 @@ def upsert(mandate_id: str, source_ref: str, values: Dict[str, Any]) -> str:
 def written(mandate_id: str) -> Dict[str, Any]:
     from agentic_core.config import read_json_strict
     return read_json_strict(_written_path(mandate_id), dict, expect=dict)
+
+
+#  a failed step's reason ends in the exception's own words (run_step): "<Type>: words", which may quote a value
+_FAILED = (re.compile(r"^([A-Za-z_][\w.]*): .*", re.S), re.compile(r"(attempts capped at \d+: [\w.]+): .*", re.S))
+
+
+def without_words(reason: Any) -> Any:
+    """A step's reason with a failure's own words taken out, its kind kept."""
+    for rx in _FAILED if isinstance(reason, str) else ():
+        reason = rx.sub(r"\1", reason)
+    return reason
+
+
+def erase_steps(mandate_id: str, refs: Optional[List[str]], who: Dict[str, Any], reason: str) -> int:
+    """G159: a data subject's erasure (staging.erase_hook calls it; refs None is the whole mandate) in the step graph: the
+    values a step was given for them become a tombstone, and no failure's own words are kept. The graph stays."""
+    from agentic_core.migration import staging as ST
+    if not _path(mandate_id).is_file():
+        return 0
+    n = 0
+    with _lock(mandate_id):
+        doc = _read(mandate_id)
+        for s in doc["steps"].values():
+            rows = s.get("records")
+            for i, r in enumerate(rows if isinstance(rows, list) else []):
+                if isinstance(r, dict) and not r.get("erased") and (refs is None or r.get("source_ref") in refs):
+                    rows[i] = {"source_ref": r.get("source_ref"), "erased": True, "tombstone": ST.tombstone(who, reason)}
+                    n += 1
+            if without_words(s.get("reason")) != s.get("reason"):
+                s["reason"] = without_words(s["reason"])
+                n += 1
+        if n:
+            _write(mandate_id, doc)
+    return n
 
 
 def crosswalk(mandate_id: str) -> List[Dict[str, Any]]:

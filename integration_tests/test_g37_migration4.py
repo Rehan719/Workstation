@@ -448,7 +448,10 @@ def test_w3119_the_bundle_is_a08s_format_holds_no_secret_names_every_omission_an
     n0 = len(AG.log_lines(vid))
     viaadm = B.export({"entity": vid}, by=adm)
     assert viaadm["manifest"]["bundle"]["made_as"] == "administrator under a current grant"
-    assert len(AG.log_lines(vid)) == n0 + 1 and AG.log_lines(vid)[-1]["outcome"] == "allowed"
+    #  CHANGED ON PURPOSE (G159): the grant names the entity alone, so the mandate's older partitions are asked for
+    #  as their own pages ask, and each kind refused is a line the customer sees; the entity's own records are carried
+    asked = AG.log_lines(vid)[n0:]
+    assert asked[0]["outcome"] == "allowed" and [x["outcome"] for x in asked[1:]] == ["denied"] * len(set(B.OLDER.values()))
     assert X  # the executor module stays imported for the SME
 
 

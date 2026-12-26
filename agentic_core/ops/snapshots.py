@@ -341,7 +341,9 @@ def _copy(src: pathlib.Path, dst: pathlib.Path) -> None:
             a.close()
             b.close()
     else:
+        was = src.stat().st_mtime_ns                # G159: the file's own time, which a business's bundle hands on
         shutil.copyfile(src, dst)
+        os.utime(dst, ns=(was, was))
     _owner_only(dst, 0o600)
 
 

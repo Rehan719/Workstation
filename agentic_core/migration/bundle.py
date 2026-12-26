@@ -7,11 +7,21 @@ omitted, chains, verification, provenance, said) and the files it lists under fi
 sha256, records} exactly as a snapshot's. The rows are the bundle's PARTITIONS, files/bundle/<name>.jsonl, in this
 order: authority (mandate versions, never a credential or a key), sources (each upload's verdict and inspections, never
 its name as stated), data (per object type), organisation (the entity's records), processes, mappings (the identity
-crosswalk), security (the access grant log's and the grants' ids), assurance (the fidelity summary, counts only) and
+crosswalk), finance, blueprint, equivalence, products and steps (G159, FU-3455: the mandate's own records of the
+migration, below), security (the access grant log's and the grants' ids), assurance (the fidelity summary, counts only) and
 recovery (the snapshot it was read from). The manifest's own "bundle" section adds the scope, the snapshot read, the
 partition order, this installation's id, the manifest's digest (RFC 8785 canonical JSON, sha256), this installation's
 local signature over it and, where a mandate's secret key fits, that mandate's seal. "Checksums show integrity, not
 truth" is stated (STATEMENT). There is no second bundle format.
+
+THE MANDATE'S OWN RECORDS (G159, FU-3455; bundle/2). RECORDS names each of the five partitions, its stores and the
+reach its own page asks (crosswalk.reach): the mandate's current representative, or an administrator under a current
+grant. A business's owner who is neither reads none of them there, so none is in their bundle, and each is listed
+(NOT_YOURS_SAID). An administrator's grant names kinds of record, so the older partitions of the mandate (OLDER) ask an
+administrator the same way; the business's owner takes them as their business's own records. Within a store carry() decides record by record: the step history leaves out the customer's values a
+step was given (no page shows them; the imported records are the data partition) and a failure's own words (they may
+quote a value); the equivalence matrix leaves out suggestions (its page shows their number alone). Any other file of
+the mandate's folder is listed by name. A bundle/1, made before, still opens: LACKS names what it does not hold.
 
 WHAT IS NEVER IN A BUNDLE: a credential, a key, a token or a password (a secret-shaped string anywhere refuses the
 whole bundle: SECRET_SHAPES, the crosswalk's hash and token shapes and the privacy screen's credential shapes, and the
@@ -57,12 +67,24 @@ from typing import Any, Dict, Iterable, Iterator, List, Optional, Tuple
 
 from agentic_core.migration import mandate as M
 
-KIND = "bundle/1"
-PARTITIONS = ("authority", "sources", "data", "organisation", "processes", "mappings", "security", "assurance",
-              "recovery")
+KIND = "bundle/2"
+PARTITIONS = ("authority", "sources", "data", "organisation", "processes", "mappings", "finance", "blueprint",
+              "equivalence", "products", "steps", "security", "assurance", "recovery")
+#  G159 (FU-3455) - each partition of the mandate's own records: its stores under the mandate's folder, and the reach
+#  (crosswalk.reach's kind) that their own page asks of whoever reads them
+RECORDS = {"finance": (("finance/finance.json", "finance/reconcile.json"), "migration_finance"),
+           "blueprint": (("blueprint.json",), "migration_mandate"),
+           "equivalence": (("equivalence.json",), "migration_equivalence"),
+           "products": (("products.json",), "migration_products"),
+           "steps": (("execution.json",), "migration_mandate")}
+#  the mandate's older partitions, and the kind an administrator's grant must name for each (its own page's)
+OLDER = {"authority": "migration_mandate", "sources": "migration_mandate", "data": "migration_crosswalk",
+         "mappings": "migration_crosswalk", "assurance": "migration_fidelity"}
+#  every kind this format has had, and its partitions: an older bundle is checked as it was made
+KINDS = {KIND: PARTITIONS, "bundle/1": tuple(p for p in PARTITIONS if p not in RECORDS)}
 #  partitions whose rows are records of a store ({store, key, record}): a restore writes them back into that store;
 #  the others are derived summaries, restored as they came (migration/restore.py)
-STORE_PARTITIONS = ("authority", "data", "organisation", "mappings")
+STORE_PARTITIONS = ("authority", "data", "organisation", "mappings") + tuple(RECORDS)
 STATEMENT = "checksums show integrity, not truth"
 FOLDER = "migration_bundles"
 KEY_BYTES = 32
@@ -83,6 +105,20 @@ ORGANISATION_SAID = ("an organisation's own records, which hold other people's w
 PRIVATE_SAID = ("words or marks only the people in them may read (a private channel, a meeting, a draft, a mentoring pair, "
                 "a person's own progress or notices): never in a business's bundle; they stay on this installation, and "
                 "each person takes their own words from the channels' own export")
+NOT_YOURS_SAID = ("only the mandate's representative, or an administrator under a current grant, reads these records of "
+                  "the migration, and the person who asked for this bundle is neither: they stay on this installation")
+STEP_VALUES_SAID = ("the customer's values a step was given: no page shows them, and the imported records are the data "
+                    "partition")
+STEP_WORDS_SAID = "a failure's own words, which may quote a customer's value: the kind of failure is carried"
+SUGGESTION_SAID = "a suggestion no person decided: the matrix shows their number alone, and the decisions are carried"
+UNREAD_SAID = "could not be read whole, or is larger than a bundle carries: it stays on this installation"
+TIMES_SAID = "each store's file time (microseconds): several pages order what they list by it, and a restore sets it"
+OTHER_FILE_SAID = ("a working record of the migration (a cursor, a text read out of an upload, a zone's file): it stays on "
+                   "this installation")
+#  the commerce records hold every buyer's and every merchant's sessions, orders and signed mandates in one document
+COMMERCE = "interop/commerce/records.json"
+COMMERCE_SAID = ("the platform's commerce records hold other buyers' and other businesses' sessions, orders and signed "
+                 "mandates together: never in a business's bundle")
 NOT_EXPORTED_DIRS = ("migration_bundle",)
 #  register stores a bundle never walks for rows: appended-only ledgers no restore puts back (ops/snapshots.py
 #  NEVER_RESTORED), each read on its own path (security) or not at all
@@ -172,12 +208,13 @@ def check_manifest(man: Any) -> Dict[str, Any]:
     if man.get("format") != SN.FORMAT:
         raise Refused("not A08's snapshot format: the one bundle format is the snapshot's")
     b = man.get("bundle")
-    if not isinstance(b, dict) or b.get("kind") != KIND:
-        raise Refused(f"the manifest's bundle section is not {KIND}")
-    if b.get("partitions") != list(PARTITIONS):
+    if not isinstance(b, dict) or b.get("kind") not in KINDS:
+        raise Refused(f"the manifest's bundle section is not one of {', '.join(KINDS)}")
+    held = KINDS[b["kind"]]
+    if b.get("partitions") != list(held):
         raise Refused("the partitions are listed once each, in the bundle's order")
     paths = [r.get("path") for r in man.get("files") or [] if isinstance(r, dict)]
-    if paths != [f"bundle/{p}.jsonl" for p in PARTITIONS]:
+    if paths != [f"bundle/{p}.jsonl" for p in held]:
         raise Refused("the manifest's files are the partitions, once each, in order")
     for o in man.get("omitted") or []:
         if not isinstance(o, dict) or not str(o.get("why") or "").strip() or not str(o.get("path") or "").strip():
@@ -185,6 +222,13 @@ def check_manifest(man: Any) -> Dict[str, Any]:
     if man.get("chains") != []:
         raise Refused("a bundle carries no audit chain")
     return man
+
+
+def lacks(man: Dict[str, Any]) -> List[str]:
+    """What an older bundle does not hold that this format carries now, each said; [] for a bundle of this format."""
+    held = KINDS.get((man.get("bundle") or {}).get("kind")) or ()
+    return [f"{p}: this bundle was made before the format carried the business's {p} records; make a new bundle to take "
+            "them" for p in PARTITIONS if p not in held]
 
 
 def manifest_digest(man: Dict[str, Any]) -> str:
@@ -459,6 +503,53 @@ def _org_record(root: pathlib.Path, rel: str, vid: str, omissions: Dict[str, Dic
     return None
 
 
+def carry(rel: str, doc: Dict[str, Any], omissions: Dict[str, Dict[str, Any]], where: str) -> Dict[str, Any]:
+    """G159: one of the mandate's own stores as its reader may take it, record by record (see above). The same document
+    carried again is the same document (the restore's round trip)."""
+    from agentic_core.migration import execute as X
+    if rel == "execution.json":
+        steps = {}
+        for sid, s in (doc.get("steps") or {}).items():
+            if not isinstance(s, dict):
+                continue
+            if s.get("records"):
+                omit(omissions, f"{where}: a step's records", STEP_VALUES_SAID, len(s["records"]))
+            why = X.without_words(s.get("reason"))
+            if why != s.get("reason"):
+                omit(omissions, f"{where}: a failed step's words", STEP_WORDS_SAID)
+            steps[sid] = {**s, "records": None, "reason": why}
+        return {**doc, "steps": steps}
+    if rel == "equivalence.json":
+        if doc.get("proposals"):
+            omit(omissions, f"{where}: a suggestion", SUGGESTION_SAID, len(doc["proposals"]))
+        return {**doc, "proposals": []}
+    return doc
+
+
+def may_read(root: pathlib.Path, mids: List[str], by: Any, owner: bool = True) -> Dict[str, List[str]]:
+    """{mandate: the partitions of RECORDS this person may read now}, each asked as its own page asks it, and only where
+    the root holds such a record (an administrator's read, or its refusal, is a line of the access log, as it is there)."""
+    from agentic_core.migration import crosswalk as XW
+    out: Dict[str, List[str]] = {}
+    for mid in mids:
+        out[mid] = list(OLDER) if owner else []
+        for name, kind in OLDER.items() if not owner else ():
+            try:
+                XW.reach(mid, by, "read", kind=kind)
+            except XW.Refused:
+                continue
+            out[mid].append(name)
+        for name, (rels, kind) in RECORDS.items():
+            if not any((root / "migrations" / mid / rel).is_file() for rel in rels):
+                continue
+            try:
+                XW.reach(mid, by, "read", kind=kind)
+            except XW.Refused:
+                continue
+            out[mid].append(name)
+    return out
+
+
 # ── the partitions ────────────────────────────────────────────────────────────────────────────────────────────────
 
 def _erased_date(v: Dict[str, Any]) -> str:
@@ -471,11 +562,22 @@ def entity_partitions(root: pathlib.Path, vid: str, omissions: Dict[str, Dict[st
     from agentic_core.auth import owner_ids
     from agentic_core.migration import staging as ST
     mids = _mandates_of(root, vid)
+    times: Dict[str, int] = {}
+
+    def may(name: str) -> List[str]:
+        """The mandates whose partition of this name this bundle's reader may read; each other one is listed."""
+        out = []
+        for mid in mids:
+            if name in meta.get("may", {}).get(mid, () if "may" in meta else PARTITIONS):
+                out.append(mid)
+            else:
+                omit(omissions, f"migrations/{mid}: the {name} partition", NOT_YOURS_SAID)
+        return out
 
     def authority():
         for r in _born_rows(root, vid):
             yield {"store": CUSTOMER_LIST, "key": "item", "record": r}
-        for mid in mids:
+        for mid in may("authority"):
             rel = f"migrations/mandates/{mid}.json"
             if _load(root, rel) is not None:
                 yield {"store": rel, "key": None, "record": _load(root, rel)}
@@ -484,7 +586,7 @@ def entity_partitions(root: pathlib.Path, vid: str, omissions: Dict[str, Dict[st
                 yield {"store": rel, "key": None, "record": _load(root, rel)}
 
     def sources():
-        for mid in mids:
+        for mid in may("sources"):
             idx = _load(root, f"migrations/{mid}/staging.json") or {}
             for iid in sorted(idx.get("items") or {}):
                 it = idx["items"][iid] or {}
@@ -503,14 +605,7 @@ def entity_partitions(root: pathlib.Path, vid: str, omissions: Dict[str, Dict[st
                                                         "upload as received is never copied (A08)")
 
     def data():
-        for mid in mids:
-            #  G44a: what this format does not carry yet is said, file by file (FU-3455), never left out unsaid
-            for rel in ("finance/finance.json", "finance/reconcile.json", "blueprint.json", "equivalence.json",
-                        "products.json", "execution.json"):
-                if _load(root, f"migrations/{mid}/{rel}") is not None:
-                    omit(omissions, f"migrations/{mid}/{rel}", "a record of the migration this bundle does not carry "
-                                                               "yet: it stays on this installation, and its page shows "
-                                                               "it to the representative")
+        for mid in may("data"):
             rel = f"migrations/{mid}/{ST.AFTER_VALIDATED}/records.json"
             d = _load(root, rel) or {}
             for k in sorted(d):
@@ -520,12 +615,47 @@ def entity_partitions(root: pathlib.Path, vid: str, omissions: Dict[str, Dict[st
                     continue
                 yield {"store": rel, "key": k, "record": v}
 
+    def records(name: str):
+        """G159: one partition of the mandate's own records, for whoever may read it; anything else is listed."""
+        for mid in mids:
+            for tail in RECORDS[name][0]:
+                rel = f"migrations/{mid}/{tail}"
+                if not root.joinpath(*rel.split("/")).is_file():
+                    continue
+                if name not in meta.get("may", {}).get(mid, () if "may" in meta else RECORDS):
+                    omit(omissions, rel, NOT_YOURS_SAID)
+                    continue
+                doc = _load(root, rel)
+                if not isinstance(doc, dict):
+                    omit(omissions, rel, UNREAD_SAID)
+                    continue
+                if any(v != vid and owner_ids.is_customer_entity(v) for v in owner_ids.named_entity_ids(doc)):
+                    omit(omissions, rel, OTHER_BUSINESS_SAID)
+                    continue
+                yield {"store": rel, "key": None, "record": carry(tail, doc, omissions, rel)}
+
+    def others_said():
+        """Every file of the mandate's folder no partition reads, by its name in the folder (never an upload's)."""
+        known = {f for rels, _k in RECORDS.values() for f in rels} | {
+            "authority.json", "staging.json", "assimilated.json", "crosswalk.json", "fidelity.json",
+            f"{ST.AFTER_VALIDATED}/records.json"}
+        for mid in mids:
+            base = root / "migrations" / mid
+            for p in sorted(base.rglob("*")) if base.is_dir() else ():
+                rel = p.relative_to(base).as_posix()
+                if p.is_file() and rel not in known and rel.split("/")[0] not in ST.ZONES:
+                    omit(omissions, f"migrations/{mid}/{rel.split('/')[0]}", OTHER_FILE_SAID)
+
     def organisation():
         rel = f"vsb_entities/{vid}.json"
         if _load(root, rel) is not None:
             yield {"store": rel, "key": None, "record": _load(root, rel)}
         for f in _files(root):
             if f.startswith(("migrations/", "vsb_entities/")):
+                continue
+            if f == COMMERCE:
+                if any(True for _ in _rows_holding(root, f, {vid})):
+                    omit(omissions, f, COMMERCE_SAID)
                 continue
             if f.startswith("notifications/"):
                 n = sum(1 for _ in _rows_holding(root, f, {vid}))
@@ -542,15 +672,17 @@ def entity_partitions(root: pathlib.Path, vid: str, omissions: Dict[str, Dict[st
                 if any(owner_ids.is_customer_entity(v) for v in others):
                     omit(omissions, f"{f}: a record", OTHER_BUSINESS_SAID)
                     continue
+                times[f] = root.joinpath(*f.split("/")).stat().st_mtime_ns // 1000
                 yield row
 
     def processes():
-        omit(omissions, "processes", "the blueprint's process graph is BM-10's (merged round G38): not built yet, so "
-                                     "this partition is empty")
+        others_said()
+        omit(omissions, "processes", "the process graph is the blueprint's, in the blueprint partition; nothing else is "
+                                     "kept of a process, so this partition is empty")
         return iter(())
 
     def mappings():
-        for mid in mids:
+        for mid in may("mappings"):
             idx = _assimilated_of(root, mid, vid)
             if idx is not None:
                 yield {"store": f"migrations/{mid}/assimilated.json", "key": None, "record": idx}
@@ -587,7 +719,7 @@ def entity_partitions(root: pathlib.Path, vid: str, omissions: Dict[str, Dict[st
                                                          "kinds and dates are exported")
 
     def assurance():
-        for mid in mids:
+        for mid in may("assurance"):
             d = _load(root, f"migrations/{mid}/fidelity.json") or {}
             for lid in sorted(d.get("ledgers") or {}):
                 lg = d["ledgers"][lid] or {}
@@ -602,9 +734,11 @@ def entity_partitions(root: pathlib.Path, vid: str, omissions: Dict[str, Dict[st
     def recovery():
         yield {"snapshot": meta.get("snapshot"), "taken_at": meta.get("snapshot_taken_at"),
                "verified": meta.get("snapshot_verified"), "rpo": "not measured", "rto": "not measured"}
+        yield {"times": dict(times), "said": TIMES_SAID}
     meta["mandates"] = mids
     return {"authority": authority(), "sources": sources(), "data": data(), "organisation": organisation(),
-            "processes": processes(), "mappings": mappings(), "security": security(), "assurance": assurance(),
+            "processes": processes(), "mappings": mappings(), **{n: records(n) for n in RECORDS},
+            "security": security(), "assurance": assurance(),
             "recovery": recovery()}
 
 
@@ -614,6 +748,7 @@ def person_partitions(root: pathlib.Path, account_id: str, names: List[str], oth
     from agentic_core.auth import owner_ids
     needles = {account_id, *[n for n in names if n]}
     walked: List[str] = []
+    times: Dict[str, int] = {}
     omit(omissions, "org: an organisation's channels, messages, meetings and knowledge", ORGANISATION_SAID, 0)
 
     def rows(pred):
@@ -629,6 +764,7 @@ def person_partitions(root: pathlib.Path, account_id: str, names: List[str], oth
                 if others and _holds(row["record"], others):
                     omit(omissions, f"{f}: a record", OTHER_PERSON_SAID)
                     continue
+                times[f] = root.joinpath(*f.split("/")).stat().st_mtime_ns // 1000
                 yield row
 
     def security():
@@ -645,14 +781,15 @@ def person_partitions(root: pathlib.Path, account_id: str, names: List[str], oth
         yield {"snapshot": meta.get("snapshot"), "taken_at": meta.get("snapshot_taken_at"),
                "verified": meta.get("snapshot_verified"), "rpo": "not measured", "rto": "not measured",
                "register_walk": "every file of the snapshot a retention register entry names"}
+        yield {"times": dict(times), "said": TIMES_SAID}
     meta["walked"] = walked
     meta["mandates"] = []
     return {"authority": rows(lambda f: f.startswith("migrations/mandates/")),
             "sources": none("sources", "a person's own bundle has no migration source of its own"),
             "data": rows(lambda f: not f.startswith(("migrations/", "vsb_entities/", "org/"))),
             "organisation": rows(lambda f: f.startswith("vsb_entities/")),
-            "processes": none("processes", "the blueprint's process graph is BM-10's (merged round G38): not built "
-                                           "yet"),
+            "processes": none("processes", "a business's processes are in its own bundle"),
+            **{n: none(n, "a mandate's own records are in its business's bundle") for n in RECORDS},
             "mappings": none("mappings", "a person's own records carry no migration mapping"),
             "security": security(),
             "assurance": none("assurance", "the fidelity ledgers are a mandate's records, in its entity's bundle"),
@@ -805,6 +942,12 @@ def export(scope: Dict[str, Any], *, by: Any, resume: Optional[str] = None,
                           "an erased person; make a new bundle", 409)
         root = SN.folder() / prog["snapshot"] / "files"
         meta = {k: prog.get(k) for k in ("snapshot", "snapshot_taken_at", "snapshot_verified")}
+        if "entity" in scope:                               # G159: who asks decides what of the mandate's own is carried
+            meta["may"] = may_read(root, _mandates_of(root, scope["entity"]), by, who.get("as") == "owner")
+            if prog.setdefault("may", meta["may"]) != meta["may"]:
+                raise Refused("what the person asking may read changed since this bundle was begun, or another person "
+                              "resumed it: make a new bundle", 409)
+            _save_progress(work, prog)
         omissions: Dict[str, Dict[str, Any]] = {}       # made again on a resume: every row is read again, in order
         if "entity" in scope:
             parts = entity_partitions(root, scope["entity"], omissions, meta)
@@ -910,7 +1053,9 @@ def _manifest(work, prog, scope, meta, omissions, C, SN) -> Dict[str, Any]:
     for mid in man["bundle"]["mandates"]:
         from agentic_core.migration import fidelity as FD
         try:
-            seals[mid] = FD.keyed(mid, "bundle|" + d, create=False)
+            #  G159: a mandate that has made no digest yet has no key, and a bundle without its seal is never restored
+            #  (restore.check reads it as a mandate erased whole), so its key is made here; one erased whole makes none
+            seals[mid] = FD.keyed(mid, "bundle|" + d)
         except FD.Refused:
             continue
     man["bundle"].update({"manifest_digest": d, "signature": sign(d), "mandate_seals": seals})

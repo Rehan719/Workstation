@@ -209,17 +209,17 @@ def test_w3310_entities_as_a2a_agents_only_under_an_agreement(g42):
     assert all(CANARY[v] not in _ueg(M) for v in CANARY), "a record's words reached UEG"
     assert list((M["tmp"] / "g42_jobs").iterdir()) == [], "an entity's read enqueued a job"
 
-    # FU-2989 (G42c, G41 landed): the P16 rider - a customer entity's internal card lists migration.status (ids, counts
-    # and states only); another entity's card never does
+    # FU-2989 (G42c, G41 landed): the P16 rider - a customer entity's internal card names migration.status (ids, counts
+    # and states only); another entity's card never does. CHANGED ON PURPOSE (G159, FU-3456): as its owner's own read,
+    # never a skill, because no agreement opens it and the lane never answers it
     from agentic_core.migration.mandate import customer_entities_path
     cp = pathlib.Path(customer_entities_path())
     cp.parent.mkdir(parents=True, exist_ok=True)
     cp.write_text(json.dumps([{"vsb_id": EC}]), encoding="utf-8")
     assert E._rider_present(), "G41's projection is not in the tree"
-    rider = [s for s in E.card(EC)["skills"] if s["id"] == E.RIDER]
-    assert len(rider) == 1 and rider[0]["tags"] == ["read-only"] and "ids, counts and states only" in \
-        rider[0]["description"], E.card(EC)["skills"]
-    assert E.RIDER not in {s["id"] for s in E.card(EA)["skills"]} | {s["id"] for s in E.card(EB)["skills"]}
+    rider = [s for s in E.card(EC)["owner_reads"] if s["id"] == E.RIDER]
+    assert len(rider) == 1 and "ids, counts and states only" in rider[0]["description"], E.card(EC)
+    assert E.card(EC)["skills"] == [] and E.card(EA)["owner_reads"] == E.card(EB)["owner_reads"] == []
 
 
 def _pair_rows(M):
