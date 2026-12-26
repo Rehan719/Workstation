@@ -52,10 +52,19 @@ CENSUS = DOCS / "TOUCH_CENSUS.json"
 MATRIX = DOCS / "RELEASE_MATRIX.md"
 
 SHARES = "shares_between_people"
-DATA_CLASSES = ("religious", "health", "children", "recording", "location", "posted_words", "money")
+#  G170 (FU-3107, the Owner's word of 2026-12-26, "agree with the three corrections"): three classes the vocabulary
+#  lacked. Each class says what it means (DATA_CLASS_SAID), and the Owner's page prints it.
+#  G182 (FU-3487): one source. The words and the places are agentic_core/holds.py's, which the release image holds and the
+#  gate reads; this script, which the image leaves out, takes them from there.
+sys.path.insert(0, str(ROOT))
+from agentic_core import holds as _H                                                          # noqa: E402
+
+DATA_CLASS_SAID, PLACES = _H.DATA_CLASS_SAID, _H.PLACES
+DATA_CLASSES = tuple(DATA_CLASS_SAID)
 ACTIVITIES = ("care", "law", "money:virtual-wst", "money:charging", "money:sale", "money:held-for-another",
               "money:investment", "money:real")
-WHY_NEEDED = (SHARES, "religious", "health", "children") + ACTIVITIES    # a fact that drives a row says why
+#  a fact that drives a row says why; and (G182, FU-3487) so does each class read from a hold's code
+WHY_NEEDED = (SHARES, "religious", "health", "children", "identity_contact", "family", "criminal_matters") + ACTIVITIES
 CENSUS_KEYS = (SHARES, "data_classes", "activities", "why", "not")
 ROW_FIELDS = ("holds", "every", "surfaces", "basis")
 
@@ -79,9 +88,16 @@ RULES: Dict[str, tuple] = {
     "eu-ai-act": (),
     "eu-cyber-resilience": (),
     "uk-consumer-terms": (),        # G123 - the consumer row the core's gate names: any account under the terms
+    #  G178 (FU-3485, under the Owner's standing ruling to go with the recommendations) - six rules no row named
+    "uk-device-storage-and-marketing": (),
+    "uk-dp-transfers-abroad": (),
+    "uk-equality-accessibility": (),
+    "eu-dp-and-online-platforms": (),
+    "uk-platform-seller-reporting": ("money:sale", "money:real"),
+    "uk-gifts-and-fundraising": ("money:held-for-another", "money:real"),
 }
 #  The rows that touch every hold: an outside person's data, a jurisdiction, any part a child is likely to use
-EVERY = ("uk-childrens-code", "uk-dp-fee", "uk-dp-complaints", "eu-ai-act", "eu-cyber-resilience", "uk-consumer-terms")
+EVERY = _H.EVERY_HOLD_ROWS
 #  What the prose of 24 Dec named (REGULATORY_APPLICABILITY.json before G121): the census never names less
 FLOOR: Dict[str, tuple] = {
     "uk-osa-user-to-user": ("H11", "H12", "H14", "H28", "H32", "H44"),
@@ -123,62 +139,310 @@ CONFIRMED = "confirmed by the Owner"
 FIELD_KEYS = ("value", "status", "source")
 CONFIRMED_KEYS = FIELD_KEYS + ("owner_record",)
 CONFIRM_PAGE = DOCS / "OWNER_CONFIRM_REGULATORY_FIELDS.md"
-#  What each row's activity is for, drawn from its activity and obligation class (the row's own words)
-PURPOSE: Dict[str, str] = {
-    "uk-osa-user-to-user": "to let adults share content with each other in circles, organisation channels, "
-                           "Ask a Scholar by people and forums",
-    "uk-childrens-code": "to offer the children's tools, and any part of the service a child is likely to use",
-    "uk-dp-fee": "to keep and use the personal data of people other than the Owner, so they can hold an account",
-    "uk-dp-dpia": "to keep a person's religious practice, health and children's records so the person's own tools work",
-    "uk-dp-complaints": "to answer a person's data protection complaint",
-    "uk-care-intended-purpose": "to give general wellbeing and care information and tools, and any clinical score",
-    "uk-law-reserved": "to give legal information, guided steps and documents a person prepares for themselves",
-    "uk-money-simulated-wst": "to let people use virtual WST, a simulated currency with no real value, inside the "
-                              "platform",
-    "uk-money-subscription": "to take a subscription through an established payment provider",
-    "uk-money-marketplace": "to let one person buy another person's listing in the marketplace",
-    "uk-money-custody": "to hold money for another person or entity",
-    "uk-money-investment": "to describe an entity's capital, funds and returns as investment",
-    "uk-money-tokenisation": "to record units or shares of an entity as tokens",
-    "uk-money-swf": "to pool the platform's entities' funds in a sovereign wealth fund (proposed; not built)",
-    "uk-incorporation-trigger-1": "to trade as a sole trader until the first trigger, then as a company",
-    "eu-ai-act": "to offer the platform's AI features to an EU audience",
-    "eu-cyber-resilience": "to offer the platform, a product with digital elements, to an EU audience",
-    "uk-consumer-terms": "to let a person hold an account and use the platform's core under its terms, as a consumer",
+#  G170 (FU-3107; the Owner's words of 2026-12-26: "agree with the three corrections, further research and make best
+#  recommendations for each") - WHAT A ROW'S PAGES AND ACCOUNTS KEEP BEYOND ANY HOLD. The data classes were the touched
+#  holds' alone, so the Law pages (which no hold holds) read as religious only and no row said that an account holds a
+#  name. Each place below says its classes with the reason, read from the code; a row takes the places ROW_PLACES gives
+#  it; a row that touches every hold takes every place. The fields stay derived: a class is added there, never typed.
+#  PLACES itself is agentic_core/holds.py's (G182, above).
+#  So are the places of each row and the rows that touch every hold (G178, W3522): one copy, the one the gate has.
+ROW_PLACES = _H.ROW_PLACES
+#  Nothing of these is offered: the row is there so it stays switched off (the Owner's second correction)
+NOT_OFFERED = ("uk-money-custody", "uk-money-investment", "uk-money-tokenisation", "uk-money-swf",
+               "uk-platform-seller-reporting", "uk-gifts-and-fundraising")
+NOT_OFFERED_SAID = "not offered; the row is here so it stays switched off until advice is taken: "
+
+
+#  The classes a drafted row may never lack, whatever the tables above say: the Owner's third correction names the ten
+#  rows that cover accounts, and the first says what a person's legal papers can hold
+NEEDS: Dict[str, tuple] = {rid: ("identity_contact",) for rid in (
+    "uk-osa-user-to-user", "uk-childrens-code", "uk-dp-fee", "uk-dp-dpia", "uk-dp-complaints", "uk-money-subscription",
+    "uk-money-marketplace", "eu-ai-act", "eu-cyber-resilience", "uk-consumer-terms",
+    "uk-device-storage-and-marketing", "uk-dp-transfers-abroad", "eu-dp-and-online-platforms",
+    "uk-platform-seller-reporting", "uk-gifts-and-fundraising")}
+NEEDS["uk-law-reserved"] = ("religious", "health", "money", "family", "criminal_matters")
+
+
+def places_of(rid: str) -> tuple:
+    return tuple(PLACES) if rid in EVERY else ROW_PLACES.get(rid, ())
+
+
+#  Each row's purpose, customers and decision owner: (the words, what they were read from beside the row itself). The
+#  sources are ids of docs/SOURCES.json, each read with a date, or files of the tree.
+PURPOSE: Dict[str, tuple] = {
+    "uk-osa-user-to-user": (
+        "to let people share words, recordings, listings and events with each other: circles, organisation and entity "
+        "channels, Ask a Scholar by people, community boards and events, live sessions, shared research work and "
+        "marketplace listings; all of these but the listings are held at launch",
+        "gov-online-safety-act-explainer; the holds the row touches"),
+    "uk-childrens-code": (
+        "to offer the children's tools (held at launch), and any other part of the service a child is likely to use, "
+        "even one meant for adults", "ico-childrens-code-3; gov-duaa-data-protection-changes"),
+    "uk-dp-fee": (
+        "to keep and use personal data of people other than the Owner: account holders, and the people they write about",
+        "dp-charges-regulations-2018; gov-data-protection-your-business"),
+    "uk-dp-dpia": (
+        "to keep a person's religious practice, health, voice recordings, private writing and location, children's "
+        "records, and what is typed into the Law and Care pages, so that the person's own tools work",
+        "uk-gdpr-article-35; gov-data-protection-overview; agentic_core/api/kept.py"),
+    "uk-dp-complaints": (
+        "to take a complaint from anyone who says their personal data was misused, look into it and tell them the "
+        "outcome; no page is made for such a complaint yet (the nearest are a claim about an answer and a support ticket)",
+        "gov-duaa-data-protection-changes; agentic_core/api/where_help.py"),
+    "uk-care-intended-purpose": (
+        "to give general wellbeing and care information, to set out what a person types as a care plan, a handover or a "
+        "safeguarding note, and to work out one published score (NEWS2), which is held when it is for someone's care; "
+        "not meant to diagnose or to choose a treatment",
+        "mhra-samd-intended-purpose; agentic_core/api/care.py; agentic_core/care/hold.py"),
+    "uk-law-reserved": (
+        "to give general legal information, guided steps and first drafts that a person prepares for themselves or their "
+        "business and takes to a solicitor; not legal advice, and nothing is filed or signed for anyone",
+        "lsa-2007-s12; lsa-2007-sch2; agentic_core/api/law.py"),
+    "uk-money-simulated-wst": (
+        "to let people use virtual WST, a practice currency with no real value, inside the platform only; it is not sold "
+        "for money or paid out as money", "uksi-2011-99-electronic-money; the hold H25, real money, off"),
+    "uk-money-subscription": (
+        "planned, and switched off at launch: to charge for a subscription, with an established payment provider taking "
+        "the payment", "dmcca-2024-part-4-chapter-2; fca-payment-services-and-e-money"),
+    "uk-money-marketplace": (
+        "to show one person's or business's listing to others and let them buy it, in virtual WST only at launch; a sale "
+        "for real money is switched off", "gov-cma-unfair-commercial-practices; fca-commercial-agent-exclusion"),
+    "uk-money-custody": (
+        NOT_OFFERED_SAID + "holding real money for another person or entity",
+        "fca-payment-services-and-e-money; the hold H25, real money, off"),
+    "uk-money-investment": (
+        NOT_OFFERED_SAID + "inviting anyone to invest, or describing an entity's capital, funds or returns as an "
+        "investment; the capital fund shown today is practice money",
+        "fsma-2000-s21-s235; agentic_core/api/capital_fund.py"),
+    "uk-money-tokenisation": (
+        NOT_OFFERED_SAID + "recording units or shares of an entity as tokens; no unit or share is recorded so today",
+        "uksi-2026-102-cryptoassets; fca-new-cryptoasset-regime"),
+    "uk-money-swf": (
+        NOT_OFFERED_SAID + "pooling the entities' funds in one shared fund (the plans call it a sovereign wealth fund); "
+        "it is not built", "fsma-2000-s21-s235"),
+    "uk-incorporation-trigger-1": (
+        "to run the business as a sole trader, and to form a company when the first agreed milestone (trigger 1) is "
+        "reached; both are switched off at launch", "gov-become-a-sole-trader; gov-limited-company-formation"),
+    "eu-ai-act": (
+        "not offered in the EU today: to offer the platform's AI features (chat, drafting, and scoring or marking a "
+        "learner's practice) to an EU audience", "ec-ai-act-questions-and-answers"),
+    "eu-cyber-resilience": (
+        "not offered in the EU today: to offer the platform's software, the installable web apps it makes and the service "
+        "behind them to an EU audience", "eu-cyber-resilience-act-2024-2847; ec-cyber-resilience-act-summary"),
+    "uk-consumer-terms": (
+        "to let a person hold an account and use the platform's core under its terms, as a consumer; nothing is charged "
+        "in real money at launch", "cra-2015-part-2; cra-2015-part-1-chapter-3"),
+    "uk-device-storage-and-marketing": (
+        "to keep a person signed in, and to keep their settings, recent pages, drafts, results and offline copy on their "
+        "own device; nothing kept there is for advertising or for counting visits, and no marketing message is sent",
+        "docs/PRIVACY_FACTS.json; gov-duaa-pec-factsheet; gov-direct-marketing"),
+    "uk-dp-transfers-abroad": (
+        "to run the platform on a rented machine, set to be in the United States, where its accounts, records and daily "
+        "copies would be kept; and, only when switched on or pressed, to use an outside AI model, sign-in, record search, "
+        "the reciter's audio or the browser's own dictation", "docs/DEPLOYMENT.md; gov-uk-us-data-bridge-factsheet"),
+    "uk-equality-accessibility": (
+        "to offer the platform to the public so that disabled people can use it, and to treat everyone who uses "
+        "it fairly", "gov-equality-act-service-providers-disability"),
+    "eu-dp-and-online-platforms": (
+        "not offered in the EU today: to keep the personal data of people in the EU, and to let them post, share and sell "
+        "to each other", "ec-digital-services-act; gov-using-personal-data-eu"),
+    "uk-platform-seller-reporting": (
+        NOT_OFFERED_SAID + "collecting sellers' tax details and reporting their sales to HMRC; every sale today is in "
+        "virtual WST, and no tax detail is asked for", "gov-hmrc-check-digital-platform-operator"),
+    "uk-gifts-and-fundraising": (
+        NOT_OFFERED_SAID + "taking gifts of real money, or telling buyers that part of a price goes to charity; the gifts "
+        "built today are in virtual WST and are held from the public",
+        "charity-commission-cc20; agentic_core/economy/qep_trust.py"),
 }
 PURPOSE_SOURCE = "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json)"
+ADULTS = "adults (18 or over) in the UK"
+NO_CHILD = "a child is not a customer while the children's tools are held (decision E1)"
+EU_ONLY = "adults in the EU, only once the Owner's release manifest names an EU audience"
+DATA_PEOPLE = (f"everyone whose personal data is kept, customer or not: {ADULTS} with an account, and people they write "
+               f"about who have none (a client, a patient, a relative); {NO_CHILD}, but a child may be written about",
+               "gov-data-protection-your-business; uk-gdpr-article-35")
+NOBODY = (f"no one: it is not offered. If it ever were: {ADULTS}, businesses, and anyone who reads an invitation to it",
+          "fsma-2000-s21-s235; fca-payment-services-and-e-money")
+#  Who a rule reaches is often wider than who the customers are: each says both
+CUSTOMERS: Dict[str, tuple] = {
+    "uk-osa-user-to-user": (
+        f"{ADULTS} who post, read or reply; {NO_CHILD}, but the rule also asks whether a child is likely to use the "
+        "service; and people written about or reported who hold no account", "gov-online-safety-act-explainer"),
+    "uk-childrens-code": (
+        f"any child likely to use the service, invited or not, with a parent, guardian or teacher; the customers today "
+        f"are {ADULTS}, and {NO_CHILD}; no age is asked for when an account is made",
+        "ico-childrens-code-3; gov-duaa-data-protection-changes; agentic_core/auth/core.py"),
+    "uk-dp-fee": DATA_PEOPLE,
+    "uk-dp-dpia": DATA_PEOPLE,
+    "uk-dp-complaints": DATA_PEOPLE,
+    "uk-care-intended-purpose": (
+        f"{ADULTS} who use the tools: people keeping their own wellbeing record, carers and care workers; and the person "
+        "cared for, who is often not the customer", "mhra-samd-intended-purpose; agentic_core/api/care.py"),
+    "uk-law-reserved": (
+        "adults (18 or over) in England and Wales, for themselves or their business; people in Scotland and Northern "
+        "Ireland can open the same pages, and the rules there differ; and people named in the papers who are not customers",
+        "lsa-2007-s12; gov-cma-unregulated-legal-services; agentic_core/legal/time_limits.py"),
+    "uk-money-simulated-wst": (
+        f"{ADULTS} with an account: buyers, sellers, givers and the owners of entities",
+        "the holds the row touches"),
+    "uk-money-subscription": (
+        f"no one is charged today; later, {ADULTS} buying for themselves (consumers), and people buying for a business, "
+        "whom the consumer rules may treat differently",
+        "dmcca-2024-part-4-chapter-2; gov-cma-unfair-commercial-practices"),
+    "uk-money-marketplace": (
+        f"{ADULTS}: buyers, and sellers, who may be a business or a private person selling now and then",
+        "gov-cma-unfair-commercial-practices; gov-hmrc-selling-on-a-digital-platform"),
+    "uk-money-custody": NOBODY, "uk-money-investment": NOBODY, "uk-money-tokenisation": NOBODY, "uk-money-swf": NOBODY,
+    "uk-incorporation-trigger-1": (
+        f"no customers of its own: it is about the Owner's own business; {ADULTS} and businesses who buy from it or "
+        "supply it are told who they are dealing with", "companies-act-2006-business-names; gov-become-a-sole-trader"),
+    "eu-ai-act": (
+        f"no one today; later, {EU_ONLY}, with organisations there that use the AI and people its answers are about; "
+        f"{NO_CHILD}", "ec-ai-act-questions-and-answers"),
+    "eu-cyber-resilience": (
+        f"no one today; later, {EU_ONLY}, and businesses there; {NO_CHILD}", "ec-cyber-resilience-act-summary"),
+    "uk-consumer-terms": (
+        f"{ADULTS} using it wholly or mainly for themselves; a person using it mainly for a business is a customer but may "
+        f"not be a consumer; {NO_CHILD}", "cra-2015-part-2; gov-cma-unfair-commercial-practices"),
+    "uk-device-storage-and-marketing": (
+        f"anyone who opens the platform in a browser, signed in or not, customer or not: {ADULTS}; {NO_CHILD}, but a "
+        "child may share the device", "gov-duaa-pec-factsheet; gov-direct-marketing"),
+    "uk-dp-transfers-abroad": DATA_PEOPLE,
+    "uk-equality-accessibility": (
+        f"every member of the public who uses it or tries to, whether or not they pay: {ADULTS}; {NO_CHILD}; Northern "
+        "Ireland has equality law of its own", "gov-equality-act-service-providers-disability"),
+    "eu-dp-and-online-platforms": (
+        f"no one today; later, {EU_ONLY}, with the people they write about and the sellers and businesses there; "
+        f"{NO_CHILD}", "ec-digital-services-act"),
+    "uk-platform-seller-reporting": (
+        f"no one: it is not offered. If it ever were: {ADULTS} and businesses who sell in the marketplace; not their "
+        "buyers", "gov-hmrc-check-digital-platform-operator; gov-hmrc-collect-seller-information"),
+    "uk-gifts-and-fundraising": (
+        f"no one: it is not offered. If it ever were: {ADULTS} who give, buyers told of a gift to charity, and the "
+        "charities named", "charity-commission-cc20"),
+}
 CUSTOMER_SOURCE = ("the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 "
                    "and E2, the basis of the row uk-childrens-code)")
 DATA_SOURCE = ("the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches"
-               ", every hold for an every-hold row")
-OWNER_ROLE = "the Owner, as the platform's operator, with the professional the row names advising"
+               ", every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold "
+               "(agentic_core/holds.py PLACES)")
+CONTROLLER = ("the Owner, as the data controller (the one who decides how people's data is used, on whom the rule puts the "
+              "duty); whoever the row names as professional advises and does not decide",
+              "dp-charges-regulations-2018, regulation 2; uk-gdpr-article-35; gov-duaa-data-protection-changes")
+TRADER = ("the Owner, as the trader who makes the contract with the customer, if the rule applies; the professional the row "
+          "names advises",
+          "cra-2015-part-2; dmcca-2024-part-4-chapter-2")
+NEVER_BEFORE = ("the Owner alone may decide to offer it, and only after a solicitor's advice and any permission the "
+                "regulator requires", "fca-payment-services-and-e-money; fsma-2000-s21-s235; fca-new-cryptoasset-regime")
+#  Who decides, a role and never a name: where a rule puts a duty on a role, the role is said
+DECIDES: Dict[str, tuple] = {
+    "uk-osa-user-to-user": (
+        "the Owner, as the provider of the service, on whom the rule puts the duty if it applies; the professional the "
+        "row names advises", "gov-online-safety-act-explainer"),
+    "uk-childrens-code": CONTROLLER,
+    "uk-dp-fee": ("the Owner, as the data controller, who registers and pays if the fee is due; the row names no "
+                  "professional", "dp-charges-regulations-2018, regulation 2"),
+    "uk-dp-dpia": CONTROLLER,
+    "uk-dp-complaints": CONTROLLER,
+    "uk-care-intended-purpose": (
+        "the Owner, as the maker who says what each tool is for, with the professional the row names advising; a score for "
+        "someone's care is released only by the clinical reviewer named for it",
+        "uksi-2002-618-medical-devices-reg2; agentic_core/care/hold.py"),
+    "uk-law-reserved": (
+        "the Owner, who runs the pages and answers for them, with a solicitor advising; a reserved legal activity may be "
+        "carried on only by a person entitled to do it", "lsa-2007-sch2 (section 14)"),
+    "uk-money-simulated-wst": ("the Owner, whose platform keeps the virtual WST; the professional the row names advises",
+                               "uksi-2011-99-electronic-money"),
+    "uk-money-subscription": TRADER,
+    "uk-money-marketplace": (
+        "the Owner, as the operator of the marketplace, with the professional the row names advising; each seller answers "
+        "for their own listing as well", "gov-cma-unfair-commercial-practices"),
+    "uk-money-custody": NEVER_BEFORE, "uk-money-investment": NEVER_BEFORE, "uk-money-tokenisation": NEVER_BEFORE,
+    "uk-money-swf": NEVER_BEFORE,
+    "uk-incorporation-trigger-1": (
+        "the Owner, in person, as the sole trader; once a company is formed, its directors",
+        "gov-become-a-sole-trader; gov-limited-company-formation"),
+    "eu-ai-act": (
+        "the Owner, in the part the rule calls the provider if it applies, with the professional the row names advising; "
+        "an organisation that uses them has duties of its own", "ec-ai-act-questions-and-answers"),
+    "eu-cyber-resilience": (
+        "the Owner, in the part the rule calls the manufacturer (the one who markets the software under their own name) if "
+        "it applies, with the professional the row names advising", "ec-cyber-resilience-act-summary"),
+    "uk-consumer-terms": TRADER,
+    "uk-device-storage-and-marketing": (
+        "the Owner, as the one who runs the website and would send any message, on whom the rule puts the duty if it "
+        "applies; the professional the row names advises",
+        "gov-duaa-pec-factsheet; gov-direct-marketing"),
+    "uk-dp-transfers-abroad": (
+        "the Owner, as the data controller, who chooses where the data is kept, and checks each company abroad before it "
+        "receives any if the rule applies; the professional the row names advises", "gov-uk-us-data-bridge-factsheet"),
+    "uk-equality-accessibility": (
+        "the Owner, as the provider of the service, on whom the rule puts the duty if it applies; the professional the "
+        "row names advises", "gov-equality-act-service-providers-disability"),
+    "eu-dp-and-online-platforms": (
+        "the Owner, in the parts the rules call the controller of the data and the provider of the platform if they apply, "
+        "with the professional the row names advising",
+        "ec-digital-services-act"),
+    "uk-platform-seller-reporting": (
+        "the Owner alone may decide to offer real sales, and only after advice; the duty to report is then the platform "
+        "operator's if it applies", "gov-hmrc-check-digital-platform-operator"),
+    "uk-gifts-and-fundraising": (
+        "the Owner alone may decide to take gifts of real money, and only after a solicitor's advice; a charity's own "
+        "trustees decide for the charity", "charity-commission-cc20"),
+}
 OWNER_SOURCE = ("docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated "
                 "record) and the row's professional")
 
 
-def customer_group(row: Dict[str, Any], classes: List[str]) -> str:
-    j = row.get("jurisdiction")
-    if j == "EU":
-        base = "adults in the EU, only once the Owner's release manifest names an EU audience"
-    else:
-        base = f"adults (18 or over) in {'the UK' if j == 'UK' else j}"
-    if "children" in classes or "children:online-safety" in (row.get("covers") or []):
-        base += "; a child is not a customer while the children's tools are held (decision E1)"
-    return base
+def data_classes(row_id: str, touched: List[Dict[str, Any]]) -> List[str]:
+    """The touched holds' classes with those of the row's places, in the vocabulary's order; an unknown class is kept
+    last, so that a hold's bad class is hold_problems' finding and never a crash here."""
+    got = {c for h in touched for c in (h.get("census") or {}).get("data_classes") or []}
+    got |= {c for p in places_of(row_id) for c in PLACES[p]}
+    return [c for c in DATA_CLASSES if c in got] + sorted(got - set(DATA_CLASSES))
 
 
 def drafted_fields(row: Dict[str, Any], holds: List[Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
     """The four fields as drafted for one row, from the census and the platform's own records."""
-    rid = row.get("id")
+    rid = str(row.get("id"))
     touched = holds if rid in EVERY else [h for h in holds if h.get("id") in set(row.get("holds") or [])]
-    classes = sorted({c for h in touched for c in (h.get("census") or {}).get("data_classes") or []},
-                     key=DATA_CLASSES.index)
+
+    def said(table: Dict[str, tuple], source: str) -> Dict[str, Any]:
+        value, read = table.get(rid, ("", ""))
+        return {"value": value, "status": DRAFTED, "source": source + (f"; and {read}" if read else "")}
+    where = places_of(rid)
     return {
-        "intended_purpose": {"value": PURPOSE.get(rid, ""), "status": DRAFTED, "source": PURPOSE_SOURCE},
-        "customer_group": {"value": customer_group(row, classes), "status": DRAFTED, "source": CUSTOMER_SOURCE},
-        "data_classes": {"value": classes, "status": DRAFTED, "source": DATA_SOURCE},
-        "decision_owner": {"value": OWNER_ROLE, "status": DRAFTED, "source": OWNER_SOURCE},
+        "intended_purpose": said(PURPOSE, PURPOSE_SOURCE),
+        "customer_group": said(CUSTOMERS, CUSTOMER_SOURCE),
+        "data_classes": {"value": data_classes(rid, touched), "status": DRAFTED,
+                         "source": DATA_SOURCE + (f": {', '.join(where)}" if where else ": none")},
+        "decision_owner": said(DECIDES, OWNER_SOURCE),
     }
+
+
+def draft_problems() -> List[str]:
+    """G170 - the draft tables name every row of the census once, each class a place keeps is a word of the vocabulary
+    with its reason, and every row of NOT_OFFERED says so."""
+    out: List[str] = []
+    if not all(s.strip() for s in DATA_CLASS_SAID.values()):
+        out.append("a data class says nothing of what it means (DATA_CLASS_SAID)")
+    for name, table in (("PURPOSE", PURPOSE), ("CUSTOMERS", CUSTOMERS), ("DECIDES", DECIDES)):
+        if set(table) != set(RULES):
+            out.append(f"{name} does not draft exactly the census's rows: {', '.join(sorted(set(table) ^ set(RULES)))}")
+    if set(ROW_PLACES) | set(EVERY) != set(RULES) or set(ROW_PLACES) & set(EVERY):
+        out.append("ROW_PLACES and EVERY do not place each row of the census once")
+    for p, kept in PLACES.items():
+        for c, why in kept.items():
+            if c not in DATA_CLASSES or not why.strip():
+                out.append(f"{p}: {c} is not a class of the vocabulary, or has no reason")
+    for rid, ps in ROW_PLACES.items():
+        for p in ps:
+            if p not in PLACES:
+                out.append(f"{rid}: {p} is not a place of PLACES")
+    for rid in NOT_OFFERED:
+        if not PURPOSE.get(rid, ("",))[0].startswith(NOT_OFFERED_SAID):
+            out.append(f"{rid}: its purpose does not say it is not offered")
+    return out
 
 
 def field_problems(row: Dict[str, Any], holds: List[Dict[str, Any]]) -> List[str]:
@@ -192,6 +456,10 @@ def field_problems(row: Dict[str, Any], holds: List[Dict[str, Any]]) -> List[str
             out.append(f"{rid}: lacks {k} (drafted for the Owner's confirmation)")
             continue
         if f.get("status") == DRAFTED:
+            if k == "data_classes":
+                lost = [c for c in NEEDS.get(str(rid), ()) if c not in (f.get("value") or [])]
+                if lost:
+                    out.append(f"{rid}: its drafted data classes leave out {', '.join(lost)}")
             if set(f) != set(FIELD_KEYS) or f != want[k]:
                 out.append(f"{rid}: its drafted {k} is not the census's draft: run scripts/touch_census.py write")
         elif f.get("status") == CONFIRMED:
@@ -212,13 +480,19 @@ def field_problems(row: Dict[str, Any], holds: List[Dict[str, Any]]) -> List[str
     return out
 
 
+FIELD_SAID = {"intended_purpose": "What it is for:", "customer_group": "Who it reaches:",
+              "data_classes": "Kinds of personal data:", "decision_owner": "Who decides:"}
+
+
 def confirm_md(reg: Dict[str, Any]) -> str:
     """The Owner's one-sitting list: one line per row with its four values, and the place to confirm or correct."""
     L = ["# For the Owner: confirm or correct four fields of each regulatory row", "",
          "Rendered by `scripts/touch_census.py write` from `docs/REGULATORY_APPLICABILITY.json`; not edited by hand. "
          "On the Owner's ruling of 2026-12-25 (FU-3107, \"follow recommendations\"), each row's intended purpose, "
          "customer group, data classes and decision owner were DRAFTED by AI from the touch census and the "
-         "platform's own records. None is confirmed: confirming is the Owner's own act. Information for the Owner, "
+         "platform's own records, and drafted again on 2026-12-26 with the Owner's three corrections and the official "
+         "pages read that day (G170); six more rows were added and drafted the same day (G178). None is confirmed: "
+         "confirming is the Owner's own act. Information for the Owner, "
          "not advice.", "",
          "## How to confirm", "",
          "- Read each line below. For each row, say \"confirmed\" or give the corrected words for any field.",
@@ -236,9 +510,14 @@ def confirm_md(reg: Dict[str, Any]) -> str:
             v = f.get("value")
             v = ", ".join(v) if isinstance(v, list) else str(v or "")
             mark = "" if f.get("status") == DRAFTED else f" [{f.get('status')}]"
-            vals.append((v or "none named by the census") + mark)
+            vals.append(f"*{FIELD_SAID[k]}* " + (v or "none named by the census") + mark)
         L.append(f"- [ ] **{r['id']}** ({r['jurisdiction']}): " + "; ".join(vals) + ".")
-    L += ["", "## Sources of each draft", "",
+    L += ["", "## What each data class means", ""] + [f"- {c}: {s}." for c, s in DATA_CLASS_SAID.items()]
+    L += ["", "## What a row's pages and accounts keep beyond any hold", ""]
+    L += [f"- {p}: " + "; ".join(f"{c} ({why})" for c, why in kept.items()) + "." for p, kept in PLACES.items()]
+    L += ["", "## Sources of each draft", "", "Each field's own source is on its row in the register and on the Change "
+          "Control page; a source named by its id is a row of `docs/SOURCES.json`, with its page and the day it was read.",
+          "",
           f"- intended purpose: {PURPOSE_SOURCE}.", f"- customer group: {CUSTOMER_SOURCE}.",
           f"- data classes: {DATA_SOURCE}.", f"- decision owner (a role, never a name): {OWNER_SOURCE}."]
     return "\n".join(L) + "\n"
@@ -565,7 +844,7 @@ def problems(reg: Dict[str, Any], hreg: Dict[str, Any], bpr: Dict[str, Any],
     holds = hreg.get("holds") or []
     if scholar is None:
         scholar = (_read(SCHOLAR) or {}).get("items") or []
-    out = hold_problems(holds)
+    out = hold_problems(holds) + draft_problems()
     ids = {h.get("id") for h in holds}
     d = derive([h for h in holds if isinstance(h.get("census"), dict)])
     rows = {r.get("id"): r for r in reg.get("rows") or []}

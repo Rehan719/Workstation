@@ -10,10 +10,12 @@ organisation's standing duties may be opened as they are filed. It is the person
         MAX_DAYS days; none is given by default, and WITHDRAWN by the same person's act at any time.
     IT COVERS the standing duties of the catalogue AS THEY READ WHEN IT WAS GIVEN (terms: a digest per duty of what is
         done, what it delivers, its criterion, its capabilities and its review seat), within role_duties.DUTY_BUDGET:
-        a duty added or reworded since waits for a person, as does every other assignment (work a member assigns, a hub
+        of the roles ACTIVE when it was given: the duty of a role made active since, and a duty added or reworded
+        since, waits for a person until the owner gives the order again (G169), as does every other assignment (work a member assigns, a hub
         work-order, an IVVA finding).
     IT IS READ AGAIN every time: when the beat opens a duty, at the job's claim and just before the job runs - expired,
-        withdrawn, or its giver no longer the owner or their access revoked, and nothing is opened or run on it.
+        withdrawn, or its giver no longer the owner, their access revoked or their account suspended, and nothing is
+        opened or run on it. AND ONCE MORE BEFORE ANYTHING IS DELIVERED (role_run.order_refusal), with the switch.
     IT ACCEPTS NOTHING: a delivered draft waits for the named person's check (assignments.check), always.
 
 Both of the Owner's switches still stand before it: auto_role_duties (nothing is filed or opened while it is off, and
@@ -57,7 +59,7 @@ NOT_OWNER = "Only the organisation's owner, a person, gives or withdraws its sta
 TYPED = "Type the organisation's id back to confirm: what was typed is not it. Nothing was written."
 SAID_NONE = ("no standing order is given: each duty filed waits for the organisation's owner to open it by hand")
 SAID_LIVE = ("the organisation's owner gave a standing order in person: the beat opens each standing duty it covers as "
-             "it files it, until {until}; a duty reworded since, and all other work, waits for a person; nothing is "
+             "it files it, until {until}; the duty of a role made active since, a duty reworded since, and all other work, waits for a person; nothing is "
              "accepted by it")
 
 
@@ -105,6 +107,24 @@ def _write(vsb_id: str, doc: Dict[str, Any]) -> None:
     _read(vsb_id)                                       # the witness moves on with the write
 
 
+NOT_CONFIRMED = ("the order was written and could not be confirmed, so it was taken back: no standing order is given. Give "
+                 "it again once its record can be read")
+NOT_TAKEN_BACK = ("the order was written, and could be neither confirmed nor taken back: nothing is opened on it now, and it "
+                  "may stand once its record can be read. Read this page again then, and withdraw it if you do not want it")
+NOT_WRITTEN = ("the record could not be written ({why}), so nothing was changed: {stands}")
+
+
+def _changed(vsb_id: str, doc: Dict[str, Any], before: Optional[Dict[str, Any]]) -> None:
+    """G164 review 2 - the write, and what is said when the disk refuses it: a full disk leaves the order as it was, and
+    says which way that is."""
+    try:
+        _write(vsb_id, doc)
+    except OSError as e:
+        raise Refused(503, NOT_WRITTEN.format(why=type(e).__name__, stands=(
+            f"the standing order given on {before.get('at')} still stands until {before.get('until')}" if before else
+            "no standing order stands"))) from None
+
+
 def _seal(vsb_id: str, o: Dict[str, Any]) -> str:
     """The keyed digest of an order as its giver gave it, for this organisation alone."""
     from agentic_core.auth import core
@@ -124,6 +144,14 @@ def terms(catalogue: Optional[List[Dict[str, Any]]] = None) -> Dict[str, str]:
     return {d["key"]: duty_digest(d) for s in (catalogue or design.catalogue_now()) for d in role_duties.recurring(s)}
 
 
+def terms_given(vsb_id: str) -> Dict[str, str]:
+    """G169 - the terms an order is given on: the duties of the roles active NOW. A latent role's duty is not in them, so
+    one the loop proposes and a person later makes active runs on no order given before."""
+    from agentic_core.org import platform_org, role_run
+    states = role_run.role_states(platform_org.scope_record(vsb_id))
+    return {k: d for k, d in terms().items() if states.get(k.split("#")[0]) == role_run.ACTIVE}
+
+
 def person_refusal(user: Any) -> Optional[str]:
     """Why this caller may not give or withdraw an order (never a person's own act), or None."""
     from agentic_core.auth import owner_ids, testers
@@ -135,7 +163,7 @@ def person_refusal(user: Any) -> Optional[str]:
 
 def give(vsb_id: str, me: str, here, user: Any, typed: Any, days: int) -> Dict[str, Any]:
     """The owner's act: one live order, replacing the one before (kept, withdrawn)."""
-    from agentic_core.config import store_lock
+    from agentic_core.config import StoreUnavailable, store_lock
     if person_refusal(user):
         raise Refused(403, NOT_A_PERSON)
     if not me or me != here.owner_id:
@@ -146,17 +174,27 @@ def give(vsb_id: str, me: str, here, user: Any, typed: Any, days: int) -> Dict[s
         raise Refused(422, f"A standing order stands for 1 to {MAX_DAYS} days. Nothing was written.")
     at = _now()
     order = {"order_id": f"so-{uuid.uuid4().hex[:12]}", "state": "given", "by": me, "at": at,
-             "until": (_today() + datetime.timedelta(days=days)).isoformat(), "terms": terms(), "withdrawn_at": None}
+             "until": (_today() + datetime.timedelta(days=days)).isoformat(), "terms": terms_given(vsb_id), "withdrawn_at": None}
     order["seal"] = _seal(vsb_id, order)
     path = _path(vsb_id)
     path.parent.mkdir(parents=True, exist_ok=True)
     with store_lock(path):
-        doc = _read(vsb_id)
+        doc, before = _read(vsb_id), live(vsb_id)
         for o in doc["orders"]:
             if o.get("state") == "given":
                 o.update(state="replaced", withdrawn_at=at, seal=None)
         doc["orders"] = (doc["orders"] + [order])[-KEPT:]
-        _write(vsb_id, doc)
+        try:
+            _changed(vsb_id, doc, before)
+        except StoreUnavailable:                        # on the disk, and its witness not moved on: the giver is told none
+            order.update(state="not confirmed", withdrawn_at=_now(), seal=None)     # was given, so none may stand later
+            try:
+                _write(vsb_id, doc)
+            except StoreUnavailable:                    # on the disk, taken back: its witness still behind
+                pass
+            except OSError:
+                raise Refused(503, NOT_TAKEN_BACK) from None
+            raise Refused(503, NOT_CONFIRMED) from None
     return order
 
 
@@ -169,12 +207,12 @@ def withdraw(vsb_id: str, me: str, here, user: Any) -> Dict[str, Any]:
     path = _path(vsb_id)
     path.parent.mkdir(parents=True, exist_ok=True)
     with store_lock(path):
-        doc = _read(vsb_id)
+        doc, before = _read(vsb_id), live(vsb_id)
         o = next((x for x in doc["orders"] if x.get("state") == "given"), None)
         if o is None:
             raise Refused(409, "No standing order is given for this organisation. Nothing was written.")
         o.update(state="withdrawn", withdrawn_at=_now(), seal=None)
-        _write(vsb_id, doc)
+        _changed(vsb_id, doc, before)
     return o
 
 
@@ -189,6 +227,8 @@ def giver_refusal(vsb_id: str, giver: Any) -> Optional[str]:
         return "the person who gave the standing order has no account now"
     if core.auth_enabled() and core.access_revoked(acct):
         return "the access of the person who gave the standing order was revoked"
+    if core.auth_enabled() and core.is_suspended(acct):  # review 1 of G164 - paused: they could not withdraw it either
+        return "the account of the person who gave the standing order is suspended"
     if core.is_child_account(acct):
         return "the person who gave the standing order has a child's account now"
     if membership.members(vsb_id).owner_account != giver:
@@ -247,8 +287,10 @@ def shown(vsb_id: str) -> Dict[str, Any]:
 
 
 def erase(account_id: str) -> int:
-    """The erasure's step: the person's account id taken out of every order they gave (which then opens nothing)."""
-    from agentic_core.config import store_lock
+    """The erasure's step: the person's account id taken out of every order they gave (which then opens nothing).
+    Review 1 of G164: a file its witness refuses (an older copy put back) no longer refuses every person's erasure. The
+    id is taken out of that copy as it stands, its revision left as it was, so it is refused after as before."""
+    from agentic_core.config import StoreUnavailable, atomic_write_json, read_json_strict, store_lock
     from agentic_core.org import comms
     if not account_id:
         return 0
@@ -258,13 +300,21 @@ def erase(account_id: str) -> int:
         if not path.exists():
             continue
         with store_lock(path):
-            doc = _read(path.parent.name)
+            refused = False
+            try:
+                doc = _read(path.parent.name)
+            except StoreUnavailable:
+                refused, doc = True, read_json_strict(path, dict, expect=dict)      # not whole JSON: raised, as before
+                if not isinstance(doc.get("orders"), list):
+                    raise
             k = 0
             for o in doc["orders"]:
                 if isinstance(o, dict) and o.get("by") == account_id:
                     o["by"] = ERASED
                     k += 1
-            if k:
+            if k and refused:
+                atomic_write_json(path, doc)            # never witnessed, never made current
+            elif k:
                 _write(path.parent.name, doc)
             n += k
     return n

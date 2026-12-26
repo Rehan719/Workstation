@@ -41,6 +41,7 @@ from __future__ import annotations
 import datetime
 import hashlib
 import json
+import re
 import time
 from typing import Any, Callable, Dict, List, Optional
 
@@ -229,6 +230,13 @@ def _standing(rec: Dict[str, Any], approver: Dict[str, Any], ratifier: Optional[
     if kind in AGREED_KINDS and (not auth_enabled() or ratifier is None
                                  or ratifier.get("user_id") == approver.get("user_id")):
         return BOTH_SAID
+    if kind in AGREED_KINDS and M.lapsed(rec):          # review 1 of G164 - no one speaks for the customer under it now
+        return f"{M.lapsed(rec)}, so the customer's yes no longer stands"
+    if kind in AGREED_KINDS:                            # review 1 of G164 - nor is an AI tester's account either of them
+        from agentic_core.auth import testers
+        for who in (approver, ratifier):
+            if not testers.counts_as_decision(owner_ids.account_by_id(who.get("user_id"))):
+                return testers.NOT_A_DECISION
     if auth_enabled():
         if not approver.get("user_id") or approver.get("user_id") != rep.get("account_id"):
             return "the person who approved this step is no longer the mandate's representative"
@@ -318,6 +326,40 @@ def upsert(mandate_id: str, source_ref: str, values: Dict[str, Any]) -> str:
 def written(mandate_id: str) -> Dict[str, Any]:
     from agentic_core.config import read_json_strict
     return read_json_strict(_written_path(mandate_id), dict, expect=dict)
+
+
+#  a failed step's reason ends in the exception's own words (run_step): "<Type>: words", which may quote a value
+_FAILED = (re.compile(r"^([A-Za-z_][\w.]*): .*", re.S), re.compile(r"(attempts capped at \d+: [\w.]+): .*", re.S))
+
+
+def without_words(reason: Any) -> Any:
+    """A step's reason with a failure's own words taken out, its kind kept."""
+    for rx in _FAILED if isinstance(reason, str) else ():
+        reason = rx.sub(r"\1", reason)
+    return reason
+
+
+def erase_steps(mandate_id: str, refs: Optional[List[str]], who: Dict[str, Any], reason: str) -> int:
+    """G159: a data subject's erasure (staging.erase_hook calls it; refs None is the whole mandate) in the step graph: the
+    values a step was given for them become a tombstone, and no failure's own words are kept. The graph stays."""
+    from agentic_core.migration import staging as ST
+    if not _path(mandate_id).is_file():
+        return 0
+    n = 0
+    with _lock(mandate_id):
+        doc = _read(mandate_id)
+        for s in doc["steps"].values():
+            rows = s.get("records")
+            for i, r in enumerate(rows if isinstance(rows, list) else []):
+                if isinstance(r, dict) and not r.get("erased") and (refs is None or r.get("source_ref") in refs):
+                    rows[i] = {"source_ref": r.get("source_ref"), "erased": True, "tombstone": ST.tombstone(who, reason)}
+                    n += 1
+            if without_words(s.get("reason")) != s.get("reason"):
+                s["reason"] = without_words(s["reason"])
+                n += 1
+        if n:
+            _write(mandate_id, doc)
+    return n
 
 
 def crosswalk(mandate_id: str) -> List[Dict[str, Any]]:
@@ -522,6 +564,10 @@ def activate(mandate_id: Any, vsb_id: Any, approval_id: Any, *, by: Any) -> Dict
            "approver": (ok.get("approver") or {}).get("user_id"),
            "ratified_by": (ok.get("ratifier") or {}).get("user_id"),
            "blueprint_digest": bp["digest"], "mandate_id": mandate_id}
+    #  G164 review 2 - both who agreed, and the mandate, read again just before the write (they may go while this was made)
+    why = _standing(M.current(mandate_id), ok["approver"], ok.get("ratifier"), ACTIVATE_KIND)
+    if why:
+        raise Refused(why, 403)
     ent = _V._load_vsb(vsb_id)
     if not isinstance(ent, dict) or ent.get("restricted") is not True:
         raise Refused("the business is not restricted: it is activated once", 409)

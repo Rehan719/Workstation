@@ -184,6 +184,26 @@ describe("Messages, rendered against the channel routes' own answers", () => {
     expect(sent.filter(s => s.key === url).map(s => s.body)).toEqual([{ confirm_last: null }, { confirm_last: 3 }]);
   });
 
+  it('G164 review 2: a channel that opens and cannot be written in offers the repair beside its messages', async () => {
+    const id = group.channel_id;
+    const table: Record<string, Answer> = {
+      [`GET ${base}`]: { status: 200, body: { ...C.channels, channels: [group] } },
+      [`POST ${base}/${id}/messages`]: { status: 503, body: { detail: 'keys/3a.json could not be read. Nothing was written.' } },
+      [`POST ${base}/${id}/repair`]: { status: 409, body: { detail: 'Not done: type back the last number, 1 (confirm_last).' } } };
+    serve(table);
+    page();
+    await waitFor(() => expect(screen.getByTestId(`channel-${id}`)).toBeTruthy());
+    fireEvent.click(screen.getByTestId(`channel-${id}`));
+    await waitFor(() => expect(screen.getByTestId('messages-draft')).toBeTruthy());
+    expect(screen.queryByTestId('messages-lost')).toBeNull();
+    fireEvent.change(screen.getByTestId('messages-draft'), { target: { value: 'made-up words' } });
+    fireEvent.click(screen.getByTestId('messages-send'));
+    await waitFor(() => expect(screen.getByTestId('messages-lost').textContent).toContain('keys/3a.json could not be read'));
+    expect((screen.getByTestId('messages-draft') as HTMLTextAreaElement).value).toBe('made-up words');    // not lost
+    fireEvent.click(screen.getByTestId('messages-repair'));
+    await waitFor(() => expect(screen.getByTestId('messages-repair-said').textContent).toContain('the last number, 1'));
+  });
+
   it('offers no repair where the server does not say the reader may', async () => {
     serve({ [`GET ${base}`]: { status: 200, body: { ...C.channels, channels: [lostRow(false), group] } } });
     page();

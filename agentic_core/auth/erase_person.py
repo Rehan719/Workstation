@@ -285,7 +285,8 @@ HOOKS = {
 SUBJECT_HOOKS = {
     "migrations/staging": ("a mandate's staging zones (quarantine, raw, normalised, validated, imported) and its "
                            "staging index: the subject's records a tombstone in every zone, every upload that held one "
-                           "erased whole, the names as stated and the object names replaced (W3106, merged round G16)",
+                           "erased whole, the names as stated and the object names replaced (W3106, merged round G16); "
+                           "and what a step of the mandate's plan was given of theirs, or said of it (G159)",
                            "the mandate's id and the subject's source references",
                            "agentic_core.migration.staging:erase_hook"),
     "migrations/crosswalk": ("a mandate's identity crosswalk: each current entry of the subject's source ids superseded "

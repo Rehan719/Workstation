@@ -55,31 +55,34 @@
    "note": "Read so far: the regulator's page on chatbots (a chatbot only one person talks to is not covered). Whether the sharing features are user-to-user services is not decided here.",
    "release_item": "the applicability row uk-osa-user-to-user resolved by a professional's answer",
    "intended_purpose": {
-    "value": "to let adults share content with each other in circles, organisation channels, Ask a Scholar by people and forums",
+    "value": "to let people share words, recordings, listings and events with each other: circles, organisation and entity channels, Ask a Scholar by people, community boards and events, live sessions, shared research work and marketplace listings; all of these but the listings are held at launch",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json)"
+    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json); and gov-online-safety-act-explainer; the holds the row touches"
    },
    "customer_group": {
-    "value": "adults (18 or over) in the UK; a child is not a customer while the children's tools are held (decision E1)",
+    "value": "adults (18 or over) in the UK who post, read or reply; a child is not a customer while the children's tools are held (decision E1), but the rule also asks whether a child is likely to use the service; and people written about or reported who hold no account",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code)"
+    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code); and gov-online-safety-act-explainer"
    },
    "data_classes": {
     "value": [
+     "identity_contact",
      "religious",
      "children",
      "recording",
      "location",
      "posted_words",
-     "money"
+     "money",
+     "family",
+     "criminal_matters"
     ],
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row"
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account, sharing and reporting, a marketplace listing"
    },
    "decision_owner": {
-    "value": "the Owner, as the platform's operator, with the professional the row names advising",
+    "value": "the Owner, as the provider of the service, on whom the rule puts the duty if it applies; the professional the row names advises",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional"
+    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional; and gov-online-safety-act-explainer"
    }
   },
   {
@@ -113,32 +116,35 @@
    "note": "Read so far: standard 3 only (age-appropriate application); the other fourteen standards are not read.",
    "release_item": "the applicability row uk-childrens-code resolved by a professional's answer",
    "intended_purpose": {
-    "value": "to offer the children's tools, and any part of the service a child is likely to use",
+    "value": "to offer the children's tools (held at launch), and any other part of the service a child is likely to use, even one meant for adults",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json)"
+    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json); and ico-childrens-code-3; gov-duaa-data-protection-changes"
    },
    "customer_group": {
-    "value": "adults (18 or over) in the UK; a child is not a customer while the children's tools are held (decision E1)",
+    "value": "any child likely to use the service, invited or not, with a parent, guardian or teacher; the customers today are adults (18 or over) in the UK, and a child is not a customer while the children's tools are held (decision E1); no age is asked for when an account is made",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code)"
+    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code); and ico-childrens-code-3; gov-duaa-data-protection-changes; agentic_core/auth/core.py"
    },
    "data_classes": {
     "value": [
+     "identity_contact",
      "religious",
      "health",
      "children",
      "recording",
      "location",
      "posted_words",
-     "money"
+     "money",
+     "family",
+     "criminal_matters"
     ],
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row"
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account, the Law pages, Care's tools, the Religion page, sharing and reporting, a person's own device, a marketplace listing, the Owner's own business"
    },
    "decision_owner": {
-    "value": "the Owner, as the platform's operator, with the professional the row names advising",
+    "value": "the Owner, as the data controller (the one who decides how people's data is used, on whom the rule puts the duty); whoever the row names as professional advises and does not decide",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional"
+    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional; and dp-charges-regulations-2018, regulation 2; uk-gdpr-article-35; gov-duaa-data-protection-changes"
    }
   },
   {
@@ -162,32 +168,35 @@
    "note": "The Regulations were read by the Owner's laptop session (reported 2026-12-22): the fee is 52, 78 or 3,763 pounds by tier (docs/SOURCES.json, dp-charges-regulations-2018). Read again on 2026-12-23: tier 1 £52, tier 2 £78, tier 3 £3,763; regulation 2(2) and (3)'s wording changed on 30.9.2026. Whether it is due, and at which tier, stays the Owner's to read. Read whole on 2026-12-26: every regulation and the Schedule (the same row of docs/SOURCES.json), each tier's description and the exempt processing among them.",
    "release_item": "the applicability row uk-dp-fee resolved by a professional's answer",
    "intended_purpose": {
-    "value": "to keep and use the personal data of people other than the Owner, so they can hold an account",
+    "value": "to keep and use personal data of people other than the Owner: account holders, and the people they write about",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json)"
+    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json); and dp-charges-regulations-2018; gov-data-protection-your-business"
    },
    "customer_group": {
-    "value": "adults (18 or over) in the UK; a child is not a customer while the children's tools are held (decision E1)",
+    "value": "everyone whose personal data is kept, customer or not: adults (18 or over) in the UK with an account, and people they write about who have none (a client, a patient, a relative); a child is not a customer while the children's tools are held (decision E1), but a child may be written about",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code)"
+    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code); and gov-data-protection-your-business; uk-gdpr-article-35"
    },
    "data_classes": {
     "value": [
+     "identity_contact",
      "religious",
      "health",
      "children",
      "recording",
      "location",
      "posted_words",
-     "money"
+     "money",
+     "family",
+     "criminal_matters"
     ],
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row"
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account, the Law pages, Care's tools, the Religion page, sharing and reporting, a person's own device, a marketplace listing, the Owner's own business"
    },
    "decision_owner": {
-    "value": "the Owner, as the platform's operator, with the professional the row names advising",
+    "value": "the Owner, as the data controller, who registers and pays if the fee is due; the row names no professional",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional"
+    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional; and dp-charges-regulations-2018, regulation 2"
    }
   },
   {
@@ -258,32 +267,35 @@
    "note": "The wellbeing DPIA is a draft; completed assessments for the other high-risk processing are not written.",
    "release_item": "the applicability row uk-dp-dpia resolved by a professional's answer",
    "intended_purpose": {
-    "value": "to keep a person's religious practice, health and children's records so the person's own tools work",
+    "value": "to keep a person's religious practice, health, voice recordings, private writing and location, children's records, and what is typed into the Law and Care pages, so that the person's own tools work",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json)"
+    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json); and uk-gdpr-article-35; gov-data-protection-overview; agentic_core/api/kept.py"
    },
    "customer_group": {
-    "value": "adults (18 or over) in the UK; a child is not a customer while the children's tools are held (decision E1)",
+    "value": "everyone whose personal data is kept, customer or not: adults (18 or over) in the UK with an account, and people they write about who have none (a client, a patient, a relative); a child is not a customer while the children's tools are held (decision E1), but a child may be written about",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code)"
+    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code); and gov-data-protection-your-business; uk-gdpr-article-35"
    },
    "data_classes": {
     "value": [
+     "identity_contact",
      "religious",
      "health",
      "children",
      "recording",
      "location",
      "posted_words",
-     "money"
+     "money",
+     "family",
+     "criminal_matters"
     ],
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row"
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account, the Law pages, Care's tools, the Religion page, sharing and reporting"
    },
    "decision_owner": {
-    "value": "the Owner, as the platform's operator, with the professional the row names advising",
+    "value": "the Owner, as the data controller (the one who decides how people's data is used, on whom the rule puts the duty); whoever the row names as professional advises and does not decide",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional"
+    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional; and dp-charges-regulations-2018, regulation 2; uk-gdpr-article-35; gov-duaa-data-protection-changes"
    }
   },
   {
@@ -307,32 +319,35 @@
    "note": "Read so far: the regulator's page on the 2025 Act's commencement; the complaints provisions themselves are not read.",
    "release_item": "the applicability row uk-dp-complaints resolved by a professional's answer",
    "intended_purpose": {
-    "value": "to answer a person's data protection complaint",
+    "value": "to take a complaint from anyone who says their personal data was misused, look into it and tell them the outcome; no page is made for such a complaint yet (the nearest are a claim about an answer and a support ticket)",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json)"
+    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json); and gov-duaa-data-protection-changes; agentic_core/api/where_help.py"
    },
    "customer_group": {
-    "value": "adults (18 or over) in the UK; a child is not a customer while the children's tools are held (decision E1)",
+    "value": "everyone whose personal data is kept, customer or not: adults (18 or over) in the UK with an account, and people they write about who have none (a client, a patient, a relative); a child is not a customer while the children's tools are held (decision E1), but a child may be written about",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code)"
+    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code); and gov-data-protection-your-business; uk-gdpr-article-35"
    },
    "data_classes": {
     "value": [
+     "identity_contact",
      "religious",
      "health",
      "children",
      "recording",
      "location",
      "posted_words",
-     "money"
+     "money",
+     "family",
+     "criminal_matters"
     ],
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row"
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account, the Law pages, Care's tools, the Religion page, sharing and reporting, a person's own device, a marketplace listing, the Owner's own business"
    },
    "decision_owner": {
-    "value": "the Owner, as the platform's operator, with the professional the row names advising",
+    "value": "the Owner, as the data controller (the one who decides how people's data is used, on whom the rule puts the duty); whoever the row names as professional advises and does not decide",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional"
+    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional; and dp-charges-regulations-2018, regulation 2; uk-gdpr-article-35; gov-duaa-data-protection-changes"
    }
   },
   {
@@ -362,26 +377,30 @@
    "note": "Read so far (G148, 2026-12-26): the regulator's page on software and AI as a medical device, and its guidance on stating an intended purpose, each read whole. Read whole on 2026-12-26 by the Owner's laptop session: regulation 2 of the Medical Devices Regulations 2002 (uksi-2002-618-medical-devices-reg2). Not read: the Regulations' other provisions and the regulator's PDF guidance on standalone software, which was not read at the Owner's laptop sitting of 2026-12-22 either (FU-2754). Whether any Care tool has a medical purpose is not decided here. General care information stays on the in-house model.",
    "release_item": "the applicability row uk-care-intended-purpose resolved by a professional's answer",
    "intended_purpose": {
-    "value": "to give general wellbeing and care information and tools, and any clinical score",
+    "value": "to give general wellbeing and care information, to set out what a person types as a care plan, a handover or a safeguarding note, and to work out one published score (NEWS2), which is held when it is for someone's care; not meant to diagnose or to choose a treatment",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json)"
+    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json); and mhra-samd-intended-purpose; agentic_core/api/care.py; agentic_core/care/hold.py"
    },
    "customer_group": {
-    "value": "adults (18 or over) in the UK",
+    "value": "adults (18 or over) in the UK who use the tools: people keeping their own wellbeing record, carers and care workers; and the person cared for, who is often not the customer",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code)"
+    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code); and mhra-samd-intended-purpose; agentic_core/api/care.py"
    },
    "data_classes": {
     "value": [
-     "health"
+     "identity_contact",
+     "health",
+     "children",
+     "family",
+     "criminal_matters"
     ],
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row"
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account, Care's tools"
    },
    "decision_owner": {
-    "value": "the Owner, as the platform's operator, with the professional the row names advising",
+    "value": "the Owner, as the maker who says what each tool is for, with the professional the row names advising; a score for someone's care is released only by the clinical reviewer named for it",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional"
+    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional; and uksi-2002-618-medical-devices-reg2; agentic_core/care/hold.py"
    }
   },
   {
@@ -410,26 +429,31 @@
    "note": "Read so far: section 12 and Schedule 2. Legal advice or assistance is a legal activity and is not among the six; whether any Law tool carries on a reserved activity is the solicitor's question.",
    "release_item": "the applicability row uk-law-reserved resolved by a professional's answer",
    "intended_purpose": {
-    "value": "to give legal information, guided steps and documents a person prepares for themselves",
+    "value": "to give general legal information, guided steps and first drafts that a person prepares for themselves or their business and takes to a solicitor; not legal advice, and nothing is filed or signed for anyone",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json)"
+    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json); and lsa-2007-s12; lsa-2007-sch2; agentic_core/api/law.py"
    },
    "customer_group": {
-    "value": "adults (18 or over) in England and Wales",
+    "value": "adults (18 or over) in England and Wales, for themselves or their business; people in Scotland and Northern Ireland can open the same pages, and the rules there differ; and people named in the papers who are not customers",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code)"
+    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code); and lsa-2007-s12; gov-cma-unregulated-legal-services; agentic_core/legal/time_limits.py"
    },
    "data_classes": {
     "value": [
-     "religious"
+     "identity_contact",
+     "religious",
+     "health",
+     "money",
+     "family",
+     "criminal_matters"
     ],
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row"
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account, the Law pages"
    },
    "decision_owner": {
-    "value": "the Owner, as the platform's operator, with the professional the row names advising",
+    "value": "the Owner, who runs the pages and answers for them, with a solicitor advising; a reserved legal activity may be carried on only by a person entitled to do it",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional"
+    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional; and lsa-2007-sch2 (section 14)"
    }
   },
   {
@@ -462,27 +486,28 @@
    "note": "WST is also a real currency's code (decision D5). Not read at the Owner's laptop sitting of 2026-12-22 (FU-2754). Read whole on 2026-12-26 by the Owner's laptop session: the definitions and exclusions of the Electronic Money Regulations 2011 and the Payment Services Regulations 2017, the list of specified investments, and the regulator's perimeter guidance on payment services. Whether any of it reaches this platform is not decided here: that is the professional's answer, and the row stays unresolved.",
    "release_item": "the applicability row uk-money-simulated-wst resolved by a professional's answer",
    "intended_purpose": {
-    "value": "to let people use virtual WST, a simulated currency with no real value, inside the platform",
+    "value": "to let people use virtual WST, a practice currency with no real value, inside the platform only; it is not sold for money or paid out as money",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json)"
+    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json); and uksi-2011-99-electronic-money; the hold H25, real money, off"
    },
    "customer_group": {
-    "value": "adults (18 or over) in the UK",
+    "value": "adults (18 or over) in the UK with an account: buyers, sellers, givers and the owners of entities",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code)"
+    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code); and the holds the row touches"
    },
    "data_classes": {
     "value": [
+     "identity_contact",
      "religious",
      "money"
     ],
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row"
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account"
    },
    "decision_owner": {
-    "value": "the Owner, as the platform's operator, with the professional the row names advising",
+    "value": "the Owner, whose platform keeps the virtual WST; the professional the row names advises",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional"
+    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional; and uksi-2011-99-electronic-money"
    }
   },
   {
@@ -514,26 +539,27 @@
    "note": "The provider's identity checks and terms come before any real charge. Not read at the Owner's laptop sitting of 2026-12-22 (FU-2754). Read whole on 2026-12-26 by the Owner's laptop session: the subscription-contract law that comes into force on 1 January 2027 (the 2024 Act's Part 4 Chapter 2 with Schedules 22 and 23, S.I. 2026/1365 and S.I. 2026/1275), the Payment Services Regulations 2017 (regulations 2 and 23, Schedule 1) and the regulator's perimeter guidance. Whether any of it reaches this platform is not decided here: that is the professional's answer, and the row stays unresolved. Recorded by G101 (W3426) on 2026-12-23, the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A17): this release opens nothing it touches (real money (H25) stays off at launch). The status stays unresolved until a professional answers; the row's release item stays open for the Owner's sign-off.",
    "release_item": "the applicability row uk-money-subscription resolved by a professional's answer",
    "intended_purpose": {
-    "value": "to take a subscription through an established payment provider",
+    "value": "planned, and switched off at launch: to charge for a subscription, with an established payment provider taking the payment",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json)"
+    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json); and dmcca-2024-part-4-chapter-2; fca-payment-services-and-e-money"
    },
    "customer_group": {
-    "value": "adults (18 or over) in the UK",
+    "value": "no one is charged today; later, adults (18 or over) in the UK buying for themselves (consumers), and people buying for a business, whom the consumer rules may treat differently",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code)"
+    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code); and dmcca-2024-part-4-chapter-2; gov-cma-unfair-commercial-practices"
    },
    "data_classes": {
     "value": [
+     "identity_contact",
      "money"
     ],
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row"
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account"
    },
    "decision_owner": {
-    "value": "the Owner, as the platform's operator, with the professional the row names advising",
+    "value": "the Owner, as the trader who makes the contract with the customer, if the rule applies; the professional the row names advises",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional"
+    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional; and cra-2015-part-2; dmcca-2024-part-4-chapter-2"
    }
   },
   {
@@ -562,26 +588,28 @@
    "note": "Read so far (G148, 2026-12-26): the regulator's page on one exclusion from the payment services rules, the commercial agent's. Read whole on 2026-12-26 by the Owner's laptop session: the Payment Services Regulations 2017 (regulations 2 and 23, Schedule 1) and the regulator's perimeter guidance on payment services (FU-2754). Whether the marketplace is within either is not decided here; at launch every sale is in virtual WST.",
    "release_item": "the applicability row uk-money-marketplace resolved by a professional's answer",
    "intended_purpose": {
-    "value": "to let one person buy another person's listing in the marketplace",
+    "value": "to show one person's or business's listing to others and let them buy it, in virtual WST only at launch; a sale for real money is switched off",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json)"
+    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json); and gov-cma-unfair-commercial-practices; fca-commercial-agent-exclusion"
    },
    "customer_group": {
-    "value": "adults (18 or over) in the UK",
+    "value": "adults (18 or over) in the UK: buyers, and sellers, who may be a business or a private person selling now and then",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code)"
+    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code); and gov-cma-unfair-commercial-practices; gov-hmrc-selling-on-a-digital-platform"
    },
    "data_classes": {
     "value": [
+     "identity_contact",
+     "posted_words",
      "money"
     ],
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row"
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account, a marketplace listing"
    },
    "decision_owner": {
-    "value": "the Owner, as the platform's operator, with the professional the row names advising",
+    "value": "the Owner, as the operator of the marketplace, with the professional the row names advising; each seller answers for their own listing as well",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional"
+    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional; and gov-cma-unfair-commercial-practices"
    }
   },
   {
@@ -612,27 +640,28 @@
    "note": "Until 2026-12-23 no primary source was read in the tree; nothing holds real money for anyone. The Owner's laptop session reported on 2026-12-22 that the UK's cryptoasset regime is expected to start on 25 October 2027; the page it was read from was not carried in that report (FU-3014). Read on 2026-12-23 by the Owner's laptop session: the regulator's page (fca-new-cryptoasset-regime, last updated 21/12/2026) says \"The new cryptoasset regime is expected to come into force on 25 October 2027.\", and the Cryptoassets Regulations 2026 (uksi-2026-102-cryptoassets) set 25 October 2027 as full commencement day by regulation 1(2), with the regulator's rule-making and applications starting earlier by regulation 1(3) (paraphrased). Whether either reaches this platform is the professional's answer; the row stays unresolved. Recorded by G101 (W3426) on 2026-12-23, the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A17): this release opens nothing it touches (nothing holds real money for anyone at launch (H25)). The status stays unresolved until a professional answers; the row's release item stays open for the Owner's sign-off. Read whole on 2026-12-26 by the Owner's laptop session: the Cryptoassets Regulations 2026, the definitions and safeguarding rules of the Electronic Money Regulations 2011 and the Payment Services Regulations 2017, and the regulator's perimeter guidance on payment services. Whether any of it reaches this platform is not decided here: that is the professional's answer, and the row stays unresolved.",
    "release_item": "the applicability row uk-money-custody resolved by a professional's answer",
    "intended_purpose": {
-    "value": "to hold money for another person or entity",
+    "value": "not offered; the row is here so it stays switched off until advice is taken: holding real money for another person or entity",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json)"
+    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json); and fca-payment-services-and-e-money; the hold H25, real money, off"
    },
    "customer_group": {
-    "value": "adults (18 or over) in the UK",
+    "value": "no one: it is not offered. If it ever were: adults (18 or over) in the UK, businesses, and anyone who reads an invitation to it",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code)"
+    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code); and fsma-2000-s21-s235; fca-payment-services-and-e-money"
    },
    "data_classes": {
     "value": [
+     "identity_contact",
      "religious",
      "money"
     ],
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row"
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): none"
    },
    "decision_owner": {
-    "value": "the Owner, as the platform's operator, with the professional the row names advising",
+    "value": "the Owner alone may decide to offer it, and only after a solicitor's advice and any permission the regulator requires",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional"
+    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional; and fca-payment-services-and-e-money; fsma-2000-s21-s235; fca-new-cryptoasset-regime"
    }
   },
   {
@@ -664,27 +693,28 @@
    "note": "Read so far: one chapter on authorisation and regulated activities (read for credit broking); that chapter's investment activities are not read. Read whole on 2026-12-26 by the Owner's laptop session: sections 21 and 235 of the Financial Services and Markets Act 2000, the list of specified investments, and the 2001 Order on collective investment schemes. Whether any of it reaches this platform is not decided here: that is the professional's answer, and the row stays unresolved.",
    "release_item": "the applicability row uk-money-investment resolved by a professional's answer",
    "intended_purpose": {
-    "value": "to describe an entity's capital, funds and returns as investment",
+    "value": "not offered; the row is here so it stays switched off until advice is taken: inviting anyone to invest, or describing an entity's capital, funds or returns as an investment; the capital fund shown today is practice money",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json)"
+    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json); and fsma-2000-s21-s235; agentic_core/api/capital_fund.py"
    },
    "customer_group": {
-    "value": "adults (18 or over) in the UK",
+    "value": "no one: it is not offered. If it ever were: adults (18 or over) in the UK, businesses, and anyone who reads an invitation to it",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code)"
+    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code); and fsma-2000-s21-s235; fca-payment-services-and-e-money"
    },
    "data_classes": {
     "value": [
+     "identity_contact",
      "religious",
      "money"
     ],
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row"
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): none"
    },
    "decision_owner": {
-    "value": "the Owner, as the platform's operator, with the professional the row names advising",
+    "value": "the Owner alone may decide to offer it, and only after a solicitor's advice and any permission the regulator requires",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional"
+    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional; and fca-payment-services-and-e-money; fsma-2000-s21-s235; fca-new-cryptoasset-regime"
    }
   },
   {
@@ -713,26 +743,27 @@
    "note": "Until 2026-12-23 no primary source was read in the tree. The Owner's laptop session reported on 2026-12-22 that the UK's cryptoasset regime is expected to start on 25 October 2027; the page it was read from was not carried in that report (FU-3014). Read on 2026-12-23 by the Owner's laptop session: the regulator's page (fca-new-cryptoasset-regime, last updated 21/12/2026) says \"The new cryptoasset regime is expected to come into force on 25 October 2027.\", and the Cryptoassets Regulations 2026 (uksi-2026-102-cryptoassets) set 25 October 2027 as full commencement day by regulation 1(2), with the regulator's rule-making and applications starting earlier by regulation 1(3) (paraphrased). Whether either reaches this platform is the professional's answer; the row stays unresolved. Recorded by G101 (W3426) on 2026-12-23, the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A17): this release opens nothing it touches (real money (H25) stays off at launch, and nothing is tokenised). The status stays unresolved until a professional answers; the row's release item stays open for the Owner's sign-off. Read whole on 2026-12-26 by the Owner's laptop session: the Cryptoassets Regulations 2026, the definitions of the Electronic Money Regulations 2011 and the list of specified investments. Whether any of it reaches this platform is not decided here: that is the professional's answer, and the row stays unresolved.",
    "release_item": "the applicability row uk-money-tokenisation resolved by a professional's answer",
    "intended_purpose": {
-    "value": "to record units or shares of an entity as tokens",
+    "value": "not offered; the row is here so it stays switched off until advice is taken: recording units or shares of an entity as tokens; no unit or share is recorded so today",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json)"
+    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json); and uksi-2026-102-cryptoassets; fca-new-cryptoasset-regime"
    },
    "customer_group": {
-    "value": "adults (18 or over) in the UK",
+    "value": "no one: it is not offered. If it ever were: adults (18 or over) in the UK, businesses, and anyone who reads an invitation to it",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code)"
+    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code); and fsma-2000-s21-s235; fca-payment-services-and-e-money"
    },
    "data_classes": {
     "value": [
+     "identity_contact",
      "money"
     ],
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row"
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): none"
    },
    "decision_owner": {
-    "value": "the Owner, as the platform's operator, with the professional the row names advising",
+    "value": "the Owner alone may decide to offer it, and only after a solicitor's advice and any permission the regulator requires",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional"
+    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional; and fca-payment-services-and-e-money; fsma-2000-s21-s235; fca-new-cryptoasset-regime"
    }
   },
   {
@@ -759,26 +790,27 @@
    "note": "Nothing of the fund is built. Recorded by G101 (W3426) on 2026-12-23, the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A17): this release opens nothing it touches (nothing of the fund is built, and real money (H25) stays off at launch). The status stays unresolved until a professional answers; the row's release item stays open for the Owner's sign-off. Read whole on 2026-12-26 by the Owner's laptop session: sections 21 and 235 of the Financial Services and Markets Act 2000 and the 2001 Order on collective investment schemes. Whether any of it reaches this platform is not decided here: that is the professional's answer, and the row stays unresolved.",
    "release_item": "the applicability row uk-money-swf resolved by a professional's answer",
    "intended_purpose": {
-    "value": "to pool the platform's entities' funds in a sovereign wealth fund (proposed; not built)",
+    "value": "not offered; the row is here so it stays switched off until advice is taken: pooling the entities' funds in one shared fund (the plans call it a sovereign wealth fund); it is not built",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json)"
+    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json); and fsma-2000-s21-s235"
    },
    "customer_group": {
-    "value": "adults (18 or over) in the UK",
+    "value": "no one: it is not offered. If it ever were: adults (18 or over) in the UK, businesses, and anyone who reads an invitation to it",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code)"
+    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code); and fsma-2000-s21-s235; fca-payment-services-and-e-money"
    },
    "data_classes": {
     "value": [
+     "identity_contact",
      "money"
     ],
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row"
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): none"
    },
    "decision_owner": {
-    "value": "the Owner, as the platform's operator, with the professional the row names advising",
+    "value": "the Owner alone may decide to offer it, and only after a solicitor's advice and any permission the regulator requires",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional"
+    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional; and fca-payment-services-and-e-money; fsma-2000-s21-s235; fca-new-cryptoasset-regime"
    }
   },
   {
@@ -807,26 +839,27 @@
    "note": "Read so far: the business names chapter (sole trader); incorporation itself is not read. Recorded by G101 (W3426) on 2026-12-23, the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A17): this release opens nothing it touches (the sole-trader pack, every paid feature and forming a company stay switched off at launch). The status stays unresolved until a professional answers; the row's release item stays open for the Owner's sign-off.",
    "release_item": "the applicability row uk-incorporation-trigger-1 resolved by a professional's answer",
    "intended_purpose": {
-    "value": "to trade as a sole trader until the first trigger, then as a company",
+    "value": "to run the business as a sole trader, and to form a company when the first agreed milestone (trigger 1) is reached; both are switched off at launch",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json)"
+    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json); and gov-become-a-sole-trader; gov-limited-company-formation"
    },
    "customer_group": {
-    "value": "adults (18 or over) in the UK",
+    "value": "no customers of its own: it is about the Owner's own business; adults (18 or over) in the UK and businesses who buy from it or supply it are told who they are dealing with",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code)"
+    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code); and companies-act-2006-business-names; gov-become-a-sole-trader"
    },
    "data_classes": {
     "value": [
+     "identity_contact",
      "money"
     ],
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row"
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): the Owner's own business"
    },
    "decision_owner": {
-    "value": "the Owner, as the platform's operator, with the professional the row names advising",
+    "value": "the Owner, in person, as the sole trader; once a company is formed, its directors",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional"
+    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional; and gov-become-a-sole-trader; gov-limited-company-formation"
    }
   },
   {
@@ -851,32 +884,35 @@
    "trigger": "review before any EU audience",
    "release_item": "the applicability row eu-ai-act resolved by a professional's answer",
    "intended_purpose": {
-    "value": "to offer the platform's AI features to an EU audience",
+    "value": "not offered in the EU today: to offer the platform's AI features (chat, drafting, and scoring or marking a learner's practice) to an EU audience",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json)"
+    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json); and ec-ai-act-questions-and-answers"
    },
    "customer_group": {
-    "value": "adults in the EU, only once the Owner's release manifest names an EU audience; a child is not a customer while the children's tools are held (decision E1)",
+    "value": "no one today; later, adults in the EU, only once the Owner's release manifest names an EU audience, with organisations there that use the AI and people its answers are about; a child is not a customer while the children's tools are held (decision E1)",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code)"
+    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code); and ec-ai-act-questions-and-answers"
    },
    "data_classes": {
     "value": [
+     "identity_contact",
      "religious",
      "health",
      "children",
      "recording",
      "location",
      "posted_words",
-     "money"
+     "money",
+     "family",
+     "criminal_matters"
     ],
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row"
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account, the Law pages, Care's tools, the Religion page, sharing and reporting, a person's own device, a marketplace listing, the Owner's own business"
    },
    "decision_owner": {
-    "value": "the Owner, as the platform's operator, with the professional the row names advising",
+    "value": "the Owner, in the part the rule calls the provider if it applies, with the professional the row names advising; an organisation that uses them has duties of its own",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional"
+    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional; and ec-ai-act-questions-and-answers"
    }
   },
   {
@@ -901,32 +937,35 @@
    "trigger": "review before any EU audience",
    "release_item": "the applicability row eu-cyber-resilience resolved by a professional's answer",
    "intended_purpose": {
-    "value": "to offer the platform, a product with digital elements, to an EU audience",
+    "value": "not offered in the EU today: to offer the platform's software, the installable web apps it makes and the service behind them to an EU audience",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json)"
+    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json); and eu-cyber-resilience-act-2024-2847; ec-cyber-resilience-act-summary"
    },
    "customer_group": {
-    "value": "adults in the EU, only once the Owner's release manifest names an EU audience; a child is not a customer while the children's tools are held (decision E1)",
+    "value": "no one today; later, adults in the EU, only once the Owner's release manifest names an EU audience, and businesses there; a child is not a customer while the children's tools are held (decision E1)",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code)"
+    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code); and ec-cyber-resilience-act-summary"
    },
    "data_classes": {
     "value": [
+     "identity_contact",
      "religious",
      "health",
      "children",
      "recording",
      "location",
      "posted_words",
-     "money"
+     "money",
+     "family",
+     "criminal_matters"
     ],
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row"
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account, the Law pages, Care's tools, the Religion page, sharing and reporting, a person's own device, a marketplace listing, the Owner's own business"
    },
    "decision_owner": {
-    "value": "the Owner, as the platform's operator, with the professional the row names advising",
+    "value": "the Owner, in the part the rule calls the manufacturer (the one who markets the software under their own name) if it applies, with the professional the row names advising",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional"
+    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional; and ec-cyber-resilience-act-summary"
    }
   },
   {
@@ -955,32 +994,345 @@
    "surfaces": [],
    "basis": "any account under the platform's terms",
    "intended_purpose": {
-    "value": "to let a person hold an account and use the platform's core under its terms, as a consumer",
+    "value": "to let a person hold an account and use the platform's core under its terms, as a consumer; nothing is charged in real money at launch",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json)"
+    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json); and cra-2015-part-2; cra-2015-part-1-chapter-3"
    },
    "customer_group": {
-    "value": "adults (18 or over) in the UK; a child is not a customer while the children's tools are held (decision E1)",
+    "value": "adults (18 or over) in the UK using it wholly or mainly for themselves; a person using it mainly for a business is a customer but may not be a consumer; a child is not a customer while the children's tools are held (decision E1)",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code)"
+    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code); and cra-2015-part-2; gov-cma-unfair-commercial-practices"
    },
    "data_classes": {
     "value": [
+     "identity_contact",
      "religious",
      "health",
      "children",
      "recording",
      "location",
      "posted_words",
+     "money",
+     "family",
+     "criminal_matters"
+    ],
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account, the Law pages, Care's tools, the Religion page, sharing and reporting, a person's own device, a marketplace listing, the Owner's own business"
+   },
+   "decision_owner": {
+    "value": "the Owner, as the trader who makes the contract with the customer, if the rule applies; the professional the row names advises",
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional; and cra-2015-part-2; dmcca-2024-part-4-chapter-2"
+   }
+  },
+  {
+   "id": "uk-device-storage-and-marketing",
+   "activity": "keeping things on a person's own device, and sending marketing messages",
+   "jurisdiction": "UK",
+   "obligation_class": "privacy in electronic communications: what may be kept on a device without asking, what a person is told, and consent before marketing",
+   "sources": [
+    "gov-duaa-pec-factsheet",
+    "gov-direct-marketing"
+   ],
+   "professional": "a solicitor (the one engagement before launch, decision B3), within the scope the Owner engages",
+   "status": "unresolved",
+   "covers": [
+    "privacy:device-and-marketing"
+   ],
+   "touches": "every hold: any person's browser",
+   "note": "Read from the tree on 2026-12-26 (docs/PRIVACY_FACTS.json and the page code): fifteen kinds of item in the browser's storage, one offline store and one encrypted store kept only on the person's own press, one short sign-in cookie of a switched-off sign-in, no advertising, no visit counting and no sender of marketing messages. No page tells a person what is kept. Whether each item is necessary for what the person asked is the solicitor's question. Added by round G178 (FU-3485) under the Owner's standing ruling to go with the recommendations; drafted, and the Owner has confirmed none of it.",
+   "release_item": "the applicability row uk-device-storage-and-marketing resolved by a professional's answer",
+   "holds": [],
+   "every": true,
+   "surfaces": [],
+   "basis": "any person's browser",
+   "intended_purpose": {
+    "value": "to keep a person signed in, and to keep their settings, recent pages, drafts, results and offline copy on their own device; nothing kept there is for advertising or for counting visits, and no marketing message is sent",
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json); and docs/PRIVACY_FACTS.json; gov-duaa-pec-factsheet; gov-direct-marketing"
+   },
+   "customer_group": {
+    "value": "anyone who opens the platform in a browser, signed in or not, customer or not: adults (18 or over) in the UK; a child is not a customer while the children's tools are held (decision E1), but a child may share the device",
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code); and gov-duaa-pec-factsheet; gov-direct-marketing"
+   },
+   "data_classes": {
+    "value": [
+     "identity_contact",
+     "religious",
+     "health",
+     "children",
+     "recording",
+     "location",
+     "posted_words",
+     "money",
+     "family",
+     "criminal_matters"
+    ],
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account, the Law pages, Care's tools, the Religion page, sharing and reporting, a person's own device, a marketplace listing, the Owner's own business"
+   },
+   "decision_owner": {
+    "value": "the Owner, as the one who runs the website and would send any message, on whom the rule puts the duty if it applies; the professional the row names advises",
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional; and gov-duaa-pec-factsheet; gov-direct-marketing"
+   }
+  },
+  {
+   "id": "uk-dp-transfers-abroad",
+   "activity": "keeping or sending personal data outside the UK",
+   "jurisdiction": "UK",
+   "obligation_class": "data protection: sending personal data to another country, and the safeguard each transfer rests on",
+   "sources": [
+    "gov-uk-us-data-bridge-factsheet"
+   ],
+   "professional": "a solicitor (the one engagement before launch, decision B3), within the scope the Owner engages",
+   "status": "unresolved",
+   "covers": [
+    "data-protection:transfers"
+   ],
+   "touches": "every hold: any outside account's data on a machine abroad",
+   "note": "Read from the tree on 2026-12-26: the release machine, its disk and its daily copies are set in a United States region (docs/DEPLOYMENT.md, deploy/gcp/startup.sh). Outside AI, outside sign-in, record search and page fetching are each off in the shipped settings. The browser's dictation may send a voice to the browser's maker. FU-1817 already asks where other people's data may be kept. Whether the hosting provider is on the public list the factsheet names was not read. Added by round G178 (FU-3485) under the Owner's standing ruling to go with the recommendations; drafted, and the Owner has confirmed none of it.",
+   "release_item": "the applicability row uk-dp-transfers-abroad resolved by a professional's answer",
+   "holds": [],
+   "every": true,
+   "surfaces": [],
+   "basis": "any outside account's data on a machine abroad",
+   "intended_purpose": {
+    "value": "to run the platform on a rented machine, set to be in the United States, where its accounts, records and daily copies would be kept; and, only when switched on or pressed, to use an outside AI model, sign-in, record search, the reciter's audio or the browser's own dictation",
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json); and docs/DEPLOYMENT.md; gov-uk-us-data-bridge-factsheet"
+   },
+   "customer_group": {
+    "value": "everyone whose personal data is kept, customer or not: adults (18 or over) in the UK with an account, and people they write about who have none (a client, a patient, a relative); a child is not a customer while the children's tools are held (decision E1), but a child may be written about",
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code); and gov-data-protection-your-business; uk-gdpr-article-35"
+   },
+   "data_classes": {
+    "value": [
+     "identity_contact",
+     "religious",
+     "health",
+     "children",
+     "recording",
+     "location",
+     "posted_words",
+     "money",
+     "family",
+     "criminal_matters"
+    ],
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account, the Law pages, Care's tools, the Religion page, sharing and reporting, a person's own device, a marketplace listing, the Owner's own business"
+   },
+   "decision_owner": {
+    "value": "the Owner, as the data controller, who chooses where the data is kept, and checks each company abroad before it receives any if the rule applies; the professional the row names advises",
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional; and gov-uk-us-data-bridge-factsheet"
+   }
+  },
+  {
+   "id": "uk-equality-accessibility",
+   "activity": "offering the service to the public, disabled people among them",
+   "jurisdiction": "UK",
+   "obligation_class": "equality: reasonable adjustments and fair treatment by a provider of services to the public",
+   "sources": [
+    "gov-equality-act-service-providers-disability"
+   ],
+   "professional": "a solicitor (the one engagement before launch, decision B3), within the scope the Owner engages",
+   "status": "unresolved",
+   "covers": [
+    "equality:services"
+   ],
+   "touches": "every hold: any part offered to the public",
+   "note": "The page read covers Great Britain; Northern Ireland's own law was not read. Read from the tree on 2026-12-26: a rule engine and a contrast check look at the pages for barriers before a release (scripts/a11y_axe.mjs), and their findings are no verdict; no record shows a disabled person having tried the platform, and no page says how to report a barrier or ask for another format. Added by round G178 (FU-3485) under the Owner's standing ruling to go with the recommendations; drafted, and the Owner has confirmed none of it.",
+   "release_item": "the applicability row uk-equality-accessibility resolved by a professional's answer",
+   "holds": [],
+   "every": true,
+   "surfaces": [],
+   "basis": "any part offered to the public",
+   "intended_purpose": {
+    "value": "to offer the platform to the public so that disabled people can use it, and to treat everyone who uses it fairly",
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json); and gov-equality-act-service-providers-disability"
+   },
+   "customer_group": {
+    "value": "every member of the public who uses it or tries to, whether or not they pay: adults (18 or over) in the UK; a child is not a customer while the children's tools are held (decision E1); Northern Ireland has equality law of its own",
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code); and gov-equality-act-service-providers-disability"
+   },
+   "data_classes": {
+    "value": [
+     "identity_contact",
+     "religious",
+     "health",
+     "children",
+     "recording",
+     "location",
+     "posted_words",
+     "money",
+     "family",
+     "criminal_matters"
+    ],
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account, the Law pages, Care's tools, the Religion page, sharing and reporting, a person's own device, a marketplace listing, the Owner's own business"
+   },
+   "decision_owner": {
+    "value": "the Owner, as the provider of the service, on whom the rule puts the duty if it applies; the professional the row names advises",
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional; and gov-equality-act-service-providers-disability"
+   }
+  },
+  {
+   "id": "eu-dp-and-online-platforms",
+   "activity": "any EU audience's personal data, posts and sales",
+   "jurisdiction": "EU",
+   "obligation_class": "EU data protection law, and the EU's rules for online platforms",
+   "sources": [
+    "ec-digital-services-act",
+    "gov-using-personal-data-eu"
+   ],
+   "professional": "an EU regulatory professional, before any EU audience",
+   "status": "unresolved",
+   "covers": [
+    "eu:data-protection",
+    "eu:online-platforms"
+   ],
+   "touches": "every hold: for an EU audience only",
+   "note": "Read so far: the Commission's page on the Digital Services Act and a GOV.UK page on data and the EU; neither law's own text is read. Two laws share this row because both wait on one event, the Owner naming an EU audience; a professional may ask for them to be split. Added by round G178 (FU-3485) under the Owner's standing ruling to go with the recommendations; drafted, and the Owner has confirmed none of it.",
+   "release_item": "the applicability row eu-dp-and-online-platforms resolved by a professional's answer",
+   "holds": [],
+   "every": true,
+   "surfaces": [],
+   "basis": "for an EU audience only",
+   "trigger": "review before any EU audience",
+   "intended_purpose": {
+    "value": "not offered in the EU today: to keep the personal data of people in the EU, and to let them post, share and sell to each other",
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json); and ec-digital-services-act; gov-using-personal-data-eu"
+   },
+   "customer_group": {
+    "value": "no one today; later, adults in the EU, only once the Owner's release manifest names an EU audience, with the people they write about and the sellers and businesses there; a child is not a customer while the children's tools are held (decision E1)",
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code); and ec-digital-services-act"
+   },
+   "data_classes": {
+    "value": [
+     "identity_contact",
+     "religious",
+     "health",
+     "children",
+     "recording",
+     "location",
+     "posted_words",
+     "money",
+     "family",
+     "criminal_matters"
+    ],
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account, the Law pages, Care's tools, the Religion page, sharing and reporting, a person's own device, a marketplace listing, the Owner's own business"
+   },
+   "decision_owner": {
+    "value": "the Owner, in the parts the rules call the controller of the data and the provider of the platform if they apply, with the professional the row names advising",
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional; and ec-digital-services-act"
+   }
+  },
+  {
+   "id": "uk-platform-seller-reporting",
+   "activity": "reporting marketplace sellers to the tax authority",
+   "jurisdiction": "UK",
+   "obligation_class": "tax: a digital platform operator's duty to collect, check and report sellers' details",
+   "sources": [
+    "gov-hmrc-check-digital-platform-operator",
+    "gov-hmrc-collect-seller-information",
+    "gov-hmrc-selling-on-a-digital-platform"
+   ],
+   "professional": "an accountant or a solicitor, before any sale for real money",
+   "status": "unresolved",
+   "covers": [
+    "tax:platform-reporting"
+   ],
+   "touches": "H25, H38: a sale in virtual WST only at launch (decision D1)",
+   "note": "Not offered: every sale is in virtual WST and no tax detail of a seller is collected. HMRC's page names a person who only runs a platform as a sole trader among those who do not register, so forming a company (the row uk-incorporation-trigger-1) is the event to watch as well as the first real sale. Added by round G178 (FU-3485) under the Owner's standing ruling to go with the recommendations; drafted, and the Owner has confirmed none of it.",
+   "release_item": "the applicability row uk-platform-seller-reporting resolved by a professional's answer",
+   "holds": [
+    "H25",
+    "H38"
+   ],
+   "every": false,
+   "surfaces": [],
+   "basis": "a sale in virtual WST only at launch (decision D1)",
+   "intended_purpose": {
+    "value": "not offered; the row is here so it stays switched off until advice is taken: collecting sellers' tax details and reporting their sales to HMRC; every sale today is in virtual WST, and no tax detail is asked for",
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json); and gov-hmrc-check-digital-platform-operator"
+   },
+   "customer_group": {
+    "value": "no one: it is not offered. If it ever were: adults (18 or over) in the UK and businesses who sell in the marketplace; not their buyers",
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code); and gov-hmrc-check-digital-platform-operator; gov-hmrc-collect-seller-information"
+   },
+   "data_classes": {
+    "value": [
+     "identity_contact",
+     "posted_words",
      "money"
     ],
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row"
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account, a marketplace listing"
    },
    "decision_owner": {
-    "value": "the Owner, as the platform's operator, with the professional the row names advising",
+    "value": "the Owner alone may decide to offer real sales, and only after advice; the duty to report is then the platform operator's if it applies",
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional"
+    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional; and gov-hmrc-check-digital-platform-operator"
+   }
+  },
+  {
+   "id": "uk-gifts-and-fundraising",
+   "activity": "taking gifts, and saying that part of a price goes to charity",
+   "jurisdiction": "UK",
+   "obligation_class": "fundraising and charity law: gifts taken, held and passed on, and statements made to givers and buyers",
+   "sources": [
+    "charity-commission-cc20"
+   ],
+   "professional": "a solicitor, before any gift of real money",
+   "status": "unresolved",
+   "covers": [
+    "charity:fundraising"
+   ],
+   "touches": "H18, H25: gifts in virtual WST only at launch (decision D1)",
+   "note": "Not offered: gifts to the Quran platform's trust ledger and an entity's charity share are in virtual WST, and hold H18 keeps the gifts from the public. The page read covers charities in England and Wales; Scotland and Northern Ireland have rules of their own. The word trust is used in the product for a ledger: whether that word may be used is the solicitor's question. Added by round G178 (FU-3485) under the Owner's standing ruling to go with the recommendations; drafted, and the Owner has confirmed none of it.",
+   "release_item": "the applicability row uk-gifts-and-fundraising resolved by a professional's answer",
+   "holds": [
+    "H18",
+    "H25"
+   ],
+   "every": false,
+   "surfaces": [],
+   "basis": "gifts in virtual WST only at launch (decision D1)",
+   "intended_purpose": {
+    "value": "not offered; the row is here so it stays switched off until advice is taken: taking gifts of real money, or telling buyers that part of a price goes to charity; the gifts built today are in virtual WST and are held from the public",
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json); and charity-commission-cc20; agentic_core/economy/qep_trust.py"
+   },
+   "customer_group": {
+    "value": "no one: it is not offered. If it ever were: adults (18 or over) in the UK who give, buyers told of a gift to charity, and the charities named",
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code); and charity-commission-cc20"
+   },
+   "data_classes": {
+    "value": [
+     "identity_contact",
+     "religious",
+     "money"
+    ],
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account"
+   },
+   "decision_owner": {
+    "value": "the Owner alone may decide to take gifts of real money, and only after a solicitor's advice; a charity's own trustees decide for the charity",
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional; and charity-commission-cc20"
    }
   }
  ]

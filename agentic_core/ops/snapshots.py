@@ -100,6 +100,9 @@ NEVER_COPIED = {
     #  erasure that removes every held bundle (agentic_core/migration/bundle.py)
     "migration_bundles": "the bundles held until fetched (G37): made from a snapshot, never copied into one; every "
                          "erasure removes them",
+    #  G167 review 2 - a child's kept recordings (child_accounts.RECORDINGS_DIR; FU-2937)
+    "child_recordings": "a child's kept recordings: kept in the child's own folder only and erased at once when the "
+                        "guardian switches keeping off; a copy here would outlive that erasure",
 }
 OWNER_RECORDS_SAID = ("the Owner's own records (agentic_core/owner_records.py: written only by the Owner's command, "
                       "kept by the Owner's user): never copied; an older copy put back would undo a later withdrawal")
@@ -129,6 +132,9 @@ NEVER_RESTORED = {
                                  "forget the reads logged since, so no restore puts it back",
     "ops_entity_actions.json": "an entity owner's standing approvals for its actions and its fix offers: an older copy "
                                "would bring back an approval withdrawn since, so no restore puts it back",
+    #  security review of G162: the queue also holds who read each concern and when
+    "safeguarding_queue.jsonl": "the safeguarding queue is appended to only: an older copy would lose the concerns children "
+                                "sent since and forget who read each and when, so no restore puts it back",
     **CREDENTIAL_STORES,
 }
 #  G99 review 1 (FU-3008, FU-3065) and its fix run (the admissions) - what was given, spent and admitted under a delegation
@@ -341,7 +347,9 @@ def _copy(src: pathlib.Path, dst: pathlib.Path) -> None:
             a.close()
             b.close()
     else:
+        was = src.stat().st_mtime_ns                # G159: the file's own time, which a business's bundle hands on
         shutil.copyfile(src, dst)
+        os.utime(dst, ns=(was, was))
     _owner_only(dst, 0o600)
 
 

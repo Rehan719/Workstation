@@ -100,6 +100,28 @@ describe('QEPStudio: the sourced Arabic is hidden from a synthesised voice and p
     expect(labels[0]).toMatch(/^The Basmala above surah 1,/);
   });
 
+  it('says, beside the reader and the review card, when an opening line was not told apart from the verse (review of G156)', async () => {
+    const said = 'not checked \u2014 the reference text for the prefix (ayah 1:1) could not be sourced, so no boundary is asserted and nothing was removed';
+    serve();
+    const answered = globalThis.fetch as any;
+    let on = true;
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      const r = await answered(url);
+      const extra = url === '/api/v1/qep/surah/1' ? { basmala: null, basmala_note: said } : url === '/api/v1/qep/ayah/1/2' ? { basmala_basis: said } : null;
+      return on && extra ? { ...r, json: async () => ({ ...(await r.json()), ...extra }) } : r;
+    }));
+    render(<QEPStudio />);
+    await waitFor(() => expect(screen.getAllByRole('option').length).toBe(2));
+    press('Read');
+    await waitFor(() => expect(screen.getByTestId('reader-basmala-not-checked').textContent).toBe(`Verse 1 may open with the Basmala: ${said}`));
+    press('1:2');
+    await waitFor(() => expect(screen.getByTestId('review-basmala-not-checked').textContent).toContain(said));
+    on = false;                                                    // told apart: neither sentence stays
+    press('Read');
+    await waitFor(() => expect(screen.getByTestId('reader-basmala')).toBeTruthy());
+    expect(screen.queryByTestId('reader-basmala-not-checked')).toBeNull();
+  });
+
   it('hides the verse under review and a lesson\'s named verse, each labelled', async () => {
     const base = captured.lesson.body as any;
     serve({ status: 200, body: { ...base, lesson_plan: 'an approved outline naming 1:2', review_state: 'approved',

@@ -16,6 +16,8 @@ import { newerForSameAccount } from './sameSignIn';   // W1700 - a token another
 //  W1750 (FU-2031) - the sign-in this page load acts for, and whether a call is an act it may not send now
 import { installPageSignIn, refusesAct, PAGE_SIGN_IN_CHANGED_ACT } from './pageSignIn';
 
+import { BUSY_TRIES, busyBody, saysBusy, waitItsTurn } from './busy';   // G155 review 2 - a busy answer is tried again
+
 const KEY = 'workstation_token';
 //  W1253 - the refresh token the sign-in hands out beside the access token (lib/auth.ts renews a session with it)
 const REFRESH_KEY = 'workstation_refresh';
@@ -241,7 +243,7 @@ export function installAuth(): void {
   // Center with every read failing (HTTP 401) instead of the sign-in page. Sign-in calls (/auth/ in the url) never
   // fire it, on either path. Auth-off mode never answers 401, so it never redirects.
   // W1253 - and first, one silent refresh (retryToken); only a 401 it could not cure goes to sign in (ended401).
-  type Sent = { _w1253SentWith?: string | null; _w1253Again?: boolean };
+  type Sent = { _w1253SentWith?: string | null; _w1253Again?: boolean; _g155Busy?: number };
   axios.interceptors.request.use(cfg => {
     if (refusesAct(cfg.method, cfg.url ?? '')) {   // W1750 - not sent: the page's sign-in changed in another tab
       const data = { detail: PAGE_SIGN_IN_CHANGED_ACT };
@@ -265,9 +267,21 @@ export function installAuth(): void {
     cfg._w1253Again = true;
     return axios.request(cfg);
   };
+  //  G155 review 2 - a call the platform was too busy to start is sent again after the wait it names (lib/busy.ts); the
+  //  second send passes the request interceptor above, so a page whose sign-in changed meanwhile still sends no act
+  const patiently = async (r: AxiosResponse | undefined, cfg: (InternalAxiosRequestConfig & Sent) | undefined):
+      Promise<AxiosResponse | null> => {
+    const tried = cfg?._g155Busy ?? 0;
+    if (!cfg || tried >= BUSY_TRIES || !String(cfg.url ?? '').startsWith('/api') || !saysBusy(r?.status, r?.data)) return null;
+    if (!await waitItsTurn(r?.data, cfg.signal as AbortSignal | undefined)) return null;
+    cfg._g155Busy = tried + 1;
+    return axios.request(cfg);
+  };
   axios.interceptors.response.use(
     async r => {
       const url = String(r?.config?.url ?? '');
+      const turn = await patiently(r, r?.config as InternalAxiosRequestConfig & Sent);
+      if (turn) return turn;
       if (r?.status !== 401 || !url.startsWith('/api')) return r;
       const cfg = r.config as InternalAxiosRequestConfig & Sent;
       const second = await again(cfg, url);
@@ -277,6 +291,8 @@ export function installAuth(): void {
     },
     async err => {
       const url = String(err?.config?.url ?? '');
+      const turn = await patiently(err?.response, err?.config);
+      if (turn) return turn;
       if (err?.response?.status === 401 && url.startsWith('/api')) {
         const cfg = err.config as InternalAxiosRequestConfig & Sent;
         const second = await again(cfg, url);
@@ -286,8 +302,25 @@ export function installAuth(): void {
       return Promise.reject(err);
     },
   );
-  const origFetch = window.fetch.bind(window);
-  sendRaw = origFetch;
+  const rawFetch = window.fetch.bind(window);
+  sendRaw = rawFetch;
+  //  G155 review 2 - the same for fetch. A Request's body is used up by a send, so a copy is kept; a body that is itself a
+  //  stream cannot be sent twice and is not
+  const origFetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+    const asRequest = typeof Request !== 'undefined' && input instanceof Request;
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+    if (!url.startsWith('/api') || (typeof ReadableStream !== 'undefined' && init?.body instanceof ReadableStream)) {
+      return rawFetch(input, init);
+    }
+    for (let tried = 0; ; tried += 1) {
+      const spare = asRequest && tried < BUSY_TRIES ? (input as Request).clone() : input;
+      const res = await rawFetch(input, init);
+      const busy = tried < BUSY_TRIES ? await busyBody(res) : null;
+      if (!busy || !await waitItsTurn(busy, init?.signal ?? (asRequest ? (input as Request).signal : null))) return res;
+      if (refusesAct(init?.method ?? (asRequest ? (input as Request).method : 'GET'), url)) return res;
+      input = spare;
+    }
+  };
   window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
     //  W1750 - an act is answered here, in the browser, once the page's sign-in changed in another tab: nothing is sent
@@ -325,6 +358,8 @@ export interface WhoAmI {
   //  W2407 (P11.13) - the server named this account one of the Owner's review accounts (/me's review_account): held
   //  pages open for it (lib/navRegistry.ts holdOpens). Said only when the answer says so; nothing else of it is kept
   review?: true;
+  //  G162 (FU-3475) - said only to an administrator: this account is the safeguarding lead's, or no lead is known (`said`)
+  safeguarding?: { lead: boolean; said?: string };
 }
 
 /** Honest identity probe: distinguishes auth-off single-user mode from a real session.
@@ -357,7 +392,8 @@ export async function whoami(): Promise<WhoAmI> {
       return { mode: 'unknown', basis: `Failed (HTTP ${r.status}): ${bodyDetail(d, 'no reason given')}` };   // W1013 - a field check by its field
     }
     const u = d?.user ?? d;
-    if (u?.username) return { mode: 'authenticated', username: u.username, role: u.role, ...(d?.review_account ? { review: true as const } : {}) };
+    if (u?.username) return { mode: 'authenticated', username: u.username, role: u.role, ...(d?.review_account ? { review: true as const } : {}),
+      ...(d?.safeguarding ? { safeguarding: { lead: d.safeguarding.lead === true, said: d.safeguarding.said } } : {}) };
     if (d?.auth_enabled === false) return { mode: 'auth-off' };
     return { mode: 'unknown', basis: 'the session answer named no user and did not say sign-in is off' };
   })().then(w => { _seenOf.set(w, seen); return w; });   // G80 - the body this answer was read from, for the probe

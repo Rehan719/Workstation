@@ -132,6 +132,7 @@ def _floor_composed(provenance: Dict[str, Any], agent: str) -> bool:
 
 
 from agentic_core.api.operational_excellence import spans_run    # W847 (FU-1121)
+from agentic_core.ai.forecast_rule import NO_FIGURES     # G165 (FU-3443)
 
 
 @spans_run("ai_call")              # W847 (FU-1121) - the model attempt inside is held
@@ -878,7 +879,8 @@ async def ratification_queue():
     return {"pending": rows, "total": len(rows), "emergency_access": _emergency,
             "emergency_access_overdue": sum(1 for _x in _emergency if _x.get("overdue")),
             "apex_scoped": len(rows) - _vsb_scoped, "vsb_scoped": _vsb_scoped,
-            "rule": ("A HIGH change approved by a review waits here; the board named on the row ratifies or refuses "
+            "rule": ("A HIGH change approved by a review, or by a person who asked for the Board, or a customer's switch-over "
+                     "or going live their representative said yes to, waits here; the board named on the row ratifies or refuses "
                      "it on that owner's direction. Nothing implements it until then."),
             "routing": ("A change carrying a vsb_id belongs to that VSB's own board, not to the workstation apex "
                         "board. Both queue here; `ratifying_board` on each row says which decides it.")}
@@ -1096,6 +1098,7 @@ async def instruct_chief(req: ChiefInstruction, user: dict | None, *, entity: "D
             "## Action Plan (numbered tasks, each with owner-role, resource, and timeline)\n"
             "## Delegation (C-Suite → CoE → BTO assignments)\n"
             "## KPIs & Review Cadence"
+            + NO_FIGURES
         )
         action_plan = await _q(ceo_prompt, "board_ceo_delegate", provenance, user_text=req.instruction)
 

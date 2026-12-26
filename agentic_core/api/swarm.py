@@ -16,6 +16,7 @@ import json
 import time
 import uuid
 from pathlib import Path
+from agentic_core.ai.figures_rule import SAID_TO_THE_MODEL as _FIGURES   # G155 (FU-3443): no invented figure
 from agentic_core.config import data_path
 
 from fastapi import APIRouter, HTTPException, Depends
@@ -29,6 +30,7 @@ from agentic_core.ai.gateway import gateway
 from agentic_core.organism.biobus import biobus
 from agentic_core.vbs.quality import assure_delivery, gate_word
 from agentic_core import facts as _facts107        # G107 (FU-3120) - the chain the CEO directive names
+from agentic_core.ai.forecast_rule import NO_FIGURES     # G165 (FU-3443)
 
 #  W676 - whether a quality-gate pass alone records a delivery's simulated tariff as revenue. False by the
 #  Owner's ruling of 2026-10-12; the recording code below is kept, and True restores it exactly.
@@ -71,7 +73,7 @@ _AGENTS: dict[str, dict] = {
     "CSO":      {"role": "Chief Strategy Officer",    "expertise": "Strategy, competitive positioning, growth options, partnerships, market entry"},
     "CPO":      {"role": "Chief Product Officer",     "expertise": "Product vision, roadmap, UX, discovery, prioritisation, lifecycle"},
     "CIO":      {"role": "Chief Information Officer",  "expertise": "Information systems, data governance, security posture, knowledge management"},
-    "Forecasting": {"role": "Chief Forecasting Officer", "expertise": "Demand/financial forecasting, scenario modelling, sensitivity analysis, planning assumptions"},
+    "Forecasting": {"role": "Chief Forecasting Officer", "expertise": "The work ahead, scenarios in words, sensitivity analysis on stated figures, planning assumptions; no money forecast"},
     "Policy":   {"role": "Chief Policy Officer",      "expertise": "Policy, ethics, regulatory strategy, standards, public affairs, governance alignment"},
     "science":  {"role": "Chief Science Officer",     "expertise": "Research methodology, evidence synthesis, R&D strategy, academic partnerships"},
     "care":     {"role": "Chief Care Officer",        "expertise": "Healthcare pathways, patient safety, clinical governance, NICE compliance"},
@@ -231,7 +233,7 @@ async def delegate_task(req: DelegateRequest, user: dict | None = Depends(get_cu
             f"Domain: {req.domain}\nRealm: {req.realm}\n"
             + (f"Context: {req.context}\n" if req.context else "")
             + "\nProvide your expert analysis and recommendations from your functional perspective. "
-            "Be specific, actionable, and concise (aim for 200-400 words)."
+            "Be specific, actionable, and concise (aim for 200-400 words). " + _FIGURES
         )
         response = await _dq(agent_prompt, f"swarm_{aid.lower()}")
         agent_responses[aid] = response
@@ -914,6 +916,7 @@ async def cascade_orchestration(req: CascadeRequest,
         "## Boundaries (what we will NOT do)\n"
         "## Mandate to the Board (what you direct the Board to govern, action-plan, and approve)\n"
         "Speak with founder-level conviction and care."
+        + NO_FIGURES
     )
     chief_mandate = await _q(chief_prompt, "cascade_chief")
 
@@ -981,7 +984,7 @@ async def cascade_orchestration(req: CascadeRequest,
             "## Key Actions (numbered, this month)\n"
             "## Resources Required\n"
             "## Metrics You Own\n"
-            "## Your Centre of Excellence (the specialist team/capability you stand up and develop)"
+            "## Your Centre of Excellence (the specialist team/capability you stand up and develop)\n\n" + _FIGURES
         )
         cs = await _q(prompt + _dev_for("ceo_appraises_csuite", "AI CEO"), f"cascade_{role.lower()}")
         # That officer DRIVES its CoE — specialist functional + operational delivery for its workstream.
@@ -991,7 +994,7 @@ async def cascade_orchestration(req: CascadeRequest,
             f"Mission: {req.mission}\nDomain: {req.domain}\n\n"
             "Deliver your CoE contribution (100-150 words):\n"
             "## Specialist Capability Applied\n## Operational Delivery (what your team produces)\n"
-            "## Standards & Best Practice Enforced"
+            "## Standards & Best Practice Enforced\n\n" + _FIGURES
         )
         coe = await _q(coe_prompt + _dev_for("csuite_appraises_coe", "your C-Suite officer"), f"cascade_coe_{role.lower()}")
         return role, cs, coe

@@ -22,8 +22,9 @@ sys.path.insert(0, str(ROOT / "integration_tests"))
 
 from test_mvp_spine import client  # noqa: E402,F401
 from test_g17_org import _got  # noqa: E402
+from test_g110b_duties import _beat  # noqa: E402
 from test_g114_end_to_end import SHOP, _establish  # noqa: E402
-from test_g135_every_role_does_its_duty import P, _check, _open, _run_all, scene  # noqa: E402,F401
+from test_g135_every_role_does_its_duty import DUTIES_ON, P, _check, _open, _run_all, scene  # noqa: E402,F401
 from test_g136c_cockpit_org import _issued_key, _roster_record  # noqa: E402
 
 PAGE = ROOT / "apps/workstation-superapp/src/components/org/OrganisationAtWork.tsx"
@@ -165,6 +166,41 @@ def test_g169_fu3256_a_latent_seat_whose_own_condition_is_met_is_proposed_as_an_
     assert json.dumps(people.platform_roster_seats(), sort_keys=True) == roster
     people.change_platform_roster("cascade_ciso", "active", _roster_record(["platform_roster:cascade_ciso:active"]))
     assert {p["seat_id"] for p in PO.findings()} == SIGNED_IN - {"cascade_ciso"}               # S5
+
+
+def test_g169_a_role_made_active_never_runs_on_an_order_given_while_it_was_not(client, scene):
+    """E1 a role the loop proposes stays latent: its duty is not due, not filed and not opened, with an order standing and the
+    switch on; E2 once a person makes it active its duty is filed, and the order given before that does not cover it, by the
+    beat or by the writer, while an active role's duty is opened on the same order; E3 the owner's next order covers it."""
+    from agentic_core.api import commissions as cm, people
+    from agentic_core.auth import entity_service as es
+    from agentic_core.org import assignments as A, platform_org as PO, standing_order as SO
+    W, jobs = scene
+    adm, seat = W["H"]["adm"], "cascade_ciso"
+
+    def order():
+        _got(client.post(f"{BASE}/duties/standing-order", headers=adm, json={"given": True, "typed": P, "days": 3}))
+
+    def beat():
+        _beat(jobs, DUTIES_ON)
+        return {a["from_duty"]["seat_id"]: a for a in A.read_all(P) if a.get("from_duty")}
+    assert es.make(P)[0]                                # the identity the Owner's command makes for Workstation's scope
+    order()
+    _outside_reviewer(client, adm)
+    assert seat in {p["needs"]["names"].split(":")[1] for p in PO.propose()}
+    rows = beat()                                                                              # E1
+    assert seat not in rows and rows["cascade_cpo"]["run"]["standing_order"], sorted(rows)
+    assert next(r["state"] for r in _got(client.get(f"{BASE}/duties", headers=adm))["duties"] if r["seat_id"] == seat) == "not active"
+    people.change_platform_roster(seat, "active", _roster_record([f"platform_roster:{seat}:active"]))
+    mine = beat()[seat]                                                                        # E2
+    assert mine["state"] == "open" and not mine.get("run"), mine.get("run")
+    j = {"id": "job-x", "kind": "entity.commission", "commission_id": mine["commission_id"], "state": "queued"}
+    said = cm.start_on_standing_order(P, [{"cid": mine["commission_id"], "job_id": "job-x", "from_duty": mine["from_duty"],
+                                           "seat_run": {}}], {"job-x": j})
+    assert "does not cover" in said[0]
+    order()                                                                                    # E3
+    assert SO.covers(SO.live(P), mine["from_duty"], SO.terms())
+    assert beat()[seat]["run"]["standing_order"] == SO.live(P)["order_id"]
 
 
 def test_g169_review1_sign_in_on_is_not_sign_in_on_for_outside_users(client, scene, monkeypatch):

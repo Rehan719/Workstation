@@ -244,10 +244,16 @@ def approved(mandate_id: str) -> Optional[Dict[str, Any]]:
     bp = _read(mandate_id)
     if not bp["versions"]:
         return None
-    cur = bp["versions"][-1]["digest"]
-    gone = _voided(bp)
-    live = [a for i, a in enumerate(bp["approvals"]) if a.get("digest") == cur and i not in gone]
-    return dict(live[-1]) if live else None
+    live = in_force(bp)
+    return dict(bp["approvals"][live[-1]]) if live else None
+
+
+def in_force(bp: Dict[str, Any]) -> List[int]:
+    """The approvals in force in a blueprint document in hand, by their place in it (approvals are appended only)."""
+    if not bp.get("versions"):
+        return []
+    cur, gone = bp["versions"][-1]["digest"], _voided(bp)
+    return [i for i, a in enumerate(bp.get("approvals") or []) if a.get("digest") == cur and i not in gone]
 
 
 def current(mandate_id: str) -> Optional[Dict[str, Any]]:

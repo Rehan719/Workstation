@@ -3,7 +3,7 @@ generator, built once, here), and the states prepared -> sent -> answered -> rec
 Review Preparer seat (ivva_outside_review_preparer).
 
 IVVA DOES EVERYTHING IT CAN IN-HOUSE AND ASKS OUTSIDE ONLY WHAT REMAINS (the Owner's priority of 24 Dec 2026). For each
-regulatory applicability row that names a professional (17 of the register's rows; the data protection fee is the
+regulatory applicability row that names a professional (23 of the register's rows; the data protection fee is the
 Owner's own reading and is kept in-house), each hold whose release condition names a professional, and each of G128's
 IP and licence questions, a question is PREPARED: what IVVA has already established, by evidence class (E0-E7, labels
 never scores), is stated, so that a qualified person answers only what remains. No AI answers a question: a question

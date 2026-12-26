@@ -344,6 +344,8 @@ def gate_e(computed: Dict[str, Any], run: Dict[str, Any], release: Optional[Dict
             named = [str(h) for h in manifest.get("holds") or []]
             reasons += hold_release_refusals([h for h in named if h != CORE_SCOPE])
             #  G123 (P18.14 clause 4) - a manifest that names the core is read against the core's own gate
+            from agentic_core.holds import manifest_data_refusals           # G182 (FU-3487)
+            reasons += manifest_data_refusals(manifest)
             if CORE_SCOPE in named:
                 reasons += ["the core: " + w for w in core_release_refusals()]
         for name in manifest.get("configurations") or []:
@@ -546,6 +548,12 @@ def _pinned_editions() -> List[Path]:
     return [REPO / "docs" / "VISION_FIDELITY_LEDGER.md"] + [REPO / "docs" / f"VISION_FIDELITY_LEDGER_v{k}.md" for k in n]
 
 
+def carried_lines() -> List[str]:
+    """G177 - what this audit's scope carries open by the Owner's word, as read now: never a pass."""
+    from agentic_core import plan_followups as pf
+    return [f"- {c['said']}" for c in pf.audit_gate_carried()] or ["- none: no item is carried open by the Owner's word"]
+
+
 def render_report(computed: Dict[str, Any], census: Dict[str, Any], run: Dict[str, Any],
                   states: Dict[str, Any]) -> str:
     lines = [f"# {REPORT_HEADING}", "", f"Measured commit: {computed.get('measured_commit')}", "",
@@ -575,6 +583,7 @@ def render_report(computed: Dict[str, Any], census: Dict[str, Any], run: Dict[st
                 "not reached")
         need = COMMERCIAL_RELEASE_NEEDS if name == "commercial_release" else minimum
         lines.append(f"- {name.replace('_', ' ')}: {said}; minimum: {need}")
+    lines += ["", "## Carried open and switched off by the Owner's word, not passed", ""] + carried_lines()
     lines += ["", FU_1990, ""]
     return "\n".join(lines)
 

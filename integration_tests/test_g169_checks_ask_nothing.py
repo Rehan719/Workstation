@@ -26,13 +26,13 @@ CHECK_MODE = re.compile(r"""add_argument\(\s*"--check"|add_parser\(\s*"check"|"-
                         r"""choices=[\[(][^\])]*"check"|else "check\"""")
 
 RUN = (
-    "archive_classify.py --check", "assurance_graph.py --check", "assurance_stale.py --check", "admin_census.py --check",
+    "archive_classify.py --check", "assurance_graph.py --check", "assurance_stale.py --check", "audit_packets.py check", "admin_census.py --check",
     "a2a_conformance.py check", "build_tokens.py --check", "calibration_results.py check", "capability_census.py --check",
     "capability_census.py --check-supply", "capability_watch.py check", "check_import_integrity.py",
     "dependency_audit.py --check", "dossier.py check", "education_review_set.py --check", "evidence_index.py check",
     "fabric_contracts.py --check", "fact_census.py --check", "fix_rule_check.py", "followups.py check",
     "hold_readiness.py check", "instrument_record.py check", "ip_licence_pack.py --check", "law_review_set.py --check",
-    "literal_outcomes.py", "locale_coverage.py --check", "mcp_conformance.py check", "model_coverage.py --check",
+    "literal_outcomes.py", "locale_coverage.py --check", "make_practice_model.py --check", "mcp_conformance.py check", "model_coverage.py --check",
     "organisation_coverage.py --check", "owner_briefing.py --check", "page_guard_census.py --check",
     "privacy_check.py", "protocol_register.py check", "readme_figures.py --check", "recitation_calibration.py check",
     "regulatory_register.py --check", "render_app_icons.py --check", "render_vision_carried.py --check",
@@ -44,8 +44,10 @@ NOT_RUN = {
     "act8_ci.py": "makes and drives an outside product on a GitHub runner; not a check of the tree",
     "audit_returns.py": "checks an edition's record given to it by name; it has no check of the tree alone",
     "demo_backend.py": "checks a running demonstration on this machine",
+    "pin_quran_text.py": "checks a file a person names, for the Owner's choice of text; it has no check of the tree alone",
     "selfcheck_diff.py": "its --check names one of its own checks of a person's uncommitted diff",
     "service_load.py": "checks a container service's files for the Owner before a load",
+    "test_machine.py": "says what a borrowed test machine is, before a run on it; not a check of the tree",
     "tester_live.py": "checks a live tester run's folder, given by name",
 }
 

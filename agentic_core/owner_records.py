@@ -83,7 +83,7 @@ by getpass (no echo): never in argv, an environment variable, a log, the tree, t
 
     python -m agentic_core.owner_records holdout new --k 1                   # the seed, the sheet, the commitment
     python -m agentic_core.owner_records holdout run --into DIR_OUTSIDE_REPO --commit C --configuration floor
-    python -m agentic_core.owner_records holdout score RUN.json --into DIR_OUTSIDE_REPO
+    python -m agentic_core.owner_records holdout score RUN.json --into DIR_OUTSIDE_REPO --auditors SCAN.json
     python -m agentic_core.owner_records holdout burn --commitment SEED_SHA256
     python -m agentic_core.owner_records holdout seal-cases --cases CASES.json          # the review-cell holdout file
     python -m agentic_core.owner_records holdout review-cell --discipline care --cases CASES.json.sealed
@@ -263,6 +263,9 @@ def _manifest_subject(action: str, given: Dict[str, Any]) -> Dict[str, Any]:
         unknown = sorted(set(fields["holds"]) - set(H.rows()) - {H.CORE_SCOPE})
         if unknown:
             raise Refused(f"the holds register holds no {', '.join(unknown)}")
+        short = H.manifest_data_refusals(fields)              # G182 (FU-3487) - every class kept is named, or refused
+        if short:
+            raise Refused("; ".join(short))
         docs, today = H._latest(H.document_records(), "digest"), time.strftime("%Y-%m-%d", time.gmtime())
         stale = [d["digest"] for d in fields["documents"] if not H.document_current(docs.get(d["digest"]), today)]
         if stale:
@@ -893,10 +896,17 @@ def holdout(action: str, args: Any, out: Callable[[str], None] = print) -> Dict[
         raise Refused("today is before the last entry's date")
     entry = {"date": today, **scored, "commitment_sha256": dig, "configuration": rec.get("configuration"),
              "measured_commit": measured, "fingerprint": fp, "counted": False}
+    if getattr(args, "auditors", None):             # G120b (P18.13): the scan of the run's auditors; E5 is refused without it
+        from scripts import audit_auditors as aa
+        scan = json.loads(Path(args.auditors).read_text(encoding="utf-8"))
+        bad = aa.scan_problems(scan, "calibration", measured, work=aa.work_digest(rec), run_id=rec.get("run_id"))
+        if bad:
+            raise Refused("; ".join(bad))
+        entry.update(auditors=scan, run_id=rec.get("run_id"))
     if ac.model_ids_in(entry):
         raise Refused("the entry would name a model")
     ac.RESULTS.write_bytes(ac.dump(list(results) + [entry]).encode())
-    out(json.dumps({k: v for k, v in entry.items() if k != "fingerprint"}, indent=1))
+    out(json.dumps({k: v for k, v in entry.items() if k not in ("fingerprint", "auditors")}, indent=1))
     return entry
 
 
@@ -968,6 +978,7 @@ def holdout_main(argv: List[str]) -> int:
                                   description="The Owner's withheld holdouts (W2802), typed at their own terminal only.")
     ap_.add_argument("action", choices=HOLDOUT_ACTIONS)
     ap_.add_argument("record", nargs="?", help="score: the sealed holdout run record")
+    ap_.add_argument("--auditors", help="score: the scan of the run's auditors (scripts/audit_auditors.py scan)")
     ap_.add_argument("--k", type=int, default=1)
     ap_.add_argument("--into")
     ap_.add_argument("--commit")

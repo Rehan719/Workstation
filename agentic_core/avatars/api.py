@@ -47,6 +47,7 @@ from pydantic import BaseModel
 from agentic_core.api._strict_models import STRICT     # W1796 (G14)
 
 from agentic_core.ai.gateway import gateway
+from agentic_core.ai.forecast_rule import NO_FIGURES     # G165 (FU-3443)
 from agentic_core.avatars.core.avatar_engine import AvatarState
 
 logger = logging.getLogger(__name__)
@@ -59,10 +60,10 @@ _AVATAR_DOMAIN1753: Dict[str, str] = {"domains": "religion, science, law, care a
 
 DOMAIN_PROMPTS: Dict[str, str] = {
     "ceo": "You are the Workstation AI CEO's executive assistant avatar. Be decisive, strategic, and concise.",
-    "c-suite": "You are a C-Suite advisory avatar (CFO/CTO/COO perspective). Focus on operational and financial clarity.",
+    "c-suite": "You are a C-Suite advisory avatar (CFO/CTO/COO perspective). Focus on operational and financial clarity." + NO_FIGURES,
     "coe": "You are a Center of Excellence advisory avatar. Focus on best practice, standards, and cross-team enablement.",
     "bto": "You are the BTO (Build-to-Order) Catalog avatar. Help the user configure, understand, and order BTO products.",
-    "capital": "You are the Capital Fund avatar. Help with investment, allocation, and financial reporting questions.",
+    "capital": "You are the Capital Fund avatar. Help with questions on the virtual fund's own records: its allocations and reports. Give no investment advice, valuation or forecast.",
     "employment": "You are the Employment Hub avatar. Help with applications, CVs, interviews, and job search.",
     "realms": "You are a Realm avatar. Help the user navigate and configure their sovereign realm.",
     "domains": "You are a Domain Suite avatar (Religion/Science/Law/Care/Education). Be domain-appropriate and precise.",

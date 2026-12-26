@@ -1142,6 +1142,17 @@ and against the variables `startup.sh` passes. This guide names these settings; 
   (`/app/data`) as the release machine. A worker sets it otherwise, with `WS_LOOP_WORKER` on.
 - `SCHOLARLY_RETRIEVAL`: left unset by the image; `startup.sh` passes `false`, or `true` when the metadata's
   scholarly-retrieval turns it on (W2304). Read by `agentic_core/science/egress.py` alone, at each call.
+- `QURAN_TEXT_FETCH`: left unset by the image; `startup.sh` passes `false`, or `true` when the metadata's
+  quran-text-fetch turns it on (G156). Whether the platform asks the Qur'an text's publisher (alquran.cloud, the register
+  row alquran-cloud-terms) for a chapter, a verse or a translation of the meanings that a page shows and the machine
+  does not keep yet. OFF BY DEFAULT, which CHANGES what a machine does that has none of this set: every text already in
+  its `quran_cache` goes on being shown; a text that is not is no longer fetched when a page opens, and the page says
+  it is not available here yet. A fresh installation keeps none, so with this off it shows none of the Qur'an. An answer
+  that is not the whole text asked for is refused, not kept. To let it fetch, the Owner sets it: on the server
+  `gcloud compute instances add-metadata workstation --metadata=quran-text-fetch=true` and a restart; on a laptop
+  QURAN_TEXT_FETCH=true in that machine's own environment. On, each text is asked for once and kept, a text that did not
+  come is not asked for again for up to an hour, and the request carries a chapter or verse number and an edition's
+  name, nothing about a person. Read by `agentic_core/religious_domain/api.py` alone, at each call.
 - `SOURCE_FETCH`: left unset by the image and by `startup.sh`, so it is off. The Owner sets it, on the development
   worker or the server only, to run the fetch of the kept selection of Hisn al-Muslim (G65:
   `python -m agentic_core.religious_domain.worship.hisn_fetch --as <account>`), which is also admitted only on the
@@ -1306,6 +1317,24 @@ the 22 December run (that machine was busy with other work); before and after ar
 - `/health` asked while the plan's first read ran: one answer in 6.7347 s before (the computation held the event loop, so
   nothing else was answered), the slowest of 13 answers 0.19 s after.
 
+WHEN THE PLATFORM IS BUSY (G155, FU-3436), 2026-12-26: the queue before every route is bounded (agentic_core/overload.py,
+where every limit and its basis stand together). Past 64 requests in hand a caller is answered 503 with Retry-After and a
+sentence saying that nothing was started; one caller holds at most half; at most 7 requests that change or compose
+something are worked at once, and one past them waits for up to 30 s first. The 64 is a quarter or less of what the sum of the
+kept record's own times allows (`docs/release_caps_2026-12-26.json`: the two heaviest reads' first answers, 7.8 s and 1.9 s,
+and 0.062 s for each caller of a read already computed). The 7 is not measured: the record holds no request that changes
+or composes anything, so it is the cautious figure, taken as if each cost what the heaviest measured read did. The
+release machine's own processor has not been measured, nor has any mixture of heavy requests. The pages and
+their files, the health checks, where help is, telling someone, signing out, and every stop are always answered.
+Everyone not signed in holds at most 48 of the 64 and 4 of the 7 together, from however many addresses, so the last places
+stay for the people signed in. A caller who holds some places is given one more only while more are free than it holds, and
+the last eight go to callers with nothing in hand (G162, FU-3476): two accounts used together hold at most 48 of the 64,
+three 56, and eleven could still hold them all. A request whose own body does not come within 5 s gives its place up until it has come. A
+caller not signed in is counted by the connection's address: on this machine that is the address the front saw, since
+`FORWARDED_ALLOW_IPS` names the front alone; behind a proxy nobody named, all of them are one caller (FU-3472). A page sends
+a call answered so again by itself, at most twice, after the time the answer names, and says the sentence if it is still
+busy (src/lib/busy.ts).
+
 CAPACITY AS AN IVVA CHECK (G127, P18.17 clause 4; FU-3226, FU-3227), 2026-12-25: the capped run is now IVVA's check
 `capacity` (agentic_core/ivva/capacity.py; class E3, seat ivva_release_readiness), started only by the Owner
 (POST /api/v1/ivva/start {"kind": "check", "check": "capacity"}, then the worker, `python -m agentic_core.ivva.worker`),
@@ -1348,20 +1377,20 @@ the capacity check now also starts a fresh server in the same groups and generat
 (its journey run, so that every stage from concept to commercialisation is generated and none handed in; the entity
 established from it, its app's archetype confirmed, then its website, web app, phone app and repository), then asks the four
 writes at once. `python -m agentic_core.ivva.capacity --jobs --out docs/capacity_<date>.json` also measures IVVA's own jobs,
-each kind's real work in a child inside the same groups. The record `docs/capacity_2026-12-26_w3494.json` (a round's
+each kind's real work in a child inside the same groups. The record `docs/capacity_2026-12-26_w3503.json` (a round's
 machine under real kernel caps, 1024 MiB and 0.25 of one CPU read back; never the release machine; the machine was busy:
-4 CPUs, load averages 4.86 before and 6.43 after, other rounds' tests beside it):
-- the entity finished: 8.6 s for the seven steps (the journey 2.88 s, established 3.31, website 0.88, web app 0.42, phone app
-  0.39, repository 0.58, both apps on their archetype's kit); a memory peak of 259.1 MiB; no OOM kill; nothing refused, the four
-  writes at once included (the slowest 2.12 s). The review's run on a busier hour, 9.0 s, is kept beside it (`_g153r`). No model was asked: the native floor wrote it. What a model would change: the journey's
+4 CPUs, load averages 0.55 before and 0.13 after, so less busy than in the earlier runs):
+- the entity finished: 9.1 s for the seven steps (the journey 2.98 s, established 3.42, website 1.01, web app 0.50, phone app
+  0.47, repository 0.62, both apps on their archetype's kit); a memory peak of 255.3 MiB; no OOM kill; nothing refused, the four
+  writes at once included (the slowest 2.51 s). The earlier runs are kept beside it (`_g153`, `_g153r`, `_w3494`). No model was asked: the native floor wrote it. What a model would change: the journey's
   stages and the website's words are asked of it, one answer after another, each allowed up to 180 s, so seconds become minutes; and a
   model on the machine needs memory of its own beyond the 1 GiB. Neither is in this figure;
-- IVVA's jobs, the slowest of each kind over this run, the review's and the round's first (`docs/capacity_2026-12-26_g153.json`):
-  a check 303.3 s (followups_register, with the read-only copy a re-verification makes), a request
-  1.5 s, an ingest 0.1 s, an entity's own check 2.4 s, the cadence 0.3 s. This run is the merged tree's,
-  where the model coverage check was new: that check took 0.7 s, and no kind was slower than before, so no limit moved.
+- IVVA's jobs, the slowest of each kind over all four kept runs:
+  a check 352.3 s (supply_chain_dependency_audit, with the read-only copy a re-verification makes: this run), a request
+  1.5 s, an ingest 0.1 s, an entity's own check 2.4 s, the cadence 0.3 s. G120's check of the
+  audit's calibrations is new in this run: it took 0.4 s and examined nothing, since no passing calibration is recorded yet.
 Each kind's time limit is its slowest figure times 2, up to the next whole minute, in one place
-(agentic_core/ivva/job_limits.py, which names the records): 660 s for a check (900 before) and 60 s for each of the others
+(agentic_core/ivva/job_limits.py, which names the records): 720 s for a check (900 at first, then 660) and 60 s for each of the others
 (120 before). A job at its limit fails as "seconds" and its run
 says "not finished", with the limit and any row it had filed; it is started again by a person or its trigger. Another
 record joins the list and only a slower figure changes a limit; a guard holds them equal.
@@ -1429,7 +1458,8 @@ never in the environment. Each is off by default, and no round turns one on.
   A person opens each, by hand or by the standing order their organisation's owner gives in person for its standing
   duties (G145: POST /api/v1/org/{vsb_id}/duties/standing-order, the id typed back, at most 92 days, withdrawable; none by
   default; read again at each job's claim); the named person accepts or returns each draft. Off, nothing is filed or
-  opened by itself, order or no order, and work already opened on an order waits unclaimed.
+  opened by itself, order or no order, and work already opened on an order waits unclaimed; work running on an order when
+  the switch, the order or its giver goes ends as failed and delivers nothing.
 - `auto_ivva` (job kinds `ivva.check`, `ivva.request`, `ivva.ingest`, G119a, FU-3200): IVVA's runs, each started
   by the Owner (POST /api/v1/ivva/start) and run as the platform's ivva identity, read-only; nothing schedules one.
   They run only by the Owner's command on a development machine (`python -m agentic_core.ivva.worker [--once]`);

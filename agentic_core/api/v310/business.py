@@ -10,7 +10,9 @@ from agentic_core.auth.core import get_current_user   # W3313 (G21): whose run l
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
+from agentic_core.ai.figures_rule import SAID_TO_THE_MODEL as _FIGURES   # G155 (FU-3443): no invented figure
 from agentic_core.ai.gateway import gateway
+from agentic_core.ai.forecast_rule import assumptions_asked, figures_dropped     # G165 (FU-3443)
 from agentic_core.api._ai_provenance import (reply_evidence as _reply_evidence)   # W727
 
 router = APIRouter(prefix="/entrepreneur", tags=["Entrepreneurial Hub"])
@@ -26,20 +28,20 @@ class PlanRequest(BaseModel):
 
 @router.post("/generate-plan")
 async def generate_business_plan(req: PlanRequest) -> Dict[str, Any]:
-    """Generate a real AI business plan with financial projections."""
+    """Generate an AI business plan: no projection is asked for (G155, FU-3443); the assumptions a person must fill in are."""
     #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
     from agentic_core.legal import specialist as _sp1975
     _sp1975.refuse_at_door("this business plan", "entrepreneur", ("the creation", req.creation_id), ("the target market", req.target_market), ("the description", req.description), ("the domain", req.domain))
     prompt = (
-        f"Draft the business and financial analysis below.\n"
+        f"Draft the business plan below.\n"
         f"Product/Creation: {req.creation_id}\n"
         f"Target Market: {req.target_market}\n"
-        f"Funding Goal: ${req.funding_goal:,.0f}\n"
+        f"Funding goal (the person's own figure): ${req.funding_goal:,.0f}\n"
         + (f"Description: {req.description}\n" if req.description else "")
         + f"Domain: {req.domain}\n\n"
         "Produce a detailed business plan response in this EXACT JSON structure (no other text, no markdown fences):\n"
-        '{"market_analysis":"2-3 sentence market opportunity","financial_projections":[{"period":"Q1","revenue":number,"growth":"string"},{"period":"Q2","revenue":number,"growth":"string"},{"period":"Q3","revenue":number,"growth":"string"},{"period":"Q4","revenue":number,"growth":"string"}],"strategic_steps":["step1","step2","step3","step4","step5"],"key_risks":["risk1","risk2","risk3"],"revenue_model":"how you will make money","go_to_market":"2-3 sentence GTM summary"}\n\n'
-        f"Base projections on the ${req.funding_goal:,.0f} funding goal. Be realistic but optimistic. Output ONLY the JSON."
+        '{"market_analysis":"2-3 sentence market opportunity","assumptions_to_fill_in":[{"assumption":"what must be known, for example the price or the customers in a month","stated":"the figure stated above, or not stated"}],"strategic_steps":["step1","step2","step3","step4","step5"],"key_risks":["risk1","risk2","risk3"],"revenue_model":"how you will make money","go_to_market":"2-3 sentence GTM summary"}\n\n'
+        f"{_FIGURES} Output ONLY the JSON."
     )
 
     # W506 (P2.2) - mounted at /api/v310; converted, not retired.
@@ -77,6 +79,13 @@ async def generate_business_plan(req: PlanRequest) -> Dict[str, Any]:
         result = {"generated": False, "raw": raw[:2000] if raw else "",
                   "detail": ("The model's reply parsed, but not to a business plan object. No projections, "
                              "steps or risks are invented in its place.")}
+    #  G155 (FU-3443), G165 (FU-3443) - a projection a model writes unasked is a figure it cannot know: it is not handed on as
+    #  the plan's, however deep in the answer it stands
+    if figures_dropped(result):
+        result["projections_note"] = "The model wrote projections it was not asked for. They are not shown: nothing supports them."
+    for k in {"assumptions", "assumptions_to_fill_in"} & set(result):           # under whichever of the two names it wrote them
+        result[k] = assumptions_asked(
+            result[k], req.creation_id, req.target_market, req.description, f"{req.funding_goal:.0f}")
     result.setdefault("generated", True)
     result["status"] = "plan_synthesized" if result["generated"] is True else "not_generated"
     result["served_by"] = _br.get("served_by")
@@ -96,7 +105,7 @@ async def generate_business_plan_stream(req: PlanRequest, request: Request = Non
         f"Write a comprehensive business plan for:\n"
         f"- Product: {req.creation_id}\n"
         f"- Target Market: {req.target_market}\n"
-        f"- Funding Goal: ${req.funding_goal:,.0f}\n"
+        f"- Funding goal (the person's own figure): ${req.funding_goal:,.0f}\n"
         + (f"- Description: {req.description}\n" if req.description else "")
         + f"- Domain: {req.domain}\n\n"
         "Structure your plan with these sections:\n"
@@ -104,10 +113,10 @@ async def generate_business_plan_stream(req: PlanRequest, request: Request = Non
         "## Market Analysis\n"
         "## Product/Service Description\n"
         "## Go-to-Market Strategy\n"
-        "## Financial Projections (Year 1 quarterly)\n"
+        "## Assumptions To Fill In (customers, prices and costs: each the person's stated figure or \"not stated\")\n"
         "## Risk Assessment\n"
-        "## Funding Requirements & Use of Funds\n\n"
-        "Be specific, use numbers, and make it commercially compelling."
+        "## What Each Step Needs\n\n"
+        "Be specific. " + _FIGURES
     )
 
     async def stream_tokens():

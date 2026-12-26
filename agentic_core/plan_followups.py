@@ -473,11 +473,43 @@ def _open_items(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
 #  W1975 (F05, part B) - THE FINAL AUDIT'S CODE GATE. Nothing in code tied the audit (P5.22) or the AI tester passes to
 #  Phases 6 to 12 being closed: only the plan's prose did. audit_gate_refusals() names every open item of those phases;
 #  scripts/tester_passes.py (begin, record) and the audit's opening step (scripts/audit_census_partition.py --surfaces)
-#  refuse while it names any. One exception, by W2600's ruling: P10.22 (built only after the Owner's Gate-4 clearance)
-#  does not hold the audit once the register holds the Owner's dated word to proceed without it, recorded by
-#  scripts/followups.py owner-word into the register's "owner_words" (the item, the date, the Owner's words, the round).
+#  refuse while it names any. TWO KINDS OF EXCEPTION, each only on the Owner's dated word for that very item, recorded by
+#  scripts/followups.py owner-word into the register's "owner_words" (the item, the date, the Owner's words, the round):
+#  (a) W2600's ruling: P10.22 (built only after the Owner's Gate-4 clearance) does not hold the audit once the register
+#      holds the Owner's word to proceed without it;
+#  (b) the Owner's word of 2026-12-26 (merged round G177): P6.9, P6.16 and P6.17, and no other item, are CARRIED OPEN AND
+#      SWITCHED OFF (AUDIT_GATE_CARRIED). Each stays open in every count; it stops holding the audit only while its latest
+#      word says so AND its holds stand now, read from docs/HOLDS_REGISTER.json and the code that asks them
+#      (carried_hold_problems). A lifted hold, a surface that no longer asks its hold, an unreadable register or a lost
+#      word and the gate refuses again, saying which. The audit is told of them as open, never as passed.
 AUDIT_GATE_PHASES = tuple(f"P{n}" for n in range(6, 13))
 AUDIT_GATE_OWNER_ITEM = "P10.22"
+#  G177 - "Held off" here is HELD FROM THE PUBLIC: the hold's row stands and is not released. It is not off for everyone:
+#  a hold may open for the Owner's review (the row's held_text says for whom, and every carried line repeats it).
+#  holds: every hold a surface of the item stands behind. P6.16's child form asks H24 (child accounts), not H21, so both.
+#  asks: (hold, the files whose routes ask it, the routes read; None is every route of those files). A route that is
+#  the scholar's own act on an answer (ask_scholar_ai_review: a roster account's, decided elsewhere) asks no hold.
+#  modules: what an audit slice holds of the item, so that slice's assessor is told.
+_QEP = "agentic_core/religious_domain"
+AUDIT_GATE_CARRIED: Dict[str, Dict[str, Any]] = {
+    "P6.9": {"holds": ("H16",), "asks": (("H16", (f"{_QEP}/immersive/*.py",), None),),
+             "modules": ("agentic_core.religious_domain.immersive",)},
+    "P6.16": {"holds": ("H21", "H24"),
+              "asks": (("H21", (f"{_QEP}/recitation_scoring/*.py",), None),
+                       ("H21", (f"{_QEP}/circle_extras/__init__.py", f"{_QEP}/recitation_scoring/__init__.py"),
+                        ("qep_circle_event_practice", "qep_circle_kept_results", "qep_circle_keep_result")),
+                       ("H24", ("agentic_core/api/child_mode.py", "agentic_core/auth/child_accounts.py"),
+                        ("child_recording",))),
+              "modules": ("agentic_core.religious_domain.recitation_scoring", "agentic_core.api.child_mode")},
+    "P6.17": {"holds": ("H22",), "asks": (("H22", (f"{_QEP}/ask_scholar/*.py",), None),),
+              "modules": ("agentic_core.religious_domain.ask_scholar.api", "agentic_core.api.child_mode")},
+}
+_ASKS_NO_HOLD = ("ask_scholar_ai_review",)
+#  FU-3484 - the Owner's answer of 2026-12-26 on what "switched off" means. It is kept in that row and said on every carried
+#  line; it is NOT an owner_words entry for the three, because the gate reads an item's latest word and would refuse on it.
+CARRIED_MEANS = ('Switched off means held from the public: asked on 2026-12-26 "Should those three stay open to signed-in '
+                 'accounts for review, or be off for everyone?", the Owner answered "Keep review access"')
+CARRIED_WORD = "switched off"                 # what the Owner's latest word about a carried item must say
 #  W2805 (V05, merged round G02; integration I2) - THE ONE TABLE OF GATED ITEMS, KEYED BY PHASE: the items of a later
 #  phase that hold the audit beside every item of Phases 6 to 12. Phase 13's eight core items (P5.22's dated line of
 #  W2822: "W2805 (V05) adds these eight items to it") are its first key; later rounds add their phases' keys here (P14
@@ -535,7 +567,13 @@ def built_briefs(block: str) -> Set[str]:
 def owner_word(register: Any, item: str = AUDIT_GATE_OWNER_ITEM) -> Optional[Dict[str, Any]]:
     """The Owner's dated word recorded in the register for this item, or None: an entry naming exactly this item, a
     real date (YYYY-MM-DD), the Owner's words and the round that recorded it. A word for another item is not this one."""
+    return next(iter(_owner_words(register, item)), None)
+
+
+def _owner_words(register: Any, item: str) -> List[Dict[str, Any]]:
+    """Every such word for this item, in the register's order."""
     import datetime as _dt
+    out: List[Dict[str, Any]] = []
     words = register.get("owner_words") if isinstance(register, dict) else None
     for w in words if isinstance(words, list) else []:
         if not isinstance(w, dict) or w.get("item") != item:
@@ -547,14 +585,124 @@ def owner_word(register: Any, item: str = AUDIT_GATE_OWNER_ITEM) -> Optional[Dic
             continue
         if re.fullmatch(r"\d{4}-\d{2}-\d{2}", date) and isinstance(said, str) and said.strip() \
                 and is_round_id(by):
-            return w
-    return None
+            out.append(w)
+    return out
+
+
+def carried_word(register: Any, item: str) -> Optional[Dict[str, Any]]:
+    """G177 - the Owner's word that carries this item into the audit open and switched off, or None: the LATEST dated word
+    for exactly this item, and only if it says so (a later word that says something else ends it)."""
+    if item not in AUDIT_GATE_CARRIED:
+        return None
+    words = sorted(_owner_words(register, item), key=lambda w: str(w["date"]))      # stable: the last recorded of a day
+    return words[-1] if words and CARRIED_WORD in " ".join(words[-1]["said"].lower().split()) else None
+
+
+def _hold_asked_problems(hold: str, globs: Tuple[str, ...], routes: Optional[Tuple[str, ...]]) -> List[str]:
+    """G177 - each route of these files that does not reach, through the functions of these files, one that asks
+    holds.is_open(hold, ...) and never answers yes without it. Read from the source, so an edit that drops the question
+    is seen without starting the application. A reading of calls by name, not a run: it does not prove the refusal
+    comes first."""
+    import ast
+    code = Path(__file__).resolve().parents[1]
+    defs: Dict[Tuple[str, str], Any] = {}
+    served: List[Tuple[str, str]] = []
+    for g in globs:
+        for f in sorted(code.glob(g)):
+            rel = f.relative_to(code).as_posix()
+            try:
+                tree = ast.parse(f.read_text(encoding="utf-8"))
+            except (OSError, ValueError, SyntaxError) as e:
+                return [f"{rel} could not be read ({type(e).__name__}), so whether it asks hold {hold} is not known"]
+            for n in ast.walk(tree):
+                if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    defs[(rel, n.name)] = n
+                    if any(isinstance(d, ast.Call) and isinstance(d.func, ast.Attribute)
+                           and isinstance(d.func.value, ast.Name) and d.func.value.id == "router"
+                           for d in n.decorator_list) and (routes is None or n.name in routes):
+                        served.append((rel, n.name))
+
+    def called(n: Any) -> Set[str]:
+        return {c.func.id if isinstance(c.func, ast.Name) else c.func.attr for c in ast.walk(n)
+                if isinstance(c, ast.Call) and isinstance(c.func, (ast.Name, ast.Attribute))}
+
+    def direct(n: Any) -> bool:
+        asked = any(isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute) and c.func.attr == "is_open"
+                    and c.args and isinstance(c.args[0], ast.Constant) and c.args[0].value == hold for c in ast.walk(n))
+        after = {id(r) for i in ast.walk(n) if isinstance(i, ast.If) and "released" in called(i.test)
+                 for r in ast.walk(i)}
+        return asked and not any(isinstance(r, ast.Return) and isinstance(r.value, ast.Constant) and r.value.value is True
+                                 and id(r) not in after for r in ast.walk(n))
+
+    def asks(key: Tuple[str, str], seen: Tuple[Tuple[str, str], ...] = ()) -> bool:
+        if direct(defs[key]):
+            return True
+        for name in called(defs[key]):
+            to = [(key[0], name)] if (key[0], name) in defs else [k for k in defs if k[1] == name]
+            to = [k for k in to if k not in seen and k != key]
+            if to and all(asks(k, seen + (key,)) for k in to):
+                return True
+        return False
+    lost = sorted(set(routes or ()) - {name for _f, name in served})
+    if lost or not served:
+        return [f"the surface(s) {', '.join(lost) or 'of ' + ', '.join(globs)} could not be found, so whether hold "
+                f"{hold} is asked is not known"]
+    return [f"{rel} {name} no longer asks hold {hold}" for rel, name in served
+            if name not in _ASKS_NO_HOLD and not asks((rel, name))]
+
+
+def carried_hold_problems(item: str) -> List[str]:
+    """G177 - why this item is not held off now: read from the holds register (every hold it stands behind, and any other
+    row built by it, is there, built, and not released) and from the code (each surface still asks). None: it is held."""
+    from agentic_core import holds as _holds
+    want = AUDIT_GATE_CARRIED[item]
+    try:
+        table = _holds.rows()
+        named = [h for h, r in table.items() if re.search(rf"\b{re.escape(item)}\b", str(r["built_by"] or ""))]
+    except Exception as e:                       # noqa: BLE001 - a register not read whole holds nothing
+        return [f"the holds register could not be read whole ({type(e).__name__}), so nothing shows it is switched off"]
+    out: List[str] = []
+    if want["holds"][0] not in named:
+        out.append(f"no row {want['holds'][0]} of the holds register is {item}'s")
+    for h in dict.fromkeys((*want["holds"], *named)):
+        r = table.get(h)
+        if not isinstance(r, dict):
+            out.append(f"hold {h} is gone from the holds register")
+        elif r.get("released_on") is not None or "released_on" not in r:
+            out.append(f"hold {h} is lifted (released_on: {r.get('released_on', 'not stated')})")
+        elif r.get("built") is not True or r.get("how") not in ("gate", "command"):
+            out.append(f"hold {h} no longer stands as a hold on something built")
+    for hold, globs, routes in want["asks"]:
+        out += _hold_asked_problems(hold, globs, routes)
+    return out
+
+
+def audit_gate_carried(prompt_text: Optional[str] = None, register: Any = None) -> List[Dict[str, Any]]:
+    """G177 - the items carried into the audit OPEN and switched off by the Owner's word: each with its holds, the word and
+    the line every reader of the gate is given. Only an item still open, whose word and holds both stand; it is never
+    counted as closed or passed, and the audit tests that it is off."""
+    from agentic_core import holds as _holds
+    prompt_text = read_doc(PROMPT) if prompt_text is None else prompt_text
+    register = load() if register is None else register
+    out = []
+    for it in _open_items(plan_items(prompt_text)):
+        w = carried_word(register, it["slot"])
+        if w is None or carried_hold_problems(it["slot"]):
+            continue
+        hs = AUDIT_GATE_CARRIED[it["slot"]]["holds"]
+        states = "; ".join(f"{h}: {_holds.held_text_for(_holds.row(h))}" for h in hs)
+        out.append({"item": it["slot"], "title": it["title"], "holds": list(hs), "word": dict(w), "said": (
+            f"{it['slot']} is OPEN, NOT PASSED ({it['title'][:80]}): carried into the audit open and switched off to the "
+            f"public by the Owner's word of {w['date']} (\"{w['said']}\"). {CARRIED_MEANS}. The audit tests that the public cannot reach it. "
+            f"What each hold says now: {states}")})
+    return out
 
 
 def audit_gate_refusals(prompt_text: Optional[str] = None, register: Any = None) -> List[str]:
     """Every reason the final audit, and the AI tester passes after it, may not begin: each open plan item of Phases 6
-    to 12 (P10.22 excepted only while the register holds the Owner's dated word for it), and each open item of the one
-    gated-items table (AUDIT_GATE_ITEMS, W2805: Phase 13's core). An unreadable plan refuses."""
+    to 12, and each open item of the one gated-items table (AUDIT_GATE_ITEMS, W2805). Two exceptions, each on the
+    Owner's dated word for that item: P10.22, and P6.9, P6.16 and P6.17 (G177), which must also be held off now and are
+    then named by audit_gate_carried as open. An unreadable plan refuses."""
     if prompt_text is None:
         prompt_text = read_doc(PROMPT)
     if register is None:
@@ -569,6 +717,14 @@ def audit_gate_refusals(prompt_text: Optional[str] = None, register: Any = None)
         if it["slot"].split(".")[0] not in AUDIT_GATE_PHASES and it["slot"] not in gated:
             continue
         if it["slot"] == AUDIT_GATE_OWNER_ITEM and owner_word(register) is not None:
+            continue
+        if it["slot"] in AUDIT_GATE_CARRIED:            # G177 - the word AND the holds, both now, or it holds the audit
+            word = carried_word(register, it["slot"])
+            why = carried_hold_problems(it["slot"]) if word is not None else [
+                f"the register holds no such word of the Owner's as the latest about {it['slot']}"]
+            if why:
+                out.append(f"{it['slot']} is open ({it['title'][:80]}); it holds the audit until it closes, or while the "
+                           f"Owner's dated word carries it open and switched off and its holds stand: {'; '.join(why)}")
             continue
         if it["slot"] in AUDIT_GATE_PARTS:              # FU-2758 - only its briefs before the audit hold it
             unbuilt = [w for w in AUDIT_GATE_PARTS[it["slot"]] if w not in built_briefs(blocks.get(it["slot"], ""))]

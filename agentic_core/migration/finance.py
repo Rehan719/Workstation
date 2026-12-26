@@ -713,6 +713,16 @@ def profile_of(profile: str, report: str) -> Dict[str, Tuple[str, ...]]:
 
 # ── erasure: a row of the one erasure journal's table ────────────────────────────────────────────────────────────
 
+def _theirs(refs: Iterable[Any]):
+    """Whether a kept reference is one of these source references, or is under one of them."""
+    refs = [str(r) for r in refs]
+
+    def theirs(ref: Any) -> bool:
+        s = str(ref or "")
+        return any(s == r or s.endswith(":" + r) or (":" + r + ":") in s or s.startswith(r + ":") for r in refs)
+    return theirs
+
+
 def erase_hook(mandate_id: str, source_refs: Optional[List[str]], who: Dict[str, Any], reason: str) -> int:
     """The whole mandate's erasure (source_refs None): its finance folder's records removed, and their count. One
     subject's: every line, statement line and match proposal whose source_ref is one of theirs (or is under one of
@@ -728,22 +738,29 @@ def erase_hook(mandate_id: str, source_refs: Optional[List[str]], who: Dict[str,
             shutil.rmtree(folder, ignore_errors=True)
         return n
     refs = [str(r) for r in source_refs]
-
-    def theirs(ref: Any) -> bool:
-        s = str(ref or "")
-        return any(s == r or s.endswith(":" + r) or (":" + r + ":") in s or s.startswith(r + ":") for r in refs)
     n = 0
     if _path(mandate_id).is_file():
         with _lock(mandate_id):
             doc = _read(mandate_id)
-            for rec in doc["imports"].values():
-                for j in list(rec.get("journals") or []) + list(rec.get("historical") or []):
-                    for ln in j.get("lines") or []:
-                        if theirs(ln.get("source_ref")) and ln.get("memo") not in (None, ERASED):
-                            ln["memo"] = ERASED
-                            n += 1
+            n = tombstone_doc(doc, refs, reason)
             if n:
-                doc["erasures"].append({"at": _now(), "extent": "subject", "count": n, "reason": str(reason)[:200]})
                 _write(mandate_id, doc)
     from agentic_core.migration import reconcile as RC, staging as ST
-    return n + RC.erase_subject_lines(mandate_id, theirs, ST.tombstone(who, reason))
+    return n + RC.erase_subject_lines(mandate_id, _theirs(refs), ST.tombstone(who, reason))
+
+
+def tombstone_doc(doc: Dict[str, Any], refs: Iterable[Any], reason: str) -> int:
+    """One data subject's memos in a finance document in hand given the erased marker, and their count: the live
+    store's (erase_hook), or a bundle's row a restore replays (G159, migration/restore.py)."""
+    theirs = _theirs(refs)
+    n = 0
+    for rec in (doc.get("imports") or {}).values():
+        for j in list(rec.get("journals") or []) + list(rec.get("historical") or []):
+            for ln in j.get("lines") or []:
+                if theirs(ln.get("source_ref")) and ln.get("memo") not in (None, ERASED):
+                    ln["memo"] = ERASED
+                    n += 1
+    if n:
+        doc.setdefault("erasures", []).append({"at": _now(), "extent": "subject", "count": n,
+                                               "reason": str(reason)[:200]})
+    return n

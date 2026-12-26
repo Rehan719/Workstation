@@ -698,6 +698,7 @@ def workflow_b(W: World) -> Dict[str, Any]:
     from agentic_core.ops import contracts as OC, diagnosis, incidents, mode
     from agentic_core.organism import jobs as J
     from test_g18_ops import _plant
+    import test_g27_agents as G27
     from test_g27_agents import _fixture_agent, _session
     f: Dict[str, Any] = {}
     W.own(CM, "_store", W.tmp / "commissions.json")
@@ -757,12 +758,16 @@ def workflow_b(W: World) -> Dict[str, Any]:
     assert job["id"] == got["job"]
     asyncio.run(J.run(job))
     rec = C.runs()[-1]
-    assert rec["verdict"]["verdict"] == "PASS" and [m["file"] for m in rec["made"]] == ["fix.patch"], rec
+    if G27.POSIX:
+        assert rec["verdict"]["verdict"] == "PASS" and [m["file"] for m in rec["made"]] == ["fix.patch"], rec
+    else:                    # G175: no box for an agent on this system, so the turn is refused, tested as neither pass nor fail
+        assert rec["verdict"]["verdict"] == "REFUSED" and rec["made"] == [] and rec["refused_legs"] == ["fs_write"], rec
+        assert "for want of the box" in rec["verdict"]["why"] and "this system is" in rec["no_box"], rec
     f["agent_turn"], f["not_promoted"] = rec["run_id"], rec["state"]
     assert rec["promoted"] is False and words not in C.store().read_text(encoding="utf-8")
-    move("builder", "in_progress", "delivered", artefact=f"acp_run:{rec['run_id']}")
+    move("builder", "in_progress", "delivered", 200 if G27.POSIX else 409, artefact=f"acp_run:{rec['run_id']}")
     f["waits_for_verification"] = CM.read_all()["commissions"][cid]["state"]
-    assert f["waits_for_verification"] == "delivered"
+    assert f["waits_for_verification"] == ("delivered" if G27.POSIX else "in_progress")      # a refused run delivers nothing
     W.unknown("ann", "GET", f"/api/v1/organism/commissions/{cid}", cid, "cm-000000000000")
     return f
 
@@ -873,8 +878,8 @@ class Migration:
 @journey("F", "Business transplantation: an established business's records brought in, its status read by its own owner",
          "test_w3335_f_transplantation", ("staged", "restricted_entity", "assimilated", "status_on_its_card",
                                           "status_read", "never_to_another"),
-         "the business and its files are made up; the status is named on the entity's internal A2A card and read here "
-         "from the projection the owner's own grant serves, in this process; no agreement can open a customer's status "
+         "the business and its files are made up; the status is named on the entity's internal A2A card as its owner's "
+         "own read, and read here from the projection the owner's own grant serves, in this process; no agreement can open a customer's status "
          "to another entity, so no A2A task carries it", on=("A2A_ENTITIES",))
 def workflow_f(W: World) -> Dict[str, Any]:
     from agentic_core.interop.a2a import entities as E
@@ -889,7 +894,8 @@ def workflow_f(W: World) -> Dict[str, Any]:
     f["restricted_entity"] = m.bear()
     f["assimilated"] = sum(len(v) for v in m.assimilate().values())
     card = E.card(m.vid)
-    f["status_on_its_card"] = [s["id"] for s in card["skills"] if s["id"] == E.RIDER]
+    assert card["skills"] == [] and "BM-03" in card["unreachable"], card        # a card names what the lane answers
+    f["status_on_its_card"] = [s["id"] for s in card["owner_reads"] if s["id"] == E.RIDER]
     st = projections.migration_status(m.vid)
     text = json.dumps(st)
     assert m.id in text and not any(w in text for w in ("Madeup", "made-up words", "made-up room")), text[:600]
@@ -1132,8 +1138,13 @@ def reference_migration(W: World) -> Dict[str, Any]:
     for word in ("Madeup Person One", "made-up room", "made-up words of the first", "made-up notes as stated",
                  "made-up body", m.id):
         assert word in fresh, f"the bundle left {word!r} behind"
+    #  G159 (FU-3455): the mandate's own records leave with it too, and are the live ones in the fresh root
+    for tail in ("finance/finance.json", "finance/reconcile.json", "blueprint.json"):
+        kept = W.tmp / "fresh_root" / "migrations" / m.id / tail
+        assert json.loads(kept.read_text(encoding="utf-8")) == json.loads(
+            (W.data / "migrations" / m.id / tail).read_text(encoding="utf-8")), tail
     omitted = json.loads(r.headers["x-bundle-omitted"])["rows"]
-    assert any(o["path"].endswith("finance/finance.json") for o in omitted), omitted
+    assert omitted and not any(o["path"].endswith("finance/finance.json") for o in omitted), omitted
     f["restored"] = {k: v for k, v in got.items() if isinstance(v, (int, bool))}
     left = W.call("rep", "POST", f"/api/v1/migrations/bundles/entity/{vid}/exit")
     f["exited"] = left.headers["x-entity-state"]
@@ -1447,8 +1458,7 @@ class ServedWorld(World):
                 r = self.client.request("POST" if kw else "GET", url, headers=self.H[k], **kw)
                 return [url, r.status_code, r.text]
             mine = self.get("buyer", "/api/v1/interop/ap2/surface")
-            #  by id: the page orders them by their files' times, which the backup tool does not keep (every row is compared)
-            mine["requests"].sort(key=lambda x: x["cca_id"])
+            #  in the page's own order, newest first by their files' times, which the backup keeps (G159)
             waits = next(x["cca_id"] for x in mine["requests"] if x["status"] == "signed")
             return [mine, *[said("rep", f"/api/v1/migrations/{m}/{x}") for m in mids
                             for x in ("centre", "readers", "finance")],

@@ -71,11 +71,11 @@
  "totals": {
   "yes": 13,
   "no": 0,
-  "not_streaming": 354
+  "not_streaming": 361
  },
  "religion_children": {
   "about": "P17.16 ACCEPT (2): the religion, Qur'an and children's pages, each held to the label, Arabic and interrupt rules (see the script); 'applies when built': no page of the set streams today",
-  "files": 65,
+  "files": 66,
   "readers": [],
   "refusals": {}
  },
@@ -149,6 +149,8 @@
   {"path": "apps/workstation-superapp/src/components/ReviewChecklist.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/ReviewOptions.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/RichText.tsx", "agui": "not_streaming"},
+  {"path": "apps/workstation-superapp/src/components/RunKept.tsx", "agui": "not_streaming"},
+  {"path": "apps/workstation-superapp/src/components/SafeguardingLeadNotice.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/SearchMeshModal.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/SecurityPanel.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/ServingNow.tsx", "agui": "not_streaming"},
@@ -198,6 +200,7 @@
   {"path": "apps/workstation-superapp/src/components/immersive/Scene.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/immersive/SceneTextEquivalent.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/immersive/modelGuard.ts", "agui": "not_streaming"},
+  {"path": "apps/workstation-superapp/src/components/immersive/vrEntry.ts", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/law/EquipmentPanel.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/law/GuidancePanel.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/law/JudgmentPanel.tsx", "agui": "not_streaming"},
@@ -223,6 +226,7 @@
   {"path": "apps/workstation-superapp/src/components/org/Meetings.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/org/Mentoring.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/org/Observations.tsx", "agui": "not_streaming"},
+  {"path": "apps/workstation-superapp/src/components/org/OrganisationAtWork.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/org/OrganisationHierarchy.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/org/OrganisationTree.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/org/OrganisationView.tsx", "agui": "not_streaming"},
@@ -291,6 +295,7 @@
   {"path": "apps/workstation-superapp/src/lib/appearanceHold.ts", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/lib/arabicVoice.ts", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/lib/auth.ts", "agui": "not_streaming"},
+  {"path": "apps/workstation-superapp/src/lib/busy.ts", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/lib/circleRecordingShare.ts", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/lib/deleteWords.ts", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/lib/deviceHold.ts", "agui": "not_streaming"},
@@ -349,6 +354,7 @@
   {"path": "apps/workstation-superapp/src/pages/OperationalExcellence.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/OutsideSignInCallback.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/Pricing.tsx", "agui": "not_streaming"},
+  {"path": "apps/workstation-superapp/src/pages/Safeguarding.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/SetPassword.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/Settings.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/SoleTrader.tsx", "agui": "not_streaming"},
@@ -359,6 +365,7 @@
   {"path": "apps/workstation-superapp/src/pages/centre/CentreActs.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/centre/MandateWork.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/children/ChildMode.tsx", "agui": "not_streaming"},
+  {"path": "apps/workstation-superapp/src/pages/children/ChildRecitation.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/children/ChildrenToolScreen.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/children/CircleTotal.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/children/MemorisationPractice.tsx", "agui": "not_streaming"},

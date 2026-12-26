@@ -210,7 +210,9 @@ def test_w3301_a_schema_is_handed_out_only_when_vendored_with_its_sha256_and_eve
     #  schema generated from it stay pending (FU-2867); its first file, a2a.json, is the Owner's vendored bundle
     #  CHANGED ON PURPOSE (W3485, landing the Owner's sitting H act 4, 25 Dec 2026): the Owner vendored MCP 2026-07-28
     #  and A2A's a2a.proto (with the schema generated from it), so nothing is pending (it was {"MCP", "A2A"})
-    assert pend == set() and V.verify() == [], (pend, V.verify())
+    #  CHANGED ON PURPOSE (merged round G160; FU-2869, FU-3450): two releases are declared file by file, so each file not
+    #  vendored as declared is pending by name until the Owner's one act (test_g160_ holds which); nothing else is
+    assert pend <= {"ACP_COMMERCE", "AP2"} and V.verify() == [], (pend, V.verify())
     first = {ns for ns, p in V.pending() if p == (V.rows()[ns]["schema_files"] or [{}])[0].get("path")}
     assert first == set()
     for ns in sorted(six):
@@ -221,8 +223,9 @@ def test_w3301_a_schema_is_handed_out_only_when_vendored_with_its_sha256_and_eve
         got, row = V.schema(ns), V.rows()[ns]["schema_files"][0]
         assert got.is_file() and V.sha256_lf(got.read_bytes()) == row["sha256"], ns
         assert re.fullmatch(r"[0-9a-f]{40}", row["commit"]) and row["source_path"] and row["read_on"], row
-    with pytest.raises(V.Refused, match="no schema file"):
-        V.schema("AP2")
+    if "AP2" in pend:                                    # CHANGED ON PURPOSE (G160): declared, pending
+        with pytest.raises(V.Refused, match="pending"):
+            V.schema("AP2")
     # the legacy records are hashed in place, CRLF read as LF
     for ns in ("WORKSTATION_LEGACY_A2A_V3", "WORKSTATION_LEGACY_ACP_V3"):
         assert V.schema(ns).is_file()

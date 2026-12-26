@@ -1956,6 +1956,7 @@
    "writer": [
     "agentic_core/api/genesis.py:journey_summary1825",
     "agentic_core/api/marketplace.py:purchase",
+    "agentic_core/api/marketplace.py:_settle",
     "agentic_core/interop/commerce/checkout.py:_recover"
    ],
    "lives": [
@@ -2989,7 +2990,7 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: the drive's people are adults; a child's account is made by its guardian (W1958) and is driven by test_w1958_",
-   "kept": "kept by rule as a safeguarding record: a child's \"tell someone\" message is kept for the safeguarding lead after a guardian's withdrawal too (W1958; its review asked for this entry)",
+   "kept": "kept by rule as a safeguarding record: a child's \"tell someone\" message is kept for the safeguarding lead after a guardian's withdrawal too (W1958; its review asked for this entry), with a line for each time a concern was read or acted on: when, and by which account id (G155, G162)",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
@@ -3322,8 +3323,9 @@
   },
   {
    "store": "token_ledger_snapshot.json",
-   "kind": "data_root_join",
+   "kind": "data_path",
    "writer": [
+    "agentic_core/api/marketplace.py:settle_sales",
     "agentic_core/commercial/token_ledger.py:__init__",
     "agentic_core/interop/commerce/refunds.py:_wst"
    ],
@@ -5166,7 +5168,7 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: no flow of the drive asks for a bundle (W3119, merged round G37); a bundle is held only until it is fetched",
-   "holds": "the bundles (W3119, merged round G37 BM-18; P16.21) made for the person who asked, an entity's or a person's own, each one zip in A08's snapshot format (MANIFEST.json and the partitions), and a bundle part made (its working folder and progress), held only until the answer that hands it over is sent; never copied into a snapshot (agentic_core/ops/snapshots.py NEVER_COPIED)",
+   "holds": "the bundles (W3119, merged round G37 BM-18; P16.21) made for the person who asked, an entity's or a person's own, each one zip in A08's snapshot format (MANIFEST.json and the partitions; since G159 the mandate's finance records, blueprint, equivalence decisions, product runs and step history too, only for whoever may read them), and a bundle part made (its working folder and progress), held only until the answer that hands it over is sent; never copied into a snapshot (agentic_core/ops/snapshots.py NEVER_COPIED)",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",

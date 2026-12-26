@@ -17,9 +17,11 @@ the asking entity's), shaped as an A2A 1.0 Task whose artifact is the projection
 or refused, writes one UEG fact carrying both entities' ids, the operation, the agreement's id and the outcome (ids and
 a digest only).
 
-THE P16 RIDER: migration.status (MCP-A03's tool, merged round G41) is a read-only skill on a CUSTOMER entity's
-internal card (ids, counts and states only), listed when that projection is present in the tree; another entity never
-asks it through this lane (a customer business is reached only as BM-03 allows).
+A CARD NAMES ONLY WHAT THE LANE ANSWERS (G159, FU-3456). "skills" lists a read only where another entity could be
+answered it: an entity the lane never reaches (admit.entity_never_reached: a customer business's, a child's, the QEP's)
+lists none, and "unreachable" says why. THE P16 RIDER: migration.status (MCP-A03's tool, merged round G41: ids, counts
+and states only) is a customer business's OWNER'S OWN read, through the owner's own grant, so it is under "owner_reads"
+and never a skill: no agreement can name it and no A2A task carries it.
 
 Nothing here listens, connects, fetches, sends, enqueues a job or reaches a model; nothing decides or approves."""
 from __future__ import annotations
@@ -60,20 +62,22 @@ def _rider_present() -> bool:
 def card(vsb_id: Any) -> Dict[str, Any]:
     """The entity's internal Agent Card (ids, words and states only). Raises KeyError for an id naming no entity."""
     from agentic_core.auth import owner_ids
+    from agentic_core.interop import admit
     from agentic_core.mcp import federation
     ent = _entity(vsb_id)
     if ent is None:
         raise KeyError("no entity by that id")
     prof = _ae().mcp_profile(ent)
     proto = dict(prof.get("protocol") or {})
-    allowed = [s for s in SKILLS if s in (prof.get("projections_allowed") or [])] if proto.get("namespaces_allowed") \
-        else []
+    never = admit.entity_never_reached(vsb_id, ent)
+    allowed = [s for s in SKILLS if s in (prof.get("projections_allowed") or [])] \
+        if proto.get("namespaces_allowed") and not never else []
     skills = [{"id": s, "name": s, "description": "an S0 read of this entity, answered only under an agreement naming "
                                                   "it", "tags": ["entity_metadata"], "inputModes": ["application/json"],
                "outputModes": ["application/json"]} for s in allowed]
-    if owner_ids.is_customer_entity(vsb_id) and _rider_present():
-        skills.append({"id": RIDER, "name": RIDER, "description": "the migration's state: ids, counts and states only",
-                       "tags": ["read-only"], "inputModes": ["application/json"], "outputModes": ["application/json"]})
+    own = [{"id": RIDER, "description": "the migration's state, read by this entity's own owner through their own grant; "
+                                        "no agreement can name it and no A2A task carries it: ids, counts and states "
+                                        "only"}] if owner_ids.is_customer_entity(vsb_id) and _rider_present() else []
     agreements = []
     for r in federation.rows():
         if vsb_id in (r.get("provider"), r.get("consumer")):
@@ -85,7 +89,7 @@ def card(vsb_id: Any) -> Dict[str, Any]:
            "supportedInterfaces": [{"url": "in-process", "protocolBinding": BINDING,
                                     "protocolVersion": T.PROTOCOL_VERSION}],
            "capabilities": {"streaming": False, "pushNotifications": False, "extendedAgentCard": False},
-           "skills": skills, "protocol": proto, "agreements": agreements,
+           "skills": skills, "unreachable": never, "owner_reads": own, "protocol": proto, "agreements": agreements,
            "switch": {"name": SWITCH, "on": os.environ.get(SWITCH) == "true"}}
     bad = problems(out)
     if bad:
@@ -95,7 +99,7 @@ def card(vsb_id: Any) -> Dict[str, Any]:
 
 def problems(c: Any) -> List[str]:
     """What an entity's internal card may never carry: a model id, a host or address, an outward or listening claim, a
-    skill outside SKILLS and the rider."""
+    skill outside SKILLS (what an agreement can name)."""
     from agentic_core.interop.a2a import card as _card
     from agentic_core.model_tag import MODEL_ID
     text = json.dumps(c, ensure_ascii=False)
@@ -108,7 +112,7 @@ def problems(c: Any) -> List[str]:
     if isinstance(proto, dict) and (proto.get("outward") is not False or proto.get("listener") is not False):
         out.append("claim an outward namespace or a listener")
     for s in (c.get("skills") or []) if isinstance(c, dict) else []:
-        if s.get("id") not in SKILLS + (RIDER,):
+        if s.get("id") not in SKILLS:
             out.append("list a skill an agreement cannot name")
             break
     return out

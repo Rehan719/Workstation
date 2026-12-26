@@ -93,7 +93,7 @@ def test_g137b_fu3107_every_row_carries_the_four_fields_drafted_with_their_sourc
     reg = _load("REGULATORY_APPLICABILITY.json")
     assert TC.main(["--check"]) == 0
     assert _mod("regulatory_register").main(["--check"]) == 0
-    assert len(reg["rows"]) == 18
+    assert len(reg["rows"]) == 24    # CHANGED ON PURPOSE (G178, FU-3485): six rules no row named were added
     for r in reg["rows"]:
         for k in ("intended_purpose", "customer_group", "data_classes", "decision_owner"):
             f = r[k]
@@ -121,7 +121,10 @@ def test_g137b_fu3107_data_classes_are_the_censuss_and_the_decision_owner_is_a_r
     for r in reg["rows"]:
         ids = list(by) if r["every"] else r["holds"]
         want = {c for h in ids for c in (by[h].get("census") or {}).get("data_classes") or []}
-        assert set(r["data_classes"]["value"]) == want, r["id"]
+        #  CHANGED ON PURPOSE by G170 (the Owner's word of 2026-12-26): the holds' classes, with those of the pages and
+        #  accounts the row covers that no hold holds; never fewer, and nothing without a reason in PLACES
+        beyond = {c for p in TC.places_of(r["id"]) for c in TC.PLACES[p]}
+        assert set(r["data_classes"]["value"]) == want | beyond, r["id"]
         assert r["decision_owner"]["value"].startswith("the Owner"), r["id"]
         assert "adults" in r["customer_group"]["value"], r["id"]
     text = json.dumps([{k: r[k] for k in TC.PURPOSE_FIELDS} for r in reg["rows"]])
@@ -217,7 +220,7 @@ def test_g137b_fu3107_the_owners_list_is_the_rendering_and_the_row_stays_open():
     page = (DOCS / "OWNER_CONFIRM_REGULATORY_FIELDS.md").read_text(encoding="utf-8")
     assert page == TC.confirm_md(reg)
     lines = [ln for ln in page.splitlines() if ln.startswith("- [ ] **")]
-    assert len(lines) == len(reg["rows"]) == 18
+    assert len(lines) == len(reg["rows"]) == 24    # CHANGED ON PURPOSE (G178)
     for r, ln in zip(reg["rows"], lines):
         assert f"**{r['id']}**" in ln and ln.count("; ") >= 3
         assert r["intended_purpose"]["value"] in ln and r["decision_owner"]["value"] in ln

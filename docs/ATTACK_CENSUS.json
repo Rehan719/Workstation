@@ -3430,6 +3430,39 @@
       "test": "test_fu3073_a_private_address_needs_the_operators_word_for_that_mandate_host_and_block",
       "protection": "agentic_core/adapters/pull.py"
      }
+    },
+    {
+     "id": "MIG-98",
+     "boundary": "migration-mandate",
+     "attack": "a business's bundle asked for by its owner, or by an administrator under a grant, to read what the platform, another person or another business keeps of it: a safeguarding message, an approval, the channel shared with another business, a list's other rows",
+     "held": "the bundle holds the stores named as the business's own, each row its own and its owner's, and nothing else (G159 review)",
+     "driven_by": "test_g159_review_no_store_but_the_businesss_own_is_in_its_bundle_and_the_list_tells_nothing",
+     "seen_red": {
+      "test": "test_g159_review_no_store_but_the_businesss_own_is_in_its_bundle_and_the_list_tells_nothing",
+      "protection": "agentic_core/migration/bundle.py"
+     }
+    },
+    {
+     "id": "MIG-99",
+     "boundary": "migration-mandate",
+     "attack": "a bundle's list of what was left out read for what exists: a private channel, a notice, a child's words to the safeguarding lead that name the reader",
+     "held": "the list says fixed words with no count, whatever is held, in a business's bundle and in a person's own (G159 review)",
+     "driven_by": "test_g159_review_a_persons_own_bundle_never_says_a_safety_record_names_them",
+     "seen_red": {
+      "test": "test_g159_review_a_persons_own_bundle_never_says_a_safety_record_names_them",
+      "protection": "agentic_core/migration/bundle.py"
+     }
+    },
+    {
+     "id": "MIG-100",
+     "boundary": "migration-mandate",
+     "attack": "an older bundle restored to bring back a contract, a specialist or a listing ended after it was made",
+     "held": "a record ended in the live store since refuses the whole bundle, before a byte is written (G159 review)",
+     "driven_by": "test_g159_review_a_record_of_the_businesss_own_stores_ended_since_refuses_the_bundle",
+     "seen_red": {
+      "test": "test_g159_review_a_record_of_the_businesss_own_stores_ended_since_refuses_the_bundle",
+      "protection": "agentic_core/migration/restore.py"
+     }
     }
    ],
    "no_surface": [
@@ -3690,6 +3723,20 @@
      "attack": "a child's AI Ask-a-Scholar answers a personal or grown-up question, runs with the guardian's switch off or before any answer type is calibrated, or keeps what the child asked",
      "held": "child mode asks the switch and the personal words first; the child's form refuses a grown-up topic with ask your teacher or your parent or guardian, answers only where a type is calibrated, and keeps nothing (G54, W1955)",
      "driven_by": "test_w1955_"
+    },
+    {
+     "id": "CH-18",
+     "boundary": "adult-child",
+     "attack": "an administrator who is not the safeguarding lead, an entity's owner, a reviewer, an AI's account or a machine carrying the lead's key learns from the one waiting list that a child told someone, who, or what they said; or an unread queue is shown as nothing waiting",
+     "held": "the list shows a concern to the lead's own account only, at a person's session: that one waits, how long and where to open it, never a name or a word; a queue that cannot be read, and a lead who is not known, are said in fixed words (G155)",
+     "driven_by": "test_fu3444_a_safeguarding_concern_comes_first_to_the_lead_only_and_says_nothing_of_its_words"
+    },
+    {
+     "id": "CH-19",
+     "boundary": "adult-child",
+     "attack": "a child's concern is read with nobody able to tell who read it, by an account other than the lead's while a lead is known, or by the lead's own key; or the child's name or words reach the list, an address, a header, a refusal, a log line or another administrator",
+     "held": "the safeguarding page's list carries no word of a concern; opening one writes who and when before its words are answered, and an opening that cannot be written down answers none; every other caller is refused before any concern is looked up (G162, FU-3475)",
+     "driven_by": "test_fu3475_the_list_has_no_word_of_a_concern_and_an_opening_is_recorded_before_one_is_shown"
     }
    ]
   },
@@ -3766,6 +3813,13 @@
      "attack": "a translation reviewed by its own translator, or by someone who is not the locale's named reviewer",
      "held": "refused 403; one person is not both translator and reviewer for one locale",
      "driven_by": "test_w1904_"
+    },
+    {
+     "id": "ADM-11",
+     "boundary": "person-person",
+     "attack": "one person, or one address writing many made-up tokens, sends enough requests at once that everyone else waits or is refused, and getting help, signing out or a stop is refused with them",
+     "held": "the queue before every route is bounded; one signed-in account or one address holds at most half of it; a token that does not verify gives no second share; help, telling someone, signing out, stops, health checks and pages are never counted or refused; behind a proxy those not signed in share one half (G155, FU-3472)",
+     "driven_by": "test_fu3436_one_person_cannot_fill_the_queue_and_a_made_up_token_gives_no_second_share"
     }
    ]
   },
@@ -4147,6 +4201,13 @@
      "attack": "a grant to QEP's trust approved above what the Workstation's host books hold, or the host books funded from the shared Capital Fund or by anyone but the administrator",
      "held": "an approval above the books' virtual cash is refused (409) before either book moves and again on the ledger's one posting function; the one funding source is a stated virtual endowment, the amount typed back, recorded in the administrators' history (G82, FU-2983)",
      "driven_by": "test_fu2983_"
+    },
+    {
+     "id": "QT-13",
+     "boundary": "modelled-figures",
+     "attack": "an ask for a sales figure or a valuation worded past the rule on asks (another language, letters set apart, no word of forecasting) is answered by a model with an invented sum, whole, streamed, in JSON or in a swarm's stage",
+     "held": "every model's answer is read at the gateway's ways out before it is kept: a sum that was not given, nor one simple sum on what was, is withheld where the answer is about what a business sells, earns or is worth; a percentage or count ahead is marked; what it cannot see is said in its module (G155, FU-3474)",
+     "driven_by": "test_fu3443_an_invented_sum_in_an_answer_is_withheld_whatever_the_ask_and_ordinary_answers_read_as_written"
     }
    ]
   },

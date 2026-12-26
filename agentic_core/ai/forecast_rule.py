@@ -29,6 +29,7 @@ tool, and a question of meaning or method is only one while it names no time to 
 
 WHAT STILL GETS THROUGH, said plainly: the rule reads what is asked, in English, never what a model answers. An ask in
 another language, in letters set apart, or with no word of forecasting ("estimate next year's sales") is not read by it.
+What a model ANSWERS is read by agentic_core/ai/answer_figures.py (G155), at the same one point: it says what it cannot see.
 
 A question about forecasting that asks for no figure ("what does a forecast field mean?") is not refused; a stored
 forecast a person's own product keeps (agentic_core/api/products.py) is a store, not an answer here. The test is plain
@@ -50,6 +51,59 @@ FIGURE = re.compile(r"\b(?:figures?|numbers?|amounts?|totals?|revenues?|sales|pr
                     r"|values?|growth|rates?|percent(?:age)?s?)\b|[%£$€]", re.I)
 SAID = ("Refused: this platform gives no forecast figure. A forecast is not a measurement, so none is composed or "
         "estimated here. The records you hold, and what they say has happened, can be read instead.")
+
+
+def figures_dropped(answer: Any) -> bool:
+    """G165 (FU-3443) - take out of a model's JSON answer, in place and however deep (its review), each part that by its name
+    holds figures to come or a simulation's, which no prompt asks for; True when one was there, so the caller can say so. It
+    reads names, not values: a figure in a sentence, or under a name it does not know, is not found."""
+    if isinstance(answer, list):
+        return any([figures_dropped(a) for a in answer])
+    if not isinstance(answer, dict):
+        return False
+    named = [k for k in answer if re.search(r"projection|projected|forecast|sim_results|valuation", str(k), re.I)]
+    return any([bool(answer.pop(k)) for k in named] + [figures_dropped(v) for v in answer.values()])
+
+
+def assumptions_asked(asks: Any, *said: Any) -> list:
+    """G165's reviews - the assumptions a model names for a person to fill in, in words alone: the fields the prompt asks for
+    (G155's three), so a figure under any other name, or an answer in another shape, is not passed on as an assumption. What
+    the person STATED is read against what they said: a number that is not in it was the model's own, and the row says "not
+    stated". A person must never be shown a figure as theirs that they did not give."""
+    given = set(_numbers_in(" ".join(str(x or "") for x in said)))
+    out = []
+    for a in (asks if isinstance(asks, list) else []):
+        if not isinstance(a, dict) or not a.get("assumption"):
+            continue
+        row = {k: str(a[k])[:400] for k in ("assumption", "why_it_matters") if a.get(k)}
+        stated = a.get("stated")
+        stated = str(stated)[:400] if isinstance(stated, (str, int, float)) and not isinstance(stated, bool) else ""
+        nums = _numbers_in(stated)
+        row["stated"] = stated if nums and all(n in given for n in nums) else "not stated"
+        out.append(row)
+    return out
+
+
+_NUMBER_WORD = (r"(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|"
+                r"eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|half|"
+                r"dozen|lakh|crore)")
+_NUMBER = re.compile(r"\d+(?:[.,\u066b\u066c]\d+)*\s?(?:thousand|million|billion|k|m|bn)?\b|\b" + _NUMBER_WORD + r"(?:[\s-]+(?:and\s+)?"
+                     + _NUMBER_WORD + r")*\b", re.I)
+
+
+def _numbers_in(text: str) -> list:
+    """Each number written in a text, in figures or in words, as one plain form (1,200 and 1200 are the same; 5 and 5m not)."""
+    return [re.sub(r"[\s,\u066c-]", "", m.group(0).lower()) for m in _NUMBER.finditer(unicodedata.normalize("NFKC", text))]
+
+
+#  G165 (FU-3443) - THE PLATFORM'S OWN PROMPTS ASK FOR NO FIGURE EITHER (the Owner bars invented figures). Each prompt that
+#  speaks of money or of a market ends with these words, and none asks for a figure to come: the guard reads every prompt
+#  the product writes (integration_tests/g165_prompts.py), so a new one is held to it too
+NO_FIGURES = ("\nMake up no figure. An amount of money, a percentage, a price, a market size or share, a rate of growth or a number "
+              "of customers is written only when the request itself gives it, or when it is worked from figures the request gives and "
+              "the working is shown. None is made up for a time to come. Where one is "
+              "needed, name the assumption a person must supply, say why it matters, and leave a marked blank, written as "
+              "[yours to supply].\n")
 
 
 #  G149 (FU-3037) - what is said about a forecast without asking for one. Each is read against the words just before a
@@ -249,6 +303,11 @@ def asking(*words: Any):
         yield
     finally:
         _ASKED.reset(token)
+
+
+def asked() -> tuple:
+    """The words the doors named with asking() around this call (answer_figures reads them as the person's)."""
+    return _ASKED.get()
 
 
 def stopped(user_text: Any) -> Optional[Dict[str, Any]]:
