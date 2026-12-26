@@ -2937,13 +2937,14 @@
   {
    "id": "P12.10",
    "phase": "P12",
-   "done_by": null,
+   "done_by": "W3951",
    "guards": [
     "test_w1972_",
+    "test_w2509_",
     "test_w2510_",
     "test_w2600_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P13.1",
@@ -3290,7 +3291,7 @@
     "test_w2917_",
     "test_w3024_"
    ],
-   "open_rows": 2
+   "open_rows": 3
   },
   {
    "id": "P14.11",
@@ -3326,11 +3327,11 @@
   {
    "id": "P14.14",
    "phase": "P14",
-   "done_by": null,
+   "done_by": "W3951",
    "guards": [
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P14.15",
@@ -3512,7 +3513,7 @@
     "test_w3011_",
     "test_w3024_"
    ],
-   "open_rows": 4
+   "open_rows": 3
   },
   {
    "id": "P15.15",

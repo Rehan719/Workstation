@@ -189,7 +189,8 @@ def test_g157_p15_14_the_real_runs_are_recorded_each_agent_in_its_box_and_the_tw
         assert not [w for w in ("proprietary", "see license", "unlicensed", "none", "unknown", "err ") if w in said], n
     assert doc["licences"]["openhands"]["proprietary"] == ["lmnr-claude-code-proxy"]
     rows = _rows()
-    assert rows["FU-2950"]["status"] == "done" and rows["FU-2951"]["status"] == "open"
+    #  CHANGED ON PURPOSE (G164, the Owner's ruling of 2026-12-26): OpenHands is dropped
+    assert rows["FU-2950"]["status"] == "done" and rows["FU-2951"]["status"] == "dropped"
 
 
 def test_g157_p15_14_openhands_starts_nothing_while_a_requirement_of_its_has_no_open_licence(worker, monkeypatch):
@@ -270,5 +271,7 @@ def test_g157_p12_7_p12_10_p14_14_what_is_still_open_says_who_it_waits_for():
     rows = _rows()
     for rid, words in {"FU-2748": "the Owner runs one command", "FU-3432": "the Owner", "FU-2982": "the Owner's one sentence",
                        "FU-2954": "the Owner's laptop", "FU-2951": "the Owner"}.items():
-        assert rows[rid]["status"] == "open" and "G157 (2026-12-26)" in rows[rid]["note"] and words in \
+        #  CHANGED ON PURPOSE (G164, the Owner's ruling of 2026-12-26): two are settled by it
+        want = {"FU-3432": "done", "FU-2951": "dropped"}.get(rid, "open")
+        assert rows[rid]["status"] == want and "G157 (2026-12-26)" in rows[rid]["note"] and words in \
             rows[rid]["note"].split("G157 (2026-12-26)", 1)[1], rid

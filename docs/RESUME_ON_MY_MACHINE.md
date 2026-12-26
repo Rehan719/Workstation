@@ -775,7 +775,8 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     nothing: every setting stays withheld.
   - FU-2949 (G27, W3010, W3011): at sitting (1), fetch the five agent programs' pinned releases and record each
     version, sha256 and date in locks/worker/agents.json, and write the framework's lock with scripts/worker_lock.py.
-    Your sitting G (23 December) pinned four; left: OpenHands' own environment, and Grok Build (no release to pin).
+    Your sitting G (23 December) pinned four; OpenHands is dropped by your ruling of
+    26 December 2026. Left: Grok Build alone (no release to pin).
     Default if you say nothing: every agent stays "not installed here"; a pin switches nothing on.
   - FU-2958, FU-2959, FU-2960 (LIC2, your licence check of 21 December): the Quranic Arabic Corpus morphology
     (GNU GPL) needs a solicitor's advice before use; EveryAyah needs written permission from each reciter or

@@ -439,3 +439,51 @@ def test_g164_p1625_an_ordinary_representative_and_the_board_make_a_business_liv
     assert got["restricted"] is False and got["status"] == "operating" and not V.is_restricted(own)
     assert got["activation"]["approver"] == m.rep["user_id"] and got["activation"]["ratified_by"] == f"{m.full['board']}-id"
     m.post("rep", f"{base}/approvals", {"vsb_id": own}, 409)
+
+
+# ══ the day's records ═════════════════════════════════════════════════════════════════════════════════════════════════
+def test_g164_records_each_ruling_is_on_its_item_with_its_date_and_words_and_a_mark_only_where_its_clauses_are_met():
+    """The Owner's rulings of 26 Dec 2026, read back from the plan, the register and the records they settle: P14.14 and
+    P12.10 are marked, with no open row; the next protocol revision's row stays open, after launch, where it does not
+    hold the audit; P15.14 is not marked and says what it waits for."""
+    from agentic_core import plan_followups as fu
+    fable, reg = _read("docs/FABLE_DELIVERY_PROMPT.md"), json.loads(_read("docs/FOLLOWUPS.json"))
+    done = {i["slot"]: i["done"] for i in fu.plan_items(fable)}
+    text = {k: " ".join(v.split()) for k, v in fu._item_blocks(fu.delivery_plan_body(fable)).items()}
+    rows = {r["id"]: r for r in reg["items"]}
+    on = lambda slot: sorted(r["id"] for r in reg["items"] if r["slot"] == slot and r["status"] == "open")  # noqa: E731
+    said = {"P18.4": "Switch + owner's order", "P9.4": "Yes, only people in it", "P16.10": "Both must agree",
+            "P14.14": "Agree to all four", "P12.10": "Agree to all four", "P15.14": "Agree to all four"}
+    for slot, words in said.items():
+        assert "OWNER RULING 2026-12-26" in text[slot] and f'"{words}"' in text[slot], slot
+    for slot in ("P18.4", "P9.4", "P14.14", "P12.10"):
+        assert done[slot] and on(slot) == [] and "COMPLETION RECORD" in text[slot], slot
+    #  (a) the move is built after launch, on an item that holds the audit by another brief only
+    assert rows["FU-2982"]["status"] == "open" and rows["FU-2982"]["slot"] == "P14.10" and not done["P14.10"]
+    assert not [r for r in fu.audit_gate_refusals(fable, reg) if r.startswith(("P14.10 ", "P14.14 ", "P12.10 "))]
+    watch = next(r for r in _doc_json("PROTOCOL_REGISTER.json")["rows"] if r["namespace"] == "MCP")["revision_watch"]
+    assert watch["state"] == "not published" and "after launch" in watch["after_launch"]
+    #  (c) the three options the record holds, none adopted, and no further list asked for
+    acc = " ".join(_read("docs/ACCELERATION_OPTIONS.md").split())
+    assert "no further list needed" in acc and "completes this row" not in acc
+    #  (b) and what is left on P15.14
+    assert rows["FU-2951"]["status"] == "dropped" and not done["P15.14"]
+    assert "FU-2954" in on("P15.14") and "NOT marked done" in text["P15.14"]
+
+
+def test_g164_records_the_dropped_coding_agent_starts_nothing_even_with_its_licence_and_environment_met(monkeypatch):
+    """Its switch on, its environment written, its licence and its pin met, on this process only: the ruling refuses it;
+    with the ruling taken away the next rule speaks, so it is this rule that refused. No other agent is dropped."""
+    import dataclasses
+    from agentic_core.adapters.agents import kit
+    a = dataclasses.replace(kit.AGENTS["openhands"], not_installed=None)
+    monkeypatch.setenv(a.switch, "true")
+    monkeypatch.setattr(kit, "environment_refusal", lambda agent, lock=None: None)
+    monkeypatch.setattr(kit, "pin_refusal", lambda agent, program, pins=None: "the next rule")
+    assert "26 December 2026" in kit.start_refusal(a, program=None)
+    assert kit.start_refusal(dataclasses.replace(a, dropped=None), program=None) == "the next rule"
+    assert [n for n, x in kit.AGENTS.items() if x.dropped] == ["openhands"]
+
+
+def _doc_json(name: str):
+    return json.loads(_read("docs/" + name))
