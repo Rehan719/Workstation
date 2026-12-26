@@ -497,29 +497,6 @@
   },
   {
    "seq": 34,
-   "id": "ev-4ed5db5df6bc",
-   "kind": "invalidation",
-   "invalidates": "ev-b529404c2f24",
-   "reason": "digest mismatch: recorded 00d46ff496a4, now c23d88d9d913",
-   "added": "2026-12-26",
-   "by": "G183",
-   "prev": "e2f6687870fc54ec59958cfb168f01b4715b0b242050176f4b580110ba18fcd4"
-  },
-  {
-   "seq": 35,
-   "id": "ev-ab23183f4f9c",
-   "kind": "platform",
-   "record_kind": "guard",
-   "pointer": "integration_tests/test_g11_evidence_requirements.py#test_w2324_only_the_owners_dated_record_clears_and_the_design_is_filed_high",
-   "sha256": "c23d88d9d9134ec07a747afd0a73543392ce741218b18519dfc17133ba4854da",
-   "class": "E2",
-   "says": "the guard its case names as evidence, by its own text, cited again after it was told that G159's bundle names the store among those it leaves out; its blind seen red again",
-   "added": "2026-12-26",
-   "by": "G183",
-   "prev": "5b55d78839d4b97dc69eed6d947679eda3d499437546101b5a9166310340ddce"
-  },
-  {
-   "seq": 34,
    "id": "ev-7be30b7fa0be",
    "kind": "invalidation",
    "invalidates": "ev-b529404c2f24",
@@ -540,16 +517,6 @@
    "added": "2026-12-26",
    "by": "G183",
    "prev": "4dbe0940b3252b0dacb289060086d3be48dcb47b35613105637aee1d4bad6aca"
-  },
-  {
-   "seq": 38,
-   "id": "ev-4b62c2c3fe82",
-   "kind": "invalidation",
-   "invalidates": "ev-ab23183f4f9c",
-   "reason": "digest mismatch: recorded c23d88d9d913, now 18f86e34b3c1",
-   "added": "2026-12-26",
-   "by": "G183",
-   "prev": "9de891bef55426ec88fdd2db9cf2a6a79636f8a02226f87152beb73b28299d05"
   }
  ]
 }
