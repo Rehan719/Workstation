@@ -58277,6 +58277,25 @@
       "note": "",
       "tier": 1,
       "slot_source": "P4.2: the erasure's own item; rows it cannot reach because they carry no owner"
+    },
+    {
+      "id": "FU-9905",
+      "title": "OWNER: how long an older prompt with nobody's name on it is kept, before it is aged out",
+      "why": "G186 (FU-3517): since this round every prompt a signed-in person sends is kept under their name, and an erasure reaches it. What earlier versions kept in the interaction log and the AI memory store with nobody's name on it may hold a person's words, and no rule can tell whose, so no erasure reaches it: the erasure's report, its journal line and the person's own bundle each say so. The rule that ages such rows out is built (agentic_core/retention.py age_out_unowned) and does nothing until its period, unowned_days in docs/RETENTION_REGISTER.json, is set: a period is the Owner's. RECOMMENDED: 30 days, because an AG-UI run, the same kind of record (a prompt and its answer), is kept 30 days. Two things a period does not settle: a row kept while sign-in was off is the one person's own and looks the same as one with no name, so it goes with them; and an older row under another person's name may hold this person's words (a colleague's draft, an administrator's report): it is not looked into, and goes only when its own asker's records are erased. ACCEPT: the Owner's dated word gives the period; it is entered on both stores of the register, and an erasure's report then says the period in place of \"not decided\".",
+      "source": "G186 (FU-3517, 2026-12-26)",
+      "found": "2026-12-26",
+      "files": [
+        "docs/RETENTION_REGISTER.json",
+        "agentic_core/retention.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "a period of keeping is the Owner's; placeholder id, renumbered at the landing",
+      "tier": 2
     }
   ],
   "routes": [

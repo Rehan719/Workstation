@@ -152,7 +152,7 @@ def test_g186_what_an_earlier_version_kept_under_no_name_ages_out_by_the_registe
             {"text": "User: zqmine", "metadata": {"owner_id": "somebody", "agent": "x", "made_at": "2020-01-01T00:00:00Z"}},
             {"text": "User: zqdated", "metadata": {"owner_id": "unattributed", "agent": "x", "made_at": "2020-01-01T00:00:00Z"}}]
     mem.write_text(json.dumps(rows), encoding="utf-8")
-    assert R.unowned() == {"interactions.db": 3, "memory.json": 2, "platform_rows": 1}
+    assert R.unowned() == {"interactions.db": 3, "memory.json": 2, "platform_rows": 1, "older_rows": 0}
     reg = {"stores": [{"store": s, "unowned_days": 30} for s in R.UNOWNED_STORES]}
     monkeypatch.setattr(core, "auth_enabled", lambda: False)
     assert set(R.age_out_unowned(reg=reg).values()) == {"sign-in is off: every record is the one person's"}
