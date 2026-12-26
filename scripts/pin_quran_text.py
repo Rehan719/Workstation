@@ -85,7 +85,9 @@ def place(raw: bytes, root: Optional[pathlib.Path] = None, chosen: str = CHOSEN_
     sha = verify(raw, chosen, verses)
     src, scan = root / "docs" / "SOURCES.json", root / SCAN
     had_src, had_scan = src.read_bytes(), scan.read_bytes()
-    text = had_scan.decode("utf-8")
+    #  G167 review 1 - a Windows checkout gives the two registers CRLF line ends: read either, write back the same
+    ends = {p: b"\r\n" if b"\r\n" in had else b"\n" for p, had in ((src, had_src), (scan, had_scan))}
+    text = had_scan.decode("utf-8").replace("\r\n", "\n")
     doc = json.loads(had_src.decode("utf-8"))
     row = next(r for r in doc["rows"] if r.get("id") == ROW)
     if row.get("dataset_pins") != {} or text.count(NO_PINS) != 1:
@@ -99,8 +101,9 @@ def place(raw: bytes, root: Optional[pathlib.Path] = None, chosen: str = CHOSEN_
     to.parent.mkdir(parents=True, exist_ok=True)
     try:
         to.write_bytes(raw)
-        src.write_bytes(new_src.encode("utf-8"))
-        scan.write_bytes(text.replace(NO_PINS, f"DATASET_PINS: Dict[str, str] = {json.dumps(pins)}\n").encode("utf-8"))
+        src.write_bytes(new_src.encode("utf-8").replace(b"\n", ends[src]))
+        new_scan = text.replace(NO_PINS, f"DATASET_PINS: Dict[str, str] = {json.dumps(pins)}\n")
+        scan.write_bytes(new_scan.encode("utf-8").replace(b"\n", ends[scan]))
         got = _gate().dataset(root=root)
         if got is None or len(got) != verses:
             raise Refused(NOT_SHAPED)

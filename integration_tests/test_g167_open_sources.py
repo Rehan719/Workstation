@@ -234,11 +234,116 @@ def test_g167_the_text_command_takes_the_whole_file_unchanged_and_no_altered_one
 
 def test_g167_the_owner_s_steps_give_the_command_what_it_checks_and_what_stays_held():
     s = (ROOT / "docs/OWNER_SITTINGS.md").read_text(encoding="utf-8")
-    part = s.split("## The Qur'an text file (P6.18", 1)[1].split("\n## ", 1)[0]
+    part = " ".join(s.split("## The Qur'an text file (P6.18", 1)[1].split("\n## ", 1)[0].split())
     pin = _script("pin_quran_text")
-    for w in ("https://tanzil.net/download/", "Uthmani", "Text\n   (with aya numbers)", "python scripts\\pin_quran_text.py --check",
+    for w in ("https://tanzil.net/download/", "Uthmani", "Text (with aya numbers)", "python scripts\\pin_quran_text.py --check",
               "6,236 verses", "notice", "H23", "H34", "commercial", f"{pin.CHOSEN_BYTES:,} bytes", pin.PLACE, "NOT CHECKED"):
         assert w in part, w
     holds = {h["id"]: h for h in _json("docs/HOLDS_REGISTER.json")["holds"]}
     assert all(holds[h].get("released_on") is None for h in ("H21", "H22", "H23", "H34"))
     assert pin._gate().tracked_pins() == {} and pin.CHOSEN_SHA256.startswith("7f30c647")
+
+
+#  ── review 1: religion and honesty ──────────────────────────────────────────────────────────────────────────────
+def test_g167r1_the_text_command_works_on_a_windows_checkout(tmp_path):
+    """Git for Windows writes the two registers with CRLF: the command still pins, keeps each file's own line ends, and a
+    refusal puts them back as they were."""
+    pin = _script("pin_quran_text")
+    from agentic_core.ai import quran_arabic_gate as qag
+    for ends in (b"\r\n", b"\n"):
+        root = tmp_path / str(len(ends))
+        for rel in ("docs/SOURCES.json", pin.SCAN):
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_bytes((ROOT / rel).read_bytes().replace(b"\r\n", b"\n").replace(b"\n", ends))
+        was = {rel: (root / rel).read_bytes() for rel in ("docs/SOURCES.json", pin.SCAN)}
+        good, sha = _whole(), hashlib.sha256(_whole()).hexdigest()
+        bad = good.replace(b"1|2|", b"1|x|", 1)
+        with pytest.raises(pin.Refused):
+            pin.place(bad, root=root, chosen=hashlib.sha256(bad).hexdigest())
+        assert {rel: (root / rel).read_bytes() for rel in was} == was and not (root / pin.PLACE).exists()
+        assert pin.place(good, root=root, chosen=sha) == (pin.PLACE, sha)
+        assert (root / pin.PLACE).read_bytes() == good and qag.tracked_pins(root) == {pin.PLACE: sha}
+        for rel in was:
+            now = (root / rel).read_bytes()
+            assert now.count(ends) == now.count(b"\n") > 0, (rel, "one kind of line end, the checkout's own")
+
+
+def test_g167r1_the_owner_s_steps_stop_where_the_page_is_not_as_written_and_check_what_git_kept():
+    s = (ROOT / "docs/OWNER_SITTINGS.md").read_text(encoding="utf-8")
+    part = " ".join(s.split("## The Qur'an text file (P6.18", 1)[1].split("\n## ", 1)[0].split())
+    for w in ("If either choice is not there under that name, or the page shows another version than 1.1, stop",
+              "Never type, paste or correct any of the text", "Never edit the file to make it pass", "git status --short",
+              "git switch -c quran-text-file origin/int-base", "Test-Path scripts\\pin_quran_text.py", "git hash-object --no-filters",
+              "git rev-parse HEAD:docs/quran/tanzil-uthmani-v1.1.txt", "If they differ, do not push", "Do not merge it",
+              "a scholar still confirms it"):
+        assert w in part, w
+    #  the file the Owner's laptop session found on 26 December comes first; a new download is the exception
+    q = '$q = "$HOME\\.workstation\\datasets\\quran-text\\tanzil-uthmani-v1.1\\quran-uthmani.txt"'
+    for w in (q, 'pin_quran_text.py --check "$q"', 'pin_quran_text.py "$q"', '--no-filters "$q"', "in your own words",
+              "Nothing is guessed here", "the original stays where it is"):
+        assert w in part, w
+    assert "Downloads" not in part and part.index(q) < part.index("If the file is gone (the exception only)")
+    assert part.index("If the file is gone (the exception only)") < part.index("https://tanzil.net/download/")
+    assert part.index("git rev-parse HEAD:") < part.index("git push"), "the bytes are checked before anything is pushed"
+    assert not re.search("[" + chr(0x600) + "-" + chr(0x6FF) + "]", part)
+
+
+def test_g167r1_what_is_not_known_is_said_and_each_question_carries_a_recommendation():
+    rows = {r["id"]: r for r in _json("docs/SOURCES.json")["rows"]}
+    slot, a = rows["recitation-acoustic-model"]["prepared"], rows["phoneme-model-a"]
+    assert slot["candidates"] == ["phoneme-model-a"] and slot["read_and_not_offered"] == ["phoneme-model-b"]
+    assert "Tarteel ASR" in a["says"] and "wrote the words down was made from" in a["not_read"]
+    items = _json("docs/FOLLOWUPS.json")["items"]
+    asked = {r["title"]: r for r in items if r["source"] == "G167" and r["title"].startswith("OWNER: ")}
+    lists = [" ".join((ROOT / f).read_text(encoding="utf-8").split()) for f in
+             ("docs/FABLE_DELIVERY_PROMPT.md", "docs/RESUME_ON_MY_MACHINE.md")]
+    for r in asked.values():
+        said = re.search(r"RECOMMENDED: ([^.]+\.)", r["why"]).group(1)
+        assert all("Recommended: " + said in t for t in lists), r["title"]
+    rights = next(r["why"] for t, r in asked.items() if "recordings' rights" in t)
+    assert "not cleared by it either" in rights and "EveryAyah" in rights and "licence line is blank" in rights
+    coarse = next(r["why"] for r in items if r["source"] == "G167" and "too coarsely" in r["title"])
+    assert "nobody would be told wrongly" not in coarse and "pipeline.learner_view" in coarse
+    text = next(r for r in items if r["title"].startswith("The licensed Quran text dataset is not in the tree"))
+    assert "Basmala" in text["note"] and "made-up letters today" in text["note"]
+
+
+def test_g167r1_no_learner_can_see_a_finding_from_the_runtime(set_up):
+    """Even a model named and opened by the Owner gives no route anything: the gate's calibration cell is not met."""
+    from agentic_core.ai.native import coverage
+    set_up()
+    assert model.load()[0] is None and pipeline.child_status()["ready"] is False
+    row = next(r for r in coverage.matrix()["rows"] if r["key"] == "engine:speech_acoustic")
+    assert row["items"]["domain_calibration"]["met"] is False
+    from agentic_core.religious_domain.recitation_scoring import calibration, scope
+    assert not any(calibration.is_calibrated(r) for r in scope.RULES)
+
+
+def test_g167r1_the_file_is_taken_from_a_dot_folder_left_as_it_was_and_its_folder_is_named_nowhere(tmp_path, monkeypatch, capsys):
+    """The Owner's file lies under a folder whose name starts with a dot: it is read there, copied, never changed, and the
+    folder is in nothing the command prints or writes, a refusal and an unreadable path included."""
+    pin = _script("pin_quran_text")
+    good = _whole()
+    root, home = tmp_path / "clone", tmp_path / "a-made-up-home" / ".workstation" / "datasets" / "tanzil-uthmani-v1.1"
+    home.mkdir(parents=True)
+    for rel in ("docs/SOURCES.json", pin.SCAN):
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_bytes((ROOT / rel).read_bytes())
+    monkeypatch.setattr(pin, "ROOT", root)
+    for fn in (pin.verify, pin.place):
+        monkeypatch.setattr(fn, "__defaults__", tuple(hashlib.sha256(good).hexdigest() if isinstance(d, str) else d
+                                                      for d in fn.__defaults__))
+    f = home / "quran-uthmani.txt"
+    f.write_bytes(good)
+    was = (f.stat().st_mtime_ns, f.stat().st_ino)
+    (home / "other.txt").write_bytes(good + b"x")
+    codes = [pin.main(a) for a in (["--check", str(f)], ["--check", str(home / "other.txt")], ["--check", str(home / "none.txt")],
+                                   ["--check", str(home)], [str(f)], [str(f)])]
+    out = "".join(capsys.readouterr())
+    assert codes == [0, 2, 2, 2, 0, 2], out
+    assert f.read_bytes() == good and (f.stat().st_mtime_ns, f.stat().st_ino) == was
+    assert sorted(p.name for p in home.iterdir()) == ["other.txt", "quran-uthmani.txt"]
+    written = {p.relative_to(root).as_posix(): p.read_bytes() for p in root.rglob("*") if p.is_file()}
+    assert set(written) == {"docs/SOURCES.json", pin.SCAN, pin.PLACE}
+    for said in (out.encode(), *written.values()):
+        assert b"a-made-up-home" not in said and b"none.txt" not in said
