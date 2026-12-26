@@ -4394,9 +4394,9 @@
   ],
   "separate_programs_basis": "programs the platform may talk to, as the census records them, none in the product's lock files",
   "data_and_model_terms": {
-   "data licence, a permitted use recorded": 4,
-   "data licence, no permitted use recorded": 5,
-   "model licence, no permitted use recorded": 1,
+   "data licence, a permitted use recorded": 5,
+   "data licence, no permitted use recorded": 6,
+   "model licence, no permitted use recorded": 3,
    "translation of the meanings, no permitted use recorded": 1
   },
   "data_and_model_terms_basis": "the census's rows of docs/SOURCES.json, by kind; each row's terms are read there",
@@ -7066,8 +7066,8 @@
   }
  ],
  "timing": {
-  "full_run_seconds": 0.6,
-  "history_read_seconds": 0.3,
+  "full_run_seconds": 0.4,
+  "history_read_seconds": 0.2,
   "basis": "one run on the machine that wrote this file; not compared by --check"
  }
 }

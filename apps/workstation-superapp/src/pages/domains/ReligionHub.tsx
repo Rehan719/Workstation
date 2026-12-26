@@ -232,7 +232,7 @@ export const ReligionHub: React.FC = () => {
                               <p aria-hidden="true" dir="rtl" lang="ar" className="text-xl leading-loose text-white bg-slate-950 border border-slate-900 rounded-xl p-4 whitespace-pre-wrap">{r.arabic_text}</p>
                             </>
                           ) : (
-                            <p className="text-xs text-warn font-bold">The authoritative Arabic source is unreachable — the Arabic is never AI-generated, so none is shown.</p>
+                            <p className="text-xs text-warn font-bold">The authoritative Arabic is not kept here and was not read from its source — the Arabic is never AI-generated, so none is shown.</p>
                           )}
                           {r.arabic_source && <p className="text-xs text-ink-muted">Arabic: {r.arabic_source}</p>}
                           {r.range_note && <p className="text-xs text-warn font-bold">Range: {r.range_note}</p>}

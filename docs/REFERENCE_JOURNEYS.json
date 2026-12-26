@@ -209,7 +209,7 @@
   "on": "2026-12-26",
   "sandbox": {
    "configuration": "floor",
-   "code": "c5f929b89c90ab20e2baa2d0f0283bef58b7d6ffc325148d756ffbd5feb8c98b",
+   "code": "53a65df6cb46ab79e9a5a2d7c0b4731f2ca7ed7ae10c87334a995aed03fda1fc",
    "recipe": "w2800"
   },
   "sign_in": true,
@@ -441,7 +441,7 @@
    "PUT /api/v1/people/{vsb_id}/seats/{seat_id}/fill"
   ],
   "subject": {
-   "agentic_core/interop": "0d7bd58815d91e8949f79ff48a6e97d3a844cfe260aa53a5ac96c962b1d15120",
+   "agentic_core/interop": "a08c1cdc0d272f4dd1c4ea764f53063e1f32cc7e7a6b322bd7b19d317fdaac70",
    "agentic_core/migration": "da484034b5037154138441f6ae6fc0d8344238e969301f1c0317a2ecaa0a23c6",
    "agentic_core/api/ap2_surface.py": "016d6a168bc285404670583c3c1bc06e10450396431d75cab0b236648f180cda",
    "agentic_core/api/agent_commerce.py": "e16248a7f131d597fea971da1edfa4de527e99dbdc0d5003aff8a3ad12739923",

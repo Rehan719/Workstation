@@ -1142,6 +1142,17 @@ and against the variables `startup.sh` passes. This guide names these settings; 
   (`/app/data`) as the release machine. A worker sets it otherwise, with `WS_LOOP_WORKER` on.
 - `SCHOLARLY_RETRIEVAL`: left unset by the image; `startup.sh` passes `false`, or `true` when the metadata's
   scholarly-retrieval turns it on (W2304). Read by `agentic_core/science/egress.py` alone, at each call.
+- `QURAN_TEXT_FETCH`: left unset by the image; `startup.sh` passes `false`, or `true` when the metadata's
+  quran-text-fetch turns it on (G156). Whether the platform asks the Qur'an text's publisher (alquran.cloud, the register
+  row alquran-cloud-terms) for a chapter, a verse or a translation of the meanings that a page shows and the machine
+  does not keep yet. OFF BY DEFAULT, which CHANGES what a machine does that has none of this set: every text already in
+  its `quran_cache` goes on being shown; a text that is not is no longer fetched when a page opens, and the page says
+  it is not available here yet. A fresh installation keeps none, so with this off it shows none of the Qur'an. An answer
+  that is not the whole text asked for is refused, not kept. To let it fetch, the Owner sets it: on the server
+  `gcloud compute instances add-metadata workstation --metadata=quran-text-fetch=true` and a restart; on a laptop
+  QURAN_TEXT_FETCH=true in that machine's own environment. On, each text is asked for once and kept, a text that did not
+  come is not asked for again for up to an hour, and the request carries a chapter or verse number and an edition's
+  name, nothing about a person. Read by `agentic_core/religious_domain/api.py` alone, at each call.
 - `SOURCE_FETCH`: left unset by the image and by `startup.sh`, so it is off. The Owner sets it, on the development
   worker or the server only, to run the fetch of the kept selection of Hisn al-Muslim (G65:
   `python -m agentic_core.religious_domain.worship.hisn_fetch --as <account>`), which is also admitted only on the
