@@ -892,12 +892,20 @@ def operate_one() -> Optional[Dict[str, Any]]:
                                              _int0(v.get("operating_cycles")),        # W472 — one bad entry never stops all
                                              str(v.get("registered_at") or "")))
     #  M17 - the first in that order that no test account made; one a test account made is passed over, never operated
-    passed = []
+    #  G161 - and one another visit holds is passed over too: its row does not move until that visit ends (up to
+    #  _VISIT_TTL when it was abandoned), so every beat until then chose it again and tended nobody
+    passed, busy = [], None
     for target in ordered:
         why = test_account_maker(target)
         if why is None:
-            return operate_vsb(target["vsb_id"])
+            got = operate_vsb(target["vsb_id"])
+            if (got or {}).get("held") != "visit_in_progress":
+                return got
+            busy = busy or got
+            continue
         passed.append((target["vsb_id"], why))
+    if busy:
+        return busy
     return {"cycle_ran": False, "held": TEST_MAKER_HELD, "outcome": "held", "vsb_id": passed[0][0],
             "passed_over": len(passed),
             "note": (f"every entity left to tend was made by a test account ({passed[0][1]}), so no economy cycle ran "

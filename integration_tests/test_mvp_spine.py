@@ -6406,7 +6406,7 @@ def test_materiality_hold_preserves_the_held_revenue(client):
     assert g.get("entity_type_source") == "living_registry"
 
 
-def test_economy_cycles_governed_and_ueg_logged(client):
+def test_economy_cycles_governed_and_ueg_logged(client, monkeypatch, tmp_path):
     # VSB_ECONOMIC_LEGAL_MODEL §3/§4 (binding): every distribution passes the gaas.v5 gate, EVERY
     # cycle's split is UEG-logged with per-stage amounts, and MATERIAL distributions are held for
     # Change Control approval (consumed on use). Previously the heartbeat path ran ungated+unlogged
@@ -6439,6 +6439,12 @@ def test_economy_cycles_governed_and_ueg_logged(client):
     assert ok.get("cycle") and ok["cycle"]["distributable_profit"] >= 250000
     # 3) the always-on heartbeat path is governed too
     from agentic_core.economy.living_vsbs import register, operate_one
+    #  CHANGED ON PURPOSE (G161): on a roster of its own, as test_economy_fed_by_real_work's (base-fix of 2026-11-29). The
+    #  beat tends the never-tended first, the earliest registered first, so once other tests in the same worker had left
+    #  more than 25 such entities on the shared roster 25 beats did not come round to this one: which tests share a worker
+    #  is xdist's choice, so it was red once
+    from agentic_core.economy import living_vsbs as _lv161
+    monkeypatch.setattr(_lv161, "_STORE", tmp_path / "living_vsbs.json")
     vid3 = f"w249-hb-{_uuid.uuid4().hex[:8]}"
     register(vid3, "HB governed", "waqf_ltd_hybrid", "enterprise", "made-up-owner")
     # operate the round-robin until our VSB gets its tick (bounded loop; store may hold other VSBs)
@@ -36103,6 +36109,10 @@ def test_w560_the_six_engines_have_a_model_path_and_say_where_it_ended(client):
     #  not drive it could not tell a wired engine from an unwired one.
     import agentic_core.api._ai_provenance as _P
     _real_reg, _real_ai = _T.registry, _P.ai_text
+    #  CHANGED ON PURPOSE (G161; G138's review 2, W3487): the coverage gate holds a model of unknown size, so the stand-in
+    #  reports the size a runtime lists (as test_w559_ does)
+    from agentic_core.ai.native import model_resource as _mr161
+    _real_sf161 = _mr161.local_model_size_facts
 
     async def _served(prompt, **kw):
         return ("A sequenced answer from a model.", {"served_by": "llama3.2:1b", "is_external": False})
@@ -36113,6 +36123,7 @@ def test_w560_the_six_engines_have_a_model_path_and_say_where_it_ended(client):
         return _r
     try:
         _T.registry, _P.ai_text = _with_model, _served
+        _mr161.local_model_size_facts = lambda n: {"parameter_size": "1.2B", "size_bytes": None}
         _r = _aio.run(AqalEngine().consult(_req))
         assert _r.answer == "A sequenced answer from a model.", (
             "the engine ignored the model's text and returned its own marker anyway", _r.answer)
@@ -36135,6 +36146,7 @@ def test_w560_the_six_engines_have_a_model_path_and_say_where_it_ended(client):
         assert "not a floor serve" in (_r2.confidence_basis or ""), _r2.confidence_basis
     finally:
         _T.registry, _P.ai_text = _real_reg, _real_ai
+        _mr161.local_model_size_facts = _real_sf161
 
     # ── L4. THE PATH NEVER RAISES INTO AN ENGINE ─────────────────────────────────────────────────
     #  A reasoning step must not fail because the fabric could not be consulted; a failure to consult
@@ -127828,6 +127840,11 @@ def test_w1698_with_sign_in_on_a_second_person_reads_none_of_the_first_persons_o
                                                      "the exact text it serves, once a scholar approved it, and says the "
                                                      "roster's role word, never the scholar"),
             "agentic_core/organism/selection.py": "it reads the satisfaction figure (summary), declared platform-wide",
+            #  CHANGED ON PURPOSE (G161; G147, W3490, wrote the reader): judged below by driving both its routes
+            "agentic_core/organism/vitals.py": (
+                "an entity's vital signs count the tickets about that entity by state alone: no asker, words or id; both "
+                "routes answer whoever does not reach the entity as an unknown id (driven below), and a ticket "
+                "names an entity only when its asker may read that entity (support.py's ask)"),
             #  CHANGED ON PURPOSE (2026-12-22, merged round G70: FU-2933's read side): the boards read one record, the
             #  list of ruling phrases a rostered scholar approved at its own versioned key, through published_body
             "agentic_core/religious_domain/community/boards.py": (
@@ -127848,6 +127865,22 @@ def test_w1698_with_sign_in_on_a_second_person_reads_none_of_the_first_persons_o
                        for txt in [p_.read_text(encoding="utf-8", errors="replace")]
                        if door.search(txt) and door.search(_code_only(txt)))
         assert doors == sorted(OTHER_DOORS), ("a module reads these stores and is not judged here", doors)
+        #  G161 - the vital signs, driven: a ticket about the first person's entity, with their words in it
+        about = client.post("/api/v1/support/ask", headers=H["one"], json={
+            "query": f"w1698 {canary['one']} about my entity", "vsb_id": vid["one"]})
+        assert about.status_code == 200, about.text[:200]
+        about_id = about.json()["ticket_id"]
+        for at in ("/api/v1/org/{}/vitals", "/api/v1/vsb/{}/vitals"):
+            mine_ = client.get(at.format(vid["one"]), headers=H["one"])
+            assert mine_.status_code == 200, (at, mine_.text[:200])
+            sign = next(s_ for s_ in mine_.json()["signs"] if s_["sign"] == "tickets_by_state")
+            assert sum(sign["value"].values()) == 1, (at, sign)      # it counts the ticket, by state, and nothing else
+            assert not [x for x in (canary["one"], about_id, ONE) if x in json.dumps(sign)], (at, sign)
+            for k in ("two", "sch"):
+                other = client.get(at.format(vid["one"]), headers=H[k])
+                unknown = client.get(at.format("vsb-names-nothing"), headers=H[k])
+                assert other.status_code == unknown.status_code == 404, (at, k, other.status_code, unknown.status_code)
+                assert other.text.replace(vid["one"], "ID") == unknown.text.replace("vsb-names-nothing", "ID"), (at, k)
         factory = re.compile(r"reactor\.ecosystem|ReactorFactory|ReactorRegistry")
         assert not [p_ for p_ in root.rglob("*.py") if "reactor" not in p_.relative_to(root).parts[:1]
                     and factory.search(p_.read_text(encoding="utf-8", errors="replace"))], "a reactor is reachable"
