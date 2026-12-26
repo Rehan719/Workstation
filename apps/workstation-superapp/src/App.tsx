@@ -126,6 +126,7 @@ import { TajwidCompanion } from './pages/children/TajwidCompanion';
 import { CircleTotal } from './pages/children/CircleTotal';
 import { Login } from './pages/Login';
 import { SetPassword } from './pages/SetPassword';   // W1671 - the page an invitation's link opens
+import { DataComplaint } from './pages/DataComplaint';   // G176 (FU-9334) - anyone's complaint about how their data is used
 import { OutsideSignInCallback } from './pages/OutsideSignInCallback';   // G58 (FU-2862) - outside sign-in's return (H10)
 import { TrustedPayment } from './pages/payments/TrustedPayment';   // merged round G36 (W3329) - the trusted payment surface (never A2UI)
 import { installAuth, sendSignedOutToLogin } from './lib/auth';
@@ -280,6 +281,7 @@ function App() {
           <Route path="/pricing" element={<Pricing />} />
           <Route path="/login"    element={<Login />} />
           <Route path="/set-password" element={<SetPassword />} />
+          <Route path="/data-complaint" element={<DataComplaint />} />
           <Route path="/signin/outside/callback" element={<OutsideSignInCallback />} />
 
           {/* ── Extended (wired, reachable by URL) ───────────────────── */}

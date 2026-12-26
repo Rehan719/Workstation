@@ -13,11 +13,11 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 0,
   "scan_only_no_open_clause": 32,
-  "pages": 310,
-  "rendered_test_files": 435,
-  "testids_declared": 2942,
-  "testids_exercised": 2117,
-  "testids_not_exercised": 825,
+  "pages": 313,
+  "rendered_test_files": 437,
+  "testids_declared": 2962,
+  "testids_exercised": 2120,
+  "testids_not_exercised": 842,
   "testid_templates": 197,
   "testid_templates_exercised": 136
  },
@@ -6434,6 +6434,26 @@
    "testids": 6,
    "testids_exercised": 5
   },
+  "apps/workstation-superapp/src/components/DataComplaintLink.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 0,
+   "testids": 1,
+   "testids_exercised": 0
+  },
+  "apps/workstation-superapp/src/components/DataComplaintsInbox.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 6,
+   "testids_exercised": 1
+  },
   "apps/workstation-superapp/src/components/DecisionCard.tsx": {
    "tests": 0,
    "seen": 0,
@@ -6530,7 +6550,7 @@
    "source": 1,
    "unclassified": 0,
    "driving_a_route": 2,
-   "rendered_tests": 2,
+   "rendered_tests": 3,
    "testids": 0,
    "testids_exercised": 0
   },
@@ -8213,6 +8233,16 @@
    "rendered_tests": 3,
    "testids": 3,
    "testids_exercised": 3
+  },
+  "apps/workstation-superapp/src/pages/DataComplaint.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 13,
+   "testids_exercised": 2
   },
   "apps/workstation-superapp/src/pages/Deliverables.tsx": {
    "tests": 19,
@@ -15914,6 +15944,7 @@
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.fu399.test.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.test.tsx",
+    "apps/workstation-superapp/src/pages/DataComplaint.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
     "apps/workstation-superapp/src/pages/LivingOrganisationHub.test.tsx",
@@ -16036,6 +16067,7 @@
    "kind": "source",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/FirstRunTour.w2701.test.tsx",
+    "apps/workstation-superapp/src/pages/DataComplaint.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
     "apps/workstation-superapp/src/pages/Login.session.test.tsx",
     "apps/workstation-superapp/src/pages/Login.test.tsx",
@@ -30285,6 +30317,152 @@
    "queried_by": [
     "apps/workstation-superapp/src/pages/organism/OrganismDashboard.flags.test.tsx"
    ]
+  },
+  "data-complaint-about-error": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/DataComplaint.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "data-complaint-answer": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/DataComplaint.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "data-complaint-error": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/DataComplaint.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "data-complaint-first": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/DataComplaint.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "data-complaint-item": {
+   "pages": [
+    "apps/workstation-superapp/src/components/DataComplaintsInbox.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "data-complaint-item-error": {
+   "pages": [
+    "apps/workstation-superapp/src/components/DataComplaintsInbox.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "data-complaint-item-words": {
+   "pages": [
+    "apps/workstation-superapp/src/components/DataComplaintsInbox.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/DataComplaintsInbox.test.tsx"
+   ]
+  },
+  "data-complaint-kept": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/DataComplaint.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "data-complaint-key": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/DataComplaint.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/DataComplaint.test.tsx"
+   ]
+  },
+  "data-complaint-link": {
+   "pages": [
+    "apps/workstation-superapp/src/components/DataComplaintLink.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "data-complaint-made": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/DataComplaint.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "data-complaint-next": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/DataComplaint.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "data-complaint-read": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/DataComplaint.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "data-complaint-read-error": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/DataComplaint.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "data-complaint-reference": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/DataComplaint.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/DataComplaint.test.tsx"
+   ]
+  },
+  "data-complaint-regulator": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/DataComplaint.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "data-complaint-who-reads": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/DataComplaint.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "data-complaints-counts": {
+   "pages": [
+    "apps/workstation-superapp/src/components/DataComplaintsInbox.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "data-complaints-failed": {
+   "pages": [
+    "apps/workstation-superapp/src/components/DataComplaintsInbox.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "data-complaints-inbox": {
+   "pages": [
+    "apps/workstation-superapp/src/components/DataComplaintsInbox.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
   },
   "ddpie-ran-with": {
    "pages": [

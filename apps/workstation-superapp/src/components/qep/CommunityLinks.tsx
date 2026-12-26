@@ -4,6 +4,7 @@
 // moderator decides; nothing here hides or removes anything).
 import React, { useState } from 'react';
 import { apiJson, errorMessage } from '../../lib/api';
+import { DataComplaintLink } from '../DataComplaintLink';   // G176 (FU-9334)
 
 export type LegalLink = { title: string; href: string; published: boolean; said: string };
 export type Legal = { terms_of_use: LegalLink; privacy_notice: LegalLink; claims_no_legal_duty_met: boolean };
@@ -24,7 +25,7 @@ export const PostingLinks: React.FC<{ legal: Legal | null | undefined }> = ({ le
   );
   return (
     <p data-testid="posting-links" className={small}>
-      {one(legal.terms_of_use)} · {one(legal.privacy_notice)}
+      {one(legal.terms_of_use)} · {one(legal.privacy_notice)} · <DataComplaintLink />
     </p>
   );
 };

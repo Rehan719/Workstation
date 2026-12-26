@@ -283,6 +283,9 @@ PARAM_OF = {"asset_aid": "aid", "contract_cid": "cid", "kept_rowid": "rowid", "g
             "agui_run_id": "run_id"}
 KINDS.update({
     "username": (PLATFORM, _ADMIN + "the users store is read (POST /api/v1/auth/users/{username}/revoke, W1672)"),
+    #  G176 (FU-9334) - the person who complained reads theirs by a reference and a key in the body, never by an address
+    "complaint_reference": (PLATFORM, "a complaint anyone made about how their data is used: " + _ADMIN + "the store is read "
+                                      "(api/data_complaints.py)"),
     "scholar_id": (PLATFORM, "the scholar roster is the platform's own record, read by every account at "
                              "GET /api/v1/scholar-review/status; only an administrator adds or retires a scholar, and "
                              "a decision is entered only by the account whose username is the scholar_id (W1905)"),

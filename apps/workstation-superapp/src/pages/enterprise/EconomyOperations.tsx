@@ -135,7 +135,7 @@ export const VenturePortfolioPanel: React.FC<{ vsbId: string }> = ({ vsbId }) =>
       {cands && (cands.candidates?.length ?? 0) > 0 && (
         <div className="mt-4 pt-3 border-t border-subtle">
           <p className="text-xs font-semibold text-ink-muted mb-2">
-            Investment candidates — by eligibility score; the next cycle's user-projects allocation draws on these
+            Where the practice money (virtual WST) could go — by eligibility score; the next cycle's user-projects allocation draws on these
             {/* W1751 (FU-2040) - with sign-in on, why the demo set stands in, in the route's words */}
             {cands.using_demo_candidates && <span data-testid="economy-demo-set" className="text-warn">{cands.demo_set_basis
               ? ` · DEMO SET (${cands.demo_set_basis})` : ' · DEMO SET (platform has no real candidates yet)'}</span>}

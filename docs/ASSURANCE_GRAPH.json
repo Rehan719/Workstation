@@ -1475,7 +1475,7 @@
     "test_w1808_",
     "test_w1809_"
    ],
-   "open_rows": 2
+   "open_rows": 4
   },
   {
    "id": "P5.21",
@@ -5179,7 +5179,7 @@
   {
    "id": "platform",
    "routes": 54,
-   "pages": 25
+   "pages": 26
   },
   {
    "id": "projects-and-workspace",
@@ -5203,7 +5203,7 @@
   },
   {
    "id": "support",
-   "routes": 50,
+   "routes": 57,
    "pages": 1
   },
   {
@@ -5218,8 +5218,8 @@
   }
  ],
  "census": {
-  "routes": 1357,
-  "pages": 75,
+  "routes": 1364,
+  "pages": 76,
   "capability_kinds": {
    "agent_adapter": 5,
    "check": 2,
@@ -5234,16 +5234,16 @@
    "mcp_server_row": 12,
    "mcp_tool": 16,
    "outside_service": 8,
-   "page": 75,
+   "page": 76,
    "protocol": 10,
    "provider": 3,
    "realm": 4,
    "resource": 88,
    "role": 81,
-   "route": 1357,
-   "route_group": 150,
+   "route": 1364,
+   "route_group": 151,
    "step": 29,
-   "store": 289,
+   "store": 290,
    "volume": 1
   }
  },
@@ -5258,7 +5258,7 @@
    "facts": 7
   },
   "docs/THREAT_MODEL.json": {
-   "boundaries": 54,
+   "boundaries": 55,
    "census": "a value",
    "crosswalk_basis": "a value",
    "partitions_planned": 16
@@ -5270,7 +5270,7 @@
   }
  },
  "retention": {
-  "rows": 289,
+  "rows": 290,
   "erasure_hooks": [
    "agent_registry",
    "agui_runs",
@@ -5278,6 +5278,7 @@
    "child_facts.json",
    "commissions.json",
    "customers",
+   "data_complaints.json",
    "economy_funding",
    "economy_obligations",
    "g111_service_identities",

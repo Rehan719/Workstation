@@ -1039,6 +1039,14 @@
   {
    "glob": "docs/assurance/outside_review/**",
    "why": "each professional kind's outside-review pack (G124), rendered by scripts/dossier.py; headed DRAFT, sent by nobody but the Owner"
+  },
+  {
+   "glob": "agentic_core/api/data_complaints.py",
+   "why": "the door for a complaint about how a person's data is used (G176): its bounds, its one answer for wrong and missing, and who may answer; a loop that could edit it could let a stranger read a complaint, or answer one itself"
+  },
+  {
+   "glob": "agentic_core/support/data_complaints.py",
+   "why": "the data complaints' store (G176): only the key's hash is kept, and what is removed stays removed; a loop that could edit it could drop a complaint or keep an account or an address with it"
   }
  ],
  "settings": [

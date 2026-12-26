@@ -643,6 +643,7 @@
  "trusted_pages": [
   "/login",
   "/set-password",
+  "/data-complaint",
   "/wallet",
   "/change-control",
   "/constitution",

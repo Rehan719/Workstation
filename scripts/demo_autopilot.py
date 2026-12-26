@@ -90,7 +90,7 @@ NEVER = ("admin", "admin-console", "accounts", "feedback-inbox", "governance-hub
          "audit", "audit-dashboard", "transparency", "operations", "sovereign-evolution", "coe", "horizon-guardrails",
          "economy", "capital", "wallet", "marketplace", "dev-marketplace", "impact", "vault", "dashboard", "organism",
          "heartbeat", "ceo", "board", "vsb", "vsb-spawn", "vsb-cockpit", "enterprise", "management", "change-control",
-         "login", "set-password", "children")
+         "login", "set-password", "data-complaint", "children")
 SECRET_TYPES = ("password",)
 #  review 1: a field that asks for a password or a one-time code by its marks, whatever its type says
 SECRET_MARKS = re.compile(r"password|passwd|one-time-code|otp", re.I)

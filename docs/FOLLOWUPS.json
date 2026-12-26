@@ -57162,7 +57162,7 @@
       "slot": "P2.40",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G176 (2026-12-26) changed the words on the search list, the Capital Fund page, one Economy panel and the fund avatar's instructions; the guard test_g176_fund_words_ finds none left alone. The landing closes this row after the reviews.",
       "slot_source": "P13.16 owns the applicability register the words are read against",
       "tier": 2
     },
@@ -57174,15 +57174,75 @@
       "found": "2026-12-26",
       "files": [
         "docs/REGULATORY_APPLICABILITY.json",
-        "agentic_core/api/where_help.py"
+        "agentic_core/api/where_help.py",
+        "agentic_core/api/data_complaints.py",
+        "agentic_core/support/data_complaints.py",
+        "apps/workstation-superapp/src/pages/DataComplaint.tsx"
       ],
       "severity": "high",
       "owner_gated": false,
       "slot": "P5.20",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G176 (2026-12-26) built it: the page /data-complaint, open to anyone, linked from Settings, Support, the sign-in page and beside the community's privacy notice; the administrators' list on the Feedback inbox; every step dated; the privacy facts name each field kept. Guards: test_g176_. The landing closes this row after its two reviews.",
       "slot_source": "P5.20 holds the way to complain about an answer (where_help.py); a complaint about the use of data is the same page's gap, and P13.16, the register's own item, is done",
+      "tier": 2
+    },
+    {
+      "id": "FU-9540",
+      "title": "The Owner and a solicitor settle three things about data complaints: how long one is kept, who answers, and what must be said by when",
+      "why": "The page promises no day, because no page this repository has read gives one, and says that how long a complaint is kept has not been decided. Three questions are open. How long are a complaint and its answer kept? Who answers one when the Owner is the only administrator and the complaint is about the Owner? Must a receipt or an outcome be given within a time, and in what words? ACCEPT: the Owner's dated answers, the solicitor's view recorded, and the page and the retention register saying what was decided.",
+      "source": "G176 (a data protection complaint; 2026-12-26)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/api/data_complaints.py",
+        "docs/RETENTION_REGISTER.json"
+      ],
+      "severity": "high",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's: a period, a person and a legal duty are not this round's to decide",
+      "tier": 2
+    },
+    {
+      "id": "FU-9541",
+      "title": "The regulator's own page for making a complaint has not been read, so the data complaint page links to another page of theirs",
+      "why": "The register holds one page of the Information Commissioner's Office that was read, about the 2025 Act; its own complaint page turned this machine's reader away (G170). The page says plainly that its link is not a complaint form. ACCEPT: that page is read at the regulator's site by a person or a reader it lets in, its row is in docs/SOURCES.json with its date, and the data complaint page links to it.",
+      "source": "G176 (a data protection complaint; 2026-12-26)",
+      "found": "2026-12-26",
+      "files": [
+        "docs/SOURCES.json",
+        "agentic_core/api/data_complaints.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.20",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.20 holds the way to complain; the link is that page's",
+      "tier": 2
+    },
+    {
+      "id": "FU-9542",
+      "title": "One stranger with many addresses can fill the data complaint page's count, so that nobody else can use it for a while",
+      "why": "An address may make 5 complaints in 15 minutes and everyone together 60; at 1000 kept the page takes no more until an administrator removes some. A person who uses many addresses can reach either number and shut others out. Nothing kept is lost, the page then says to go to the regulator, and the counts are in one process's memory. ACCEPT: before public opening the front that limits calls by address covers this route, the numbers are looked at against real use, and an administrator is shown when the page is refusing people.",
+      "source": "G176 (a data protection complaint; 2026-12-26)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/api/data_complaints.py",
+        "deploy/gcp/startup.sh"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.20",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.20 holds the way to complain; the limit is that page's",
       "tier": 2
     }
   ],

@@ -857,6 +857,31 @@
    }
   },
   {
+   "store": "data_complaints.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/support/data_complaints.py:_path"
+   ],
+   "lives": [
+    "data_complaints.json"
+   ],
+   "reached": true,
+   "fields": [
+    "$[*].contact"
+   ],
+   "erasure": {
+    "method": "agentic_core.auth.erase_person.HOOKS: data_complaints.json",
+    "key": "the way to reach the person, when they typed this account's name or an address that holds its email address. A complaint that gave no way to be reached names no account: an administrator removes it when the person asks and gives its reference (POST /api/v1/support/data-complaints/{complaint_reference}/remove)"
+   },
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "holds": "per complaint: a random reference, the SHA-256 of its key, the words typed, a way to reach the person only when they gave one, when it came, its state, each step with when and which administrator (the account's name and id), the administrators' notes and the answers. Never the account of a person who was signed in, or a network address. Removed, only the reference, the key's hash and the dated steps stay"
+  },
+  {
    "store": "dcms_ledger.anchor.json",
    "kind": "data_path",
    "writer": [

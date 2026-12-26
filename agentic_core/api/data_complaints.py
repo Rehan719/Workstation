@@ -1,0 +1,219 @@
+"""THE DOOR FOR A DATA COMPLAINT (G176, FU-9334): anyone may complain about how their data is used.
+
+Public, on purpose (docs/PUBLIC_ROUTES.json): a person written about in someone else's account has no account of their own.
+    GET  /api/v1/support/data-complaints/about      what the page says before anything is typed
+    POST /api/v1/support/data-complaints            make one: the reference, and the key once
+    POST /api/v1/support/data-complaints/read       what happened to it, by the reference and the key (in the body, so no
+                                                    address or access log holds the key)
+An administrator's only (require_admin; with sign-in off, whoever can open this copy, and the page says so):
+    GET  /api/v1/support/data-complaints            the list
+    POST /api/v1/support/data-complaints/{complaint_reference}/look, /answer, /remove
+
+The public routes ask nothing of who is calling and keep nothing of it. They are bounded by the sign-in's own counter of
+tries by address (agentic_core/auth/core.py), and by a count over every address, and by the body's size, read here before
+it is parsed. A refusal never repeats what was typed. No model is called, no message is sent, and no text is served as a
+page: every answer is JSON, never stored by a cache.
+"""
+from __future__ import annotations
+
+import json
+from typing import Any, Dict
+
+from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, ConfigDict, StrictInt, StrictStr
+
+from agentic_core.auth import core
+from agentic_core.support import data_complaints as dc
+
+router = APIRouter(prefix="/api/v1/support/data-complaints", tags=["data-complaints"])
+
+BODY_MOST = 64 * 1024                 # WORDS_MOST and CONTACT_MOST at the most bytes JSON spends on a character
+MADE_PER_ADDRESS = 5                  # within core.ATTEMPT_WINDOW_S, as an address's new accounts are
+MADE_BY_EVERYONE = 60                 # the same window, whatever address they come from
+READS_PER_ADDRESS = 20                # as an address's failed sign-ins are; right and wrong alike, before the store is read
+_NO_STORE = {"Cache-Control": "no-store", "Pragma": "no-cache"}
+#  the regulator's page the register of sources holds (docs/SOURCES.json)
+REGULATOR_ROW = "ico-duaa-2025"
+
+WHO_READS = "An administrator of this platform reads it. Nobody is sent a message when it arrives, and no AI reads it."
+WHO_READS_OFF = ("Sign-in is off on this copy of the platform, so anyone who can open this copy can read complaints in the "
+                 "administrator's list. Nobody is sent a message when one arrives, and no AI reads it.")
+WHAT_HAPPENS = (
+    "You are shown a reference and a key. They are shown once. Keep both.",
+    "Your complaint waits in the administrator's list until an administrator looks into it.",
+    "They record an outcome and an answer. Each step is kept with its date and who took it.",
+    "You read the outcome on this page, with your reference and key. This platform does not write to you.",
+)
+NO_DATE = ("We cannot tell you a day by which you will have an answer: nobody has set one.")
+KEPT = ("Kept: what you write, a way to reach you if you give one, the time, and each step taken. Not kept with it: "
+        "your account, if you are signed in, or your network address. How long a complaint is kept has not been "
+        "decided. You can ask for what you wrote to be removed: make another complaint and give the reference.")
+CONTACT_SAID = ("You do not have to give this. If you do, administrators can see it and could use it to reach you "
+                "themselves.")
+REGULATOR_SAID = ("You may also go to the regulator for data protection in the United Kingdom, the Information "
+                  "Commissioner's Office. We do not ask you to wait for our answer first. What they take, and when, is "
+                  "theirs to say. The link is to a page of theirs that we have read. It is not a complaint form: we "
+                  "have not read theirs.")
+KEEP_THESE = ("Keep the reference and the key together. The key is shown only now, and we cannot show it again or make "
+              "another: we keep only a fingerprint of it.")
+NOT_JSON = "This page could not read what was sent. Nothing was kept."
+TOO_LONG = "That is more than this page takes. Nothing was kept."
+
+
+class LookRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    turn: StrictInt
+    note: StrictStr = ""
+
+
+class AnswerRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    turn: StrictInt
+    outcome: StrictStr
+    answer: StrictStr
+
+
+class RemoveRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    confirm_reference: StrictStr
+
+
+def _refused(exc: dc.Refused) -> HTTPException:
+    return HTTPException(status_code=exc.status, detail=exc.why, headers=dict(_NO_STORE))
+
+
+def _said(content: Dict[str, Any]) -> JSONResponse:
+    return JSONResponse(content=content, headers=_NO_STORE)
+
+
+async def _body(request: Request) -> Dict[str, Any]:
+    """The body, read no further than BODY_MOST: nothing of it is repeated in a refusal."""
+    raw = b""
+    async for part in request.stream():
+        raw += part
+        if len(raw) > BODY_MOST:
+            raise HTTPException(status_code=413, detail=TOO_LONG)
+    try:
+        body = json.loads(raw)
+    except (ValueError, RecursionError):
+        body = None
+    if not isinstance(body, dict):
+        raise HTTPException(status_code=422, detail=NOT_JSON)
+    return body
+
+
+def _first() -> Dict[str, Any]:
+    """What comes before a complaint: the lines this platform already holds for a person in danger, someone seriously
+    ill, a crisis, and a child. Always first, whatever is typed, so no reading of the words decides who sees them."""
+    from agentic_core.api import care
+    from agentic_core.legal import urgent
+    routes = urgent.shown() + urgent.shown(domain="care")
+    wanted = ("danger_from_a_person", "seriously_ill_or_injured", "mental_health_crisis")
+    by_id = {r["id"]: r for r in routes}
+    return {"said": care.RISK_URGENT + " Nobody watches this page all the time.",
+            "routes": [by_id[i] for i in wanted],
+            "a_child": "If you are worried about a child: in England, " + care.childrens_route() + ".",
+            "a_child_elsewhere": care.ni_at_risk("child at risk")}
+
+
+def _regulator() -> Dict[str, Any]:
+    from agentic_core.legal import time_limits
+    row = (time_limits._register() or {}).get(REGULATOR_ROW)
+    if not row or not row.get("page"):
+        return {"said": REGULATOR_SAID, "page": None, "name": None, "read_on": None}
+    return {"said": REGULATOR_SAID, "page": row["page"], "name": (row.get("names") or [REGULATOR_ROW])[0],
+            "read_on": row.get("read_on")}
+
+
+@router.get("/about")
+def about_data_complaints():
+    """What the page says before anything is typed. It names nobody and says nothing of any complaint."""
+    return {"first": _first(), "who_reads": WHO_READS if core.auth_enabled() else WHO_READS_OFF,
+            "what_happens": list(WHAT_HAPPENS), "no_date": NO_DATE, "kept": KEPT, "contact_said": CONTACT_SAID,
+            "regulator": _regulator(), "words_least": dc.WORDS_LEAST, "words_most": dc.WORDS_MOST,
+            "contact_most": dc.CONTACT_MOST}
+
+
+@router.post("")
+async def make_data_complaint(request: Request):
+    """Keep one complaint from anyone, and answer its reference and, once, its key."""
+    body = await _body(request)
+    if set(body) - {"words", "contact"}:
+        raise HTTPException(status_code=422, detail=NOT_JSON)
+    addr = "datacomplaint:addr:" + core._attempt_address(request)
+    wait = (core._attempt_wait(addr, MADE_PER_ADDRESS)
+            or core._attempt_wait("datacomplaint:everyone", MADE_BY_EVERYONE))
+    if wait:
+        raise core._too_many("complaints just now", wait)
+    try:
+        made = dc.make(body.get("words"), body.get("contact"))
+    except dc.Refused as exc:
+        if exc.status != 422:                      # a try that reached the store counts, kept or not
+            core._attempt_count(addr)
+        raise _refused(exc) from None
+    core._attempt_count(addr)
+    core._attempt_count("datacomplaint:everyone")
+    return _said({**made, "first": _first(), "keep_these": KEEP_THESE, "what_happens": list(WHAT_HAPPENS[1:]),
+                  "no_date": NO_DATE, "regulator": _regulator()})
+
+
+@router.post("/read")
+async def read_data_complaint(request: Request):
+    """What happened to a complaint, for whoever holds its reference and its key. Wrong and missing answer the same."""
+    body = await _body(request)
+    addr = "datacomplaint:read:" + core._attempt_address(request)
+    wait = core._attempt_wait(addr, READS_PER_ADDRESS)
+    if wait:
+        raise core._too_many("readings of a complaint from this address", wait)
+    core._attempt_count(addr)
+    try:
+        found = dc.read_by_key(body.get("reference"), body.get("key"))
+    except dc.Refused as exc:
+        raise _refused(exc) from None
+    if found is None:
+        raise HTTPException(status_code=404, detail=dc.NO_SUCH, headers=dict(_NO_STORE))
+    return _said({**found, "regulator": _regulator(), "no_date": NO_DATE})
+
+
+def _who(admin: Any) -> tuple:
+    a = admin if isinstance(admin, dict) else {}
+    return str(a.get("username") or dc.SOMEONE), (str(a["user_id"]) if a.get("user_id") else None)
+
+
+@router.get("")
+def list_data_complaints(show: str = "waiting", offset: int = 0, _admin: dict = Depends(core.require_admin)):
+    """The administrator's list: what waits, oldest first, or what is finished, newest first."""
+    if show not in ("waiting", "finished"):
+        raise HTTPException(status_code=422, detail="Show what is waiting, or what is finished.")
+    try:
+        return _said({**dc.listed(show, offset), "outcomes": dc.OUTCOMES})
+    except dc.Refused as exc:
+        raise _refused(exc) from None
+
+
+@router.post("/{complaint_reference}/look")
+def look_into_data_complaint(complaint_reference: str, req: LookRequest, admin: dict = Depends(core.require_admin)):
+    """An administrator says they are looking into it; their note is the administrators' only."""
+    try:
+        return _said(dc.look(complaint_reference, req.turn, req.note, *_who(admin)))
+    except dc.Refused as exc:
+        raise _refused(exc) from None
+
+
+@router.post("/{complaint_reference}/answer")
+def answer_data_complaint(complaint_reference: str, req: AnswerRequest, admin: dict = Depends(core.require_admin)):
+    """The outcome and the answer the person reads with their reference and key."""
+    try:
+        return _said(dc.answer(complaint_reference, req.turn, req.outcome, req.answer, *_who(admin)))
+    except dc.Refused as exc:
+        raise _refused(exc) from None
+
+
+@router.post("/{complaint_reference}/remove")
+def remove_data_complaint(complaint_reference: str, req: RemoveRequest, admin: dict = Depends(core.require_admin)):
+    """Take out what a complaint said, for good. The reference is typed again; the dated steps stay."""
+    try:
+        return _said(dc.remove(complaint_reference, req.confirm_reference, *_who(admin)))
+    except dc.Refused as exc:
+        raise _refused(exc) from None
