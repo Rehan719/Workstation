@@ -708,9 +708,9 @@ def test_g163_what_a_command_started_is_ended_with_what_it_started_and_one_left_
 def test_g163_review_ctrl_c_waits_for_what_was_started_to_be_stopped(tmp_path, monkeypatch):
     """The person's Ctrl-C reaches both programs. The first one waits: it never kills the second in the middle of stopping
     the runtime and the step. G183: a Windows process group can be sent Ctrl-Break alone, so there both programs hear it as
-    they hear Ctrl-C."""
+    they hear Ctrl-C; and a run started in a shell's background is born deaf to Ctrl-C, so both listen for it by name."""
     nt = os.name == "nt"
-    hears = "import signal; signal.signal(signal.SIGBREAK, signal.default_int_handler)\n" if nt else ""
+    hears = "import signal; signal.signal(signal.%s, signal.default_int_handler)\n" % ("SIGBREAK" if nt else "SIGINT")
     child = tmp_path / "child.py"
     child.write_text(hears + "import pathlib, sys, time\nhere = pathlib.Path(sys.argv[1])\ntry:\n    (here / 'up').write_text('x')\n"
                      "    time.sleep(60)\nexcept KeyboardInterrupt:\n    time.sleep(1.5)\n    (here / 'cleaned').write_text('x')\n"

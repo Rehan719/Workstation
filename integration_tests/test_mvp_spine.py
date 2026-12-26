@@ -147997,8 +147997,10 @@ def test_w1717_an_administrators_erasure_of_one_made_up_person_reaches_every_sto
                        cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))), env=env, capture_output=True,
                        text=True, timeout=180)
     rep_text = (p.stdout + p.stderr).split("Type its name again to erase it: ", 1)[-1]
+    #  G183: this test's whole folder, not the first 20 letters of its path: those are any checkout's too when both lie under
+    #  one temporary folder, and a Python warning names the checkout
     assert p.returncode == 1 and "STOPPED at user_workspace" in rep_text and "w1717" not in rep_text and \
-        str(d)[:20] not in rep_text and \
+        str(tmp_path) not in rep_text and \
         "w1717-cy" in json.loads((d / "users.json").read_text()), (
         "L7: a stop names the person, or did not stop", p.returncode, rep_text[-600:])
     #  review 2: the account's access had ended before the first store was touched, so no live session of the person
