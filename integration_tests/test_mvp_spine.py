@@ -113502,7 +113502,10 @@ def test_w1254_genesis_asks_before_it_registers_keeps_the_idea_and_says_where_th
 
     #  3. kept per account; the result's id fixed before sending; said where it is, with its link; My Work opens it
     assert "const PREFIX = 'ws_genesis_memory_v1:';" in lib and "localStorage.getItem(PREFIX + by)" in lib
-    assert "localStorage.setItem(PREFIX + by, JSON.stringify(next));" in lib and "sessionStorage" not in lib
+    assert "localStorage.setItem(PREFIX + by, JSON.stringify(next));" in lib
+    #  CHANGED ON PURPOSE (2026-12-26, merged round G185, FU-9601): a sign-out removes what this tab held of an idea too;
+    #  the session's store is only ever cleared there, never written or read back
+    assert not re.search(r"sessionStorage\.(?!length|key\(|removeItem\()", lib) and "sessionStorage.removeItem(k)" in lib
     #  W1700 (2026-11-28, changed on purpose): the account is read through lib/sameSignIn.ts's accountOf, the one reading
     #  of a token (test_w1700); this file holds no copy of it
     assert "import { accountOf } from './sameSignIn';" in lib and "  return accountOf(t);" in lib and "atob(" not in lib
@@ -124601,7 +124604,8 @@ def test_w1690_an_ai_answer_that_comes_after_a_change_of_who_is_signed_in_is_set
     code = {p.relative_to(root / FE).as_posix(): _code_only(p.read_text(encoding="utf-8")) for p in files}
     assert len(code) > 100, ("this read almost nothing", len(code))
     assert not [f for f, c in code.items() if re.search(r"\bsaveOutput\s+as\b", c)], "saveOutput is saved under a name"
-    assert sorted(f for f, c in code.items() if "ws_output_history_v1" in c) == ["lib/auth.ts", "lib/outputHistory.ts"]
+    assert sorted(f for f, c in code.items() if "ws_output_history_v1" in c) == [
+        "lib/auth.ts", "lib/keptHere.generated.ts", "lib/outputHistory.ts"]     # G185 (FU-9601): the words of what is kept
     assert "localStorage.removeItem('ws_output_history_v1');" in code["lib/auth.ts"], "the sign-in's clear names it otherwise"
     head_re = re.compile(r"^( *)(?:(?:export )?const (\w+) = async \([^)\n]*\)(?:: [^=\n]+)? => \{|"
                          r"(?:export )?async function (\w+)\([^)\n]*\)[^{\n]*\{)$", re.M)
@@ -125048,8 +125052,12 @@ def test_w1691_a_renewal_answered_after_a_change_of_who_is_signed_in_stores_noth
     #  the server handed out, at the guardian's own click, as the sign-in page stores one (setToken, setRefreshToken)
     #  CHANGED ON PURPOSE (2026-12-19, merged round G58, FU-2862): outside sign-in's callback page stores the pair the
     #  server handed out as the sign-in page stores one (setToken, setRefreshToken); held (H10), its switch off
+    #  CHANGED ON PURPOSE (2026-12-26, merged round G185, FU-9601): lib/clearKept.ts asks for clearToken when a person clears what this
+    #  browser keeps, and lib/keptHere.generated.ts names the keys in its words; neither stores one
+    assert "clearToken()" in code["lib/clearKept.ts"] and "setItem(" not in code["lib/clearKept.ts"] + code["lib/keptHere.generated.ts"]
+    assert "setToken" not in code["lib/clearKept.ts"] and "setRefreshToken" not in code["lib/clearKept.ts"]
     assert holders == ["components/GuardianPanel.tsx", "components/layout/Sidebar.tsx", "lib/auth.ts",
-                       "lib/pageSignIn.ts", "lib/useIdentity.ts",
+                       "lib/clearKept.ts", "lib/keptHere.generated.ts", "lib/pageSignIn.ts", "lib/useIdentity.ts",
                        "pages/Login.tsx", "pages/OutsideSignInCallback.tsx"], (
         "a token is stored or removed from a file this guard has not read", holders)
     assert "localStorage.setItem(" not in code["lib/pageSignIn.ts"] and "localStorage.removeItem(" not in code[
@@ -158583,7 +158591,10 @@ def test_w1826_no_arabic_script_reaches_a_synthesised_voice_and_every_arabic_nod
         if "node_modules" in p.parts or ".test." in p.name:
             continue
         t = p.read_text(encoding="utf-8")
-        for m in re.finditer(r"new SpeechSynthesisUtterance\(", t):
+        #  CHANGED ON PURPOSE (G185, FU-9600): the utterance is made in lib/browserSpeech.ts alone, by readAloud, and
+        #  every caller hands it voiceable()'s text
+        assert "SpeechSynthesisUtterance" not in t or p.name in ("browserSpeech.ts",), p
+        for m in re.finditer(r"(?<!function )\breadAloud\(", t):
             made.setdefault(p.relative_to(app).as_posix(), []).append(t[m.end():m.end() + 10])
         for m in re.finditer(r"axios\.post\('/api/v1/avatar/speak', ", t):
             assert t[m.end():m.end() + 30].startswith("{ text: voiceable(text).text }"), p
@@ -176439,7 +176450,8 @@ def test_w2407_one_registry_names_every_route_and_the_main_navigation_shows_only
             and "    const who = () => forgetOtherSignIns()\n" in pal)
     named = sorted(p.relative_to(fe).as_posix() for p in fe.rglob("*.ts*") if "ws:recents" in p.read_text(encoding="utf-8")   # as_posix: Windows CI
                    and not p.name.endswith((".test.ts", ".test.tsx")))
-    assert named == ["lib/recents.ts"], named
+    #  CHANGED ON PURPOSE (G185, FU-9601): the page of what this browser keeps names the item in its generated words
+    assert named == ["lib/keptHere.generated.ts", "lib/recents.ts"], named
 
     #  L6 - THE REVIEW ACCOUNT IS SAID ONLY AS /me SAYS IT; NO PALETTE IN CHILD MODE
     auth = _code_only(read("lib/auth.ts"))
