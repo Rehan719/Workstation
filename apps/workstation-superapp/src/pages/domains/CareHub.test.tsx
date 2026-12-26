@@ -484,6 +484,7 @@ describe('CareHub, the held score (W1718)', () => {
   });
 
   it('G168 an answer with nothing recorded is said to be not assessed, never a finding', async () => {
+    //  one part of the captured answer is varied here, with a made-up value
     serve();
     const p = clone(captured.news2_partial);
     vi.spyOn(axios, 'post').mockResolvedValue({ data: { ...p, score: { ...p.score, assessed: false } } } as never);

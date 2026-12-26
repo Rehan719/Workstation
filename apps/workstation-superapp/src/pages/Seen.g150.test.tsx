@@ -200,6 +200,7 @@ describe('what a person sees where an answer was withheld, changed or approved (
   });
 
   it('G168 a project made before its first words were kept says they were not', async () => {
+    //  one part of the captured answer is varied here, with a made-up value
     const p = c.project.body;
     vi.spyOn(axios, 'get').mockImplementation(async (url: string) => {
       if (url === '/api/v1/projects/') return { status: 200, data: JSON.parse(JSON.stringify(c.projects.body), (k, v) => (k === 'first_description' ? null : v)) };

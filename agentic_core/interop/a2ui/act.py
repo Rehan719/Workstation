@@ -117,7 +117,14 @@ def waiting_for(user: Any) -> Dict[str, Any]:
                      "said": SAID_ENDED if t.get("ended_at") else SAID_TAKEN if t.get("delegation") else SAID_WAITS,
                      "carries_view": remote.a2ui_messages(t.get("message")) is not None})
     rows.sort(key=lambda r: str(r["made_at"]), reverse=True)
-    return {"tasks": rows[:MOST_LISTED], "total": len(rows)}
+    #  review of G168: past the most listed, each sender's newest come first, so one that sends many hides no other's
+    nth: Dict[str, int] = {}
+    order = []
+    for r in rows:
+        nth[r["peer"]] = nth.get(r["peer"], 0) + 1
+        order.append(nth[r["peer"]])
+    kept = sorted(sorted(range(len(rows)), key=lambda i: order[i])[:MOST_LISTED])
+    return {"tasks": [rows[i] for i in kept], "total": len(rows)}
 
 
 def act_digest(task: Dict[str, Any], action: str) -> str:

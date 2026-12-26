@@ -260,6 +260,7 @@ describe('SynthesisStudio, rendered against the routes it reads', () => {
   });
 
   it('G168 an output the saved profile shaped says so beside what served it', async () => {
+    //  one part of the captured answer is varied here, with a made-up value
     serve();
     const kept = answers.business_model as any;
     vi.mocked(axios.post).mockImplementation(async () => ({ status: 200, data: { ...kept, profile_applied: true } }) as never);

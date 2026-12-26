@@ -74,8 +74,9 @@ OVERRIDES = {
     #  G168 (FU-2171) - the one of its last claims that is not a page's: it reads catch handlers and hooks
     "test_w931_no_call_ends_in_a_catch_that_says_nothing": (
         "source", "G168: it reads code - that no catch handler in the app is empty and that each page's reads go through "
-                  "the hook that keeps the failure; the markup it matched is the mount line of the shared failure list. "
-                  "What a person reads when a read fails is drawn by the pages' own *.failures tests and unread.g168"),
+                  "the hook that keeps the failure; the markup it matched is the mount line of the shared failure list "
+                  "and one line of the change record's details. That one a person does see, and a render holds it: "
+                  "ChangeControlAgency.records.test.tsx, a change whose details could not be read"),
     #  G12 (F06's last part, FU-2171; merged round G12, 2026-12-12) - two scans whose seen markers are not a page's markup
     "test_w3400_pr479_a_page_served_without_preview_asks_nothing_of_preview": (
         "source", "W1976 (G12, F06's last part): its seen markers are the bytes of an HTML document the preview's door "

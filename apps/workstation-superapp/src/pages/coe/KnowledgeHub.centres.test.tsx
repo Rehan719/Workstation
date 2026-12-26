@@ -85,6 +85,7 @@ describe('KnowledgeHub, no centre that does not exist (rendered from the insight
   });
 
   it('G168 an insight that came with no score says so, and draws no figure', async () => {
+    //  one part of the captured answer is varied here, with a made-up value
     const ins = captured.insights;
     vi.spyOn(axios, 'get').mockResolvedValue({ data: { ...ins, insights: [{ ...ins.insights[0], score: null }] } } as never);
     mount();

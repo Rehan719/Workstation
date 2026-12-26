@@ -75,6 +75,15 @@ describe('the safeguarding page', () => {
     expect(container.textContent).not.toContain(WORDS);
   });
 
+  it('G168 review: with nothing waiting says so in words, and keeps what was dealt with', async () => {
+    //  a made-up answer, as every one in this file
+    serve({ [Q]: { status: 200, body: { ...LIST, messages: [LIST.messages[1]] } } });
+    render(<Safeguarding />);
+    await waitFor(() => expect(screen.getByTestId('safeguarding-none').textContent).toBe('No concern is waiting.'));
+    expect(screen.queryByTestId('safeguarding-waiting')).toBeNull();
+    expect(within(screen.getByTestId('safeguarding-page')).getByRole('heading', { name: 'Dealt with: 1' })).toBeTruthy();
+  });
+
   it('sends the note and the typed words, says it was marked, and shows a refusal in the server\'s words', async () => {
     const sent = serve();
     const { container } = await drawn();

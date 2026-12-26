@@ -62,6 +62,11 @@ def test_g168_each_of_the_last_scan_only_claims_is_held_beside_a_render_that_rea
     over = {k: v for k, v in pc.OVERRIDES.items() if v[1].startswith("G168")}
     assert not [n for n in [r["scan"] for r in ours] + list(over) if n not in spine], "C3: a scan was removed"
     assert len(over) == 1 and all(k == "source" and len(why) > 100 for k, why in over.values()), "C3"
+    #  review of G168: the one line of it a person sees is held by the render its reason names
+    render = (ROOT / pc.SRC / "pages/enterprise/ChangeControlAgency.records.test.tsx").read_text(encoding="utf-8")
+    assert "ChangeControlAgency.records.test.tsx" in next(iter(over.values()))[1], "C3"
+    assert "not.toContain('Loading details')" in _block(render, "G168 review: a change whose details could not be read "
+                                                        "says so and why, and is not left loading or called empty"), "C3"
     row = _row("FU-2171")
     assert row["status"] == "done" and row["title"].startswith("0 claims") and row["closed_by"], "C4"
 
@@ -123,3 +128,18 @@ def test_g168_the_last_captures_set_a_switch_only_by_monkeypatch_and_reach_no_ou
     left = [k for k, e in idx.items() if e.get("how") and e.get("not_kept")]
     row = _row("FU-2097")
     assert left == [] and row["status"] == "done" and "0 of the fixtures" in row["note"], left
+
+
+def test_g168_a_captured_answer_that_is_varied_is_marked_as_made_up():
+    """Review of G168. Where a capture did not hold the state a claim quotes, a G168 test lays a part over the captured
+    answer. M1 every such test says, in its own block, that the part is made up; M2 the rule finds the ones there are."""
+    seen, bad = 0, []
+    for f in sorted((ROOT / _census().SRC).rglob("*.test.tsx")):
+        body = f.read_text(encoding="utf-8")
+        for m in re.finditer(r"(?ms)^  it(?:\.each\(.*?\))?\((['\"])(G168 .*?)\1, .*?^  \}\);", body):
+            if re.search(r"\{ \.\.\.(?!props|OWNER|PERSON|init)", m.group(0)):
+                seen += 1
+                if not re.search(r"made[- ]up", m.group(0), re.I):
+                    bad.append((f.name, m.group(2)))
+    assert not bad, ("M1", bad)
+    assert seen > 40, ("M2", seen)

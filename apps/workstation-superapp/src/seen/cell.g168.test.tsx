@@ -74,6 +74,7 @@ describe('G168 the instrument cell says what does not hold, beside what does', (
   });
 
   it('G168 a kept specification that could not be opened says why', async () => {
+    //  one part of the captured answer is varied here, with a made-up value
     serve({ ...reads, [`GET ${R}/specifications/${SPEC.id}`]: UNREAD });
     render(<InstrumentCellPanel />);
     fireEvent.click(await screen.findByRole('button', { name: SPEC.id }));

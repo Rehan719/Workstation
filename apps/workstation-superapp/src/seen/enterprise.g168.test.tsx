@@ -81,6 +81,7 @@ describe('G168 the cockpit says what was not read, not added, not scored or not 
   });
 
   it('G168 the economy tab says how far the pots are from the book of record, and that the reserve fund is less than its tile', async () => {
+    //  one part of the captured answer is varied here, with a made-up value
     axiosServe(K, { [`/api/v1/economy/ledger/${V}`]: l => ({ ...l, balances: { ...l.balances, reserves: 2020 }, reserve_fund_wst: 2019,
       revenue_reconciliation: { ...l.revenue_reconciliation, difference_wst: 5000, pots_revenue_before_double_entry_wst: 5000 } }) });
     cockpit('economy');
@@ -89,6 +90,7 @@ describe('G168 the cockpit says what was not read, not added, not scored or not 
   });
 
   it('G168 the deliverables tab says no website was made, and a website that would not open says why', async () => {
+    //  one part of the captured answer is varied here, with a made-up value
     const list = (has: boolean) => (b: any) => ({ ...b, entities: b.entities.map((v: any) => ({ ...v, has_website: has })) });
     axiosServe(K, { '/api/v1/vsb': list(false) });
     const first = cockpit('deliverables');
@@ -137,6 +139,7 @@ describe('G168 a hold says whose decision it waits for, or that none is waiting'
 
   const governed = { ...moves.held.body.governance } as any;
   it.each([['decided_concurrently', { decided_concurrently: true }, /ran\. (Run|Transfer)/], ['rejected', { status: 'rejected_by_change_control', rejected_by: 'health_threshold_rule' }, /organism-health threshold rule/],
+    //  one part of the captured answer is varied here, with a made-up value
     ['follows', { follows_rejection: 'cca-before' }, /it follows the rejection of cca-before/]])('G168 a cycle and a transfer held: %s', async (_n, part, said) => {
     const g = { ...governed, ...part };
     const e = fee.entity as any;

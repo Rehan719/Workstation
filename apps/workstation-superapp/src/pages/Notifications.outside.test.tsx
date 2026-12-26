@@ -3,7 +3,7 @@
 // words; a view asked for only when pressed, and drawn in a frame whose sandbox is empty; and the hostile views - a form
 // asking for a password, a form asking who you are, two look-alikes of our own controls, script, an outside address, very
 // long text - refused with the reason or drawn as an outside party's inert words. On a trusted page nothing is drawn.
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -112,6 +112,45 @@ describe('work an outside party sent, on the notices page (G168)', () => {
     fireEvent.click(within(r).getByRole('button', { name: 'Tell the sender it was read' }));
     expect((await within(r).findByTestId('outside-task-answer')).textContent).toContain(captured.acted.body.detail);
     expect(asked).toContain(`POST ${LIST}/${IDS.ordinary}/action`);
+  });
+
+  it('G168 review: says whose words are in the frame, and that the sender chose the buttons but not what they do', async () => {
+    serve(captured.list);
+    page();
+    const r = await show('look_alike');
+    const doc = within(r).getByTitle('Outside view').getAttribute('srcdoc') || '';
+    expect(doc.split('<body>')[1]).toMatch(/^<p id="band">Words from an outside party/);
+    const said = within(r).getByTestId('outside-buttons-said');
+    expect(said.textContent).toContain('Each does only what its own name says, whatever the view above says of it.');
+    //  read before the first button it is about
+    expect(said.compareDocumentPosition(within(r).getByRole('button', { name: 'Open projects' }))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it('G168 review: says when not every task is listed, and which are', async () => {
+    serve({ ...captured.list, body: { ...captured.list.body, total: 99 } });   // a made-up total
+    page();
+    expect((await screen.findByTestId('outside-tasks')).textContent).toContain(
+      `${captured.list.body.tasks.length} of 99 are listed: each sender's newest.`);
+  });
+
+  it('G168 review: a sign-out takes the last person\'s tasks and view off the screen, and no late answer puts them back', async () => {
+    serve(captured.list);
+    page();
+    await show('ordinary');
+    //  the next person has none; the last person's reading, asked again and slow, answers after it
+    const none = { ...captured.list, body: { ...captured.list.body, tasks: [], total: 0, said: 'made-up: nothing for you' } };
+    let late: (a: unknown) => void = () => undefined;
+    const answer = (a: Answer) => ({ ok: true, status: a.status, statusText: '', json: async () => a.body });
+    const slow = new Promise(resolve => { late = resolve; });
+    const next = vi.fn().mockReturnValueOnce(slow).mockResolvedValue(answer(none));
+    vi.stubGlobal('fetch', next);
+    act(() => { window.dispatchEvent(new Event('ws:identity')); });
+    expect(screen.queryByTestId('outside-tasks')).toBeNull();
+    expect(document.querySelector('iframe')).toBeNull();
+    act(() => { window.dispatchEvent(new Event('ws:identity')); });
+    await waitFor(() => expect(screen.getByTestId('outside-tasks-said').textContent).toBe('made-up: nothing for you'));
+    await act(async () => { late(answer(captured.list)); await slow; });
+    expect(screen.queryAllByTestId('outside-task')).toEqual([]);
   });
 
   it('G168 draws nothing from outside on a trusted page', async () => {

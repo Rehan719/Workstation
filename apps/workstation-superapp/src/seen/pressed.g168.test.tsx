@@ -152,6 +152,7 @@ describe('G168 a refused press and a part not read are said where a person looks
   });
 
   it('G168 a member of no channel is told so', async () => {
+    //  one part of the captured answer is varied here, with a made-up value
     const V = channels.vsb_id;
     serve({ [`GET /api/v1/org/${V}/channels`]: ok({ ...channels.channels, channels: [] }) });
     render(<MemoryRouter initialEntries={[`/messages?entity=${V}`]}><Messages /></MemoryRouter>);

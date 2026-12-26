@@ -99,6 +99,7 @@ describe('CognitionIntegration, rendered against the cognition routes\' own answ
   });
 
   it('G168 no gap listed says what a gap is selected by, never that the platform is aligned', async () => {
+    //  one part of the captured answer is varied here, with a made-up value
     serve({ [ALIGN]: ok({ ...captured.aligned, gaps_routed: [] }) });
     mount();
     fireEvent.click(await screen.findByRole('button', { name: /Route Gaps/ }));

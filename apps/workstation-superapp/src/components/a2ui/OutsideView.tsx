@@ -41,6 +41,12 @@ export const OutsideView = ({ arrival, route, onOpen, onAct }: {
       <p className="text-xs text-ink-secondary">{arrival.said}</p>
       <iframe title="Outside view" sandbox="" referrerPolicy="no-referrer" srcDoc={arrival.sandbox.html}
         className="w-full h-80 rounded-lg border border-subtle bg-surface" />
+      {/* review of G168: the sender chooses which buttons are here, so its words can say one does what it does not */}
+      {arrival.actions.length > 0 && (
+        <p className="text-xs text-ink-secondary" data-testid="outside-buttons-said">
+          The outside party chose which of these buttons are shown. Each does only what its own name says, whatever the view above says of it.
+        </p>
+      )}
       <div className="flex flex-wrap gap-2">
         {arrival.actions.map(a => (
           <Button key={a.action} variant="secondary" className={`${TARGET} px-4 py-2 text-sm`}

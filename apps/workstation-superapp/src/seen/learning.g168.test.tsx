@@ -151,6 +151,7 @@ describe('G168 the science tabs name what they withheld or did not draw', () => 
   });
 
   it('G168 with nobody on the roster, the GMP panel says no record is released', async () => {
+    //  one part of the captured answer is varied here, with a made-up value
     const open: any = Object.values(gmp).find((v: any) => v && typeof v === 'object' && 'roster' in v);
     serve({ [`GET ${GMP_PANEL_URL}`]: ok({ ...open, engaged: false, roster: [] }) });
     render(<ScienceGmp />);

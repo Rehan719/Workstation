@@ -183,6 +183,7 @@ describe('HifzPractice, rendered against its routes\' own answers (placeholder w
   });
 
   it('G168 a comparison that could not fetch every verse says how many are missing', async () => {
+    //  one part of the captured answer is varied here, with a made-up value
     serve();
     const under = globalThis.fetch;
     const s = captured.similar_112.body;

@@ -35,6 +35,7 @@ describe('G168 the Native AI page says what does not hold, what refused and what
   });
 
   it('G168 the installed models, the candidates, the evidence levels and the baseline each say why they were not read', async () => {
+    //  one part of the captured answer is varied here, with a made-up value
     serve({ ...reads, ...Object.fromEntries(['/api/v1/native-ai/lifecycle/installed', '/api/v1/native-ai/lifecycle/candidates',
       '/api/v1/native-ai/evidence-levels', BASELINE].map(u => [`GET ${u}`, UNREAD])) });
     render(<NativeAI />);

@@ -65,6 +65,7 @@ describe('the PrivateReflection screen, held behind the gate and in its route\'s
   });
 
   it('G168 with no approved prompt, says why none is shown and puts nothing in its place', async () => {
+    //  one part of the captured answer is varied here, with a made-up value
     serve([{ ...OPEN, body: { ...OPEN.body, prompts: [], not_shown: 1 } }]);
     mount();
     await waitFor(() => expect(screen.getByTestId('reflection-none').textContent).toBe(OPEN.body.not_shown_basis));

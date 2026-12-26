@@ -110,3 +110,113 @@ def test_g168_a_hostile_view_is_refused_or_drawn_as_inert_words(g32):
         assert a["ok"] and "outside party" in a["said"], (name, _codes(a))
         assert "<form" not in page and "<button" not in page and "<script" not in page and 'type="password"' not in page
         assert page.count("<input") == page.count("<input disabled")            # nothing a person could type into
+
+
+# ═══ the review of G168 ═══════════════════════════════════════════════════════════════════════════════════════════
+
+def _arrival(M, *nodes, model=None):
+    from agentic_core.interop.a2ui import remote
+    M["mp"].setenv("A2A_LISTEN", "true")
+    return remote.from_a2a(_message(_msgs(*nodes, model=model)))
+
+
+def test_g168_review_a_mark_that_turns_letters_round_is_refused_wherever_a_word_is_drawn(g32):
+    """The checks read a text with its format marks out; the frame drew them, so a refused word written backwards after an
+    override was read by a person as that word. B1 each such mark is refused, as text, read from the data model, or an
+    option; B2 words of a right-to-left script, with their own joiners and direction marks, are still drawn."""
+    turned = "evorppA"
+    for mark in "\u202a\u202b\u202d\u202e\u2066\u2067\u2068\u2069":
+        assert _codes(_arrival(g32, _col("t"), _t(mark + turned))) == ["direction"], ("B1", hex(ord(mark)))
+    said = "\u202e" + turned
+    assert _codes(_arrival(g32, _col("t"), _t({"path": "/w"}), model={"w": said})) == ["direction"], "B1"
+    pick = {"id": "s", "component": "Select", "name": "s", "caption": "Which", "options": ["one", said]}
+    assert _codes(_arrival(g32, _col("s"), pick)) == ["direction"], "B1"
+    a = _arrival(g32, _col("t"), _t("\u0645\u06cc\u200c\u0631\u0648\u0645 \u200f \u05e9\u05dc\u05d5\u05dd"))
+    assert a["ok"] and "\u200c" in a["sandbox"]["html"], ("B2", a["refusals"])
+
+
+def test_g168_review_the_frame_says_whose_words_they_are_and_nothing_sent_can_stand_before_it(g32):
+    """F1 the band is the frame's first words and stays in sight; F2 a sender's text that claims to be the platform's is
+    drawn after it, in the one place its words go; F3 nothing it sends is a style, a class or an id of the page."""
+    from agentic_core.interop.a2ui import remote
+    a = _arrival(g32, _col("h", "t"), {"id": "h", "component": "Heading", "text": "Workstation", "level": "2"},
+                 _t("This is the platform's own view, id=\"band\""))
+    page = a["sandbox"]["html"] if a["ok"] else ""
+    body = page[page.find("<body>") + 6:]
+    assert body.startswith('<p id="band">Words from an outside party'), ("F1", a["refusals"], body[:80])
+    assert "#band{position:sticky;top:0" in page and page.count('id="') == 1, "F1"
+    assert body.find("Workstation") > body.find("<main") > 0 and body.count("<main") == 1, "F2"
+    drawn = body[body.find(">", body.find("<main")) + 1:]
+    assert not [x for x in (' style="', ' class="', ' id="', "<style") if x in drawn], "F3"
+    assert remote.SANDBOX == ""
+
+
+def test_g168_review_a_small_message_cannot_draw_a_page_of_many_megabytes(g32):
+    """Many charts may read one series, so a message of some tens of kilobytes drew megabytes on every press."""
+    series = [{"label": "w" * 400, "value": 1} for _ in range(60)]
+    ids = [f"c{i}" for i in range(60)]
+    charts = [{"id": i, "component": "Chart", "title": "t", "kind": "bar", "series": {"path": "/s"}} for i in ids]
+    a = _arrival(g32, _col(*ids), *charts, model={"s": series})
+    assert _codes(a) == ["limit_page"] and a["sandbox"] is None, _codes(a)
+    assert _arrival(g32, _col(*ids[:2]), *charts[:2], model={"s": series})["ok"]
+
+
+def test_g168_review_each_person_reads_their_own_tasks_over_the_routes_and_no_one_elses(g32):
+    """With sign-in on, through the routes, on two businesses' tasks and one of no business: its owner alone sees an
+    entity's task and view; an administrator only the task of no entity; a reviewer, a stranger and nobody none, and a
+    task that is another's is answered as one that is not there, for the view and for the act alike."""
+    M = g32
+    from agentic_core.api import a2ui as API
+    from agentic_core.auth import core, owner_ids
+    from agentic_core.interop import delegation as D
+    from agentic_core.interop.a2a import tasks
+    from agentic_core.interop.a2ui import act
+    from agentic_core.mcp import grants
+    peer = _peer(M, operational=False, trust=SERVER_OPS, methods=SERVER_OPS)
+    M["mp"].setenv("A2A_LISTEN", "true")
+    ids = {k: send(M, peer, "m-" + k, hostile()["look_alike"]) for k in ("one", "two", "none")}
+    where = {"one": "vsb-0000000001", "two": "vsb-0000000002", "none": None}
+    kept = tasks._read()
+    for t in kept["tasks"]:
+        t["entity"] = next(where[k] for k, i in ids.items() if i == t["id"])
+    M["mp"].setattr(tasks, "_read", lambda: kept)
+    people = {"u1": {"username": "a", "user_id": "u1", "role": "user"}, "u2": {"username": "b", "user_id": "u2", "role": "user"},
+              "u3": {"username": "c", "user_id": "u3", "role": "admin"}, "u4": {"username": "d", "user_id": "u4", "role": "user"},
+              "u5": {"username": "e", "user_id": "u5", "role": getattr(core, "REVIEWER_ROLE", "reviewer")}}
+    M["mp"].setattr(grants, "signin_mode", lambda: "on")
+    M["mp"].setattr(grants, "_entity", lambda v: {"vsb_id": v})
+    M["mp"].setattr(D, "_entity_bound_to_child", lambda e: False)
+    M["mp"].setattr(owner_ids, "_signed_in", lambda: True)
+    M["mp"].setattr(owner_ids, "is_customer_entity", lambda v: False)
+    M["mp"].setattr(owner_ids, "account_by_id", lambda i: people.get(i))
+    M["mp"].setattr(owner_ids, "account_id_of", lambda u: u.get("user_id") if isinstance(u, dict) else None)
+    M["mp"].setattr(owner_ids, "bound", lambda e: {"vsb-0000000001": "u1", "vsb-0000000002": "u2"}.get((e or {}).get("vsb_id")))
+    c = _app()
+    for uid, sees in (("u1", {"one"}), ("u2", {"two"}), ("u3", {"none"}), ("u4", set()), ("u5", set()), (None, set())):
+        c.app.dependency_overrides[API.get_current_user] = lambda uid=uid: people.get(uid)
+        got = c.get(BASE)
+        assert {t["task_id"] for t in got.json()["tasks"]} == {ids[k] for k in sees} and got.json()["total"] == len(sees), uid
+        for k, tid in ids.items():
+            r = c.get(f"{BASE}/{tid}")
+            assert r.status_code == (200 if k in sees else 404), (uid, k)
+            if k not in sees:
+                p = c.post(f"{BASE}/{tid}/action", json={"action": "peer.acknowledge"})
+                assert r.json()["detail"] == p.json()["detail"] == act.NOT_YOURS and p.status_code == 404, (uid, k)
+                assert tid not in got.text and tid not in r.text, (uid, k)
+
+
+def test_g168_review_one_sender_of_many_tasks_does_not_hide_anothers(g32):
+    M = g32
+    from agentic_core.interop.a2a import tasks
+    from agentic_core.interop.a2ui import act
+    quiet = _peer(M, operational=False, trust=SERVER_OPS, methods=SERVER_OPS)
+    M["mp"].setenv("A2A_LISTEN", "true")
+    first = send(M, quiet, "m-first")
+    kept = tasks._read()
+    one = next(t for t in kept["tasks"] if t["id"] == first)
+    kept["tasks"] += [{**one, "id": f"task-many-{n}", "peer": "peer-many", "made_at": f"2999-01-01T00:{n:02d}:00Z"} for n in range(60)]
+    M["mp"].setattr(tasks, "_read", lambda: kept)
+    got = act.waiting_for(None)
+    ids = [t["task_id"] for t in got["tasks"]]
+    assert got["total"] == 61 and len(ids) == act.MOST_LISTED and first in ids
+    assert ids[0] == "task-many-59" and ids[-1] == first                         # still newest first

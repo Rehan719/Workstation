@@ -78,12 +78,14 @@ describe('G168 the enterprise pages, drawn', () => {
   });
 
   it('G168 a plan with no action plan says no refresh wrote one', async () => {
+    //  one part of the captured answer is varied here, with a made-up value
     serve({ 'GET /api/v1/business-plan?scope=workstation': ok({ ...plans.plan_one, action_plan: '' }), 'GET /api/v1/organism/cadence?scope=workstation': ok(plans.cadence) });
     at('/plan', <BusinessPlan />);
     await waitFor(() => expect(screen.getByTestId('plan-action-plan-absent').textContent).toBe('No action plan is recorded for this scope: no action-plan refresh has been written to it.'));
   });
 
   it('G168 the chief\'s directive wears what served it', async () => {
+    //  one part of the captured answer is varied here, with a made-up value
     serve({ ...asGets(chief.answers), [`POST /api/v1/vsb/${chief.vsb_id}/chief/instruct`]: chief.instructed });
     at('/cockpit?tab=chief', <VSBCockpit />);
     fireEvent.change(await screen.findByPlaceholderText(/^Give the Chief an instruction/), { target: { value: chief.ask.instruction } });
@@ -123,6 +125,7 @@ describe('G168 the enterprise pages, drawn', () => {
   });
 
   it('G168 a board pack and a roster that could not be read each say so with the reason', async () => {
+    //  one part of the captured answer is varied here, with a made-up value
     const kept = chief.answers as unknown as Kept;
     serve({ ...asGets(kept), [`GET /api/v1/vsb/${chief.vsb_id}/board-pack`]: UNREAD, 'GET /api/v1/economy/living-vsbs': UNREAD });
     const first = at('/cockpit?tab=chief', <VSBCockpit />);
@@ -133,6 +136,7 @@ describe('G168 the enterprise pages, drawn', () => {
   });
 
   it('G168 a cycle says what it gives back as an amount and a count', async () => {
+    //  one part of the captured answer is varied here, with a made-up value
     serve({ ...asGets(fee.answers), 'POST /api/v1/economy/cycle': fee.cycle });
     at('/cockpit?tab=economy', <VSBCockpit />);
     fireEvent.change(await screen.findByLabelText('Revenue for this economic cycle in virtual WST'), { target: { value: '10000' } });
@@ -142,6 +146,7 @@ describe('G168 the enterprise pages, drawn', () => {
   });
 
   it('G168 an objective\'s decision tree wears what served its nodes', async () => {
+    //  one part of the captured answer is varied here, with a made-up value
     const V = chief.vsb_id;
     const plan = `/api/v1/business-plan?scope=${V}`;
     const p = (chief.answers as unknown as Kept)[plan].body as any;
@@ -313,6 +318,7 @@ describe('G168 the religious pages\' own controls, drawn from the held and the o
     [`GET ${R}/audio/1`]: ok({ ...listen.audio_1_1_matched.body, verses: [{ verse_key: '1:1', from_ms: 0, to_ms: 1000, words: [] }] }) };
 
   it('G168 the loop is drawn shut with the source\'s sentence while its terms do not permit one', async () => {
+    //  one part of the captured answer is varied here, with a made-up value
     serve({ ...recitation, [X]: immersive.open.extras });
     render(<ReferencePlayer verseRef="1:1" />);
     fireEvent.click(await screen.findByText('Listen to a reference recitation'));
