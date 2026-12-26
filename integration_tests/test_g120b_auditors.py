@@ -697,6 +697,93 @@ f(plan.args, agent, pipeline, () => {}).then(r => console.log(JSON.stringify({ r
 """
 
 
+def test_g183_a_refusal_costs_no_sandbox_and_says_what_to_do(tmp_path, monkeypatch, capsys):
+    """The commands as they are typed, on what goes wrong first: no sandbox, one that is sealed or not served, no key, an args
+    file that is not there, no launch. Each is refused in words that name the next command, before an account is opened or
+    the sandbox closed. A sandbox is served once at a time: a second server would leave the first where no stop finds it."""
+    import socket
+    from scripts import audit_calibration as ac, auditor_accounts as acc, tester_sandbox as sb
+    monkeypatch.setenv("DATA_DIR", str(tmp_path / "data"))
+    root, into, opened = tmp_path / "box", tmp_path / "launch", []
+    monkeypatch.setattr(acc, "open_accounts", lambda *a, **k: opened.append("accounts"))
+    monkeypatch.setattr(acc, "close_accounts", lambda *a, **k: opened.append("closed"))
+    monkeypatch.setattr(aa, "server_sees", lambda *a: None)
+    monkeypatch.setattr(aa, "launch_check", lambda root: {})
+
+    def said(*argv):
+        assert aa.main([str(x) for x in argv]) == 2
+        return capsys.readouterr().err
+    ask = ("prepare", root, "floor", "--into", into, "--run", "counted")
+    assert "no sandbox at ROOT" in said(*ask) and "not a tester sandbox" in said("serve", root)
+    root.mkdir()
+    head = {"kind": "tester-sandbox", "configuration": "floor"}
+    marked = lambda **k: monkeypatch.setattr(sb, "marker", lambda r: {**head, **k})  # noqa: E731
+    marked(torn_down=True)
+    assert "is sealed: each is used for one launch; make one (python scripts/audit_calibration.py backend" in said(*ask)
+    marked()
+    assert "not being served (python scripts/audit_auditors.py serve ROOT)" in said(*ask)
+    with socket.create_server(("127.0.0.1", 0)) as up:
+        marked(serving={"port": up.getsockname()[1], "pid": 0})
+        monkeypatch.setattr(sb, "answers", lambda port: port == up.getsockname()[1])
+        assert "no launcher key (python scripts/audit_auditors.py key)" in said(*ask)
+        aa.make_key()
+        assert "outside the sandbox" in said("prepare", root, "floor", "--into", root / "x", "--run", "counted")
+        assert "none.json is not there" in said(*ask, "--args", tmp_path / "none.json")
+        monkeypatch.setattr(aa, "_measured", lambda *a: (_ for _ in ()).throw(ValueError("of another configuration")))
+        assert "of another configuration" in said(*ask)
+        with pytest.raises(sb.Refused, match="served already.*stop it first"):
+            sb.serve(root)
+    assert opened == [] and not into.exists(), "a refusal known beforehand opened or closed something"
+    for argv in (("start", into, "--login", tmp_path), ("close", into)):
+        assert "holds no launch" in said(*argv)
+    #  the command that makes the sandbox names the command that serves it for an audit
+    monkeypatch.setattr(ac, "backend", lambda *a, **k: {"configuration": "floor"})
+    assert ac.main(["backend", "--into", str(root), "--configuration", "floor"]) == 0
+    assert json.loads(capsys.readouterr().out)["serve"] == f"python scripts/audit_auditors.py serve {root.resolve()}"
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="the stand-in for Claude Code is a script with a shebang")
+def test_g183_a_program_that_cannot_run_does_not_use_the_launch_up(tmp_path):
+    """Claude Code installed as a script of another program the box is not shown was found out after the launch had begun, and a
+    launch begins once. Its version is asked first; then the launch starts with a program that runs."""
+    L = Launch(tmp_path)
+    shutil.rmtree(str(L.root) + ".header")
+    broken = tmp_path / "broken"
+    broken.write_text("#!/not/here/node\n", encoding="utf-8")
+    broken.chmod(0o755)
+    r = subprocess.run([sys.executable, "-I", str(L.dir / "guard.py"), "start", str(L.dir / "launch.json"), "--login", str(tmp_path / "login"),
+                        "--claude", str(broken), "--", "-p", "x"], capture_output=True, text=True, timeout=120)
+    assert r.returncode == 2 and "nothing was started" in r.stderr and "does not run here" in r.stderr, r.stderr
+    assert not pathlib.Path(L.ctx["ledger"]).exists(), "the launch was used up"
+    r, seen = _start(L, tmp_path, "-p", "x")
+    assert r.returncode == 0 and seen["argv"][-2:] == ["-p", "x"], r.stderr
+
+
+def test_g183_a_calibration_is_launched_on_its_planted_copy_and_carries_its_verdict(tmp_path):
+    """A planted copy is not the commit's own code, and for that every calibration was refused, so no counted run could ever
+    follow. It is launched on the copy as it was planted; one changed since, or with nothing planted, is refused; a counted
+    run still is on any planted copy. launch-check's verdict goes to the workflow and is kept for the score."""
+    from scripts import tester_sandbox as sb
+    planted = {"plants": {"ids": ["made-up"], "digest": "x"}}
+    root = tmp_path / "K"
+    verdict = {**g120._sandbox(root, **planted), "reasons": []}
+    sb.write_marker(root, {**sb.marker(root), "code_clean": "0" * 64})             # what a real plant leaves
+    key = tmp_path / "k.key"
+    key.write_bytes(g120.KEY)
+    st = aa.prepare(root, "floor", verdict, tmp_path / "l", DOORS, ACCOUNTS, "calibration", {"date": "2026-12-26"}, key)
+    assert st["plants"] == 1 and st["code_as_made"] is False, "the statement says what the copy is"
+    for f, at in (("args.json", "launch"), ("launch-check.json", None)):
+        doc = json.loads((tmp_path / "l" / f).read_text(encoding="utf-8"))
+        assert (doc[at] if at else doc) == verdict, f
+    with pytest.raises(ValueError, match="requires plants 0.*|requires code_as_made"):
+        aa.prepare(root, "floor", verdict, tmp_path / "m", DOORS, ACCOUNTS, "counted", None, key)
+    (root / "code" / "app.py").write_text("changed\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="changed after it was made"):
+        aa.prepare(root, "floor", verdict, tmp_path / "m", DOORS, ACCOUNTS, "calibration", None, key)
+    with pytest.raises(ValueError, match="holds none"):
+        aa.prepare(tmp_path / "N", "floor", g120._sandbox(tmp_path / "N"), tmp_path / "m", DOORS, ACCOUNTS, "calibration", None, key)
+
+
 def test_g183_start_shows_the_box_the_python_that_runs_the_guard_and_no_more(tmp_path, monkeypatch):
     """The box holds the system's programs. A Python installed elsewhere (a CI runner's) was not in it, so the guard could not
     start and nothing was launched. Its own installation is shown, read only; one that holds the key, the sandbox or the

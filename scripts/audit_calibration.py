@@ -1402,7 +1402,7 @@ def is_calibration(r: Any) -> bool:
 #  which is mounted only when the server runs as a tester sandbox (testers.SANDBOX_VARIABLE names its box). So every
 #  calibration and counted audit backend is MADE here as a tester sandbox (tester_sandbox.make: the code copy with
 #  every answer file left out, one file time, the box with its marker and stores, its secrets) and BOOTED with
-#  `python scripts/tester_sandbox.py serve R` (its env and serve), one sandbox per run, so the log at R/box/ is that
+#  `python scripts/audit_auditors.py serve R` (tester_sandbox's env and serve, in a box), one sandbox per run, so the log at R/box/ is that
 #  run's. A calibration's plants are the kit's; a counted run's sandbox has none. The kit's plants file is written
 #  in the header beside the root (R.header/kit_plants.json), never under it. sandbox() above stays the code copy the
 #  probes (show) read.
@@ -1731,7 +1731,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         if a.cmd == "backend":
             got = backend(Path(a.into), a.configuration, load_kit(kit_path(a.kit)) if a.kit else None, a.commit)
             print(json.dumps({"sandbox": str(Path(a.into).resolve()), "configuration": got.get("configuration"),
-                              "serve": f"python scripts/tester_sandbox.py serve {Path(a.into).resolve()}"}, indent=1))
+                              "serve": f"python scripts/audit_auditors.py serve {Path(a.into).resolve()}"}, indent=1))
             return 0
         if a.cmd == "digest":
             print(json.dumps(instrument(), indent=1))
