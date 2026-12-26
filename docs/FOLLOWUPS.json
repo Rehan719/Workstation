@@ -57103,6 +57103,25 @@
       "close_note": "read at the landing: each clause has its guard with MandateWork.tsx in place (review 2's completion record in the plan); the item is marked with this row Learned: nothing new was learned",
       "closed_on": "2026-12-26",
       "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-9450",
+      "title": "A person's own bundle takes any row that names them from a store added later, before anyone has judged whether the store is a safety record",
+      "why": "Found by G159's second review. A business's bundle holds only the stores named as its own, so a store added later is out of it. A person's own bundle walks the whole retention register (P16.21's fourth clause: it reaches everything erasure reaches) and leaves out only four safety stores by name (bundle.SAFETY_STORES), so a safeguarding, moderation or administration store registered later is in it from its first day unless its author also names it there; a row that names no other person would hand its subject what was written about them. ACCEPT: every store of the retention register says whether a person's own bundle carries it, a store that does not say is left out and said in fixed words, and a guard adds a store with no such word and finds nothing of it in the bundle.",
+      "source": "G159's second review (P16.21, P16.25: the bundle, 2026-12-26)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/migration/bundle.py",
+        "docs/RETENTION_REGISTER.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.2 is the retention register and what a person may have of it; needed before a real person asks for their own bundle",
+      "tier": 2
     }
   ],
   "routes": [

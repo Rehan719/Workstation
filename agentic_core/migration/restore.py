@@ -54,7 +54,9 @@ import re
 import shutil
 import sqlite3
 import tempfile
+import uuid
 import zipfile
+import zlib
 from typing import Any, Dict, List, Optional, Tuple
 
 from agentic_core.migration import bundle as B
@@ -119,11 +121,13 @@ def open_bundle(path: Any) -> Tuple[Dict[str, Any], pathlib.Path]:
     try:
         try:
             _extract(p, tmp, total_cap, ratio)
-        except (zipfile.BadZipFile, OSError, EOFError, NotImplementedError) as exc:
+        except Refused:
+            raise
+        except (zipfile.BadZipFile, zlib.error, OSError, EOFError, RuntimeError, ValueError) as exc:
             raise Refused(f"the bundle cannot be read ({type(exc).__name__})") from None
         try:
             man = json.loads((tmp / "MANIFEST.json").read_bytes().decode("utf-8"))
-        except (OSError, ValueError):
+        except (OSError, ValueError, RecursionError):
             raise Refused("the bundle's manifest cannot be read") from None
         return man, tmp
     except BaseException:
@@ -424,9 +428,11 @@ def _ended(rel: str, was: Any, now: Any) -> Optional[str]:
 
 #  G159 review - the words this tree's stores end a record with: a field of its own, or a state
 _END_FIELD = re.compile(r"^(ended|retired|withdrawn|revoked|removed|voided|cancelled|terminated|closed|archived|deleted|"
-                        r"delisted|erased|suspended|stopped|exited|dissolved)(_at|_on|_by)?$")
+                        r"delisted|erased|suspended|stopped|exited|dissolved|declined|rejected|refused|expired|settled|"
+                        r"disposed|superseded)(_at|_on|_by)?$")
 _END_STATE = re.compile(r"\b(ended|retired|withdrawn|revoked|removed|void|voided|cancelled|terminated|closed|archived|deleted|"
-                        r"delisted|erased|suspended|stopped|exited|dissolved|inactive)\b")
+                        r"delisted|erased|suspended|stopped|exited|dissolved|inactive|declined|rejected|refused|expired|settled|"
+                        r"disposed|superseded)\b")
 _STATES = ("state", "status", "stage", "lifecycle")
 
 
@@ -460,6 +466,12 @@ def _ended_in(was: Any, now: Any, depth: int = 0) -> Optional[str]:
 _OPEN = ("planned", "queued", "running")
 _DECIDED = ("disposition", "capability", "status", "at")
 _JUDGED = ("authority.json", "blueprint.json", "equivalence.json", "execution.json")
+
+
+#  G159 review 2 - lists a record leaves only by its end (living_vsbs.deregister; economy._trim_contracts drops a settled
+#  contract alone): the list there and the record gone from it says it ended
+_LEAVES = {"living_vsbs.json": "the business was taken off the roster of living businesses",
+           "vsb_contracts.json": "a contract was settled, and dropped from the list,"}
 
 
 def _ended_org(rel: str, was: Dict[str, Any], now: Dict[str, Any]) -> Optional[str]:
@@ -516,6 +528,9 @@ def _refuse_ended(parts: Dict[str, List[Any]]) -> None:
                 now = live if key is None else live.get(key) if isinstance(live, dict) else next(
                     (x for x in live or [] if _id_of(x) and _id_of(x) == _id_of(r.get("record"))), None)
                 why = _ended_in(r.get("record"), now)
+                if now is None and live is not None and rel in _LEAVES and "settled" != (
+                        r["record"].get("status") if isinstance(r.get("record"), dict) else None):
+                    why = _LEAVES[rel]
                 if why:
                     raise Refused(ENDED_SAID.format(why=why), 409)
                 continue
@@ -605,7 +620,8 @@ def restore(path: Any, into: Any, *, by: Any, entity: Optional[str] = None) -> D
     into the same business only; the journal replayed; the round trip checked. Returns counts and the round trip."""
     from agentic_core.auth import erase_person as EP
     from agentic_core.config import atomic_write_json
-    t = _fresh(into)
+    into_root = _fresh(into)
+    t = into_root.with_name(f".{into_root.name}.{uuid.uuid4().hex[:12]}.restoring")
     man, tmp = open_bundle(path)
     try:
         check(man, tmp)
@@ -615,9 +631,10 @@ def restore(path: Any, into: Any, *, by: Any, entity: Optional[str] = None) -> D
         if "entity" in man["bundle"]["scope"] and M.exited(man["bundle"]["scope"]["entity"]):
             raise Refused(M.EXITED, 409)
         b = man["bundle"]
-        known = set(b.get("accounts_erased_before") or [])
-        if not isinstance(b.get("accounts_erased_before"), list) or \
-                any(e.get("event") == "erased" and str(e.get("id")) not in known for e in EP.read_journal(strict=True)):
+        was, now = b.get("accounts_erased_before"), B.erasure_ids(("erased",))
+        #  a seal (G159 review 2), or an older bundle's list of the lines themselves
+        if not (hmac.compare_digest(was, B.erased_seal(b.get("bundle_id"), now)) if isinstance(was, str) else
+                isinstance(was, list) and not set(now) - set(was)):
             raise Refused("an account's erasure was journalled after this bundle was made: its records could bring an "
                           "erased person back, so it is never restored; make a new bundle", 409)
         parts = {name: _rows(tmp, name) for name in B.PARTITIONS}
@@ -661,7 +678,8 @@ def restore(path: Any, into: Any, *, by: Any, entity: Optional[str] = None) -> D
         back = B.rows_of(b["scope"], t)
         want = {n: [json.loads(B.canonical(r)) for r in parts[n]] for n in B.PARTITIONS}
         differ = [n for n in B.PARTITIONS if B.canonical(back[n]) != B.canonical(want[n])]
-        return {"restored_into": str(t), "bundle": b.get("bundle_id"), "scope": b["scope"], "rows": written,
+        _put_in_place(t, into_root)
+        return {"restored_into": str(into_root), "bundle": b.get("bundle_id"), "scope": b["scope"], "rows": written,
                 "replayed": replayed, "journal_lines": len(subj), "by": who,
                 "lacks": B.lacks(man), "left_out": ([f"{B.COMMERCE}: {left} row(s): an older copy would forget which signed "
                                                      "mandate was charged, so none is put back"] if left else []) +
@@ -672,6 +690,30 @@ def restore(path: Any, into: Any, *, by: Any, entity: Optional[str] = None) -> D
                         "replays the erasure journal there before it serves"}
     finally:
         close(tmp)
+        shutil.rmtree(t, ignore_errors=True)            # nothing half restored is ever left (G159 review 2)
+
+
+def _put_in_place(made: pathlib.Path, into: pathlib.Path) -> None:
+    """The root, made whole beside the folder asked for, takes its name in one step: a restore a kill or a full disk stops
+    leaves that folder as it was. A folder that filled meanwhile is never written over."""
+    try:
+        if into.is_dir():
+            into.rmdir()                                # empty, or refused
+        os.rename(made, into)
+    except OSError:
+        if into.is_dir() and not any(into.iterdir()):   # a mounted folder: it cannot be renamed over
+            try:
+                for p in sorted(made.iterdir()):
+                    shutil.move(str(p), str(into / p.name))
+            except OSError:
+                for p in list(into.iterdir()):
+                    shutil.rmtree(p, ignore_errors=True) if p.is_dir() else p.unlink(missing_ok=True)
+                raise Refused("the restored root could not be put in place: nothing was restored", 500) from None
+            return
+        if not into.exists():
+            into.mkdir(parents=True, exist_ok=True)
+        raise Refused("the folder a bundle is restored into was filled, or could not be written: nothing was restored",
+                      409) from None
 
 
 def to_quarantine(mandate_id: str, path: Any, *, by: Any) -> Dict[str, Any]:

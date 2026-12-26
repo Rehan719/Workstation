@@ -134,7 +134,7 @@ COMMERCE_SAID = ("the platform's commerce records hold other buyers' and other b
 #  G159 review - the business's own records among the platform's stores: each store its owner reads on a page of the
 #  business's. Every other store that may name a business is the platform's, another person's or another business's
 ENTITY_STORES = ("business_plans/*.json", "entity_profiles/*.json", "economy/*.json", "economy_funding/*.json",
-                 "economy_obligations/*.json", "vsb_board_packs/*.json", "vsb_repos/*.json", "vsb_assurance/*.json",
+                 "economy_obligations/*.json", "vsb_board_packs/*/*.json", "vsb_repos/*.json", "vsb_assurance/*.json",
                  "customers/*.json", "living_vsbs.json", "vsb_compliance_history.json", "entity_signatures.json",
                  "entity_specialists.json", "entity_assets.json", "org/organisation_designs.json", "people/imported.json",
                  "economy_ventures_portfolio.json", "economy_venture_funding_share.json", "revenue_events.json",
@@ -149,6 +149,9 @@ ENTITY_FIELDS = ("vsb_id", "concerns_entity", "scope", "established_vsb", "issue
 OWNER_FIELDS = ("owner_id", "owner", "creator_id")
 ELSEWHERE_SAID = ("a record the platform, another person or another business keeps is not the business's own, whether or "
                   "not one names it: never in its bundle")
+REPOSITORY_SAID = ("the business's generated code, pages and version history are files, not records: the bundle carries "
+                   "their manifests, and the files stay on this installation")
+FOLDER_SAID = "<this installation's data folder>"
 #  said in every business's bundle, whatever is held, with no count: the words tell nothing of what exists
 FIXED_SAID = (
     ("org: private channels and their messages, and a member's message in an imported one", PRIVATE_SAID),
@@ -159,6 +162,7 @@ FIXED_SAID = (
     ("org: a link to a channel, a meeting or a record that is not here", PRIVATE_SAID),
     ("notifications: a person's own notices", PRIVATE_SAID),
     (COMMERCE, COMMERCE_SAID),
+    ("the generated repository's files and its version history", REPOSITORY_SAID),
     ("the platform's other stores (operations, support, safety, approvals, jobs, logs, and the channel two businesses "
      "share)", ELSEWHERE_SAID),
     ("a record of the business that another person made and owns", ELSEWHERE_SAID))
@@ -318,18 +322,33 @@ def secret_in(value: Any, keys: Iterable[bytes] = (), shapes: Optional[List[Tupl
     return None
 
 
-def _strip_credential_fields(rec: Any, omissions: Dict[str, Dict[str, Any]], where: str) -> Any:
+def _data_folders() -> List[str]:
+    from agentic_core.config import data_path
+    d = data_path()
+    return sorted({x for p in (str(d), os.path.abspath(str(d)), os.path.realpath(str(d)))
+                   for x in (p, p.replace("\\", "/")) if len(x) > 3}, key=len, reverse=True)
+
+
+def _strip_credential_fields(rec: Any, omissions: Dict[str, Dict[str, Any]], where: str,
+                             folders: Optional[List[str]] = None) -> Any:
+    """A record without its fields named like a credential, and without this machine's own folder in any of its words
+    (a repository's manifest keeps it; the page leaves it out: G159 review 2)."""
     from agentic_core.migration import crosswalk as XW
+    folders = _data_folders() if folders is None else folders
+    if isinstance(rec, str):
+        for f in folders:
+            rec = rec.replace(f, FOLDER_SAID) if f in rec else rec
+        return rec
     if isinstance(rec, dict):
         out = {}
         for k, v in rec.items():
             if XW._secret_name(str(k)) and v not in (None, "", [], {}):
                 omit(omissions, f"{where}: a field named {str(k)[:40]}", CREDENTIAL_FIELD_SAID)
                 continue
-            out[k] = _strip_credential_fields(v, omissions, where)
+            out[k] = _strip_credential_fields(v, omissions, where, folders)
         return out
     if isinstance(rec, list):
-        return [_strip_credential_fields(v, omissions, where) for v in rec]
+        return [_strip_credential_fields(v, omissions, where, folders) for v in rec]
     return rec
 
 
@@ -392,10 +411,39 @@ def _holds(v: Any, needles: set, depth: int = 0) -> bool:
     return False
 
 
+_VSB_ANY = re.compile(r"(?<![0-9A-Za-z_-])vsb-[0-9a-f]{10}(?![0-9A-Za-z_])")
+_WORD = re.compile(r"[0-9A-Za-z_-]+")
+#  a field whose value is a word of the platform's, never an account's name, though an account may bear the word
+_NOT_A_NAME = ("role", "kind", "account_kind", "status", "state", "type", "basis", "format", "api")
+
+
+def _entities_in(v: Any) -> List[str]:
+    """Every entity id a record holds, read WHOLE (owner_ids.named_entity_ids stops at a depth and a count: a listing may,
+    a bundle may not; G159 review 2)."""
+    return list(dict.fromkeys(_VSB_ANY.findall(json.dumps(v, ensure_ascii=False, default=str))))
+
+
+def _names_another(rec: Any, ids: set, names: set) -> bool:
+    """Whether a record names another person's account: its id anywhere (a key, a value, or inside words), or its name as
+    a key or a whole value of a field that holds names."""
+    stack: List[Tuple[Any, Any]] = [(None, rec)]
+    while stack:
+        k, v = stack.pop()
+        if isinstance(v, dict):
+            stack.extend(v.items())
+            stack.extend(("", x) for x in v if x in names or x in ids)
+        elif isinstance(v, list):
+            stack.extend((k, x) for x in v)
+        elif isinstance(v, str) and v:
+            if v in ids or (v in names and k not in _NOT_A_NAME) or not ids.isdisjoint(_WORD.findall(v)):
+                return True
+    return False
+
+
 def _rows_holding(root: pathlib.Path, rel: str, needles: set) -> Iterator[Dict[str, Any]]:
     """Every row of one store that holds one of the needles as a value: the whole document (key None) when a field
     of its own holds it, or its path names it; else each top-level entry (its key) or item ("item", in order); for
-    JSON lines each line ("line", in order); for SQLite each row (sqlite:<table>:<rowid>)."""
+    JSON lines each line ("line", in order); for SQLite each row (sqlite:<table>:<its place among them>)."""
     p = root.joinpath(*rel.split("/"))
     named = any(part in needles or pathlib.PurePosixPath(part).stem in needles for part in rel.split("/"))
     if rel.endswith((".jsonl", ".log")):
@@ -437,6 +485,7 @@ def _sqlite_rows(p: pathlib.Path, rel: str, needles: set, named: bool) -> Iterat
                         if _IDENT.match(str(r[0])) and not str(r[0]).startswith("sqlite_"))
         n = 0
         for t in tables:
+            mine = 0                                    # its place among the rows carried, never among everybody's
             cur = con.execute(f'SELECT rowid, * FROM "{t}" ORDER BY rowid')
             cols = [c[0] for c in cur.description][1:]
             for row in cur:
@@ -445,7 +494,8 @@ def _sqlite_rows(p: pathlib.Path, rel: str, needles: set, named: bool) -> Iterat
                     return
                 rec = {c: (v if not isinstance(v, bytes) else None) for c, v in zip(cols, row[1:])}
                 if named or any(isinstance(v, str) and v in needles for v in rec.values()):
-                    yield {"store": rel, "key": f"sqlite:{t}:{row[0]}", "record": rec}
+                    mine += 1
+                    yield {"store": rel, "key": f"sqlite:{t}:{mine}", "record": rec}
     except sqlite3.Error:
         return
     finally:
@@ -532,10 +582,23 @@ def _org_record(root: pathlib.Path, rel: str, vid: str) -> Optional[Dict[str, An
         every = c.get("kind") == "announcements"
         if not every and not imported(c):
             return None
+        if not every and parts[2] in ("head.json", "ids"):
+            #  G159 review 2: an imported channel people went on writing in - how many messages it holds since, and
+            #  which, is theirs; the bundle's count and index are of the messages it carries
+            segs = root / "org" / vid / "messages" / parts[1] / "seg"
+            held = {m.get("message_id"): m.get("seq") for f in (sorted(segs.glob("*.json")) if segs.is_dir() else ())
+                    for m in some((_load(root, f"org/{vid}/messages/{parts[1]}/seg/{f.name}") or {}).get("messages"),
+                                  imported)}
+            if parts[2] == "ids":
+                kept = {k: v for k, v in (doc.get("ids") or {}).items() if k in held}
+                return {**doc, "ids": kept} if kept else None
+            doc = {**doc, "seq": max([s for s in held.values() if isinstance(s, int)], default=0)}
         if parts[2] == "head.json":                     # each reader's own markers are theirs alone
             return {**doc, "marks": {}}
         if parts[2] == "seg":
             rows = some(doc.get("messages"), lambda m: every or imported(m))
+            if not rows and not every:                  # one held for later messages alone: not said, by an empty file
+                return None
             return {**doc, "messages": [linked({**m, "acks": []} if m.get("acks") else m) for m in rows]}
         return doc if parts[2] == "ids" else None       # the day's repeat keys and the repairs' record: not carried
     if parts == ["meetings.json"]:
@@ -580,20 +643,23 @@ def own_part(v: Any, key: Any, vid: str, ent: Any, made: bool, depth: int = 0) -
 
 
 def _made_by_owner(row: Dict[str, Any], ent: Any) -> bool:
-    """Whether the person a row names as its owner is the business's owner: by account id once bound, else by name."""
+    """Whether the person a row names as its owner is the business's owner: by account id once bound, else by name. With
+    sign-in on, a row that names nobody is the administrator's alone (its own page's rule), never the business's."""
+    from agentic_core.auth.core import auth_enabled
     from agentic_core.auth import owner_ids
     ent = ent if isinstance(ent, dict) else {}
     if owner_ids.is_bound(row):
-        return row.get("owner_account_id") == ent.get("owner_account_id")
+        return row.get("owner_account_id") == ent.get("owner_account_id") and bool(
+            row.get("owner_account_id") or not auth_enabled())
     names = [row.get(f) for f in OWNER_FIELDS if row.get(f)]
-    return not names or names[0] == ent.get("owner_id")
+    return names[0] == ent.get("owner_id") if names else not auth_enabled()
 
 
 def own_row(row: Dict[str, Any], vid: str, ent: Any) -> Optional[Dict[str, Any]]:
     """One row of the organisation partition as this business's bundle may hold it, or None (a restore asks it again of
     a bundle made before this rule). The entity's own record and its organisation's stores are judged elsewhere."""
     rel = str(row.get("store") or "")
-    if rel.startswith(("vsb_entities/", f"org/{vid}/")):
+    if rel == f"vsb_entities/{vid}.json" or rel.startswith(f"org/{vid}/"):
         return row
     kind = entity_store(rel)
     if kind is None:
@@ -735,7 +801,7 @@ def entity_partitions(root: pathlib.Path, vid: str, omissions: Dict[str, Dict[st
                 if not isinstance(doc, dict):
                     omit(omissions, rel, UNREAD_SAID)
                     continue
-                if any(v != vid and owner_ids.is_customer_entity(v) for v in owner_ids.named_entity_ids(doc)):
+                if any(v != vid and owner_ids.is_customer_entity(v) for v in _entities_in(doc)):
                     omit(omissions, rel, OTHER_BUSINESS_SAID)
                     continue
                 yield {"store": rel, "key": None, "record": carry(tail, doc, omissions, rel)}
@@ -769,11 +835,12 @@ def entity_partitions(root: pathlib.Path, vid: str, omissions: Dict[str, Dict[st
             else:
                 continue
             for row in rows:
-                others = [v for v in owner_ids.named_entity_ids(row["record"]) if v != vid]
+                others = [v for v in _entities_in(row["record"]) if v != vid]
                 if any(owner_ids.is_customer_entity(v) for v in others):
                     omit(omissions, f"{f}: a record", OTHER_BUSINESS_SAID)
                     continue
-                times[f] = root.joinpath(*f.split("/")).stat().st_mtime_ns // 1000
+                if row["key"] is None:                  # its own file: a shared list's time tells when others wrote
+                    times[f] = root.joinpath(*f.split("/")).stat().st_mtime_ns // 1000
                 yield row
 
     def processes():
@@ -845,7 +912,7 @@ def entity_partitions(root: pathlib.Path, vid: str, omissions: Dict[str, Dict[st
             "recovery": recovery()}
 
 
-def person_partitions(root: pathlib.Path, account_id: str, names: List[str], others: set,
+def person_partitions(root: pathlib.Path, account_id: str, names: List[str], others: Tuple[set, set],
                       omissions: Dict[str, Dict[str, Any]], meta: Dict[str, Any]) -> Dict[str, Iterator]:
     """A person's own bundle: every row of every register store holding the person's account id or name."""
     from agentic_core.auth import owner_ids
@@ -855,6 +922,7 @@ def person_partitions(root: pathlib.Path, account_id: str, names: List[str], oth
     omit(omissions, "org: an organisation's channels, messages, meetings and knowledge", ORGANISATION_SAID, 0)
     omit(omissions, "safety and administration records", SAFETY_SAID, 0)
     omit(omissions, "a record of any store that names another person", OTHER_PERSON_SAID, 0)
+    omit(omissions, "a record of any store that names a customer business the person does not own", OTHER_BUSINESS_SAID, 0)
 
     def rows(pred):
         for f in _files(root):
@@ -862,13 +930,13 @@ def person_partitions(root: pathlib.Path, account_id: str, names: List[str], oth
                 continue
             walked.append(f)
             for row in _rows_holding(root, f, needles):
-                ents = owner_ids.named_entity_ids(row["record"])
+                ents = _entities_in(row["record"])
                 if any(owner_ids.is_customer_entity(v) and not _owned_in(root, v, account_id) for v in ents):
-                    omit(omissions, f"{f}: a record", OTHER_BUSINESS_SAID)
-                    continue
-                if others and _holds(row["record"], others):
+                    continue                            # said above, as below (G159 review 2)
+                if _names_another(row["record"], *others):
                     continue                            # said above, never counted or placed (G159 review)
-                times[f] = root.joinpath(*f.split("/")).stat().st_mtime_ns // 1000
+                if row["key"] is None:
+                    times[f] = root.joinpath(*f.split("/")).stat().st_mtime_ns // 1000
                 yield row
 
     def security():
@@ -900,8 +968,8 @@ def person_partitions(root: pathlib.Path, account_id: str, names: List[str], oth
             "recovery": recovery()}
 
 
-def _accounts(account_id: str) -> Tuple[List[str], set]:
-    """The person's account names and every other account's id, from the users store read WHOLE (owner_ids._users:
+def _accounts(account_id: str) -> Tuple[List[str], Tuple[set, set]]:
+    """The person's account names, and every other account's (ids, names), from the users store read WHOLE (owner_ids._users:
     a store that cannot be read whole refuses the bundle, never an empty answer that would match nothing)."""
     from agentic_core.auth import owner_ids
     try:
@@ -909,9 +977,9 @@ def _accounts(account_id: str) -> Tuple[List[str], set]:
     except owner_ids.Unread:
         raise Refused("the users store could not be read whole; no person's bundle is made", 503) from None
     mine = [n for n, a in users.items() if isinstance(a, dict) and a.get("user_id") == account_id]
-    others = {str(a.get("user_id")) for a in users.values()
-              if isinstance(a, dict) and a.get("user_id") and a.get("user_id") != account_id}
-    return mine, others
+    others = {n: str(a.get("user_id") or n) for n, a in users.items()
+              if isinstance(a, dict) and a.get("user_id") != account_id}
+    return mine, (set(others.values()), set(others))
 
 
 def _owned_in(root: pathlib.Path, vid: str, account_id: str) -> bool:
@@ -988,6 +1056,21 @@ def erasure_ids(events: Tuple[str, ...] = ("erased", "subject_erased")) -> List[
     the bundle)."""
     from agentic_core.auth import erase_person as EP
     return sorted(str(e.get("id")) for e in EP.read_journal(strict=True) if e.get("event") in events)
+
+
+def erased_seal(bundle_id: str, ids: List[str]) -> str:
+    """The accounts' erasures journalled when a bundle was made, as this installation alone can compare them: never the
+    lines themselves, whose number is the platform's own (G159 review 2). Keyed, and of this bundle, so two bundles do
+    not say whether one happened between them."""
+    return hmac.new(install_key(), ("erased|" + canonical([bundle_id, ids])).encode("utf-8"), hashlib.sha256).hexdigest()
+
+
+def _erasures_before(mids: List[str]) -> Dict[str, List[str]]:
+    from agentic_core.auth import erase_person as EP
+    rows = EP.read_journal(strict=True)
+    return {"accounts": sorted(str(e.get("id")) for e in rows if e.get("event") == "erased"),
+            "subjects": sorted(str(e.get("id")) for e in rows if e.get("event") == "subject_erased"
+                               and e.get("mandate_id") in mids)}
 
 
 def _erasure_since(known: List[str]) -> bool:
@@ -1068,12 +1151,13 @@ def export(scope: Dict[str, Any], *, by: Any, resume: Optional[str] = None,
         shapes = _shapes()
         for name in PARTITIONS:
             _stream(work, prog, name, parts[name], omissions, keys, shapes, _rows_hook)
+        before = _erasures_before(list(meta.get("mandates") or []))     # read first: one since is refused below
         #  second review of G37: an erasure journalled while the partitions were read (not only before a resume)
         #  refuses the bundle, so no bundle made from a snapshot older than an erasure is ever finished
         if _erasure_since(prog.get("erasures_known") or []):
             raise Refused("an erasure was journalled while this bundle was made: its records could hold an erased "
                           "person; make a new bundle", 409)
-        man = _manifest(work, prog, scope, meta, omissions, C, SN)
+        man = _manifest(work, prog, scope, meta, omissions, before, C, SN)
         out = folder() / f"{bid}.zip"
         _zip(work, out)
         shutil.rmtree(work, ignore_errors=True)
@@ -1128,7 +1212,7 @@ def _stream(work, prog, name, rows, omissions, keys, shapes, hook) -> None:
     _save_progress(work, prog)
 
 
-def _manifest(work, prog, scope, meta, omissions, C, SN) -> Dict[str, Any]:
+def _manifest(work, prog, scope, meta, omissions, before, C, SN) -> Dict[str, Any]:
     rows = []
     for name in PARTITIONS:
         p = work / "files" / "bundle" / f"{name}.jsonl"
@@ -1150,9 +1234,9 @@ def _manifest(work, prog, scope, meta, omissions, C, SN) -> Dict[str, Any]:
                       "made_by": who.get("account_id"), "made_as": who.get("as"), "snapshot": prog["snapshot"],
                       "partitions": list(PARTITIONS), "mandates": list(meta.get("mandates") or []),
                       "installation": installation_id(), "statement": STATEMENT,
-                      "accounts_erased_before": erasure_ids(("erased",)),
-                      "erasures_before": erasure_ids(("subject_erased",)),
-                      "register_walk": len(meta.get("walked") or []) if "person" in scope else None}}
+                      "accounts_erased_before": erased_seal(prog["bundle_id"], before["accounts"]),
+                      "erasures_before": before["subjects"],
+                      "register_walk": bool(meta.get("walked")) if "person" in scope else None}}
     check_manifest(man)
     d = manifest_digest(man)
     seals = {}

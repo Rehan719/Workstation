@@ -389,7 +389,7 @@ def test_g159_review_no_store_but_the_businesss_own_is_in_its_bundle_and_the_lis
             if p.exists() or any(q.is_file() for q in p.parents):
                 continue
             put[_secret(n)] = rel
-            row = {"vsb_id": vid, "text": _secret(n)}
+            row = {"vsb_id": vid, "text": _secret(n), "owner_account_id": biz["rep"]["user_id"]}
             _put(biz["data"], rel, row if rel.endswith("l") else {"r1": row})
     assert len(put) > 180 and {"safeguarding_queue.jsonl", "org_between/x.json", "ops_approvals.json", "ops_incidents.json",
                                "change_control/x.json", "support_tickets.json", "users.json"} <= set(put.values())
@@ -416,7 +416,7 @@ def test_g159_review_no_store_but_the_businesss_own_is_in_its_bundle_and_the_lis
         "entity_specialists.json", "genesis_journeys/x.json", "living_vsbs.json", "marketplace/x.json",
         "org/organisation_designs.json", "people/imported.json", "pricing_choices.json", "pricing_terms_kept.json",
         "projects/x.json", "resource_compositions.json", "revenue_events.json", "swarm_cascades.json",
-        "vsb_assurance/x.json", "vsb_board_packs/x.json", "vsb_compliance_history.json", "vsb_contracts.json",
+        "vsb_assurance/x.json", "vsb_compliance_history.json", "vsb_contracts.json",
         "vsb_repos/x.json"}, sorted(held)
     assert {"living_vsbs.json", "vsb_contracts.json", "deliverables.json", "people/imported.json"} <= held
     assert "HIDDEN" not in text and "ch-hidden" not in text and "concerns" not in text.replace("concerns_entity", "")
@@ -487,6 +487,9 @@ ENDED_ROWS = {                                             # store: (as the bund
 def test_g159_review_a_record_of_the_businesss_own_stores_ended_since_refuses_the_bundle(biz, rel):
     from agentic_core.migration import restore as RS
     doc, end = ENDED_ROWS[rel][0](biz["vid"]), ENDED_ROWS[rel][1]
+    for r in doc if isinstance(doc, list) else [doc]:       # a row a person makes names them (their page's rule)
+        if rel.startswith(("agreements", "marketplace")):
+            r["owner_account_id"] = biz["rep"]["user_id"]
     _put(biz["data"], rel, doc)
     z, _man = _made(biz)
     assert RS.restore(z, biz["tmp"] / "f0", by=biz["rep"], entity=biz["vid"])["round_trip"] == EQUAL
@@ -499,6 +502,229 @@ def test_g159_review_a_record_of_the_businesss_own_stores_ended_since_refuses_th
     with pytest.raises(RS.Refused) as e:
         RS.restore(z, biz["tmp"] / "f2", by=biz["rep"], entity=biz["vid"])
     assert e.value.status == 503
+
+
+def test_g159_review2_no_count_time_or_folder_of_the_platforms_is_in_a_bundle(biz):
+    """The second review: what else happened on the platform is not read from a bundle. Before, the manifest listed every
+    account's erasure, a shared list's file time told when another business wrote, a manifest held the server's folder."""
+    from agentic_core.auth import erase_person as EP
+    from agentic_core.migration import bundle as B, restore as RS
+    vid, rep = biz["vid"], biz["rep"]["user_id"]
+    lines = [{"event": "erased", "id": f"ej-OTHER{i}"} for i in range(3)] + [
+        {"event": "subject_erased", "id": "ej-OTHERS", "mandate_id": "mdt-another"}]
+    _put(biz["data"], "revenue_events.json", [{"id": "rev-1", "vsb_id": vid}, {"id": "rev-2", "vsb_id": "vsb-00000000ff"}])
+    _put(biz["data"], f"economy/{vid}.json", {"vsb_id": vid})
+    _put(biz["data"], f"vsb_repos/{vid}.manifest.json", {"vsb_id": vid, "repo_root": str(biz["data"] / "vsb_repos" / vid)})
+    _put(biz["data"], f"vsb_board_packs/{vid}/latest.json", {"vsb_id": vid, "narrative": "MY-PACK"})
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(EP, "read_journal", lambda strict=False: list(lines))
+        z, man = _made(biz)
+        text = _whole(z)
+        assert "ej-OTHER" not in text and isinstance(man["bundle"]["accounts_erased_before"], str)
+        assert man["bundle"]["erasures_before"] == []
+        one, two = (_made(biz, name=f"{n}.zip")[1]["bundle"]["accounts_erased_before"] for n in "xy")
+        assert one != two, "two bundles say whether an account was erased between them"
+        p = B.export({"person": rep}, by=biz["rep"])["manifest"]["bundle"]
+        assert p["register_walk"] is True, "how many files the platform holds"
+        assert RS.restore(z, biz["tmp"] / "f0", by=biz["rep"], entity=vid)["round_trip"] == EQUAL
+        lines.append({"event": "erased", "id": "ej-new"})
+        with pytest.raises(RS.Refused) as e:
+            RS.restore(z, biz["tmp"] / "f1", by=biz["rep"], entity=vid)
+        assert e.value.status == 409 and "account's erasure" in str(e.value)
+    [times] = [r["times"] for r in _held(z)["recovery"] if "times" in r]
+    assert f"economy/{vid}.json" in times and "revenue_events.json" not in times
+    assert str(biz["data"]) not in text and B.FOLDER_SAID + f"/vsb_repos/{vid}" in text.replace("\\\\", "/")
+    assert "MY-PACK" in text, "the business's own board packs, where vsb.py writes them"
+
+
+def test_g159_review2_a_customer_business_named_deep_in_a_large_record_keeps_it_out(biz):
+    """owner_ids.named_entity_ids stops at a depth and a count, which a bundle may not."""
+    from agentic_core.migration import mandate as M
+    other = "vsb-00000000ff"
+    cp = pathlib.Path(M.customer_entities_path())
+    cp.write_text(json.dumps(json.loads(cp.read_text(encoding="utf-8")) + [{"vsb_id": other}]), encoding="utf-8")
+    deep = {"memo": f"DEEP {other}"}
+    for _ in range(10):
+        deep = {"x": deep}
+    _put(biz["data"], "revenue_events.json", [{"id": "r1", "vsb_id": biz["vid"], "d": deep},
+                                              {"id": "r2", "vsb_id": biz["vid"], "d": [0] * 21000 + [f"DEEP {other}"]},
+                                              {"id": "r3-MINE", "vsb_id": biz["vid"]}])
+    text = _whole(_made(biz)[0])
+    assert "DEEP" not in text and other not in text and "r3-MINE" in text
+
+
+def test_g159_review2_an_imported_channel_tells_nothing_of_what_was_said_in_it_since(biz):
+    from agentic_core.migration import restore as RS
+    vid, d = biz["vid"], biz["data"]
+    ch = json.loads((d / f"org/{vid}/channels.json").read_text(encoding="utf-8"))
+    ch["channels"].append({"channel_id": "ch-imp", "kind": "group", "imported": True, "title": "t", "members": []})
+    _put(d, f"org/{vid}/channels.json", ch)
+    base = f"org/{vid}/messages/ch-imp/"
+    _put(d, base + "head.json", {"format": "log/2", "seg_size": 2, "seq": 907, "marks": {}})
+    _put(d, base + "seg/000001.json", {"messages": [{"message_id": "m1", "seq": 1, "imported": True, "body": "OLD"},
+                                                    {"message_id": "m-SINCE", "seq": 2, "body": "SINCE"}]})
+    _put(d, base + "seg/000002.json", {"messages": [{"message_id": "m-SINCE2", "seq": 907, "body": "SINCE"}]})
+    _put(d, base + "ids/aa.json", {"ids": {"m1": 1, "m-SINCE": 2}})
+    _put(d, base + "ids/bb.json", {"ids": {"m-SINCE2": 907}})
+    z, _man = _made(biz)
+    text = _whole(z)
+    assert "OLD" in text and "SINCE" not in text
+    assert [r["record"]["seq"] for r in _held(z)["organisation"] if r["store"] == base + "head.json"] == [1]
+    assert {r["store"][len(base):] for r in _held(z)["organisation"] if r["store"].startswith(base)} == {
+        "head.json", "seg/000001.json", "ids/aa.json"}
+    assert RS.restore(z, biz["tmp"] / "f0", by=biz["rep"], entity=vid)["round_trip"] == EQUAL
+
+
+def test_g159_review2_a_row_nobody_owns_is_the_administrators_never_the_businesss(biz):
+    """projects/api.py: a project made before ownership existed names nobody and "never leaked to a tenant"."""
+    _put(biz["data"], "swarm_cascades.json", [{"id": "NOBODYS", "vsb_id": biz["vid"], "owner_id": None},
+                                              {"id": "NOBODYS", "vsb_id": biz["vid"], "owner_account_id": None},
+                                              {"id": "MINE", "vsb_id": biz["vid"], "owner_id": "x",
+                                               "owner_account_id": biz["rep"]["user_id"]}])
+    text = _whole(_made(biz)[0])
+    assert "NOBODYS" not in text and "MINE" in text
+
+
+def test_g159_review2_a_persons_bundle_names_no_other_person_and_no_store_that_names_them(biz):
+    """Another person by their account's name, or inside words, or as a key; a customer business's record of them."""
+    import sqlite3
+    from agentic_core.migration import bundle as B, mandate as M
+    me, a, b = biz["rep"], biz["who"]["a"], biz["who"]["b"]
+    db = biz["data"] / "interactions.db"
+    con = sqlite3.connect(str(db))
+    con.execute("CREATE TABLE interactions (owner_id TEXT, prompt TEXT)")
+    con.executemany("INSERT INTO interactions VALUES (?, ?)", [(b["username"], "x")] * 41 + [(me["username"], "MY-PROMPT")])
+    con.commit()
+    con.close()
+    before = B.export({"person": me["user_id"]}, by=me)["manifest"]["omitted"]
+    cp = pathlib.Path(M.customer_entities_path())
+    other = "vsb-00000000ff"
+    cp.write_text(json.dumps(json.loads(cp.read_text(encoding="utf-8")) + [{"vsb_id": other}]), encoding="utf-8")
+    deep = {"by": a["user_id"]}
+    for _ in range(14):
+        deep = {"x": deep}
+    _put(biz["data"], "support_tickets.json", [
+        {"id": "t1", "user_id": me["username"], "query": "MY-WORDS", "role": "admin"},
+        {"id": "t2", "user_id": me["username"], "raised_by": a["username"], "words": "THEIRS"},
+        {"id": "t3", "user_id": me["username"], "words": f"THEIRS: {a['user_id']} said so"},
+        {"id": "t4", "user_id": me["username"], "seen": {a["username"]: "THEIRS"}},
+        {"id": "t5", "user_id": me["username"], "words": "THEIRS", "d": deep}])
+    _put(biz["data"], "ops_incidents.json", [{"id": "i1", "account": me["user_id"], "vsb_id": other, "words": "THEIRS"}])
+    made = B.export({"person": me["user_id"]}, by=me)
+    text = _whole(made["path"])
+    assert "THEIRS" not in text and "MY-WORDS" in text and "MY-PROMPT" in text
+    assert "ops_incidents" not in text and made["manifest"]["omitted"] == before, "the list names the store"
+    assert "sqlite:interactions:1" in text and "sqlite:interactions:42" not in text, "how many rows others hold"
+
+
+def test_g159_review2_a_restore_stopped_half_way_leaves_nothing_and_never_another_businesss_record(biz):
+    from agentic_core.migration import bundle as B, restore as RS
+    z, _man = _made(biz)
+    into = biz["tmp"] / "half"
+    for name in ("_set_times", "_write_rows"):
+        with pytest.MonkeyPatch.context() as mp:
+            real = getattr(RS, name)
+
+            def full(*a, real=real):
+                real(*a)
+                raise OSError(28, "No space left on device")
+            mp.setattr(RS, name, full)
+            with pytest.raises(OSError):
+                RS.restore(z, into, by=biz["rep"], entity=biz["vid"])
+        assert not into.exists() and [p for p in biz["tmp"].iterdir() if "restoring" in p.name] == [], name
+    into.mkdir()                                            # an empty folder there already; and one filled meanwhile
+    assert RS.restore(z, into, by=biz["rep"], entity=biz["vid"])["round_trip"] == EQUAL
+    late = biz["tmp"] / "late"
+    with pytest.MonkeyPatch.context() as mp:
+        real = RS._set_times
+        mp.setattr(RS, "_set_times", lambda *a: (real(*a), late.mkdir(), (late / "theirs").write_text("x")))
+        with pytest.raises(RS.Refused) as e:
+            RS.restore(z, late, by=biz["rep"], entity=biz["vid"])
+    assert e.value.status == 409 and [p.name for p in late.iterdir()] == ["theirs"]
+    #  an older bundle's row of another business's own record
+    other = {"store": "vsb_entities/vsb-00000000ff.json", "key": None, "record": {"parent": biz["vid"]}}
+    assert B.own_row(other, biz["vid"], {}) is None
+
+
+def test_g159_review2_a_broken_archive_is_refused_in_words_wherever_it_is_broken(biz):
+    from agentic_core.migration import restore as RS
+    z, _man = _made(biz)
+    raw, bad = z.read_bytes(), biz["tmp"] / "bad.zip"
+    step = max(1, len(raw) // 150)
+    for i in range(4, len(raw), step):
+        for data in (raw[:i], raw[:i] + bytes([raw[i] ^ 0xFF]) + raw[i + 1:]):
+            bad.write_bytes(data)
+            try:
+                RS.restore(bad, biz["tmp"] / "f_bad", by=biz["rep"], entity=biz["vid"])
+            except RS.Refused:
+                assert not (biz["tmp"] / "f_bad").exists()
+            else:                                           # a byte nobody reads (an attribute, a time): the bundle as made
+                shutil.rmtree(biz["tmp"] / "f_bad")
+
+
+@pytest.mark.parametrize("rel,doc,end", [
+    ("living_vsbs.json", lambda v: {v: {"name": "n"}, "vsb-00000000ff": {}}, lambda d, v: d.pop(v)),
+    ("vsb_contracts.json", lambda v: [{"id": "ctr-1", "client_vsb": v, "status": "accepted"}], lambda d, v: d.clear()),
+    ("vsb_contracts.json", lambda v: [{"id": "ctr-1", "client_vsb": v, "status": "accepted"}],
+     lambda d, v: d[0].update(status="settled")),
+    ("vsb_contracts.json", lambda v: [{"id": "ctr-1", "client_vsb": v, "status": "offered"}],
+     lambda d, v: d[0].update(status="declined"))])
+def test_g159_review2_a_settled_or_declined_contract_and_a_business_off_the_roster_stay_so(biz, rel, doc, end):
+    from agentic_core.migration import restore as RS
+    d = doc(biz["vid"])
+    _put(biz["data"], rel, d)
+    z, _man = _made(biz)
+    end(d, biz["vid"])
+    _put(biz["data"], rel, d)
+    with pytest.raises(RS.Refused) as e:
+        RS.restore(z, biz["tmp"] / "f1", by=biz["rep"], entity=biz["vid"])
+    assert e.value.status == 409 and not (biz["tmp"] / "f1").exists()
+
+
+def test_g159_review2_a_store_added_tomorrow_is_out_of_a_businesss_bundle_until_it_is_named(biz):
+    from agentic_core import retention
+    reg = retention.load_register()
+    new = ("tomorrow.json", "economy/deep/tomorrow.json", f"org/{biz['vid']}/tomorrow.json", f"tomorrow/{biz['vid']}.json")
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(retention, "load_register", lambda *a: {**reg, "stores": reg["stores"] + [
+            {"store": "tomorrow", "lives": list(new)}]})
+        before = _made(biz, name="t0.zip")[1]["omitted"]
+        for rel in new:
+            _put(biz["data"], rel, {"vsb_id": biz["vid"], "owner_account_id": biz["rep"]["user_id"], "words": "TOMORROWS"})
+        from agentic_core.migration import bundle as B
+        z, man = _made(biz)
+        assert set(new) <= set(B._files(biz["data"])), "the walk must reach them"
+    assert "TOMORROWS" not in _whole(z) and man["omitted"] == before
+
+
+def test_g159_review2_who_may_ask(biz):
+    """A former representative and former owner, a person of another business, an administrator with no grant, one whose
+    grant ended, an issued key's identity, a model, nobody."""
+    from agentic_core.auth import access_grants as AG, owner_ids as OI
+    from agentic_core.migration import bundle as B
+    vid, who = biz["vid"], biz["who"]
+
+    def refused(by):
+        with pytest.raises(B.Refused) as e:
+            B.export({"entity": vid}, by=by)
+        assert e.value.status in (403, 404) and vid not in str(e.value), by
+    for by in (who["a"], who["adm"], None, {}, {"username": "svc", "user_id": "svc", "role": "service"},
+               {"username": "biobus", "user_id": "biobus", "role": "admin"},
+               {**biz["rep"], "account_kind": "service"}):
+        refused(by)
+    OI.note_request("POST", True)                           # the owner's own issued key
+    refused(biz["rep"])
+    OI.note_request("POST", False)
+    g = AG.request(who["adm"], vid, ["entity"], "read", AG.PURPOSES[2], "the customer asked for their records", 2)
+    AG.consent(biz["rep"], g["id"], True)
+    assert B.export({"entity": vid}, by=who["adm"])
+    AG.revoke(biz["rep"], g["id"])
+    refused(who["adm"])
+    p = biz["data"] / "vsb_entities" / f"{vid}.json"
+    ent = json.loads(p.read_text(encoding="utf-8"))
+    p.write_text(json.dumps({**ent, "owner_id": who["a"]["username"], "owner_account_id": who["a"]["user_id"]}),
+                 encoding="utf-8")
+    refused(biz["rep"])                                     # its owner once, and still its mandate's representative
 
 
 def test_g159_fu3456_an_entitys_card_names_only_what_the_lane_answers(g42):  # noqa: F811

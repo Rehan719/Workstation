@@ -1591,7 +1591,7 @@
    "function": "may_read",
    "kind": "admin_reach",
    "n": 1,
-   "line": 638,
+   "line": 704,
    "class": "entity_record",
    "why": "which of a customer business's own stores its bundle holds for an administrator who is not its owner: only under a current grant that covers the record; without one they are left out (G159 review)"
   },
@@ -1600,7 +1600,7 @@
    "function": "authorise",
    "kind": "admin_reach",
    "n": 1,
-   "line": 958,
+   "line": 1026,
    "class": "entity_record",
    "why": "a customer business's bundle is an export of its records: an administrator who is not its owner has it only under a current grant, logged to the customer (G37, BM-18)"
   },
