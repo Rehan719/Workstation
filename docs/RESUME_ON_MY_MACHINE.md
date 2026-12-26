@@ -700,11 +700,11 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-3107 (G146, 26 Dec 2026): each regulatory row's four drafted fields wait for you. With sign-in on, open
     Change Control, "A regulatory row's drafted fields", and confirm each as shown or correct it; or mark
     docs/OWNER_CONFIRM_REGULATORY_FIELDS.md. Default if you say nothing: they stay drafts, and the gate reads none.
-  - FU-3485 (G170, 26 Dec 2026): some rules may reach the product and have no row among the eighteen regulatory
-    rows (what is kept on a person's device and marketing messages, data sent abroad, EU rules for an EU audience,
-    reporting sellers to the tax authority, gifts, accessibility). Say which become rows. Default if you say nothing:
-    none is added, and the row stays open.
-  - FU-3486 (G170, 26 Dec 2026): confirming the drafted fields takes 72 confirmations, one at a time. A quicker way is
+  - FU-3485 (G170 and G178, 26 Dec 2026): six rules had no row among the regulatory rows (what is kept on a
+    person's device and marketing messages, data sent abroad, EU rules for an EU audience, reporting sellers to the
+    tax authority, gifts, accessibility). Under your standing ruling all six are now drafted as rows, none confirmed.
+    Say if any should go or be split. Default if you say nothing: they stay as drafts, and the row stays open.
+  - FU-3486 (G170, 26 Dec 2026): confirming the drafted fields takes 96 confirmations, one at a time. A quicker way is
     proposed, not built: each different wording shown once with the rows it stands on, and a dated record kept for
     each field. Say yes or no. Default if you say nothing: you confirm one at a time, as now.
   - From G146 (26 Dec 2026): with sign-in on, an account written into the users store by hand, or made before that
@@ -714,10 +714,10 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-3231 (G127, 25 Dec 2026): fair use in units - an entity's included outside-model work a month is set at 100
     calls and 250,000 tokens (`agentic_core/economy/units.py` ALLOWANCE), unruled; past it the entity's own work falls
     back to the native floor, never billed. Rule the two figures. Default if you say nothing: they stay as set, unruled.
-  - FU-3454 (G44a, 26 Dec 2026): who approves a customer's HIGH migration step (a cutover, an activation). As built the
-    approver must be the customer's representative, an administrator, and not the one who filed it, so an ordinary
-    representative can never have one approved. Rule it: the representative with the Board ratifying, or an
-    administrator for them. Default if you say nothing: as built; no real customer's cutover can be approved.
+  - FU-3497 (G164, 26 Dec 2026): you ruled "Both must agree" for a customer's final switch-over and going live. A third
+    HIGH act of the same kind, putting right an identity, finance, legal, staff or regulated record while a customer
+    moves in, was not in the question and stays as built: only a representative who is an administrator can have one
+    approved. Does the same rule cover it? Default if you say nothing: as built, so an ordinary representative has none.
   - FU-3042 (G96, your word of 23 Dec 2026): at a sitting, if you choose, pin the SFTP client's and the PostgreSQL
     and MySQL/MariaDB drivers' own environments (`scripts/worker_lock.py`); a round then registers each adapter
     behind the worker runner. Default if you say nothing: no driver is installed and those pulls are refused.
@@ -820,7 +820,8 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     nothing: every setting stays withheld.
   - FU-2949 (G27, W3010, W3011): at sitting (1), fetch the five agent programs' pinned releases and record each
     version, sha256 and date in locks/worker/agents.json, and write the framework's lock with scripts/worker_lock.py.
-    Your sitting G (23 December) pinned four; left: OpenHands' own environment, and Grok Build (no release to pin).
+    Your sitting G (23 December) pinned four; OpenHands is dropped by your ruling of
+    26 December 2026. Left: Grok Build alone (no release to pin).
     Default if you say nothing: every agent stays "not installed here"; a pin switches nothing on.
   - FU-2958, FU-2959, FU-2960 (LIC2, your licence check of 21 December): the Quranic Arabic Corpus morphology
     (GNU GPL) needs a solicitor's advice before use; EveryAyah needs written permission from each reciter or

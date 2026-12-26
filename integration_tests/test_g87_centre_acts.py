@@ -172,7 +172,8 @@ def test_g87_fu2973_the_panel_lists_each_pending_change_control_approval_of_this
     assert rows[cid]["action"] == "migration.release" and rows[cid]["tier"] == "medium"
     assert rows[cut]["action"] == "migration.cutover" and rows[cut]["tier"] == "high"
     assert rows[cid]["basis"].startswith(f"change {cid} of kind migration.release waits in Change Control")
-    assert "the Board ratifies" in rows[cut]["basis"]
+    #  CHANGED ON PURPOSE (G164; the Owner's ruling of 26 Dec 2026, "Both must agree"): a cutover waits for both
+    assert "both must agree" in rows[cut]["basis"] and rows[cut]["yours"] is True
     assert elsewhere not in json.dumps(s)
     assert CC.no_percentage(s) == [] and CC.vocabulary_problems(s) == []
     #  read through the existing listing: Change Control's own rows
@@ -201,7 +202,8 @@ def test_g87_fu2640_a_representative_without_admin_decides_their_own_medium_step
     held = _land(mid, who["rep"], "made-up.xlsm", _macro_book())
     args = ST.release_args(mid, held["item_id"])
     cid, dig = _file("migration.release", mid, args, who["filer"])
-    high, hdig = _file("migration.cutover", mid, {"function": "issue invoices", "direction": "forward"}, who["filer"])
+    #  CHANGED ON PURPOSE (G164): a HIGH kind outside the Owner's "Both must agree" (a cutover is in it: test_g164_p1610_)
+    high, hdig = _file("migration.remediate_sensitive", mid, {"record": "made-up"}, who["filer"])
     theirs, tdig = _file("migration.exclude", other_mid, {"source": "s", "snapshot": "n", "excluded": []},
                          who["filer"])
     state = {"now": who["rep"]}
@@ -212,7 +214,7 @@ def test_g87_fu2640_a_representative_without_admin_decides_their_own_medium_step
     #  the digest typed back, or nothing is decided
     r = c.post(path.format(mid=mid), json={"decision": "approved", "payload_sha256": "0" * 64})
     assert r.status_code == 409 and CCA._load_change(cid)["status"] == "submitted", r.text[:200]
-    #  a HIGH kind stays the Board's, and another mandate's record is no approval of this one
+    #  that HIGH kind stays the Board's, and another mandate's record is no approval of this one
     for x, d in ((high, hdig), (theirs, tdig)):
         r = c.post(f"/api/v1/migrations/{mid}/approvals/{x}/decide", json={"decision": "approved",
                                                                          "payload_sha256": d})

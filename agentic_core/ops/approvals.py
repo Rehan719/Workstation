@@ -709,24 +709,29 @@ REPRESENTATIVE_SOURCE = "mandate_representative"
 
 def _representative_decision(c: Dict[str, Any]) -> Dict[str, Any]:
     """G87 (FU-2640) - a mandate's representative's own decision (api/change_control.representative_decision), accepted
-    only for a MEDIUM migration kind filed as migration_step whose one target is that mandate, decided at a signed-in
+    only for a MEDIUM migration kind filed as migration_step, or (G164, the Owner's "Both must agree") the customer's half
+    of a cutover or an activation filed as migration_consequential (_ratified_by_a_person then asks the Board's), whose
+    one target is that mandate, decided at a signed-in
     session by the account that is the mandate's CURRENT representative now (read again here), that account a person's
     (no loop principal, no machine name, not revoked). Anything else is not a person's decision here."""
+    from agentic_core.api import change_control as CC
     from agentic_core.auth import loop_principals, owner_ids
-    from agentic_core.migration import execute as X, mandate as M
+    from agentic_core.migration import mandate as M
     cid = c.get("cca_id")
     p, _why = payload_of(c)
     ev = [e for e in (c.get("audit_trail") or []) if isinstance(e, dict) and e.get("event") == "approved"]
     last = ev[-1] if ev else {}
-    if not (_signin_on() and c.get("decision") == "approved" and c.get("change_type") == "migration_step"
-            and p is not None and p.get("action_id") in X.KINDS and p.get("action_id") not in X.HIGH_KINDS
-            and p.get("filed_as") == "migration_step" and isinstance(p.get("targets"), list)
+    if not (_signin_on() and c.get("decision") == "approved" and p is not None
+            and c.get("change_type") == p.get("filed_as")
+            and CC.representative_decides(p.get("action_id"), p.get("filed_as")) == CC.effective_tier(c)
+            and isinstance(p.get("targets"), list)
             and len(p["targets"]) == 1 and last.get("via") == REPRESENTATIVE_SOURCE
             and last.get("decided_by") == REPRESENTATIVE_SOURCE and last.get("by_verified") is True
             and last.get("mandate_id") == p["targets"][0] and last.get("typed_digest") == digest(p)
             and isinstance(last.get("user_id"), str) and last.get("by") not in MACHINE_NAMES):
         raise Refused("not_a_person", f"change {cid} is not recorded as a representative's own decision of a MEDIUM "
-                                      f"migration step of their mandate, at a signed-in session")
+                                      f"migration step, a cutover or an activation of their mandate, at a signed-in "
+                                      f"session")
     try:
         rec = M.current(p["targets"][0])
     except Exception:                                   # noqa: BLE001 - a mandate that cannot be read has no one
@@ -754,7 +759,8 @@ def _ratified_by_a_person(c: Dict[str, Any]) -> Dict[str, Any]:
         return {"name": CONSOLE, "user_id": CONSOLE_BOARD_ID}
     acct = _a_person(r.get("by"))
     if not (r.get("decision") == "ratified" and r.get("by_verified") is True and acct is not None
-            and r.get("approval_decision_source") == "admin_override"
+            and r.get("approval_decision_source") in ("admin_override", REPRESENTATIVE_SOURCE)
+            and r.get("approval_decision_source") == CC.approval_source(c)
             and r.get("body_sha256") == CC.body_digest(c)):
         raise Refused("not_ratified", f"change {c.get('cca_id')} is HIGH: the Board's ratification of a person's "
                                       f"approval, by a person, of this body, is needed and is not recorded")

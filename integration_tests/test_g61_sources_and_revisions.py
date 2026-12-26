@@ -131,7 +131,8 @@ def test_p14_14_the_record_says_not_published_and_the_platform_stays_on_2026_07_
     lock = (ROOT / "locks/worker/mcp_types.txt").read_text(encoding="utf-8")
     assert re.search(r"^# status: pending$", lock, re.M) and "not published by 21 Dec" in lock
     fus = {r["id"]: r for r in json.loads((ROOT / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]}
-    assert fus["FU-2982"]["status"] == "open" and fus["FU-2982"]["slot"] == "P14.14"
+    #  CHANGED ON PURPOSE (G164, the Owner's ruling of 2026-12-26): built after launch, so it rides P14.10
+    assert fus["FU-2982"]["status"] == "open" and fus["FU-2982"]["slot"] == "P14.10"
     assert fus["FU-2946"]["status"] == "done" and "FU-2946" in fus["FU-2982"]["why"]
 
 
