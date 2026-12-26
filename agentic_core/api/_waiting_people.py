@@ -40,6 +40,7 @@ READS = [
     "a commission delivered, or held, until a person ends it: your entity's, or the platform's for an administrator",
     "the platform's open alerts and incidents, which wait on an administrator (an entity's own incident is not listed "
     "here)",
+    "a barrier someone reported, or another format they asked for, on the accessibility page: it waits on an administrator",
     "an outside agent's task or paused run, on the Change Control record its decision is made on"]
 
 WHERE = {
@@ -58,6 +59,7 @@ WHERE = {
     "invoice": "the invoices on the VSB Economy page",
     "migration": "your migration, on the Centre page",
     "commission": "the commission (GET /api/v1/organism/commissions)",
+    "accessibility": "the reports at the end of the Accessibility page",
     "ops": "the platform's operations, on the Operational Excellence page"}
 
 KIND_URGENT = "safeguarding"
@@ -467,6 +469,18 @@ def _commissions(user: Any) -> Got:
                 ref=c["id"]))
         return out
     return _part("commissions", "The commission store", "one waiting for you to end it", read)
+
+
+def _accessibility(user: Any) -> Got:
+    """G185 (FU-9602) - each barrier reported or format asked for and not yet answered, to an administrator. Its number is
+    its only name here: the words, and any way to reply, are read on the page."""
+    from agentic_core.api import accessibility as AX
+    if not _a_person(user) or (auth_enabled() and not (isinstance(user, dict) and user.get("role") == "admin")):
+        return [], []
+    return _part("accessibility reports", "The accessibility reports", "a barrier someone reported", lambda: [
+        _item("accessibility", "barrier", r["id"], "an answer to a barrier someone reported" if r.get("about") == AX.BARRIER
+              else "an answer to someone who asked for another format", "the platform's pages", WHERE["accessibility"],
+              r.get("left_at"), ref=r["id"]) for r in AX.kept_reports() if r.get("state") != AX.ANSWERED])
 
 
 def _operations(user: Any) -> Got:

@@ -46,7 +46,7 @@
   },
   "loaded_from_another_party": {
    "what": "a script, stylesheet or font a page loads from another host",
-   "files_examined": 376,
+   "files_examined": 383,
    "pages_that_load_from_another_host": [],
    "stale_demonstration_page_present": false,
    "fonts": "no stylesheet of the page code loads a font from another host",
@@ -255,6 +255,47 @@
    },
    "keys_basis": "each key is read from the setItem call that writes it in page code (tests left out); a key ending in * is a prefix the page completes; a new key is a difference --check reports",
    "consent_basis": "whether any of this needs consent is the solicitor's question, not a fact measured here"
+  },
+  "browser_speech": {
+   "what": "the browser's own speech engines, opened by a page: a browser may send the voice, or the words it reads aloud, to the company that makes it, perhaps in another country; the platform never receives the voice, and cannot see where the browser sent it",
+   "other_party": "the maker of the person's browser (whichever browser they use)",
+   "off_until": "the person presses the control; the sentence is beside it before that",
+   "named_by": [
+    "apps/workstation-superapp/src/lib/browserSpeech.ts"
+   ],
+   "voice_to_words": [
+    "apps/workstation-superapp/src/components/DictateButton.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx"
+   ],
+   "words_to_voice": [
+    "apps/workstation-superapp/src/hooks/useAvatarSession.ts",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx"
+   ],
+   "closed_pages": [
+    "/religion",
+    "/qep",
+    "/children",
+    "/care",
+    "/law"
+   ],
+   "closed_subjects": [
+    "religion",
+    "care",
+    "law"
+   ],
+   "said_beside_the_control": {
+    "HEARD_ELSEWHERE": "Your browser may send your voice to the company that makes it, perhaps in another country, to turn it into words. This platform receives only the words.",
+    "HEARD_ON_DEVICE": "Your browser says it turns your voice into words on this device. This platform receives only the words.",
+    "READ_ELSEWHERE": "Spoken replies: your browser may send the words to the company that makes it, perhaps in another country, to read them aloud.",
+    "READ_ON_DEVICE": "Spoken replies: your browser says its voice for this is on this device.",
+    "READ_NOT_HERE": "Replies are not read aloud here: your browser names no voice on this device, and on this page the words are not sent anywhere to be spoken.",
+    "NO_BROWSER_VOICE": "Voice typing is not offered here. A browser may send a voice to the company that makes it, so it is not used for faith, health or legal matters, or by a child. Type the words instead."
+   },
+   "on_this_device_said_only_when": "the browser answers that this language is recognised on the device, and is then told to keep it there; or marks the voice it reads with as local",
+   "read_from": [
+    "apps/workstation-superapp/src/lib/browserSpeech.ts",
+    "agentic_core/privacy_facts.py SPEECH_HEARS and SPEECH_READS"
+   ]
   }
  }
 }

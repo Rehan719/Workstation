@@ -679,7 +679,7 @@
    "guards": [
     "test_w786_"
    ],
-   "open_rows": 9
+   "open_rows": 7
   },
   {
    "id": "P2.41",
@@ -1476,7 +1476,7 @@
     "test_w1808_",
     "test_w1809_"
    ],
-   "open_rows": 3
+   "open_rows": 2
   },
   {
    "id": "P5.21",
@@ -5259,7 +5259,7 @@
    "status_words": 3
   },
   "docs/PRIVACY_FACTS.json": {
-   "facts": 7
+   "facts": 8
   },
   "docs/THREAT_MODEL.json": {
    "boundaries": 54,

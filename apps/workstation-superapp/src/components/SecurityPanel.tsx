@@ -1,3 +1,4 @@
+import { forgetGenesisAtSignOut } from '../lib/genesisIdea';   // G185 (FU-9601)
 import React, { useCallback, useEffect, useState } from 'react';
 import { Card, Button } from '@workstation/ui';
 import { KeyRound, LogOut, ShieldCheck } from 'lucide-react';
@@ -65,7 +66,7 @@ export default function SecurityPanel() {
 
   const signOutEverywhere = async () => {
     setAsking(false); setBusy(true); setError('');
-    try { setSignedOut(await apiJson<SignedOut>('/api/v1/auth/sign-out-everywhere', { method: 'POST' })); }
+    try { setSignedOut(await apiJson<SignedOut>('/api/v1/auth/sign-out-everywhere', { method: 'POST' })); forgetGenesisAtSignOut(); }
     catch (e) { setError(errorMessage(e)); }
     setBusy(false);
   };

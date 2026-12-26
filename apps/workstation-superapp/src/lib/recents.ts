@@ -5,9 +5,12 @@
 // write first removes every other sign-in's recents, and the palette asks forgetOtherSignIns at each change of who is
 // signed in (ws:identity, which setToken and clearToken dispatch, and another tab's change of the token): so a sign-out
 // clears the last person's recents, and another sign-in never reads them. Browser storage refused: nothing is kept.
+// G185 (FU-9601) - AND ONLY ONCE THE PERSON CHOSE IT (UserPrefs.keepRecents, on the page that says what this browser
+// keeps): until then none is written, and any kept before is removed.
 import { getToken } from './auth';
 import { accountOf } from './sameSignIn';
 import { NAV_BY_ID } from './navRegistry';
+import { getPrefs } from './userPrefs';
 import { silenceIsRight } from '../components/ReadFailures';
 
 export const RECENTS_PREFIX = 'ws:recents:';
@@ -37,9 +40,15 @@ export function forgetOtherSignIns(): void {
   } catch { silenceIsRight('with no browser storage no sign-in has recents to remove')(); }
 }
 
+/** Remove this sign-in's own recents. */
+export function forgetRecents(): void {
+  try { localStorage.removeItem(recentsKey()); } catch { silenceIsRight('with no browser storage there are no recents to remove')(); }
+}
+
 /** This sign-in's recents, newest first: registry ids only. */
 export function readRecents(): string[] {
   forgetOtherSignIns();
+  if (getPrefs().keepRecents !== true) { forgetRecents(); return []; }
   try {
     const kept: unknown = JSON.parse(localStorage.getItem(recentsKey()) ?? '[]');
     if (!Array.isArray(kept)) return [];
@@ -51,7 +60,7 @@ export function readRecents(): string[] {
 
 /** Keep that this sign-in opened the page with this registry id (an id the registry does not hold is not kept). */
 export function rememberOpened(id: string): void {
-  if (!(id in NAV_BY_ID)) return;
+  if (!(id in NAV_BY_ID) || getPrefs().keepRecents !== true) return;
   const next = [id, ...readRecents().filter(x => x !== id)].slice(0, RECENTS_MAX);
   try { localStorage.setItem(RECENTS_PREFIX + signedInAs(), JSON.stringify(next)); } catch {
     silenceIsRight('recents are a convenience of this browser; with storage refused none is kept')();

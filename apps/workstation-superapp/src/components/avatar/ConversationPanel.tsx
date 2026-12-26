@@ -6,6 +6,7 @@ import type { UseAvatarSessionReturn } from '../../hooks/useAvatarSession';
 //  not come are drawn by the one conversation view the header's assistant and the Output column draw too; this panel
 //  gives it the footer's composer and its first-use hint
 import { ConversationView } from '../conversation/ConversationView';
+import { browserReads, closedPage, READ_ELSEWHERE, READ_NOT_HERE, READ_ON_DEVICE, useReadsOnDevice } from '../../lib/browserSpeech';   // G185 (FU-9600)
 import { ClearConversationButton } from './ClearConversationButton';   // G58 (FU-2703) - asked by its words
 
 interface ConversationPanelProps {
@@ -31,6 +32,9 @@ export const ConversationPanel: React.FC<ConversationPanelProps> = ({ avatar }) 
     speakReplies, setSpeakReplies,   // W325 — spoken replies are finally REACHABLE
   } = avatar;
 
+  //  G185 (FU-9600) - where the words go to be read aloud, said beside the control before it is pressed
+  const readsHere = useReadsOnDevice();
+  const readWhere = readsHere ? READ_ON_DEVICE : closedPage(window.location.pathname) ? READ_NOT_HERE : READ_ELSEWHERE;
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -75,7 +79,8 @@ export const ConversationPanel: React.FC<ConversationPanelProps> = ({ avatar }) 
           {/* W325 — the speak-replies capability was exported but reachable from NO component */}
           <button type="button" onClick={() => setSpeakReplies(!speakReplies)}
             aria-label={speakReplies ? 'Disable spoken replies' : 'Enable spoken replies'}
-            title={speakReplies ? 'Spoken replies ON (browser-native voice)' : 'Spoken replies OFF'}
+            title={speakReplies ? 'Spoken replies ON (your browser\'s voice)' : 'Spoken replies OFF'}
+            aria-describedby={browserReads() ? 'avatar-read-where' : undefined}
             className={`shrink-0 p-1.5 rounded-xl transition-colors ${speakReplies ? 'text-accent' : 'text-ink-muted hover:text-accent'}`}>
             {speakReplies ? <Volume2 size={15} /> : <VolumeX size={15} />}
           </button>
@@ -110,6 +115,10 @@ export const ConversationPanel: React.FC<ConversationPanelProps> = ({ avatar }) 
           </ClearConversationButton>
         )}
       </div>
+
+      {browserReads() && (
+        <p id="avatar-read-where" data-testid="avatar-read-where" className="shrink-0 mt-1.5 text-xs text-ink-muted leading-relaxed">{readWhere}</p>
+      )}
 
       {messages.length === 0 && (
         <p className="shrink-0 mt-1.5 text-xs text-ink-muted font-bold leading-relaxed">

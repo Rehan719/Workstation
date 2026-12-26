@@ -88,6 +88,11 @@ export function signInAddress(ended: boolean): string {
   return s ? `/login?${s}` : '/login';
 }
 
+//  G185 - THE PAGES ANYONE MAY READ WITHOUT AN ACCOUNT: what this browser keeps, and what is known of the platform's
+//  accessibility. They ask the server for nothing a sign-in guards; the shell around them may, and is refused.
+export const OPEN_PAGES = ['/kept-in-your-browser', '/accessibility'];
+export const openPage = (pathname: string): boolean => OPEN_PAGES.includes(pathname.replace(/\/+$/, '').toLowerCase());
+
 /** W1233, W1253 - the page goes to the sign-in page, from anywhere but that page. A token still held is one the server
  *  no longer takes, so it is cleared; what the person was typing is kept (lib/drafts.ts). `ended` says a session they
  *  held has ended, and the sign-in page says so. */
@@ -97,6 +102,8 @@ export function goToSignIn(ended: boolean): void {
   //  its address is written (the router matches it in any case and with a closing '/'), so its token never rides into
   //  ?next=, which the browser sends to the server and its access log (review 2)
   if (window.location.pathname.replace(/\/+$/, '').toLowerCase() === '/set-password') return;
+  //  G185 (FU-9601, FU-9602) - nor the two pages anyone may read without an account
+  if (openPage(window.location.pathname)) return;
   if (getToken() || getRefreshToken()) clearToken();
   window.location.assign(signInAddress(ended));
 }

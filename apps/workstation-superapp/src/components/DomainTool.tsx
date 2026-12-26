@@ -501,7 +501,7 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
           <AttachDocument
             hint="your own data — research, reviews, notes (read in-browser, stays with this request)"
             onText={block => setForm(prev => ({ ...prev, [primary]: appendDocBlock(prev[primary], block) }))} />
-          {dictation && <DictateButton lang={getPrefs().dictationLanguage || getPrefs().language || 'en-US'} onTranscript={text => setForm(prev => ({ ...prev, [primary]: (prev[primary] ? prev[primary] + ' ' : '') + text }))} />}
+          {dictation && <DictateButton subject={domainSeed} lang={getPrefs().dictationLanguage || getPrefs().language || 'en-US'} onTranscript={text => setForm(prev => ({ ...prev, [primary]: (prev[primary] ? prev[primary] + ' ' : '') + text }))} />}
         </div>
       )}
 

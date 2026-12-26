@@ -164,11 +164,39 @@ export function recallGenesis(by: string | null = genesisPerson()): GenesisMemor
   } catch { return null; }
 }
 
+//  G185 (FU-9601) - SIGNING OUT CLEARS IT. A person who signs out of a shared browser leaves nothing of an idea behind: the
+//  memory, a seed handed to the page and the idea box's draft go. (A session that ends by itself is not a sign-out: the
+//  person is sent to sign in and finds their idea again, as W1253 and W1254 decided.) A journey's answer that comes back
+//  after the sign-out is not kept for that account either, in this tab or in another whose copy was removed.
+const signedOut = new Set<string>();
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', e => {
+    if (e.key && e.key.startsWith(PREFIX) && e.newValue === null) signedOut.add(e.key.slice(PREFIX.length));
+  });
+}
+export function forgetGenesisAtSignOut(): void {
+  const by = genesisPerson();
+  if (by !== null) signedOut.add(by);
+  forgetGenesis();
+  try {
+    const mine: string[] = [];
+    for (let i = 0; i < sessionStorage.length; i += 1) {
+      const k = sessionStorage.key(i);
+      if (k && (k.startsWith('ws_genesis_') || k === 'ws_draft_genesis-idea')) mine.push(k);
+    }
+    mine.forEach(k => sessionStorage.removeItem(k));
+  } catch { return; }
+}
+
 /** Keep these fields for an account, over what was kept. Says whether it was kept. The account is the one signed in
  *  now, unless another is named: a journey's answer is kept for the account that sent it, even when the sign-in was
  *  cleared or changed while it was out (a session that ended answers 401 and is cleared before the answer is read). */
 export function rememberGenesis(part: Partial<GenesisMemory>, by: string | null = genesisPerson()): boolean {
   if (by === null) return false;
+  if (signedOut.has(by)) {
+    if (by !== genesisPerson()) return false;         // G185 - they signed out: nothing of theirs is kept again
+    signedOut.delete(by);
+  }
   const was = recallGenesis(by) ?? { idea: '', domain: '', name: '', at: 0 };
   const next: GenesisMemory = { ...was, ...part, at: Date.now() };
   try {
