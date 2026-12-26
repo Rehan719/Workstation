@@ -6841,7 +6841,103 @@
    "MIT": 2
   },
   "licence_or_notice_files_beside_them": 0,
-  "pending": [],
+  "pending": [
+   {
+    "protocol": "ACP_COMMERCE",
+    "path": "agentic_core/interop/schemas/acp_commerce/2026-04-17/schema.cart.json",
+    "licence": "Apache-2.0 (the specification)"
+   },
+   {
+    "protocol": "ACP_COMMERCE",
+    "path": "agentic_core/interop/schemas/acp_commerce/2026-04-17/schema.delegate_authentication.json",
+    "licence": "Apache-2.0 (the specification)"
+   },
+   {
+    "protocol": "ACP_COMMERCE",
+    "path": "agentic_core/interop/schemas/acp_commerce/2026-04-17/schema.delegate_payment.json",
+    "licence": "Apache-2.0 (the specification)"
+   },
+   {
+    "protocol": "ACP_COMMERCE",
+    "path": "agentic_core/interop/schemas/acp_commerce/2026-04-17/schema.discount.json",
+    "licence": "Apache-2.0 (the specification)"
+   },
+   {
+    "protocol": "ACP_COMMERCE",
+    "path": "agentic_core/interop/schemas/acp_commerce/2026-04-17/schema.extension.json",
+    "licence": "Apache-2.0 (the specification)"
+   },
+   {
+    "protocol": "ACP_COMMERCE",
+    "path": "agentic_core/interop/schemas/acp_commerce/2026-04-17/schema.feed.json",
+    "licence": "Apache-2.0 (the specification)"
+   },
+   {
+    "protocol": "AP2",
+    "path": "agentic_core/interop/schemas/ap2/0.2.0/open_checkout_mandate.json",
+    "licence": "Apache-2.0"
+   },
+   {
+    "protocol": "AP2",
+    "path": "agentic_core/interop/schemas/ap2/0.2.0/checkout_mandate.json",
+    "licence": "Apache-2.0"
+   },
+   {
+    "protocol": "AP2",
+    "path": "agentic_core/interop/schemas/ap2/0.2.0/open_payment_mandate.json",
+    "licence": "Apache-2.0"
+   },
+   {
+    "protocol": "AP2",
+    "path": "agentic_core/interop/schemas/ap2/0.2.0/payment_mandate.json",
+    "licence": "Apache-2.0"
+   },
+   {
+    "protocol": "AP2",
+    "path": "agentic_core/interop/schemas/ap2/0.2.0/checkout_receipt.json",
+    "licence": "Apache-2.0"
+   },
+   {
+    "protocol": "AP2",
+    "path": "agentic_core/interop/schemas/ap2/0.2.0/payment_receipt.json",
+    "licence": "Apache-2.0"
+   },
+   {
+    "protocol": "AP2",
+    "path": "agentic_core/interop/schemas/ap2/0.2.0/types/amount.json",
+    "licence": "Apache-2.0"
+   },
+   {
+    "protocol": "AP2",
+    "path": "agentic_core/interop/schemas/ap2/0.2.0/types/item.json",
+    "licence": "Apache-2.0"
+   },
+   {
+    "protocol": "AP2",
+    "path": "agentic_core/interop/schemas/ap2/0.2.0/types/jwk.json",
+    "licence": "Apache-2.0"
+   },
+   {
+    "protocol": "AP2",
+    "path": "agentic_core/interop/schemas/ap2/0.2.0/types/merchant.json",
+    "licence": "Apache-2.0"
+   },
+   {
+    "protocol": "AP2",
+    "path": "agentic_core/interop/schemas/ap2/0.2.0/types/payment_instrument.json",
+    "licence": "Apache-2.0"
+   },
+   {
+    "protocol": "AP2",
+    "path": "agentic_core/interop/schemas/ap2/0.2.0/types/pisp.json",
+    "licence": "Apache-2.0"
+   },
+   {
+    "protocol": "AP2",
+    "path": "agentic_core/interop/schemas/ap2/0.2.0/types/receipt_status.json",
+    "licence": "Apache-2.0"
+   }
+  ],
   "written_here": [
    {
     "protocol": "WORKSTATION_LEGACY_A2A_V3",

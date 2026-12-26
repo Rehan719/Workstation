@@ -423,8 +423,9 @@ def test_g44b_the_guides_and_the_draft_name_only_what_is_in_the_tree():
 def test_g44b_the_rows_closed_are_the_ones_built_and_the_owners_steps_stay_open():
     rows = {r["id"]: r for r in _json("docs/FOLLOWUPS.json")["items"]}
     assert rows["FU-2885"]["status"] == "done" and "test_g44b_fu2885_" in json.dumps(rows["FU-2885"])
-    #  decided and recorded; its ACCEPT as written is not met, so it closes only where its item does, at the landing
-    assert "DECIDED, not retired" in rows["FU-3064"]["note"]
+    #  decided and recorded; its ACCEPT as written is not met, so it is dropped on the decision, never closed as built
+    #  (CHANGED ON PURPOSE, merged round G160: it was open until the coordinator took the decision, 26 Dec 2026)
+    assert "DECIDED, not retired" in rows["FU-3064"]["note"] and rows["FU-3064"]["status"] == "dropped"
     #  six published files wait for their vendoring: the Owner's step (review 2 ran the SDK legs: test_g44b_review2_)
     for i in ("FU-2869",):
         r = rows[i]
@@ -497,7 +498,8 @@ def test_g44b_review2_the_ap2_oracles_run_is_kept_as_it_was_and_what_differs_is_
     assert "IN THIS PLATFORM'S OWN SHAPE" in _read("agentic_core/interop/ap2/mandates.py"), "O3"
     assert "FU-3450" in _read("docs/interop/PROTOCOLS_GUIDE.md"), "O3"
     rows = {r["id"]: r for r in _json("docs/FOLLOWUPS.json")["items"]}
-    assert rows["FU-2886"]["status"] == "done" and rows["FU-3450"]["status"] == "open", "O3"
+    #  CHANGED ON PURPOSE (merged round G160): FU-3450 closes at the Owner's act; the outside step is FU-3482's
+    assert rows["FU-2886"]["status"] == "done" and "open" in (rows["FU-3450"]["status"], rows["FU-3482"]["status"]), "O3"
 
 
 def test_g44b_review2_the_migration_guide_claims_no_proposer_and_no_evolution_the_product_does_not_have():

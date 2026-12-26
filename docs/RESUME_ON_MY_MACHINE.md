@@ -674,6 +674,9 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-3449 (W3498, G44b's review 1): one command at your own terminal takes the made-up person's name, e-mail addresses
     and telephone number out of the published commerce schema kept here (scripts/protocol_register.py vendor --rule); the
     exact command is in the row. Or rule that a publisher's own samples may stay.
+  - FU-2869, FU-3450 (G160): one block of commands at your own terminal stores the commerce release's seven published files
+    and AP2's published files, and does FU-3449's command with them (docs/OWNER_SITTINGS.md, "The published schemas, one
+    act"; about 5 minutes). Nothing waits for it to run: until then those files read as pending and nothing uses them.
   - FU-3438, FU-3439, FU-3440 (G152, your reading sitting of 26 Dec 2026): the Tanzil Project was asked on 26 December,
     as the laptop session reports, whether its Quran text may be used where a platform also charges; send its answer when it
     comes (until then the text stays in the free tools, and a price is refused to typed text found to carry it; the check

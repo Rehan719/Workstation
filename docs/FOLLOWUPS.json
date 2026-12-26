@@ -45536,10 +45536,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.36",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3512",
       "note": "W3498 (merged round G44, second half, 2026-12-26): built: PROTO-116 on and the census closed, each row's guard seen red; the places beside the slices and the plants; the gate key P17; docs/interop/PROTOCOLS_GUIDE.md. Not marked: the item waits for its two reviews and for FU-2869 and FU-2886.",
-      "slot_source": "W3301 charters P17.36 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3301 charters P17.36 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "both ACCEPT clauses met: the item's COMPLETION RECORD (W3512) Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2804",
@@ -47116,12 +47121,12 @@
         "scripts/protocol_register.py"
       ],
       "severity": "medium",
-      "owner_gated": false,
-      "slot": "P17.36",
+      "owner_gated": true,
+      "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "BUILT (merged round G85, 2026-12-23) to close at G85's landing under its round id: ACP_COMMERCE's row declares a release of seven files (schema_release, files_expected 7) in G22's several-files form, each vendored with vendor ACP_COMMERCE FILE --add NAME at the Owner's terminal (Sitting 2 act 6); pending and refused whole until all seven are; test_g85_fu2869_. G93 (W3425, 2026-12-24): the Owner vendored the one file the register names (the checkout bundle, schema.agentic_checkout.json) at sitting G (23 Dec 2026), so the row's premise that it could not be vendored no longer holds; the release's six sibling files are not vendored and the register does not name them, so the ACCEPT (the seven named) is not met. REVIEW 2 OF G93 (2026-12-24), RECOMMENDATION: the ACCEPT asks that the seven be NAMED in the several-files form and that check be whole with ACP_COMMERCE vendored; it does not ask that all seven be vendored. A round names all seven in that form: the checkout bundle as vendored, and the six siblings (cart, delegate_authentication, delegate_payment, discount, extension, feed) each with its upstream source path and the marker 'not vendored, not needed by our types' (the checkout bundle stands alone and covers every type commerce/types.py reads); protocol_register.py check counts a marked file as declared and whole, versions.schema() never hands one out, and a marker on a file a type reads is refused; a guard drives each leg with a blind. That meets the ACCEPT's letter, needs no new act of the Owner's (nothing is fetched), and the row closes when that round lands. REOPENED at G93's landing (W3425, 2026-12-24; the coordinator's resolution of G93 with G85: the files the Owner vendored by hand are the ground truth). The register names the one file the Owner vendored at sitting G: schema.json, the checkout bundle (spec/2026-04-17/json-schema/schema.agentic_checkout.json at 17adf494). G85's seven-file release is the TARGET, not met. Six files are still to be vendored by the Owner: the release's cart, delegate_authentication, delegate_payment, discount, extension and feed schemas (named in the Owner's sitting G report), from the bundle's commit, once a round declares the seven-file release on the row again (a declared release is handed out only whole). OPEN until they are. The resolution keeps the six as files the Owner vendors (review 2's alternative above, naming them marked 'not vendored, not needed', was not taken). W3498 (merged round G44, second half, 2026-12-26): unchanged: six files of the release are still to be vendored at the Owner's terminal. When delegate_payment is, interop/ap2/mapping.py's delegated payment token is read against it (carried here from FU-2885). REVIEW 2 (W3498, 2026-12-26), what was read: the publisher (agentic-commerce-protocol on GitHub, Apache-2.0, its NOTICE naming two copyright holders) keeps the seven files under spec/2026-04-17/json-schema/ at the bundle's own commit 17adf494cf8b4bcb41967a0386188b8103316d2f. Their sha256 there: schema.cart.json 4480260393132f24da09fb99554dd510822f22345755394c72c2444e24ddd0b3; schema.delegate_authentication.json e550e881594748cb9f69a68e1c5710efa326ed6d4ee5ec8a19330ef86eaa5b52; schema.delegate_payment.json 307739ae400e7368eaa25c6024d30751348a4af8a516d071565fcd8aa328cf4d; schema.discount.json 792ca48fca11bd1363ce0c5c74aa42b1f5fd5ba5eb3adb8582a4bef872c092ae; schema.extension.json 08a4415d66413e712f5a9ceb9fbe651f9a8e4c5c795ce1f7019ffda7d238cfd4; schema.feed.json 5ef3eea431f6a860bb810793843018c8ea5b8c17aa60420ad66ebec3575189c4 (read the same way, the vendored bundle gives the register's own sha256). The files are public and a round's machine can read them: the act stays the Owner's because the vendor command refuses an agent's session and the register's rule says so, not because of a fetch. It also needs the seven-file release declared on the row in the same landing: declared alone, it makes the bundle already vendored refuse until all seven are there.",
-      "slot_source": "G36 (P17.30) found nothing vendored: the 2026-04-17 schema (seven files) is not in the tree and nothing is fetched in a round, so the reading waits for the Owner's sitting that vendors it; it rides P17.36, Phase 17's completion, so it is read before the final audit",
+      "note": "BUILT (merged round G85, 2026-12-23) to close at G85's landing under its round id: ACP_COMMERCE's row declares a release of seven files (schema_release, files_expected 7) in G22's several-files form, each vendored with vendor ACP_COMMERCE FILE --add NAME at the Owner's terminal (Sitting 2 act 6); pending and refused whole until all seven are; test_g85_fu2869_. G93 (W3425, 2026-12-24): the Owner vendored the one file the register names (the checkout bundle, schema.agentic_checkout.json) at sitting G (23 Dec 2026), so the row's premise that it could not be vendored no longer holds; the release's six sibling files are not vendored and the register does not name them, so the ACCEPT (the seven named) is not met. REVIEW 2 OF G93 (2026-12-24), RECOMMENDATION: the ACCEPT asks that the seven be NAMED in the several-files form and that check be whole with ACP_COMMERCE vendored; it does not ask that all seven be vendored. A round names all seven in that form: the checkout bundle as vendored, and the six siblings (cart, delegate_authentication, delegate_payment, discount, extension, feed) each with its upstream source path and the marker 'not vendored, not needed by our types' (the checkout bundle stands alone and covers every type commerce/types.py reads); protocol_register.py check counts a marked file as declared and whole, versions.schema() never hands one out, and a marker on a file a type reads is refused; a guard drives each leg with a blind. That meets the ACCEPT's letter, needs no new act of the Owner's (nothing is fetched), and the row closes when that round lands. REOPENED at G93's landing (W3425, 2026-12-24; the coordinator's resolution of G93 with G85: the files the Owner vendored by hand are the ground truth). The register names the one file the Owner vendored at sitting G: schema.json, the checkout bundle (spec/2026-04-17/json-schema/schema.agentic_checkout.json at 17adf494). G85's seven-file release is the TARGET, not met. Six files are still to be vendored by the Owner: the release's cart, delegate_authentication, delegate_payment, discount, extension and feed schemas (named in the Owner's sitting G report), from the bundle's commit, once a round declares the seven-file release on the row again (a declared release is handed out only whole). OPEN until they are. The resolution keeps the six as files the Owner vendors (review 2's alternative above, naming them marked 'not vendored, not needed', was not taken). W3498 (merged round G44, second half, 2026-12-26): unchanged: six files of the release are still to be vendored at the Owner's terminal. When delegate_payment is, interop/ap2/mapping.py's delegated payment token is read against it (carried here from FU-2885). REVIEW 2 (W3498, 2026-12-26), what was read: the publisher (agentic-commerce-protocol on GitHub, Apache-2.0, its NOTICE naming two copyright holders) keeps the seven files under spec/2026-04-17/json-schema/ at the bundle's own commit 17adf494cf8b4bcb41967a0386188b8103316d2f. Their sha256 there: schema.cart.json 4480260393132f24da09fb99554dd510822f22345755394c72c2444e24ddd0b3; schema.delegate_authentication.json e550e881594748cb9f69a68e1c5710efa326ed6d4ee5ec8a19330ef86eaa5b52; schema.delegate_payment.json 307739ae400e7368eaa25c6024d30751348a4af8a516d071565fcd8aa328cf4d; schema.discount.json 792ca48fca11bd1363ce0c5c74aa42b1f5fd5ba5eb3adb8582a4bef872c092ae; schema.extension.json 08a4415d66413e712f5a9ceb9fbe651f9a8e4c5c795ce1f7019ffda7d238cfd4; schema.feed.json 5ef3eea431f6a860bb810793843018c8ea5b8c17aa60420ad66ebec3575189c4 (read the same way, the vendored bundle gives the register's own sha256). The files are public and a round's machine can read them: the act stays the Owner's because the vendor command refuses an agent's session and the register's rule says so, not because of a fetch. It also needs the seven-file release declared on the row in the same landing: declared alone, it makes the bundle already vendored refuse until all seven are there. G160 (W3512, 2026-12-26): the release is declared file by file on the row (schema_release.declared: each file's published path, the commit, the licence, its sha256), so the ACCEPT's first half, the seven named in the several-files form, is met; the check says exactly what is pending and refuses nothing already vendored, and nothing reads a file that is not here (test_g160_). Left: the Owner's one block (docs/OWNER_SITTINGS.md, The published schemas, one act); then this closes, and interop/ap2/mapping.py's token is read against delegate_payment by the landing.",
+      "slot_source": "what is left is the vendoring at the Owner's own terminal, which no round may do (judged by merged round G160, 26 Dec 2026, as review 1 of G44's second half moved FU-3449); it rode P17.36 before, whose ACCEPT names no vendored file",
       "tier": 3,
       "reopened": [
         {
@@ -51632,9 +51637,9 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.16",
-      "status": "open",
+      "status": "dropped",
       "closed_by": null,
-      "note": "W3498 (merged round G44, second half, 2026-12-26): DECIDED, not retired: the pages' form stays, for a recorded reason (interop/agui/adapter.py, P17.16): an AG-UI answer keeps the run and the person's words in their run log for up to 30 days; the pages' form keeps nothing and stops with its reader, so a caller that names no form is given the one that keeps nothing. No page of the app reads it. Held by test_g44b_fu3064_. The ACCEPT as written (retire it) is not met: the row and P17.16 close together at the landing once its reviews take the decision, or the form is retired if they do not. Review 1 (2026-12-26) takes the decision: P17.16's own ACCEPT asks that all 13 readers of the app use agui.ts and that the religion and children's rules hold, and says nothing of a caller outside the app, so the form may stay; only this row's ACCEPT asked for its end. Review 2 (W3498, 2026-12-26) read the reason against the code and it holds (test_g44b_fu3064_); P17.16's own two clauses are met. The row waits for the coordinator to drop it as decided, or to have the form retired; P17.16 is marked then.",
+      "note": "DECIDED, not retired: the pages' own form of a streamed answer STAYS for a caller that names no form (the coordinator, 26 December 2026, under the Owner's standing rule that decisions follow the recommendation; merged round G160, W3512). The reason: that form keeps nothing and stops with its reader, while an AG-UI answer keeps the run and the person's words in their run log for up to 30 days, so answering AG-UI whatever the header says would store a person's words because a header was left out. The ACCEPT as written (retire it) is not met and is not claimed. What keeps the reason true: test_g44b_fu3064_ (the two forms, one place, every request of the app asks for AG-UI) and test_g160_fu3064_ (the form opens no file to write, starts and sends nothing and leaves the words in no log or trace; every page that starts a run says it is kept, for how long and what removes it, which no page said before). If the run log ever stops keeping words, the reason goes and the form can be retired. No reached surface of the app reads the form.",
       "slot_source": "FU-2882's own last clause, on the item it rides",
       "tier": 2
     },
@@ -56930,7 +56935,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "Review 1 of G44's second half (2026-12-26) BUILT the rule (personal_examples_removed/1) and the command's --rule. What is left is the Owner's act, because a vendored file is written only at the Owner's own terminal and the command refuses an AI session. In the repository's folder: copy agentic_core/interop/schemas/acp_commerce/2026-04-17/schema.json to a folder outside it as published.json, then: python scripts/protocol_register.py vendor ACP_COMMERCE PATH/published.json --sha256 d0e4290617d66bf05d002b8ace388732be2b3eb9a92a1003db7a2daa1e0436f2 --commit 17adf494cf8b4bcb41967a0386188b8103316d2f --source-path spec/2026-04-17/json-schema/schema.agentic_checkout.json --rule personal_examples_removed/1. Tried on a copy: eight values removed, no address left, stored sha256 f2277e789ca8919979179b55e2cb49cf9238e8d1ef410e56f5dae131b98fae71, every type still reads it. Then scripts/ip_licence_pack.py --write, and commit. test_g44br1_fu3449_",
+      "note": "Review 1 of G44's second half (2026-12-26) BUILT the rule (personal_examples_removed/1) and the command's --rule. What is left is the Owner's act, because a vendored file is written only at the Owner's own terminal and the command refuses an AI session. In the repository's folder: copy agentic_core/interop/schemas/acp_commerce/2026-04-17/schema.json to a folder outside it as published.json, then: python scripts/protocol_register.py vendor ACP_COMMERCE PATH/published.json --sha256 d0e4290617d66bf05d002b8ace388732be2b3eb9a92a1003db7a2daa1e0436f2 --commit 17adf494cf8b4bcb41967a0386188b8103316d2f --source-path spec/2026-04-17/json-schema/schema.agentic_checkout.json --rule personal_examples_removed/1. Tried on a copy: eight values removed, no address left, stored sha256 f2277e789ca8919979179b55e2cb49cf9238e8d1ef410e56f5dae131b98fae71, every type still reads it. Then scripts/ip_licence_pack.py --write, and commit. test_g44br1_fu8651_ G160 (W3512, 2026-12-26): the same rule is declared for the release's other files, two of which write a card's holder and a device's address, so its members were widened to those (this file's stored sha256 is unchanged by it); the block in docs/OWNER_SITTINGS.md (The published schemas, one act) does this command with the rest. test_g160_.",
       "slot_source": "the Owner's own terminal: a vendored file is written nowhere else (found by P17.36's round)",
       "tier": 3
     },
@@ -56945,12 +56950,12 @@
         "docs/PROTOCOL_REGISTER.json"
       ],
       "severity": "medium",
-      "owner_gated": false,
-      "slot": "P17.36",
+      "owner_gated": true,
+      "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "",
-      "slot_source": "P17.36 closes Phase 17 and already carries the commerce release's vendoring (FU-2869): the same act of the Owner's, at the same sitting",
+      "note": "G160 (W3512, 2026-12-26): the smaller road taken: seven differences, each with its reason, in mandates.DEVIATIONS and word for word on the register's AP2 row; none was small and safe to align by itself (adding vct alone would change the claims a person approves by digest and still leave the SDK refusing each kind); P17.44 waits, held by FU-3482 on P17.38; a mandate that names no version is refused as naming none (v0.1, and any other version, each for its own reason); who may sign is unchanged. The six published files and the seven shared types they refer to are declared with their path, commit, licence and sha256. Left: their vendoring, the Owner's one block (docs/OWNER_SITTINGS.md). test_g160_.",
+      "slot_source": "what is left is the vendoring at the Owner's own terminal, which no round may do (judged by merged round G160, 26 Dec 2026, as review 1 of G44's second half moved FU-3449); it rode P17.36 before, whose ACCEPT names no vendored file",
       "tier": 3
     },
     {
@@ -57075,8 +57080,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P17.36",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3512",
       "note": "",
       "slot_source": "P17's completion states what each protocol carries",
       "tier": 3,
@@ -57085,7 +57090,12 @@
         "file": "agentic_core/interop/a2a/entities.py",
         "by": "W3500",
         "on": "2026-12-26"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "the review of G160 (26 Dec 2026): the customer business's internal card now says its migration state is read by its own owner through their own grant, that no agreement can name it and no A2A task carries it; held by integration_tests/test_g42_entities.py against federation.TOOLS and a task the lane refuses Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3457",
@@ -57638,6 +57648,26 @@
       "closed_by": null,
       "note": "",
       "slot_source": "a lock change is made only on the Owner's word (as FU-3102)",
+      "tier": 3
+    },
+    {
+      "id": "FU-3482",
+      "title": "Before any AP2 mandate meets an outside party, each difference from AP2 v0.2's published types and chain is aligned",
+      "why": "Merged round G160 took FU-3450's smaller road: our mandates stay in this platform's own shape, each difference recorded with its reason (agentic_core/interop/ap2/mandates.py DEVIATIONS; docs/PROTOCOL_REGISTER.json, the AP2 row's deviations). That is honest while nothing is exchanged with anyone and money is simulated. P17.44 (real credential providers and trust roots) is a gate already marked, so this row holds its wait on P17.38, the open item that would first meet an outside party. ACCEPT: before that, the four mandates and the receipts are written to the published schema files (vendored by then), a person approves the digest of exactly those claims, the closer checks every constraint kind it accepts and refuses the rest, the job heavy-ap2 reads our chain with the official SDK and ours reads the SDK's with no line that differs, and DEVIATIONS holds only added members of our own; who may sign is not loosened.",
+      "source": "W3512 (merged round G160)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/interop/ap2/mandates.py",
+        "agentic_core/interop/ap2/closer.py",
+        "docs/PROTOCOL_REGISTER.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.38",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P17.38 is the open item that would first meet an outside party; P17.44, whose wait this is, is marked as a gate",
       "tier": 3
     }
   ],

@@ -131,10 +131,11 @@ No organ was added for the protocols.
 - **AP2, against its toolkit**: run the same day in the same way. **The signatures agree; the mandates do not.** Each side
   reads the other's signed token, its disclosures and its key binding, and refuses a changed one. But this platform's
   mandates are its own shape, not AP2 0.2's published one (FU-3450): the toolkit refuses all four kinds as its types, and
-  each side refuses the other's chain. Nothing here can be exchanged with an outside AP2 party today, and nothing is.
+  each side refuses the other's chain. Each difference is listed with its reason in `docs/PROTOCOL_REGISTER.json`. Nothing here
+  can be exchanged with an outside AP2 party today, and nothing is; that waits until every difference is aligned (FU-3482).
 - The lines of both runs: `docs/ci_live_runs_2026-12-26.json`. The runs are started by hand, and never in the product.
-- **Agentic Commerce**: one of the release's seven published files is here, the checkout. The payment-token file is not,
-  so that shape is written from the published text (FU-2869).
+- **Agentic Commerce**: the release's checkout file is here and is what the code reads. The payment-token shape is written from
+  the published text (FU-2869). `python scripts/protocol_register.py check` names every published file still to be stored.
 - **No outside party has tested any of it**, and nothing here is certified.
 
 ## The mandate's twenty gates

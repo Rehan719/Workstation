@@ -150,6 +150,7 @@
   {"path": "apps/workstation-superapp/src/components/ReviewOptions.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/RichText.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/SafeguardingLeadNotice.tsx", "agui": "not_streaming"},
+  {"path": "apps/workstation-superapp/src/components/RunKept.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/SearchMeshModal.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/SecurityPanel.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/ServingNow.tsx", "agui": "not_streaming"},

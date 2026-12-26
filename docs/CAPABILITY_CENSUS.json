@@ -43363,7 +43363,7 @@
     "package-lock.json#@tanstack/react-query"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx, apps/workstation-superapp/src/main.tsx, apps/workstation-superapp/src/pages/Seen.g150.test.tsx and 11 more",
+   "reached": "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx, apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx, apps/workstation-superapp/src/main.tsx and 12 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -43387,6 +43387,7 @@
    "commercial_use": "permitted",
    "advisories": [],
    "imported_by": [
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/main.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
@@ -43708,6 +43709,7 @@
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2704.test.tsx",
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2708.test.tsx",
     "apps/workstation-superapp/src/kits/EntityKits.test.ts",
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
     "apps/workstation-superapp/src/lib/pageSignIn.test.tsx",
@@ -52598,6 +52600,7 @@
     "apps/workstation-superapp/src/components/RichText.tsx",
     "apps/workstation-superapp/src/components/RichText.w2701.test.tsx",
     "apps/workstation-superapp/src/components/SafeguardingLeadNotice.tsx",
+    "apps/workstation-superapp/src/components/RunKept.tsx",
     "apps/workstation-superapp/src/components/SearchMeshModal.tsx",
     "apps/workstation-superapp/src/components/SecurityPanel.tsx",
     "apps/workstation-superapp/src/components/ServingNow.tsx",
@@ -52863,6 +52866,7 @@
     "apps/workstation-superapp/src/hooks/useResilientWebSocket.ts",
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.ts",
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2708.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
     "apps/workstation-superapp/src/lib/circleRecordingShare.ts",
@@ -53663,6 +53667,7 @@
     "apps/workstation-superapp/src/hooks/useAvatarSession.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.ts",
     "apps/workstation-superapp/src/hooks/useAvatarSession.voice.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
     "apps/workstation-superapp/src/lib/signedOut.g62.test.tsx",
@@ -56338,6 +56343,7 @@
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2704.test.tsx",
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2708.test.tsx",
     "apps/workstation-superapp/src/kits/EntityKits.test.ts",
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
     "apps/workstation-superapp/src/lib/agui.test.ts",
@@ -61807,7 +61813,7 @@
    "effective": "not measured",
    "native": "not classified",
    "nature": "not classified",
-   "nature_basis": "the register's status built_off: built, every activation off; 1 schema file(s), 0 pending the Owner's sitting (1)"
+   "nature_basis": "the register's status built_off: built, every activation off; 1 schema file(s), 7 pending the Owner's sitting (1)"
   },
   {
    "id": "protocol:ACP_COMMUNICATION_LEGACY",
@@ -61858,7 +61864,7 @@
    "effective": "not measured",
    "native": "not classified",
    "nature": "not classified",
-   "nature_basis": "the register's status built_off: built, every activation off; 0 schema file(s), 0 pending the Owner's sitting (1)"
+   "nature_basis": "the register's status built_off: built, every activation off; 0 schema file(s), 13 pending the Owner's sitting (1)"
   },
   {
    "id": "protocol:MCP",
@@ -86765,6 +86771,7 @@
      "agentic_core/interop/delegation.py",
      "agentic_core/interop/peers.py",
      "agentic_core/interop/stop.py",
+     "agentic_core/interop/versions.py",
      "agentic_core/interop/witness.py",
      "agentic_core/migration/centre.py"
     ],

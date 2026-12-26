@@ -2,6 +2,7 @@ import React, { useState, useRef, useCallback } from 'react';
 import { WORKSPACE_DOMAINS } from '../../lib/taxonomy';
 import { provenanceLine } from '../../lib/api';
 import { aguiPost } from '../../lib/agui';   // W3314 - the one AG-UI client (W1009's refusal sentence with it)
+import { RunKept } from '../../components/RunKept';   // G160 (P17.16) - the page says its run is kept
 import { useSearchParams } from 'react-router-dom';
 import { Card, Badge } from '@workstation/ui';
 import { Database, Plus, Settings, Play, Square, Download, Loader2, CheckCircle2, X, FileText } from 'lucide-react';
@@ -228,6 +229,8 @@ export const Factory: React.FC = () => {
                   )}
                 </div>
               </div>
+
+              <RunKept className="shrink-0" />
 
               <div className="flex-1 bg-overlay rounded-2xl border border-subtle overflow-y-auto p-5 min-h-[300px]">
                 {selectedLine.output ? (

@@ -3,6 +3,7 @@
     python scripts/protocol_register.py check
     python scripts/protocol_register.py vendor NS FILE --sha256 HEX --commit COMMIT --source-path PATH [--index N]
     python scripts/protocol_register.py vendor NS FILE --add NAME --sha256 HEX --commit COMMIT --source-path PATH
+    python scripts/protocol_register.py vendor-release NS CHECKOUT
 
 `check` reads docs/PROTOCOL_REGISTER.json whole (agentic_core/interop/versions.py) and fails (exit 1) on: a row that
 is not whole; a vendored schema missing or whose sha256 is not the register's; a file under the schemas folder that
@@ -40,7 +41,14 @@ G44b's review 1 (FU-3449) - A PUBLISHED FILE WHOSE EXAMPLES WRITE A PERSON. `ven
 personal_examples_removed/1`, on an entry vendored as published, stores the same published file (its sha256 must be the one the
 entry records) with those example values removed and records both sha256 and each pointer, as MCP's. The Owner's act, as every
 vendor is; `check` names each stored file that still writes an e-mail address and does not fail on it.
-    python scripts/protocol_register.py vendor NS FILE --sha256 HEX --commit COMMIT --source-path PATH --rule RULE"""
+    python scripts/protocol_register.py vendor NS FILE --sha256 HEX --commit COMMIT --source-path PATH --rule RULE
+
+G160 (FU-2869, FU-3449, FU-3450) - A RELEASE DECLARED FILE BY FILE (versions.py). `vendor-release NS CHECKOUT` is the same
+act of the Owner's, refused in the same places, for every file of the release still pending: CHECKOUT is the publisher's
+repository checked out at the declared commit, each file is read at its declared source_path, and all of them are read,
+held to the declared sha256 and made (a made-up person's examples removed by --rule's own rule where the declaration
+names it, a file already stored as published included) before one is written:
+one refusal and nothing changes. A file already stored as declared is left alone, so running it twice is safe."""
 from __future__ import annotations
 
 import argparse
@@ -113,13 +121,8 @@ def addresses_kept(root: pathlib.Path = ROOT) -> List[str]:
             and derive.EMAIL.search((root / f["path"]).read_text(encoding="utf-8"))]
 
 
-def vendor(ns: str, file: pathlib.Path, sha: str, commit: str, source_path: str, index: int = 0,
-           root: pathlib.Path = ROOT, terminal_check=None, add: Optional[str] = None,
-           rule: Optional[str] = None) -> str:
-    """Copy one schema into place and record it. Returns the path written; SystemExit with a fixed sentence when
-    refused (nothing written then)."""
-    from agentic_core.config import data_path, store_lock
-    from agentic_core.interop import versions as V
+def _terminal(terminal_check=None) -> None:
+    """The Owner's own terminal, or SystemExit (see the module)."""
     if terminal_check is None:
         from agentic_core.mcp.grants import terminal_refusal
         from agentic_core.owners_terminal import IN_AN_AI_SESSION, in_an_ai_session
@@ -134,10 +137,11 @@ def vendor(ns: str, file: pathlib.Path, sha: str, commit: str, source_path: str,
     why = terminal_check()
     if why:
         raise SystemExit("protocol_register: " + why)
-    if not (isinstance(sha, str) and V.SHA.match(sha)) or not (isinstance(commit, str) and V.COMMIT.match(commit)):
-        raise SystemExit("protocol_register: refused: --sha256 is 64 lower-case hex digits and --commit a full commit id")
-    if not isinstance(source_path, str) or not re.match(r"^[A-Za-z0-9_./\-]{1,200}$", source_path) or ".." in source_path:
-        raise SystemExit("protocol_register: refused: --source-path is the file's path inside its repository")
+
+
+def _published(file: pathlib.Path, sha: str) -> tuple:
+    """A published file's (bytes, text), held to its sha256; SystemExit with a fixed sentence when refused."""
+    from agentic_core.interop import versions as V
     try:
         data = pathlib.Path(file).read_bytes()
     except OSError:
@@ -150,6 +154,22 @@ def vendor(ns: str, file: pathlib.Path, sha: str, commit: str, source_path: str,
         text = data.decode("utf-8")
     except UnicodeDecodeError:
         raise SystemExit("protocol_register: refused: a vendored schema is JSON (UTF-8)") from None
+    return data, text
+
+
+def vendor(ns: str, file: pathlib.Path, sha: str, commit: str, source_path: str, index: int = 0,
+           root: pathlib.Path = ROOT, terminal_check=None, add: Optional[str] = None,
+           rule: Optional[str] = None) -> str:
+    """Copy one schema into place and record it. Returns the path written; SystemExit with a fixed sentence when
+    refused (nothing written then)."""
+    from agentic_core.config import data_path, store_lock
+    from agentic_core.interop import versions as V
+    _terminal(terminal_check)
+    if not (isinstance(sha, str) and V.SHA.match(sha)) or not (isinstance(commit, str) and V.COMMIT.match(commit)):
+        raise SystemExit("protocol_register: refused: --sha256 is 64 lower-case hex digits and --commit a full commit id")
+    if not isinstance(source_path, str) or not re.match(r"^[A-Za-z0-9_./\-]{1,200}$", source_path) or ".." in source_path:
+        raise SystemExit("protocol_register: refused: --source-path is the file's path inside its repository")
+    data, text = _published(file, sha)
     reg_path = root / V.REGISTER_REL
     with store_lock(data_path("interop", "protocol_register.json")):
         reg = V.read_register(root)
@@ -160,8 +180,12 @@ def vendor(ns: str, file: pathlib.Path, sha: str, commit: str, source_path: str,
             raise SystemExit("protocol_register: refused: the register names no such schema")
         else:
             entry = row["schema_files"][index]
+        if add is None and rule is None and "declared" in (row.get("schema_release") or {}):
+            raise SystemExit("protocol_register: refused: this release is declared file by file: vendor-release, or --add NAME")
         if not V.SCHEMA_PATH.match(entry["path"]):
             raise SystemExit("protocol_register: refused: only a schema under the schemas folder is vendored")
+        if add is not None:
+            _as_declared(row, add, entry, sha, commit, source_path)
         if rule is not None:
             _take_rule(entry, rule, sha, commit, source_path)
         #  G85 (FU-2866, FU-2867): what is written is decided by the entry's form, every refusal before any write
@@ -174,6 +198,50 @@ def vendor(ns: str, file: pathlib.Path, sha: str, commit: str, source_path: str,
             row["schema_files"].append(entry)
         reg_path.write_bytes((json.dumps(reg, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
     return entry["path"]
+
+
+def _as_declared(row: dict, name: str, entry: dict, sha: str, commit: str, source_path: str) -> None:
+    """G160 - one file of a declared release: exactly the published file, commit and path declared, and the entry given the
+    rule its declaration names. A release without a declaration: nothing to hold it to."""
+    d = row["schema_release"].get("declared")
+    if d is None:
+        return
+    f = next((x for x in d["files"] if x["name"] == name), None)
+    if f is None or (sha, commit, source_path) != (f["sha256"], d["commit"], f["source_path"]):
+        raise SystemExit("protocol_register: refused: not the published file, commit and path this release declares under "
+                         "that name; nothing was written")
+    if f["rule"]:
+        entry["derived_from"] = {"rule": f["rule"], "upstream_sha256": f["sha256"], "removed": None, "ruling": d["ruling"]}
+
+
+def vendor_release(ns: str, checkout: pathlib.Path, root: pathlib.Path = ROOT, terminal_check=None) -> List[str]:
+    """G160 - every pending file of a declared release, from the publisher's repository checked out at the declared
+    commit (see the module). All or none. Returns the paths written; [] when nothing is pending."""
+    from agentic_core.config import data_path, store_lock
+    from agentic_core.interop import versions as V
+    _terminal(terminal_check)
+    with store_lock(data_path("interop", "protocol_register.json")):
+        reg = V.read_register(root)
+        row = next((r for r in reg["rows"] if r["namespace"] == ns), None)
+        if row is None or "declared" not in (row.get("schema_release") or {}):
+            raise SystemExit("protocol_register: refused: no release of that namespace is declared file by file")
+        d, folder, writes = row["schema_release"]["declared"], row["schema_release"]["folder"], []
+        for f, _why in V.declared_left(row):
+            data, text = _published(pathlib.Path(checkout) / f["source_path"], f["sha256"])
+            entry = next((e for e in row["schema_files"] if e["path"] == folder + f["name"]), None)
+            if entry is None:
+                entry = _release_entry(row, f["name"], d["commit"], reg)
+                row["schema_files"].append(entry)
+                _as_declared(row, f["name"], entry, f["sha256"], d["commit"], f["source_path"])
+            elif entry["sha256"] is not None:                # stored as published: --rule's own act (FU-3449)
+                _take_rule(entry, f["rule"], f["sha256"], d["commit"], f["source_path"])
+            writes += _made(row, entry, data, text, f["sha256"], d["commit"], f["source_path"], root)
+        for path, body in writes:
+            (root / path).parent.mkdir(parents=True, exist_ok=True)
+            (root / path).write_bytes(body)
+        if writes:
+            (root / V.REGISTER_REL).write_bytes((json.dumps(reg, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
+    return [p for p, _b in writes]
 
 
 def _take_rule(entry: dict, rule: str, sha: str, commit: str, source_path: str) -> None:
@@ -294,7 +362,14 @@ def main(argv: Optional[List[str]] = None) -> int:
     v.add_argument("--index", type=int, default=0)
     v.add_argument("--add", default=None, help="a file of the row's release, by its name in the release's folder")
     v.add_argument("--rule", default=None, help="FU-3449: take a made-up person's examples out of a file already vendored")
+    r = sub.add_parser("vendor-release")
+    r.add_argument("ns")
+    r.add_argument("checkout", help="the publisher's repository, checked out at the declared commit")
     a = ap.parse_args(argv)
+    if a.cmd == "vendor-release":
+        done = vendor_release(a.ns, pathlib.Path(a.checkout))
+        print("\n".join(f"vendored {p}" for p in done) or f"nothing of {a.ns} is pending; nothing was written")
+        return 0
     if a.cmd == "vendor":
         path = vendor(a.ns, pathlib.Path(a.file), a.sha256, a.commit, a.source_path, a.index, add=a.add,
                       rule=a.rule)

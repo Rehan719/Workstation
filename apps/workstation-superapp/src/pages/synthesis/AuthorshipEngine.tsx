@@ -1,4 +1,5 @@
 import { aguiPost } from '../../lib/agui';   // W3314 - the one AG-UI client (W1008's one reader, now with resume and stop)
+import { RunKept } from '../../components/RunKept';   // G160 (P17.16) - the page says its run is kept
 import React, { useState, useRef, useEffect } from 'react';
 import { Card, Button } from '@workstation/ui';
 import {
@@ -318,6 +319,7 @@ export const AuthorshipEngine: React.FC = () => {
             </p>
           )}
         </div>
+        <RunKept className="pt-2" />
       </Card>
 
       {/* Results */}

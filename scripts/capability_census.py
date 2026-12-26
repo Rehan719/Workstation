@@ -645,7 +645,7 @@ def _build() -> Dict[str, Any]:
         proto_reg, proto_rows = {}, {}
         unread.append(f"{interop_versions.REGISTER_REL}: {r}")
     for ns, row in sorted(proto_rows.items()):
-        pend = sum(1 for f in row["schema_files"] if f["sha256"] is None)
+        pend = sum(1 for f in row["schema_files"] if f["sha256"] is None) + len(interop_versions.declared_left(row))
         caps.append(_entry(f"protocol:{ns}", "protocol", "agentic_core.interop.versions",
                            [f"{interop_versions.REGISTER_REL}#{ns}"],
                            what=f"{row['name']}" + (f", pinned {row['pinned_version']}" if row["pinned_version"] else ""),
