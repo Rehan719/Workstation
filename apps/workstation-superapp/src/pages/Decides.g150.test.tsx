@@ -69,6 +69,8 @@ describe('what a person deciding, or about to rely on something, sees (captured)
     expect(said).toHaveLength(1);
     expect(said[0].textContent).toContain(`Automatic approval withheld · ${row(c.cca.withheld).auto_approval_withheld}`);
     expect(row(c.cca.gated).auto_approval_withheld).toBeNull();
+    //  G168 (FU-3445)
+    await waitFor(() => expect(screen.getByTestId('cca-hold-amount').textContent).toBe('40 WST (virtual)'));
   });
 
   it('a change a review approved says it waits for the Board, and is not offered as approved', async () => {
@@ -81,6 +83,8 @@ describe('what a person deciding, or about to rely on something, sees (captured)
     const card = (screen.getByText(row(c.cca.waits).title).closest('div.cursor-pointer') as HTMLElement).parentElement!;
     expect(within(card).getByTestId('cca-awaiting-ratification')).toBe(a[0]);
     expect(within(card).queryByRole('button', { name: /Implement/ })).toBeNull();
+    //  G168 (FU-3445)
+    await waitFor(() => expect(screen.getByTestId('cca-decision-source').textContent).toBe('decided by: the reviewing model’s decision marker — approved by a review, awaiting Board ratification'));
   });
 
   it('a delivery stage says which of its outcomes occurred, in the run\'s own words', async () => {
@@ -103,6 +107,8 @@ describe('what a person deciding, or about to rely on something, sees (captured)
     const t = c.cca.records[c.cca.gated].body.twin_prevalidation;
     await waitFor(() => expect(screen.getByTestId('cca-twin-method').textContent).toBe(t.method));
     expect(t.source).not.toBe('twin_marker');
+    //  G168 (FU-3445)
+    await waitFor(() => expect(screen.getByTestId('cca-twin-verdict').textContent).toBe('NOT ASSESSABLE'));
   });
 
   it('a ledger that could not be read is said by the server\'s reason on the cockpit, never as no ledger yet', async () => {

@@ -361,4 +361,19 @@ describe('LawHub, rendered against the Law routes\' own answers', () => {
       .toEqual(o.withheld.map((w: any) => `Removed from the answer: ${w.kind}${w.times > 1 ? ` (named ${w.times} times)` : ''}: ${w.basis}.`));
     expect(box.textContent).toContain(o.basis);
   });
+
+  it('G168 an authority taken out of an answer is said with its reason, one line for each', async () => {
+    serve();
+    const a = captured.research_other_authorities;
+    vi.spyOn(axios, 'post').mockResolvedValue({ data: a } as never);
+    mount();
+    fireEvent.click(await screen.findByRole('button', { name: 'Research' }));
+    fireEvent.change(screen.getByLabelText('Legal question'), { target: { value: a.question } });
+    fireEvent.click(screen.getByRole('button', { name: /Research question/ }));
+    const o = a.authorities.other as any;
+    const out = await screen.findAllByTestId('law-research-other-authority-withheld');
+    expect(out).toHaveLength(o.withheld.length);
+    expect(out[0].textContent).toContain(`Removed from the answer: ${o.withheld[0].kind}`);
+    expect(out[0].textContent).toContain(o.withheld[0].basis);
+  });
 });

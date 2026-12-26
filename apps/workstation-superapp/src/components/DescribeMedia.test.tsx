@@ -68,4 +68,11 @@ describe('G55 Describe in every medium', () => {
     await waitFor(() => expect(screen.getByTestId('describe-media-error').textContent).toMatch(/is off on this machine/));
     expect(screen.queryByTestId('describe-media-record')).toBeNull();
   });
+
+  it('G168 the record says the file, whether it was read, and in what words', async () => {
+    serve(200, captured.audio);
+    render(<DescribeMedia onText={vi.fn()} />);
+    pick('note.wav', 'audio/wav');
+    await waitFor(() => expect(screen.getByTestId('describe-media-record').textContent).toMatch(/^note\.wav: received, not read.*no local transcriber is installed/));
+  });
 });

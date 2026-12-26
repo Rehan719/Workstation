@@ -82,6 +82,8 @@ describe('RatifiedPlanEntry, the Owner\'s ratified plan entered by one action, r
     expect(screen.queryByTestId('ratified-preview')).toBeNull();
     expect(sent).toEqual([{ url: PREVIEW, method: 'GET', body: undefined }]);
     expect(entered).not.toHaveBeenCalled();
+    //  G168 (FU-3445)
+    await waitFor(() => expect(screen.getByTestId('ratified-plan-entry').textContent).toContain('Nothing is written until you confirm.'));
   });
 
   //  W1193c: a preview whose changes could not be read says so, never that the document did not change

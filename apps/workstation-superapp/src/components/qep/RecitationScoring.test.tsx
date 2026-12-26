@@ -80,6 +80,9 @@ describe('RecitationScoring: held, sent once at the learner\'s choice, every fin
     expect(screen.getByTestId('recitation-no-take').textContent).toContain('nothing is sent until you press Send');
     expect(screen.getByTestId('recitation-scoring-not-assessed').textContent).toBe('Not assessed in version 1: made-up.');
     expect(sent.length).toBe(0);
+    //  G168 (FU-3445)
+    await waitFor(() => expect(screen.getByTestId('recitation-scoring-band').textContent).toBe('Review access: not released to the public'));
+    await waitFor(() => expect(screen.getByTestId('recitation-scoring-teacher').textContent).toBe('Draft: no teacher has reviewed these findings (made-up).'));
   });
 
   it('sends the take once as WAV and draws each finding with its word, confidence and not calibrated', async () => {
@@ -168,5 +171,14 @@ describe('RecitationScoring: held, sent once at the learner\'s choice, every fin
     fireEvent.click(screen.getByTestId('recitation-send'));
     await waitFor(() => expect(screen.getByTestId('recitation-refusal').textContent).toContain('no acoustic model is installed'));
     expect(screen.queryByTestId('recitation-result')).toBeNull();
+  });
+
+  it('G168 says when no model is installed, and a take with no finding is said within the stated scope', async () => {
+    vi.stubGlobal('OfflineAudioContext', FakeOffline);
+    serve({ status: 200, body: { ...RESULT, findings: [] } });
+    render(<RecitationScoring verseRef="2:7" take={madeUpTake()} hold={{ ...OPEN, model: { installed: false, said: 'made-up: no acoustic model is installed' } }} />);
+    expect(screen.getByTestId('recitation-scoring-model').textContent).toBe('made-up: no acoustic model is installed');
+    fireEvent.click(screen.getByTestId('recitation-send'));
+    await waitFor(() => expect(screen.getByTestId('recitation-none').textContent).toBe('No finding within the stated scope.'));
   });
 });

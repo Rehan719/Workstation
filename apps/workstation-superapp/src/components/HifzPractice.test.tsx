@@ -172,4 +172,25 @@ describe('HifzPractice, rendered against its routes\' own answers (placeholder w
       'Failed (HTTP 404): not served here: GET /api/v1/qep/hifz/similar?surahs=113'));
     expect(screen.queryByTestId('hifz-similar-basis')).toBeNull();
   });
+
+  it('G168 says a practice that was not kept, with the server\'s reason, while the verse stays shown', async () => {
+    serve();                              // the fact's route is not served here: its refusal is the stand-in's own 404
+    render(<HifzPractice uid={UID} keepsFacts />);
+    press('Begin');
+    await waitFor(() => expect(screen.getByTestId('hifz-fact-message').textContent).toBe(
+      'This practice was not kept: Failed (HTTP 404): not served here: POST /api/v1/qep/practice/fact'));
+    expect(shownText()).toBeTruthy();
+  });
+
+  it('G168 a comparison that could not fetch every verse says how many are missing', async () => {
+    serve();
+    const under = globalThis.fetch;
+    const s = captured.similar_112.body;
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => (url.startsWith('/api/v1/qep/hifz/similar')
+      ? { ok: true, status: 200, json: async () => ({ ...s, complete_for_these_surahs: false, verses_not_available: 2 }) } : under(url, init)) as unknown as Response));
+    mount();
+    box('Surahs to compare', '112');
+    press('Compare');
+    await waitFor(() => expect(screen.getByTestId('hifz-similar-incomplete').textContent).toContain('2 verse(s) could not be fetched, so this list does not cover the whole'));
+  });
 });

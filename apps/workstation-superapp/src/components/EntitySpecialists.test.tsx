@@ -67,6 +67,8 @@ describe("EntitySpecialists, rendered against the roster route's own answers", (
     expect(screen.getByTestId('specialists-recommendation').textContent).toBe(other.recommendation.said);
     expect(screen.queryByTestId('specialists-done')).toBeNull();
     expect(screen.getByTestId('specialists-none')).toBeTruthy();
+    //  G168 (FU-3445)
+    await waitFor(() => expect(screen.getByTestId('specialists-charge').textContent).toContain('Engaging a specialist is a chargeable option. Their fee is this entity\'s own cost: declare it among the entity\'s costs for a cycle, and it comes off before prof'));
   });
 
   it("a generated entity is recommended a specialist, as a chargeable option, in the server's words", async () => {

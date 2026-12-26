@@ -67,6 +67,8 @@ describe('AskAScholarAI: labelled, every sentence cited, sources shown (G54)', (
     expect(screen.getByTestId('ask-scholar-ai-sentences').textContent).toContain('[E1]');
     expect(screen.getByTestId('ask-scholar-ai-sources').textContent).toContain('made-up source text');
     expect(screen.getByTestId('ai-label-text').textContent).toBe('made-up label line');
+    //  G168 (FU-3445)
+    await waitFor(() => expect(screen.getByTestId('ask-scholar-ai-never').textContent).toBe('made-up: never a ruling'));
   });
 
   it('draws no sentence for an answer that came without its label', async () => {
@@ -87,5 +89,17 @@ describe('AskAScholarAI: labelled, every sentence cited, sources shown (G54)', (
     expect(screen.getByTestId('ask-scholar-ai-said').textContent).toBe('made-up: refused');
     expect(screen.getByTestId('ask-scholar-ai-scholar-route').textContent).toContain('made-up step');
     expect(screen.queryByTestId('ask-scholar-ai-sentences')).toBeNull();
+  });
+
+  it('G168 a question the server refuses is said in its words, and no answer is drawn', async () => {
+    serve(false, SHOWN);
+    render(<AskAScholarAI signedIn />);
+    await screen.findByTestId('ask-scholar-ai-question');
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 503, statusText: '',
+      json: async () => ({ detail: 'made-up: the question could not be read, so nothing was asked' }) }) as unknown as Response));
+    fireEvent.change(screen.getByTestId('ask-scholar-ai-question'), { target: { value: 'made-up question' } });
+    fireEvent.click(screen.getByTestId('ask-scholar-ai-ask'));
+    await waitFor(() => expect(screen.getByTestId('ask-scholar-ai-msg').textContent).toBe('made-up: the question could not be read, so nothing was asked'));
+    expect(screen.queryByTestId('ask-scholar-ai-said')).toBeNull();
   });
 });

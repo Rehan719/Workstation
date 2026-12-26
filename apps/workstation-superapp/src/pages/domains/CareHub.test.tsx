@@ -482,4 +482,14 @@ describe('CareHub, the held score (W1718)', () => {
     await waitFor(() => expect(within(score).getByTestId('care-training-label').textContent).toBe(captured.news2_training.label));
     expect(score.textContent!.indexOf(captured.news2_training.label)).toBe(0);
   });
+
+  it('G168 an answer with nothing recorded is said to be not assessed, never a finding', async () => {
+    serve();
+    const p = clone(captured.news2_partial);
+    vi.spyOn(axios, 'post').mockResolvedValue({ data: { ...p, score: { ...p.score, assessed: false } } } as never);
+    mount();
+    await assess('skin_colour: pale');
+    await waitFor(() => expect(screen.getByTestId('care-not-assessed').textContent).toContain(
+      "none of this instrument's factors was recorded, so nothing here is a finding about the patient"));
+  });
 });

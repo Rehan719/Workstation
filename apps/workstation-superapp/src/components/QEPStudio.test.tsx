@@ -206,4 +206,13 @@ describe('QEPStudio, rendered against its routes\' own answers (placeholder text
       'No lesson outline: Failed — backend unreachable.'));
     expect(screen.queryByTestId('qep-reader-error')).toBeNull();
   });
+
+  it('G168 a lesson says why its Arabic is withheld', async () => {
+    const basis = 'made-up: 1 passage of Arabic was withheld, as no verified source gave it';
+    serve({ '/api/v1/qep/tajweed/lesson': [{ status: 200, body: { ...captured.lesson.body, arabic: { arabic_passages_withheld: 1, basis } } }] });
+    mount();
+    await waitFor(() => expect(screen.getAllByRole('option').length).toBe(2));
+    press('Generate');
+    await waitFor(() => expect(screen.getByTestId('qep-lesson-arabic-withheld').textContent).toBe(basis));
+  });
 });

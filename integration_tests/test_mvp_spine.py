@@ -163301,7 +163301,8 @@ def test_w1771_fu399_parts_114_and_115_the_clause_legs_are_rendered_and_each_sca
     #  ── L2: the renders ──
     #  moved on purpose 2026-12-05: W1976 part 3 adds Deliverables.qms.test.tsx's stub-flag case (test_t2_a_stub_...'s scan)
     #  and KnowledgeHub.centres.test.tsx's failed-computation case (test_w576_'s and test_w578_'s scans)
-    cases = {"pages/DashboardNew.fu399.test.tsx": 3, "pages/coe/KnowledgeHub.centres.test.tsx": 3,
+    #  moved on purpose 2026-12-26: G168 (FU-3445) adds KnowledgeHub.centres.test.tsx's cases, counted here as the file has them
+    cases = {"pages/DashboardNew.fu399.test.tsx": 3, "pages/coe/KnowledgeHub.centres.test.tsx": 4,
              "pages/cognitive/Introspection.window.test.tsx": 2, "pages/evolution/SovereignEvolution.window.test.tsx": 2,
              "pages/projects/ProjectsHub.realm.test.tsx": 2, "pages/Deliverables.qms.test.tsx": 4,
              "pages/organism/OrganismDashboard.held.test.tsx": 2, "pages/synthesis/ResourceFabric.engine.test.tsx": 3,
@@ -169702,7 +169703,9 @@ def test_w1976_every_scan_only_seen_claim_is_rendered_beside_its_scan_or_re_clas
     assert n == t["scan_only_no_open_clause"], ("L3: the row's count is not the census's", n, t)
     note = str(c.get("note") or "")
     if n == 0:
-        assert (c["status"], c.get("closed_by")) == ("done", "W1976"), c
+        #  CHANGED ON PURPOSE (G168, 2026-12-26): the count reached 0 in G168, not in this round, so the row is closed by
+        #  the round that closed it and its note keeps this round's (test_g168_seen.py holds the last 32)
+        assert c["status"] == "done" and c.get("closed_by") and "G168" in str(c.get("note")), c
     else:
         assert c["status"] == "open" and (c.get("slot"), c.get("severity"), c.get("tier")) == ("P5.1", "low", 3), c
         assert c.get("batched_into") or c.get("rides"), c

@@ -93,6 +93,7 @@ describe('Genesis keeps what the person typed and says where the result is kept 
     answer(captured.journey);
     await waitFor(() => expect(said()).toBe('Your result is saved in My Work.'));
     expect(linkTo()).toBe(`/my-work?item=${id}`);
+    expect(screen.getByTestId('genesis-my-work').textContent).toContain('Your result is saved in My Work.');
     expect(screen.getByTestId('genesis-my-work-link').textContent).toBe('Open it in My Work');
     const rec = listOutputs().find(r => r.id === id);
     expect([rec?.kind, rec?.title, rec?.domain]).toEqual(['genesis', `Genesis: ${IDEA.slice(0, 70)}`, 'science']);
@@ -210,4 +211,15 @@ describe('Genesis keeps what the person typed and says where the result is kept 
     mount();
     expect(box().value).toBe(IDEA);
   }, 15000);   // a whole page, mounted more than once: more than the default five seconds on a loaded runner
+
+  it('G168 an idea only this tab kept is put back, and the page says so', async () => {
+    serve();
+    mount();
+    fireEvent.change(box(), { target: { value: IDEA } });
+    cleanup();
+    localStorage.clear();                             // the browser's longer memory gone; the tab's draft is not
+    mount();
+    expect(box().value).toBe(IDEA);
+    await waitFor(() => expect(screen.getByTestId('genesis-draft-restored').textContent).toContain('What you typed here before is back in the box.'));
+  }, 15000);
 });

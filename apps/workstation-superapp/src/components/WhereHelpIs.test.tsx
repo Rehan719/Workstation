@@ -38,6 +38,8 @@ describe("WhereHelpIs, rendered against the route's own answer", () => {
     expect(screen.getByTestId('where-help-scholar-platform').textContent).toBe(s.this_platform);
     expect(scholar.querySelectorAll('a').length).toBe(0);
     expect(urls).toEqual(['/api/v1/support/where-help-is']);
+    //  G168 (FU-3445)
+    await waitFor(() => expect(screen.getByTestId('urgent-here').textContent).toBe('For a time limit, the time-limit tool on the Law page works out the date from a dated rule, or says that a limit may still apply and where to ask today.'));
   });
 
   it('links each place of legal help to its own page, with our one line, and copies nothing', async () => {

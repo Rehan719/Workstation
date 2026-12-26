@@ -17,7 +17,7 @@
 // more answers are captured (w1162_capture.py): a claim from 31 August, whose same date three months on does not exist,
 // worked out to the earlier of the two days it could end on, and the same limit asked ninety-one days after its sources
 // were read, each said as not recently checked.
-// Capture (W1769): TimeLimitPanel.fixture.json - its capture script is not kept; how it was captured: W1162 - capture
+// Capture (W1769): TimeLimitPanel.fixture.json - captured again by g168_capture.py; how it was first captured: W1162 - capture
 // again what the Law page's time-limit panel reads, now each answer says its sources (usage: w1162_capture.py TREE
 // OUT). As w1157_capture.py: a fresh isolated store with no model, the heartbeat stopped as the suite does. Each
 // answer is kept as {status, body}, with what was asked: rules GET /api/v1/law/time-limit the rules, the four

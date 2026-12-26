@@ -3,11 +3,15 @@
  "fixtures": {
   "apps/workstation-superapp/src/components/AgreementsPanel.fixture.json": {
    "written_by": [
+    "G168",
     "W1103",
     "W1086",
     "W1081"
    ],
-   "how": "Capture AgreementsPanel.fixture.json from the app's own routes, on a fresh isolated store (usage: w1103_capture.py TREE OUT). W1103 (FU-399 part 92): W1086's capture of the agreements, and with it each action's own refusal, taken where the record stands so that nothing changes (a review of the old text, a change giving the text as it stands, a signatory for no party, a second execution, a second entry that it is in force, a notice period with no clause), and a second made-up person's two agreements, so that one record can be opened after another. The one list of what waits on a person is captured by W1087's capture, not here. Its script (w1103_capture.py) is not kept in the tree: it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch.",
+   "scripts": [
+    "scripts/round_tools/captures/g168_capture.py"
+   ],
+   "first_captured": "Capture AgreementsPanel.fixture.json from the app's own routes, on a fresh isolated store (usage: w1103_capture.py TREE OUT). W1103 (FU-399 part 92): W1086's capture of the agreements, and with it each action's own refusal, taken where the record stands so that nothing changes (a review of the old text, a change giving the text as it stands, a signatory for no party, a second execution, a second entry that it is in force, a notice period with no clause), and a second made-up person's two agreements, so that one record can be opened after another. The one list of what waits on a person is captured by W1087's capture, not here. Its script (w1103_capture.py) is not kept in the tree: it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch.",
    "not_kept": [
     "w1103_capture.py",
     "w1086_capture.py",
@@ -25,10 +29,14 @@
   },
   "apps/workstation-superapp/src/components/AssetsPanel.fixture.json": {
    "written_by": [
+    "G168",
     "W1084",
     "W1083"
    ],
-   "how": "Capture AssetsPanel.fixture.json from the app's own routes, on a fresh isolated store (usage: w1084_capture.py TREE OUT). W1084: W1083's capture, and where an asset would be used (P5.19 clause 3). Its script (w1084_capture.py) is not kept in the tree: it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch.",
+   "scripts": [
+    "scripts/round_tools/captures/g168_capture.py"
+   ],
+   "first_captured": "Capture AssetsPanel.fixture.json from the app's own routes, on a fresh isolated store (usage: w1084_capture.py TREE OUT). W1084: W1083's capture, and where an asset would be used (P5.19 clause 3). Its script (w1084_capture.py) is not kept in the tree: it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch.",
    "not_kept": [
     "w1084_capture.py",
     "w1083_capture.py"
@@ -136,9 +144,13 @@
   },
   "apps/workstation-superapp/src/components/HifzPractice.listen.fixture.json": {
    "written_by": [
+    "G168",
     "W1773"
    ],
-   "how": "W1773 (merged round M24): HifzPractice.listen.fixture.json captured from the app's own routes on the built tree, as W1723 and W1729 captured the practice's and the player's (usage: w1773_capture_listen.py TREE OUT). Its script (w1773_capture_listen.py) is not kept in the tree: it stands in for the Quran content provider's module, which only the religious-domain API may import (test_w1724's census of its uses).",
+   "scripts": [
+    "scripts/round_tools/captures/g168_capture.py"
+   ],
+   "first_captured": "W1773 (merged round M24): HifzPractice.listen.fixture.json captured from the app's own routes on the built tree, as W1723 and W1729 captured the practice's and the player's (usage: w1773_capture_listen.py TREE OUT). Its script (w1773_capture_listen.py) is not kept in the tree: it stands in for the Quran content provider's module, which only the religious-domain API may import (test_w1724's census of its uses).",
    "not_kept": [
     "w1773_capture_listen.py"
    ]
@@ -153,9 +165,13 @@
   },
   "apps/workstation-superapp/src/components/InvitePanel.fixture.json": {
    "written_by": [
+    "G168",
     "W1673"
    ],
-   "how": "W1673 - capture the rendered tests' fixtures from the routes' own answers, on a fresh store, in this process only. Its script (w1673_capture.py) is not kept in the tree: it names the tester sandbox's variable, which only the sandbox's own two files may name.",
+   "scripts": [
+    "scripts/round_tools/captures/g168_capture.py"
+   ],
+   "first_captured": "W1673 - capture the rendered tests' fixtures from the routes' own answers, on a fresh store, in this process only. Its script (w1673_capture.py) is not kept in the tree: it names the tester sandbox's variable, which only the sandbox's own two files may name.",
    "not_kept": [
     "w1673_capture.py"
    ]
@@ -222,9 +238,13 @@
   },
   "apps/workstation-superapp/src/components/QEPStudio.consent.fixture.json": {
    "written_by": [
+    "G168",
     "W1729"
    ],
-   "how": "W1729 (merged round M14): QEPStudio.consent.fixture.json captured from the app's own routes on the built tree, as W1073 and W1723 captured the studio's (usage: w1729_capture_consent.py TREE OUT). Its script (w1729_capture_consent.py) is not kept in the tree: it imports the Quran content provider's module, which only the religious-domain API may import (test_w1724's census of its uses).",
+   "scripts": [
+    "scripts/round_tools/captures/g168_capture.py"
+   ],
+   "first_captured": "W1729 (merged round M14): QEPStudio.consent.fixture.json captured from the app's own routes on the built tree, as W1073 and W1723 captured the studio's (usage: w1729_capture_consent.py TREE OUT). Its script (w1729_capture_consent.py) is not kept in the tree: it imports the Quran content provider's module, which only the religious-domain API may import (test_w1724's census of its uses).",
    "not_kept": [
     "w1729_capture_consent.py"
    ]
@@ -296,13 +316,17 @@
   },
   "apps/workstation-superapp/src/components/TimeLimitPanel.fixture.json": {
    "written_by": [
+    "G168",
     "W1162",
     "W1161",
     "W1160",
     "W1157",
     "W1119"
    ],
-   "how": "W1162 - capture again what the Law page's time-limit panel reads, now each answer says its sources (usage: w1162_capture.py TREE OUT). As w1157_capture.py: a fresh isolated store with no model, the heartbeat stopped as the suite does. Each answer is kept as {status, body}, with what was asked: rules GET /api/v1/law/time-limit the rules, the four nations, and the claim not listed here computed POST /api/v1/law/time-limit an unfair dismissal claim in England from 2026-10-03, the provision holding the words of the period that date falls in: worked out words_gone POST /api/v1/law/time-limit the same, the provision holding none of them: not worked out refused POST /api/v1/law/time-limit the same, the publisher not reached: refused with who to ask not_listed POST /api/v1/law/time-limit a claim not listed here, in Scotland: a time limit may still apply, the rules there are and where to ask today not_this_nation POST /api/v1/law/time-limit an unfair dismissal claim in Northern Ireland, which no rule here is for: a route and not a rule unsettled POST /api/v1/law/time-limit an unfair dismissal claim in England from 2026-08-31, whose same date three months on does not exist: the earlier of the two days, unsettled stale POST /api/v1/law/time-limit the computed ask, made ninety-one days after its sources were read: each source said as not recently checked The provision is read from its publisher (the legislation publisher's site) when a person asks. A test reaches no outside host, so it is stood in, as test_w875 stands it in: by the provision's address and a part holding the period's words (or, for words_gone, a part that does not), and for refused by the refusal the publisher's reader raises when it cannot connect. For the two answers with no rule, the reader is one that fails the capture if anything asks it for a provision. Its script (w1162_capture.py) is not kept in the tree: its code builds an address on an outside host.",
+   "scripts": [
+    "scripts/round_tools/captures/g168_capture.py"
+   ],
+   "first_captured": "W1162 - capture again what the Law page's time-limit panel reads, now each answer says its sources (usage: w1162_capture.py TREE OUT). As w1157_capture.py: a fresh isolated store with no model, the heartbeat stopped as the suite does. Each answer is kept as {status, body}, with what was asked: rules GET /api/v1/law/time-limit the rules, the four nations, and the claim not listed here computed POST /api/v1/law/time-limit an unfair dismissal claim in England from 2026-10-03, the provision holding the words of the period that date falls in: worked out words_gone POST /api/v1/law/time-limit the same, the provision holding none of them: not worked out refused POST /api/v1/law/time-limit the same, the publisher not reached: refused with who to ask not_listed POST /api/v1/law/time-limit a claim not listed here, in Scotland: a time limit may still apply, the rules there are and where to ask today not_this_nation POST /api/v1/law/time-limit an unfair dismissal claim in Northern Ireland, which no rule here is for: a route and not a rule unsettled POST /api/v1/law/time-limit an unfair dismissal claim in England from 2026-08-31, whose same date three months on does not exist: the earlier of the two days, unsettled stale POST /api/v1/law/time-limit the computed ask, made ninety-one days after its sources were read: each source said as not recently checked The provision is read from its publisher (the legislation publisher's site) when a person asks. A test reaches no outside host, so it is stood in, as test_w875 stands it in: by the provision's address and a part holding the period's words (or, for words_gone, a part that does not), and for refused by the refusal the publisher's reader raises when it cannot connect. For the two answers with no rule, the reader is one that fails the capture if anything asks it for a provision. Its script (w1162_capture.py) is not kept in the tree: its code builds an address on an outside host.",
    "not_kept": [
     "w1162_capture.py",
     "w1161_capture.py",
@@ -323,6 +347,7 @@
   },
   "apps/workstation-superapp/src/components/WaitingPanel.fixture.json": {
    "written_by": [
+    "G168",
     "G08",
     "W1817",
     "W1096",
@@ -335,13 +360,14 @@
     "W1087",
     "W1086"
    ],
-   "how": "Capture WaitingPanel.fixture.json from the app's own routes, on a fresh isolated store (usage: w1087_capture.py TREE OUT_WAITING). W1087 (P5.14 clause 4): the one list of what waits on a person, read from the stores that exist. Its script (w1087_capture.py) is not kept in the tree: it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch.",
+   "scripts": [
+    "scripts/round_tools/captures/g168_capture.py",
+    "scripts/round_tools/captures/w1817_capture_reads.py"
+   ],
+   "first_captured": "Capture WaitingPanel.fixture.json from the app's own routes, on a fresh isolated store (usage: w1087_capture.py TREE OUT_WAITING). W1087 (P5.14 clause 4): the one list of what waits on a person, read from the stores that exist. Its script (w1087_capture.py) is not kept in the tree: it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch.",
    "not_kept": [
     "w1087_capture.py",
     "w1086_capture.py"
-   ],
-   "scripts": [
-    "scripts/round_tools/captures/w1817_capture_reads.py"
    ]
   },
   "apps/workstation-superapp/src/components/WhereHelpIs.fixture.json": {
@@ -456,10 +482,14 @@
   },
   "apps/workstation-superapp/src/components/law/LawSources.fixture.json": {
    "written_by": [
+    "G168",
     "W1730",
     "W1722"
    ],
-   "how": "W1807 - capture the Law panels' answers through a replaced network (the hand-made samples in the publishers' shapes), for components/law/LawSources.fixture.json. Run inside the tree with a fresh data root. Its script (w1722_capture.py) is not kept in the tree: its code builds an address on an outside host.",
+   "scripts": [
+    "scripts/round_tools/captures/g168_capture.py"
+   ],
+   "first_captured": "W1807 - capture the Law panels' answers through a replaced network (the hand-made samples in the publishers' shapes), for components/law/LawSources.fixture.json. Run inside the tree with a fresh data root. Its script (w1722_capture.py) is not kept in the tree: its code builds an address on an outside host.",
    "not_kept": [
     "w1722_capture.py"
    ]
@@ -492,12 +522,16 @@
   },
   "apps/workstation-superapp/src/components/layout/Sidebar.reviewer.fixture.json": {
    "written_by": [
+    "G168",
     "W1674",
     "W1673",
     "W1672",
     "W1900"
    ],
-   "how": "W1673 - capture the rendered tests' fixtures from the routes' own answers, on a fresh store, in this process only. Its script (w1673_capture.py) is not kept in the tree: it names the tester sandbox's variable, which only the sandbox's own two files may name.",
+   "scripts": [
+    "scripts/round_tools/captures/g168_capture.py"
+   ],
+   "first_captured": "W1673 - capture the rendered tests' fixtures from the routes' own answers, on a fresh store, in this process only. Its script (w1673_capture.py) is not kept in the tree: it names the tester sandbox's variable, which only the sandbox's own two files may name.",
    "not_kept": [
     "w1673_capture.py",
     "w1672_capture.py"
@@ -604,6 +638,18 @@
     "scripts/round_tools/captures/w1069_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/components/science/ScienceDiscover.g83.fixture.json": {
+   "written_by": [
+    "G83"
+   ],
+   "how": "integration_tests/test_g83_records.py::test_g83_p104_ (G83, FU-3027) captures GET /api/v1/science/claims/{id} on a made-up claim with one link a person made and one a model made, sign-in off, a fresh data root, its ids and instants put to fixed words, and compares the fixture with the route on every run (G83_CAPTURE=1 writes it again)."
+  },
+  "apps/workstation-superapp/src/components/science/ScienceGmp.g83.fixture.json": {
+   "written_by": [
+    "G83"
+   ],
+   "how": "integration_tests/test_g83_records.py::test_g83_p1025_ (G83, FU-2820) captures GET /api/v1/science/gmp/panel's answers with sign-in on by monkeypatch, made-up accounts and stores in the test's folder, its instants fixed, and compares the fixture with them on every run (G83_CAPTURE=1 writes it again)."
+  },
   "apps/workstation-superapp/src/hooks/useAvatarSession.fixture.json": {
    "written_by": [
     "W1076"
@@ -616,6 +662,14 @@
     "w1076_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/kits/EntityKits.fixture.json": {
+   "written_by": [
+    "G115b"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/g115b_capture.py"
+   ]
+  },
   "apps/workstation-superapp/src/pages/AIToolsCatalogue.fixture.json": {
    "written_by": [
     "W1018"
@@ -626,10 +680,14 @@
   },
   "apps/workstation-superapp/src/pages/Accounts.fixture.json": {
    "written_by": [
+    "G168",
     "W1673",
     "W1672"
    ],
-   "how": "W1673 - capture the rendered tests' fixtures from the routes' own answers, on a fresh store, in this process only. Its script (w1673_capture.py) is not kept in the tree: it names the tester sandbox's variable, which only the sandbox's own two files may name.",
+   "scripts": [
+    "scripts/round_tools/captures/g168_capture.py"
+   ],
+   "first_captured": "W1673 - capture the rendered tests' fixtures from the routes' own answers, on a fresh store, in this process only. Its script (w1673_capture.py) is not kept in the tree: it names the tester sandbox's variable, which only the sandbox's own two files may name.",
    "not_kept": [
     "w1673_capture.py",
     "w1672_capture.py"
@@ -769,6 +827,14 @@
     "w1744_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/pages/Notifications.outside.fixture.json": {
+   "written_by": [
+    "G168"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/g168_outside_capture.py"
+   ]
+  },
   "apps/workstation-superapp/src/pages/OperationalExcellence.failed.fixture.json": {
    "written_by": [
     "W1976e"
@@ -812,6 +878,14 @@
     "scripts/round_tools/captures/w1785_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/pages/Seen.g150.fixture.json": {
+   "written_by": [
+    "G150"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/g150_seen_capture.py"
+   ]
+  },
   "apps/workstation-superapp/src/pages/Settings.fixture.json": {
    "written_by": [
     "W980"
@@ -822,10 +896,14 @@
   },
   "apps/workstation-superapp/src/pages/SoleTrader.fixture.json": {
    "written_by": [
+    "G168",
     "W1693",
     "W1692"
    ],
-   "how": "W1693 - capture SoleTraderDue.fixture.json from the sole-trader routes' own answers, on made-up figures, in a fresh data root, on the machine's date fixed at 2026-11-28 (the calendar says each date as passed or to come on it). Its script (w1693_capture.py) is not kept in the tree: it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch.",
+   "scripts": [
+    "scripts/round_tools/captures/g168_capture.py"
+   ],
+   "first_captured": "W1693 - capture SoleTraderDue.fixture.json from the sole-trader routes' own answers, on made-up figures, in a fresh data root, on the machine's date fixed at 2026-11-28 (the calendar says each date as passed or to come on it). Its script (w1693_capture.py) is not kept in the tree: it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch.",
    "not_kept": [
     "w1693_capture.py",
     "w1692_capture.py"
@@ -833,9 +911,13 @@
   },
   "apps/workstation-superapp/src/pages/SoleTraderDue.fixture.json": {
    "written_by": [
+    "G168",
     "W1693"
    ],
-   "how": "W1693 - capture SoleTraderDue.fixture.json from the sole-trader routes' own answers, on made-up figures, in a fresh data root, on the machine's date fixed at 2026-11-28 (the calendar says each date as passed or to come on it). Its script (w1693_capture.py) is not kept in the tree: it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch.",
+   "scripts": [
+    "scripts/round_tools/captures/g168_capture.py"
+   ],
+   "first_captured": "W1693 - capture SoleTraderDue.fixture.json from the sole-trader routes' own answers, on made-up figures, in a fresh data root, on the machine's date fixed at 2026-11-28 (the calendar says each date as passed or to come on it). Its script (w1693_capture.py) is not kept in the tree: it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch.",
    "not_kept": [
     "w1693_capture.py"
    ]
@@ -886,10 +968,14 @@
   },
   "apps/workstation-superapp/src/pages/Withheld.fixture.json": {
    "written_by": [
+    "G168",
     "W1705",
     "W1706"
    ],
-   "how": "Capture Withheld.fixture.json from the app's own routes, on a fresh isolated store with sign-in ON and self-serve signup on, in this process only (usage: w1706_capture.py TREE OUT). Nothing is written into the tree but OUT. Its script (w1706_capture.py) is not kept in the tree: it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch.",
+   "scripts": [
+    "scripts/round_tools/captures/g168_capture.py"
+   ],
+   "first_captured": "Capture Withheld.fixture.json from the app's own routes, on a fresh isolated store with sign-in ON and self-serve signup on, in this process only (usage: w1706_capture.py TREE OUT). Nothing is written into the tree but OUT. Its script (w1706_capture.py) is not kept in the tree: it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch.",
    "not_kept": [
     "w1706_capture.py"
    ]
@@ -1508,6 +1594,12 @@
     "scripts/round_tools/captures/w974_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/pages/governance/DeliveryMethod.g83.fixture.json": {
+   "written_by": [
+    "G83"
+   ],
+   "how": "integration_tests/test_g83_records.py::test_g83_p514_a16_ (G83, FU-3028, A16) captures the currency block of GET /api/v1/method/learning with the history unreadable, and compares the fixture with it on every run (G83_CAPTURE=1 writes it again)."
+  },
   "apps/workstation-superapp/src/pages/governance/GovernanceHub.fixture.json": {
    "written_by": [
     "W990"
@@ -2038,38 +2130,12 @@
    ],
    "how": "Not captured: a made-up provision in the legislation publisher's shape, written by hand for the statute reader's guard (W724; its own first comment says so); nothing to capture again."
   },
-  "apps/workstation-superapp/src/components/science/ScienceDiscover.g83.fixture.json": {
+  "apps/workstation-superapp/src/seen/Immersive.g168.fixture.json": {
    "written_by": [
-    "G83"
-   ],
-   "how": "integration_tests/test_g83_records.py::test_g83_p104_ (G83, FU-3027) captures GET /api/v1/science/claims/{id} on a made-up claim with one link a person made and one a model made, sign-in off, a fresh data root, its ids and instants put to fixed words, and compares the fixture with the route on every run (G83_CAPTURE=1 writes it again)."
-  },
-  "apps/workstation-superapp/src/components/science/ScienceGmp.g83.fixture.json": {
-   "written_by": [
-    "G83"
-   ],
-   "how": "integration_tests/test_g83_records.py::test_g83_p1025_ (G83, FU-2820) captures GET /api/v1/science/gmp/panel's answers with sign-in on by monkeypatch, made-up accounts and stores in the test's folder, its instants fixed, and compares the fixture with them on every run (G83_CAPTURE=1 writes it again)."
-  },
-  "apps/workstation-superapp/src/pages/governance/DeliveryMethod.g83.fixture.json": {
-   "written_by": [
-    "G83"
-   ],
-   "how": "integration_tests/test_g83_records.py::test_g83_p514_a16_ (G83, FU-3028, A16) captures the currency block of GET /api/v1/method/learning with the history unreadable, and compares the fixture with it on every run (G83_CAPTURE=1 writes it again)."
-  },
-  "apps/workstation-superapp/src/kits/EntityKits.fixture.json": {
-   "written_by": [
-    "G115b"
+    "G168"
    ],
    "scripts": [
-    "scripts/round_tools/captures/g115b_capture.py"
-   ]
-  },
-  "apps/workstation-superapp/src/pages/Seen.g150.fixture.json": {
-   "written_by": [
-    "G150"
-   ],
-   "scripts": [
-    "scripts/round_tools/captures/g150_seen_capture.py"
+    "scripts/round_tools/captures/g168_immersive_capture.py"
    ]
   }
  },

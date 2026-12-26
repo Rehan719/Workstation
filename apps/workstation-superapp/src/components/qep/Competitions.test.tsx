@@ -79,6 +79,8 @@ describe('Competitions (W1829; held)', () => {
     fireEvent.change(screen.getByTestId('qep-challenge-fact'), { target: { value: 'returned_to' } });
     fireEvent.click(screen.getByTestId('qep-challenge-set'));
     await waitFor(() => expect(calls.find(c => c.method === 'POST')?.body).toEqual({ fact: 'returned_to', against: 'last_week' }));
+    //  G168 (FU-3445)
+    await waitFor(() => expect(screen.getByTestId('qep-compete-msg').textContent).toBe('Your challenge is set.'));
   });
 
   it("review 1 (M44): a week the server does not show is said as not shown, never drawn as a count", async () => {

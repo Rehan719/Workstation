@@ -94,6 +94,8 @@ describe('LoopPanel, rendered against the loop, ledger and job routes\' own answ
     expect(asked.filter(([m, u]) => m === 'POST' && u === LOOP_STOP)).toHaveLength(1);
     expect(screen.queryAllByRole('button').map(b => b.textContent ?? '').filter(t => /resume/i.test(t))).toEqual([]);
     expect(asked.filter(([, u]) => /resume/i.test(u))).toEqual([]);
+    //  G168 (FU-3445)
+    await waitFor(() => expect(screen.getByTestId('loop-stop-said').textContent).toContain('the loop is stopped: no loop job starts, a running one stops at its next checkpoint, no development call is admitted and no commission moves to in_progress. No'));
   });
 
   it('a session that is not an administrator\'s is shown nothing and reads nothing of the loop', async () => {

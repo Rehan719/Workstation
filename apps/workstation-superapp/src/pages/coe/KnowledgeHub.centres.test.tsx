@@ -83,4 +83,12 @@ describe('KnowledgeHub, no centre that does not exist (rendered from the insight
     for (const c of HARD_CODED) expect(screen.queryByText(c)).toBeNull();
     expect(screen.queryAllByTestId('coe-score')).toHaveLength(0);
   });
+
+  it('G168 an insight that came with no score says so, and draws no figure', async () => {
+    const ins = captured.insights;
+    vi.spyOn(axios, 'get').mockResolvedValue({ data: { ...ins, insights: [{ ...ins.insights[0], score: null }] } } as never);
+    mount();
+    await waitFor(() => expect(screen.getByTestId('coe-no-score').textContent).toBe('No score was returned for this centre.'));
+    expect(screen.queryByTestId('coe-score')).toBeNull();
+  });
 });

@@ -270,6 +270,17 @@ describe('DomainTool, what the floor did and did not do, said under the answer, 
     vi.restoreAllMocks();
   });
 
+  it('G168 an answer names the model, the build and the processor that answered, in the server\'s words', async () => {
+    const answer = JSON.parse(JSON.stringify(captured.care_plan_welsh)) as typeof captured.care_plan_welsh;
+    (answer.body.ai_provenance as any).served_identity = { model: 'made-up-model', build_digest: 'made-up-build', processor: 'made-up processor',
+      basis: 'made-up: read from the server that answered' };
+    serve();
+    await ask(answer, answer.language);
+    await waitFor(() => expect(screen.getByTestId('domain-served-processor').textContent).toBe('made-up processor'));
+    await waitFor(() => expect(screen.getByTestId('domain-served-identity').textContent).toBe(
+      'Answered by: made-up-model — build made-up-build — ran on made-up processor — made-up: read from the server that answered.'));
+  });
+
   it('an answer composed in English for a Welsh reader says so, and that the saved profile did not shape it', async () => {
     const answer = captured.care_plan_welsh;
     const prov = answer.body.ai_provenance;
