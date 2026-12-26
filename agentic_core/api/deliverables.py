@@ -48,6 +48,9 @@ def _require_deliverable_access(d: Dict[str, Any], user: dict | None) -> None:
     u = user if isinstance(user, dict) else None
     if not _oi2707.may_reach(u, d, "owner_id", _STORE):         # W2707 - by the account id, never the name
         raise HTTPException(status_code=404, detail=f"Deliverable {d.get('id')} not found.")
+    from agentic_core.ai import words_owner as _wo186         # G186 review 1 - whose words the deliverable holds
+    _wo186.reads_anothers(u, lambda: _oi2707.is_mine(u, d, "owner_id", _STORE), f"the deliverable {d.get('id')}",
+                          d.get("title"), d.get("brief"))
 
 from agentic_core.ai.forecast_rule import NO_FIGURES     # G165 (FU-3443)
 from agentic_core.ai.gateway import gateway

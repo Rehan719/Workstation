@@ -391,6 +391,15 @@ def _caller_may_see_change(c: dict | None, user: dict | None) -> bool:
     return False
 
 
+def _read_as186(c: dict, user: dict | None) -> None:
+    """G186 (FU-3517), review 1 - a change composed over by a person who did not ask for it: its words are kept in no log or
+    recall of theirs (ai/words_owner.py reads_anothers); what is composed is kept on the change itself."""
+    from agentic_core.ai import words_owner as _wo186
+    from agentic_core.auth import owner_ids as _oi186
+    _wo186.reads_anothers(user, lambda: bool(c.get("submitted_by_verified")) and _oi186.is_mine(
+        user, c, "submitted_by", _oi186.STATED_ONLY), f"the change {c.get('cca_id')}", c.get("title"), c.get("description"))
+
+
 #  W1763 (merged round M23; FU-1956, P3.30) - A DECISION BINDS TO THE BODY ITS DECIDER READ. A change was decided on
 #  what its record said at review and implemented, or ratified, on whatever the record said later: a second writer
 #  of the store could change the title, the description or the change itself between the two, and the approval was
@@ -2572,6 +2581,7 @@ async def twin_prevalidate(cca_id: str, req: Optional[TwinPrevalidateRequest] = 
         except _s2v.Refused as e:
             raise HTTPException(status_code=422, detail=f"the stage-2 model was not taken: {e}") from None
         c = {**c, "stage2_model": _model1925}
+    _read_as186(c, user)
     tp = await _twin_prevalidate(c)          # the await stays OUTSIDE the lock
     principal = _actor(user)
 
@@ -2621,6 +2631,7 @@ async def review_change(cca_id: str, req: ReviewDecision,
     if not c or not _caller_may_see_change(c, user):
         raise HTTPException(status_code=404, detail=f"Change {cca_id} not found.")
     refuse_loop_principal(user)                          # W2005 - after the record is found, before anything else
+    _read_as186(c, user)
     #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
     from agentic_core.legal import specialist as _sp1975
     _sp1975.refuse_at_door("this review", "change_control", ("the reviewer's notes", req.reviewer_notes), ("the change's title", c.get("title")), ("the change's description", c.get("description")))
@@ -3665,6 +3676,7 @@ async def compose_impact_assessment(cca_id: str, user: dict | None = Depends(get
     #  W1077 - another person's change is answered as one that does not exist, and nothing is composed for it
     if not _caller_may_see_change(c, user):
         raise HTTPException(status_code=404, detail=f"Change {cca_id} not found.")
+    _read_as186(c, user)
     #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
     from agentic_core.legal import specialist as _sp1975
     _sp1975.refuse_at_door("this impact assessment", "change_control", ("the change's title", c.get("title")), ("the change's description", c.get("description")))

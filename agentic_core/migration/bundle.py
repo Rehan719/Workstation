@@ -1426,7 +1426,14 @@ ASKS_SAID = ("a prompt composed about a business that is not yours, or from anot
 WORDS = ("title", "description", "rationale", "rollback_plan", "body", "words", "objective", "expertise", "text", "label",
          "what", "evidence", "reason", "instruction")
 WORDS_LONG = 24
-DIRECTIVES = "## Board directives"                      # the heading the AI CEO's prompt sets them under (v138/ceo.py)
+#  G186 review 1 - what a Board directive and a business plan hold is not a PERSON_PARTS row's: a deliberation names no
+#  owner, and a plan none but its business. A shorter directive is known where the AI CEO's prompt, or the floor after
+#  its answer, sets it under its own words (v138/ceo.py; the prompt's "## " is taken off before it is sent).
+BOARD_WORDS = ("instruction", "topic", "resolution", "chief_directive")
+PLAN_WORDS = ("mission", "vision", "strategy", "concept", "executive_summary", "title", "kpi", "aims")
+DIRECTIVES = ("Board directives (most recent first)", "Latest Board instruction:")
+#  the composers whose `said` is a stored record's title and description, not only what the asker typed
+SAID_OF_A_RECORD = ("cca_", "projects", "vsb", "deliverable:", "cascade_", "appraise_")
 #  G186 (FU-3517): the gateway reads the owner itself, so a signed-in person's prompt is under their name; what an earlier
 #  version kept with no name cannot be told to be anyone's and is aged out by the retention rule
 UNOWNED_SAID = ("an earlier version may have kept a prompt from your words with nobody's name on it, and the platform's own "
@@ -1437,7 +1444,7 @@ def _anothers_words(root: pathlib.Path, account_id: str, keys: Dict[str, Optiona
     """(text) -> whether it carries another's words: a business's this person does not own (its problem as written, or a
     short problem together with its name; an id they typed themselves is not its words), or what another person wrote in a
     record the platform composes prompts from (a PERSON_PARTS store, a Board directive)."""
-    theirs, own, begun, mine = [], set(), set(), set()
+    theirs, own, begun, mine, short, businesses = [], set(), set(), set(), set(), {}
 
     def flat(v: Any) -> str:
         return " ".join(str(v).split())
@@ -1448,13 +1455,14 @@ def _anothers_words(root: pathlib.Path, account_id: str, keys: Dict[str, Optiona
                 raise Refused("a business's record could not be read whole; no person's bundle is made", 503)
             if isinstance(rec, dict):
                 said = str(rec.get("challenge") or "").strip()
+                businesses[f.rpartition("/")[2][:-5]] = rec.get("owner_account_id") == account_id
                 if rec.get("owner_account_id") == account_id:
                     own.add(said)
                 else:
                     theirs.append((said, str(rec.get("name") or "").strip()))
         by = {x for r in PERSON_PARTS if fnmatch.fnmatchcase(f, r[0]) and f.count("/") == r[0].count("/") for x in r[1]}
-        if f == "board_directives.json":
-            by = {"owner"}
+        if f in ("board_directives.json",) or f.startswith("business_plans/") and f.endswith(".json"):
+            continue                                    # below, once whose each business is is known
         if not by:
             continue
         stack = [_load(root, f)]
@@ -1470,27 +1478,94 @@ def _anothers_words(root: pathlib.Path, account_id: str, keys: Dict[str, Optiona
             words = {flat(x)[:WORDS_LONG] for k in ("", "need") for at in [v.get(k) if k else v] if isinstance(at, dict)
                      for w, x in at.items() if w in WORDS and isinstance(x, str) and len(flat(x)) >= WORDS_LONG}
             (mine if who & set(keys) else begun).update(words)
-            if f == "board_directives.json" and not who & set(keys):
-                begun.add(DIRECTIVES)                   # cut short in the prompt: the heading says they are in it
+
+    def put(texts: Any, his: bool, board: bool = False) -> None:
+        for x in texts:
+            x = flat(x) if isinstance(x, str) else ""
+            if len(x) >= WORDS_LONG:
+                (mine if his else begun).add(x[:WORDS_LONG])
+            elif board and not his and len(x) >= 3:
+                short.add(x)
+    rows = _load(root, "board_directives.json") if (root / "board_directives.json").is_file() else []
+    for r in rows if isinstance(rows, list) else []:
+        if isinstance(r, dict):
+            his = r.get("owner") in keys or businesses.get(r.get("business_plan_scope") or r.get("scope")) is True
+            put((_uncarried(r.get(w)) for w in BOARD_WORDS), his, board=True)
+    for f in _files(root):
+        if f.startswith("business_plans/") and f.count("/") == 1 and f.endswith(".json"):
+            plan = _load(root, f)
+            if isinstance(plan, dict):
+                at = [plan] + [o for o in plan.get("objectives") or [] if isinstance(o, dict)]
+                put((x for v in at for w in PLAN_WORDS for x in (v.get(w) if isinstance(v.get(w), list) else [v.get(w)])),
+                    businesses.get(f.rpartition("/")[2][:-5]) is True)
     begun -= mine
+    platforms: Dict[str, bool] = {}
 
     def carries(text: Any) -> bool:
         text = str(text or "")
         if any(said and said not in own and said in text and (len(said) >= WORDS_LONG or name and name in text)
                for said, name in theirs):
             return True
-        if DIRECTIVES in begun and DIRECTIVES in text:
+        if short and any(h in text for h in DIRECTIVES) and any(
+                x in flat(text[text.index(h):][:1200]) for h in DIRECTIVES if h in text for x in short):
             return True
         line = flat(text) if begun else ""
-        return any(line[n:n + WORDS_LONG] in begun for n in range(len(line) - WORDS_LONG + 1))
+        for n in range(len(line) - WORDS_LONG + 1):
+            x = line[n:n + WORDS_LONG]
+            if x in begun:
+                #  a phrase the platform itself writes into its prompts and its answers is nobody's words: a person who
+                #  saves one in a record of theirs, meant or not, takes nothing out of anyone else's file
+                if x not in platforms:
+                    platforms[x] = _platforms_own(x)
+                if not platforms[x]:
+                    return True
+        return False
     return carries
+
+
+def _uncarried(v: Any) -> Any:
+    """A directive's text as the AI CEO's prompt holds it: without the engine's banner and role line (v138/ceo.py)."""
+    if not isinstance(v, str):
+        return v
+    try:
+        from agentic_core.ai.native.engine import _strip_carried
+        return _strip_carried(v).strip() or v
+    except Exception:                                    # noqa: BLE001 - as stored
+        return v
+
+
+def _platforms_own(phrase: str) -> bool:
+    """Whether the platform's own code holds this phrase: adjacent string literals read as the one text they make, white
+    space as one space. Read once in a process, and only when a phrase of another's record was met in an ask."""
+    global _OWN_TEXT
+    if _OWN_TEXT is None:
+        base = pathlib.Path(__file__).resolve().parents[1]
+        parts = []
+        for p in sorted(base.rglob("*.py")):
+            try:
+                t = p.read_text(encoding="utf-8")
+            except (OSError, ValueError):
+                continue
+            t = re.sub(r"""["']\s*\n\s*(?:\+\s*)?[fr]?["']""", "", t).replace("\\n", " ")
+            parts.append(" ".join(t.split()))
+        _OWN_TEXT = "\n".join(parts)
+    return phrase in _OWN_TEXT
+
+
+_OWN_TEXT: Optional[str] = None
 
 
 def _ask_kept(row: Dict[str, Any], anothers: Any) -> Optional[Dict[str, Any]]:
     """An ask as its asker's file may hold it: whole; or without the prompt or the answer that carries another's words,
     what they typed still there; or None when nothing of it is left to carry."""
     rec = row["record"] if isinstance(row.get("record"), dict) else {}
-    gone = [k for k in ("user_query", "ai_response", "text", "said") if k in rec and anothers(rec[k])]
+    #  what the person typed is theirs whatever another's record says: only a `said` some composer reads from a record is read
+    #  (and so where the prompt repeats it: another's record saying the same takes no question of theirs away)
+    typed = not str(rec.get("agent") or "").startswith(SAID_OF_A_RECORD)
+    own = str(rec.get("said") or "").strip() if typed else ""
+    own = own if len(own) >= WORDS_LONG else ""          # a letter typed would be taken out of another's words all along
+    gone = [k for k in ("user_query", "ai_response", "text", "said") if k in rec and not (k == "said" and typed)
+            and anothers(str(rec[k] or "").replace(own, " ") if own else rec[k])]
     if not gone:
         return row
     out = {k: None if k in gone else v for k, v in rec.items()}      # the cell is empty: the row keeps its shape

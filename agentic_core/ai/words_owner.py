@@ -68,9 +68,12 @@ def platform_work(who: str, owner: Optional[str] = None) -> Iterator[None]:
     from agentic_core.api import _ai_provenance as _ap
     tok, was = _WORK.set((str(who)[:120], owner or None)), (_ap.request_user(), _ap.request_account_id())
     _ap.set_request_user("")
+    m = _MATERIAL.get()                                   # said at a door of the asker's: this work is not the asker's
+    mat = _MATERIAL.set(None if m and m[2] else m)
     try:
         yield
     finally:
+        _MATERIAL.reset(mat)
         _WORK.reset(tok)
         _ap.set_request_user(was[0])
         _ap.set_request_account(was[1])
@@ -87,7 +90,8 @@ def as_platform_work(who: str):
     return deco
 
 
-_MATERIAL: "contextvars.ContextVar[Optional[str]]" = contextvars.ContextVar("g186_material", default=None)
+#  (what the log keeps in place of the prompt, the words of the record it was composed from, whether said at a door)
+_MATERIAL: "contextvars.ContextVar[Optional[tuple]]" = contextvars.ContextVar("g186_material", default=None)
 
 
 @contextlib.contextmanager
@@ -96,7 +100,7 @@ def others_material(kept_as: str) -> Iterator[None]:
     member who leaves, a record withdrawn, its writer erased). The interaction log keeps `kept_as` in place of the
     prompt, a sentence in place of the answer, and what the asker typed; the recall store keeps nothing. The material
     stays only in its own store, behind that store's own readers' rule."""
-    tok = _MATERIAL.set(str(kept_as)[:2000])
+    tok = _MATERIAL.set((str(kept_as)[:2000], (), False))
     try:
         yield
     finally:
@@ -105,7 +109,49 @@ def others_material(kept_as: str) -> Iterator[None]:
 
 def material() -> Optional[str]:
     """What the log keeps in place of a prompt that carries other people's material, or None."""
-    return _MATERIAL.get()
+    m = _MATERIAL.get()
+    return m[0] if m else None
+
+
+def typed(said: Any) -> Optional[str]:
+    """`said` as what the asker typed: without the words of another person's record the call was made about (some composers
+    hand the gateway a record's own title and description as the words typed); None when nothing else is there. A short
+    title is taken out only as a line of its own: it may be a common word."""
+    said, m = str(said or ""), _MATERIAL.get()
+    for w in sorted(m[1], key=len, reverse=True) if m else ():
+        if len(w) >= 24:
+            said = said.replace(w, "")
+            if w[:24] in said:                            # cut short by the composer: where it ends is not known
+                return None
+        else:
+            said = "\n".join(ln for ln in said.split("\n") if ln.strip() != w)
+    return said if said.strip() else None
+
+
+ANOTHERS = "[NOT KEPT HERE: composed from another's record ({what}); its words stay in that record's own store]"
+
+
+def reads_anothers(user: Any, mine: Any, what: str, *words: Any) -> None:
+    """Said at the door that admits a signed-in person to a record that is not theirs (an administrator to a business, a
+    change or a project; the owner of a business to a change another person asked for): what the rest of this request
+    composes is made with that record's words, so the asker's log and recall keep none of it, as others_material says. Its
+    owner's erasure then reaches every copy, and no one's file holds another's words. `mine`: () -> whether it is theirs,
+    asked only of a signed-in person's own request; `words`: the record's own, never kept as what the asker typed.
+    `what` is an id or a kind, never a name or a title."""
+    if not isinstance(user, dict) or not _signed_in() or _WORK.get():
+        return
+    from agentic_core.api._ai_provenance import request_user
+    if not request_user() or request_user() != user.get("username"):
+        return                                            # in code, outside the person's own request
+    try:
+        if mine():
+            return
+    except Exception:                                     # noqa: BLE001 - not known to be theirs: not kept as theirs
+        pass
+    had = _MATERIAL.get()
+    said = tuple(str(w).strip() for w in words if len(str(w or "").strip()) >= 3)
+    _MATERIAL.set((had[0] if had else ANOTHERS.format(what=str(what)[:120]), (had[1] if had else ()) + said,
+                   had[2] if had else True))
 
 
 def asker(user: Any = None) -> Optional[dict]:
@@ -129,10 +175,11 @@ def platform_records_open(user: Any = None) -> bool:
     """WHO READS THE PLATFORM'S OWN BOARD AND PLAN INTO A PROMPT. The existing rules, by name: the Board's router is an
     administrator's (app_mvp: require_admin; W505, P2.6) and the platform's plan is reached by an administrator only
     (business_plan.caller_may_reach; owner_ids.admin_reach). With sign-in off, and for the platform's own work, as
-    before. A signed-in person who is no administrator composes nothing from either."""
+    before. A signed-in person who is no administrator composes nothing from either, and neither does a call that nobody
+    is known to have made."""
     who = asker(user)
-    if who is None:
-        return True
+    if who is None:                                       # review 1: nobody known, and no work of the platform's: closed
+        return not _signed_in() or bool(_WORK.get())
     from agentic_core.api.business_plan import caller_may_reach
     return who.get("role") == "admin" and caller_may_reach(who, "workstation")
 

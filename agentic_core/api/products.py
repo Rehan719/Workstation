@@ -1128,6 +1128,8 @@ async def compose_intelligence_forecast(user: dict | None = Depends(get_current_
         from agentic_core.projects.api import _all_projects
         from agentic_core.auth import owner_ids as _oi2707          # W2707 - a project's owner is its account id
         projects = [p for p in _all_projects() if _oi2707.may_reach(user, p)]      # F04 (W1974)
+        from agentic_core.ai import words_owner as _wo186     # G186 review 1 - an administrator reaches every project
+        _wo186.reads_anothers(user, lambda: all(_oi2707.is_mine(user, p) for p in projects), "the projects reached")
         summary = f"{len(projects)} projects: " + ", ".join(
             f"{p.title} ({p.stage})" for p in projects[:5]
         )

@@ -1024,6 +1024,8 @@ async def ceo_chat(req: ChatRequest, user: dict | None = Depends(get_current_use
         _v = _load_vsb(scope)
         if not _v or not _oi2703.may(user if isinstance(user, dict) else None, _v):
             raise HTTPException(status_code=404, detail=f"scope {scope} not found")
+        from agentic_core.api.vsb import _read_as186
+        _read_as186(user if isinstance(user, dict) else None, _v)
     #  W1744 (M18; FU-1906 part b) - AN ASK FOR A RESERVED DOCUMENT IS ANSWERED WITH WHERE HELP IS, before anything runs
     from agentic_core.legal import specialist as _sp1744
     _help1744 = _sp1744.reserved_help(("the message", req.message))
