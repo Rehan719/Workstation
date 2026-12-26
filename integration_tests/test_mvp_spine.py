@@ -49620,6 +49620,7 @@ def test_w640_a_translation_of_the_meanings_is_fetched_named_and_never_taken_for
             return _Resp(_Client.payload)
 
     monkeypatch.setattr(_rd.httpx, "AsyncClient", _Client)
+    monkeypatch.setenv("QURAN_TEXT_FETCH", "true")      # G156 (on purpose): the publisher is stood in here; off, nobody is asked
     monkeypatch.setattr(_rd, "_cache_read", lambda name: None)
     _written = []
     monkeypatch.setattr(_rd, "_cache_write", lambda name, data: _written.append(name))
@@ -49643,11 +49644,13 @@ def test_w640_a_translation_of_the_meanings_is_fetched_named_and_never_taken_for
                                 "edition": {"identifier": "en.sahih"}}}
     _other = client.get("/api/v1/qep/translation/108/1")
     assert _other.status_code == 502 and "en.sahih" in _other.text, (_other.status_code, _other.text[:200])
+    _rd._NO_TEXT_SINCE.clear()      # G156 (on purpose): a refused answer is not asked for again by the next load
     _Client.payload = {"data": {"text": "   ", "edition": {"identifier": "en.pickthall"}}}
     assert client.get("/api/v1/qep/translation/108/1").status_code == 502
     assert _written == [], ("an answer that was refused was cached, so the next read would serve it", _written)
 
     # (e) the source is down and nothing is cached: said, and nothing composed
+    _rd._NO_TEXT_SINCE.clear()
     _Client.fail = True
     _down = client.get("/api/v1/qep/translation/108/1")
     assert _down.status_code == 503 and "Nothing was composed" in _down.text, (_down.status_code, _down.text[:200])
@@ -71224,6 +71227,9 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     #  CHANGED ON PURPOSE (W2402, merged round D02, 2026-12-06): the appearance smoke refuses a route
                     #  table that parsed to nothing ("examined nothing", exit 1), before any browser starts
                     "scripts/appearance_smoke.mjs",
+                    #  CHANGED ON PURPOSE (G156, FU-3446, 2026-12-26): the design slice's pictures refuse a record that
+                    #  names no view ("examined nothing", exit 1), before any browser starts
+                    "scripts/design_views.mjs",
                     #  CHANGED ON PURPOSE (2026-12-06, W2706): the dependency audit's check refuses a record
                     #  or a lock that holds nothing ("examined nothing", exit 2)
                     "scripts/dependency_audit.py",
@@ -71471,7 +71477,10 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         #  appearance step imports, not a census: it evaluates the installed rule engine in a page the step loaded; its
         #  --planted leg exits 1 when the engine does not name a planted unlabelled control (finding nothing is no pass)
         "scripts/a11y_axe.mjs": "evaluates the installed accessibility rule engine (axe-core, tests only) in a page the "
-                                "appearance step loaded (--planted exits 1 when it does not name the planted control)"}
+                                "appearance step loaded (--planted exits 1 when it does not name the planted control)",
+        #  CHANGED ON PURPOSE (G156, FU-3446): a module the appearance step and design_views.mjs import, not a census
+        "scripts/design_drawn.mjs": "what a page of the design slice draws (headings, colours, tokens), for the two "
+                                    "scripts that compare it with the record of its picture"}
     _tracked = _sp.run(["git", "ls-files", "scripts/*.py", "scripts/round_tools/*.py", "scripts/*.mjs"],
                        cwd=_root, capture_output=True, text=True, check=True).stdout.split()
     assert _tracked, "git listed no scripts, so the census examined nothing"
@@ -135167,6 +135176,7 @@ def test_w1722_a_quoted_provision_that_differs_by_one_character_is_refused_and_e
                     return {"data": {"edition": {"identifier": "en.pickthall"}, "text": "w1722 made-up words"}}
             return _R()
     monkeypatch.setattr(_rd.httpx, "AsyncClient", _Tr)
+    monkeypatch.setenv("QURAN_TEXT_FETCH", "true")      # G156 (on purpose): the publisher is stood in here; off, nobody is asked
     monkeypatch.setattr(_rd, "_cache_read", lambda key: None)
     monkeypatch.setattr(_rd, "_cache_write", lambda key, data: None)
     one = client.get("/api/v1/qep/translation/1/2").json()
@@ -135753,6 +135763,7 @@ def test_w1728_the_childrens_gate_opens_only_on_a_dated_owner_release_record_and
         async def get(self, url, *a, **k):
             return _Resp(url)
     monkeypatch.setattr(qep, "httpx", types.SimpleNamespace(AsyncClient=_Client))
+    monkeypatch.setenv("QURAN_TEXT_FETCH", "true")      # G156 (on purpose): the publisher is stood in here; off, nobody is asked
     cache = data_path("quran_cache", f"w1728-{tag}")
     cache.mkdir(parents=True, exist_ok=True)
     monkeypatch.setattr(qep, "_QURAN_CACHE", cache)
@@ -136156,6 +136167,7 @@ def test_w1813_the_childrens_pack_is_decided_whole_and_every_tool_is_held_on_a_s
         async def get(self, url, *a, **k):
             return _Resp(url)
     monkeypatch.setattr(qep, "httpx", types.SimpleNamespace(AsyncClient=_Client))
+    monkeypatch.setenv("QURAN_TEXT_FETCH", "true")      # G156 (on purpose): the publisher is stood in here; off, nobody is asked
     monkeypatch.setattr(qep, "_QURAN_CACHE", tmp_path / "quran_cache")
     (tmp_path / "quran_cache").mkdir()
 
@@ -171005,6 +171017,7 @@ def test_w1975_the_quran_list_writes_its_cache_on_first_touch_and_the_read_censu
             fetched.append(url)
             return _Resp()
     monkeypatch.setattr(_qa.httpx, "AsyncClient", _Client)
+    monkeypatch.setenv("QURAN_TEXT_FETCH", "true")      # G156 (on purpose): the publisher is stood in here; off, nobody is asked
     first = client.get("/api/v1/qep/suwar")
     assert first.status_code == 200 and first.json()["total"] == 1, first.text[:300]
     files = sorted(x.name for x in (tmp_path / "w1975-cache").iterdir() if x.suffix != ".lock")   # its lock is kept
@@ -178308,7 +178321,14 @@ def test_w2700_the_demo_backend_keeps_its_own_store_sets_no_held_switch_seeds_of
 
     #  (6) THE CHECK ON THE SEEDED STORE: the seed is found; the offline leg refuses the network and names what a page
     #  still asks of it (the Quran pages' source, until `prepare` has fetched it into this fresh store)
+    #  G156 (on purpose): the platform asks that source only where the Owner has the setting on, so this leg has it on;
+    #  with it off the same item fails without an attempt, saying that the text is not here yet
+    off = run("check", store=mine, port=free).stdout
+    assert [ln for ln in off.splitlines() if ln.startswith("FAIL  " + demo.ITEMS[5]) and "switched off on this machine" in ln
+            and "outbound connection" not in ln], off[-2000:]
+    base_env["QURAN_TEXT_FETCH"] = "true"
     r = run("check", store=mine, port=free)
+    base_env.pop("QURAN_TEXT_FETCH")
     assert any(ln.startswith(f"PASS  {demo.ITEMS[2]}: ") for ln in r.stdout.splitlines()), r.stdout[-2000:]
     six = [ln for ln in r.stdout.splitlines() if ln.startswith(("PASS  " + demo.ITEMS[5], "FAIL  " + demo.ITEMS[5]))]
     assert len(six) == 1 and six[0].startswith("FAIL") and "outbound connection(s) were tried" in six[0], six

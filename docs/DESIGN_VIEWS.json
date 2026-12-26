@@ -1,0 +1,243 @@
+{
+ "about": "G156 (P11.21 clause 4; FU-3446): the eleven views of the design slice, each pictured in light and dark by scripts/design_views.mjs. The pictures are kept outside this repository and outside Actions storage; this file holds their digests, so a picture found again can be told from any other.",
+ "basis": "INFERRED on 2026-12-26, not found: the item (chartered 2026-12-04) says 'the eleven named views' and no text of the plan, its history or the Owner's rulings lists them. The one place the platform names its pages for a drawn check is the route table of scripts/browser_smoke.mjs, the 'deep routes' of the item's own clause 2. That table held exactly eleven routes from 2026-08-31 to 2026-09-02; those eleven are still its first eleven, in the same order, and are the views here. The six it gained later are pages or tabs of one area each (the native AI page, the organism, the two Quran pages, the cockpit's systems, the hub); the rubric's five questions are asked of them too, through the appearance checks, without a kept picture. The Owner may name others: change `views` and take the pictures again.",
+ "named_on": "2026-12-26",
+ "views": [
+  {
+   "id": "home",
+   "route": "/",
+   "shows": "the home page: the shell, its header, navigation and dock around a page"
+  },
+  {
+   "id": "domains",
+   "route": "/domains",
+   "shows": "the domains a person starts from"
+  },
+  {
+   "id": "deliverables",
+   "route": "/deliverables",
+   "shows": "a list of made things and their states"
+  },
+  {
+   "id": "change-control",
+   "route": "/change-control",
+   "shows": "proposals and a person's decision on each"
+  },
+  {
+   "id": "genesis",
+   "route": "/genesis",
+   "shows": "the journey that makes an entity: a form in steps"
+  },
+  {
+   "id": "economy",
+   "route": "/economy",
+   "shows": "figures, charts and simulated money, with an entity's identity"
+  },
+  {
+   "id": "my-work",
+   "route": "/my-work",
+   "shows": "a person's own work, empty at first"
+  },
+  {
+   "id": "governance-hub",
+   "route": "/governance-hub",
+   "shows": "governance states"
+  },
+  {
+   "id": "marketplace",
+   "route": "/marketplace",
+   "shows": "listings and prices"
+  },
+  {
+   "id": "vsb-cockpit",
+   "route": "/vsb-cockpit",
+   "shows": "one entity's cockpit, with its identity"
+  },
+  {
+   "id": "ceo-board",
+   "route": "/ceo?tab=board",
+   "shows": "the board, with an entity's identity"
+  }
+ ],
+ "kept_at": null,
+ "kept_at_says": "not yet: no place that outlives a working session has been named by a person. When one is, it is written here in words (whose machine and which folder, no path of anyone's home), after the 22 files there are read back against the digests below.",
+ "taken_on": "2026-12-26",
+ "pictures": [
+  {
+   "view": "home",
+   "theme": "light",
+   "drawn": "79c46cb3c4aa03b5dcef16f2ca9f683036cc0fe7d1a3dcaa6bd1be22c2cb22eb",
+   "file": "home-light.jpg",
+   "bytes": 95777,
+   "sha256": "040ec87ef56c4788c86544dfcad13db255edb74f040615dac5c2dbb4e381d3aa"
+  },
+  {
+   "view": "domains",
+   "theme": "light",
+   "drawn": "f9e15654fc98b9dc6483f9045096eb70c2cdf96dbdd192d8ed68126f6c9fb720",
+   "file": "domains-light.jpg",
+   "bytes": 74299,
+   "sha256": "56f28640a03cf4b58563e9feb40467974e409405d11166cbc4a38a2c217398c4"
+  },
+  {
+   "view": "deliverables",
+   "theme": "light",
+   "drawn": "51c1aa0fb280c56b624adef0c5f8b34f2617926ec360e3b3e603f5182700ad11",
+   "file": "deliverables-light.jpg",
+   "bytes": 77742,
+   "sha256": "e4331bfc8141be9fea76bef00e011ca74ef9ded65ef46506e64d21b02b0624c2"
+  },
+  {
+   "view": "change-control",
+   "theme": "light",
+   "drawn": "a61e16c53f4aef220c698100feddd809240a64d5fc3680cb57bcca59e7fe35ab",
+   "file": "change-control-light.jpg",
+   "bytes": 90554,
+   "sha256": "c47cc58ed110f308c8ac0d057215f324fa3d3a09f9b0a322b41a29e2fb39e05b"
+  },
+  {
+   "view": "genesis",
+   "theme": "light",
+   "drawn": "f093d90569067b0b99b9019300c0dda0bd1a862b4db8d09ff425823e49b493f7",
+   "file": "genesis-light.jpg",
+   "bytes": 93357,
+   "sha256": "b3a0895d7c6c5d858f98774719e964f1d6e297f980158dc9a626408c5bcad2fe"
+  },
+  {
+   "view": "economy",
+   "theme": "light",
+   "drawn": "9f821c8fc11a9e4ae64de3740feebaa1abfda9217ce32eceb6f994346e0fcbd5",
+   "file": "economy-light.jpg",
+   "bytes": 81743,
+   "sha256": "4a67864d24e91c16a9854a5c4082653ee4a5cb53fdb7c07c72a3603c80061cd1"
+  },
+  {
+   "view": "my-work",
+   "theme": "light",
+   "drawn": "8d999bbe02241bc110114b254e9df95eb622b54c7d4fc1ba67bcf1abbc5603f5",
+   "file": "my-work-light.jpg",
+   "bytes": 55410,
+   "sha256": "1f9a1b7fbecd0b20f7e14f24ead8b3f9d37bcf0416227438a2535143fe2dd64f"
+  },
+  {
+   "view": "governance-hub",
+   "theme": "light",
+   "drawn": "827c5a411a416876d96f22293686db3edad563ef1a7f688f025743c19111ef1f",
+   "file": "governance-hub-light.jpg",
+   "bytes": 71610,
+   "sha256": "653eca078fd1f76756ecc463cec7e31b5df990eb36eae3215eea0f88265ea539"
+  },
+  {
+   "view": "marketplace",
+   "theme": "light",
+   "drawn": "b058b11506c958ab46e0db8959f3080c8f30f6333670ce38150c3b86c8ee763d",
+   "file": "marketplace-light.jpg",
+   "bytes": 68181,
+   "sha256": "7edc2ebd2f4a68642a088bf9207d4e33738db4176c5e71542f37d010ab152663"
+  },
+  {
+   "view": "vsb-cockpit",
+   "theme": "light",
+   "drawn": "6fb47e113252f811b6c629eed6606d69b093e0dfe207d934ff151ec405c67cad",
+   "file": "vsb-cockpit-light.jpg",
+   "bytes": 86837,
+   "sha256": "d9d27291ebd89674f305cf5a8c58bd80205a2ae19ef792807306e1160d280086"
+  },
+  {
+   "view": "ceo-board",
+   "theme": "light",
+   "drawn": "f2a458575704b8be3201d52821add5744e3f5b093a6a87255bda85ae7a9dfdb5",
+   "file": "ceo-board-light.jpg",
+   "bytes": 92917,
+   "sha256": "de15b77575746cd2714ca3c36d4bc150b6bd4fb58df3e21ad84bd26cf11f1ce2"
+  },
+  {
+   "view": "home",
+   "theme": "dark",
+   "drawn": "084a7bb3994408781f36f70dcbaee9b7d3fbed73e2db252fed32396360f087a3",
+   "file": "home-dark.jpg",
+   "bytes": 105214,
+   "sha256": "6b01330a0c14ea7672eff01b6345f0c6a30bd7626d8ed67dbfdeeb0e9f1de2fc"
+  },
+  {
+   "view": "domains",
+   "theme": "dark",
+   "drawn": "e2a6213e909488bbd02338fe1c78eecffc630127ab20e2b2fcee01a19dfd3fb0",
+   "file": "domains-dark.jpg",
+   "bytes": 80459,
+   "sha256": "686d4caab3b4e4427803edde7996da89b124ddb2969e62e7997160e25604933e"
+  },
+  {
+   "view": "deliverables",
+   "theme": "dark",
+   "drawn": "173be27d47e1a57089ecfcd22198ca5a402a82abb0e5ed70a8a69ac7022f4275",
+   "file": "deliverables-dark.jpg",
+   "bytes": 82391,
+   "sha256": "d946e3f8e48007d4b986b0620d86263a187182b0c4918ed83b3f2ad9d1269a26"
+  },
+  {
+   "view": "change-control",
+   "theme": "dark",
+   "drawn": "87a752e1ee4df0369982c472a5b96eaa30b13e98d3ea4729894ca8313f9bafe9",
+   "file": "change-control-dark.jpg",
+   "bytes": 97847,
+   "sha256": "6fff806b97b7e8f342769838f2c1388d24fc1d2b0dcfe24186dc8bf30b68c738"
+  },
+  {
+   "view": "genesis",
+   "theme": "dark",
+   "drawn": "9c765d0fe09d23287c9bec5c6a8320be1764ea9e3b9ee5442aaee85b08951b49",
+   "file": "genesis-dark.jpg",
+   "bytes": 100086,
+   "sha256": "b0cb0f459bf50b7a81f6fd1b65c046386d84d79059edbae4300694c5990d6b50"
+  },
+  {
+   "view": "economy",
+   "theme": "dark",
+   "drawn": "5f52aaf5511f63675145176375348052e1a4b6ee17551275e0c05df3620b1643",
+   "file": "economy-dark.jpg",
+   "bytes": 86929,
+   "sha256": "dd6be2ec50269818055f05f53192613de88e916b0ff227d9808fbfebb87a98ab"
+  },
+  {
+   "view": "my-work",
+   "theme": "dark",
+   "drawn": "bbe336d3237f9f3ebb204add4b72fec71e002b1db52c40c1a4d4460e27893aee",
+   "file": "my-work-dark.jpg",
+   "bytes": 59603,
+   "sha256": "3c6bb760b6056b44ac6422373ee262ed94b798c8cb991e6e0d9b145ab9c58e03"
+  },
+  {
+   "view": "governance-hub",
+   "theme": "dark",
+   "drawn": "889e363701080d2481191fb185888ec01701a13a5267e771aed766c297cd20a9",
+   "file": "governance-hub-dark.jpg",
+   "bytes": 75339,
+   "sha256": "86ee22ab966968a649a0cad0bee80a42511419be8a0dd9aaaec894125684ad99"
+  },
+  {
+   "view": "marketplace",
+   "theme": "dark",
+   "drawn": "5f7e27acbe287b4a09dbea13441fb5162ec0768ef5053154615f9c4222079487",
+   "file": "marketplace-dark.jpg",
+   "bytes": 73634,
+   "sha256": "1a350b70c1e74123c7cbd7af170135628476bdefb37dbd6dbb011690ec18976a"
+  },
+  {
+   "view": "vsb-cockpit",
+   "theme": "dark",
+   "drawn": "a713cb47fd92d4b83db7a43d3a8382663ec899a161f45c0231223555521612ab",
+   "file": "vsb-cockpit-dark.jpg",
+   "bytes": 91176,
+   "sha256": "f9e19bb01f007ddad145434997ce14523367ca46fc2d94fc3a54792476375f49"
+  },
+  {
+   "view": "ceo-board",
+   "theme": "dark",
+   "drawn": "2e2b02422dc82733a238e6366fc03526cbc12baa042ca4f2d68aa13901facdc5",
+   "file": "ceo-board-dark.jpg",
+   "bytes": 99464,
+   "sha256": "d72acc8817cdd1e9b2480753f5302223f45929886f536b6539fcf24f2e262c66"
+  }
+ ]
+}

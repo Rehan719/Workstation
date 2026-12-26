@@ -1385,6 +1385,13 @@ async def _startup():
             _ep2114h.hold(f"the replay at the server's start raised {type(exc).__name__}")
         except Exception:             # noqa: BLE001 - said; the hold layer fails closed when it cannot ask
             logger.error("erasure journal: the hold could not be made")
+    #  G156 (FU-3453) - a marketplace purchase an earlier process was killed in is finished or given back, once, before a
+    #  request is served; counts only are logged. Never raises.
+    try:
+        from agentic_core.api import marketplace as _mk156
+        logger.info("marketplace sales left open: %s", await _mk156.recover_sales())
+    except Exception as exc:          # noqa: BLE001 - said; the next purchase settles them
+        logger.warning("marketplace sales left open: not settled (%s)", type(exc).__name__)
     asyncio.create_task(_vitals_loop())
     # Start the continuous-autonomy circadian heartbeat — the organism runs itself.
     try:

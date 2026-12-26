@@ -104,7 +104,12 @@
     "register_rows_whose_hosts_it_fetches": [
      "alquran-cloud-terms"
     ],
-    "receives": "the server's request; no person's address or words"
+    "receives": "the server's request; no person's address or words",
+    "setting": "QURAN_TEXT_FETCH",
+    "setting_by_default": "off: only the exact word true, set on the machine, turns it on",
+    "asked_when": "a page or a tool shows a text this machine does not keep yet and the setting is on",
+    "sends": "a chapter or verse number and an edition's name",
+    "asked_again": "never once kept; a text not given, not for 60 minutes"
    },
    {
     "file": "agentic_core/religious_domain/quran_foundation.py",

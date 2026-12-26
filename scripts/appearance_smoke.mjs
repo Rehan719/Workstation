@@ -30,6 +30,9 @@
  *                     "yes approve axe-core for tests and allow the parse5 fix". Before any route, the engine is run on a
  *                     planted unlabelled control: when it does not name that control, the run fails (an engine that
  *                     finds nothing is not a pass). Its seconds are said apart from the step's.
+ *   i. PICTURED     - G156 (P11.21): at 1280, a page of the design slice's eleven views still draws what its kept picture
+ *                     shows (scripts/design_drawn.mjs: its headings, colours and tokens, never its pixels); one that
+ *                     does not is a finding, and `node scripts/design_views.mjs --take FOLDER` pictures them again.
  * G144 (P11.7) - BEFORE ANY ROUTE, THE CHECKS ARE RUN ON PLANTED DEFECTS: a page of this script's own with a text pair at
  * about 2:1, a 9px label, an element 2000px wide and an animation that repeats forever under reduced motion. When a check does not
  * name its own defect the run fails: a check that finds nothing is not a pass.
@@ -116,6 +119,7 @@ const known = [];
 const started = Date.now();
 const { chromium } = await import('playwright');
 const { standInQuranText } = await import('./qep_text_stood_in.mjs');
+const { drawnOn, drawnDigest, pictured } = await import('./design_drawn.mjs');
 const { axeFindings, axeKeyText, axeSource, PLANTED } = await import('./a11y_axe.mjs');
 const AXE = axeSource();
 let axeMs = 0;
@@ -124,6 +128,7 @@ const { checkBrowserLaunch, keepPeersHere } = await import('./check_browser_laun
 const browser = await chromium.launch(checkBrowserLaunch({ args: ['--disable-dev-shm-usage'] }));
 keepPeersHere(browser);           //  G80 review 1: a peer connection asks no STUN/TURN server (its UDP skips the proxy)
 const failures = [];
+const picturedOn = { asked: 0, same: 0 };   // i., only the slice's eleven views in each theme, so counted apart
 const passed = Object.fromEntries([...CHECKS, ...ENGINE_CHECKS].map((c) => [c, 0]));
 //  h. the engine's own leg first: a planted unlabelled control it must name, or the run fails
 {
@@ -256,8 +261,8 @@ const DEFECTS = `<!doctype html><html><head><style>
   #planted-pulse { animation: planted-pulse 1s infinite; }
 </style></head><body><p id="planted-pair">planted pair</p><p id="planted-small">planted small</p><div id="planted-wide"></div><p id="planted-pulse">planted pulse</p><main id="planted-main"><button id="planted-cut">planted cut</button></main></body></html>`;
 {
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
-  const page = await ctx.newPage();
+  const own = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+  const page = await own.newPage();   // the script's own page: it asks no route
   const before = failures.length;
   try {
     await page.setContent(DEFECTS);
@@ -272,7 +277,7 @@ const DEFECTS = `<!doctype html><html><head><style>
   } catch (err) {
     failures.push(`planted: the defects could not be measured: ${String(err).slice(0, 160)}`);
   } finally {
-    await ctx.close();
+    await own.close();
   }
   console.log(`  ${'planted pair, size, width and motion'.padEnd(36)} ${failures.length > before ? 'FAILED' : 'ok'}`);
 }
@@ -332,6 +337,18 @@ for (const appearance of APPEARANCES) {
         //  D02: a light button read mid-way from its dark colours, at a different ratio on each run)
         await page.waitForFunction(() => !document.getAnimations().some((a) => a.constructor.name === 'CSSTransition'
           && a.playState === 'running'), null, { timeout: 5_000 }).catch(() => {});
+        //  i. the design slice's picture of this page, on the load at its width; its own reads are given time to answer
+        const kept = width === WIDTHS[1] ? pictured(route, appearance) : null;
+        if (kept) {
+          let now = null;
+          for (let i = 0; i < 20 && now !== kept.drawn; i++) {
+            if (i) await page.waitForTimeout(400);
+            now = drawnDigest(await page.evaluate(drawnOn));
+          }
+          picturedOn.asked++;
+          if (now === kept.drawn) picturedOn.same++;
+          else find('pictured', '', `${kept.drawn ? 'this page changed since' : 'no'} picture ${kept.view} was taken: node scripts/design_views.mjs --take FOLDER`);
+        }
         //  b. overflow
         const o = await page.evaluate(measureWidth);
         if (o.w > o.v + 1) find('overflow', String(o.w), `the page is ${o.w}px wide in a ${o.v}px window`);
@@ -448,6 +465,7 @@ const lines = [`Appearance checks: ${ROUTES.length} route(s) x ${APPEARANCES.len
   `  mirrored: the navigation and the dock on their sides on ${mirroredOk} of ${MIRRORED.length} (English, Arabic, Urdu)`,
   `  axe (the rule engine, h.): ${Math.round(axeMs / 100) / 10} s of the ${seconds} s, the planted control's run included; its findings are findings, never a verdict on the pages`,
   `  registered findings (each named by an open row of docs/FOLLOWUPS.json): ${known.length}`,
+  `  pictured: ${picturedOn.same} of ${picturedOn.asked} views of the design slice draw what their kept picture shows`,
   `  text not measurable (over a gradient or an image, or drawn transparent): ${notMeasurable.count} node(s), counted, never passed`];
 if (shotBytes || shotsSkipped) lines.push(`  screenshots of failing combinations: ${Math.round(shotBytes / 1024)} KB written to ${SHOT_DIR}/, ${shotsSkipped} skipped (the 25 MB cap)`);
 //  the production build's five largest chunks: lab figures on this runner, with the commit; nothing is asserted on them

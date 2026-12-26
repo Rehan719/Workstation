@@ -51387,7 +51387,7 @@
     "package-lock.json#playwright"
    ],
    "exists": true,
-   "reached": "scripts/_button_sweep.mjs, scripts/_noop_retest.mjs, scripts/_w436_probe.mjs and 49 more",
+   "reached": "scripts/_button_sweep.mjs, scripts/_noop_retest.mjs, scripts/_w436_probe.mjs and 50 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -51462,6 +51462,7 @@
     "scripts/a11y_axe.mjs",
     "scripts/appearance_smoke.mjs",
     "scripts/browser_smoke.mjs",
+    "scripts/design_views.mjs",
     "scripts/qep_journey.mjs"
    ],
    "function": "not one of the 25 functions: a part the platform is built from",
@@ -67964,6 +67965,7 @@
     "writers": [
      "agentic_core/api/genesis.py:journey_summary1825",
      "agentic_core/api/marketplace.py:purchase",
+     "agentic_core/api/marketplace.py:_settle",
      "agentic_core/interop/commerce/checkout.py:_recover"
     ]
    },
@@ -71904,8 +71906,8 @@
   {
    "id": "store:token_ledger_snapshot.json",
    "kind": "store",
-   "owner": "agentic_core/commercial/token_ledger.py",
-   "what": "a store under the data root (data_root_join)",
+   "owner": "agentic_core/api/marketplace.py",
+   "what": "a store under the data root (data_path)",
    "sources": [
     "docs/RETENTION_REGISTER.json#token_ledger_snapshot.json"
    ],
@@ -71921,6 +71923,7 @@
     "guards": "none",
     "register": "in the register",
     "writers": [
+     "agentic_core/api/marketplace.py:recover_sales",
      "agentic_core/commercial/token_ledger.py:__init__",
      "agentic_core/interop/commerce/refunds.py:_wst"
     ]
@@ -74428,7 +74431,8 @@
      "route_group:agentic_core/catalog/api.py",
      "store:marketplace",
      "store:marketplace/receipts",
-     "store:root:LISTINGS_DIR"
+     "store:root:LISTINGS_DIR",
+     "store:token_ledger_snapshot.json"
     ],
     "guards": [
      "test_w1075_",
@@ -77961,6 +77965,7 @@
      "module:agentic_core/economy/entities.py",
      "module:agentic_core/economy/ledger.py",
      "module:agentic_core/economy/living_vsbs.py",
+     "module:agentic_core/interop/admit.py",
      "module:agentic_core/legal/specialist.py",
      "module:agentic_core/religious_domain/ask_scholar/__init__.py",
      "module:agentic_core/religious_domain/authored_lessons/__init__.py",
@@ -81905,7 +81910,8 @@
     "stores": [
      "store:marketplace",
      "store:marketplace/receipts",
-     "store:root:LISTINGS_DIR"
+     "store:root:LISTINGS_DIR",
+     "store:token_ledger_snapshot.json"
     ]
    },
    {
@@ -89549,6 +89555,7 @@
      "agentic_core/economy/living_vsbs.py",
      "agentic_core/economy/qep_trust.py",
      "agentic_core/holds.py",
+     "agentic_core/interop/admit.py",
      "agentic_core/legal/specialist.py",
      "agentic_core/religious_domain/ask_scholar/__init__.py",
      "agentic_core/religious_domain/authored_lessons/__init__.py",

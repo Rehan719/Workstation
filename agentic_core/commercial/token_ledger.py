@@ -64,6 +64,11 @@ class TokenLedger:
         self._system_private_key = ed25519.Ed25519PrivateKey.generate()
         self._system_public_key = self._system_private_key.public_key()
         self.last_tx_hash = hashlib.sha256(b"GENESIS").hexdigest()
+        #  G156 (FU-3453) - THE SALES A DEBIT NAMED AND NO RECEIPT HAS CLOSED YET, by receipt id. A sale is written here in
+        #  the SAME write as its debit (consume_tokens' `sale`) and taken out in the same write as its refund
+        #  (credit_tokens' `closes`) or once its receipt is on disk (close_sale). So whatever kills the process, this
+        #  file says whether the buyer was charged and for what; api/marketplace.py recover_sales settles each one once.
+        self.open_sales: Dict[str, Dict[str, Any]] = {}
         self.load_error: Optional[str] = None
         self._load_snapshot()
 
@@ -83,11 +88,13 @@ class TokenLedger:
                         "public_key": rec.get("public_key", ""),
                     }
                 self.last_tx_hash = data.get("last_tx_hash", self.last_tx_hash)
+                self.open_sales = {str(k): dict(v) for k, v in (data.get("open_sales") or {}).items()}
         except Exception as exc:
             #  W3201 (review) - AN UNREADABLE WALLET STORE IS NOT AN EMPTY ONE. Read as empty, the next purchase gave
             #  the buyer a fresh allowance and the snapshot written after it held that one wallet alone, replacing
             #  every other balance. Now nothing is read as a balance and every write is refused (_save_snapshot).
             self.ledgers = {}
+            self.open_sales = {}
             self.load_error = f"{type(exc).__name__}: {str(exc)[:160]}"
             logger.error("TokenLedger: could not load snapshot (every write refused): %s", exc)
 
@@ -124,7 +131,8 @@ class TokenLedger:
             # purchase lock decide how to surface it.
             from agentic_core.config import atomic_write_json
             atomic_write_json(self._snapshot_path,
-                              {"ledgers": serializable, "last_tx_hash": self.last_tx_hash})
+                              {"ledgers": serializable, "last_tx_hash": self.last_tx_hash,
+                               **({"open_sales": self.open_sales} if self.open_sales else {})})
         except Exception as exc:
             logger.error("TokenLedger: snapshot persistence FAILED: %s", exc)
             raise
@@ -151,7 +159,10 @@ class TokenLedger:
             logger.info(f"TokenLedger: Initialized user {user_id} with {tier.value} tier and cryptographic identity.")
             self._save_snapshot()
 
-    def consume_tokens(self, user_id: str, amount: float, activity: str) -> bool:
+    def consume_tokens(self, user_id: str, amount: float, activity: str,
+                       sale: Optional[Dict[str, Any]] = None) -> bool:
+        """`sale` (G156): the sale this debit is for, {"receipt": {"receipt_id": ...}, ...}, kept as open in the same
+        write as the debit until its receipt closes it or a refund does."""
         if user_id not in self.ledgers:
             self.initialize_user(user_id)
 
@@ -162,6 +173,8 @@ class TokenLedger:
 
         ledger["balance"] -= amount
         ledger["total_consumed"] += amount
+        if sale is not None:
+            self.open_sales[str(sale["receipt"]["receipt_id"])] = {**sale, "payer_key": user_id, "amount_wst": amount}
 
         tx_data = {
             "user_id": user_id,
@@ -226,9 +239,20 @@ class TokenLedger:
         """Alias for consume_tokens to match ReasoningGate expectations."""
         return self.consume_tokens(user_id, amount, reason)
 
-    async def credit_tokens(self, user_id: str, amount: float, reason: str):
+    def close_sale(self, receipt_id: str) -> None:
+        """G156 - the sale's receipt is on disk: it is open no longer. Moves nothing."""
+        if self.open_sales.pop(str(receipt_id), None) is not None:
+            self._save_snapshot()
+
+    async def credit_tokens(self, user_id: str, amount: float, reason: str, closes: Optional[str] = None):
+        """`closes` (G156): the open sale this credit refunds, taken out in the same write as the credit. A sale that is
+        not open any more was settled already, so nothing is credited a second time."""
+        if closes is not None and str(closes) not in self.open_sales:
+            return
         if user_id not in self.ledgers:
             self.initialize_user(user_id)
+        if closes is not None:
+            del self.open_sales[str(closes)]
 
         ledger = self.ledgers[user_id]
         ledger["balance"] += amount
