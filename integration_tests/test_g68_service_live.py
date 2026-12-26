@@ -686,7 +686,8 @@ def test_g68_census_act_8_is_exact_steps_and_fu_2845_stays_open(monkeypatch):
     row = next(ln for ln in sit.splitlines() if ln.startswith("| 8 |"))
     assert "Act 8, step by step" in row and "SERVICE_TWENTY" in row and "OD-O4" in row
     fu = {r["id"]: r for r in json.loads((ROOT / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]}
-    assert fu["FU-2845"]["status"] == "open" and "G68" in fu["FU-2845"]["note"]
+    #  CHANGED ON PURPOSE (G151, W3491): FU-2845 closed on act 8's run in CI reading both services whole; its note is kept
+    assert (fu["FU-2845"]["status"], fu["FU-2845"].get("closed_by")) in (("open", None), ("done", "W3491")) and "G68" in fu["FU-2845"]["note"]
     census = json.loads((ROOT / "docs/ATTACK_CENSUS.json").read_text(encoding="utf-8"))
     legs = {a["id"]: a for a in census["partitions"]["MIGRATION_ATTACKS"]["rows"]}
     assert {"MIG-11", "MIG-12", "MIG-13"} <= set(legs), sorted(legs)[-5:]

@@ -409,9 +409,8 @@ def erpnext() -> dict:
     report = {"message": {
         "result": [row(group, 6250.0, 1250.0, None, 1)] + [row(a, d, c, group, 0) for a, (d, c) in sorted(tb.items())]
         + [{}, grand],
-        "columns": [{"fieldname": "account", "label": "Account", "fieldtype": "Link", "options": "Account", "width": 300},
-                    {"fieldname": "currency", "label": "Currency", "fieldtype": "Link", "options": "Currency", "hidden": 1},
-                    {"fieldname": "debit", "label": "Debit", "fieldtype": "Currency", "options": "currency", "width": 120}],
+        "columns": [{"fieldname": f"made_up_{n}", "label": f"Made-up column {n}", "fieldtype": "made-up type",
+                     "options": "made-up options", **extra} for n, extra in ((1, {"width": 300}), (2, {"hidden": 1}))],
         "message": None, "chart": None, "report_summary": None, "skip_total_row": 0, "status": None, "execution_time": 0.05,
         "add_total_row": 0}, "_link_titles": {}}
 

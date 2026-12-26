@@ -1,0 +1,291 @@
+{
+ "about": "G151: the live runs of the separate services and the heavy tools on GitHub's hosted runners, made-up records only (FU-3045, FU-3072). Each tool's own lines from its last run: names, statuses, kinds and counts; never a value of a record",
+ "measured_on": "2026-12-26",
+ "machine": "GitHub's hosted runner (4 processors, 15 GB of memory), never the release machine; every switch of the product stays off",
+ "runs": [
+  {
+   "run": 51885333031,
+   "workflow": "act8_live.yml",
+   "commit": "cf9485202ec6",
+   "jobs": {
+    "act8-live": {
+     "seconds": 545,
+     "result": "failure"
+    }
+   },
+   "taught": "Twenty loaded whole and differed, its report's lines dropped by the driver; ERPNext's setup wizard refuses an address at .invalid"
+  },
+  {
+   "run": 51885335364,
+   "workflow": "heavy_tools_live.yml",
+   "commit": "cf9485202ec6",
+   "jobs": {
+    "heavy-pm4py": {
+     "seconds": 80,
+     "result": "success"
+    },
+    "heavy-cdc": {
+     "seconds": 213,
+     "result": "failure"
+    },
+    "heavy-tika": {
+     "seconds": 55,
+     "result": "failure"
+    },
+    "heavy-duckdb": {
+     "seconds": 51,
+     "result": "failure"
+    },
+    "heavy-docling": {
+     "seconds": 236,
+     "result": "failure"
+    },
+    "heavy-openlineage": {
+     "seconds": 53,
+     "result": "success"
+    }
+   },
+   "taught": "process mining and lineage read whole; the Tika server's /version answers plain text and its text field is not the one recalled; Kafka Connect serves no change log and its PostgreSQL connector names no read.only setting; the sandbox block refuses DuckDB and Docling (ctypes), as the Owner ruled it goes on doing"
+  },
+  {
+   "run": 51886320174,
+   "workflow": "heavy_tools_live.yml",
+   "commit": "6b8c141eb149",
+   "jobs": {
+    "heavy-cdc": {
+     "seconds": 188,
+     "result": "success"
+    },
+    "heavy-tika": {
+     "seconds": 55,
+     "result": "failure"
+    },
+    "heavy-docling": {
+     "seconds": 291,
+     "result": "success"
+    },
+    "heavy-caps": {
+     "seconds": 146,
+     "result": "success"
+    },
+    "heavy-pm4py": {
+     "seconds": 74,
+     "result": "success"
+    },
+    "heavy-duckdb": {
+     "seconds": 45,
+     "result": "success"
+    },
+    "heavy-openlineage": {
+     "seconds": 56,
+     "result": "success"
+    }
+   },
+   "taught": "change capture read whole through a small reader of Kafka's topics; DuckDB and Docling run in their own environments held by the operating system; Tika 4.3.0 names a part's text tk:content; the release image answered 16 callers at once"
+  },
+  {
+   "run": 51886523429,
+   "workflow": "act8_live.yml",
+   "commit": "c3f3ff6fc6e2",
+   "jobs": {
+    "act8-live": {
+     "seconds": 392,
+     "result": "failure"
+    }
+   },
+   "taught": "both loads complete; a missing and a wrong credential refused by each service; Twenty gives empty lists where null was recorded; ERPNext's Trial Balance is refused without a fiscal year"
+  },
+  {
+   "run": 51886900197,
+   "workflow": "heavy_tools_live.yml",
+   "commit": "a8922909a999",
+   "jobs": {
+    "heavy-duckdb": {
+     "seconds": 39,
+     "result": "success"
+    },
+    "heavy-pm4py": {
+     "seconds": 67,
+     "result": "success"
+    },
+    "heavy-docling": {
+     "seconds": 280,
+     "result": "success"
+    },
+    "heavy-openlineage": {
+     "seconds": 38,
+     "result": "success"
+    },
+    "heavy-caps": {
+     "seconds": 269,
+     "result": "success"
+    },
+    "heavy-cdc": {
+     "seconds": 214,
+     "result": "success"
+    },
+    "heavy-tika": {
+     "seconds": 57,
+     "result": "success"
+    }
+   },
+   "taught": "all seven jobs green; the release image answered every one of 1,024 callers at once and never refused"
+  },
+  {
+   "run": 51887491894,
+   "workflow": "act8_live.yml",
+   "commit": "43453e397dc1",
+   "jobs": {
+    "act8-live": {
+     "seconds": 568,
+     "result": "failure"
+    }
+   },
+   "taught": "Twenty read whole; the ERP's trial balance agrees with the native reading account by account; its answer holds fields the recording lacked"
+  },
+  {
+   "run": 51888620068,
+   "workflow": "act8_live.yml",
+   "commit": "44320bfd6e01",
+   "jobs": {
+    "act8-live": {
+     "seconds": 402,
+     "result": "failure"
+    }
+   },
+   "taught": "Twenty read whole again; two fields of the ERP's report were of another kind than recorded"
+  },
+  {
+   "run": 51889436711,
+   "workflow": "act8_live.yml",
+   "commit": "bf75b4327866",
+   "jobs": {
+    "act8-live": {
+     "seconds": 426,
+     "result": "success"
+    }
+   },
+   "taught": "both services read whole: every endpoint, field and kind as recorded"
+  }
+ ],
+ "kept": {
+  "duckdb": {
+   "run": 51886900197,
+   "said": [
+    "duckdb: locks/worker/duckdb.txt pinned on this runner (not committed): 1 package(s); the adapter agentic_core/lab/workers/duckdb_worker.py; its site present",
+    "duckdb: started in its own worker environment, not under the sandbox block (the Owner's ruling of 26 Dec 2026); held by the operating system: no interface but the loopback, no write outside its work folder, the checkout and the data root not readable (its process checks this before the library is loaded)",
+    "duckdb: profile of the made-up made-up.csv: answered, 3 column(s) ['id', 'town', 'crates']; each is name, type, count, null share and distinct estimate only: yes; the columns are the file's: yes",
+    "duckdb: profile of the made-up made-up.jsonl: answered, 3 column(s) ['id', 'town', 'crates']; each is name, type, count, null share and distinct estimate only: yes; the columns are the file's: yes",
+    "duckdb: extension load refused: yes (IOException)",
+    "duckdb: remote path refused: yes (Error)",
+    "duckdb: setting after lock refused: yes (InvalidInputException)",
+    "duckdb: nothing written outside its work folder (the data root, the checkout, no work folder left): yes"
+   ]
+  },
+  "pm4py": {
+   "run": 51886900197,
+   "said": [
+    "pm4py: its own environment installed",
+    "pm4py: the service started",
+    "pm4py: POST /discover, the made-up log (17 events): 6 activities, 6 edges; the graph equals the recorded one: yes",
+    "pm4py: read whole",
+    "pm4py: GET /health: same (status [200])",
+    "pm4py: POST /discover: same (status [200])"
+   ]
+  },
+  "docling": {
+   "run": 51886900197,
+   "said": [
+    "docling: locks/worker/docling.txt pinned on this runner (not committed): 4 package(s); the adapter agentic_core/lab/workers/docling_worker.py; its site present",
+    "docling: its data folder (the layout files): present",
+    "docling: started in its own worker environment, not under the sandbox block (the Owner's ruling of 26 Dec 2026); held by the operating system: no interface but the loopback, no write outside its work folder, the checkout and the data root not readable (its process checks this before the library is loaded)",
+    "docling: docling_state: installed yes, lock pinned",
+    "docling: compare, made-up delivery-note.pdf: plain 1 page(s) 78 characters; docling 1 page(s) 78 characters; pages whose words differ []",
+    "docling: compare, made-up two-pages.pdf: plain 2 page(s) 87 characters; docling 2 page(s) 87 characters; pages whose words differ []",
+    "docling: test_w3015_: 1 passed, 9 deselected, 6 warnings in 9.66s"
+   ]
+  },
+  "openlineage": {
+   "run": 51886900197,
+   "said": [
+    "openlineage: locks/worker/openlineage.txt pinned on this runner (not committed): 1 package(s); the adapter agentic_core/lab/workers/openlineage_worker.py; its site present",
+    "openlineage: the adapter's answer: answered (exit 0)",
+    "openlineage: openlineage-python 1.56.0: 3 of 4 events taken whole (the last is a made-up bad one)",
+    "openlineage: the paths the library's serialisation adds: inputs[].facets, inputs[].inputFacets, job.facets, outputs[].facets, outputs[].outputFacets, run.facets.workstation_agent._producer, run.facets.workstation_agent._schemaURL, schemaURL",
+    "openlineage: the paths the library's serialisation leaves out: none",
+    "openlineage: the schema URL: added by the library",
+    "openlineage: the made-up bad event refused by the library: yes (at the event (eventTime, producer), ValueError)"
+   ]
+  },
+  "cdc": {
+   "run": 51886900197,
+   "said": [
+    "cdc: the connector's settings validated: 122 named by the connector, error_count 0",
+    "cdc: a setting the connector does not name: read.only",
+    "cdc: read.only is a setting the connector names: no",
+    "cdc: the connector is RUNNING, 1 task(s), after 5 s",
+    "cdc: the change log's reader started",
+    "cdc: the made-up changes made",
+    "cdc: the connector's configuration checked: loopback host, reference database, read only, no credential in clear; state RUNNING",
+    "cdc: customers: landed 4, deletes not landed 1, zone raw",
+    "cdc: customers, read again past the checkpoint: landed 0",
+    "cdc: orders: landed 2, deletes not landed 0, zone raw",
+    "cdc: orders, read again past the checkpoint: landed 0",
+    "cdc: read whole",
+    "cdc: GET /changes: same (status [200])",
+    "cdc: GET /connectors/workstation-reference/config: same (status [200])",
+    "cdc: GET /connectors/workstation-reference/status: same (status [200])",
+    "cdc: the change log as Kafka holds it, table customers: 5 message(s) (ops c 1, d 1, r 2, u 1), 1 tombstone(s), 0 not JSON",
+    "cdc: the change log as Kafka holds it, table orders: 2 message(s) (ops c 1, r 1), 0 tombstone(s), 0 not JSON"
+   ]
+  },
+  "tika": {
+   "run": 51886900197,
+   "said": [
+    "tika: GET /version: answered one line of plain text",
+    "tika: a warm-up parse answered 200 (not counted)",
+    "tika: PUT /rmeta/text, made-up delivery-note.pdf: parts 1, characters 111; the made-up words read back: yes",
+    "tika: PUT /rmeta/text, made-up two-pages.pdf: parts 1, characters 124; the made-up words read back: yes",
+    "tika: read whole",
+    "tika: GET /version: same (status [200])",
+    "tika: PUT /rmeta/text: same (status [200])"
+   ]
+  },
+  "twenty": {
+   "run": 51889436711,
+   "said": [
+    "twenty: the made-up workspace and one API key were made in the job (masked; never printed)",
+    "twenty: with no credential: SERVICE_TWENTY_KEY is not set in this process: the Owner sets it in the one terminal of the live run (docs/OWNER_SITTINGS.md act 8); nothing was opened",
+    "twenty: with a wrong credential: the service answered 401",
+    "twenty: empty",
+    "twenty: loaded; 9 record(s) written (/rest/companies 3, /rest/people 6)",
+    "twenty: read whole",
+    "twenty: GET /rest/companies: same (status [200])",
+    "twenty: GET /rest/people: same (status [200])"
+   ]
+  },
+  "erpnext": {
+   "run": 51889436711,
+   "said": [
+    "erpnext: the site was created",
+    "erpnext: the setup wizard was completed with made-up details and the API key and secret were made in the job (masked; never printed)",
+    "erpnext: with no credential: SERVICE_ERPNEXT_TOKEN is not set in this process: the Owner sets it in the one terminal of the live run (docs/OWNER_SITTINGS.md act 8); nothing was opened",
+    "erpnext: with a wrong credential: the service answered 401",
+    "erpnext: empty",
+    "erpnext: loaded; 8 record(s) written (/api/resource/Customer 4, /api/resource/Journal Entry 4)",
+    "erpnext: the native reading beside the ERP's own trial balance: 4 journal(s), 5 account(s) agree, 0 differ",
+    "erpnext: read whole",
+    "erpnext: GET /api/method/frappe.desk.query_report.run: same (status [200])",
+    "erpnext: GET /api/resource/Account: same (status [200])",
+    "erpnext: GET /api/resource/Company: same (status [200])",
+    "erpnext: GET /api/resource/Customer: same (status [200])",
+    "erpnext: GET /api/resource/Fiscal Year: same (status [200])",
+    "erpnext: GET /api/resource/GL Entry: same (status [200])"
+   ]
+  }
+ },
+ "found": {
+  "FU-2956": "journals suffice for the general ledger adapter's shape: the live GL Entry rows of four submitted journal entries hold exactly the recorded fields and kinds, and the native reading of them agrees with the ERP's own trial balance on every account; the load gains no invoices or payments",
+  "FU-1861": "docs/release_caps_2026-12-26.json"
+ }
+}

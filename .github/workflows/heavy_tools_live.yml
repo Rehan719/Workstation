@@ -36,8 +36,8 @@ jobs:
   heavy-tika:
     name: Document text (the Tika server), loopback only, made-up PDFs
     runs-on: ubuntu-latest
-    #  not yet measured on a runner: the floor's install (about 10 minutes, as the backend job's), a 0.2 GB image
-    timeout-minutes: 30
+    #  set by W1678's rule from its measured runs (G151, 26 Dec 2026; docs/ci_live_runs_2026-12-26.json): the slowest 57 s
+    timeout-minutes: 5
     steps:
       #  both actions pinned by their full commit (a tag moves); the checkout keeps no token on the runner
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4 (v4.4.0)
@@ -80,8 +80,8 @@ jobs:
   heavy-cdc:
     name: Change capture (Debezium on Kafka Connect), loopback only, a made-up reference database
     runs-on: ubuntu-latest
-    #  not yet measured on a runner: the floor's install, three images (about 1.1 GB), Kafka Connect's first start
-    timeout-minutes: 45
+    #  set by W1678's rule from its measured runs (G151, 26 Dec 2026; docs/ci_live_runs_2026-12-26.json): the slowest 214 s
+    timeout-minutes: 10
     steps:
       #  both actions pinned by their full commit (a tag moves); the checkout keeps no token on the runner
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4 (v4.4.0)
@@ -171,8 +171,8 @@ jobs:
   heavy-pm4py:
     name: Process mining (PM4Py in its own environment), loopback only, a made-up event log
     runs-on: ubuntu-latest
-    #  not yet measured on a runner: the floor's install, then PM4Py's own (about 20 wheels)
-    timeout-minutes: 30
+    #  set by W1678's rule from its measured runs (G151, 26 Dec 2026; docs/ci_live_runs_2026-12-26.json): the slowest 80 s
+    timeout-minutes: 5
     steps:
       #  both actions pinned by their full commit (a tag moves); the checkout keeps no token on the runner
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4 (v4.4.0)
@@ -208,8 +208,8 @@ jobs:
   heavy-docling:
     name: The document reader (Docling in its own worker environment), the network none, made-up PDFs
     runs-on: ubuntu-latest
-    #  not yet measured on a runner: the floor's install, Docling's (about 6 GB with Torch), its layout files (0.2 GB)
-    timeout-minutes: 60
+    #  set by W1678's rule from its measured runs (G151, 26 Dec 2026; docs/ci_live_runs_2026-12-26.json): the slowest 291 s
+    timeout-minutes: 10
     steps:
       #  both actions pinned by their full commit (a tag moves); the checkout keeps no token on the runner
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4 (v4.4.0)
@@ -258,8 +258,8 @@ jobs:
   heavy-openlineage:
     name: The data-history checker (the lineage library in its own worker environment), the network none
     runs-on: ubuntu-latest
-    #  not yet measured on a runner: the floor's install, then the library's own (about 17 wheels)
-    timeout-minutes: 25
+    #  set by W1678's rule from its measured runs (G151, 26 Dec 2026; docs/ci_live_runs_2026-12-26.json): the slowest 56 s
+    timeout-minutes: 5
     steps:
       #  both actions pinned by their full commit (a tag moves); the checkout keeps no token on the runner
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4 (v4.4.0)
@@ -290,8 +290,8 @@ jobs:
   heavy-duckdb:
     name: The data summariser (DuckDB in its own worker environment), the network none, made-up staged files
     runs-on: ubuntu-latest
-    #  not yet measured on a runner: the floor's install, then one wheel
-    timeout-minutes: 25
+    #  set by W1678's rule from its measured runs (G151, 26 Dec 2026; docs/ci_live_runs_2026-12-26.json): the slowest 51 s
+    timeout-minutes: 5
     steps:
       #  both actions pinned by their full commit (a tag moves); the checkout keeps no token on the runner
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4 (v4.4.0)
@@ -322,9 +322,8 @@ jobs:
   heavy-caps:
     name: The release image under 1 GiB and 0.25 of one CPU, loopback only, read routes only
     runs-on: ubuntu-latest
-    #  G151 (FU-1861; P4.5): not yet measured on a runner: the image's build (about 3 minutes, release_image.yml's), a
-    #  start and every read at a quarter of one CPU
-    timeout-minutes: 60
+    #  set by W1678's rule from its measured runs (G151, 26 Dec 2026; docs/ci_live_runs_2026-12-26.json): the slowest 269 s
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4 (v4.4.0)
         with:

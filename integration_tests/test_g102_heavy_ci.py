@@ -555,7 +555,9 @@ def test_g102_compose_files_are_the_projects_pinned_loopback_only_and_hold_no_pa
         published = [(n, port) for n, sv in doc["services"].items() for port in sv.get("ports") or []]
         from agentic_core.adapters import service as SV
         port = SV.HEAVY_SERVICES[svc].port
-        assert published == [("tika" if svc == "tika" else "postgres", f"127.0.0.1:{port}:{port}")], published
+        #  CHANGED ON PURPOSE (G151): Kafka Connect is published on 8183, as the kit's 8083 is the change log's reader
+        front = 8183 if svc == "cdc" else port
+        assert published == [("tika" if svc == "tika" else "postgres", f"127.0.0.1:{front}:{port}")], published
         rel = p.relative_to(ROOT).as_posix()
         assert not re.match(r"(Dockerfile|docker-compose|deploy/|requirements|locks/|render\.yaml)", rel), rel
     #  the change-capture file: one namespace, so every host the connector names is the loopback literal
@@ -570,7 +572,7 @@ def test_g102_compose_files_are_the_projects_pinned_loopback_only_and_hold_no_pa
 
 @pytest.mark.parametrize("svc, plant, refusal", [
     ("tika", lambda t: t.replace('"127.0.0.1:9998:9998"', '"9998:9998"'), "H2 tika: a port published"),
-    ("cdc", lambda t: t.replace('"127.0.0.1:8083:8083"', '"0.0.0.0:8083:8083"'), "H2 postgres: a port published"),
+    ("cdc", lambda t: t.replace('"127.0.0.1:8183:8083"', '"0.0.0.0:8083:8083"'), "H2 postgres: a port published"),
     ("cdc", lambda t: t.replace('network_mode: "service:postgres"', "network_mode: host", 1), "H2 kafka: a network"),
     ("tika", lambda t: t.replace("tags/4.3.0,", "tags/latest,"), "H5 apache/tika:4.3.0: the digest is not"),
     #  REVIEW G102r1: a host network by a networks key (found green before the review)
@@ -854,7 +856,8 @@ def test_g102_driver_cdc_checks_the_connector_first_and_says_a_missing_change_lo
         assert "cdc: differs" in lines
         #  the connector's configuration is read before any change, and nothing is ever written to the connector set
         paths = [p for _, p, _ in h.seen]
-        assert paths[0].endswith("/config") and all(m == "GET" for m, _, _ in h.seen)
+        #  (G151: the driver first waits for the change log's reader to answer at all, on its root)
+        assert paths[0] == "/" and paths[1].endswith("/config") and all(m == "GET" for m, _, _ in h.seen)
         #  a configuration with a password in clear stops the run before any change is read (its value never said)
         h.answers = {k: v for k, v in answers.items()}
         cfg_key = ("GET", "/connectors/workstation-reference/config")
@@ -1044,10 +1047,12 @@ def test_g102_adapter_duckdb_with_the_real_library_when_placed(monkeypatch, tmp_
 
 # ── the rows ────────────────────────────────────────────────────────────────────────────────────────────────────
 
-def test_g102_rows_stay_open_until_a_green_run_is_read_and_the_dispatch_is_written_down():
+def test_g102_rows_close_only_on_a_green_run_kept_and_the_dispatch_is_written_down():
     rows = {r["id"]: r for r in json.loads((ROOT / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]}
     for rid in ("FU-2977", "FU-2763", "FU-2978", "FU-2979"):
-        assert rows[rid]["status"] == "open" and "G102" in rows[rid]["note"], rid
+        #  CHANGED ON PURPOSE (G151, W3491): the runs were made and are kept (test_g151_records_ holds each row to its own)
+        assert (rows[rid]["status"], rows[rid].get("closed_by")) in (("open", None), ("done", "W3491")), rid
+        assert "G102" in rows[rid]["note"], rid
         assert "gh workflow run heavy_tools_live.yml" in rows[rid]["note"], rid
     dep = (ROOT / "docs/DEPLOYMENT.md").read_text(encoding="utf-8")
     assert "heavy_tools_live.yml" in dep and "gh workflow run heavy_tools_live.yml --ref main" in dep

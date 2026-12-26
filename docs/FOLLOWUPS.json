@@ -27850,10 +27850,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.5",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3491",
       "note": "G63 (2026-12-22): not reached: a measurement under the release machine's caps (memory, CPU share, the gateway's pacing apart) needs that machine or a capped container run, which this round's shared machine could not give. G63b (2026-12-22), built and run as a proxy, the row left open: scripts/release_caps_measure.py reads the caps and the memory from control groups (--cgroup, --cpu-cgroup; cgroup v1 or v2; the caps read, never typed), takes a request timeout (--timeout) and waits for /health before the closing pacing read; the register's two plan reads (the dry run's) joined its routes. Run once on a round's machine (not the release machine; no Docker daemon) with the tree's process held to 1 GiB, no swap beyond it and 0.25 of one CPU (the e2-micro's sustained share, from Google's machine-types page read 2026-12-22); kept whole in docs/release_caps_2026-12-22.json and read in docs/DEPLOYMENT.md (THE CAPPED RUN): peak memory 461.3 MiB after a request (465.4 over the run with boot), no OOM kill; the heaviest route GET /api/v1/plan/followups at a median of 72.3 s; refused at 4 callers at once on it; the gateway's pacing read apart (0 calls, limit 20). Times are an upper bound (a shared machine; the release machine may burst). The production brief's part 7 cites it and keeps its done line (the target machine is the Owner's). Found: FU-2994 (the register's read under the share). Held by integration_tests/test_g63b_release_caps.py. Left open (G63 review 2): its close is a run of the release image held to the caps (a Docker daemon, or the Owner's run on the release machine), which this machine cannot give; the cgroup run is a proxy of the tree's process, not the image's.",
-      "slot_source": "P4.5: a pre-flight measurement that gates no deploy"
+      "slot_source": "P4.5: a pre-flight measurement that gates no deploy",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G151 (W3491), 26 Dec 2026: the release image, run by a real Docker daemon on GitHub's runner (not the release machine) held to 1 GiB, no swap and 0.25 of one CPU, the caps read from its control group (run 51886900197, docs/release_caps_2026-12-26.json): each route's times and own memory peak; the heaviest, the register's read, 328.4 MiB; 653.5 MiB over the whole run, no OOM kill; no refusal up to 1,024 callers at once (FU-3436); the gateway's pacing apart. test_g151_caps_, test_g151_records_. REVIEW: the ramp asked the read already computed, and no more than 1,024 callers; the times are the runner's, and the release machine's own run stays the production brief's part 7. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-1862",
@@ -44621,11 +44626,16 @@
       "severity": "medium",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3491",
       "note": "OWNER SITTING 1 (laptop, 18 Dec 2026; docs/owner_sitting1/README.md, landed by W3407): Docling 2.159.1 installed CPU only (torch 2.16.0+cpu, 1.5 GB) into its own worker folder, with its layout model only (docling-layout-heron, 328 MB) by Docling's own download tool; docling 2.159 brings rapidocr as a base dependency, so an OCR library is present although no OCR extra or OCR model was installed; locks/worker/docling.txt pinned; poetry.lock, requirements.txt and the product venv unchanged. test_w3015_ failed only because it asserted the lock pending (W3407 made it hold both states). NOT YET: test_w3015_ and the comparison route on made-up PDFs with the real library and the network none; the row stays open until they are run at a sitting. OWNER SITTING C 2026-12-20 (laptop, act C; WS_WORKER_ENVS set): worker_lock.py check said every worker lock is whole, and pytest -k test_w3015_ passed (1 passed, 241.88 s, no outbound connection from python). G67 records that this does NOT exercise the real library: on Windows the test reads the real pinned lock and docling_state (installed, pinned) and then returns at its non-POSIX branch, and on POSIX it drives a made-up stand-in package; so the ACCEPT's run with the real library and the network none is still not done. The row stays open until a sitting runs test_w3015_ and the comparison route on made-up PDFs with the real library (on a POSIX worker, or once the guard has a leg that drives the real library on Windows). OWNER RULING 2026-12-23 (G101, W3426), the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A3): yes: the test system installs Docling in its own separate folder and runs its check (test_w3015_ and the comparison on made-up PDFs) in place of the Owner's hand install; the product's locked list of libraries is untouched. The work moves to round G102 (run in CI), which closes the row there; G101 builds nothing for it. G102 (24 Dec 2026), on the Owner's ruling of 23 Dec (decision sheet A3): job heavy-docling of .github/workflows/heavy_tools_live.yml installs Docling 2.159.1 (the Owner's Sitting 1 pins; Torch 2.16.0 from PyPI, its CUDA build, run on the CPU) into its own worker folder with every package pinned by version and hash, places the layout model's three files pinned by commit and sha256, writes locks/worker/docling.txt on the runner only (scripts/worker_lock.py --site; never committed), and runs documents.compare on two made-up PDFs and test_w3015_, with the network none. THE DISPATCH (once the workflow is on main; GitHub offers a run started by hand only from the default branch): `gh workflow run heavy_tools_live.yml --ref main` (or Actions, \"Heavy tools live\", Run workflow), then the run's summary (`gh run view <id>`, the Summary tab). The row stays open until a green run is read: the job green, its summary saying for each made-up PDF \"docling: compare, made-up ...: ... docling N page(s) ...\" with N above 0, and \"docling: test_w3015_: 1 passed\". BLOCKED FIRST by FU-3071: found locally on Linux under Python 3.12, the sandbox block refuses ctypes, which Torch loads at its import, so the first run is expected to say \"refused (docling_failed: ... native code through ctypes)\". G102 LANDED as round W3445 (24 Dec 2026): the row stays open until the workflow, dispatched by hand once it is on the default branch, is read green. OWNER RULING 2026-12-26 (FU-3071 closed by W3485), in the Owner's words: 'Keep the block': Docling runs only in its own worker environment and in CI, never under the sandbox's ctypes block. This row stays open for that run (G140/G141 on the test machine).",
       "tier": 3,
-      "slot_source": "the Owner's act at Sitting 1 (ruling of 12 Dec: Docling approved for install then; FU-2687's rule: a worker library is installed by the Owner, never fetched by a round)"
+      "slot_source": "the Owner's act at Sitting 1 (ruling of 12 Dec: Docling approved for install then; FU-2687's rule: a worker library is installed by the Owner, never fetched by a round)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G151 (W3491), 26 Dec 2026, on the Owner's rulings of 23 Dec (A3: CI in place of the hand install) and 26 Dec 2026 ('Keep the block'): run 51886900197, Docling 2.159.1 with its pinned layout files and the network none read both made-up PDFs through the ingestion path's own comparison (1 and 2 pages, no page's words differing) and test_w3015_ passed. It ran in its own environment in CI, held by the operating system, never under the block. Promotion stays a person's act. test_g151_own_env_, test_g151_records_. REVIEW: on Linux test_w3015_ drives a made-up stand-in under the block, so the real library's evidence is the two comparisons only. The rulings settle who installs it and where it runs. The product still refuses to start Docling, so a promotion would not make it read there. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2764",
@@ -46392,10 +46402,15 @@
       "severity": "low",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3491",
       "note": "OWNER SITTING 1 (laptop, 18 Dec 2026; docs/owner_sitting1/README.md, landed by W3407): act 8 skipped: the laptop's C: drive had about 5 GB free, under the 10 GB the act needs. NOT RUN at the laptop sitting of 20 Dec 2026, on the Owner's \"report first\": the live client sent no credential (Twenty and ERPNext would answer 401/403 at the first call), the live test compared nothing, and no made-up records could be loaded. Merged round G68 builds what the run needs: the live-only credential (SERVICE_TWENTY_KEY, SERVICE_ERPNEXT_TOKEN; read per request from the one terminal's environment, sent only to the loopback literal, never after a redirect, held nowhere), the made-up-record loader (scripts/service_load.py; the fixture maker's load files at example.invalid; checks first and writes only into an empty service), the live test's comparison against the recordings (status codes, field names, kinds; \"read whole\" or each difference; the basis changes only through a recorded live run) and act 8 rewritten as exact Windows steps (\"Act 8, step by step\": twentyhq/twenty packages/twenty-docker, frappe/frappe_docker pwd.yml, every port at 127.0.0.1). Its departures are FU-2955 (write shapes and the Trial Balance call from memory), FU-2956 (the ERP load is journals, not invoices and payments) and FU-2957 (a missing credential refused before anything opens). Stays open until the Owner's run. OWNER SITTING 2026-12-21 (laptop): TWENTY release twenty/v2.74.0 (GitHub's 'latest' was the SDK tag sdk/v2.74.0) STOPPED AT STEP 9: ports ok; the release's secret is ENCRYPTION_KEY (APP_SECRET legacy); the first up -d ended unhealthy while the server was still starting and a second started the worker; the new workspace held demo people, companies and opportunities, which the check refused as records not on the fixture name list until the Owner soft-deleted the people and companies (then 'twenty: empty'); the load was REFUSED: 400 to POST /rest/companies after 0 writes, with no error detail shown (likely cause, not confirmed: each company's domainName.primaryLinkUrl had no scheme and a .invalid name). The live test was not run on loaded data. Removed fully (down --volumes --rmi all, the folder deleted). ERPNEXT (frappe_docker v5.0.0+f16, erpnext v16.63.0): NOT RUN: unpacking the image took C: from 11 to 1.67 GB free, so the pull was stopped and Docker's data cleared (C: back to 21 GB); the admin password as ${ERP_ADMIN_PASSWORD:?} typed in the terminal worked. G69 fixed what it could: each made-up company's domain is an https URL under example.com (reserved for examples; the loader refuses any other web address and any bare domain name); on a 4xx the loader prints the error answer's field names, and its codes and messages only when they hold no value of the record, no address and nothing of the credential; the check's refusal says to remove the workspace's demo records; act 8 names the twenty/v* tags, ENCRYPTION_KEY and secrets made without printing, up -d --wait (or one re-run), the demo records' step, the ERP admin password from the terminal, and the ERP's needs (about 25 GB free, more than 8 GB of memory; FU-2962). STILL OPEN: the Twenty load and live test at a sitting; the ERP on another machine (FU-2962). OWNER SITTING D (laptop, 22 Dec 2026): TWENTY twenty/v2.74.0 STOPPED AT STEP 9 again: steps 1 to 8 done, the demo records removed, the check printed 'twenty: empty'; the load was REFUSED (exit 2): 400 to POST /rest/companies after 0 writes; the error answer's fields [error, messages, statusCode]; statusCode 400, error BadRequestException; 1 message withheld. The Owner's laptop read the causes from the running release: the company has no 'employees' field and the person no 'city' field (unknown fields are refused), and primaryPhoneCountryCode '+44' is refused ('GB' is accepted, alone or with primaryPhoneCallingCode '+44'). The Owner kept Twenty stopped with an empty workspace for the retry. Merged round G75 fixed all three: the fixture maker's load and recording carry no employees or person city and each phone is 'GB' with calling code '+44' (still made up); the adapter reads neither field; the profile's employees cast is gone; the loader now says a refusal's message only when it names a field it knows (of the request it sent or the service's profile) and holds no value of the record, and withholds every other; act 8 says the retry needs only a new key, up -d may need up to three runs (or a longer --wait-timeout), opportunities have a board view only, the key page is Settings > Developers > API with the shortest expiry (15 days), and docker update --restart=no on the four containers before stopping them (the compose file says restart: always). STILL OPEN until the Owner's retry (load and live test). G78 (2026-12-23, the Owner's laptop sitting E): OWNER SITTING E, Twenty v2.74.0: ports ok (the one published port bound to the loopback address); a fresh workspace with the same made-up details (its 16 demo records, 5 companies, 5 people and 6 opportunities, deleted first); a new 15-day key made and pasted by the Owner in a hidden prompt. Step 9: check \"twenty: empty\"; load \"twenty: loaded; 9 record(s) written (/rest/companies 3, /rest/people 6)\". Step 10: \"twenty: differs (1 failed, 161.94 s)\": on GET /rest/companies and GET /rest/people the status was 200 recorded and live; the only differences were fields the release answers and the recording lacked, pageInfo.hasPreviousPage only live, and pageInfo.endCursor and startCursor recorded null, live str; no recorded field was missing live. Step 13 did not apply (it did not read whole); step 12 done (containers, volumes, images and the folder removed; the key went with the workspace). ERPNext was not run. G78 makes the recording carry every field the report named (made-up values) and the cursors as text (integration_tests/fixtures/migration/make.py; guard test_g78_twenty_); the kinds of the fields the report named without a kind are from memory, so the next live run may still name one under \"kinds differ\". The next retry starts from step 1 (everything was removed). Stays open until a live run reads whole. G100 (act 8 in CI, on the Owner's word of 23 Dec 2026, \"act 8 in CI ok\"): .github/workflows/act8_live.yml, started by hand only, runs act 8 on a GitHub runner (both releases' own images pinned by digest in .github/act8/, ports on 127.0.0.1 only, containers kept from reaching beyond the runner, every password and credential made in the job and masked, scripts/act8_ci.py doing steps 6-7 and 18-19 through each service's API, then the repository's loader and live test; only their lines in the job's summary; everything removed). Not yet dispatched: GitHub offers it once it is on main (gh workflow run act8_live.yml --ref main). Stays open until a green run's summary is read: it closes on 'twenty: read whole' and 'erpnext: read whole' (G78's recording update for sitting E's live-only fields lands separately). OWNER RULING 2026-12-23 (G101, W3426), the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A26): already ruled on 23 Dec ('act 8 in CI ok'): the live test moves to round G100 (run in the automatic test system on a runner with made-up records, never the Owner's machine) and the row closes there; G101 builds nothing for it.",
-      "tier": 3
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G151 (W3491), 26 Dec 2026, on GitHub's runner as the Owner ruled on 23 Dec 2026 (decision sheet A26: the live test moves to CI and the row closes there): run 51889436711, twenty: read whole; erpnext: read whole, by status, field and kind, on made-up records. The switches stay off in every committed file; production use waits on the Owner's licence choice (OD-O4). docs/ci_live_runs_2026-12-26.json; test_g151_records_. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2846",
@@ -48929,8 +48944,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P15.18",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3491",
       "note": "G100 (act 8 in CI, on the Owner's word of 23 Dec 2026, \"act 8 in CI ok\"): .github/workflows/act8_live.yml, started by hand only, runs act 8 on a GitHub runner (both releases' own images pinned by digest in .github/act8/, ports on 127.0.0.1 only, containers kept from reaching beyond the runner, every password and credential made in the job and masked, scripts/act8_ci.py doing steps 6-7 and 18-19 through each service's API, then the repository's loader and live test; only their lines in the job's summary; everything removed). Not yet dispatched: GitHub offers it once it is on main (gh workflow run act8_live.yml --ref main). Stays open until a run's summary shows both loads ('twenty: loaded; 9 record(s) written', 'erpnext: loaded; 8 record(s) written') and both read whole; a refused write or a difference is corrected here with its guard.",
       "slot_source": "the separate services item (P15.18); the Owner's live run that verifies it is FU-2845's (act 8)",
       "tier": 3,
@@ -48939,7 +48954,12 @@
         "file": "agentic_core/adapters/service_load.py",
         "by": "W3016",
         "on": "2026-12-21"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G151 (W3491), run 51889436711: both loads complete (9 and 8 records written) and each service reads whole. Corrected on the way: Twenty's empty lists, a customer without a contact, the Trial Balance's fiscal year (read first and named) and its answer's fields. The adapter's figures agree with the ERP's own trial balance on all 5 accounts. test_g151_records_. REVIEW: the made-up customers carry no email or phone (null recorded and live), so those two fields' kinds with a value are not verified live. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2956",
@@ -48954,8 +48974,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P15.18",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3491",
       "note": "G100 (act 8 in CI, on the Owner's word of 23 Dec 2026, \"act 8 in CI ok\"): .github/workflows/act8_live.yml, started by hand only, runs act 8 on a GitHub runner (both releases' own images pinned by digest in .github/act8/, ports on 127.0.0.1 only, containers kept from reaching beyond the runner, every password and credential made in the job and masked, scripts/act8_ci.py doing steps 6-7 and 18-19 through each service's API, then the repository's loader and live test; only their lines in the job's summary; everything removed). Not yet dispatched: GitHub offers it once it is on main (gh workflow run act8_live.yml --ref main). Stays open: a run's ERPNext result (read whole or the GL Entry differences) is what decides between invoices and payments and the note that journals suffice.",
       "slot_source": "the separate services item (P15.18), whose live run FU-2845 waits on",
       "tier": 3,
@@ -48964,7 +48984,12 @@
         "file": "agentic_core/adapters/service_load.py",
         "by": "W3016",
         "on": "2026-12-21"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G151 (W3491), run 51889436711: recorded that journals suffice for the general ledger adapter's shape: the live GL Entry rows of the four submitted journals hold exactly the recorded fields and kinds, and the native reading agrees with the ERP's trial balance on every account; the load gains no invoices or payments. docs/ci_live_runs_2026-12-26.json (found); test_g151_records_. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2957",
@@ -48979,8 +49004,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P15.18",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3491",
       "note": "G100 (act 8 in CI, on the Owner's word of 23 Dec 2026, \"act 8 in CI ok\"): .github/workflows/act8_live.yml, started by hand only, runs act 8 on a GitHub runner (both releases' own images pinned by digest in .github/act8/, ports on 127.0.0.1 only, containers kept from reaching beyond the runner, every password and credential made in the job and masked, scripts/act8_ci.py doing steps 6-7 and 18-19 through each service's API, then the repository's loader and live test; only their lines in the job's summary; everything removed). Not yet dispatched: GitHub offers it once it is on main (gh workflow run act8_live.yml --ref main). Stays open: the CI run always sets a credential, so the refusal of a missing one stays shown by test_g68_ only; a run's report closes it as its ACCEPT says, or the departure is revisited.",
       "slot_source": "the separate services item (P15.18), whose live run FU-2845 waits on",
       "tier": 3,
@@ -48989,7 +49014,12 @@
         "file": "agentic_core/adapters/service.py",
         "by": "W3016",
         "on": "2026-12-21"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G151 (W3491), run 51889436711: with no credential each service's live test is refused before anything is opened, naming the variable; with a made-up wrong one it reports the service's own 401, for Twenty and for ERPNext. act8_ci.py shows both on every run. test_g151_driver_, test_g151_records_. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2958",
@@ -49083,11 +49113,16 @@
       "severity": "low",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3491",
       "note": "G100 (act 8 in CI, on the Owner's word of 23 Dec 2026, \"act 8 in CI ok\"): .github/workflows/act8_live.yml, started by hand only, runs act 8 on a GitHub runner (both releases' own images pinned by digest in .github/act8/, ports on 127.0.0.1 only, containers kept from reaching beyond the runner, every password and credential made in the job and masked, scripts/act8_ci.py doing steps 6-7 and 18-19 through each service's API, then the repository's loader and live test; only their lines in the job's summary; everything removed). Not yet dispatched: GitHub offers it once it is on main (gh workflow run act8_live.yml --ref main). The runner is the cloud worker with Docker the ACCEPT names, on the Owner's word (no network beyond the runner for the containers). Stays open until a run's ERPNext half reaches its live test and the result by kind is written into FU-2845.OWNER RULING 2026-12-23 (G101, W3426), the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A26): already ruled on 23 Dec ('act 8 in CI ok'): the ERP half of act 8 moves to round G100 (run in the automatic test system on a runner with made-up records) and the row closes there; G101 builds nothing for it.",
       "slot_source": "the Owner's act (a machine to run the ERP on); FU-2845's live run waits on it",
-      "tier": 3
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G151 (W3491), 26 Dec 2026, on the Owner's ruling of 23 Dec 2026 (A26): the ERP half ran on GitHub's runner (112 GB free, 15 GB of memory) with made-up records at the loopback address and read whole (run 51889436711); the result is in FU-2845. docs/ci_live_runs_2026-12-26.json; test_g151_records_. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2965",
@@ -49499,11 +49534,16 @@
       "severity": "low",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3491",
       "note": "OWNER RULING 2026-12-23 (G101, W3426), the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A2): yes: the three heavy services (change capture, document text, process mining) are test-run in the automatic test system with made-up records, as act 8 is; the work moves to round G102 (run in CI, after G100's workflow lands), which builds it and closes the row there; G101 builds nothing for it. G102 (24 Dec 2026), on the Owner's ruling of 23 Dec (decision sheet A2): .github/workflows/heavy_tools_live.yml builds the three services' run in CI, not yet dispatched: job heavy-tika (the Tika server, apache/tika:4.3.0 pinned by digest, 127.0.0.1:9998; extract_text.extract on two made-up screened PDFs), job heavy-cdc (Debezium's Kafka Connect 3.0.0.Final, Kafka 3.9.2 and PostgreSQL 16 in one network namespace, a reference database of made-up records, the connector's settings validated and the connector made by scripts/heavy_ci.py cdc-setup, made-up changes, cdc.CdcSource and land_changes, and the change log as Kafka holds it, counts and field names only) and job heavy-pm4py (PM4Py 2.7.23.18 in its own hash-pinned environment behind .github/heavy/pm4py_service.py at 127.0.0.1:8099; process_mining.discover on the made-up log); each answer's shape is compared with the recording (shapes.compare). THE DISPATCH (once the workflow is on main; GitHub offers a run started by hand only from the default branch): `gh workflow run heavy_tools_live.yml --ref main` (or Actions, \"Heavy tools live\", Run workflow), then the run's summary (`gh run view <id>`, the Summary tab). The row stays open until a green run is read: each of the three jobs green, its summary saying \"tika: read whole\", \"cdc: read whole\" and \"pm4py: read whole\". Expected first (read from the code, not yet run): tika's GET /version answers text, not JSON (\"tika: GET /version: refused by the kit\"), and Kafka Connect serves no GET /changes (\"cdc: customers: refused (the service answered 404)\"), the change log being Kafka's topics (said by the cdc-topic lines); each such line is the ACCEPT's \"where an endpoint, shape or setting differed\": a round corrects the module and its recording, the run is repeated, and the row closes on the green run. Locally (24 Dec), PM4Py 2.7.23.18's own discover_dfg gave exactly the recorded graph. G102 LANDED as round W3445 (24 Dec 2026): the row stays open until the workflow, dispatched by hand once it is on the default branch, is read green.",
       "slot_source": "the Owner's Sitting: the heavy services' runtimes and live run (G60)",
-      "tier": 3
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G151 (W3491), 26 Dec 2026, on the Owner's ruling of 23 Dec 2026 (A2: test-run in CI, the row closing there): run 51886900197, tika, cdc and pm4py each read whole on made-up records. Corrected: Tika's version line and text field (an answer naming no text is refused); GET /changes answered by the bundle's reader of Kafka's topics, as Kafka Connect serves none; the PostgreSQL connector's own writing settings refused, as it names no read.only. The switches stay off. test_g151_reader_, test_g151_module_, test_g151_records_. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2978",
@@ -49517,8 +49557,8 @@
       "severity": "low",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3491",
       "note": "OWNER RULING 2026-12-23 (G101, W3426), the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A3): yes: the test system installs the lineage library in its own separate folder, pins its environment and runs its check, in place of the Owner's act at a sitting; the product's locked list of libraries is untouched. The work moves to round G102 (run in CI), which closes the row there; G101 builds nothing for it. G102 (24 Dec 2026), on the Owner's ruling of 23 Dec (decision sheet A3): the adapter is written, agentic_core/lab/workers/openlineage_worker.py, against openlineage-python 1.56.0: it builds each exported event from the library's own classes (its validators read the event time, the run id and the producer) and serialises it, and answers by event whether it was taken whole, the step and error class of a refusal, and the key paths the library adds or leaves out (names only); it is on ext_runner's and the child's allow-lists, and locks/worker/openlineage.txt names it (still pending: pinned only on the runner). THE SCHEMA URL, decided with it: the product's export keeps leaving it out (no outside host is named in the product); the library, where an event is built with it, fills in its own (schemaURL, and each facet's _producer and _schemaURL). Run with the real library locally (24 Dec, Linux, Python 3.12, under the sandbox block with the network none): 3 of 3 made-up events taken whole, a made-up bad event refused at its event time; the adapter makes ctypes unavailable before the import (python-dateutil's Windows zone module imports it; see FU-3071). Job heavy-openlineage repeats this on the runner. THE DISPATCH (once the workflow is on main; GitHub offers a run started by hand only from the default branch): `gh workflow run heavy_tools_live.yml --ref main` (or Actions, \"Heavy tools live\", Run workflow), then the run's summary (`gh run view <id>`, the Summary tab). The row stays open until a green run is read: the job green, its summary saying \"openlineage: openlineage-python 1.56.0: 3 of 4 events taken whole (the last is a made-up bad one)\", \"openlineage: the schema URL: added by the library\" and \"openlineage: the made-up bad event refused by the library: yes ...\". G102 LANDED as round W3445 (24 Dec 2026): the row stays open until the workflow, dispatched by hand once it is on the default branch, is read green.",
       "slot_source": "P16.37's evaluation step: the worker adapter against the pinned version",
       "tier": 3,
@@ -49527,7 +49567,12 @@
         "file": "agentic_core/migration/lineage_export.py",
         "by": "W3127",
         "on": "2026-12-22"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G151 (W3491), 26 Dec 2026, on the Owner's ruling of 23 Dec 2026 (A3): run 51886900197, the pinned library (1.56.0), offline under the sandbox block, took 3 of 3 exported events whole and refused the made-up bad one; the schema URL is the library's to add, the product's export leaves it out. The committed lock stays pending. test_g102_adapter_, test_g151_records_. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2979",
@@ -49541,8 +49586,8 @@
       "severity": "low",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3491",
       "note": "OWNER RULING 2026-12-23 (G101, W3426), the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A3): yes: the test system installs DuckDB in its own separate folder, pins its environment and runs its adapter's check, in place of the Owner's act at a sitting; the product's locked list of libraries is untouched. The work moves to round G102 (run in CI), which closes the row there; G101 builds nothing for it. G102 (24 Dec 2026), on the Owner's ruling of 23 Dec (decision sheet A3): job heavy-duckdb of .github/workflows/heavy_tools_live.yml installs DuckDB 2.0.1 (pinned by version and hash) into its own worker folder, writes locks/worker/duckdb.txt on the runner only, and runs the adapter under ext_runner on a made-up staged CSV and JSON-lines file (its columns checked), then its new op \"refusals\" (an extension's load, a remote path and a setting after the lock, each tried on the locked connection), reading the data root, the checkout and the work folders before and after each run. THE DISPATCH (once the workflow is on main; GitHub offers a run started by hand only from the default branch): `gh workflow run heavy_tools_live.yml --ref main` (or Actions, \"Heavy tools live\", Run workflow), then the run's summary (`gh run view <id>`, the Summary tab). The row stays open until a green run is read: the job green, its summary saying both \"profile of the made-up ...: answered ... yes; ... yes\" lines, \"extension load refused: yes\", \"remote path refused: yes\", \"setting after lock refused: yes\" and \"nothing written outside its work folder ...: yes\". BLOCKED FIRST by FU-3071: found locally (24 Dec, Linux, Python 3.12, the real library under the sandbox block), DuckDB 2.0.1 does not start: its own import loads ctypes (duckdb/_sources/arrow.py), which the block refuses (\"native code through ctypes\"); with the library outside the block, the three refusals were each refused and the profile named the file's columns. G102 LANDED as round W3445 (24 Dec 2026): the row stays open until the workflow, dispatched by hand once it is on the default branch, is read green. OWNER RULING 2026-12-26 (FU-3071 closed by W3485), in the Owner's words: 'Keep the block': DuckDB runs only in its own worker environment and in CI, never under the sandbox's ctypes block. This row stays open for that run (G140/G141 on the test machine).",
       "slot_source": "P16.38's adapter, run once its environment is pinned",
       "tier": 3,
@@ -49551,7 +49596,12 @@
         "file": "agentic_core/lab/workers/duckdb_worker.py",
         "by": "W3128",
         "on": "2026-12-22"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G151 (W3491), 26 Dec 2026, run 51886900197: DuckDB 2.0.1 on two made-up staged files gave the files' columns; an extension's load, a remote path and a setting after the lock were each refused; nothing was written outside its work folder. DEPARTURE from the ACCEPT's letter (under ext_runner), on the Owner's ruling of 26 Dec 2026, 'Keep the block': it ran in its own environment in CI, held by the operating system, never under the block; the product still refuses to start it. test_g151_own_env_, test_g151_records_. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2980",
@@ -51033,8 +51083,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P15.18",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3491",
       "note": "",
       "slot_source": "the separate services item (P15.18), whose live run FU-2845 waits on; act 8 in CI (G100)",
       "tier": 3,
@@ -51043,7 +51093,12 @@
         "file": "scripts/act8_ci.py",
         "by": "W3016",
         "on": "2026-12-23"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G151 (W3491), 26 Dec 2026, five runs of act8_live.yml, each read and corrected at its cause: every credential step passes for both services; the last run (51889436711) is green; the job's limit is 20 minutes by W1678's rule (slowest of five 568 s). docs/ci_live_runs_2026-12-26.json; test_g151_records_. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3046",
@@ -51643,8 +51698,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P15.18",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3491",
       "note": "",
       "slot_source": "the separate services item (P15.18), whose heavy services' and tools' live runs FU-2977, FU-2763, FU-2978 and FU-2979 wait on; G102",
       "tier": 3,
@@ -51653,7 +51708,12 @@
         "file": "scripts/heavy_ci.py",
         "by": "W3016",
         "on": "2026-12-24"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G151 (W3491; placeholder round id, the landing renumbers), 26 Dec 2026, three runs of heavy_tools_live.yml read job by job (51885335364, 51886320174, 51886900197, the last green): process mining and lineage whole at the first; the change log's reader, Tika's plain-text version and its text field, and the two tools' own environments corrected with guards; every job's limit set by W1678's rule from its runs. docs/ci_live_runs_2026-12-26.json; test_g151_records_. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3073",
@@ -56350,6 +56410,25 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P18.17's own statement",
+      "tier": 2
+    },
+    {
+      "id": "FU-3436",
+      "title": "The platform never says it is busy: under the release machine's caps 1,024 callers at once were all queued, the slowest waiting 63 s",
+      "why": "G151 measured the release image under 1 GiB and 0.25 of one CPU on GitHub's runner (docs/release_caps_2026-12-26.json). On the register's read, already computed, every one of 1, 2, 4 ... 1,024 callers at once was answered 200 and none refused; the slowest waited 1.0 s at 16 callers, 33 s at 512 and 63.3 s at 1,024, longer than a browser or a proxy commonly waits, with memory growing to 653.5 MiB. Nothing bounds how many requests are worked at once (uvicorn is started with no --limit-concurrency), so an overload is met by waiting, not by an answer. ACCEPT: a stated bound on requests worked at once, chosen from a measurement; past it a caller is answered 503 with a time to try again, /health still answering; the heavy-caps job shows the refusal point; or the reason for having no bound is recorded.",
+      "source": "G151 (FU-1861; P4.5)",
+      "found": "2026-12-26",
+      "files": [
+        "Dockerfile",
+        "scripts/release_caps_measure.py",
+        "docs/DEPLOYMENT.md"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
       "tier": 2
     }
   ],

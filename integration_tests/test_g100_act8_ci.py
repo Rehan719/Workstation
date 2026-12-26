@@ -42,7 +42,12 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 WF = ROOT / ".github/workflows/act8_live.yml"
 COMPOSE = {"twenty": ROOT / ".github/act8/twenty.compose.yml", "erpnext": ROOT / ".github/act8/erpnext.compose.yml"}
-USES_OK = {"actions/checkout@v4", "actions/setup-python@v5"}
+#  CHANGED ON PURPOSE (batch L landing, 2026-12-26): the actions by their full commit and every Python install by hash, as
+#  heavy_tools_live.yml has them; the two files are test_g102_'s (it holds the floor's equal to the backend job's filter)
+USES_OK = {"actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+           "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065"}
+PIP_OK = {"pip install --quiet --require-hashes --no-deps --only-binary :all: -r .github/heavy/%s.requirements.txt" % n
+          for n in ("floor", "pytest")}
 LOOP = ("127.0.0.1", "::1")
 #  the release images act 8 names, by repository and tag (twenty/v2.74.0's compose file; frappe_docker v5.0.0+f16)
 RELEASE_IMAGES = {"twenty": {"twentycrm/twenty:v2.74.0", "postgres:16", "redis:8"},
@@ -118,6 +123,11 @@ def workflow_refusals(text: str) -> list:
     uses = {str(s["uses"]) for s in steps if "uses" in s}
     if uses - USES_OK:
         out.append("W4 an action beyond checkout and setup-python (an upload, a cache or a post)")
+    if {ln.strip() for r in runs for ln in r.splitlines() if re.search(r"\bpip\b", ln)} != PIP_OK:
+        out.append("W4 a Python install that is not the hash-pinned floor and pytest")
+    if any(s.get("with") != {"persist-credentials": False} for s in steps
+           if str(s.get("uses", "")).startswith("actions/checkout@")):
+        out.append("W4 the checkout keeps the job's token on the runner")
     if re.search(r"upload-artifact|actions/cache|\bcurl\b|\bwget\b|\bgh\b |\bnc\b|docker (login|push)", allrun):
         out.append("W4 a step uploads, posts or reaches out")
     #  W2 and W5
@@ -226,10 +236,8 @@ def test_g100_workflow_is_started_by_hand_loopback_only_secret_free_artifact_fre
     #  the runner's disk and memory are said, with a warning when short of act 8's figures (FU-2962)
     first = runs["Free disk space and say the runner's disk and memory"]
     assert "GITHUB_STEP_SUMMARY" in first and "-lt 25" in first and "-lt 8" in first
-    #  the floor the backend job installs (test_w1972_'s filter, word for word)
-    spine = (ROOT / ".github/workflows/spine.yml").read_text(encoding="utf-8")
-    filt = "grep -v -E '^(torch|torchsde|triton|nvidia-[a-z0-9-]+|cuda-[a-z0-9-]+)==' requirements.txt"
-    assert filt in spine and filt in runs["Install dependencies (the floor, as the backend job installs it)"]
+    #  the floor the backend job installs, by the lock's hashes (test_g102_ holds the file equal to that job's filter)
+    assert set(runs["Install dependencies (the floor, as the backend job installs it)"].split("\n")) - {""} == PIP_OK
 
 
 @pytest.mark.parametrize("plant, refusal", [
@@ -251,6 +259,9 @@ def test_g100_workflow_is_started_by_hand_loopback_only_secret_free_artifact_fre
                          "          docker compose -f .github/act8/erpnext.compose.yml logs backend"), "W3/W4"),
     (lambda t: t.replace("echo \"containers: no route", "docker run -d -p 3000:3000 x\n          echo \"containers: no route"),
      "W2 a container is started"),
+    (lambda t: re.sub(r"checkout@[0-9a-f]{40}", "checkout@v4", t), "W4 an action beyond"),
+    (lambda t: t.replace("persist-credentials: false", "persist-credentials: true"), "W4 the checkout keeps"),
+    (lambda t: re.sub(r"pip install [^\n]*pytest\.requirements\.txt", "pip install pytest", t), "W4 a Python install"),
     (lambda t: t.replace("-j REJECT", "-j ACCEPT"), "W2 containers may reach"),
     (lambda t: t.replace("steps.egress.outcome == 'success'", "true"), "W2 a service starts under a condition"),
     (lambda t: t.replace("        id: egress\n", "        id: egress\n        continue-on-error: true\n"),
@@ -533,8 +544,8 @@ def test_g100_driver_connects_only_to_the_loopback_literal_with_no_proxy_and_no_
     assert ".github/workflows/act8_live.yml" in sit and "gh workflow run act8_live.yml" in sit
     rows = {r["id"]: r for r in json.loads((ROOT / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]}
     for rid in ("FU-2845", "FU-2955", "FU-2956", "FU-2957", "FU-2962"):
-        #  CHANGED ON PURPOSE (G151, W3495): the runs were made and are kept (test_g151_records_ holds each row to its own)
-        assert (rows[rid]["status"], rows[rid].get("closed_by")) in (("open", None), ("done", "W3495")), rid
+        #  CHANGED ON PURPOSE (G151, W3491): the runs were made and are kept (test_g151_records_ holds each row to its own)
+        assert (rows[rid]["status"], rows[rid].get("closed_by")) in (("open", None), ("done", "W3491")), rid
         assert "G100" in rows[rid]["note"], rid
 
 

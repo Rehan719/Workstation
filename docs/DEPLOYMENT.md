@@ -1271,6 +1271,22 @@ memory.swap.max 0, cpu.max "25000 100000"), write the launching shell's process 
 uvicorn from that shell, and run the script with `--cgroup` and `--cpu-cgroup` naming the two groups. The release
 machine itself is still the Owner's run (the production brief's part 7 done line).
 
+THE RELEASE IMAGE UNDER ITS CAPS (G151, FU-1861), 2026-12-26: the image itself, built from the Dockerfile in the same job, was
+run by a real Docker daemon on GitHub's runner, not the release machine, held to 1 GiB of memory, no swap and 0.25 of one
+CPU (the caps read from the container's own control group; a run not held to them is refused). Job `heavy-caps` of
+`heavy_tools_live.yml`, started by hand; the record is `docs/release_caps_2026-12-26.json`. The processor is the runner's,
+so the times are the runner's; the memory is the image's.
+- `/health` answered 35 s after the start. Every route was asked 5 times and answered each time: the seven light reads
+  in thousandths of a second; `/api/v1/plan` in a median of 0.0822 s, its first read 1.9119 s;
+  `/api/v1/plan/followups`, the heaviest, in a median of 0.0858 s, its first read 7.8228 s.
+- Memory: 328.4 MiB at the most while the heaviest route was asked; 653.5 MiB at the most over the whole run, boot and
+  ramp included; no OOM kill.
+- Where it refuses work: nowhere up to 1,024 callers at once. It answered every one and turned none away; they waited: the
+  slowest of 16 callers 0.9964 s, the slowest of 1,024 callers 63.3398 s (FU-3436: no limit answers "busy"). The ramp asked
+  the register's read ALREADY COMPUTED, so it shows the queue and not many computations at once; a first read met by many
+  callers was not ramped here (FU-3131), and more than 1,024 callers were not tried.
+- The gateway's pacing, apart: 0 calls through the gateway, 0.0 s slept.
+
 THE PLAN'S TWO READS, MEASURED AGAIN (round fu2994, FU-2994), 2026-12-24: on a round's machine, not the release machine,
 with the instrument's own reading and ramp; the record is `docs/release_caps_2026-12-24.json` (the build, and under
 `before_the_build` the round's base measured the same way minutes earlier; the 22 December record is untouched). No control
@@ -1594,10 +1610,12 @@ by hand, never on a push or a pull request: it runs act 8 of `docs/OWNER_SITTING
 Twenty and ERPNext, from their releases' pinned images at 127.0.0.1 only, with made-up records) and says only the
 loader's and the live test's lines in its summary; once it is on `main`, `gh workflow run act8_live.yml --ref main`.
 `heavy_tools_live.yml` (G102, on the Owner's ruling of 2026-12-23, decision sheet A2 and A3) runs the same way, only
-when started by hand: six jobs, each tool in its own environment on its own runner (the Tika server and Debezium on
+when started by hand: seven jobs, each tool in its own environment on its own runner (the Tika server and Debezium on
 Kafka Connect from their projects' pinned images at 127.0.0.1 only, PM4Py behind the kit's small service in its own
-hash-pinned environment, and Docling, the lineage library and DuckDB each in its own hash-pinned worker folder under
-the sandbox block with the network none), on made-up records, never touching the product's lock; it says only
+hash-pinned environment, and Docling, the lineage library and DuckDB each in its own hash-pinned worker folder with
+the network none: the lineage library under the sandbox block; DuckDB and Docling, which load native code the block
+refuses, held by the operating system instead, in CI only, on the Owner's ruling of 26 Dec 2026, "Keep the block"; and,
+since G151, the release image under 1 GiB and 0.25 of one CPU), on made-up records, never touching the product's lock; it says only
 `scripts/heavy_ci.py`'s lines in its summary; once it is on `main`, `gh workflow run heavy_tools_live.yml --ref main`.
 
 Read on 2026-11-28 by the Owner's local session, on GitHub's own documentation pages, and cited here (W1696): a run

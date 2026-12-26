@@ -139,7 +139,8 @@ def test_g78_twenty_the_recording_holds_every_field_sitting_e_found_only_live_an
     assert len(out["people"]) == 6 and len(out["companies"]) == 3
     assert set(out["people"][0]) == set(TW.PEOPLE_FIELDS) and set(out["companies"][0]) == set(TW.COMPANY_FIELDS)
     fu = _fus()["FU-2845"]
-    assert fu["status"] == "open" and "sitting E" in fu["note"] and "161.94 s" in fu["note"], fu["status"]
+    #  CHANGED ON PURPOSE (G151, W3491): the row closed on act 8's run in CI; its note keeps sitting E
+    assert (fu["status"], fu.get("closed_by")) in (("open", None), ("done", "W3491")) and "sitting E" in fu["note"] and "161.94 s" in fu["note"], fu["status"]
     sittings = (ROOT / "docs/OWNER_SITTINGS.md").read_text(encoding="utf-8")
     assert "THE RETRY AFTER SITTING E (23 Dec 2026)" in sittings and "5.39 GB" in sittings
 

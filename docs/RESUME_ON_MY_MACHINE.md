@@ -640,9 +640,6 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-2738 (G33, W2322): the second providers answer only from a copy you obtain outside the platform and record
     (owner_records science-held-source); read each provider's terms and enter its docs/SOURCES.json row. Default if
     you say nothing: none is admitted, and a held abstract is never stored.
-  - FU-2763 (G25, W3015): install Docling at Sitting 1 into its own worker site, place its layout files in the
-    worker's data folder, re-pin locks/worker/docling.txt and run test_w3015_ on made-up PDFs. Default if you say
-    nothing: Docling is refused as not installed and the plain reader stays the incumbent.
   - FU-2764 (G25, W2320): the thirteen dossier types stand as built; you may rename them later (only you hold the
     original thirteen). Default if you say nothing: they stay.
   - FU-2768 (G13, W3301): at Sitting 1, vendor the protocol schemas (`python scripts/protocol_register.py vendor NS
@@ -656,28 +653,9 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-2910 (G22, W3318): a2ui-agent-sdk 0.14.0 publishes no licence, so G22 removed its pin (and a2ui-a2a's, which
     needs it), as you ruled on 18 December. Re-pin it at a sitting only if a release publishes a licence. Default if
     you say nothing: no A2UI SDK is installed, and the hand-written stand-in is the only reader.
-  - FU-2845 (G39, W3016, W3018, W3019): at Sitting 1 (act 8), if you choose, run the CRM (Twenty) and the ERP
-    (ERPNext) each from its own release on your own machine at the loopback address with made-up records, set its
-    switch for one terminal only and run `python -m pytest integration_tests/test_g39_products.py -k live_owner`.
-    Default if you say nothing: both stay off and their adapters run on recordings only. At sitting E (23 Dec 2026)
-    Twenty loaded and its live test read "differs" only by fields the recording lacked; G78 added them, so the next
-    retry (act 8 from step 1: everything was removed) can read whole.
-  - FU-2962 (G69, the sitting of 21 Dec 2026): act 8's ERP half (ERPNext) needs about 25 GB free disk and more than
-    8 GB of memory; choose another machine, or a cloud worker with Docker, for steps 14 to 25. Default if you say
-    nothing: the ERP stays off and its adapter runs on its recording only.
-  - FU-2977 (G60, W3124-W3126): at a sitting, if you choose, install Java, the Tika server, Debezium on Kafka Connect
-    with a loopback reference database of made-up records, and the process-mining service's image, on your own
-    machine only; set one switch (SERVICE_CDC, SERVICE_TIKA or SERVICE_PM4PY) for one terminal and run each module
-    against its service. Default if you say nothing: all three stay off and run on recordings only.
   - FU-3061 (G98, W3013): at a sitting, if you choose, pin the evaluation harness's own environment
     (`scripts/worker_lock.py`); a round then runs its calibration once. Default if you say nothing: the lock stays
     pending and the harness is never started.
-  - FU-2978 (G60, W3127): at a sitting, if you choose, pin the lineage library's own environment
-    (`scripts/worker_lock.py`); a round then writes its adapter. Default if you say nothing: the lock stays pending and
-    the export runs without the library.
-  - FU-2979 (G60, W3128): at a sitting, if you choose, pin DuckDB's own environment (`scripts/worker_lock.py`); a round
-    then runs its adapter once on a made-up staged file. Default if you say nothing: the lock stays pending and nothing
-    is profiled.
   - FU-3071 (G102, 24 Dec 2026): the sandbox block refuses native code through ctypes, which DuckDB 2.0.1 and Torch
     (under Docling) load at their own import, so neither worker environment starts under the block on Linux. Decide
     whether a pinned worker environment's own library may load it, or whether these two tools stay out. Default if you

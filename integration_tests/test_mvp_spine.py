@@ -122339,15 +122339,10 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
     #  Windows 130 -> 170 (step 120 -> 160)
     limits = {"backend": 100, "backend-windows": 170, "import-integrity": 5, "browser-smoke": 20, "frontend": 15,
               "lint-and-sync": 40, "release-image": 10,
-              #  G100 (2026-12-23) - act 8 in CI, not yet measured on a runner: the install (about 10 minutes, as the
-              #  backend job's), Twenty's start, ERPNext's 1.59 GB image, its site's creation and setup wizard; 90
-              #  until its runs are read and this rule is applied to them (FU-3045)
-              "act8-live": 90,
-              #  G102 (2026-12-24) - the heavy tools in CI, not yet measured on a runner: each job installs the floor
-              #  (about 10 minutes, as the backend job's) and then its own tool; bounded until their runs are read and
-              #  this rule is applied to them (FU-3072)
-              "heavy-tika": 30, "heavy-cdc": 45, "heavy-pm4py": 30, "heavy-docling": 60, "heavy-openlineage": 25,
-              "heavy-duckdb": 25, "heavy-caps": 60}
+              #  CHANGED ON PURPOSE (G151, 2026-12-26; FU-3045, FU-3072): act 8's and the heavy tools' limits by this rule
+              #  over their own runs on GitHub (docs/ci_live_runs_2026-12-26.json; test_g151_records_ computes each)
+              "act8-live": 20, "heavy-tika": 5, "heavy-cdc": 10, "heavy-pm4py": 5, "heavy-docling": 10,
+              "heavy-openlineage": 5, "heavy-duckdb": 5, "heavy-caps": 10}
     #  the p90 of each job that had no limit, in minutes, from the usage findings of 2026-11-27 (19 Spine runs
     #  sampled job by job, counted in whole minutes, the hung run 1258 left out of the smoke's; six documentation runs)
     p90 = {"import-integrity": 1, "browser-smoke": 7, "frontend": 5, "lint-and-sync": 6.5}

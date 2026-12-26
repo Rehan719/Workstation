@@ -514,25 +514,18 @@
      ],
      "columns": [
       {
-       "fieldname": "account",
-       "label": "Account",
-       "fieldtype": "Link",
-       "options": "Account",
+       "fieldname": "made_up_1",
+       "label": "Made-up column 1",
+       "fieldtype": "made-up type",
+       "options": "made-up options",
        "width": 300
       },
       {
-       "fieldname": "currency",
-       "label": "Currency",
-       "fieldtype": "Link",
-       "options": "Currency",
+       "fieldname": "made_up_2",
+       "label": "Made-up column 2",
+       "fieldtype": "made-up type",
+       "options": "made-up options",
        "hidden": 1
-      },
-      {
-       "fieldname": "debit",
-       "label": "Debit",
-       "fieldtype": "Currency",
-       "options": "currency",
-       "width": 120
       }
      ],
      "message": null,

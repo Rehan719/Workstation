@@ -273,8 +273,134 @@ def test_g151_caps_are_read_and_held_each_route_has_its_own_peak_and_the_ramp_en
     (tmp_path / "cpu.max").write_text("25000 100000")
     assert {k: RCM.cgroup_caps(str(tmp_path), str(tmp_path))[k] for k in H.CAPS} == H.CAPS
     #  a container not held to the three caps is refused before anything is asked
+    monkeypatch.setattr(H.Run, "wait", lambda *a, **k: pytest.fail("a container not held to the caps was asked"))
     monkeypatch.setattr(H.subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(a, 0, "a" * 64 + "\n", ""))
     for k, v in (("cpu_share", None), ("memory_limit_mib", 2048.0), ("memory_swap_limit_mib", None)):
         monkeypatch.setattr(RCM, "cgroup_caps", lambda m, c, k=k, v=v: dict(H.CAPS, **{k: v}))
         with pytest.raises(H.Stop, match="not held to the release machine's caps"):
             H.caps(H.Run("caps", io.StringIO()))
+
+
+# ── the kept records, and the rows closed on them ───────────────────────────────────────────────────────────────────
+
+RUNS = ROOT / "docs/ci_live_runs_2026-12-26.json"
+CAPS = ROOT / "docs/release_caps_2026-12-26.json"
+BY = "W3491"
+
+
+def _kept(tool):
+    k = json.loads(RUNS.read_text(encoding="utf-8"))["kept"][tool]
+    return k["run"], k["said"]
+
+
+#  what each row's ACCEPT asks, as the lines of the kept runs that show it (a pattern each; all must be found)
+ASKED = {
+    "FU-2955": {"twenty": [r"loaded; 9 record\(s\) written", r"^twenty: read whole$"],
+                "erpnext": [r"loaded; 8 record\(s\) written", r"^erpnext: read whole$"]},
+    "FU-2956": {"erpnext": [r"GL Entry: same \(status \[200\]\)", r"4 journal\(s\), 5 account\(s\) agree, 0 differ"]},
+    "FU-2957": {"twenty": [r"no credential: SERVICE_TWENTY_KEY is not set .*nothing was opened", r"wrong credential: the service answered 401"],
+                "erpnext": [r"no credential: SERVICE_ERPNEXT_TOKEN is not set .*nothing was opened", r"wrong credential: the service answered 401"]},
+    "FU-2845": {"twenty": [r"^twenty: read whole$"], "erpnext": [r"^erpnext: read whole$"]},
+    "FU-2962": {"erpnext": [r"the site was created", r"^erpnext: read whole$"]},
+    "FU-3045": {"twenty": [r"API key were made in the job"], "erpnext": [r"API key and secret were made in the job"]},
+    #  review: the log's own word that read.only is not a setting this connector names is kept beside "read only" checked
+    "FU-2977": {"tika": [r"^tika: read whole$", r"delivery-note\.pdf: .*read back: yes", r"two-pages\.pdf: .*read back: yes"],
+                "cdc": [r"^cdc: read whole$", r"customers: landed 4, deletes not landed 1, zone raw", r"read again past the checkpoint: landed 0",
+                        r"read\.only is a setting the connector names: no"],
+                "pm4py": [r"^pm4py: read whole$", r"equals the recorded one: yes"]},
+    "FU-2978": {"openlineage": [r"3 of 4 events taken whole", r"schema URL: added by the library", r"bad event refused by the library: yes"]},
+    "FU-2979": {"duckdb": [r"made-up\.csv: answered, 3 column\(s\) .*: yes; the columns are the file's: yes",
+                           r"made-up\.jsonl: answered, 3 column\(s\) .*: yes; the columns are the file's: yes",
+                           r"extension load refused: yes", r"remote path refused: yes", r"setting after lock refused: yes",
+                           r"nothing written outside its work folder .*: yes", r"not under the sandbox block"]},
+    "FU-2763": {"docling": [r"delivery-note\.pdf: .*docling 1 page\(s\) [1-9]", r"two-pages\.pdf: .*docling 2 page\(s\) [1-9]",
+                            r"test_w3015_: 1 passed", r"not under the sandbox block"]},
+}
+
+
+def test_g151_records_hold_what_each_closed_row_asks_and_no_row_is_closed_without_it():
+    rows = {r["id"]: r for r in json.loads((ROOT / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]}
+    doc = json.loads(RUNS.read_text(encoding="utf-8"))
+    by_run = {r["run"]: r for r in doc["runs"]}
+    for rid, tools in ASKED.items():
+        for tool, wants in tools.items():
+            run, said = _kept(tool)
+            for w in wants:
+                assert any(re.search(w, ln) for ln in said), (rid, tool, w)
+            job = "act8-live" if tool in ("twenty", "erpnext") else f"heavy-{tool}"
+            assert by_run[run]["jobs"][job]["result"] == "success", (rid, "the kept lines are of a run that was not green")
+        assert (rows[rid]["status"], rows[rid]["closed_by"]) == ("done", BY), rid
+    assert (rows["FU-3072"]["status"], rows["FU-1861"]["status"]) == ("done", "done")
+    assert "journals suffice" in doc["found"]["FU-2956"]
+
+
+def test_g151_records_name_nothing_but_the_tools_and_the_limits_are_the_rules_over_the_measured_runs():
+    """W1678's rule over each job's own runs (a 2-CPU private runner takes twice as long as the public one), as the release
+    image's limit was set (G90): the larger of twice the slowest run, rounded up to a multiple of 5 minutes, never under 5."""
+    import math
+    import yaml
+    for p in (RUNS, CAPS):
+        raw = p.read_text(encoding="utf-8")
+        assert not re.search(r"\d{1,3}(?:\.\d{1,3}){3}|https?://|/tmp|/home|/sys/fs|@example|[A-Za-z]:\\\\", raw), p.name
+        assert "GitHub" in json.loads(raw)["machine"] and "release machine" in json.loads(raw)["machine"], p.name
+        for made_up in ("Bexima", "Corvane", "Ardelo", "Samplewood", "Sampleford", "Delivery note"):
+            assert made_up not in raw, (p.name, made_up)
+    runs = json.loads(RUNS.read_text(encoding="utf-8"))["runs"]
+    slowest: dict = {}
+    for r in runs:
+        assert r["taught"] and re.fullmatch(r"[0-9a-f]{12}", r["commit"])
+        for j, v in r["jobs"].items():
+            slowest[j] = max(slowest.get(j, 0), v["seconds"])
+    jobs = {}
+    for wf in ("act8_live.yml", "heavy_tools_live.yml"):
+        jobs.update(yaml.safe_load((ROOT / ".github/workflows" / wf).read_text(encoding="utf-8"))["jobs"])
+    assert set(jobs) == set(slowest)
+    for j, job in jobs.items():
+        assert job["timeout-minutes"] == max(5, 5 * math.ceil(2 * slowest[j] / 60 / 5)), (j, slowest[j])
+
+
+def test_g151_records_the_release_image_was_held_to_its_caps_and_the_guide_says_the_records_own_figures():
+    import release_caps_measure as RCM
+    rec = json.loads(CAPS.read_text(encoding="utf-8"))
+    caps = rec["caps"]
+    assert (caps["memory_limit_mib"], caps["memory_swap_limit_mib"], caps["cpu_share"], caps["oom_kills"]) == (1024.0, 0.0, 0.25, 0)
+    assert [r["route"] for r in rec["routes"]] == list(RCM.ROUTES) and rec["not_measured"] == []
+    assert all(r["answered"] == 5 and 0 < r["memory_peak_mib"] <= caps["memory_peak_whole_run_mib"] < 1024 for r in rec["routes"])
+    assert "release image" in rec["of_what"] and "not the release machine" in rec["machine"]
+    assert rec["container_after"] == {"running": True, "ended_for_memory": False}
+    heavy = next(r for r in rec["routes"] if r["route"] == rec["refusal"]["route"])
+    most = rec["refusal"]["callers_tried"][-1]
+    guide = (ROOT / "docs/DEPLOYMENT.md").read_text(encoding="utf-8")
+    part = guide[guide.index("THE RELEASE IMAGE UNDER ITS CAPS (G151, FU-1861)"):][:3000]
+    for figure in (f"{heavy['memory_peak_mib']} MiB", f"{heavy['seconds_median']} s", f"{heavy['seconds_max']} s",
+                   f"{caps['memory_peak_whole_run_mib']} MiB", f"{most['callers']:,} callers", f"{most['seconds_max']} s",
+                   f"{rec['health_answered_after_s']} s", "docs/release_caps_2026-12-26.json", "GitHub's runner",
+                   "not the release machine", "ALREADY COMPUTED", "were not tried"):
+        assert figure in part, figure
+    #  review: the brief no longer gives the older run's refusal at 4 callers as the platform's state
+    brief = (ROOT / "docs/business/PRODUCTION_HARDENING_BRIEF.md").read_text(encoding="utf-8")
+    after = brief[brief.index("refused work at 4 callers at once"):][:600]
+    assert "docs/release_caps_2026-12-26.json" in after and f"{most['callers']:,} callers" in after and \
+        "not the release machine" in after
+
+
+def test_g151_review_each_narrowed_close_says_what_its_run_did_not_show():
+    rows = {r["id"]: r for r in json.loads((ROOT / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]}
+    for rid, words in (("FU-2763", ("made-up stand-in", "still refuses to start Docling")),
+                       ("FU-2955", ("no email or phone", "not verified live")),
+                       ("FU-1861", ("already computed", "no more than 1,024", "part 7"))):
+        for w in words:
+            assert w in rows[rid]["close_note"], (rid, w)
+
+
+def test_g151_review_the_layout_weights_licence_is_recorded_and_they_stay_out_of_the_tree_and_the_image():
+    """The weights pulled to the runner: their licence recorded beside their digests, permissive; no weights file is
+    tracked, and the image's build context holds neither .github nor the runner's folder."""
+    text = (ROOT / ".github/heavy/docling.layout.sha256").read_text(encoding="utf-8")
+    assert re.search(r"(?m)^#  LICENCE: Apache-2\.0, .*at that commit", text)
+    tracked = subprocess.run(["git", "ls-files", "-z"], cwd=str(ROOT), capture_output=True, timeout=120).stdout.decode().split("\0")
+    assert len(tracked) > 1000
+    assert [p for p in tracked if p.lower().endswith((".safetensors", ".onnx", ".gguf", ".ckpt", ".pth"))] == []
+    ignored = [ln.strip() for ln in (ROOT / ".dockerignore").read_text(encoding="utf-8").splitlines()]
+    assert ".github" in ignored and "!.github" not in ignored
+    assert not re.search(r"docling|huggingface", (ROOT / "Dockerfile").read_text(encoding="utf-8"), re.I)
