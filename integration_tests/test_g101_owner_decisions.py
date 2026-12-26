@@ -158,7 +158,9 @@ def test_g101_each_row_is_closed_dropped_or_moved_as_its_decision_says_quoting_t
                    ("FU-2978", "G102"), ("FU-2979", "G102"), ("FU-2868", "G93"), ("FU-2949", "G93"),
                    ("FU-2768", "G85")):
         assert g in rows[fid]["note"], (fid, g, "R4")
-    assert "with A4 amended" in rows["FU-2768"]["note"] and rows["FU-2768"]["status"] == "open", "R4: A4 is G85's"
+    #  CHANGED ON PURPOSE (W3485): FU-2768 closed on the Owner's sitting H act 4 (25 Dec 2026), after G85 built A4
+    assert "with A4 amended" in rows["FU-2768"]["note"] and (rows["FU-2768"]["status"], rows["FU-2768"]["closed_by"]) in (
+        ("open", None), ("done", "W3485")), "R4: A4 is G85's"
 
     #  R5
     import re

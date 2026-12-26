@@ -174,6 +174,8 @@ def _copy_tree(tmp_path, pending=()):
         for r in reg["rows"]:
             for f in r["schema_files"] if r["namespace"] in pending else ():
                 f.update(sha256=None, commit=None, source_path=None, read_on=None)
+                if "removed" in (f.get("derived_from") or {}):        # W3485: a pending file has removed nothing yet
+                    f["derived_from"]["removed"] = None
         (root / V.REGISTER_REL).write_text(json.dumps(reg, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     leg = root / "packages" / "shared" / "schemas"
     leg.mkdir(parents=True)
@@ -206,11 +208,11 @@ def test_w3301_a_schema_is_handed_out_only_when_vendored_with_its_sha256_and_eve
     #  CHANGED ON PURPOSE by G93 (W3425): since the Owner's sitting G (23 Dec 2026) only MCP's is pending
     #  G93's landing (W3425), CHANGED ON PURPOSE (the coordinator's resolution with G85): A2A's a2a.proto and the
     #  schema generated from it stay pending (FU-2867); its first file, a2a.json, is the Owner's vendored bundle
-    assert pend == {"MCP", "A2A"} and V.verify() == [], (pend, V.verify())
-    assert {p for ns, p in V.pending() if ns == "A2A"} == {"agentic_core/interop/schemas/a2a/1.0.1/a2a.proto",
-                                                           "agentic_core/interop/schemas/a2a/1.0.1/a2a_from_proto.json"}
+    #  CHANGED ON PURPOSE (W3485, landing the Owner's sitting H act 4, 25 Dec 2026): the Owner vendored MCP 2026-07-28
+    #  and A2A's a2a.proto (with the schema generated from it), so nothing is pending (it was {"MCP", "A2A"})
+    assert pend == set() and V.verify() == [], (pend, V.verify())
     first = {ns for ns, p in V.pending() if p == (V.rows()[ns]["schema_files"] or [{}])[0].get("path")}
-    assert first == {"MCP"}
+    assert first == set()
     for ns in sorted(six):
         if ns in first:
             with pytest.raises(V.Refused, match="pending"):
@@ -840,10 +842,12 @@ def test_g13_charter_phase_17_is_written_and_measured_and_p14_14_stays_open():
     f01 = [r for r in reg["items"] if r.get("slot") == "P14.14" and "MCP-F01" in r.get("title", "")
            and r.get("status") == "open"]
     assert f01 and all(r["owner_gated"] is False for r in f01)
-    # the Owner's sitting (1) row for the schemas and the SDK environments, and its line in the checklist
-    owner = [r for r in reg["items"] if r.get("slot") == "OWNER" and r.get("status") == "open"
-             and "protocol schemas" in r.get("title", "")]
+    # the Owner's sitting (1) row for the schemas and the SDK environments, and its line in the checklist.
+    # CHANGED ON PURPOSE (W3485): the row (FU-2768) closed on the Owner's sitting H act 4 (25 Dec 2026: every schema
+    # vendored, the SDKs installed at Sitting 1), so it is held closed by that act, no longer open
+    owner = [r for r in reg["items"] if r.get("slot") == "OWNER" and "protocol schemas" in r.get("title", "")]
     assert owner, "no Owner row for the schemas and SDK environments"
+    assert owner[0]["status"] == "open" or (owner[0]["status"], owner[0]["closed_by"]) == ("done", "W3485"), owner[0]
     sittings = (ROOT / "docs" / "OWNER_SITTINGS.md").read_text(encoding="utf-8")
     s1 = sittings[sittings.index("## Sitting 1"):sittings.index("## Sitting 2")]
     assert owner[0]["id"] in s1 and "scripts/protocol_register.py vendor" in s1 and "locks/worker/a2a.txt" in s1

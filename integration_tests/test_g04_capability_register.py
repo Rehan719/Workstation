@@ -149,6 +149,10 @@ def test_w2807_the_sbom_is_generated_from_the_locks_and_check_fails_on_drift(tmp
     where = cc.supply_difference(rows2, sec2, held)
     assert where and "supply_chain.sbom" in where, where
     sec2["sbom"] = held["supply_chain"]["sbom"]
+    #  CHANGED ON PURPOSE (W3485): since the Owner's pip record (sitting H act 7, 25 Dec 2026) the licences section
+    #  names each locked version's declared licence, so a changed version is seen there too; past it, the row itself
+    assert cc.supply_difference(rows2, sec2, held) in ("supply_chain.licences", "supply_chain.findings")
+    sec2["licences"], sec2["findings"] = held["supply_chain"]["licences"], held["supply_chain"]["findings"]
     assert "library:pypi:pyyaml" in str(cc.supply_difference(rows2, sec2, held))
     #  review 2: a hash-only change (same name, same version, one file's hash) is drift too
     one = next(re.finditer(r'hash = "sha256:([0-9a-f]{64})"', (ROOT / "poetry.lock").read_text(encoding="utf-8")))
@@ -160,8 +164,13 @@ def test_w2807_the_sbom_is_generated_from_the_locks_and_check_fails_on_drift(tmp
     assert "column 'hashes'" in str(cc.supply_difference(rows3, sec3, held)), cc.supply_difference(rows3, sec3, held)
     bom = cc.cyclonedx(rows)
     assert bom["bomFormat"] == "CycloneDX" and len(bom["components"]) == sections["sbom"]["components"]
-    assert not any("licenses" in c for c in bom["components"] if c["purl"].startswith("pkg:pypi/")), (
-        "a Python licence the lock does not carry was written into the SBOM")
+    #  CHANGED ON PURPOSE (W3485): a Python licence is claimed only where the Owner's pip record (sitting H act 7,
+    #  25 Dec 2026; docs/DEPENDENCY_AUDIT.json python.licences) declares one, and then exactly as declared
+    declared = _j("docs/DEPENDENCY_AUDIT.json")["python"]["licences"]
+    for c in bom["components"]:
+        if c["purl"].startswith("pkg:pypi/") and "licenses" in c:
+            assert c["licenses"] == [{"expression": declared.get(f"{c['name']}@{c['version']}")}], (
+                "a Python licence the Owner's record does not declare was written into the SBOM", c)
     import subprocess
     r = subprocess.run([sys.executable, str(ROOT / "scripts" / "capability_census.py"), "--check-supply"],
                        capture_output=True, text=True, timeout=300)

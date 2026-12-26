@@ -286,6 +286,12 @@ def test_g93_admission_a_scholarly_source_is_admitted_by_the_same_rules(provider
         assert adm.main(["admit", provider]) == 2 and p.read_bytes() == before, kw
     adm, p = _admission(monkeypatch, tmp_path, provider)
     old = json.loads(p.read_text(encoding="utf-8"))
+    #  CHANGED ON PURPOSE (W3485): the tree's row carries the Owner's own admission of 25 Dec 2026 (sitting H act 5);
+    #  the leg starts from the row as it stood before it, so the command's write is all that is compared
+    orow = next(r for r in old["rows"] if r["id"] == provider)
+    orow.pop("admission_decision", None)
+    orow["admission"] = False
+    p.write_text(json.dumps(old, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     capsys.readouterr()
     assert adm.main(["admit", provider]) == 0
     said = capsys.readouterr().out
@@ -322,12 +328,18 @@ def test_g93_admission_other_rows_are_still_refused_and_no_admission_is_recorded
     monkeypatch.setattr(egress, "operating_rows", lambda: {**ops, "retrieval_crossref": {
         **ops["retrieval_crossref"], "lane": "another"}})
     assert adm.main(["admit", "retrieval_crossref"]) == 2 and p.read_bytes() == before
+    #  CHANGED ON PURPOSE (W3485): the Owner admitted Crossref and Europe PMC at their own terminal on 25 Dec 2026
+    #  (sitting H act 5), so those two rows carry the Owner's dated admission and FU-2297 is closed on it; every other
+    #  retrieval row is as shipped
+    owners = {"retrieval_crossref", "retrieval_europe_pmc"}
     for r in uses:
-        if r["type"] == "retrieval, not a model":
+        if r["type"] == "retrieval, not a model" and r["id"] in owners:
+            assert r["admission"] is True and r["admission_decision"] == {"by": "the Owner", "on": "2026-12-25"}, r["id"]
+        elif r["type"] == "retrieval, not a model":
             assert r["admission"] is False and "admission_decision" not in r, r["id"]
     fu = {r["id"]: r for r in _json("docs/FOLLOWUPS.json")["items"]}["FU-2297"]
-    assert fu["status"] == "open" and "admit retrieval_crossref" in fu["note"] and "admit retrieval_europe_pmc" in \
-        fu["note"]
+    assert "admit retrieval_crossref" in fu["note"] and "admit retrieval_europe_pmc" in fu["note"]
+    assert (fu["status"], fu["closed_by"]) == ("done", "W3485") and "2026-12-25" in fu["close_note"]
 
 
 # ═══ (d) (e) (g) (h) what the registers say ══════════════════════════════════════════════════════════════════════════
@@ -348,9 +360,8 @@ def test_g93_register_each_sdk_state_is_its_locks_own_and_the_sittings_facts_are
     assert "sample.json" in rows["A2UI"]["note"] and not any("sample" in f["path"] for f in rows["A2UI"]["schema_files"])
     #  G93's landing (W3425), CHANGED ON PURPOSE (the coordinator's resolution with G85): A2A's a2a.proto and the
     #  schema G85's generator makes from it stay pending (the Owner's act, FU-2867); a2a.json, the Owner's bundle, is not
-    assert V.pending() == [("A2A", "agentic_core/interop/schemas/a2a/1.0.1/a2a.proto"),
-                           ("A2A", "agentic_core/interop/schemas/a2a/1.0.1/a2a_from_proto.json"),
-                           ("MCP", "agentic_core/interop/schemas/mcp/2026-07-28/schema.json")]
+    #  CHANGED ON PURPOSE (W3485): the Owner vendored both at sitting H (25 Dec 2026, act 4): nothing is pending
+    assert V.pending() == []
     for fact in ("5f5440bb26a62e2cf3440b92da5a667efa03b267", "model-name shapes",
                  "ef70b61f99b6d2e5e3b46863822eab08dff6a45bedc7a08914e0e5b133f40203"):
         assert fact in rows["MCP"]["note"], fact
