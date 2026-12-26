@@ -36,6 +36,7 @@ from fastapi.responses import StreamingResponse, HTMLResponse
 from pydantic import BaseModel
 
 from agentic_core.ai.gateway import gateway
+from agentic_core.ai.forecast_rule import NO_FIGURES     # G165 (FU-3443)
 from agentic_core.vbs.quality import gate_word
 from agentic_core.auth.core import get_current_user
 from agentic_core.organism.biobus import biobus
@@ -3188,7 +3189,7 @@ async def generate_vsb_board_pack(vsb_id: str, user: dict | None = Depends(get_c
             f"{operational['stage']}; generation: {operational['generation']}; domain: {operational['domain']}; "
             f"governance: {operational['governance']}. {concept_label}: {concept[:500]}. Commercialisation: "
             f"{commercial[:400]}.\n\nProduce a concise board pack:\n## Executive Summary\n## Strategic Position\n"
-            "## Action Priorities (this period)\n## Key Risks\n## Recommendation",
+            "## Action Priorities (this period)\n## Key Risks\n## Recommendation" + NO_FIGURES,
             agent="vsb-board-pack", augment=False,   # W332 — persisted board pack: no cross-request recall
             owner_id=_owner_id, user_text=(str(vsb.get("challenge") or "") or None))   # W651 (FU-675)
     sb = meta.get("served_by", "native")

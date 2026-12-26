@@ -79,7 +79,8 @@ READ_KINDS: Dict[str, Tuple[str, Tuple[str, ...]]] = {
         ("_changes", ("computed:agentic_core/interop/a2a/tasks.py:store_path",
                       "computed:agentic_core/interop/agui/log.py:root",)),
 }
-READ.update({s: fn for fn, stores in READ_KINDS.values() for s in stores if s not in READ})
+#  tables joined, and no method called: G149's guard holds this module to one call, list()
+READ = {**{s: READ_KINDS[k][0] for k in READ_KINDS for s in READ_KINDS[k][1]}, **READ}
 
 #  a kind found and not read yet goes here, and the list then names it (waiting.NOT_READ_YET); none is left (G155)
 NOT_READ: Dict[str, Tuple[str, ...]] = {k: v for k, v in ()}

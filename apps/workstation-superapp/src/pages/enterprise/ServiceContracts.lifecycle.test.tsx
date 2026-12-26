@@ -46,4 +46,14 @@ describe('ServiceContracts: a delivery in progress, a withdrawal and a delivery 
     expect(screen.getByTestId('contract-kpi-gate').getAttribute('title')).toBe(done.delivery.kpi_gate.basis);
     expect(screen.queryByTestId('contract-delivering')).toBeNull();
   });
+
+  it('a contract held because its brief carries the text says so and why, and no other does (G165, FU-3441)', async () => {
+    const body = structuredClone(c.contracts.body);
+    const said = 'Held: made-up words from the server. The record is kept as it was made.';
+    body.contracts[0].not_for_sale = { held: true, said };
+    serve({ status: 200, body });
+    mount();
+    await waitFor(() => expect(screen.getAllByTestId('contract-not-for-sale')).toHaveLength(1));
+    expect(screen.getByTestId('contract-not-for-sale').textContent).toBe(said);
+  });
 });

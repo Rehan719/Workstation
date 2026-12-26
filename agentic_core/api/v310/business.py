@@ -12,6 +12,7 @@ from pydantic import BaseModel
 
 from agentic_core.ai.figures_rule import SAID_TO_THE_MODEL as _FIGURES   # G155 (FU-8800): no invented figure
 from agentic_core.ai.gateway import gateway
+from agentic_core.ai.forecast_rule import assumptions_asked, figures_dropped     # G165 (FU-3443)
 from agentic_core.api._ai_provenance import (reply_evidence as _reply_evidence)   # W727
 
 router = APIRouter(prefix="/entrepreneur", tags=["Entrepreneurial Hub"])
@@ -78,9 +79,13 @@ async def generate_business_plan(req: PlanRequest) -> Dict[str, Any]:
         result = {"generated": False, "raw": raw[:2000] if raw else "",
                   "detail": ("The model's reply parsed, but not to a business plan object. No projections, "
                              "steps or risks are invented in its place.")}
-    #  G155 (FU-8800) - a projection a model writes unasked is a figure it cannot know: it is not handed on as the plan's
-    if result.pop("financial_projections", None):
+    #  G155 (FU-8800), G165 (FU-3443) - a projection a model writes unasked is a figure it cannot know: it is not handed on as
+    #  the plan's, however deep in the answer it stands
+    if figures_dropped(result):
         result["projections_note"] = "The model wrote projections it was not asked for. They are not shown: nothing supports them."
+    for k in {"assumptions", "assumptions_to_fill_in"} & set(result):           # under whichever of the two names it wrote them
+        result[k] = assumptions_asked(
+            result[k], req.creation_id, req.target_market, req.description, f"{req.funding_goal:.0f}")
     result.setdefault("generated", True)
     result["status"] = "plan_synthesized" if result["generated"] is True else "not_generated"
     result["served_by"] = _br.get("served_by")

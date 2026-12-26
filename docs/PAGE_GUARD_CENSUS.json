@@ -13,11 +13,11 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 0,
   "scan_only_no_open_clause": 32,
-  "pages": 310,
-  "rendered_test_files": 435,
-  "testids_declared": 2942,
-  "testids_exercised": 2117,
-  "testids_not_exercised": 825,
+  "pages": 312,
+  "rendered_test_files": 436,
+  "testids_declared": 2972,
+  "testids_exercised": 2138,
+  "testids_not_exercised": 834,
   "testid_templates": 197,
   "testid_templates_exercised": 136
  },
@@ -8851,8 +8851,8 @@
    "unclassified": 2,
    "driving_a_route": 10,
    "rendered_tests": 2,
-   "testids": 7,
-   "testids_exercised": 6
+   "testids": 8,
+   "testids_exercised": 7
   },
   "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx": {
    "tests": 84,
@@ -30228,6 +30228,15 @@
    ]
   },
   "contract-kpi-gate": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.lifecycle.test.tsx"
+   ]
+  },
+  "contract-not-for-sale": {
    "pages": [
     "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.tsx"
    ],

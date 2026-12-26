@@ -1034,7 +1034,7 @@
    "guards": [
     "test_w639_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P3.31",
@@ -1372,7 +1372,7 @@
     "test_w1195c_",
     "test_w1195d_"
    ],
-   "open_rows": 3
+   "open_rows": 4
   },
   {
    "id": "P5.16",
@@ -5221,7 +5221,7 @@
   }
  ],
  "census": {
-  "routes": 1357,
+  "routes": 1360,
   "pages": 76,
   "capability_kinds": {
    "agent_adapter": 5,
@@ -5243,7 +5243,7 @@
    "realm": 4,
    "resource": 88,
    "role": 81,
-   "route": 1357,
+   "route": 1360,
    "route_group": 150,
    "step": 29,
    "store": 289,
@@ -5450,7 +5450,7 @@
   },
   {
    "id": "AC02",
-   "strength": "E2",
+   "strength": "none",
    "holds": [
     "H01",
     "H03",
@@ -5762,7 +5762,9 @@
   "AC05: H07 is named in no current release manifest",
   "AC12: H47 is named in no current release manifest"
  ],
- "problems": [],
+ "problems": [
+  "AC02: its evidence record ev-b8a78396b037 does not resolve"
+ ],
  "coverage": [
   {
    "slice": "entities",

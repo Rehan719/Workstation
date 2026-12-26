@@ -14,6 +14,7 @@ import uuid
 
 from agentic_core.store_paths import DATA_DIR
 from agentic_core.ai.gateway import gateway
+from agentic_core.ai.forecast_rule import NO_FIGURES, assumptions_asked, figures_dropped     # G165 (FU-3443)
 #  W1020 - the two template modules, synthesis/presentation.py and synthesis/business_model.py, are removed: their
 #  last callers were the audiobook's and the canvas's fallbacks below, which handed a template over as the topic's
 #  content when the model's reply did not parse
@@ -390,6 +391,7 @@ class SynthesisManager:
                 "revenue_streams (array), key_resources (array), key_activities (array), "
                 "key_partners (array), cost_structure (array), market_opportunity, "
                 "competitive_advantage. No markdown — only the JSON object."
+                + NO_FIGURES
             )
             raw = await self._query(prompt, "business_model", said=instructions)
             canvas = self._extract_json_object(raw)
@@ -447,13 +449,15 @@ class SynthesisManager:
             # Absence is now reported as absence. The dashboard shows what the model produced and
             # says plainly when it produced no simulation.
             #  G155 (FU-8800) - figures a model writes unasked are dropped and said, never kept or charted
-            _unasked = [k for k in ("projections", "roi_analysis", "sim_results") if model.pop(k, None)]
-            if _unasked:
+            #  G165 (FU-3443) - however deep in the answer they stand, and an assumption's figure only where the person gave it
+            _roi = model.pop("roi_analysis", None)
+            if figures_dropped(model) or _roi:
                 model["figures_note"] = ("The model wrote figures it was not asked for. They are not shown: nothing "
                                          "supports them.")
-            for _k in ("assumptions", "scenarios"):
-                _rows = model.get(_k)
-                model[_k] = [r for r in _rows if isinstance(r, dict)] if isinstance(_rows, list) else []
+            _also = model.pop("assumptions_to_fill_in", None)                       # the same rows by the other name
+            model["assumptions"] = assumptions_asked(model.get("assumptions") or _also, instructions)
+            _rows = model.get("scenarios")
+            model["scenarios"] = [r for r in _rows if isinstance(r, dict)] if isinstance(_rows, list) else []
             if model.get("generated") is not False and not model["assumptions"]:
                 model["assumptions_note"] = "The model listed no assumptions to fill in, so none are shown."
             content = json.dumps(model, indent=2)

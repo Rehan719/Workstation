@@ -402,6 +402,60 @@ def re_named_as_subject(field: Any) -> Any:
     return " ".join(m.group(0).split()) if m else None
 
 
+#  G165 (FU-3070) - A TEACHING FORM'S WHOLE FIELD THAT IS A NAME A SURAH AND A PERSON SHARE ("Yusuf", "a lesson on Maryam").
+#  Words do not settle which, so nothing is composed until the person says; the answer says that it does not know. Whether
+#  such a name alone is kept on the platform elsewhere is for a scholar or the Owner to say, and nothing here says it.
+SHARED_NAME_MATCHED = "a name that a surah and a person share"
+SHARED_NAME_SAID = ("\"{}\" is the name of a surah and of people too, and this screen cannot tell which is meant. If it is a "
+                    "person, say who in the same field (a surname, or what they did). If it is teaching about the Qur'an, "
+                    "use /api/v1/qep/curriculum, which submits it for a named scholar's review")
+_ABOUT_165 = re.compile(r"\A(?:(?:an?|the|our|year [0-9]+|ks[1-5]|introducing|introduction|intro|lessons?|units?|modules?|topics?|"
+                        r"class|course|curriculum|story|life|learning|teaching|on|about|to|of|for|part [0-9]+) )*([a-z']+)(?: part [0-9]+)?\Z")
+
+
+#  G165's review - everyday English words the one-spelling reading takes for such a name ("Tin", "Tour", "Feel"): a lesson
+#  on tin is not asked who Tin is. Only the word as typed; the screens that flag a surah do not read this list
+_EVERYDAY_165 = frozenset("tin sad room rum rooms tour feel feeling fill hood teen".split())
+
+
+def shared_name_alone(*fields: Any) -> Any:
+    """The first field that says nothing but a name a surah and a person share, as typed; None says nothing about it."""
+    for f in fields:
+        m = _ABOUT_165.match(" ".join(re.sub(r"[^a-z0-9' ]", " ", _fold81(f).lower()).split()))
+        n = _BY_NAME_81.get(_same81(m.group(1))) if m else None
+        if n is not None and n not in _ALONE_81 and m.group(1) not in _EVERYDAY_165:
+            return " ".join(str(f).split())
+    return None
+
+
+#  G165 (FU-9360) - A BUSINESS'S OWN NAME THAT HOLDS A SURAH'S ("Al-Noor Bakery"), where the platform itself puts it beside an
+#  ask. It is no reference only when the name is that one word and words of trade on this short list, nothing else: a digit, a
+#  second such name or any other word ("Surah", "Academy", "Tafsir") leaves the whole name read. So does a word anywhere else
+#  in what is read that turns the ask to the name itself ("a lesson on what our name means"). The person's own words are never
+#  touched: "a lesson on Al-Noor" is read as it always was, whatever the business is called
+_TRADE_165 = frozenset((
+    "the and co company ltd limited llp plc trust sons bros bakery bakers cafe restaurant grill kitchen catering foods butchers "
+    "grocers greengrocers supermarket store stores shop trading traders wholesale garage motors taxis cars builders plumbing "
+    "electrical joinery roofing decorators cleaning laundry tailors textiles fabrics barbers salon florist gardens furniture "
+    "carpets logistics transport removals holdings properties estates accountants").split())
+_OF_THE_NAME_165 = re.compile(r"\b(?:names?|named|naming|namesake|calls?|called|mean|means|meaning|meanings|word|words|title|"
+                              r"brand|branding|logo|motto|slogan|origins?|inspir\w*|stands? for|after which|behind)\b")
+
+
+def business_name_as_read(name: Any, *beside: Any) -> str:
+    """The business's own name as the teaching rule reads it: without its surah's name where that is all it holds besides
+    words of trade and nothing beside it asks about the name; otherwise the name as it is."""
+    typed = str(name if name is not None else "")
+    words = re.findall(r"[a-z']+|[^a-z'\s&.,()-]+", re.sub(r"'s\b", "", _fold81(typed).lower()))
+    left = [w for w in words if w not in _TRADE_165 and w not in _ARTICLES_81]
+    joined = [w for w in left if _same81(w) not in _BY_NAME_81
+              and not any(w.startswith(a) and _same81(w[len(a):]) in _BY_NAME_81 for a in ("al", "an", "ar", "as", "at", "el"))]
+    trade = any(w in _TRADE_165 and w not in ("the", "and") for w in words)     # review: "Al-Fatiha" alone is no trade's name
+    if len(left) != 1 or joined or not trade or _OF_THE_NAME_165.search(_words(" . ".join(str(b or "") for b in beside))):
+        return typed
+    return " ".join(w for w in words if w in _TRADE_165)
+
+
 def refuse_if_religious_teaching(what: str, subject: Any, *more: Any, subject_field: Any = None,
                                  re_named: Any = None) -> Dict[str, Any]:
     """W659 (ledger v15) - THE REFUSAL, in one place, for every route that composes TEACHING content.
@@ -434,6 +488,11 @@ def refuse_if_religious_teaching(what: str, subject: Any, *more: Any, subject_fi
     re_name = (re_named or (re_named_as_subject(subject_field) if subject_field is not None else None)
                or re_named_in(subject, *more))       # M10 review 1 - RE spelled out, in any field read
     if not _screen["flagged"] and not re_name:
+        alone = shared_name_alone(subject, *more) if subject_field is not None else None       # G165 (FU-3070)
+        if alone:
+            raise HTTPException(status_code=409, detail={
+                "message": f"Not composed yet: {SHARED_NAME_SAID.format(alone[:80])}. Nothing was composed or kept.",
+                "where_instead": "/api/v1/qep/curriculum", "matched": [SHARED_NAME_MATCHED], "ruling": None, "refused": what})
         return _screen
     matched = list(_screen["matched"])
     other = [t for t in matched if t in _OTHER_FAITH_SET_1720]

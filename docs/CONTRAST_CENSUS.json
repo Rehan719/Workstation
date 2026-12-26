@@ -11,7 +11,7 @@
   "failing": [],
   "failing_count": 0,
   "unregistered_count": 0,
-  "passing_count": 132,
+  "passing_count": 133,
   "semantic": [
    {
     "fg": "accent",
@@ -493,7 +493,7 @@
   "text_uses_under_text_floor_on_canvas": {
    "total": 195,
    "by_colour": {
-    "accent-ink": 181,
+    "accent-ink": 182,
     "slate-950": 4,
     "slate-900": 3,
     "sovereign": 3,
@@ -508,7 +508,7 @@
   "failing": [],
   "failing_count": 0,
   "unregistered_count": 0,
-  "passing_count": 132,
+  "passing_count": 133,
   "semantic": [
    {
     "fg": "accent",
@@ -990,7 +990,7 @@
   "text_uses_under_text_floor_on_canvas": {
    "total": 194,
    "by_colour": {
-    "accent-ink": 181,
+    "accent-ink": 182,
     "slate-950": 4,
     "slate-900": 3,
     "sovereign": 3,
