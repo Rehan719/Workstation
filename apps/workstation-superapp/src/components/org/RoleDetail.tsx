@@ -25,6 +25,8 @@ export interface RoleAnswer {
   runs: RoleRun[]; runs_basis: string;
   outcomes: { kind: string | null; assignment_id: string | null; evidence_class: string | null; at: string | null; independent: string | null }[];
   lessons: { record_id: string; version: number; text: string }[]; lessons_basis: string;
+  scorecard?: { row: Record<string, number | string> | null; said: string };
+  terms?: { mandate: string | null; cadence: Record<string, string> };
   acts: RoleAct[]; acts_said: string; read_only: boolean;
 }
 
@@ -73,6 +75,7 @@ export const RoleDetail: React.FC<{ scope: string; seatId: string; onBack: () =>
           <section aria-labelledby="role-record-h" className="space-y-1">
             <h5 id="role-record-h" className={head}>Its remit and authority</h5>
             <p data-testid="role-remit" className={body}>{role.record.remit}</p>
+            {role.terms?.mandate && <p data-testid="role-mandate" className={body}>As its owner words it: {role.terms.mandate}</p>}
             <p className={body}>May: {(role.record.authority?.may ?? []).join(', ')}. Decides: {role.record.authority?.decides ? 'yes' : 'no'}.</p>
             <p data-testid="role-reserved" className={body}>Reserved to a person, never this seat: {role.human_reserved.join(', ')}.</p>
           </section>
@@ -123,6 +126,18 @@ export const RoleDetail: React.FC<{ scope: string; seatId: string; onBack: () =>
             )}
             <p data-testid="role-runs-basis" className={basis}>{role.runs_basis}</p>
           </section>
+
+          {role.scorecard?.row && (
+            <section aria-labelledby="role-card-h" className="space-y-1">
+              <h5 id="role-card-h" className={head}>Its work, counted</h5>
+              <p data-testid="role-card" className={body}>
+                {[['waiting_for_a_check', 'waiting for a check'], ['overdue', 'overdue'], ['accepted', 'accepted'], ['returned', 'sent back'],
+                  ['failed', 'failed'], ['not_independently_verified', 'not independently verified']]
+                  .map(([k, said]) => `${role.scorecard?.row?.[k] ?? 0} ${said}`).join(', ')}.
+              </p>
+              <p className={basis}>{role.scorecard.said}</p>
+            </section>
+          )}
 
           <section aria-labelledby="role-lessons-h" className="space-y-1">
             <h5 id="role-lessons-h" className={head}>Its lessons</h5>

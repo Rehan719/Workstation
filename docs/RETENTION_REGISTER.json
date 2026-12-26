@@ -5586,6 +5586,29 @@
    "holds": "per entity: each assignment (its commission's id, objective, responsible seat and whether a person or an AI holds it, its authority - the owner's word with their account id and when, or a change record's id and tier - expected output, acceptance criterion, reviewing seat, dependencies, evidence links, uncertainty, due date, the meeting item it came from, its state, its output with who handed it in or that it is the AI's draft, each check with who made it, whether it was met and the note, and a failure with its error), and the account id of who made it; no score, rank or per-person figure"
   },
   {
+   "store": "computed:agentic_core/org/standing_order.py:_path",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/org/standing_order.py:_path"
+   ],
+   "lives": [
+    "org/{vsb_id}/standing_order.json"
+   ],
+   "reached": false,
+   "why_not_reached": "held with the organisation's channels (the hold \"organisation channels and messages\", H44): the retention drive's made-up person gives none; test_g145_ gives one and drives the erasure's hook row \"org_g17\"",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row \"org_g17\" (agentic_core/auth/erase_person.py HOOKS; agentic_core/org/__init__.py erase_hook): the giver's account id becomes \"an erased account\", and an order whose giver is erased opens nothing (G145)",
+    "key": "the account's id (orders' by)"
+   },
+   "holds": "per organisation (an entity's, or Workstation's own under 'platform'; G145, P18.4): each standing order its owner gave in person for its standing duties - its id, the giver's account id, when, until when, a digest of each duty it covers, and when it was withdrawn or replaced; no words a person typed"
+  },
+  {
    "store": "computed:agentic_core/org/knowledge.py:_path",
    "kind": "computed",
    "writer": [
@@ -6247,7 +6270,7 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: none of the drive's flows changes Workstation's own roster (its writer is named above); a change is applied only with its ratified Change Control record (G107)",
-   "holds": "Workstation's own roster changes (G107, FU-3119): a seat id of the catalogue, the change (retire, restore or hold_with), the holder seat, the Change Control record's id, 'the Owner' and when; no account id, label or other detail of a person",
+   "holds": "Workstation's own roster changes (G107, FU-3119): a seat id of the catalogue, the change (retire, restore, hold_with; G145: active, pooled, latent, a duty's cadence or the wording of a mandate as the Owner decided it), the holder seat, the Change Control record's id, 'the Owner' and when; no account id, label or other detail of a person",
    "kept": "a roster change is the platform's record of its own organisation, beside the Change Control record that approved it: never removed; kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817)",
    "period": {
     "decided": false,
@@ -6287,7 +6310,7 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: none of the drive's flows acts on an entity's organisation design or files a re-read (its writer is named above); G109's guards drive it on their own roots",
-   "holds": "each entity's organisation design acts and proposals (G109, FU-3146/FU-3147): a seat id of the catalogue, the state it moved from and to, the owner's reason as typed, 'the entity's owner', when, and the Change Control record's id; a proposal's seat id, state, why and the change it was filed on; no account id, label or other detail of a person G112 (P18.6, FU-3171..FU-3173): a proposal also carries its id, its source (a re-read or the AI CEO's role observation, with that observation's counts of work by seat), the Change Control record it needs, and - once the owner applies it - the record's id G135 (P18.8, FU-3253): under the key 'platform', Workstation's own roster proposals in the same shape (a seat id, 'retire', why with the counts of work, the platform_roster record it needs) and, once the Owner applies one, the record's id, when and 'the Owner, a person'; no account id",
+   "holds": "each entity's organisation design acts and proposals (G109, FU-3146/FU-3147): a seat id of the catalogue, the state it moved from and to, the owner's reason as typed, 'the entity's owner', when, and the Change Control record's id; a proposal's seat id, state, why and the change it was filed on; no account id, label or other detail of a person G112 (P18.6, FU-3171..FU-3173): a proposal also carries its id, its source (a re-read or the AI CEO's role observation, with that observation's counts of work by seat), the Change Control record it needs, and - once the owner applies it - the record's id G135 (P18.8, FU-3253): under the key 'platform', Workstation's own roster proposals in the same shape (a seat id, 'retire', why with the counts of work, the platform_roster record it needs) and, once the Owner applies one, the record's id, when and 'the Owner, a person'; no account id G145 (P18.6, FU-3175): a proposal also names its commission's id, and may be of a duty's cadence or a mandate; a scope's 'terms' hold each decided cadence and each mandate's wording as the owner typed it, with its record's id and when; no account id",
    "kept": "an act is the entity's record of its own organisation, beside the Change Control record that approved an activation: never removed; kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817)",
    "period": {
     "decided": false,

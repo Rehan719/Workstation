@@ -51984,10 +51984,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.4",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3950",
       "note": "",
-      "slot_source": "G106 charters P18.4 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "G106 charters P18.4 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G145 (2026-12-26): P18.4's ACCEPT read clause by clause, each clause held by a guard with a blind seen red; no other row rides it (its completion record). W3950 is a placeholder round id; the landing renumbers. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3080",
@@ -52023,10 +52028,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.6",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3950",
       "note": "",
-      "slot_source": "G106 charters P18.6 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "G106 charters P18.6 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G145 (2026-12-26): P18.6's ACCEPT read clause by clause, each clause held by a guard with a blind seen red; no other row rides it (its completion record). W3950 is a placeholder round id; the landing renumbers. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3082",
@@ -52040,10 +52050,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.7",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3950",
       "note": "",
-      "slot_source": "G106 charters P18.7 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "G106 charters P18.7 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G145 (2026-12-26): P18.7's ACCEPT read clause by clause, each clause held by a guard with a blind seen red; no other row rides it (its completion record). W3950 is a placeholder round id; the landing renumbers. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3083",
@@ -52057,10 +52072,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.8",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3950",
       "note": "",
-      "slot_source": "G106 charters P18.8 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "G106 charters P18.8 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G145 (2026-12-26): P18.8's ACCEPT read clause by clause, each clause held by a guard with a blind seen red; no other row rides it (its completion record). W3950 is a placeholder round id; the landing renumbers. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3084",
@@ -53715,11 +53735,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.4",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3950",
       "note": "G110b landing (W3462, 2026-12-25): NARROWED. Landed by G110b (FU-3167..3169, closed as built): (b) standing duties filed by the beat under the Owner's switch auto_role_duties (off), filed as assignments, opened by a person; (c) the Agent Hub work-order filed by a person as an assignment, the hub running nothing; (f) the catalogue's review seat read again at the check; (a) in part, the seat composing through the contracts its record names (read, never called); (e) THREAT_MODEL's role-seat-run boundary with its LLM01 and LLM06 rows and its LOOP legs (G110b review 2). STILL OPEN here: (a)'s rest - the role's lessons as material (P7.9) and the fabric resources the seat plays called; (d) clause 6, an IVVA finding as an assignment to its owning role, which cannot close it; (g) the budget still a declared token reservation (role_run.SEAT_BUDGET); clause 1's 'with it on, every active role reaches delivered' reached only through a person's open (G110b departure 1); LAYER_STATE Respiratory not re-measured. G114 records pass (2026-12-25): (a)'s 'the role's lessons as material' is built - G112 (W3463) quotes a returned draft's lesson into the seat's next run and cites it (test_g112_fu3174_; test_g114_fu3249_ drives it for two entities). Still open here: (a)'s fabric resources called, (d) clause 6, (g), clause 1's delivered-by-the-beat; every active role having a duty at all is FU-3254.",
       "slot_source": "P18.4 is G110a's and G110b's item (chartered by G106); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G145 (2026-12-26): clause 1: with the switch on and the standing order the entity's owner gives once in person, every active role of a fresh Owner-only entity reaches delivered, none accepted (test_g145_fu3154_the_owners_standing_order_); (d) clause 6: an IVVA finding is its owning role's assignment and that role cannot close it (test_g145_fu3154_an_ivva_finding_, _a_findings_row_); (a) one native stage per contract, the resource's own handler never called, as it answers from Workstation's whole state; (g) the run counts its own tokens against its reservation. Blinds G145 B1-B13, B25, B26. W3950 is a placeholder round id; the landing renumbers. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3155",
@@ -54185,8 +54210,8 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.6",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3950",
       "note": "",
       "slot_source": "P18.6 is G112's item (chartered by G106); placeholder id, renumbered at the landing",
       "tier": 2,
@@ -54195,7 +54220,12 @@
       "why": "G112 departures, named so that a round takes them: (a) wave4's draft row 4185 (a role's work scorecard, 'the work, never the person') and draft row 4186 (the loops on the Owner's morning brief) are not built - the re-plan kept only outcomes, role observations, growth re-reads and lessons; (b) independent verification reads agentic_core/ivva/evidence.py records_for(kind, ref) returning evidence-index entries {id, class, sha256}: G119a (P18.12 part 1, rows FU-3199..3203, numbered at its landing W3468) builds the agency, its runs, checks, findings and a sealed return's ingest by digest (agentic_core/ivva/requests.py ingest), but no reader of evidence by commission, so no name could be aligned (G112 review 2): the round that wires IVVA's evidence to commissions builds this reader under this name, or this module follows the name it gives; (c) a role proposal is a design-store proposal with the Change Control record it needs, not a P7.5 commission (the scheduled observation files no commission by itself, FU-2717); (d) a proposal changes a role's state only (active, pooled, latent) - a mandate's wording or a duty's cadence is the catalogue's (G107) and not proposed here; (e) the re-read's periodic job is the existing organisation_observation kind, not a kind of its own. ACCEPT: each built, or recorded as the Owner rules.",
       "files": [
         "agentic_core/org/learning.py"
-      ]
+      ],
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G145 (2026-12-26): (a) the scorecard and the brief's lines; (b) IVVA's reader records_for over the sealed records that name a commission; (c) each role proposal a commission; (d) a cadence and a mandate proposed, decided by a person; (e) stands: the re-read rides the existing kind. Guards test_g145_fu3175_; blinds B14-B18, B23. W3950 is a placeholder round id; the landing renumbers. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3176",
@@ -55207,8 +55237,8 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.7",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3950",
       "note": "G136c (2026-12-25): (a) built - the Owner applies a ratified platform_roster record from the role's page through POST /api/v1/org/platform/roster/{seat_id}, the seat's id typed back, into people.change_platform_roster (an issued key, a machine, a loop principal and a service identity refused 403; a child's account refused); (b) built - the tree's IVVA node reads IVVA's runs, findings and readiness reports read only (G119's status read, an entity's own IVVA); the organisation view draws each service identity in G111's words. Guards test_g136c_fu3217a_, test_g136c_fu3217b_. (e) was a statement, not work: the assignment pages carry those acts. G136c review 2 (2026-12-25): (f) done, so it leaves the row - the appearance step's check was run in Chromium (headless, axe-core's WCAG 2.2 AA rules, light and dark, at 320px and 1280px) on the Organisation tab (Workstation's own tree and an entity's, a role's page with its act chosen) and on the Cockpit's Organisation tab (the seats, assets and service identity panels): no violation, nothing past the viewport, and every enabled control reached by keyboard (the make and apply buttons stay disabled until the id and the record are typed).",
       "slot_source": "P18.7 is G113's item (chartered by G106); placeholder id, renumbered at the landing",
       "tier": 2,
@@ -55219,7 +55249,12 @@
         "agentic_core/api/org.py",
         "agentic_core/api/people.py",
         "apps/workstation-superapp/src/components/org/RoleActs.tsx"
-      ]
+      ],
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G145 (2026-12-26): (c) the design act reads the typed-back id on the server (test_g145_fu3217_the_server_reads_); (d) a latent seat of Workstation's is activated on a ratified record (test_g145_fu3217_fu3256_); blinds B20, B22, B28. W3950 is a placeholder round id; the landing renumbers. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "source": "G113 (P18.7, the hierarchy seen and operated: the organisation tree, each role's duties and runs, the coverage view, activation acts)",
@@ -56071,11 +56106,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P18.7",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3950",
       "note": "",
       "slot_source": "P18.7 is G113's item (Workstation's roster changed from the page); G135 files the page's remainder on it",
-      "tier": 3
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G145 (2026-12-26): the organisation-at-work page (OrganisationAtWork.tsx) reads the duties, assignments, proposals and findings and offers the person's acts; nothing applies itself (test_g145_fu3255_ and its rendered test); blind B29. W3950 is a placeholder round id; the landing renumbers. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3256",
@@ -56090,11 +56130,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P18.6",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3950",
       "note": "",
       "slot_source": "P18.6 is G112's item (the organisation learns; its loop proposes role changes); G135 files Workstation's remainder on it",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G145 (2026-12-26): Workstation's roster takes active, pooled and latent on a ratified record and its loop proposes by an entity's own rules (test_g145_fu3217_fu3256_); blinds B19, B20, B21. W3950 is a placeholder round id; the landing renumbers. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3257",

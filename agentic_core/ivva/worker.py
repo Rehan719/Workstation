@@ -37,7 +37,7 @@ from agentic_core.ivva import checks as C
 from agentic_core.ivva import findings as F
 from agentic_core.ivva import requests as R
 from agentic_core.ivva import triggers as T
-from agentic_core.ivva.evidence import CLASSES, COMMIT, MODEL_NONE, model_line_for_record, verified_word
+from agentic_core.ivva.evidence import CLASSES, COMMIT, MODEL_NONE, SUBJECT, model_line_for_record, verified_word
 
 SCRIPT_SECONDS = 240                       # one script's check, at most (the job's own seconds bound the run)
 FINDINGS_READ = 40                         # at most this many lines of one check's output are read as findings
@@ -355,7 +355,11 @@ def ingest(digest: Any) -> Dict[str, Any]:
     at = rec.get("commit")
     if not isinstance(at, str) or not COMMIT.fullmatch(at):
         raise R.RequestRefused("a sealed record names the exact commit it measured")
+    about = rec.get("commission")                       # G145 (FU-3175 (b)) - the commission whose outcome it measured
+    if about is not None and not (isinstance(about, str) and SUBJECT["commission"].fullmatch(about)):
+        raise R.RequestRefused("a sealed record names a commission by its id (cm- and 12 hexadecimal characters)")
     return {"digest": digest, "record_kind": kind, "class": cls, "commit": at, "verified": verified_word(cls),
+            **({"commission": about} if about else {}),
             "model": model_line_for_record(kind),          # G136b review: the audit's agents made it, else none
             "decides": "nothing: IVVA records the evidence; a person decides"}
 

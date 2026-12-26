@@ -227,6 +227,7 @@ def shown(a: Dict[str, Any], vsb_id: str, me: str, here) -> Dict[str, Any]:
         "run": _run_status(a), "ic_check": a.get("ic_check"),
         #  G110b - where it came from: a seat's standing duty (the catalogue's) or an Agent Hub work-order
         "from_duty": a.get("from_duty"), "from_hub": a.get("from_hub"),
+        "from_ivva": _ivva_now(a, vsb_id),              # G145 - the IVVA finding it answers, and whether it still stands
         "provenance": (out.get("provenance") if out else None),
         #  G112 (FU-3170) - the seat's run's outcomes kept on its commission, each saying whether it is independently
         #  verified (only IVVA's evidence at E2 or above makes it so)
@@ -234,6 +235,19 @@ def shown(a: Dict[str, Any], vsb_id: str, me: str, here) -> Dict[str, Any]:
         "you_review": here.account_for_seat(a.get("review_seat") or "") == me,
         "you_are_responsible": here.account_for_seat(a.get("responsible_seat") or "") == me,
     }
+
+
+def _ivva_now(a: Dict[str, Any], vsb_id: str) -> Optional[Dict[str, Any]]:
+    x = a.get("from_ivva") if isinstance(a.get("from_ivva"), dict) else None
+    if x is None:
+        return None
+    from agentic_core.org import ivva_findings
+    try:
+        st = ivva_findings.state_of(vsb_id, x.get("key"))
+    except Exception:                                   # noqa: BLE001 - said, never guessed
+        st = None
+    return {**{k: x.get(k) for k in ("key", "check", "row", "class", "owning_role")}, "finding": st or "not read",
+            "closes_it": "only IVVA's later run of the check"}
 
 
 def _outcomes(vsb_id: str, a: Dict[str, Any]) -> List[Dict[str, Any]]:
@@ -297,7 +311,7 @@ def _build(vsb_id: str, me: str, here, *, objective: str, responsible_seat: str,
            evidence: List[Dict[str, str]] = (), uncertainty: Optional[str] = None, due: Optional[str] = None,
            from_meeting: Optional[Dict[str, str]] = None, standing_duty: Optional[Dict[str, Any]] = None,
            from_hub: Optional[Dict[str, str]] = None, kinds: Optional[Dict[str, Any]] = None,
-           rows: Optional[List[Dict[str, Any]]] = None) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+           from_ivva: Optional[Dict[str, Any]] = None, rows: Optional[List[Dict[str, Any]]] = None) -> Tuple[Dict[str, Any], Dict[str, Any]]:
     """create()'s checks and its record, its commission not yet proposed: (the assignment, propose()'s arguments).
     G135 (review 2): `kinds` - seat_kinds() read once for a batch (the same answers as seat_kind); `rows` - the
     entity's assignments read once."""
@@ -330,8 +344,16 @@ def _build(vsb_id: str, me: str, here, *, objective: str, responsible_seat: str,
         #  hand or on the Owner's switch; it authorises nothing by itself (a person opens the work)
         authority = {"kind": "standing_duty", "duty_key": standing_duty.get("duty_key"),
                      "period": standing_duty.get("period"), "filed_by": standing_duty.get("filed_by"),
-                     "said": "a standing duty of the seat's record in the catalogue (G107); a person opens its work",
+                     "said": ("a standing duty of the seat's record in the catalogue (G107); a person opens its work, "
+                              "by hand or by the standing order they gave in person"),
                      "at": _now()}
+    elif from_ivva is not None:
+        #  G145 (P18.4 clause 6) - an IVVA finding is its owning role's work (agentic_core/org/ivva_findings.py); it
+        #  authorises nothing by itself, and the role that owns the finding never closes it
+        authority = {"kind": "ivva_finding", "key": from_ivva.get("key"), "check": from_ivva.get("check"),
+                     "filed_by": from_ivva.get("filed_by"), "at": _now(),
+                     "said": "an IVVA finding given to the role that owns it; a person opens its work, and only IVVA's "
+                             "later run of the check says it no longer stands"}
     else:
         authority = _authority(vsb_id, me, here, cca_id, owner_word)
     deps = list(dict.fromkeys(dependencies))
@@ -354,7 +376,8 @@ def _build(vsb_id: str, me: str, here, *, objective: str, responsible_seat: str,
          "from_meeting": from_meeting, "state": "open", "output": None, "checks": [], "failure": None,
          "created_by": me, "created_at": _now(),
          **({"from_duty": dict(standing_duty)} if standing_duty is not None else {}),
-         **({"from_hub": dict(from_hub)} if from_hub is not None else {})}
+         **({"from_hub": dict(from_hub)} if from_hub is not None else {}),
+         **({"from_ivva": dict(from_ivva)} if from_ivva is not None else {})}
     return a, pk
 
 
@@ -363,7 +386,8 @@ def create(vsb_id: str, me: str, here, *, objective: str, responsible_seat: str,
            cca_id: Optional[str] = None, ic_spec_digest: Optional[str] = None, dependencies: List[str] = (),
            evidence: List[Dict[str, str]] = (), uncertainty: Optional[str] = None, due: Optional[str] = None,
            from_meeting: Optional[Dict[str, str]] = None, standing_duty: Optional[Dict[str, Any]] = None,
-           from_hub: Optional[Dict[str, str]] = None, kinds: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+           from_hub: Optional[Dict[str, str]] = None, kinds: Optional[Dict[str, Any]] = None,
+           from_ivva: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """A member makes an assignment (see the module's words); its commission is proposed in the one store.
     G110b: `standing_duty` - a seat's recurring duty from the catalogue (agentic_core/org/role_duties.py), its authority
     the catalogue's record and who filed it; `from_hub` - the Agent Hub work-order it was filed from (a link only)."""
@@ -372,7 +396,7 @@ def create(vsb_id: str, me: str, here, *, objective: str, responsible_seat: str,
                    expected_output=expected_output, acceptance_criterion=acceptance_criterion, review_seat=review_seat,
                    owner_word=owner_word, cca_id=cca_id, ic_spec_digest=ic_spec_digest, dependencies=dependencies,
                    evidence=evidence, uncertainty=uncertainty, due=due, from_meeting=from_meeting,
-                   standing_duty=standing_duty, from_hub=from_hub, kinds=kinds)
+                   standing_duty=standing_duty, from_hub=from_hub, kinds=kinds, from_ivva=from_ivva)
     aid, holder = a["assignment_id"], a["holder"]
     try:
         com = cm.propose(**pk)
@@ -547,6 +571,11 @@ def check(vsb_id: str, assignment_id: str, me: str, here, user: Any, met: bool, 
                                 or (out.get("provenance") or {}).get("as") == me):
             raise Refused(403, "The seat that did the work, or the identity it ran as, does not check it. Nothing was "
                                "written.")
+        #  G145 (P18.4 clause 6) - an IVVA finding's remedy is never checked by whoever holds the role that owns it, a
+        #  person put in that seat since included; and accepting the remedy closes no finding (ivva_findings.py)
+        if isinstance(a.get("from_ivva"), dict) and here.account_for_seat(a["from_ivva"].get("owning_role") or "") == me:
+            from agentic_core.org import ivva_findings as _if145
+            raise Refused(403, _if145.CLOSE_REFUSED)
         #  G110b (P18.4) - never its maker: the person who holds the seat that did the work does not check it either
         if a.get("holder") == "ai" and here.account_for_seat(a.get("responsible_seat") or "") == me:
             raise Refused(403, "The seat that did the work does not check it. Nothing was written.")
@@ -555,7 +584,10 @@ def check(vsb_id: str, assignment_id: str, me: str, here, user: Any, met: bool, 
         if duty:
             from agentic_core.org import role_duties as _rd110
             named = _rd110.review_seat_now(duty)
-            if named is None or named != a.get("review_seat") or named == a.get("responsible_seat"):
+            #  G145 - or the organisation's owner, standing in for that seat where no person held it (review_for)
+            if named is None or named == a.get("responsible_seat") or (
+                    named != a.get("review_seat")
+                    and not (a.get("review_seat") == "owner" and duty.get("review_for") == named)):
                 raise Refused(409, "The review seat this duty's catalogue record names now is not this assignment's, "
                                    "so it is not checked here. Nothing was written.")
         a.setdefault("checks", []).append({"met": bool(met), "note": note, "by": me, "at": _now(),
@@ -618,6 +650,13 @@ def erase(account_id: str) -> int:
                 if auth.get("by") == account_id:
                     auth.update({"by": None, "said": "[erased]"})
                     k += 1
+                #  G145 - who filed a duty or a finding by hand, and whose click or standing order opened the work
+                for where, key in (("from_duty", "filed_by"), ("from_ivva", "filed_by"), ("authority", "filed_by"),
+                                   ("run", "opened_by")):
+                    x = a.get(where) if isinstance(a.get(where), dict) else {}
+                    if x.get(key) == account_id:
+                        x[key] = None
+                        k += 1
                 out = a.get("output") if isinstance(a.get("output"), dict) else {}
                 for key in ("by", "asked_by"):
                     if out.get(key) == account_id:

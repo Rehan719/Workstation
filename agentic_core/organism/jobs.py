@@ -143,8 +143,9 @@ JOB_KINDS: Dict[str, Dict[str, Any]] = {
     "entity.commission": _kind("auto_entity_commission", "an entity's commission, composed on the native floor over "
                                "its own records (FU-2623)", _limits(300, 20000, 0, 16), phases=ALL_PHASES),
     #  G110b (P18.4 part 2) - each active role's standing duties that are due, FILED as assignments of their entity on
-    #  G110a's one path (agentic_core/org/role_duties.py); periodic, enqueued on a beat only when one is due; it opens,
-    #  authorises and accepts nothing (a person opens each; the catalogue's review seat accepts); no model (tokens None);
+    #  G110a's one path (agentic_core/org/role_duties.py); periodic, enqueued on a beat only when one is due; a person
+    #  opens each, by hand or by a standing order their organisation's owner gave in person (G145: standing_order.py;
+    #  none by default); it accepts nothing (the catalogue's review seat does); no model (tokens None);
     #  its switch the Owner's, OFF by default (decision 5: anything on a schedule is built off until the Owner turns it on)
     "org.role_duties": _kind("auto_role_duties", "each active role's due standing duties, filed as assignments for a "
                              "person to open (G110b)", _limits(300, None, 0, 16), phases=ALL_PHASES, periodic=True),
@@ -556,6 +557,43 @@ def enqueue(kind: str, commission_id: Optional[str] = None, limits: Optional[Dic
         _roll_locked(read_rows(), at)                 # a store that cannot be read whole takes no row
         _append(row)
     return fold([row])[row["job"]]
+
+
+def enqueue_many(kind: str, items: List[Dict[str, Any]], within: Callable[[List[Dict[str, Any]]], List[Any]],
+                 now: Optional[datetime.datetime] = None) -> List[Dict[str, Any]]:
+    """G145 (P18.4 clause 1) - several jobs of one kind queued with ONE read of the store, and `within` called with them
+    while the lock is still held, so no claim meets a job before the records that name it are written (role_run.
+    open_on_order: a scope's duties opened in one pass). `within` returns, in order, None for a job kept or the reason
+    it is not, and that job is ended there, never run; when it raises, every job of the batch is. It takes no job lock."""
+    if kind not in JOB_KINDS:
+        raise ValueError(f"{kind!r} is not a registered job kind")
+    at = instant(now or utc_now())
+    rows = []
+    for it in items:
+        lim = dict(JOB_KINDS[kind]["limits"])
+        if type(it.get("tokens")) is int and it["tokens"] >= 0:
+            lim["tokens"] = it["tokens"]
+        rows.append({"row": "enqueue", "job": "job-" + uuid.uuid4().hex[:16], "at": iso(at), "kind": kind,
+                     "commission_id": str(it["commission_id"])[:80], "limits": lim, "payload": _payload(it["payload"])})
+    if not rows:
+        return []
+    with locked():
+        _roll_locked(read_rows(), at)
+        for r in rows:
+            _append(r)
+        folded = fold(rows)
+        jobs = [folded[r["job"]] for r in rows]
+        try:
+            whys = list(within(jobs))
+        except Exception as e:                          # noqa: BLE001 - said on each job; none of them runs
+            for r in rows:
+                _append({"row": "cancel", "job": r["job"], "at": iso(at),
+                         "reason": f"refused: its records were not written ({type(e).__name__})"})
+            raise
+        for r, why in zip(rows, whys):
+            if why:
+                _append({"row": "cancel", "job": r["job"], "at": iso(at), "reason": f"refused: {why}"})
+    return [j for j, why in zip(jobs, whys) if not why]
 
 
 def _expire(j: Dict[str, Any], at: datetime.datetime, why: str) -> Dict[str, Any]:

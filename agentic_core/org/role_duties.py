@@ -20,9 +20,15 @@ switch says. G135 (FU-3253): Workstation's own organisation (scope "platform", a
 and filed the same way, its owner an administrator (a person); every role of the catalogue that can be active carries a
 duty (FU-3254), drafted from the scope's own records (agentic_core/org/duty_drafts.py). BY ITSELF only while the Owner's switch auto_role_duties is on: the job kind org.role_duties
 (agentic_core/organism/jobs.py, periodic, OFF by default, its switch set only by the Owner through the heartbeat's
-configure, an administrator's) files each due duty on the beat. Even then it OPENS nothing, authorises nothing and
-accepts nothing: an entity's commission is moved by its founder alone (W2013), so the filed assignment waits for a
-person to open it, and its draft for the person the catalogue names to accept or return it.
+configure, an administrator's) files each due duty on the beat. Even then it decides nothing and accepts nothing: an
+organisation's commission is moved on its owner's decision alone (W2013), so the filed assignment waits for its owner to
+open it, by hand, or by the STANDING ORDER they gave in person for these duties (G145, agentic_core/org/
+standing_order.py: typed back, dated, withdrawable, none by default); and its draft waits for the person the catalogue
+names to accept or return it.
+
+WHO REVIEWS in an organisation with no person in the named seat (G145): the catalogue names a review seat; where no
+person holds it, the organisation's owner reviews (P18.8's scale ladder, L1 Owner-only: the owner holds every person's
+seat), and the duty says for which seat (review_for). Never the seat that worked, never an AI.
 
 ONE READ PER SCOPE (G135 review 2). With every role carrying a duty, a scope files ~20 at once; the job once re-read
 due() for each filing (catalogue, states, holders, census and queue again each time) and, with 45 entities in the data
@@ -55,8 +61,8 @@ MACHINE = "A machine, a loop principal or a service identity never files work by
 NOT_DUE = "That duty is not due for this entity now ({why}). Nothing was written."
 OFF_SAID = ("off (the Owner's switch auto_role_duties): no duty is filed by itself; a person files and opens each due "
             "duty by hand")
-ON_SAID = ("on: the beat files each due duty as an assignment; it still opens nothing - a person opens each, and the "
-           "named person accepts it")
+ON_SAID = ("on: the beat files each due duty as an assignment; a person opens each, by hand or by the standing order the "
+           "organisation's owner gave in person, and only the named person accepts it")
 
 
 def period(every: str, at: Optional[float] = None) -> str:
@@ -89,6 +95,17 @@ def review_seat_now(duty: Dict[str, Any]) -> Optional[str]:
     return d["review_seat"] if d else None
 
 
+def reviewer(duty: Dict[str, Any], sid: str, kinds) -> tuple:
+    """(the seat that reviews this duty here now, the named seat it stands in for or None): the catalogue's named seat
+    when a person holds it, else the organisation's owner; (None, None) when no person can."""
+    named = str(duty.get("review_seat") or "")
+    if named and named != sid and kinds.get(named) == "person":
+        return named, None
+    if named and named != "owner" and kinds.get("owner") == "person":
+        return "owner", named
+    return None, None
+
+
 def _from_duty(a: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     f = a.get("from_duty")
     return f if isinstance(f, dict) else None
@@ -102,6 +119,14 @@ def shared_reads() -> Dict[str, Any]:
     return {"catalogue": _swarm.catalogue(), "census": _swarm._census_ids(), "jobs": J.fold(J.read_rows())}
 
 
+def _sent_back(a: Dict[str, Any]) -> bool:
+    """G145 (P18.6 clause 2) - a duty of an EARLIER period whose draft a person sent back: its run is spent (one run an
+    assignment), so it no longer holds the role's next period, whose run reads the lesson kept from it."""
+    f, checks = _from_duty(a) or {}, a.get("checks") or []
+    return a.get("state") == "open" and isinstance(a.get("run"), dict) and bool(checks) \
+        and checks[-1].get("met") is False and f.get("period") != period(str(f.get("every")))
+
+
 def due(vsb: Dict[str, Any], here, rows: Optional[List[Dict[str, Any]]] = None,
         only: Optional[str] = None, shared: Optional[Dict[str, Any]] = None,
         kinds: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
@@ -110,9 +135,10 @@ def due(vsb: Dict[str, Any], here, rows: Optional[List[Dict[str, Any]]] = None,
     G135 (review 2): `shared` (shared_reads()) and `kinds` (assignments.seat_kinds) may be handed in, read once."""
     from agentic_core.api import swarm as _swarm
     from agentic_core.org import assignments as A
-    from agentic_core.org import role_run
+    from agentic_core.org import role_run, role_terms
     vid = str(vsb.get("vsb_id") or "")
     rows = A.read_all(vid) if rows is None else rows
+    cadence = role_terms.now(vid)["cadence"]            # G145 - a duty's period as its owner decided it, else the record's
     states = role_run.role_states(vsb)
     kinds = A.seat_kinds(vid, here) if kinds is None else kinds
     shared = {**(shared or {}), "states": states}
@@ -127,8 +153,9 @@ def due(vsb: Dict[str, Any], here, rows: Optional[List[Dict[str, Any]]] = None,
         st = states.get(sid)
         holder = kinds.get(sid)
         pending = [a for a in rows if (_from_duty(a) or {}).get("seat_id") == sid
-                   and a.get("state") in ("open", "delivered")]
+                   and a.get("state") in ("open", "delivered") and not _sent_back(a)]
         for d in duties:
+            d = {**d, "every": cadence.get(d["key"], d["every"])}
             p = period(d["every"])
             row = {"seat_id": sid, "title": seat.get("title"), "duty_key": d["key"], "duty": d["duty"],
                    "every": d["every"], "period": p, "uses": list(d.get("uses") or []),
@@ -146,10 +173,13 @@ def due(vsb: Dict[str, Any], here, rows: Optional[List[Dict[str, Any]]] = None,
             elif pending:
                 row.update(state="waiting", why=(f"one at a time per role: {pending[0].get('assignment_id')} is still "
                                                  f"{pending[0].get('state')}"))
-            elif d["review_seat"] == sid or kinds.get(str(d["review_seat"] or "")) != "person":
+            elif reviewer(d, sid, kinds)[0] is None:
                 row.update(state="waiting", why=(f"the review seat the catalogue names ({d['review_seat']}) is not "
                                                  "held by a person now, so no one could accept the draft"))
             else:
+                row["review_seat"], stands_for = reviewer(d, sid, kinds)
+                if stands_for:
+                    row["review_for"] = stands_for
                 why = role_run.refusal(vsb, sid, DUTY_ACT, row["uses"], DUTY_BUDGET, shared=shared)
                 row.update(state="waiting", why=f"refused: {why}") if why else row.update(state="due")
             out.append(row)
@@ -178,6 +208,7 @@ def file(vsb: Dict[str, Any], duty_key: str, me: str, here, user: Any = None, *,
                  review_seat=row["review_seat"],
                  standing_duty={"seat_id": row["seat_id"], "duty_key": row["duty_key"], "period": row["period"],
                                 "every": row["every"], "uses": row["uses"], "review_seat": row["review_seat"],
+                                **({"review_for": row["review_for"]} if row.get("review_for") else {}),
                                 "filed_by": BY_SWITCH if by_switch else me})
     _log.info("role duties: filed %s for %s/%s", duty_key, vid, a["assignment_id"])
     return a
@@ -256,8 +287,85 @@ def _each_due(shared: Optional[Dict[str, Any]] = None):
 
 
 def any_due() -> bool:
-    """The kind's due(): some entity has a duty due now (the catalogue, census and queue read once)."""
-    return any(rows for _v, rows in _each_due())
+    """The kind's due(): some scope has a duty due now, one filed that its owner's standing order opens, or a standing
+    IVVA finding that is no role's work yet (G145); the catalogue, census, queue and IVVA's runs read once."""
+    shared = shared_reads()
+    return any(_waits_on_order(vid, shared) or _finding_waits(vid, shared) for vid in _fixed_order()) or any(rows for _v, rows in _each_due(shared))
+
+
+def unopened(rows: List[Dict[str, Any]], order: Optional[Dict[str, Any]], shared: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """G145 - the scope's filed duties of the period now that nobody opened and its live standing order covers."""
+    from agentic_core.org import standing_order
+    if order is None:
+        return []
+    now_terms = shared.setdefault("terms", standing_order.terms(shared.get("catalogue")))
+    return [a for a in rows if a.get("state") == "open" and not a.get("run") and a.get("holder") == "ai"
+            and _from_duty(a) and _from_duty(a).get("period") == period(str(_from_duty(a).get("every")))
+            and standing_order.covers(order, _from_duty(a), now_terms)]
+
+
+def _waits_on_order(vid: str, shared: Dict[str, Any]) -> bool:
+    from agentic_core.auth import entity_service as es
+    from agentic_core.org import assignments as A
+    from agentic_core.org import role_run, standing_order
+    try:
+        order = standing_order.live(vid)
+        if order is None or es.live(vid) is None:
+            return False
+        waiting = unopened(A.read_all(vid), order, shared)
+        if not waiting:
+            return False
+        v, here = _scope(vid)                           # one a seat's bounds refuse now is not due on every beat
+        now = {**shared, "states": role_run.role_states(v)}
+        return any(role_run.refusal(v, str(a.get("responsible_seat")), DUTY_ACT, list(_from_duty(a).get("uses") or []),
+                                    DUTY_BUDGET, shared=now) is None for a in waiting)
+    except Exception:                                   # noqa: BLE001 - a scope not read has nothing to open here
+        return False
+
+
+def _ivva_runs(shared: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """IVVA's runs, read once per beat (read only; nothing here reaches IVVA)."""
+    if "ivva_runs" not in shared:
+        from agentic_core.ivva import agency
+        shared["ivva_runs"] = agency.runs()
+    return shared["ivva_runs"]
+
+
+def _file_findings(vid: str, here, kinds, shared: Dict[str, Any]) -> int:
+    """G145 (P18.4 clause 6) - the scope's standing IVVA findings filed to the roles that own them."""
+    from agentic_core.org import assignments as A
+    from agentic_core.org import ivva_findings as IF
+    runs = _ivva_runs(shared)
+    return IF.file_by_switch(vid, here, A.read_all(vid), kinds, runs, BY_SWITCH) if IF.findings(vid, runs) else 0
+
+
+def _finding_waits(vid: str, shared: Dict[str, Any]) -> bool:
+    from agentic_core.org import assignments as A
+    from agentic_core.org import ivva_findings as IF
+    try:
+        runs = _ivva_runs(shared)
+        if not IF.findings(vid, runs):
+            return False
+        waiting = IF.unfiled(vid, A.read_all(vid), runs)
+        if not waiting:
+            return False
+        _v, here = _scope(vid)
+        kinds = A.seat_kinds(vid, here)
+        return kinds.get("owner") == "person" and any(IF.owning_seat(f, kinds) for f in waiting)
+    except Exception:                                   # noqa: BLE001 - not read: nothing to file here
+        return False
+
+
+def _open_scope(v: Dict[str, Any], kinds, shared: Dict[str, Any]) -> Dict[str, Any]:
+    """G145 - one scope's filed duties opened on its owner's standing order, when one stands (none by default)."""
+    from agentic_core.org import assignments as A
+    from agentic_core.org import role_run, standing_order
+    vid = str(v.get("vsb_id") or "")
+    if standing_order.live(vid) is None:
+        return {}
+    got = role_run.open_on_order(v, A.read_all(vid), kinds,
+                                 {**shared, "states": role_run.role_states(v)})
+    return {k: x for k, x in got.items() if x}
 
 
 def _file_scope(v: Dict[str, Any], here, rows, kinds, due_rows) -> Dict[str, Any]:
@@ -274,6 +382,7 @@ def _file_scope(v: Dict[str, Any], here, rows, kinds, due_rows) -> Dict[str, Any
                       "review_seat": r["review_seat"],
                       "standing_duty": {"seat_id": r["seat_id"], "duty_key": r["duty_key"], "period": r["period"],
                                         "every": r["every"], "uses": r["uses"], "review_seat": r["review_seat"],
+                                        **({"review_for": r["review_for"]} if r.get("review_for") else {}),
                                         "filed_by": BY_SWITCH}})
     got = A.create_duties(vid, BY_SWITCH, here, specs, kinds=kinds, rows=rows) if specs else []
     out: Dict[str, Any] = {}
@@ -304,7 +413,8 @@ def _last_resume() -> Optional[str]:
 
 def scheduled(check: Any = None, budget_seconds: Optional[float] = None, resume_at: Optional[str] = None) -> str:
     """The job's one run (only while the Owner's switch is on): each scope's due duties filed as assignments, the
-    loop's stop read before each. It opens, authorises and accepts nothing.
+    loop's stop read before each. It opens a duty only on the standing order its scope's owner gave in person
+    (agentic_core/org/standing_order.py; none by default), decides nothing and accepts nothing.
     G135 (review 2): each scope's duties are read ONCE (one due() per scope, never one per filing) and filed in one
     pass; what every scope reads alike (catalogue, census, queue) is read once per run. The run starts no new scope
     past RUN_SHARE of the job's seconds: the scopes it did not reach are NAMED in its record (not_reached, and
@@ -318,7 +428,7 @@ def scheduled(check: Any = None, budget_seconds: Optional[float] = None, resume_
     order = _order(resume_at)
     shared = shared_reads()
     out: Dict[str, Any] = {}
-    filed = 0
+    filed = opened = 0
     not_reached: List[str] = []
     for n, vid in enumerate(order):
         if observations._stopped():
@@ -336,18 +446,25 @@ def scheduled(check: Any = None, budget_seconds: Optional[float] = None, resume_
                 if v is None:
                     continue
                 got = _file_scope(v, here, rows, kinds, due_rows)
+                got.update(_open_scope(v, kinds, shared))
+                n_ivva = _file_findings(vid, here, kinds, shared)
+                if n_ivva:
+                    got["ivva_findings"] = n_ivva
         except Exception as e:                          # noqa: BLE001 - a scope not read files nothing; said
             out[vid] = {"unread": type(e).__name__}
             continue
         if got:
-            out[vid] = {"filed": len(got.get("filed") or []), **({"not_filed": got["not_filed"]}
-                                                                  if got.get("not_filed") else {})}
+            out[vid] = {"filed": len(got.get("filed") or []),
+                        **({"opened": len(got["opened"])} if got.get("opened") else {}),
+                        **({"ivva_findings": got["ivva_findings"]} if got.get("ivva_findings") else {}),
+                        **{k: got[k] for k in ("not_filed", "not_opened") if got.get(k)}}
             filed += len(got.get("filed") or [])
+            opened += len(got.get("opened") or [])
     if not_reached:
         _log.warning("role duties: %d scope(s) not reached this run (first next run): %s", len(not_reached),
                      ", ".join(not_reached))
     said = {"resume_at": not_reached[0] if not_reached else None, "not_reached": not_reached,
-            "filed_count": filed, "opened": 0, "accepted": 0,
+            "filed_count": filed, "opened": opened, "accepted": 0,
             "seconds": round(_clock() - started, 1), "filed": out}
     return json.dumps(said)[:4000]
 

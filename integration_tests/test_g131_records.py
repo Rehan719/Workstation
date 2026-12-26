@@ -76,6 +76,8 @@ def test_g131_fu3257_the_check_is_green_on_the_tree_and_refuses_a_mark_without_a
 
 
 MARKED_HERE = ("P18.5", "P18.10", "P18.15")
+#  CHANGED ON PURPOSE (G145, 2026-12-26): four more, each by its own completion record
+MARKED_G145 = ("P18.4", "P18.6", "P18.7", "P18.8")
 
 
 def test_g131_fu3257_the_marks_are_exactly_the_met_items_and_each_open_one_is_said_with_why(tree):
@@ -90,6 +92,8 @@ def test_g131_fu3257_the_marks_are_exactly_the_met_items_and_each_open_one_is_sa
         if slot in MARKED_HERE:
             assert done[slot]["done_by"] == "W3481" and "Marked done W3481." in " ".join(blocks[slot].split()), slot
             assert all(c["held"] for c in W.clause_state(slot, f["defined"])), slot
+        if slot in MARKED_G145:
+            assert done[slot]["done_by"] == "W3950" and "Marked done W3950." in " ".join(blocks[slot].split()), slot
         if slot not in done:
             st = W.clause_state(slot, f["defined"])
             #  an open item is open for a reason the pass names: a clause not held, something unbuilt, or a row
@@ -105,7 +109,7 @@ def test_g131_fu3257_the_marks_are_exactly_the_met_items_and_each_open_one_is_sa
         assert any(d.startswith(g) for d in f["defined"]), g
     #  the riders, as the register says
     states = {r[0]: W.rider_state(r, f) for r in W.RIDERS}
-    assert states == {"4137": "met", "4157": "met", "4167": "open", "4177": "met", "4187": "open in part",
+    assert states == {"4137": "met", "4157": "met", "4167": "met", "4177": "met", "4187": "met",  # G145: 4167, 4187
                       "4195": "met"}, states
     for rid, st in states.items():
         word = {"met": "met:", "open in part": "met in part", "open": "not built"}[st]

@@ -138,6 +138,7 @@ def observe(vsb_id: str, here, today: str = "") -> Dict[str, Any]:
                              for k in KINDS],
             "inputs": {k: list(v) for k, v in INPUTS.items()},
             "roles": roles(vsb_id, here, rows, day),
+            "scorecard": _card(vsb_id, day),            # G145 (FU-3175 (a)): the work, never the person
             "scheduled": latest_scheduled(vsb_id),
             "never": sorted(FORBIDDEN.values())}
 
@@ -151,6 +152,14 @@ def observe(vsb_id: str, here, today: str = "") -> Dict[str, Any]:
 ROLE_SAID = ("seat {seat}: {overdue} overdue; over the last {days} days {returned} sent back, {failed} failed, "
              "{accepted} accepted ({unverified} of them not independently verified)")
 ROLES_UNREAD = "not read: the seats' outcomes could not be read ({why}); nothing was written"
+
+
+def _card(vsb_id: str, day: str) -> Dict[str, Any]:
+    from agentic_core.org import learning
+    try:
+        return learning.scorecard(vsb_id, day)
+    except Exception as e:                              # noqa: BLE001 - said, never guessed
+        return {"seats": [], "said": ROLES_UNREAD.format(why=type(e).__name__)}
 
 
 def roles(vsb_id: str, here, rows: List[Dict[str, Any]], day: str) -> Dict[str, Any]:
@@ -184,7 +193,7 @@ def roles(vsb_id: str, here, rows: List[Dict[str, Any]], day: str) -> Dict[str, 
 #  FU-2717 (merged round G59; P9.13, consolidated 4 Dec: the AI CEO's observations are scheduled through the one job
 #  store, P7.7) - THE JOB KIND organisation_observation (agentic_core/organism/jobs.py; its switch the Owner's, off by
 #  default) runs observe() for each entity, once a UK day, and STOPS WITH THE LOOP: the one suspension record is read
-#  before each entity, and a stop ends the run there. IT FILES NOTHING BY ITSELF: a proposal stays the owner's word
+#  before each entity, and a stop ends the run there. IT FILES NO OBSERVATION BY ITSELF: a proposal stays the owner's word
 #  (propose(), at the owner's route). Its result is counts by entity and kind (the job's own record), never a person.
 JOB_KIND = "organisation_observation"
 
@@ -213,7 +222,7 @@ def scheduled(check: Any = None) -> str:
             continue
         out[vid] = {o["kind"]: o["count"] for o in got["observations"] if isinstance(o["count"], int)}
         #  G112 (FU-3172) - the growth re-read on this run: G109's re-read with the role findings, proposals only
-        #  (the design store's; no commission is filed and nothing is applied)
+        #  (the design store's, each proposed as a commission a person decides, G145; nothing is applied)
         try:
             from agentic_core.org import learning as _l112
             proposed["filed"] += _l112.growth(vid)

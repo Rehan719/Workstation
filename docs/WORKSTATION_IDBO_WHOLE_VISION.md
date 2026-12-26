@@ -257,16 +257,19 @@ AI-mediated.
 > request and 26 are charter only. Each new entity's organisation is designed at birth from its own record (active,
 > latent or pooled, with a reason; `agentic_core/org/design.py`); every seat that can be active - 69, all but
 > IVVA's 12 - carries a recurring duty (G135), drafted from its scope's own records, that runs through the one path
-> as the entity's own service identity once a person opens it, and only a named person accepts the draft; a
+> as the entity's own service identity once a person opens it - by hand, or by the standing order its owner gives in
+> person (G145) - and only a named person accepts the draft; an IVVA finding is its owning role's work, which that role
+> cannot close (G145); a
 > returned draft's reason is kept as a lesson its seat's next run cites; the AI CEO's observation files role
 > changes that only the owner applies with a person's Change Control record. `test_g114_fu3249_` drives Workstation
 > and two Owner-only entities through all of it and reads each back from the stores. Workstation's own organisation runs
-> the same machinery on its own records (G135): its roles' duties, a lesson cited, a roster change proposed by the
-> loop and applied only with a person's ratified record. Every switch that would run any of it by itself is off.
+> the same machinery on its own records (G135): its roles' duties, a lesson cited, a role's state, cadence or
+> mandate proposed by the loop and applied only with a person's ratified record, all seen and acted on from its At work
+> page (G145). Every switch that would run any of it by itself is off.
 >
-> **IVVA AND THE RECORDS, re-stated by G131 (P18.19, 25 Dec 2026), measured on the tree.** Phase 18 has 15 of 21 items
+> **IVVA AND THE RECORDS, re-stated by G131 (P18.19, 25 Dec 2026), measured on the tree.** Phase 18 has 19 of 21 items
 > marked done, each with its guards and blinds cited; the IVVA agency runs only when a person starts it, every switch
-> off. Of wave 4's six IVVA riders 4 are met and 2 are not; 17 wave-4 rows stay open, each in
+> off. Of wave 4's six IVVA riders 6 are met and 0 are not; 8 wave-4 rows stay open, each in
 > docs/assurance/REASSESSMENT_WORKLIST.md with who acts and its size.
 
 ## 6. ★ THE CRITICAL MANDATE — Workstation's OWN AI Swarm · Models · Orchestration (native resources)
