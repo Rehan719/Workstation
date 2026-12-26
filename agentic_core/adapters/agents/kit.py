@@ -124,9 +124,6 @@ class Agent:
     notes: Tuple[str, ...] = ()
     #  G157 (FU-2951): one sentence saying why this agent may not be installed at all (a licence), or None: it starts nothing
     not_installed: Optional[str] = None
-    #  G157 (FU-2950): the address space the agent is held to, in MB. A program that reserves more than this at its start
-    #  (never the memory it uses) cannot run under it; what each real program was seen to need is in docs/agent_runs_*
-    address_mb: int = 4096
     bundle: bool = False                       # G99 (FU-3055): its release is a folder of files, each of them checked
 
     @property
@@ -197,6 +194,9 @@ SETTINGS: Dict[str, ReleaseSettings] = {
 }
 
 
+#  G157 (FU-2950): the three whose releases were driven, once each, on a GitHub runner, every switch off
+RAN = ("its setting names read in its maker's repository at the pinned release (settings), and its pinned program run in "
+       "the box against the stub on 2026-12-26 (docs/agent_runs_2026-12-26.json): a made-up task, no model")
 AGENTS: Dict[str, Agent] = {
     "openhands": Agent(
         name="openhands", settings=SETTINGS["openhands"], product="OpenHands software agent SDK (the framework)", transport="openhands_sdk",
@@ -209,15 +209,15 @@ AGENTS: Dict[str, Agent] = {
                "O03's environments by OS-02a, never promoted here", "its telemetry and its model library's outside "
                "providers are off in its configuration and unreachable by the box's network rule")),
     "opencode": Agent(
-        name="opencode", settings=SETTINGS["opencode"], product="OpenCode (an open coding agent speaking ACP)", transport="acp", licence="MIT",
+        name="opencode", settings=SETTINGS["opencode"], basis=RAN, product="OpenCode (an open coding agent speaking ACP)", transport="acp", licence="MIT",
         brief="AP-23 (W3322), on OS-03b's kit", hosted=False,
         notes=("driven over ACP by interop/acp_client/",)),
     "gemini_cli": Agent(
-        name="gemini_cli", settings=SETTINGS["gemini_cli"], product="Gemini CLI (a hosted provider's coding-agent client, speaking ACP)",
+        name="gemini_cli", settings=SETTINGS["gemini_cli"], basis=RAN, product="Gemini CLI (a hosted provider's coding-agent client, speaking ACP)",
         transport="acp", licence="Apache-2.0", brief="OS-03c (W3011); AP-23 (W3322)", hosted=True,
         use_row="agent_hosted_gemini_cli", bundle=True, notes=("driven over ACP by interop/acp_client/",)),
     "codex_cli": Agent(
-        name="codex_cli", settings=SETTINGS["codex_cli"], product="Codex CLI (a hosted provider's coding-agent client)", transport="cli",
+        name="codex_cli", settings=SETTINGS["codex_cli"], basis=RAN, product="Codex CLI (a hosted provider's coding-agent client)", transport="cli",
         licence="Apache-2.0", brief="OS-03c (W3011)", hosted=True, use_row="agent_hosted_codex_cli"),
     "grok_build": Agent(
         name="grok_build", product="Grok Build (a hosted provider's coding-agent client)", transport="cli",
@@ -659,9 +659,9 @@ def box_argv(agent: Agent, argv: List[str], *, copy: pathlib.Path, work: pathlib
 def open_acp(agent: Agent, argv: List[str], *, program: Any, copy: pathlib.Path, work: pathlib.Path,
              recording: Any, kit_folder: pathlib.Path, pins: Optional[Dict[str, Dict[str, Any]]] = None,
              rows: Optional[Dict[str, Dict[str, Any]]] = None, cpu_seconds: int = 300,
-             address_mb: Optional[int] = None) -> "contain.Pipes":
+             address_mb: int = 4096, watch: Optional[Tuple[Any, int]] = None) -> "contain.Pipes":
     """An ACP agent started in the box, its stdio kept open for the client (interop/acp_client/session.py). Every
-    refusal of start_refusal comes first; nothing is started on one."""
+    refusal of start_refusal comes first; nothing is started on one. `watch` is box_argv's."""
     if agent.transport != "acp":
         raise Refused(f"refused: {agent.product} does not speak ACP; its transport is {agent.transport}")
     cfg = stub_config(agent)
@@ -671,15 +671,16 @@ def open_acp(agent: Agent, argv: List[str], *, program: Any, copy: pathlib.Path,
     argv = with_settings(agent, argv, program)
     kit = prepare_kit(kit_folder, recording)
     env = contain.scrubbed_env(str(work), launch_env(agent, cfg, kit))
-    full = box_argv(agent, argv, copy=copy, work=work, kit=kit, env=env, program=program)
-    return contain.spawn_pipes(full, str(work), env, cpu_seconds=cpu_seconds,
-                               address_mb=agent.address_mb if address_mb is None else address_mb)
+    full = box_argv(agent, argv, copy=copy, work=work, kit=kit, env=env, program=program, watch=watch)
+    return contain.spawn_pipes(full, str(work), env, cpu_seconds=cpu_seconds, address_mb=address_mb)
 
 
 def run_cli(agent: Agent, argv: List[str], *, program: Any, copy: pathlib.Path, work: pathlib.Path, recording: Any,
             kit_folder: pathlib.Path, pins: Optional[Dict[str, Dict[str, Any]]] = None,
-            rows: Optional[Dict[str, Dict[str, Any]]] = None, timeout: float = 600) -> Dict[str, Any]:
-    """A cli (or the framework's) agent run once in the box against the stub; contain.run_argv's result."""
+            rows: Optional[Dict[str, Dict[str, Any]]] = None, timeout: float = 600,
+            watch: Optional[Tuple[Any, int]] = None) -> Dict[str, Any]:
+    """A cli (or the framework's) agent run once in the box against the stub; contain.run_argv's result. `watch` is
+    box_argv's."""
     if agent.transport == "acp":
         raise Refused(f"refused: {agent.product} speaks ACP; it is driven by the ACP client")
     cfg = stub_config(agent)
@@ -692,8 +693,8 @@ def run_cli(agent: Agent, argv: List[str], *, program: Any, copy: pathlib.Path, 
     argv = with_settings(agent, argv, program)
     kit = prepare_kit(kit_folder, recording)
     env = contain.scrubbed_env(str(work), launch_env(agent, cfg, kit))
-    full = box_argv(agent, argv, copy=copy, work=work, kit=kit, env=env, program=program)
-    return contain.run_argv(full, str(work), env, timeout, cpu_seconds=int(timeout), address_mb=agent.address_mb)
+    full = box_argv(agent, argv, copy=copy, work=work, kit=kit, env=env, program=program, watch=watch)
+    return contain.run_argv(full, str(work), env, timeout, cpu_seconds=int(timeout), address_mb=4096)
 
 
 def availability(agent: Agent) -> Dict[str, Any]:

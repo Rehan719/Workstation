@@ -651,7 +651,7 @@ def caps(run: Run) -> int:
 # ── the coding agents at their pinned releases (G157; FU-2950) ────────────────────────────────────────────────────
 
 def agents(run: Run) -> int:
-    """scripts/agents_ci.py: each pinned agent driven once in the box against the platform's own stub, every switch off;
+    """scripts/agents_ci.py: each pinned agent driven once in the box against the platform's own stub, no switch left on;
     the release files are where the job put them ($RUNNER_TEMP/heavy/agents)."""
     sys.path.insert(0, str(ROOT / "scripts"))
     import agents_ci

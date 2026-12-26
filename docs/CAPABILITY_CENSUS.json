@@ -87545,6 +87545,7 @@
      "agentic_core/adapters/pull.py",
      "agentic_core/migration/contract.py",
      "agentic_core/migration/mandate.py",
+     "agentic_core/migration/sources/files.py",
      "agentic_core/migration/sources/sql.py",
      "agentic_core/migration/spec.py"
     ],

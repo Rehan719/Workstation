@@ -38,6 +38,7 @@ BODY_MOST = 1024 * 1024
 STUB_MODEL = "ws-stub"
 KIT = "agent-stub/1"
 ASKER = "user"                                       # a chat message's role (never an account's)
+TOOL_SAID = "tool"                                   # and a tool result's
 UNRECORDED = "unrecorded: the stub answers only what was recorded; nothing was sent anywhere"
 READY = "STUB READY"
 
@@ -111,7 +112,7 @@ def turns(body: object):
     for m in items if isinstance(items, list) else []:
         if not isinstance(m, dict):
             continue
-        if m.get("role") == "tool" or str(m.get("type") or "").endswith("_call_output"):
+        if m.get("role") == TOOL_SAID or str(m.get("type") or "").endswith("_call_output"):
             out.append(("result", None))
             continue
         if m.get("role") != ASKER:

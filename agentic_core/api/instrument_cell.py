@@ -1250,20 +1250,30 @@ def lifecycle_rows(installed: Optional[Dict[str, Any]] = None) -> List[Dict[str,
         evs, decs = [], []
     inst = installed if isinstance(installed, dict) else {}
     out: List[Dict[str, Any]] = []
+    pooled = _pool.pool(inst, [])["slots"]
+    #  G157 (FU-2748, P12.7) - a pool slot the Owner's search has read (its lead row, under the slot's own name) is one
+    #  line, the slot's, derived with what that row's search read of it (its weight format and its licence)
+    names = {s["slot"] for s in pooled}
+    read = {r["slot"]: r for r in rows if isinstance(r, dict) and r.get("kind") == "model" and r.get("slot") in names}
     for r in rows:
-        if not isinstance(r, dict):
+        if not isinstance(r, dict) or read.get(r.get("slot")) is r:
             continue
         d = _cl.derive(r, evaluations=evs, decisions=[*(r.get("decisions") or []), *decs])
         out.append({"lead_id": r.get("lead_id"), "kind": r.get("kind"), "function": r.get("function"),
                     "gap_ref": r.get("gap_ref"), "state": d["state"], "basis": _basis3005(d),
                     "evidence": [e.get("digest") for e in evs if e.get("lead_id") == r.get("lead_id")]})
-    pooled = _pool.pool(inst, [])["slots"]
     for s in pooled:
         lic = _cl.classify_licence(s.get("licence_named"))["class"]
         lead = {"lead_id": s["slot"], "kind": "model", "recorded_by": None, "code_licence_class": lic,
                 "weight_licence_class": lic, "requires": {"weight_format": "not read"}}
+        row = read.get(s["slot"])
+        if row:                                             # the licence is the stricter of the named and the read
+            lead = dict(row, code_licence_class=_cl.stricter(lic, row.get("code_licence_class")),
+                        weight_licence_class=_cl.stricter(lic, row.get("weight_licence_class")),
+                        requires=dict(row.get("requires") or {"weight_format": "not read"}))
         d = _cl.derive(lead, present=s.get("installed"), present_basis=s.get("installed_basis") or "",
-                       evaluations=evs, decisions=decs)
+                       evaluations=evs,
+                       decisions=[*((row or {}).get("decisions") or []), *decs])
         out.append({"lead_id": s["slot"], "kind": "model", "function": s.get("role"),
                     "gap_ref": "the dated register of " + str(s.get("recorded_on")), "state": d["state"],
                     "basis": _basis3005(d),

@@ -83,7 +83,8 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
      "WORDS" (I type the id again); then, for each gap a library, agent or service round needs, python
      scripts/capability_watch.py search --online --gap FU-#### --kind library --function "FUNCTION"
      --candidates NAME (a model: --kind model --hub <the repository id>; the repository id stays in data/ and only its slot
-     and keyed tag reach the register). Sitting (2), about 4 January, then monthly and before any redeploy:
+     and keyed tag reach the register; the native pool's own models, FU-2748: --kind model --gap FU-2748 --function
+     "small local model" --pool <each model's repository id, all in one command>). Sitting (2), about 4 January, then monthly and before any redeploy:
      python scripts/capability_watch.py watch --online --native-ai http://localhost:8000 (it raises register
      rows and changes nothing). After either: python scripts/capability_watch.py check and python
      scripts/dependency_audit.py --check, then commit the records on my branch and push.

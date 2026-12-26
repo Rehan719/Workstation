@@ -4,11 +4,15 @@
     python scripts/heavy_ci.py agents        (this module's run(), by the job heavy-agents of heavy_tools_live.yml only)
 
 Each release file is the pin's own (locks/worker/agents.json: the job fetches it from its maker's release page and its
-sha256 is compared here, before it is unpacked, and the program's after). NOTHING IS SWITCHED ON: every AGENT_ switch
-stays unset, no permitted-use row is admitted, and the kit's own door (kit.start_refusal) is asked first and must refuse
-each agent for its switch. The run then makes the same box from the kit's own parts (settings, kit folder, box_argv),
-and starts the program there: network none but the box's own loopback, where the stub answers from a recording made here.
-No account, no key, no model: the "model" is a list of made-up answers.
+sha256 is compared here, before it is unpacked, and the program's after). NOTHING IS LEFT SWITCHED ON: every AGENT_
+switch must be unset when the run begins, and the kit's own door (kit.start_refusal) is asked first and must refuse each
+agent for its switch. Then the PRODUCT'S OWN PATH starts it, kit.open_acp or kit.run_cli, with every rule of theirs: for
+that one call this process sets the agent's switch in its own environment (allowed) and unsets it whatever happens, and
+a hosted agent is given a made-up permitted-use row as an argument, never written: docs/PERMITTED_USE.json is read first
+and must say admission false. The box is the kit's: network none but its own loopback, where the stub answers from a
+recording made here. No account, no key, no model: the "model" is a list of made-up answers.
+(The run of 2026-12-26 that is on record, 51914570323, was of this file's first version, which built the same box from
+the kit's parts and did not go through those two functions: docs/agent_runs_2026-12-26.json, "path".)
 
 THE TASK, made up: crates.py rounds down where it must round up, and check_crates.py fails because of it. The recorded
 answers tell the agent to write the corrected file by its own file or shell tool, then to say it is done. The task is
@@ -20,6 +24,7 @@ requests the stub answered (paths, statuses, steps), what the agent asked the cl
 failure the program's own last lines. OpenHands and Grok Build are said as not run, with the reason."""
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import pathlib
@@ -30,7 +35,7 @@ import sys
 import tarfile
 import threading
 import zipfile
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Iterator, List, Optional
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PROMPT = "The check in check_crates.py fails. Correct crates.py so that the check passes."
@@ -107,6 +112,22 @@ def doors(agent: Any, program: pathlib.Path) -> str:
     return said
 
 
+@contextlib.contextmanager
+def allowed(agent: Any) -> Iterator[Optional[Dict[str, Dict[str, Any]]]]:
+    """The two things that are the Owner's to give, made up for one call in this process on a throwaway machine: the
+    agent's switch (unset again whatever happens) and, for a hosted agent, a permitted-use row (yielded, never written;
+    None for a local one). doors() has already seen the real ones refuse."""
+    made_up = "made up for scripts/agents_ci.py; no decision of the Owner's"
+    rows = {agent.use_row: {"id": agent.use_row, "admission": True, "cap_gbp_month": 1,
+                            "admission_decision": {"by": made_up, "on": "2026-12-26"},
+                            "terms": [{"state": made_up, "quote": made_up, "read_on": "2026-12-26"}]}}
+    os.environ[agent.switch] = "true"
+    try:
+        yield rows if agent.hosted else None
+    finally:
+        os.environ.pop(agent.switch, None)
+
+
 def check(copy: pathlib.Path, work: pathlib.Path) -> bool:
     """check_crates.py run in a box of its own; whether it passed."""
     from agentic_core.sandbox import namespace
@@ -114,41 +135,39 @@ def check(copy: pathlib.Path, work: pathlib.Path) -> bool:
     return r["exit"] == 0 and "CHECK PASSED" in r["stdout"]
 
 
-def drive(name: str, program: pathlib.Path, base: pathlib.Path, address_mb: Optional[int] = None) -> Dict[str, Any]:
+def drive(name: str, program: pathlib.Path, base: pathlib.Path) -> Dict[str, Any]:
     """One agent, once; its record. `base` is a folder of this run's own, outside the checkout, the home and the data."""
     from agentic_core.adapters.agents import kit
     from agentic_core.interop.acp_client import session as S
-    from agentic_core.sandbox import contain
     agent = kit.get(name)
     rec: Dict[str, Any] = {"agent": name, "version": kit.read_pins()[name]["version"], "door": doors(agent, program)}
     copy, work, kitf = base / "copy", base / "work", base / "kit"
     for d in (copy, work, kitf):
         d.mkdir(parents=True)
-    (copy / "README.md").write_text("A made-up folder.\n", encoding="utf-8")
-    (work / "crates.py").write_text(WRONG, encoding="utf-8")
-    (work / "check_crates.py").write_text(CHECK, encoding="utf-8")
+    (copy / "README.md").write_bytes(b"A made-up folder.\n")
+    (work / "crates.py").write_bytes(WRONG.encode("utf-8"))
+    (work / "check_crates.py").write_bytes(CHECK.encode("utf-8"))
     rec["check_before"] = check(copy, work)
     src = base / "recording.json"
-    src.write_text(json.dumps(recording(name)), encoding="utf-8")
-    laid = kit.prepare_kit(kitf, src)
-    env = contain.scrubbed_env(str(work), kit.launch_env(agent, kit.stub_config(agent), laid))
-    argv = kit.with_settings(agent, argv_for(name, program), program)
-    held = agent.address_mb if address_mb is None else address_mb
-    rec["address_mb"] = held
+    src.write_bytes(json.dumps(recording(name)).encode("utf-8"))
+    argv = argv_for(name, program)
     with socket.create_server(("127.0.0.1", 0)) as host:          # a port open on the runner's own loopback
         port = host.getsockname()[1]
         threading.Thread(target=_accept, args=(host,), daemon=True).start()
         with socket.create_connection(("127.0.0.1", port), 3):
             rec["host_port_open_outside"] = True
-        full = kit.box_argv(agent, argv, copy=copy, work=work, kit=laid, env=env, program=program,
-                            watch=(work / SEEN, port))
+        given: Dict[str, Any] = dict(program=program, copy=copy, work=work, recording=src, kit_folder=kitf,
+                                     watch=(work / SEEN, port))
+        rec["path"] = "kit.run_cli" if agent.transport == "cli" else "kit.open_acp"
         if agent.transport == "cli":
-            r = contain.run_argv(full, str(work), env, TIMEOUT, cpu_seconds=TIMEOUT, address_mb=held)
+            with allowed(agent) as rows:
+                r = kit.run_cli(agent, argv, rows=rows, timeout=TIMEOUT, **given)
             rec.update(exit=r["exit"], timed_out=r["timed_out"], seconds=r["seconds"],
                        last_lines=tail(r["stdout"]) + tail(r["stderr"]), said_done=DONE in r["stdout"])
         else:
-            rec.update(converse(agent, contain.spawn_pipes(full, str(work), env, cpu_seconds=TIMEOUT, address_mb=held),
-                                copy, work, S))
+            with allowed(agent) as rows:
+                pipes = kit.open_acp(agent, argv, rows=rows, cpu_seconds=TIMEOUT, **given)
+            rec.update(converse(agent, pipes, copy, work, S))
     lines = [json.loads(x) for x in (work / SEEN).read_text(encoding="utf-8").splitlines()] if (
         work / SEEN).is_file() else []
     rec["box"] = next((x["box"] for x in lines if "box" in x), None)
@@ -211,9 +230,6 @@ def run(said: Any, releases: pathlib.Path) -> int:
             try:
                 program = unpack(name, pins[name], releases / pins[name]["release_file"], top)
                 rec = drive(name, program, top / name / "run")
-                if not rec["done"]:                     # the first runs only: is it the address space it is held to?
-                    said("record " + json.dumps(rec, separators=(",", ":"), sort_keys=True))
-                    rec = drive(name, program, top / name / "again", 0)
             except (ValueError, OSError, StopIteration) as e:
                 rec = {"agent": name, "done": False, "failed": f"{type(e).__name__}: {e}"[:300]}
             said(f"{name}: the made-up task done end to end: {'yes' if rec['done'] else 'no'}")

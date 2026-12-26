@@ -71419,6 +71419,9 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         #  CHANGED ON PURPOSE (merged round G102, FU-2977/FU-2763/FU-2978/FU-2979, 2026-12-24): the heavy tools' driver
         #  on a CI runner (each module or adapter against its tool, made-up records), not a census; it exits 2 on a
         #  refused step and 1 when a tool did not read whole, saying only its own lines (names and counts)
+        #  CHANGED ON PURPOSE (G157, 2026-12-26, FU-2950): the pinned coding agents' run, heavy_ci.py's own part
+        "scripts/agents_ci.py": "drives each pinned coding agent once on a CI runner, in the box against the platform's "
+                                "own stub, on a made-up task (heavy_ci.py agents exits 1 when a task was not done)",
         "scripts/heavy_ci.py": "drives the heavy services and add-on tools on a CI runner: runs the repository's own "
                                "modules and adapters against each, at the loopback address or under the sandbox block, "
                                "on made-up records (exits 2 on a refused step, 1 when a tool did not read whole)",
@@ -122383,7 +122386,9 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
     #  CHANGED ON PURPOSE by G151 (2026-12-26, FU-1861): a seventh job there, the release image under the release machine's
     #  memory and processor caps, started by hand like the six; its steps are held by test_g102_
     heavy_jobs = {"heavy-tika", "heavy-cdc", "heavy-pm4py", "heavy-docling", "heavy-openlineage", "heavy-duckdb",
-                  "heavy-caps"}
+                  "heavy-caps",
+                  #  CHANGED ON PURPOSE by G157 (2026-12-26, FU-2950): an eighth, the pinned coding agents in the box
+                  "heavy-agents"}
     #  CHANGED ON PURPOSE by W3498 (review 2 of G44's second half, 2026-12-26; FU-2874, FU-2886): two more, the official
     #  A2A and AP2 SDKs against this platform with the loopback alone, started by hand; their steps are test_g102_'s
     heavy_jobs |= {"heavy-a2a", "heavy-ap2"}
@@ -122416,8 +122421,10 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
               "lint-and-sync": 40, "release-image": 10,
               #  CHANGED ON PURPOSE (G151, 2026-12-26; FU-3045, FU-3072): act 8's and the heavy tools' limits by this rule
               #  over their own runs on GitHub (docs/ci_live_runs_2026-12-26.json; test_g151_records_ computes each)
-              "act8-live": 20, "heavy-tika": 5, "heavy-cdc": 10, "heavy-pm4py": 5, "heavy-docling": 10,
-              "heavy-openlineage": 5, "heavy-duckdb": 5, "heavy-caps": 10}
+              "act8-live": 20, "heavy-tika": 5, "heavy-cdc": 10, "heavy-pm4py": 5, "heavy-docling": 15,
+              "heavy-openlineage": 5, "heavy-duckdb": 5, "heavy-caps": 15,
+              #  G157 (2026-12-26): run 51914570323 took the document reader 384 s and the release image 315 s (10 -> 15)
+              "heavy-agents": 5}
     limits.update({"heavy-a2a": 5, "heavy-ap2": 5})                #  W3498: the same rule, over the same record's runs
     #  the p90 of each job that had no limit, in minutes, from the usage findings of 2026-11-27 (19 Spine runs
     #  sampled job by job, counted in whole minutes, the hung run 1258 left out of the smoke's; six documentation runs)

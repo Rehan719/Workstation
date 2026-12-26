@@ -210,8 +210,8 @@ jobs:
   heavy-docling:
     name: The document reader (Docling in its own worker environment), the network none, made-up PDFs
     runs-on: ubuntu-latest
-    #  set by W1678's rule from its measured runs (G151, 26 Dec 2026; docs/ci_live_runs_2026-12-26.json): the slowest 291 s
-    timeout-minutes: 10
+    #  set by W1678's rule from its measured runs (G157, 26 Dec 2026; docs/ci_live_runs_2026-12-26.json): the slowest 384 s
+    timeout-minutes: 15
     steps:
       #  both actions pinned by their full commit (a tag moves); the checkout keeps no token on the runner
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4 (v4.4.0)
@@ -400,8 +400,8 @@ jobs:
   heavy-caps:
     name: The release image under 1 GiB and 0.25 of one CPU, loopback only, read routes only
     runs-on: ubuntu-latest
-    #  set by W1678's rule from its measured runs (G151, 26 Dec 2026; docs/ci_live_runs_2026-12-26.json): the slowest 269 s
-    timeout-minutes: 10
+    #  set by W1678's rule from its measured runs (G157, 26 Dec 2026; docs/ci_live_runs_2026-12-26.json): the slowest 315 s
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4 (v4.4.0)
         with:
@@ -436,9 +436,10 @@ jobs:
           echo "caps: removed (the container and the image)"
 
   heavy-agents:
-    name: The coding agents at their pinned releases, in the box against our own stub, every switch off
+    name: The coding agents at their pinned releases, in the box against our own stub, no switch left on
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    #  set by W1678's rule from its measured runs (G157, 26 Dec 2026; docs/ci_live_runs_2026-12-26.json): the slowest 52 s
+    timeout-minutes: 5
     steps:
       #  both actions pinned by their full commit (a tag moves); the checkout keeps no token on the runner
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4 (v4.4.0)

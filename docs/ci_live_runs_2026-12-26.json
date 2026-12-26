@@ -192,12 +192,44 @@
      "seconds": 130,
      "result": "failure"
     },
+    "heavy-agents": {
+     "seconds": 52,
+     "result": "success"
+    },
     "heavy-ap2": {
      "seconds": 56,
      "result": "success"
+    },
+    "heavy-caps": {
+     "seconds": 315,
+     "result": "success"
+    },
+    "heavy-cdc": {
+     "seconds": 245,
+     "result": "success"
+    },
+    "heavy-docling": {
+     "seconds": 384,
+     "result": "success"
+    },
+    "heavy-duckdb": {
+     "seconds": 43,
+     "result": "success"
+    },
+    "heavy-openlineage": {
+     "seconds": 49,
+     "result": "success"
+    },
+    "heavy-pm4py": {
+     "seconds": 61,
+     "result": "success"
+    },
+    "heavy-tika": {
+     "seconds": 62,
+     "result": "success"
     }
    },
-   "taught": "AP2 compared whole: the SD-JWT layer agrees both ways, the mandates' types and the chain differ; the A2A harness did not find the tests' own key helper"
+   "taught": "AP2 compared whole: the SD-JWT layer agrees both ways, the mandates' types and the chain differ; the A2A harness did not find the tests' own key helper; G157: the three pinned coding agents each did the made-up task in the box against our own stub (docs/agent_runs_2026-12-26.json); the document reader and the release image took longer than before, so their limits went up by the rule. The run's two other jobs, heavy-a2a and heavy-ap2, are round G44b's and that round records them"
   },
   {
    "run": 51915033015,
