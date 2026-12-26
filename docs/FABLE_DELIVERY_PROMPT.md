@@ -586,6 +586,10 @@ STILL WITH THE OWNER (the plan marks each "OWNER RULING" — do not choose for t
     Default if you say nothing: every form stays shut and says why; reviews, screening and GRADE rows still work.
     (Done at your sitting of 26 Dec 2026 (sitting I; G174): the Scale Navigator's three pages were read and its ten
     values matched; and the Companies Act's provisions on forming a company were read, as far as registration.)
+    FU-3493 (G174): the IAU's two files say nothing of a licence, so the five values that rest on them stay hidden, even
+    after a clearance. Ask the IAU whether its licence covers its resolutions. Default if you say nothing: they stay hidden.
+    FU-3494 (G174): what a new company must file after it is registered is not read; needed only before trigger 1.
+    Default if you say nothing: it stays unread and says so.
     (Done in CI on 26 Dec 2026 by G151 (W3491), as you ruled on 23 Dec (decision sheet A2, A3 and A26) and on 26 Dec
     ("Keep the block"): the CRM, the ERP, change capture, document text, process mining, the lineage library, DuckDB
     and Docling were each run on GitHub's runner with made-up records and read whole (docs/ci_live_runs_2026-12-26.json).
