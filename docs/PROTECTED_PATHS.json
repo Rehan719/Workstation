@@ -1043,7 +1043,8 @@
   },
   {
    "glob": "docs/assurance/packs/**",
-   "why": "each hold's readiness pack and the scholar review packs bound to their digests (G122), rendered by scripts/hold_readiness.py"  },
+   "why": "each hold's readiness pack and the scholar review packs bound to their digests (G122), rendered by scripts/hold_readiness.py"
+  },
   {
    "glob": "scripts/dossier.py",
    "why": "the dossier generator (G124, P18.16 and P13.18): renders the outside-review questions and packs, prepared only; a loop that could edit it could show a question as answered, a pack as sent, or put a name or a fee in a pack"
@@ -1059,6 +1060,30 @@
   {
    "glob": "docs/assurance/outside_review/**",
    "why": "each professional kind's outside-review pack (G124), rendered by scripts/dossier.py; headed DRAFT, sent by nobody but the Owner"
+  },
+  {
+   "glob": "agentic_core/religious_domain/scholar_texts.py",
+   "why": "what a fixed religious text needs before any feature reads it: a current source, its own digest, no Arabic, a rostered scholar (merged round G158, H09)"
+  },
+  {
+   "glob": "docs/SCHOLAR_TEXTS.json",
+   "why": "the fixed religious texts a person enters, each with its digest and the Owner's sign-off; empty: a loop that could write here could enter a composed text (merged round G158, H09)"
+  },
+  {
+   "glob": "agentic_core/religious_domain/teaching_transcript.py",
+   "why": "no transcription without the recording policy's dated record or outside a review account, and made-up recordings only (merged round G158, H15)"
+  },
+  {
+   "glob": "docs/RECORDING_POLICY.json",
+   "why": "the recording policy's dated record: only the Owner enters it, and every field is empty (merged round G158, H15)"
+  },
+  {
+   "glob": "agentic_core/religious_domain/ask_scholar/meaning_check.py",
+   "why": "the second check on every drafted sentence of AI Ask-a-Scholar: a loop that could edit it could pass a sentence that inverts its source (merged round G158, H22)"
+  },
+  {
+   "glob": "scripts/pin_quran_text.py",
+   "why": "the one command that puts the Qur'an text in the tree, taking only the file whose SHA-256 the Owner recorded (merged round G158, H34)"
   }
  ],
  "settings": [

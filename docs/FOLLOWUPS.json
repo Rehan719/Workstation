@@ -34587,11 +34587,11 @@
         "apps/workstation-superapp/src/components/qep/MemorisationExtras.tsx"
       ],
       "severity": "medium",
-      "owner_gated": false,
-      "slot": "P6.4",
+      "owner_gated": true,
+      "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G158 (2026-12-26): built what was ours. docs/SCHOLAR_TEXTS.json is where a person enters each tip word for word with its source row, its place, the day, its SHA-256 and the Owner's sign-off (agentic_core/religious_domain/scholar_texts.py: check, digest, submit); submit queues a signed tip through the versioned gate; test_g158_texts_ drives an approved tip shown with the scholar's name and date and a changed one withheld. Still needed, and only from outside: the Owner names the method source, a person reads it and enters the tips, and a rostered scholar approves each. P6.4's own ACCEPT asks for none of these (clause 4: \"held until that review\"), so the row waits on the Owner and P6.4 is marked.",
       "slot_source": "the vision item P6.4 (memorisation extras), built in its round W1908",
       "batched_into": {
         "round": "W1919",
@@ -35054,7 +35054,7 @@
       "slot": "P6.16",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision E7: the acoustic model is the open-licensed (Apache-2.0) speech model the Owner chose and installed on 4 December (OQ19), run on the Owner's machine only; a round enters its licence row and adds its runtime. Scoring then runs in preview, still not calibrated. The decision is the Owner's and is recorded here; building it is a round's, so the row moves to P6.16, the item that builds it (W3401).",
+      "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision E7: the acoustic model is the open-licensed (Apache-2.0) speech model the Owner chose and installed on 4 December (OQ19), run on the Owner's machine only; a round enters its licence row and adds its runtime. Scoring then runs in preview, still not calibrated. The decision is the Owner's and is recorded here; building it is a round's, so the row moves to P6.16, the item that builds it (W3401). G158 (2026-12-26): still open, and a point for the Owner before the runtime round. The pipeline needs, for each 20 to 40 thousandths of a second, a probability for each sound (model.AcousticModel.log_posteriors). The record of 4 December describes the chosen model as a speech-to-text model that writes words, a kind that gives no such figure, so it may not be able to fill this place as it is; an open-licensed model of the kind that labels each moment with a sound would. The runtime cannot be written or tested until the model's kind is settled.",
       "slot_source": "the Owner named the model (OQ19, 4 Dec) and ruled on 2026-12-11 (E7) that its licence row is entered: P6.16 clause 2's round enters the row and the runtime"
     },
     {
@@ -35073,7 +35073,7 @@
       "slot": "P6.18",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision E6: yes, a small round: the Qur'an text file the Owner chose on 4 December (Uthmani, its SHA-256 recorded) goes into the tree as its exact bytes, with a -text attribute and the licence's credit and link, and is pinned, which turns on exact quoting in preview. The decision is the Owner's and is recorded here; building it is a round's, so the row moves to P6.18, the item that builds it (W3401). G70 (merged round, 2026-12-22) did NOT pin the file: no licensed Tanzil file is in the tree yet (the Owner places it; the licence check of 21 Dec reads PASS, verbatim with credit). The 0.25-day rider runs once the file is placed. G152 (2026-12-26): still open. The licence row's commercial use is corrected to \"not settled\" (Tanzil's FAQ says \"for non-commercial purposes\"); the permits for the free tools are as they were, so this row waits for the same file and pin.",
+      "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision E6: yes, a small round: the Qur'an text file the Owner chose on 4 December (Uthmani, its SHA-256 recorded) goes into the tree as its exact bytes, with a -text attribute and the licence's credit and link, and is pinned, which turns on exact quoting in preview. The decision is the Owner's and is recorded here; building it is a round's, so the row moves to P6.18, the item that builds it (W3401). G70 (merged round, 2026-12-22) did NOT pin the file: no licensed Tanzil file is in the tree yet (the Owner places it; the licence check of 21 Dec reads PASS, verbatim with credit). The 0.25-day rider runs once the file is placed. G152 (2026-12-26): still open. The licence row's commercial use is corrected to \"not settled\" (Tanzil's FAQ says \"for non-commercial purposes\"); the permits for the free tools are as they were, so this row waits for the same file and pin. G158 (2026-12-26): the round this row waits for is now one command. python scripts/pin_quran_text.py FILE takes only the file whose SHA-256 the Owner recorded on 4 December, copies its exact bytes to docs/quran/ (kept by .gitattributes), enters the pin in both places and reads it back through the gate; any other file is refused and nothing is written (test_g158_only_the_chosen_). It waits for the file itself.",
       "slot_source": "the Owner chose the file on 4 Dec and ruled on 2026-12-11 (E6) that a round puts it in the tree and pins it: P6.18 clause 1's",
       "tier": 3
     },
@@ -36315,7 +36315,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision E10: the labelled placeholder is kept and a licensed 3D model is deferred. Still the Owner's: supplying a model is the Owner's act, later; the row stays open. G28 (W2212, 2026-12-12): the equipment viewer (components/immersive/ModelViewer.tsx) also draws an authored placeholder, its own row equipment-placeholder-model of docs/SOURCES.json and the one row of docs/MODELS.json, labelled 'placeholder model: a licensed or authored model is the Owner's to supply (FU-2217)'. A supplied model becomes a row of docs/MODELS.json (local, licensed or authored, bounded, self-contained) with its SOURCES.json row; the viewer reads nothing else. Still the Owner's to supply; the row stays open. LIC2 (2026-12-21): the Owner's licence check (read-only) entered where a model or image may come from: Wikimedia Commons per file, on that file's own free licence only (row wikimedia-commons-licensing); Smithsonian Open Access for CC0 items only (row smithsonian-open-access); Sketchfab for models marked CC0 or CC BY only, CC BY credit shown to end users (row sketchfab-download-guidelines); Archnet is non-commercial and not usable without written permission (FU-2960). Nothing was fetched; supplying a model is still the Owner's; the row stays open. OWNER RULING 2026-12-23 (G101, W3426), the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A30): moved to after launch, as already ruled on 11 Dec, decision E10 (the labelled placeholder figure is kept; a licensed or authored 3D model later). Deferred until after launch (the register marks a deferred row open and gated); its trigger: a licensed or authored model supplied. Still the Owner's; the row stays open.",
+      "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision E10: the labelled placeholder is kept and a licensed 3D model is deferred. Still the Owner's: supplying a model is the Owner's act, later; the row stays open. G28 (W2212, 2026-12-12): the equipment viewer (components/immersive/ModelViewer.tsx) also draws an authored placeholder, its own row equipment-placeholder-model of docs/SOURCES.json and the one row of docs/MODELS.json, labelled 'placeholder model: a licensed or authored model is the Owner's to supply (FU-2217)'. A supplied model becomes a row of docs/MODELS.json (local, licensed or authored, bounded, self-contained) with its SOURCES.json row; the viewer reads nothing else. Still the Owner's to supply; the row stays open. LIC2 (2026-12-21): the Owner's licence check (read-only) entered where a model or image may come from: Wikimedia Commons per file, on that file's own free licence only (row wikimedia-commons-licensing); Smithsonian Open Access for CC0 items only (row smithsonian-open-access); Sketchfab for models marked CC0 or CC BY only, CC BY credit shown to end users (row sketchfab-download-guidelines); Archnet is non-commercial and not usable without written permission (FU-2960). Nothing was fetched; supplying a model is still the Owner's; the row stays open. OWNER RULING 2026-12-23 (G101, W3426), the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A30): moved to after launch, as already ruled on 11 Dec, decision E10 (the labelled placeholder figure is kept; a licensed or authored 3D model later). Deferred until after launch (the register marks a deferred row open and gated); its trigger: a licensed or authored model supplied. Still the Owner's; the row stays open. G158 (2026-12-26): the equipment viewer now draws a practice model this project made itself (scripts/make_practice_model.py: plain boxes, labelled made up and not real equipment; MODELS row practice-bench), so its VR entry can be driven (FU-2733, closed). That is not the model this row asks for: the letters' figure is still the labelled placeholder, and a model of real equipment is still the Owner's to supply. The row stays open.",
       "slot_source": "P6.9 clause 2 (the 3D form is an authored placeholder until an asset with a SOURCES.json row is supplied); it waits on the Owner supplying the model",
       "tier": 3
     },
@@ -43987,11 +43987,15 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P9.12",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3505",
       "note": "",
       "tier": 2,
-      "slot_source": "G28's own find (W2212): P9.12 clause 3, the VR entry, draws once a model is supplied"
+      "slot_source": "G28's own find (W2212): P9.12 clause 3, the VR entry, draws once a model is supplied",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "The VR control starts an immersive session drawing the listed model (components/immersive/vrEntry.ts), keeps the label and each part's SOP in the scene, and ends on the person's act, in the headset, or when the page is left; driven with a stubbed navigator.xr and the practice model this project made (ModelViewer.vr.g158.test.tsx, test_g158_the_practice_model_).",
+      "closed_on": "2026-12-26"
     },
     {
       "id": "FU-2734",
@@ -46109,7 +46113,7 @@
       "slot": "P6.9",
       "status": "open",
       "closed_by": null,
-      "note": "G53 (merged round, 2026-12-19) built clause 2 (W1919): religious_domain/immersive/settings.py, docs/IMMERSIVE_SETTINGS.json and components/immersive/HistoricalSettings.tsx, the historical settings and the virtual mosque through the scene module, the narrative sourced and scholar-reviewed and failing closed (H16; test_w1919_). Open for X17's AR overlay only (P6.9 clause 1), which waits for P6.16's rules to be calibrated (FU-2173, the Owner's).",
+      "note": "G53 (merged round, 2026-12-19) built clause 2 (W1919): religious_domain/immersive/settings.py, docs/IMMERSIVE_SETTINGS.json and components/immersive/HistoricalSettings.tsx, the historical settings and the virtual mosque through the scene module, the narrative sourced and scholar-reviewed and failing closed (H16; test_w1919_). Open for X17's AR overlay only (P6.9 clause 1), which waits for P6.16's rules to be calibrated (FU-2173, the Owner's). G158 (2026-12-26): read again. P6.9 clause 1 says the overlay is \"built only after P6.16's rules are calibrated\", so it is not built early, and P6.9 is not marked while a clause of it is unbuilt.",
       "slot_source": "the item whose unbuilt clauses this row names (P6.9)"
     },
     {
@@ -46717,7 +46721,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G158 (2026-12-26): the place these records go in is built: docs/SCHOLAR_TEXTS.json, read by the four features, each record with its source row, place, digest and the Owner's sign-off, a scholar named by roster id only (test_g158_texts_). The lists are still empty: the sources, the scholar and the approvals are still needed.",
       "slot_source": "G50's own find: content only the Owner (and a named scholar or licensor) can supply"
     },
     {
@@ -46730,11 +46734,11 @@
         "agentic_core/religious_domain/worship/prayer_times.py"
       ],
       "severity": "low",
-      "owner_gated": false,
-      "slot": "P6.6",
+      "owner_gated": true,
+      "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A10), and the row stays open until that read is entered. G76 (2026-12-22), in part: the Owner's laptop session read the Fiqh Council of North America's angles (15 and 15 for the USA, now 13 and 13 for Canada: OWNER/scholar row FU-3012) and secondary sites on Umm al-Qura's Isha in Ramadan (120 minutes: OWNER/scholar row FU-3015). No parameter is changed. The four other methods were read from a secondary source, so each still needs its body's own page; the row stays open. G78 (2026-12-23, the Owner's laptop sitting E): in part: the Fiqh Council of North America's own page was read (the USA 15 and 15, Canada 13 and 13; FU-3012). The Muslim World League's and the Egyptian General Authority of Survey's own figures were not found, and Umm al-Qura's official pages state no angle or minutes (FU-3015); the Fiqh Council's table of the other methods is second-hand. No parameter is changed; the row stays open.",
+      "note": "G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A10), and the row stays open until that read is entered. G76 (2026-12-22), in part: the Owner's laptop session read the Fiqh Council of North America's angles (15 and 15 for the USA, now 13 and 13 for Canada: OWNER/scholar row FU-3012) and secondary sites on Umm al-Qura's Isha in Ramadan (120 minutes: OWNER/scholar row FU-3015). No parameter is changed. The four other methods were read from a secondary source, so each still needs its body's own page; the row stays open. G78 (2026-12-23, the Owner's laptop sitting E): in part: the Fiqh Council of North America's own page was read (the USA 15 and 15, Canada 13 and 13; FU-3012). The Muslim World League's and the Egyptian General Authority of Survey's own figures were not found, and Umm al-Qura's official pages state no angle or minutes (FU-3015); the Fiqh Council's table of the other methods is second-hand. No parameter is changed; the row stays open. G158 (2026-12-26): each method now names its own body's row of docs/SOURCES.json, and the figures a person has read are shown beside ours, each saying whose page it was on and whether it is the same (prayer_times.PUBLISHED; test_g158_prayer_). One of the five bodies' pages is read (the Fiqh Council of North America's); the other four rows say what they wait for. No parameter is changed. What is left is a person's reading of four bodies' own pages and a scholar's confirmation of the list (H52's release condition), so the row waits on the Owner; no clause of P6.6 asks for either before the public release.",
       "slot_source": "G50's own find (W1913; P6.6 clause 5)",
       "tier": 2
     },
@@ -47808,11 +47812,11 @@
         "agentic_core/religious_domain/teaching_sessions.py"
       ],
       "severity": "low",
-      "owner_gated": false,
-      "slot": "P6.8",
+      "owner_gated": true,
+      "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G158 (2026-12-26): the mechanism is built (agentic_core/religious_domain/teaching_transcript.py). docs/RECORDING_POLICY.json is the policy's dated record, every field null today, so every account is answered as before; whole (the day approved, the policy's file by its SHA-256, the engine and the day it was ruled on), the platform's local transcriber hears a session's MADE-UP recordings for review accounts only, labelled a machine's (test_g158_no_transcription_). A live session's sound is never taken. What is left is the Owner's: a recording policy approved and entered, and the ruling on the engine.",
       "tier": 2,
       "slot_source": "G52's own departure on P6.8, the item whose clauses it leaves unbuilt"
     },
@@ -48530,11 +48534,11 @@
         "agentic_core/religious_domain/community/boards.py"
       ],
       "severity": "low",
-      "owner_gated": false,
-      "slot": "P6.7",
+      "owner_gated": true,
+      "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "G70 (merged round, 2026-12-22) built the READ SIDE: boards.approved_phrases() reads the list a rostered scholar approved at board-ruling-phrases:v1 through the review gate (a changed text not read), adding to the fixed list, never removing from it; guard test_g70_trust_money.py::test_fu2933_, blinds B16-B17. The row stays open for the scholar's approved list (Scholar). G150 (merged round, 2026-12-26): the fixed list is read on the text folded too (a mark, a look-alike letter or a hidden character no longer hides a word of it), and a post or reply that MAY ask for a ruling in other words now waits for a person: a word for a ruling in other spellings and languages, a question of what one may or must do beside a word of religious practice, or a question in a script the list cannot read (boards._unsure). It is kept, shown to its author alone with why, and given to a named moderator (moderation.open_word_check), who lets it on or keeps it off; no model reads it for this, nothing says that it is a ruling, and when it cannot be given to anybody it is not posted. test_g150_words.py holds both kinds of post side by side. WHAT WORDS CANNOT SETTLE, and is posted: a ruling asked with none of these words (\"My teacher says I should stop. Are they right?\"). The row stays open for what its ACCEPT asks and only a scholar can give: the approved list of phrases at board-ruling-phrases:v1. G150 REVIEW (2026-12-26): a post that waits was still handed to the flag-only assist, a model, by the route; it is not now (boards.to_the_assist). Lesson words, errands and greetings no longer wait, and questions in Arabic letters with no question mark, 'okay for Muslims', 'against Islam' and spelled-out words do. A ruling asked in a language in Latin letters whose words are not listed (French, Spanish) is still posted.",
+      "note": "G70 (merged round, 2026-12-22) built the READ SIDE: boards.approved_phrases() reads the list a rostered scholar approved at board-ruling-phrases:v1 through the review gate (a changed text not read), adding to the fixed list, never removing from it; guard test_g70_trust_money.py::test_fu2933_, blinds B16-B17. The row stays open for the scholar's approved list (Scholar). G150 (merged round, 2026-12-26): the fixed list is read on the text folded too (a mark, a look-alike letter or a hidden character no longer hides a word of it), and a post or reply that MAY ask for a ruling in other words now waits for a person: a word for a ruling in other spellings and languages, a question of what one may or must do beside a word of religious practice, or a question in a script the list cannot read (boards._unsure). It is kept, shown to its author alone with why, and given to a named moderator (moderation.open_word_check), who lets it on or keeps it off; no model reads it for this, nothing says that it is a ruling, and when it cannot be given to anybody it is not posted. test_g150_words.py holds both kinds of post side by side. WHAT WORDS CANNOT SETTLE, and is posted: a ruling asked with none of these words (\"My teacher says I should stop. Are they right?\"). The row stays open for what its ACCEPT asks and only a scholar can give: the approved list of phrases at board-ruling-phrases:v1. G150 REVIEW (2026-12-26): a post that waits was still handed to the flag-only assist, a model, by the route; it is not now (boards.to_the_assist). Lesson words, errands and greetings no longer wait, and questions in Arabic letters with no question mark, 'okay for Muslims', 'against Islam' and spelled-out words do. A ruling asked in a language in Latin letters whose words are not listed (French, Spanish) is still posted. G158 (2026-12-26): a question in another language of Latin letters (French, Spanish, Turkish, Malay, German), which was still posted, now waits for the named moderator too (boards._not_english; test_g158_a_question_). What is left only a scholar can give: the approved list of phrases at board-ruling-phrases:v1. So the row waits on the Owner engaging one; P6.7's ACCEPT asks that a question asking for a ruling is routed; what the word lists still miss in other languages is FU-3469's.",
       "slot_source": "P6.7 clause 1's ACCEPT (the ruling routed to Ask a Scholar)",
       "tier": 2
     },
@@ -48648,8 +48652,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P6.16",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3505",
       "note": "",
       "slot_source": "P6.16 clause 5, the child's form",
       "tier": 3,
@@ -48658,7 +48662,11 @@
         "file": "apps/workstation-superapp/src/pages/children/ChildMode.tsx",
         "by": "W3440",
         "on": "2026-12-24"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "The child's recorder is built (pages/children/ChildRecitation.tsx): drawn only while the server says the form is ready (a rule calibrated, the model installed, the guardian's switch on), with a grown-up there, one take for a chosen verse sent once, the tips under AiLabel in a child's words; until then no recorder is drawn and no microphone asked for (ChildRecitation.test.tsx, test_g158_a_childs_recorder_).",
+      "closed_on": "2026-12-26"
     },
     {
       "id": "FU-2939",
@@ -48697,7 +48705,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G158 (2026-12-26): read again; the mechanism is whole (the source rows, the paragraphs with their places, the Owner's submit, the scholar's gate, fail closed). It waits for the sources, the paragraphs and a scholar.",
       "slot_source": "the narrative's sources and the scholar are the Owner's to supply",
       "tier": 3
     },
@@ -49987,7 +49995,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G158 (2026-12-26): the generated report now also counts what the second check (FU-2998) blocked, and rightly. The set is still the Owner's to supply. G158 review 2: P6.17 is not marked while this row is open: its clause (5) asks for the agreement measured and published, and nothing is measured without the set (P6.16 is held to the same).",
       "slot_source": "the labelled set and its labellers are the Owner's to supply",
       "tier": 3
     },
@@ -50026,11 +50034,15 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P6.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3505",
       "note": "",
       "slot_source": "P6.17 clause 2, the automatic check",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "A second deterministic check stands beside the first (ask_scholar/meaning_check.py): a sentence must keep its source's words whole and in its order with nothing that limits them left out, so a reordering that inverts the source is blocked, as are a splice, a cut edge and a dropped condition; labelled automated and uncalibrated until the generated report shows the type (test_g158_the_second_check_). It reads order, not meaning, and says so.",
+      "closed_on": "2026-12-26"
     },
     {
       "id": "FU-2999",
@@ -51757,11 +51769,11 @@
         "agentic_core/religious_domain/subject_screen.py"
       ],
       "severity": "low",
-      "owner_gated": false,
-      "slot": "P6.17",
+      "owner_gated": true,
+      "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "G150 (merged round, 2026-12-26): of its three parts, the third is done: screen_subject reads named_references, with 19 ordinary lesson titles that are not flagged (Yusuf's bakery, Maryam Mirzakhani, Muhammad Ali among them) and eight references that are (test_g150_words.py). And one case words do settle: a surah named as a person is, straight after \"recite\" or \"memorise\" and with no surname after it, is read by both screens; \"I heard Yusuf recite\" is not. Still a person's to say: whether the name standing alone (\"Yusuf\") is kept on the platform (a scholar or the Owner), and the spellings (somebody who knows them).",
+      "note": "G150 (merged round, 2026-12-26): of its three parts, the third is done: screen_subject reads named_references, with 19 ordinary lesson titles that are not flagged (Yusuf's bakery, Maryam Mirzakhani, Muhammad Ali among them) and eight references that are (test_g150_words.py). And one case words do settle: a surah named as a person is, straight after \"recite\" or \"memorise\" and with no surname after it, is read by both screens; \"I heard Yusuf recite\" is not. Still a person's to say: whether the name standing alone (\"Yusuf\") is kept on the platform (a scholar or the Owner), and the spellings (somebody who knows them). G158 (2026-12-26): nothing of ours is left on this row (G150 built its third part). It waits on a scholar's or the Owner's word whether a given name standing alone is kept on the platform, and on somebody who knows the spellings reading them.",
       "slot_source": "P6.17: what is kept on the platform as religious content",
       "tier": 2
     },
@@ -57310,6 +57322,43 @@
       "close_note": "G120c (W3502, a placeholder): built; guard test_g120c_ Learned: nothing new was learned",
       "closed_on": "2026-12-26",
       "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3468",
+      "title": "The VR entry of the equipment viewer has been driven only with a stubbed headset",
+      "why": "G158 (FU-2733): the immersive session is driven by a rendered test with a stubbed navigator.xr, and in a real browser its refusal was seen (no headset, so the session did not start and the page said so). No person has looked at the scene in a headset: its size, its distance and whether its text is readable there are unchecked. ACCEPT: a person enters VR once from Headquarters, Studios, on a real headset, reads the label and the parts list, ends the session, and says what they saw; a fault found is fixed with its test.",
+      "source": "G158",
+      "found": "2026-12-26",
+      "files": [
+        "apps/workstation-superapp/src/components/immersive/vrEntry.ts"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "a headset and a person to wear it are the Owner's",
+      "tier": 3
+    },
+    {
+      "id": "FU-3469",
+      "title": "A ruling asked on a board in another language without a question mark, or in a language whose words are not listed, can still be posted",
+      "why": "G158's review 1 (P6.7, 2026-12-26), left after its fix and said in agentic_core/religious_domain/community/boards.py: a question in another language of Latin letters waits for a named moderator when it has a question mark or starts with one of a few opening words. One with neither is posted, and so is a short one, or one that shares words with English, in a language whose small words are not listed (boards._ELSEWHERE: parts of French, Spanish, Portuguese, German, Italian, Dutch, Turkish and Malay). The same lists decide whether AI Ask-a-Scholar sees a question on one's own case. ACCEPT: made-up rulings asked in each listed language without a question mark, and in at least two languages that are not listed, wait for the moderator, while the ordinary posts of test_g158_ beside them do not; no model reads a post to decide it; a guard and a blind.",
+      "source": "G158 review 1, landed by W3505",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/religious_domain/community/boards.py",
+        "agentic_core/religious_domain/ask_scholar/own_case.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.17",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P6.7 is marked; P6.17 is the open item whose own-case check reads the same lists",
+      "tier": 2
     }
   ],
   "routes": [

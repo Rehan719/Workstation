@@ -71457,6 +71457,14 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                                  "fixture (check exits 1 when either is not current)",
         #  CHANGED ON PURPOSE (merged round G62, FU-2700, 2026-12-22): a generator, not a census: it draws the installed
         #  app's PNG icons from the favicon; its --check exits 1 when a written icon differs from what the mark draws
+        #  CHANGED ON PURPOSE (merged round G158, FU-2733): a generator, not a census: it writes the practice model the 3D
+        #  viewer draws; its --check exits 1 when the file in the tree is not what it makes
+        #  CHANGED ON PURPOSE (merged round G158, FU-2164): puts the Owner's chosen Qur'an text file in the tree, not a census:
+        #  it refuses (exit 2, nothing written) every file but the one whose SHA-256 the Owner recorded
+        "scripts/pin_quran_text.py": "copies the Owner's chosen Qur'an text file into the tree unchanged and enters its pin "
+                                     "(exits 2, writing nothing, on any other file)",
+        "scripts/make_practice_model.py": "writes public/models/practice-bench.glb, the made-up practice model of the 3D "
+                                          "viewer (--check exits 1 when the file is not what it makes)",
         "scripts/render_app_icons.py": "draws public/icon-192.png and icon-512.png from public/favicon.svg (--check "
                                        "exits 1 when either is not what the mark draws)",
         #  CHANGED ON PURPOSE (W-OUT review 1, FU-3360): a module the browser smoke and appearance checks import, not a
@@ -83351,7 +83359,9 @@ def test_w959_fu1181_no_call_ends_in_a_catch_that_returns_nothing_unclassified()
     #  Chief's voice routes' refusals, each read after res.ok is checked and said in the server's sentence)
     #  CHANGED ON PURPOSE (merged round G31, AP-16 W3315, 2026-12-21): - Messages (its feed's refusal is now said by
     #  lib/agui.ts's refusalOf, through aguiFeed)
-    assert len(users) == 24, sorted(f.name for f in users)   # W960: + lib/auth.ts, ForgePipeline, SwarmIntelligence; W982: + AgentHubPanel, QEPIntelligence, VSBCockpit; W989: + lib/download.ts; W1003: + MethodAppraisal; W1005: + Login; W1006: + Generator, ReactorStudio; W1008: + lib/stream.ts
+    #  CHANGED ON PURPOSE (merged round G158, FU-2938): + lib/recitationScoring.ts (the child's recording's refusal, read
+    #  after res.ok is checked and said in the server's sentence)
+    assert len(users) == 25, sorted(f.name for f in users)   # W960: + lib/auth.ts, ForgePipeline, SwarmIntelligence; W982: + AgentHubPanel, QEPIntelligence, VSBCockpit; W989: + lib/download.ts; W1003: + MethodAppraisal; W1005: + Login; W1006: + Generator, ReactorStudio; W1008: + lib/stream.ts
     for f in users:
         code = _code_only(f.read_text(encoding="utf-8"))
         for m in re.finditer(r"bodyOrNull\((\w+)\)", code):
@@ -116866,6 +116876,9 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
         #  CHANGED ON PURPOSE (W1956, P6.18 clauses 1 and 2, round 1956, 2026-12-04): the gate's dataset file,
         #  named by the licence row's dataset_pins under a folder the image copies (quran_arabic_gate.IMAGE_HELD)
         "agentic_core/ai/quran_arabic_gate.py::dataset": [t for t in _qag1956.tracked_pins() if not held(t)],
+        #  CHANGED ON PURPOSE (merged round G158, P6.8 clause 3): the recording policy's own file, named by its dated record
+        #  under docs/ (_POLICY_PATH), which the image copies; none is named today, and one that is missing holds
+        "agentic_core/religious_domain/teaching_transcript.py::policy_state": [],
         #  CHANGED ON PURPOSE (W1952, P6.16 clause 3, round 1952, 2026-12-04): recitation scoring's calibration
         #  reads the tracked (made-up) report from calibration.ROOT (the tree's root), at one fixed path under
         #  docs/, which the image copies (review 2: the teachers' set and the report from it are the data folder's);
@@ -134381,7 +134394,11 @@ def test_w1723_no_model_written_arabic_is_queued_for_a_scholar_and_the_recall_fi
                        #  CHANGED ON PURPOSE (G53, W1919): the Owner's command queues each historical setting's whole
                        #  form for a scholar only when it has no problem (a narrative from current source rows, no
                        #  Arabic); none is written by an AI, so today every form is refused at its own door
-                       "agentic_core/religious_domain/immersive/settings.py": 1}, (
+                       "agentic_core/religious_domain/immersive/settings.py": 1,
+                       #  CHANGED ON PURPOSE (merged round G158, P6.4 clause 4 and P6.6): the Owner's command queues each fixed
+                       #  text a person entered from a current source, signed by the Owner; one holding Arabic script is
+                       #  refused at its own door (scholar_texts.problems); none is entered, and no model writes one
+                       "agentic_core/religious_domain/scholar_texts.py": 1}, (
         "a door that queues for a scholar was added or removed: census it in the notes", callers)
     for fn in (_q.tajweed_lesson, _q.qep_curriculum):
         src = inspect.getsource(fn)
@@ -138746,6 +138763,11 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
         "agentic_core/religious_domain/teaching_sessions.py": "G52 (W1916) - each teaching record item the Owner's seed "
                                                               "command makes is marked synthetic; no account's tester "
                                                               "field is read",
+        #  CHANGED ON PURPOSE (merged round G158, FU-2895): a record item's own "synthetic" mark, so only a made-up
+        #  recording is ever heard; no account's tester field is read
+        "agentic_core/religious_domain/teaching_transcript.py": "G158 (P6.8 cl 3) - only a teaching record item marked "
+                                                                "synthetic is transcribed; no account's tester field is "
+                                                                "read",
         #  CHANGED ON PURPOSE (G146, FU-3134): the record of the route that made an account
         "agentic_core/auth/account_origin.py": "G146 (FU-3134) - a made-up tester an invitation sealed, or one in a "
                                                "marked tester sandbox, is not refused as an account no route made; it "
@@ -144037,7 +144059,10 @@ def test_w1949_phase_6_is_in_the_plan_twenty_items_each_parsed_with_its_accept_i
                    "P6.2": "W1903", "P6.10": "W1920", "P6.11": "W1921", "P6.13": "W1923", "P6.14": "W1928",
                    "P6.15": "W1926", "P6.21": "W3400",
                    #  and P6.20, once the Owner had re-worded its clause (2026-12-26, G143 review 2)
-                   "P6.20": "W1950"}
+                   "P6.20": "W1950",
+                   #  CHANGED ON PURPOSE (merged round G158, 2026-12-26): four more marked on their records, their last rows
+                   #  closed or waiting on the Owner; P6.9, P6.16, P6.17 and P6.18 stay not done (test_g158_records_)
+                   "P6.4": "W3505", "P6.6": "W3505", "P6.7": "W3505", "P6.8": "W3505"}
     #  each item marked since G64 part 2 (P6.12 was marked by W1922 before it) carries that completion record
     _blocks_done = _fu._item_blocks(_fu.delivery_plan_body(fable))
     for _s in set(_W1949_DONE) - {"P6.12"}:
@@ -144132,7 +144157,7 @@ def test_w1949_phase_6_is_in_the_plan_twenty_items_each_parsed_with_its_accept_i
     #  CHANGED ON PURPOSE (batch 2's landing, 2026-12-24): P6.5 by W3434 (G83), so five of the twenty-one
     _n6 = f"P6 {len(_W1949_DONE)}/21"
     #  CHANGED ON PURPOSE (merged round G143, 2026-12-26): eight more marked, 13 of 21
-    assert _n6 == "P6 13/21" and _n6 in now and _n6 in _fu._block(living, _fu.PLAN_BEGIN, _fu.PLAN_END), now[-200:]
+    assert _n6 == "P6 17/21" and _n6 in now and _n6 in _fu._block(living, _fu.PLAN_BEGIN, _fu.PLAN_END), now[-200:]
     assert living.count("- **2026-11-29 (W1949)**") == 1 and "\r\n- **2026-11-29 (W1949)**" in living
     #  L7
     assert not [r["id"] for r in reg["items"] if "W1949" in str(r.get("found", "")) + str(r.get("source", ""))]
@@ -154068,7 +154093,10 @@ def test_w1775_a_learner_hears_themselves_on_the_device_only_and_nothing_listens
     #  the same recorder beside a rule, held by the children's gate and hold H02 (test_w1814_ holds it: on the device)
     #  CHANGED ON PURPOSE (round G81, FU-2939): an entrant's own practice take in an event, recorded by the same recorder
     #  (no other file listens) and sent once, at their choice, through the event's own route
-    assert users == ["components/QEPStudio.tsx", "components/qep/PracticeTake.tsx", "pages/children/TajwidCompanion.tsx"], users
+    #  CHANGED ON PURPOSE (merged round G158, FU-2938): the child's recorder, drawn only while the server says the child's
+    #  form is ready (a rule calibrated), by the same recorder; test_g158_ holds it closed until then
+    assert users == ["components/QEPStudio.tsx", "components/qep/PracticeTake.tsx", "pages/children/ChildRecitation.tsx",
+                     "pages/children/TajwidCompanion.tsx"], users
     hold_lib = _m29_flat("lib/deviceHold.ts")
     #  CHANGED ON PURPOSE (round G81, FU-2126): not read is still held; with no answer at all it says it was unread
     assert "d.open === true ? d :" in hold_lib and "open: false" in hold_lib

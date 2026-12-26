@@ -13,10 +13,10 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 0,
   "scan_only_no_open_clause": 32,
-  "pages": 310,
-  "rendered_test_files": 435,
-  "testids_declared": 2942,
-  "testids_exercised": 2117,
+  "pages": 311,
+  "rendered_test_files": 437,
+  "testids_declared": 2956,
+  "testids_exercised": 2131,
   "testids_not_exercised": 825,
   "testid_templates": 197,
   "testid_templates_exercised": 136
@@ -7320,9 +7320,9 @@
    "source": 0,
    "unclassified": 0,
    "driving_a_route": 1,
-   "rendered_tests": 1,
-   "testids": 6,
-   "testids_exercised": 5
+   "rendered_tests": 2,
+   "testids": 10,
+   "testids_exercised": 9
   },
   "apps/workstation-superapp/src/components/immersive/Scene.tsx": {
    "tests": 2,
@@ -7971,8 +7971,8 @@
    "unclassified": 0,
    "driving_a_route": 0,
    "rendered_tests": 3,
-   "testids": 8,
-   "testids_exercised": 7
+   "testids": 9,
+   "testids_exercised": 8
   },
   "apps/workstation-superapp/src/components/qep/TrackPage.tsx": {
    "tests": 1,
@@ -8001,8 +8001,8 @@
    "unclassified": 0,
    "driving_a_route": 1,
    "rendered_tests": 1,
-   "testids": 41,
-   "testids_exercised": 20
+   "testids": 42,
+   "testids_exercised": 21
   },
   "apps/workstation-superapp/src/components/science/ScienceAtlas.tsx": {
    "tests": 0,
@@ -8420,9 +8420,19 @@
    "source": 1,
    "unclassified": 1,
    "driving_a_route": 2,
-   "rendered_tests": 2,
+   "rendered_tests": 3,
    "testids": 25,
-   "testids_exercised": 17
+   "testids_exercised": 18
+  },
+  "apps/workstation-superapp/src/pages/children/ChildRecitation.tsx": {
+   "tests": 1,
+   "seen": 1,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 1,
+   "rendered_tests": 0,
+   "testids": 8,
+   "testids_exercised": 7
   },
   "apps/workstation-superapp/src/pages/children/ChildrenToolScreen.tsx": {
    "tests": 2,
@@ -13754,6 +13764,7 @@
     "apps/workstation-superapp/src/components/qep/AiLabel.test.tsx",
     "apps/workstation-superapp/src/lib/sessionOnce.g62b.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.test.tsx",
     "apps/workstation-superapp/src/pages/children/TellAModerator.test.tsx"
    ]
   },
@@ -14324,6 +14335,7 @@
     "apps/workstation-superapp/src/components/HearYourself.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.tsx",
     "apps/workstation-superapp/src/components/qep/PracticeTake.tsx",
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.tsx",
     "apps/workstation-superapp/src/pages/children/TajwidCompanion.tsx",
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx"
    ],
@@ -15024,6 +15036,7 @@
     "apps/workstation-superapp/src/components/immersive/HistoricalSettings.test.tsx",
     "apps/workstation-superapp/src/components/immersive/MemoryPalace.test.tsx",
     "apps/workstation-superapp/src/components/immersive/ModelViewer.test.tsx",
+    "apps/workstation-superapp/src/components/immersive/ModelViewer.vr.g158.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Scene.test.tsx",
     "apps/workstation-superapp/src/components/qep/LessonPlayer.test.tsx",
     "apps/workstation-superapp/src/components/qep/LessonQuiz.test.tsx",
@@ -15206,6 +15219,7 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/lib/sessionOnce.g62b.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.test.tsx",
     "apps/workstation-superapp/src/pages/children/TellAModerator.test.tsx"
    ],
    "override": "W1976 (G12, F06's last part): its seen markers are App.tsx's closing tags, read only for the order in which the child-mode gate wraps the theme (code); of ChildMode.tsx and ChildModeGate.tsx it reads one mount line, words absent and the gate's catch (code); what a child sees is ChildMode.test.tsx's and the gate's rendered tests'"
@@ -24260,7 +24274,8 @@
    ],
    "exercised": true,
    "queried_by": [
-    "apps/workstation-superapp/src/components/qep/AiLabel.test.tsx"
+    "apps/workstation-superapp/src/components/qep/AiLabel.test.tsx",
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.test.tsx"
    ]
   },
   "ai-label-confidence": {
@@ -24280,7 +24295,8 @@
    "queried_by": [
     "apps/workstation-superapp/src/components/qep/AiLabel.test.tsx",
     "apps/workstation-superapp/src/components/qep/AskAScholarAI.test.tsx",
-    "apps/workstation-superapp/src/components/qep/RecitationScoring.test.tsx"
+    "apps/workstation-superapp/src/components/qep/RecitationScoring.test.tsx",
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.test.tsx"
    ]
   },
   "ai-label-scope": {
@@ -28182,6 +28198,15 @@
    "exercised": false,
    "queried_by": []
   },
+  "child-chapter": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.test.tsx"
+   ]
+  },
   "child-code": {
    "pages": [
     "apps/workstation-superapp/src/components/ChildCodeSignIn.tsx"
@@ -28220,8 +28245,10 @@
    "pages": [
     "apps/workstation-superapp/src/pages/children/ChildMode.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.test.tsx"
+   ]
   },
   "child-feature-said": {
    "pages": [
@@ -28229,6 +28256,15 @@
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "child-grown-up": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.test.tsx"
+   ]
   },
   "child-mode": {
    "pages": [
@@ -28272,7 +28308,8 @@
    ],
    "exercised": true,
    "queried_by": [
-    "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx"
+    "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.test.tsx"
    ]
   },
   "child-mode-held": {
@@ -28323,6 +28360,58 @@
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "child-recitation": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.test.tsx"
+   ]
+  },
+  "child-recitation-failed": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.test.tsx"
+   ]
+  },
+  "child-send": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.test.tsx"
+   ]
+  },
+  "child-tips": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.test.tsx"
+   ]
+  },
+  "child-tips-said": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "child-verse": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.test.tsx"
+   ]
   },
   "children-approval-pack": {
    "pages": [
@@ -34048,6 +34137,7 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.test.tsx",
     "apps/workstation-superapp/src/pages/children/TajwidCompanion.test.tsx"
    ]
   },
@@ -34146,6 +34236,7 @@
     "apps/workstation-superapp/src/components/HearYourself.test.tsx",
     "apps/workstation-superapp/src/components/HearYourselfShare.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Articulation.test.tsx",
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.test.tsx",
     "apps/workstation-superapp/src/pages/children/TajwidCompanion.test.tsx"
    ]
   },
@@ -34158,6 +34249,7 @@
     "apps/workstation-superapp/src/components/HearYourself.test.tsx",
     "apps/workstation-superapp/src/components/HearYourselfShare.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Articulation.test.tsx",
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.test.tsx",
     "apps/workstation-superapp/src/pages/children/TajwidCompanion.test.tsx"
    ]
   },
@@ -37818,7 +37910,17 @@
    ],
    "exercised": true,
    "queried_by": [
-    "apps/workstation-superapp/src/components/immersive/ModelViewer.test.tsx"
+    "apps/workstation-superapp/src/components/immersive/ModelViewer.test.tsx",
+    "apps/workstation-superapp/src/components/immersive/ModelViewer.vr.g158.test.tsx"
+   ]
+  },
+  "model-exit-vr": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/ModelViewer.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/ModelViewer.vr.g158.test.tsx"
    ]
   },
   "model-fallback": {
@@ -37837,6 +37939,24 @@
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "model-label": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/ModelViewer.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/ModelViewer.vr.g158.test.tsx"
+   ]
+  },
+  "model-parts": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/ModelViewer.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/ModelViewer.vr.g158.test.tsx"
+   ]
   },
   "model-provenance": {
    "pages": [
@@ -37872,7 +37992,8 @@
    ],
    "exercised": true,
    "queried_by": [
-    "apps/workstation-superapp/src/components/immersive/ModelViewer.test.tsx"
+    "apps/workstation-superapp/src/components/immersive/ModelViewer.test.tsx",
+    "apps/workstation-superapp/src/components/immersive/ModelViewer.vr.g158.test.tsx"
    ]
   },
   "model-viewer": {
@@ -37882,6 +38003,15 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/components/immersive/ModelViewer.test.tsx"
+   ]
+  },
+  "model-vr-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/ModelViewer.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/ModelViewer.vr.g158.test.tsx"
    ]
   },
   "moderation": {
@@ -47260,6 +47390,15 @@
     "apps/workstation-superapp/src/components/qep/TeachingSession.mute.test.tsx"
    ]
   },
+  "teaching-transcripts": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/TeachingSession.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/TeachingSession.test.tsx"
+   ]
+  },
   "technical-details-toggle": {
    "pages": [
     "apps/workstation-superapp/src/components/TechnicalDetails.tsx"
@@ -48817,6 +48956,15 @@
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "worship-published": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Worship.test.tsx"
+   ]
   },
   "worship-remind": {
    "pages": [

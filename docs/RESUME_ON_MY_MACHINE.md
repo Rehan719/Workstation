@@ -747,6 +747,21 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-2856 (G50, W1912 and W1913): the reflection prompts, the Fitrah aid's aspect list (from a named scholar), the
     topics of ayat and the guidance texts are empty; name the sources and the scholar. Default if you say nothing:
     each list says it is empty.
+  - FU-2145 (G158, 26 Dec 2026): name the source of the memorisation method; a person reads it and enters each tip
+    word for word (docs/SCHOLAR_TEXTS.json), you sign each, and a rostered scholar approves it. Default if you say
+    nothing: no tip is shown and the page says why.
+  - FU-2857 (G158, 26 Dec 2026): a person reads four bodies' own pages for their prayer-time figures (Muslim World
+    League, Egypt, Umm al-Qura, Karachi) and a scholar confirms the list. Default if you say nothing: the numbers
+    stay as they are and the page says they are not yet checked.
+  - FU-2895 (G158, 26 Dec 2026): approve a recording policy and rule on a speech engine, then enter both in
+    docs/RECORDING_POLICY.json. Default if you say nothing: nothing is transcribed for anyone.
+  - FU-2933 (G158, 26 Dec 2026): engage a scholar who approves a list of phrases that ask for a ruling. Default if
+    you say nothing: this platform's own list is used, and a post that may ask for one waits for a named moderator.
+  - FU-3070 (G158, 26 Dec 2026): say whether a given name that is also a surah's ("Yusuf"), standing alone, is kept
+    on the platform; and somebody who knows the spellings reads them. Default if you say nothing: a name standing
+    alone is not flagged.
+  - FU-3468 (G158, 26 Dec 2026): a person puts on a headset once and looks at the practice model from Headquarters,
+    Studios. Default if you say nothing: VR stays offered where a device supports it, checked with a stand-in only.
   - FU-2861 (G46, W1922): a launch from an institution's learning platform signs no one in; rule whether it may (a
     link only by the account's holder signed in). Default if you say nothing: a launch signs no one in.
   - FU-2863 (G46, W1901): a teacher's onboarding is a second command after naming the circle's educator; rule whether

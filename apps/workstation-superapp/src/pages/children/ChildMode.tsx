@@ -6,6 +6,7 @@ import { OwnPastChallenge } from './OwnPastChallenge';
 import { TeachingAids } from './TeachingAids';
 import { PrivateReflection } from './PrivateReflection';
 import { SelfCheckIn } from './SelfCheckIn';
+import { ChildRecitation, type RecorderWords } from './ChildRecitation';   // G158 (FU-2938)
 
 // W1958 (P6.19; W1958 and W1959 as one round) - CHILD MODE: WHAT A MADE-UP CHILD'S REVIEW ACCOUNT SEES, in place of the
 // adult app (App.tsx draws this instead of the shell when /api/v1/auth/me says child mode). Its own small set of
@@ -15,7 +16,7 @@ import { SelfCheckIn } from './SelfCheckIn';
 // days in a row, gives points or calls a child back, and nothing here leads to the adult app. Every word shown comes from the server's answer
 // (agentic_core/auth/child_accounts.py), so the child's words are kept in one place.
 
-export interface Feature { id: string; name: string; does: string; label: string; on: boolean; coming: boolean; said: string }
+export interface Feature { id: string; name: string; does: string; label: string; on: boolean; coming: boolean; said: string; ready?: boolean; recorder?: RecorderWords }
 export interface Home {
   display_name: string; age_band: string; band: string; hello: string;
   tools: { id: string; path: string; name: string }[];
@@ -115,6 +116,8 @@ function FeatureScreen({ f }: { f: Feature }) {
       <p className="text-base text-ink-secondary">{f.does}</p>
       <p data-testid="child-ai-label" className="text-sm p-3 rounded-xl bg-amber-950 border border-amber-700 text-amber-100">{f.label}</p>
       {f.said && <p data-testid="child-feature-said" className="text-base text-ink">{f.said}</p>}
+      {/* G158 (FU-2938): only while the server says the form is ready and hands over the recorder's words */}
+      {f.on && !f.coming && f.ready && f.recorder && f.id === 'recitation_scoring' && <ChildRecitation words={f.recorder} />}
       {f.on && !f.coming && f.id === 'ask_a_scholar' && (
         <div className="space-y-2">
           <input data-testid="child-ask-input" value={question} onChange={e => setQuestion(e.target.value)}

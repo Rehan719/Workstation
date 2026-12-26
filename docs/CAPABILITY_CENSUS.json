@@ -36685,6 +36685,66 @@
    "nature": "not classified"
   },
   {
+   "id": "domain:quran platform:qep-adult-streak",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "An adult's own streak, off until they turn it on",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-adult-streak (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_x4_an_adults_streak_is_off_until_turned_on_shown_only_to_them_never_for_a_child_and_never_compared"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-ai-ask-a-scholar",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "AI Ask-a-Scholar, every sentence checked against its source",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-ai-ask-a-scholar (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1954_drafts_only_from_the_licensed_corpus_every_sentence_cited_and_supported_or_blocked_own_case_refused"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-ai-ask-a-scholar-child",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "AI Ask-a-Scholar in a child's words",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-ai-ask-a-scholar-child (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1955_the_childs_form_in_a_childs_words_behind_the_guardians_switch_learning_topics_only_nothing_kept"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
    "id": "domain:quran platform:qep-articulation-view",
    "kind": "domain",
    "owner": "agentic_core.taxonomy",
@@ -36698,6 +36758,106 @@
    "executes": "not run here",
    "verified": [
     "test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or_assess"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-ask-a-scholar-people",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "Ask a Scholar, answered by people",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-ask-a-scholar-people (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1915_ask_a_scholar_answers_are_written_by_rostered_scholars_and_shown_only_once_released_through_the_gate"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-boards",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "Boards of a circle, an institution or a topic",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-boards (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1914_boards_keep_their_scope_take_no_child_route_a_ruling_to_a_scholar_and_report_every_post"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-duas-ayat-topics",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "Duas and ayat by a chosen topic",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-duas-ayat-topics (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_g65_duas_by_topic_are_shown_word_for_word_from_the_store_only_as_a_scholar_approved_their_digest"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-events",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "Events with a named organiser",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-events (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1915_events_name_the_organiser_and_show_an_address_only_to_those_who_rsvp"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-fitrah-aid",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "The Fitrah reflection aid, never a score",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-fitrah-aid (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1912_the_fitrah_aid_is_the_learners_own_words_from_a_named_scholars_list_and_never_a_score"
    ],
    "effective": "not measured",
    "native": "optional external",
@@ -36923,6 +37083,66 @@
    "nature": "not classified"
   },
   {
+   "id": "domain:quran platform:qep-live-sharing",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "Screen share, whiteboard, materials, breakouts and typed captions",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-live-sharing (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1917_screen_share_whiteboard_materials_and_breakouts_stay_inside_the_sessions_scope"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-live-teaching",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "Live teaching led by the circle's named teacher",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-live-teaching (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1916_a_session_is_led_by_the_named_teacher_for_their_own_circle_held_and_never_with_a_child"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-loop-a-segment",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "Loop a segment of a human reference recitation",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-loop-a-segment (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1908_the_memorisation_extras_count_only_own_reviews_loop_only_where_permitted_and_tips_come_from_the_source"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
    "id": "domain:quran platform:qep-memory-palace",
    "kind": "domain",
    "owner": "agentic_core.taxonomy",
@@ -36936,6 +37156,26 @@
    "executes": "not run here",
    "verified": [
     "test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or_assess"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-method-tips",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "Memorisation method tips, word for word from a source a scholar approved",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-method-tips (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_g158_texts_a_record_reaches_a_learner_only_whole_signed_and_approved_word_for_word"
    ],
    "effective": "not measured",
    "native": "optional external",
@@ -37043,6 +37283,46 @@
    "nature": "not classified"
   },
   {
+   "id": "domain:quran platform:qep-page-companion",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "The companion on the Quran pages",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-page-companion (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1911_the_page_companion_is_calm_points_and_listens_only_on_device"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-plan-file",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "Export and import a portion plan",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-plan-file (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1908_the_memorisation_extras_count_only_own_reviews_loop_only_where_permitted_and_tips_come_from_the_source"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
    "id": "domain:quran platform:qep-portion-plan",
    "kind": "domain",
    "owner": "agentic_core.taxonomy",
@@ -37063,6 +37343,26 @@
    "nature": "not classified"
   },
   {
+   "id": "domain:quran platform:qep-prayer-times",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "Prayer times on the device from a named method",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-prayer-times (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1913_prayer_times_are_calculated_on_the_device_from_a_named_method_and_a_typed_place"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
    "id": "domain:quran platform:qep-recitation-scoring",
    "kind": "domain",
    "owner": "agentic_core.taxonomy",
@@ -37076,6 +37376,66 @@
    "executes": "not run here",
    "verified": [
     "test_w1951_scoring_stays_inside_its_stated_scope_on_the_machine_and_is_held"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-reflection-writing",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "Reflection prompts and an adult's private writing",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-reflection-writing (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1912_prompts_are_shown_only_as_approved_and_private_writing_is_the_adults_own"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-review-map",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "The learner's own review map by surah and page",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-review-map (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1908_the_memorisation_extras_count_only_own_reviews_loop_only_where_permitted_and_tips_come_from_the_source"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-rights-guidance",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "Rights and relationships guidance by topic",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-rights-guidance (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1913_duas_and_ayat_come_only_from_a_licensed_source_and_guidance_only_as_approved"
    ],
    "effective": "not measured",
    "native": "optional external",
@@ -37123,6 +37483,26 @@
    "nature": "not classified"
   },
   {
+   "id": "domain:quran platform:qep-session-records",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "Recordings and transcripts of a session, held for a policy",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-session-records (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_g158_no_transcription_runs_without_the_policys_dated_record_or_outside_a_review_account"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
    "id": "domain:quran platform:qep-shared-total",
    "kind": "domain",
    "owner": "agentic_core.taxonomy",
@@ -37156,6 +37536,26 @@
    "executes": "not run here",
    "verified": [
     "test_w684_similar_verses_are_counted_from_the_fetched_text_and_say_what_they_cover"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-sourced-search",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "Search the Quran's sourced text",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-sourced-search (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1911_search_returns_only_verbatim_sourced_passages_and_the_companion_points_and_refuses"
    ],
    "effective": "not measured",
    "native": "optional external",
@@ -43009,7 +43409,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 435 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 437 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -43134,6 +43534,7 @@
     "apps/workstation-superapp/src/components/immersive/HistoricalSettings.test.tsx",
     "apps/workstation-superapp/src/components/immersive/MemoryPalace.test.tsx",
     "apps/workstation-superapp/src/components/immersive/ModelViewer.test.tsx",
+    "apps/workstation-superapp/src/components/immersive/ModelViewer.vr.g158.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Scene.test.tsx",
     "apps/workstation-superapp/src/components/law/EquipmentPanel.test.tsx",
     "apps/workstation-superapp/src/components/law/LawSources.test.tsx",
@@ -43290,6 +43691,7 @@
     "apps/workstation-superapp/src/pages/centre/CentreActs.test.tsx",
     "apps/workstation-superapp/src/pages/centre/MandateWork.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildrenToolScreen.held.test.tsx",
     "apps/workstation-superapp/src/pages/children/CircleTotal.test.tsx",
     "apps/workstation-superapp/src/pages/children/MemorisationPractice.arabic.test.tsx",
@@ -51958,7 +52360,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 755 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 758 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -52197,6 +52599,7 @@
     "apps/workstation-superapp/src/components/immersive/MemoryPalace.tsx",
     "apps/workstation-superapp/src/components/immersive/ModelViewer.test.tsx",
     "apps/workstation-superapp/src/components/immersive/ModelViewer.tsx",
+    "apps/workstation-superapp/src/components/immersive/ModelViewer.vr.g158.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Scene.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Scene.tsx",
     "apps/workstation-superapp/src/components/immersive/SceneTextEquivalent.tsx",
@@ -52474,6 +52877,8 @@
     "apps/workstation-superapp/src/pages/centre/MandateWork.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.tsx",
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.test.tsx",
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.tsx",
     "apps/workstation-superapp/src/pages/children/ChildrenToolScreen.held.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildrenToolScreen.tsx",
     "apps/workstation-superapp/src/pages/children/CircleTotal.test.tsx",
@@ -54573,7 +54978,7 @@
     "package-lock.json#three"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/components/immersive/ModelViewer.tsx, apps/workstation-superapp/src/components/immersive/Scene.tsx, packages/ui/src/AvatarPlaceholder.tsx",
+   "reached": "apps/workstation-superapp/src/components/immersive/ModelViewer.tsx, apps/workstation-superapp/src/components/immersive/ModelViewer.vr.g158.test.tsx, apps/workstation-superapp/src/components/immersive/Scene.tsx and 2 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -54598,7 +55003,9 @@
    "advisories": [],
    "imported_by": [
     "apps/workstation-superapp/src/components/immersive/ModelViewer.tsx",
+    "apps/workstation-superapp/src/components/immersive/ModelViewer.vr.g158.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Scene.tsx",
+    "apps/workstation-superapp/src/components/immersive/vrEntry.ts",
     "packages/ui/src/AvatarPlaceholder.tsx"
    ],
    "function": "not one of the 25 functions: a part the platform is built from",
@@ -55619,7 +56026,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 453 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 455 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -55749,6 +56156,7 @@
     "apps/workstation-superapp/src/components/immersive/HistoricalSettings.test.tsx",
     "apps/workstation-superapp/src/components/immersive/MemoryPalace.test.tsx",
     "apps/workstation-superapp/src/components/immersive/ModelViewer.test.tsx",
+    "apps/workstation-superapp/src/components/immersive/ModelViewer.vr.g158.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Scene.test.tsx",
     "apps/workstation-superapp/src/components/law/EquipmentPanel.test.tsx",
     "apps/workstation-superapp/src/components/law/LawSources.test.tsx",
@@ -55917,6 +56325,7 @@
     "apps/workstation-superapp/src/pages/centre/CentreActs.test.tsx",
     "apps/workstation-superapp/src/pages/centre/MandateWork.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildrenToolScreen.held.test.tsx",
     "apps/workstation-superapp/src/pages/children/CircleTotal.test.tsx",
     "apps/workstation-superapp/src/pages/children/MemorisationPractice.arabic.test.tsx",
@@ -89642,6 +90051,7 @@
     "is": null,
     "imports": [
      "agentic_core/config.py",
+     "agentic_core/religious_domain/ask_scholar/meaning_check.py",
      "agentic_core/religious_domain/ask_scholar/own_case.py",
      "agentic_core/religious_domain/ask_scholar/support_check.py"
     ],
@@ -89672,6 +90082,7 @@
      "agentic_core/religious_domain/ask_scholar/answers.py",
      "agentic_core/religious_domain/ask_scholar/calibration.py",
      "agentic_core/religious_domain/ask_scholar/corpus.py",
+     "agentic_core/religious_domain/ask_scholar/meaning_check.py",
      "agentic_core/religious_domain/ask_scholar/own_case.py",
      "agentic_core/religious_domain/ask_scholar/support_check.py",
      "agentic_core/religious_domain/composed_text.py",
@@ -89680,9 +90091,20 @@
     "stores": []
    },
    {
+    "file": "agentic_core/religious_domain/ask_scholar/meaning_check.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/quran_arabic_gate.py",
+     "agentic_core/evidence/support.py",
+     "agentic_core/religious_domain/ask_scholar/corpus.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/religious_domain/ask_scholar/own_case.py",
     "is": null,
     "imports": [
+     "agentic_core/religious_domain/community/boards.py",
      "agentic_core/religious_domain/composed_text.py",
      "agentic_core/religious_domain/study_companion/companion.py"
     ],
@@ -90206,7 +90628,8 @@
     "imports": [
      "agentic_core/api/scholar_review.py",
      "agentic_core/religious_domain/memorisation_extras/playback.py",
-     "agentic_core/religious_domain/passages.py"
+     "agentic_core/religious_domain/passages.py",
+     "agentic_core/religious_domain/scholar_texts.py"
     ],
     "stores": []
    },
@@ -90404,7 +90827,8 @@
     "file": "agentic_core/religious_domain/reflection/fitrah.py",
     "is": null,
     "imports": [
-     "agentic_core/religious_domain/reflection/__init__.py"
+     "agentic_core/religious_domain/reflection/__init__.py",
+     "agentic_core/religious_domain/scholar_texts.py"
     ],
     "stores": []
    },
@@ -90412,7 +90836,8 @@
     "file": "agentic_core/religious_domain/reflection/prompts.py",
     "is": null,
     "imports": [
-     "agentic_core/religious_domain/reflection/__init__.py"
+     "agentic_core/religious_domain/reflection/__init__.py",
+     "agentic_core/religious_domain/scholar_texts.py"
     ],
     "stores": []
    },
@@ -90465,6 +90890,19 @@
     "file": "agentic_core/religious_domain/roles.py",
     "is": null,
     "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/religious_domain/scholar_texts.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/scholar_review.py",
+     "agentic_core/religious_domain/composed_text.py",
+     "agentic_core/religious_domain/memorisation_extras/tips.py",
+     "agentic_core/religious_domain/passages.py",
+     "agentic_core/religious_domain/reflection/prompts.py",
+     "agentic_core/religious_domain/worship/duas.py"
+    ],
     "stores": []
    },
    {
@@ -90587,12 +91025,24 @@
      "agentic_core/live/rooms.py",
      "agentic_core/religious_domain/circle.py",
      "agentic_core/religious_domain/institutions.py",
-     "agentic_core/religious_domain/teachers.py"
+     "agentic_core/religious_domain/teachers.py",
+     "agentic_core/religious_domain/teaching_transcript.py"
     ],
     "stores": [
      "store:qep_teaching_records.json",
      "store:qep_teaching_sessions.json"
     ]
+   },
+   {
+    "file": "agentic_core/religious_domain/teaching_transcript.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/quran_arabic_gate.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/describe/media.py",
+     "agentic_core/religious_domain/teaching_sessions.py"
+    ],
+    "stores": []
    },
    {
     "file": "agentic_core/religious_domain/translations.py",
@@ -90628,6 +91078,7 @@
      "agentic_core/ai/quran_arabic_gate.py",
      "agentic_core/api/scholar_review.py",
      "agentic_core/religious_domain/reflection/__init__.py",
+     "agentic_core/religious_domain/scholar_texts.py",
      "agentic_core/religious_domain/worship/hisn.py"
     ],
     "stores": []
@@ -90636,7 +91087,8 @@
     "file": "agentic_core/religious_domain/worship/guidance.py",
     "is": null,
     "imports": [
-     "agentic_core/religious_domain/reflection/__init__.py"
+     "agentic_core/religious_domain/reflection/__init__.py",
+     "agentic_core/religious_domain/scholar_texts.py"
     ],
     "stores": []
    },
