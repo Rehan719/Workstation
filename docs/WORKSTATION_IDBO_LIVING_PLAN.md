@@ -628,6 +628,17 @@ under a lockstep test, so the API dropped with it in the same commit.
 ---
 
 ## 8. Changelog (dated, append-only)
+- **2026-12-26 (G169 joined with G164, W3523; P18.4 and P18.6)** — A standing order now covers only the duties of the
+  roles that were active when it was given. A role made active later has its duties filed, and each waits for a person,
+  until the owner gives the order again.
+- **2026-12-26 (G169 review 1, W3523; P18.6)** — A seat that waits for sign-in "for outside users" is now proposed only when an
+  outside person can sign in, not whenever sign-in is on; and once a person refuses such a proposal, or makes the role
+  latent again, it stays so until the condition itself changes. A new test runs the register check scripts and fails if any
+  asks anything outside the tree; none does.
+- **2026-12-26 (G169, W3523; P18.6, P18.7 and P5.1)** — Workstation's own loop now also proposes a latent role active once a
+  recorded fact meets the role's own condition, as an entity's growth re-read does; a person still decides each. Every
+  request its organisation-at-work page makes was driven by each caller it is not for, and each is refused by the server.
+  A test run prints in one line whether its network was sealed: the Linux runner's last log did not say (FU-3006, open).
 - **2026-12-26 (G164; P18.4, and the Owner's rulings of the day)** — The Owner ruled what must be true before a business's
   AI roles do their routine drafting work, "Switch + owner's order": the Owner's switch on and a standing order its owner
   gives once, in person, for up to 92 days; a duty prepares a draft only and a person accepts each. P18.4's first clause is

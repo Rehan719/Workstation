@@ -89480,9 +89480,13 @@
     "is": null,
     "imports": [
      "agentic_core/api/change_control.py",
+     "agentic_core/api/commissions.py",
      "agentic_core/api/people.py",
      "agentic_core/api/swarm.py",
+     "agentic_core/auth/account_origin.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/entity_service.py",
+     "agentic_core/auth/loop_principals.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/auth/testers.py",
      "agentic_core/config.py",
@@ -89819,7 +89823,8 @@
      "agentic_core/org/design.py",
      "agentic_core/org/membership.py",
      "agentic_core/org/platform_org.py",
-     "agentic_core/org/role_duties.py"
+     "agentic_core/org/role_duties.py",
+     "agentic_core/org/role_run.py"
     ],
     "stores": [
      "store:computed:agentic_core/org/standing_order.py:_path"

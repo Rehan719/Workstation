@@ -17349,6 +17349,9 @@ PHASE P18 — THE LIVING ORGANISATION WORKS, AND IVVA RUNS IN-HOUSE (Tier 18; de
       Owner's morning brief says Workstation's own open proposals and its roles' work as counts, and no entity's (G145's
       B23). The rows FU-3081, FU-3175 and FU-3256 closed under W3521. The registers it joined: the brief's
       lines are checked against their records with every other (test_w2105_). Marked done W3521.
+      G169 (W3523, 2026-12-26): Workstation's loop also proposes a latent role active once its own condition is met
+      (test_g169_fu3256_), and a role made active after its owner gave a standing order is not covered by that order until
+      the owner gives it again (test_g169_a_role_made_active_).
  P18.7 ✅ DONE W3521 THE WHOLE HIERARCHY IS SEEN AND OPERATED FROM ONE PAGE.
       [chartered G106 · G113 · waves 4 and 4b, re-planned 24 Dec 2026]
       STATEMENT: The Living Organisation Hub's Organisation tab draws the tree Owner, Chief, Board, AI CEO, C-suite,

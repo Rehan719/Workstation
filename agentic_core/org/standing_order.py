@@ -10,7 +10,8 @@ organisation's standing duties may be opened as they are filed. It is the person
         MAX_DAYS days; none is given by default, and WITHDRAWN by the same person's act at any time.
     IT COVERS the standing duties of the catalogue AS THEY READ WHEN IT WAS GIVEN (terms: a digest per duty of what is
         done, what it delivers, its criterion, its capabilities and its review seat), within role_duties.DUTY_BUDGET:
-        a duty added or reworded since waits for a person, as does every other assignment (work a member assigns, a hub
+        of the roles ACTIVE when it was given: the duty of a role made active since, and a duty added or reworded
+        since, waits for a person until the owner gives the order again (G169), as does every other assignment (work a member assigns, a hub
         work-order, an IVVA finding).
     IT IS READ AGAIN every time: when the beat opens a duty, at the job's claim and just before the job runs - expired,
         withdrawn, or its giver no longer the owner, their access revoked or their account suspended, and nothing is
@@ -58,7 +59,7 @@ NOT_OWNER = "Only the organisation's owner, a person, gives or withdraws its sta
 TYPED = "Type the organisation's id back to confirm: what was typed is not it. Nothing was written."
 SAID_NONE = ("no standing order is given: each duty filed waits for the organisation's owner to open it by hand")
 SAID_LIVE = ("the organisation's owner gave a standing order in person: the beat opens each standing duty it covers as "
-             "it files it, until {until}; a duty reworded since, and all other work, waits for a person; nothing is "
+             "it files it, until {until}; the duty of a role made active since, a duty reworded since, and all other work, waits for a person; nothing is "
              "accepted by it")
 
 
@@ -143,6 +144,14 @@ def terms(catalogue: Optional[List[Dict[str, Any]]] = None) -> Dict[str, str]:
     return {d["key"]: duty_digest(d) for s in (catalogue or design.catalogue_now()) for d in role_duties.recurring(s)}
 
 
+def terms_given(vsb_id: str) -> Dict[str, str]:
+    """G169 - the terms an order is given on: the duties of the roles active NOW. A latent role's duty is not in them, so
+    one the loop proposes and a person later makes active runs on no order given before."""
+    from agentic_core.org import platform_org, role_run
+    states = role_run.role_states(platform_org.scope_record(vsb_id))
+    return {k: d for k, d in terms().items() if states.get(k.split("#")[0]) == role_run.ACTIVE}
+
+
 def person_refusal(user: Any) -> Optional[str]:
     """Why this caller may not give or withdraw an order (never a person's own act), or None."""
     from agentic_core.auth import owner_ids, testers
@@ -165,7 +174,7 @@ def give(vsb_id: str, me: str, here, user: Any, typed: Any, days: int) -> Dict[s
         raise Refused(422, f"A standing order stands for 1 to {MAX_DAYS} days. Nothing was written.")
     at = _now()
     order = {"order_id": f"so-{uuid.uuid4().hex[:12]}", "state": "given", "by": me, "at": at,
-             "until": (_today() + datetime.timedelta(days=days)).isoformat(), "terms": terms(), "withdrawn_at": None}
+             "until": (_today() + datetime.timedelta(days=days)).isoformat(), "terms": terms_given(vsb_id), "withdrawn_at": None}
     order["seal"] = _seal(vsb_id, order)
     path = _path(vsb_id)
     path.parent.mkdir(parents=True, exist_ok=True)
