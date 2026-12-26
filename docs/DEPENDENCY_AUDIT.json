@@ -3183,5 +3183,200 @@
    "xlsxwriter@3.3.1": "BSD-2-Clause",
    "zipp@3.23.0": "MIT"
   }
+ },
+ "python_local_scan": {
+  "about": "A LOCAL SCAN, NOT THE OWNER'S RECORD (the record's python section is the Owner's step, sitting (1): scripts/dependency_audit.py --write-pip --online). The one source for the Python advisories in the release image: docs/DEPENDENCY_AUDIT.md's local-scan table and docs/BEFORE_PUBLIC_RELEASE.json's item for them are rendered from it by scripts/dependency_audit.py (--local-scan writes both; --check holds them equal, and each package's after to poetry.lock).",
+  "scanned_on": "2026-12-25",
+  "round": "G137a",
+  "tool": "pip-audit 2.10.1 -s pypi --no-deps --disable-pip on the image's floor (requirements.txt through the Dockerfile's filter, markers read for CPython 3.12 on Linux x86_64); PyPI states no severity, so none is claimed",
+  "owner_word": "follow recommendations (25 Dec 2026): each release-image package with a fixed version moves to it; a package with none gets a row",
+  "counts": {
+   "before": {
+    "advisories": 121,
+    "packages": 14
+   },
+   "after": {
+    "advisories": 5,
+    "packages": 4
+   }
+  },
+  "packages": [
+   {
+    "package": "anyio",
+    "before": "4.13.0",
+    "after": "4.14.2",
+    "advisories_before": 2,
+    "advisories_after": [],
+    "done": "4.14.2, the lowest release clear of both (a minor step)"
+   },
+   {
+    "package": "certifi",
+    "before": "2026.2.25",
+    "after": "2026.10.18",
+    "advisories_before": 1,
+    "advisories_after": [],
+    "done": "2026.10.18, the lowest release clear of it"
+   },
+   {
+    "package": "ecdsa",
+    "before": "0.19.2",
+    "after": "0.19.2",
+    "advisories_before": 1,
+    "advisories_after": [
+     "PYSEC-2026-1325"
+    ],
+    "done": "stays: no fixed release exists (the project puts side channels out of scope); not reached as measured: nothing in agentic_core imports ecdsa, and python-jose (installed with its cryptography extra) builds EC keys with its cryptography backend, so importing jose and agentic_core.auth.core loads no ecdsa module",
+    "row": "FU-3424"
+   },
+   {
+    "package": "filelock",
+    "before": "3.25.2",
+    "after": "4.3.0",
+    "advisories_before": 36,
+    "advisories_after": [],
+    "done": "4.3.0, the lowest release clear of all 36: a major step, since no 3.x release fixes them (4.0.0's one breaking change is SoftReadWriteLock's on-disk protocol; nothing in the product imports filelock, torch outside the image is its one dependant)"
+   },
+   {
+    "package": "fpdf2",
+    "before": "2.8.7",
+    "after": "2.8.8",
+    "advisories_before": 2,
+    "advisories_after": [],
+    "done": "2.8.8, the lowest release clear of both (a patch step; declared in pyproject.toml)"
+   },
+   {
+    "package": "fsspec",
+    "before": "2026.2.0",
+    "after": "2026.6.0",
+    "advisories_before": 1,
+    "advisories_after": [],
+    "done": "2026.6.0, the lowest release clear of it"
+   },
+   {
+    "package": "httpcore2",
+    "before": "2.3.0",
+    "after": "2.12.0",
+    "advisories_before": 1,
+    "advisories_after": [],
+    "done": "2.12.0: 2.10.0 is the lowest release clear of it, and httpx2 2.12.0 requires httpcore2 2.12.0 exactly"
+   },
+   {
+    "package": "httpx2",
+    "before": "2.3.0",
+    "after": "2.12.0",
+    "advisories_before": 3,
+    "advisories_after": [],
+    "done": "2.12.0, the lowest release clear of all three (every 2.4-2.11 release carries at least one)"
+   },
+   {
+    "package": "idna",
+    "before": "3.11",
+    "after": "3.18",
+    "advisories_before": 1,
+    "advisories_after": [],
+    "done": "3.18: 3.15 is the lowest release clear of it, and httpx2 2.12.0 requires idna 3.18 or later"
+   },
+   {
+    "package": "opentelemetry-api",
+    "before": "1.40.0",
+    "after": "1.45.2",
+    "advisories_before": 2,
+    "advisories_after": [],
+    "done": "1.45.2, the lowest release clear of both (1.45.2 no longer requires importlib-metadata, so importlib-metadata and zipp leave the lock)"
+   },
+   {
+    "package": "pillow",
+    "before": "12.1.1",
+    "after": "13.0.0",
+    "advisories_before": 61,
+    "advisories_after": [
+     "CVE-2026-137940"
+    ],
+    "done": "13.0.0, the lowest release clear of 60 of the 61: a major step, since 12.3.0 still carries 59 (13.0.0's breaking changes: Python 3.10 dropped, I-mode PNG saves, Image.fromarray's mode, get_child_images, Image._show, ImageCms product_name/info, ExifTags.IFD.Makernote; the product uses none of them, it draws with Image, ImageDraw and ImageFont); one advisory has no fixed release; not reached as measured: nothing in agentic_core, fpdf2, matplotlib or python-pptx uses ImageMath",
+    "row": "FU-3426"
+   },
+   {
+    "package": "pyasn1",
+    "before": "0.6.3",
+    "after": "0.6.5",
+    "advisories_before": 7,
+    "advisories_after": [],
+    "done": "0.6.5, the lowest release clear of all seven (a patch step)"
+   },
+   {
+    "package": "python-jose",
+    "before": "3.5.0",
+    "after": "3.5.0",
+    "advisories_before": 1,
+    "advisories_after": [
+     "PYSEC-2026-4298"
+    ],
+    "done": "stays: no fixed release exists (3.5.0 is the latest); not reached as measured: each of the four jwt.decode calls in agentic_core pins one algorithm (HS256 with the server's own secret in auth/core.py and auth/held_sign_in.py; RS256 with a public key in auth/outside_signin.py and integrations/lti_launch.py), and the advisory needs algorithms left unrestricted",
+    "row": "FU-3425"
+   },
+   {
+    "package": "setuptools",
+    "before": "81.0.0",
+    "after": "81.0.0",
+    "advisories_before": 2,
+    "advisories_after": [
+     "GHSA-xmj3-9gf7-h52w",
+     "PYSEC-2026-3447"
+    ],
+    "done": "stays: 84.1.0 fixes both, but torch 2.11.0 (in the lock, outside the image) requires setuptools below 82, and torch is out of this change; not reached as measured: nothing in agentic_core imports setuptools or pkg_resources, and the advisories need an sdist built from MANIFEST.in on macOS or a legacy wheel install on Windows",
+    "row": "FU-3427"
+   }
+  ]
+ },
+ "python_licences_read_here": {
+  "about": "READ IN A DELIVERY ROUND, NOT BY THE OWNER: the licence of each package the lock moved past the version the Owner's record read, as the installed package's own metadata declares it. The Owner's next --write-pip --online replaces it. It says nothing about advisories.",
+  "read_on": "2026-12-26",
+  "source": "each installed package's own dist-info METADATA, in an environment built from the lock's hashed floor (.github/heavy/floor.requirements.txt)",
+  "licences": {
+   "anyio@4.14.2": {
+    "licence": "MIT",
+    "field": "License-Expression"
+   },
+   "certifi@2026.10.18": {
+    "licence": "MPL-2.0",
+    "field": "License"
+   },
+   "filelock@4.3.0": {
+    "licence": "MIT",
+    "field": "License-Expression"
+   },
+   "fpdf2@2.8.8": {
+    "licence": "LGPL-3.0-only",
+    "field": "License-Expression"
+   },
+   "fsspec@2026.6.0": {
+    "licence": "BSD-3-Clause",
+    "field": "License-Expression"
+   },
+   "httpcore2@2.12.0": {
+    "licence": "BSD-3-Clause",
+    "field": "License-Expression"
+   },
+   "httpx2@2.12.0": {
+    "licence": "BSD-3-Clause",
+    "field": "License-Expression"
+   },
+   "idna@3.18": {
+    "licence": "BSD-3-Clause",
+    "field": "License-Expression"
+   },
+   "opentelemetry-api@1.45.2": {
+    "licence": "Apache-2.0",
+    "field": "License-Expression"
+   },
+   "pillow@13.0.0": {
+    "licence": "MIT-CMU",
+    "field": "License-Expression"
+   },
+   "pyasn1@0.6.5": {
+    "licence": "BSD-2-Clause",
+    "field": "License"
+   }
+  }
  }
 }

@@ -256,7 +256,7 @@ def build(audit: dict, pkgs: dict, root: pathlib.Path, prev: dict | None, today:
         "counts": counts,
         "entries": entries,
     }
-    for k in ("owner_report", "python"):                   # G04 (V11): the python side is its own write
+    for k in ("owner_report", "python", LOCAL_SCAN, LICENCES_HERE):       # G04 (V11): the python side is its own write
         if (prev or {}).get(k):
             record[k] = prev[k]
     return record
@@ -660,6 +660,160 @@ def add_release_items(record: dict, bpr_path: pathlib.Path) -> int:
     return added
 
 
+#  G137a (FU-3102) - THE PYTHON LOCAL SCAN, ONE SOURCE (G136a's rule). The record's `python_local_scan` (a dated local
+#  pip-audit of the image's floor, NOT the Owner's record: `python` stays the Owner's step) is the one source of what the
+#  Python advisories in the release image are: the local-scan table in docs/DEPENDENCY_AUDIT.md and the release list's
+#  item for them are rendered from it here (--local-scan writes both, offline), and --check is red when either says
+#  something else, or when poetry.lock holds a package at another version than the scan's `after`. The item's own status
+#  is never changed here: only the Owner's dated sign-off moves it.
+LOCAL_SCAN = "python_local_scan"
+SCAN_MARK, SCAN_END = "<!-- g137a:python-local-scan (written by scripts/dependency_audit.py --local-scan; do not edit by hand) -->", \
+    "<!-- /g137a:python-local-scan -->"
+SCAN_ITEM = "the Python advisories a local scan leaves open in the release image"
+SCAN_WORDS = ("advisories", "scope", "fix", "audit_status")
+
+
+def local_scan_md(scan: dict) -> str:
+    c = scan["counts"]
+    L = [SCAN_MARK, "",
+         f"A local scan of {scan['scanned_on']} ({scan['round']}; not the Owner's record): {scan['tool']}. "
+         f"Before: {c['before']['advisories']} advisories in {c['before']['packages']} packages; after: "
+         f"{c['after']['advisories']} in {c['after']['packages']}. On the Owner's word: {scan['owner_word']}.", "",
+         "| Package | Before | After | Advisories before | Left open | Row | Done, or why it stays |",
+         "|---|---|---|---|---|---|---|"]
+    for e in scan["packages"]:
+        L.append(f"| {e['package']} | {e['before']} | {e['after']} | {e['advisories_before']} | "
+                 f"{', '.join(e['advisories_after']) or 'none'} | {e.get('row') or '-'} | {_cell(e['done'])} |")
+    return "\n".join(L + ["", SCAN_END])
+
+
+def put_local_scan(md_text: str, scan: dict) -> str:
+    if SCAN_MARK in md_text:
+        i, j = md_text.index(SCAN_MARK), md_text.index(SCAN_END) + len(SCAN_END)
+        return md_text[:i] + local_scan_md(scan) + md_text[j:]
+    k = md_text.index("## A local scan, 24 Dec 2026")        # above G126's dated scan, which stays as it was
+    return (md_text[:k] + f"## The Python advisories in the release image: a local scan ({scan['round']}; not the "
+            f"Owner's record)\n\n" + local_scan_md(scan) + "\n\n" + md_text[k:])
+
+
+def local_scan_item(scan: dict) -> dict:
+    """The release list's item for the advisories the scan leaves open, every word the scan's own."""
+    left = [e for e in scan["packages"] if e["advisories_after"]]
+    return {"what": SCAN_ITEM, "kind": "supply_chain",
+            "where": f"{RECORD} ({LOCAL_SCAN}: {', '.join(e['package'] for e in left)})",
+            "condition": ("each advisory fixed by a version change in the lock on the Owner's word, or accepted by the "
+                          "Owner's dated record (scripts/dependency_audit.py --accept, once the Owner's Python record "
+                          "is written: sitting (1)); and then the Owner's sign-off of this item"),
+            "holds": ("every hold: a dependency ships with the whole platform, so a feature released on its own "
+                      "(OD-V11) waits on this item too"),
+            "advisories": [i for e in left for i in e["advisories_after"]],
+            "scope": "in the shipped product (the release image): " + "; ".join(
+                f"{e['package']} {e['after']} ({e.get('row')})" for e in left),
+            "fix": "; ".join(f"{e['package']}: {e['done']}" for e in left),
+            "audit_status": f"open (a local scan of {scan['scanned_on']}, {scan['round']}; not the Owner's record)",
+            "built": True, "status": "open", "hold_ids": []}
+
+
+def local_scan_problems(record: dict, md_text: str | None, bpr: dict | None, pk: list | None) -> list:
+    scan = record.get(LOCAL_SCAN)
+    if scan is None:
+        return []
+    out = []
+    pk_v = {p["name"]: p["version"] for p in pk or []}
+    for e in scan.get("packages") or []:
+        if pk is not None and pk_v.get(e["package"]) != e["after"]:
+            out.append(f"{e['package']}: the local scan says {e['after']}, poetry.lock holds {pk_v.get(e['package'])}: "
+                       f"scan the image's floor again and record it")
+        if e["advisories_after"] and not e.get("row"):
+            out.append(f"{e['package']}: advisories left open with no row")
+    c = scan.get("counts") or {}
+    if c.get("after") != {"advisories": sum(len(e["advisories_after"]) for e in scan["packages"]),
+                          "packages": sum(1 for e in scan["packages"] if e["advisories_after"])}:
+        out.append("the local scan's counts are not its packages'")
+    if md_text is not None and put_local_scan(md_text, scan) != md_text:
+        out.append(f"{MD}'s local-scan table is not the record's {LOCAL_SCAN}: run scripts/dependency_audit.py "
+                   f"--local-scan")
+    if bpr is not None:
+        it = next((i for i in bpr.get("items") or [] if isinstance(i, dict) and i.get("what") == SCAN_ITEM), None)
+        want = local_scan_item(scan)
+        if it is None and want["advisories"]:
+            out.append(f"{RELEASE_LIST} holds no item for the advisories the local scan leaves open: run "
+                       f"scripts/dependency_audit.py --local-scan")
+        elif it is not None and it.get("status") != "signed off" and any(
+                it.get(k) != want[k] for k in SCAN_WORDS + ("where",)):
+            out.append(f"{RELEASE_LIST}'s item {SCAN_ITEM!r} does not carry the local scan's words: run "
+                       f"scripts/dependency_audit.py --local-scan")
+    return out
+
+
+def write_local_scan(record: dict, md_p: pathlib.Path, bpr_p: pathlib.Path) -> None:
+    """Renders the MD table and the release item from the record (the item's status is never touched)."""
+    scan = record[LOCAL_SCAN]
+    md_p.write_bytes(put_local_scan(md_p.read_bytes().decode("utf-8"), scan).encode("utf-8"))
+    bpr = json.loads(bpr_p.read_text(encoding="utf-8"))
+    want = local_scan_item(scan)
+    it = next((i for i in bpr["items"] if isinstance(i, dict) and i.get("what") == SCAN_ITEM), None)
+    if it is None:
+        bpr["items"].append(want)
+    else:
+        for k in SCAN_WORDS + ("where",):
+            it[k] = want[k]
+    bpr_p.write_bytes((json.dumps(bpr, indent=1, ensure_ascii=False) + "\n").encode("utf-8"))
+
+
+#  W3486 (landing G137a) - THE LICENCES READ HERE, NOT BY THE OWNER. The Owner's record (`python`) reads a licence for
+#  one version; when the lock moves a package past that version its word no longer applies. Until the Owner's next
+#  --write-pip, the moved package's licence is read from the installed package's own metadata (--read-licences SITE,
+#  offline, the site-packages of an environment built from the lock) into this section, apart from the Owner's and saying
+#  so. The Owner's word wins wherever it covers the locked version, and --write-pip drops what it has replaced. The
+#  section says nothing about advisories and never makes the Owner's record the new lock's.
+LICENCES_HERE = "python_licences_read_here"
+
+
+def moved_past(record: dict, pk: list) -> list:
+    """The locked packages whose licence the Owner's record read at another version only."""
+    said = (record.get("python") or {}).get("licences") or {}
+    names = {k.rsplit("@", 1)[0] for k in said}
+    return [p for p in pk if p["name"] in names and f"{p['name']}@{p['version']}" not in said]
+
+
+def read_licences(record: dict, pk: list, site: pathlib.Path, today: str) -> dict:
+    from importlib import metadata
+    found = {re.sub(r"[-_.]+", "-", d.metadata["Name"]).lower(): d
+             for d in metadata.distributions(path=[str(site)]) if d.metadata["Name"]}
+    out = {}
+    for p in moved_past(record, pk):
+        d = found.get(p["name"])
+        if d is None or d.version != p["version"]:
+            raise Refused(f"{p['name']}: the environment holds {d.version if d else 'no copy'} and the lock "
+                          f"{p['version']}: read an environment built from the lock")
+        for field in ("License-Expression", "License"):
+            words = (d.metadata.get(field) or "").strip()
+            if words and len(words) <= 120 and "\n" not in words:
+                out[f"{p['name']}@{p['version']}"] = {"licence": words, "field": field}
+                break
+    if not out:
+        raise Refused(f"no locked package has moved past the Owner's record, so this {NOTHING}")
+    return {"about": ("READ IN A DELIVERY ROUND, NOT BY THE OWNER: the licence of each package the lock moved past the "
+                      "version the Owner's record read, as the installed package's own metadata declares it. The "
+                      "Owner's next --write-pip --online replaces it. It says nothing about advisories."),
+            "read_on": today, "source": ("each installed package's own dist-info METADATA, in an environment built from "
+                                         "the lock's hashed floor (.github/heavy/floor.requirements.txt)"),
+            "licences": dict(sorted(out.items()))}
+
+
+def licences_here_problems(record: dict, pk: list) -> list:
+    here = record.get(LICENCES_HERE)
+    if here is None:
+        return []
+    locked = {f"{p['name']}@{p['version']}" for p in pk}
+    out = [f"{k}: a licence read here is for a version poetry.lock does not hold: run scripts/dependency_audit.py "
+           f"--read-licences again" for k in here.get("licences") or {} if k not in locked]
+    if "NOT BY THE OWNER" not in str(here.get("about")):
+        out.append("the licences read here do not say that they are not the Owner's")
+    return out
+
+
 def accept(record: dict, eco: str, package: str, advisory: str, reason: str, today: str, typed: str) -> dict:
     """The Owner's acceptance of one advisory, recorded on its entry; refused unless the id is typed again."""
     #  G119a (P18.12) - never inside an IVVA run (it prepares, it never accepts), nor while a job runs as a service
@@ -705,6 +859,10 @@ def main(argv=None) -> int:
     g.add_argument("--write-pip", action="store_true", help="(online, the Owner's machine) the python side")
     g.add_argument("--accept", action="store_true", help="the Owner's dated acceptance of one advisory")
     g.add_argument("--release-items", action="store_true", help="(offline) add the missing release items")
+    g.add_argument("--local-scan", action="store_true",
+                   help="(offline) render the local-scan table and its release item from the record (G137a)")
+    g.add_argument("--read-licences", default=None, metavar="SITE_PACKAGES",
+                   help="(offline) read the licence of each package the lock moved past the Owner's record (W3486)")
     ap.add_argument("--online", action="store_true")
     ap.add_argument("--osv-json", default=None, help="a saved OSV query-batch answer (instead of asking OSV)")
     ap.add_argument("--pypi-json", default=None, help="saved PyPI answers, {name@version: answer}")
@@ -729,6 +887,16 @@ def main(argv=None) -> int:
     try:
         if a.write_pip or a.accept or a.release_items:
             return _g04_main(a, root, rec_p, bpr_p, today_)
+        if a.local_scan:
+            write_local_scan(json.loads(rec_p.read_text(encoding="utf-8")), md_p, bpr_p)
+            print(f"dependency audit: the local-scan table and its release item rendered from {RECORD}")
+            return 0
+        if a.read_licences:
+            record = json.loads(rec_p.read_text(encoding="utf-8"))
+            record[LICENCES_HERE] = read_licences(record, py_lock(root / PY_LOCK), pathlib.Path(a.read_licences), today_)
+            rec_p.write_bytes(dumps(record).encode("utf-8"))
+            print(f"dependency audit: {len(record[LICENCES_HERE]['licences'])} licence(s) read here, not by the Owner")
+            return 0
         pkgs = read_lock(lock_p)
         if a.write:
             prev = json.loads(rec_p.read_text(encoding="utf-8")) if rec_p.is_file() else None
@@ -766,6 +934,8 @@ def main(argv=None) -> int:
                           f"is not known: that is not a pass")
         found += release_problems(record, bpr)
         found += register_agreement_problems(record, bpr)
+        found += local_scan_problems(record, md_text, bpr, py_lock(root / PY_LOCK))
+        found += licences_here_problems(record, py_lock(root / PY_LOCK))
     except Refused as r:
         print(f"dependency audit: {r}")
         return 2
@@ -826,6 +996,11 @@ def _g04_main(a, root: pathlib.Path, rec_p: pathlib.Path, bpr_p: pathlib.Path, t
                 print(f"  PyPI did not answer for {p['name']} {p['version']} ({exc.__class__.__name__}): unknown")
         source = "OSV's query batch and PyPI's JSON for this lock, on the Owner's machine"
     record["python"] = build_python(pk, osv, pypi, record.get("python"), today, source)
+    here = (record.get(LICENCES_HERE) or {}).get("licences") or {}
+    for k in [k for k in here if k in record["python"]["licences"]]:       # the Owner's word replaces it (W3486)
+        del here[k]
+    if LICENCES_HERE in record and not here:
+        del record[LICENCES_HERE]
     rec_p.write_bytes(dumps(record).encode("utf-8"))
     added = add_release_items(record, bpr_p) if bpr_p.is_file() else 0
     print(f"dependency audit: wrote the python side: {record['python']['counts']['total']} open; "

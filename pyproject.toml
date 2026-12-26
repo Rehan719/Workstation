@@ -30,7 +30,7 @@ mesa = "3.0.1"
 # W906 (FU-607) - imported or loaded by live code and installed by requirements.txt, but never declared here, so the
 # lock held none of them and requirements.txt carried them by hand. fpdf2 and pypdf are held at the versions CI
 # installs: their newer releases (2.9.0 and 6.21.4 when this was locked) are a change of their own
-fpdf2 = "2.8.7"
+fpdf2 = "2.8.8"
 openpyxl = "^3.1.5"
 passlib = {version = "^1.7.4", extras = ["bcrypt"]}
 pypdf = "7.2.0"
@@ -63,6 +63,11 @@ charset-normalizer = "3.4.6"
 # 7.2.0 (crafted PDFs loop or take large memory); cryptography 42.0.8 -> 50.0.0 (its bundled OpenSSL; 49.0.0, the release first named, carries a PKCS#7
 # advisory introduced in 44.0.0 and fixed in 50.0.0, so the round takes 50.0.0). FastAPI 0.129.2 -> 0.133.1 is the one
 # knock-on: every FastAPI before 0.133.0 requires starlette below 1.0, and 0.133.x adds no dependency
+# G137a (FU-3102) - updated on the Owner's word of 25 Dec 2026, "follow recommendations": each release-image package
+# with a fixed version moves to the lowest release that fixes every advisory a local scan named for it; nothing else.
+# fpdf2 2.8.7 -> 2.8.8 is the one declared here; anyio, certifi, filelock, fsspec, httpcore2, httpx2, idna,
+# opentelemetry-api, pillow and pyasn1 move in the lock only (their dependants' requirement, not declared: P15.23).
+# setuptools stays at 81.0.0 (torch, outside the image, requires it below 82); ecdsa and python-jose have no fixed release
 # Payment rails are OPTIONAL and deliberately NOT declared here. Real charges are off in code (W1696):
 # REAL_MONEY_ENABLED is False in agentic_core/economy/owner_payments.py, and no setting turns them on, so a
 # live key, `pip install stripe` and STRIPE_LIVE_ENABLED together still take no real charge; whether real

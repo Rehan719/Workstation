@@ -881,6 +881,26 @@
    "built": true,
    "status": "open",
    "hold_ids": []
+  },
+  {
+   "what": "the Python advisories a local scan leaves open in the release image",
+   "kind": "supply_chain",
+   "where": "docs/DEPENDENCY_AUDIT.json (python_local_scan: ecdsa, pillow, python-jose, setuptools)",
+   "condition": "each advisory fixed by a version change in the lock on the Owner's word, or accepted by the Owner's dated record (scripts/dependency_audit.py --accept, once the Owner's Python record is written: sitting (1)); and then the Owner's sign-off of this item",
+   "holds": "every hold: a dependency ships with the whole platform, so a feature released on its own (OD-V11) waits on this item too",
+   "advisories": [
+    "PYSEC-2026-1325",
+    "CVE-2026-137940",
+    "PYSEC-2026-4298",
+    "GHSA-xmj3-9gf7-h52w",
+    "PYSEC-2026-3447"
+   ],
+   "scope": "in the shipped product (the release image): ecdsa 0.19.2 (FU-3424); pillow 13.0.0 (FU-3426); python-jose 3.5.0 (FU-3425); setuptools 81.0.0 (FU-3427)",
+   "fix": "ecdsa: stays: no fixed release exists (the project puts side channels out of scope); not reached as measured: nothing in agentic_core imports ecdsa, and python-jose (installed with its cryptography extra) builds EC keys with its cryptography backend, so importing jose and agentic_core.auth.core loads no ecdsa module; pillow: 13.0.0, the lowest release clear of 60 of the 61: a major step, since 12.3.0 still carries 59 (13.0.0's breaking changes: Python 3.10 dropped, I-mode PNG saves, Image.fromarray's mode, get_child_images, Image._show, ImageCms product_name/info, ExifTags.IFD.Makernote; the product uses none of them, it draws with Image, ImageDraw and ImageFont); one advisory has no fixed release; not reached as measured: nothing in agentic_core, fpdf2, matplotlib or python-pptx uses ImageMath; python-jose: stays: no fixed release exists (3.5.0 is the latest); not reached as measured: each of the four jwt.decode calls in agentic_core pins one algorithm (HS256 with the server's own secret in auth/core.py and auth/held_sign_in.py; RS256 with a public key in auth/outside_signin.py and integrations/lti_launch.py), and the advisory needs algorithms left unrestricted; setuptools: stays: 84.1.0 fixes both, but torch 2.11.0 (in the lock, outside the image) requires setuptools below 82, and torch is out of this change; not reached as measured: nothing in agentic_core imports setuptools or pkg_resources, and the advisories need an sdist built from MANIFEST.in on macOS or a legacy wheel install on Windows",
+   "audit_status": "open (a local scan of 2026-12-25, G137a; not the Owner's record)",
+   "built": true,
+   "status": "open",
+   "hold_ids": []
   }
  ]
 }

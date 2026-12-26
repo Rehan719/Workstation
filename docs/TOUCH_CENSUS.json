@@ -2378,6 +2378,13 @@
    "hold_ids": [],
    "gates_today": "every hold (hold_ids empty: B1, FU-2310)",
    "census_would_name": "every hold"
+  },
+  {
+   "what": "the Python advisories a local scan leaves open in the release image",
+   "kind": "supply_chain",
+   "hold_ids": [],
+   "gates_today": "every hold (hold_ids empty: B1, FU-2310)",
+   "census_would_name": "every hold"
   }
  ],
  "findings": []

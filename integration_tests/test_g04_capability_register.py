@@ -166,7 +166,10 @@ def test_w2807_the_sbom_is_generated_from_the_locks_and_check_fails_on_drift(tmp
     assert bom["bomFormat"] == "CycloneDX" and len(bom["components"]) == sections["sbom"]["components"]
     #  CHANGED ON PURPOSE (W3485): a Python licence is claimed only where the Owner's pip record (sitting H act 7,
     #  25 Dec 2026; docs/DEPENDENCY_AUDIT.json python.licences) declares one, and then exactly as declared
-    declared = _j("docs/DEPENDENCY_AUDIT.json")["python"]["licences"]
+    #  CHANGED ON PURPOSE (W3486): or where a delivery round read the moved package's own metadata, marked as such
+    _dep = _j("docs/DEPENDENCY_AUDIT.json")
+    declared = {**{k: v["licence"] for k, v in (_dep.get("python_licences_read_here") or {}).get("licences", {}).items()},
+                **_dep["python"]["licences"]}
     for c in bom["components"]:
         if c["purl"].startswith("pkg:pypi/") and "licenses" in c:
             assert c["licenses"] == [{"expression": declared.get(f"{c['name']}@{c['version']}")}], (

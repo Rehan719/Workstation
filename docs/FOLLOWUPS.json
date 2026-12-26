@@ -52196,7 +52196,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "The scan is recorded, dated, in docs/DEPENDENCY_AUDIT.md (a local scan, not the Owner's record); no lockfile was changed. G126 review, 24 Dec 2026 (for the Owner's decision; judged by the call paths the running product has, since PyPI states no severity, so none is claimed here; nothing changed): (1) starlette 0.52.1 (fixed 1.3.1): request.url is rebuilt from an unchecked Host header and path (CVE-2026-48710, CVE-2026-54282), and request.form() does not hold its own limits (CVE-2026-54283); the product reads request.url.path in the interop listener's signature check (agentic_core/interop/listener_app.py, built and off), agentic_core/mcp/remote.py and the sole trader body cap, and request.base_url in a served <base href> (agentic_core/api/vsb.py); the main app's Host guard (agentic_core/request_guard.py) narrows the Host half. (2) python-multipart 0.0.22 (fixed 0.0.31): denial of service in form and multipart parsing (CVE-2026-40347, CVE-2026-42561, CVE-2026-53540), reached by every upload route (UploadFile in agentic_core/api/science.py, api/career.py, avatars/api.py, ingestion/api.py). (3) pypdf 6.19.0 (fixed 7.2.0): crafted PDFs loop forever or take large memory (19 advisories, all of that kind), reached where PdfReader reads an uploaded or migrated file (agentic_core/ingestion, agentic_core/migration/sources/files.py); the ingestion child process bounds part of it. (4) cryptography 42.0.8 (fixed 49.0.0): its wheels' statically linked OpenSSL advisories reach every TLS and key use; its certificate-chain advisories are not reached (no x509 in agentic_core), nor CVE-2026-26007 (the only curve built from numbers is P-256, agentic_core/interop/ap2/sdjwt.py). Not reached as far as read: python-jose's HMAC key confusion (every decode pins its algorithm), ecdsa (not imported), filelock's 36 (not imported by the product), pillow's 61 (agentic_core has no Image.open and draws images rather than reading them; a library that reads an image through pillow, as fpdf2 does when one is embedded, was not traced). The pinned versions are kept: the lock is the Owner's word. G134 (W3456, landed 2026-12-25), on the Owner's word of 25 Dec 2026 (the four updates recommended above): starlette 0.52.1 -> 1.3.1, python-multipart 0.0.22 -> 0.0.31, pypdf 6.19.0 -> 7.2.0 and cryptography 42.0.8 -> 50.0.0, with FastAPI 0.129.2 -> 0.133.1 the one knock-on; nothing else in poetry.lock or requirements.txt moved (FU-3138). pip-audit 2.10.1 (-s pypi, the image's floor) on 2026-12-25: 157 advisories in 18 packages before, 121 in 14 packages after (pillow 61, filelock 36, pyasn1 7, httpx2 3, and 2 or fewer each in anyio, fpdf2, opentelemetry-api, setuptools, certifi, ecdsa, fsspec, httpcore2, idna, python-jose); none left in the four or in FastAPI. This row stays open: the 121 are neither fixed nor accepted by the Owner's dated record, and the Owner's Python record is not written.",
+      "note": "The scan is recorded, dated, in docs/DEPENDENCY_AUDIT.md (a local scan, not the Owner's record); no lockfile was changed. G126 review, 24 Dec 2026 (for the Owner's decision; judged by the call paths the running product has, since PyPI states no severity, so none is claimed here; nothing changed): (1) starlette 0.52.1 (fixed 1.3.1): request.url is rebuilt from an unchecked Host header and path (CVE-2026-48710, CVE-2026-54282), and request.form() does not hold its own limits (CVE-2026-54283); the product reads request.url.path in the interop listener's signature check (agentic_core/interop/listener_app.py, built and off), agentic_core/mcp/remote.py and the sole trader body cap, and request.base_url in a served <base href> (agentic_core/api/vsb.py); the main app's Host guard (agentic_core/request_guard.py) narrows the Host half. (2) python-multipart 0.0.22 (fixed 0.0.31): denial of service in form and multipart parsing (CVE-2026-40347, CVE-2026-42561, CVE-2026-53540), reached by every upload route (UploadFile in agentic_core/api/science.py, api/career.py, avatars/api.py, ingestion/api.py). (3) pypdf 6.19.0 (fixed 7.2.0): crafted PDFs loop forever or take large memory (19 advisories, all of that kind), reached where PdfReader reads an uploaded or migrated file (agentic_core/ingestion, agentic_core/migration/sources/files.py); the ingestion child process bounds part of it. (4) cryptography 42.0.8 (fixed 49.0.0): its wheels' statically linked OpenSSL advisories reach every TLS and key use; its certificate-chain advisories are not reached (no x509 in agentic_core), nor CVE-2026-26007 (the only curve built from numbers is P-256, agentic_core/interop/ap2/sdjwt.py). Not reached as far as read: python-jose's HMAC key confusion (every decode pins its algorithm), ecdsa (not imported), filelock's 36 (not imported by the product), pillow's 61 (agentic_core has no Image.open and draws images rather than reading them; a library that reads an image through pillow, as fpdf2 does when one is embedded, was not traced). The pinned versions are kept: the lock is the Owner's word. G134 (W3456, landed 2026-12-25), on the Owner's word of 25 Dec 2026 (the four updates recommended above): starlette 0.52.1 -> 1.3.1, python-multipart 0.0.22 -> 0.0.31, pypdf 6.19.0 -> 7.2.0 and cryptography 42.0.8 -> 50.0.0, with FastAPI 0.129.2 -> 0.133.1 the one knock-on; nothing else in poetry.lock or requirements.txt moved (FU-3138). pip-audit 2.10.1 (-s pypi, the image's floor) on 2026-12-25: 157 advisories in 18 packages before, 121 in 14 packages after (pillow 61, filelock 36, pyasn1 7, httpx2 3, and 2 or fewer each in anyio, fpdf2, opentelemetry-api, setuptools, certifi, ecdsa, fsspec, httpcore2, idna, python-jose); none left in the four or in FastAPI. This row stays open: the 121 are neither fixed nor accepted by the Owner's dated record, and the Owner's Python record is not written. G137a (on the Owner's word of 25 Dec 2026, \"follow recommendations\": each release-image package with a fixed version moves to the lowest release that fixes every advisory named for it; a package with none gets a row): anyio 4.13.0 -> 4.14.2, certifi 2026.2.25 -> 2026.10.18, filelock 3.25.2 -> 4.3.0 (a major step: no 3.x fixes them), fpdf2 2.8.7 -> 2.8.8, fsspec 2026.2.0 -> 2026.6.0, httpcore2 2.3.0 -> 2.12.0, httpx2 2.3.0 -> 2.12.0, idna 3.11 -> 3.18, opentelemetry-api 1.40.0 -> 1.45.2, pillow 12.1.1 -> 13.0.0 (a major step: 12.3.0 still carries 59), pyasn1 0.6.3 -> 0.6.5; importlib-metadata and zipp leave the lock (nothing requires them now) and httpx2-jsfetch enters it under an Emscripten-only marker (installed nowhere). pip-audit 2.10.1 (-s pypi, the image's floor) on 2026-12-25: 121 advisories in 14 packages before, 5 in 4 after: ecdsa (FU-3424), python-jose (FU-3425) and pillow's one (FU-3426) have no fixed release; setuptools' two (FU-3427) are fixed in 84.1.0, which torch (outside the image) holds back. The one source is docs/DEPENDENCY_AUDIT.json's python_local_scan (a local scan, not the Owner's record); the release list's item for the five is rendered from it. Landed by W3486 (2026-12-26). The Owner's Python record (25 Dec 2026, FU-3105) was made on the lock before this change, so it describes the old versions: test_w2706_ and test_g126_the_two_registers_ stay red until the Owner runs scripts/dependency_audit.py --write-pip --online once more on this lock and a round records each entry. This row stays open.",
       "slot_source": "the Owner's acts (the wave-4 replan of 24 Dec 2026): the Python dependency record (sitting (1)) and the Owner's word on the lock",
       "tier": 1
     },
@@ -52264,7 +52264,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "Owner sitting H, act 7 (2026-12-25, commit c601a03e, landed by W3485): the Owner ran dependency_audit.py --write-pip --online: docs/DEPENDENCY_AUDIT.json's python part now holds 105 licences as PyPI declares them and 18 packages with open advisories (severity unknown), each 'to record' (fixed, or recorded with its reason and reachability); until then dependency_audit.py --check fails and test_w2706_ is red. 14 of the lock's 119 packages carry no licence entry and no reason (numpy, matplotlib and the CUDA wheels among them). G137a, the Owner-approved lock update in review, resolves many of the 18. NARROWED: the record is made; the 18 and the 14 remain.",
+      "note": "Owner sitting H, act 7 (2026-12-25, commit c601a03e, landed by W3485): the Owner ran dependency_audit.py --write-pip --online: docs/DEPENDENCY_AUDIT.json's python part now holds 105 licences as PyPI declares them and 18 packages with open advisories (severity unknown), each 'to record' (fixed, or recorded with its reason and reachability); until then dependency_audit.py --check fails and test_w2706_ is red. 14 of the lock's 119 packages carry no licence entry and no reason (numpy, matplotlib and the CUDA wheels among them). G137a, the Owner-approved lock update in review, resolves many of the 18. NARROWED: the record is made; the 18 and the 14 remain. W3486 (landing G137a, 2026-12-26): the lock moved 11 packages after the record, dropped 2 and added 1. The Owner's licence words stand for every package whose version did not change; the 11 moved ones' licences were read in this round from each installed package's own metadata, in an environment built from the new lock's hashed floor (docs/DEPENDENCY_AUDIT.json python_licences_read_here, marked as not the Owner's); certifi and fpdf2 declare the licences the Owner admitted (MPL-2.0, LGPL-3.0-only). The advisory half could not be made whole here: OSV is refused to the session, and G137a's scan covers the release image's floor only (not black, pygments, pytest or torch, which the Owner's record names). LEFT: the Owner runs scripts/dependency_audit.py --write-pip --online once more; a round then records what was done or why each open one stays.",
       "tier": 2
     },
     {
@@ -56042,6 +56042,86 @@
       "note": "",
       "slot_source": "P12.6: the agent environments' runs (G09, G84)",
       "tier": 2
+    },
+    {
+      "id": "FU-3424",
+      "title": "ecdsa 0.19.2 in the release image keeps an advisory with no fixed release (PYSEC-2026-1325, a Minerva timing side channel)",
+      "why": "G137a's local scan of 2026-12-25 (pip-audit 2.10.1 -s pypi --no-deps --disable-pip on the image's floor (requirements.txt through the Dockerfile's filter, markers read for CPython 3.12 on Linux x86_64); PyPI states no severity, so none is claimed) on the Owner's word of 25 Dec 2026 (\"follow recommendations\": each release-image package with a fixed version moves to it, a package with none gets a row): ecdsa 0.19.2 keeps PYSEC-2026-1325 (CVE-2024-23342, GHSA-wj6h-64fc-37mp). Why it stays: no fixed release exists (the project puts side channels out of scope); not reached as measured: nothing in agentic_core imports ecdsa, and python-jose (installed with its cryptography extra) builds EC keys with its cryptography backend, so importing jose and agentic_core.auth.core loads no ecdsa module. The one source is docs/DEPENDENCY_AUDIT.json's python_local_scan (its release item in docs/BEFORE_PUBLIC_RELEASE.json is rendered from it). ACCEPT: the advisory fixed by a version change in poetry.lock and requirements.txt on the Owner's word, or accepted by the Owner's dated record (scripts/dependency_audit.py --accept, once the Owner's Python record is written); then the Owner's sign-off of the release item.",
+      "source": "G137a (merged round; its round id is given at landing), FU-3102's remainder",
+      "found": "2026-12-25",
+      "files": [
+        "poetry.lock",
+        "requirements.txt",
+        "docs/DEPENDENCY_AUDIT.json"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's acts: an advisory with no fix in scope is fixed or accepted only on the Owner's word or dated record (as FU-3102)",
+      "tier": 3
+    },
+    {
+      "id": "FU-3425",
+      "title": "python-jose 3.5.0 in the release image keeps an advisory with no fixed release (PYSEC-2026-4298, HMAC key confusion)",
+      "why": "G137a's local scan of 2026-12-25 (pip-audit 2.10.1 -s pypi --no-deps --disable-pip on the image's floor (requirements.txt through the Dockerfile's filter, markers read for CPython 3.12 on Linux x86_64); PyPI states no severity, so none is claimed) on the Owner's word of 25 Dec 2026 (\"follow recommendations\": each release-image package with a fixed version moves to it, a package with none gets a row): python-jose 3.5.0 keeps PYSEC-2026-4298 (CVE-2026-85394, GHSA-3qf3-8w2g-rqmx). Why it stays: no fixed release exists (3.5.0 is the latest); not reached as measured: each of the four jwt.decode calls in agentic_core pins one algorithm (HS256 with the server's own secret in auth/core.py and auth/held_sign_in.py; RS256 with a public key in auth/outside_signin.py and integrations/lti_launch.py), and the advisory needs algorithms left unrestricted. The one source is docs/DEPENDENCY_AUDIT.json's python_local_scan (its release item in docs/BEFORE_PUBLIC_RELEASE.json is rendered from it). ACCEPT: the advisory fixed by a version change in poetry.lock and requirements.txt on the Owner's word, or accepted by the Owner's dated record (scripts/dependency_audit.py --accept, once the Owner's Python record is written); then the Owner's sign-off of the release item.",
+      "source": "G137a (merged round; its round id is given at landing), FU-3102's remainder",
+      "found": "2026-12-25",
+      "files": [
+        "poetry.lock",
+        "requirements.txt",
+        "docs/DEPENDENCY_AUDIT.json"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's acts: an advisory with no fix in scope is fixed or accepted only on the Owner's word or dated record (as FU-3102)",
+      "tier": 3
+    },
+    {
+      "id": "FU-3426",
+      "title": "pillow 13.0.0 in the release image keeps one advisory with no fixed release (CVE-2026-137940, ImageMath INT32_MIN / -1)",
+      "why": "G137a's local scan of 2026-12-25 (pip-audit 2.10.1 -s pypi --no-deps --disable-pip on the image's floor (requirements.txt through the Dockerfile's filter, markers read for CPython 3.12 on Linux x86_64); PyPI states no severity, so none is claimed) on the Owner's word of 25 Dec 2026 (\"follow recommendations\": each release-image package with a fixed version moves to it, a package with none gets a row): pillow 13.0.0 keeps CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9). Why it stays: it has no fixed release (13.0.0 is the latest); not reached as measured: nothing in agentic_core, fpdf2, matplotlib or python-pptx uses ImageMath. The one source is docs/DEPENDENCY_AUDIT.json's python_local_scan (its release item in docs/BEFORE_PUBLIC_RELEASE.json is rendered from it). ACCEPT: the advisory fixed by a version change in poetry.lock and requirements.txt on the Owner's word, or accepted by the Owner's dated record (scripts/dependency_audit.py --accept, once the Owner's Python record is written); then the Owner's sign-off of the release item.",
+      "source": "G137a (merged round; its round id is given at landing), FU-3102's remainder",
+      "found": "2026-12-25",
+      "files": [
+        "poetry.lock",
+        "requirements.txt",
+        "docs/DEPENDENCY_AUDIT.json"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's acts: an advisory with no fix in scope is fixed or accepted only on the Owner's word or dated record (as FU-3102)",
+      "tier": 3
+    },
+    {
+      "id": "FU-3427",
+      "title": "setuptools 81.0.0 in the release image keeps two advisories: the fix (84.1.0) is held back by torch, outside the image",
+      "why": "G137a's local scan of 2026-12-25 (pip-audit 2.10.1 -s pypi --no-deps --disable-pip on the image's floor (requirements.txt through the Dockerfile's filter, markers read for CPython 3.12 on Linux x86_64); PyPI states no severity, so none is claimed) on the Owner's word of 25 Dec 2026 (\"follow recommendations\": each release-image package with a fixed version moves to it, a package with none gets a row): setuptools 81.0.0 keeps GHSA-xmj3-9gf7-h52w; PYSEC-2026-3447 (CVE-2026-59890, GHSA-h35f-9h28-mq5c). Why it stays: 84.1.0 fixes both, but torch 2.11.0 (in the lock, outside the image) requires setuptools below 82, and torch is out of this change; not reached as measured: nothing in agentic_core imports setuptools or pkg_resources, and the advisories need an sdist built from MANIFEST.in on macOS or a legacy wheel install on Windows. The one source is docs/DEPENDENCY_AUDIT.json's python_local_scan (its release item in docs/BEFORE_PUBLIC_RELEASE.json is rendered from it). ACCEPT: the advisory fixed by a version change in poetry.lock and requirements.txt on the Owner's word, or accepted by the Owner's dated record (scripts/dependency_audit.py --accept, once the Owner's Python record is written); then the Owner's sign-off of the release item.",
+      "source": "G137a (merged round; its round id is given at landing), FU-3102's remainder",
+      "found": "2026-12-25",
+      "files": [
+        "poetry.lock",
+        "requirements.txt",
+        "docs/DEPENDENCY_AUDIT.json"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's acts: an advisory with no fix in scope is fixed or accepted only on the Owner's word or dated record (as FU-3102)",
+      "tier": 3
     }
   ],
   "routes": [

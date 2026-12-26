@@ -193,9 +193,12 @@ def test_g121_c5_every_unscoped_item_still_gates_every_hold(monkeypatch):
     reg, hreg, bpr, fus = _world()
     every = {r["release_item"] for r in reg["rows"] if r["every"]}
     unscoped = [i for i in bpr["items"] if i.get("kind") in TC.UNSCOPED_KINDS]
-    assert len(unscoped) == 23 and all(i["status"] == "open" for i in unscoped)
+    #  CHANGED ON PURPOSE (G137a, 25 Dec 2026): the release list gains one supply-chain item, the Python advisories a
+    #  local scan leaves open in the release image (rendered from docs/DEPENDENCY_AUDIT.json's python_local_scan); it
+    #  names no hold, so it gates every hold (was 23 unscoped and 11 every-hold)
+    assert len(unscoped) == 24 and all(i["status"] == "open" for i in unscoped)
     still = [i for i in unscoped if i.get("kind") != "regulatory" or i["what"] in every]
-    assert len(still) == 11 and all(i["hold_ids"] == [] for i in still)
+    assert len(still) == 12 and all(i["hold_ids"] == [] for i in still)
     rec = json.loads(_rendered()["census"])
     assert [u["what"] for u in rec["unscoped_items"]] == [i["what"] for i in unscoped]
     assert all(u["gates_today"].startswith("every hold") is (u["hold_ids"] == []) for u in rec["unscoped_items"])

@@ -3408,10 +3408,10 @@
  "third_party": {
   "source": "docs/CAPABILITY_CENSUS.json (its own check: scripts/capability_census.py --check-supply)",
   "basis": "unknown is never guessed: a class is V11's table's for the words as declared; a held class is used only under the Owner's dated admission (docs/LICENCE_ADMISSIONS.json), for development only",
-  "packages": 552,
-  "components": 592,
+  "packages": 551,
+  "components": 591,
   "locks": {
-   "poetry.lock": "50a841a130e75c117956de2a021c3430c61b2dac8c174089df64f7e25d89c19e",
+   "poetry.lock": "ce266f6468aaad7f3b0e602b34df302d4ca3970b1ef2e15fa81b0d69c1b16fc9",
    "package-lock.json": "87c5db50e0fa051d7745aee9e45d3105b3808fc56bf7fc2962119c11450e50e4"
   },
   "class_counts": {
@@ -3420,8 +3420,8 @@
     "weak_copyleft": 1
    },
    "pypi": {
-    "permissive": 79,
-    "unknown": 36,
+    "permissive": 77,
+    "unknown": 37,
     "weak_copyleft": 4
    }
   },
@@ -3466,13 +3466,13 @@
     "ecosystem": "pypi",
     "scope": "runtime",
     "class": "permissive",
-    "packages": 68
+    "packages": 66
    },
    {
     "ecosystem": "pypi",
     "scope": "runtime",
     "class": "unknown",
-    "packages": 35
+    "packages": 36
    },
    {
     "ecosystem": "pypi",
@@ -3488,7 +3488,7 @@
    "Apache License, Version 2.0": 1,
    "Apache Software License": 1,
    "Apache Software License AND BSD License": 1,
-   "Apache-2.0": 23,
+   "Apache-2.0": 22,
    "Apache-2.0 AND CNRI-Python": 1,
    "Apache-2.0 AND MIT": 11,
    "Apache-2.0 OR BSD-3-Clause": 1,
@@ -3504,7 +3504,7 @@
    "LGPL-3.0-only": 1,
    "LicenseRef-NVIDIA-Proprietary": 8,
    "LicenseRef-NVIDIA-SOFTWARE-LICENSE": 1,
-   "MIT": 407,
+   "MIT": 406,
    "MIT AND ISC": 1,
    "MIT License": 3,
    "MIT OR Apache-2.0": 1,
@@ -3516,7 +3516,7 @@
    "NVIDIA Proprietary Software": 1,
    "PSF-2.0": 1,
    "PSFL": 1,
-   "unknown": 14
+   "unknown": 15
   },
   "not_permissive_or_unknown": [
    {
@@ -3598,6 +3598,14 @@
     "declared": true,
     "licence": "LGPL-3.0-only",
     "class": "weak_copyleft"
+   },
+   {
+    "package": "httpx2-jsfetch",
+    "ecosystem": "pypi",
+    "scope": "runtime",
+    "declared": false,
+    "licence": "unknown",
+    "class": "unknown"
    },
    {
     "package": "jinja2",
@@ -5005,8 +5013,8 @@
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "anyio",
     "pinned": true,
-    "licence_declared": "MIT",
-    "licence_class": "permissive"
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
@@ -5026,8 +5034,8 @@
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "certifi",
     "pinned": true,
-    "licence_declared": "MPL-2.0",
-    "licence_class": "weak_copyleft"
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
@@ -5117,8 +5125,8 @@
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "filelock",
     "pinned": true,
-    "licence_declared": "MIT",
-    "licence_class": "permissive"
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
@@ -5131,15 +5139,15 @@
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "fpdf2",
     "pinned": true,
-    "licence_declared": "LGPL-3.0-only",
-    "licence_class": "weak_copyleft"
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "fsspec",
     "pinned": true,
-    "licence_declared": "BSD-3-Clause",
-    "licence_class": "permissive"
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
@@ -5152,8 +5160,8 @@
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "httpcore2",
     "pinned": true,
-    "licence_declared": "BSD-3-Clause",
-    "licence_class": "permissive"
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
@@ -5166,8 +5174,8 @@
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "httpx2",
     "pinned": true,
-    "licence_declared": "BSD-3-Clause",
-    "licence_class": "permissive"
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
@@ -5180,15 +5188,8 @@
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "idna",
     "pinned": true,
-    "licence_declared": "BSD-3-Clause",
-    "licence_class": "permissive"
-   },
-   {
-    "environment": ".github/heavy/floor.requirements.txt",
-    "package": "importlib-metadata",
-    "pinned": true,
-    "licence_declared": "Apache-2.0",
-    "licence_class": "permissive"
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
@@ -5292,8 +5293,8 @@
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "opentelemetry-api",
     "pinned": true,
-    "licence_declared": "Apache-2.0",
-    "licence_class": "permissive"
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
@@ -5320,8 +5321,8 @@
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "pillow",
     "pinned": true,
-    "licence_declared": "MIT-CMU",
-    "licence_class": "permissive"
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
@@ -5334,8 +5335,8 @@
     "environment": ".github/heavy/floor.requirements.txt",
     "package": "pyasn1",
     "pinned": true,
-    "licence_declared": "BSD-2-Clause",
-    "licence_class": "permissive"
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
    },
    {
     "environment": ".github/heavy/floor.requirements.txt",
@@ -5559,13 +5560,6 @@
     "package": "xlsxwriter",
     "pinned": true,
     "licence_declared": "BSD-2-Clause",
-    "licence_class": "permissive"
-   },
-   {
-    "environment": ".github/heavy/floor.requirements.txt",
-    "package": "zipp",
-    "pinned": true,
-    "licence_declared": "MIT",
     "licence_class": "permissive"
    },
    {
@@ -6171,7 +6165,7 @@
   {
    "id": "S9",
    "part": "third_party",
-   "question": "The licence of 36 packages (35 of them used at run time) is recorded as unknown. Which of them need their licence read before the product is distributed or offered as a service?"
+   "question": "The licence of 37 packages (36 of them used at run time) is recorded as unknown. Which of them need their licence read before the product is distributed or offered as a service?"
   },
   {
    "id": "S10",
@@ -6205,8 +6199,8 @@
   }
  ],
  "timing": {
-  "full_run_seconds": 0.4,
-  "history_read_seconds": 0.1,
+  "full_run_seconds": 0.9,
+  "history_read_seconds": 0.4,
   "basis": "one run on the machine that wrote this file; not compared by --check"
  }
 }

@@ -66,9 +66,13 @@ DECLARED = {"starlette": None, "python-multipart": "0.0.31", "pypdf": "7.2.0", "
 MOVED = set(FOUR) | set(KNOCK_ON)
 #  every other entry, as W3423 (G91) wrote poetry.lock and requirements.txt (G105 changed neither): 119 locked packages
 #  and 106 pins before and after this round; the digests are of the entries the five names do not hold
-LOCK_REST_SHA = "e8479d9821aa1ce863f3355ec8fe19e84cb4523c831f74d6dac6a8c7746ab588"
-PINS_REST_SHA = "662201f5f2e1319f09be93e34feb8eeeb28286ef2a67c83a377beace61eddf6c"
-LOCKED_COUNT, PINNED_COUNT = 119, 106
+#  CHANGED ON PURPOSE (G137a, 25 Dec 2026): on the Owner's word of 25 Dec 2026, "follow recommendations", the rest of the
+#  lock moved once more (the release-image packages with a fixed version, test_g137a_security_rest.py); importlib-metadata
+#  and zipp left it and httpx2-jsfetch (Emscripten only) entered it. The five above are untouched. They were e8479d9821aa
+#  and 662201f5f2e1, 119 locked and 106 pinned, as G134 left them.
+LOCK_REST_SHA = "4c1a1dca7f68b3b62c4f2a893e53fba26945f0e12c432b88eed89056ef7e8015"
+PINS_REST_SHA = "243fb4ebce63f167b2ef949aa00da349ea00b2e4beac43c0997b03c3ea03ccca"
+LOCKED_COUNT, PINNED_COUNT = 118, 105
 
 
 def _norm(name: str) -> str:
@@ -171,7 +175,7 @@ def test_g134_s2_a_lock_where_another_package_moved_is_red(tmp_path):
                                           encoding="utf-8", newline="")
     assert lock_rest_sha(tmp_path) != LOCK_REST_SHA
     req = (tmp_path / "requirements.txt").read_bytes()
-    (tmp_path / "requirements.txt").write_bytes(req.replace(b"pillow==12.1.1 ", b"pillow==99.0.0 "))
+    (tmp_path / "requirements.txt").write_bytes(req.replace(b"pillow==13.0.0 ", b"pillow==99.0.0 "))  # G137a: pillow is 13.0.0 now
     assert pins_rest_sha(tmp_path) != PINS_REST_SHA
 
 

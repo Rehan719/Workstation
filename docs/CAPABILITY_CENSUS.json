@@ -55855,7 +55855,7 @@
    "id": "library:pypi:anyio",
    "kind": "library",
    "owner": "poetry.lock",
-   "what": "anyio (pypi), 4.13.0",
+   "what": "anyio (pypi), 4.14.2",
    "sources": [
     "poetry.lock#anyio"
    ],
@@ -55868,26 +55868,21 @@
    "nature": "not classified",
    "ecosystem": "pypi",
    "versions": [
-    "4.13.0"
+    "4.14.2"
    ],
    "declared": false,
    "scope": "runtime",
    "purl": [
-    "pkg:pypi/anyio@4.13.0"
+    "pkg:pypi/anyio@4.14.2"
    ],
    "hashes": [
-    "f1e7e6ae6557e0608a3b37153daa3753e90df41e4a53aadbbfbd957949ece4cc"
+    "5f471de0ed6527f35613f7f0b0d1ac2d138671b6f33c622c1d8d37cfb712fd0f"
    ],
    "licence_declared": "MIT",
-   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
+   "licence_basis": "as the installed package's own metadata declares it for this version, read in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json python_licences_read_here)",
    "licence_class": "permissive",
    "commercial_use": "permitted",
-   "advisories": [
-    "GHSA-5p39-cfhj-2xmp",
-    "GHSA-82r6-8w77-94w6",
-    "PYSEC-2026-4024",
-    "PYSEC-2026-4025"
-   ],
+   "advisories": [],
    "imported_by": [],
    "function": "not one of the 25 functions: a part the platform is built from",
    "lifecycle": "not tracked",
@@ -56013,7 +56008,7 @@
    "id": "library:pypi:certifi",
    "kind": "library",
    "owner": "poetry.lock",
-   "what": "certifi (pypi), 2026.2.25",
+   "what": "certifi (pypi), 2026.10.18",
    "sources": [
     "poetry.lock#certifi"
    ],
@@ -56026,24 +56021,21 @@
    "nature": "not classified",
    "ecosystem": "pypi",
    "versions": [
-    "2026.2.25"
+    "2026.10.18"
    ],
    "declared": false,
    "scope": "runtime",
    "purl": [
-    "pkg:pypi/certifi@2026.2.25"
+    "pkg:pypi/certifi@2026.10.18"
    ],
    "hashes": [
-    "b321faa7d228acb4c4584215730047d961e1d0de009e4007f68082438531284d"
+    "cd087039fe58216475e41c5dc829798ec221912f53df446e84d3a932564bbc28"
    ],
    "licence_declared": "MPL-2.0",
-   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
+   "licence_basis": "as the installed package's own metadata declares it for this version, read in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json python_licences_read_here)",
    "licence_class": "weak_copyleft",
    "commercial_use": "permitted",
-   "advisories": [
-    "GHSA-6q48-6c7w-9gw2",
-    "PYSEC-2026-4320"
-   ],
+   "advisories": [],
    "imported_by": [],
    "function": "not one of the 25 functions: a part the platform is built from",
    "lifecycle": "not tracked",
@@ -56845,7 +56837,7 @@
    "id": "library:pypi:filelock",
    "kind": "library",
    "owner": "poetry.lock",
-   "what": "filelock (pypi), 3.25.2",
+   "what": "filelock (pypi), 4.3.0",
    "sources": [
     "poetry.lock#filelock"
    ],
@@ -56858,58 +56850,21 @@
    "nature": "not classified",
    "ecosystem": "pypi",
    "versions": [
-    "3.25.2"
+    "4.3.0"
    ],
    "declared": false,
    "scope": "runtime",
    "purl": [
-    "pkg:pypi/filelock@3.25.2"
+    "pkg:pypi/filelock@4.3.0"
    ],
    "hashes": [
-    "42b689f3ddaedef801f07d48ec4ff1ff90f6b50b14a4db8058589f1a9a10d3dd"
+    "912fd0a5c8fbf6b12a0c7fc3b871db1f33845d2063ac38853eab79ed9a6e8e98"
    ],
    "licence_declared": "MIT",
-   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
+   "licence_basis": "as the installed package's own metadata declares it for this version, read in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json python_licences_read_here)",
    "licence_class": "permissive",
    "commercial_use": "permitted",
-   "advisories": [
-    "GHSA-22wc-j8c9-7gxg",
-    "GHSA-386w-3w6q-9c53",
-    "GHSA-567q-5qvw-pf92",
-    "GHSA-57mc-wxv7-332q",
-    "GHSA-5qxg-3g64-7g62",
-    "GHSA-69hj-f68j-2879",
-    "GHSA-6hxh-7x44-pwfg",
-    "GHSA-6w8w-m5rc-xhvp",
-    "GHSA-7mx6-8qvh-pvc4",
-    "GHSA-8f2v-28m2-26xx",
-    "GHSA-8gxc-gmm5-cjc4",
-    "GHSA-8mx5-7m5m-r77g",
-    "GHSA-9vhv-jxww-xfm5",
-    "GHSA-c7vg-7rqj-fjhq",
-    "GHSA-cwqr-hh33-gh44",
-    "GHSA-cx2x-xp53-fq3w",
-    "GHSA-f37p-fqrx-f498",
-    "GHSA-f65c-c2qh-wf3m",
-    "GHSA-fff3-xpx8-wvvv",
-    "GHSA-fmp2-7mgr-gp5h",
-    "GHSA-fq56-3cx3-fjxp",
-    "GHSA-gqj6-5294-r46r",
-    "GHSA-h4mc-mqxc-5vrm",
-    "GHSA-hjx8-83j4-9x3q",
-    "GHSA-j77v-qg7h-37qr",
-    "GHSA-j8f7-rjxc-mr56",
-    "GHSA-jcqr-c9r9-vgjh",
-    "GHSA-jw9g-h6rh-jp8v",
-    "GHSA-q5j8-xrw5-8mhf",
-    "GHSA-qg3h-xpfc-449f",
-    "GHSA-qhq2-c99f-cqjv",
-    "GHSA-rfpc-qcw5-3pc4",
-    "GHSA-v4x8-3wr5-3wq8",
-    "GHSA-v72p-9mx4-gh3c",
-    "GHSA-vggp-mrgc-7g8j",
-    "GHSA-x3f4-g3q6-f985"
-   ],
+   "advisories": [],
    "imported_by": [],
    "function": "not one of the 25 functions: a part the platform is built from",
    "lifecycle": "not tracked",
@@ -56956,7 +56911,7 @@
    "id": "library:pypi:fpdf2",
    "kind": "library",
    "owner": "poetry.lock",
-   "what": "fpdf2 (pypi), 2.8.7",
+   "what": "fpdf2 (pypi), 2.8.8",
    "sources": [
     "poetry.lock#fpdf2"
    ],
@@ -56969,24 +56924,21 @@
    "nature": "not classified",
    "ecosystem": "pypi",
    "versions": [
-    "2.8.7"
+    "2.8.8"
    ],
    "declared": true,
    "scope": "runtime",
    "purl": [
-    "pkg:pypi/fpdf2@2.8.7"
+    "pkg:pypi/fpdf2@2.8.8"
    ],
    "hashes": [
-    "99aedaa12a2cce9a7760d8cce3d89d6988417cbf070007580d4652ce03811baf"
+    "3c1a75d8ef63bab8b873073e35a66d7c997f429be1087ddd16fb28adfbb727a9"
    ],
    "licence_declared": "LGPL-3.0-only",
-   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
+   "licence_basis": "as the installed package's own metadata declares it for this version, read in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json python_licences_read_here)",
    "licence_class": "weak_copyleft",
    "commercial_use": "permitted",
-   "advisories": [
-    "GHSA-rw7v-4hrq-x6r9",
-    "GHSA-wqw6-wpr3-45rh"
-   ],
+   "advisories": [],
    "imported_by": [
     "agentic_core/api/deliverables.py",
     "agentic_core/science/exports.py"
@@ -56999,7 +56951,7 @@
    "id": "library:pypi:fsspec",
    "kind": "library",
    "owner": "poetry.lock",
-   "what": "fsspec (pypi), 2026.2.0",
+   "what": "fsspec (pypi), 2026.6.0",
    "sources": [
     "poetry.lock#fsspec"
    ],
@@ -57012,24 +56964,21 @@
    "nature": "not classified",
    "ecosystem": "pypi",
    "versions": [
-    "2026.2.0"
+    "2026.6.0"
    ],
    "declared": false,
    "scope": "runtime",
    "purl": [
-    "pkg:pypi/fsspec@2026.2.0"
+    "pkg:pypi/fsspec@2026.6.0"
    ],
    "hashes": [
-    "03ba1a58587c288109c4903d2fb99e81e656645e5bdf3d2647628a300ec485fa"
+    "02e605425cb0b1c4cbe922d42777e7c282e9870183006dc345e0ab1cd70bc47f"
    ],
    "licence_declared": "BSD-3-Clause",
-   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
+   "licence_basis": "as the installed package's own metadata declares it for this version, read in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json python_licences_read_here)",
    "licence_class": "permissive",
    "commercial_use": "permitted",
-   "advisories": [
-    "GHSA-27vj-qcqg-25rc",
-    "PYSEC-2026-4217"
-   ],
+   "advisories": [],
    "imported_by": [],
    "function": "not one of the 25 functions: a part the platform is built from",
    "lifecycle": "not tracked",
@@ -57113,7 +57062,7 @@
    "id": "library:pypi:httpcore2",
    "kind": "library",
    "owner": "poetry.lock",
-   "what": "httpcore2 (pypi), 2.3.0",
+   "what": "httpcore2 (pypi), 2.12.0",
    "sources": [
     "poetry.lock#httpcore2"
    ],
@@ -57126,24 +57075,21 @@
    "nature": "not classified",
    "ecosystem": "pypi",
    "versions": [
-    "2.3.0"
+    "2.12.0"
    ],
    "declared": false,
    "scope": "runtime",
    "purl": [
-    "pkg:pypi/httpcore2@2.3.0"
+    "pkg:pypi/httpcore2@2.12.0"
    ],
    "hashes": [
-    "7f8b17e5c6ddd57cd9b71bdf15517815957d03d6bf7854459b52afce49f8bab4"
+    "eab5898d6e3da4ef57918abe65fa22138d0aeb056c09881c9eb7502e96f1ddab"
    ],
    "licence_declared": "BSD-3-Clause",
-   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
+   "licence_basis": "as the installed package's own metadata declares it for this version, read in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json python_licences_read_here)",
    "licence_class": "permissive",
    "commercial_use": "permitted",
-   "advisories": [
-    "GHSA-7mj9-2mp8-4m2p",
-    "PYSEC-2026-3844"
-   ],
+   "advisories": [],
    "imported_by": [],
    "function": "not one of the 25 functions: a part the platform is built from",
    "lifecycle": "not tracked",
@@ -57206,7 +57152,7 @@
    "id": "library:pypi:httpx2",
    "kind": "library",
    "owner": "poetry.lock",
-   "what": "httpx2 (pypi), 2.3.0",
+   "what": "httpx2 (pypi), 2.12.0",
    "sources": [
     "poetry.lock#httpx2"
    ],
@@ -57219,28 +57165,58 @@
    "nature": "not classified",
    "ecosystem": "pypi",
    "versions": [
-    "2.3.0"
+    "2.12.0"
    ],
    "declared": false,
    "scope": "runtime",
    "purl": [
-    "pkg:pypi/httpx2@2.3.0"
+    "pkg:pypi/httpx2@2.12.0"
    ],
    "hashes": [
-    "3bd2d6d2e5c3a69c4075fef394b4ddc8ab68b6586f5c58be9add3c1d06c3ea40"
+    "f7eeb8b6077592a61a1aef2ee33fe32bdd943bd8bb1249f0d618d9a5b3281bac"
    ],
    "licence_declared": "BSD-3-Clause",
-   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
+   "licence_basis": "as the installed package's own metadata declares it for this version, read in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json python_licences_read_here)",
    "licence_class": "permissive",
    "commercial_use": "permitted",
-   "advisories": [
-    "GHSA-8xx6-hgc6-gc2m",
-    "GHSA-h4x7-gw46-3wm6",
-    "GHSA-pf96-p4fj-6566",
-    "PYSEC-2026-3846",
-    "PYSEC-2026-3848",
-    "PYSEC-2026-3849"
+   "advisories": [],
+   "imported_by": [],
+   "function": "not one of the 25 functions: a part the platform is built from",
+   "lifecycle": "not tracked",
+   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
+  },
+  {
+   "id": "library:pypi:httpx2-jsfetch",
+   "kind": "library",
+   "owner": "poetry.lock",
+   "what": "httpx2-jsfetch (pypi), 1.0",
+   "sources": [
+    "poetry.lock#httpx2-jsfetch"
    ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "ecosystem": "pypi",
+   "versions": [
+    "1.0"
+   ],
+   "declared": false,
+   "scope": "runtime",
+   "purl": [
+    "pkg:pypi/httpx2-jsfetch@1.0"
+   ],
+   "hashes": [
+    "b5b737accba7670b5d3ad5405f4f7ca8d2441c56f2e7f3d7d1581c10a67c8a58"
+   ],
+   "licence_declared": "unknown",
+   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
+   "licence_class": "unknown",
+   "commercial_use": "unknown",
+   "advisories": [],
    "imported_by": [],
    "function": "not one of the 25 functions: a part the platform is built from",
    "lifecycle": "not tracked",
@@ -57250,7 +57226,7 @@
    "id": "library:pypi:idna",
    "kind": "library",
    "owner": "poetry.lock",
-   "what": "idna (pypi), 3.11",
+   "what": "idna (pypi), 3.18",
    "sources": [
     "poetry.lock#idna"
    ],
@@ -57263,58 +57239,18 @@
    "nature": "not classified",
    "ecosystem": "pypi",
    "versions": [
-    "3.11"
+    "3.18"
    ],
    "declared": false,
    "scope": "runtime",
    "purl": [
-    "pkg:pypi/idna@3.11"
+    "pkg:pypi/idna@3.18"
    ],
    "hashes": [
-    "ada5d97c81e0eef92a645f491fd7cb4fd86ae3380ff557a5afc981ffac3d6f46"
+    "e195d262f32a9800a4e39e5b62c7d2cb16e4e54df504ac0acde36c90746b1233"
    ],
    "licence_declared": "BSD-3-Clause",
-   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
-   "licence_class": "permissive",
-   "commercial_use": "permitted",
-   "advisories": [
-    "GHSA-65pc-fj4g-8rjx",
-    "PYSEC-2026-215"
-   ],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:pypi:importlib-metadata",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "importlib-metadata (pypi), 8.7.1",
-   "sources": [
-    "poetry.lock#importlib-metadata"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "8.7.1"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/importlib-metadata@8.7.1"
-   ],
-   "hashes": [
-    "3389ede9a7022d48f2a60c93f7334c2def20e9b4c7823dd9cc3f9b653d85d668"
-   ],
-   "licence_declared": "Apache-2.0",
-   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
+   "licence_basis": "as the installed package's own metadata declares it for this version, read in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json python_licences_read_here)",
    "licence_class": "permissive",
    "commercial_use": "permitted",
    "advisories": [],
@@ -58631,7 +58567,7 @@
    "id": "library:pypi:opentelemetry-api",
    "kind": "library",
    "owner": "poetry.lock",
-   "what": "opentelemetry-api (pypi), 1.40.0",
+   "what": "opentelemetry-api (pypi), 1.45.2",
    "sources": [
     "poetry.lock#opentelemetry-api"
    ],
@@ -58644,24 +58580,21 @@
    "nature": "not classified",
    "ecosystem": "pypi",
    "versions": [
-    "1.40.0"
+    "1.45.2"
    ],
    "declared": false,
    "scope": "runtime",
    "purl": [
-    "pkg:pypi/opentelemetry-api@1.40.0"
+    "pkg:pypi/opentelemetry-api@1.45.2"
    ],
    "hashes": [
-    "0522dc66465834ee956a10da4fd7f8099186bdfada40f305f0fb45a56b72a1c9"
+    "31611585b4c9b17d672dc77051bc806a0f939fcd34954ec5c2bedc7536d69fb4"
    ],
    "licence_declared": "Apache-2.0",
-   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
+   "licence_basis": "as the installed package's own metadata declares it for this version, read in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json python_licences_read_here)",
    "licence_class": "permissive",
    "commercial_use": "permitted",
-   "advisories": [
-    "GHSA-mf5v-w3w3-f6cg",
-    "GHSA-xcq7-p3pf-p88h"
-   ],
+   "advisories": [],
    "imported_by": [],
    "function": "not one of the 25 functions: a part the platform is built from",
    "lifecycle": "not tracked",
@@ -58822,7 +58755,7 @@
    "id": "library:pypi:pillow",
    "kind": "library",
    "owner": "poetry.lock",
-   "what": "pillow (pypi), 12.1.1",
+   "what": "pillow (pypi), 13.0.0",
    "sources": [
     "poetry.lock#pillow"
    ],
@@ -58835,120 +58768,22 @@
    "nature": "not classified",
    "ecosystem": "pypi",
    "versions": [
-    "12.1.1"
+    "13.0.0"
    ],
    "declared": false,
    "scope": "runtime",
    "purl": [
-    "pkg:pypi/pillow@12.1.1"
+    "pkg:pypi/pillow@13.0.0"
    ],
    "hashes": [
-    "477201cfbf476f52088f1425385c338c5398b70f66140df62348c3bae2a31625"
+    "39baa3c412e0fc1b120ec82a2d22c607037f420c89497d3e77d8b291e5f750ab"
    ],
    "licence_declared": "MIT-CMU",
-   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
+   "licence_basis": "as the installed package's own metadata declares it for this version, read in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json python_licences_read_here)",
    "licence_class": "permissive",
    "commercial_use": "permitted",
    "advisories": [
-    "GHSA-22hg-r758-rrw9",
-    "GHSA-24rc-8hj2-v98c",
-    "GHSA-254f-3936-288h",
-    "GHSA-27h8-gf7j-v5hc",
-    "GHSA-332p-7hrc-92wf",
-    "GHSA-3j72-p6qg-6xp7",
-    "GHSA-4558-3h8r-v8xp",
-    "GHSA-45hq-cxwh-f6vc",
-    "GHSA-462x-pgg6-55fp",
-    "GHSA-4rm8-3hmm-39fg",
-    "GHSA-4rr5-89j8-mwwm",
-    "GHSA-4x4j-2g7c-83w6",
-    "GHSA-58r4-6rv3-gfh8",
-    "GHSA-5x8w-8jj5-q52h",
-    "GHSA-5x94-69rx-g8h2",
-    "GHSA-5xm2-6676-qcp9",
-    "GHSA-5xmw-vc9v-4wf2",
-    "GHSA-62p4-gmf7-7g93",
-    "GHSA-654x-cwwv-5j9c",
-    "GHSA-65qm-jvmh-6pqg",
-    "GHSA-6r8x-57c9-28j4",
-    "GHSA-74r2-7ff9-mjj2",
-    "GHSA-78g4-xqwv-q3g8",
-    "GHSA-7mwm-ghpf-9vrm",
-    "GHSA-8g5g-8vmr-9782",
-    "GHSA-8v84-f9pq-wr9x",
-    "GHSA-9hw9-ch79-4vh6",
-    "GHSA-9v9v-9qvf-h2hj",
-    "GHSA-c6hw-5grf-ff96",
-    "GHSA-cp9v-662q-vvx9",
-    "GHSA-f2g6-542v-9j58",
-    "GHSA-fc9g-5qg7-mf45",
-    "GHSA-fj7v-r99m-22gq",
-    "GHSA-g4qv-2jxx-769h",
-    "GHSA-g7cr-3p24-7wf7",
-    "GHSA-g842-9rc4-69pw",
-    "GHSA-gg2r-wvfm-q9rx",
-    "GHSA-j4m9-6w36-pw47",
-    "GHSA-jg86-v3jv-hrpm",
-    "GHSA-jjj6-mw9f-p565",
-    "GHSA-mrfp-p49p-3hf2",
-    "GHSA-p4wg-p73j-c528",
-    "GHSA-p8hx-v2p6-rp84",
-    "GHSA-pchr-8j38-3x4p",
-    "GHSA-pg7v-jwj7-p798",
-    "GHSA-phj9-mv4w-65pm",
-    "GHSA-pwv6-vv43-88gr",
-    "GHSA-q45j-58j2-45rg",
-    "GHSA-r73j-pqj5-w3x7",
-    "GHSA-rfgq-q3w2-pmv2",
-    "GHSA-rr9w-vmjp-9cg9",
-    "GHSA-v9pv-5gc8-w2m6",
-    "GHSA-vjc4-5qp5-m44j",
-    "GHSA-vx6w-vv9f-6gvg",
-    "GHSA-w889-685w-c8fh",
-    "GHSA-whj4-6x5x-4v2j",
-    "GHSA-wjx4-4jcj-g98j",
-    "GHSA-wqgw-9xfh-qf2g",
-    "GHSA-xcvg-w56q-r89m",
-    "GHSA-xgh8-jp6q-p5x8",
-    "GHSA-xj96-63gp-2gmr",
-    "GHSA-xvh5-g6gv-559v",
-    "PYSEC-2026-165",
-    "PYSEC-2026-2250",
-    "PYSEC-2026-2251",
-    "PYSEC-2026-2252",
-    "PYSEC-2026-2253",
-    "PYSEC-2026-2254",
-    "PYSEC-2026-2255",
-    "PYSEC-2026-2256",
-    "PYSEC-2026-2257",
-    "PYSEC-2026-2874",
-    "PYSEC-2026-3451",
-    "PYSEC-2026-3452",
-    "PYSEC-2026-3453",
-    "PYSEC-2026-3454",
-    "PYSEC-2026-3493",
-    "PYSEC-2026-3494",
-    "PYSEC-2026-3495",
-    "PYSEC-2026-3496",
-    "PYSEC-2026-4326",
-    "PYSEC-2026-4327",
-    "PYSEC-2026-4328",
-    "PYSEC-2026-4329",
-    "PYSEC-2026-4330",
-    "PYSEC-2026-4331",
-    "PYSEC-2026-4332",
-    "PYSEC-2026-4333",
-    "PYSEC-2026-4334",
-    "PYSEC-2026-4335",
-    "PYSEC-2026-4336",
-    "PYSEC-2026-4337",
-    "PYSEC-2026-4338",
-    "PYSEC-2026-4339",
-    "PYSEC-2026-4340",
-    "PYSEC-2026-4341",
-    "PYSEC-2026-4342",
-    "PYSEC-2026-4343",
-    "PYSEC-2026-4363"
+    "CVE-2026-137940"
    ],
    "imported_by": [],
    "function": "not one of the 25 functions: a part the platform is built from",
@@ -59074,7 +58909,7 @@
    "id": "library:pypi:pyasn1",
    "kind": "library",
    "owner": "poetry.lock",
-   "what": "pyasn1 (pypi), 0.6.3",
+   "what": "pyasn1 (pypi), 0.6.5",
    "sources": [
     "poetry.lock#pyasn1"
    ],
@@ -59087,32 +58922,21 @@
    "nature": "not classified",
    "ecosystem": "pypi",
    "versions": [
-    "0.6.3"
+    "0.6.5"
    ],
    "declared": false,
    "scope": "runtime",
    "purl": [
-    "pkg:pypi/pyasn1@0.6.3"
+    "pkg:pypi/pyasn1@0.6.5"
    ],
    "hashes": [
-    "13fa210425a00001e81e6a75e42f235d6688726a58672e13ec3750814462fe0f"
+    "2bd195c07feb166eb391f0c9bc711526c149b719e561b25ffa4fd32ff30562be"
    ],
    "licence_declared": "BSD-2-Clause",
-   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
+   "licence_basis": "as the installed package's own metadata declares it for this version, read in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json python_licences_read_here)",
    "licence_class": "permissive",
    "commercial_use": "permitted",
-   "advisories": [
-    "GHSA-2qm8-x737-gmw5",
-    "GHSA-8ppf-4f7h-5ppj",
-    "GHSA-9m75-vc3g-4x39",
-    "GHSA-fm9c-5rcf-2q5p",
-    "GHSA-hm4w-wwcw-mr6r",
-    "GHSA-m4p7-r5rc-7g4j",
-    "GHSA-mm57-4v3p-rchx",
-    "PYSEC-2026-3455",
-    "PYSEC-2026-3456",
-    "PYSEC-2026-3457"
-   ],
+   "advisories": [],
    "imported_by": [],
    "function": "not one of the 25 functions: a part the platform is built from",
    "lifecycle": "not tracked",
@@ -60742,43 +60566,6 @@
     "525903384f886981ba705f031e35056f7232a79f0bfdfcc4c96148fc9f9a2f2b"
    ],
    "licence_declared": "BSD-2-Clause",
-   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
-   "licence_class": "permissive",
-   "commercial_use": "permitted",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:pypi:zipp",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "zipp (pypi), 3.23.0",
-   "sources": [
-    "poetry.lock#zipp"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "3.23.0"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/zipp@3.23.0"
-   ],
-   "hashes": [
-    "75e249ccfa1b898d77f420b2d3fee1ccabb590a0962d90dcb18781c72b0fc2b0"
-   ],
-   "licence_declared": "MIT",
    "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
    "licence_class": "permissive",
    "commercial_use": "permitted",
@@ -79089,7 +78876,7 @@
    },
    {
     "name": "anyio",
-    "pin": "4.13.0",
+    "pin": "4.14.2",
     "pinned": "exact",
     "at": "requirements.txt:4"
    },
@@ -79107,7 +78894,7 @@
    },
    {
     "name": "certifi",
-    "pin": "2026.2.25",
+    "pin": "2026.10.18",
     "pinned": "exact",
     "at": "requirements.txt:7"
    },
@@ -79209,7 +78996,7 @@
    },
    {
     "name": "filelock",
-    "pin": "3.25.2",
+    "pin": "4.3.0",
     "pinned": "exact",
     "at": "requirements.txt:24"
    },
@@ -79221,13 +79008,13 @@
    },
    {
     "name": "fpdf2",
-    "pin": "2.8.7",
+    "pin": "2.8.8",
     "pinned": "exact",
     "at": "requirements.txt:26"
    },
    {
     "name": "fsspec",
-    "pin": "2026.2.0",
+    "pin": "2026.6.0",
     "pinned": "exact",
     "at": "requirements.txt:27"
    },
@@ -79239,7 +79026,7 @@
    },
    {
     "name": "httpcore2",
-    "pin": "2.3.0",
+    "pin": "2.12.0",
     "pinned": "exact",
     "at": "requirements.txt:29"
    },
@@ -79250,26 +79037,26 @@
     "at": "requirements.txt:30"
    },
    {
-    "name": "httpx2",
-    "pin": "2.3.0",
+    "name": "httpx2-jsfetch",
+    "pin": "1.0",
     "pinned": "exact",
     "at": "requirements.txt:31"
+   },
+   {
+    "name": "httpx2",
+    "pin": "2.12.0",
+    "pinned": "exact",
+    "at": "requirements.txt:32"
    },
    {
     "name": "httpx",
     "pin": "0.28.1",
     "pinned": "exact",
-    "at": "requirements.txt:32"
-   },
-   {
-    "name": "idna",
-    "pin": "3.11",
-    "pinned": "exact",
     "at": "requirements.txt:33"
    },
    {
-    "name": "importlib-metadata",
-    "pin": "8.7.1",
+    "name": "idna",
+    "pin": "3.18",
     "pinned": "exact",
     "at": "requirements.txt:34"
    },
@@ -79449,7 +79236,7 @@
    },
    {
     "name": "opentelemetry-api",
-    "pin": "1.40.0",
+    "pin": "1.45.2",
     "pinned": "exact",
     "at": "requirements.txt:64"
    },
@@ -79473,7 +79260,7 @@
    },
    {
     "name": "pillow",
-    "pin": "12.1.1",
+    "pin": "13.0.0",
     "pinned": "exact",
     "at": "requirements.txt:68"
    },
@@ -79485,7 +79272,7 @@
    },
    {
     "name": "pyasn1",
-    "pin": "0.6.3",
+    "pin": "0.6.5",
     "pinned": "exact",
     "at": "requirements.txt:70"
    },
@@ -79698,12 +79485,6 @@
     "pin": "3.3.1",
     "pinned": "exact",
     "at": "requirements.txt:105"
-   },
-   {
-    "name": "zipp",
-    "pin": "3.23.0",
-    "pinned": "exact",
-    "at": "requirements.txt:106"
    },
    {
     "name": "playwright",
@@ -91166,9 +90947,9 @@
  "supply_chain": {
   "sbom": {
    "format": "CycloneDX 1.5, exported from these rows by --sbom (an export, not tracked)",
-   "components": 592,
+   "components": 591,
    "locks": {
-    "poetry.lock": "50a841a130e75c117956de2a021c3430c61b2dac8c174089df64f7e25d89c19e",
+    "poetry.lock": "ce266f6468aaad7f3b0e602b34df302d4ca3970b1ef2e15fa81b0d69c1b16fc9",
     "package-lock.json": "87c5db50e0fa051d7745aee9e45d3105b3808fc56bf7fc2962119c11450e50e4"
    },
    "basis": "generated from the two lock files in-house: nothing is fetched and no scanner is added (the Owner's decision OD-V6: none added)"
@@ -91180,8 +90961,8 @@
      "weak_copyleft": 1
     },
     "pypi": {
-     "permissive": 79,
-     "unknown": 36,
+     "permissive": 77,
+     "unknown": 37,
      "weak_copyleft": 4
     }
    },
@@ -93106,12 +92887,12 @@
      "environment": ".github/heavy/floor.requirements.txt",
      "environment_is": "a CI heavy tool's own environment",
      "package": "anyio",
-     "version": "4.13.0",
+     "version": "4.14.2",
      "pinned": true,
-     "licence_declared": "MIT",
-     "licence_class": "permissive",
-     "commercial_use": "permitted",
-     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
      "outside_product": true
     },
     {
@@ -93142,12 +92923,12 @@
      "environment": ".github/heavy/floor.requirements.txt",
      "environment_is": "a CI heavy tool's own environment",
      "package": "certifi",
-     "version": "2026.2.25",
+     "version": "2026.10.18",
      "pinned": true,
-     "licence_declared": "MPL-2.0",
-     "licence_class": "weak_copyleft",
-     "commercial_use": "permitted",
-     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
      "outside_product": true
     },
     {
@@ -93298,12 +93079,12 @@
      "environment": ".github/heavy/floor.requirements.txt",
      "environment_is": "a CI heavy tool's own environment",
      "package": "filelock",
-     "version": "3.25.2",
+     "version": "4.3.0",
      "pinned": true,
-     "licence_declared": "MIT",
-     "licence_class": "permissive",
-     "commercial_use": "permitted",
-     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
      "outside_product": true
     },
     {
@@ -93322,24 +93103,24 @@
      "environment": ".github/heavy/floor.requirements.txt",
      "environment_is": "a CI heavy tool's own environment",
      "package": "fpdf2",
-     "version": "2.8.7",
+     "version": "2.8.8",
      "pinned": true,
-     "licence_declared": "LGPL-3.0-only",
-     "licence_class": "weak_copyleft",
-     "commercial_use": "permitted",
-     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
      "outside_product": true
     },
     {
      "environment": ".github/heavy/floor.requirements.txt",
      "environment_is": "a CI heavy tool's own environment",
      "package": "fsspec",
-     "version": "2026.2.0",
+     "version": "2026.6.0",
      "pinned": true,
-     "licence_declared": "BSD-3-Clause",
-     "licence_class": "permissive",
-     "commercial_use": "permitted",
-     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
      "outside_product": true
     },
     {
@@ -93358,12 +93139,12 @@
      "environment": ".github/heavy/floor.requirements.txt",
      "environment_is": "a CI heavy tool's own environment",
      "package": "httpcore2",
-     "version": "2.3.0",
+     "version": "2.12.0",
      "pinned": true,
-     "licence_declared": "BSD-3-Clause",
-     "licence_class": "permissive",
-     "commercial_use": "permitted",
-     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
      "outside_product": true
     },
     {
@@ -93382,12 +93163,12 @@
      "environment": ".github/heavy/floor.requirements.txt",
      "environment_is": "a CI heavy tool's own environment",
      "package": "httpx2",
-     "version": "2.3.0",
+     "version": "2.12.0",
      "pinned": true,
-     "licence_declared": "BSD-3-Clause",
-     "licence_class": "permissive",
-     "commercial_use": "permitted",
-     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
      "outside_product": true
     },
     {
@@ -93406,24 +93187,12 @@
      "environment": ".github/heavy/floor.requirements.txt",
      "environment_is": "a CI heavy tool's own environment",
      "package": "idna",
-     "version": "3.11",
+     "version": "3.18",
      "pinned": true,
-     "licence_declared": "BSD-3-Clause",
-     "licence_class": "permissive",
-     "commercial_use": "permitted",
-     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
-     "outside_product": true
-    },
-    {
-     "environment": ".github/heavy/floor.requirements.txt",
-     "environment_is": "a CI heavy tool's own environment",
-     "package": "importlib-metadata",
-     "version": "8.7.1",
-     "pinned": true,
-     "licence_declared": "Apache-2.0",
-     "licence_class": "permissive",
-     "commercial_use": "permitted",
-     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
      "outside_product": true
     },
     {
@@ -93598,12 +93367,12 @@
      "environment": ".github/heavy/floor.requirements.txt",
      "environment_is": "a CI heavy tool's own environment",
      "package": "opentelemetry-api",
-     "version": "1.40.0",
+     "version": "1.45.2",
      "pinned": true,
-     "licence_declared": "Apache-2.0",
-     "licence_class": "permissive",
-     "commercial_use": "permitted",
-     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
      "outside_product": true
     },
     {
@@ -93646,12 +93415,12 @@
      "environment": ".github/heavy/floor.requirements.txt",
      "environment_is": "a CI heavy tool's own environment",
      "package": "pillow",
-     "version": "12.1.1",
+     "version": "13.0.0",
      "pinned": true,
-     "licence_declared": "MIT-CMU",
-     "licence_class": "permissive",
-     "commercial_use": "permitted",
-     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
      "outside_product": true
     },
     {
@@ -93670,12 +93439,12 @@
      "environment": ".github/heavy/floor.requirements.txt",
      "environment_is": "a CI heavy tool's own environment",
      "package": "pyasn1",
-     "version": "0.6.3",
+     "version": "0.6.5",
      "pinned": true,
-     "licence_declared": "BSD-2-Clause",
-     "licence_class": "permissive",
-     "commercial_use": "permitted",
-     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
      "outside_product": true
     },
     {
@@ -94057,18 +93826,6 @@
      "version": "3.3.1",
      "pinned": true,
      "licence_declared": "BSD-2-Clause",
-     "licence_class": "permissive",
-     "commercial_use": "permitted",
-     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
-     "outside_product": true
-    },
-    {
-     "environment": ".github/heavy/floor.requirements.txt",
-     "environment_is": "a CI heavy tool's own environment",
-     "package": "zipp",
-     "version": "3.23.0",
-     "pinned": true,
-     "licence_declared": "MIT",
      "licence_class": "permissive",
      "commercial_use": "permitted",
      "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",

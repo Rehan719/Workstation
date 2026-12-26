@@ -67846,7 +67846,11 @@ def test_w3485_the_four_admitted_licences_hold_only_as_recorded_and_their_notice
     #  1. the tree passes, and the record's licence is the Owner's pip record's word for the locked version
     rows, _sec = cc.library_rows(root)
     assert cc.licence_admission_problems(rows, root) == []
-    lic = json.loads((root / "docs/DEPENDENCY_AUDIT.json").read_text(encoding="utf-8"))["python"]["licences"]
+    #  CHANGED ON PURPOSE (W3486): certifi and fpdf2 moved in the lock (G137a); the new versions' words are read from
+    #  each package's own metadata (python_licences_read_here) and are the same, so the admissions still hold
+    dep = json.loads((root / "docs/DEPENDENCY_AUDIT.json").read_text(encoding="utf-8"))
+    lic = {**{k: v["licence"] for k, v in (dep.get("python_licences_read_here") or {}).get("licences", {}).items()},
+           **dep["python"]["licences"]}
     by = {r["id"].split(":", 2)[2]: r for r in rows if r["ecosystem"] == "pypi"}
     for name, (words, scope) in want.items():
         assert [lic[f"{name}@{v}"] for v in by[name]["versions"]] == [words], name

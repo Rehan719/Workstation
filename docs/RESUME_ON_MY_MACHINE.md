@@ -683,8 +683,14 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     whether a pinned worker environment's own library may load it, or whether these two tools stay out. Default if you
     say nothing: the block is unchanged and the CI run's DuckDB and Docling jobs stay red.
   - FU-3102 (G126, 24 Dec 2026): a local Python scan names 158 advisories in 19 pinned packages (18 in the release
-    image). Write the Python dependency record (sitting (1), `scripts/dependency_audit.py --write-pip --online`) and
-    decide on the lock. Default if you say nothing: no lock change; the scan stays a dated note.
+    image). You wrote the Python dependency record on 25 Dec 2026, on the lock as it was before the update you approved
+    (G137a, landed by W3486), so it has to be made once more: in a plain terminal,
+    `python scripts/dependency_audit.py --write-pip --online`, then commit docs/DEPENDENCY_AUDIT.json on your branch.
+    Default if you say nothing: the two checks that read the record stay red.
+  - FU-3424, FU-3425, FU-3426, FU-3427 (G137a, your word of 25 Dec 2026): eleven release-image packages moved to their
+    fixed releases; five advisories stay in four packages: ecdsa, python-jose and one of pillow's have no fixed release,
+    and setuptools' fix is held back by torch (outside the image). Fix or accept each by your dated record, then sign off
+    the release list's item for them. Default if you say nothing: the five stay open and the item gates every hold.
   - FU-3115 (G133, 24 Dec 2026): 31 archived files flagged as personal or confidential, by path only, in
     docs/ARCHIVE_CLASSIFICATION.md; say of each whether it stays or goes to your private store
     (`scripts/move_to_private_store.py`). Default if you say nothing: each stays where it is.

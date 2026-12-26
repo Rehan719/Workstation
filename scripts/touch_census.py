@@ -426,6 +426,24 @@ def _audit_entries() -> Optional[Dict[str, Dict[str, Any]]]:
     return {e.get("package"): e for e in audit.get("entries") or [] if isinstance(e, dict)}
 
 
+SCAN_ITEM = "the Python advisories a local scan leaves open in the release image"
+
+
+def _scan_words() -> Optional[Dict[str, Any]]:
+    """The words the Python item carries: scripts/dependency_audit.py local_scan_item over the record's local scan."""
+    try:
+        scan = _read(AUDIT).get("python_local_scan")
+    except (OSError, ValueError):
+        return None
+    if not scan:
+        return None
+    if str(ROOT / "scripts") not in sys.path:
+        sys.path.insert(0, str(ROOT / "scripts"))
+    import dependency_audit as da
+    it = da.local_scan_item(scan)
+    return {k: it[k] for k in da.SCAN_WORDS + ("where",)}
+
+
 def findings(bpr: Dict[str, Any]) -> List[Dict[str, str]]:
     entries = _audit_entries()
     if entries is None:
@@ -437,6 +455,13 @@ def findings(bpr: Dict[str, Any]) -> List[Dict[str, str]]:
         m = NPM_ITEM.match(str(i.get("what")))
         e = entries.get(m.group(1)) if m else None
         if e is None:
+            #  G137a (FU-3102): the Python item carries the audit's local scan's words, rendered by the audit's writer
+            scan_words = _scan_words() if i.get("what") == SCAN_ITEM else None
+            if scan_words and any(i.get(k) != scan_words[k] for k in scan_words):
+                out.append({"what": i["what"], "list_says": str(i.get("audit_status") or "open"),
+                            "audit_says": "its python_local_scan", "done": "", "row": "FU-3102",
+                            "left_to": "scripts/dependency_audit.py --local-scan brings the item's words to the "
+                                       "audit's; the Owner's sign-off of the item; nothing is closed here"})
             continue
         want = audit_words(e)
         if any(i.get(k) != want[k] for k in AUDIT_WORDS):

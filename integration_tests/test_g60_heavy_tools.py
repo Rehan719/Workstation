@@ -403,7 +403,10 @@ def test_w3126_process_mining_is_never_imported_and_runs_on_synthetic_event_logs
 #  was 403fd2a4f3f2 as G91 wrote it). The three lock files follow test_g91_lock_round.FROZEN, re-pinned the same way.
 #  CHANGED ON PURPOSE (G134's landing, W3456): the comment's placeholder id FU-4604 reads FU-3102 (its landed id), so the
 #  digest moved with it (5e6b45aa0773 as the round wrote it); no declaration changed.
-PYPROJECT_AS_LAST_SANCTIONED = "51c6d681e14fdc7744a2a9e57271bd444f63b4fee9ef6748afb0777cfe463f55"
+#  CHANGED ON PURPOSE (G137a, 25 Dec 2026): on the Owner's word of 25 Dec 2026, "follow recommendations", pyproject.toml
+#  declares fpdf2 2.8.8 (was 2.8.7) and notes the lock-only moves; the digest is pyproject.toml as G137a wrote it (it was
+#  51c6d681e14f after G134's landing). The three lock files follow test_g91_lock_round.FROZEN, re-pinned the same way.
+PYPROJECT_AS_LAST_SANCTIONED = "8ab0e4a67a3e0516d4e566a25da6b0cee92e5ee1cece29e57be505ced27828e9"
 
 
 def _lock_unchanged(root: pathlib.Path = ROOT):

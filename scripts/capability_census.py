@@ -1287,8 +1287,22 @@ def library_rows(root: pathlib.Path = ROOT) -> Tuple[List[Dict[str, Any]], Dict[
     dep = _dependency_record(root)
     py_rec = dep.get("python") if isinstance(dep.get("python"), dict) else {}
     py_licences = py_rec.get("licences") if isinstance(py_rec.get("licences"), dict) else {}
+    #  W3486: a package the lock moved past the Owner's record has its licence as read in a delivery round, said so
+    here = {k: v["licence"] for k, v in ((dep.get("python_licences_read_here") or {}).get("licences") or {}).items()}
     open_adv: Dict[Tuple[str, str], List[str]] = {}
-    for eco, entries in (("npm", dep.get("entries") or []), ("pypi", py_rec.get("entries") or [])):
+    #  W3486: a Python advisory entry speaks for the version it names. Where the lock has moved past it, the dated local
+    #  scan's word for the locked version stands (the scan reads the release image); the old version's is never carried
+    locked_py = {_norm(p.get("name", "")): str(p.get("version")) for p in py_pkgs}
+    scanned = {_norm(e["package"]): e for e in (dep.get("python_local_scan") or {}).get("packages") or []}
+    py_entries = []
+    for e in py_rec.get("entries") or []:
+        n = _norm(e.get("package", "")) if isinstance(e, dict) else ""
+        if n in locked_py and e.get("installed") not in (None, locked_py[n]):
+            s = scanned.get(n) or {}
+            ids = (s.get("advisories_after") or []) if s.get("after") == locked_py[n] else []
+            e = {"package": n, "status": "open" if ids else "moved", "advisories": [{"id": i} for i in ids]}
+        py_entries.append(e)
+    for eco, entries in (("npm", dep.get("entries") or []), ("pypi", py_entries)):
         for e in entries:
             if isinstance(e, dict) and e.get("status") == "open":
                 ids = sorted(str(a.get("id")) for a in e.get("advisories") or [] if isinstance(a, dict))
@@ -1335,11 +1349,15 @@ def library_rows(root: pathlib.Path = ROOT) -> Tuple[List[Dict[str, Any]], Dict[
                 pass
         groups = p.get("groups") or []
         lic = py_licences.get(f"{name}@{p.get('version')}")   # the version locked now: another's is never taken
+        lic_here = None if lic else here.get(f"{name}@{p.get('version')}")
         rows.append(row("pypi", name, [str(p.get("version"))], name in declared_py,
                         "runtime" if "main" in groups else "development",
                         [_sha("".join(sorted(f.get("hash", "") for f in p.get("files") or [])))],
-                        lic, ("as PyPI declares it for this version, in the Owner's pip record"
-                              if lic else "unknown: poetry.lock carries no licence and the Owner's pip record (sitting "
+                        lic or lic_here, ("as PyPI declares it for this version, in the Owner's pip record"
+                              if lic else "as the installed package's own metadata declares it for this version, read "
+                                          "in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json "
+                                          "python_licences_read_here)"
+                              if lic_here else "unknown: poetry.lock carries no licence and the Owner's pip record (sitting "
                                           "(1)) has not read this version; never guessed"), sorted(set(imp))))
     by_name: Dict[str, List[Tuple[str, Dict[str, Any]]]] = {}
     for path, v in npm_pkgs.items():
