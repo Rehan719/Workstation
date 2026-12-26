@@ -407,8 +407,12 @@ def open_on_order(vsb: Dict[str, Any], rows: List[Dict[str, Any]], kinds: Dict[s
     def within(jobs: List[Dict[str, Any]]) -> List[Optional[str]]:
         for (a, run), j in zip(ready, jobs):
             run["job_id"] = j["id"]
+        #  G164 review 2 - read again under the queue's lock: an assignment that names a run was opened meanwhile, and one
+        #  that names none has no job that can run (job_refusal), so a commission a stopped process left moved is taken up
+        unopened = {x.get("assignment_id") for x in A.read_all(vid) if x.get("state") == "open" and not x.get("run")}
         whys = cm.start_on_standing_order(vid, [
             {"cid": a["commission_id"], "job_id": run["job_id"], "from_duty": a["from_duty"],
+             "unopened": a["assignment_id"] in unopened,
              "seat_run": {**{k: run[k] for k in ("seat_id", "act", "uses", "budget_tokens", "bounds_digest", "job_id",
                                                  "standing_order")},
                           "acceptance_criterion": a.get("acceptance_criterion")}} for a, run in ready],
@@ -677,7 +681,13 @@ def run_job(job: Dict[str, Any]) -> str:
         if used > int(p.get("budget_tokens") or 0):
             raise ValueError(f"past the seat's budget: the run needs {used} tokens and {p.get('budget_tokens')} were "
                              "reserved for it; nothing was delivered")
-        said = cm.run_entity_job({**job, "seat_material": seat_mat, "lesson_material": lesson_mat})
+        #  G164 review 2 - this same job, claimed again after the process stopped between the commission's draft and the
+        #  assignment's: the draft it kept is put on the assignment, never composed again and never lost
+        kept = cm.read_all()["commissions"].get(job.get("commission_id")) or {}
+        if kept.get("state") == "delivered" and (kept.get("entity_artefact") or {}).get("job_id") == job.get("id"):
+            said = f"{job.get('commission_id')}: delivered by this job before it was stopped"
+        else:
+            said = cm.run_entity_job({**job, "seat_material": seat_mat, "lesson_material": lesson_mat})
     except Exception as e:
         from agentic_core.org import learning as _l112
         _l112.on_run_failed(vid, opened, job, e)        # G112 (FU-3170) - a failed run is an outcome, with its error
@@ -765,8 +775,8 @@ def status(a: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         said = "unknown: the job store could not be read, or holds no such job"
     elif st in ("queued", "leased"):
         said = QUEUED if st == "queued" else "running now"
-    elif st == "done":
-        said = EXECUTED
+    elif st == "done" or (((a.get("output") or {}).get("provenance") or {}).get("job_id") == run.get("job_id")):
+        said = EXECUTED                                 # G164 review 2 - delivered, whatever a second claim then met
     elif _never_ran(j):
         said = f"never executed: {j.get('reason')}"
     else:

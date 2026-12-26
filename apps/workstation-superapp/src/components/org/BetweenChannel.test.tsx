@@ -113,6 +113,19 @@ describe('the channel two entities share', () => {
     expect(sent.filter(s => s.key === url).map(s => s.body)).toEqual([{ confirm_seq: 2 }, { confirm_seq: 2 }]);
   });
 
+  it('G164 review 2: one that opens and cannot be written in offers the repair, and keeps the words', async () => {
+    const path = `/api/v1/org/${A}/between/${B}`;
+    serve({ [`GET ${path}`]: answer([row(1, 'one')]),
+      [`POST ${path}`]: { status: 503, body: { detail: 'keys/3a.json could not be read. Nothing was written.' } } });
+    open(B);
+    await waitFor(() => expect(screen.getByTestId('between-draft')).toBeTruthy());
+    expect(screen.queryByTestId('between-lost')).toBeNull();
+    fireEvent.change(screen.getByTestId('between-draft'), { target: { value: 'made-up words' } });
+    fireEvent.click(screen.getByTestId('between-send'));
+    await waitFor(() => expect(screen.getByTestId('between-lost')).toBeTruthy());
+    expect((screen.getByTestId('between-draft') as HTMLTextAreaElement).value).toBe('made-up words');
+  });
+
   //  G164 (the Owner's ruling of 26 Dec 2026, "Yes, only people in it")
   it('a channel whose record cannot be read is repaired with the last number typed back, and says so after', async () => {
     const path = `/api/v1/org/${A}/between/${B}`;

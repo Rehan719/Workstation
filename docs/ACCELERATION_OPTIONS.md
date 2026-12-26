@@ -71,13 +71,69 @@ No item is production-activated.
 | P12.1 | yes (G09, G20) | no live run: the lab is the Owner's command | yes: test_w2500_ | not required | no |
 | P12.2 | yes (G09) | yes: every composition and swarm run records its cost | yes: test_w2501_ | not required | no (the work-budget throttle stays off) |
 | P12.3 | yes (F03, W2502) | yes: the twin routes | yes: test_w2502_ | not required | no (held as the twin surfaces are) |
-| P12.4 | yes (G09) | no: E1 is the Owner's run (FU-2683) | yes: test_w2503_ | not required | no |
+| P12.4 | yes (G09) | yes: the Owner's run of E1, kept in docs/lab_runs/ (FU-2683) | yes: test_w2503_ | not required | no |
 | P12.5 | yes (G09) | no: no candidate run is recorded | yes: test_w2504_ | not required | no |
-| P12.6 | yes (G09) | no: the clean reference runs are the Owner's (FU-2684) | yes: test_w2505_, test_w2506_ | not required | no |
+| P12.6 | yes (G09) | yes: the Owner's runs, kept in docs/lab_runs/ and docs/owner_sitting_b/ (FU-2684); one case timed out (FU-3423, open) | yes: test_w2505_, test_w2506_ | not required | no |
 | P12.7 | yes (G20) | yes: the pool read | yes: test_w2507_ | not required | no |
-| P12.8 | yes (G20) | no: the slot runs and E2 are the Owner's (FU-2747) | yes: test_w2508_ | none recorded (no person has promoted a slot) | no |
+| P12.8 | yes (G20) | yes: the slot runs and E2, the Owner's, kept in docs/owner_sitting_b/ (FU-2747) | yes: test_w2508_ | none recorded (no person has promoted a slot) | no |
 | P12.9 | yes (G29: the LAB_ATTACKS partition, docs/OSEL_SCENARIOS.json) | not applicable (records) | yes: test_w2509_ | not required | no |
 | P12.10 | yes (G29: this record) | not applicable (a record) | yes: test_w2510_ | not required | no |
+
+### Clause by clause
+
+P12.10 clause (3) asks for the record "per clause", so each numbered clause of the ten items has its row (G164 review 2,
+2026-12-26). "Not recorded" means that no run outside a test is on the record; it is not said to have run.
+
+| Clause | Implemented | Executed | Verified | Approved | Production-activated |
+|---|---|---|---|---|---|
+| (1) of P12.1 | yes (G09): the five fields | not recorded: held by its guard's own drive | yes: test_w2500_ | not required | no |
+| (2) of P12.1 | yes (G09): availability read against the machine | not recorded: held by its guard's own drive | yes: test_w2500_ | not required | no |
+| (3) of P12.1 | yes (G09): the census's columns | not applicable (a record) | yes: test_w2500_ | not required | no |
+| (4) of P12.1 | yes: no NVIDIA resource is registered | not applicable (a record) | yes: test_w2500_ | not required | no |
+| (1) of P12.2 | yes (G09): processor time and peak memory | not recorded: held by its guard's own drive | yes: test_w2501_ | not required | no |
+| (2) of P12.2 | yes (G09): owner and entity from the sign-in | not recorded: held by its guard's own drive | yes: test_w2501_ | not required | no |
+| (3) of P12.2 | yes (G09): one entity's figure leaves another's | not recorded: held by its guard's own drive | yes: test_w2501_ | not required | no |
+| (4) of P12.2 | yes: the throttle is off in the tree | not applicable (nothing is switched on) | yes: test_w2501_ | not required | no (the throttle stays off) |
+| (1) of P12.3 | yes (F03): a twin is its owner's | not recorded: held by its guard's own drive | yes: test_w2502_ | not required | no |
+| (2) of P12.3 | yes (F03): the level on every answer | not recorded: held by its guard's own drive | yes: test_w2502_ | not required | no |
+| (3) of P12.3 | yes (F03): ids only on the signal | not recorded: held by its guard's own drive | yes: test_w2502_ | not required | no |
+| (4) of P12.3 | yes (F03): the routes in the isolation census | not applicable (a record) | yes: test_w2502_ | not required | no |
+| (1) of P12.4 | yes (G09): docs/LAB_EXPERIMENTS.json | yes: the Owner's run of E1, kept in docs/lab_runs/ (FU-2683) | yes: test_w2503_ | not required | no |
+| (2) of P12.4 | yes (G09): the lab's command | yes: the Owner's run of E1, kept in docs/lab_runs/ (FU-2683) | yes: test_w2503_ | not required | no |
+| (3) of P12.4 | yes (G09): its refusals | not recorded: held by its guard's own drive | yes: test_w2503_ | not required | no |
+| (4) of P12.4 | yes (G09): the data root's digest, before and after | yes: the Owner's run of E1, kept in docs/lab_runs/ (FU-2683) | yes: test_w2503_ | not required | no |
+| (5) of P12.4 | yes (G09): every trial kept | yes: the Owner's run of E1, kept in docs/lab_runs/ (FU-2683) | yes: test_w2503_ | not required | no |
+| (6) of P12.4 | yes (G09): E1, calibrated on the kept run | yes: the Owner's run of E1, kept in docs/lab_runs/ (FU-2683) | yes: test_w2503_ | not required | no |
+| (7) of P12.4 | yes (G09): the stop file | not recorded: held by its guard's own drive | yes: test_w2503_ | not required | no |
+| (1) of P12.5 | yes (G09): each criterion and the non-dominated set | not recorded: held by its guard's own drive | yes: test_w2504_ | not required | no |
+| (2) of P12.5 | yes (G09): no weighted total | not recorded: held by its guard's own drive | yes: test_w2504_ | not required | no |
+| (3) of P12.5 | yes (G09): "keep the incumbent" | not recorded: held by its guard's own drive | yes: test_w2504_ | not required | no |
+| (4) of P12.5 | yes (G09): "not assessed" | not recorded: held by its guard's own drive | yes: test_w2504_ | not required | no |
+| (5) of P12.5 | yes (G09): only the owner's own experiments | not recorded: held by its guard's own drive | yes: test_w2504_ | not required | no |
+| (6) of P12.5 | yes (G09): the read panel, held | not recorded: held by its guard's own drive | yes: test_w2504_ | not required | no (held) |
+| (1) of P12.6 | yes (G09): twelve environments | not applicable (a record) | yes: test_w2505_ | not required | no |
+| (2) of P12.6 | yes (G09): the environments' command | yes: the Owner's runs, kept in docs/lab_runs/ and docs/owner_sitting_b/ | yes: test_w2505_ | not required | no |
+| (3) of P12.6 | yes (G09): verifiers read stores and fields | yes: the Owner's runs, kept in docs/lab_runs/ and docs/owner_sitting_b/ | yes: test_w2505_ | not required | no |
+| (4) of P12.6 | yes (G09): the planted wrong end states | not recorded: held by its guard's own drive; the item's row on one timed-out case is open (FU-3423) | yes: test_w2506_ | not required | no |
+| (5) of P12.6 | yes (G09): protected paths and digests | not recorded: held by its guard's own drive | yes: test_w2506_ | not required | no |
+| (6) of P12.6 | yes (G09): every case with its denominator | yes: the Owner's runs, kept in docs/lab_runs/ and docs/owner_sitting_b/ | yes: test_w2505_ | not required | no |
+| (1) of P12.7 | yes (G20): slots in place of names | not recorded: held by its guard's own drive | yes: test_w2507_ | not required | no |
+| (2) of P12.7 | yes (G20): the pool read | not recorded: held by its guard's own drive; the slots' rows are open (FU-2748) | yes: test_w2507_ | not required | no |
+| (3) of P12.7 | yes (G20): "not read" is not "not installed" | not recorded: held by its guard's own drive | yes: test_w2507_ | not required | no |
+| (4) of P12.7 | yes (G20): nothing downloads a model | not recorded: held by its guard's own drive | yes: test_w2507_ | not required | no |
+| (5) of P12.7 | yes (G20): a merged slot is refused | not recorded: held by its guard's own drive | yes: test_w2507_ | not required | no |
+| (1) of P12.8 | yes (G20): two calibrated runs before a promotion | no promotion was made | yes: test_w2508_ | none recorded (no person has promoted a slot) | no |
+| (2) of P12.8 | yes (G20): both runs named on the record | no promotion was made | yes: test_w2508_ | none recorded (no person has promoted a slot) | no |
+| (3) of P12.8 | yes (G20): a shadow run is the environment set only | yes: the Owner's runs, kept in docs/lab_runs/ and docs/owner_sitting_b/ | yes: test_w2508_ | not required | no |
+| (4) of P12.8 | yes (G20): E2, routing compared | yes: the Owner's run of E2, kept in docs/owner_sitting_b/ (FU-2747) | yes: test_w2508_ | not required | no |
+| (5) of P12.8 | yes (G20): the pool panel, held | not recorded: held by its guard's own drive | yes: test_w2508_ | not required | no (held) |
+| (1) of P12.9 | yes (G29): the LAB_ATTACKS partition of docs/ATTACK_CENSUS.json | not applicable (a record) | yes: test_w2509_ | not required | no |
+| (2) of P12.9 | yes (G29): docs/OSEL_SCENARIOS.json | not applicable (a record) | yes: test_w2509_ | yes: the Owner's ruling of 18 December 2026 on the thirty scenarios (W3407) | no |
+| (3) of P12.9 | yes (G29): no new dependency | not applicable (a record) | yes: test_w2509_ | not required | no |
+| (1) of P12.10 | yes (G29): section 1 | not applicable (a record) | yes: test_w2510_ | yes: the Owner's ruling of 26 December 2026 (section 1) | no |
+| (2) of P12.10 | yes (F03; G148 the times): section 2 | yes: the CI runs of section 2 | yes: test_w1972_, test_g148_p12_10_ | not required | no |
+| (3) of P12.10 | yes (G29; G164 review 2, by clause): this section | not applicable (a record) | yes: test_w2510_, test_g164r2_p1210_ | not required | no |
+| (4) of P12.10 | yes (G29): section 4 | not applicable (a record) | yes: test_w2510_ | yes: MQ40, ruled 4 December 2026 | no |
 
 ## 4. O06, an optional accelerated worker: unplaced and Owner-gated (clause 4)
 

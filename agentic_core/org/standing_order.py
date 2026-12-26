@@ -105,6 +105,24 @@ def _write(vsb_id: str, doc: Dict[str, Any]) -> None:
     _read(vsb_id)                                       # the witness moves on with the write
 
 
+NOT_CONFIRMED = ("the order was written and could not be confirmed, so it was taken back: no standing order is given. Give "
+                 "it again once its record can be read")
+NOT_TAKEN_BACK = ("the order was written, and could be neither confirmed nor taken back: nothing is opened on it now, and it "
+                  "may stand once its record can be read. Read this page again then, and withdraw it if you do not want it")
+NOT_WRITTEN = ("the record could not be written ({why}), so nothing was changed: {stands}")
+
+
+def _changed(vsb_id: str, doc: Dict[str, Any], before: Optional[Dict[str, Any]]) -> None:
+    """G164 review 2 - the write, and what is said when the disk refuses it: a full disk leaves the order as it was, and
+    says which way that is."""
+    try:
+        _write(vsb_id, doc)
+    except OSError as e:
+        raise Refused(503, NOT_WRITTEN.format(why=type(e).__name__, stands=(
+            f"the standing order given on {before.get('at')} still stands until {before.get('until')}" if before else
+            "no standing order stands"))) from None
+
+
 def _seal(vsb_id: str, o: Dict[str, Any]) -> str:
     """The keyed digest of an order as its giver gave it, for this organisation alone."""
     from agentic_core.auth import core
@@ -135,7 +153,7 @@ def person_refusal(user: Any) -> Optional[str]:
 
 def give(vsb_id: str, me: str, here, user: Any, typed: Any, days: int) -> Dict[str, Any]:
     """The owner's act: one live order, replacing the one before (kept, withdrawn)."""
-    from agentic_core.config import store_lock
+    from agentic_core.config import StoreUnavailable, store_lock
     if person_refusal(user):
         raise Refused(403, NOT_A_PERSON)
     if not me or me != here.owner_id:
@@ -151,12 +169,22 @@ def give(vsb_id: str, me: str, here, user: Any, typed: Any, days: int) -> Dict[s
     path = _path(vsb_id)
     path.parent.mkdir(parents=True, exist_ok=True)
     with store_lock(path):
-        doc = _read(vsb_id)
+        doc, before = _read(vsb_id), live(vsb_id)
         for o in doc["orders"]:
             if o.get("state") == "given":
                 o.update(state="replaced", withdrawn_at=at, seal=None)
         doc["orders"] = (doc["orders"] + [order])[-KEPT:]
-        _write(vsb_id, doc)
+        try:
+            _changed(vsb_id, doc, before)
+        except StoreUnavailable:                        # on the disk, and its witness not moved on: the giver is told none
+            order.update(state="not confirmed", withdrawn_at=_now(), seal=None)     # was given, so none may stand later
+            try:
+                _write(vsb_id, doc)
+            except StoreUnavailable:                    # on the disk, taken back: its witness still behind
+                pass
+            except OSError:
+                raise Refused(503, NOT_TAKEN_BACK) from None
+            raise Refused(503, NOT_CONFIRMED) from None
     return order
 
 
@@ -169,12 +197,12 @@ def withdraw(vsb_id: str, me: str, here, user: Any) -> Dict[str, Any]:
     path = _path(vsb_id)
     path.parent.mkdir(parents=True, exist_ok=True)
     with store_lock(path):
-        doc = _read(vsb_id)
+        doc, before = _read(vsb_id), live(vsb_id)
         o = next((x for x in doc["orders"] if x.get("state") == "given"), None)
         if o is None:
             raise Refused(409, "No standing order is given for this organisation. Nothing was written.")
         o.update(state="withdrawn", withdrawn_at=_now(), seal=None)
-        _write(vsb_id, doc)
+        _changed(vsb_id, doc, before)
     return o
 
 
@@ -247,8 +275,10 @@ def shown(vsb_id: str) -> Dict[str, Any]:
 
 
 def erase(account_id: str) -> int:
-    """The erasure's step: the person's account id taken out of every order they gave (which then opens nothing)."""
-    from agentic_core.config import store_lock
+    """The erasure's step: the person's account id taken out of every order they gave (which then opens nothing). G164
+    review 2: a file put back (older than its witness) refuses nobody's erasure: the id is taken out of it as it lies, its
+    revision left as it is, so no order stands on it still. One that is not whole JSON is refused as before."""
+    from agentic_core.config import StoreUnavailable, atomic_write_json, read_json_strict, store_lock
     from agentic_core.org import comms
     if not account_id:
         return 0
@@ -258,13 +288,20 @@ def erase(account_id: str) -> int:
         if not path.exists():
             continue
         with store_lock(path):
-            doc = _read(path.parent.name)
+            try:
+                doc, held = _read(path.parent.name), True
+            except StoreUnavailable:
+                doc, held = read_json_strict(path, lambda: {"orders": []}, expect=dict), False
+                if not isinstance(doc.get("orders"), list):
+                    raise
             k = 0
             for o in doc["orders"]:
                 if isinstance(o, dict) and o.get("by") == account_id:
                     o["by"] = ERASED
                     k += 1
-            if k:
+            if k and held:
                 _write(path.parent.name, doc)
+            elif k:
+                atomic_write_json(path, doc)
             n += k
     return n

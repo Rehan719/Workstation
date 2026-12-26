@@ -127,6 +127,33 @@ def _sent_back(a: Dict[str, Any]) -> bool:
         and checks[-1].get("met") is False and f.get("period") != period(str(f.get("every")))
 
 
+def _spent(a: Dict[str, Any], jobs: Any) -> bool:
+    """G164 review 2 - a duty of an EARLIER period whose one run ended with nothing delivered (refused because its order was
+    withdrawn, failed, or abandoned after a crash): it stays open with its reason and is never run again, and it no
+    longer holds the role's next period. A job the store no longer keeps ended long ago; a store not read frees nothing."""
+    f, run = _from_duty(a) or {}, a.get("run")
+    if a.get("state") != "open" or not isinstance(run, dict) or not run.get("job_id") \
+            or f.get("period") == period(str(f.get("every"))):
+        return False
+    folded = jobs()
+    return folded is not None and (folded.get(run["job_id"]) or {}).get("state") not in ("queued", "leased")
+
+
+def _jobs_once(shared: Dict[str, Any]) -> Any:
+    """The job queue folded, read at most once and only when asked for; None when it could not be read."""
+    got: List[Any] = [shared["jobs"]] if shared.get("jobs") is not None else []
+
+    def read() -> Any:
+        if not got:
+            from agentic_core.organism import jobs as J
+            try:
+                got.append(J.fold(J.read_rows()))
+            except Exception:                           # noqa: BLE001 - not read: nothing is freed
+                got.append(None)
+        return got[0]
+    return read
+
+
 def due(vsb: Dict[str, Any], here, rows: Optional[List[Dict[str, Any]]] = None,
         only: Optional[str] = None, shared: Optional[Dict[str, Any]] = None,
         kinds: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
@@ -142,6 +169,7 @@ def due(vsb: Dict[str, Any], here, rows: Optional[List[Dict[str, Any]]] = None,
     states = role_run.role_states(vsb)
     kinds = A.seat_kinds(vid, here) if kinds is None else kinds
     shared = {**(shared or {}), "states": states}
+    jobs = _jobs_once(shared)
     out = []
     for seat in (shared.get("catalogue") or _swarm.catalogue()):
         if only is not None and not only.startswith(seat["seat_id"] + "#"):
@@ -153,7 +181,7 @@ def due(vsb: Dict[str, Any], here, rows: Optional[List[Dict[str, Any]]] = None,
         st = states.get(sid)
         holder = kinds.get(sid)
         pending = [a for a in rows if (_from_duty(a) or {}).get("seat_id") == sid
-                   and a.get("state") in ("open", "delivered") and not _sent_back(a)]
+                   and a.get("state") in ("open", "delivered") and not _sent_back(a) and not _spent(a, jobs)]
         for d in duties:
             d = {**d, "every": cadence.get(d["key"], d["every"])}
             p = period(d["every"])

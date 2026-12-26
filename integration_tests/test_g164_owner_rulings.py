@@ -308,7 +308,13 @@ def _agree(m, base, ask, act):
     assert r["filed"] is True and r["tier"] == "high" and ask()["cca_id"] == r["cca_id"], "asked twice, filed twice"
     act(r["cca_id"], 403)                                          # M1 asked for, decided by nobody
     m.ratify("board", r["cca_id"], 409)                            # M2 the Board alone, before the customer's yes
-    m.override("filer", r["cca_id"])                               # M3 two administrators, neither the representative
+    #  M3 two administrators, neither the representative: refused at Change Control (G164 review 2, CHANGED ON PURPOSE: it
+    #  was taken there and refused only at the act), and at the act still, for a record approved without that refusal
+    assert "representative" in m.post("filer", f"/api/v1/cca/{r['cca_id']}/review", {
+        "override_decision": "approved", "reviewer_notes": "made-up", "board_ratification_requested": True}, 403)["detail"]
+    with m.mp.context() as mp:
+        mp.setattr(CC, "refuse_for_the_customer", lambda c, u: None)
+        m.override("filer", r["cca_id"])
     m.ratify("board", r["cca_id"])
     assert "representative" in act(r["cca_id"], 403)["detail"], "M3: an administrator stood for the customer"
     r = ask()

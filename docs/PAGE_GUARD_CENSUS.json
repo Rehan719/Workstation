@@ -15,9 +15,9 @@
   "scan_only_no_open_clause": 32,
   "pages": 311,
   "rendered_test_files": 436,
-  "testids_declared": 2965,
-  "testids_exercised": 2131,
-  "testids_not_exercised": 834,
+  "testids_declared": 2966,
+  "testids_exercised": 2134,
+  "testids_not_exercised": 832,
   "testid_templates": 203,
   "testid_templates_exercised": 142
  },
@@ -8282,7 +8282,7 @@
    "driving_a_route": 1,
    "rendered_tests": 4,
    "testids": 22,
-   "testids_exercised": 16
+   "testids_exercised": 18
   },
   "apps/workstation-superapp/src/pages/MyWeek.tsx": {
    "tests": 0,
@@ -8731,8 +8731,8 @@
    "unclassified": 6,
    "driving_a_route": 18,
    "rendered_tests": 1,
-   "testids": 31,
-   "testids_exercised": 23
+   "testids": 32,
+   "testids_exercised": 24
   },
   "apps/workstation-superapp/src/pages/enterprise/BusinessPlan.tsx": {
    "tests": 16,
@@ -37518,8 +37518,10 @@
    "pages": [
     "apps/workstation-superapp/src/pages/Messages.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Messages.test.tsx"
+   ]
   },
   "messages-entity": {
    "pages": [
@@ -37654,8 +37656,10 @@
    "pages": [
     "apps/workstation-superapp/src/pages/Messages.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Messages.test.tsx"
+   ]
   },
   "messages-thread": {
    "pages": [
@@ -43195,6 +43199,15 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/pages/OperationalExcellence.test.tsx"
+   ]
+  },
+  "ratification-both": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/BoardOfDirectors.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/enterprise/BoardOfDirectors.test.tsx"
    ]
   },
   "ratification-source-inferred": {

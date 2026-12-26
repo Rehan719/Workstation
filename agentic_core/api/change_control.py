@@ -2666,6 +2666,8 @@ async def review_change(cca_id: str, req: ReviewDecision,
     _u882 = _principal(user)
     if req.override_decision or (tier == "HIGH" and bool(_u882 and _u882.get("role") == "admin")):
         refuse_own_decision(c, principal, _verified(user), "decided")
+    if req.override_decision == "approved":
+        refuse_for_the_customer(c, _u882)
 
     now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     read1763: dict = {}                          # W1763 - the body the review read, by its digest
@@ -3361,6 +3363,10 @@ def _implement_locked(cca_id: str, force: bool, principal: str, verified: bool,
             "twin_prevalidation": (c.get("twin_prevalidation") or {}).get("verdict")}
 
 
+BOTH_MUST_AGREE = ("the customer's representative said yes at their own sign-in; both must agree, so nothing is done until the "
+                   "Board, another person, confirms it")
+
+
 def pending_ratifications() -> list[dict]:
     """W464 (FU-012) — every change awaiting Board ratification, newest first, read from the FULL records (a list row
     carries no review text or pre-validation). Uncapped: the queue must never hide one."""
@@ -3375,6 +3381,8 @@ def pending_ratifications() -> list[dict]:
         rows.append({"cca_id": c["cca_id"], "title": c.get("title", ""), "change_type": c.get("change_type"),
                      "impact_tier": effective_tier(c), "status": c.get("status"),
                      "decision_source": approval_source(c), "approved_at": approved_at,
+                     #  G164 review 2 - whose yes it already has, and whose it still needs
+                     **({"both_must_agree": BOTH_MUST_AGREE} if approval_source(c) == REPRESENTATIVE_SOURCE else {}),
                      "decision_source_inferred": source_inferred(c),     # W701 - and the Board's queue
                      "submitted_by": c.get("submitted_by"), "submitted_at": c.get("submitted_at"),
                      "vsb_id": c.get("vsb_id"), "description": str(c.get("description") or "")[:600],
@@ -3404,7 +3412,8 @@ def ratify_change(cca_id: str, decision: str, notes: str, principal: str, verifi
                 f"Change {cca_id} is not awaiting Board ratification (status {fresh.get('status')}, decided by "
                 f"{approval_source(fresh) or 'nothing recorded'}"
                 + (f", Board decision {_ratification_decision(fresh)}" if _ratification_decision(fresh) else "")
-                + "). Only a HIGH change a person approved asking for the Board (or approved by a review before "
+                + "). Only a HIGH change a person approved asking for the Board, a customer's switch-over or going live "
+                  "their representative said yes to (or one approved by a review before "
                   "W3000), or a change a machine approved before W3000 with no person on the record, waits for the "
                   "Board."))
         refuse_own_decision(fresh, principal, verified, "ratified")               # W882 (FU-850)
@@ -3562,6 +3571,31 @@ def representative_decision(cca_id: str, decision: str, typed_digest: Any, user:
     return {"cca_id": cca_id, "decision": decision, "decision_source": REPRESENTATIVE_SOURCE, "status": c["status"],
             "waits_for_the_board": awaiting_board_ratification(c),                    # G164: the other half
             "impact_tier": effective_tier(c), DECISION_DIGEST_KEY: c.get(DECISION_DIGEST_KEY), "ueg_logged": logged}
+
+
+CUSTOMERS_HALF = ("Change {id} is a customer's switch-over or going live: both must agree, so it is the customer's own "
+                  "representative who says yes to it, at their own sign-in, on the Command Centre, and then the Board, another "
+                  "person, confirms it. An administrator's yes does not stand for the customer. Nothing was changed.")
+
+
+def refuse_for_the_customer(c: dict, u: Any) -> None:
+    """G164 review 2 - an administrator who is not the mandate's representative approved the customer's half of a cutover or
+    an activation here: the record read "approved", the request left the customer's page, and the act was then refused for
+    want of the customer's yes. The approval is refused at the door instead, and the request goes on waiting for them. A
+    rejection stays an administrator's; with sign-in off there is one person only and nothing is agreed anyway."""
+    from agentic_core.migration import execute as _X, mandate as _M
+    from agentic_core.ops import approvals as _A
+    if not auth_enabled() or c.get("change_type") != "migration_consequential":
+        return
+    p, _why = _A.payload_of(c)
+    if p is None or p.get("action_id") not in _X.AGREED_KINDS:
+        return
+    try:
+        theirs = _M.is_representative(u, _M.current((p.get("targets") or [None])[0]))
+    except Exception:                                   # noqa: BLE001 - a mandate not read has no representative here
+        theirs = False
+    if not theirs:
+        raise HTTPException(status_code=403, detail=CUSTOMERS_HALF.format(id=c.get("cca_id")))
 
 
 def migration_pending(mandate_id: str, half_agreed: bool = False) -> list[dict]:

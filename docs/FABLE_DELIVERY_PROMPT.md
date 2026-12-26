@@ -11647,6 +11647,9 @@ PHASE P9 — AN ORGANISATION'S PEOPLE, AI RESOURCES AND COMMUNICATIONS (Tier 9; 
       answered as for an id that names nothing; a member of either entity who has written in a shared one, and nobody
       else there; never a key; the others are told, never a word of it, and it is recorded with who did it). H44 and H67
       stay held; nothing is released. Its rows are closed. Marked done W3951.
+      G164 REVIEW 2 (2026-12-26): a repair cut off by a full disk said "nothing was changed" and was then told as made;
+      it is told only once the channel is whole, and asked again it goes on. A channel that opens and cannot be written
+      in offers its repair too (test_g164r2_p94_). The mark stands.
       ROUNDS: R03 (two reviews); briefs W2204.
  P9.5 ✅ DONE W2205 ONE NOTIFICATION CENTRE: OPT-IN BY KIND, WORDED AS FACTS, IN-APP ONLY, WITH QUIET PERIODS AND A DIGEST.
       [chartered W2600 · W2205, R04 · input s.7; W1904 clause 3 moved here; seams 13, 14, 19]
@@ -13493,6 +13496,9 @@ PHASE P12 — A LABORATORY THAT MEASURES, ON CPU, WITH NOTHING IT CANNOT RUN (Ti
       the first runs' install-step times (test_w1972_, test_w2509_, test_g148_p12_10_); (3) Phase 12's completion record,
       nothing production-activated, and (4) O06 unplaced and Owner-gated (test_w2510_). No GPU is bought or rented and no
       NVIDIA library is adopted (MQ40). Marked done W3951. Phase 12 is not complete: P12.6 and P12.7 are open.
+      G164 REVIEW 2 (2026-12-26): clause (3) says "per clause", and the record was per item, with three rows behind the
+      Owner's runs since (E1, E2, the reference and slot runs); it is now stated clause by clause (test_g164r2_p1210_).
+      The mark stands.
       ROUNDS: O05 (one review); briefs W2510.
  COMPLETE when P12.1-P12.10 hold, each item's completion record cites every guard, and every hold this phase built is a
    row of docs/HOLDS_REGISTER.json with its site; nothing in it is released to the public by a round.
@@ -16980,6 +16986,10 @@ PHASE P18 — THE LIVING ORGANISATION WORKS, AND IVVA RUNS IN-HOUSE (Tier 18; de
       from Workstation's whole state; no clause of the ACCEPT asks for that call. The rows FU-3079, FU-3154 and FU-8200 are
       closed. The registers it joined: its routes are read by the census of the routes keyed on an entity
       (test_w1097_). The switch stays off. Marked done W3951.
+      G164 REVIEW 2 (2026-12-26): a process stopped between any two writes left a duty that never ran, or lost its
+      draft, and a run that ended with nothing held its role in every later period; each duty is now opened again or keeps
+      its draft, runs once, and holds its role in its own period only. An order the disk refuses, or whose witness cannot
+      be written, is said as it is and never stands later (test_g164r2_p184_). The mark stands.
       EVERY ROLE'S DUTY (G135, FU-3254, 2026-12-25; a wave 4 gap round under the Owner's standing ruling): every seat
       of the catalogue that can be active carries one standing duty (agentic_core/api/swarm.py STANDING_DUTIES; IVVA's
       seats excepted, at arm's length), and its run's draft is deterministic, from the scope's own records through the

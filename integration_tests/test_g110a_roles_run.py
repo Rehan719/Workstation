@@ -312,8 +312,18 @@ def test_g110ar1_an_opener_whose_access_is_revoked_after_the_open_runs_nothing(c
 # ══ G110a review 2: what G110a leaves to G110b is named in an open row of P18.4, never only in a commit message ═══
 def test_g110a_review2_the_remainder_left_to_g110b_is_an_open_row():
     reg = json.loads((ROOT / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))
-    rows = [r for r in reg["items"] if isinstance(r, dict) and r.get("slot") == "P18.4" and r.get("status") == "open"
+    #  CHANGED ON PURPOSE (G164 review 2): the row was closed as built by W3950 (G145), and this guard still asked for it
+    #  open. It is held open until it is built, and closed only on guards that are in the tree and named by the item
+    rows = [r for r in reg["items"] if isinstance(r, dict) and r.get("slot") == "P18.4"
             and "G110b" in str(r.get("title")) + str(r.get("why"))]
+    if not any(r.get("status") == "open" for r in rows):
+        plan = (ROOT / "docs/FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
+        item = plan[plan.index("\n P18.4 "):plan.index("\n P18.5 ")]
+        tree = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "integration_tests").glob("test_g1*.py"))
+        assert rows and all(r.get("status") == "done" and r.get("closed_by") and r.get("because") == "built" for r in rows)
+        for guard in ("test_g145_fu3154_the_owners_standing_order_", "test_g145_fu3154_a_run_past_",
+                      "test_g145_fu3154_an_outside_", "test_g145_fu3154_an_ivva_finding_"):
+            assert guard in item and f"def {guard}" in tree, guard
     said = " ".join(str(r.get("why")) for r in rows)
     for word in ("_MAX_AGENTS_PER_RUN", "role_duty", "Agent Hub", "IVVA finding", "LLM01", "LLM06",
                  "recorded only", "review seat the catalogue names", "SEAT_BUDGET"):

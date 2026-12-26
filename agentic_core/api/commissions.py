@@ -804,9 +804,17 @@ def transition(cid: str, from_state: str, to: str, evidence: Dict[str, Any], use
 BY_STANDING_ORDER = "the organisation's owner, by the standing order they gave in person"
 
 
+def _left_half_opened(c: Dict[str, Any], s: Dict[str, Any]) -> bool:
+    run = c.get("seat_run")
+    return (c.get("state") == "in_progress" and s.get("unopened") is True and not c.get("entity_artefact")
+            and isinstance(run, dict) and bool(run.get("standing_order")))
+
+
 def start_on_standing_order(scope: str, starts: List[Dict[str, Any]], jobs_now: Dict[str, Any]) -> List[Any]:
-    """[{cid, job_id, from_duty, seat_run}] of one scope, in one read and one write; in order, None for one moved or the
-    reason it was not. `jobs_now` - the job store's jobs by id, read by the caller under its lock."""
+    """[{cid, job_id, from_duty, seat_run, unopened}] of one scope, in one read and one write; in order, None for one moved
+    or the reason it was not. `jobs_now` - the job store's jobs by id, read by the caller under its lock. G164 review 2:
+    a commission already moved on a standing order whose assignment names no run (`unopened`, read under that lock) was
+    left by a process that stopped between the two writes; its job can never run, so this one takes its place."""
     from agentic_core.config import store_lock
     from agentic_core.org import standing_order
     from agentic_core.organism import loop_stop as _ls145
@@ -823,7 +831,8 @@ def start_on_standing_order(scope: str, starts: List[Dict[str, Any]], jobs_now: 
             c = d["commissions"].get(s["cid"])
             job = jobs_now.get(s["job_id"]) or {}
             if not isinstance(c, dict) or c.get("scope") != str(scope) or c.get("kind") != "organisation" \
-                    or (c.get("source") or {}).get("kind") != "organisation_assignment" or c.get("state") != "proposed":
+                    or (c.get("source") or {}).get("kind") != "organisation_assignment" \
+                    or (c.get("state") != "proposed" and not _left_half_opened(c, s)):
                 out.append("the commission is not this organisation's proposed work")
                 continue
             if not standing_order.covers(order, s.get("from_duty"), now_terms):
@@ -837,11 +846,15 @@ def start_on_standing_order(scope: str, starts: List[Dict[str, Any]], jobs_now: 
                                   "decision_source": BY_STANDING_ORDER, "standing_order": order["order_id"],
                                   "given_at": order["at"], "until": order["until"]}}
             c["authority"] = {"cca_id": None, "effective_tier": "ENTITY", "ratified": True}
-            c["history"] = list(c.get("history") or []) + [
+            again = c["state"] == "in_progress"
+            c["history"] = list(c.get("history") or []) + ([
+                {"from": "in_progress", "to": "in_progress", "by_principal": BY_STANDING_ORDER, "principal_id": order["by"],
+                 "at": at, "evidence": {**said, "job_id": job["id"], "job_kind": job["kind"],
+                                        "in_place_of": c["seat_run"].get("job_id")}}] if again else [
                 {"from": "proposed", "to": "authorised", "by_principal": BY_STANDING_ORDER, "principal_id": order["by"],
                  "at": at, "evidence": said},
                 {"from": "authorised", "to": "in_progress", "by_principal": BY_STANDING_ORDER,
-                 "principal_id": order["by"], "at": at, "evidence": {"job_id": job["id"], "job_kind": job["kind"]}}]
+                 "principal_id": order["by"], "at": at, "evidence": {"job_id": job["id"], "job_kind": job["kind"]}}])
             c["state"] = "in_progress"
             c["seat_run"] = s["seat_run"]
             out.append(None)
