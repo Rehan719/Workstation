@@ -492,6 +492,9 @@ def test_g187_landing_the_file_opens_no_page_route_search_or_download_to_a_visit
     words = " ".join(w for w in V[(2, 255)].split(" ") if _lettered(w)).split(" ")[3:8]
     assert _runs_of(json.dumps({"x": " ".join(words)})) == 2 and _runs_of("&#1575; " + " ".join(words)) >= 2, "V4"
     assert _runs_of(V[(2, 255)], but=" ".join(words)) > 20 and _runs_of(" ".join(words), but=" ".join(words)) == 0, "V4"
+    #  one run typed in the follow-up register long before the file came, held for a scholar's reading (ARABIC_RUNS_HELD)
+    typed = (ROOT / "docs/FOLLOWUPS.json").read_text(encoding="utf-8")
+    assert _runs_of(typed) == 1 and "docs/FOLLOWUPS.json" in _doc("docs/ARABIC_RUNS_HELD.json")["paths"]
     routes = [r for r in app.routes if isinstance(r, APIRoute) and "GET" in r.methods]
     assert len(routes) > 500
     endless = ("stream", "/live", "/events", "/sse")                # an answer that never ends is not read here
@@ -511,13 +514,13 @@ def test_g187_landing_the_file_opens_no_page_route_search_or_download_to_a_visit
                     continue
                 asked_n += 1
                 body = got.text                                      # a page may say the asker's own words back to them
-                if _runs_of(body, but=given) or "Tanzil Quran Text (Uthmani" in body:
+                if _runs_of(body, but=typed + " " + given) or "#  Tanzil Quran Text (Uthmani" in body:
                     bad.append((who, r.path, got.status_code))
     assert bad == [] and asked_n > 1_000, (bad, asked_n)
     for at in ("/" + PLACE, "/assets/../../../" + PLACE, "/..%2f..%2f..%2f" + quote(PLACE, safe=""), "/quran/" + PLACE.split("/")[-1]):
         got = client.get(at, follow_redirects=False)
         assert b"Tanzil Quran Text" not in got.content and _runs_of(got.text) == 0, (at, got.status_code)
-    held = (("/api/v1/quran/quotes?refs=2:255:1-4", (404,)), ("/api/v1/qep/immersive/palace", (401, 403, 423)))
+    held = (("/api/v1/quran/quotes?refs=2:255:1-4", (401, 404)), ("/api/v1/qep/immersive/palace", (401, 403, 423)))
 
     def closed(why, head=None):
         for path, said in held:
@@ -543,6 +546,12 @@ def test_g187_a_priced_listing_that_carries_words_of_any_verse_is_refused_and_th
     monkeypatch.setattr(R, "_QURAN_CACHE", tmp_path / "none_fetched")
     monkeypatch.setattr(M, "_listing_path", lambda i: tmp_path / f"listing_{i}.json")
     N._whole_text.cache_clear()
+    bare = " ".join(_only_letters(w) for w in V[(2, 282)].split(" ") if _lettered(w)).replace(chr(0x671), chr(0x627))
+    with monkeypatch.context() as unpinned:                          # without the file this platform knows no word of it
+        unpinned.setattr(Q, "tracked_pins", lambda root=None: {})
+        assert N.source_text_in(bare) is None
+    assert "words of a verse" in N.source_text_in(bare)
+    N._whole_text.cache_clear()
     plain = " ".join(chr(0x62A) + chr(0x628 + i) for i in range(1, 9))
     t0 = time.monotonic()
     assert N.source_text_in(plain) is None
@@ -556,7 +565,8 @@ def test_g187_a_priced_listing_that_carries_words_of_any_verse_is_refused_and_th
         words = [w for w in V[k].split(" ") if _lettered(w)]
         for text in (" ".join(words[2:7]), " ".join(_only_letters(w) for w in words[2:7])):
             r = client.post("/api/v1/marketplace/listings", json={**body, "description": text})
-            assert r.status_code == 409 and "not settled" in r.text, (k, r.status_code)
+            assert r.status_code == 409 and "not for sale" in r.text, (k, r.status_code)
+            assert N.source_text_in(text) is not None and "not settled" in N.source_text_refusal(text), k
             assert _arabic(r.text) == 0 and "\\u06" not in r.text, "the refusal says no word of it back"
     r = client.post("/api/v1/marketplace/listings", json={**body, "description": plain})
     assert r.status_code == 200, r.status_code

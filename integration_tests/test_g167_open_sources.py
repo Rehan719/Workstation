@@ -483,6 +483,13 @@ def test_g167r1_the_file_is_taken_from_a_dot_folder_left_as_it_was_and_its_folde
     for rel in ("docs/SOURCES.json", pin.SCAN):
         (root / rel).parent.mkdir(parents=True, exist_ok=True)
         (root / rel).write_bytes((ROOT / rel).read_bytes())
+    #  CHANGED ON PURPOSE (merged round G187): the tree pins the Owner's file; the copy starts with no pin
+    src, scan = root / "docs/SOURCES.json", root / pin.SCAN
+    doc = json.loads(src.read_text(encoding="utf-8"))
+    next(r for r in doc["rows"] if r["id"] == pin.ROW)["dataset_pins"] = {}
+    src.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    scan.write_text(re.sub(r"(?m)^DATASET_PINS: .*\n", lambda _: pin.NO_PINS, scan.read_text(encoding="utf-8")),
+                    encoding="utf-8", newline="\n")
     monkeypatch.setattr(pin, "ROOT", root)
     for fn in (pin.verify, pin.place):
         monkeypatch.setattr(fn, "__defaults__", tuple(hashlib.sha256(good).hexdigest() if isinstance(d, str) else d

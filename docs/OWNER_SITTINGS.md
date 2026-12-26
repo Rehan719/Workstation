@@ -282,6 +282,10 @@ there. A guard runs it on Windows, in Windows PowerShell 5.1 and in PowerShell 7
 
 ## The Qur'an text file (P6.18, FU-2164; written by G167 on 26 December 2026; about 15 minutes, any day)
 
+DONE on 26 December 2026 (G187): the file is in the tree and pinned, and the seven tests are changed. Nothing here is left
+for you to run; the steps stay as the record of how it was done. What waits is a scholar's: how a verse 1 that opens with
+the Basmala is named in a quote, and that this edition is the right one (FU-3540). Tanzil's answer is still awaited.
+
 You chose this file on 4 December: Tanzil's Uthmani text, version 1.1 (`quran-uthmani.txt`, 1,396,684 bytes, 6,236 verse
 lines and the publisher's notice, by that day's record). Your laptop session found it on 26 December, one copy, its
 SHA-256 the recorded one. The command takes that exact file and no other, and only copies it: the original stays where it
