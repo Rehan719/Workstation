@@ -364,25 +364,34 @@ def _set_times(rows, zipped: dict, at: dict):
     return old, refused
 
 
-def _put_aside(manifest: dict, into: Path):
+FROM_BACKUP = ".from-backup-"
+
+
+def _put_aside(manifest: dict):
     """W3528 - the Owner's own records in an archive (agentic_core/owner_stores.py) and the name each is restored under. The
     latest record decides, so an older copy put back as it was could undo a withdrawal made since the backup: it is kept
-    beside, under a name nothing reads. {the archive's path: the name it is restored under}."""
+    beside, under a name nothing reads. {the archive's path: (the name it is restored under, which kind of record)}."""
     _roots()
     from agentic_core import owner_stores
+    kinds = {owner_stores.path_of(k).name.casefold(): k for k in owner_stores.PATHS}
     live = owner_stores.names()
     stamp = "".join(c for c in str(manifest.get("made_at") or "") if c.isalnum())[:20] or "unknown-time"
     out = {}
     for e in manifest["files"]:
-        #  the name as the disk will hold it: a step or a dot in a path, a trailing dot or the case never hides one
-        name = into.joinpath(*e["path"].split("/")).resolve().name
-        #  a lock beside a store holds no record
-        if owner_stores.is_one(name, live) and FROM_BACKUP not in name and not name.casefold().endswith(".lock"):
-            out[e["path"]] = e["path"].rstrip("/. ") + FROM_BACKUP + stamp
+        parts = e["path"].replace("\\", "/").split("/")
+        for i, part in enumerate(parts):
+            #  each part as the disk will hold it: a dot, a trailing space, a stream or the case never hides one, nor
+            #  does a folder of a store's name, which would stand in that store's way
+            name = owner_stores.on_disk(part)
+            #  a lock beside a store holds no record; one put aside before is read by nothing
+            if not owner_stores.is_one(name, live) or FROM_BACKUP in name or (
+                    i == len(parts) - 1 and name.casefold().endswith(".lock")):
+                continue
+            kind = next(k for n, k in kinds.items() if name.casefold().lstrip(".").startswith(n))
+            out[e["path"]] = ("/".join(parts[:i] + [name + FROM_BACKUP + stamp]
+                                       + [p for p in parts[i + 1:] if owner_stores.on_disk(p)]), kind)
+            break
     return out
-
-
-FROM_BACKUP = ".from-backup-"
 
 
 def restore(archive: Path, into: Path) -> int:
@@ -400,8 +409,14 @@ def restore(archive: Path, into: Path) -> int:
                     _say(f"FAILED: {f}")
                 _say(f"{archive} does not match its manifest, so nothing was restored.")
                 return 1
-            aside = _put_aside(manifest, into)
-            at = {e["path"]: into.joinpath(*aside.get(e["path"], e["path"]).split("/")) for e in manifest["files"]}
+            try:
+                aside = _put_aside(manifest)
+            except Exception as exc:                    # noqa: BLE001 - whatever stopped it, nothing goes on without the list
+                _say(f"REFUSED: where the Owner's own records are kept could not be told ({type(exc).__name__}: {exc}), so an "
+                     f"older copy of one could undo a withdrawal. Nothing was written.")
+                return 2
+            at = {e["path"]: into.joinpath(*(aside[e["path"]][0] if e["path"] in aside else e["path"]).split("/"))
+                  for e in manifest["files"]}
             for e in manifest["files"]:
                 target = at[e["path"]]
                 if not _inside(target.resolve(), into):
@@ -411,6 +426,8 @@ def restore(archive: Path, into: Path) -> int:
                 with z.open(PREFIX + e["path"]) as src, open(target, "wb") as dst:
                     for chunk in iter(lambda: src.read(CHUNK), b""):
                         dst.write(chunk)
+                if e["path"] in aside and os.name == "posix":
+                    os.chmod(target, 0o600)             # as the Owner's command leaves it: one others may write is not read
     except (zipfile.BadZipFile, OSError) as exc:
         _say(f"FAILED: {archive} cannot be read ({exc}).")
         return 1
@@ -430,10 +447,14 @@ def restore(archive: Path, into: Path) -> int:
     _say(f"restored {manifest['file_count']} files ({manifest['total_bytes']} bytes) into {into}, each checked against "
          f"the manifest. To use them, stop the backend, set DATA_DIR to {into}, and start it again.")
     if aside:
-        _say(f"PUT ASIDE: {len(aside)} file(s) of the Owner's own records: " + ", ".join(sorted(aside.values())) + ". This "
-             "copy is older than a withdrawal the Owner may have made since, so nothing reads it, and what those records "
-             "opened stays shut. The Owner gives each again (python -m agentic_core.owner_records), or, if nothing was "
-             "withdrawn since the backup, takes the added end off the file's name while the backend is stopped.")
+        _say(f"PUT ASIDE: {len(aside)} file(s) of the Owner's own records, in {into}: "
+             + ", ".join(sorted(f"{n} ({k})" for n, k in aside.values())) + ". This copy is older than a withdrawal the "
+             "Owner may have made since, so nothing reads it, and what those records opened stays shut. For each kind the "
+             "Owner does one of these, with the backend stopped. (1) If the data folder used until now still holds the file, "
+             "copy it from there: it is the newest. (2) If nothing was withdrawn since the backup, take the end off the "
+             f"file's name, from {FROM_BACKUP} on. (3) Otherwise give it again: python -m agentic_core.owner_records KIND "
+             f"release, with DATA_DIR set to {into} in that window. Then read it: the same command with show. On Windows, no "
+             "other account may have the right to change that folder, or the records in it are not read.")
     return 0
 
 

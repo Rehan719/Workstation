@@ -97,10 +97,29 @@ def names() -> FrozenSet[str]:
     return frozenset(path_of(k).name.casefold() for k in PATHS)
 
 
+def on_disk(part: Any) -> str:
+    """One part of a path as a disk may hold it: a drive, a stream (NAME::$DATA is NAME itself on a Windows disk) and a
+    trailing dot or space are dropped; "" for a part that names nothing of its own."""
+    p = str(part)
+    return (p[2:] if len(p) > 1 and p[1] == ":" and p[0].isalpha() else p).split(":", 1)[0].rstrip(" .")
+
+
+def as_on_disk(rel: Any) -> str:
+    """The path a written name comes to: each part by on_disk, a part that names nothing left out ("NAME/." is NAME), and a
+    step up taken. What a restore refuses by name is asked of this, never of the name as written (review 1 of G188)."""
+    out: list = []
+    for raw in str(rel).replace("\\", "/").split("/"):
+        if raw.rstrip(" ") == "..":
+            del out[-1:]
+        elif on_disk(raw):
+            out.append(on_disk(raw))
+    return "/".join(out)
+
+
 def is_one(rel: Any, known: Optional[FrozenSet[str]] = None) -> bool:
-    """Whether a path names a store of the Owner's records, wherever it lies, or a copy kept beside one (its name with more
-    after it, or a temporary file of it). Upper and lower case are one, and a trailing dot or space is dropped, as a Windows
-    disk does."""
+    """Whether a path names a store of the Owner's records, wherever it lies, a copy kept beside one (its name with more
+    after it, or a temporary file of it), or a file in a folder of that name. Upper and lower case are one, as on a Windows
+    disk, and the path is read as the disk will (as_on_disk)."""
     known = names() if known is None else known
-    base = str(rel).replace("\\", "/").rstrip("/").rsplit("/", 1)[-1].rstrip(" .").casefold().lstrip(".")
-    return any(base == n or base.startswith(n + ".") for n in known)
+    parts = [p.casefold().lstrip(".") for p in as_on_disk(rel).split("/")]
+    return any(p == n or p.startswith(n + ".") for p in parts for n in known)
