@@ -149,17 +149,25 @@ PLACES: Dict[str, Dict[str, str]] = {
                             "records (agentic_core/auth/invite.py, agentic_core/auth/core.py)"},
     "the Law pages": {
         "identity_contact": "a document's parties are typed by name and address (agentic_core/api/law.py, parties)",
-        "health": "a tribunal claim or a question may turn on illness, injury or disability",
+        #  G170 review - said of what is KEPT: the urgent routes and the refused own-case question keep nothing
+        "health": "a document pasted in, or a question, may turn on illness, injury or disability; what the three Law "
+                  "forms are sent is kept with its owner while sign-in is on (agentic_core/api/kept.py)",
         "money": "a contract, a wage claim and a debt are about money",
-        "family": "urgent help covers danger from a person at home (agentic_core/legal/urgent.py), and a question may be "
-                  "about a relationship or a child",
-        "criminal_matters": "a question may be about an offence (agentic_core/legal/boundaries.py)"},
+        "family": "a document pasted in, or a question, may be about a relationship, a home or a child; kept the same way",
+        "criminal_matters": "a document pasted in, or a question, may name an offence; kept the same way"},
     "Care's tools": {
-        "identity_contact": "a care plan and a handover describe a named person (agentic_core/api/care.py)",
+        "identity_contact": "a care plan and a handover may name the person cared for (agentic_core/api/care.py)",
         "health": "a care plan, a handover and a published score are about a person's health",
-        "children": "a safeguarding concern may be about a child or young person",
+        "children": "a care plan or a handover may be for a child; a safeguarding concern said to be about a child is "
+                    "answered with the children's route and is not kept",
         "family": "a care plan and a safeguarding concern speak of relatives and carers",
         "criminal_matters": "a safeguarding concern may say that someone was abused"},
+    #  G170 review - the holds' own census names neither (FU-9332), and the code keeps both
+    "sharing and reporting": {
+        "family": "the guardian link keeps which adult is a child's parent or guardian "
+                  "(agentic_core/auth/child_accounts.py)",
+        "criminal_matters": "a report to a moderator may allege harassment, hate or another wrong against a person "
+                            "(agentic_core/religious_domain/moderation.py)"},
     "a marketplace listing": {
         "posted_words": "a seller writes a listing's name and description for others to read "
                         "(agentic_core/api/marketplace.py)"},
@@ -168,8 +176,8 @@ PLACES: Dict[str, Dict[str, str]] = {
                             "(companies-act-2006-business-names)"},
 }
 ROW_PLACES: Dict[str, tuple] = {
-    "uk-osa-user-to-user": ("an account", "a marketplace listing"),
-    "uk-dp-dpia": ("an account", "the Law pages", "Care's tools"),
+    "uk-osa-user-to-user": ("an account", "sharing and reporting", "a marketplace listing"),
+    "uk-dp-dpia": ("an account", "the Law pages", "Care's tools", "sharing and reporting"),
     "uk-care-intended-purpose": ("an account", "Care's tools"),
     "uk-law-reserved": ("an account", "the Law pages"),
     "uk-money-simulated-wst": ("an account",),
@@ -199,8 +207,9 @@ def places_of(rid: str) -> tuple:
 #  sources are ids of docs/SOURCES.json, each read with a date, or files of the tree.
 PURPOSE: Dict[str, tuple] = {
     "uk-osa-user-to-user": (
-        "to let people share words, recordings, listings and events with each other: circles, organisation channels, "
-        "Ask a Scholar by people, community boards and events, live sessions and marketplace listings",
+        "to let people share words, recordings, listings and events with each other: circles, organisation and entity "
+        "channels, Ask a Scholar by people, community boards and events, live sessions, shared research work and "
+        "marketplace listings; all of these but the listings are held at launch",
         "gov-online-safety-act-explainer; the holds the row touches"),
     "uk-childrens-code": (
         "to offer the children's tools (held at launch), and any other part of the service a child is likely to use, "
@@ -319,15 +328,16 @@ DATA_SOURCE = ("the census's data classes (docs/HOLDS_REGISTER.json, each hold's
 CONTROLLER = ("the Owner, as the data controller (the one who decides how people's data is used, on whom the rule puts the "
               "duty); whoever the row names as professional advises and does not decide",
               "dp-charges-regulations-2018, regulation 2; uk-gdpr-article-35; gov-duaa-data-protection-changes")
-TRADER = ("the Owner, as the trader who makes the contract with the customer; the professional the row names advises",
+TRADER = ("the Owner, as the trader who makes the contract with the customer, if the rule applies; the professional the row "
+          "names advises",
           "cra-2015-part-2; dmcca-2024-part-4-chapter-2")
 NEVER_BEFORE = ("the Owner alone may decide to offer it, and only after a solicitor's advice and any permission the "
                 "regulator requires", "fca-payment-services-and-e-money; fsma-2000-s21-s235; fca-new-cryptoasset-regime")
 #  Who decides, a role and never a name: where a rule puts a duty on a role, the role is said
 DECIDES: Dict[str, tuple] = {
     "uk-osa-user-to-user": (
-        "the Owner, as the provider of the service, on whom the rule puts the duty; the professional the row names "
-        "advises", "gov-online-safety-act-explainer"),
+        "the Owner, as the provider of the service, on whom the rule puts the duty if it applies; the professional the "
+        "row names advises", "gov-online-safety-act-explainer"),
     "uk-childrens-code": CONTROLLER,
     "uk-dp-fee": ("the Owner, as the data controller, who registers and pays if the fee is due; the row names no "
                   "professional", "dp-charges-regulations-2018, regulation 2"),
@@ -340,7 +350,7 @@ DECIDES: Dict[str, tuple] = {
     "uk-law-reserved": (
         "the Owner, who runs the pages and answers for them, with a solicitor advising; a reserved legal activity may be "
         "carried on only by a person entitled to do it", "lsa-2007-sch2 (section 14)"),
-    "uk-money-simulated-wst": ("the Owner, as the one who issues the virtual WST; the professional the row names advises",
+    "uk-money-simulated-wst": ("the Owner, whose platform keeps the virtual WST; the professional the row names advises",
                                "uksi-2011-99-electronic-money"),
     "uk-money-subscription": TRADER,
     "uk-money-marketplace": (
@@ -352,11 +362,11 @@ DECIDES: Dict[str, tuple] = {
         "the Owner, in person, as the sole trader; once a company is formed, its directors",
         "gov-become-a-sole-trader; gov-limited-company-formation"),
     "eu-ai-act": (
-        "the Owner, as the provider who puts the AI features on the market, with the professional the row names advising; "
+        "the Owner, in the part the rule calls the provider if it applies, with the professional the row names advising; "
         "an organisation that uses them has duties of its own", "ec-ai-act-questions-and-answers"),
     "eu-cyber-resilience": (
-        "the Owner, as the manufacturer (the one who markets the software under their own name), with the professional the "
-        "row names advising", "ec-cyber-resilience-act-summary"),
+        "the Owner, in the part the rule calls the manufacturer (the one who markets the software under their own name) if "
+        "it applies, with the professional the row names advising", "ec-cyber-resilience-act-summary"),
     "uk-consumer-terms": TRADER,
 }
 OWNER_SOURCE = ("docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated "

@@ -320,6 +320,11 @@ def build(index: Iterable[dict] = (), root: pathlib.Path = ROOT, commit: Optiona
 # ── the manifest draft for an exact clean commit ───────────────────────────────────────────────────────────────
 JURISDICTIONS = ["UK"]
 DRAFT_CONFIGURATION = {"ENVIRONMENT": "production"}       # every protected switch unset: off
+#  G170 review (FU-9332) - WHAT EVERY RELEASE KEEPS THAT NO HOLD'S CENSUS SAYS: an account, and the Law and Care pages,
+#  which the core serves whichever holds are released. Without it the draft offered for the Owner's signature left these
+#  out in silence. The same classes as scripts/touch_census.py PLACES (that script is not in the image; a guard compares
+#  them). The gate itself compares no manifest's list with anything (FU-9332, open).
+CORE_KEEPS = ("children", "criminal_matters", "family", "health", "identity_contact", "money")
 CENSUS_MISSING = ("the hold has no census facts (its data classes) in the register, so a manifest could not say what "
                   "it touches")
 
@@ -361,7 +366,8 @@ def manifest_draft(commit: str, readiness: Optional[dict] = None, tables: Option
     fields, valid, why_not = None, False, None
     if nameable:
         names = [n["hold"] for n in nameable]
-        classes = sorted({c for h in names for c in (t["table"][h].get("census") or {}).get("data_classes") or []})
+        classes = sorted({c for h in names for c in (t["table"][h].get("census") or {}).get("data_classes") or []}
+                         | set(CORE_KEEPS))
         fields = {"commit": commit, "configurations": [H.configuration_fingerprint(DRAFT_CONFIGURATION)],
                   "holds": names, "audience": H.AUDIENCE_PUBLIC, "jurisdictions": list(JURISDICTIONS),
                   "integrations": [], "data_classes": classes, "documents": []}
