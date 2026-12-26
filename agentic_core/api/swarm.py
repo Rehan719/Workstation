@@ -873,7 +873,13 @@ async def cascade_orchestration(req: CascadeRequest,
     # plan's REAL objectives (and the bound objective, when given) ground the apex tiers. Honest:
     # read from the plan store; an unreadable plan yields no context, never an invented one.
     _plan_ctx = ""
+    #  G186 (FU-3517) - the platform's own plan and Board instructions are an administrator's to read, so a cascade another
+    #  person asks for (its route, or in code within their request) is handed neither, and advances no objective of it
+    from agentic_core.ai import words_owner as _wo186
+    _open186 = bool(_gated_vsb) or _wo186.platform_records_open(user)
     try:
+        if not _open186:
+            raise PermissionError("the platform's plan is an administrator's")
         from agentic_core.api.business_plan import _load as _bp_load
         _objs = (_bp_load(req.scope) or {}).get("objectives", [])
         if _objs:
@@ -895,6 +901,8 @@ async def cascade_orchestration(req: CascadeRequest,
 
     # §5 (W281) — the cascade's Chief reasons AS the founder's lived record, not a generic twin.
     try:
+        if not _open186:
+            raise PermissionError("the platform's Board is an administrator's")
         from agentic_core.api.board import founder_profile as _founder_profile
         _founder_ctx = _founder_profile(req.scope)      # W661 (ledger v15 FU-708) - this entity's Chief, this entity's record
     except Exception:
@@ -1523,6 +1531,8 @@ async def cascade_orchestration(req: CascadeRequest,
     if req.objective_id:
         plan_binding = {"objective_id": req.objective_id, "scope": req.scope, "advanced": False}
         try:
+            if not _open186:
+                raise PermissionError("the platform's plan is an administrator's, so nothing was written to it")
             from agentic_core.api.business_plan import _load as _bp_load2, _save as _bp_save2
             _fresh = _bp_load2(req.scope)
             _tgt = next((o for o in _fresh.get("objectives", []) if o.get("id") == req.objective_id), None)
@@ -1545,6 +1555,8 @@ async def cascade_orchestration(req: CascadeRequest,
                 _bp_save2(_fresh)
                 plan_binding.update({"advanced": True, "result": "review_written",
                                      "status": _tgt.get("status")})
+        except PermissionError as exc:                          # G186 - refused, and said as that: no error happened
+            plan_binding["result"] = str(exc)
         except Exception as exc:
             plan_binding["result"] = f"error: {exc}"[:120]
 

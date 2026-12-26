@@ -1576,6 +1576,130 @@ def is_religious(entry: dict) -> bool:
         str(w).startswith(RELIGIOUS_WRITERS) for w in entry.get("writer") or [])
 
 
+#  G186 (FU-3517; merged round) - THE ROWS KEPT UNDER NOBODY'S NAME. Since G186 the gateway reads whose words a call
+#  carries once, at its own logging point, and with sign-in on keeps no words nobody owns. What an earlier version kept
+#  with no name stays, and no erasure by name reaches it: it is AGED OUT by the retention rule, by the one figure the
+#  register holds for it (the interactions.db and memory.json entries' unowned_days). That figure is the Owner's, as
+#  every period is (RULING_2026_11_22): while it is null nothing is aged out, and the erasure's report says so.
+UNOWNED_STORES = ("interactions.db", "memory.json")
+_SWEPT = {"at": 0.0}
+
+
+def unowned_days(store: str, reg: dict | None = None):
+    """The days a record of this store under nobody's name is kept, or None while the Owner has not decided."""
+    e = next((x for x in (load_register() if reg is None else reg).get("stores") or [] if isinstance(x, dict)
+              and x.get("store") == store), {})
+    n = e.get("unowned_days")
+    return n if type(n) is int and n > 0 else None
+
+
+def _signed_off(md) -> bool:
+    from agentic_core.ai.words_owner import SIGN_IN_OFF
+    return md.get("owner_id") == "unattributed" and md.get("owner_basis") == SIGN_IN_OFF
+
+
+def _nobodys(r) -> bool:
+    md = r.get("metadata") if isinstance(r, dict) else None
+    if isinstance(md, dict) and _signed_off(md):
+        return False                                       # kept with sign-in off: the one person's, as in the log
+    return isinstance(md, dict) and (md.get("owner_id") == "unattributed" or
+                                     md.get("owner_id") == "platform" and bool(md.get("agent")))
+
+
+def unowned() -> dict:
+    """{store: how many records are under nobody's name}, each store read whole (Refused when it cannot be)."""
+    from agentic_core.ai import logger as _log
+    from agentic_core.store_paths import MEMORY_FILE
+    try:
+        log = _log.unowned_rows()
+    except _log.LogUnreadable as exc:
+        raise Refused(str(exc)) from None
+    rows = _strict(MEMORY_FILE, [], list) if pathlib.Path(MEMORY_FILE).exists() else []
+    return {"interactions.db": log["rows"], "memory.json": sum(1 for r in rows if _nobodys(r)),
+            "platform_rows": log["platform"]}
+
+
+def age_out_unowned(now=None, reg: dict | None = None) -> dict:
+    """The records under nobody's name older than their store's unowned_days removed: {store: removed, or why not}. With
+    sign-in off nothing is: every record is the one person's. An undated memory entry (kept before entries carried their
+    time) is dated by the first run that meets it, and ages from there."""
+    import datetime
+    from agentic_core.auth.core import auth_enabled
+    if not auth_enabled():
+        return {s: "sign-in is off: every record is the one person's" for s in UNOWNED_STORES}
+    reg = load_register() if reg is None else reg
+    now, out = now or datetime.datetime.now(), {}
+    days = unowned_days("interactions.db", reg)
+    if days is None:
+        out["interactions.db"] = NOT_DECIDED
+    else:
+        from agentic_core.ai.logger import delete_unowned
+        out["interactions.db"] = delete_unowned((now - datetime.timedelta(days=days)).isoformat())
+    days = unowned_days("memory.json", reg)
+    if days is None:
+        out["memory.json"] = NOT_DECIDED
+        return out
+    from agentic_core.config import atomic_write_json, store_lock
+    from agentic_core.store_paths import MEMORY_FILE
+    cut, today = ((now - datetime.timedelta(days=d)).strftime("%Y-%m-%dT%H:%M:%SZ") for d in (days, 0))
+    if not pathlib.Path(MEMORY_FILE).exists():
+        return {**out, "memory.json": 0}
+    with store_lock(MEMORY_FILE):
+        rows = _strict(MEMORY_FILE, [], list)
+        keep = [r for r in rows if not (_nobodys(r) and str(r["metadata"].get("made_at") or today) < cut)]
+        undated = [r for r in keep if _nobodys(r) and not r["metadata"].get("made_at")]
+        for r in undated:
+            r["metadata"]["made_at"] = today
+        if undated or len(keep) != len(rows):
+            atomic_write_json(MEMORY_FILE, keep)
+    return {**out, "memory.json": len(rows) - len(keep)}
+
+
+def sweep_unowned(every: float = 3600.0) -> None:
+    """age_out_unowned, at most once an hour in this process, as the gateway keeps a call. Never fails the call."""
+    import logging
+    import time
+    at = time.monotonic()
+    if _SWEPT["at"] and at - _SWEPT["at"] < every:
+        return
+    _SWEPT["at"] = at
+    try:
+        age_out_unowned()
+    except Exception as exc:                           # noqa: BLE001 - said; the next hour tries again
+        logging.getLogger(__name__).warning("the records under nobody's name were not aged out (%s)", type(exc).__name__)
+
+
+def _unowned_said() -> str:
+    """What an erasure by name could not reach in the two stores that keep a call's words."""
+    from agentic_core.ai import logger as _log
+    from agentic_core.auth.core import auth_enabled
+    from agentic_core.store_paths import MEMORY_FILE
+    n, reg = unowned(), load_register()
+    try:
+        off = _log.signed_off_rows()
+    except _log.LogUnreadable as exc:
+        raise Refused(str(exc)) from None
+    rows = _strict(MEMORY_FILE, [], list) if pathlib.Path(MEMORY_FILE).exists() else []
+    off_m = sum(1 for r in rows if isinstance(r, dict) and isinstance(r.get("metadata"), dict) and _signed_off(r["metadata"]))
+    #  each store by its own figure, and as age_out_unowned acts: with sign-in off nothing is aged out
+    by = {s: unowned_days(s, reg) for s in UNOWNED_STORES}
+    undecided = "how long they are kept is " + NOT_DECIDED + ", and until it is decided nothing ages them out"
+    if not auth_enabled():
+        rule = "while sign-in is off nothing ages them out"
+    elif not any(by.values()):
+        rule = undecided
+    else:
+        rule = "; ".join(f"{said}: " + (f"aged out {by[s]} days after they were kept" if by[s] else undecided)
+                         for s, said in zip(UNOWNED_STORES, ("those of the log", "those of the memory store")))
+    if off or off_m:
+        rule += (f". {off} more row(s) of the log and {off_m} of the memory store were kept while sign-in was off, with no "
+                 "name: they are the one person's of that time, and this erasure does not reach them and nothing ages them out")
+    return (f"{n['interactions.db']} row(s) of the interaction log and {n['memory.json']} of the AI memory store are under "
+            f"nobody's name ({n['platform_rows']} of them the platform's own work), so an erasure by name does not reach "
+            f"them and cannot tell whether any holds this person's words; {rule}. A question another person asked about "
+            "this person's business is under the asker's name and is not erased with this person")
+
+
 def _not_reached() -> str:
     reg = load_register()
     n = sum(1 for e in reg.get("stores") or [] if isinstance(e, dict) and not e.get("erasure") and not e.get("kept"))
@@ -1615,6 +1739,10 @@ def erase(name: str, journal: bool = True) -> dict:
         from agentic_core.auth import owner_ids as _oi2707
         report["records_by_account_id"] = _oi2707.records_of(_oi2707.person_id(name, acct))
         report["not_reached"] = _not_reached()
+        try:                                                   # G186 (FU-3517) - counted before anything is erased
+            report["unowned"] = _unowned_said()
+        except Refused as exc:                                 # its own store stops the erasure at its own step, below
+            report["unowned"] = f"the records under nobody's name could not be counted: {exc}"
         report["access"] = (None if already else _end_access(name, acct))
     except Refused as exc:
         report["stopped"] = {"store": "the users store", "why": str(exc)}
@@ -1731,6 +1859,8 @@ def report_text(report: dict) -> str:
         lines.append(f"  access: {report['access']}")
     if report.get("not_reached"):
         lines.append(f"  NOT REACHED  {report['not_reached']}")
+    if report.get("unowned"):                                                    # G186 (FU-3517)
+        lines.append(f"  NOT REACHED  {report['unowned']}")
     if report.get("external_calls"):
         lines.append(f"  external calls: {report['external_calls']}")
     if report.get("journal"):                                                    # W2114

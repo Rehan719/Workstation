@@ -3,6 +3,7 @@ import asyncio
 import os
 from typing import Dict, Any, List
 from datetime import datetime
+from agentic_core.ai.words_owner import as_platform_work as _as_work186
 from agentic_core.orchestrator.meta_cognitive import meta_cognitive_agent
 
 logger = logging.getLogger(__name__)
@@ -16,6 +17,7 @@ class RecursiveImprovementEngine:
         self.active_experiments = []
         self.is_running = False
 
+    @_as_work186("the improvement loop")          # G186 (FU-3517) - it outlives the request that started it
     async def start_optimization_loop(self):
         """Background loop for system evolution."""
         self.is_running = True

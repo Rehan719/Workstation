@@ -18,8 +18,10 @@ from __future__ import annotations
 import time
 from typing import Any, Dict, List, Optional, Set
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
+
+from agentic_core.auth.core import get_current_user
 
 router = APIRouter(prefix="/api/v1/cognition", tags=["cognition-alignment"])
 
@@ -142,11 +144,17 @@ class AlignRequest(BaseModel):
 
 
 @router.post("/align")
-async def align(req: AlignRequest):
+async def align(req: AlignRequest, user: dict | None = Depends(get_current_user)):
     """
     Autonomous, evidence-based alignment: introspect vision realisation, and route each
     gap to the tier that owns it. Plan-only by default (cheap). With execute=true it acts.
     """
+    #  G186 - acting runs the Board or an evolution cycle, whose own routes are an administrator's (W505, P2.6): this one
+    #  ran either for anyone signed in, and their words stood in the platform's records and its records in their prompt
+    from agentic_core.ai import words_owner as _wo186
+    if req.execute and not _wo186.platform_records_open(user):
+        raise HTTPException(status_code=403, detail="Acting on a gap runs the Board or an evolution cycle, which only an "
+                                                    "administrator may. Nothing was run; the plan can be read without it.")
     try:
         from agentic_core.api.transformation import _realise
         r = _realise()

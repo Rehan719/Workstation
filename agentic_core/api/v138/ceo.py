@@ -362,7 +362,8 @@ def _cited(answer: str, facts: dict) -> dict:
     out["cited"] = {"directives": cd, "objectives": co}
     out["cited_basis"] = (f"handed {facts.get('directives') or 0} directive(s) and {facts.get('objectives') or 0} "
                           f"objective(s); the answer names {cd} and {co} of them. A record handed in and not "
-                          f"named was not answered from")
+                          f"named was not answered from"
+                          + (f"; {facts['not_yours']}, so none was handed" if facts.get("not_yours") else ""))
     return out
 
 
@@ -602,7 +603,9 @@ def _no_model_notice(facts: dict, recited: bool, kept: Optional[str] = None, slo
     be connected and is not sent it, and it ends with why the message stays."""
     d, o = int(facts.get("directives") or 0), int(facts.get("objectives") or 0)
     unread = [str(u) for u in facts.get("_unread") or []]
-    if unread:
+    if facts.get("not_yours"):
+        held = f"no directive and no objective it can hand you here: {facts['not_yours']}; a chat about your own entity is handed that entity's"
+    elif unread:
         held = (f"they could not all be read here ({' and '.join(unread)} could not be read), so what it holds is "
                 f"not known in full")
     elif d or o:
@@ -661,8 +664,16 @@ def _ungrounded_sections(answer: str, facts: dict) -> list:
     return out
 
 
+#  G186 (FU-3517) - said in place of the platform's own records, to a person who may not read them
+NOT_YOURS186 = "the platform's Board directives and business plan are an administrator's to read"
+
+
+class _NotYours186(Exception):
+    """The asker may not read these records, so nothing of them is read."""
+
+
 def _ceo_grounding(prompt: str, scope: str, owner_id: Optional[str], debate: bool = True,
-                   unowned: bool = False) -> tuple:
+                   unowned: bool = False, user: Optional[dict] = None) -> tuple:
     """W451 (P1.3, ledger 1.3) — the AI CEO answers from the §5 chain, not from a persona: the
     Board's directives for this scope, the living plan's adherence and phases, the scope's business
     plan, and the REAL C-Suite meeting log. Returns (grounding_text, facts) — facts travel in the
@@ -670,10 +681,24 @@ def _ceo_grounding(prompt: str, scope: str, owner_id: Optional[str], debate: boo
     facts: Dict[str, Any] = {"scope": scope, "directives": 0, "objectives": 0, "plan_score": None,
                              "debate_entries": 0}
     parts: List[str] = []
+    #  G186 (FU-3517) - WHAT IS READ INTO THE PROMPT IS WHAT THE ASKER MAY READ. The platform's Board and its business plan are
+    #  an administrator's (words_owner.platform_records_open names the rules), and this chat handed every signed-in person
+    #  both: the Owner's own directives stood in anyone's prompt, and the floor quoted them back. An entity's scope is
+    #  opened by its own route (ceo_chat) and holds that entity's records only.
+    from agentic_core.ai import words_owner as _wo186
+    _asker186 = _wo186.asker(user)
+    _open186 = scope != "workstation" or _wo186.platform_records_open(user)
+    if not _open186:
+        facts["not_yours"] = NOT_YOURS186
     try:
+        if not _open186:
+            raise _NotYours186
         from agentic_core.api import board as _board
         rows = [r for r in _board._load()
                 if r.get("business_plan_scope") == scope or (scope == "workstation" and r.get("kind") == "board_directive")]
+        if _asker186 is not None:                # an administrator reads no customer business's row without a grant (W3104)
+            from agentic_core.auth.owner_ids import listed_rows as _listed186
+            rows = _listed186(_asker186, rows)
         facts["directives"] = len(rows)
         #  W627 (FU-526) - the texts handed in, kept so the answer can be MEASURED against them (popped
         #  before the facts leave the server; see _cited)
@@ -699,6 +724,8 @@ def _ceo_grounding(prompt: str, scope: str, owner_id: Optional[str], debate: boo
                 f"- {_directive_text(r)}" for r in rows[-3:][::-1]))
         else:
             parts.append("## Board directives\n- none recorded for this scope")
+    except _NotYours186:
+        parts.append(f"## Board directives\n- not handed: {NOT_YOURS186}")
     except Exception:
         parts.append("## Board directives\n- unavailable")
         facts["_unread"] = list(facts.get("_unread") or []) + ["the Board's directives"]   # W1239 - not "none"
@@ -714,6 +741,8 @@ def _ceo_grounding(prompt: str, scope: str, owner_id: Optional[str], debate: boo
     except Exception:
         parts.append("## Living plan\n- unavailable")
     try:
+        if not _open186:
+            raise _NotYours186
         from agentic_core.api import business_plan as _bp
         bp = _bp._load(scope)
         objs = bp.get("objectives") or []
@@ -724,6 +753,8 @@ def _ceo_grounding(prompt: str, scope: str, owner_id: Optional[str], debate: boo
                      f"- mission: {str(bp.get('mission') or 'not set')[:160]}\n"
                      + ("- objectives: " + "; ".join(f"{o.get('title')} ({o.get('status')}, {o.get('progress_pct', 0)}%)"
                                                      for o in objs[:5]) if objs else "- objectives: none yet"))
+    except _NotYours186:
+        parts.append(f"## Business plan for this scope\n- not handed: {NOT_YOURS186}")
     except Exception:
         parts.append("## Business plan\n- unavailable")
         facts["_unread"] = list(facts.get("_unread") or []) + ["the business plan"]        # W1239 - not "none"
@@ -801,7 +832,8 @@ def _ceo_grounding(prompt: str, scope: str, owner_id: Optional[str], debate: boo
     return "\n\n".join(_labelled), facts
 
 
-async def generate_ceo_stream(prompt: str, scope: str, owner_id: Optional[str], admin: bool = False):
+async def generate_ceo_stream(prompt: str, scope: str, owner_id: Optional[str], admin: bool = False,
+                              user: Optional[dict] = None):
     """W451 (P1.3) — the AI CEO chat on the OWNED fabric. It used to open its own client stream to a
     hard-coded local model as a space-opera persona (invented constitutional articles and debates),
     ignoring AI_DISABLE_LOCAL, the breaker, guardrails, tenant memory and provenance; registered a
@@ -843,7 +875,7 @@ async def generate_ceo_stream(prompt: str, scope: str, owner_id: Optional[str], 
     #  kept on the platform (one called from the chat of a religion, care or education entity, or on an agenda the
     #  screen flags), while the class below is read from this call's scope, the directives it is handed and its text.
     grounding, facts = _ceo_grounding(prompt, scope, owner_id, debate=not _model1239["external"],
-                                      unowned=admin)       # W1713 - an administrator's chat, the old entries too
+                                      unowned=admin, user=user)       # W1713 - an administrator's chat, the old entries too
     full_prompt = (
         # W574 (M1 R3.7) — this said "the owner's digital-twin Chief". No twin model is trained
         # (§17.4 Mode 2 is planned, P3.4); the Chief is the Owner's standing charter and stored
@@ -1003,7 +1035,7 @@ async def ceo_chat(req: ChatRequest, user: dict | None = Depends(get_current_use
             yield f"data: {json.dumps({**_done1744, 'done': True})}\n\n"
         return agui_respond(request, _said1744(), route="/api/v138/ceo/chat", user=user)
     _admin1713 = isinstance(user, dict) and user.get("role") == "admin"     # W1713 - the old entries are theirs
-    return agui_respond(request, generate_ceo_stream(req.message, scope, owner_id, admin=_admin1713),
+    return agui_respond(request, generate_ceo_stream(req.message, scope, owner_id, admin=_admin1713, user=user),
                         route="/api/v138/ceo/chat", user=user)
 
 @router.get("/vitals")
