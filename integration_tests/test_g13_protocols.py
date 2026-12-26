@@ -496,6 +496,13 @@ def test_w3302_the_listener_is_a_separate_app_with_only_checked_routes_and_no_pl
                   [Route("/api/v1/thing", LA.peer_checked(lambda r, i, b: None))]):
         with pytest.raises(LA.Refused):
             LA.build_app(extra)
+    #  W3498 (merged round G44, second half: PROTO-05's guard, seen not to fail with the prefix rule taken out, since the
+    #  route above lacks @admitted as well): a route checked AND admitted, outside the prefix, refused for that alone
+    whole = LA.peer_checked(lambda r, i, b: None)
+    whole.__admitted__ = True
+    assert LA.routes_refusal([Route(LA.PREFIX + "/g44b", whole)]) is None
+    for path in ("/api/v1/thing", LA.PREFIX + "x/thing", "/interop/v10/thing"):
+        assert LA.routes_refusal([Route(path, whole)]) == LA.REFUSE_ROUTES, path
     assert LA.routes_refusal(LA.build_app().routes) is None
     # never mounted in the platform's app, never on its socket
     app_src = (ROOT / "agentic_core" / "app_mvp.py").read_text(encoding="utf-8")
@@ -831,7 +838,8 @@ def test_g13_charter_phase_17_is_written_and_measured_and_p14_14_stays_open():
     p17 = sorted((s for s in items if s.startswith("P17.")), key=lambda s: int(s.split(".")[1]))
     want = [f"P17.{n}" for n in range(1, 47) if n != 24]
     assert p17 == want, p17
-    assert items["P17.1"]["done"] and items["P17.3"]["done"] and not items["P17.2"]["done"]
+    #  CHANGED ON PURPOSE (W3498, 2026-12-26): P17.2 is marked: nothing its register names is pending, each clause held
+    assert items["P17.1"]["done"] and items["P17.3"]["done"] and items["P17.2"]["done"]
     assert not items["P14.14"]["done"]
     reg = json.loads((ROOT / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))
     open_slots = {r["slot"] for r in reg["items"] if r.get("status") == "open"}

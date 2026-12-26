@@ -194,7 +194,7 @@
     {
      "path": "agentic_core/api/change_control.py",
      "exists": true,
-     "census_rows": 20
+     "census_rows": 22
     }
    ],
    "capability": "in the tree",

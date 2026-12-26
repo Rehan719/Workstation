@@ -159,7 +159,7 @@
    "every": true,
    "surfaces": [],
    "basis": "any outside account",
-   "note": "The Regulations were read by the Owner's laptop session (reported 2026-12-22): the fee is 52, 78 or 3,763 pounds by tier (docs/SOURCES.json, dp-charges-regulations-2018). Read again on 2026-12-23: tier 1 £52, tier 2 £78, tier 3 £3,763; regulation 2(2) and (3)'s wording changed on 30.9.2026. Whether it is due, and at which tier, stays the Owner's to read.",
+   "note": "The Regulations were read by the Owner's laptop session (reported 2026-12-22): the fee is 52, 78 or 3,763 pounds by tier (docs/SOURCES.json, dp-charges-regulations-2018). Read again on 2026-12-23: tier 1 £52, tier 2 £78, tier 3 £3,763; regulation 2(2) and (3)'s wording changed on 30.9.2026. Whether it is due, and at which tier, stays the Owner's to read. Read whole on 2026-12-26: every regulation and the Schedule (the same row of docs/SOURCES.json), each tier's description and the exempt processing among them.",
    "release_item": "the applicability row uk-dp-fee resolved by a professional's answer",
    "intended_purpose": {
     "value": "to keep and use the personal data of people other than the Owner, so they can hold an account",
@@ -342,7 +342,8 @@
    "obligation_class": "medical devices: whether software has a medical purpose (software as a medical device)",
    "sources": [
     "mhra-software-ai-as-medical-device",
-    "mhra-samd-intended-purpose"
+    "mhra-samd-intended-purpose",
+    "uksi-2002-618-medical-devices-reg2"
    ],
    "professional": "a medical device regulatory professional, engaged only when a Care tool with a possible medical purpose is to go public",
    "status": "unresolved",
@@ -358,7 +359,7 @@
     "Care's tools and any clinical score"
    ],
    "basis": "held at launch (decision E11)",
-   "note": "Read so far (G148, 2026-12-26): the regulator's page on software and AI as a medical device, and its guidance on stating an intended purpose, each read whole. Not read: the Medical Devices Regulations 2002 themselves (legislation.gov.uk answered with a bot challenge) and the regulator's PDF guidance on standalone software, which was not read at the Owner's laptop sitting of 2026-12-22 either (FU-2754). Whether any Care tool has a medical purpose is not decided here. General care information stays on the in-house model.",
+   "note": "Read so far (G148, 2026-12-26): the regulator's page on software and AI as a medical device, and its guidance on stating an intended purpose, each read whole. Read whole on 2026-12-26 by the Owner's laptop session: regulation 2 of the Medical Devices Regulations 2002 (uksi-2002-618-medical-devices-reg2). Not read: the Regulations' other provisions and the regulator's PDF guidance on standalone software, which was not read at the Owner's laptop sitting of 2026-12-22 either (FU-2754). Whether any Care tool has a medical purpose is not decided here. General care information stays on the in-house model.",
    "release_item": "the applicability row uk-care-intended-purpose resolved by a professional's answer",
    "intended_purpose": {
     "value": "to give general wellbeing and care information and tools, and any clinical score",
@@ -436,7 +437,12 @@
    "activity": "virtual WST: the platform's simulated currency, with no real value",
    "jurisdiction": "UK",
    "obligation_class": "payment services: whether a virtual unit with no real value is a payment or e-money service",
-   "sources": [],
+   "sources": [
+    "uksi-2011-99-electronic-money",
+    "uksi-2017-752-payment-services",
+    "rao-2001-part-iii-specified-investments",
+    "fca-handbook-perg-15-payment-services"
+   ],
    "professional": "a solicitor (the one engagement before launch, decision B3), within the scope the Owner engages",
    "status": "unresolved",
    "covers": [
@@ -453,7 +459,7 @@
    "every": false,
    "surfaces": [],
    "basis": "virtual WST only at launch (decision D1)",
-   "note": "No primary source on payment or e-money services is read in the tree yet; WST is also a real currency's code (decision D5). Not read at the Owner's laptop sitting of 2026-12-22 either (FU-2754).",
+   "note": "WST is also a real currency's code (decision D5). Not read at the Owner's laptop sitting of 2026-12-22 (FU-2754). Read whole on 2026-12-26 by the Owner's laptop session: the definitions and exclusions of the Electronic Money Regulations 2011 and the Payment Services Regulations 2017, the list of specified investments, and the regulator's perimeter guidance on payment services. Whether any of it reaches this platform is not decided here: that is the professional's answer, and the row stays unresolved.",
    "release_item": "the applicability row uk-money-simulated-wst resolved by a professional's answer",
    "intended_purpose": {
     "value": "to let people use virtual WST, a simulated currency with no real value, inside the platform",
@@ -484,7 +490,13 @@
    "activity": "a subscription taken through an established payment provider",
    "jurisdiction": "UK",
    "obligation_class": "payment services: what the provider's terms and the platform's role require before any real charge",
-   "sources": [],
+   "sources": [
+    "uksi-2026-1365-dmcca-commencement-4",
+    "dmcca-2024-part-4-chapter-2",
+    "uksi-2026-1275-subscription-contracts",
+    "uksi-2017-752-payment-services",
+    "fca-handbook-perg-15-payment-services"
+   ],
    "professional": "a solicitor (the one engagement before launch, decision B3), within the scope the Owner engages",
    "status": "unresolved",
    "covers": [
@@ -499,7 +511,7 @@
    "every": false,
    "surfaces": [],
    "basis": "real-money operation and any real charge off at launch (decision D1)",
-   "note": "No primary source is read in the tree yet; the provider's identity checks and terms come before any real charge. Not read at the Owner's laptop sitting of 2026-12-22 either (FU-2754). Recorded by G101 (W3426) on 2026-12-23, the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A17): this release opens nothing it touches (real money (H25) stays off at launch). The status stays unresolved until a professional answers; the row's release item stays open for the Owner's sign-off.",
+   "note": "The provider's identity checks and terms come before any real charge. Not read at the Owner's laptop sitting of 2026-12-22 (FU-2754). Read whole on 2026-12-26 by the Owner's laptop session: the subscription-contract law that comes into force on 1 January 2027 (the 2024 Act's Part 4 Chapter 2 with Schedules 22 and 23, S.I. 2026/1365 and S.I. 2026/1275), the Payment Services Regulations 2017 (regulations 2 and 23, Schedule 1) and the regulator's perimeter guidance. Whether any of it reaches this platform is not decided here: that is the professional's answer, and the row stays unresolved. Recorded by G101 (W3426) on 2026-12-23, the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A17): this release opens nothing it touches (real money (H25) stays off at launch). The status stays unresolved until a professional answers; the row's release item stays open for the Owner's sign-off.",
    "release_item": "the applicability row uk-money-subscription resolved by a professional's answer",
    "intended_purpose": {
     "value": "to take a subscription through an established payment provider",
@@ -530,7 +542,9 @@
    "jurisdiction": "UK",
    "obligation_class": "payment services: whether taking money for another seller is a payment service",
    "sources": [
-    "fca-commercial-agent-exclusion"
+    "fca-commercial-agent-exclusion",
+    "uksi-2017-752-payment-services",
+    "fca-handbook-perg-15-payment-services"
    ],
    "professional": "a solicitor (the one engagement before launch, decision B3), within the scope the Owner engages",
    "status": "unresolved",
@@ -545,7 +559,7 @@
    "every": false,
    "surfaces": [],
    "basis": "a sale in virtual WST only at launch (decision D1)",
-   "note": "Read so far (G148, 2026-12-26): the regulator's page on one exclusion from the payment services rules, the commercial agent's. Not read: the Payment Services Regulations 2017 themselves (legislation.gov.uk answered with a bot challenge) and the regulator's perimeter guidance (FU-2754). Whether the marketplace is within either is not decided here; at launch every sale is in virtual WST.",
+   "note": "Read so far (G148, 2026-12-26): the regulator's page on one exclusion from the payment services rules, the commercial agent's. Read whole on 2026-12-26 by the Owner's laptop session: the Payment Services Regulations 2017 (regulations 2 and 23, Schedule 1) and the regulator's perimeter guidance on payment services (FU-2754). Whether the marketplace is within either is not decided here; at launch every sale is in virtual WST.",
    "release_item": "the applicability row uk-money-marketplace resolved by a professional's answer",
    "intended_purpose": {
     "value": "to let one person buy another person's listing in the marketplace",
@@ -577,7 +591,10 @@
    "obligation_class": "payment services and client money: safeguarding another's funds",
    "sources": [
     "fca-new-cryptoasset-regime",
-    "uksi-2026-102-cryptoassets"
+    "uksi-2026-102-cryptoassets",
+    "uksi-2011-99-electronic-money",
+    "uksi-2017-752-payment-services",
+    "fca-handbook-perg-15-payment-services"
    ],
    "professional": "a solicitor (the one engagement before launch, decision B3), within the scope the Owner engages",
    "status": "unresolved",
@@ -592,7 +609,7 @@
    "every": false,
    "surfaces": [],
    "basis": "real money held for another never at launch",
-   "note": "Until 2026-12-23 no primary source was read in the tree; nothing holds real money for anyone. The Owner's laptop session reported on 2026-12-22 that the UK's cryptoasset regime is expected to start on 25 October 2027; the page it was read from was not carried in that report (FU-3014). Read on 2026-12-23 by the Owner's laptop session: the regulator's page (fca-new-cryptoasset-regime, last updated 21/12/2026) says \"The new cryptoasset regime is expected to come into force on 25 October 2027.\", and the Cryptoassets Regulations 2026 (uksi-2026-102-cryptoassets) set 25 October 2027 as full commencement day by regulation 1(2), with the regulator's rule-making and applications starting earlier by regulation 1(3) (paraphrased). Whether either reaches this platform is the professional's answer; the row stays unresolved. Recorded by G101 (W3426) on 2026-12-23, the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A17): this release opens nothing it touches (nothing holds real money for anyone at launch (H25)). The status stays unresolved until a professional answers; the row's release item stays open for the Owner's sign-off.",
+   "note": "Until 2026-12-23 no primary source was read in the tree; nothing holds real money for anyone. The Owner's laptop session reported on 2026-12-22 that the UK's cryptoasset regime is expected to start on 25 October 2027; the page it was read from was not carried in that report (FU-3014). Read on 2026-12-23 by the Owner's laptop session: the regulator's page (fca-new-cryptoasset-regime, last updated 21/12/2026) says \"The new cryptoasset regime is expected to come into force on 25 October 2027.\", and the Cryptoassets Regulations 2026 (uksi-2026-102-cryptoassets) set 25 October 2027 as full commencement day by regulation 1(2), with the regulator's rule-making and applications starting earlier by regulation 1(3) (paraphrased). Whether either reaches this platform is the professional's answer; the row stays unresolved. Recorded by G101 (W3426) on 2026-12-23, the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A17): this release opens nothing it touches (nothing holds real money for anyone at launch (H25)). The status stays unresolved until a professional answers; the row's release item stays open for the Owner's sign-off. Read whole on 2026-12-26 by the Owner's laptop session: the Cryptoassets Regulations 2026, the definitions and safeguarding rules of the Electronic Money Regulations 2011 and the Payment Services Regulations 2017, and the regulator's perimeter guidance on payment services. Whether any of it reaches this platform is not decided here: that is the professional's answer, and the row stays unresolved.",
    "release_item": "the applicability row uk-money-custody resolved by a professional's answer",
    "intended_purpose": {
     "value": "to hold money for another person or entity",
@@ -624,7 +641,10 @@
    "jurisdiction": "UK",
    "obligation_class": "financial services: whether any feature is a regulated investment activity or a financial promotion",
    "sources": [
-    "fca-handbook-perg-2-credit-broking"
+    "fca-handbook-perg-2-credit-broking",
+    "fsma-2000-s21-s235",
+    "rao-2001-part-iii-specified-investments",
+    "uksi-2001-1062-collective-investment"
    ],
    "professional": "a solicitor (the one engagement before launch, decision B3), within the scope the Owner engages",
    "status": "unresolved",
@@ -641,7 +661,7 @@
     "the economy's capital fund (virtual)"
    ],
    "basis": "",
-   "note": "Read so far: one chapter on authorisation and regulated activities (read for credit broking); investment activities are not read.",
+   "note": "Read so far: one chapter on authorisation and regulated activities (read for credit broking); that chapter's investment activities are not read. Read whole on 2026-12-26 by the Owner's laptop session: sections 21 and 235 of the Financial Services and Markets Act 2000, the list of specified investments, and the 2001 Order on collective investment schemes. Whether any of it reaches this platform is not decided here: that is the professional's answer, and the row stays unresolved.",
    "release_item": "the applicability row uk-money-investment resolved by a professional's answer",
    "intended_purpose": {
     "value": "to describe an entity's capital, funds and returns as investment",
@@ -674,7 +694,9 @@
    "obligation_class": "financial services: whether a token is a security, e-money or a cryptoasset",
    "sources": [
     "fca-new-cryptoasset-regime",
-    "uksi-2026-102-cryptoassets"
+    "uksi-2026-102-cryptoassets",
+    "uksi-2011-99-electronic-money",
+    "rao-2001-part-iii-specified-investments"
    ],
    "professional": "a solicitor (the one engagement before launch, decision B3), within the scope the Owner engages",
    "status": "unresolved",
@@ -688,7 +710,7 @@
    "every": false,
    "surfaces": [],
    "basis": "never at launch",
-   "note": "Until 2026-12-23 no primary source was read in the tree. The Owner's laptop session reported on 2026-12-22 that the UK's cryptoasset regime is expected to start on 25 October 2027; the page it was read from was not carried in that report (FU-3014). Read on 2026-12-23 by the Owner's laptop session: the regulator's page (fca-new-cryptoasset-regime, last updated 21/12/2026) says \"The new cryptoasset regime is expected to come into force on 25 October 2027.\", and the Cryptoassets Regulations 2026 (uksi-2026-102-cryptoassets) set 25 October 2027 as full commencement day by regulation 1(2), with the regulator's rule-making and applications starting earlier by regulation 1(3) (paraphrased). Whether either reaches this platform is the professional's answer; the row stays unresolved. Recorded by G101 (W3426) on 2026-12-23, the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A17): this release opens nothing it touches (real money (H25) stays off at launch, and nothing is tokenised). The status stays unresolved until a professional answers; the row's release item stays open for the Owner's sign-off.",
+   "note": "Until 2026-12-23 no primary source was read in the tree. The Owner's laptop session reported on 2026-12-22 that the UK's cryptoasset regime is expected to start on 25 October 2027; the page it was read from was not carried in that report (FU-3014). Read on 2026-12-23 by the Owner's laptop session: the regulator's page (fca-new-cryptoasset-regime, last updated 21/12/2026) says \"The new cryptoasset regime is expected to come into force on 25 October 2027.\", and the Cryptoassets Regulations 2026 (uksi-2026-102-cryptoassets) set 25 October 2027 as full commencement day by regulation 1(2), with the regulator's rule-making and applications starting earlier by regulation 1(3) (paraphrased). Whether either reaches this platform is the professional's answer; the row stays unresolved. Recorded by G101 (W3426) on 2026-12-23, the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A17): this release opens nothing it touches (real money (H25) stays off at launch, and nothing is tokenised). The status stays unresolved until a professional answers; the row's release item stays open for the Owner's sign-off. Read whole on 2026-12-26 by the Owner's laptop session: the Cryptoassets Regulations 2026, the definitions of the Electronic Money Regulations 2011 and the list of specified investments. Whether any of it reaches this platform is not decided here: that is the professional's answer, and the row stays unresolved.",
    "release_item": "the applicability row uk-money-tokenisation resolved by a professional's answer",
    "intended_purpose": {
     "value": "to record units or shares of an entity as tokens",
@@ -718,7 +740,10 @@
    "activity": "a sovereign wealth fund for the platform's entities (proposed in the plans; not built)",
    "jurisdiction": "UK",
    "obligation_class": "financial services: whether a pooled fund is a collective investment scheme",
-   "sources": [],
+   "sources": [
+    "fsma-2000-s21-s235",
+    "uksi-2001-1062-collective-investment"
+   ],
    "professional": "a solicitor (the one engagement before launch, decision B3), within the scope the Owner engages",
    "status": "unresolved",
    "covers": [
@@ -731,7 +756,7 @@
    "every": false,
    "surfaces": [],
    "basis": "never at launch",
-   "note": "No primary source is read in the tree yet; nothing of the fund is built. Recorded by G101 (W3426) on 2026-12-23, the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A17): this release opens nothing it touches (nothing of the fund is built, and real money (H25) stays off at launch). The status stays unresolved until a professional answers; the row's release item stays open for the Owner's sign-off.",
+   "note": "Nothing of the fund is built. Recorded by G101 (W3426) on 2026-12-23, the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A17): this release opens nothing it touches (nothing of the fund is built, and real money (H25) stays off at launch). The status stays unresolved until a professional answers; the row's release item stays open for the Owner's sign-off. Read whole on 2026-12-26 by the Owner's laptop session: sections 21 and 235 of the Financial Services and Markets Act 2000 and the 2001 Order on collective investment schemes. Whether any of it reaches this platform is not decided here: that is the professional's answer, and the row stays unresolved.",
    "release_item": "the applicability row uk-money-swf resolved by a professional's answer",
    "intended_purpose": {
     "value": "to pool the platform's entities' funds in a sovereign wealth fund (proposed; not built)",
@@ -872,7 +897,7 @@
    "every": true,
    "surfaces": [],
    "basis": "for an EU audience only",
-   "note": "The Regulation was read by the Owner's laptop session (reported 2026-12-22): its rules apply from 11 December 2027 (docs/SOURCES.json, eu-cyber-resilience-act-2024-2847). The row stays unresolved. Read again on 2026-12-23 (the Owner's laptop session): Article 71 applies it from 11 December 2027, Article 14 from 11 September 2026 and Chapter IV from 11 June 2026 (paraphrased). Which of them reaches this platform is the professional's answer. Recorded by G101 (W3426) on 2026-12-23, the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A17): this release opens nothing it touches (no EU audience is admitted at launch). The status stays unresolved until a professional answers; the row's release item stays open for the Owner's sign-off.",
+   "note": "The Regulation was read by the Owner's laptop session (reported 2026-12-22): its rules apply from 11 December 2027 (docs/SOURCES.json, eu-cyber-resilience-act-2024-2847). The row stays unresolved. Read again on 2026-12-23 (the Owner's laptop session): Article 71 applies it from 11 December 2027, Article 14 from 11 September 2026 and Chapter IV from 11 June 2026 (paraphrased). Which of them reaches this platform is the professional's answer. Recorded by G101 (W3426) on 2026-12-23, the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A17): this release opens nothing it touches (no EU audience is admitted at launch). The status stays unresolved until a professional answers; the row's release item stays open for the Owner's sign-off. Read whole on 2026-12-26: every recital, article and annex in the Official Journal's text.",
    "trigger": "review before any EU audience",
    "release_item": "the applicability row eu-cyber-resilience resolved by a professional's answer",
    "intended_purpose": {
@@ -910,7 +935,12 @@
    "jurisdiction": "UK",
    "obligation_class": "consumer law: the fairness and transparency of the terms of a consumer contract, and what a trader tells a consumer before one is made",
    "sources": [
-    "cra-2015-part-2"
+    "cra-2015-part-2",
+    "uksi-2026-1365-dmcca-commencement-4",
+    "dmcca-2024-part-4-chapter-2",
+    "uksi-2026-1275-subscription-contracts",
+    "uksi-2013-3134-consumer-contracts",
+    "cra-2015-part-1-chapter-3"
    ],
    "professional": "a solicitor (the one engagement before launch, decision B3), within the scope the Owner engages",
    "status": "unresolved",
@@ -918,7 +948,7 @@
     "consumer:terms"
    ],
    "touches": "every hold: any account under the platform's terms",
-   "note": "Read so far: Part 2 of the Consumer Rights Act 2015 (unfair terms). What a trader tells a consumer before a contract, cancellation and refunds, and whether a free account is such a contract at all, are the solicitor's questions; no source for them is read here. Added by round G123 so that the core's gate (agentic_core/holds.py CORE_ROWS) names a consumer row.",
+   "note": "Read so far: Part 2 of the Consumer Rights Act 2015 (unfair terms). Read whole on 2026-12-26 by the Owner's laptop session: the Consumer Contracts Regulations 2013 (S.I. 2013/3134), the 2015 Act's digital content chapter, and the subscription-contract law that comes into force on 1 January 2027 (the 2024 Act's Part 4 Chapter 2 with Schedules 22 and 23, S.I. 2026/1365 and S.I. 2026/1275). Whether a free account is a consumer contract at all, and which of these reaches this platform, is not decided here: those are the solicitor's questions. Added by round G123 so that the core's gate (agentic_core/holds.py CORE_ROWS) names a consumer row.",
    "release_item": "the applicability row uk-consumer-terms resolved by a professional's answer",
    "holds": [],
    "every": true,

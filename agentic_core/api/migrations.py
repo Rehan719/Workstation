@@ -51,6 +51,11 @@
                                               is decided by filing), /{id}/files/charset (FU-3041: the charset of an
                                               upload read under a guess, stated by a person), /{id}/sources/resume
                                               (FU-3044: a paused source, by the id the page was given)
+  G44a (P16.23, P16.25): GET /{id}/finance, POST /{id}/finance/{read|import|reconcile|propose|decide|review} (FU-2749);
+  GET  /{id}/products, POST /{id}/products/{run|roundtrip}, GET /{id}/products/{run_id}/table (FU-2849);
+  GET  /{id}/readers, POST /{id}/readers/{person|record} (FU-2815: a person names who reads what was imported);
+  POST /{id}/crosswalk/confirm (P16.25: a person checked one imported record against its source);
+  GET  /{id}/tools, POST /{id}/tools/{changes|text|process|profile} (FU-2980: each behind its own switch, off)
   GET  /bundles/terms                         the fixed sentences the page shows beside export, exit and a person's own
                                               bundle (each bundle's answer carries its statement and omissions)
 Each bundle is handed to the person who asked, in the answer, and the server's copy is removed once sent: nothing is
@@ -604,6 +609,30 @@ async def decide_exception(mandate_id: str, body: Dict[str, Any],
         raise _g87_refused(e) from None
 
 
+@router.post("/{mandate_id}/crosswalk/confirm")
+async def confirm_record(mandate_id: str, body: Dict[str, Any], user: dict | None = Depends(get_current_user)) -> dict:
+    """G44a (P16.25, level 3): the representative says they checked one assimilated record against its source ({ws_id,
+    why}, why typed): its crosswalk entry is superseded by a person's, the same id kept (crosswalk.supersede:
+    human-confirmed, chained, nothing rewritten). One record an act: nothing is confirmed in bulk or by a machine."""
+    from agentic_core.migration import crosswalk as XW, execute as X
+    b = _body(body, {"ws_id", "why"}, {"ws_id", "why"})
+    _g87_enter(user, mandate_id, act=True)
+    if not isinstance(b["why"], str) or not b["why"].strip():
+        raise HTTPException(status_code=422, detail="a person types how the record was checked")
+
+    def go() -> Any:
+        rows = XW.entries(mandate_id, user, checked=True)
+        gone = {e.get("supersedes") for e in rows if e.get("supersedes")}
+        e = next((e for e in rows if e.get("source") == X.CROSSWALK_SOURCE and e.get("ws_id") == b["ws_id"]
+                  and e.get("entry_id") not in gone), None)
+        if e is None:
+            raise XW.Refused("no such imported record", 409)
+        if e.get("evidence_state") == "human-confirmed":
+            raise XW.Refused("this record was confirmed by a person already", 409)
+        return XW.supersede(mandate_id, e["entry_id"], e["ws_id"], by=user, why=b["why"].strip())
+    return _run_act(mandate_id, "entry", go)
+
+
 @router.post("/{mandate_id}/spec/accept")
 async def accept_spec_line(mandate_id: str, body: Dict[str, Any], user: dict | None = Depends(get_current_user)
                            ) -> dict:
@@ -809,3 +838,294 @@ async def bundle_terms(user: dict | None = Depends(get_current_user)) -> dict:
                           B.ERASED_SAID.replace("{date}", "its date")],
             "exit": "kept: every record of the entity stays (decision 19); nothing is deleted",
             "restore": RESTORE_SAID, "sentence": SENTENCE}
+
+
+# ── G44a (P16.23: FU-2749, FU-2815, FU-2849; P16.25: FU-2980) - the representative's finance, named products, readers
+#    and heavy tools, each entered through _g87_enter as the acts above ─────────────────────────────────────────────
+
+def _run_act(mandate_id: str, key: str, fn: Any) -> dict:
+    """A library act of the four groups below: its own Refused said with its status (404 the unknown mandate's only when
+    the library says "no such mandate"; any other thing not found is said as it is)."""
+    from agentic_core.config import StoreUnavailable
+    try:
+        return _said(mandate_id, fn(), key)
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"Not done: {e}.") from None
+    except HTTPException:
+        raise
+    except ValueError as e:
+        status = getattr(e, "status", 422)
+        if status == 404 and str(e).startswith("no such mandate"):
+            raise _missing() from None
+        raise HTTPException(status_code=status, detail=str(e)[:600]) from None
+
+
+# FU-2749 - the finance records: read, import, reconcile, propose, decide, a professional's review recorded
+FINANCE_READS = ("journal", "trial_balance", "aged", "bank")
+FINANCE_KINDS = ("bank", "ageing", "vat_return", "inventory", "fixed_assets", "intercompany", "statements")
+FINANCE_BODIES = {
+    "read": ({"item_id", "report", "profile", "currency"}, {"item_id", "report"}),
+    "import": ({"chart", "mode", "cut_off", "journals_from", "opening_from", "fx_rates", "federated", "continues"}, set()),
+    "reconcile": ({"kind", "import_id", "item_id", "currency", "account", "profile", "as_of", "ledger", "given"}, {"kind"}),
+    "propose": ({"import_id", "item_id", "currency", "account"}, {"import_id", "item_id", "account"}),
+    "decide": ({"proposal_id", "decision", "note"}, {"proposal_id", "decision"}),
+    "review": ({"subject", "name", "role", "reviewed_on"}, {"subject", "name", "role", "reviewed_on"}),
+}
+
+
+def _finance_read(mandate_id: str, b: Dict[str, Any]) -> Any:
+    """One upload read by its report's reader (the server reads the staged upload; a figure typed in a body is never a
+    journal, a trial balance, an aged report or a statement here)."""
+    from agentic_core.migration import bank as BK, finance as FN, reconcile as RC
+    item, prof, cur = str(b.get("item_id") or ""), str(b.get("profile") or ""), b.get("currency")
+    if b.get("report") == "journal":
+        return FN.journals_from_upload(mandate_id, item, prof, cur)
+    if b.get("report") == "trial_balance":
+        return FN.trial_balance_from_upload(mandate_id, item, prof, cur)
+    if b.get("report") == "aged":
+        return RC.aged_report_from_upload(mandate_id, item, prof, cur)
+    if b.get("report") == "bank":
+        return BK.from_upload(mandate_id, item, currency=cur)
+    raise FN.Refused(f"a report is one of {', '.join(FINANCE_READS)}")
+
+
+def _finance_import(mandate_id: str, b: Dict[str, Any], user: Any) -> Any:
+    from agentic_core.migration import finance as FN
+    for k in ("journals_from", "opening_from"):
+        if b.get(k) is not None and (not isinstance(b[k], dict) or set(b[k]) != {"item_id", "profile", "currency"}):
+            raise FN.Refused(f"{k} names the upload it is read from: {{item_id, profile, currency}}")
+    j = _finance_read(mandate_id, {**b["journals_from"], "report": "journal"}) if b.get("journals_from") else ()
+    o = _finance_read(mandate_id, {**b["opening_from"], "report": "trial_balance"}) if b.get("opening_from") else None
+    return FN.import_records(mandate_id, chart=b.get("chart"), by=user, mode=b.get("mode") or FN.DEFAULT_MODE,
+                             cut_off=b.get("cut_off"), journals=j, opening=o, fx_rates=b.get("fx_rates"),
+                             federated=b.get("federated"), continues=b.get("continues"), from_staging=True)
+
+
+def _finance_reconcile(mandate_id: str, b: Dict[str, Any], user: Any) -> Any:
+    from agentic_core.migration import finance as FN, reconcile as RC
+    kind, given = b["kind"], b.get("given")
+    if kind not in FINANCE_KINDS:
+        raise FN.Refused(f"a reconciliation's kind is one of {', '.join(FINANCE_KINDS)}")
+    try:
+        if kind == "bank":
+            st = _finance_read(mandate_id, {**b, "report": "bank"})
+            rec = FN.get(mandate_id, str(b.get("import_id") or ""))
+            res = RC.bank(st, rec["journals"] + rec.get("historical", []), str(b.get("account") or ""))
+        elif kind == "ageing":
+            rep = _finance_read(mandate_id, {**b, "report": "aged"})
+            res = RC.ageing(given, str(b.get("as_of") or ""), rep, ledger=str(b.get("ledger") or "AR"))
+        elif kind in ("intercompany", "statements"):
+            res = getattr(RC, kind)(given)
+        else:
+            if not isinstance(given, dict) or set(given) != {"records", "report"}:
+                raise FN.Refused(f"{kind} compares given {{records, report}}")
+            res = getattr(RC, kind)(given["records"], given["report"])
+    except (KeyError, TypeError, AttributeError):
+        raise FN.Refused(f"the records given are not the shape {kind} compares; nothing was kept") from None
+    return RC.keep_run(mandate_id, res, by=user, subject=b.get("import_id"))
+
+
+@router.get("/{mandate_id}/finance")
+async def finance_view(mandate_id: str, user: dict | None = Depends(get_current_user)) -> dict:
+    """The mandate's finance imports, reconciliation runs and match proposals, each view saying whether a professional
+    reviewed it."""
+    from agentic_core.migration import finance as FN, reconcile as RC
+    _g87_enter(user, mandate_id, act=False)
+    return _run_act(mandate_id, "finance", lambda: {
+        "imports": [{k: r.get(k) for k in ("import_id", "mode", "made_at", "cut_off", "currencies", "trial_balance",
+                                           "review", "said")} | {"journals": len(r.get("journals") or [])}
+                    for r in FN.imports(mandate_id, user)],
+        "runs": RC.runs(mandate_id, user), "proposals": RC.proposals(mandate_id, user), "said": FN.NOT_MONEY})
+
+
+@router.post("/{mandate_id}/finance/{act}")
+async def finance_act(mandate_id: str, act: str, body: Dict[str, Any],
+                      user: dict | None = Depends(get_current_user)) -> dict:
+    """read {item_id, report, profile?, currency?}; import {chart, mode?, cut_off?, journals_from?, opening_from?,
+    fx_rates?, federated?, continues?}; reconcile {kind, ...} (kept as a run); propose {import_id, item_id, account,
+    currency?}; decide {proposal_id, decision, note?}; review {subject, name, role, reviewed_on}: each the
+    representative's, a person's. Records only: nothing here pays, posts to a ledger or files anything."""
+    from agentic_core.migration import finance as FN, reconcile as RC
+    if act not in FINANCE_BODIES:
+        raise HTTPException(status_code=404, detail="Not Found")
+    b = _body(body, *FINANCE_BODIES[act])
+    _g87_enter(user, mandate_id, act=True)
+
+    def go() -> Any:
+        FN.representative(mandate_id, user, "import" if act == "import" else "verify")
+        if act == "read":
+            return _finance_read(mandate_id, b)
+        if act == "import":
+            return _finance_import(mandate_id, b, user)
+        if act == "reconcile":
+            return _finance_reconcile(mandate_id, b, user)
+        if act == "propose":
+            rec = FN.get(mandate_id, str(b["import_id"]))
+            return RC.propose_matches(mandate_id, _finance_read(mandate_id, {**b, "report": "bank"}),
+                                      rec["journals"] + rec.get("historical", []), str(b["account"]), by=user)
+        if act == "decide":
+            return RC.decide(mandate_id, str(b["proposal_id"]), b["decision"], by=user, note=str(b.get("note") or ""))
+        return RC.record_review(mandate_id, b["subject"], {k: b[k] for k in ("name", "role", "reviewed_on")}, by=user)
+    return _run_act(mandate_id, "finance", go)
+
+
+# FU-2849 - the named products: a run on uploads, a round trip's record with each difference's disposition, a table
+@router.get("/{mandate_id}/products")
+async def products_view(mandate_id: str, user: dict | None = Depends(get_current_user)) -> dict:
+    """The profiles (each with its basis, said as it is), the mandate's runs and its round trips."""
+    from agentic_core.migration import products as PR
+    _g87_enter(user, mandate_id, act=False)
+
+    def go() -> Any:
+        profiles = []
+        for n in PR.names():
+            p = PR.load(n)
+            profiles.append({"profile": n, "product": p["product"], "basis": p["fixture_basis"],
+                             "verified": p["verified"], "round_trip": p["source"] in PR.SERVICE_SOURCES,
+                             "exports": [{"export": e["export"], "file": e["file"]} for e in p["exports"]]})
+        rec = PR.record(mandate_id, user)
+        return {"profiles": profiles, "runs": list(rec["runs"].values()), "roundtrips": list(rec["roundtrips"].values())}
+    return _run_act(mandate_id, "products", go)
+
+
+@router.post("/{mandate_id}/products/run")
+async def products_run(mandate_id: str, body: Dict[str, Any], user: dict | None = Depends(get_current_user)) -> dict:
+    """A named profile run on the representative's own uploads ({profile, uploads: {export: upload id}})."""
+    from agentic_core.migration import products as PR
+    b = _body(body, {"profile", "uploads"}, {"profile", "uploads"})
+    _g87_enter(user, mandate_id, act=True)
+    return _run_act(mandate_id, "run", lambda: PR.run_uploads(mandate_id, b["profile"], b["uploads"], by=user))
+
+
+@router.post("/{mandate_id}/products/roundtrip")
+async def products_roundtrip(mandate_id: str, body: Dict[str, Any], user: dict | None = Depends(get_current_user)
+                             ) -> dict:
+    """A round trip over a separate service's committed recording of made-up records ({profile}): no service is
+    reached. A difference no line explains is said as the record keeps it."""
+    from agentic_core.adapters import recorded as R, service as SV
+    from agentic_core.adapters.service_load import ROOT as SERVICES_ROOT
+    from agentic_core.migration import products as PR
+    b = _body(body, {"profile"}, {"profile"})
+    _g87_enter(user, mandate_id, act=True)
+
+    def go() -> Any:
+        p = PR.load(b["profile"])
+        if p["source"] not in PR.SERVICE_SOURCES:
+            raise PR.Refused("only a profile over a separate service has a round trip", 409)
+        try:
+            recording = R.load(SERVICES_ROOT / SV.get(p["source"].split(":", 1)[1]).recording)
+        except (OSError, ValueError) as e:
+            raise PR.Refused(f"the service's recording could not be read here ({type(e).__name__}); nothing was "
+                             "imported", 409) from None
+        try:
+            return PR.roundtrip(mandate_id, b["profile"], recording, by=user)
+        except PR.Unaccounted as e:
+            return e.record
+    return _run_act(mandate_id, "roundtrip", go)
+
+
+@router.get("/{mandate_id}/products/{run_id}/table")
+async def products_table(mandate_id: str, run_id: str, export: str, format: str = "csv",
+                         user: dict | None = Depends(get_current_user)) -> Any:
+    """One export of one run as an injection-safe CSV or XLSX (a cell a spreadsheet could read as a formula is written
+    as text), to the representative who asked."""
+    from fastapi.responses import Response
+    from agentic_core.migration import products as PR
+    _g87_enter(user, mandate_id, act=True)
+    out: Dict[str, Any] = {}
+    _run_act(mandate_id, "table", lambda: out.update(data=PR.export_table(mandate_id, run_id, export, format, user)))
+    data = out["data"]
+    kind = ("text/csv; charset=utf-8" if format == "csv" else
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    return Response(content=data.encode("utf-8") if isinstance(data, str) else data, media_type=kind, headers={
+        "content-disposition": f'attachment; filename="imported-records.{format}"'})
+
+
+# FU-2815 - who reads what was imported: a person's acts only (migration/readers.py)
+@router.get("/{mandate_id}/readers")
+async def readers_view(mandate_id: str, user: dict | None = Depends(get_current_user)) -> dict:
+    """The imported people and records by id, the members they may be mapped to, and each act so far."""
+    from agentic_core.migration import readers as RD
+    _g87_enter(user, mandate_id, act=False)
+    return _run_act(mandate_id, "readers", lambda: RD.view(mandate_id, user))
+
+
+@router.post("/{mandate_id}/readers/{act}")
+async def readers_act(mandate_id: str, act: str, body: Dict[str, Any],
+                      user: dict | None = Depends(get_current_user)) -> dict:
+    """person {ws_id, account_id, vsb_id?}: an imported person is this appointed member; record {ws_id, accounts,
+    vsb_id?}: an imported record's readers, exactly these members. Each recorded with who and when."""
+    from agentic_core.migration import readers as RD
+    shapes = {"person": ({"ws_id", "account_id", "vsb_id"}, {"ws_id", "account_id"}),
+              "record": ({"ws_id", "accounts", "vsb_id"}, {"ws_id", "accounts"})}
+    if act not in shapes:
+        raise HTTPException(status_code=404, detail="Not Found")
+    b = _body(body, *shapes[act])
+    _g87_enter(user, mandate_id, act=True)
+    if act == "person":
+        return _run_act(mandate_id, "readers", lambda: RD.map_person(mandate_id, b["ws_id"], b["account_id"], by=user,
+                                                                     vsb_id=b.get("vsb_id")))
+    return _run_act(mandate_id, "readers", lambda: RD.name_readers(mandate_id, b["ws_id"], b["accounts"], by=user,
+                                                                   vsb_id=b.get("vsb_id")))
+
+
+# FU-2980 - the heavy tools from the mandate's page: each behind its own switch, off, saying so when off
+TOOL_LABEL = "made-up data: the tools read a mandate's synthetic sources only, before any real record (P16.26)"
+TOOLS = ("changes", "text", "process", "profile")
+#  who does what for an activation (execute.activate reads it all again): filing it is not offered to the
+#  representative, since the person who files a change may never decide it (the Owner's ruling) and the approver must be
+#  the representative (execute._standing), so a request they filed could never be approved (FU-3454)
+ACTIVATION_SAID = ("an activation needs three persons: another administrator files migration.activate, the mandate's "
+                   "representative, an administrator, approves it, and a third ratifies it for the Board; then it is "
+                   "carried out here by the approval's id")
+TOOL_BODIES = {"changes": ({"table"}, {"table"}), "text": ({"item_id"}, {"item_id"}), "process": (set(), set()),
+               "profile": ({"item_id"}, {"item_id"})}
+
+
+def _tool_off(tool: str) -> Optional[str]:
+    from agentic_core.adapters import service as SV
+    if tool == "profile":
+        return SV.worker_refusal(SV.WORKERS["duckdb"])
+    svc = SV.HEAVY_SERVICES[{"changes": "cdc", "text": "tika", "process": "pm4py"}[tool]]
+    return SV.live_refusal(svc, "127.0.0.1")
+
+
+@router.get("/{mandate_id}/tools")
+async def tools_view(mandate_id: str, user: dict | None = Depends(get_current_user)) -> dict:
+    """Each heavy tool: on, or off and why; and why an activation would be refused now, whatever is approved."""
+    from agentic_core.migration import mandate as M
+    _g87_enter(user, mandate_id, act=False)
+    return _said(mandate_id, {"tools": [{"tool": t, "off": _tool_off(t)} for t in TOOLS], "label": TOOL_LABEL,
+                              "entities": [e["vsb_id"] for e in M.born_entities(mandate_id)],
+                              "activation_waits": M.real_import_refusal(), "activation_needs": ACTIVATION_SAID},
+                 "tools")
+
+
+@router.post("/{mandate_id}/tools/{tool}")
+async def tools_run(mandate_id: str, tool: str, body: Dict[str, Any],
+                    user: dict | None = Depends(get_current_user)) -> dict:
+    """changes {table}: one table's captured changes landed in staging; text {item_id}: a screened upload's text, kept
+    with its upload only; process {}: the process map of a made-up event log; profile {item_id}: a staged file's
+    profile by column. The representative's; 409 with the switch's own sentence while it is off, nothing read."""
+    import asyncio
+    from agentic_core.migration import cdc, extract_text, process_mining, profile_large
+    if tool not in TOOL_BODIES:
+        raise HTTPException(status_code=404, detail="Not Found")
+    b = _body(body, *TOOL_BODIES[tool])
+    _g87_enter(user, mandate_id, act=True)
+    off = _tool_off(tool)
+    if off:
+        raise HTTPException(status_code=409, detail=f"off: {off}")
+
+    def go() -> Any:
+        if tool == "changes":
+            out = cdc.land_changes(cdc.CdcSource(mandate_id, cdc.client(live=True), by=user), b["table"])
+        elif tool == "text":
+            got = extract_text.extract(mandate_id, b["item_id"], extract_text.client(live=True), by=user)
+            out = {**got, **extract_text.keep(mandate_id, got, by=user)}
+        elif tool == "process":
+            out = process_mining.discover(process_mining.synthetic_log(), process_mining.client(live=True))
+        else:
+            out = profile_large.profile(mandate_id, b["item_id"], by=user)
+        return {"tool": tool, "label": TOOL_LABEL, "result": out}
+    return await asyncio.to_thread(_run_act, mandate_id, "tool", go)

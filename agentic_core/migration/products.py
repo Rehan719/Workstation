@@ -355,12 +355,16 @@ def _stated(profile: str, export: Dict[str, Any]) -> str:
     return f"{profile}-{export['export']}{base.suffix}"
 
 
-def _run_export(mandate_id: str, profile: str, e: Dict[str, Any], data: bytes, by: Any) -> Dict[str, Any]:
+def _run_export(mandate_id: str, profile: str, e: Dict[str, Any], data: Optional[bytes], by: Any,
+                landed_item: Optional[str] = None) -> Dict[str, Any]:
     from agentic_core.migration import execute as X, fidelity as FD, staging as ST
-    item, p = ST.new_upload(mandate_id)
-    p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_bytes(data)
-    landed = ST.land(mandate_id, item, _stated(profile, e), by=by)
+    if landed_item is None:
+        item, p = ST.new_upload(mandate_id)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(data)
+        landed = ST.land(mandate_id, item, _stated(profile, e), by=by)
+    else:                                               # G44a (FU-2849): the representative's own upload, landed already
+        item, landed = landed_item, ST.item_view(mandate_id, landed_item)
     doc = ST._read(mandate_id)
     refs = sorted(r for r, x in doc["records"].items() if x.get("item") == item)
     if landed.get("zone") != "raw" or not refs:
@@ -404,6 +408,37 @@ def run(mandate_id: str, profile: str, files: Dict[str, bytes], *, by: Any) -> D
         raise Refused(f"profile {profile}: no bytes for {', '.join(missing[:4])}", 422)
     with dc.declared("customer_import"):
         exports = [_run_export(mandate_id, profile, e, files[e["file"]], by) for e in p["exports"]]
+    rec = {"id": "pr-" + uuid.uuid4().hex[:16], "profile": profile, "basis": p["fixture_basis"],
+           "verified": p["verified"], "at": _now(), "by": _who(by)["user_id"], "data_class": "customer_import",
+           "exports": exports, "unaccounted": sum(e["unaccounted"] for e in exports)}
+    _keep(mandate_id, "runs", rec)
+    return rec
+
+
+def run_uploads(mandate_id: str, profile: str, uploads: Any, *, by: Any) -> Dict[str, Any]:
+    """G44a (FU-2849): the run above over files the representative uploaded already: {export: upload id}, every export
+    of the profile named once. Each upload is this mandate's, past the screens (or released by a person), not erased,
+    of the export's file kind, and read by no spec yet (each record still raw), so no record is imported twice."""
+    from agentic_core.ai import data_class as dc
+    from agentic_core.migration import staging as ST
+    _representative(mandate_id, by)
+    p = load(profile)
+    want = [e["export"] for e in p["exports"]]
+    if not isinstance(uploads, dict) or sorted(uploads) != sorted(want) or len(set(map(str, uploads.values()))) != len(want):
+        raise Refused(f"a run of {profile} names one upload for each of its exports: {', '.join(want)}", 422)
+    doc = ST._read(mandate_id)
+    for e in p["exports"]:
+        it = doc["items"].get(uploads[e["export"]]) if isinstance(uploads[e["export"]], str) else None
+        if not isinstance(it, dict) or it.get("erased"):
+            raise Refused(f"export {e['export']}: no such upload of this mandate", 409)
+        if it.get("zone") != "raw":
+            raise Refused(f"export {e['export']}: the upload is held in quarantine; a person releases it first", 409)
+        if it.get("ext") != pathlib.PurePosixPath(e["file"]).suffix:
+            raise Refused(f"export {e['export']}: the profile reads a {pathlib.PurePosixPath(e['file']).suffix} file", 422)
+        if any(r.get("item") == it["item_id"] and r.get("zone") != "raw" for r in doc["records"].values()):
+            raise Refused(f"export {e['export']}: the upload was read by a spec already; upload it again to run it", 409)
+    with dc.declared("customer_import"):
+        exports = [_run_export(mandate_id, profile, e, None, by, uploads[e["export"]]) for e in p["exports"]]
     rec = {"id": "pr-" + uuid.uuid4().hex[:16], "profile": profile, "basis": p["fixture_basis"],
            "verified": p["verified"], "at": _now(), "by": _who(by)["user_id"], "data_class": "customer_import",
            "exports": exports, "unaccounted": sum(e["unaccounted"] for e in exports)}

@@ -285,9 +285,9 @@ const ChannelContent = ({ id }: { id: string }) => {
    const [suggestionDismissed, setSuggestionDismissed] = useState(false);
 
    const handleSwitchPersona = () => {
-      const idx = REALM_ORDER.indexOf(currentRealm as any);
+      const idx = REALM_ORDER.findIndex(r => r === currentRealm);
       const next = REALM_ORDER[(idx + 1) % REALM_ORDER.length];
-      setCurrentRealm(next as any);
+      setCurrentRealm(next);
    };
 
    const handleCalibrateVoice = () => {
@@ -302,7 +302,7 @@ const ChannelContent = ({ id }: { id: string }) => {
    //  Active/Rest/Evolution selector: its only effect was a grey launcher, so it was a control that did nothing a
    //  person could use. The suggestion stays, as fixed text, with its Dismiss.
 
-   const contents: Record<string, any> = {
+   const contents: Record<string, React.ReactNode> = {
       avatar: (
          <div className="space-y-6 text-center">
             <div className="relative mx-auto w-40 h-40">

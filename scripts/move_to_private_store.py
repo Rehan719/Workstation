@@ -3,12 +3,18 @@ losing a byte. Generalised from the move W731 made on the Owner's word.
 
     python scripts/move_to_private_store.py --dest <private folder> <path or folder/> [...]          (dry run)
     python scripts/move_to_private_store.py --dest <private folder> <path or folder/> [...] --apply
+    python scripts/move_to_private_store.py --dest <folder> --manifest docs/ARCHIVE_CLASSIFICATION.json [--apply]
 
 For every tracked file under the given paths: COPY to <dest>/<same relative path>, prove the copy byte-identical
 by sha256, write MANIFEST_<n>.json beside the copies, and only then `git rm` it here. It refuses a destination
 inside the repository, and refuses to overwrite a file already at the destination. Git HISTORY still holds the
 files afterwards: rewriting history is the Owner's own decision (docs/PRIVACY_EXPOSURE_RUNBOOK.md). Add the
 moved folders to .gitignore and to agentic_core/privacy_exposure.PRIVATE_FOLDERS in the same commit.
+
+--manifest (P18.21, FU-3262) moves exactly the files the archive's dry-run manifest names
+(scripts/archive_classify.py --manifest prints this command): a file it names that is not tracked, or whose bytes are
+not the ones it was classed by (SHA-256), stops the whole move before anything is copied. That move is the Owner's act:
+with --apply it is refused in an AI agent's session.
 """
 from __future__ import annotations
 
@@ -31,6 +37,29 @@ def plan(root: pathlib.Path, targets):
     out = sorted(f for f in tracked if any(f == t or (t.endswith("/") and f.startswith(t)) for t in targets))
     empty = [t for t in targets if not any(f == t or (t.endswith("/") and f.startswith(t)) for f in tracked)]
     return out, empty
+
+
+def from_manifest(root: pathlib.Path, rel: str) -> list:
+    """The files the dry-run manifest names, each tracked and still the bytes it was classed by; else SystemExit."""
+    try:
+        rows = json.loads((root / rel).read_text(encoding="utf-8"))["dry_run_manifest"]["files"]
+        named = {"_archive/" + r["path"]: r["sha256"] for r in rows}
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        raise SystemExit(f"the manifest could not be read ({type(e).__name__}) - nothing moved") from None
+    if not named:
+        raise SystemExit("the manifest names no file - nothing moved")
+    tracked, _ = plan(root, sorted(named))
+    if set(tracked) != set(named):
+        raise SystemExit(f"{len(set(named) - set(tracked))} file(s) of the manifest are not tracked here: write it again "
+                         "(python scripts/archive_classify.py --write) - nothing moved")
+    for p in tracked:
+        try:
+            same = hashlib.sha256((root / p).read_bytes()).hexdigest() == named[p]
+        except OSError:
+            same = False
+        if not same:
+            raise SystemExit(f"{p} is not the bytes it was classed by - nothing moved")
+    return tracked
 
 
 def move(root: pathlib.Path, dest: pathlib.Path, targets, apply: bool = False) -> dict:
@@ -74,7 +103,26 @@ def main(argv) -> int:
         return 2
     i = argv.index("--dest")
     dest = pathlib.Path(argv[i + 1])
-    targets = [a.replace("\\", "/") for j, a in enumerate(argv) if j not in (i, i + 1) and a != "--apply"]
+    skip = {i, i + 1}
+    listed = None
+    if "--manifest" in argv:
+        m = argv.index("--manifest")
+        if m + 1 >= len(argv):
+            print("name the manifest's file")
+            return 2
+        listed, skip = argv[m + 1], skip | {m, m + 1}
+    targets = [a.replace("\\", "/") for j, a in enumerate(argv) if j not in skip and a != "--apply"]
+    if listed is not None:
+        if targets:
+            print("a manifest's move takes the manifest's files alone")
+            return 2
+        if "--apply" in argv:
+            sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+            from agentic_core.owners_terminal import in_an_ai_session
+            if in_an_ai_session():
+                raise SystemExit("this move is the Owner's act, at their own terminal: an AI agent's session is refused "
+                                 "- nothing moved")
+        targets = from_manifest(ROOT, listed)
     if not targets:
         print("name at least one tracked path or folder/ to move")
         return 2

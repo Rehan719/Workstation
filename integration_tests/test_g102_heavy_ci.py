@@ -58,7 +58,17 @@ REQUIREMENTS = {n: HEAVY / f"{n}.requirements.txt" for n in ("docling", "duckdb"
                                                               "pytest")}
 SERVICE_PY = HEAVY / "pm4py_service.py"
 LAYOUT = HEAVY / "docling.layout.sha256"
-JOBS = {"heavy-tika", "heavy-cdc", "heavy-pm4py", "heavy-docling", "heavy-openlineage", "heavy-duckdb", "heavy-caps"}
+JOBS = {"heavy-tika", "heavy-cdc", "heavy-pm4py", "heavy-docling", "heavy-openlineage", "heavy-duckdb", "heavy-caps",
+        "heavy-agents"}
+#  CHANGED ON PURPOSE by G157 (2026-12-26, FU-2950): the eighth job drives the pinned coding agents. Its fetches are these
+#  alone: each pin's own release file from its maker's release page at the pin's version, held to the pin's sha256
+AGENT_REPOS = {"opencode": "anomalyco/opencode", "gemini_cli": "google-gemini/gemini-cli", "codex_cli": "openai/codex"}
+
+
+def _agent_fetches() -> dict:
+    pins = json.loads((ROOT / "locks/worker/agents.json").read_text(encoding="utf-8"))["agents"]
+    return {f'curl -fsSL --proto \'=https\' -o "$d/{pins[n]["release_file"]}" "https://github.com/{repo}/releases/download/'
+            f'{pins[n]["version"]}/{pins[n]["release_file"]}"': pins[n] for n, repo in AGENT_REPOS.items()}
 #  G151 (FU-1861): the release image under the release machine's caps, the one job that builds and starts an image; its
 #  docker lines are exactly these (the run's flags are release_image.yml's own with the processor's share added)
 CAPS_JOB = "heavy-caps"
@@ -72,6 +82,24 @@ READER_LINE = ("setsid nohup sh -c 'docker compose -f .github/heavy/cdc.compose.
                "exec -T kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server 127.0.0.1:9092 --include "
                "\"workstation[.]public[.](customers|orders)\" --from-beginning --property print.partition=true --property "
                "print.offset=true 2> /dev/null | python .github/heavy/changes_service.py' > /dev/null 2>&1 < /dev/null &")
+#  G44b (review 2; FU-2874, FU-2886): two official protocol SDKs, each an oracle in its own environment, its source the
+#  project's own repository at one commit (the only git fetches in the file), run where only the loopback exists
+SDK_JOBS = {"heavy-a2a": ("a2a", "a2aproject/a2a-python", "30c76b0d25a1f49bdc548466ebcc42ab9f740c11", "test_sdk_a2a_live.py"),
+            "heavy-ap2": ("ap2", "google-agentic-commerce/AP2", "b4587ac1d055888a73b4b21750973cffba961793",
+                          "test_sdk_ap2_live.py")}
+JOBS |= set(SDK_JOBS)
+REQUIREMENTS.update({lib: HEAVY / f"{lib}.requirements.txt" for lib, _r, _c, _t in SDK_JOBS.values()})
+
+
+def _sdk_git(jn: str) -> list:
+    if jn not in SDK_JOBS:
+        return []
+    lib, repo, commit, _t = SDK_JOBS[jn]
+    src = f'"$RUNNER_TEMP/heavy/{lib}-src"'
+    return [f"git init --quiet {src}", f"git -C {src} fetch --quiet --depth 1 https://github.com/{repo} {commit}",
+            f"git -C {src} checkout --quiet --detach {commit}"]
+
+
 DOCKER_JOBS = {"heavy-tika": "tika", "heavy-cdc": "cdc"}
 WORKER_JOBS = {"heavy-docling": "docling", "heavy-openlineage": "openlineage", "heavy-duckdb": "duckdb"}
 #  REVIEW G102r1: the two actions pinned by their full commit (a tag moves); the checkout keeps no token on the runner
@@ -128,7 +156,7 @@ def _pip_refusals(job: str, run: str) -> list:
             continue
         m = HASHED.search(s)
         if m and m.group(1) in REQUIREMENTS and re.fullmatch(
-                r"(?:\"\$RUNNER_TEMP/heavy/pm4py-env/bin/python\" -m )?pip install .*", s):
+                r"(?:\"\$RUNNER_TEMP/heavy/(?:pm4py|a2a|ap2)-env/bin/python\" -m )?pip install .*", s):
             continue
         out.append(f"H5 {job}: a Python install that is neither the floor nor a hash-pinned set from .github/heavy/")
     return out
@@ -147,7 +175,7 @@ def workflow_refusals(text: str) -> list:
         out.append("H3 an environment or default beyond the jobs' own (an env block can carry a secret)")
     jobs = doc.get("jobs") or {}
     if set(jobs) != JOBS:
-        out.append("H1 the jobs are not the seven")
+        out.append("H1 the jobs are not the eight")
         return out
     #  H3 (the whole file)
     if re.search(r"\$\{\{[^}]*\b(secrets|vars)\b", text) or re.search(r"github\.token|GITHUB_TOKEN|ACTIONS_RUNTIME",
@@ -196,6 +224,8 @@ def workflow_refusals(text: str) -> list:
             if re.search(r"\bdocker\b", ln) and not re.match(
                     r"\s*docker compose -f \.github/heavy/(tika|cdc)\.compose\.yml ", ln):
                 out.append(f"H5 {jn}: a docker command beyond the job's pinned compose file (a pull or a build)")
+            if ln.strip() in _sdk_git(jn):
+                continue
             if re.search(r"\bgit\b", ln) and not re.fullmatch(r"\s*git checkout -- locks/worker/[a-z]+\.txt\s*", ln):
                 out.append(f"H6 {jn}: a git command beyond putting the runner's lock back (nothing is written back)")
             if "GITHUB_STEP_SUMMARY" in ln and not (jn == "heavy-docling" and re.fullmatch(
@@ -210,6 +240,10 @@ def workflow_refusals(text: str) -> list:
         for r in runs:
             for ln in r.splitlines():
                 if not re.search(r"\bcurl\b", ln):
+                    continue
+                if jn == "heavy-agents" and ln.strip() in _agent_fetches() and re.search(
+                        r'\(cd "\$d" && sha256sum --check --strict --quiet "\$GITHUB_WORKSPACE/\.github/heavy/agents\.sha256"\)',
+                        r[r.index(ln):]):
                     continue
                 m = re.fullmatch(r"\s*curl -fsSL --proto '=https' -o \"\$d/\$f\" \"(?P<url>[^\"]+)\"\s*", ln)
                 if not m or not LAYOUT_URL.match(m.group("url")) or "sha256sum --check --strict" not in r or \
@@ -263,6 +297,15 @@ def workflow_refusals(text: str) -> list:
                   ("docker build ", "DOCKER-USER", CAPS_RUN, "python3 scripts/heavy_ci.py caps", "docker rm --force")]
             if -1 in at or at != sorted(at) or any("if" in s or s.get("continue-on-error") for s in steps[:-1]):
                 out.append(f"H2 {jn}: not built, kept in, started under the caps, measured and removed, in that order")
+        if jn in SDK_JOBS:                              # G44b: pinned, then run with the loopback alone, nothing skipped
+            lib, _r, _c, test = SDK_JOBS[jn]
+            want = [f"-r .github/heavy/{lib}.requirements.txt", *_sdk_git(jn),
+                    f"bash .github/heavy/no_network.sh python -m pytest -q -s --tb=short -p no:cacheprovider .github/heavy/{test}"]
+            lines = [ln.strip() for ln in allrun.splitlines()]
+            at = [next((i for i, ln in enumerate(lines) if ln.endswith(w)), -1) for w in want]
+            if -1 in at or at != sorted(at) or sum("pytest -q" in ln for ln in lines) != 1 or any(
+                    "if" in s or s.get("continue-on-error") for s in steps[:-1]):
+                out.append(f"H2 {jn}: not its pinned SDK, at its commit, then run with the loopback alone")
         last = steps[-1] if steps else {}
         if str(last.get("if") or "").replace(" ", "") != "${{always()}}" or \
                 'rm -rf "$RUNNER_TEMP/heavy"' not in str(last.get("run") or ""):
@@ -296,6 +339,16 @@ def workflow_refusals(text: str) -> list:
     if "run.env" not in str(last.get("run") or "") or "reference.properties" not in str(last.get("run") or ""):
         out.append("H6 the passwords' files are not removed last in a step that always runs")
     return out
+
+
+def test_g157_the_agents_checksums_are_the_pins_own():
+    want = {f'{p["release_sha256"]}  {p["release_file"]}' for p in _agent_fetches().values()}
+    assert set((HEAVY / "agents.sha256").read_text(encoding="utf-8").split("\n")) - {""} == want
+    text = WF.read_text(encoding="utf-8")
+    for a, b in (("v2.6.7/opencode", "v2.6.8/opencode"), ('(cd "$d" && sha256sum --check --strict --quiet "$GITHUB_W',
+                                                          '(cd "$d" && echo "$GITHUB_W')):
+        assert a in text and any("H4 heavy-agents: a fetch" in w for w in workflow_refusals(text.replace(a, b))), a
+    assert not workflow_refusals(text)
 
 
 def compose_refusals(service: str, text: str) -> list:
@@ -555,7 +608,9 @@ def test_g102_compose_files_are_the_projects_pinned_loopback_only_and_hold_no_pa
         published = [(n, port) for n, sv in doc["services"].items() for port in sv.get("ports") or []]
         from agentic_core.adapters import service as SV
         port = SV.HEAVY_SERVICES[svc].port
-        assert published == [("tika" if svc == "tika" else "postgres", f"127.0.0.1:{port}:{port}")], published
+        #  CHANGED ON PURPOSE (G151): Kafka Connect is published on 8183, as the kit's 8083 is the change log's reader
+        front = 8183 if svc == "cdc" else port
+        assert published == [("tika" if svc == "tika" else "postgres", f"127.0.0.1:{front}:{port}")], published
         rel = p.relative_to(ROOT).as_posix()
         assert not re.match(r"(Dockerfile|docker-compose|deploy/|requirements|locks/|render\.yaml)", rel), rel
     #  the change-capture file: one namespace, so every host the connector names is the loopback literal
@@ -570,7 +625,7 @@ def test_g102_compose_files_are_the_projects_pinned_loopback_only_and_hold_no_pa
 
 @pytest.mark.parametrize("svc, plant, refusal", [
     ("tika", lambda t: t.replace('"127.0.0.1:9998:9998"', '"9998:9998"'), "H2 tika: a port published"),
-    ("cdc", lambda t: t.replace('"127.0.0.1:8083:8083"', '"0.0.0.0:8083:8083"'), "H2 postgres: a port published"),
+    ("cdc", lambda t: t.replace('"127.0.0.1:8183:8083"', '"0.0.0.0:8083:8083"'), "H2 postgres: a port published"),
     ("cdc", lambda t: t.replace('network_mode: "service:postgres"', "network_mode: host", 1), "H2 kafka: a network"),
     ("tika", lambda t: t.replace("tags/4.3.0,", "tags/latest,"), "H5 apache/tika:4.3.0: the digest is not"),
     #  REVIEW G102r1: a host network by a networks key (found green before the review)
@@ -854,7 +909,8 @@ def test_g102_driver_cdc_checks_the_connector_first_and_says_a_missing_change_lo
         assert "cdc: differs" in lines
         #  the connector's configuration is read before any change, and nothing is ever written to the connector set
         paths = [p for _, p, _ in h.seen]
-        assert paths[0].endswith("/config") and all(m == "GET" for m, _, _ in h.seen)
+        #  (G151: the driver first waits for the change log's reader to answer at all, on its root)
+        assert paths[0] == "/" and paths[1].endswith("/config") and all(m == "GET" for m, _, _ in h.seen)
         #  a configuration with a password in clear stops the run before any change is read (its value never said)
         h.answers = {k: v for k, v in answers.items()}
         cfg_key = ("GET", "/connectors/workstation-reference/config")
@@ -1044,10 +1100,41 @@ def test_g102_adapter_duckdb_with_the_real_library_when_placed(monkeypatch, tmp_
 
 # ── the rows ────────────────────────────────────────────────────────────────────────────────────────────────────
 
-def test_g102_rows_stay_open_until_a_green_run_is_read_and_the_dispatch_is_written_down():
+def test_g102_rows_close_only_on_a_green_run_kept_and_the_dispatch_is_written_down():
     rows = {r["id"]: r for r in json.loads((ROOT / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]}
     for rid in ("FU-2977", "FU-2763", "FU-2978", "FU-2979"):
-        assert rows[rid]["status"] == "open" and "G102" in rows[rid]["note"], rid
+        #  CHANGED ON PURPOSE (G151, W3491): the runs were made and are kept (test_g151_records_ holds each row to its own)
+        assert (rows[rid]["status"], rows[rid].get("closed_by")) in (("open", None), ("done", "W3491")), rid
+        assert "G102" in rows[rid]["note"], rid
         assert "gh workflow run heavy_tools_live.yml" in rows[rid]["note"], rid
     dep = (ROOT / "docs/DEPLOYMENT.md").read_text(encoding="utf-8")
     assert "heavy_tools_live.yml" in dep and "gh workflow run heavy_tools_live.yml --ref main" in dep
+
+
+@pytest.mark.parametrize("a, b, refusal", [
+    ("fetch --quiet --depth 1 https://github.com/google-agentic-commerce/AP2 b4587ac1d055888a73b4b21750973cffba961793",
+     "fetch --quiet --depth 1 https://github.com/google-agentic-commerce/AP2 main", "H6 heavy-ap2: a git command"),
+    ("bash .github/heavy/no_network.sh python -m pytest -q -s --tb=short -p no:cacheprovider .github/heavy/test_sdk_a2a_live.py",
+     "python -m pytest -q -s --tb=short -p no:cacheprovider .github/heavy/test_sdk_a2a_live.py", "H2 heavy-a2a: not its"),
+    ("-r .github/heavy/ap2.requirements.txt", "ap2", "H5 heavy-ap2: a Python install")])
+def test_g44b_review2_an_sdk_job_unpinned_or_with_a_network_is_refused(a, b, refusal):
+    text = WF.read_text(encoding="utf-8")
+    assert a in text and any(w.startswith(refusal) for w in workflow_refusals(text.replace(a, b))), refusal
+
+
+def test_g44b_review2_the_sdks_run_where_only_the_loopback_exists_and_nothing_of_the_product_imports_them():
+    """The one wrapper makes a network namespace, checks that the loopback is alone in it and gives the command back its
+    own account; the harness never reaches the product's code, and the SDKs' versions are the register's own pins."""
+    sh = (HEAVY / "no_network.sh").read_text(encoding="utf-8")
+    assert "set -euo pipefail" in sh and re.search(r'(?m)^exec sudo -n env "\$\{held\[@\]\}" unshare --net -- bash -c', sh)
+    assert '[ "$(ip -o link | wc -l)" -eq 1 ] ||' in sh and "exit 1" in sh and 'setpriv --reuid="$SUDO_UID"' in sh
+    assert "TOKEN" not in sh and "SECRET" not in sh and "GITHUB" not in sh
+    reg = {r["namespace"]: r for r in json.loads((ROOT / "docs/PROTOCOL_REGISTER.json").read_text(encoding="utf-8"))["rows"]}
+    pin = next(ln for ln in (ROOT / "locks/worker/a2a.txt").read_text(encoding="utf-8").splitlines() if ln.startswith("a2a-sdk=="))
+    assert pin.split(" ")[0] + " \\" in REQUIREMENTS["a2a"].read_text(encoding="utf-8")
+    assert SDK_JOBS["heavy-ap2"][2] in json.dumps(reg["AP2"]["sdk"]["packages"])
+    assert not re.search(r"(?m)^ap2==", REQUIREMENTS["ap2"].read_text(encoding="utf-8")), "the package index's ap2 is refused"
+    names = ("a2a_sdk_client", "ap2_sdk_child", "test_sdk_a2a_live", "test_sdk_ap2_live")
+    for f in (ROOT / "agentic_core").rglob("*.py"):
+        t = f.read_text(encoding="utf-8", errors="replace")
+        assert not any(n in t for n in names), f

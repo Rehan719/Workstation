@@ -236,9 +236,14 @@ def add_by_id(owner_id, vsb_id, *, doi: Optional[str] = None, pmid: Optional[str
     from agentic_core.science import verify
     lvl = verify.level_a({k: v for k, v in ids.items() if k in ("doi", "pmid")}, lookup=lookup or _import_lookup(user))
     rec = lvl.get("record")
+    shown = None
     if lvl.get("outcome") == "resolved" and isinstance(rec, dict) and isinstance(rec.get("source"), dict):
-        from agentic_core.science.providers import keep
-        src = keep(user, scope, {**rec, "source": _provider_source(rec["source"])})
+        from agentic_core.science.providers import keep, not_keepable, shown_only
+        who = not_keepable(rec)
+        if who:                                          # G152 (FU-3013): Europe PMC's record is shown, never kept
+            shown = shown_only(rec, who)
+        else:
+            src = keep(user, scope, {**rec, "source": _provider_source(rec["source"])})
     said = {k: lvl.get(k) for k in ("level", "outcome", "said", "basis") if k in lvl}
 
     def mark(doc):
@@ -247,7 +252,7 @@ def add_by_id(owner_id, vsb_id, *, doi: Optional[str] = None, pmid: Optional[str
         return copy.deepcopy(it)
     item = evidence.mutate(owner_id, mark)
     return {"source": src, "item": item, "level_a": LOOKUP_SAID.format(said=lvl.get("said")), "sent": True,
-            "lookup": said}
+            "lookup": said, **({"shown_record": shown} if shown else {})}
 
 
 # ── a PDF through the one ingestion path (clause 2) ─────────────────────────────────────────────────────────────────

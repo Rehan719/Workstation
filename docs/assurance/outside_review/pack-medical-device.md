@@ -40,6 +40,7 @@ Established in-house (classes are labels, never scores; below E4 is not independ
 | E0 | docs/REGULATORY_APPLICABILITY.json#uk-care-intended-purpose | the register states the activity, the jurisdiction and the obligation class to be asked about, and its status: unresolved |
 | E0 | docs/SOURCES.json#mhra-software-ai-as-medical-device | a primary source read in-house on 2026-12-26 |
 | E0 | docs/SOURCES.json#mhra-samd-intended-purpose | a primary source read in-house on 2026-12-26 |
+| E0 | docs/SOURCES.json#uksi-2002-618-medical-devices-reg2 | a primary source read in-house on 2026-12-26 |
 | E1 | docs/TOUCH_CENSUS.json#uk-care-intended-purpose | it touches 1 hold(s), by the holds' census facts (care) (scripts/touch_census.py, checked) |
 | E1 | docs/HOLD_READINESS.json | the touched holds' highest evidence held: 1 at E1 |
 

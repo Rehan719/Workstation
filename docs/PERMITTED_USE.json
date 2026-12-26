@@ -392,13 +392,13 @@
     {
      "document": "Crossref's terms of use",
      "state": "not checked",
-     "until": "its docs/SOURCES.json row (crossref-rest-api-terms) is read whole and current (W2304 named it, not read: FU-SCI-m), and the Owner's dated decision is entered here (FU-SCI-j)",
+     "until": "checked elsewhere: its docs/SOURCES.json row (crossref-rest-api-terms) was read on 2026-12-26 and holds the quoted words, the one place the gate reads them; no term is quoted in this file",
      "sources_row": "crossref-rest-api-terms"
     }
    ],
    "status": "held",
    "admission": true,
-   "status_basis": "held: admission is false until the Owner's dated decision (seam 25); W2304's egress admits only from this row",
+   "status_basis": "held but for the reading admission allows: the Owner admitted it (admission_decision); egress.py sends only while SCHOLARLY_RETRIEVAL is on (it is off) and the terms row is current and permits it",
    "changed_by": "the Owner, by editing this file through a round",
    "admission_decision": {
     "by": "the Owner",
@@ -414,13 +414,13 @@
     {
      "document": "Europe PMC's terms of use",
      "state": "not checked",
-     "until": "its docs/SOURCES.json row (europe-pmc-web-services-terms) is read whole and current (W2304 named it, not read: FU-SCI-m), and the Owner's dated decision is entered here (FU-SCI-j)",
+     "until": "checked elsewhere: its docs/SOURCES.json row (europe-pmc-web-services-terms) was read on 2026-12-26 and holds the quoted words, the one place the gate reads them; no term is quoted in this file",
      "sources_row": "europe-pmc-web-services-terms"
     }
    ],
    "status": "held",
    "admission": true,
-   "status_basis": "held: admission is false until the Owner's dated decision (seam 25); W2304's egress admits only from this row",
+   "status_basis": "held but for the reading admission allows: the Owner admitted it (admission_decision); egress.py sends only while SCHOLARLY_RETRIEVAL is on (it is off) and the terms row is current and permits it",
    "changed_by": "the Owner, by editing this file through a round",
    "admission_decision": {
     "by": "the Owner",

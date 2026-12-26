@@ -1,6 +1,6 @@
 {
  "about": "G57 (Q01: W1928; P6.14 clause 4): the Phase 6 records' stated parts. scripts/render_vision_carried.py reads this with the delivery plan's P6 block (each item's own cited guards), docs/HOLDS_REGISTER.json and docs/FOLLOWUPS.json (each item's open rows), and renders the completion records, X1-X20, Appendix A's and Part 0's carried-at tables and docs/HOLDS_REGISTER.md. A round that changes an item's state edits this file and re-renders; --check says when a rendering is stale.",
- "as_of": "2026-12-23",
+ "as_of": "2026-12-26",
  "items": {
   "P6.1": {
    "title": "Identity and roles: a second factor, an outside sign-in, the teacher role, institutions",
@@ -167,7 +167,7 @@
    "round_guards": [
     "test_g55_"
    ],
-   "state": "built (G55); not marked done until its review's rows close"
+   "state": "built (G55, G71; a picture taken and said not read, G143)"
   },
   "P6.14": {
    "title": "Simulation, the Forge facilities, regulation that regulates, and the phase's records",
@@ -245,8 +245,10 @@
     "W1950",
     "G46-G56"
    ],
-   "round_guards": [],
-   "state": "built (W1950); every built hold of this phase is sited in the register (H22 sited by G54)"
+   "round_guards": [
+    "test_g143_"
+   ],
+   "state": "built (W1950); every built hold of this phase is sited in the register (H22 sited by G54); an administrator may stop, restore or cancel a review account and never make or widen one (the Owner, 2026-12-26, G143)"
   },
   "P6.21": {
    "title": "The Owner's local preview of everything",
@@ -313,7 +315,7 @@
   {
    "id": "X8",
    "form": "AI Ask-a-Scholar: the first form (the swarm form stays out)",
-   "decision": "TO BUILD (G54 not landed)",
+   "decision": "BUILT, held",
    "item": "P6.17",
    "hold": "H22"
   },

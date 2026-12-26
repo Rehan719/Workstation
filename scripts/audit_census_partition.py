@@ -27,7 +27,9 @@ A census with no surface is refused, and so is one that does not say which modul
 Merged round G72 (FU-2948): a PLACE BESIDE A SLICE ("beside" in docs/AUDIT_SLICES.json) holds modules that serve no
 route (agentic_core/mcp/*, the MCP server over stdio): it joins a declared slice and is handed to the audit with it;
 beside_problems refuses a place joining no slice, naming a module that is not in the tree, that serves a route, or that
-another place names, and a place leaving out a module of the package it is for."""
+another place names, and a place leaving out a module of the package it is for. Merged round G44, second
+half: the places of Phases 16 and 17 (the migration and interop packages, each shared by several places: BESIDE_SHARED)
+and of Phase 6's children's gate and religious release."""
 from __future__ import annotations
 
 import json
@@ -96,6 +98,21 @@ def partition(census: Dict[str, Any], declared: Dict[str, Any]) -> Dict[str, Any
 #  module of the tree, named once, and not a route module of the census (that would be a slice's); and every module of
 #  a package a place names (agentic_core/mcp) is named.
 BESIDE_PACKAGES = {"mcp-stdio": "agentic_core/mcp"}
+#  merged round G44, second half (P16.25, P17.36) - A PACKAGE HANDED OVER BY MORE THAN ONE PLACE: every module of it, its
+#  folders' too, is named by one of these places or is a slice's own (it serves a route), so no module of Phases 16 and 17
+#  is left out of the audit when one is added
+BESIDE_SHARED = {"agentic_core/migration": ("migration", "migration-books"),
+                 "agentic_core/interop": ("protocol-authority", "protocol-exchange", "protocol-commerce",
+                                          "protocol-surfaces")}
+
+
+def modules_of(package: str, root: pathlib.Path = ROOT) -> set:
+    """Every Python module under a package's folder, by its dotted name."""
+    out = set()
+    for f in (root / package).rglob("*.py"):
+        name = ".".join(f.relative_to(root).with_suffix("").parts)
+        out.add(name[:-len(".__init__")] if name.endswith(".__init__") else name)
+    return out
 
 
 def beside_problems(declared: Dict[str, Any], route_mods: set, root: pathlib.Path = ROOT) -> List[str]:
@@ -123,6 +140,13 @@ def beside_problems(declared: Dict[str, Any], route_mods: set, root: pathlib.Pat
                                                if f.stem != "__init__"}
             for m in sorted(want - set(b.get("modules") or [])):
                 out.append(f"the place {bid} does not name {m}, a module of {pkg}")
+    #  a shared package: read only when this declaration holds one of its places (a partition of another census holds none)
+    by_slice = {m for s in declared.get("slices") or [] for m in s.get("modules") or []}
+    held = {b.get("id") for b in declared.get("beside") or []}
+    for pkg, places in BESIDE_SHARED.items():
+        if held & set(places):
+            for m in sorted(modules_of(pkg, root) - set(seen) - by_slice - set(route_mods)):
+                out.append(f"no place names {m}, a module of {pkg} (one of {', '.join(places)}, or the slice it serves)")
     return out
 
 
@@ -192,7 +216,18 @@ def main(argv: List[str] | None = None) -> int:
             print(f"REFUSING: the slices are not the census ({len(out['problems'])} problem(s)), so no slice is "
                   "handed to an audit. That is not a pass.", file=sys.stderr)
             return 1
-        print(json.dumps(surfaces(census, declared, out), indent=1, ensure_ascii=False))
+        #  G120 (P18.13 clause 2) - each slice with its requirements and their ACCEPT text, and never a claim that
+        #  anything is done: a packet that would carry one is refused, and nothing is handed on
+        from scripts import audit_packets as pk
+        got = surfaces(census, declared, out)
+        try:
+            got["slices"] = pk.prepare(got["slices"])
+        except pk.Refused as why:
+            print(f"  {why}", file=sys.stderr)
+            print("REFUSING: a slice's packet carries a completion claim, so no slice is handed to an audit. That is "
+                  "not a pass.", file=sys.stderr)
+            return 1
+        print(json.dumps(got, indent=1, ensure_ascii=False))
         return 0
     for sid, h in out["slices"].items():
         print(f"  {sid}: {len(h['routes'])} route(s), {len(h['pages'])} page(s)")

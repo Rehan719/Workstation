@@ -411,6 +411,8 @@ def _start_chain(user: dict) -> tuple[str, str]:
     while len(chains) > CHAINS_KEPT:
         chains.pop(min(chains, key=lambda c: chains[c]["exp"]))
     user[REFRESH_CHAINS] = chains
+    from agentic_core.auth import account_origin as _ao146      # G146 (FU-3134) - an unrecorded account is marked at
+    _ao146.note_at_sign_in(user)                                 # its first sign-in, in this same write
     return chain, jti
 
 
@@ -492,7 +494,9 @@ def _user_and_key_for_api_key(raw_key: str) -> tuple:
     """The account an issued key belongs to and the key's stored record, or (None, None)."""
     _require_auth_deps()
     prefix = raw_key[:API_KEY_PREFIX_LEN]
-    for user in _load_users_strict().values():   # W1710 - an unreadable store admits no key
+    for held_as, user in _load_users_strict().items():   # W1710 - an unreadable store admits no key
+        if user.get("username", held_as) != held_as:    # G146 review 1 - a record written under one name that says it
+            continue                                     # is another's (the administrator's) admits by no key
         if access_revoked(user):                     # W1672 - no key of a revoked account admits, marked or not
             continue
         for rec in (user.get("api_keys") or []):
@@ -664,6 +668,7 @@ REVIEWER_REFUSED = (
         ("POST", "/api/v1/interop/ap2/mandates/sign"),
         #  W3329 (merged round G36): a request to sign an open mandate, filed from the trusted surface
         ("POST", "/api/v1/interop/ap2/surface/requests"),
+        ("POST", "/api/v1/interop/ap2/surface/flows"),              # G44a (FU-2969)
     )),
 )
 _REVIEWER_REFUSED_AT = {(m, p): what for what, routes in REVIEWER_REFUSED for m, p in routes}
@@ -1202,6 +1207,21 @@ def _refuse_until_second_factor(user, request) -> None:
             why="this account, as " + why))
 
 
+def _refuse_an_unrecorded_account(user, request) -> None:
+    """G146 (FU-3134) - an account no gated route made, and that is neither the Owner's, a review account nor the
+    platform's own, is refused every route but its own details, its sign-out and its second factor while the core's gate
+    refuses (agentic_core/auth/account_origin.py). A caller that passes no request (a stream socket) is refused too."""
+    from agentic_core.auth import account_origin as _ao146, second_factor as _sf146
+    if request is not None:
+        path = str(getattr(getattr(request, "url", None), "path", ""))
+        if path.startswith(_sf146.PREFIX + "/") or (str(getattr(request, "method", "")).upper(), path) in \
+                SECOND_FACTOR_CALLS:
+            return
+    why = _ao146.refusal(user)
+    if why:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=why)
+
+
 def _mark_second_factor(request, verified: bool) -> None:
     """W1900 - whether this request's sign-in verified a second factor, for generate_api_key (never on the account)."""
     try:
@@ -1275,6 +1295,7 @@ async def get_current_user(token: Optional[str] = Depends(_oauth2_scheme), reque
         _refuse_a_reviewer_outside_access(user, request)   # G58 (FU-2666) - expired or outside its scope: no account
         _refuse_a_write_by_a_reader(user, request)
         _refuse_what_a_reviewer_may_not(user, request)     # W1672
+        _refuse_an_unrecorded_account(user, request)       # G146 (FU-3134) - an account no gated route made
         _refuse_outside_child_mode(user, request)          # W1958 - a child reaches only its own screens
         _refuse_until_second_factor(user, request)         # W1900 - an account that must have a factor enrols first
         _mark_second_factor(request, False)
@@ -1304,6 +1325,7 @@ async def get_current_user(token: Optional[str] = Depends(_oauth2_scheme), reque
     _refuse_a_reviewer_outside_access(user, request)       # G58 (FU-2666) - expired or outside its scope: no account
     _refuse_a_write_by_a_reader(user, request)
     _refuse_what_a_reviewer_may_not(user, request)         # W1672 - what no tester is given
+    _refuse_an_unrecorded_account(user, request)           # G146 (FU-3134) - an account no gated route made
     _refuse_outside_child_mode(user, request)              # W1958 - a child reaches only its own screens
     _sitting_refusal_g47(user, payload, request)           # G47 (FU-2838, W1920) - a child's sitting and its limits
     _refuse_until_second_factor(user, request)             # W1900 - an account that must have a factor enrols first
@@ -1749,6 +1771,8 @@ async def register(req: RegisterRequest, _admin: dict = Depends(require_admin)):
             "api_keys": [],
             **({REVIEWER_ACCESS: _access2666} if _access2666 else {}),
         }
+        from agentic_core.auth import account_origin as _ao146       # G146 (FU-3134) - the route that made it
+        _ao146.stamp(users[req.username], "register", gate_asked=req.role != REVIEWER_ROLE)
         _save_users(users)
     #  W1711 - in one write of the names' history: the name given back (taken off the removed list) when the account
     #  is for the person returning, and kept as a reviewer's when it is one
@@ -1877,6 +1901,8 @@ async def self_serve_signup(req: SignupRequest, request: Request = None):
             "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "api_keys": [],
         }
+        from agentic_core.auth import account_origin as _ao146       # G146 (FU-3134) - the route that made it
+        _ao146.stamp(users[req.username], "sign-up", gate_asked=True)
         _save_users(users)
     _attempt_count(_addr_su865)                  # W865 - an account was created from this address
     try:

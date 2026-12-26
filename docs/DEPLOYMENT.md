@@ -1039,9 +1039,14 @@ with the metadata key scholarly-retrieval (read as ai-allow-external is: true or
 else stops the startup script), set as the other keys are and the startup script run again as in step 8:
 `gcloud compute instances add-metadata workstation --zone=us-central1-a --metadata=scholarly-retrieval=true`.
 
-Turning it on sends nothing by itself and opens nothing to the public. A provider is reached only once
+Turning it on opens nothing to the public. A provider is reached only once
 docs/PERMITTED_USE.json holds the Owner's dated decision for it and its terms row in docs/SOURCES.json is read and
-current; as shipped neither provider has either, so nothing is sent. Only the administrator and the Owner's review
+current. SINCE 26 DECEMBER 2026 BOTH PROVIDERS HAVE BOTH (Crossref and Europe PMC), so only this setting and the hazard
+screen (which holds every search until a qualified reviewer's pattern file is installed and pinned:
+agentic_core/science/hazard.py) keep a search on this machine: with the setting on and the screen configured, a review
+account's search is sent to them. Using Europe PMC's service accepts its
+Privacy Notice, which says it records the asking machine's internet address and usage. No abstract from either is shown or
+kept, and Europe PMC's records are shown with credit and not kept (docs/SOURCES.json; FU-3439). Only the administrator and the Owner's review
 accounts reach it (the hold "scholarly retrieval and the Science Discover and Verify tabs"). It never turns the
 external model on, nor the external model it. The first providers need no key; a provider that needs one has its
 key read from Secret Manager at boot, as the external model's is, never from the tree. GET
@@ -1271,6 +1276,22 @@ memory.swap.max 0, cpu.max "25000 100000"), write the launching shell's process 
 uvicorn from that shell, and run the script with `--cgroup` and `--cpu-cgroup` naming the two groups. The release
 machine itself is still the Owner's run (the production brief's part 7 done line).
 
+THE RELEASE IMAGE UNDER ITS CAPS (G151, FU-1861), 2026-12-26: the image itself, built from the Dockerfile in the same job, was
+run by a real Docker daemon on GitHub's runner, not the release machine, held to 1 GiB of memory, no swap and 0.25 of one
+CPU (the caps read from the container's own control group; a run not held to them is refused). Job `heavy-caps` of
+`heavy_tools_live.yml`, started by hand; the record is `docs/release_caps_2026-12-26.json`. The processor is the runner's,
+so the times are the runner's; the memory is the image's.
+- `/health` answered 35 s after the start. Every route was asked 5 times and answered each time: the seven light reads
+  in thousandths of a second; `/api/v1/plan` in a median of 0.0822 s, its first read 1.9119 s;
+  `/api/v1/plan/followups`, the heaviest, in a median of 0.0858 s, its first read 7.8228 s.
+- Memory: 328.4 MiB at the most while the heaviest route was asked; 653.5 MiB at the most over the whole run, boot and
+  ramp included; no OOM kill.
+- Where it refuses work: nowhere up to 1,024 callers at once. It answered every one and turned none away; they waited: the
+  slowest of 16 callers 0.9964 s, the slowest of 1,024 callers 63.3398 s (FU-3436: no limit answers "busy"). The ramp asked
+  the register's read ALREADY COMPUTED, so it shows the queue and not many computations at once; a first read met by many
+  callers was not ramped here (FU-3131), and more than 1,024 callers were not tried.
+- The gateway's pacing, apart: 0 calls through the gateway, 0.0 s slept.
+
 THE PLAN'S TWO READS, MEASURED AGAIN (round fu2994, FU-2994), 2026-12-24: on a round's machine, not the release machine,
 with the instrument's own reading and ramp; the record is `docs/release_caps_2026-12-24.json` (the build, and under
 `before_the_build` the round's base measured the same way minutes earlier; the 22 December record is untouched). No control
@@ -1322,6 +1343,46 @@ no OOM kill; memory at most 339.8 MiB; the working tree of G127 on its base):
   within twice one; every first-read caller answered before the 120 s timeout). They are G127's own: FU-2994's ACCEPT
   asks for "a stated bound" and names none, so the verdict does not judge it met, and FU-2994 stays open with FU-3131
   until a person states the register read's bound. The first read's 48 s is reported, not hidden.
+The first read shortened twice since, each measured by this same run on a round's machine under the same caps (never the
+release machine): G136b, 14.17 to 14.25 s for four callers and 16.24 s alone (`docs/capacity_2026-12-25_g136b.json`); G147,
+14.40 to 14.42 s and 13.83 s before its change (`docs/capacity_2026-12-26_g147_before.json`), 3.92 to 3.94 s and 3.75 s after
+(`docs/capacity_2026-12-26_g147.json`; the plan's 2.27 to 2.28 s before, 0.84 s after). G147 stated no bound.
+
+THE OWNER'S BOUND ON THE REGISTER'S FIRST READ (FU-3434), 2026-12-26: "set the bound at 10 seconds". It is kept as the
+Owner's dated word in docs/FOLLOWUPS.json (owner_words, P18.17); the capacity check reads it there and nowhere else
+(agentic_core/ivva/capacity.py owner_bound), judges the slowest caller of the first read by it, and judges nothing met
+where no word is recorded. Measured again by the review of G147, three whole runs one after another on a round's machine
+under the same caps, never the release machine (`docs/capacity_2026-12-26_g147r_1.json`, `_2`, `_3`):
+- four callers at once on a server just started: 4.43, 4.22 and 3.37 s for the slowest; one caller alone 3.11, 2.76 and
+  3.09 s; once computed, a median of 0.034 to 0.073 s; 16 callers at once, the slowest 0.91 s; no OOM kill; memory at most 355.9 MiB;
+- after a changed plan file, four callers at once: 4.12, 4.33 and 4.62 s for the slowest
+  (`docs/capacity_2026-12-26_g147r_changed_file.json`, with a further start each time: 3.55, 3.61 and 3.55 s);
+- the machine was busy: 4 CPUs, load averages of 8 to 12 (each record keeps its own), with other rounds' test runs, census
+  scripts and page tests running beside it.
+Every figure is within the bound. The release machine's own run is still the Owner's (FU-1861).
+
+ONE ENTITY GENERATED UNDER THE CAPS, AND IVVA'S JOB LIMITS SET FROM WHAT WAS MEASURED (G153, P18.17; FU-3435), 2026-12-26:
+the capacity check now also starts a fresh server in the same groups and generates one made-up entity end to end
+(its journey run, so that every stage from concept to commercialisation is generated and none handed in; the entity
+established from it, its app's archetype confirmed, then its website, web app, phone app and repository), then asks the four
+writes at once. `python -m agentic_core.ivva.capacity --jobs --out docs/capacity_<date>.json` also measures IVVA's own jobs,
+each kind's real work in a child inside the same groups. The record `docs/capacity_2026-12-26_w3503.json` (a round's
+machine under real kernel caps, 1024 MiB and 0.25 of one CPU read back; never the release machine; the machine was busy:
+4 CPUs, load averages 0.55 before and 0.13 after, so less busy than in the earlier runs):
+- the entity finished: 9.1 s for the seven steps (the journey 2.98 s, established 3.42, website 1.01, web app 0.50, phone app
+  0.47, repository 0.62, both apps on their archetype's kit); a memory peak of 255.3 MiB; no OOM kill; nothing refused, the four
+  writes at once included (the slowest 2.51 s). The earlier runs are kept beside it (`_g153`, `_g153r`, `_w3494`). No model was asked: the native floor wrote it. What a model would change: the journey's
+  stages and the website's words are asked of it, one answer after another, each allowed up to 180 s, so seconds become minutes; and a
+  model on the machine needs memory of its own beyond the 1 GiB. Neither is in this figure;
+- IVVA's jobs, the slowest of each kind over all four kept runs:
+  a check 352.3 s (supply_chain_dependency_audit, with the read-only copy a re-verification makes: this run), a request
+  1.5 s, an ingest 0.1 s, an entity's own check 2.4 s, the cadence 0.3 s. G120's check of the
+  audit's calibrations is new in this run: it took 0.4 s and examined nothing, since no passing calibration is recorded yet.
+Each kind's time limit is its slowest figure times 2, up to the next whole minute, in one place
+(agentic_core/ivva/job_limits.py, which names the records): 720 s for a check (900 at first, then 660) and 60 s for each of the others
+(120 before). A job at its limit fails as "seconds" and its run
+says "not finished", with the limit and any row it had filed; it is started again by a person or its trigger. Another
+record joins the list and only a slower figure changes a limit; a guard holds them equal.
 
 COST PER ENTITY AND FAIR USE, IN UNITS (G127 with G129 merged; FU-3228..FU-3231): agentic_core/economy/units.py measures
 an entity's cost in units (tokens and model calls by provider class from the one tally, its jobs, its stored bytes) and
@@ -1613,10 +1674,12 @@ by hand, never on a push or a pull request: it runs act 8 of `docs/OWNER_SITTING
 Twenty and ERPNext, from their releases' pinned images at 127.0.0.1 only, with made-up records) and says only the
 loader's and the live test's lines in its summary; once it is on `main`, `gh workflow run act8_live.yml --ref main`.
 `heavy_tools_live.yml` (G102, on the Owner's ruling of 2026-12-23, decision sheet A2 and A3) runs the same way, only
-when started by hand: six jobs, each tool in its own environment on its own runner (the Tika server and Debezium on
+when started by hand: seven jobs, each tool in its own environment on its own runner (the Tika server and Debezium on
 Kafka Connect from their projects' pinned images at 127.0.0.1 only, PM4Py behind the kit's small service in its own
-hash-pinned environment, and Docling, the lineage library and DuckDB each in its own hash-pinned worker folder under
-the sandbox block with the network none), on made-up records, never touching the product's lock; it says only
+hash-pinned environment, and Docling, the lineage library and DuckDB each in its own hash-pinned worker folder with
+the network none: the lineage library under the sandbox block; DuckDB and Docling, which load native code the block
+refuses, held by the operating system instead, in CI only, on the Owner's ruling of 26 Dec 2026, "Keep the block"; and,
+since G151, the release image under 1 GiB and 0.25 of one CPU), on made-up records, never touching the product's lock; it says only
 `scripts/heavy_ci.py`'s lines in its summary; once it is on `main`, `gh workflow run heavy_tools_live.yml --ref main`.
 
 Read on 2026-11-28 by the Owner's local session, on GitHub's own documentation pages, and cited here (W1696): a run

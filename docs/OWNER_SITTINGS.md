@@ -162,6 +162,10 @@ on the Owner's laptop it waits for another machine or a cloud worker with Docker
     `DIR\erpnext`.
 25. Keeping a run that read whole is as step 13, with `live-erpnext`.
 
+ACT 8 WAS RUN IN CI ON 26 DEC 2026 (G151, W3491) AND IS NO LONGER ASKED OF THE OWNER: both services started, were loaded
+with made-up records and read whole on GitHub's runner; docs/ci_live_runs_2026-12-26.json keeps each one's lines. The
+steps above stay as the way to repeat it by hand.
+
 ACT 8 IN CI (merged round G100, on the Owner's word of 23 Dec 2026, "act 8 in CI ok"; FU-2845, FU-2962). The same
 act runs on a throwaway GitHub runner instead of the Owner's machine: `.github/workflows/act8_live.yml`, started by
 hand only (never on a push or a pull request). It starts Twenty (twenty/v2.74.0) and then ERPNext (v16.63.0, from

@@ -372,7 +372,7 @@ export const BoardOfDirectors: React.FC = () => {
       {result && (
         <div className="space-y-3">
           <div className="flex items-center gap-2 text-xs font-mono text-ink-muted">
-            <ShieldCheck size={12} className="text-slate-500" /> {result.directive_id} · <span title={result.delegation_chain_basis}>ran: {result.delegation_chain.join(' → ')}</span>
+            <ShieldCheck size={12} className="text-ink-muted" /> {result.directive_id} · <span title={result.delegation_chain_basis}>ran: {result.delegation_chain.join(' → ')}</span>
           </div>
           {/* W270/W284 — apex honesty chips: which OWNED resource served, the gaas verdict, what landed on the plan */}
           <div className="flex flex-wrap items-center gap-1.5">

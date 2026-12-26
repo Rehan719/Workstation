@@ -226,4 +226,4 @@ def test_g137b_fu3107_the_owners_list_is_the_rendering_and_the_row_stays_open():
     assert [p for p in stale if "OWNER_CONFIRM_REGULATORY_FIELDS.md is not the rendering" in p]
     fu = _fu("FU-3107")
     assert fu["status"] == "open" and "drafted; the Owner confirms" in fu["title"]
-    assert _fu("FU-3265")["status"] == "open"
+    assert _fu("FU-3265")["status"] == "done"            # G146: the route and the page (test_g146_fu3265_)

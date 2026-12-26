@@ -63,13 +63,16 @@ RECORDS = {
         ("two builds give the same digest", ["test_g116_fu3197_"], "G116's B6, B7"),
         ("a host in the SBOM is refused", ["test_g116_fu3195_", "test_g116_review2_an_ipv6_"], "G116's B3, B4")],
         "unbuilt": []},
-    "P18.11": {"rounds": "G117", "clauses": [
-        ("every value names its records", ["test_g117_fu3190_no_figure_without_a_measurement"], "G117's blinds note"),
-        ("another entity's vitals 404", ["test_g117_fu3190_fu3191_the_routes_answer_only_"], "G117's blinds note"),
-        ("no person is scored", ["test_g117_fu3190_no_second_health_system_"], "G117's blinds note"),
-        ("a signal with no setpoint says so", ["test_g117_fu3191_"], "G117's blinds note")],
-        "unbuilt": ["the statement's other sources (economy, screen, tickets, requests, business development, duties)",
-                    "the item's own review"]},
+    "P18.11": {"rounds": "G117, G136b, G147", "clauses": [
+        ("every value names its records", ["test_g117_fu3190_no_figure_without_a_measurement",
+                                           "test_g147_fu3210_each_other_source_"], "G117's blinds note; G147's B1-B4"),
+        ("another entity's vitals 404", ["test_g117_fu3190_fu3191_the_routes_answer_only_",
+                                         "test_g147_fu3210_the_statements_address_"], "G117's blinds note; G147's B7"),
+        ("no person is scored", ["test_g117_fu3190_no_second_health_system_", "test_g147_fu3210_no_person_"],
+         "G117's blinds note; G147's B5"),
+        ("a signal with no setpoint says so", ["test_g117_fu3191_", "test_g147_fu3210_no_person_"],
+         "G117's blinds note; G147's B6")],
+        "unbuilt": []},                    # every source its statement names is read (G147, FU-3210); G117's review passed
     "P18.12": {"rounds": "G119a, G119b", "clauses": [
         ("auto_ivva off claims nothing", ["test_g119a_fu3200_", "test_g119b_fu3204_"], "G119b's B1"),
         ("an unregistered check is refused", ["test_g119a_fu3200_"], "G119a's blinds note"),
@@ -80,14 +83,14 @@ RECORDS = {
         ("the cadence runs nothing while off", ["test_g119b_fu3206_"], "G119b's blinds note"),
         ("a session request is never IVVA's", ["test_g119b_fu3207_", "test_g119a_review2_"], "G119b's B3")],
         "unbuilt": []},
-    "P18.13": {"rounds": "G120", "clauses": [
-        ("a record rooted in a worktree is refused", [], None),
-        ("\"done by\" planted in a requirement is refused", [], None),
-        ("E5 without a burn mark is refused", [], None),
-        ("an edited prompt makes the next counted run refuse", [], None),
-        ("a case citing no record is red", [], None)],
-        "unbuilt": ["G120 is not built"]},
-    "P18.14": {"rounds": "G121, G123", "clauses": [
+    "P18.13": {"rounds": "G120, G120b, G120c", "clauses": [
+        ("a record rooted in a worktree is refused", ["test_g120_c1_"], "G120's B1-B4"),
+        ("\"done by\" planted in a requirement is refused", ["test_g120_c2_"], "G120's B5-B7"),
+        ("E5 without a burn mark is refused", ["test_g120_c3_"], "G120's B8-B10"),
+        ("an edited prompt makes the next counted run refuse", ["test_g120_c4_"], "G120's B11-B14"),
+        ("a case citing no record is red", ["test_g120_c5_"], "G120's B15-B17")],
+        "unbuilt": []},
+    "P18.14": {"rounds": "G121, G123, G136a, G146", "clauses": [
         ("a disagreeing hand edit of touches is red", ["test_g121_c4_"], "G121's blinds note"),
         ("removing H64 from the Online Safety row is red", ["test_g121_c2_the_online_safety_row_"],
          "G121's blinds note"),
@@ -95,10 +98,8 @@ RECORDS = {
          "G123's blinds note"),
         ("sign-up 403 naming the core's row, 201 with a manifest", ["test_g123_m5_"], "G123's blinds note"),
         ("review accounts and local preview unaffected", ["test_g123_m5_", "test_g123_m6_"], "G123's blinds note"),
-        ("no AI path satisfies an exit", [], None)],
-        "unbuilt": ["no guard drives an AI path against the two exits (built by G136a, each needing the Owner's own "
-                    "signed manifest)", "the rows' intended purpose, customer group, data classes and decision owner",
-                    "accounts written to the users store by hand", "the consumer row's other sources"]},
+        ("no AI path satisfies an exit", ["test_g146_c6_"], "G146's B9-B14")],
+        "unbuilt": []},
     "P18.15": {"rounds": "G122", "clauses": [
         ("an open item means never ready_for_owner", ["test_g122_fu3219_an_open_item_"], "G122's B5"),
         ("a release word in a pack is red", ["test_g122_fu3220_a_pack_claiming_"], "G122's B1"),
@@ -107,40 +108,40 @@ RECORDS = {
                                                        "test_g122_fu3223_the_preparation_imports_no_writer"],
          "G122's B2, B4; G131's R4")],
         "unbuilt": []},
-    "P18.16": {"rounds": "G124, G128", "clauses": [
+    "P18.16": {"rounds": "G124, G128, G137c, G146", "clauses": [
         ("IVVA writing sent is refused", ["test_g124_fu3243_sent_is_refused_"], "G124's blinds note"),
         ("a question restating an E2 fact is flagged", ["test_g124_fu3241_a_question_restating_"],
          "G124's blinds note"),
-        ("a claim word in a draft is red", ["test_g124_fu3242_a_claim_a_name_or_a_host_"], "G124's blinds note"),
+        ("a claim word in a draft is red", ["test_g124_fu3242_a_claim_a_name_or_a_host_"], "G146's B39"),
         ("a host, name or email in a pack is red", ["test_g124_fu3242_a_claim_a_name_or_a_host_",
-                                                    "test_g128_names_a_planted_one_"], "G124's and G128's notes"),
+                                                    "test_g128_names_a_planted_one_", "test_g146_fu3264_"],
+         "G124's 3; G146's B22, B40, R2"),
         ("the measure is counts, never costs", ["test_g124_fu3242_the_measure_is_counts_"], "G124's blinds note")],
-        "unbuilt": ["the compliance drafts", "the licence pack on the real history (two LICENSE commits)"]},
-    "P18.17": {"rounds": "G126, G127", "clauses": [
+        "unbuilt": []},
+    "P18.17": {"rounds": "G126, G127, G147, G153", "clauses": [
         ("an answer or secret-shaped file in the image is red", ["test_g126_the_image_copies_no_answer_file_"],
          "G126's B1, B6"),
-        ("an unclassed licence is red", ["test_w2807_unknown_licences_are_never_guessed_"], None),
+        ("an unclassed licence is red", ["test_w2807_unknown_licences_are_never_guessed_"], "G147's B8, B9"),
         ("four callers give one computation and a new row is seen at once",
-         ["test_fu2994_four_callers_at_once_", "test_fu2994_a_change_to_any_file_read_"], None),
+         ["test_fu2994_four_callers_at_once_", "test_fu2994_a_change_to_any_file_read_"], "G147's B10, B11"),
         ("four callers within twice the time of one", ["test_g127_fu3226_nothing_is_measured_without_the_caps_"],
          "G127's blind 6"),
-        ("no lock changes", [], None)],
-        "unbuilt": ["the slow plan read the statement names (decision 3) is still over half a minute on its first "
-                    "read at the release machine's share"]},
-    "P18.18": {"rounds": "G130", "clauses": [
-        ("a check green on a plant is E1, never E2", ["test_g130_fu3233_"], "G130's blinds note"),
+        ("no lock changes", ["test_g147_fu3261_the_rounds_of_p18_17_changed_no_lock"], "G147's B12")],
+        "unbuilt": []},      # entity generation, the job limits and the four checks' wiring built by G153
+    "P18.18": {"rounds": "G130, G147", "clauses": [
+        ("a check green on a plant is E1, never E2", ["test_g130_fu3233_", "test_g147_fu3240_an_entitys_ivva_"],
+         "G130's B2; G147's B17 to B21"),
         ("another entity's record in scope is refused", ["test_g130_fu3232_"], "G130's B1, B9"),
-        ("a platform row resolved leaves the entity's view unchanged", ["test_g130_fu3235_"], "G130's blinds note"),
-        ("an AI seat writing sent is refused", ["test_g130_fu3236_"], "G130's blinds note"),
-        ("no personal data means no DPIA request", ["test_g130_fu3236_"], "G130's blinds note")],
-        "unbuilt": ["the repository's tests in the box with a blind per kit", "the card on the entity's own page",
-                    "the requests in the outside-review schema"]},
+        ("a platform row resolved leaves the entity's view unchanged", ["test_g130_fu3235_"], "G130's B6"),
+        ("an AI seat writing sent is refused", ["test_g130_fu3236_"], "G130's B5"),
+        ("no personal data means no DPIA request", ["test_g130_fu3236_"], "G130's B7")],
+        "unbuilt": []},                                                       # FU-3240's three parts built by G147
     "P18.19": {"rounds": "G131", "clauses": [
         ("a mark without a guard and a blind is refused", ["test_g131_fu3257_"], "G131's blinds note"),
         ("the gate guard is green with P18.1-P18.21 closed",
          ["test_g106_the_audit_gate_refuses_while_any_p18_item_is_open_"], None)],
         "unbuilt": ["clause 2 can be met only once every other Phase 18 item is marked"]},
-    "P18.20": {"rounds": "G132", "clauses": [
+    "P18.20": {"rounds": "G132, G136c, G146", "clauses": [
         ("a word outside the fixed list is refused", ["test_g132_a_seat_states_one_engagement_word_"],
          "G132's blinds note"),
         ("any other field about the person is refused", ["test_g132_a_seat_states_one_engagement_word_"],
@@ -151,16 +152,17 @@ RECORDS = {
          "G132's blinds note"),
         ("no tax, payroll or statutory figure", ["test_g132_no_tax_payroll_or_statutory_figure_"],
          "G132's blinds note")],
-        "unbuilt": ["an asset's free text screened for contact shapes and the Owner's listed names"]},
-    "P18.21": {"rounds": "G133", "clauses": [
-        ("a file with no class is red", ["test_g133_each_rule_gives_its_class_"], "G133's commit: 25 plants red"),
-        ("a file a live file names is never obsolete", ["test_g133_the_manifest_is_a_dry_run_"],
-         "G133's commit: 25 plants red"),
+        "unbuilt": []},
+    "P18.21": {"rounds": "G133, G146", "clauses": [
+        ("a file with no class is red", ["test_g133_each_rule_gives_its_class_"], "G146's B34"),
+        ("a file a live file names is never obsolete", ["test_g133_each_rule_gives_its_class_",
+                                                        "test_g133_the_manifest_is_a_dry_run_"],
+         "G146's B35"),
         ("writes nothing under _archive/, deletes nothing", ["test_g133_nothing_in_the_tree_changes_"],
-         "G133's commit: 25 plants red"),
+         "G146's B36, B37"),
         ("a personal file's content never in the list", ["test_g133_a_personal_file_is_named_by_its_path_only"],
-         "G133's commit: 25 plants red")],
-        "unbuilt": ["the move command the statement says the script prints: it prints a dry-run manifest only"]},
+         "G146's B38")],
+        "unbuilt": []},
 }
 
 #  Wave 4's six IVVA riders (the re-plan's draft rows, never register rows): what built each, what still holds its rest.
@@ -189,9 +191,9 @@ WORK = {
     "FU-3091": ("AI", 0), "FU-3092": ("AI", 0), "FU-3093": ("AI", 0), "FU-3094": ("AI", 0), "FU-3095": ("AI", 0),
     "FU-3096": ("AI", 0),
     "FU-3154": ("AI", 2.0), "FU-3254": ("AI", 1.5), "FU-3129": ("AI", 0.5), "FU-3175": ("AI", 2.0),
-    "FU-3217": ("AI", 1.5),
-    "FU-3253": ("AI", 2.0), "FU-3183": ("AI", 0.75), "FU-3210": ("AI", 1.5),
-    "FU-3211": ("AI", 1.0), "FU-3107": ("the Owner", 1.0), "FU-3108": ("AI", 0.5), "FU-3109": ("AI", 0.75),
+    "FU-3217": ("AI", 1.5), "FU-3466": ("AI", 0.5),          # FU-3466: G120b (P5.22)
+    "FU-3253": ("AI", 2.0), "FU-3183": ("AI", 0.75), "FU-3210": ("AI", 0),
+    "FU-3211": ("AI", 1.0), "FU-3107": ("the Owner", 0), "FU-3108": ("AI", 0.5), "FU-3109": ("AI", 0.75),
     "FU-3132": ("AI", 0.75), "FU-3133": ("AI", 0.75), "FU-3134": ("AI", 1.0), "FU-3135": ("AI", 0.5),
     "FU-3137": ("AI", 0.5), "FU-3224": ("AI", 0.5), "FU-3246": ("AI", 0.5), "FU-3161": ("AI", 0.5),
     "FU-3245": ("AI", 3.0), "FU-3248": ("AI", 0.25), "FU-3240": ("AI", 1.5), "FU-3141": ("AI", 1.0),
@@ -199,9 +201,10 @@ WORK = {
     "FU-3097": ("the Owner", 0), "FU-3102": ("the Owner", 0), "FU-3105": ("the Owner", 0), "FU-3110": ("the Owner", 0),
     "FU-3111": ("the Owner", 0), "FU-3115": ("the Owner", 0), "FU-3136": ("the Owner", 0),
     "FU-3231": ("the Owner", 0),
-    "FU-2994": ("hardware", 0.5), "FU-3131": ("AI", 1.0),
+    "FU-2994": ("AI", 0), "FU-3131": ("the Owner", 0),
     "FU-3257": ("AI", 0), "FU-3258": ("AI", 0), "FU-3259": ("AI", 0), "FU-3260": ("AI", 0),
-    "FU-3261": ("AI", 0.5), "FU-3262": ("AI", 0.5), "FU-3255": ("AI", 1.0), "FU-3263": ("AI", 1.0), "FU-3256": ("AI", 0.75),
+    "FU-3261": ("the Owner", 0), "FU-3434": ("the Owner", 0), "FU-3435": ("AI", 1.5),
+    "FU-3262": ("AI", 0.5), "FU-3255": ("AI", 1.0), "FU-3263": ("AI", 1.0), "FU-3256": ("AI", 0.75),
     "FU-3264": ("AI", 0.25), "FU-3265": ("AI", 0.75),
 }
 OWNERS = ("AI", "the Owner", "a professional", "hardware")
@@ -426,7 +429,8 @@ def render_briefing(f: dict) -> str:
          "that hold it, is in docs/assurance/REASSESSMENT_WORKLIST.md, the list the audit starts from.", "",
          f"Who acts on the {len(open4)} open wave-4 rows: " + ", ".join(f"{w} {who[w]}" for w in OWNERS) + ".", "",
          "The final audit waits while any Phase 18 item is open (P5.22's gate reads them). The evidence item (P18.13) "
-         "is not built, so the audit's own evidence riders are not ready either.", "",
+         "is built and marked, with its stated limits; the launcher's key, a person's sign-in and the first real session "
+         "wait on FU-3466.", "",
          "## Your own pending acts from wave 4", "",
          "Each is yours alone; nothing waits on a round, and no round does it for you.", ""]
     L += [f"- {r['id']}: {r['title']}" for r in owners] or ["- None."]

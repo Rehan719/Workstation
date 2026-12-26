@@ -163,7 +163,12 @@ def test_g126_the_four_supply_chain_checks_are_named_offline_and_run_only_by_a_p
     for word in ("urllib", "socket", "http.client", "requests", "httpx", "sched", "threading", "asyncio"):
         assert not re.search(rf"^\s*(?:import|from)\s+{re.escape(word)}\b", src, re.M), word
     #  nothing in the application imports or schedules them (a job kind is G119's, with its switch off)
+    #  CHANGED ON PURPOSE (G153, FU-3442): IVVA's registry names the script for its four checks (it runs nothing: the
+    #  Owner's worker does); nothing imports it still
     for p in (ROOT / "agentic_core").rglob("*.py"):
+        if p == ROOT / "agentic_core" / "ivva" / "checks.py":
+            assert not re.search(r"^\s*(?:import|from)\b.*supply_chain_checks", p.read_text(encoding="utf-8"), re.M)
+            continue
         assert "supply_chain_checks" not in p.read_text(encoding="utf-8", errors="replace"), p
     with pytest.raises(KeyError):
         sc.run("supply_chain.nothing")

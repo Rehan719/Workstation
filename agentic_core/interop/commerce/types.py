@@ -1,16 +1,20 @@
 """W3325 (AP-26, P17.25; merged round G35) - THE AGENTIC COMMERCE TYPES, built to the 2026-04-17 specification's shapes.
 
-The specification's JSON Schema was vendored at agentic_core/interop/schemas/acp_commerce/2026-04-17/schema.json at the
-Owner's sitting G (23 Dec 2026; docs/PROTOCOL_REGISTER.json, row ACP_COMMERCE). G93 read its currency fields only:
+The specification's JSON Schema (its checkout bundle) was vendored at
+agentic_core/interop/schemas/acp_commerce/2026-04-17/schema.json at the Owner's sitting G (23 Dec 2026;
+docs/PROTOCOL_REGISTER.json, row ACP_COMMERCE). G93 read its currency fields; G44's second half (W3498, FU-2885) read the
+rest, every type here against it:
   * the shapes here are the specification's (checkout session, line items, totals, fulfilment, buyer, payment data,
     messages, links, errors) written by hand, each read strictly (unknown keys refused, every amount an integer of minor
-    units);
+    units); every fixed value this module may write is one the schema names (schema_differences() is empty), and what
+    differs on purpose is said with its reason in DEVIATIONS;
   * a session's currency is any string there (ISO 4217 is named in words, not enforced), so XWS and XTS pass; a Coupon's
     and an Adjustment's must match ^[a-z]{3}$, so an upper-case code fails there (CURRENCY_CONSTRAINT). object_currency()
     is the one source of a code for those two: lower-case for a synthetic session, refused in WST mode; and
     check_currency() refuses any session or order holding another (FU-2885);
-  * wire() still refuses: the types are not yet checked against the schema one by one, so nothing is serialised to it, and
-    a WST session never is (S-14, OD-P8). Nothing here writes "WST" in a currency field.
+  * wire() makes a SYNTHETIC session's CheckoutSession and answers it only once the vendored schema accepts it; a WST
+    session is never serialised (S-14, OD-P8), nor one of any other mode. No route offers it and nothing is sent.
+    Nothing here writes "WST" in a currency field.
 
 parse_json() reads every payload with parse_float refusing, so no float enters from outside; amounts are ints.
 Every answer carries COMPAT: compatible in shape, accepted by no platform."""
@@ -34,8 +38,25 @@ LOWER_CASE = re.compile(r"^[a-z]{3}\Z")
 STATUSES = ("not_ready_for_payment", "ready_for_payment", "in_progress", "completed", "canceled")
 TOTAL_TYPES = ("items_base_amount", "items_discount", "subtotal", "discount", "fulfillment", "tax", "fee", "total")
 MESSAGE_TYPES = ("info", "error")
-LINK_TYPES = ("terms_of_use", "privacy_policy", "seller_shop_policies")
-ERROR_CODES = ("invalid_request", "request_not_idempotent", "processing_error", "service_unavailable")
+#  CHANGED (W3498, FU-2885): the vendored schema names no seller_shop_policies link and no request_not_idempotent error
+LINK_TYPES = ("terms_of_use", "privacy_policy", "return_policy")
+ERROR_TYPES = ("invalid_request", "processing_error", "service_unavailable")
+#  W3498 (FU-2885) - each fixed list this module may write, with the schema's own list it must be inside
+_MESSAGE_DEFS = {"info": "MessageInfo", "error": "MessageError"}
+#  what differs from the vendored schema ON PURPOSE, each with its reason (as docs/A2A_CONFORMANCE.json's are)
+DEVIATIONS = (
+    ("requests", "a facade request names items, a merchant, a mode and an idempotency key (CREATE_KEYS), not the schema's "
+                 "line_items, currency and capabilities: the facade serves this platform's own signed-in people, and its "
+                 "currency is the mode's, never the caller's"),
+    ("completion", "a completion carries a person's approval_id: the schema's payment_data names an outside payment "
+                   "handler and its token, and there is none here (OD-P7)"),
+    ("buyer", "a buyer object is read in shape and kept nowhere, so none is on the wire; the schema's buyer needs an "
+              "e-mail address"),
+    ("order", "a completed session names its order's id in metadata, not as the schema's order, which needs a public web "
+              "address (permalink_url): no order here has one"),
+    ("delegated payment token", "interop/ap2/mapping.py's token follows the specification's text: its schema is another "
+                                "file of the release (delegate_payment), not vendored yet (FU-2869)"),
+)
 ITEM_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}\Z")
 MAX_ITEMS = 20
 MAX_QUANTITY = 1000
@@ -64,8 +85,16 @@ def _no_constant(text: str):
     raise Refused("refused: NaN and Infinity are not JSON numbers")
 
 
+def _pairs(pairs: list) -> Dict[str, Any]:
+    out = dict(pairs)
+    if len(out) != len(pairs):
+        raise Refused("refused: an object names one member twice")
+    return out
+
+
 def parse_json(raw: Any) -> Any:
-    """A payload read strictly: UTF-8 JSON, at most 64 KiB, no float, no NaN or Infinity."""
+    """A payload read strictly: UTF-8 JSON, at most 64 KiB, no float, no NaN or Infinity, no member named twice (two readers
+    could each read another amount: G44b's review 1)."""
     if isinstance(raw, (bytes, bytearray)):
         if len(raw) > MAX_BODY:
             raise Refused("refused: the payload is larger than 64 KiB", 413)
@@ -78,7 +107,8 @@ def parse_json(raw: Any) -> Any:
     if len(raw) > MAX_BODY:
         raise Refused("refused: the payload is larger than 64 KiB", 413)
     try:
-        return json.loads(raw, parse_float=_no_float, parse_constant=_no_constant)
+        return json.loads(raw, parse_float=_no_float, parse_constant=_no_constant,
+                          object_pairs_hook=_pairs)
     except Refused:
         raise
     except ValueError:
@@ -190,16 +220,83 @@ def check_currency(session: Dict[str, Any]) -> None:
         raise Refused("refused: a currency field holds XWS (WST mode) or XTS (synthetic), never WST")
 
 
-def wire(session: Dict[str, Any]) -> Dict[str, Any]:
-    """The session as the 2026-04-17 wire schema carries it. REFUSED: with the register's fixed answer were the schema
-    pending, missing or changed, and until every type is checked against it (FU-2885); a WST session is never serialised
-    for an outside agent (OD-P8) whatever the schema says."""
+def _definitions() -> Dict[str, Any]:
+    """The vendored schema's definitions, or Refused with the register's fixed answer (pending, missing or changed)."""
     from agentic_core.interop import versions
-    if session.get("mode") == modes.WST:
+    try:
+        return json.loads(versions.schema(NAMESPACE).read_text(encoding="utf-8"))["$defs"]
+    except (OSError, ValueError, KeyError, TypeError) as e:     # versions.Refused is a ValueError: its sentence is said
+        raise Refused(str(e) if isinstance(e, versions.Refused) else versions.SCHEMA_PENDING, 409) from None
+
+
+def schema_differences(defs: Optional[Dict[str, Any]] = None) -> List[str]:
+    """Every fixed value this module may write that the vendored schema does not name ([] when each is named)."""
+    d = _definitions() if defs is None else defs
+
+    def named(defname: str, prop: str) -> tuple:
+        return tuple(((d.get(defname) or {}).get("properties") or {}).get(prop, {}).get("enum") or ())
+    out = [f"{what}: {v} is not a value of {defname}.{prop}"
+           for what, mine, defname, prop in (("STATUSES", STATUSES, "CheckoutSessionBase", "status"),
+                                             ("TOTAL_TYPES", TOTAL_TYPES, "Total", "type"),
+                                             ("LINK_TYPES", LINK_TYPES, "Link", "type"),
+                                             ("ERROR_TYPES", ERROR_TYPES, "Error", "type"))
+           for v in mine if v not in named(defname, prop)]
+    for t in MESSAGE_TYPES:
+        kind = (((d.get(_MESSAGE_DEFS[t]) or {}).get("properties") or {}).get("type") or {}).get("const")
+        if kind != t:
+            out.append(f"MESSAGE_TYPES: {t} is not {_MESSAGE_DEFS[t]}'s type")
+    buyer_of = (d.get("Buyer") or {}).get("properties") or {}
+    out += [f"BUYER_KEYS: {k} is not a member of Buyer" for k in BUYER_KEYS if k not in buyer_of]
+    return out
+
+
+def _wire_line(li: Dict[str, Any]) -> Dict[str, Any]:
+    item = li["item"]
+    q = item["quantity"]
+    base = modes.minor(li["base_amount"])
+    unit, left = divmod(base, q)
+    if left:
+        raise Refused("refused: a line's amount is not its quantity times a whole unit amount")
+    amounts = (("items_base_amount", "Items", base), ("subtotal", "Subtotal", modes.minor(li["subtotal"])),
+               ("tax", "Tax (none: virtual units)", modes.minor(li["tax"])), ("total", "Total", modes.minor(li["total"])))
+    return {"id": li["id"], "item": {"id": item["id"], "unit_amount": unit}, "quantity": q, "unit_amount": unit,
+            "totals": [{"type": t, "display_text": said, "amount": n} for t, said, n in amounts]}
+
+
+def wire(session: Dict[str, Any]) -> Dict[str, Any]:
+    """A SYNTHETIC session as the 2026-04-17 schema's CheckoutSession (FU-2885), answered only when the vendored schema
+    accepts it. Refused: a WST session (it is never offered to an outside agent, OD-P8, whatever the schema says), every
+    other mode, a schema pending, missing or changed (the register's fixed answer), and a session the schema refuses
+    (its place said, never its words). It says it is simulated; it carries no buyer, no person and no address."""
+    mode = session.get("mode") if isinstance(session, dict) else None
+    if mode == modes.WST:
         raise Refused("refused: a WST session is inside this instance only and is never offered to an outside agent "
                       "(OD-P8)", 403)
+    if mode != modes.SYNTHETIC:
+        raise Refused("refused: only a synthetic session is serialised", 403)
+    defs = _definitions()
+    check_currency(session)
+    no_floats(session)
     try:
-        versions.schema(NAMESPACE)
-    except Exception as e:                                      # noqa: BLE001 - the register's fixed answer is said
-        raise Refused(str(e) or versions.SCHEMA_PENDING, 409) from None
-    raise Refused("refused: serialising to the vendored schema is not built: the types are not yet checked against it (FU-2885)", 409)
+        out = {"id": session["id"], "protocol": {"version": VERSION}, "capabilities": {}, "status": session["status"],
+               "currency": session["currency"], "line_items": [_wire_line(li) for li in session["line_items"]],
+               "fulfillment_options": list(session["fulfillment_options"]),
+               "totals": [{k: t[k] for k in ("type", "display_text", "amount")} for t in session["totals"]],
+               "messages": list(session["messages"]), "links": list(session["links"]),
+               "created_at": session["created_at"], "updated_at": session["updated_at"],
+               "metadata": {"simulated": True, "said": COMPAT,
+                            **({"order_id": session["order_id"]} if session.get("order_id") else {})}}
+    except (KeyError, TypeError, ValueError) as e:
+        if isinstance(e, (Refused, modes.Refused)):
+            raise
+        raise Refused("refused: the session is not whole, so nothing is serialised") from None
+    import jsonschema
+    checker = jsonschema.Draft202012Validator({"$defs": defs, "$ref": "#/$defs/CheckoutSession"})
+    try:
+        first = next(iter(sorted(checker.iter_errors(out), key=lambda x: [str(p) for p in x.absolute_path])), None)
+    except Exception:                                    # noqa: BLE001 - a schema that cannot be read accepts nothing
+        raise Refused("refused: the vendored commerce schema could not be read, so nothing is serialised", 409) from None
+    if first is not None:
+        where = "/".join(str(p) for p in list(first.absolute_path)[:6])
+        raise Refused(f"refused: the session is not a CheckoutSession of the vendored schema (at /{where})")
+    return out

@@ -344,11 +344,22 @@ def _json_check(v: Any) -> Any:
     return v
 
 
+def _pairs(pairs: List[Tuple[str, Any]]) -> Dict[str, Any]:
+    """G44b's review 1: a member named twice in one object is said, never read as its last value alone."""
+    out = dict(pairs)
+    if len(out) != len(pairs):
+        raise LimitPassed("json_member", "an object that names one member twice: which value is meant is not guessed")
+    return out
+
+
 def _parse_json(raw: bytes) -> Any:
     if json_depth(raw) > JSON_DEPTH_MAX:
         raise LimitPassed("json_depth", f"JSON nested deeper than {JSON_DEPTH_MAX}")
     try:
-        return json.loads(raw.decode("utf-8-sig"), parse_float=Decimal, parse_constant=lambda c: None)
+        return json.loads(raw.decode("utf-8-sig"), parse_float=Decimal, parse_constant=lambda c: None,
+                          object_pairs_hook=_pairs)
+    except LimitPassed:
+        raise
     except (ValueError, UnicodeDecodeError, RecursionError):
         raise LimitPassed("json", "not JSON text") from None
 

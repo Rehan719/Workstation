@@ -1,0 +1,273 @@
+{
+ "caps": {
+  "cgroup_version": 2,
+  "cpu_share": 0.25,
+  "memory_and_swap_limit_mib": null,
+  "memory_limit_mib": 1024.0,
+  "memory_peak_whole_run_mib": 653.5,
+  "memory_swap_limit_mib": 0.0,
+  "oom_kills": 0,
+  "read_from": "the process's control groups"
+ },
+ "commit": "a8922909a999",
+ "container_after": {
+  "ended_for_memory": false,
+  "running": true
+ },
+ "gateway_pacing": {
+  "during_the_run": {
+   "calls": 0,
+   "in_limiter_s": 0.0,
+   "slept_s": 0.0,
+   "waited": 0
+  },
+  "read_from": "/api/v1/organism/gateway-pacing",
+  "rpm": 20
+ },
+ "gateway_pacing_said": null,
+ "health_answered_after_s": 35,
+ "machine": "a GitHub-hosted runner started by hand (heavy_tools_live.yml), not the release machine: the image and the caps are the release's, the processor is the runner's",
+ "measured_on": "2026-12-26",
+ "memory_peak_mib": 646.1,
+ "memory_said": null,
+ "not_measured": [],
+ "not_measured_said": "a route that answered no 2xx (with sign-in on, 401: the script signs no one in) is not measured: its times are not the route's, and it is never the heaviest",
+ "of_what": "the release image, built from the Dockerfile in the same job",
+ "pacing_apart": "the gateway's sleep is its own figure, not part of a route's time above",
+ "refusal": {
+  "callers_tried": [
+   {
+    "callers": 1,
+    "memory_peak_mib": 306.0,
+    "seconds_max": 0.0872,
+    "statuses": {
+     "200": 1
+    }
+   },
+   {
+    "callers": 2,
+    "memory_peak_mib": 311.8,
+    "seconds_max": 0.0941,
+    "statuses": {
+     "200": 2
+    }
+   },
+   {
+    "callers": 4,
+    "memory_peak_mib": 323.8,
+    "seconds_max": 0.2965,
+    "statuses": {
+     "200": 4
+    }
+   },
+   {
+    "callers": 8,
+    "memory_peak_mib": 348.0,
+    "seconds_max": 0.4977,
+    "statuses": {
+     "200": 8
+    }
+   },
+   {
+    "callers": 16,
+    "memory_peak_mib": 396.9,
+    "seconds_max": 0.9964,
+    "statuses": {
+     "200": 16
+    }
+   },
+   {
+    "callers": 32,
+    "memory_peak_mib": 483.0,
+    "seconds_max": 1.9946,
+    "statuses": {
+     "200": 32
+    }
+   },
+   {
+    "callers": 64,
+    "memory_peak_mib": 495.1,
+    "seconds_max": 3.7953,
+    "statuses": {
+     "200": 64
+    }
+   },
+   {
+    "callers": 128,
+    "memory_peak_mib": 531.9,
+    "seconds_max": 8.8411,
+    "statuses": {
+     "200": 128
+    }
+   },
+   {
+    "callers": 256,
+    "memory_peak_mib": 560.6,
+    "seconds_max": 16.2589,
+    "statuses": {
+     "200": 256
+    }
+   },
+   {
+    "callers": 512,
+    "memory_peak_mib": 581.3,
+    "seconds_max": 32.9503,
+    "statuses": {
+     "200": 512
+    }
+   },
+   {
+    "callers": 1024,
+    "memory_peak_mib": 646.1,
+    "seconds_max": 63.3398,
+    "statuses": {
+     "200": 1024
+    }
+   }
+  ],
+  "refused_at": null,
+  "route": "/api/v1/plan/followups",
+  "said": "not refused with up to 1024 callers at once"
+ },
+ "request_timeout_s": 120.0,
+ "routes": [
+  {
+   "answered": 5,
+   "memory_peak_mib": 236.2,
+   "route": "/health",
+   "seconds_max": 0.0026,
+   "seconds_median": 0.0019,
+   "seconds_min": 0.0017,
+   "statuses": [
+    200,
+    200,
+    200,
+    200,
+    200
+   ]
+  },
+  {
+   "answered": 5,
+   "memory_peak_mib": 236.2,
+   "route": "/api/v1/care/tools",
+   "seconds_max": 0.0737,
+   "seconds_median": 0.0065,
+   "seconds_min": 0.0058,
+   "statuses": [
+    200,
+    200,
+    200,
+    200,
+    200
+   ]
+  },
+  {
+   "answered": 5,
+   "memory_peak_mib": 238.2,
+   "route": "/api/v1/law/tools",
+   "seconds_max": 0.0831,
+   "seconds_median": 0.0015,
+   "seconds_min": 0.0014,
+   "statuses": [
+    200,
+    200,
+    200,
+    200,
+    200
+   ]
+  },
+  {
+   "answered": 5,
+   "memory_peak_mib": 240.2,
+   "route": "/api/v1/law/urgent",
+   "seconds_max": 0.0036,
+   "seconds_median": 0.003,
+   "seconds_min": 0.0027,
+   "statuses": [
+    200,
+    200,
+    200,
+    200,
+    200
+   ]
+  },
+  {
+   "answered": 5,
+   "memory_peak_mib": 240.2,
+   "route": "/api/v1/education/tools",
+   "seconds_max": 0.0749,
+   "seconds_median": 0.0016,
+   "seconds_min": 0.0015,
+   "statuses": [
+    200,
+    200,
+    200,
+    200,
+    200
+   ]
+  },
+  {
+   "answered": 5,
+   "memory_peak_mib": 240.2,
+   "route": "/api/v1/economy/entity-types",
+   "seconds_max": 0.0032,
+   "seconds_median": 0.0017,
+   "seconds_min": 0.0017,
+   "statuses": [
+    200,
+    200,
+    200,
+    200,
+    200
+   ]
+  },
+  {
+   "answered": 5,
+   "memory_peak_mib": 240.2,
+   "route": "/api/v1/native-ai/status",
+   "seconds_max": 0.0734,
+   "seconds_median": 0.0031,
+   "seconds_min": 0.0021,
+   "statuses": [
+    200,
+    200,
+    200,
+    200,
+    200
+   ]
+  },
+  {
+   "answered": 5,
+   "memory_peak_mib": 269.9,
+   "route": "/api/v1/plan",
+   "seconds_max": 1.9119,
+   "seconds_median": 0.0822,
+   "seconds_min": 0.0083,
+   "statuses": [
+    200,
+    200,
+    200,
+    200,
+    200
+   ]
+  },
+  {
+   "answered": 5,
+   "memory_peak_mib": 328.4,
+   "route": "/api/v1/plan/followups",
+   "seconds_max": 7.8228,
+   "seconds_median": 0.0858,
+   "seconds_min": 0.0127,
+   "statuses": [
+    200,
+    200,
+    200,
+    200,
+    200
+   ]
+  }
+ ],
+ "run_seconds": 140.269,
+ "signed_in": false,
+ "what": "the platform's read routes under the release machine's caps (W1755); nothing was changed"
+}

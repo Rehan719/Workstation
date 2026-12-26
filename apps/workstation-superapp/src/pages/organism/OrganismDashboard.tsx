@@ -337,7 +337,7 @@ export const OrganismDashboard: React.FC = () => {
                 label "measured". Nothing measured is its own state. */}
             {typeof status.composite_health_measured_only === 'number'
               ? <>{Math.round(status.composite_health_measured_only * 100)}<span className="text-sm font-normal text-ink">%</span></>
-              : <span className="text-base font-bold text-slate-400">not measured</span>}
+              : <span className="text-base font-bold text-ink-muted">not measured</span>}
             <span className="block text-xs font-bold text-ink tracking-normal text-right"
                   title={status.composite_health_basis}>
               {typeof status.composite_health_measured_only === 'number'

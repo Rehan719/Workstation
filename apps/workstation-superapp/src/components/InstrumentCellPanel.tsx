@@ -479,7 +479,7 @@ export function InstrumentCellPanel() {
         {specErr && <p role="alert" data-testid="cell-spec-error" className="text-xs text-danger">{specErr}</p>}
         {specMsg && <p data-testid="cell-spec-message" className="text-xs text-ok">{specMsg}</p>}
         {specsUnlisted && <p role="alert" data-testid="cell-specs-unlisted" className="text-xs text-danger">{specsUnlisted}</p>}
-        {specsListed && specs.length === 0 && <p className="text-[11px] text-slate-400">No specification has been kept.</p>}
+        {specsListed && specs.length === 0 && <p className="text-xs text-ink-muted">No specification has been kept.</p>}
         <ul className="space-y-1">
           {specs.map(s => (
             <li key={s.id} className="text-xs px-2 py-1 rounded-lg border border-subtle text-ink-secondary">
@@ -552,7 +552,7 @@ export function InstrumentCellPanel() {
         {runsErr && <p role="alert" data-testid="cell-runs-error" className="text-xs text-danger">{runsErr} No run is listed.</p>}
         {runsNote && <p className="text-xs text-warn">{runsNote}</p>}
         {runsListed && runs.length === 0 && (
-          <p className="text-[11px] text-slate-400">No recorded run is listed, so there is nothing to check yet.</p>
+          <p className="text-xs text-ink-muted">No recorded run is listed, so there is nothing to check yet.</p>
         )}
         {runs.length > 0 && (
           <>

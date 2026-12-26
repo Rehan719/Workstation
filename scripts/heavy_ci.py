@@ -11,6 +11,7 @@ ruling of 23 Dec 2026, decision sheet A2 and A3, "all as recommended": as act 8 
     python scripts/heavy_ci.py openlineage     # the lineage library in its own worker environment
     python scripts/heavy_ci.py duckdb          # DuckDB in its own worker environment
     python scripts/heavy_ci.py caps            # G151 (FU-1861): the release image under 1 GiB and 0.25 of one CPU
+    python scripts/heavy_ci.py agents          # G157 (FU-2950): the pinned coding agents, each in the box, our own stub
 
 Run only by .github/workflows/heavy_tools_live.yml, on a runner, once the service is up or the environment installed
 and its lock written in the runner's own checkout (never committed). It does what the Owner's hands would do at a
@@ -51,7 +52,7 @@ sys.path.insert(0, str(ROOT))
 HOST = "127.0.0.1"
 SERVICES = ("tika", "cdc", "pm4py")
 WORKERS = ("docling", "openlineage", "duckdb")
-COMMANDS = SERVICES + WORKERS + ("cdc-setup", "cdc-topic", "caps")
+COMMANDS = SERVICES + WORKERS + ("cdc-setup", "cdc-topic", "caps", "agents")
 #  G151: the tools whose library the sandbox block refuses (ctypes), run in CI in their own environments (the ruling)
 OUTSIDE_THE_BLOCK = ("docling", "duckdb")
 OWN_CHILD = ROOT / ".github/heavy/own_env_child.py"
@@ -647,6 +648,16 @@ def caps(run: Run) -> int:
     return 0 if not rec["not_measured"] else 1
 
 
+# ── the coding agents at their pinned releases (G157; FU-2950) ────────────────────────────────────────────────────
+
+def agents(run: Run) -> int:
+    """scripts/agents_ci.py: each pinned agent driven once in the box against the platform's own stub, no switch left on;
+    the release files are where the job put them ($RUNNER_TEMP/heavy/agents)."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import agents_ci
+    return agents_ci.run(run.say, pathlib.Path(os.environ["RUNNER_TEMP"]) / "heavy" / "agents")
+
+
 # ── the run ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
 def summary(run: Run, code: int) -> None:
@@ -674,7 +685,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             code = duckdb(run, data_root)
         else:
             code = {"tika": tika, "cdc": cdc, "pm4py": pm4py, "docling": docling,
-                    "openlineage": openlineage, "caps": caps}[argv[0]](run)
+                    "openlineage": openlineage, "caps": caps, "agents": agents}[argv[0]](run)
     except Stop as e:
         run.say(f"STOPPED - {e}")
         code = 2

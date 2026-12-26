@@ -77,6 +77,31 @@ export const EvidenceBrowser: React.FC = () => {
   );
 };
 
+//  G152 (FU-3013) - records shown with their provider's credit and not kept: no permission to keep them is held here. The
+//  server gives them in the answer only, with no abstract; none is on the page when the enquiry is opened again.
+export const ShownNotKept: React.FC<{ records?: any[] }> = ({ records }) => {
+  if (!records || records.length === 0) return null;
+  return (
+    <section data-testid="science-shown-not-kept" className="space-y-2">
+      <h4 className="text-xs font-semibold text-accent-2">Shown and not kept</h4>
+      <ul className="space-y-2">
+        {records.map((r: any, i: number) => (
+          <li key={i} className="text-xs text-ink-secondary">
+            <p className="font-bold">{String(r.title ?? 'a record with no title')}</p>
+            <p className="text-ink-muted">
+              {[(r.authors || []).join(', '), r.venue, r.ids?.doi, r.ids?.pmid && `PMID ${r.ids.pmid}`].filter(Boolean).map(String).join('; ')}
+            </p>
+            <p className="text-ink-muted">{String(r.credit ?? '')}; {String(r.said ?? '')}</p>
+            {['retracted', 'corrected', 'expression_of_concern'].includes(r.status?.state) && (
+              <p className="text-warn">Notice: {String(r.status.state).replace(/_/g, ' ')}</p>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+};
+
 export const ScienceDiscover: React.FC = () => {
   const [modes, setModes] = useState<Read<Modes>>({ state: 'reading' });
   const [question, setQuestion] = useState('');
@@ -150,10 +175,12 @@ export const ScienceDiscover: React.FC = () => {
                 <p className="font-bold">{String(r.title ?? 'a record with no title')}</p>
                 <p className="text-xs text-ink-muted">{String(r.from ?? '')}</p>
                 <LevelWords words={r.words} />
+                {(r.also_said || []).map((w: any, i: number) => <p key={i} data-testid="science-also-said" className="text-xs text-warn">{String(w)}</p>)}
                 {r.abstract && <p data-testid="science-abstract" className="text-xs text-ink-muted">{String(r.abstract)} ({String(r.abstract_said_by ?? 'its provider')}'s words)</p>}
               </li>
             ))}
           </ul>
+          <ShownNotKept records={answer.answer?.shown_not_kept} />
           <div data-testid="science-synthesis" className="text-xs text-ink-secondary space-y-1">
             <p className="text-xs text-ink-muted">{String(syn?.said ?? '')}</p>
             {(syn?.sentences || []).map((s: any, i: number) => <p key={i}>{String(s.sentence)}</p>)}

@@ -28,8 +28,11 @@ launch (decision E1), and the launch is adults only (decision E2) [file: docs/RE
 ## What the records hold
 
 - The register's row uk-care-intended-purpose: Care's tools and any clinical score; obligation class: whether
-  software has a medical purpose; status unresolved; held at launch (decision E11); it names no source read
-  [file: docs/REGULATORY_APPLICABILITY.json].
+  software has a medical purpose; status unresolved; held at launch (decision E11); it names three
+  sources read, each on 2026-12-26 [file: docs/REGULATORY_APPLICABILITY.json]: the regulator's page on software and AI
+  as a medical device [row: mhra-software-ai-as-medical-device], its guidance on stating an intended purpose
+  [row: mhra-samd-intended-purpose], and regulation 2 of the Medical Devices Regulations 2002, the meaning of a medical
+  device [row: uksi-2002-618-medical-devices-reg2].
 - The Care tools the code lists: a care plan, a published score (NEWS2) computed with nothing composed, a
   safeguarding concern triaged by the Care Act 2014's process guidance, and a clinical handover document
   [file: agentic_core/api/care.py].
@@ -63,6 +66,5 @@ launch (decision E1), and the launch is adults only (decision E2) [file: docs/RE
 
 ## Source reads still needed
 
-The row names no primary source on medical device software; the regulator's guidance is a PDF that was not read at
-the Owner's laptop sitting of 2026-12-22, and the read is on FU-2754's list [file: docs/REGULATORY_APPLICABILITY.json]
-[file: docs/FOLLOWUPS.json]. The health IT guidance beyond its six steps is not read [row: nhs-dcb-applicability].
+The other provisions of the Medical Devices Regulations 2002, and the regulator's PDF guidance on standalone software,
+are not read [file: docs/REGULATORY_APPLICABILITY.json]. The health IT guidance beyond its six steps is not read [row: nhs-dcb-applicability].

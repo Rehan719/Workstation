@@ -98,8 +98,13 @@ def test_g117_fu3190_a_vital_sign_reads_only_its_own_entity_s_records(stores):
     assert s["commission_verified_share"]["value"] == {"share": 0.5, "of": 2, "count": 1}
     assert s["job_failure_share"]["value"] == {"share": 0.5, "of": 2, "count": 1}
     assert s["errors_recorded"]["value"] == 2                     # one failed assignment, one failed job: Alpha's
+    #  CHANGED ON PURPOSE (G147, FU-3210): the signs of the sources this test records nothing in say so, never a figure
+    #  (test_g147_fu3210_ fills them); every other sign is measured
+    unrecorded = {"economy_cycles_posted", "economy_cash_virtual_wst", "screen_latest", "tickets_by_state",
+                  "requests_by_state"}
+    assert {k for k, x in s.items() if not x["assessable"]} == unrecorded
     for sign in s.values():
-        assert sign["assessable"] is True and sign["measured_from"], sign
+        assert sign["measured_from"] and (sign["assessable"] or sign["basis"].startswith("not measured: ")), sign
         for src in sign["measured_from"]:
             assert B not in src["source"] and "platform" not in src["source"], src
     b = _by(vitals.vitals(B))
@@ -146,7 +151,11 @@ def test_g117_fu3190_no_second_health_system_and_nothing_outward():
                         "agentic_core.api.commissions", "agentic_core.organism.jobs", "agentic_core.org.design",
                         "agentic_core.config.data_path", "agentic_core.config.read_json_strict",
                         "agentic_core.config.atomic_write_json", "agentic_core.config.store_lock",
-                        "agentic_core.config.StoreUnavailable"}, imported
+                        "agentic_core.config.StoreUnavailable",
+                        #  CHANGED ON PURPOSE (G147, FU-3210): P18.11's other named sources, each the entity's own
+                        #  record store, read only: its books, its screen, the tickets about it, its customers' requests
+                        "agentic_core.economy.ledger.VirtualLedger", "agentic_core.economy.living_vsbs",
+                        "agentic_core.support.tickets", "agentic_core.customers.records"}, imported
     called = {n.func.attr for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)}
     assert not called & {"enqueue", "claim", "finish", "fail", "transition", "propose", "check", "fire_signal",
                          "record_error", "_write"}, called & {"enqueue", "transition", "propose", "check"}
@@ -164,7 +173,7 @@ def test_g117_fu3191_a_setpoint_is_stated_with_who_set_it_and_not_set_by_default
     assert v["setpoints_stated"] == 0
     for s in v["signs"]:
         assert s["setpoint"]["stated"] is False and s["against_setpoint"] is None
-        assert s["setpoint"]["said"] in (vitals.NOT_SET, "no range applies to a count by state")
+        assert s["setpoint"]["said"] in (vitals.NOT_SET, *vitals.NO_RANGE.values())      # G147: a verdict has none either
     rec = vitals.state_setpoint({"vsb_id": A}, "job_failure_share", None, 0.2, "made-up: at most one in five", None)
     assert rec["set_by"] == "the entity's owner" and rec["high"] == 0.2
     s = _by(vitals.vitals(A))

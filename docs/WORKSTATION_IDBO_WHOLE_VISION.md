@@ -264,9 +264,9 @@ AI-mediated.
 > the same machinery on its own records (G135): its roles' duties, a lesson cited, a roster change proposed by the
 > loop and applied only with a person's ratified record. Every switch that would run any of it by itself is off.
 >
-> **IVVA AND THE RECORDS, re-stated by G131 (P18.19, 25 Dec 2026), measured on the tree.** Phase 18 has 8 of 21 items
+> **IVVA AND THE RECORDS, re-stated by G131 (P18.19, 25 Dec 2026), measured on the tree.** Phase 18 has 16 of 21 items
 > marked done, each with its guards and blinds cited; the IVVA agency runs only when a person starts it, every switch
-> off. Of wave 4's six IVVA riders 4 are met and 2 are not; 37 wave-4 rows stay open, each in
+> off. Of wave 4's six IVVA riders 4 are met and 2 are not; 17 wave-4 rows stay open, each in
 > docs/assurance/REASSESSMENT_WORKLIST.md with who acts and its size.
 
 ## 6. ★ THE CRITICAL MANDATE — Workstation's OWN AI Swarm · Models · Orchestration (native resources)
@@ -1837,7 +1837,7 @@ the Owner's to charter as a new item. Nothing is built by this section.*
 
 <!-- G57: rendered by scripts/render_vision_carried.py from docs/P6_RECORDS.json; not edited by hand -->
 
-## A.6b The fifteen features carried at, re-stated (G57, 2026-12-23) · **[MEASURED]**
+## A.6b The fifteen features carried at, re-stated (G57, 2026-12-26) · **[MEASURED]**
 
 Where each of A.6's fifteen features is built, by Phase 6 item, with each item's state and holds from the P6 completion records (docs/FABLE_DELIVERY_PROMPT.md, P6). Built and held means built, held from the public and on for the Owner's review accounts only; nothing is released.
 

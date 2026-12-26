@@ -11,6 +11,7 @@ import React from 'react';
 
 export { toast, Toaster, dismissToast, TOAST_MS } from './toaster';
 export * from './states';
+export type { UiIsTyped } from './noAny';   // G144 (P11.8): an exported component typed `any` fails tsc
 
 const DEV = Boolean((import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV);
 

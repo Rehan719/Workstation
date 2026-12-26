@@ -7,6 +7,10 @@
  *   a. APPEARANCE   - the root's data-appearance is the leg's (the choice is set before load, as a person's stored
  *                     choice is, and the light theme's hold is answered open by this page's own route stand-in);
  *   b. OVERFLOW     - no page-level horizontal overflow (the scrolling element is no wider than the window, +1px);
+ *                     and (review of G144) nothing in the page column cut off past its edge: the column hides what is
+ *                     wider than itself, so the window's own width never shows it;
+ *   b2. REFLOW      - G144 (P11.14): each load at 375 is then drawn 320 pixels wide and measured again: no page-level
+ *                     horizontal overflow there either (counted with b., named with 320px);
  *   c. CONTRAST     - every visible text node (not empty, rendered, not aria-hidden, not inside an <svg>): its computed
  *                     colour against the first opaque background up the tree, each semi-transparent layer between
  *                     alpha-composited, at the formula of lib/highContrast.ts; at least 4.5, or 3 for text of 24px, or
@@ -26,6 +30,11 @@
  *                     "yes approve axe-core for tests and allow the parse5 fix". Before any route, the engine is run on a
  *                     planted unlabelled control: when it does not name that control, the run fails (an engine that
  *                     finds nothing is not a pass). Its seconds are said apart from the step's.
+ * G144 (P11.7) - BEFORE ANY ROUTE, THE CHECKS ARE RUN ON PLANTED DEFECTS: a page of this script's own with a text pair at
+ * about 2:1, a 9px label, an element 2000px wide and an animation that repeats forever under reduced motion. When a check does not
+ * name its own defect the run fails: a check that finds nothing is not a pass.
+ * G144 (P11.14) - AND THE SHELL IN ARABIC AND URDU: in light and dark at 1280px, <html dir="rtl"> is drawn with the
+ * navigation at the right of the page and the dock at its left, and in English the other way round.
  * It then prints which checks ran and how many passed. It says nothing more of the pages than that.
  *
  * THE HOLD IS STOOD IN PAGE-SIDE ONLY: GET /api/v1/appearance/hold is answered open by Playwright's route interception
@@ -49,6 +58,7 @@ import { gzipSync } from 'node:zlib';
 const BASE = process.argv[2] || process.env.APPEARANCE_BASE_URL || 'http://localhost:8010';
 export const APPEARANCES = ['dark', 'light'];
 export const WIDTHS = [375, 1280];
+export const REFLOW = 320;                 // b2., measured on the load at 375, drawn again at this width
 export const CHECKS = ['appearance', 'overflow', 'contrast', 'legibility', 'focus', 'motion', 'console'];
 export const ENGINE_CHECKS = ['axe'];      // h., counted beside the seven
 const SHOT_DIR = 'appearance-failures';
@@ -80,7 +90,7 @@ if (process.env.APPEARANCE_PARSE_ONLY === '1') {
 //  finding is registered only with its text; a row cannot excuse every text of a page. An overflow finding is
 //  registered only with the widest page the row accepts ("<px>"), so a wider one still fails (review of D02: a row
 //  naming overflow at 375px alone excused a planted 2000px element).
-const KEY = /`appearance smoke: ([a-z]+) (\S+) (dark|light|\*) (375|1280|\*)(?: "([^"`]*)")?`/g;
+const KEY = /`appearance smoke: ([a-z]+) (\S+) (dark|light|\*) (320|375|1280|\*)(?: "([^"`]*)")?`/g;
 const keys = [];
 try {
   const reg = JSON.parse(readFileSync(new URL('../docs/FOLLOWUPS.json', import.meta.url), 'utf-8'));
@@ -133,6 +143,42 @@ const passed = Object.fromEntries([...CHECKS, ...ENGINE_CHECKS].map((c) => [c, 0
   axeMs += Date.now() - t0;
   console.log(`  ${'planted unlabelled control (axe)'.padEnd(36)} ${failures.length ? 'FAILED' : 'ok'}`);
 }
+//  b. and f., in the page: the widths, and the animations that repeat forever (a spinner marks real work)
+//  Review of G144: and what is cut off. The page column (main) hides what is wider than itself (overflow-x-hidden), so the
+//  document never grows and a control past the column's edge could not be reached while the width above passed (the shell
+//  hides what is past the window the same way): every text and every control that ends past its edge, main's or for the
+//  shell the window's, is named, unless a box of its own inside it scrolls to it, or it is words a line inside the edge says
+//  it shortens (an ellipsis).
+const measureWidth = () => {
+  const main = document.querySelector('main');
+  const cut = [];
+  const page = { left: 0, right: window.innerWidth };
+  {
+    const column = main ? main.getBoundingClientRect() : page;
+    for (const el of document.body.querySelectorAll('*')) {
+      const edge = main && main.contains(el) ? column : page;
+      const says = /^(BUTTON|INPUT|SELECT|TEXTAREA|A)$/.test(el.tagName)
+        || [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+      if (!says || !el.getClientRects().length || el.closest('svg, [aria-hidden="true"], .sr-only')) continue;
+      if (getComputedStyle(el).visibility === 'hidden') continue;
+      const r = el.getBoundingClientRect();
+      if (r.width < 2 || (r.right <= edge.right + 1 && r.left >= edge.left - 1)) continue;
+      let reached = false;
+      for (let p = el.parentElement; p && p !== main && p !== document.body && !reached; p = p.parentElement) {
+        const ps = getComputedStyle(p);
+        reached = /auto|scroll/.test(ps.overflowX)
+          || (ps.textOverflow === 'ellipsis' && !/^(BUTTON|INPUT|SELECT|TEXTAREA|A)$/.test(el.tagName) && p.getBoundingClientRect().right <= edge.right + 1);
+      }
+      if (!reached) cut.push(`${el.tagName.toLowerCase()} "${(el.textContent || el.getAttribute('aria-label') || el.getAttribute('placeholder') || '').trim().replace(/\s+/g, ' ').slice(0, 40)}" ${Math.round(Math.max(r.right - edge.right, edge.left - r.left))}px`);
+    }
+  }
+  return { w: document.scrollingElement.scrollWidth, v: window.innerWidth, cut };
+};
+const measureLoops = () => document.getAnimations().filter((a) => {
+  const t = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming() : {};
+  const el = a.effect && a.effect.target;
+  return a.playState === 'running' && t.iterations === Infinity && !(el && el.closest && el.closest('.animate-spin'));
+}).map((a) => `${a.animationName || a.constructor.name} on ${a.effect.target?.tagName?.toLowerCase() || '?'}`);
 const notMeasurable = { count: 0 };
 let shotBytes = 0;
 let shotsSkipped = 0;
@@ -198,6 +244,39 @@ function measureText() {
   return out;
 }
 
+//  THE PLANTED DEFECTS (P11.7's ACCEPT): #b8b8b8 on white is about 2:1; each check must name its own
+const DEFECTS = `<!doctype html><html><head><style>
+  body { background: #ffffff; color: #111111; margin: 0; }
+  #planted-pair { color: #b8b8b8; font-size: 16px; }
+  #planted-small { font-size: 9px; }
+  #planted-wide { width: 2000px; height: 10px; }
+  #planted-main { width: 300px; overflow-x: hidden; }
+  #planted-cut { margin-left: 400px; width: 90px; }
+  @keyframes planted-pulse { 50% { opacity: 0.4; } }
+  #planted-pulse { animation: planted-pulse 1s infinite; }
+</style></head><body><p id="planted-pair">planted pair</p><p id="planted-small">planted small</p><div id="planted-wide"></div><p id="planted-pulse">planted pulse</p><main id="planted-main"><button id="planted-cut">planted cut</button></main></body></html>`;
+{
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+  const page = await ctx.newPage();
+  const before = failures.length;
+  try {
+    await page.setContent(DEFECTS);
+    const t = await page.evaluate(measureText);
+    const w = await page.evaluate(measureWidth);
+    const loops = await page.evaluate(measureLoops);
+    if (!t.failing.some((f) => f.text === 'planted pair' && f.ratio < 2.2)) failures.push('planted: contrast: the 2:1 text pair was not named');
+    if (!t.small.some((f) => f.text === 'planted small')) failures.push('planted: legibility: the 9px label was not named');
+    if (!(w.w > w.v + 1)) failures.push('planted: overflow: the 2000px element was not named');
+    if (!w.cut.some((c) => c.includes('planted cut'))) failures.push('planted: overflow: the control past the page column\'s edge was not named');
+    if (!loops.some((l) => l.startsWith('planted-pulse'))) failures.push('planted: motion: the endless animation was not named');
+  } catch (err) {
+    failures.push(`planted: the defects could not be measured: ${String(err).slice(0, 160)}`);
+  } finally {
+    await ctx.close();
+  }
+  console.log(`  ${'planted pair, size, width and motion'.padEnd(36)} ${failures.length > before ? 'FAILED' : 'ok'}`);
+}
+
 async function shot(page, name) {
   if (shotBytes >= SHOT_CAP) { shotsSkipped++; return; }
   try {
@@ -233,8 +312,8 @@ for (const appearance of APPEARANCES) {
       const before = failures.length;
       const failed = new Set();
       //  one finding: registered (a row names it) or a failure of its check on this load
-      const find = (check, text, detail) => {
-        const row = registeredBy(check, route, appearance, width, text);
+      const find = (check, text, detail, at = width) => {
+        const row = registeredBy(check, route, appearance, at, text);
         if (row) { known.push(`${leg}: ${check}: ${detail} (registered: ${row})`); return; }
         failed.add(check);
         failures.push(`${leg}: ${check}: ${detail}`);
@@ -254,8 +333,9 @@ for (const appearance of APPEARANCES) {
         await page.waitForFunction(() => !document.getAnimations().some((a) => a.constructor.name === 'CSSTransition'
           && a.playState === 'running'), null, { timeout: 5_000 }).catch(() => {});
         //  b. overflow
-        const o = await page.evaluate(() => ({ w: document.scrollingElement.scrollWidth, v: window.innerWidth }));
+        const o = await page.evaluate(measureWidth);
         if (o.w > o.v + 1) find('overflow', String(o.w), `the page is ${o.w}px wide in a ${o.v}px window`);
+        if (o.cut.length) find('overflow', '', `cut off past the page's edge: ${o.cut.slice(0, 5).join('; ')} (${o.cut.length})`);
         //  c. contrast and d. legibility
         const t = await page.evaluate(measureText);
         notMeasurable.count += t.notMeasurable;
@@ -291,11 +371,7 @@ for (const appearance of APPEARANCES) {
           if (!(shows && p && p.ring !== r.ring)) find('focus', '', `press ${i + 1} (${r.tag}) shows no focus ring`);
         });
         //  f. motion
-        const loops = await page.evaluate(() => document.getAnimations().filter((a) => {
-          const t = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming() : {};
-          const el = a.effect && a.effect.target;
-          return a.playState === 'running' && t.iterations === Infinity && !(el && el.closest && el.closest('.animate-spin'));
-        }).map((a) => `${a.animationName || a.constructor.name} on ${a.effect.target?.tagName?.toLowerCase() || '?'}`));
+        const loops = await page.evaluate(measureLoops);
         for (const l of loops) find('motion', '', `an animation repeats forever under reduced motion: ${l}`);
         //  g. console
         for (const e of errors) find('console', '', e);
@@ -303,6 +379,15 @@ for (const appearance of APPEARANCES) {
         const t0 = Date.now();
         for (const f of await axeFindings(page, AXE)) find('axe', axeKeyText(f), `${f.rule} (${f.impact}) ${f.target}: ${f.help}`);
         axeMs += Date.now() - t0;
+        //  b2. the same page at 320px, last: the shell reflows and nothing makes the page scroll sideways
+        if (width === WIDTHS[0]) {
+          await page.setViewportSize({ width: REFLOW, height: 900 });
+          await page.waitForTimeout(200);
+          const n = await page.evaluate(measureWidth);
+          if (n.v !== REFLOW) find('overflow', '', `the window was ${n.v}px, not ${REFLOW}px, so nothing was measured there`);
+          else if (n.w > n.v + 1) find('overflow', String(n.w), `the page is ${n.w}px wide in a ${n.v}px window`, REFLOW);
+          if (n.v === REFLOW && n.cut.length) find('overflow', '', `cut off past the page's edge: ${n.cut.slice(0, 5).join('; ')} (${n.cut.length})`, REFLOW);
+        }
       } catch (err) {
         find('measured', '', `the page could not be measured: ${String(err).slice(0, 160)}`);
       } finally {
@@ -311,7 +396,46 @@ for (const appearance of APPEARANCES) {
       for (const c of [...CHECKS, ...ENGINE_CHECKS]) if (!failed.has(c) && !failed.has('measured')) passed[c]++;
       if (failures.length > before) await shot(page, `${route.replace(/[^a-z0-9]+/gi, '_')}-${appearance}-${width}`);
       console.log(`  ${leg.padEnd(36)} ${failures.length > before ? 'FAILED' : 'ok'}`);
+      if (width === WIDTHS[0]) await page.setViewportSize({ width, height: 900 });
     }
+    await ctx.close();
+  }
+}
+//  G144 (P11.14) - the shell mirrored: where the navigation and the dock are drawn beside the page
+let mirroredOk = 0;
+const MIRRORED = [['en', 'dark'], ['ar', 'dark'], ['ar', 'light'], ['ur', 'dark']];
+for (const [lang, appearance] of MIRRORED) {
+  const leg = `/ ${appearance} 1280px in ${lang}`;
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+  try {
+    await ctx.addInitScript(([l, a]) => {
+      try {
+        localStorage.setItem('ws_user_prefs_v1', JSON.stringify({ language: l }));
+        localStorage.setItem('ws:appearance', JSON.stringify({ v: 1, appearance: a }));
+      } catch (e) { /* the page says it */ }
+    }, [lang, appearance]);
+    await ctx.route(HOLD_ROUTE, (route) => route.fulfill({ status: 200, contentType: 'application/json',
+      body: JSON.stringify({ hold: 'stood-in', open: true, said: 'stood in by scripts/appearance_smoke.mjs, in its own browser only', basis: '' }) }));
+    await standInQuranText(ctx);
+    const page = await ctx.newPage();
+    await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded', timeout: 45_000 });
+    await page.waitForFunction((l) => document.documentElement.getAttribute('lang') === l
+      && !!document.querySelector('[data-testid="shell-dock"]') && !!document.querySelector('nav[aria-label="Main navigation"]'), lang, { timeout: 30_000 });
+    await page.waitForTimeout(400);
+    const at = await page.evaluate(() => {
+      const mid = (q) => { const r = document.querySelector(q)?.getBoundingClientRect(); return r && r.width > 0 ? r.left + r.width / 2 : null; };
+      return { dir: document.documentElement.getAttribute('dir'), nav: mid('nav[aria-label="Main navigation"]'),
+        page: mid('main'), dock: mid('[data-testid="shell-dock"]'), w: document.scrollingElement.scrollWidth, v: window.innerWidth };
+    });
+    const rtl = lang !== 'en';
+    const right = at.nav !== null && at.page !== null && at.dock !== null && at.dir === (rtl ? 'rtl' : 'ltr')
+      && (rtl ? at.dock < at.page && at.page < at.nav : at.nav < at.page && at.page < at.dock) && at.w <= at.v + 1;
+    if (right) mirroredOk++;
+    else failures.push(`${leg}: mirrored: the shell is drawn ${JSON.stringify(at)}`);
+    console.log(`  ${leg.padEnd(36)} ${right ? 'ok' : 'FAILED'}`);
+  } catch (err) {
+    failures.push(`${leg}: mirrored: the shell could not be measured: ${String(err).slice(0, 160)}`);
+  } finally {
     await ctx.close();
   }
 }
@@ -320,6 +444,8 @@ await browser.close();
 const seconds = Math.round((Date.now() - started) / 1000);
 const lines = [`Appearance checks: ${ROUTES.length} route(s) x ${APPEARANCES.length} appearances x ${WIDTHS.length} widths = ${loads} load(s), ${seconds} s`,
   ...[...CHECKS, ...ENGINE_CHECKS].map((c) => `  ${c}: passed on ${passed[c]} of ${loads} (a load passes a check with no finding a row does not name)`),
+  `  reflow: each load at ${WIDTHS[0]}px drawn again at ${REFLOW}px, its overflow counted with overflow above`,
+  `  mirrored: the navigation and the dock on their sides on ${mirroredOk} of ${MIRRORED.length} (English, Arabic, Urdu)`,
   `  axe (the rule engine, h.): ${Math.round(axeMs / 100) / 10} s of the ${seconds} s, the planted control's run included; its findings are findings, never a verdict on the pages`,
   `  registered findings (each named by an open row of docs/FOLLOWUPS.json): ${known.length}`,
   `  text not measurable (over a gradient or an image, or drawn transparent): ${notMeasurable.count} node(s), counted, never passed`];

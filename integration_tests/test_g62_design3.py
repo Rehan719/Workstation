@@ -6,7 +6,7 @@ where the frontend's runner is installed (the backend CI job installs none, and 
     FU-2189 (P4.1)   the SPA's shell is served with a Content-Security-Policy that names its one inline script
     FU-2700 (P11.11) a web app manifest names the IDBO mark and the app
     FU-2701 (P11.11) the Active/Rest/Evolution mode nothing could set is gone
-    FU-2878 (P6.2)   layout is no longer worked out from what an adult states (no page read it)
+    FU-2878 (P6.2)   every setting worked out from what an adult states is read by a page (G143: layout again)
     FU-2429 (P2.40)  the economy page says the gate's refusals in their own words; the retired statuses are gone
     FU-2256 (P2.40)  the sign-in page asks nothing a signed-in session needs; the session is read once
     FU-2089 (P5.1)   an establishment that does not save its entity leaves nothing on the living roster
@@ -294,17 +294,20 @@ def test_fu2701_the_mode_nothing_could_set_is_gone():
     assert "export type ModeType" not in _read("packages/shared/types.ts")
 
 
-def test_fu2878_layout_is_no_longer_worked_out_from_what_an_adult_states():
-    """FU-2878 (P6.2). ACCEPT (its second branch): layout is taken out of the settings worked out (no page read it).
-    L1 the server's settings are theme, density, pacing and navigation, for every combination of the four answers;
-    L2 the page puts no layout into the preferences, and the preferences keep none."""
+def test_fu2878_every_setting_worked_out_from_what_an_adult_states_is_read_by_a_page():
+    """FU-2878 (P6.2). ACCEPT: no setting is worked out that no page reads. CHANGED ON PURPOSE (G143, P6.2 clause 4,
+    which names layout): G62 took layout out because no page read it; it is worked out again and the shell reads it.
+    L1 the server's settings are theme, density, pacing, layout and navigation, for every combination of the four
+    answers; L2 the page puts the layout into the preferences and the shell's layout memory reads it from them (its
+    drawing is test_g143_p62_layout_'s and Shell.stated.g143.test.tsx's)."""
     from agentic_core.api import stated_settings as st
-    assert list(st.SETTINGS) == ["theme", "density", "pacing", "navigation"]
+    assert list(st.SETTINGS) == ["theme", "density", "pacing", "layout", "navigation"]
     import itertools
     for combo in itertools.product(*st.OPTIONS.values()):
         assert list(st.adapt(**dict(zip(st.OPTIONS, combo)))) == list(st.SETTINGS), combo
-    assert "layout" not in _code("apps/workstation-superapp/src/components/StatedSettings.tsx")
-    assert "layout?:" not in _code("apps/workstation-superapp/src/lib/userPrefs.ts")
+    assert "layout: w.layout?.value" in _code("apps/workstation-superapp/src/components/StatedSettings.tsx")
+    assert "layout?: 'simple' | 'standard';" in _code("apps/workstation-superapp/src/lib/userPrefs.ts")
+    assert "getPrefs()" in _code("apps/workstation-superapp/src/lib/layoutMemory.ts")
 
 
 def test_fu2429_the_economy_page_says_the_gates_refusals_in_their_own_words(tmp_path):

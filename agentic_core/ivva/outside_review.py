@@ -52,6 +52,7 @@ FEE = "to be quoted"
 INPUTS = {"register": "docs/REGULATORY_APPLICABILITY.json", "touch": "docs/TOUCH_CENSUS.json",
           "sources": "docs/SOURCES.json", "readiness": "docs/HOLD_READINESS.json", "ip": "docs/IP_LICENCE_PACK.json"}
 IP_MD = "docs/IP_LICENCE_PACK.md"
+MAIN_LICENCE_CHANGES = {"30b00b38": "2026-11-28", "6c3080b0": "2026-11-28"}     # FU-3161: the main branch's, from git
 
 #  G137c (FU-3245): the six compliance drafts wave 4 named as the solicitor's pack's bodies, written by hand as DRAFTS
 #  for a qualified professional's review (the Owner's ruling of 2026-12-25). Each is headed HEADING, then DRAFT_PAGE
@@ -67,6 +68,24 @@ DRAFTS: Tuple[Tuple[str, str], ...] = (
 )
 DRAFT_PAGE = ("DRAFT \u2014 prepared by the platform's AI for a qualified professional's review; not legal advice; "
               "not approved; not in force")
+#  G146 review 2 (FU-3264) - no rule about words can tell a name made of ordinary words from prose, so a draft does not
+#  rest on one: each is pinned by the SHA-256 of the text read whole and found to name no person or firm. Any other text
+#  is refused until a reader has read it whole again and pins it here.
+#  Four read whole again and pinned at the batch L landing (W3493, 2026-12-26), as G152 changed them: no person or firm named
+DRAFTS_READ = {
+    "docs/compliance/DPIA_CORE_DRAFT.md":
+        "bc9981f24c439f8eeb558b1efe2c502a1798ee8b628a63ede245342aa928dfb6",
+    "docs/compliance/ONLINE_SAFETY_NOTES_DRAFT.md":
+        "65a06d433dfa3383bd41f7d64246ae76321379349cfefede64a138608afd6161",
+    "docs/compliance/PROCESSORS_AND_DPO_QUESTIONS_DRAFT.md":
+        "0fa807797e74dc004c17508a07fdb6217a730e821383df20208cacca43b65324",
+    "docs/compliance/CONSUMER_INFORMATION_QUESTIONS_DRAFT.md":
+        "a4d32aaeaf353a4681c987165f6976aeb1386bd1f86dde847caaac73a1233c02",
+    "docs/compliance/CARE_INTENDED_PURPOSE_DRAFT.md":
+        "f6081c78f3f71cb5febf09bc66048da44983ecf3ce83ab6037054f285e4c2a3d",
+    "docs/compliance/LAW_BOUNDARY_DRAFT.md":
+        "b5bd18740e210712dc622e382d7d670b9933538afb9966b2d8734ff13a4db8fb",
+}
 _CITE_FILE = re.compile(r"\[file: ([^\]\s]+)\]")
 _CITE_ROW = re.compile(r"\[row: ([a-z0-9][a-z0-9-]*)\]")
 
@@ -76,7 +95,10 @@ RECORD_KIND = "outside-review-state"
 STORE = "owner_outside_review_states.json"
 FINGERPRINT = "state_digest"
 ATTESTATIONS = {"the_owners_own_act": "this state is the Owner's own act: the platform sent nothing, received nothing "
-                                      "and answered nothing; a sent pack went outside the platform by the Owner's hand"}
+                                      "and answered nothing; a sent pack went outside the platform by the Owner's hand",
+                #  G146 review 2 (FU-3248) - its own answer: the screen reads words and cannot prove it, so the Owner says it
+                "no_word_names_a_person": "I have read every word given here, and none names a person or a firm (the name "
+                                          "screen reads words, and cannot tell a name made of ordinary words)"}
 ROW_OUTCOMES = ("resolved-by-professional", "not-identified", "unresolved")     # the register's own statuses
 HOLD_OUTCOMES = ("answered", "unresolved")
 SUMMARY_MOST = 600
@@ -182,6 +204,12 @@ def _in_house_first(row: dict) -> Optional[str]:
     return m.group(1).strip() if m else None
 
 
+#  the fields of a prepared question about a regulatory row, once: the platform's (row_question, with the flags questions()
+#  adds) and each entity's own IVVA's (entity_ivva.question, FU-3240)
+QUESTION_FIELDS = ("id", "kind", "role", "register", "activity", "obligation", "asks", "established", "not_asked",
+                   "unblocks", "when", "state", "flags")
+
+
 def row_question(row: dict, role: str, touch: Optional[dict], sources: Dict[str, dict],
                  packs: Dict[str, dict]) -> dict:
     rid = row["id"]
@@ -277,6 +305,33 @@ def ip_questions(ip: dict) -> List[dict]:
     return out
 
 
+def source_questions(t: Dict[str, Any]) -> List[dict]:
+    """G152 (FU-3431): the questions a source row itself holds for the solicitor (questions_for_the_solicitor of
+    docs/SOURCES.json), word for word, each with the row it stands on. No answer is given or suggested."""
+    out = []
+    for s in t["sources"].get("rows") or []:
+        if not (isinstance(s, dict) and s.get("read_on") and s.get("questions_for_the_solicitor")):
+            continue
+        rows = [r["id"] for r in t["register"]["rows"] if s["id"] in (r.get("sources") or [])]
+        for n, words in enumerate(s["questions_for_the_solicitor"], 1):
+            out.append({"id": f"Q-SRC-{s['id']}-{n}", "kind": "source read", "role": "a solicitor",
+                        "register": f"{INPUTS['sources']}#{s['id']}", "question_as_written": words,
+                        "asks": "The question quoted here, as the row of the register of sources words it.",
+                        "established": [{"class": "E0", "pointer": f"{INPUTS['sources']}#{s['id']}",
+                                         "says": f"a source read in-house, last on {_last_read(s)}"}],
+                        "not_asked": "what the source says: its row of the register of sources states it",
+                        "unblocks": {"rows": rows, "holds": []}, "when": WHEN["a solicitor"], "state": "prepared"})
+    return out
+
+
+def _last_read(s: dict) -> str:
+    """The latest date the row says it was read on (its own, or a whole or further read kept beside it)."""
+    dates = [str(s.get("read_on"))] + [str((s.get(k) or {}).get("on")) for k in ("read_again", "read_whole", "words",
+                                                                                  "commercial_words")
+                                       if isinstance(s.get(k), dict) and (s.get(k) or {}).get("on")]
+    return max(dates)
+
+
 def restates(q: dict) -> List[str]:
     """P18.16 ACCEPT 2: each fact IVVA holds at E2 or above that the question's own asking restates (its words in the
     question). A professional is never asked what IVVA has already established at E2 or above."""
@@ -313,7 +368,7 @@ def questions(t: Dict[str, Any]) -> Tuple[List[dict], List[dict]]:
             if w["who"] in ROLES and w["who"] not in seen:
                 seen.add(w["who"])
                 out.append(hold_question(p, w["who"], w["kind"]))
-    out += ip_questions(t["ip"])
+    out += ip_questions(t["ip"]) + source_questions(t)
     for q in out:
         q["flags"] = restates(q)
     return out, in_house
@@ -321,16 +376,18 @@ def questions(t: Dict[str, Any]) -> Tuple[List[dict], List[dict]]:
 
 # ── the packs: P13.18's dossier generator, once ────────────────────────────────────────────────────────────────
 def ip_gaps(ip: dict) -> List[str]:
-    """G124 review (FU-3161) - what the included IP and licence pack is known not to say, stated in the solicitor's pack
-    while it is so: G128's generator reads one LICENSE boundary, while the history the product ships from has two
-    commits that changed LICENSE (6c3080b0 and 30b00b38, both of 28 Nov 2026)."""
+    """FU-3161 - which of the LICENSE changes the product's history holds the included IP and licence pack does not
+    yet report, stated in the solicitor's pack while it is so. G128's generator reports every one it finds; the pack is
+    read at one commit, and a working branch can hold fewer of them than the main branch does."""
     lb = (ip or {}).get("licence_boundary") or {}
-    if isinstance(lb.get("commit"), str):
-        return [f"FU-3161 (open): the IP and licence pack included here reads one LICENSE boundary "
-                f"({lb['commit'][:8]}, {lb.get('date')}) from the history it was generated on. On the main branch "
-                "two commits changed LICENSE (6c3080b0 and 30b00b38, both 2026-11-28), and the generator does not "
-                "yet report both: the licence questions are asked with that gap known, and the pack is to be "
-                "generated again when FU-3161 is done."]
+    read = [c["commit"] for c in lb.get("changes") or [] if isinstance(c.get("commit"), str)]
+    if read and not all(any(r.startswith(m) for r in read) for m in MAIN_LICENCE_CHANGES):
+        return [f"The IP and licence pack included here was read at a commit whose history holds {len(read)} commit(s) "
+                f"that changed LICENSE to all rights reserved ({', '.join(r[:8] for r in read)}). The main branch's "
+                f"history holds {len(MAIN_LICENCE_CHANGES)}: "
+                + " and ".join(f"{c} (dated {d})" for c, d in MAIN_LICENCE_CHANGES.items())
+                + ". The generator reports each with its date when it is read there, and the pack is to be written again "
+                "at the main branch's commit before it is handed over."]
     return []
 
 
@@ -367,7 +424,7 @@ def packs(qs: List[dict], t: Dict[str, Any]) -> List[dict]:
             "id": f"pack-{SLUG[role]}", "role": role, "heading": HEADING, "when": WHEN[role],
             "before_launch": role in BEFORE_LAUNCH, "state": "prepared",
             "scope": (f"{len(mine)} question(s): {len(rows)} regulatory row(s) and {len(holds)} hold(s) their answers "
-                      "unblock" + ("; and G128's IP and licence questions" if role == "a solicitor" else "")),
+                      "unblock" + ("; G128's IP and licence questions; and those the sources' own rows hold" if role == "a solicitor" else "")),
             "questions": [q["id"] for q in mine],
             "measure": {"questions": len(mine), "rows_unblocked": len(rows), "holds_unblocked": len(holds),
                         "per_question": [{"question": q["id"], "rows": len(q["unblocks"]["rows"]),
@@ -476,7 +533,9 @@ def draft_problems(rel: str, root: pathlib.Path = ROOT, text: Optional[str] = No
     """G137c (FU-3245): what one of the six drafts may never carry or lack. It is headed HEADING and DRAFT_PAGE; every
     [file: PATH] it cites is a file of the tree; every [row: ID] is a row of docs/SOURCES.json read with a date; it
     cites at least one of each; and, as every pack, it carries no claim in its own words (a quoted '>' line or a
-    table row of the register's words aside), no person's or firm's name, e-mail, host, IP address or pound figure."""
+    table row of the register's words aside), no person's or firm's name (titled, or bare: named_in, G146), e-mail,
+    host, IP address or pound figure. The file itself (no TEXT given) must also be the text read whole and pinned."""
+    pinned = text is None                   # the file itself, as the pack includes it; TEXT given is read by its words
     if text is None:
         try:
             text = (root / rel).read_text(encoding="utf-8")
@@ -508,6 +567,18 @@ def draft_problems(rel: str, root: pathlib.Path = ROOT, text: Optional[str] = No
         if not dated.get(r):
             out.append(f"cites the source {r}, which docs/SOURCES.json does not hold read with a date")
     out += screen(text)
+    now = hashlib.sha256(text.encode("utf-8")).hexdigest()
+    if pinned and DRAFTS_READ.get(rel) != now:
+        out.append(f"it is not the text that was read whole for a person's name: read it whole, take any out, then pin "
+                   f"it in DRAFTS_READ ({now})")
+    try:                                    # G146 (FU-3264) - a bare name, in capitals or in lower case, no title needed
+        names = named_in(text, register_text(root=root) + "\n" + DRAFT_PHRASES, draft=True)
+        if names:
+            out.append(f"a person's or a firm's name, or a word neither the registers nor ordinary words hold: "
+                       f"{', '.join(names[:3])}")
+    except NotRead:
+        out.append("the registers or the ordinary words could not be read whole, so the draft was not screened for a "
+                   "name")
     out += [f"its own words claim {CLAIMS.search(ln).group(1)!r}: {ln[:60]}" for ln in lines
             if not ln.startswith((">", "|")) and CLAIMS.search(ln)]
     return out
@@ -533,7 +604,7 @@ def pack_md(p: dict, by_id: Dict[str, dict]) -> str:
                          ("obligation", "The obligation class (the register's words)"),
                          ("what", "What it is (the register's words)"),
                          ("clause", "The part of the release condition (the register's words)"),
-                         ("question_as_written", "The question as G128's inventory words it")):
+                         ("question_as_written", "The question as its register words it")):
             if q.get(k):
                 out += [f"{label}:", "", q_(q[k]), ""]
         unb = q["unblocks"]
@@ -563,7 +634,7 @@ def summary_md(doc: dict) -> str:
     m = doc["measure"]
     out = ["# Outside-review requests: IVVA's preparation for the Owner", "", SAID, "",
            f"{m['questions']} question(s) over {m['rows_asked']} regulatory row(s), the holds whose release names a "
-           f"professional and G128's IP and licence questions; {m['kept_in_house']} row(s) kept in-house; "
+           f"professional, G128's IP and licence questions and those the sources' own rows hold; {m['kept_in_house']} row(s) kept in-house; "
            f"{m['flagged']} flagged. Rendered by scripts/dossier.py; do not edit by hand.", "",
            "| Order | Pack | Professional kind | When | Questions | Rows unblocked | Holds unblocked |",
            "|---|---|---|---|---|---|---|"]
@@ -673,15 +744,43 @@ OPENERS = ("Yes", "No", "It", "They", "The", "A", "An", "Not", "None", "Nothing"
 _STARTS = re.compile(r"(?:^|[.!?:;]\s+|\n\s*)$")
 
 
-def register_vocabulary(doc: dict) -> set:
-    """The words the prepared questions and the registers use (as written): the summary's own vocabulary."""
-    words = [json.dumps(doc, ensure_ascii=False)]
+def register_text(doc: Optional[dict] = None, root: Optional[pathlib.Path] = None) -> str:
+    """The prepared questions' and the registers' own text, as written."""
+    words = [json.dumps(doc, ensure_ascii=False)] if doc is not None else []
     for rel in INPUTS.values():                     # the registers' own words: the Act, the regulator, the source
         try:
-            words.append((ROOT / rel).read_text(encoding="utf-8"))
+            words.append(((root or ROOT) / rel).read_text(encoding="utf-8"))
         except OSError as e:
             raise NotRead(f"{rel} could not be read whole ({e.__class__.__name__}): {NOTHING}")
-    return set(re.findall(r"[A-Za-z][A-Za-z'\-]*", "\n".join(words))) | set(OPENERS)
+    return "\n".join(words)
+
+
+def register_vocabulary(doc: dict) -> set:
+    """The words the prepared questions and the registers use (as written): the summary's own vocabulary."""
+    return set(_VOCAB.findall(register_text(doc))) | set(OPENERS)
+
+
+#  G146 (FU-3248, FU-3264) - THE ONE NAME SCREEN BY ITS WORDS (agentic_core/person_names.py unknown_names), over the
+#  Owner's summary and the six drafts: a word, in capitals or in lower case, that is neither an ordinary word nor the
+#  registers' own reads as a name, wherever it stands; two capitalised words inside a sentence that the registers never
+#  hold side by side do too. What no rule about words can catch is said in that module, and the Owner states it.
+_VOCAB = re.compile(r"[A-Za-z][A-Za-z'\-]*")
+_NOT_PROSE = re.compile(r"\[(?:file|row): [^\]\n]*\]|`[^`\n]*`|\bFU-\d+\b|\b\w*_\w+(?:\.\w+)?")
+#  the names of places and laws the six drafts use beside each other and the registers do not
+DRAFT_PHRASES = "United States"
+
+
+def named_in(text: str, context: str, draft: bool = False) -> List[str]:
+    """The words of TEXT that read as a person's or a firm's name beside CONTEXT (the registers' own text). DRAFT: the
+    text is one of the six tracked drafts, whose citations, code spans and file names are not prose; in a text a person
+    types nothing is passed over (G146 review 1: a name between backticks was kept as a confirmed field). A list of
+    ordinary words not read whole raises NotRead: the text is not screened, so it is refused."""
+    from agentic_core import person_names as PN
+    known = {p for w in _VOCAB.findall(context) for p in (w, re.sub(r"'s$", "", w), *w.split("-"))} | set(OPENERS)
+    try:
+        return PN.unknown_names(_NOT_PROSE.sub(" ; ", text) if draft else text, known, phrases=context)
+    except PN.Unread as e:
+        raise NotRead(f"{e}: {NOTHING}") from None
 
 
 def unknown_proper_words(text: str, doc: dict) -> List[str]:
@@ -701,6 +800,7 @@ def unknown_proper_words(text: str, doc: dict) -> List[str]:
 
 def summary_problems(text: str, doc: Optional[dict] = None) -> List[str]:
     """The Owner's summary of an answer: the Owner's own words, short; never the professional's text or name."""
+    from agentic_core.person_names import places_of          # G146 review 1 - a refusal says where, never the words
     out = []
     if VOICE.search(text):
         out.append("the summary speaks as the professional (we, us, our): the Owner's own words about the answer, "
@@ -708,7 +808,7 @@ def summary_problems(text: str, doc: Optional[dict] = None) -> List[str]:
     if doc is not None:
         odd = unknown_proper_words(text, doc)
         if odd:
-            out.append(f"the summary names {', '.join(sorted(set(odd))[:3])}, a capitalised word the prepared "
+            out.append(f"the summary names, at {places_of(text, odd) or 'a word'}, a capitalised word the prepared "
                        "questions and the registers never use: a person's or a firm's name is never kept (write the professional's "
                        "kind, in lower case)")
     if not text.strip():
@@ -726,6 +826,12 @@ def summary_problems(text: str, doc: Optional[dict] = None) -> List[str]:
         out += [f"the summary holds {w}: a person's or a firm's name is never kept (write the professional's kind, "
                 "in lower case)" for w in person_name_shapes(text, {w.lower() for w in register_vocabulary(
                     doc if doc is not None else rendered())})]
+        #  G146 (FU-3248) - and by its words: a name in lower case inside a longer clause, with no cue beside it
+        names = named_in(text, register_text(doc if doc is not None else rendered()))
+        if names:
+            out.append(f"the summary holds, at {places_of(text, names)}, what neither the registers nor ordinary words hold: a "
+                       "person's or a firm's name is never kept (write the professional's kind; if it is not a name, "
+                       "use an ordinary word)")
     except ImportError:                     # pragma: no cover - the platform's screen is always there
         out.append("the privacy screen could not be loaded")
     except NotRead:                         # the registers not read whole: the name screen cannot pass it

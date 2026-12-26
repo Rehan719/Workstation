@@ -435,12 +435,12 @@ export const SynthesisNexus: React.FC = () => {
                 <p data-testid="nexus-engine-not-selected" className="text-xs font-semibold text-warn">
                   Not selected: defaulted to{' '}
                   <span>{selectedEngine.toUpperCase()}</span>{' '}
-                  <span className="normal-case tracking-normal font-bold text-slate-400">because {decision.reason}</span>
+                  <span className="normal-case tracking-normal font-bold text-ink-muted">because {decision.reason}</span>
                 </p>
               ) : (
                 <p data-testid="nexus-engine-primary" className="text-xs font-semibold text-ink-muted">
                   Primary engine:{' '}
-                  <span className="text-highlight">{selectedEngine.toUpperCase()}</span>
+                  <span className="text-accent-2">{selectedEngine.toUpperCase()}</span>
                   {decision?.reason && <>{' '}<span className="normal-case tracking-normal font-bold text-ink-muted">({decision.reason})</span></>}
                 </p>
               )}
@@ -465,7 +465,7 @@ export const SynthesisNexus: React.FC = () => {
                     >
                       <div className="flex items-center gap-3">
                         <div className="w-7 h-7 rounded-xl bg-surface-raised flex items-center justify-center shrink-0">
-                          <EngIcon size={12} className="text-slate-400" />
+                          <EngIcon size={12} className="text-ink-muted" />
                         </div>
                         <div>
                           <p className="font-black text-ink text-sm">{ev.label}</p>

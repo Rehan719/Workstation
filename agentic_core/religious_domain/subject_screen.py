@@ -604,6 +604,9 @@ def screen_subject(*parts: Any) -> Dict[str, Any]:
     #  mathematical alphabet, which NFKC turns into Arabic letters the fold then drops)
     if any(_ARABIC_SCRIPT.search(str(p)) or _arabic_named1720r2(p) for p in parts if p is not None):
         matched.insert(0, ARABIC_MATCHED)
+    #  G150 (FU-3070) - and the bare references the external-call screen reads (named_references, below): a hadith
+    #  collection with its number, a surah by its name. Each part on its own line, as that screen reads them
+    matched += [r for r in named_references("\n".join(str(p) for p in parts if p is not None)) if r not in matched]
     if matched:
         return {
             "flagged": True,
@@ -740,7 +743,7 @@ def _eid1721(text: Any) -> str:
 #     few without it that are no one's name and no common word ("Baqarah"); and any of them before its own number
 #     ("Maryam 19:16", never "Maryam 10:30"). LEFT OUT ON PURPOSE, as the row asks that no person's name is flagged: a
 #     surah named as a person is (Yusuf, Maryam, Ibrahim, Muhammad, Luqman, Yunus, Hud, Nuh, Taha, Yasin), without
-#     "surah", its article or its own number; and a name that is a surname too ("Karim Al-Nasr") after another name.
+#     "surah", its article, its own number or (G150, FU-3070) "recite" or "memorise" straight before it; and a name that is a surname too ("Karim Al-Nasr") after another name.
 #  The names are the published catalogue's, transliterated; nothing of any verse is here. This round's spellings, from
 #  no published list; no scholar has reviewed them. It can only flag: what it does not read is not cleared.
 _SURAH_NAMES_81 = {
@@ -775,6 +778,8 @@ _BEFORE_A_SURAH_81 = frozenset((
     "learn learning teach teaching explain explaining on of from in and or the chapter verse verses is a our my to with "
     "about for listen start starting begin after before then finish revise revising quote cite see summarise what why "
     "translate copy write open").split())
+#  G150 (FU-3070) - said of a text and never of a person: what "Yusuf" alone cannot settle, this word beside it can
+_RECITED_150 = re.compile(r"recit(?:e|es|ed|ing)|memori[sz](?:e|es|ed|ing)")
 _TOKEN_81 = re.compile(r"[A-Za-z']+|[0-9]+|[^A-Za-z0-9']")
 _HADITH_NAMES_81 = r"(?:bukhari|muslim|ab[iu][ -]da(?:w?u|w?oo|wo|w)d|tirmi[dtz]h?i|nasa'?a?i|ibn[ -]majah?)"
 _SAHIH_81 = re.compile(r"(?<![a-z0-9])sah(?:ih|ib|eeh|eh|i|ee|iih)[ -]+(?:(?:al|ul)[ -]?)?(?:bukhari|muslim)(?![a-z0-9])")
@@ -833,6 +838,14 @@ def _surahs_named81(text: str) -> List[str]:
         after = "".join(t for t, _at in toks[i + 1:i + 8])
         return bool(re.match(rf"[ ,(\[]*{n} ?: ?[0-9]", after))
 
+    def recited(i: int) -> bool:
+        """G150 (FU-3070) - straight after a verb only a text takes ("memorise Yusuf", "reciting Maryam"), and with no
+        surname after it ("recite Muhammad Iqbal"): the surah and not the person, whoever else has the name."""
+        if not _RECITED_150.fullmatch(before(i).lower()):
+            return False
+        after = [t for t, _a in toks[i + 1:i + 3]]
+        return not (len(after) == 2 and after[0] in (" ", "-") and after[1][0].isupper())
+
     for i, (tok, _at) in enumerate(toks):
         if not tok[0].isalpha():
             continue
@@ -841,7 +854,7 @@ def _surahs_named81(text: str) -> List[str]:
             if own_number(i, n):
                 out.add(n)
                 continue
-            if n in _ALONE_81:
+            if n in _ALONE_81 or recited(i):
                 out.add(n)
                 continue
             if i >= 2 and toks[i - 1][0] in "- " and toks[i - 2][0].lower() in _ARTICLES_81 and n not in _NO_ARTICLE_81:

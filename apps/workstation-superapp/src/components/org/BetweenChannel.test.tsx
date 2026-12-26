@@ -82,4 +82,34 @@ describe('the channel two entities share', () => {
     expect(Object.keys(posts[0].body).sort()).toEqual(['body', 'idempotency_key']);
     expect(posts[1].body.idempotency_key).toBe(posts[0].body.idempotency_key);
   });
+
+  it('an author takes their own message out, its number typed back first; nobody else\'s has the control (FU-3068)', async () => {
+    const path = `/api/v1/org/${A}/between/${B}`;
+    const mine = row(2, 'my own words', { yours: true, author_label: "the entity's owner" });
+    const url = `POST ${path}/${mine.message_id}/remove`;
+    const table: Record<string, { status: number; body: any }> = {
+      [`GET ${path}`]: answer([row(1, 'theirs'), mine]), [url]: { status: 503, body: { detail: 'not removed just now' } } };
+    serve(table);
+    open(B);
+    await waitFor(() => expect(screen.getByTestId('between-material-2').textContent).toBe('my own words'));
+    expect(screen.queryByTestId('between-remove-1')).toBeNull();
+    fireEvent.click(screen.getByTestId('between-remove-2'));
+    const ask = screen.getByTestId('between-remove-ask');
+    const go = () => Array.from(ask.querySelectorAll('button')).find(b => b.textContent === 'Remove') as HTMLButtonElement;
+    fireEvent.change(ask.querySelector('input')!, { target: { value: '1' } });
+    expect(go().disabled).toBe(true);
+    fireEvent.click(go());
+    expect(sent.filter(s => s.key === url)).toEqual([]);
+    fireEvent.change(ask.querySelector('input')!, { target: { value: '2' } });
+    fireEvent.click(go());
+    await waitFor(() => expect(screen.getByTestId('between-said').textContent).toContain('not removed just now'));
+    expect(screen.getByTestId('between-material-2').textContent).toBe('my own words');
+    table[url] = { status: 200, body: { message: { ...mine, material: null, removed: 'removed by its author' } } };
+    await waitFor(() => expect(go().disabled).toBe(false));
+    fireEvent.click(go());
+    await waitFor(() => expect(screen.getByTestId('between-2').textContent).toContain('removed by its author'));
+    expect(screen.queryByTestId('between-material-2')).toBeNull();
+    expect(screen.queryByTestId('between-remove-2')).toBeNull();
+    expect(sent.filter(s => s.key === url).map(s => s.body)).toEqual([{ confirm_seq: 2 }, { confirm_seq: 2 }]);
+  });
 });

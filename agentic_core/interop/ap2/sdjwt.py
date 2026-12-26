@@ -61,9 +61,17 @@ def _nofloat(_t: str):
     raise Refused("refused: a float or a non-finite number is not a claim value here")
 
 
+def _once(pairs: List[Tuple[str, Any]]) -> Dict[str, Any]:
+    out = dict(pairs)
+    if len(out) != len(pairs):                      # G44b's review 1: two readers would each check another aud or exp
+        raise Refused("refused: a token's object names one member twice")
+    return out
+
+
 def _json(b: bytes) -> Any:
     try:
-        return json.loads(b.decode("utf-8"), parse_float=_nofloat, parse_constant=_nofloat)
+        return json.loads(b.decode("utf-8"), parse_float=_nofloat, parse_constant=_nofloat,
+                          object_pairs_hook=_once)
     except Refused:
         raise
     except (UnicodeDecodeError, ValueError):

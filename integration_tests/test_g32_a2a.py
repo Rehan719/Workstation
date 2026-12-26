@@ -638,8 +638,8 @@ def test_w3309_the_loopback_is_the_two_literals_and_no_setting_widens_it(g32):
 
 def test_w3312_both_directions_pass_the_minimum_on_the_stand_in_and_nothing_leaves(g32):
     """P17.13 ACCEPT, as far as this tree allows: docs/A2A_CONFORMANCE.json parses and is the script's record; every
-    case has a result or a reasoned deviation; the SDK legs read "not recorded (the Owner's step)" while its
-    environment is pending (and, with it pinned, until FU-2874's round runs them there) and the TCK "not run: needs the network"; both stand-in directions are RUN here (the
+    case has a result or a reasoned deviation; the SDK legs are what the kept run of the official SDK says, line by line
+    (test_g44b_review2_), and the TCK "not run: needs the network"; both stand-in directions are RUN here (the
     stand-in client against this platform's server; this platform's client against the stand-in server) and pass
     send, stream, get, list and cancel (and resubscribe), as the file records; the socket spy saw nothing; no SDK is
     installed in the product."""
@@ -648,10 +648,9 @@ def test_w3312_both_directions_pass_the_minimum_on_the_stand_in_and_nothing_leav
     import a2a_conformance as AC
     doc = json.loads((ROOT / "docs" / "A2A_CONFORMANCE.json").read_text(encoding="utf-8"))
     assert AC.problems(doc) == []
-    #  Sitting 1 pinned locks/worker/a2a.txt, so the environment reads "present"; the SDK legs stay "not recorded"
-    #  until the round that runs them from that environment (FU-2874) writes them
+    #  CHANGED ON PURPOSE (W3498, FU-2874): the SDK legs are recorded, from the official SDK's own run on GitHub's runner
     assert doc["tck"]["result"] == AC.TCK_NOT_RUN and doc["sdk"]["state"] == AC.sdk_state()
-    assert all(c["sdk"] == AC.NOT_RECORDED for d in doc["directions"] for c in d["cases"])
+    assert all(c["sdk"] == AC.sdk_leg(d["id"], c["case"]) == "passed" for d in doc["directions"] for c in d["cases"])
     assert "NOT the SDK" in AC.STAND_IN
     for f in ("poetry.lock", "requirements.txt"):
         assert "a2a-sdk" not in (ROOT / f).read_text(encoding="utf-8"), f

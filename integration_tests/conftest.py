@@ -305,7 +305,7 @@ def _g123_older_guards_make_accounts_with_the_core_gate_off(request):
     by monkeypatch, for the length of the test only, as W1900's fixture does. test_g123_ (and G136a's guard of the
     Owner's own accounts, test_g136a_fu3135_) runs with it on, as the product does: nothing in the tree outside this fixture turns it off (test_g123_gate_matrix.py holds that)."""
     mp = pytest.MonkeyPatch()
-    if not request.node.name.startswith(("test_g123_", "test_g136a_fu3135_")):     # G136a - the Owner's own accounts
+    if not request.node.name.startswith(("test_g123_", "test_g136a_fu3135_", "test_g146_fu3134_")):     # G136a - the Owner's own accounts
         from agentic_core import holds as _h123
         mp.setattr(_h123, "CORE_GATE_ENFORCED", False)
     try:
@@ -404,6 +404,13 @@ if os.path.dirname(os.path.abspath(__file__)) not in _sys3006.path:
     _sys3006.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _net_seal                                                                                        # noqa: E402
 _net_seal.seal()
+#  Batch M landing (W3495) - a commit a test makes, in a repository of its own, is not signed by this machine's key: a
+#  signer that asks a service cannot answer from the sealed network, and the commit would silently not be made
+#  (test_w936_ on a machine whose git signs every commit). Only the run's own processes read this; no setting is changed.
+_GIT_N = int(os.environ.get("GIT_CONFIG_COUNT") or 0)
+if "commit.gpgsign" not in [os.environ.get(f"GIT_CONFIG_KEY_{_i}") for _i in range(_GIT_N)]:
+    os.environ.update({"GIT_CONFIG_COUNT": str(_GIT_N + 1), f"GIT_CONFIG_KEY_{_GIT_N}": "commit.gpgsign",
+                       f"GIT_CONFIG_VALUE_{_GIT_N}": "false"})
 SUITE_DEAD_PROXY = "http://127.0.0.1:47"           # a port nothing serves and no test names
 CHILD_GUARD_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_child_socket_guard")   # G80 (FU-3006)
 CHILD_RECORD = {"path": None}        # the file a test's Python child writes each refused attempt to (G80, FU-3006)
@@ -729,6 +736,56 @@ _IS_WORKER = {"v": False}
 _STALL_DIR = os.environ.get("WORKSTATION_STALL_DUMP") or ""
 _STALL_AFTER_S = float(os.environ.get("WORKSTATION_STALL_DUMP_S") or "300")
 _STALL_FH = {"f": None}
+_STALL_CLOCK = _time889.monotonic      # bound here, so a test that replaces time.monotonic cannot move the watchdog
+#  G150 review (FU-1071, FU-1085) - THE WATCHDOG ITSELF WAS KILLING THE WORKERS. faulthandler.dump_traceback_later walks
+#  every thread's frames from a native thread that does not hold the GIL. When what it calls a stall is only a slow
+#  test (or a slow start), the frames move while it reads them, and it reads freed memory: an access violation on
+#  Windows, and on Linux a death with no text at all (that thread blocks every signal). Measured: runs 1481 and 1503
+#  died 302 s after the suite step began, with no test finished yet, and run 1599 300.1 s after its last finished line;
+#  the threshold is 300 s. On Linux the same call crashed a loop that hashes files two times out of two, and the
+#  same loop read from a Python thread did not crash.
+#  So a Python thread, which holds the GIL while it reads, takes the one dump. The native timer stays only for the stall
+#  that thread cannot see: native code that never gives the GIL up, when no frame can move. The thread puts it off each
+#  time it wakes, so it fires only after a whole threshold in which no Python ran at all.
+_STALL_WATCH = {"thread": None, "stop": None, "at": None}
+
+
+def _dump_all_stacks(fh):
+    """Every thread's stack, read while this thread holds the GIL."""
+    import threading
+    import time
+    import traceback
+    names = {t.ident: t.name for t in threading.enumerate()}
+    out = [f"Timeout: no test finished for {_STALL_AFTER_S:.0f}s ({time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())})\n"]
+    for ident, frame in _sys._current_frames().items():
+        if ident == threading.get_ident():
+            continue
+        out.append(f"\nThread {ident:#x} ({names.get(ident, 'unnamed')}), most recent call last:\n")
+        out.extend(traceback.format_list(traceback.StackSummary.extract(traceback.walk_stack(frame), lookup_lines=False)[::-1]))
+    fh.write("".join(out))
+    fh.flush()
+
+
+def _put_off_the_native_dump():
+    import faulthandler
+    #  repeat=False, AND THAT IS A SAFETY DECISION RATHER THAN A PREFERENCE (W567): one stack at the moment of a stall
+    #  is what FU-301 needs, and a watchdog that might take down the run it is watching is worse than none.
+    faulthandler.dump_traceback_later(2 * _STALL_AFTER_S, repeat=False, file=_STALL_FH["f"])
+
+
+def _watch_for_a_stall(stop, clock):
+    every = max(0.05, min(30.0, _STALL_AFTER_S / 4))
+    while not stop.wait(every):
+        try:
+            if _STALL_FH["f"] is None:
+                return
+            _put_off_the_native_dump()
+            at = _STALL_WATCH["at"]
+            if at is not None and clock() >= at:
+                _STALL_WATCH["at"] = None              # one dump a stall: the next finished test arms it again
+                _dump_all_stacks(_STALL_FH["f"])
+        except Exception:      # noqa: BLE001 - a watchdog must never break the run it watches
+            pass
 
 
 def _arm_stall_dump():
@@ -736,16 +793,14 @@ def _arm_stall_dump():
     if not _STALL_DIR or _STALL_FH["f"] is None:
         return
     try:
-        import faulthandler
-        #  repeat=False, AND THAT IS A SAFETY DECISION RATHER THAN A PREFERENCE. Driven at a pathological
-        #  3s threshold with repeat=True, this fired about thirty times in a hundred seconds — 233 KB of
-        #  tracebacks taken while the interpreter was importing and rewriting test modules — and that run
-        #  also printed "Windows fatal exception: access violation", which a control run at the same
-        #  selector with the watchdog off did not. I could not prove the watchdog caused the crash, and
-        #  that is precisely why it does not repeat: ONE stack at the moment of a stall is what FU-301
-        #  needs, and a watchdog that might take down the run it is watching is worse than none. The timer
-        #  is re-armed after every terminal report, so a long run never accumulates pending dumps.
-        faulthandler.dump_traceback_later(_STALL_AFTER_S, repeat=False, file=_STALL_FH["f"])
+        import threading
+        _STALL_WATCH["at"] = _STALL_CLOCK() + _STALL_AFTER_S
+        if _STALL_WATCH["thread"] is None:
+            _STALL_WATCH["stop"] = threading.Event()
+            _STALL_WATCH["thread"] = threading.Thread(target=_watch_for_a_stall, name="stall-watchdog", daemon=True,
+                                                      args=(_STALL_WATCH["stop"], _STALL_CLOCK))
+            _STALL_WATCH["thread"].start()
+            _put_off_the_native_dump()
     except Exception:          # noqa: BLE001 — a watchdog must never break the run it watches
         pass
 
@@ -914,6 +969,9 @@ def pytest_sessionfinish(session, exitstatus):
     if _STALL_FH["f"] is not None:
         try:
             import faulthandler
+            if _STALL_WATCH["stop"] is not None:
+                _STALL_WATCH["stop"].set()
+                _STALL_WATCH["thread"].join(10)      # so it cannot arm the native timer again after this
             faulthandler.cancel_dump_traceback_later()
             _STALL_FH["f"].write(f"# disarmed: the session finished with exit status {exitstatus}\n")
             _STALL_FH["f"].flush()

@@ -224,7 +224,9 @@ def confirm_md(reg: Dict[str, Any]) -> str:
          "- Read each line below. For each row, say \"confirmed\" or give the corrected words for any field.",
          "- Confirmation is made by the Owner, signed in at their own session (`agentic_core/holds.py` "
          "`confirm_field`, which refuses a model, a loop principal, a machine name, an MCP client and an issued key: "
-         "`owner_ids.person_refusal`), and kept as the Owner's dated record (kind, digest, day) on the field.",
+         "`owner_ids.person_refusal`), and kept as the Owner's dated record (kind, digest, day) on the field. The place is "
+         "the Change Control page, \"A regulatory row's drafted fields\": each field is confirmed as shown or corrected "
+         "there with sign-in on (`agentic_core/ops/regulatory_fields.py`); a records round carries it into the register.",
          "- Until a field is confirmed the release gate does not read it: a drafted field changes no hold's answer.",
          "", "## The rows (intended purpose; customer group; data classes; decision owner)", ""]
     for r in reg.get("rows") or []:

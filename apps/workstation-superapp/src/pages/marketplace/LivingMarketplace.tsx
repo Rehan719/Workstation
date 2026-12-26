@@ -335,7 +335,7 @@ export const LivingMarketplace: React.FC = () => {
                               </div>
                             ))}
                           </div>
-                          <div className="flex items-center justify-between mt-auto pt-4 border-t border-slate-800/50">
+                          <div className="flex flex-wrap gap-2 items-center justify-between mt-auto pt-4 border-t border-slate-800/50">
                             <Badge variant="outline" className={`font-black text-xs ${isPremium ? 'border-accent-2/40 text-accent-2' : 'border-subtle text-ink-muted'}`}>
                               {product.tier}
                             </Badge>
@@ -400,6 +400,9 @@ export const LivingMarketplace: React.FC = () => {
         {listings.length > 0 && (
           <p className="text-xs text-ink-muted font-bold mt-2">
             Open any listing to set its price (virtual WST), edit it, or get help setting the price.
+            {' '}A listing that carries the Qur&apos;an&apos;s text takes no price. That check reads typed text only: it does not
+            see a quotation under five words, words mixed with others, or text inside a picture or a recording, so please keep
+            those out of anything you price.
           </p>
         )}
         {listings.length === 0 ? (listingsUnread ? null : (
@@ -425,7 +428,7 @@ export const LivingMarketplace: React.FC = () => {
               {listings.map(l => (
                 <Card key={l.id} className="p-4 flex flex-col gap-2 border-subtle cursor-pointer hover:border-subtle transition-colors"
                   onClick={() => setDrawerId(l.id)}>
-                  <div className="flex items-start justify-between gap-2">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
                     <h3 className="text-sm font-black text-ink leading-tight">{l.name}</h3>
                     <div className="flex items-center gap-1.5 shrink-0">
                       {l.certified && <Badge className="text-xs">Certified</Badge>}

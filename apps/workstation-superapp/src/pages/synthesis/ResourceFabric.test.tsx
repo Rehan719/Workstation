@@ -185,7 +185,7 @@ describe('ResourceFabric, each saved composition\'s lifecycle, rendered', () => 
       expect(said).toContain(`§8 capacity: ${answer.model.organism_capacity.projected_posture} · stages run one at a time`);
       expect(said).not.toMatch(/over capacity|fits|admits/);
       expect(chip.className).toContain('text-violet-300');
-      expect(chip.className).not.toContain('amber');
+      expect(chip.className).not.toMatch(/amber|-warn(?![\w-])/);     // review of G144: nor the semantic amber
       expect(chip.getAttribute('title')).toContain(answer.model.organism_capacity.stage_concurrency_basis);
       expect(chip.getAttribute('title')).not.toContain('homeostatically governed at execution time');
       if (cascade) {
@@ -266,7 +266,7 @@ describe('ResourceFabric, a run\'s domain-form rows (W1730), rendered', () => {
     for (const id of ['form_law_research', 'form_care_safeguarding']) {
       expect(row(id).outcome).toBe('not_composed');
       await waitFor(() => expect(screen.getByTestId(`run-kind-${id}`).textContent).toBe('not composed · no call served it'));
-      expect(screen.getByTestId(`run-kind-${id}`).className).not.toContain('emerald');
+      expect(screen.getByTestId(`run-kind-${id}`).className).not.toMatch(/emerald|-(?:ok|accent)(?![\w-])/);   // review of G144
     }
     const heading = screen.getByTestId('real-runs-heading').textContent ?? '';
     expect(heading).toContain('2 answered by a form\'s own route (nothing composed)');

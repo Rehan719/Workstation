@@ -1955,7 +1955,8 @@
    "kind": "data_path",
    "writer": [
     "agentic_core/api/genesis.py:journey_summary1825",
-    "agentic_core/api/marketplace.py:purchase"
+    "agentic_core/api/marketplace.py:purchase",
+    "agentic_core/interop/commerce/checkout.py:_recover"
    ],
    "lives": [
     "marketplace/receipts/*"
@@ -4440,6 +4441,26 @@
    "holds": "per record: each of the Owner's own accounts by its name and, once it exists, its account id; the record's fingerprint, the Owner's attestation, release or withdrawal, when, and \"the Owner's command\"; no other person"
   },
   {
+   "store": "regulatory_field_confirmations.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/ops/regulatory_fields.py:store_path"
+   ],
+   "lives": [
+    "regulatory_field_confirmations.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "kept": "kept by rule: the Owner's confirmations and corrections of the regulatory rows' four drafted fields (G146, FU-3265), written only by the Owner's own act at their own signed-in session (agentic_core/ops/regulatory_fields.py confirm; never a key, a machine, a loop or an AI), appended and never edited; it holds no account and names no one, so no erasure of an account reaches it",
+   "holds": "per record: the regulatory row's id, the field, the value confirmed or the Owner's corrected words (screened for a person's name), where it came from, the digest of the draft as shown, the dated record (kind, digest, day) and when; no account, no name"
+  },
+  {
    "store": "request_log.jsonl",
    "kind": "beside_a_store",
    "writer": [
@@ -4955,7 +4976,7 @@
     {
      "zone": "raw",
      "lives": "migrations/<mandate_id>/raw/**",
-     "holds": "the files the screens passed or a person released, their archive members, and the records each reader read (raw/records.json)",
+     "holds": "the files the screens passed or a person released, their archive members, the records each reader read (raw/records.json), and the text a document's extraction answered, kept in that upload's own folder (raw/files/<item>/extracted.txt: G44a, FU-2980)",
      "erased": "with the mandate, or per subject: the subject's records a tombstone and every upload that held one erased whole",
      "period": {
       "decided": false,
@@ -5111,8 +5132,8 @@
     {
      "zone": "assimilated",
      "lives": "migrations/<mandate_id>/assimilated.json",
-     "holds": "the assimilation index: per assimilated record its Workstation id, object type, entity and staging reference; the persons', channels' and agreements' source ids only as keyed digests under the mandate's key (W3112, merged round G38)",
-     "erased": "per subject: the subject's digest entries given the erased marker (the one journal's row migrations/assimilated); the records themselves live in the customer business's stores, kept (decision 19)",
+     "holds": "the assimilation index: per assimilated record its Workstation id, object type, entity and staging reference; the persons', channels' and agreements' source ids only as keyed digests under the mandate's key (W3112, merged round G38); and each act by which the representative named who reads an imported record: when, the acting account's id, the record's Workstation id and the named members' account ids (G44a, FU-2815)",
+     "erased": "per subject: the subject's digest entries given the erased marker (the one journal's row migrations/assimilated), and the accounts they were mapped to; per account, its id in every reader act (the hook table's row migrations/readers); the records themselves live in the customer business's stores, kept (decision 19)",
      "period": {
       "decided": false,
       "says": "not decided: the Owner's",
@@ -5240,9 +5261,9 @@
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
-   "holds": "the Agentic Commerce facade's records (W3325, W3326; merged round G35): checkout sessions, orders, refunds, disputes (each with its mode), webhook event ids (sha-256, ten minutes), idempotency records (sha-256 keys, 24 hours) and synthetic fixture balances. Of a person it keeps only an account id label (\"account:<id>\", or \"platform\" with sign-in off) as a session's, order's or dispute's buyer, and a dispute's words; never a name, an e-mail or an address (the specification's buyer object is read and kept nowhere). Since G36 (W3329) it also keeps the AP2 flows' synthetic charges (one per open mandate), each naming its person by the same label",
+   "holds": "the Agentic Commerce facade's records (W3325, W3326; merged round G35): checkout sessions, orders, refunds, disputes (each with its mode), webhook event ids (sha-256, ten minutes), idempotency records (sha-256 keys, 24 hours) and synthetic fixture balances. Of a person it keeps only an account id label (\"account:<id>\", or \"platform\" with sign-in off) as a session's, order's or dispute's buyer, and a dispute's words; never a name, an e-mail or an address (the specification's buyer object is read and kept nowhere). Since G36 (W3329) it also keeps the AP2 flows' synthetic charges (one per open mandate), each naming its person by the same label; and since G44a (FU-2969) each open mandate its person signed, kept for their own flow until it expires: its token (which holds their label inside), its person, merchant, kind and expiry",
    "erasure": {
-    "method": "the hook table's row \"interop_commerce\" (G36, FU-2887): the person's account id label as a buyer, a preparer or an AP2 charge's person becomes \"an erased account\", the words of their disputes \"[erased]\" (in an idempotency record's kept answer too), and their synthetic fixture balance is taken out; amounts, modes and states are kept for the books and no record is removed",
+    "method": "the hook table's row \"interop_commerce\" (G36, FU-2887): the person's account id label as a buyer, a preparer or an AP2 charge's person becomes \"an erased account\", the words of their disputes \"[erased]\" (in an idempotency record's kept answer too), their signed mandates' labels and tokens, and their synthetic fixture balance, are taken out; amounts, modes and states are kept for the books and no record is removed",
     "key": "the account's id (the label account:<id>)"
    }
   },
@@ -5582,7 +5603,7 @@
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
    "erasure": {
-    "method": "agentic_core.retention.erase, the hook table's row \"org_g17\" (agentic_core/auth/erase_person.py HOOKS; agentic_core/org/__init__.py erase_hook): every version the person wrote blanked (the count kept), their account id taken out of every record, the answers they asked for blanked, and every answer resting on an erased version revoked (W2209)",
+    "method": "agentic_core.retention.erase, the hook table's row \"org_g17\" (agentic_core/auth/erase_person.py HOOKS; agentic_core/org/__init__.py erase_hook): every version the person wrote blanked (the count kept), their account id taken out of every record, the answers they asked for blanked, and every answer resting on an erased version revoked (W2209); the hook table's row \"migrations/readers\" takes their account id out of every imported item's readers (G44a, FU-2815)",
     "key": "the account's id (author; versions' by; derived answers' asked_by)"
    },
    "holds": "per entity: each knowledge record (kind, title, every version's body with who wrote it and when, author, scope - the entity or a channel - review-by date, source, and whether withdrawn by whom and when) and each answer the organisation's AI composed for a person (the question, the account id of who asked, its labelled sentences, the record ids and versions it rests on, the call envelope, whether revoked); no vector index G112 (P18.6, FU-3174): a lesson is a record of kind lesson authored by the reviewer who sent a seat's draft back - its one version is their reason as typed, and its lesson field the seat id and the assignment's and commission's ids; the erasure blanks it with their other versions"

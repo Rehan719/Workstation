@@ -202,6 +202,22 @@
     "the Owner's record",
     "the Owner's sign-off of the item"
    ]
+  },
+  {
+   "list": "the list before public release",
+   "what": "the Python advisories a local scan leaves open in the release image",
+   "status": "open",
+   "gates": "every hold",
+   "row": null,
+   "who": [
+    "the Owner",
+    "a build round"
+   ],
+   "gap_kinds": [
+    "a build",
+    "the Owner's record",
+    "the Owner's sign-off of the item"
+   ]
   }
  ],
  "gate_says_every_hold": [
@@ -209,6 +225,7 @@
   "an item that names no hold is not signed off: a critical advisory open on the npm package vitest",
   "an item that names no hold is not signed off: activation: the outside model's first live run on the development worker, reconciled",
   "an item that names no hold is not signed off: activation: the outside model's runtime role on the release machine",
+  "an item that names no hold is not signed off: the Python advisories a local scan leaves open in the release image",
   "an item that names no hold is not signed off: the applicability row eu-ai-act resolved by a professional's answer",
   "an item that names no hold is not signed off: the applicability row eu-cyber-resilience resolved by a professional's answer",
   "an item that names no hold is not signed off: the applicability row uk-childrens-code resolved by a professional's answer",
@@ -413,7 +430,7 @@
    ],
    "open_items": {
     "this hold": 11,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -559,7 +576,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -828,7 +845,7 @@
    ],
    "open_items": {
     "this hold": 11,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -972,7 +989,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -1239,7 +1256,7 @@
    ],
    "open_items": {
     "this hold": 11,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -1382,7 +1399,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -1512,7 +1529,7 @@
    ],
    "open_items": {
     "this hold": 3,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -1573,7 +1590,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -1706,7 +1723,7 @@
    ],
    "open_items": {
     "this hold": 3,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -1769,7 +1786,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -1902,7 +1919,7 @@
    ],
    "open_items": {
     "this hold": 3,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -1964,7 +1981,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -2095,7 +2112,7 @@
    ],
    "open_items": {
     "this hold": 3,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -2155,7 +2172,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -2269,7 +2286,7 @@
    ],
    "open_items": {
     "this hold": 2,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -2317,7 +2334,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -2431,7 +2448,7 @@
    ],
    "open_items": {
     "this hold": 2,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -2481,7 +2498,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -2580,7 +2597,7 @@
    ],
    "open_items": {
     "this hold": 1,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -2620,7 +2637,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -2784,7 +2801,7 @@
    ],
    "open_items": {
     "this hold": 5,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -2865,7 +2882,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -3015,7 +3032,7 @@
    ],
    "open_items": {
     "this hold": 4,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -3086,7 +3103,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -3202,7 +3219,7 @@
    ],
    "open_items": {
     "this hold": 2,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -3252,7 +3269,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -3383,7 +3400,7 @@
    ],
    "open_items": {
     "this hold": 3,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -3443,7 +3460,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -3573,7 +3590,7 @@
    ],
    "open_items": {
     "this hold": 3,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -3631,7 +3648,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -3762,7 +3779,7 @@
    ],
    "open_items": {
     "this hold": 3,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -3821,7 +3838,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -4087,7 +4104,7 @@
    ],
    "open_items": {
     "this hold": 11,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -4230,7 +4247,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -4375,7 +4392,7 @@
    ],
    "open_items": {
     "this hold": 4,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -4443,7 +4460,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -4557,7 +4574,7 @@
    ],
    "open_items": {
     "this hold": 2,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -4605,7 +4622,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -4733,7 +4750,7 @@
    ],
    "open_items": {
     "this hold": 3,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -4791,7 +4808,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -4928,7 +4945,7 @@
    ],
    "open_items": {
     "this hold": 3,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -4994,7 +5011,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -5130,7 +5147,7 @@
    ],
    "open_items": {
     "this hold": 3,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -5192,7 +5209,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -5341,7 +5358,7 @@
    ],
    "open_items": {
     "this hold": 4,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -5411,7 +5428,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -5678,7 +5695,7 @@
    ],
    "open_items": {
     "this hold": 11,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -5824,7 +5841,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -6157,7 +6174,7 @@
    ],
    "open_items": {
     "this hold": 16,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -6350,7 +6367,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -6468,7 +6485,7 @@
    ],
    "open_items": {
     "this hold": 2,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -6516,7 +6533,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -6630,7 +6647,7 @@
    ],
    "open_items": {
     "this hold": 2,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -6679,7 +6696,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -6827,7 +6844,7 @@
    ],
    "open_items": {
     "this hold": 4,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -6899,7 +6916,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -7032,7 +7049,7 @@
    ],
    "open_items": {
     "this hold": 3,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -7091,7 +7108,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -7205,7 +7222,7 @@
    ],
    "open_items": {
     "this hold": 2,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -7255,7 +7272,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -7400,7 +7417,7 @@
    ],
    "open_items": {
     "this hold": 4,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -7468,7 +7485,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -7653,7 +7670,7 @@
    ],
    "open_items": {
     "this hold": 6,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -7746,7 +7763,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -7846,7 +7863,7 @@
    ],
    "open_items": {
     "this hold": 1,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -7886,7 +7903,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -8001,7 +8018,7 @@
    ],
    "open_items": {
     "this hold": 2,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -8053,7 +8070,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -8200,7 +8217,7 @@
    ],
    "open_items": {
     "this hold": 4,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -8270,7 +8287,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -8418,7 +8435,7 @@
    ],
    "open_items": {
     "this hold": 4,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -8488,7 +8505,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -8652,7 +8669,7 @@
    ],
    "open_items": {
     "this hold": 5,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -8732,7 +8749,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -8895,7 +8912,7 @@
    ],
    "open_items": {
     "this hold": 5,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -8975,7 +8992,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -9076,7 +9093,7 @@
    ],
    "open_items": {
     "this hold": 1,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -9124,7 +9141,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -9219,7 +9236,7 @@
    ],
    "open_items": {
     "this hold": 1,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -9265,7 +9282,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -9360,7 +9377,7 @@
    ],
    "open_items": {
     "this hold": 1,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -9398,7 +9415,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -9511,7 +9528,7 @@
    ],
    "open_items": {
     "this hold": 2,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -9561,7 +9578,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -9676,7 +9693,7 @@
    ],
    "open_items": {
     "this hold": 2,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -9726,7 +9743,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -9841,7 +9858,7 @@
    ],
    "open_items": {
     "this hold": 2,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -9891,7 +9908,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -10006,7 +10023,7 @@
    ],
    "open_items": {
     "this hold": 2,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -10056,7 +10073,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -10153,7 +10170,7 @@
    ],
    "open_items": {
     "this hold": 1,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -10191,7 +10208,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -10288,7 +10305,7 @@
    ],
    "open_items": {
     "this hold": 1,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -10328,7 +10345,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -10441,7 +10458,7 @@
    ],
    "open_items": {
     "this hold": 2,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -10491,7 +10508,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -10588,7 +10605,7 @@
    ],
    "open_items": {
     "this hold": 1,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -10626,7 +10643,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -10741,7 +10758,7 @@
    ],
    "open_items": {
     "this hold": 2,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -10793,7 +10810,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -10908,7 +10925,7 @@
    ],
    "open_items": {
     "this hold": 2,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -10958,7 +10975,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -11073,7 +11090,7 @@
    ],
    "open_items": {
     "this hold": 2,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -11123,7 +11140,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -11238,7 +11255,7 @@
    ],
    "open_items": {
     "this hold": 2,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -11288,7 +11305,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -11419,7 +11436,7 @@
    ],
    "open_items": {
     "this hold": 3,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -11479,7 +11496,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -11611,7 +11628,7 @@
    ],
    "open_items": {
     "this hold": 3,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -11671,7 +11688,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -11773,7 +11790,7 @@
    ],
    "open_items": {
     "this hold": 1,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -11815,7 +11832,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -11913,7 +11930,7 @@
    ],
    "open_items": {
     "this hold": 1,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -11953,7 +11970,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -12081,7 +12098,7 @@
    ],
    "open_items": {
     "this hold": 3,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -12139,7 +12156,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -12254,7 +12271,7 @@
    ],
    "open_items": {
     "this hold": 2,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -12304,7 +12321,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -12419,7 +12436,7 @@
    ],
    "open_items": {
     "this hold": 2,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -12471,7 +12488,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -12587,7 +12604,7 @@
    ],
    "open_items": {
     "this hold": 2,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -12637,7 +12654,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -12752,7 +12769,7 @@
    ],
    "open_items": {
     "this hold": 2,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -12802,7 +12819,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -13069,7 +13086,7 @@
    ],
    "open_items": {
     "this hold": 11,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -13213,7 +13230,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -13345,7 +13362,7 @@
    ],
    "open_items": {
     "this hold": 3,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -13405,7 +13422,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -13535,7 +13552,7 @@
    ],
    "open_items": {
     "this hold": 3,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -13593,7 +13610,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -13694,7 +13711,7 @@
    ],
    "open_items": {
     "this hold": 1,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -13736,7 +13753,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -13850,7 +13867,7 @@
    ],
    "open_items": {
     "this hold": 2,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -13900,7 +13917,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -13997,7 +14014,7 @@
    ],
    "open_items": {
     "this hold": 1,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -14035,7 +14052,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -14132,7 +14149,7 @@
    ],
    "open_items": {
     "this hold": 1,
-    "every hold": 11
+    "every hold": 12
    },
    "evidence": [
     {
@@ -14180,7 +14197,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "12 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",

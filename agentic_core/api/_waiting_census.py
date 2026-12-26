@@ -158,6 +158,8 @@ NOTHING: Dict[str, Tuple[str, ...]] = {
         "qep_teaching_records.json", "qep_teaching_sessions.json", "qep_trust/interest.json",
         "qep_trust/ledger.json", "quran_arabic_blocks.jsonl", "quran_cache", "recitation_calibration.json",
         "recitation_calibration_set.json", "recitation_model.json", "recovery_slot.json", "reflection_private",
+        #  G146: the Owner's confirmations made (the drafts still to confirm are on the Owner's list, FU-3107)
+        "regulatory_field_confirmations.json",
         "request_log.jsonl", "resource_compositions.json", "revenue_events.json", "review_access_uses.json",
         "review_accounts_log.jsonl", "review_calibration_runs.json", "review_tier_records.json",
         "root:ACH_HANDOFFS_DIR", "root:ACH_MESSAGES_DIR", "root:ACH_REGISTRY_DIR", "root:LISTINGS_DIR",

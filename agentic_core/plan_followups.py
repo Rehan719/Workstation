@@ -44,6 +44,9 @@ CLI: scripts/followups.py (add · list · close · drop · reslot · route · ro
 """
 from __future__ import annotations
 
+import contextlib
+import contextvars
+import functools
 import json
 import os
 import re
@@ -96,6 +99,45 @@ _HOLD = re.compile(r"^ {6}HELD UNTIL (P\d+\.\d+):(?:\s|$)")
 _HOLD_MENTION = re.compile(r"^\s*(?:(?-i:HELD UNTIL)\b|held until\s+P\d)", re.IGNORECASE)
 REQUIRED = ("id", "title", "why", "source", "found", "files", "severity", "owner_gated", "slot", "status")
 TEXT_FIELDS = ("id", "title", "why", "source", "found", "slot")
+
+
+#  G147 (FU-3131) - ONE READ DERIVES EACH PART OF THE PLAN ONCE. A read of the register (GET /api/v1/plan/followups) ran
+#  schedule() 15 times, plan_items() 22 and the row-shape check over every row 28 times, on the same register and the
+#  same prompt. Inside one_read() each of the functions marked _once below answers the same arguments from what it
+#  computed a moment before IN THIS READ. Nothing outlives the read: what was derived is dropped when the block ends, so no
+#  later read can be answered from it (what is served again across reads stays living_plan.py's, keyed on the files'
+#  bytes). An argument is the same only when it is the same string or the same object (held while the read runs, so an id
+#  is never another object's): a register read again, as the lockstep re-read does, is derived afresh. Outside one_read()
+#  every call computes, as before.
+_READ: "contextvars.ContextVar[Optional[Dict[Any, Any]]]" = contextvars.ContextVar("plan_followups_one_read",
+                                                                                   default=None)
+
+
+@contextlib.contextmanager
+def one_read():
+    """The block of one read: see above. A read inside a read is the same read."""
+    if _READ.get() is not None:
+        yield
+        return
+    token = _READ.set({})
+    try:
+        yield
+    finally:
+        _READ.reset(token)
+
+
+def _once(fn):
+    @functools.wraps(fn)
+    def run(*args, **named):
+        memo = _READ.get()
+        if memo is None or named:
+            return fn(*args, **named)
+        key = (fn.__name__,) + tuple(a if a is None or isinstance(a, (str, int)) else (id(a),) for a in args)
+        if key not in memo:
+            memo[key] = (args, fn(*args))                 # args held: their ids stay theirs while the read runs
+        out = memo[key][1]
+        return list(out) if isinstance(out, list) else dict(out) if isinstance(out, dict) else out
+    return run
 
 
 def _reject_constant(name: str) -> Any:
@@ -178,6 +220,7 @@ def read_doc(path: Path) -> str:
     return path.read_bytes().decode("utf-8")
 
 
+@_once
 def delivery_plan_body(prompt_text: str) -> Optional[str]:
     """The real <delivery_plan> section — the tag on a line of its own, not a prose mention of it."""
     m = re.search(r"^<delivery_plan>[ \t]*\r?$(.*?)^</delivery_plan>[ \t]*\r?$", prompt_text, flags=re.M | re.S)
@@ -205,6 +248,7 @@ def _item_blocks(body: str) -> Dict[str, str]:
     return blocks
 
 
+@_once
 def plan_items(prompt_text: str) -> List[Dict[str, Any]]:
     """The delivery plan's items IN PLAN ORDER, each with its done state — read from the plan itself,
     so a newly added item or a new "✅ DONE W###" marker is seen without touching this module. W1200: each
@@ -323,6 +367,7 @@ def raw_items(register: Any) -> List[Any]:
     return items if isinstance(items, list) else []
 
 
+@_once
 def _rows(register: Any) -> List[Dict[str, Any]]:
     """The well-formed rows only — everything that renders or schedules reads these, so a malformed row is
     reported by check() and can never crash a renderer or reach a page as an object."""
@@ -458,10 +503,17 @@ AUDIT_GATE_OWNER_ITEM = "P10.22"
 #  decides. The re-plan's other six (P13.4, P13.6, P13.9, P13.13, P13.17, P13.22) stay listed after the audit, as before.
 #  P13.24 (the record-makers) is NOT chartered: G43 built that work as PROGRESS on P13.15, P13.20 and P13.21, so a new
 #  item would be a second home for it (P5.22's dated line of G64).
+#  merged round G44, second half (BM-22, W3123; AP-37, W3336; W3498, 2026-12-26) - THE P16 AND P17 KEYS, the last two:
+#  every build item before the audit of Phase 16 (P16.1-P16.25, P16.32-P16.38) and of Phase 17 (P17.1-P17.36 less P17.24,
+#  withdrawn, and P17.12, P17.21, P17.27 and P17.34, which their own WHEN lines place after launch). The Owner's
+#  activation items and acts (P16.26-P16.31, P17.37-P17.46) never hold the audit, by their own WHEN lines; test_g44b_
+#  reads every item's WHEN line against these two keys. No key is narrowed.
 AUDIT_GATE_ITEMS = {"P13": ("P13.1", "P13.2", "P13.3", "P13.5", "P13.8", "P13.10", "P13.11", "P13.12",
                             "P13.14", "P13.16", "P13.23"),
                     "P14": tuple(f"P14.{n}" for n in (*range(1, 15), 16)),
                     "P15": tuple(f"P15.{n}" for n in range(1, 20) if n != 15),
+                    "P16": tuple(f"P16.{n}" for n in (*range(1, 26), *range(32, 39))),
+                    "P17": tuple(f"P17.{n}" for n in range(1, 37) if n not in (12, 21, 24, 27, 34)),
                     #  G106 (2026-12-24) - THE P18 KEY: every item of Phase 18 (P18.1-P18.21, waves 4 and 4b), by the
                     #  Owner's ruling of 2026-12-24 (about 22:35 UTC), as FU-2755 added P13.14, P13.16 and P13.23: the
                     #  code gate refuses while any is open; G120's evidence riders are P18.13, built before the audit
@@ -541,6 +593,7 @@ def _prioritised(rows: List[Dict[str, Any]], cfg: Dict[str, Any], gate: Optional
     return sorted(out, key=lambda r: (-r["priority"]["score"], _SEV_RANK.get(str(r.get("severity")), 9), _num(r)))
 
 
+@_once
 def schedule(register: Dict[str, Any], prompt_text: str) -> Dict[str, Any]:
     from agentic_core import plan_priority as pp
     items = plan_items(prompt_text)
@@ -751,6 +804,7 @@ def route_row(register: Any, prompt_text: str, title: str, files: List[str], sev
 
 
 # ── W469 — PLAN NOW: the plan's live state, generated, so no hand-kept line can go stale ──
+@_once
 def plan_now(register: Any, prompt_text: str) -> Dict[str, Any]:
     items = plan_items(prompt_text)
     s = schedule(register if isinstance(register, dict) else {"items": []}, prompt_text)
@@ -869,6 +923,7 @@ def _item_activity(register: Any) -> Dict[str, Dict[str, int]]:
     return per
 
 
+@_once
 def forecast(register: Any, prompt_text: str, window: int = FORECAST_WINDOW) -> Dict[str, Any]:
     """What the plan's own record says about its pace, and what that projects — or why it cannot."""
     items = plan_items(prompt_text)
@@ -1100,6 +1155,7 @@ def forecast(register: Any, prompt_text: str, window: int = FORECAST_WINDOW) -> 
     }
 
 
+@_once
 def render_forecast(register: Any, prompt_text: str) -> str:
     """The same facts as one readable block for the plan documents."""
     f = forecast(register, prompt_text)
@@ -1259,6 +1315,7 @@ def row_classes(row: Dict[str, Any]) -> List[str]:
     return sorted((c for c in found if c in SWEEP_CLASSES), key=lambda c: int(c[1:]))
 
 
+@_once
 def batches(register: Any, prompt_text: str, slot: Optional[str] = None) -> Dict[str, Any]:
     """Group the open rows into rounds one mechanism could serve, largest closable first."""
     s = schedule(register if isinstance(register, dict) else {"items": []}, prompt_text)
@@ -1407,6 +1464,7 @@ def largest_round_closed(register: Any) -> Dict[str, Any]:
                       f"flagged as larger than anything yet done.")}
 
 
+@_once
 def bundles(register: Any, prompt_text: str) -> Dict[str, Any]:
     """Rounds proposed as COMPONENT x ITEM, largest first.
 
@@ -1650,6 +1708,7 @@ def _riders_said(it: Dict[str, Any], p: Dict[str, Any]) -> str:
     return said
 
 
+@_once
 def render_plan_now(register: Any, prompt_text: str) -> str:
     """The PLAN NOW block both docs carry (plain text, LF). Every line is indented or starts with a word, so no line
     can ever be read as a plan item (" P1.13 …")."""
@@ -1723,6 +1782,7 @@ def _row_line(r: Dict[str, Any]) -> str:
     return f"    {r['id']} [{r['severity']}]{p} {r['title']} — {r['why']} (found {r['source']})"
 
 
+@_once
 def render(register: Dict[str, Any], prompt_text: str) -> str:
     """The block both docs carry between the markers (plain text, LF; splice converts per doc)."""
     s = schedule(register, prompt_text)
@@ -1844,15 +1904,22 @@ def not_checked_here(rel: str, root: Optional[Path] = None) -> Optional[str]:
 
 def _exists_exact(root: Path, rel: str) -> bool:
     # each component with its exact case (Windows would otherwise accept any case), and a FILE at the end
-    cur = root
+    cur = str(root)
     for part in rel.split("/"):
-        try:
-            if part not in {p.name for p in cur.iterdir()}:
-                return False
-        except OSError:
+        names = _names_in(cur)
+        if names is None or part not in names:
             return False
-        cur = cur / part
-    return cur.is_file()
+        cur = os.path.join(cur, part)
+    return os.path.isfile(cur)
+
+
+@_once
+def _names_in(folder: str) -> Optional[Set[str]]:
+    """The names a folder holds, listed once in one read (None: not a folder that can be listed)."""
+    try:
+        return set(os.listdir(folder))
+    except OSError:
+        return None
 
 
 def check(register: Any, prompt_text: str, living_text: Optional[str] = None,

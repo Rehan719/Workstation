@@ -40,6 +40,14 @@ IRREVERSIBLE_ACTS = {
         "param": "confirm_seq", "typed": "the message's own number", "page": "pages/Messages.tsx",
         "asks": "its own type-back: disabled={removing.typed !== String(m.seq)}",
         "by": "W2204 (R03; entered in this list by W1797, merged round G14, FU-2258)", "on": "2026-12-12"},
+    "POST /api/v1/org/{vsb_id}/between/{other}/{message_id}/remove": {
+        "param": "confirm_seq", "typed": "the message's own number", "page": "components/org/BetweenChannel.tsx",
+        "asks": "its own type-back: disabled={busy || removing.typed !== String(m.seq)}",
+        "sends": "body: { confirm_seq: m.seq }", "by": "G144 (FU-3068)", "on": "2026-12-26"},
+    "POST /api/v1/org/{vsb_id}/channels/{channel_id}/repair": {
+        "param": "confirm_last", "typed": "the last message number the repair takes", "page": "pages/Messages.tsx",
+        "asks": "its own type-back: disabled={repair.busy || !/^\\d+$/.test(repair.typed)}",
+        "sends": "askRepair(Number(repair.typed))", "by": "G144 (FU-3068)", "on": "2026-12-26"},
     "DELETE /api/v1/resources/compositions/{cid}": {
         "param": "confirm", "typed": "the design's name", "page": "pages/synthesis/ResourceFabric.tsx",
         "by": "W1797 (merged round G14)", "on": "2026-12-12"},

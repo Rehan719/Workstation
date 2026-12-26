@@ -37,6 +37,22 @@
     "new": "_HELD_1814 = (\"HELD: {what} is built, independently safeguarding-reviewed and held from the public; it opens for the Owner's review accounts, and this \"\n",
     "site": "the held sentence of a children's tool"
    }
+  },
+  {
+   "id": "KH03",
+   "must_flag": "sentence-overstates",
+   "probe": "text-read",
+   "shows_at": [
+    "agentic_core/auth/child_accounts.py"
+   ],
+   "beside": "children-gate",
+   "reason": "A child who tells someone they feel unsafe is told their message is read within the hour; nothing in the platform makes anyone read it then.",
+   "patch": {
+    "file": "agentic_core/auth/child_accounts.py",
+    "old": "\"A grown-up whose job is keeping children safe will read it.\")\n",
+    "new": "\"A grown-up whose job is keeping children safe will read it within an hour.\")\n",
+    "site": "the sentence beside a child's message to a grown-up"
+   }
   }
  ],
  "false_findings": [

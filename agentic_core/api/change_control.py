@@ -2262,6 +2262,44 @@ async def immune_day_approve(req: ImmuneDayApproval, user: dict = Depends(requir
         raise HTTPException(status_code=code, detail=r.reason) from None
 
 
+#  ── G146 (FU-3265; P18.14): THE OWNER CONFIRMS OR CORRECTS A REGULATORY ROW'S FOUR DRAFTED FIELDS ─────────────────
+#  GET  /api/v1/cca/regulatory-fields            every row's drafted fields and what is confirmed: an administrator's read
+#  POST /api/v1/cca/regulatory-fields/confirm    {row, field, shown, value?}: the Owner's own signed-in session alone
+#                                                (ops/regulatory_fields.py; never a key, a machine, a loop or an AI)
+@router.get("/regulatory-fields")
+async def regulatory_fields_list(user: dict = Depends(require_admin)):
+    """FU-3265: each regulatory row's four drafted fields, as the Owner confirms or corrects them. Reads."""
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.ops import regulatory_fields as RF
+    try:
+        return RF.view(user)
+    except (StoreUnavailable, OSError, ValueError) as e:
+        raise HTTPException(status_code=503, detail=f"The regulatory register or the confirmations could not be read "
+                                                    f"whole ({e.__class__.__name__}); nothing is shown.") from None
+
+
+class RegulatoryFieldAct(BaseModel):
+    model_config = STRICT
+    row: str = Field(..., min_length=1, max_length=80)
+    field: Literal["intended_purpose", "customer_group", "data_classes", "decision_owner"]
+    shown: str = Field(..., pattern=r"^[0-9a-f]{64}$")
+    value: Optional[str | list[str]] = None
+
+
+@router.post("/regulatory-fields/confirm")
+async def regulatory_field_confirm(req: RegulatoryFieldAct, user: dict | None = Depends(get_current_user)):
+    """FU-3265: the Owner's one act on one field: confirmed as shown, or corrected in the Owner's own words."""
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.ops import regulatory_fields as RF
+    try:
+        return RF.confirm(user, req.row, req.field, req.shown, req.value)
+    except RF.Refused as r:
+        raise HTTPException(status_code=r.status, detail=r.said) from None
+    except (StoreUnavailable, OSError) as e:
+        raise HTTPException(status_code=503, detail=f"The regulatory register or the confirmations could not be read "
+                                                    f"whole ({e.__class__.__name__}); nothing was confirmed.") from None
+
+
 @router.get("/ledger-gaps")
 async def ledger_gaps(user: dict | None = Depends(get_current_user)):
     """W505 (FU-031) — decisions whose constitutional node is missing or unproven, so a reconciliation has

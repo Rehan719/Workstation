@@ -398,15 +398,22 @@ async def console_set_role(username: str, req: RoleRequest, admin: dict = Depend
         if _es111.looks_like(acct):      # G111 review 1 - a service identity is never given a person's role
             raise HTTPException(status_code=409, detail=ROLE_IS_THE_COMMANDS)
         was = acct.get("role")
-        if was == req.role:
+        from agentic_core.auth import account_origin
+        #  G146 review 1 - a reviewer's account with no record of how it was made: this named act is its record
+        unsaid = was == req.role == core.REVIEWER_ROLE and account_origin.unrecorded(acct)
+        if was == req.role and not unsaid:
             return None, was, was, {"already": True}, False
         #  G123 review 1 - a reviewer's account made an ordinary one is an account for someone other than the Owner
         #  made past the core's gate (register and invite let a reviewer's through): it reads the same gate
-        if was == core.REVIEWER_ROLE:
+        if was == core.REVIEWER_ROLE and not unsaid:
             why = core.core_gate_refusal(review=False, owner_own=core.is_owners_own_name(
                 username, user_id=acct.get("user_id")))     # G136a (FU-3135) - an existing account: by its id
             if why:
                 raise HTTPException(status_code=403, detail=why)
+            #  G146 (FU-3134) - made an ordinary account through the gate
+            account_origin.stamp(acct, "role change", gate_asked=True)
+        if req.role == core.REVIEWER_ROLE:           # G146 review 1 - made a reviewer's: the gate was not asked for it
+            account_origin.stamp(acct, "role change", gate_asked=False)
         acct["role"] = req.role
         return "role changed", {"role": was}, {"role": req.role}, {"already": False}, True
     acct, line, extra = _act_on_account(username, admin, mutate)

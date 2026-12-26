@@ -1888,6 +1888,25 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/cca/regulatory-fields",
+   "kind": "route",
+   "owner": "agentic_core.api.change_control",
+   "sources": [
+    "agentic_core/api/change_control.py#GET /api/v1/cca/regulatory-fields",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/cca/regulatory-fields",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/cca/rejected",
    "kind": "route",
    "owner": "agentic_core.api.change_control",
@@ -4554,6 +4573,94 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/migrations/{mandate_id}/finance",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#GET /api/v1/migrations/{mandate_id}/finance",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/migrations/{mandate_id}/finance",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/migrations/{mandate_id}/products",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#GET /api/v1/migrations/{mandate_id}/products",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/migrations/{mandate_id}/products",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/migrations/{mandate_id}/products/{run_id}/table",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#GET /api/v1/migrations/{mandate_id}/products/{run_id}/table",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/migrations/{mandate_id}/products/{run_id}/table",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/migrations/{mandate_id}/readers",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#GET /api/v1/migrations/{mandate_id}/readers",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/migrations/{mandate_id}/readers",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/migrations/{mandate_id}/staging",
    "kind": "route",
    "owner": "agentic_core.api.migrations",
@@ -4565,6 +4672,28 @@
    ],
    "exists": true,
    "reached": "GET /api/v1/migrations/{mandate_id}/staging",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/migrations/{mandate_id}/tools",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#GET /api/v1/migrations/{mandate_id}/tools",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/migrations/{mandate_id}/tools",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
    "verified": [
@@ -11925,6 +12054,28 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/vsb/{vsb_id}/vitals",
+   "kind": "route",
+   "owner": "agentic_core.api.vsb",
+   "sources": [
+    "agentic_core/api/vsb.py#GET /api/v1/vsb/{vsb_id}/vitals",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/vsb/{vsb_id}/vitals",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/vsb/{vsb_id}/webapp",
    "kind": "route",
    "owner": "agentic_core.api.vsb",
@@ -14464,6 +14615,23 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/cca/regulatory-fields/confirm",
+   "kind": "route",
+   "owner": "agentic_core.api.change_control",
+   "sources": [
+    "agentic_core/api/change_control.py#POST /api/v1/cca/regulatory-fields/confirm",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/cca/regulatory-fields/confirm",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/cca/submit",
    "kind": "route",
    "owner": "agentic_core.api.change_control",
@@ -14769,57 +14937,6 @@
    ],
    "exists": true,
    "reached": "POST /api/v1/child-mode/recording",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
-   "nature": "not classified"
-  },
-  {
-   "id": "route:POST /api/v1/child-mode/safeguarding/{concern_id}/dealt-with",
-   "kind": "route",
-   "owner": "agentic_core.api.child_mode",
-   "sources": [
-    "agentic_core/api/child_mode.py#POST /api/v1/child-mode/safeguarding/{concern_id}/dealt-with",
-    "agentic_core/route_inventory.py#mounted_paths"
-   ],
-   "exists": true,
-   "reached": "POST /api/v1/child-mode/safeguarding/{concern_id}/dealt-with",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
-   "nature": "not classified"
-  },
-  {
-   "id": "route:POST /api/v1/child-mode/safeguarding/{concern_id}/open",
-   "kind": "route",
-   "owner": "agentic_core.api.child_mode",
-   "sources": [
-    "agentic_core/api/child_mode.py#POST /api/v1/child-mode/safeguarding/{concern_id}/open",
-    "agentic_core/route_inventory.py#mounted_paths"
-   ],
-   "exists": true,
-   "reached": "POST /api/v1/child-mode/safeguarding/{concern_id}/open",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
-   "nature": "not classified"
-  },
-  {
-   "id": "route:POST /api/v1/child-mode/safeguarding/{concern_id}/reopen",
-   "kind": "route",
-   "owner": "agentic_core.api.child_mode",
-   "sources": [
-    "agentic_core/api/child_mode.py#POST /api/v1/child-mode/safeguarding/{concern_id}/reopen",
-    "agentic_core/route_inventory.py#mounted_paths"
-   ],
-   "exists": true,
-   "reached": "POST /api/v1/child-mode/safeguarding/{concern_id}/reopen",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -16813,6 +16930,23 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/interop/ap2/surface/flows",
+   "kind": "route",
+   "owner": "agentic_core.api.ap2_surface",
+   "sources": [
+    "agentic_core/api/ap2_surface.py#POST /api/v1/interop/ap2/surface/flows",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/interop/ap2/surface/flows",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/interop/ap2/surface/requests",
    "kind": "route",
    "owner": "agentic_core.api.ap2_surface",
@@ -17731,6 +17865,26 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/migrations/{mandate_id}/crosswalk/confirm",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#POST /api/v1/migrations/{mandate_id}/crosswalk/confirm",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/crosswalk/confirm",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/migrations/{mandate_id}/crosswalk/decide",
    "kind": "route",
    "owner": "agentic_core.api.migrations",
@@ -17873,6 +18027,86 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/migrations/{mandate_id}/finance/{act}",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#POST /api/v1/migrations/{mandate_id}/finance/{act}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/finance/{act}",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/migrations/{mandate_id}/products/roundtrip",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#POST /api/v1/migrations/{mandate_id}/products/roundtrip",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/products/roundtrip",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/migrations/{mandate_id}/products/run",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#POST /api/v1/migrations/{mandate_id}/products/run",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/products/run",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/migrations/{mandate_id}/readers/{act}",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#POST /api/v1/migrations/{mandate_id}/readers/{act}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/readers/{act}",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/migrations/{mandate_id}/release",
    "kind": "route",
    "owner": "agentic_core.api.migrations",
@@ -17983,6 +18217,26 @@
    ],
    "exists": true,
    "reached": "POST /api/v1/migrations/{mandate_id}/spec/run",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/migrations/{mandate_id}/tools/{tool}",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#POST /api/v1/migrations/{mandate_id}/tools/{tool}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/tools/{tool}",
    "executes": "not run here",
    "verified": [
     "test_w1719_"
@@ -18964,6 +19218,46 @@
    ],
    "exists": true,
    "reached": "POST /api/v1/org/{vsb_id}/between/{other}",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/org/{vsb_id}/between/{other}/ask",
+   "kind": "route",
+   "owner": "agentic_core.api.comms",
+   "sources": [
+    "agentic_core/api/comms.py#POST /api/v1/org/{vsb_id}/between/{other}/ask",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/between/{other}/ask",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/org/{vsb_id}/between/{other}/{message_id}/remove",
+   "kind": "route",
+   "owner": "agentic_core.api.comms",
+   "sources": [
+    "agentic_core/api/comms.py#POST /api/v1/org/{vsb_id}/between/{other}/{message_id}/remove",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/between/{other}/{message_id}/remove",
    "executes": "not run here",
    "verified": [
     "test_w1075_"
@@ -31202,7 +31496,6 @@
     "test_w1957b_the_search_says_how_much_it_holds_and_the_rendering_is_fetched_whole_only_on_the_owners_command",
     "test_w1971_dictation_never_takes_religious_text_or_arabic_by_voice",
     "test_w2300_every_science_answer_says_it_is_a_draft_and_no_canned_finding_or_listed_name_poses_as_real",
-    "test_w2400_one_token_file_draws_every_colour_the_tree_uses_and_the_dark_theme_is_unchanged",
     "test_w2704_review2_ideas_and_websites_are_isolated_and_the_demo_path_reads_plainly",
     "test_w2704_the_seeded_idea_is_reachable_from_genesis_with_its_plan_documents_and_website",
     "test_w2708_the_pages_say_plain_words_ask_the_vitals_once_and_draw_rulings_without_their_date",
@@ -31288,7 +31581,6 @@
      "test_w1957b_the_search_says_how_much_it_holds_and_the_rendering_is_fetched_whole_only_on_the_owners_command",
      "test_w1971_dictation_never_takes_religious_text_or_arabic_by_voice",
      "test_w2300_every_science_answer_says_it_is_a_draft_and_no_canned_finding_or_listed_name_poses_as_real",
-     "test_w2400_one_token_file_draws_every_colour_the_tree_uses_and_the_dark_theme_is_unchanged",
      "test_w2704_review2_ideas_and_websites_are_isolated_and_the_demo_path_reads_plainly",
      "test_w2704_the_seeded_idea_is_reachable_from_genesis_with_its_plan_documents_and_website",
      "test_w2708_the_pages_say_plain_words_ask_the_vitals_once_and_draw_rulings_without_their_date",
@@ -32683,35 +32975,6 @@
    }
   },
   {
-   "id": "page:/safeguarding",
-   "kind": "page",
-   "owner": "apps/workstation-superapp/src/pages/Safeguarding.tsx",
-   "what": "Safeguarding",
-   "sources": [
-    "apps/workstation-superapp/src/App.tsx#<Route path=\"/safeguarding\" element={<Safeguarding />}>",
-    "apps/workstation-superapp/src/pages/Safeguarding.tsx#Safeguarding"
-   ],
-   "exists": true,
-   "reached": "page route /safeguarding",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "operations": {
-    "kind": "page",
-    "criticality": "optional",
-    "criticality_basis": "docs/SERVICE_CRITICALITY.json: the row for every page (proposed, not yet declared)",
-    "health_contract": "none yet",
-    "recovery_actions": "none: escalate",
-    "depends_on": [
-     "route_group:agentic_core/api/child_mode.py"
-    ],
-    "guards": "none",
-    "depends_on_basis": "the API paths the page's own file names, matched to the routes that serve them; the components it imports are not followed"
-   }
-  },
-  {
    "id": "page:/science",
    "kind": "page",
    "owner": "apps/workstation-superapp/src/pages/domains/ScienceHub.tsx",
@@ -33348,7 +33611,6 @@
     "test_w2014_the_owner_sees_each_commissions_chain_labelled_and_a_commission_starts_only_on_its_own_job",
     "test_w2203_an_entity_sees_its_people_and_ai_resources_together_from_registries_that_exist",
     "test_w2207_a_meetings_decision_is_only_ever_a_change_control_or_board_record_and_its_ai_draft_stays_a_draft",
-    "test_w2400_one_token_file_draws_every_colour_the_tree_uses_and_the_dark_theme_is_unchanged",
     "test_w2704_the_seeded_idea_is_reachable_from_genesis_with_its_plan_documents_and_website",
     "test_w460_compliance_badges_are_evaluated_or_absent",
     "test_w461_transformation_validation_is_honest",
@@ -33457,7 +33719,6 @@
      "test_w2014_the_owner_sees_each_commissions_chain_labelled_and_a_commission_starts_only_on_its_own_job",
      "test_w2203_an_entity_sees_its_people_and_ai_resources_together_from_registries_that_exist",
      "test_w2207_a_meetings_decision_is_only_ever_a_change_control_or_board_record_and_its_ai_draft_stays_a_draft",
-     "test_w2400_one_token_file_draws_every_colour_the_tree_uses_and_the_dark_theme_is_unchanged",
      "test_w2704_the_seeded_idea_is_reachable_from_genesis_with_its_plan_documents_and_website",
      "test_w460_compliance_badges_are_evaluated_or_absent",
      "test_w461_transformation_validation_is_honest",
@@ -34701,7 +34962,7 @@
     "agentic_core/api/comms.py#holds.is_open(\"H67\", user)"
    ],
    "exists": true,
-   "reached": "agentic_core/api/comms.py between_gate, asked by between_post and between_read before org/comms.py's A2A carrier, after sign-in and child mode; and (G82, FU-2987) GET and POST /api/v1/org/{vsb_id}/between/{other}, which ask it after the entity's membership and before the other id is looked at, read by components/org/BetweenChannel.tsx on pages/Messages.tsx; then the one admission order's entity lane (A2A_ENTITIES off)",
+   "reached": "agentic_core/api/comms.py between_gate, asked by between_post and between_read before org/comms.py's A2A carrier, after sign-in and child mode; and (G82, FU-2987) GET and POST /api/v1/org/{vsb_id}/between/{other} and (G144, FU-3068) POST .../between/{other}/{message_id}/remove, which ask it after the entity's membership and before the other id is looked at, read by components/org/BetweenChannel.tsx on pages/Messages.tsx; then the one admission order's entity lane (A2A_ENTITIES off)",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -36384,6 +36645,26 @@
    "nature": "not classified"
   },
   {
+   "id": "domain:quran platform:qep-admin-console",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "The Quran platform's administration console",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-admin-console (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1900_a_second_factor_guards_sign_in_and_the_admin_console_acts_only_under_the_admins_name_and_removes_nothing"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
    "id": "domain:quran platform:qep-adult-memorisation-journey",
    "kind": "domain",
    "owner": "agentic_core.taxonomy",
@@ -36417,6 +36698,86 @@
    "executes": "not run here",
    "verified": [
     "test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or_assess"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-giving",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "Giving to the Quran platform's trust in virtual WST",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-giving (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1921_qep_keeps_its_own_books_and_no_posting_crosses_to_the_workstations_books_or_the_capital_fund"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-governance",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "Reading how the Quran platform is governed",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-governance (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1921_governance_is_proposed_the_real_money_rail_is_held_and_no_registered_status_is_claimed"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-guardian-link",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "A guardian's link to a child, with its consent record",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-guardian-link (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_unknown_adult"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-guardian-view",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "A guardian's view of a child's facts, limits, theme and digest",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-guardian-view (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1920_the_guardian_sees_only_its_own_childs_facts_sets_limits_and_theme_and_reads_a_digest_never_a_score"
    ],
    "effective": "not measured",
    "native": "optional external",
@@ -36502,6 +36863,26 @@
    "nature": "not classified"
   },
   {
+   "id": "domain:quran platform:qep-interface-translation",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "Translating the interface into Bahasa",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-interface-translation (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1904_people_translate_a_named_person_reviews_no_sacred_text_enters_and_coverage_is_stated"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
    "id": "domain:quran platform:qep-judged-event",
    "kind": "domain",
    "owner": "agentic_core.taxonomy",
@@ -36555,6 +36936,86 @@
    "executes": "not run here",
    "verified": [
     "test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or_assess"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-moderation",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "Reporting something, and a person's decision and appeal",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-moderation (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1902_moderation_is_a_named_persons_decision_with_an_appeal_to_another_and_a_takedown_that_keeps"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-notices",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "Notices inside the platform",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-notices (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w2205_one_centre_tells_a_person_only_their_own_facts_when_they_asked_and_never_says_delivered_when_only_stored"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-offline-shell",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "Opening the platform with no connection",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-offline-shell (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_g58_fu2879_a_queued_review_is_applied_only_after_the_server_checks_sign_in_consent_and_whose_it_is"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-open-books",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "Reading the Quran platform's published books",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-open-books (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1921_the_published_books_are_generated_from_the_ledger_aggregate_and_name_no_donor_or_learner"
    ],
    "effective": "not measured",
    "native": "optional external",
@@ -36695,6 +37156,26 @@
    "executes": "not run here",
    "verified": [
     "test_w684_similar_verses_are_counted_from_the_fetched_text_and_say_what_they_cover"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-stated-settings",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "Settings worked out from what an adult states",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-stated-settings (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1903_settings_come_only_from_what_an_adult_stated_and_the_device_keeps_only_assets_its_row_allows"
    ],
    "effective": "not measured",
    "native": "optional external",
@@ -42402,7 +42883,7 @@
     "package-lock.json#@tanstack/react-query"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx, apps/workstation-superapp/src/main.tsx, apps/workstation-superapp/src/pages/coe/KnowledgeHub.centres.test.tsx and 10 more",
+   "reached": "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx, apps/workstation-superapp/src/main.tsx, apps/workstation-superapp/src/pages/Seen.g150.test.tsx and 11 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -42428,6 +42909,7 @@
    "imported_by": [
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/main.tsx",
+    "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
     "apps/workstation-superapp/src/pages/coe/KnowledgeHub.centres.test.tsx",
     "apps/workstation-superapp/src/pages/coe/KnowledgeHub.insights.test.tsx",
     "apps/workstation-superapp/src/pages/coe/KnowledgeHub.studio.test.tsx",
@@ -42527,7 +43009,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 427 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 435 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -42633,6 +43115,7 @@
     "apps/workstation-superapp/src/components/enterprise/CustomersPanel.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/EntityAssetsPanel.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/EntityBooksView.test.tsx",
+    "apps/workstation-superapp/src/components/enterprise/EntityIvvaCard.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/EntityProfilePanel.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/FundingPanel.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/InvoicesPanel.test.tsx",
@@ -42662,6 +43145,7 @@
     "apps/workstation-superapp/src/components/layout/Header.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
     "apps/workstation-superapp/src/components/layout/Sidebar.nav.test.tsx",
     "apps/workstation-superapp/src/components/layout/Sidebar.reviewer.test.tsx",
     "apps/workstation-superapp/src/components/layout/Sidebar.test.tsx",
@@ -42728,8 +43212,10 @@
     "apps/workstation-superapp/src/components/qep/TeachingSession.test.tsx",
     "apps/workstation-superapp/src/components/qep/TrackPage.test.tsx",
     "apps/workstation-superapp/src/components/qep/TranslatorWork.test.tsx",
+    "apps/workstation-superapp/src/components/qep/Waits.g150.test.tsx",
     "apps/workstation-superapp/src/components/qep/Worship.test.tsx",
     "apps/workstation-superapp/src/components/science/ScienceDiscover.g83.test.tsx",
+    "apps/workstation-superapp/src/components/science/ScienceDiscover.shown.test.tsx",
     "apps/workstation-superapp/src/components/science/ScienceGmp.g83.test.tsx",
     "apps/workstation-superapp/src/components/ui/Dialog.test.tsx",
     "apps/workstation-superapp/src/components/ui/SharedPrimitives.w2404.test.tsx",
@@ -42759,6 +43245,7 @@
     "apps/workstation-superapp/src/pages/Contribute.test.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.fu399.test.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.test.tsx",
+    "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.journey.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.qms.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.refine.test.tsx",
@@ -42787,6 +43274,7 @@
     "apps/workstation-superapp/src/pages/OutsideSignInCallback.test.tsx",
     "apps/workstation-superapp/src/pages/Pricing.test.tsx",
     "apps/workstation-superapp/src/pages/Safeguarding.test.tsx",
+    "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
     "apps/workstation-superapp/src/pages/SetPassword.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.staletab.test.tsx",
@@ -42801,6 +43289,7 @@
     "apps/workstation-superapp/src/pages/TransformationDashboard.test.tsx",
     "apps/workstation-superapp/src/pages/centre/Centre.test.tsx",
     "apps/workstation-superapp/src/pages/centre/CentreActs.test.tsx",
+    "apps/workstation-superapp/src/pages/centre/MandateWork.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildrenToolScreen.held.test.tsx",
     "apps/workstation-superapp/src/pages/children/CircleTotal.test.tsx",
@@ -42876,6 +43365,7 @@
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.transfers.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ImmuneDayList.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ManagementSystemsHub.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/RegulatoryFields.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.actions.test.tsx",
@@ -42899,6 +43389,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.form.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.g150.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.held.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.stores.test.tsx",
@@ -45369,7 +45860,7 @@
     "package-lock.json#axe-core"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/enterprise/EntityAssetsPanel.test.tsx, apps/workstation-superapp/src/components/enterprise/ServiceIdentityPanel.test.tsx and 5 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/enterprise/EntityAssetsPanel.test.tsx, apps/workstation-superapp/src/components/enterprise/EntityIvvaCard.test.tsx and 5 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -45395,6 +45886,7 @@
    "imported_by": [
     "apps/workstation-superapp/src/a11y/axe.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/EntityAssetsPanel.test.tsx",
+    "apps/workstation-superapp/src/components/enterprise/EntityIvvaCard.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/ServiceIdentityPanel.test.tsx",
     "apps/workstation-superapp/src/components/org/CoverageMatrix.test.tsx",
     "apps/workstation-superapp/src/components/org/OrganisationTree.test.tsx",
@@ -45415,7 +45907,7 @@
     "package-lock.json#axios"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/components/BiometricStatus.test.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 130 more",
+   "reached": "apps/workstation-superapp/src/components/BiometricStatus.test.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 132 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -45457,6 +45949,7 @@
     "apps/workstation-superapp/src/components/layout/FourthColumn.test.tsx",
     "apps/workstation-superapp/src/components/layout/FourthColumn.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.development.test.tsx",
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.test.tsx",
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.tsx",
@@ -45480,7 +45973,9 @@
     "apps/workstation-superapp/src/pages/DashboardNew.fu399.test.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.test.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.tsx",
+    "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
+    "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
     "apps/workstation-superapp/src/pages/SolutionsPlatform.test.tsx",
     "apps/workstation-superapp/src/pages/SolutionsPlatform.tsx",
     "apps/workstation-superapp/src/pages/TornStores.test.tsx",
@@ -51466,7 +51961,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 746 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 755 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -51624,6 +52119,7 @@
     "apps/workstation-superapp/src/components/SearchMeshModal.tsx",
     "apps/workstation-superapp/src/components/SecurityPanel.tsx",
     "apps/workstation-superapp/src/components/ServingNow.tsx",
+    "apps/workstation-superapp/src/components/ShareAlikeText.tsx",
     "apps/workstation-superapp/src/components/SignInChanged.tsx",
     "apps/workstation-superapp/src/components/StageOutcome.tsx",
     "apps/workstation-superapp/src/components/StartProjectCTA.tsx",
@@ -51670,6 +52166,8 @@
     "apps/workstation-superapp/src/components/enterprise/EntityAssetsPanel.tsx",
     "apps/workstation-superapp/src/components/enterprise/EntityBooksView.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/EntityBooksView.tsx",
+    "apps/workstation-superapp/src/components/enterprise/EntityIvvaCard.test.tsx",
+    "apps/workstation-superapp/src/components/enterprise/EntityIvvaCard.tsx",
     "apps/workstation-superapp/src/components/enterprise/EntityProfilePanel.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/EntityProfilePanel.tsx",
     "apps/workstation-superapp/src/components/enterprise/FundingPanel.test.tsx",
@@ -51853,11 +52351,13 @@
     "apps/workstation-superapp/src/components/qep/TrackPage.tsx",
     "apps/workstation-superapp/src/components/qep/TranslatorWork.test.tsx",
     "apps/workstation-superapp/src/components/qep/TranslatorWork.tsx",
+    "apps/workstation-superapp/src/components/qep/Waits.g150.test.tsx",
     "apps/workstation-superapp/src/components/qep/Worship.test.tsx",
     "apps/workstation-superapp/src/components/qep/Worship.tsx",
     "apps/workstation-superapp/src/components/qep/circleFound.ts",
     "apps/workstation-superapp/src/components/science/ScienceAtlas.tsx",
     "apps/workstation-superapp/src/components/science/ScienceDiscover.g83.test.tsx",
+    "apps/workstation-superapp/src/components/science/ScienceDiscover.shown.test.tsx",
     "apps/workstation-superapp/src/components/science/ScienceDiscover.tsx",
     "apps/workstation-superapp/src/components/science/ScienceDossier.tsx",
     "apps/workstation-superapp/src/components/science/ScienceExplore.tsx",
@@ -51911,6 +52411,7 @@
     "apps/workstation-superapp/src/pages/DashboardNew.fu399.test.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.test.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.tsx",
+    "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.journey.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.qms.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.refine.test.tsx",
@@ -51952,6 +52453,7 @@
     "apps/workstation-superapp/src/pages/Pricing.tsx",
     "apps/workstation-superapp/src/pages/Safeguarding.test.tsx",
     "apps/workstation-superapp/src/pages/Safeguarding.tsx",
+    "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
     "apps/workstation-superapp/src/pages/SetPassword.test.tsx",
     "apps/workstation-superapp/src/pages/SetPassword.tsx",
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
@@ -51974,6 +52476,8 @@
     "apps/workstation-superapp/src/pages/centre/Centre.tsx",
     "apps/workstation-superapp/src/pages/centre/CentreActs.test.tsx",
     "apps/workstation-superapp/src/pages/centre/CentreActs.tsx",
+    "apps/workstation-superapp/src/pages/centre/MandateWork.test.tsx",
+    "apps/workstation-superapp/src/pages/centre/MandateWork.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.tsx",
     "apps/workstation-superapp/src/pages/children/ChildrenToolScreen.held.test.tsx",
@@ -52089,6 +52593,8 @@
     "apps/workstation-superapp/src/pages/enterprise/ImmuneDayList.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ManagementSystemsHub.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ManagementSystemsHub.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/RegulatoryFields.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/RegulatoryFields.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.tsx",
@@ -52114,6 +52620,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.form.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.g150.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.held.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.stores.test.tsx",
@@ -52600,7 +53107,7 @@
     "package-lock.json#react-router-dom"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 235 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 237 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -52655,6 +53162,7 @@
     "apps/workstation-superapp/src/components/layout/Header.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.tsx",
     "apps/workstation-superapp/src/components/layout/Sidebar.nav.test.tsx",
     "apps/workstation-superapp/src/components/layout/Sidebar.reviewer.test.tsx",
@@ -52688,6 +53196,7 @@
     "apps/workstation-superapp/src/pages/DashboardNew.fu399.test.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.test.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.tsx",
+    "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
     "apps/workstation-superapp/src/pages/IntelligenceLab.test.tsx",
     "apps/workstation-superapp/src/pages/LivingOrganisationHub.test.tsx",
@@ -52709,6 +53218,7 @@
     "apps/workstation-superapp/src/pages/OutsideSignInCallback.test.tsx",
     "apps/workstation-superapp/src/pages/OutsideSignInCallback.tsx",
     "apps/workstation-superapp/src/pages/Safeguarding.test.tsx",
+    "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
     "apps/workstation-superapp/src/pages/SetPassword.test.tsx",
     "apps/workstation-superapp/src/pages/SetPassword.tsx",
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
@@ -52803,6 +53313,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.form.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.g150.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.held.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.stores.test.tsx",
@@ -55115,7 +55626,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 446 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 453 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -55226,6 +55737,7 @@
     "apps/workstation-superapp/src/components/enterprise/CustomersPanel.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/EntityAssetsPanel.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/EntityBooksView.test.tsx",
+    "apps/workstation-superapp/src/components/enterprise/EntityIvvaCard.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/EntityProfilePanel.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/FundingPanel.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/InvoicesPanel.test.tsx",
@@ -55255,6 +55767,7 @@
     "apps/workstation-superapp/src/components/layout/Header.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
     "apps/workstation-superapp/src/components/layout/Sidebar.nav.test.tsx",
     "apps/workstation-superapp/src/components/layout/Sidebar.reviewer.test.tsx",
     "apps/workstation-superapp/src/components/layout/Sidebar.test.tsx",
@@ -55321,8 +55834,10 @@
     "apps/workstation-superapp/src/components/qep/TeachingSession.test.tsx",
     "apps/workstation-superapp/src/components/qep/TrackPage.test.tsx",
     "apps/workstation-superapp/src/components/qep/TranslatorWork.test.tsx",
+    "apps/workstation-superapp/src/components/qep/Waits.g150.test.tsx",
     "apps/workstation-superapp/src/components/qep/Worship.test.tsx",
     "apps/workstation-superapp/src/components/science/ScienceDiscover.g83.test.tsx",
+    "apps/workstation-superapp/src/components/science/ScienceDiscover.shown.test.tsx",
     "apps/workstation-superapp/src/components/science/ScienceGmp.g83.test.tsx",
     "apps/workstation-superapp/src/components/ui/Dialog.test.tsx",
     "apps/workstation-superapp/src/components/ui/SharedPrimitives.w2404.test.tsx",
@@ -55365,6 +55880,7 @@
     "apps/workstation-superapp/src/pages/Contribute.test.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.fu399.test.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.test.tsx",
+    "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.journey.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.qms.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.refine.test.tsx",
@@ -55393,6 +55909,7 @@
     "apps/workstation-superapp/src/pages/OutsideSignInCallback.test.tsx",
     "apps/workstation-superapp/src/pages/Pricing.test.tsx",
     "apps/workstation-superapp/src/pages/Safeguarding.test.tsx",
+    "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
     "apps/workstation-superapp/src/pages/SetPassword.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.staletab.test.tsx",
@@ -55407,6 +55924,7 @@
     "apps/workstation-superapp/src/pages/TransformationDashboard.test.tsx",
     "apps/workstation-superapp/src/pages/centre/Centre.test.tsx",
     "apps/workstation-superapp/src/pages/centre/CentreActs.test.tsx",
+    "apps/workstation-superapp/src/pages/centre/MandateWork.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildrenToolScreen.held.test.tsx",
     "apps/workstation-superapp/src/pages/children/CircleTotal.test.tsx",
@@ -55482,6 +56000,7 @@
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.transfers.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ImmuneDayList.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ManagementSystemsHub.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/RegulatoryFields.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.actions.test.tsx",
@@ -55505,6 +56024,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.form.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.g150.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.held.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.stores.test.tsx",
@@ -57534,7 +58054,7 @@
     "poetry.lock#jsonschema"
    ],
    "exists": true,
-   "reached": "agentic_core/interop/a2a/types.py, agentic_core/interop/a2ui/schema.py, agentic_core/interop/acp_agent/handlers.py and 1 more",
+   "reached": "agentic_core/interop/a2a/types.py, agentic_core/interop/a2ui/schema.py, agentic_core/interop/acp_agent/handlers.py and 2 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -57561,6 +58081,7 @@
     "agentic_core/interop/a2a/types.py",
     "agentic_core/interop/a2ui/schema.py",
     "agentic_core/interop/acp_agent/handlers.py",
+    "agentic_core/interop/commerce/types.py",
     "scripts/mcp_conformance.py (loads it)"
    ],
    "function": "not one of the 25 functions: a part the platform is built from",
@@ -67452,7 +67973,8 @@
     "register": "in the register",
     "writers": [
      "agentic_core/api/genesis.py:journey_summary1825",
-     "agentic_core/api/marketplace.py:purchase"
+     "agentic_core/api/marketplace.py:purchase",
+     "agentic_core/interop/commerce/checkout.py:_recover"
     ]
    },
    "exists": true,
@@ -70174,6 +70696,37 @@
    "nature": "not classified"
   },
   {
+   "id": "store:regulatory_field_confirmations.json",
+   "kind": "store",
+   "owner": "agentic_core/ops/regulatory_fields.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#regulatory_field_confirmations.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/ops/regulatory_fields.py:store_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:request_log.jsonl",
    "kind": "store",
    "owner": "agentic_core/sandbox_request_log.py",
@@ -72244,7 +72797,7 @@
    "id": "route_group:agentic_core/api/ap2_surface.py",
    "kind": "route_group",
    "owner": "agentic_core.api.ap2_surface",
-   "what": "3 route path(s) whose handlers are written in agentic_core/api/ap2_surface.py",
+   "what": "4 route path(s) whose handlers are written in agentic_core/api/ap2_surface.py",
    "sources": [
     "agentic_core/api/ap2_surface.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -72256,9 +72809,11 @@
     "health_contract": "none yet",
     "recovery_actions": "none: escalate",
     "depends_on": [
+     "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/interop/ap2/flows.py",
      "module:agentic_core/interop/ap2/mandates.py",
+     "module:agentic_core/interop/commerce/checkout.py",
      "module:agentic_core/interop/commerce/types.py",
      "route_group:agentic_core/api/agent_commerce.py",
      "route_group:agentic_core/auth/core.py"
@@ -72320,6 +72875,7 @@
     "depends_on": [
      "module:agentic_core/auth/loop_principals.py",
      "module:agentic_core/config.py",
+     "module:agentic_core/person_names.py",
      "route_group:agentic_core/api/agreements.py",
      "route_group:agentic_core/api/people.py",
      "route_group:agentic_core/api/v200/contribute.py",
@@ -72627,7 +73183,7 @@
    "id": "route_group:agentic_core/api/change_control.py",
    "kind": "route_group",
    "owner": "agentic_core.api.change_control",
-   "what": "17 route path(s) whose handlers are written in agentic_core/api/change_control.py",
+   "what": "19 route path(s) whose handlers are written in agentic_core/api/change_control.py",
    "sources": [
     "agentic_core/api/change_control.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -72660,6 +73216,7 @@
      "module:agentic_core/ops/approvals.py",
      "module:agentic_core/ops/immune_approvals.py",
      "module:agentic_core/ops/mode.py",
+     "module:agentic_core/ops/regulatory_fields.py",
      "module:agentic_core/organism/biobus.py",
      "module:agentic_core/simulation/stage2.py",
      "route_group:agentic_core/api/collaboration.py",
@@ -72897,7 +73454,7 @@
    "id": "route_group:agentic_core/api/comms.py",
    "kind": "route_group",
    "owner": "agentic_core.api.comms",
-   "what": "18 route path(s) whose handlers are written in agentic_core/api/comms.py",
+   "what": "20 route path(s) whose handlers are written in agentic_core/api/comms.py",
    "sources": [
     "agentic_core/api/comms.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -72911,6 +73468,7 @@
     "depends_on": [
      "check:holds",
      "module:agentic_core/auth/held_sign_in.py",
+     "module:agentic_core/interop/a2a/entities.py",
      "module:agentic_core/mcp/federation.py",
      "module:agentic_core/notifications.py",
      "module:agentic_core/org/ai_participant.py",
@@ -73192,6 +73750,7 @@
      "module:agentic_core/economy/ledger.py",
      "module:agentic_core/economy/living_vsbs.py",
      "module:agentic_core/economy/metabolism.py",
+     "module:agentic_core/economy/not_for_sale.py",
      "module:agentic_core/economy/obligations.py",
      "module:agentic_core/economy/owner_payments.py",
      "module:agentic_core/economy/populations.py",
@@ -74003,7 +74562,7 @@
    "id": "route_group:agentic_core/api/migrations.py",
    "kind": "route_group",
    "owner": "agentic_core.api.migrations",
-   "what": "35 route path(s) whose handlers are written in agentic_core/api/migrations.py",
+   "what": "46 route path(s) whose handlers are written in agentic_core/api/migrations.py",
    "sources": [
     "agentic_core/api/migrations.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -74016,18 +74575,31 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "check:holds",
+     "module:agentic_core/adapters/recorded.py",
+     "module:agentic_core/adapters/service.py",
+     "module:agentic_core/adapters/service_load.py",
      "module:agentic_core/auth/owner_ids.py",
+     "module:agentic_core/config.py",
      "module:agentic_core/migration/__init__.py",
      "module:agentic_core/migration/assimilate.py",
      "module:agentic_core/migration/authority.py",
+     "module:agentic_core/migration/bank.py",
      "module:agentic_core/migration/blueprint.py",
      "module:agentic_core/migration/bundle.py",
+     "module:agentic_core/migration/cdc.py",
      "module:agentic_core/migration/centre.py",
      "module:agentic_core/migration/crosswalk.py",
      "module:agentic_core/migration/equivalence.py",
      "module:agentic_core/migration/execute.py",
+     "module:agentic_core/migration/extract_text.py",
      "module:agentic_core/migration/fidelity.py",
+     "module:agentic_core/migration/finance.py",
      "module:agentic_core/migration/mandate.py",
+     "module:agentic_core/migration/process_mining.py",
+     "module:agentic_core/migration/products.py",
+     "module:agentic_core/migration/profile_large.py",
+     "module:agentic_core/migration/readers.py",
+     "module:agentic_core/migration/reconcile.py",
      "module:agentic_core/migration/sources/remote.py",
      "module:agentic_core/migration/sources/sql.py",
      "module:agentic_core/migration/spec.py",
@@ -74614,6 +75186,7 @@
     "health_contract": "none yet",
     "recovery_actions": "none: escalate",
     "depends_on": [
+     "module:agentic_core/auth/account_origin.py",
      "module:agentic_core/auth/entity_service.py",
      "module:agentic_core/auth/names.py",
      "module:agentic_core/auth/testers.py",
@@ -75939,6 +76512,7 @@
      "module:agentic_core/auth/review_accounts.py",
      "module:agentic_core/auth/testers.py",
      "module:agentic_core/config.py",
+     "module:agentic_core/person_names.py",
      "module:agentic_core/privacy_exposure.py",
      "route_group:agentic_core/auth/core.py",
      "store:feedback.json"
@@ -76258,7 +76832,7 @@
    "id": "route_group:agentic_core/api/vsb.py",
    "kind": "route_group",
    "owner": "agentic_core.api.vsb",
-   "what": "37 route path(s) whose handlers are written in agentic_core/api/vsb.py",
+   "what": "38 route path(s) whose handlers are written in agentic_core/api/vsb.py",
    "sources": [
     "agentic_core/api/vsb.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -76314,6 +76888,7 @@
      "route_group:agentic_core/api/deliverables.py",
      "route_group:agentic_core/api/genesis.py",
      "route_group:agentic_core/api/law.py",
+     "route_group:agentic_core/api/org.py",
      "route_group:agentic_core/api/people.py",
      "route_group:agentic_core/api/resource_fabric.py",
      "route_group:agentic_core/api/review_options.py",
@@ -76661,6 +77236,7 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "check:holds",
+     "module:agentic_core/auth/account_origin.py",
      "module:agentic_core/auth/child_accounts.py",
      "module:agentic_core/auth/entity_service.py",
      "module:agentic_core/auth/loop_principals.py",
@@ -76705,6 +77281,7 @@
     "health_contract": "none yet",
     "recovery_actions": "none: escalate",
     "depends_on": [
+     "module:agentic_core/auth/account_origin.py",
      "module:agentic_core/auth/names.py",
      "module:agentic_core/auth/set_password.py",
      "module:agentic_core/auth/testers.py",
@@ -79014,6 +79591,86 @@
    "effective": "not measured",
    "native": "not classified",
    "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/child-mode/safeguarding/{concern_id}/dealt-with",
+   "kind": "route",
+   "owner": "agentic_core.api.child_mode",
+   "sources": [
+    "agentic_core/api/child_mode.py#POST /api/v1/child-mode/safeguarding/{concern_id}/dealt-with",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/child-mode/safeguarding/{concern_id}/dealt-with",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/child-mode/safeguarding/{concern_id}/open",
+   "kind": "route",
+   "owner": "agentic_core.api.child_mode",
+   "sources": [
+    "agentic_core/api/child_mode.py#POST /api/v1/child-mode/safeguarding/{concern_id}/open",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/child-mode/safeguarding/{concern_id}/open",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/child-mode/safeguarding/{concern_id}/reopen",
+   "kind": "route",
+   "owner": "agentic_core.api.child_mode",
+   "sources": [
+    "agentic_core/api/child_mode.py#POST /api/v1/child-mode/safeguarding/{concern_id}/reopen",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/child-mode/safeguarding/{concern_id}/reopen",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "page:/safeguarding",
+   "kind": "page",
+   "owner": "apps/workstation-superapp/src/pages/Safeguarding.tsx",
+   "what": "Safeguarding",
+   "sources": [
+    "apps/workstation-superapp/src/App.tsx#<Route path=\"/safeguarding\" element={<Safeguarding />}>",
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx#Safeguarding"
+   ],
+   "exists": true,
+   "reached": "page route /safeguarding",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "operations": {
+    "kind": "page",
+    "criticality": "optional",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json: the row for every page (proposed, not yet declared)",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "route_group:agentic_core/api/child_mode.py"
+    ],
+    "guards": "none",
+    "depends_on_basis": "the API paths the page's own file names, matched to the routes that serve them; the components it imports are not followed"
+   }
   }
  ],
  "services": {
@@ -80573,9 +81230,11 @@
     "imports": [
      "agentic_core/api/agent_commerce.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/interop/ap2/flows.py",
      "agentic_core/interop/ap2/mandates.py",
+     "agentic_core/interop/commerce/checkout.py",
      "agentic_core/interop/commerce/types.py"
     ],
     "stores": []
@@ -80598,7 +81257,8 @@
      "agentic_core/api/v200/contribute.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/loop_principals.py",
-     "agentic_core/config.py"
+     "agentic_core/config.py",
+     "agentic_core/person_names.py"
     ],
     "stores": [
      "store:entity_assets.json"
@@ -80781,6 +81441,7 @@
      "agentic_core/ops/approvals.py",
      "agentic_core/ops/immune_approvals.py",
      "agentic_core/ops/mode.py",
+     "agentic_core/ops/regulatory_fields.py",
      "agentic_core/organism/biobus.py",
      "agentic_core/organism/immune.py",
      "agentic_core/organism/reconfiguration.py",
@@ -80883,6 +81544,7 @@
      "agentic_core/auth/core.py",
      "agentic_core/auth/held_sign_in.py",
      "agentic_core/holds.py",
+     "agentic_core/interop/a2a/entities.py",
      "agentic_core/interop/agui/adapter.py",
      "agentic_core/mcp/federation.py",
      "agentic_core/notifications.py",
@@ -81031,6 +81693,7 @@
      "agentic_core/economy/ledger.py",
      "agentic_core/economy/living_vsbs.py",
      "agentic_core/economy/metabolism.py",
+     "agentic_core/economy/not_for_sale.py",
      "agentic_core/economy/obligations.py",
      "agentic_core/economy/owner_payments.py",
      "agentic_core/economy/populations.py",
@@ -81448,21 +82111,34 @@
     "file": "agentic_core/api/migrations.py",
     "is": "route_group:agentic_core/api/migrations.py",
     "imports": [
+     "agentic_core/adapters/recorded.py",
+     "agentic_core/adapters/service.py",
+     "agentic_core/adapters/service_load.py",
      "agentic_core/api/change_control.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
+     "agentic_core/config.py",
      "agentic_core/holds.py",
      "agentic_core/migration/__init__.py",
      "agentic_core/migration/assimilate.py",
      "agentic_core/migration/authority.py",
+     "agentic_core/migration/bank.py",
      "agentic_core/migration/blueprint.py",
      "agentic_core/migration/bundle.py",
+     "agentic_core/migration/cdc.py",
      "agentic_core/migration/centre.py",
      "agentic_core/migration/crosswalk.py",
      "agentic_core/migration/equivalence.py",
      "agentic_core/migration/execute.py",
+     "agentic_core/migration/extract_text.py",
      "agentic_core/migration/fidelity.py",
+     "agentic_core/migration/finance.py",
      "agentic_core/migration/mandate.py",
+     "agentic_core/migration/process_mining.py",
+     "agentic_core/migration/products.py",
+     "agentic_core/migration/profile_large.py",
+     "agentic_core/migration/readers.py",
+     "agentic_core/migration/reconcile.py",
      "agentic_core/migration/sources/remote.py",
      "agentic_core/migration/sources/sql.py",
      "agentic_core/migration/spec.py",
@@ -81765,6 +82441,7 @@
     "file": "agentic_core/api/qep_admin.py",
     "is": "route_group:agentic_core/api/qep_admin.py",
     "imports": [
+     "agentic_core/auth/account_origin.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/entity_service.py",
      "agentic_core/auth/names.py",
@@ -82444,6 +83121,7 @@
      "agentic_core/auth/review_accounts.py",
      "agentic_core/auth/testers.py",
      "agentic_core/config.py",
+     "agentic_core/person_names.py",
      "agentic_core/privacy_exposure.py"
     ],
     "stores": [
@@ -82586,6 +83264,7 @@
      "agentic_core/api/deliverables.py",
      "agentic_core/api/genesis.py",
      "agentic_core/api/law.py",
+     "agentic_core/api/org.py",
      "agentic_core/api/people.py",
      "agentic_core/api/resource_fabric.py",
      "agentic_core/api/review_options.py",
@@ -82945,6 +83624,19 @@
     ]
    },
    {
+    "file": "agentic_core/auth/account_origin.py",
+    "is": null,
+    "imports": [
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/entity_service.py",
+     "agentic_core/auth/loop_principals.py",
+     "agentic_core/auth/names.py",
+     "agentic_core/auth/review_accounts.py",
+     "agentic_core/auth/testers.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/auth/child_accounts.py",
     "is": null,
     "imports": [
@@ -82971,6 +83663,7 @@
     "file": "agentic_core/auth/core.py",
     "is": "route_group:agentic_core/auth/core.py",
     "imports": [
+     "agentic_core/auth/account_origin.py",
      "agentic_core/auth/child_accounts.py",
      "agentic_core/auth/entity_service.py",
      "agentic_core/auth/loop_principals.py",
@@ -83036,6 +83729,7 @@
     "file": "agentic_core/auth/invite.py",
     "is": "route_group:agentic_core/auth/invite.py",
     "imports": [
+     "agentic_core/auth/account_origin.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/names.py",
      "agentic_core/auth/set_password.py",
@@ -84244,6 +84938,7 @@
      "agentic_core/config.py",
      "agentic_core/economy/ledger.py",
      "agentic_core/economy/living_vsbs.py",
+     "agentic_core/economy/not_for_sale.py",
      "agentic_core/economy/transfers.py"
     ],
     "stores": [
@@ -84314,7 +85009,9 @@
    {
     "file": "agentic_core/economy/not_for_sale.py",
     "is": null,
-    "imports": [],
+    "imports": [
+     "agentic_core/religious_domain/api.py"
+    ],
     "stores": []
    },
    {
@@ -85686,7 +86383,8 @@
      "agentic_core/ops/approvals.py"
     ],
     "stores": [
-     "store:computed:agentic_core/interop/commerce/checkout.py:store_path"
+     "store:computed:agentic_core/interop/commerce/checkout.py:store_path",
+     "store:marketplace/receipts"
     ]
    },
    {
@@ -86015,7 +86713,15 @@
     "is": null,
     "imports": [
      "agentic_core/api/registers.py",
+     "agentic_core/auth/entity_service.py",
+     "agentic_core/ivva/agency.py",
      "agentic_core/ivva/checks.py",
+     "agentic_core/ivva/entity_ivva.py",
+     "agentic_core/ivva/job_limits.py",
+     "agentic_core/ivva/requests.py",
+     "agentic_core/ivva/triggers.py",
+     "agentic_core/ivva/worker.py",
+     "agentic_core/organism/jobs.py",
      "agentic_core/sandbox/contain.py"
     ],
     "stores": []
@@ -86036,8 +86742,12 @@
      "agentic_core/auth/entity_service.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/ivva/agency.py",
+     "agentic_core/ivva/job_limits.py",
+     "agentic_core/ivva/outside_review.py",
      "agentic_core/org/design.py",
      "agentic_core/organism/jobs.py",
+     "agentic_core/sandbox/namespace.py",
+     "agentic_core/vbs/entity_repo.py",
      "agentic_core/vbs/kits.py"
     ],
     "stores": []
@@ -86061,6 +86771,12 @@
     "stores": []
    },
    {
+    "file": "agentic_core/ivva/job_limits.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
     "file": "agentic_core/ivva/outside_review.py",
     "is": null,
     "imports": [
@@ -86068,6 +86784,7 @@
      "agentic_core/config.py",
      "agentic_core/holds.py",
      "agentic_core/ivva/readiness.py",
+     "agentic_core/person_names.py",
      "agentic_core/plan_followups.py"
     ],
     "stores": [
@@ -86938,6 +87655,7 @@
      "agentic_core/migration/execute.py",
      "agentic_core/migration/fidelity.py",
      "agentic_core/migration/mandate.py",
+     "agentic_core/migration/readers.py",
      "agentic_core/migration/staging.py",
      "agentic_core/org/comms.py",
      "agentic_core/org/imported_people.py",
@@ -87124,6 +87842,7 @@
      "agentic_core/migration/execute.py",
      "agentic_core/migration/mandate.py",
      "agentic_core/migration/spec.py",
+     "agentic_core/migration/staging.py",
      "agentic_core/ops/approvals.py"
     ],
     "stores": []
@@ -87239,6 +87958,22 @@
     "stores": []
    },
    {
+    "file": "agentic_core/migration/readers.py",
+    "is": null,
+    "imports": [
+     "agentic_core/config.py",
+     "agentic_core/migration/assimilate.py",
+     "agentic_core/migration/crosswalk.py",
+     "agentic_core/migration/mandate.py",
+     "agentic_core/org/comms.py",
+     "agentic_core/org/imported_people.py",
+     "agentic_core/org/knowledge.py",
+     "agentic_core/org/meetings.py",
+     "agentic_core/org/membership.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/migration/reconcile.py",
     "is": null,
     "imports": [
@@ -87301,6 +88036,7 @@
      "agentic_core/adapters/pull.py",
      "agentic_core/migration/contract.py",
      "agentic_core/migration/mandate.py",
+     "agentic_core/migration/sources/files.py",
      "agentic_core/migration/sources/sql.py",
      "agentic_core/migration/spec.py"
     ],
@@ -87814,6 +88550,21 @@
      "agentic_core/ops/inventory.py"
     ],
     "stores": []
+   },
+   {
+    "file": "agentic_core/ops/regulatory_fields.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/v200/contribute.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/config.py",
+     "agentic_core/holds.py",
+     "agentic_core/ivva/outside_review.py",
+     "agentic_core/ops/immune_approvals.py"
+    ],
+    "stores": [
+     "store:regulatory_field_confirmations.json"
+    ]
    },
    {
     "file": "agentic_core/ops/run.py",
@@ -88540,6 +89291,7 @@
      "agentic_core/interop/agui/remote.py",
      "agentic_core/interop/delegation.py",
      "agentic_core/ivva/agency.py",
+     "agentic_core/ivva/job_limits.py",
      "agentic_core/mcp/perimeter.py",
      "agentic_core/mcp/tasks.py",
      "agentic_core/migration/execute.py",
@@ -88630,9 +89382,13 @@
     "imports": [
      "agentic_core/api/commissions.py",
      "agentic_core/config.py",
+     "agentic_core/customers/records.py",
+     "agentic_core/economy/ledger.py",
+     "agentic_core/economy/living_vsbs.py",
      "agentic_core/org/assignments.py",
      "agentic_core/org/design.py",
-     "agentic_core/organism/jobs.py"
+     "agentic_core/organism/jobs.py",
+     "agentic_core/support/tickets.py"
     ],
     "stores": [
      "store:computed:agentic_core/organism/vitals.py:_setpoints_path"
@@ -88679,6 +89435,12 @@
    },
    {
     "file": "agentic_core/owners_terminal.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/person_names.py",
     "is": null,
     "imports": [],
     "stores": []
@@ -89399,7 +90161,8 @@
      "agentic_core/holds.py",
      "agentic_core/religious_domain/community/__init__.py",
      "agentic_core/religious_domain/moderation.py",
-     "agentic_core/religious_domain/moderation_assist.py"
+     "agentic_core/religious_domain/moderation_assist.py",
+     "agentic_core/religious_domain/subject_screen.py"
     ],
     "stores": []
    },
@@ -90501,6 +91264,7 @@
      "agentic_core/science/dossier.py",
      "agentic_core/science/evidence.py",
      "agentic_core/science/hazard.py",
+     "agentic_core/science/providers/__init__.py",
      "agentic_core/science/review.py",
      "agentic_core/science/runs.py",
      "agentic_core/science/search.py"
@@ -90681,6 +91445,12 @@
    },
    {
     "file": "agentic_core/self_improvement/degradation_detector.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/share_alike.py",
     "is": null,
     "imports": [],
     "stores": []
@@ -91620,6 +92390,606 @@
      "environment_is": "a separate worker environment (scripts/worker_lock.py)",
      "package": "simpy",
      "version": "4.1.2",
+     "pinned": true,
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/a2a.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "a2a-sdk",
+     "version": "1.4.1",
+     "pinned": true,
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/a2a.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "aiologic",
+     "version": "0.17.1",
+     "pinned": true,
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/a2a.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "annotated-doc",
+     "version": "0.0.7",
+     "pinned": true,
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/a2a.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "annotated-types",
+     "version": "0.8.0",
+     "pinned": true,
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/a2a.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "anyio",
+     "version": "4.16.0",
+     "pinned": true,
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/a2a.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "certifi",
+     "version": "2026.11.20",
+     "pinned": true,
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/a2a.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "cffi",
+     "version": "2.1.1",
+     "pinned": true,
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/a2a.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "charset-normalizer",
+     "version": "3.5.3",
+     "pinned": true,
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/a2a.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "click",
+     "version": "8.5.1",
+     "pinned": true,
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/a2a.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "cryptography",
+     "version": "51.0.1",
+     "pinned": true,
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/a2a.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "culsans",
+     "version": "0.11.0",
+     "pinned": true,
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/a2a.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "fastapi",
+     "version": "0.168.5",
+     "pinned": true,
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/a2a.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "google-api-core",
+     "version": "2.46.2",
+     "pinned": true,
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/a2a.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "google-auth",
+     "version": "2.63.7",
+     "pinned": true,
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/a2a.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "googleapis-common-protos",
+     "version": "1.76.0",
+     "pinned": true,
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/a2a.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "grpcio",
+     "version": "1.86.1",
+     "pinned": true,
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/a2a.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "h11",
+     "version": "0.16.0",
+     "pinned": true,
+     "licence_declared": "MIT",
+     "licence_class": "permissive",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/a2a.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "httpcore",
+     "version": "1.0.9",
+     "pinned": true,
+     "licence_declared": "BSD-3-Clause",
+     "licence_class": "permissive",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/a2a.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "httpx",
+     "version": "0.29.0",
+     "pinned": true,
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/a2a.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "idna",
+     "version": "3.22",
+     "pinned": true,
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/a2a.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "json-rpc",
+     "version": "1.15.3",
+     "pinned": true,
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/a2a.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "opentelemetry-api",
+     "version": "1.46.2",
+     "pinned": true,
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/a2a.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "packaging",
+     "version": "26.4",
+     "pinned": true,
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/a2a.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "proto-plus",
+     "version": "1.29.0",
+     "pinned": true,
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/a2a.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "protobuf",
+     "version": "7.37.1",
+     "pinned": true,
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/a2a.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "pyasn1",
+     "version": "0.6.5",
+     "pinned": true,
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/a2a.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "pyasn1-modules",
+     "version": "0.4.2",
+     "pinned": true,
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/a2a.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "pycparser",
+     "version": "3.12",
+     "pinned": true,
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/a2a.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "pydantic",
+     "version": "2.14.4",
+     "pinned": true,
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/a2a.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "pydantic-core",
+     "version": "2.50.5",
+     "pinned": true,
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/a2a.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "requests",
+     "version": "2.34.2",
+     "pinned": true,
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/a2a.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "sniffio",
+     "version": "1.3.1",
+     "pinned": true,
+     "licence_declared": "MIT OR Apache-2.0",
+     "licence_class": "permissive",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/a2a.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "sse-starlette",
+     "version": "4.0.2",
+     "pinned": true,
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/a2a.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "starlette",
+     "version": "1.11.2",
+     "pinned": true,
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/a2a.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "typing-extensions",
+     "version": "4.16.0",
+     "pinned": true,
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/a2a.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "typing-inspection",
+     "version": "0.4.5",
+     "pinned": true,
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/a2a.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "urllib3",
+     "version": "2.8.1",
+     "pinned": true,
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/a2a.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "uvicorn",
+     "version": "0.58.0",
+     "pinned": true,
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/a2a.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "wrapt",
+     "version": "2.5.2",
+     "pinned": true,
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/ap2.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "annotated-types",
+     "version": "0.8.0",
+     "pinned": true,
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/ap2.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "cffi",
+     "version": "2.1.1",
+     "pinned": true,
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/ap2.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "cryptography",
+     "version": "46.0.5",
+     "pinned": true,
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/ap2.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "jwcrypto",
+     "version": "1.5.6",
+     "pinned": true,
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/ap2.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "pycparser",
+     "version": "3.12",
+     "pinned": true,
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/ap2.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "pydantic",
+     "version": "2.12.5",
+     "pinned": true,
+     "licence_declared": "MIT",
+     "licence_class": "permissive",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/ap2.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "pydantic-core",
+     "version": "2.41.5",
+     "pinned": true,
+     "licence_declared": "MIT",
+     "licence_class": "permissive",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/ap2.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "pyyaml",
+     "version": "6.0.5",
+     "pinned": true,
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/ap2.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "sd-jwt",
+     "version": "0.10.4",
+     "pinned": true,
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/ap2.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "typing-extensions",
+     "version": "4.16.0",
+     "pinned": true,
+     "licence_declared": "unknown",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "outside_product": true
+    },
+    {
+     "environment": ".github/heavy/ap2.requirements.txt",
+     "environment_is": "a CI heavy tool's own environment",
+     "package": "typing-inspection",
+     "version": "0.4.5",
      "pinned": true,
      "licence_declared": "unknown",
      "licence_class": "unknown",

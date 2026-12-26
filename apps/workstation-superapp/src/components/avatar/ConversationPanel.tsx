@@ -112,7 +112,7 @@ export const ConversationPanel: React.FC<ConversationPanelProps> = ({ avatar }) 
       </div>
 
       {messages.length === 0 && (
-        <p className="shrink-0 mt-1.5 text-[10px] text-slate-600 font-bold leading-relaxed">
+        <p className="shrink-0 mt-1.5 text-xs text-ink-muted font-bold leading-relaxed">
           Ask anything — by text or voice; an attached image is read only where a local vision model is installed.
           Your question is sent with the <span className="text-accent">{context}</span> context, and each reply says
           whether a model or the deterministic floor answered it.

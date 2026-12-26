@@ -58,7 +58,7 @@ Question 1.1: Which of the processing above needs an assessment before it opens,
   classes and the Owner's switch as its controls [file: docs/THREAT_MODEL.json].
 - Where the release machine runs: a United States region of the hosting provider [file: docs/DEPLOYMENT.md]. Whether
   other people's data may be kept there is FU-1817's question [file: docs/FOLLOWUPS.json].
-- The stores: the retention register lists 286 stores; every period reads "not decided: the Owner's", set once
+- The stores: the retention register lists 287 stores; every period reads "not decided: the Owner's", set once
   FU-1817 answers [file: docs/RETENTION_REGISTER.json].
 
 ## Step 3: consultation
@@ -99,6 +99,5 @@ not stated in the records — for the professional to answer.
 ## Source reads still needed
 
 None of the three rows this draft rests on is marked not read [file: docs/SOURCES.json]. FU-2754 named nine rows with
-no primary source read; its note records some read since (the data protection fee Regulations, the EU cyber
-resilience rules) and others still not read (the medical devices regulator's guidance, the simulated WST and
-subscription rows' sources) [file: docs/FOLLOWUPS.json].
+no primary source read; it closed on 2026-12-26, each of the nine naming a dated primary source
+[file: docs/FOLLOWUPS.json]; every one of them stays unresolved [file: docs/REGULATORY_APPLICABILITY.json].

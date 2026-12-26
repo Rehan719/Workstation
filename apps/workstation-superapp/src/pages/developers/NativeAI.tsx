@@ -224,10 +224,10 @@ function TreeView({ run }: { run: TreeRun }) {
           {/* W494 (FU-135) — an emerald chip certified integration from a difflib threshold over
               floor template text, while this same run reported its QMS gate, minimax decision and
               consensus as not assessable. An abstention is neither a pass nor a near-copy. */}
-          <span className={`text-[8px] font-black uppercase px-2 py-0.5 rounded ${
-            run.validation.integrated === null ? 'bg-slate-800 text-slate-400'
-            : run.validation.integrated ? 'bg-emerald-500/15 text-emerald-400'
-            : 'bg-amber-500/20 text-amber-400'}`}
+          <span className={`text-xs font-black uppercase px-2 py-0.5 rounded ${
+            run.validation.integrated === null ? 'bg-surface-raised text-ink-muted'
+            : run.validation.integrated ? 'bg-ok/15 text-ok'
+            : 'bg-warn/20 text-warn'}`}
                 title={run.validation.integrated_basis} data-testid="tree-validation-chip">
             {run.validation.integrated === null ? 'not assessable'
               : run.validation.integrated ? 'integrated' : 'near-copy'}
@@ -802,11 +802,11 @@ export const NativeAI: React.FC = () => {
               </div>
             )}
             {status.floor_active && status.floor_note && (
-              <Technical><p className="text-[11px] text-slate-400 leading-relaxed mt-2">{status.floor_note}</p></Technical>
+              <Technical><p className="text-xs text-ink-muted leading-relaxed mt-2">{status.floor_note}</p></Technical>
             )}
             {/* W458 (P1.10) — the row the verdict was computed from travels with it, on screen */}
             {status.floor_active_basis && (
-              <Technical><p className="text-[9px] text-slate-500 mt-1" data-testid="native-status-basis">basis: {status.floor_active_basis}</p></Technical>
+              <Technical><p className="text-xs text-ink-muted mt-1" data-testid="native-status-basis">basis: {status.floor_active_basis}</p></Technical>
             )}
           </Card>
 
@@ -852,10 +852,10 @@ export const NativeAI: React.FC = () => {
           {/* Posture */}
           <Card className="p-6 border-subtle">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="text-sm font-black text-ink uppercase tracking-wide flex items-center gap-2"><ShieldCheck size={16} className="text-slate-400" /> Posture</h3>
+              <h3 className="text-sm font-black text-ink uppercase tracking-wide flex items-center gap-2"><ShieldCheck size={16} className="text-ink-muted" /> Posture</h3>
               <span className="text-xs font-black uppercase px-2 py-1 rounded bg-surface-raised text-ink-secondary" title="a routing policy, not a verdict">{status.posture}</span>
             </div>
-            <p className="text-[11px] text-slate-400 leading-relaxed">{status.guarantee}</p>
+            <p className="text-xs text-ink-muted leading-relaxed">{status.guarantee}</p>
             <div className="flex flex-wrap gap-2 mt-3">
               <span className="text-xs font-bold uppercase px-2 py-1 rounded bg-surface text-ink-muted">external allowed: {String(status.external_allowed)}</span>
               <span className="text-xs font-bold uppercase px-2 py-1 rounded bg-surface text-ink-muted">selection: {status.selection_order.join(' → ')}</span>
@@ -876,11 +876,11 @@ export const NativeAI: React.FC = () => {
                   <Activity size={16} className="text-violet-300" /> Biomimetic Homeostasis · cognition control
                 </h3>
                 <span className={`text-xs font-black uppercase px-2 py-1 rounded ${
-                  homeo.posture === 'full' ? 'bg-emerald-500/20 text-ok'
-                  : homeo.posture === 'reduced' ? 'bg-amber-500/10 text-warn'
-                  : 'bg-vital/20 text-danger'}`}>{homeo.posture}</span>
+                  homeo.posture === 'full' ? 'bg-ok/20 text-ok'
+                  : homeo.posture === 'reduced' ? 'bg-warn/10 text-warn'
+                  : 'bg-danger/20 text-danger'}`}>{homeo.posture}</span>
               </div>
-              <p className="text-[11px] text-slate-400 leading-relaxed">
+              <p className="text-xs text-ink-muted leading-relaxed">
                 {/* W755 (FU-1113) — driven: the cap is set by the measured health score, the immune threat, the energy
                     floor and the work budget; the circadian cycle only chooses the posture's label */}
                 The living organism (§8) modulates the native AI fabric (§6): the measured health score and the
@@ -975,7 +975,7 @@ export const NativeAI: React.FC = () => {
               <div className="flex flex-wrap gap-1">
                 {selfcheck.modules.map(m => (
                   <span key={m.source} title={m.error || 'imports cleanly'}
-                    className={`text-xs font-mono px-1.5 py-0.5 rounded ${m.live ? 'bg-surface text-ink-muted' : 'bg-danger/15 text-danger'}`}>{m.source}{m.live ? '' : ' ✗'}</span>
+                    className={`text-xs font-mono break-all px-1.5 py-0.5 rounded ${m.live ? 'bg-surface text-ink-muted' : 'bg-danger/15 text-danger'}`}>{m.source}{m.live ? '' : ' ✗'}</span>
                 ))}
               </div>
             </Card>
@@ -1163,8 +1163,8 @@ export const NativeAI: React.FC = () => {
             <div data-testid="installed-models" className="space-y-1">
               <p className="text-xs font-semibold text-ink-muted">Installed local models, as the local runtime describes them now</p>
               {instErr && <p role="alert" data-testid="installed-models-error" className="text-xs font-bold text-danger">{instErr}</p>}
-              {!installed && !instErr && <p data-testid="installed-models-pending" className="text-[9px] text-slate-500">Not read yet: the local runtime is being asked what it holds. Nothing is said here about what is installed until it answers.</p>}
-              {installed && <p data-testid="installed-models-basis" className="text-[9px] text-slate-500">{installed.basis}{installed.read_from ? ` Read from ${installed.read_from} at ${installed.read_at}.` : ''}</p>}
+              {!installed && !instErr && <p data-testid="installed-models-pending" className="text-xs text-ink-muted">Not read yet: the local runtime is being asked what it holds. Nothing is said here about what is installed until it answers.</p>}
+              {installed && <p data-testid="installed-models-basis" className="text-xs text-ink-muted">{installed.basis}{installed.read_from ? ` Read from ${installed.read_from} at ${installed.read_at}.` : ''}</p>}
               {(installed?.models ?? []).map(m => (
                 <p key={m.name} data-testid="installed-model" className="text-xs text-ink-muted">
                   <span className="font-mono text-ink-secondary">{m.name}</span>{m.routing_name !== m.name ? ` (routed as ${m.routing_name})` : ''} · digest {m.digest ? m.digest.slice(0, 12) : 'not reported'} · {m.parameter_size ?? 'parameter size not reported'} · {m.quantization_level ?? 'quantisation not reported'} · licence: {m.licence ? `${m.licence.first_line} (${m.licence.chars} characters)` : (m.show_read ? 'not reported by the runtime' : 'not known')}{m.not_reported.length ? ` · not reported: ${m.not_reported.join(', ')}` : ''}{m.show_basis ? ` · ${m.show_basis}` : ''}
@@ -1177,8 +1177,8 @@ export const NativeAI: React.FC = () => {
             <div data-testid="model-candidates" className="mt-3 space-y-1 border-t border-subtle pt-2">
               <p className="text-xs font-semibold text-ink-muted">Candidates: registered leads, not downloads</p>
               {candErr && <p role="alert" data-testid="model-candidates-error" className="text-xs font-bold text-danger">{candErr}</p>}
-              {!candidates && !candErr && <p data-testid="model-candidates-pending" className="text-[9px] text-slate-500">Not read yet: the candidate register is being read.</p>}
-              {candidates && <p data-testid="model-candidates-basis" className="text-[9px] text-slate-500">{candidates.basis}. {candidates.download_decision}</p>}
+              {!candidates && !candErr && <p data-testid="model-candidates-pending" className="text-xs text-ink-muted">Not read yet: the candidate register is being read.</p>}
+              {candidates && <p data-testid="model-candidates-basis" className="text-xs text-ink-muted">{candidates.basis}. {candidates.download_decision}</p>}
               {(candidates?.leads ?? []).map(c => (
                 <p key={c.id} data-testid="model-candidate" className="text-xs text-ink-muted">
                   <span className="font-mono text-ink-secondary">{c.name}</span> · {c.licence} · <span className="font-bold text-ink-secondary">{c.state}</span>{c.configured_default ? <span data-testid="model-candidate-configured-default" className="text-info"> · the configured default</span> : null} · runtime tag {c.runtime_tag ?? 'none recorded'} · {c.notes}
@@ -1223,14 +1223,14 @@ export const NativeAI: React.FC = () => {
               <div data-testid="evidence-levels" className="mt-3 space-y-1 border-t border-subtle pt-2">
                 <p className="text-xs font-semibold text-ink-muted">What each statement about a model on this page rests on</p>
                 {evErr && <p role="alert" data-testid="evidence-levels-error" className="text-xs font-bold text-danger">{evErr}</p>}
-                {evLevels && <p className="text-[9px] text-slate-500">{evLevels.boundary}</p>}
+                {evLevels && <p className="text-xs text-ink-muted">{evLevels.boundary}</p>}
                 {(evLevels?.surfaces ?? []).map(s => (
                   <p key={s.path} data-testid="evidence-surface" className="text-xs text-ink-muted">
                     <span className="font-mono text-ink-secondary">{s.path}</span> — {s.level}: {s.rests_on}{s.stated_in_its_own_answer === false ? ' (its own answer does not say so)' : ''}
                   </p>
                 ))}
                 {evLevels?.claims_check && (
-                  <p data-testid="evidence-claims-check" className="text-[9px] text-slate-500">
+                  <p data-testid="evidence-claims-check" className="text-xs text-ink-muted">
                     Wording check — it reports {evLevels.claims_check.result_words.join(' or ')}: {evLevels.claims_check.basis}. {evLevels.claims_check.where}.
                     {evLevels.claims_check.scope && (
                       <span data-testid="evidence-claims-scope"> Its scope: {evLevels.claims_check.scope.suffixes.join(', ')} files under {evLevels.claims_check.scope.roots.join(', ')}.</span>
@@ -1241,14 +1241,14 @@ export const NativeAI: React.FC = () => {
               <div data-testid="behaviour-baseline" className="mt-3 space-y-1 border-t border-subtle pt-2">
                 <p className="text-xs font-semibold text-ink-muted">Behaviour baseline, per serving tier — run when you ask, never on a schedule</p>
                 {blErr && <p role="alert" data-testid="baseline-error" className="text-xs font-bold text-danger">{blErr}</p>}
-                {baselines && <p className="text-[9px] text-slate-500">{baselines.basis}</p>}
+                {baselines && <p className="text-xs text-ink-muted">{baselines.basis}</p>}
                 {baselines?.reproducibility_basis && <p data-testid="baseline-reproducibility-scope" className="text-xs text-ink-muted">{baselines.reproducibility_basis}</p>}
                 {baselines?.listing_is_incomplete && <p className="text-xs font-bold text-warn">{baselines.listing_basis}</p>}
                 {(baselines?.tiers ?? []).map(t => (
                   <div key={t.tier} className="flex flex-wrap items-center gap-2">
                     <span className="text-xs font-mono text-ink-secondary">{t.tier}</span>
-                    <span data-testid={`baseline-tier-${t.tier}`} className="text-[9px] text-slate-500">{t.basis}</span>
-                    {t.reproducibility && <span data-testid={`baseline-reproducibility-${t.tier}`} className="text-[9px] text-slate-500">Reproducibility: {t.reproducibility}</span>}
+                    <span data-testid={`baseline-tier-${t.tier}`} className="text-xs text-ink-muted">{t.basis}</span>
+                    {t.reproducibility && <span data-testid={`baseline-reproducibility-${t.tier}`} className="text-xs text-ink-muted">Reproducibility: {t.reproducibility}</span>}
                     <button type="button" data-testid={`baseline-run-${t.tier}`} onClick={() => runBaseline(t.tier)} disabled={!!blBusy}
                       className="text-xs font-black uppercase px-2 py-0.5 rounded border border-subtle text-ink-muted hover:text-accent disabled:opacity-40">
                       {blBusy === t.tier ? 'running…' : 'run the baseline'}
@@ -1260,12 +1260,12 @@ export const NativeAI: React.FC = () => {
                     <p className="text-xs text-ink-muted">
                       {b.run_id} · {b.tier} · {b.counts.passed} passed · {b.counts.failed} failed · {b.counts.not_read} not read · public set v{b.case_sets.public.version} ({b.case_sets.public.digest}) · held-out set v{b.case_sets.heldout.version} ({b.case_sets.heldout.digest}) · {b.at}
                     </p>
-                    <p className="text-[9px] text-slate-500">{b.established}</p>
-                    <p data-testid="baseline-identity" className="text-[9px] text-slate-500">Serving identity: {b.serving.identity ?? 'not recorded'} — {b.serving.identity_basis}</p>
-                    {b.serving.settings?.sampling && <p data-testid="baseline-settings" className="text-[9px] text-slate-500">Settings: {b.serving.settings.sampling}
+                    <p className="text-xs text-ink-muted">{b.established}</p>
+                    <p data-testid="baseline-identity" className="text-xs text-ink-muted">Serving identity: {b.serving.identity ?? 'not recorded'} — {b.serving.identity_basis}</p>
+                    {b.serving.settings?.sampling && <p data-testid="baseline-settings" className="text-xs text-ink-muted">Settings: {b.serving.settings.sampling}
                       {b.serving.settings.runtime && <span data-testid="baseline-runtime"> · runtime {b.serving.settings.runtime.name} {b.serving.settings.runtime.version ?? '(its version was not reported)'}</span>}
                       {b.serving.settings.options_sent && <span data-testid="baseline-options-sent"> · options sent: {Object.keys(b.serving.settings.options_sent).length ? JSON.stringify(b.serving.settings.options_sent) : 'none'}</span>}</p>}
-                    {b.reproduction && <p className="text-[9px] text-slate-500">Re-run of {String(b.reproduction_of ?? '')}: {b.reproduction.basis}{b.settings_compared ? ` Settings: ${b.settings_compared}.` : ''}</p>}
+                    {b.reproduction && <p className="text-xs text-ink-muted">Re-run of {String(b.reproduction_of ?? '')}: {b.reproduction.basis}{b.settings_compared ? ` Settings: ${b.settings_compared}.` : ''}</p>}
                     <button type="button" onClick={() => setBlOpen(blOpen === b.run_id ? null : b.run_id)}
                       className="text-xs text-info underline underline-offset-2">
                       {blOpen === b.run_id ? 'hide the replies' : 'read the replies'}
@@ -1352,7 +1352,7 @@ export const NativeAI: React.FC = () => {
               placeholder="Context this cascade works on (optional)…" />
             <div className="space-y-2 mb-3">
               {stages.map((s, i) => (
-                <div key={i} className="flex items-center gap-2">
+                <div key={i} className="flex flex-wrap items-center gap-2">
                   <input value={s.role} onChange={e => setStage(i, 'role', e.target.value)}
                     className="w-32 text-xs bg-overlay border border-subtle rounded-lg p-2 text-accent font-bold"
                     placeholder="role" />

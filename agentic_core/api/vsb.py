@@ -4377,6 +4377,15 @@ async def get_vsb(vsb_id: str, user: dict | None = Depends(get_current_user)):
     return {**_read_view(vsb), "assurance": _ae2815.view(vsb)}
 
 
+@router.get("/{vsb_id}/vitals")
+async def get_vsb_vitals(vsb_id: str, user: dict | None = Depends(get_current_user)):
+    """G147 (FU-3210; P18.11's statement names this address) - the entity's vital signs, exactly as GET
+    /api/v1/org/{vsb_id}/vitals answers them: its one gate (404 for whoever does not reach the entity) and its one
+    reading (agentic_core/organism/vitals.py). Reads; writes nothing."""
+    from agentic_core.api.org import organisation_vitals
+    return await organisation_vitals(vsb_id, user)
+
+
 @router.get("/{vsb_id}/genome")
 async def get_vsb_genome(vsb_id: str, user: dict | None = Depends(get_current_user)):
     vsb = _require_vsb_access(vsb_id, user)

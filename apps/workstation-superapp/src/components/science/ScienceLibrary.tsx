@@ -66,10 +66,12 @@ export const ScienceLibrary: React.FC = () => {
   });
   const addId = () => act(async () => {
     const isPmid = /^\d+$/.test(doi.trim());
-    const r = await apiJson<{ level_a: string }>(`${LIBRARY_URL}/sources`, { method: 'POST',
+    const r = await apiJson<{ level_a: string; shown_record?: { title?: string | null; credit: string; said: string } }>(`${LIBRARY_URL}/sources`, { method: 'POST',
       body: isPmid ? { pmid: doi.trim(), collection_id: target } : { doi: doi.trim(), collection_id: target } });
     setDoi('');
-    return `Entered. ${r.level_a}.`;
+    //  G152 (FU-3013) - a record its provider gives no permission to keep is shown here once, with its credit
+    const shown = r.shown_record;
+    return `Entered. ${r.level_a}.${shown ? ` ${shown.title ?? 'A record with no title'}, ${shown.credit}; ${shown.said}.` : ''}`;
   });
   const upload = (f: File | undefined) => {
     if (!f) return;

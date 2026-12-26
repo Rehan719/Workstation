@@ -308,7 +308,9 @@ def test_g14_w1797_an_act_that_cannot_be_undone_waits_for_its_name_typed_back(g1
         code = " ".join(_code("apps/workstation-superapp/src/" + row["page"]).split())
         if row.get("asks"):              # FU-2258: the census reads the page's own control
             held = row["asks"].split(": ", 1)[1]
-            assert held in code and "act(m, 'remove', { confirm_seq: m.seq })" in code, (row["page"], held)
+            #  CHANGED ON PURPOSE (G144, FU-3068): a row may name its own page's sending call; the default is W2204's
+            sends = row.get("sends", "act(m, 'remove', { confirm_seq: m.seq })")
+            assert held in code and sends in code, (row["page"], held, sends)
             continue
         assert "<AskPerson " in code and "typeBack={{" in code, (row["page"], "does not ask through AskPerson")
         sends = (f"?{row['param']}=" in code or f"params: {{ {row['param']}:" in code or

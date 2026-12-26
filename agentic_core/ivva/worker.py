@@ -29,6 +29,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 from typing import Any, Dict, List, Optional, Tuple
 
 from agentic_core.ivva import agency as A
@@ -73,9 +74,12 @@ def run_script(root: pathlib.Path, rel: str, args) -> List[Dict[str, Any]]:
     if done.returncode == 0:
         return []
     if done.returncode != 1:
-        raise C.NotRun(f"{rel} exited {done.returncode}: {done.stderr.strip()[-200:]}")
+        #  batch P landing: a script that refuses says why on its own output, not always on the error stream
+        raise C.NotRun(f"{rel} exited {done.returncode}: {(done.stderr.strip() or done.stdout.strip())[-200:]}")
     lines = [ln.strip() for ln in done.stdout.splitlines() if ln.strip()]
-    lines = [ln for ln in lines if not re.match(r"^\d+ problem\(s\)$", ln)][:FINDINGS_READ]
+    #  G153 - the supply-chain script's own summary line ("supply_chain.x: FAIL {...}") is no finding either
+    lines = [ln for ln in lines if not re.match(r"^(\d+ problem\(s\)|supply_chain\.\w+: (ok|FAIL) \{.*\})$",
+                                                ln)][:FINDINGS_READ]
     return [{"title": ln[:200], "detail": ln[:600]} for ln in lines] or [
         {"title": f"{rel} failed and printed no line", "detail": done.stderr.strip()[-600:]}]
 
@@ -256,6 +260,7 @@ def _reverify(run: Dict[str, Any], spec: Dict[str, Any], tick) -> Dict[str, Any]
                           + f"the finding of {rv['row']} (ivva-key {rv['key']}) is still found by {run['check']} at "
                             f"the commit that fixed it, {rv['fixed_at']}"}, rv["fixed_at"], spec["class"])
             result.update(new_row=got["row"], qms=got["qms"])
+            A._update(run["id"], reverified=result)         # G153 review - as above
         except F.FindingRefused as e:
             result["not_filed"] = str(e)[:300]
     return {"state": "ran", "commit": rv["fixed_at"], "class": spec["class"], "seat": spec["seat"],
@@ -348,6 +353,16 @@ def ingest(digest: Any) -> Dict[str, Any]:
     if kind == "external_document" and (cls == "E7") != any(
             k in str(rec.get("doc_kind") or "").lower() for k in ei.CERTIFYING_KINDS):
         raise R.RequestRefused("E7 only for a certifying kind of outside document; any other outside document is E6")
+    #  G120 (P18.13 clauses 1 and 3) - a counted run (E3), a reproduction (E4) and a calibration (E5) are taken back only as
+    #  the evidence index would take them: the sealed return points at the audit's own record in the tree, and the index's
+    #  rules decide (environment B or C, the calibration and holdout, the Owner's burn mark). The class word alone is none
+    if kind in ("fidelity_run_record", "reproduction", "calibration_result") and cls in ("E3", "E4", "E5"):
+        ptr = rec.get("pointer")
+        why = ei.pointer_problem(ptr) or ei.class_problem(kind, cls, ptr, C.ROOT)
+        if not why and ei.digest_of(ptr, C.ROOT) is None:
+            why = "the record it points at is not in the tree"
+        if why:
+            raise R.RequestRefused(f"a sealed {kind} is {cls} only as the evidence index would take it: {why[:400]}")
     at = rec.get("commit")
     if not isinstance(at, str) or not COMMIT.fullmatch(at):
         raise R.RequestRefused("a sealed record names the exact commit it measured")
@@ -375,6 +390,7 @@ def _check_run(run: Dict[str, Any], tick) -> Dict[str, Any]:
     for f in found[:F.FILE_CAP]:
         try:
             filed.append(F.file_finding(run["id"], run["check"], f, at, spec["class"]))
+            A._update(run["id"], findings=list(filed))      # G153 review - named on the run at once, never only at its end
         except F.FindingRefused as e:
             refused.append(str(e)[:300])
         tick()
@@ -400,6 +416,32 @@ def _run_now(run: Dict[str, Any], tick) -> Dict[str, Any]:
         return {"state": "refused", "said": str(e)[:300]}
 
 
+NOT_FINISHED = "not finished"
+
+
+async def _in_time(job: Dict[str, Any], run: Dict[str, Any], check, work) -> Dict[str, Any]:
+    """G153 review (FU-3435) - WORK(tick) in a thread, and its run told when the job ends first. A job at its limit failed
+    ("seconds") while its run read "queued" for ever: no person could see why, and an entity's own change never filed that
+    check again. Now the run is "not finished" with the reason; the thread stops at its next tick, before it writes more."""
+    ended = threading.Event()
+
+    def tick() -> None:
+        if ended.is_set():
+            from agentic_core.organism import jobs
+            raise jobs.JobStopped("its job has ended")
+        check()
+    try:
+        return await asyncio.to_thread(work, tick)
+    except BaseException as e:
+        ended.set()
+        why = (f"stopped at its time limit of {(job.get('limits') or {}).get('seconds')} seconds, or with the worker "
+               "itself: a slow or busy machine reads the same as a check that hangs" if isinstance(e, asyncio.CancelledError)
+               else f"{e.__class__.__name__}: {str(e)[:160]}")
+        A._update(run["id"], finished_at=A._now(), state=NOT_FINISHED,
+                  said=f"not finished, so nothing is measured: {why}. Any row it had filed is named on this run; start it again")
+        raise
+
+
 async def run_job(job: Dict[str, Any], check) -> str:
     """The runner of the three kinds (jobs.run calls it, running as the ivva identity): reads the run and does its one
     piece of work; it writes only its own run record, rows through the one writer and QMS records."""
@@ -410,18 +452,21 @@ async def run_job(job: Dict[str, Any], check) -> str:
         run = A.run_of((job.get("payload") or {}).get("run"))
         if run is None or run.get("kind") != E.RUN_KIND:
             raise RuntimeError("its run record is gone")
-        out = await asyncio.to_thread(E.run, run)
+        out = await _in_time(job, run, check, lambda tick: E.run(run, tick))
         A._update(run["id"], finished_at=A._now(), **out)
         return f"{run['id']}: {out.get('state')}"
     if not a or a.get("kind") != es.IVVA_KIND or a.get("scope") != es.PLATFORM:
         raise RuntimeError("an IVVA job runs only as the platform's ivva identity")
     if job.get("kind") == T.CADENCE_KIND:                 # G119b - the cadence only files checks
         out = T.cadence()
-        return f"cadence: {len(out['filed'])} check(s) filed; {out['said']}"[:300]
+        #  G153 review - what the cadence leaves to another trigger is named, never dropped with nothing said
+        other = [k for k, v in C.CHECKS.items() if v.get("on_lock_change")]
+        return (f"cadence: {len(out['filed'])} check(s) filed; left to a lock's change: {', '.join(other)}; "
+                f"{out['said']}")[:300]
     run = A.run_of((job.get("payload") or {}).get("run"))
     if run is None:
         raise RuntimeError("its run record is gone")
-    out = await asyncio.to_thread(_run_now, run, check)
+    out = await _in_time(job, run, check, lambda tick: _run_now(run, tick))
     A._update(run["id"], finished_at=A._now(), **out)
     return f"{run['id']}: {out.get('state')}"
 
@@ -486,6 +531,21 @@ def closed_findings(since: str, head: str) -> List[Dict[str, Any]]:
     return out
 
 
+def recalibration_due(files: List[str]) -> List[Dict[str, Any]]:
+    """G120 (P18.13 clause 4) - the passing calibrations a landed change made not current: read only when the change
+    touches an input of a fingerprint, and empty while none is recorded."""
+    try:
+        results = json.loads((C.ROOT / "docs" / "AUDIT_CALIBRATION_RESULTS.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        results = []
+    if not results:
+        return []
+    ac = _held(lambda r: r._script("audit_calibration"))
+    if not set(files) & ac.input_files(C.ROOT):
+        return []
+    return ac.not_current(results, C.ROOT)
+
+
 def on_landing(since: str, head: str = "HEAD", changed=None, closed=None) -> Dict[str, Any]:
     """The Owner's landing command's two triggers. With auto_ivva off, NOTHING is read or filed, and it says so."""
     ok, why = T.armed("on_change")
@@ -506,6 +566,15 @@ def on_landing(since: str, head: str = "HEAD", changed=None, closed=None) -> Dic
     targets = sorted(checked if every else hit & checked)
     cause = {"since": since[:40], "head": head[:40], "files": len(files)}
     filed = [T.file("on_change", "slice_inspection", {"slice": s}, cause) for s in targets[:T.FILE_CAP]]
+    #  G153 (P18.17; FU-3442) - a lock changed: the four supply-chain checks are filed, whatever slices were checked
+    locks = sorted(set(files) & set(C.LOCKS))
+    filed += [T.file("on_change", k, {}, {**cause, "locks": locks}) for k, v in C.CHECKS.items()
+              if locks and v.get("on_lock_change")]
+    #  G120: a changed prompt (or another input of the fingerprint) asks for a re-calibration; a trigger files the
+    #  CHECK that says so, and never runs a calibration
+    due = recalibration_due(files)
+    if due:
+        filed.append(T.file("on_change", "calibration_currency", {}, {**cause, "not_current": len(due)}))
     rows = list(closed(since, head) if closed else closed_findings(since, head))
     filed += [T.file("on_fix", r["check"], {"reverify": {"row": r["row"], "key": r["key"], "fixed_at": r["fixed_at"]},
                                             **({"slice": r["slice"]} if r.get("slice") else {})},

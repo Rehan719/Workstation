@@ -34,7 +34,13 @@ model-name rule is not loosened, and the published file is never written. `check
 stored file from the published one handed in. A2A 1.0.1: `vendor A2A a2a.proto ... --index 1` vendors the proto
 (read whole by the standard-library reader agentic_core/interop/proto_schema.py) and writes a2a_from_proto.json,
 generated from it by that pinned generator; check regenerates it every time. A generated file is never vendored by
-hand. (G93's landing, W3425: a2a.json, index 0, is the published bundle the Owner vendored, not generated; FU-2867.)"""
+hand. (G93's landing, W3425: a2a.json, index 0, is the published bundle the Owner vendored, not generated; FU-2867.)
+
+G44b's review 1 (FU-3449) - A PUBLISHED FILE WHOSE EXAMPLES WRITE A PERSON. `vendor NS FILE ... --rule
+personal_examples_removed/1`, on an entry vendored as published, stores the same published file (its sha256 must be the one the
+entry records) with those example values removed and records both sha256 and each pointer, as MCP's. The Owner's act, as every
+vendor is; `check` names each stored file that still writes an e-mail address and does not fail on it.
+    python scripts/protocol_register.py vendor NS FILE --sha256 HEX --commit COMMIT --source-path PATH --rule RULE"""
 from __future__ import annotations
 
 import argparse
@@ -98,8 +104,18 @@ def problems(root: pathlib.Path = ROOT, upstream: Optional[List[pathlib.Path]] =
     return out
 
 
+def addresses_kept(root: pathlib.Path = ROOT) -> List[str]:
+    """FU-3449: every vendored file that writes an e-mail address (a publisher's example of a person)."""
+    from agentic_core.interop import derive
+    from agentic_core.interop import versions as V
+    return [f["path"] for _ns, r in sorted(V.rows(root).items()) for f in r["schema_files"]
+            if f["sha256"] is not None and (root / f["path"]).is_file()
+            and derive.EMAIL.search((root / f["path"]).read_text(encoding="utf-8"))]
+
+
 def vendor(ns: str, file: pathlib.Path, sha: str, commit: str, source_path: str, index: int = 0,
-           root: pathlib.Path = ROOT, terminal_check=None, add: Optional[str] = None) -> str:
+           root: pathlib.Path = ROOT, terminal_check=None, add: Optional[str] = None,
+           rule: Optional[str] = None) -> str:
     """Copy one schema into place and record it. Returns the path written; SystemExit with a fixed sentence when
     refused (nothing written then)."""
     from agentic_core.config import data_path, store_lock
@@ -146,6 +162,8 @@ def vendor(ns: str, file: pathlib.Path, sha: str, commit: str, source_path: str,
             entry = row["schema_files"][index]
         if not V.SCHEMA_PATH.match(entry["path"]):
             raise SystemExit("protocol_register: refused: only a schema under the schemas folder is vendored")
+        if rule is not None:
+            _take_rule(entry, rule, sha, commit, source_path)
         #  G85 (FU-2866, FU-2867): what is written is decided by the entry's form, every refusal before any write
         writes = _made(row, entry, data, text, sha, commit, source_path, root)
         for path, body in writes:
@@ -156,6 +174,23 @@ def vendor(ns: str, file: pathlib.Path, sha: str, commit: str, source_path: str,
             row["schema_files"].append(entry)
         reg_path.write_bytes((json.dumps(reg, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
     return entry["path"]
+
+
+def _take_rule(entry: dict, rule: str, sha: str, commit: str, source_path: str) -> None:
+    """G44b's review 1 (FU-3449): an entry vendored as published takes the rule that removes a made-up person's examples.
+    The file handed in must be the very one the entry records. In memory only; SystemExit when refused."""
+    from agentic_core.interop import derive
+    from agentic_core.interop import versions as V
+    if rule != derive.PERSONAL_REMOVED:
+        raise SystemExit(f"protocol_register: refused: --rule is {derive.PERSONAL_REMOVED}; the others are the register's")
+    if "derived_from" in entry or entry.get("sha256") is None:
+        raise SystemExit("protocol_register: refused: --rule is for an entry vendored as it was published")
+    if not V._same(sha, entry["sha256"]) or (commit, source_path) != (entry["commit"], entry["source_path"]):
+        raise SystemExit("protocol_register: refused: this is not the published file the entry records (its sha256, commit "
+                         "and path); nothing was written")
+    entry["derived_from"] = {"rule": rule, "upstream_sha256": sha, "removed": None,
+                             "ruling": "the Owner's vendor act at their own terminal, "
+                                       f"{datetime.date.today().isoformat()} (FU-3449)"}
 
 
 def _made(row, entry: dict, data: bytes, text: str, sha: str, commit: str, source_path: str,
@@ -174,17 +209,17 @@ def _made(row, entry: dict, data: bytes, text: str, sha: str, commit: str, sourc
     if d.get("rule") == proto_schema.RULE:
         raise SystemExit("protocol_register: refused: this file is generated from " + str(d.get("from")) + "; vendor "
                          "that file (--index of its entry) and this one is made from it")
-    if d.get("rule") == derive.EXAMPLES_REMOVED:
+    if d.get("rule") in derive.REMOVALS:
         if not V._same(sha, d["upstream_sha256"]):
             raise SystemExit("protocol_register: refused: the published file is not the one the ruling pins (its "
                              "upstream_sha256); nothing was written")
         try:
-            body, removed = derive.remove_examples(data)
+            body, removed = derive.REMOVALS[d["rule"]](data)
         except derive.DeriveRefused as e:
             raise SystemExit("protocol_register: " + str(e)) from None
         entry.update({"sha256": V.sha256_lf(body), "commit": commit, "source_path": source_path, "read_on": today})
         d["removed"] = removed
-        print(f"removed {len(removed)} example value(s) carrying a model-name shape; the published file's sha256 "
+        print(f"removed {len(removed)} example value(s) ({d['rule']}); the published file's sha256 "
               f"{sha} and the stored file's {entry['sha256']} are both recorded")
         return [(entry["path"], body)]
     if V.model_names_in(text):
@@ -258,14 +293,18 @@ def main(argv: Optional[List[str]] = None) -> int:
     v.add_argument("--source-path", required=True)
     v.add_argument("--index", type=int, default=0)
     v.add_argument("--add", default=None, help="a file of the row's release, by its name in the release's folder")
+    v.add_argument("--rule", default=None, help="FU-3449: take a made-up person's examples out of a file already vendored")
     a = ap.parse_args(argv)
     if a.cmd == "vendor":
-        path = vendor(a.ns, pathlib.Path(a.file), a.sha256, a.commit, a.source_path, a.index, add=a.add)
+        path = vendor(a.ns, pathlib.Path(a.file), a.sha256, a.commit, a.source_path, a.index, add=a.add,
+                      rule=a.rule)
         print(f"vendored {path}; run check, then commit the file and docs/PROTOCOL_REGISTER.json")
         return 0
     from agentic_core.interop import versions as V
     bad = problems(upstream=[pathlib.Path(u) for u in a.upstream])
     pend = V.pending() if not bad or not bad[0].startswith(V.REFUSE_REGISTER) else []
+    for rel in ([] if bad else addresses_kept()):
+        print(f"to do (the Owner's vendor --rule, FU-3449): {rel} still writes a made-up person's e-mail address")
     for ns, p in pend:
         print(f"pending (the Owner's sitting (1)): {ns} {p}")
     if bad:

@@ -17,6 +17,7 @@
   "docs/instruments/",
   "docs/ASSURANCE_CASES.json",
   "docs/IVVA_ACCEPTANCE.json",
+  "docs/assurance/EVIDENCE_INDEX.json",
   "docs/REGULATORY_APPLICABILITY.json",
   "integration_tests/"
  ],
@@ -678,7 +679,7 @@
    "guards": [
     "test_w786_"
    ],
-   "open_rows": 3
+   "open_rows": 4
   },
   {
    "id": "P2.41",
@@ -1106,7 +1107,7 @@
     "test_w1950_",
     "test_w1676b_"
    ],
-   "open_rows": 2
+   "open_rows": 3
   },
   {
    "id": "P4.3",
@@ -1148,7 +1149,7 @@
     "test_w1263_",
     "test_w1501_"
    ],
-   "open_rows": 3
+   "open_rows": 0
   },
   {
    "id": "P4.6",
@@ -1172,7 +1173,7 @@
     "test_w1739_",
     "test_w1740_"
    ],
-   "open_rows": 8
+   "open_rows": 9
   },
   {
    "id": "P5.2",
@@ -1274,7 +1275,7 @@
     "test_w1805_",
     "test_w1806_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P5.10",
@@ -1423,7 +1424,7 @@
     "test_w1951_",
     "test_w1955_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P5.18",
@@ -1475,7 +1476,7 @@
     "test_w1808_",
     "test_w1809_"
    ],
-   "open_rows": 2
+   "open_rows": 1
   },
   {
    "id": "P5.21",
@@ -1526,9 +1527,10 @@
     "test_w3019_",
     "test_w3020_",
     "test_w3024_",
+    "test_w3123_",
     "test_w3301_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P6.1",
@@ -1545,7 +1547,7 @@
   {
    "id": "P6.2",
    "phase": "P6",
-   "done_by": null,
+   "done_by": "W1903",
    "guards": [
     "test_w1900_",
     "test_w1902_",
@@ -1645,9 +1647,10 @@
   {
    "id": "P6.10",
    "phase": "P6",
-   "done_by": null,
+   "done_by": "W1920",
    "guards": [
     "test_w943_",
+    "test_w1728_",
     "test_w1909_",
     "test_w1920_",
     "test_w1949_",
@@ -1658,8 +1661,9 @@
   {
    "id": "P6.11",
    "phase": "P6",
-   "done_by": null,
+   "done_by": "W1921",
    "guards": [
+    "test_w600_",
     "test_w1786_",
     "test_w1921_",
     "test_w1949_"
@@ -1679,7 +1683,7 @@
   {
    "id": "P6.13",
    "phase": "P6",
-   "done_by": null,
+   "done_by": "W1923",
    "guards": [
     "test_w1923_",
     "test_w1924_",
@@ -1690,7 +1694,7 @@
   {
    "id": "P6.14",
    "phase": "P6",
-   "done_by": null,
+   "done_by": "W1928",
    "guards": [
     "test_w1925_",
     "test_w1927_",
@@ -1702,7 +1706,7 @@
   {
    "id": "P6.15",
    "phase": "P6",
-   "done_by": null,
+   "done_by": "W1926",
    "guards": [
     "test_w1716_",
     "test_w1717_",
@@ -1769,10 +1773,12 @@
   {
    "id": "P6.20",
    "phase": "P6",
-   "done_by": null,
+   "done_by": "W1950",
    "guards": [
+    "test_w1910_",
     "test_w1949_",
     "test_w1950_",
+    "test_w1952_",
     "test_w2702_"
    ],
    "open_rows": 0
@@ -1780,7 +1786,7 @@
   {
    "id": "P6.21",
    "phase": "P6",
-   "done_by": null,
+   "done_by": "W3400",
    "guards": [
     "test_w2705_",
     "test_w3400_"
@@ -2360,7 +2366,7 @@
   {
    "id": "P10.5",
    "phase": "P10",
-   "done_by": null,
+   "done_by": "W3493",
    "guards": [
     "test_w948_",
     "test_w2001_",
@@ -2372,12 +2378,12 @@
   {
    "id": "P10.6",
    "phase": "P10",
-   "done_by": null,
+   "done_by": "W3493",
    "guards": [
     "test_w2305_",
     "test_w2600_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P10.7",
@@ -2633,11 +2639,12 @@
   {
    "id": "P11.5",
    "phase": "P11",
-   "done_by": null,
+   "done_by": "W3497",
    "guards": [
     "test_w1776_",
     "test_w1903_",
     "test_w2402_",
+    "test_w2403_",
     "test_w2600_"
    ],
    "open_rows": 0
@@ -2645,9 +2652,10 @@
   {
    "id": "P11.6",
    "phase": "P11",
-   "done_by": null,
+   "done_by": "W3497",
    "guards": [
     "test_w2402_",
+    "test_w2403_",
     "test_w2600_"
    ],
    "open_rows": 0
@@ -2655,7 +2663,7 @@
   {
    "id": "P11.7",
    "phase": "P11",
-   "done_by": null,
+   "done_by": "W3497",
    "guards": [
     "test_w1678_",
     "test_w2403_",
@@ -2666,7 +2674,7 @@
   {
    "id": "P11.8",
    "phase": "P11",
-   "done_by": null,
+   "done_by": "W3497",
    "guards": [
     "test_w2404_",
     "test_w2600_"
@@ -2729,8 +2737,9 @@
   {
    "id": "P11.14",
    "phase": "P11",
-   "done_by": null,
+   "done_by": "W3497",
    "guards": [
+    "test_w2406_",
     "test_w2407_",
     "test_w2600_"
    ],
@@ -2739,8 +2748,9 @@
   {
    "id": "P11.15",
    "phase": "P11",
-   "done_by": null,
+   "done_by": "W3497",
    "guards": [
+    "test_w2403_",
     "test_w2408_",
     "test_w2600_"
    ],
@@ -2759,20 +2769,21 @@
   {
    "id": "P11.17",
    "phase": "P11",
-   "done_by": null,
+   "done_by": "W3497",
    "guards": [
     "test_w1900_",
     "test_w1922_",
     "test_w1927_",
+    "test_w2403_",
     "test_w2409_",
     "test_w2600_"
    ],
-   "open_rows": 2
+   "open_rows": 0
   },
   {
    "id": "P11.18",
    "phase": "P11",
-   "done_by": null,
+   "done_by": "W3497",
    "guards": [
     "test_w1826_",
     "test_w1920_",
@@ -2811,7 +2822,7 @@
    "guards": [
     "test_w2600_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P12.1",
@@ -2878,11 +2889,13 @@
    "phase": "P12",
    "done_by": null,
    "guards": [
+    "test_w2503_",
     "test_w2505_",
     "test_w2506_",
+    "test_w2509_",
     "test_w2600_"
    ],
-   "open_rows": 8
+   "open_rows": 1
   },
   {
    "id": "P12.7",
@@ -3084,14 +3097,14 @@
   {
    "id": "P13.16",
    "phase": "P13",
-   "done_by": null,
+   "done_by": "W3493",
    "guards": [
     "test_w2702_",
     "test_w2808_",
     "test_w2809_",
     "test_w2822_"
    ],
-   "open_rows": 2
+   "open_rows": 0
   },
   {
    "id": "P13.17",
@@ -3499,7 +3512,7 @@
     "test_w3011_",
     "test_w3024_"
    ],
-   "open_rows": 4
+   "open_rows": 3
   },
   {
    "id": "P15.15",
@@ -3541,7 +3554,7 @@
     "test_w3019_",
     "test_w3024_"
    ],
-   "open_rows": 6
+   "open_rows": 1
   },
   {
    "id": "P15.19",
@@ -3825,12 +3838,12 @@
   {
    "id": "P16.23",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3500",
    "guards": [
     "test_w3024_",
     "test_w3121_"
    ],
-   "open_rows": 3
+   "open_rows": 0
   },
   {
    "id": "P16.24",
@@ -3847,9 +3860,10 @@
    "phase": "P16",
    "done_by": null,
    "guards": [
-    "test_w3024_"
+    "test_w3024_",
+    "test_w3123_"
    ],
-   "open_rows": 7
+   "open_rows": 6
   },
   {
    "id": "P16.26",
@@ -3994,11 +4008,11 @@
   {
    "id": "P17.2",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3498",
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P17.3",
@@ -4046,12 +4060,12 @@
   {
    "id": "P17.7",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3498",
    "guards": [
     "test_w3301_",
     "test_w3306_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P17.8",
@@ -4106,12 +4120,12 @@
   {
    "id": "P17.13",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3498",
    "guards": [
     "test_w3301_",
     "test_w3312_"
    ],
-   "open_rows": 3
+   "open_rows": 0
   },
   {
    "id": "P17.14",
@@ -4325,11 +4339,12 @@
   {
    "id": "P17.35",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3500",
    "guards": [
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3335_"
    ],
-   "open_rows": 2
+   "open_rows": 0
   },
   {
    "id": "P17.36",
@@ -4533,9 +4548,12 @@
   {
    "id": "P18.11",
    "phase": "P18",
-   "done_by": null,
-   "guards": [],
-   "open_rows": 2
+   "done_by": "W3490",
+   "guards": [
+    "test_w1207_",
+    "test_w1719_"
+   ],
+   "open_rows": 0
   },
   {
    "id": "P18.12",
@@ -4550,16 +4568,20 @@
   {
    "id": "P18.13",
    "phase": "P18",
-   "done_by": null,
-   "guards": [],
-   "open_rows": 1
+   "done_by": "W3503",
+   "guards": [
+    "test_w749_"
+   ],
+   "open_rows": 0
   },
   {
    "id": "P18.14",
    "phase": "P18",
-   "done_by": null,
-   "guards": [],
-   "open_rows": 5
+   "done_by": "W3492",
+   "guards": [
+    "test_w1097_"
+   ],
+   "open_rows": 0
   },
   {
    "id": "P18.15",
@@ -4573,23 +4595,30 @@
   {
    "id": "P18.16",
    "phase": "P18",
-   "done_by": null,
-   "guards": [],
-   "open_rows": 4
+   "done_by": "W3492",
+   "guards": [
+    "test_w749_"
+   ],
+   "open_rows": 0
   },
   {
    "id": "P18.17",
    "phase": "P18",
-   "done_by": null,
-   "guards": [],
-   "open_rows": 2
+   "done_by": "W3494",
+   "guards": [
+    "test_w2807_"
+   ],
+   "open_rows": 0
   },
   {
    "id": "P18.18",
    "phase": "P18",
-   "done_by": null,
-   "guards": [],
-   "open_rows": 2
+   "done_by": "W3490",
+   "guards": [
+    "test_w1207_",
+    "test_w2204_"
+   ],
+   "open_rows": 0
   },
   {
    "id": "P18.19",
@@ -4603,16 +4632,20 @@
   {
    "id": "P18.20",
    "phase": "P18",
-   "done_by": null,
-   "guards": [],
-   "open_rows": 2
+   "done_by": "W3492",
+   "guards": [
+    "test_w1097_"
+   ],
+   "open_rows": 0
   },
   {
    "id": "P18.21",
    "phase": "P18",
-   "done_by": null,
-   "guards": [],
-   "open_rows": 2
+   "done_by": "W3492",
+   "guards": [
+    "test_w749_"
+   ],
+   "open_rows": 0
   }
  ],
  "holds": [
@@ -5078,7 +5111,7 @@
   },
   {
    "id": "economy",
-   "routes": 93,
+   "routes": 95,
    "pages": 0
   },
   {
@@ -5093,7 +5126,7 @@
   },
   {
    "id": "entities",
-   "routes": 108,
+   "routes": 120,
    "pages": 7
   },
   {
@@ -5108,7 +5141,7 @@
   },
   {
    "id": "governance",
-   "routes": 44,
+   "routes": 46,
    "pages": 3
   },
   {
@@ -5123,7 +5156,7 @@
   },
   {
    "id": "marketplace",
-   "routes": 21,
+   "routes": 22,
    "pages": 2
   },
   {
@@ -5188,12 +5221,12 @@
   }
  ],
  "census": {
-  "routes": 1343,
+  "routes": 1357,
   "pages": 76,
   "capability_kinds": {
    "agent_adapter": 5,
    "check": 2,
-   "domain": 108,
+   "domain": 119,
    "engine": 23,
    "gateway": 1,
    "heartbeat": 1,
@@ -5210,10 +5243,10 @@
    "realm": 4,
    "resource": 88,
    "role": 81,
-   "route": 1343,
+   "route": 1357,
    "route_group": 150,
    "step": 29,
-   "store": 288,
+   "store": 289,
    "volume": 1
   }
  },
@@ -5228,10 +5261,10 @@
    "facts": 7
   },
   "docs/THREAT_MODEL.json": {
-   "boundaries": 47,
+   "boundaries": 54,
    "census": "a value",
    "crosswalk_basis": "a value",
-   "partitions_planned": 15
+   "partitions_planned": 16
   },
   "docs/REGULATORY_APPLICABILITY.json": {
    "changed_by": "a value",
@@ -5240,7 +5273,7 @@
   }
  },
  "retention": {
-  "rows": 288,
+  "rows": 289,
   "erasure_hooks": [
    "agent_registry",
    "agui_runs",
@@ -5256,6 +5289,7 @@
    "ivva/runs.json",
    "mcp",
    "migration_bundles",
+   "migrations/readers",
    "ops_action_runs.json",
    "ops_diagnoses.json",
    "ops_entity_actions.json",
@@ -5410,7 +5444,8 @@
     "E2 guard test_w3102_",
     "E2 guard test_w2815_",
     "E1 code agentic_core/science/evidence.py",
-    "E0 item P13.12"
+    "E0 item P13.12",
+    "E2 record ev-7761a61fddc2"
    ]
   },
   {
@@ -5426,7 +5461,8 @@
    "evidence": [
     "E2 guard test_w1728_",
     "E2 guard test_w1950_",
-    "E0 register docs/HOLDS_REGISTER.json"
+    "E0 register docs/HOLDS_REGISTER.json",
+    "E2 record ev-b8a78396b037"
    ]
   },
   {
@@ -5438,7 +5474,8 @@
    "audience": "the Owner's machine and review accounts",
    "evidence": [
     "E2 guard test_w3200_",
-    "E0 register docs/HOLDS_REGISTER.json"
+    "E0 register docs/HOLDS_REGISTER.json",
+    "E2 record ev-45757000d793"
    ]
   },
   {
@@ -5451,7 +5488,8 @@
    "evidence": [
     "E2 guard test_w1957_",
     "E0 register docs/SCHOLAR_REVIEW_LIST.json",
-    "E0 register docs/HOLDS_REGISTER.json"
+    "E0 register docs/HOLDS_REGISTER.json",
+    "E2 record ev-5ca4141950a1"
    ]
   },
   {
@@ -5463,7 +5501,8 @@
    "audience": "the Owner's machine and review accounts",
    "evidence": [
     "E2 guard test_w1802_",
-    "E0 register docs/HOLDS_REGISTER.json"
+    "E0 register docs/HOLDS_REGISTER.json",
+    "E2 record ev-01ae502818be"
    ]
   },
   {
@@ -5474,7 +5513,8 @@
    "evidence": [
     "E2 guard test_w3000_",
     "E2 guard test_w2005_",
-    "E0 register docs/PROTECTED_PATHS.json"
+    "E0 register docs/PROTECTED_PATHS.json",
+    "E2 record ev-84d4c905afaf"
    ]
   },
   {
@@ -5486,7 +5526,8 @@
     "E2 guard test_w2805_",
     "E2 guard test_w2802_",
     "E2 guard test_w2803_",
-    "E0 item P13.5"
+    "E0 item P13.5",
+    "E2 record ev-e9b1bb57adfe"
    ]
   },
   {
@@ -5497,7 +5538,8 @@
    "evidence": [
     "E2 guard test_w2800_",
     "E2 guard test_w2801_",
-    "E0 item P13.1"
+    "E0 item P13.1",
+    "E2 record ev-fd1bf5eed6d4"
    ]
   },
   {
@@ -5507,7 +5549,8 @@
    "audience": "the Owner's machine and review accounts",
    "evidence": [
     "E2 guard test_w658_",
-    "E2 guard test_w2000_"
+    "E2 guard test_w2000_",
+    "E2 record ev-ceb074a02539"
    ]
   },
   {
@@ -5518,7 +5561,8 @@
    "evidence": [
     "E2 guard test_w2804_",
     "E2 guard test_w2815_",
-    "E2 guard test_w1680_"
+    "E2 guard test_w1680_",
+    "E2 record ev-73e16c7deccf"
    ]
   },
   {
@@ -5530,7 +5574,8 @@
     "E2 guard test_w2808_",
     "E2 guard test_w1950_",
     "E0 item P13.8",
-    "E2 guard test_g123_"
+    "E2 guard test_g123_",
+    "E2 record ev-818d6fddfc1a"
    ]
   },
   {
@@ -5543,7 +5588,8 @@
    "evidence": [
     "E2 guard test_w2324_",
     "E2 guard test_w2307_",
-    "E0 register docs/instruments/CUS.json"
+    "E0 register docs/instruments/CUS.json",
+    "E2 record ev-b529404c2f24"
    ]
   }
  ],
