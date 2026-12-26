@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import datetime as _dt
 import json
+import os as _os
 import pathlib
 import re
 from typing import Protocol
@@ -515,6 +516,8 @@ def _add(p: pathlib.Path, line: dict) -> None:          # under the queue's lock
     try:
         with open(p, "a", encoding="utf-8", errors="replace") as fh:
             fh.write(("" if whole else "\n") + json.dumps(line, ensure_ascii=False) + "\n")
+            fh.flush()
+            _os.fsync(fh.fileno())                      # on the disk before a word is shown (security review of G162)
     except OSError:                                     # G162 - half a line left by a full disk would close the whole queue
         with open(p, "r+b") as fh:
             fh.truncate(size)
@@ -568,12 +571,12 @@ TYPE_IT = f'Type the words "{TYPED}" to say you mean it. Nothing was changed.'
 NOT_RECORDED = ("This opening could not be written down, so the concern was not shown: every opening is recorded. If it says "
                 "so again, whoever runs the machine makes room on its disk, or opens the file safeguarding_queue.jsonl beside "
                 "the accounts' store: every message sent is in it.")
-QUEUE_BROKEN = ("The safeguarding queue could not be read whole, so a concern may be waiting that is not shown here. Nothing was "
+QUEUE_BROKEN = ("The safeguarding queue could not be read, so a concern may be waiting that is not shown here. Nothing was "
                 "changed. Whoever runs the machine opens its file, safeguarding_queue.jsonl beside the accounts' store: every "
                 "message sent is in it.")
 #  what the Safeguarding page says of the platform itself, and of its order
 CANNOT = ("This platform does not call or message anyone for you: not the police, not a council, not a parent. It does not "
-          "read a concern to decide how serious it is, and it does not remind you. A person has to act.")
+          "read a concern to decide how serious it is, and it reminds you only on its own pages. A person has to act.")
 ORDER = ("A concern nobody has read yet comes first, then the one that has waited longest. No machine reads the words to "
          "decide which is more urgent, so read each one.")
 NAME_A_LEAD = (
@@ -585,10 +588,21 @@ NAME_A_LEAD = (
     "each_account_is_the_owners_own=yes:YYYY-MM-DD",
     "The account must be an administrator's and must be able to sign in. Then sign in as that account and open the "
     "Safeguarding page.",
-    "Until then an administrator can read each concern on the Safeguarding page, and each reading is recorded. If a child "
-    "may be in danger, do not wait for this.")
-LEAD_MISSING = ("No safeguarding lead is known, so nobody can mark a child's concern dealt with. The Safeguarding page says how "
-                "to name one.")
+    "Until then nobody can read a concern here, an administrator included. If you think a child may be in danger, do not wait "
+    "for this: use the help above.")
+LEAD_MISSING = ("No safeguarding lead is known, so nobody can read a child's concern here or mark it dealt with. The Safeguarding "
+                "page says how to name one.")
+#  security review of G162 - told on every page: that one waits, and nothing of it
+WAITS = "A safeguarding concern is waiting."
+MAY_WAIT = "The safeguarding queue could not be read whole, so a concern may be waiting that is not shown."
+NONE_WAITS = "No concern is waiting now."
+
+
+def unread_said(n: int) -> str:
+    """What is said of the lines that cannot be read: first, and never passed over (FU-9121)."""
+    return (("One concern could not be read." if n == 1 else f"{n} concerns could not be read.") + " What it says, or what was "
+            "done about it, is not shown here. Whoever runs the machine opens the file safeguarding_queue.jsonl beside the "
+            "accounts' store: every message sent is in it. The other concerns are shown as usual.")
 
 
 class NotTheLead(NotChildMode):
@@ -618,27 +632,71 @@ def _a_person(user) -> bool:
 
 
 def may_read_queue(user) -> bool:
-    """The lead, at their own session. Where no account is known as the lead's, an administrator at their own session, so
-    that a concern still has a reader (the waiting list tells them so)."""
+    """The lead alone, at their own session (security review of G162, FU-9122). While no account is known as the lead's
+    nobody reads a concern: an administrator is told that one waits and how to name the lead (may_be_told). The Owner may
+    loosen this; until the Owner says so, nothing else does."""
+    return _a_person(user) and is_the_lead(user)
+
+
+def may_be_told(user) -> bool:
+    """An administrator at their own session while no lead is known: told that a concern waits, never a word of one."""
     from agentic_core.auth import core
-    if not _a_person(user):
-        return False
-    return is_the_lead(user) or (core.auth_enabled() and isinstance(user, dict) and user.get("role") == "admin"
-                                 and not lead_known())
+    return (core.auth_enabled() and isinstance(user, dict) and user.get("role") == "admin" and _a_person(user)
+            and not is_the_lead(user) and not lead_known())
 
 
-def _concerns(text: str) -> list:
-    """The queue's concerns in the order sent, each with its id, the lead's acts on it and whether it waits. A line that is
-    not a concern, or an act on none, raises ValueError: the queue is then unreadable, never shorter."""
-    out, by, seen = [], {}, {}
-    #  split at the line's end alone: a child's words may hold another of the characters splitlines breaks at (U+2028)
-    for raw in (x for x in text.split("\n") if x.strip()):
+def waits_said() -> str:
+    """That a concern waits, or may, in words that say nothing else; "" when none does."""
+    try:
+        rows, unread = read_queue()
+    except OSError:
+        return MAY_WAIT
+    return WAITS if any(c["waiting"] for c in rows) else MAY_WAIT if unread else ""
+
+
+def _line(raw: str):
+    """One line of the queue as a record; None when it is not one."""
+    try:
         row = json.loads(raw)
-        if not isinstance(row, dict):
-            raise ValueError("a line of the queue is not a record")
+    except (ValueError, RecursionError):
+        return None
+    if not isinstance(row, dict):
+        return None
+    if "act" in row:
+        good = row["act"] in (DEALT_WITH, REOPENED, OPENED) and all(isinstance(row.get(k), str) for k in ("of", "at", "by")) \
+            and isinstance(row.get("note", ""), str)
+    else:
+        good = isinstance(row.get("text"), str) and all(
+            row.get(k) is None or isinstance(row[k], str) for k in ("at", "id", "child", "display_name", "page"))
+    return row if good else None
+
+
+def _concerns(data: bytes) -> tuple:
+    """(the queue's concerns in the order sent, each with its id, the lead's acts on it and whether it waits; how many could
+    not be read). A line that is not a record never hides another and is never passed over: it is counted, and said
+    (FU-9121). An act on a concern that is not there counts that concern once."""
+    out, by, seen, lost, acts, missing = [], {}, {}, 0, 0, set()
+    #  split at the line's end alone: a child's words may hold another of the characters splitlines breaks at (U+2028)
+    for line in (x for x in data.split(b"\n") if x.strip()):
+        try:
+            raw = line.decode("utf-8")
+            row = _line(raw)
+        except UnicodeDecodeError:
+            row = None
+        if row is None:
+            if b'"act"' not in line:
+                lost += 1
+                continue
+            acts += 1                                   # which act is not known, so the concern it names waits
+            of = re.search(rb'"of": ?"([^"]{1,80})"', line)
+            c = by.get(of.group(1).decode("utf-8", "replace")) if of else None
+            if c:
+                c["waiting"] = True
+            continue
         if "act" in row:
-            if row.get("of") not in by or row["act"] not in (DEALT_WITH, REOPENED, OPENED):
-                raise ValueError("an act in the queue is on no concern")
+            if row["of"] not in by:
+                missing.add(row["of"])
+                continue
             c = by[row["of"]]
             if row["act"] == OPENED:
                 c["openings"].append({k: row.get(k) for k in ("at", "by")})
@@ -647,20 +705,24 @@ def _concerns(text: str) -> list:
             c["waiting"] = row["act"] != DEALT_WITH
             continue
         cid = row.get("id")
-        if not cid:                                     # sent before ids were kept: its own words name it, never shown
+        if not cid or cid in by:                        # sent before ids were kept: its own words name it, never shown
             d = _hashlib.sha256(raw.strip().encode("utf-8")).hexdigest()[:16]
             seen[d] = seen.get(d, 0) + 1
             cid = f"sg-{d}-{seen[d]}"
-        if cid in by:
-            raise ValueError("two concerns in the queue have one id")
-        by[cid] = {**row, "id": cid, "acts": [], "openings": [], "waiting": True}
+        #  its place among the concerns sent, one that cannot be read included, so that a number stays its own
+        by[cid] = {**row, "id": cid, "number": len(out) + lost + 1, "acts": [], "openings": [], "waiting": True}
         out.append(by[cid])
-    return out
+    return out, max(lost, len(missing)) + acts
+
+
+def read_queue() -> tuple:
+    """(the concerns that can be read, how many cannot)."""
+    p = queue_path()
+    return _concerns(p.read_bytes()) if p.exists() else ([], 0)
 
 
 def queue() -> list:
-    p = queue_path()
-    return _concerns(p.read_text(encoding="utf-8")) if p.exists() else []
+    return read_queue()[0]
 
 
 def _me(user) -> str:
@@ -668,13 +730,13 @@ def _me(user) -> str:
     return user["user_id"] if core.auth_enabled() else SAFEGUARDING_LEAD
 
 
-def _head(c: dict, n: int, me: str, words: bool = False) -> dict:
-    """A concern as it is handed on, `n` its place in the queue, which is its only name. Its words, who sent it and the
+def _head(c: dict, me: str, words: bool = False) -> dict:
+    """A concern as it is handed on, its place in the queue its only name. Its words, who sent it and the
     lead's notes only when it is being opened. Who acted or read is "you" or an account id, never a name."""
     def who(by) -> str:
         return "you" if by == me else f"another account ({by})"
     read = c["openings"]
-    out = {"id": c["id"], "number": n, "at": c.get("at"), "waiting": c["waiting"], "read": len(read),
+    out = {"id": c["id"], "number": c["number"], "at": c.get("at"), "waiting": c["waiting"], "read": len(read),
            "last_read": read[-1]["at"] if read else None,
            "acts": [{"act": a["act"], "at": a["at"], "by": who(a["by"]), **({"note": a["note"]} if words else {})}
                     for a in c["acts"]]}
@@ -684,14 +746,15 @@ def _head(c: dict, n: int, me: str, words: bool = False) -> dict:
     return out
 
 
-def listed(user) -> list:
+def listed(user) -> tuple:
     """The queue without a word of any concern: what waits first (what nobody has read, then the oldest), then what was
-    dealt with, the latest first."""
+    dealt with, the latest first; and how many could not be read."""
     me = _me(user)
-    rows = [_head(c, n, me) for n, c in enumerate(queue(), 1)]
+    got, unread = read_queue()
+    rows = [_head(c, me) for c in got]
     done = [r for r in rows if not r["waiting"]]
     return (sorted((r for r in rows if r["waiting"]), key=lambda r: (r["read"] > 0, str(r["at"] or ""), r["number"]))
-            + sorted(done, key=lambda r: str(r["acts"][-1]["at"] or ""), reverse=True))
+            + sorted(done, key=lambda r: str(r["acts"][-1]["at"] or ""), reverse=True)), unread
 
 
 def open_concern(user, concern_id: str) -> dict:
@@ -702,17 +765,16 @@ def open_concern(user, concern_id: str) -> dict:
     if not queue_path().exists():
         raise NoConcern(NO_CONCERN)
     with store_lock(queue_path()):
-        rows = queue()
-        n = next((i for i, x in enumerate(rows, 1) if x["id"] == concern_id), 0)
-        if not n:
+        c = next((x for x in queue() if x["id"] == concern_id), None)
+        if c is None:
             raise NoConcern(NO_CONCERN)
         line = {"act": OPENED, "of": concern_id, "at": _now(), "by": _me(user)}
         try:
             _add(queue_path(), line)
         except OSError:
             raise NotRecorded(NOT_RECORDED) from None
-        rows[n - 1]["openings"].append({"at": line["at"], "by": line["by"]})
-        return _head(rows[n - 1], n, _me(user), words=True)
+        c["openings"].append({"at": line["at"], "by": line["by"]})
+        return _head(c, _me(user), words=True)
 
 
 def help_for_a_child() -> list:
@@ -729,14 +791,16 @@ def help_for_a_child() -> list:
 
 
 def said_to_an_admin(user):
-    """For an administrator at their own session: that they are the lead, or that no lead is known. None for anyone else,
-    another administrator included while a lead is known."""
+    """For an administrator at their own session, on every page: that they are the lead, and that a concern waits when one
+    does (FU-9120); or that no lead is known, and whether one waits. No word of any. None for anyone else, another
+    administrator included while a lead is known."""
     from agentic_core.auth import core
     if not core.auth_enabled() or not isinstance(user, dict) or user.get("role") != "admin" or not _a_person(user):
         return None
     if is_the_lead(user):
-        return {"lead": True}
-    return None if lead_known() else {"lead": False, "said": LEAD_MISSING}
+        said = waits_said()
+        return {"lead": True, **({"said": said} if said else {})}
+    return {"lead": False, "said": f"{waits_said()} {LEAD_MISSING}".strip()} if may_be_told(user) else None
 
 
 def mark(user, concern_id: str, act: str, note: str, typed: str = "") -> dict:
@@ -762,7 +826,7 @@ def mark(user, concern_id: str, act: str, note: str, typed: str = "") -> dict:
             raise NotNow("This concern is " + ("still waiting" if c["waiting"] else "marked dealt with already")
                          + ", so nothing was changed.")
         _add(queue_path(), {"act": act, "of": concern_id, "at": _now(), "by": _me(user), "note": note})
-        return next(_head(x, n, _me(user)) for n, x in enumerate(queue(), 1) if x["id"] == concern_id)
+        return next(_head(x, _me(user)) for x in queue() if x["id"] == concern_id)
 
 
 def guardian_page(user) -> dict:

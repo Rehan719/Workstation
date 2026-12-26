@@ -691,9 +691,9 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     fixed releases; five advisories stay in four packages: ecdsa, python-jose and one of pillow's have no fixed release,
     and setuptools' fix is held back by torch (outside the image). Fix or accept each by your dated record, then sign off
     the release list's item for them. Default if you say nothing: the five stay open and the item gates every hold.
-  - FU-9122 (G162, 26 Dec 2026): while no safeguarding lead is known, an administrator can read each concern a child sent,
-    and each reading is recorded. Say whether that stands or nobody reads until a lead is named. Default if you say
-    nothing: it stands.
+  - FU-9122 (G162, 26 Dec 2026): while no safeguarding lead is known, nobody can read a concern a child sent. An
+    administrator is told that one waits and how to name you as the lead. Say whether that stands or an administrator may
+    read in the meantime. Default if you say nothing: it stands (recommended).
   - FU-3115 (G133, 24 Dec 2026): 31 archived files flagged as personal or confidential, by path only, in
     docs/ARCHIVE_CLASSIFICATION.md; say of each whether it stays or goes to your private store
     (`scripts/move_to_private_store.py`). Default if you say nothing: each stays where it is.

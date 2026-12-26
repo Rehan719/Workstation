@@ -208,29 +208,105 @@ def test_fu8974_an_administrator_is_told_without_opening_a_list_that_no_lead_is_
     assert none == {"lead": False, "said": ca.LEAD_MISSING} and me("one") is None and me("two") is None
     got = _got(c.get(Q, headers=H["adm"]))
     how = " ".join(got["name_a_lead"])
-    assert got["lead"] is False and "WORKSTATION_OWNER_ID" in how and "owner-own-accounts release" in how
+    assert got["lead"] is False and got["messages"] == [] and got["waits"] == ca.NONE_WAITS and "WORKSTATION_OWNER_ID" in how and "owner-own-accounts release" in how
     from agentic_core.auth import owner_accounts as OA
     assert OA.RECORD_KIND in how and all(a in how for a in OA.ATTESTATIONS), "the command said is not the command there is"
-    #  the same words whether or not a concern waits; the administrator reads (recorded, by account) and marks nothing
+    #  FU-9122 (security review): the administrator is told that one waits, and reads and marks none
     ca.tell(CHILD, WORDS, "/p")
-    assert me("adm") == none
-    cid = _got(c.get(Q, headers=H["adm"]))["messages"][0]["id"]
-    assert _got(c.post(f"{Q}/{cid}/open", headers=H["adm"]))["text"] == WORDS
-    assert c.post(f"{Q}/{cid}/dealt-with", headers=H["adm"], json={"note": "x", "typed": ca.TYPED}).status_code == 403
-    #  once a lead is known the administrator reads none, and the lead sees who read it, by account and never by name
+    before = ca.queue_path().read_bytes()
+    cid = ca.queue()[0]["id"]
+    assert me("adm") == {"lead": False, "said": f"{ca.WAITS} {ca.LEAD_MISSING}"} and me("one") is None
+    r = c.get(Q, headers=H["adm"])
+    assert _got(r)["messages"] == [] and r.json()["waits"] == ca.WAITS and r.headers["cache-control"] == "no-store"
+    assert not [x for x in (*NAMED, cid) if x in r.text]
+    for who in ("adm", "one", "ai", "rev", "lead"):         # the lead's own account too, until it is known as the lead's
+        if who in H:
+            r = c.post(f"{Q}/{cid}/open", headers=H[who])
+            assert r.status_code == 403 and WORDS not in r.text, who
+            assert c.post(f"{Q}/{cid}/dealt-with", headers=H[who], json={"note": "x", "typed": ca.TYPED}).status_code == 403
+    assert ca.queue_path().read_bytes() == before
+    #  the Owner's own account, once named, is the lead at once: it reads, and is told on every page that one waits
     monkeypatch.setenv("WORKSTATION_OWNER_ID", "g155-lead")
-    assert c.post(f"{Q}/{cid}/open", headers=H["adm"]).status_code == 403
+    assert me("lead") == {"lead": True, "said": ca.WAITS} and me("adm") is None
+    assert c.get(Q, headers=H["adm"]).status_code == 403 and c.post(f"{Q}/{cid}/open", headers=H["adm"]).status_code == 403
+    #  who read it is said by account and never by name (a reading by an account that is the lead no longer stays)
+    ca._append({"act": ca.OPENED, "of": cid, "at": THEN, "by": "g155-adm-id-0001"})
     seen = _got(c.post(f"{Q}/{cid}/open", headers=H["lead"]))["openings"]
     assert [o["by"] for o in seen] == ["another account (g155-adm-id-0001)", "you"]
+    _got(c.post(f"{Q}/{cid}/dealt-with", headers=H["lead"], json={"note": "x", "typed": ca.TYPED}))
+    assert me("lead") == {"lead": True}, "told that one waits when none does"
 
 
-def test_fu8974_a_queue_not_read_whole_says_where_every_message_is(people):
+def test_fu9121_a_line_that_cannot_be_read_is_said_first_and_hides_no_other_concern(people):
+    """U1 whatever a line holds instead of a record, it is counted and said, on the page, the list and every page; U2 the others
+    are listed under their own numbers, opened and marked; U3 an act that cannot be read leaves its concern waiting; U4 a
+    concern taken out by hand is missed; U5 a file that cannot be read at all says where every message is."""
     from agentic_core.auth import child_accounts as ca
-    ca.tell(CHILD, WORDS, "/p")
+    c, H = people["client"], people["H"]
+    ca.tell(CHILD, WORDS + " one", "/p")
+    first = ca.queue_path().read_bytes()
+    one = ca.queue()[0]["id"]
+    bad = (b'{"at": "20', b"\xff\xfe\x00", b"[]", b"7", b"[" * 100000, b'{"at": "x"}', b'{"text": {"a": 1}}', b'{"text": "x", "id": ["a"]}',
+           b'{"act": "read", "of": ["x"], "at": "x", "by": "x"}', b'{"act": "deleted", "of": "sg-x", "at": "x", "by": "x"}',
+           b'{"act": "read", "of": "sg-nobody", "at": "x", "by": "x"}')
+    for line in bad:
+        ca.queue_path().write_bytes(first + line + b"\n")
+        ca.tell(CHILD, WORDS + " two", "/p")
+        r = c.get(Q, headers=H["lead"])
+        got = _got(r)
+        assert got["unread"] == 1 and got["unread_said"] == ca.unread_said(1) and len(got["messages"]) == 2, line[:40]
+        assert got["unread_said"].startswith("One concern could not be read.") and WORDS not in r.text
+        listed = G155._list(people, "lead")
+        assert ca.unread_said(1) in listed["unread"][0]["said"] and listed["unread"][0]["urgent"] is True
+        assert len([i for i in listed["items"] if i["kind"] == "safeguarding"]) == 2
+    ca.queue_path().write_bytes(first + b'{"at": "20\n')
+    ca.tell(CHILD, WORDS + " two", "/p")
+    whole = ca.queue_path().read_bytes()
+    assert [m["number"] for m in ca.listed(people["users"]["g155-lead"])[0]] == [1, 3], "a concern took the number of the one that cannot be read"
+    two = ca.queue()[1]["id"]
+    assert _got(c.post(f"{Q}/{two}/open", headers=H["lead"]))["text"] == WORDS + " two"
+    for cid in (one, two):
+        _got(c.post(f"{Q}/{cid}/dealt-with", headers=H["lead"], json={"note": "x", "typed": ca.TYPED}))
+    assert ca.queue_path().read_bytes().startswith(whole)
+    assert _got(c.get("/api/v1/auth/me", headers=H["lead"]))["safeguarding"] == {"lead": True, "said": ca.MAY_WAIT}
+    ca._append({})
     with open(ca.queue_path(), "ab") as fh:
-        fh.write(b'{"at": "20\n')
-    r = people["client"].get(Q, headers=people["H"]["lead"])
-    assert r.status_code == 503 and r.json()["detail"] == ca.QUEUE_BROKEN and WORDS not in r.text
+        fh.write(b'{"act": "opened again", "of": "%s", "at": "20\n' % one.encode())
+    assert [m["waiting"] for m in ca.queue()] == [True, False] and ca.read_queue()[1] == 3
+    #  two lines with one id are two concerns, never one
+    ca.queue_path().write_bytes(first + first)
+    assert len({m["id"] for m in ca.queue()}) == 2
+    ca.queue_path().unlink()
+    ca.queue_path().mkdir()
+    r = c.get(Q, headers=H["lead"])
+    assert r.status_code == 503 and r.json()["detail"] == ca.QUEUE_BROKEN and "safeguarding_queue.jsonl" in ca.QUEUE_BROKEN
+    assert _got(c.get("/api/v1/auth/me", headers=H["lead"]))["safeguarding"]["said"] == ca.MAY_WAIT
+    ca.queue_path().rmdir()
+
+
+def test_fu8974_no_restore_of_a_snapshot_puts_an_older_queue_back_over_who_read_what(monkeypatch):
+    from agentic_core.auth import child_accounts as ca
+    from agentic_core.ops import snapshots as SN
+    with pytest.raises(SN.Refused) as e:
+        SN._restorable(ca.QUEUE_NAME)
+    assert e.value.status == 409 and "who read each" in e.value.detail
+
+
+def test_fu8973_the_security_reviews_figures_are_withheld_and_its_honest_answers_kept():
+    from agentic_core.ai import answer_figures as AF
+    for a, b, f in GA.REVIEW_MADE_UP:
+        for said in (AF.check(b, a, (a,))[0], *(_streamed(AF, a, b, z) for z in (1, 3, 7))):
+            assert f not in said, (a, b, said)
+    for a, b in GA.REVIEW_ORDINARY:
+        assert AF.check(b, a, (a,)) == (b, None) and all(_streamed(AF, a, b, z) == b for z in (1, 3, 7)), (a, b)
+    #  past the reading's time a stream is not read on, whatever was asked: a page of digits held the processor for 25 s
+    t, r = time.thread_time(), AF.Reader("x", ("x",))
+    page = "1 " * 20000 + "\nSales next year: \u00a386,400." + " and more" * 100
+    out = "".join(r.feed(c) for c in page) + r.close()
+    assert time.thread_time() - t < 3 * AF.READING_LIMIT and "86,400" not in out and AF.NOT_READ in out
+    r = AF.Reader("x", ("x",))
+    assert "".join(r.feed(c) for c in "1 " * 20000) + r.close() == "1 " * 20000
+    assert AF.number("10", "grand") == 10000 and [AF._money_value(m) for m in AF._MONEY.finditer("ten grand, 10 grand")] == [1e4, 1e4]
 
 
 # ── FU-8975: a fair share between accounts ──────────────────────────────────────────────────────────────────────

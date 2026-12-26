@@ -139499,6 +139499,10 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
                 p.as_posix().endswith("economy/qep_trust.py") and 'holds.is_open("H18", ' in t
                 and 'holds.is_open("H20", ' in t), p
         if "agentic_core/api/" in p.as_posix() or p.parent.name == "api":
+            #  CHANGED ON PURPOSE (security review of G162): red since G149, whose census of what waits on a person
+            #  (_waiting_census.py, data alone) names each store's file, the review accounts' log among them. The file's
+            #  name in quotes is not a use of the module; any other mention there is still refused
+            t = t.replace('"review_accounts_log.jsonl"', "") if p.name == "_waiting_census.py" else t
             assert "review_accounts" not in t or p.name == "contribute.py", p
             assert not re.search(r"\.(make|revoke_all)\(", t) or "review_accounts" not in t, p
     assert calls and calls <= set(rows), calls
@@ -139594,6 +139598,9 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
             r = client.get(path, headers=heads[k])
             assert (r.status_code, r.json()) == (423, {"detail": held["basis"]}), (k, path, r.status_code)
         me = client.get("/api/v1/auth/me", headers=heads[k]).json()
+        #  CHANGED ON PURPOSE (G162): an administrator alone is told, too, that no safeguarding lead is known
+        assert ("safeguarding" in me) is (me["role"] == "admin"), (k, me)
+        me.pop("safeguarding", None)
         #  moved on purpose 2026-12-05: W1900 - /me says whether a second factor guards the account (no secret)
         assert set(me) == {"user_id", "username", "role", "created_at", "api_keys_count", "tester_role",
                            "synthetic", "second_factor"}, (k, me)   # W1673's two keys; no review_account
@@ -143007,6 +143014,10 @@ def test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_un
     r = client.post(f"{H}/tell-someone", headers=heads["child"], json={"text": f"a made-up worry {tag}", "page": "home"})
     #  W3402 (2026-12-12), ON PURPOSE: the lead is named (the Owner), and the message still reaches the Owner's queue
     assert (r.status_code, r.json()["said"], r.json()["lead_named"]) == (200, ca.TOLD, True), r.text[:200]
+    #  security review of G162 (FU-9122), CHANGED ON PURPOSE: read by the lead alone, so this administrator is named the lead
+    unnamed = client.get(f"{H}/safeguarding", headers=heads["adm"])
+    assert unnamed.status_code == 200 and unnamed.json()["messages"] == [] and tag not in unnamed.text
+    monkeypatch.setenv("WORKSTATION_OWNER_ID", N["adm"])
     q = client.get(f"{H}/safeguarding", headers=heads["adm"])
     #  G162 (FU-8974), CHANGED ON PURPOSE: the list carries no word of a message and no name; opening one shows both and is
     #  recorded (integration_tests/test_g162_safeguarding.py)

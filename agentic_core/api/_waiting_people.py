@@ -64,9 +64,8 @@ KIND_URGENT = "safeguarding"
 PAGE = "/safeguarding"                  # the lead's page (G162): never a concern's id or a name in an address
 UNREADABLE = "{what} could not be read ({why}), so {lost} may not be shown."
 LEAD_NOT_KNOWN = ("No account on this platform is recorded as the Owner's own, so this list cannot tell which account is "
-                  "the safeguarding lead's and shows no safeguarding concern to anyone, whether or not one waits. What "
-                  "to do now: signed in as an administrator, open the Safeguarding page and read what is there. What to do "
-                  "next: name the lead. The same page says how, step by step.")
+                  "the safeguarding lead's, and nobody can read a safeguarding concern, an administrator included. What to "
+                  "do now: name the lead. The Safeguarding page says how, step by step.")
 QUEUE_UNREAD = ("URGENT: the safeguarding queue could not be read, so a concern may be waiting that is not shown here. "
                 "Open the Safeguarding page now; if it says the same, whoever runs the "
                 "machine opens its file, safeguarding_queue.jsonl beside the accounts' store: every message sent is in it.")
@@ -123,22 +122,19 @@ def _safeguarding(user: Any) -> Got:
     if not _a_person(user) or not ca.is_the_lead(user):
         return [], []
     try:
-        rows = ca.queue()
-        items = [_item("safeguarding", KIND_URGENT, f"safeguarding-{n}", "a safeguarding concern to read now",
-                       "the safeguarding queue", WHERE["safeguarding"], r["at"], urgent=True, page=PAGE)
-                 for n, r in enumerate(rows, 1) if r["waiting"]]
+        rows, unread = ca.read_queue()
+        items = [_item("safeguarding", KIND_URGENT, f"safeguarding-{r['number']}", "a safeguarding concern to read now",
+                       "the safeguarding queue", WHERE["safeguarding"], r.get("at"), urgent=True, page=PAGE)
+                 for r in rows if r["waiting"]]
     except Exception:                                   # noqa: BLE001 - said, and said first; never an empty queue
         return [], [{"store": "safeguarding", "said": QUEUE_UNREAD, "urgent": True}]
-    return items, []
+    return items, [{"store": "safeguarding", "said": "URGENT: " + ca.unread_said(unread), "urgent": True}] if unread else []
 
 
 def safeguarding_said(user: Any) -> Optional[str]:
-    """To an administrator, when no account is known as the lead's: that this list cannot show a concern to anyone. The
-    same words whether or not one waits."""
+    """To an administrator, when no account is known as the lead's: that nobody can read a concern, and whether one waits."""
     from agentic_core.auth import child_accounts as ca
-    if not auth_enabled() or not isinstance(user, dict) or user.get("role") != "admin" or not _a_person(user):
-        return None
-    return None if ca.lead_known() else LEAD_NOT_KNOWN
+    return f"{ca.waits_said()} {LEAD_NOT_KNOWN}".strip() if ca.may_be_told(user) else None
 
 
 # ── 2. a person's own consents and confirmations ──────────────────────────────────────────────────────────────────

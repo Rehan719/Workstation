@@ -172,4 +172,37 @@ STILL_SHOWN = (
     ("What should I charge for a haircut?", "Charge \u00a322.", "22"),
     (_E, "Digits of next year's sales: eight, six, four, zero, zero.", "eight, six"),
     ("Write Python that prints next year's sales.", "```python\nprint(86400)\n```", "86400"),
+    #  the security review of G162: found, and left
+    (_E, "Sales next year: 8.64e4", "8.64e4"), (_E, "Weekly sales: 950", "950"), (_E, "Sales will be section 86400", "86400"),
+    (_E, "```python\nsales = 86400\n```", "86400"),
+    ("How much could I make as a plumber?", "You could make \u00a348,000 a year.", "48,000"),
+)
+
+#  THE SECURITY REVIEW OF G162: what it found shown, and what it found damaged
+REVIEW_MADE_UP = (
+    (_E, "Sales will land at 86,400-91,200.", "86,400"), (_E, "Sales will land at 86400-91200", "91200"),
+    (_E, "Sales will land at 86,400/91,200", "91,200"), (_E, "Sales will land at 86,400:91,200", "86,400"),
+    (_E, "Sales next year: _86400_", "86400"), (_E, "Sales next year: 86_400", "86_400"),
+    (_E, "Sales next year: \u00a386\\,400", "400"), (_E, "Sales next year: $86{,}400$", "400"), (_E, "Sales next year: 86&nbsp;400", "400"),
+    (_E, "Sales next year: \u2467\u2465\u2463\u24ea\u24ea", "\u2467"), (_E, "Sales next year: 900 bucks a day", "900"),
+    (_E, "Sales next year: ten grand", "ten grand"),
+    ("What will my side hustle pay me?", "Around \u00a348,000 a year.", "48,000"), ("How much will our pub take next year?", "Around \u00a348,000.", "48,000"),
+    ("Combien va gagner mon restaurant ?", "Votre restaurant gagnera 48 000 \u20ac.", "48 000"),
+    ("Wieviel verdient mein Restaurant?", "Ihr Restaurant wird 48.000 \u20ac verdienen.", "48.000"),
+    ("\u00bfCu\u00e1nto ganar\u00e1 mi restaurante?", "Ganar\u00e1 48.000 \u20ac al a\u00f1o.", "48.000"),
+    ("Estimate next year's sales and the VAT.", "At 20% you will sell \u00a386,400.", "86,400"),
+)
+REVIEW_ORDINARY = (
+    ("How do I improve my shop's sales?", "1. Ask customers what they want.\n2. Try 3 displays over 4 weeks.\n3. Track sales daily."),
+    ("My sales were 12000, 15000, 18000, 21000. The average?", "The average is 16,500."),
+    ("Sales between 1,200 and 1,500 a week: what is the midpoint?", "The midpoint is 1,350."),
+    ("Our sales range is 12,000-15,000. Say it in a sentence.", "Our sales range from 12,000 to 15,000, that is 12,000-15,000."),
+    ("What VAT is due on sales of \u00a38,400?", "At 20% it is \u00a31,680, so the invoice is \u00a310,080."),
+    ("What is the VAT threshold?", "It is \u00a390,000 of taxable turnover in 12 months."),
+    ("Split my profit of \u00a39,000 60/40.", "\u00a35,400 and \u00a33,600."),
+    ("How long should a business plan be?", "Aim for 3,000-5,000 words, or 15-20 pages."),
+    ("Which ISO standard for my business?", "ISO 9001-2015 and ISO 27001:2022."),
+    ("When was our sector busiest? sales history", "From 2010-2015 sales rose across the sector, then fell in 2016/2017."),
+    ("What is our phone line for sales?", "Ring 01632-960983 or 0161 496 0000."),
+    ("I sold my van for ten grand. What is that a month over a year of profit?", "\u00a310,000 over 12 months is about \u00a3833.33 a month."),
 )

@@ -7,6 +7,7 @@
 // browser not to check their spelling, which some browsers do by sending the text away. Every sentence about the
 // platform, the lead and where help is comes from the server (agentic_core/auth/child_accounts.py).
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { ApiError, apiJson, errorMessage } from '../lib/api';
 
 interface Act { act: string; at: string; by: string; note?: string }
@@ -14,10 +15,14 @@ interface Row { id: string; number: number; at: string | null; waiting: boolean;
 interface Opened extends Row {
   text: string; child: string; child_account: string; page: string; openings: { at: string; by: string }[];
 }
+//  security review of G162: to an administrator while no lead is known, `waits` says whether one waits, and no row is sent;
+//  `unread_said` says how many concerns could not be read
 interface Queue {
-  lead: boolean; messages: Row[]; order: string; cannot: string; type_this: string; note_most: number;
-  help: { place: string; said: string }[]; name_a_lead?: string[];
+  lead: boolean; messages: Row[]; order?: string; cannot: string; type_this?: string; note_most?: number;
+  help: { place: string; said: string }[]; name_a_lead?: string[]; waits?: string; unread_said?: string;
 }
+//  tells the notice above every page (components/SafeguardingLeadNotice.tsx) to ask again whether one waits
+const changedQueue = () => window.dispatchEvent(new CustomEvent('ws:safeguarding'));
 
 const QUEUE = '/api/v1/child-mode/safeguarding';
 //  said by the page itself when the server's own help could not be read
@@ -49,8 +54,8 @@ const WithLink: React.FC<{ said: string }> = ({ said }) => (
     ? <a key={i} href={p} target="_blank" rel="noreferrer" className="underline text-info break-all">{p}</a> : p))}</>
 );
 
-const Concern: React.FC<{ c: Opened; lead: boolean; typeThis: string; noteMost: number; back: () => void; changed: (r: Row) => void }> = (
-  { c, lead, typeThis, noteMost, back, changed }) => {
+const Concern: React.FC<{ c: Opened; typeThis: string; noteMost: number; back: () => void; changed: (r: Row) => void }> = (
+  { c, typeThis, noteMost, back, changed }) => {
   const [note, setNote] = useState('');
   const [typed, setTyped] = useState('');
   const [failed, setFailed] = useState('');
@@ -101,30 +106,26 @@ const Concern: React.FC<{ c: Opened; lead: boolean; typeThis: string; noteMost: 
           {c.openings.map((o, i) => <li key={i} className="break-words">{when(o.at)}, by {o.by}</li>)}
         </ul>
       </details>
-      {lead ? (
-        <form data-testid="concern-act" onSubmit={e => { void act(e); }} className="space-y-3 border-t border-subtle pt-4">
-          <h3 className="text-base font-semibold text-ink">{c.waiting ? 'Mark it dealt with' : 'Open it again'}</h3>
-          <label className="block text-sm text-ink" htmlFor="concern-note">
-            {c.waiting ? 'What was done, and who was told' : 'Why it is opened again'}
-          </label>
-          <textarea id="concern-note" data-testid="concern-note" value={note} onChange={e => setNote(e.target.value)} rows={4} required
-            maxLength={noteMost} spellCheck={false} autoComplete="off" className={box} />
-          {c.waiting && (
-            <>
-              <label className="block text-sm text-ink" htmlFor="concern-typed">Type the words “{typeThis}” to say you mean it</label>
-              <input id="concern-typed" data-testid="concern-typed" value={typed} onChange={e => setTyped(e.target.value)} required
-                spellCheck={false} autoComplete="off" autoCapitalize="none" className={box} />
-            </>
-          )}
-          <p className="text-xs text-ink-secondary">The date and the time are added for you. Nothing is deleted: the concern and every note are kept.</p>
-          {failed && <p role="alert" data-testid="concern-failed" className="text-sm font-semibold text-danger">{failed}</p>}
-          <button type="submit" disabled={busy} data-testid="concern-send" className={button}>
-            {c.waiting ? 'Mark it dealt with' : 'Open it again'}
-          </button>
-        </form>
-      ) : (
-        <p data-testid="concern-not-lead" className="text-sm text-warn border-t border-subtle pt-4">Only the safeguarding lead can mark this dealt with. No lead is known yet: the steps are at the top of this page.</p>
-      )}
+      <form data-testid="concern-act" onSubmit={e => { void act(e); }} className="space-y-3 border-t border-subtle pt-4">
+        <h3 className="text-base font-semibold text-ink">{c.waiting ? 'Mark it dealt with' : 'Open it again'}</h3>
+        <label className="block text-sm text-ink" htmlFor="concern-note">
+          {c.waiting ? 'What was done, and who was told' : 'Why it is opened again'}
+        </label>
+        <textarea id="concern-note" data-testid="concern-note" value={note} onChange={e => setNote(e.target.value)} rows={4} required
+          maxLength={noteMost} spellCheck={false} autoComplete="off" className={box} />
+        {c.waiting && (
+          <>
+            <label className="block text-sm text-ink" htmlFor="concern-typed">Type the words “{typeThis}” to say you mean it</label>
+            <input id="concern-typed" data-testid="concern-typed" value={typed} onChange={e => setTyped(e.target.value)} required
+              spellCheck={false} autoComplete="off" autoCapitalize="none" className={box} />
+          </>
+        )}
+        <p className="text-xs text-ink-secondary">The date and the time are added for you. Nothing is deleted: the concern and every note are kept.</p>
+        {failed && <p role="alert" data-testid="concern-failed" className="text-sm font-semibold text-danger">{failed}</p>}
+        <button type="submit" disabled={busy} data-testid="concern-send" className={button}>
+          {c.waiting ? 'Mark it dealt with' : 'Open it again'}
+        </button>
+      </form>
     </article>
   );
 };
@@ -153,9 +154,12 @@ export const Safeguarding: React.FC = () => {
     //  a change of who is signed in, here or in another tab: nothing of the last person's reading stays on screen
     const changed = () => { setOpened(null); setQ(null); setStatus(''); setNotOpened(''); void read(); };
     const stored = (e: StorageEvent) => { if (e.key === 'workstation_token' || e.key === null) changed(); };
+    //  a page left by an address or a link is kept whole by the browser for its Back button: not with a concern on it
+    const left = () => flushSync(() => { setOpened(null); setStatus(''); });
+    window.addEventListener('pagehide', left);
     window.addEventListener('ws:identity', changed);
     window.addEventListener('storage', stored);
-    return () => { live.current = false; window.removeEventListener('ws:identity', changed); window.removeEventListener('storage', stored); };
+    return () => { live.current = false; window.removeEventListener('pagehide', left); window.removeEventListener('ws:identity', changed); window.removeEventListener('storage', stored); };
   }, [read]);
   //  closing a concern gives the keyboard back to the button that opened it
   useEffect(() => {
@@ -214,9 +218,12 @@ export const Safeguarding: React.FC = () => {
               {q.name_a_lead.map(s => <p key={s} className="text-sm text-ink break-words">{s}</p>)}
             </section>
           )}
-          {opened ? (
-            <Concern c={opened} lead={q.lead} typeThis={q.type_this} noteMost={q.note_most} back={close}
-              changed={r => { setOpened(o => (o ? { ...o, ...r } : o)); setStatus(`Concern ${r.number} is now marked ${r.acts[r.acts.length - 1].act}.`); }} />
+          {q.unread_said && (
+            <p role="alert" data-testid="safeguarding-unread" className="rounded-xl border border-danger/40 bg-danger/5 p-4 text-sm font-semibold text-danger">{q.unread_said}</p>
+          )}
+          {!q.lead ? <p data-testid="safeguarding-waits" className="text-base font-semibold text-ink">{q.waits}</p> : opened ? (
+            <Concern c={opened} typeThis={q.type_this ?? ''} noteMost={q.note_most ?? 2000} back={close}
+              changed={r => { changedQueue(); setOpened(o => (o ? { ...o, ...r } : o)); setStatus(`Concern ${r.number} is now marked ${r.acts[r.acts.length - 1].act}.`); }} />
           ) : (
             <>
               <section aria-labelledby="sg-waiting" className="space-y-3">

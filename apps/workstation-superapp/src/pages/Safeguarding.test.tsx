@@ -5,7 +5,7 @@
 import axe from 'axe-core';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import React from 'react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useNavigate } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SafeguardingLeadNotice } from '../components/SafeguardingLeadNotice';
@@ -111,12 +111,30 @@ describe('the safeguarding page', () => {
     await screen.findByTestId('safeguarding-waiting');
   });
 
-  it('says how to name a lead, and offers no act, when none is known', async () => {
-    serve({ [Q]: { status: 200, body: { ...LIST, lead: false, name_a_lead: ['Name one like this.'] } } });
+  it('leaves nothing of a concern in a page the browser keeps for its Back button', async () => {
+    serve();
     const { container } = await drawn();
-    expect(screen.getByTestId('safeguarding-name-a-lead').textContent).toContain('Name one like this.');
     fireEvent.click(screen.getByRole('button', { name: 'Read concern 1' }));
-    await screen.findByTestId('concern-not-lead');
+    await screen.findByTestId('concern-words');
+    window.dispatchEvent(new Event('pagehide'));
+    expect(container.textContent).not.toContain(WORDS);
+    expect(container.textContent).not.toContain(CHILD);
+  });
+
+  it('says first that a concern could not be read, and still lists the others', async () => {
+    serve({ [Q]: { status: 200, body: { ...LIST, unread: 1, unread_said: 'One concern could not be read.' } } });
+    await drawn();
+    expect(screen.getByTestId('safeguarding-unread').textContent).toBe('One concern could not be read.');
+    expect(screen.getByRole('button', { name: 'Read concern 1' })).toBeTruthy();
+  });
+
+  it('says that one waits and how to name a lead, and offers nothing to read, when none is known', async () => {
+    serve({ [Q]: { status: 200, body: { lead: false, messages: [], waits: 'One waits.', cannot: LIST.cannot, help: LIST.help,
+      name_a_lead: ['Name one like this.'] } } });
+    const { container } = render(<Safeguarding />);
+    await waitFor(() => expect(screen.getByTestId('safeguarding-waits').textContent).toBe('One waits.'));
+    expect(screen.getByTestId('safeguarding-name-a-lead').textContent).toContain('Name one like this.');
+    expect(screen.queryByTestId('concern-open')).toBeNull();
     expect(screen.queryByTestId('concern-act')).toBeNull();
     await accessible(container);
   });
@@ -145,6 +163,30 @@ describe('who is told about safeguarding, and where', () => {
     expect(told.querySelector('a')?.getAttribute('href')).toBe('/safeguarding');
     for (const who of [null, { mode: 'auth-off' }, { mode: 'authenticated', role: 'admin' }, { mode: 'authenticated', role: 'user' },
       { mode: 'authenticated', role: 'admin', safeguarding: { lead: true } }]) expect(notice(who).textContent).toBe('');
+  });
+
+  it('tells the lead above every page that one waits, and asks again at another page and after an act', async () => {
+    const who = (said?: string) => ({ user: { username: 'made-up', role: 'admin' }, safeguarding: { lead: true, ...(said ? { said } : {}) } });
+    const f = vi.fn(async () => ({ ok: true, status: 200, json: async () => who('One waits.') }) as unknown as Response);
+    vi.stubGlobal('fetch', f);
+    const lead = { mode: 'authenticated', role: 'admin', safeguarding: { lead: true } } as any;
+    const Go = () => { const nav = useNavigate(); return <button onClick={() => nav('/elsewhere')}>go</button>; };
+    const { container } = render(<MemoryRouter><SafeguardingLeadNotice identity={lead} /><Go /></MemoryRouter>);
+    expect(screen.queryByTestId('safeguarding-lead-notice')).toBeNull();
+    expect(f).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText('go'));
+    await waitFor(() => expect(screen.getByTestId('safeguarding-lead-notice').textContent).toContain('One waits.'));
+    f.mockImplementation(async () => ({ ok: true, status: 200, json: async () => who() }) as unknown as Response);
+    act(() => { window.dispatchEvent(new Event('ws:safeguarding')); });
+    await waitFor(() => expect(container.querySelector('aside')).toBeNull());
+  });
+
+  it('asks nothing again for anybody else', () => {
+    const f = vi.fn();
+    vi.stubGlobal('fetch', f);
+    notice({ mode: 'authenticated', role: 'user' });
+    act(() => { window.dispatchEvent(new Event('ws:safeguarding')); });
+    expect(f).not.toHaveBeenCalled();
   });
 
   it('offers the page to the lead, or to an administrator while no lead is known', () => {

@@ -56431,7 +56431,7 @@
       "slot": "P5.15",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "Security review of G162 (26 Dec 2026): the first half is built. The lead is told above every page that one waits, and nothing of it, from the same line of the session's answer as 'no lead is known'; it is asked again at each page, after an act and every five minutes (test_fu8974_, Safeguarding.test.tsx). Left: how long it has waited is said on the list alone, and nothing reaches a lead who is not signed in: the Owner decides whether anything is sent, and through what.",
       "slot_source": "the item FU-8974 rides",
       "tier": 1
     },
@@ -56448,15 +56448,18 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.15",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3498",
       "note": "",
       "slot_source": "the item FU-8974 rides",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Security review of G162 (2026-12-26): a line that cannot be read is counted and said first, as urgent, on the page, the waiting list and the notice above every page; the other concerns are listed, opened and marked under their own numbers (test_fu9121_)."
     },
     {
       "id": "FU-9122",
-      "title": "While no safeguarding lead is known, any administrator can read every concern: the Owner has not said whether that is right",
+      "title": "While no safeguarding lead is known, nobody can read a concern: the Owner has not said whether an administrator may in the meantime",
       "why": "Review 1 of G155 kept the queue readable by an administrator at their own session while no account is known as the lead's, so that a child's words still have a reader; G162 kept it and records each reading by account. Naming a lead takes a person at the machine, so this can last. ACCEPT: the Owner rules that an administrator may read in the lead's absence, or that nobody may until a lead is named; the page, its words and the guard say what was ruled.",
       "source": "G162 (FU-8974)",
       "found": "2026-12-26",
@@ -56468,7 +56471,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "Security review of G162 (26 Dec 2026): built as the coordinator recommends to the Owner, the stricter way: an administrator is told that one waits and how to name the lead, and is shown no word, name or id (test_fu8974_). The Owner's answer can only loosen it (child_accounts.may_read_queue).",
       "slot_source": "the item FU-8974 rides",
       "tier": 2
     }

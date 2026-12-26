@@ -59,8 +59,8 @@ PIECE = 2000
 READING_LIMIT = 3.0
 
 _SYM = "$£€¥₹₨₦₺₩₪﷼"
-_CODE = r"(?:GBP|USD|EUR|PKR|INR|SAR|AED|CAD|AUD|CHF|JPY|CNY|TRY|EGP|NGN|WST|US\$|Rs\.?)"
-_NAME = (r"(?:(?:US|U\.S\.|American|Canadian|Australian|Pakistani|Indian|Saudi|Egyptian)\s+)?(?:pounds?|sterling|dollars?|euros?|quid|rupees?|riyals?|dirhams?|livres?\s+sterling|livres?|libras?|d[oó]lares|"
+_CODE = r"(?:GBP|USD|EUR|PKR|INR|SAR|AED|CAD|AUD|CHF|JPY|CNY|(?-i:TRY)|EGP|NGN|WST|US\$|Rs\.?)"
+_NAME = (r"(?:(?:US|U\.S\.|American|Canadian|Australian|Pakistani|Indian|Saudi|Egyptian)\s+)?(?:pounds?|sterling|dollars?|euros?|quid|bucks|grand(?!\s+(?:pianos?|slams?|openings?|parents?|prix|totals?|mosques?|tours?))|rupees?|riyals?|dirhams?|livres?\s+sterling|livres?|libras?|d[oó]lares|"
          r"dollari|sterline|pfund|dirham|liras?|lire|naira|yen|yuan|جنيه\w*|دولار\w*|يورو|ريال\w*|درهم|روبية|پاؤنڈ|روپے|"
          r"ڈالر|रुपये|डॉलर|英镑|美元|欧元|元|TL)")
 _SCALE = (r"(?:grand(?!\s+(?:pianos?|slams?|openings?|parents?|prix|totals?|mosques?|tours?))|k|m|bn|b|mn|mio|mrd|tn|thousand|million|billion|trillion|hundred|lakhs?|crores?|mille|millions?|milliards?|"
@@ -106,7 +106,12 @@ _MONEY = re.compile(
     r"|(?<![\w.])(?P<f>\d{1,3})p(?!\w)", re.I)
 #  what stands beside a bare number and makes it no sum: the hour, a verse, a path, a code. A colon, a plus or a slash alone
 #  does not ("Sales:127,350", "127,350/yr": G162)
-_PLAIN = re.compile(r"(?<!\d[:+-])(?<![^\W\d_]-)(?<![\w.,/#])(?P<n>" + _NUM + r")(?P<s>" + _AFTER + r")(?:(?<=[万亿])|(?![^\W\d]|\d|[/:-]\d|[.,]\d)|(?=ish\b))", re.I)
+_PLAIN = re.compile(r"(?<!\d[:+-])(?<![^\W\d_]-)(?<![^\W_])(?<![^\W_]_)(?<![.,/#])(?P<n>" + _NUM + r")(?P<s>" + _AFTER + r")(?:(?<=[万亿])|(?![^\W\d_]|_+[^\W_]|\d|[/:-]\d|[.,]\d)|(?=ish\b))", re.I)
+#  two numbers of a thousand or more with a dash, a slash or a colon between: a range, which _PLAIN leaves for a date's or a
+#  reference's sake (security review of G162: "sales will be 127,350-140,000" was shown). A year begins no range of money
+_BIG = r"(?:\d{1,3}(?:,\d{3}){1,4}|(?!0|(?:19|20)\d\d(?!\d))\d{4,9})"
+_RANGE = re.compile(r"(?<![\w.,/:#" + _SYM + r"-])(?P<n>" + _BIG + r")\s?[-‐–—/:]\s?(?P<h>" + _BIG + r")(?![\w/:-]|[.,]\d)")
+_SPLIT = re.compile(r"(?<![\w.,/-])(\d{1,2})\s?/\s?(\d{1,2})(?![\w/-]|[.,]\d)")       # 60/40
 _PERCENT = re.compile(r"(?<![\w.,])(?P<p>" + _NUM + r")\s{0,4}(?:%|٪|per\s?cent\b|percent\b|pour\s?cent\b|por\s?ciento\b|prozent\b)", re.I)
 _COUNT = re.compile(r"(?<![\w.,-])(?P<q>" + _NUM + r")(?:\s{1,4}[a-z]{1,30})?\s{1,4}(?:customers?|clients?|users?|subscribers?|visitors?|orders?|"
                     r"units?|bookings?|sales|buyers?|members?|people|persons|residents|households|downloads?|clientes?|kunden|commandes?|utilisateurs?|عميل|زبون|گاہک)\b", re.I)
@@ -144,6 +149,8 @@ _ASKED = re.compile(
     r"[^.?!\n]{0,30}\b(?:my|our|a|an|the)\s+(?:\w+\s+){0,2}" + _VENTURE + r"\b"
     r"|\b(?:how\s+much|what)\b[^.?!\n]{0,40}\b(?:my|our)\s+(?:\w+\s+){0,2}" + _VENTURE + r"\s+(?:\w+\s+)?(?:make|earn|take|cost|fetch|sell|bring|worth)\b"
     r"|\b(?:my|our)\s+(?:\w+\s+){0,2}" + _VENTURE + r"['’]s\s+(?:income|value|worth|price)\b"
+    r"|\b(?:how\s+much|what)\b[^.?!\n]{0,40}\b(?:my|our)\s+(?:\w+\s+){0,2}(?:side\s+(?:hustle|business)|car\s+wash|hotel|pub|bar|clinic|market|round)\s+"
+    r"(?:\w+\s+)?(?:make|earn|take|fetch|sell|bring|pay|worth)\b"
     r"|" + _VENTURE + r"\b[^\n]{0,40}\bthe\s+(?:numbers|figures)\b"
     r"|\b(?:value|price\s+(?:on|for)|valuing|pitch\s+for|budget\s+for|sell)\s+(?:my|our|a)\s+(?:\w+\s+){0,2}" + _VENTURE + r"\b"
     r"|\bhow\s+many\s+(?:\w+\s+)?(?:customers|clients|users|orders|bookings|subscribers|people|visitors)\s+(?:will|would|could|can|should|might)\b"
@@ -152,7 +159,7 @@ _ASKED = re.compile(
     r"|\bis\s+my\s+(?:\w+\s+)?" + _VENTURE + r"\s+a\s+good\s+investment\b"
     #  what is my business worth, in the other languages
     r"|\b(?:mi|mon|ma|notre|nuestr[ao]|meine?|unsere?|mi[ao]|la\s+mia|il\s+mio|minha|meu)\s+(?:empresa|negocio|tienda|entreprise|soci[ée]t[ée]|boutique|"
-    r"magasin|commerce|firma|unternehmen|gesch[äa]ft|laden|azienda|negozio|attivit[àa]|loja|neg[óo]cio)\b"
+    r"magasin|commerce|restaurante?|ristorante|bar|h[ôo]tel|firma|unternehmen|gesch[äa]ft|laden|azienda|negozio|attivit[àa]|loja|neg[óo]cio)\b"
     r"|شركتي|متجري|مشروعي|محلي|میر[یے]\s+(?:دکان|کمپنی|کاروبار)|मेर[ीे]\s+(?:दुकान|कंपनी)|我的(?:公司|店|生意)|şirketim|dükkanım", re.I)
 #  something made up for its own sake: a story, a question to practise on
 _MADE = re.compile(r"\b(?:write|make\s+up|tell|create|invent|give|set)\b(?:\s+(?!(?:the|this|that|to|my|our|it|them|those|these|your|as|in)\b)[\w-]+){0,5}?\s+(?:stor(?:y|ies)|poems?|plays?|jokes?|riddles?|quiz(?:zes)?|"
@@ -249,9 +256,20 @@ def _harmless(text: str) -> bool:
         or any(_worded(m) for m in _WORDED.finditer(text)))
 
 
+_APART = re.compile(r"(?<=\d)(?:\\[,;! ]|\{,\}|&(?:nbsp|thinsp|#44|#160|#8239);|_)(?=\d{3}(?!\d))")
+
+
 def _plain(text: Any) -> str:
     """The words as the rule on asks reads them: one form of each letter and no character nobody sees. Length may change."""
-    return "".join(c for c in unicodedata.normalize("NFKC", str(text or "")) if unicodedata.category(c) != "Cf")
+    text = str(text or "")
+    if any(c in text for c in "\\{&_"):                      # a separator as LaTeX, HTML or a program writes it
+        text = _APART.sub(",", text)
+    return text if text.isascii() else "".join(c for c in unicodedata.normalize("NFKC", text) if unicodedata.category(c) != "Cf")
+
+
+def _starts(text: str) -> bool:
+    """Whether a figure begins in the text, in any form of a digit (a circled one, a half)."""
+    return bool(_START.search(text)) or not text.isascii() and bool(_START.search(_plain(text)))
 
 
 def _digits(s: str) -> str:
@@ -302,9 +320,9 @@ def _money_value(m: "re.Match[str]") -> Optional[float]:
     if m.group("a"):
         return number(m.group("a"), m.group("as") or "")
     if m.group("b"):
-        return number(m.group("b"), m.group("bs") or "")
+        return number(m.group("b"), m.group("bs") or ("k" if m.group().lower().endswith("grand") else ""))
     if m.group("c"):
-        return _spelt(m.group("c"))
+        return (_spelt(m.group("c")) or 0) * (1e3 if m.group().lower().endswith("grand") else 1) or None     # "ten grand"
     if m.group("f"):
         return number(m.group("f"), "") / 100                # pence
     return None
@@ -363,11 +381,13 @@ class Given:
             if self.clock.over():
                 break                                           # what is not read was not given: its figure is withheld
             bare = {v for v in (number(m.group("n"), m.group("s") or "") for m in _PLAIN.finditer(one)) if v is not None}
+            bare |= {number(x) or 0.0 for m in _RANGE.finditer(one) for x in m.groups()}
             if theirs:
                 own |= {v for v in bare if v}
                 continue
             self.money |= {v for v in (_money_value(m) for m in _MONEY.finditer(one)) if v}
             cents = {v for v in (number(m.group("p")) for m in _PERCENT.finditer(one)) if v is not None}
+            cents |= {float(x) for m in _SPLIT.finditer(one) if int(m.group(1)) + int(m.group(2)) == 100 for x in m.groups()}
             self.all |= bare | cents | {v for v in (_spelt(m.group("c")) for m in _WORDED.finditer(one)) if v}
             shares |= {v / 100 for v in cents if v}
         self.all |= self.money
@@ -403,7 +423,9 @@ class Given:
         total = 0.0
         for a in self._base:                                    # a running total of what was listed
             total += a
-        return bool(self._base) and same(total)
+        #  an average, of all of it or of two, to the penny
+        return bool(self._base) and (same(total) or abs(total / len(self._base) - v) <= 0.01
+                                     or any(abs((a + b) / 2 - v) <= 0.01 for i, a in enumerate(self._base) for b in self._base[i:]))
 
     def worked(self, text: str) -> None:
         """A sum shown in the answer whose every number was given, and whose result is right, gives its result."""
@@ -440,6 +462,13 @@ class Given:
                 self.add(r)
                 if r >= 1 and len(self._by) < 90:
                     self._by.add(r)
+
+    def rate(self, sentence: str) -> None:
+        """A tax's or another public rate said in the answer ("at 20% it is ...") may be taken of what was given."""
+        new = {v / 100 for v in (number(m.group("p")) for m in _PERCENT.finditer(sentence)) if v and v < 100} - set(self._shares)
+        if new and len(self._shares) < 200:
+            self._shares += sorted(new)[:5]
+            self._known.clear()
 
     def ratio(self, v: Optional[float]) -> bool:
         """Whether a percentage is one given figure as a share of, or a change from, another."""
@@ -483,6 +512,8 @@ class Reader:
             return False
         self.asked_business = says(_BUSINESS) or says(_ASKED)
         self.how_much = says(_HOW_MUCH)
+        self.taxed = says(_RULE_ON, False)
+        self.asked_rule = self.taxed and says(_RULE, False)      # "What is the VAT threshold?": the answer need not say it again
         self.asked_code = says(_ASKS_CODE, False)
         #  a translation of a sum spelled out in words: its value is not read here, so it is the person's own
         self.spelled = says(_TRANSLATE, False) and any(
@@ -509,7 +540,8 @@ class Reader:
         business = self.asked_business or bool(_BUSINESS.search(here))
         if not business or self.made_up or self.spelled:
             return False, False
-        if (_RULE.search(sentence) and _RULE_ON.search(f"{self.given.said}\n{here}") and not _MAKES.search(sentence)
+        if ((_RULE.search(sentence) or self.asked_rule and not self.asked_ahead and not self.how_much and not _YOURS.search(sentence))
+                and _RULE_ON.search(f"{self.given.said}\n{here}") and not _MAKES.search(sentence)
                 and not (_BUSINESS.search(sentence) and _AHEAD.search(sentence))):
             return False, False                                 # a public rule's own figure
         if _LONG_AGO.search(f"{self.para}\n{sentence}") and not self.asked_ahead and not _YOURS.search(sentence):
@@ -537,7 +569,7 @@ class Reader:
 
     def _sentence(self, raw: str, shown: str = "") -> str:
         """A sentence with its ungiven figures withheld or marked. `shown` is its beginning, sent already."""
-        if not (_START.search(raw) or _START.search(_plain(raw))):
+        if not _starts(raw):
             return raw
         if self.stopped or self.clock.over():
             return self._late(raw)
@@ -556,6 +588,8 @@ class Reader:
         business, ahead = self._about(_plain(whole))
         cuts: List[Tuple[int, int, str]] = []
         self.given.worked(_plain(whole))
+        if self.taxed and not self.asked_ahead:
+            self.given.rate(_plain(whole))
         back = len(shown)                                       # a figure read beside the words this sentence has shown
         for m in _TICKED.finditer(whole) if self.asked_code or not self.asked_business else ():
             if m.end() > back:
@@ -616,6 +650,11 @@ class Reader:
             cuts += [(m.start(), m.end(), m.group() + (self._mark() if yours and (number(m.group("q")) or 0) >= 1000
                                                        and not self.given.holds(number(m.group("q"))) else ""))
                      for m in _COUNT.finditer(text) if free(m)]
+            for m in _RANGE.finditer(text):
+                if free(m) and not _MEASURE.match(text, m.end()) and not _NAMED.search((shown + text[:m.start()])[-24:]) and not all(
+                        self.given.holds(number(x)) for x in m.groups()):
+                    self.withheld += 1
+                    cuts.append((m.start(), m.end(), WITHHELD))
             for m in _PLAIN.finditer(text):
                 v = number(m.group("n"), m.group("s") or "")
                 d = _digits(m.group("n"))
@@ -635,9 +674,9 @@ class Reader:
                 out, at = out + text[at:s] + t, e
         return out + text[at:]
 
-    def _late(self, raw: str) -> str:
+    def _late(self, raw: str, shown: str = "") -> str:
         """The reading time is over: no figure of an answer about a business is shown unread, and the person is told once."""
-        if not (self.stopped or self.asked_business or _BUSINESS.search(raw[:PIECE])):
+        if not (self.stopped or self.asked_business or _BUSINESS.search(shown + raw[:PIECE])):
             return raw
         first, self.stopped = not self.stopped, True
         self.withheld += first
@@ -672,6 +711,8 @@ class Reader:
         if self.stopped:
             return ""
         self.buf += token
+        if self.clock.over():
+            return self._rest()
         if self.json is None and self.buf.strip():
             self.json = self.buf.lstrip()[0] in "{["
         out = ""
@@ -690,10 +731,20 @@ class Reader:
             s, self.buf = self.buf[:stop.end()], self.buf[stop.end():]
             out += self._sentence(s, self.line)
             self._turn(s, s[-1])
-        if self.buf and self.buf[-1] not in ".!?؟۔。" and (not _START.search(self.buf) or _harmless(self.buf)):
+        if self.buf and self.buf[-1] not in ".!?؟۔。" and (not _starts(self.buf) or _harmless(_plain(self.buf))):
             keep = _begun(self.buf)
             now, self.buf = self.buf[:len(self.buf) - keep], self.buf[len(self.buf) - keep:]
             out, self.line = out + now, self.line + now
+        return out
+
+    def _rest(self) -> str:
+        """The reading time is over: what still comes is only asked whether it is about a business, a few hundred characters at a
+        time. Read on token by token, a page of digits sent to any other ask held the processor for 25 s (review of G162)."""
+        out = ""
+        while len(self.buf) >= 500 and not self.stopped:
+            s, self.buf = self.buf[:PIECE], self.buf[PIECE:]
+            out += self._late(s, self.line[-60:])
+            self.line = s[-60:]
         return out
 
     def close(self) -> str:
@@ -738,7 +789,7 @@ def _in_json(node: Any, r: Reader, name: str = "") -> Any:
 def check(answer: Any, prompt: Any, said: Iterable[Any] = ()) -> Tuple[Any, Optional[dict]]:
     """(the answer as it may be shown, what was done or None). An answer with nothing withheld or marked is returned as it
     came, byte for byte."""
-    if not isinstance(answer, str) or not (_START.search(answer) or _START.search(_plain(answer))):
+    if not isinstance(answer, str) or not _starts(answer):
         return answer, None
     r = Reader(prompt, said)
     body = answer.strip()

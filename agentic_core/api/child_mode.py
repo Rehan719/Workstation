@@ -250,22 +250,24 @@ async def guardian_hand_over(child: str, user: dict | None = Depends(get_current
 @router.get("/safeguarding")
 async def safeguarding_queue(response: Response, user: dict = Depends(require_admin)):
     """The safeguarding queue, for the safeguarding lead at their own session (the Owner, W3402). G155 review 1: never a
-    key, a job, an AI or another administrator's account; where no account is known as the lead's, an administrator at
-    their own session, so that a concern still has a reader. G162 (FU-8974): what the Safeguarding page draws. When each concern was sent, whether
+    key, a job, an AI or another administrator's account; where no account is known as the lead's, an administrator is told
+    whether a concern waits and how to name the lead, and is shown none (FU-9122). G162 (FU-8974): what the Safeguarding page draws. When each concern was sent, whether
     it waits, how often it was read and what was done; never its words or who sent it (safeguarding_open shows those)."""
     if not isinstance(user, dict):
         raise HTTPException(status_code=401, detail="Not authenticated")
+    response.headers["Cache-Control"] = "no-store"
+    if ca.may_be_told(user):
+        return {"lead": False, "messages": [], "waits": ca.waits_said() or ca.NONE_WAITS, "cannot": ca.CANNOT,
+                "help": ca.help_for_a_child(), "name_a_lead": list(ca.NAME_A_LEAD)}
     if not ca.may_read_queue(user):
         raise HTTPException(status_code=403, detail=ca.QUEUE_LEAD_ONLY)
-    response.headers["Cache-Control"] = "no-store"
-    lead = ca.is_the_lead(user)
     try:
-        messages = ca.listed(user)
-    except (OSError, ValueError):
+        messages, unread = ca.listed(user)
+    except OSError:
         raise HTTPException(status_code=503, detail=ca.QUEUE_BROKEN) from None
-    return {"lead": lead, "messages": messages, "order": ca.ORDER, "cannot": ca.CANNOT,
+    return {"lead": True, "messages": messages, "order": ca.ORDER, "cannot": ca.CANNOT,
             "help": ca.help_for_a_child(), "type_this": ca.TYPED, "note_most": ca.NOTE_MOST,
-            **({} if lead else {"name_a_lead": list(ca.NAME_A_LEAD)})}
+            "unread": unread, **({"unread_said": ca.unread_said(unread)} if unread else {})}
 
 
 #  the length is checked by the act itself: a field check's refusal repeats what was typed, and a note may name a child

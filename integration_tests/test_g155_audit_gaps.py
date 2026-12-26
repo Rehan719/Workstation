@@ -103,18 +103,18 @@ def test_fu8801_a_safeguarding_queue_not_read_or_a_lead_not_known_is_said_never_
         people, monkeypatch):
     from agentic_core.api import _waiting_people as WP
     from agentic_core.auth import child_accounts as ca
-    ca.queue_path().write_text("{not json\n", encoding="utf-8")
+    ca.queue_path().mkdir()                     # a file that cannot be read at all; one bad line is test_fu9121_'s
     got = _list(people, "lead")
     assert got["unread"][0] == {"store": "safeguarding", "said": WP.QUEUE_UNREAD, "urgent": True}
     assert "could not be read" in WP.QUEUE_UNREAD and got.get("said") != "Nothing that this list reads is waiting on you."
     assert "safeguarding" not in json.dumps(_list(people, "adm")["unread"])
-    #  no account is the Owner's own: an administrator is told the list cannot show one, in the same words with and
-    #  without a concern waiting; a person who is not one is told nothing
-    ca.queue_path().unlink()
+    #  no account is the Owner's own: an administrator is told nobody can read one, and that one waits when one does
+    #  (CHANGED ON PURPOSE, security review of G162, FU-9122); a person who is not one is told nothing
+    ca.queue_path().rmdir()
     monkeypatch.setenv("WORKSTATION_OWNER_ID", "")
     none = _list(people, "adm")["safeguarding_said"]
     ca.tell(CHILD, WORDS, "/children/made-up-page")
-    assert _list(people, "adm")["safeguarding_said"] == none == WP.LEAD_NOT_KNOWN
+    assert none == WP.LEAD_NOT_KNOWN and _list(people, "adm")["safeguarding_said"] == f"{ca.WAITS} {none}"
     assert "safeguarding_said" not in _list(people, "one")
     assert not [i for i in _list(people, "adm")["items"] if i.get("kind") == "safeguarding"]
 
@@ -945,8 +945,8 @@ def test_fu8970_the_lead_alone_marks_a_concern_dealt_with_keeps_it_and_can_open_
     """R1 only the lead, at their own session, reads the queue or marks a concern (never another administrator, a person, a
     reviewer, an AI, the lead's own issued key, or a made-up person of the preview); R2 the note, its time and who made it
     are added beside the concern and nothing before them changes; R3 it leaves the list, and comes back when opened again;
-    R4 no answer, refusal or log line carries the child's words; R5 with no lead known an administrator still reads the
-    queue and nobody marks; R6 a child's own characters, or a line cut short, never hide the next concern."""
+    R4 no answer, refusal or log line carries the child's words; R5 with no lead known an administrator is told
+    what to do, nobody reads a concern and nobody marks one; R6 a child's own characters, or a line cut short, never hide the next concern."""
     from agentic_core import overload as OV, preview
     from agentic_core.api import _waiting_people as WP
     from agentic_core.auth import child_accounts as ca, core
@@ -998,10 +998,10 @@ def test_fu8970_the_lead_alone_marks_a_concern_dealt_with_keeps_it_and_can_open_
     assert waits() == ["safeguarding-1", "safeguarding-2"]
     assert [a["act"] for a in ca.queue()[0]["acts"]] == [ca.DEALT_WITH, ca.REOPENED]
     assert not [r for r in caplog.records if WORDS in r.getMessage() or "made-up school" in r.getMessage()]
-    #  no lead known: an administrator is told what to do, and it works; nobody marks
+    #  no lead known: an administrator is told what to do; nobody reads or marks (CHANGED ON PURPOSE, FU-9122)
     monkeypatch.setenv("WORKSTATION_OWNER_ID", "")
     assert "What to do now" in _list(people, "adm")["safeguarding_said"]
-    assert len(_got(c.get(Q, headers=H["adm"]))["messages"]) == 2 and c.get(Q, headers=H["one"]).status_code == 403
+    assert _got(c.get(Q, headers=H["adm"]))["messages"] == [] and c.get(Q, headers=H["one"]).status_code == 403
     assert c.get(Q, headers={"Authorization": "Bearer " + key}).status_code == 403
     assert c.post(done, headers=H["adm"], json={"note": "x"}).status_code == 403
     monkeypatch.setenv("WORKSTATION_OWNER_ID", "g155-lead")
@@ -1010,9 +1010,9 @@ def test_fu8970_the_lead_alone_marks_a_concern_dealt_with_keeps_it_and_can_open_
         fh.write(b'{"at": "20')
     ca.tell(CHILD, WORDS + " third", "/p")
     assert json.loads(ca.queue_path().read_text(encoding="utf-8").split("\n")[-2])["text"].endswith("third")
-    assert _list(people, "lead")["unread"][0]["said"] == WP.QUEUE_UNREAD and "safeguarding_queue.jsonl" in WP.QUEUE_UNREAD
-    r = c.get(Q, headers=H["lead"])
-    assert r.status_code == 503 and WORDS not in r.text
+    assert ca.unread_said(1) in _list(people, "lead")["unread"][0]["said"] and "safeguarding_queue.jsonl" in ca.unread_said(1)
+    r = c.get(Q, headers=H["lead"])             # CHANGED ON PURPOSE (FU-9121): said, and the others are still shown
+    assert r.status_code == 200 and WORDS not in r.text and r.json()["unread"] == 1 and len(r.json()["messages"]) == 3
     #  sign-in off: the one person is the lead; one of the preview's made-up people is not
     monkeypatch.setenv("AUTH_ENABLED", "false")
     assert ca.is_the_lead(None)
