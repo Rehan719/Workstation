@@ -57752,9 +57752,27 @@
       "tier": 2,
       "because": "built",
       "because_means": "the work this row asked for was done in this round, not found already done",
-      "close_note": "G159 second review (W3503): a person's own bundle now takes a store only by a rule (PERSON_STORES in agentic_core/migration/bundle.py: 50 rules over 47 kinds of store) that says whose each row is, matched as the erasure matches it, and which fields are carried; no other store is opened. Every store the retention register names has a rule or a recorded reason, for a person's bundle and for a business's, and census() names one that has neither: it is left out, the manifest says so in fixed words with why and how to ask, and the guard is red. P16.21's fourth clause (a person's bundle reaches everything erasure reaches) is so read: what the erasure reaches is carried, or said there with why. Found on the way: the earlier walk left out what is kept under a digest or a derived key (the children's practice record, a learner's record under a derived key, ratings), carried a care score before its reviewer had decided, and gave a name's holder what an earlier account had made under it. Guards: test_g159_fu9450_ (blinds red: a new store holding a second person's rows; a rule taken away). Learned: a store's writers, driven through the platform's own routes, show which fields a rule missed.",
+      "close_note": "G159 second review (W3503): a person's own bundle now takes a store only by a rule (PERSON_STORES in agentic_core/migration/bundle.py: 50 rules over 47 kinds of store) that says whose each row is, matched as the erasure matches it, and which fields are carried; no other store is opened. Every store the retention register names has a rule or a recorded reason, for a person's bundle and for a business's, and census() names one that has neither: it is left out, the manifest says so in fixed words with why and how to ask, and the guard is red. P16.21's fourth clause is not met by its own words (FU-9900). Found on the way: the earlier walk left out what is kept under a digest or a derived key (the children's practice record, a learner's record under a derived key, ratings), carried a care score before its reviewer had decided, and gave a name's holder what an earlier account had made under it. Guards: test_g159_fu9450_ (blinds red: a new store holding a second person's rows; a rule taken away). Learned: a store's writers, driven through the platform's own routes, show which fields a rule missed.",
       "closed_on": "2026-12-26",
       "learned": "a store's writers, driven through the platform's own routes, show which fields a rule missed"
+    },
+    {
+      "id": "FU-9900",
+      "title": "P16.21's clause (4), \"a person's bundle reaches everything erasure reaches\", is not met by its own words",
+      "why": "Found by G159's third review. A person's own bundle carries their own records (bundle.PERSON_STORES) and their own part of records that are not theirs (bundle.PERSON_PARTS, the own_parts partition). The erasure (retention.ERASERS, erase_person.HOOKS) also reaches safety and administration records, sign-in records, a child's records, files, and stores with no rule for a person's part; the bundle names each kind, why and how to ask, and does not carry it. Some should never be carried (a safeguarding record would tell its subject that a concern names them), so the clause as written and the safety rule cannot both hold. A QUESTION FOR THE OWNER: whether the clause's words change, or which of these kinds a person takes. ACCEPT: the Owner's dated word on the clause; then each store the erasure reaches is carried, or is on the list that word allows, held by a guard that compares the erasure's own table with the bundle's rules.",
+      "source": "G159's third review (P16.21, P16.25: the bundle, 2026-12-26)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/migration/bundle.py",
+        "docs/RETENTION_REGISTER.json"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2
     }
   ],
   "routes": [

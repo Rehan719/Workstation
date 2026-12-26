@@ -55,7 +55,9 @@ it: by the account's id, or by a name only for the time the account held it) and
 is opened. Every store the retention register names has such a rule or a recorded reason (LEFT_OUT), and census() lists
 one that has neither: it is left out, and the guard is red until a person decides. A person's right to their records is
 never cut silently: the manifest says, in the same fixed words to everyone, every kind of record left out, why, and how to
-ask for it (person_said), so everything the erasure reaches is in the bundle or said there. The business's bundle has the
+ask for it (person_said), and PERSON_PARTS carries what they wrote or did in a record that is
+not theirs (own_parts). The clause's own words, that a person's bundle reaches everything erasure reaches, are NOT met: the
+erasure also reaches safety, sign-in and children's records and rows with no rule, which are said and not carried (FU-9900). The business's bundle has the
 same census: a store is the business's (ENTITY_STORES, MADE_BY, its partitions), a person's own, or left out with a reason.
 
 WHO. A person only (never a model, a loop principal, the biobus or an MCP client): an entity's bundle by its owner (by
@@ -85,7 +87,7 @@ from agentic_core.migration import mandate as M
 
 KIND = "bundle/2"
 PARTITIONS = ("authority", "sources", "data", "organisation", "processes", "mappings", "finance", "blueprint",
-              "equivalence", "products", "steps", "security", "assurance", "recovery")
+              "equivalence", "products", "steps", "own_parts", "security", "assurance", "recovery")
 #  G159 (FU-3455) - each partition of the mandate's own records: its stores under the mandate's folder, and the reach
 #  (crosswalk.reach's kind) that their own page asks of whoever reads them
 RECORDS = {"finance": (("finance/finance.json", "finance/reconcile.json"), "migration_finance"),
@@ -97,7 +99,7 @@ RECORDS = {"finance": (("finance/finance.json", "finance/reconcile.json"), "migr
 OLDER = {"authority": "migration_mandate", "sources": "migration_mandate", "data": "migration_crosswalk",
          "mappings": "migration_crosswalk", "assurance": "migration_fidelity"}
 #  every kind this format has had, and its partitions: an older bundle is checked as it was made
-KINDS = {KIND: PARTITIONS, "bundle/1": tuple(p for p in PARTITIONS if p not in RECORDS)}
+KINDS = {KIND: PARTITIONS, "bundle/1": tuple(p for p in PARTITIONS if p not in RECORDS and p != "own_parts")}
 #  partitions whose rows are records of a store ({store, key, record}): a restore writes them back into that store;
 #  the others are derived summaries, restored as they came (migration/restore.py)
 STORE_PARTITIONS = ("authority", "data", "organisation", "mappings") + tuple(RECORDS)
@@ -117,7 +119,7 @@ OTHER_BUSINESS_SAID = "a record naming another customer business: never in this 
 OTHER_PERSON_SAID = "a record naming another person's account: never in a person's own bundle"
 #  G44a: a person's own bundle never walks an organisation's stores: a segment of a channel holds other people's words
 ORGANISATION_SAID = ("an organisation's own records, which hold other people's words: the business's bundle carries them, "
-                     "and a person takes their own words from the channels' own export. " + ASK)
+                     "never here." + " Your own part, where a rule names it, is in own_parts. " + ASK)
 #  G44a review 1: the business's bundle goes to its owner, or to an administrator under a grant, and neither reads a
 #  channel, a meeting, a draft or a note they are not in (org/comms.py, "WHO READS A CHANNEL")
 PRIVATE_SAID = ("words or marks only the people in them may read (a private channel, a meeting, a draft, a mentoring pair, "
@@ -180,14 +182,14 @@ CREDENTIALS_SAID = ("they hold secrets or decide who may reach what (a password'
 CHILDREN_SAID = ("another person's records, a child's, kept for the child's safety: never in a person's own "
                  "bundle. " + ASK)
 BUSINESS_SAID = ("the business's records, not one person's: its owner takes them in the business's own "
-                 "bundle. " + ASK)
+                 "bundle. Your own part, where a rule names it, is in own_parts. " + ASK)
 DECISIONS_SAID = ("the platform's record of what was done or decided, whether or not one names who did it: kept whole, never in "
-                  "a person's own bundle. " + ASK)
+                  "a person's own bundle. Your own part, where a rule names it, is in own_parts. " + ASK)
 SHARED_SAID = ("each holds other people's words or accounts beside a person's own, whether or not one names you: not included. "
-               + ASK)
+               "Your own part, where a rule names it, is in own_parts. " + ASK)
 FILES_SAID = "a bundle carries records, not files: each is downloaded on its own page. " + ASK
 EXCHANGES_SAID = ("they hold other buyers' and other systems' records together, and copies of answers the pages already show: not "
-                  "included. " + ASK)
+                  "included. Your own part, where a rule names it, is in own_parts. " + ASK)
 OWNERS_SAID = "written by the platform's Owner alone, about the platform: not included. " + ASK
 PLATFORM_SAID = "none is kept as a person's record: not included. If you think one is about you: " + ASK
 OTHER_FIELD_SAID = ("a bundle carries the fields its rules name, and leaves out one added since: not included. " + ASK)
@@ -347,6 +349,47 @@ PERSON_FIELDS_OUT = (
     ("qep_circle.json: the educator, the circle's other learners and its other parts", "other people's records. " + ASK),
     ("vsb_entities: a business record's figures and settings", "the words its founder typed are here; the rest is in the "
      "business's own bundle, which its owner asks for. " + ASK))
+#  G159 review 3 (P16.21 clause 4) - A PERSON'S OWN PART OF A RECORD THAT IS NOT THEIRS. The platform, a business or a group
+#  keeps the record; what this person wrote or did in it is theirs. One row: (the store, the fields that say who acted, as
+#  the erasure reads them, and the plain values of that same row carried with it - "name.": those of the rows it lists,
+#  each only where it names nobody). The rest of the record, whose it is and its place are never carried; a row that names
+#  another person is left out whole. No safety record, sign-in record or child's record is here: LEFT_OUT says each.
+#  These rows are never written back into a store: a restore keeps them beside it (they are not whole records)
+DID = ("at", "on", "to", "from", "state", "status", "kind", "action", "created_at", "recorded_at", "made_at")
+PERSON_PARTS = (
+    ("migrations/mandates/*.json", ("representative.account_id",), ("version", "made_at", "representative.role")),
+    ("change_control/*.json", ("submitted_by",), ("title", "description", "rationale", "rollback_plan", "change_type", "status",
+                                                 "submitted_at")),
+    ("org/*/channels.json", ("created_by",), DID),
+    ("org/*/messages/*/seg/*.json", ("author", "sent_by"), ("body", "at")),
+    ("org/*/meetings.json", ("organiser",), ("title", "kind", "starts_at", "state")),
+    ("org/*/knowledge.json", ("author", "by"), ("title", "body", "at", "created_at", "state", "version")),
+    ("org/*/assignments.json", ("created_by", "by"), ("objective", "words", *DID)),
+    ("org/*/mentoring.json", ("by",), ("expertise", "words", *DID)),
+    ("org/*/mentoring.json", ("mentee",), ("mentee_at", "state", "items.kind", "items.text", "items.at")),
+    ("org/*/challenges.json", ("by", "created_by"), ("title", "words", "team", "milestone", *DID)),
+    ("org/*/pathways.json", ("created_by",), ("title", "created_at")),
+    ("commissions.json", ("opened_by", "principal_id"), ("title", "need.what", "need.evidence", *DID)),
+    ("qep_community.json", ("author_id", "account_id", "by_id"), ("title", "text", *DID)),
+    ("qep_count_permissions.json", ("account_id",), ("on",)),
+    ("qep_translations.json", ("by_id", "account_id"), ("locale", "key", "text", "on", "status")),
+    ("qep_teaching_sessions.json", ("teacher_id",), ("title", "kind", "starts_at", "minutes", "state", "scheduled_at")),
+    ("qep_teaching_records.json", ("participant",), ("kind", "label", "text")),
+    ("qep_trust/ledger.json", ("given_by",), ("at", "purpose", "amount_wst", "channel")),
+    ("qep_trust/interest.json", ("account_id",), ("words", "expressed_at", "invited_at")),
+    ("interop/commerce/records.json", ("buyer", "person"), ("mode", "currency", "reason", "updated_at", "line_items.base_amount",
+                                                            "line_items.total", "totals.type", "totals.amount", *DID)),
+    ("science/gmp_*.json", ("signed_by_account",), ("signed_at", "meaning")),
+    ("customers/*.json", ("recorded_by", "by"), DID),
+    ("economy_funding/*.json", ("by", "recorded_by"), DID),
+    ("economy_obligations/*.json", ("by", "entered_by", "withdrawn_by"), DID),
+    ("ops_incidents.json", ("by",), DID),
+    ("ops_diagnoses.json", ("by", "asked_by"), DID),
+    ("ops_verifications.json", ("verifier",), DID),
+    ("ops_knowledge.json", ("proposed_by", "accepted_by", "deprecated_by", "reconfirmed_by"), DID),
+    ("ops_action_runs.json", ("executor", "requested_by"), DID),
+    ("ops_support_consents.json", ("by",), DID),
+    ("ops_entity_actions.json", ("by", "for", "offered_by", "accepted_by", "applied_by"), DID))
 #  every register store with no rule, by kind: (the kind as a person's bundle says it, why, why a business's bundle does
 #  not hold it, the stores). A store is named, never matched: one added tomorrow is in none, and the census goes red
 LEFT_OUT = {
@@ -552,7 +595,7 @@ def lacks(man: Dict[str, Any]) -> List[str]:
     """What an older bundle does not hold that this format carries now, each said; [] for a bundle of this format."""
     held = KINDS.get((man.get("bundle") or {}).get("kind")) or ()
     return [f"{p}: this bundle was made before the format carried the business's {p} records; make a new bundle to take "
-            "them" for p in PARTITIONS if p not in held]
+            "them" for p in PARTITIONS if p not in held and p != "own_parts"]
 
 
 def manifest_digest(man: Dict[str, Any]) -> str:
@@ -642,7 +685,7 @@ def _lines(root: pathlib.Path, rel: str) -> List[Any]:
     if not p.is_file() or p.is_symlink() or p.stat().st_size > FILE_READ_MAX:
         return []
     out = []
-    for ln in p.read_bytes().decode("utf-8", errors="replace").splitlines():
+    for ln in p.read_bytes().decode("utf-8", errors="replace").split("\n"):
         try:
             out.append(json.loads(ln)) if ln.strip() else None
         except ValueError:
@@ -1180,10 +1223,11 @@ def entity_partitions(root: pathlib.Path, vid: str, omissions: Dict[str, Dict[st
         yield {"snapshot": meta.get("snapshot"), "taken_at": meta.get("snapshot_taken_at"),
                "verified": meta.get("snapshot_verified"), "rpo": "not measured", "rto": "not measured"}
         yield {"times": dict(times), "said": TIMES_SAID}
+    omit(omissions, "own_parts", "a person's own part of others' records is in that person's bundle", 0)
     meta["mandates"] = mids
     return {"authority": authority(), "sources": sources(), "data": data(), "organisation": organisation(),
             "processes": processes(), "mappings": mappings(), **{n: records(n) for n in RECORDS},
-            "security": security(), "assurance": assurance(),
+            "own_parts": iter(()), "security": security(), "assurance": assurance(),
             "recovery": recovery()}
 
 
@@ -1308,6 +1352,44 @@ def person_rows(root: pathlib.Path, rel: str, account_id: str, keys: Dict[str, O
             yield {"store": rel, "key": at, "record": got}
 
 
+def person_parts(root: pathlib.Path, rel: str, account_id: str, keys: Dict[str, Optional[str]]) -> Iterator[Dict[str, Any]]:
+    """This person's own part of one store that is not theirs (PERSON_PARTS): from each row they acted in, the plain
+    values its rule names. The store is said by its kind alone: a path holds a business's, a channel's or a mandate's id."""
+    rules = [r for r in PERSON_PARTS if fnmatch.fnmatchcase(rel, r[0]) and rel.count("/") == r[0].count("/")]
+    doc = _load(root, rel) if rules else None
+
+    def me(row: Dict[str, Any], f: str) -> bool:
+        part, _, f = f.rpartition(".")
+        at = row.get(part) if part else row
+        v = at.get(f) if isinstance(at, dict) else None
+        v = v[len("account:"):] if isinstance(v, str) and v.startswith("account:") else v
+        return isinstance(v, str) and (keys.get(v, "") is None or whose(v, row, None, account_id, keys))
+
+    def plain(v: Any) -> bool:
+        return isinstance(v, (str, int, float)) and v != ""
+    for pat, by, fields in rules:
+        stack = [doc]
+        while stack:
+            v = stack.pop()
+            if isinstance(v, (dict, list)):
+                stack.extend(reversed(list(v.values()) if isinstance(v, dict) else v))
+            if not isinstance(v, dict):
+                continue
+            did = [f for f in by if me(v, f)]
+            if not did:
+                continue
+            out: Dict[str, Any] = {}
+            for f in fields:
+                part, _, k = f.rpartition(".")
+                if not part:
+                    out.update({f: v[f]} if plain(v.get(f)) else {})
+                    continue
+                rows = v.get(part) if isinstance(v.get(part), list) else [v.get(part)]
+                got = [x[k] for x in rows if isinstance(x, dict) and plain(x.get(k))]
+                out.update({f: got} if got else {})
+            yield {"kept_in": pat, "as": [f.rpartition(".")[2] for f in did], "record": out}
+
+
 def person_said(omissions: Dict[str, Dict[str, Any]]) -> None:
     """What a person's bundle never holds, said the same to every person, with no count and in words fixed before anything
     is read: each kind of record left out, why and how to ask; and any register store no rule and no reason names."""
@@ -1361,6 +1443,12 @@ def person_partitions(root: pathlib.Path, account_id: str, names: List[str], oth
                     times[f] = root.joinpath(*f.split("/")).stat().st_mtime_ns // 1000
                 yield row
 
+    def own_parts():
+        for f in sorted(set(_files(root)) | {x for x in NEVER_WALKED if root.joinpath(*x.split("/")).is_file()}):
+            for row in owner_ids._walk(lambda: list(person_parts(root, f, account_id, keys))):
+                if kept(row["record"]):
+                    yield row
+
     def security():
         for ln in _lines(root, "access_grant_log.jsonl"):
             if isinstance(ln, dict) and ln.get("grantee") == account_id:
@@ -1384,6 +1472,7 @@ def person_partitions(root: pathlib.Path, account_id: str, names: List[str], oth
             "organisation": rows(lambda f: f.startswith("vsb_entities/")),
             "processes": none("processes", "a business's processes are in its own bundle"),
             **{n: none(n, "a mandate's own records are in its business's bundle") for n in RECORDS},
+            "own_parts": own_parts(),
             "mappings": none("mappings", "a person's own records carry no migration mapping"),
             "security": security(),
             "assurance": none("assurance", "the fidelity ledgers are a mandate's records, in its entity's bundle"),
@@ -1480,6 +1569,13 @@ def erasure_ids(events: Tuple[str, ...] = ("erased", "subject_erased")) -> List[
     return sorted(str(e.get("id")) for e in EP.read_journal(strict=True) if e.get("event") in events)
 
 
+def self_deletes(account_id: Any) -> List[str]:
+    """The ids of this person's own delete-everything lines in the journal: their own acts, said to nobody else."""
+    from agentic_core.auth import erase_person as EP
+    return sorted(str(e.get("id")) for e in EP.read_journal(strict=True)
+                  if e.get("event") == "self_deleted" and account_id and e.get("user_id") == account_id)
+
+
 def erased_seal(bundle_id: str, ids: List[str]) -> str:
     """The accounts' erasures journalled when a bundle was made, as this installation alone can compare them: never the
     lines themselves, whose number is the platform's own (G159 review 2). Keyed, and of this bundle, so two bundles do
@@ -1517,7 +1613,7 @@ def export(scope: Dict[str, Any], *, by: Any, resume: Optional[str] = None,
         work = _work(bid)
         #  second review of G37: the journal's lines are read BEFORE the snapshot is taken, so an erasure journalled
         #  while the snapshot is taken or verified (its rows perhaps caught half erased) is one "since" the snapshot
-        known = erasure_ids()
+        known, own_deletes = erasure_ids(), self_deletes(scope.get("person"))
         work.mkdir(parents=True)
         try:
             snap = SN.take(by=f"bundle {bid}")["snapshot"]
@@ -1529,7 +1625,7 @@ def export(scope: Dict[str, Any], *, by: Any, resume: Optional[str] = None,
             shutil.rmtree(work, ignore_errors=True)
             raise Refused("the snapshot a bundle reads from did not verify; no bundle was made", 409)
         prog = {"bundle_id": bid, "scope": scope, "snapshot": snap, "snapshot_taken_at": SN.manifest(snap)["taken_at"],
-                "erasures_known": known,
+                "erasures_known": known, "self_deletes_known": own_deletes,
                 "snapshot_verified": v["state"], "made_at": _now(), "made_by": who, "parts": {}}
         _save_progress(work, prog)
     else:
@@ -1579,6 +1675,8 @@ def export(scope: Dict[str, Any], *, by: Any, resume: Optional[str] = None,
         if _erasure_since(prog.get("erasures_known") or []):
             raise Refused("an erasure was journalled while this bundle was made: its records could hold an erased "
                           "person; make a new bundle", 409)
+        if self_deletes(scope.get("person")) != (prog.get("self_deletes_known") or []):    # G159 review 3
+            raise Refused("you deleted records of your own while this bundle was made: make a new bundle", 409)
         man = _manifest(work, prog, scope, meta, omissions, before, C, SN)
         out = folder() / f"{bid}.zip"
         _zip(work, out)
@@ -1658,7 +1756,8 @@ def _manifest(work, prog, scope, meta, omissions, before, C, SN) -> Dict[str, An
                       "installation": installation_id(), "statement": STATEMENT,
                       "accounts_erased_before": erased_seal(prog["bundle_id"], before["accounts"]),
                       "erasures_before": before["subjects"],
-                      "register_walk": bool(meta.get("walked")) if "person" in scope else None}}
+                      "register_walk": bool(meta.get("walked")) if "person" in scope else None,
+                      **({"self_deletes_before": prog.get("self_deletes_known") or []} if "person" in scope else {})}}
     check_manifest(man)
     d = manifest_digest(man)
     seals = {}

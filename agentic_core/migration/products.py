@@ -526,7 +526,7 @@ def _bundle_data(made: Dict[str, Any]) -> List[Dict[str, Any]]:
             raw = z.read(info)
     finally:
         path.unlink(missing_ok=True)
-    return [json.loads(x) for x in raw.decode("utf-8").splitlines() if x.strip()]
+    return [json.loads(x) for x in raw.decode("utf-8").split("\n") if x.strip()]
 
 
 def service_files(profile: str, recording: Dict[str, Any]) -> Tuple[Dict[str, Any], Dict[str, bytes]]:

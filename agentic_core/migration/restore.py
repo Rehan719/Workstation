@@ -34,9 +34,10 @@ round trip (clause 3): the partitions read back from the fresh root equal the bu
 
 WHAT ENDED SINCE STAYS ENDED (G159, FU-3455). A bundle is a picture of one moment, and a restore of an old one could
 bring back what a person ended after it: a revoked or changed mandate, an approval voided or spent, a cutover undone, a
-decision changed, a member or a reader taken out, a record withdrawn, a message removed, an owner changed. _ended()
+decision changed, a member or a reader taken out, a record withdrawn, a message removed, an owner changed, a record a
+person made deleted; and in a person's own bundle, whatever they ended, withdrew or deleted (_refuse_ended_person). _ended()
 compares each such record of the bundle with the live installation's, and one that ended since refuses the whole bundle
-before a byte is written, as the rule above does: the person makes a new one. A record the live installation does not
+before a byte is written, as the rule above does: the person makes a new one. A store the live installation does not
 hold at all says nothing and refuses nothing (it may be what the restore is for). The platform's commerce records, which
 say which signed mandate was charged, are never written back: left out, and said in the answer. A bundle made before
 the format carried the mandate's own records (bundle/1) is restored as it is, and the answer says what it lacks.
@@ -54,6 +55,7 @@ import re
 import shutil
 import sqlite3
 import tempfile
+import time
 import uuid
 import zipfile
 import zlib
@@ -207,7 +209,8 @@ def _rows(tmp: pathlib.Path, name: str) -> List[Any]:
     p = tmp / "files" / "bundle" / f"{name}.jsonl"
     if not p.is_file():                                 # an older bundle (check() held it to its own kind's partitions)
         return out
-    for ln in p.read_bytes().decode("utf-8").splitlines():
+    #  a line feed alone ends a row (G159 review 3): a person's words may hold a character splitlines() ends a line at
+    for ln in p.read_bytes().decode("utf-8").split("\n"):
         if ln.strip():
             out.append(json.loads(ln))
     return out
@@ -434,14 +437,45 @@ _END_STATE = re.compile(r"\b(ended|retired|withdrawn|revoked|removed|void|voided
                         r"delisted|erased|suspended|stopped|exited|dissolved|inactive|declined|rejected|refused|expired|settled|"
                         r"disposed|superseded)\b")
 _STATES = ("state", "status", "stage", "lifecycle")
+#  G159 review 3 - the states a record waits in: one that has left it since was accepted, declined or decided
+_PENDING = ("held", "pending", "proposed", "requested", "asked", "offered", "awaiting")
 
 
-def _id_of(r: Any) -> Any:
-    """The id a row of a list is known by: its own "id", else its first field that names one of its own."""
+_WHEN = ("timestamp", "written_at", "created_at", "at", "made_at", "text")
+
+
+def _known_as(r: Any) -> Optional[Tuple[str, Any]]:
+    """The field a live row of a list is known by, and its value: its own "id", else its first field that names one of its
+    own, else when it was made. Read of the LIVE row alone, whose fields are in its writer's order: a bundle's are sorted,
+    so its first one is another (G159 review 3: an ended contract was not found, and came back)."""
     if not isinstance(r, dict):
         return None
-    return r.get("id") or next((v for k, v in r.items() if k.endswith("_id") and isinstance(v, str) and k not in (
-        "vsb_id", "owner_id", "creator_id", "owner_account_id", "account_id")), None)
+    k = "id" if r.get("id") else next((k for k, v in r.items() if k.endswith("_id") and isinstance(v, str) and k not in (
+        "vsb_id", "owner_id", "creator_id", "owner_account_id", "account_id")), None) or next(
+            (k for k in _WHEN if isinstance(r.get(k), str) and r[k]), None)
+    return (k, r[k]) if k and isinstance(r[k], (str, int)) else None
+
+
+class _Live:
+    """A live list's rows, found again from a bundle's copy of one."""
+
+    def __init__(self, rows: Any):
+        self.by: Dict[str, Dict[Any, Any]] = {}
+        self.whole = set()
+        for r in rows or []:
+            at = _known_as(r)
+            if at:
+                self.by.setdefault(at[0], {})[at[1]] = r
+            else:
+                self.whole.add(B.canonical(r))
+
+    def of(self, was: Any) -> Any:
+        """The live row this one was a copy of, or None: it is gone."""
+        if isinstance(was, dict):
+            for k, rows in self.by.items():
+                if isinstance(was.get(k), (str, int)) and was[k] in rows:
+                    return rows[was[k]]
+        return was if B.canonical(was) in self.whole else None
 
 
 def _ended_in(was: Any, now: Any, depth: int = 0) -> Optional[str]:
@@ -450,14 +484,18 @@ def _ended_in(was: Any, now: Any, depth: int = 0) -> Optional[str]:
     if depth > 6:
         return None
     if isinstance(was, dict) and isinstance(now, dict):
+        if was.get("state") in _PENDING and now.get("state") not in (None, was.get("state")):
+            return "a record that waited for a decision was decided"
         for k, v in now.items():
+            if str(k).endswith("_ended") and isinstance(v, list) and len(v) > len(was.get(k) or []):
+                return "an approval was ended"
             if (_END_FIELD.match(str(k)) and v and not was.get(k)) or (
                     k in _STATES and isinstance(v, str) and v != was.get(k) and _END_STATE.search(v.lower())):
                 return "a record of the business was ended or withdrawn"
         pairs = [(v, now.get(k)) for k, v in was.items()]
     elif isinstance(was, list) and isinstance(now, list):
-        live = {_id_of(r): r for r in now if _id_of(r)}
-        pairs = [(r, live.get(_id_of(r))) for r in was if _id_of(r)]
+        live = _Live(now)
+        pairs = [(r, live.of(r)) for r in was if isinstance(r, dict)]
     else:
         return None
     return next((why for a, c in pairs for why in [_ended_in(a, c, depth + 1)] if why), None)
@@ -524,13 +562,16 @@ def _refuse_ended(parts: Dict[str, List[Any]]) -> None:
                     held[rel] = B._load(live_root, rel)
                     if held[rel] is None and live_root.joinpath(*rel.split("/")).is_file():
                         raise Refused(UNREAD_LIVE, 503)
+                    found = _Live(held[rel]) if isinstance(held[rel], list) else None
                 live, key = held[rel], r.get("key")
-                now = live if key is None else live.get(key) if isinstance(live, dict) else next(
-                    (x for x in live or [] if _id_of(x) and _id_of(x) == _id_of(r.get("record"))), None)
+                now = live if key is None else live.get(key) if isinstance(live, dict) else (
+                    found.of(r.get("record")) if live else None)
                 why = _ended_in(r.get("record"), now)
                 if now is None and live is not None and rel in _LEAVES and "settled" != (
                         r["record"].get("status") if isinstance(r.get("record"), dict) else None):
                     why = _LEAVES[rel]
+                elif now is None and B.entity_store(rel) == "made" and (live is not None or key is None):
+                    why = DELETED                       # G159 review 3: a person deletes these on their own pages
                 if why:
                     raise Refused(ENDED_SAID.format(why=why), 409)
                 continue
@@ -543,6 +584,61 @@ def _refuse_ended(parts: Dict[str, List[Any]]) -> None:
                 if held[rel] is None and live_root.joinpath(*rel.split("/")).is_file():
                     raise Refused(UNREAD_LIVE, 503)
             why = _ended(rel, r.get("record"), held[rel])
+            if why:
+                raise Refused(ENDED_SAID.format(why=why), 409)
+
+
+DELETED = "a record was deleted, or taken out of its list,"
+
+
+def _opted_in(d: Any) -> bool:
+    es = d.get("entries") if isinstance(d, dict) else None
+    return bool(es) and isinstance(es[-1], dict) and es[-1].get("action") == "opt_in"
+
+
+def _refuse_ended_person(b: Dict[str, Any], parts: Dict[str, List[Any]]) -> None:
+    """G159 review 3 - THE SAME RULE FOR A PERSON'S OWN BUNDLE. What a person ended, withdrew or deleted since it was
+    made, or another decided on it, stays so: a delete-everything of theirs the journal holds; and each record of the
+    bundle compared with the live store's, read by the same rule that carried it. A record's own file that is gone, or a
+    row gone from a store that is there, was deleted. A shared store that is not there at all says nothing."""
+    from agentic_core.auth import erase_person as EP
+    me = b["scope"]["person"]
+    known = b.get("self_deletes_before")
+    for e in EP.read_journal(strict=True):
+        if e.get("event") == "self_deleted" and e.get("user_id") == me and (
+                str(e.get("id")) not in known if isinstance(known, list) else str(e.get("at")) >= str(b.get("made_at"))):
+            raise Refused(ENDED_SAID.format(why="you deleted records of your own"), 409)
+    root = pathlib.Path(M.root()).parent
+    names, _others = B._accounts(me)
+    keys = B._keys_of(me, [n for n in names if n])
+    by_store: Dict[str, List[Dict[str, Any]]] = {}
+    for r in parts["data"] + parts["organisation"]:
+        by_store.setdefault(_safe_rel(r.get("store")), []).append(r)
+    for rel, rows in by_store.items():
+        p = root.joinpath(*rel.split("/"))
+        if not p.is_file():
+            if any(r.get("key") is None for r in rows):
+                raise Refused(ENDED_SAID.format(why=DELETED), 409)
+            continue
+        if rel.endswith(".json") and B._load(root, rel) is None:
+            raise Refused(UNREAD_LIVE.replace("this business", "yours"), 503)
+        live = list(B.person_rows(root, rel, me, keys))
+        ends = _ended if rel.startswith("vsb_entities/") else (lambda _rel, was, now: _ended_in(was, now))
+        listed = _Live([x.get("record") for x in live if str(x.get("key")).startswith(("item", "sqlite:"))])
+        keyed = {x.get("key"): x.get("record") for x in live}
+        for r in rows:
+            was, key = r.get("record"), r.get("key")
+            if str(key).startswith(("item", "sqlite:")):
+                now = listed.of(was)
+            else:
+                now = keyed.get(key)
+            if now is None:
+                raise Refused(ENDED_SAID.format(why=DELETED), 409)
+            if isinstance(was, list) and isinstance(now, list):         # one part of a document: its rows each
+                there = _Live(now)
+                if any(there.of(x) is None for x in was):
+                    raise Refused(ENDED_SAID.format(why=DELETED), 409)
+            why = "a consent was withdrawn" if _opted_in(was) and not _opted_in(now) else ends(rel, was, now)
             if why:
                 raise Refused(ENDED_SAID.format(why=why), 409)
 
@@ -621,6 +717,7 @@ def restore(path: Any, into: Any, *, by: Any, entity: Optional[str] = None) -> D
     from agentic_core.auth import erase_person as EP
     from agentic_core.config import atomic_write_json
     into_root = _fresh(into)
+    _sweep(into_root)
     t = into_root.with_name(f".{into_root.name}.{uuid.uuid4().hex[:12]}.restoring")
     man, tmp = open_bundle(path)
     try:
@@ -641,7 +738,7 @@ def restore(path: Any, into: Any, *, by: Any, entity: Optional[str] = None) -> D
         mids = list(b.get("mandates") or [])
         subj = _journal_lines(mids)
         _refuse_unreachable(b, mids, parts, subj, man.get("omitted") or [])
-        _refuse_ended(parts)
+        _refuse_ended_person(b, parts) if "person" in b["scope"] else _refuse_ended(parts)
         left = 0                                        # G159: which signed mandate was charged is never put back
         for name in B.STORE_PARTITIONS:
             kept_rows = [r for r in parts[name] if r.get("store") != B.COMMERCE]
@@ -693,6 +790,23 @@ def restore(path: Any, into: Any, *, by: Any, entity: Optional[str] = None) -> D
         shutil.rmtree(t, ignore_errors=True)            # nothing half restored is ever left (G159 review 2)
 
 
+LEFT_FOR = 24 * 3600
+
+
+def _sweep(into: pathlib.Path) -> None:
+    """G159 review 3: what a killed restore left (its unfinished root beside the folder, the bundle it had opened) holds a
+    business's or a person's records and nothing ever removed it. Only names this module makes, a day old."""
+    old = time.time() - LEFT_FOR
+    for base, made in ((into.parent, re.compile(r"\." + re.escape(into.name) + r"\.[0-9a-f]{12}\.restoring\Z")),
+                       (pathlib.Path(tempfile.gettempdir()), re.compile(r"ws-bundle-[a-z0-9_]{8}\Z"))):
+        for p in base.iterdir() if base.is_dir() else ():
+            try:
+                if made.match(p.name) and p.is_dir() and not p.is_symlink() and p.stat().st_mtime < old:
+                    shutil.rmtree(p, ignore_errors=True)
+            except OSError:
+                continue
+
+
 def _put_in_place(made: pathlib.Path, into: pathlib.Path) -> None:
     """The root, made whole beside the folder asked for, takes its name in one step: a restore a kill or a full disk stops
     leaves that folder as it was. A folder that filled meanwhile is never written over."""
@@ -702,14 +816,9 @@ def _put_in_place(made: pathlib.Path, into: pathlib.Path) -> None:
         os.rename(made, into)
     except OSError:
         if into.is_dir() and not any(into.iterdir()):   # a mounted folder: it cannot be renamed over
-            try:
-                for p in sorted(made.iterdir()):
-                    shutil.move(str(p), str(into / p.name))
-            except OSError:
-                for p in list(into.iterdir()):
-                    shutil.rmtree(p, ignore_errors=True) if p.is_dir() else p.unlink(missing_ok=True)
-                raise Refused("the restored root could not be put in place: nothing was restored", 500) from None
-            return
+            #  G159 review 3: never filled piece by piece (a kill left half a root there, and two at once mixed theirs)
+            raise Refused("this folder cannot take the restored root in one step (a disk mounted there): nothing was "
+                          "restored; name a new folder inside it", 409) from None
         if not into.exists():
             into.mkdir(parents=True, exist_ok=True)
         raise Refused("the folder a bundle is restored into was filled, or could not be written: nothing was restored",

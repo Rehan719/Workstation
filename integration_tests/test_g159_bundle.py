@@ -1073,3 +1073,233 @@ def test_g159_fu9450_a_rating_someone_typed_another_persons_name_on_is_not_their
         {"id": "r3", "given_by": f"user:{b}", "given_by_verified": True, "comment": "THEIR-RATING", "created_at": 1798298749.5}])
     text = _whole(_person(biz)[0])
     assert "MY-RATING" in text and "TYPED-BY-SOMEONE" not in text and "THEIR-RATING" not in text
+
+
+# ── the third review: a person's own restore, their own part of others' records, and every mark searched for ─────────
+
+def _own(b, kind):
+    n, t = b["rep"]["username"], {"created_at": "2026-12-02T00:00:00Z"}
+    word = {"title": "MINE-words", **t}
+    entry = {"id": "w1", "text": "MINE-words", "owner": n, "written_at": t["created_at"]}
+    consent = next(k for k in __import__("agentic_core.migration.bundle", fromlist=["x"])._keys_of(
+        b["rep"]["user_id"], [n]) if k.startswith("k-"))
+    opted = {"action": "opt_in", "at": t["created_at"], "wording_version": "MINE-words"}
+    ag, ls = {"id": "ag-1", "owner": n, "ended": None, "approvals_ended": [], **word}, {
+        "id": "l1", "creator_id": n, "name": "MINE-words", "status": "active", **t}
+    return {"ended": ("agreements.json", [ag], [{**ag, "ended": {"on": "x"}}]),
+            "approval": ("agreements.json", [ag], [{**ag, "approvals_ended": [{"at": "x"}]}]),
+            "entry": ("wellbeing/entries.json", {"entries": [entry]}, {"entries": []}),
+            "project": ("projects/p1.json", {"id": "p1", "owner_id": n, **word}, None),
+            "delisted": ("marketplace/l1.json", ls, {**ls, "status": "delisted"}),
+            "decided": ("care/holds.json", [{"hold_id": "h1", "tool": "MINE-words", "owner": n, "state": "held",
+                                             "made_at": t["created_at"]}],
+                        [{"hold_id": "h1", "tool": "MINE-words", "owner": n, "state": "agreed", "made_at": t["created_at"]}]),
+            "consent": (f"qep_consent/{consent}.json", {"key": consent, "entries": [opted]},
+                        {"key": consent, "entries": [opted, {"action": "withdraw", "at": "2026-12-03T00:00:00Z"}]})}[kind]
+
+
+@pytest.mark.parametrize("kind", ["ended", "approval", "entry", "project", "delisted", "decided", "consent"])
+def test_g159_review3_a_persons_old_bundle_brings_back_nothing_they_ended_withdrew_or_deleted(biz, kind):
+    from agentic_core.migration import restore as RS
+    rel, was, now = _own(biz, kind)
+    _put(biz["data"], rel, was)
+    z, _man = _person(biz)
+    assert "MINE-words" in _whole(z)
+    assert RS.restore(z, biz["tmp"] / "same", by=biz["rep"])["round_trip"] == EQUAL
+    (biz["data"] / rel).unlink() if now is None else _put(biz["data"], rel, now)
+    with pytest.raises(RS.Refused) as e:
+        RS.restore(z, biz["tmp"] / "back", by=biz["rep"])
+    assert e.value.status == 409 and not (biz["tmp"] / "back").exists()
+
+
+def test_g159_review3_a_delete_everything_since_refuses_a_persons_bundle_and_one_while_it_is_made(biz, monkeypatch):
+    from agentic_core.auth import erase_person as EP
+    from agentic_core.migration import bundle as B, restore as RS
+    me = biz["rep"]
+    _put(biz["data"], f"user_workspace/{me['username']}.json", {
+        "owner_id": me["username"], "history": [{"prompt": "MINE-words"}], "updated_at": "2026-12-02T00:00:00Z"})
+    z, man = _person(biz)
+    line = {"event": "self_deleted", "store": "user_workspace", "part": "history"}
+    EP._append({**line, "name": "another", "user_id": "another-id"})        # another person's says nothing here
+    assert RS.restore(z, biz["tmp"] / "same", by=me)["round_trip"] == EQUAL
+    EP._append({**line, "name": me["username"], "user_id": me["user_id"]})
+    with pytest.raises(RS.Refused) as e:
+        RS.restore(z, biz["tmp"] / "back", by=me)
+    assert "you deleted records of your own" in str(e.value) and man["bundle"]["self_deletes_before"] == []
+    _z, later = _person(biz, name="later.zip")
+    assert len(later["bundle"]["self_deletes_before"]) == 1 and "another-id" not in json.dumps(later)
+    real = B._erasures_before
+
+    def meanwhile(mids):
+        EP._append({**line, "name": me["username"], "user_id": me["user_id"]})
+        return real(mids)
+    monkeypatch.setattr(B, "_erasures_before", meanwhile)
+    with pytest.raises(B.Refused) as e:
+        _person(biz)
+    assert e.value.status == 409
+
+
+@pytest.mark.parametrize("rel", ["deliverables.json", "projects/p1.json"])
+def test_g159_review3_what_the_owner_deleted_does_not_come_back_with_the_business(biz, rel):
+    from agentic_core.migration import restore as RS
+    row = {"id": "p1", "title": "MADE", "vsb_id": biz["vid"], "owner_id": biz["rep"]["username"],
+           "created_at": "2026-12-02T00:00:00Z"}
+    _put(biz["data"], rel, row if "/" in rel else [row])
+    z, _man = _made(biz)
+    assert "MADE" in _whole(z)
+    (biz["data"] / rel).unlink() if "/" in rel else _put(biz["data"], rel, [])
+    with pytest.raises(RS.Refused) as e:
+        RS.restore(z, biz["tmp"] / "back", by=biz["rep"], entity=biz["vid"])
+    assert e.value.status == 409 and "deleted" in str(e.value)
+
+
+def test_g159_review3_a_folder_that_cannot_take_the_root_in_one_step_is_refused_and_a_killed_ones_remains_go(biz, monkeypatch):
+    from agentic_core.migration import restore as RS
+    z, _man = _made(biz)
+    mounted = biz["tmp"] / "mounted"
+    mounted.mkdir()
+    old, fresh = (biz["tmp"] / f".mounted.{c * 12}.restoring" for c in "ab")
+    theirs = biz["tmp"] / ".mounted.words.restoring"
+    for p in (old, fresh, theirs):
+        p.mkdir()
+        (p / "x").write_text("a record")
+    for p in (old, theirs):
+        os.utime(p, (1, 1))
+
+    def busy(self):
+        raise OSError(16, "Device or resource busy")
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(pathlib.Path, "rmdir", busy)
+        with pytest.raises(RS.Refused) as e:
+            RS.restore(z, mounted, by=biz["rep"], entity=biz["vid"])
+    assert e.value.status == 409 and list(mounted.iterdir()) == []
+    assert not old.exists() and fresh.exists() and theirs.exists()
+
+
+def test_g159_review3_a_person_takes_their_own_part_of_every_record_a_rule_names_and_nobody_elses(biz):
+    """P16.21 clause (4), as far as a rule carries it: in one document of each store, a row this person acted in and one
+    another did, one that names them both, and a value no rule names."""
+    from agentic_core.migration import bundle as B
+    me, b = biz["rep"], biz["who"]["b"]
+    docs = {}
+    for i, (pat, by, fields) in enumerate(B.PERSON_PARTS):
+        def row(who, word, more=()):
+            out = {"UNRULED": f"{word}-{i}-UNRULED", "submitted_at": "2026-12-02T00:00:00Z", "vsb_id": "vsb-00000000aa"}
+            for f in fields:
+                part, _, k = f.rpartition(".")
+                v = f"{word}-{i}-{f}"
+                if part and part != by[0].rpartition(".")[0]:
+                    out.setdefault(part, [{}])[0][k] = v
+                elif part:
+                    out.setdefault(part, {})[k] = v
+                else:
+                    out[f] = v
+            part, _, k = by[0].rpartition(".")
+            (out.setdefault(part, {}) if part else out)[k] = ("account:" if "commerce" in pat else "") + who["user_id"]
+            return {**out, **dict(more)}
+        rel = pat.replace("migrations/mandates/*", "migrations/mandates/mandate-000000000001").replace("*", "x1")
+        d = docs.setdefault(rel, {"rows": []})
+        d["rows"] += [row(me, "MINE"), row(b, "THEIRS"), row(me, "BOTH", {"at": b["username"], **{
+            f: b["username"] for f in fields if "." not in f}}.items())]
+    for rel, d in docs.items():
+        _put(biz["data"], rel, d)
+    z, man = _person(biz)
+    rows = _held(z)["own_parts"]
+    text = "\n".join(json.dumps(r) for r in rows)
+    missing = [(p[0], f) for i, p in enumerate(B.PERSON_PARTS) for f in p[2] if f"MINE-{i}-{f}\"" not in text]
+    assert missing == []
+    whole = _whole(z)
+    assert "THEIRS" not in whole and "UNRULED" not in whole and "BOTH" not in text and "vsb-00000000aa" not in whole
+    assert b["username"] not in whole and b["user_id"] not in whole and "x1" not in text
+    #  a mandate's representative, as the mandate's own writer names them (biz made it): theirs, by its rule
+    assert any(r["kept_in"].startswith("migrations/mandates/") and r["record"].get("representative.role") == [
+        "the customer's representative"] for r in rows)
+    #  no safety, sign-in or child's store is in the rules, and the clause is not said to be met
+    out = {s for k in ("safety", "credentials", "children", "owner") for s in B.LEFT_OUT[k][3]}
+    assert not out & {p[0] for p in B.PERSON_PARTS}
+
+
+def test_g159_review3_an_ended_row_is_found_whatever_order_its_fields_are_in(biz):
+    """A bundle's fields are sorted; a contract's writer puts its own id first and another's after."""
+    from agentic_core.migration import restore as RS
+    row = {"contract_id": "c-1", "provider_vsb": biz["vid"], "a_order_id": "o-1", "status": "active"}
+    _put(biz["data"], "vsb_contracts.json", [row])
+    z, _man = _made(biz)
+    _put(biz["data"], "vsb_contracts.json", [{**row, "a_order_id": "o-2", "status": "terminated"}])
+    with pytest.raises(RS.Refused) as e:
+        RS.restore(z, biz["tmp"] / "back", by=biz["rep"], entity=biz["vid"])
+    assert e.value.status == 409 and "ended or withdrawn" in str(e.value)
+
+
+def _tree(root):
+    return {p.relative_to(root).as_posix(): p.read_bytes() for p in sorted(root.rglob("*")) if p.is_file()} if root.is_dir() else {}
+
+
+def _in_a_child(fn):
+    """fn() in a forked process that ends as a kill ends one: no cleanup runs after its os._exit."""
+    pid = os.fork()
+    if not pid:
+        try:
+            fn()
+        except BaseException:                                       # noqa: BLE001 - its exit code says it
+            os._exit(1)
+        os._exit(0)
+    return pid
+
+
+@pytest.mark.skipif(not hasattr(os, "fork"), reason="the kill is made in a forked process")
+def test_g159_review3_a_restore_killed_at_each_of_its_steps_leaves_nothing_or_the_whole_and_nothing_live_changes(biz):
+    from agentic_core.migration import restore as RS
+    z, _man = _made(biz)
+    RS.restore(z, biz["tmp"] / "whole", by=biz["rep"], entity=biz["vid"])
+    names, live = set(_tree(biz["tmp"] / "whole")), _tree(biz["data"])
+    writes = ("os.mkdir", "os.rename", "os.rmdir", "os.remove", "os.utime")
+    n, ends = 0, []
+    while n < 400:
+        n += 1
+        into, seen = biz["tmp"] / f"k{n}", [0]
+
+        def hook(event, args):
+            if event in writes or (event == "open" and isinstance(args[1], str) and set(args[1]) & set("wax+")):
+                seen[0] += 1
+                if seen[0] == n:
+                    os._exit(9)
+
+        def go():
+            sys.addaudithook(hook)
+            RS.restore(z, into, by=biz["rep"], entity=biz["vid"])
+        code = os.waitstatus_to_exitcode(os.waitpid(_in_a_child(go), 0)[1])
+        got = set(_tree(into))
+        assert got in (set(), names), (n, sorted(got ^ names)[:5])
+        ends.append(bool(got))
+        if code != 9:
+            assert code == 0 and got == names
+            break
+    assert n > 10 and not ends[0] and ends[-1] and _tree(biz["data"]) == live
+
+
+@pytest.mark.skipif(not hasattr(os, "fork"), reason="the two restores are two processes")
+def test_g159_review3_two_restores_at_once_into_one_folder_leave_one_of_them_whole(biz):
+    from agentic_core.migration import restore as RS
+    z, _man = _made(biz)
+    mine, _m = _person(biz)
+    RS.restore(z, biz["tmp"] / "a", by=biz["rep"], entity=biz["vid"])
+    RS.restore(mine, biz["tmp"] / "b", by=biz["rep"])
+    wholes = [set(_tree(biz["tmp"] / x)) for x in "ab"]
+    for i in range(6):
+        into = biz["tmp"] / f"two{i}"
+        pids = [_in_a_child(lambda: RS.restore(z, into, by=biz["rep"], entity=biz["vid"])),
+                _in_a_child(lambda: RS.restore(mine, into, by=biz["rep"]))]
+        codes = [os.waitstatus_to_exitcode(os.waitpid(p, 0)[1]) for p in pids]
+        assert sorted(codes) == [0, 1], codes
+        assert set(_tree(into)) == wholes[codes.index(0)]
+
+
+def test_g159_review3_words_holding_any_character_come_back_as_they_were(biz):
+    from agentic_core.migration import restore as RS
+    words = "one\u2028two\u2029three\x85four\x1cfive\x0bsix\r\nseven \ud83d\ude00".encode("utf-16", "surrogatepass").decode("utf-16")
+    n = biz["rep"]["username"]
+    _put(biz["data"], "projects/p1.json", {"id": "p1", "owner_id": n, "title": words, "created_at": "2026-12-02T00:00:00Z"})
+    z, _man = _person(biz)
+    assert RS.restore(z, biz["tmp"] / "back", by=biz["rep"])["round_trip"] == EQUAL
+    assert json.loads((biz["tmp"] / "back" / "projects" / "p1.json").read_text(encoding="utf-8"))["title"] == words
