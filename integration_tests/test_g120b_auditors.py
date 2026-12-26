@@ -731,11 +731,17 @@ def test_g183_a_refusal_costs_no_sandbox_and_says_what_to_do(tmp_path, monkeypat
         assert "none.json is not there" in said(*ask, "--args", tmp_path / "none.json")
         monkeypatch.setattr(aa, "_measured", lambda *a: (_ for _ in ()).throw(ValueError("of another configuration")))
         assert "of another configuration" in said(*ask)
+        named = tmp_path / ("cla" + "ude-9") / "box"
+        assert "reads like a model's name" in said("prepare", named, "floor", "--into", into, "--run", "calibration")
         with pytest.raises(sb.Refused, match="served already.*stop it first"):
             sb.serve(root)
     assert opened == [] and not into.exists(), "a refusal known beforehand opened or closed something"
     for argv in (("start", into, "--login", tmp_path), ("close", into)):
         assert "holds no launch" in said(*argv)
+    #  a file that an earlier refusal left empty, or that is not there
+    (tmp_path / "empty.json").write_text("", encoding="utf-8")
+    for f, words in (("empty.json", "not a whole JSON record"), ("none.json", "none.json is not there")):
+        assert ac.main(["score", str(tmp_path / f), "--date", "2026-12-26"]) == 2 and words in capsys.readouterr().out
     #  the command that makes the sandbox names the command that serves it for an audit
     monkeypatch.setattr(ac, "backend", lambda *a, **k: {"configuration": "floor"})
     assert ac.main(["backend", "--into", str(root), "--configuration", "floor"]) == 0

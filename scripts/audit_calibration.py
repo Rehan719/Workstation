@@ -1789,6 +1789,12 @@ def main(argv: Optional[List[str]] = None) -> int:
                 print(f"  {r}")
             print("the run counts" if not bad else "DOES NOT COUNT")
             return 1 if bad else 0
+    except json.JSONDecodeError:                             # G183: said in words, as the rest is
+        print("REFUSED: a file named is not a whole JSON record (an earlier command refused, and wrote nothing into it)")
+        return 2
+    except FileNotFoundError as exc:
+        print(f"REFUSED: {exc.filename} is not there")
+        return 2
     except ValueError as exc:
         print(f"REFUSED: {exc}")
         return 2

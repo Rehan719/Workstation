@@ -280,6 +280,10 @@ def open_launch(root: Path, configuration: str, into: Path, run: str, args: Opti
     if into.exists() and any(into.iterdir()):
         raise ValueError("a launch's folder is new: each launch is started once")
     _placed(root, into, run, Path(key or key_path()))
+    from scripts import audit_calibration as ac
+    if run == "calibration" and ac.model_ids_in(str(root)):  # its record names the sandbox, and seal refuses it after the run
+        raise ValueError("a folder in the sandbox's path reads like a model's name, so this calibration's record could never be "
+                         "sealed: make the sandbox in a folder of another name")
     #  the auditors reach the server signed in, its administrator included, and the guard does not see what it then does
     seen = None if launch else server_sees((sb.marker(root) or {})["serving"].get("pid"), (ROOT, sb.header_dir(root), Path(key or key_path())))
     if seen:
