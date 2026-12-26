@@ -69,7 +69,7 @@ BY_THE_DRIVER: Dict[str, str] = {
     "J": "the buyer's wallet is opened and the fixture balance set; the peer is listed, given its key and moved to approved by "
          "calls that stand for the terminal; its approval is a person's, through the routes",
     "R": "the source ids are made by the fixture maker's own function; the REST source is read (no act of the product starts a "
-         "pull: FU-9240); what the named reader may see is read by the stores' own rule, since the channel and knowledge "
+         "pull: FU-3515); what the named reader may see is read by the stores' own rule, since the channel and knowledge "
          "routes are held; the bundle is restored by the restore command's own function",
     "A10": "all of it: the rehearsal is the drill's own process",
     "N07": "the choosing rule and the filing are the exercise's own functions; the change is submitted by a request",
@@ -1195,7 +1195,7 @@ def _pulled(W: World, m: Migration) -> Dict[str, Any]:
          "the SME, its files and its people are made up; the SQLite source is an uploaded file; the REST source is "
          "read from a loopback stand-in this driver serves, in the driver's own process with MIGRATION_PULL_ENABLED set for "
          "that step alone, since no route or act of the "
-         "product runs a pull (FU-9240), and its records are landed as one upload; every other connection is refused; the SFTP, "
+         "product runs a pull (FU-3515), and its records are landed as one upload; every other connection is refused; the SFTP, "
          "PostgreSQL and MySQL sources are asked and refused, since no driver is registered (FU-3042): no server stands in "
          "for them and they are not driven; nothing is a real record (P16.26)")
 def reference_migration(W: World) -> Dict[str, Any]:

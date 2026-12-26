@@ -73439,6 +73439,7 @@
      "check:immune",
      "gateway",
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/forecast_rule.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/api/_strict_models.py",
      "module:agentic_core/auth/access_grants.py",
@@ -74108,6 +74109,7 @@
     "depends_on": [
      "gateway",
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/forecast_rule.py",
      "module:agentic_core/ai/native/homeostasis.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/auth/owner_ids.py",
@@ -74330,6 +74332,7 @@
     "health_contract": "none yet",
     "recovery_actions": "none: escalate",
     "depends_on": [
+     "module:agentic_core/ai/forecast_rule.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/api/_client_left.py",
      "module:agentic_core/legal/specialist.py"
@@ -74399,6 +74402,7 @@
     "depends_on": [
      "gateway",
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/forecast_rule.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
@@ -74698,6 +74702,7 @@
      "gateway",
      "module:agentic_core/ai/data_class.py",
      "module:agentic_core/ai/figures_rule.py",
+     "module:agentic_core/ai/forecast_rule.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/legal/specialist.py",
      "route_group:agentic_core/auth/core.py",
@@ -74883,6 +74888,7 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/forecast_rule.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/legal/specialist.py",
      "module:agentic_core/organism/biobus.py",
@@ -76619,6 +76625,7 @@
      "gateway",
      "module:agentic_core/ai/data_class.py",
      "module:agentic_core/ai/figures_rule.py",
+     "module:agentic_core/ai/forecast_rule.py",
      "module:agentic_core/ai/native/homeostasis.py",
      "module:agentic_core/ai/native/orchestrator.py",
      "module:agentic_core/api/_ai_provenance.py",
@@ -77181,6 +77188,7 @@
      "gateway",
      "module:agentic_core/ai/data_class.py",
      "module:agentic_core/ai/figures_rule.py",
+     "module:agentic_core/ai/forecast_rule.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/legal/specialist.py",
      "route_group:agentic_core/auth/core.py",
@@ -77345,6 +77353,7 @@
      "gateway",
      "heartbeat",
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/forecast_rule.py",
      "module:agentic_core/ai/native/engine.py",
      "module:agentic_core/ai/native/model_resource.py",
      "module:agentic_core/api/_ai_provenance.py",
@@ -77922,6 +77931,7 @@
     "depends_on": [
      "gateway",
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/forecast_rule.py",
      "module:agentic_core/ai/native/coverage.py",
      "module:agentic_core/ai/native/model_resource.py",
      "module:agentic_core/ai/native/tiers.py",
@@ -79034,6 +79044,7 @@
      "gateway",
      "module:agentic_core/ai/data_class.py",
      "module:agentic_core/ai/figures_rule.py",
+     "module:agentic_core/ai/forecast_rule.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/design_tokens.py",
      "module:agentic_core/legal/specialist.py",
@@ -81073,6 +81084,7 @@
     "file": "agentic_core/ai/answer_figures.py",
     "is": null,
     "imports": [
+     "agentic_core/ai/figures_rule.py",
      "agentic_core/ai/forecast_rule.py"
     ],
     "stores": []
@@ -81699,6 +81711,7 @@
     "is": "route_group:agentic_core/api/board.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/forecast_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/api/_strict_models.py",
@@ -82023,6 +82036,7 @@
     "is": "route_group:agentic_core/api/deliverables.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/forecast_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/ai/native/homeostasis.py",
      "agentic_core/api/_ai_provenance.py",
@@ -82160,6 +82174,7 @@
     "file": "agentic_core/api/employment.py",
     "is": "route_group:agentic_core/api/employment.py",
     "imports": [
+     "agentic_core/ai/forecast_rule.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/api/_client_left.py",
      "agentic_core/legal/specialist.py"
@@ -82187,6 +82202,7 @@
     "is": "route_group:agentic_core/api/forge.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/forecast_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/auth/core.py",
@@ -82359,6 +82375,7 @@
     "imports": [
      "agentic_core/ai/data_class.py",
      "agentic_core/ai/figures_rule.py",
+     "agentic_core/ai/forecast_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/auth/core.py",
@@ -82450,6 +82467,7 @@
     "is": "route_group:agentic_core/api/management_systems.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/forecast_rule.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
@@ -83313,6 +83331,7 @@
     "imports": [
      "agentic_core/ai/data_class.py",
      "agentic_core/ai/figures_rule.py",
+     "agentic_core/ai/forecast_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/ai/native/homeostasis.py",
      "agentic_core/ai/native/orchestrator.py",
@@ -83617,6 +83636,7 @@
     "imports": [
      "agentic_core/ai/data_class.py",
      "agentic_core/ai/figures_rule.py",
+     "agentic_core/ai/forecast_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/auth/core.py",
@@ -83673,6 +83693,7 @@
     "is": "route_group:agentic_core/api/vsb.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/forecast_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/ai/native/engine.py",
      "agentic_core/ai/native/model_resource.py",
@@ -84378,6 +84399,7 @@
     "is": "route_group:agentic_core/avatars/api.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/forecast_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/ai/native/coverage.py",
      "agentic_core/ai/native/model_resource.py",
@@ -85359,6 +85381,7 @@
     "file": "agentic_core/economy/invoices.py",
     "is": null,
     "imports": [
+     "agentic_core/api/economy.py",
      "agentic_core/config.py",
      "agentic_core/economy/ledger.py",
      "agentic_core/economy/living_vsbs.py",
@@ -85434,6 +85457,7 @@
     "file": "agentic_core/economy/not_for_sale.py",
     "is": null,
     "imports": [
+     "agentic_core/ai/quran_arabic_gate.py",
      "agentic_core/religious_domain/api.py"
     ],
     "stores": []
@@ -92106,6 +92130,7 @@
     "imports": [
      "agentic_core/ai/data_class.py",
      "agentic_core/ai/figures_rule.py",
+     "agentic_core/ai/forecast_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/auth/core.py",

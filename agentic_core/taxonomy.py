@@ -59,7 +59,7 @@ DOMAIN_LABELS: dict[str, str] = {
 REALM_REGISTER: dict[str, str] = {
     "enterprise": (
         "Write for a commercial operator who has to act on this. Lead with the decision and its "
-        "cost, keep evidence tight, and prefer concrete numbers, timelines and owners over "
+        "cost, keep evidence tight, and prefer the numbers the request gives, timelines and owners over "
         "explanation of fundamentals."
     ),
     "learning": (

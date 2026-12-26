@@ -262,7 +262,7 @@ def test_g166_fu3457_the_rest_source_is_driven_and_nothing_else_is_reached_or_cl
     assert not os.environ.get("MIGRATION_SECRET_JOURNEY")
     row = JR.JOURNEYS["R"]                                                                                         # P5
     assert "pulled" in row["stages"] and row["switched_on_here"] == [] and "they are not driven" in row["simulated"]
-    for word in ("loopback stand-in", "SFTP, PostgreSQL and MySQL", "FU-3042", "FU-9240"):
+    for word in ("loopback stand-in", "SFTP, PostgreSQL and MySQL", "FU-3042", "FU-3515"):
         assert word in row["simulated"], word
     doc = json.loads((ROOT / "docs/REFERENCE_JOURNEYS.json").read_text(encoding="utf-8"))                         # P6
     [r] = [x for x in doc["served"]["journeys"] if x["id"] == "R"]

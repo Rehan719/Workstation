@@ -87140,7 +87140,8 @@ def test_w1019_fu399_the_business_model_dashboard_is_rendered_and_a_simulation_i
         async def _reply(prompt, _out=json.dumps(want), _by=fx[case]["answer"]["served_by"], **_kw):
             return {"output": _out, "served_by": _by, "is_external": False}
         monkeypatch.setattr(_sa.gateway, "query_meta", _reply)
-        again = client.post("/api/v1/synthesis/generate", json=ask)
+        #  CHANGED ON PURPOSE (merged round G165's second review): a figure is shown as the person's only where they gave it
+        again = client.post("/api/v1/synthesis/generate", json={**ask, "instructions": ask["instructions"] + ", with 2 vans shared"})
         assert again.status_code == 200, again.text[:300]
         made = json.loads(again.json()["content"])
         assert ({k: v for k, v in made.items() if k != "timestamp"}
@@ -123487,8 +123488,9 @@ def test_w1685_the_deliverables_refuse_a_reserved_instrument_send_a_care_plan_to
     #  ... the entity a deliverable is grounded in reaches the prompt, so the rule reads it too
     grounding = _dv._grounding
     monkeypatch.setattr(_dv, "_grounding", lambda v: "\nGround this deliverable in the live VSB: W1685 Al-Noor Madrasah.")
-    #  CHANGED ON PURPOSE (G172, 2026-12-26): since G150 (W3496, FU-3070) the rule reads a surah by its name too, and
-    #  this made-up name holds one ("Al-Noor"). What it does to an entity that is no school of religion is FU-3470
+    #  CHANGED ON PURPOSE (G165; G172 found it): since G150 (W3496, FU-3070) the rule reads a surah by its name too, and this
+    #  name holds one. It is a school of religion's, so the whole name is read; an ordinary business's is not (FU-3470,
+    #  test_g165_fu3470_)
     assert refused(P, {"type": "report", "brief": "Write a lesson plan on fractions for Year 5"})["matched"] == [
         "madrasah", "a surah by its name (24)"]
     monkeypatch.setattr(_dv, "_grounding", grounding)
@@ -135720,14 +135722,16 @@ def _w1728_the_owner_releases_the_current_pack(monkeypatch):
         return _sg2710.sign_digest(_w2808_key(), _sg2710.signing_digest(
             _or1728.prepared("release-manifest", "release", att, None, fields)))
     _m1 = {"commit": "0" * 40, "configurations": ["w1728-test"], "holds": [_ap1728.CHILDREN_HOLD],
-           "audience": "public", "jurisdictions": ["w1728-test"], "integrations": [], "data_classes": [], "documents": []}
+           "audience": "public", "jurisdictions": ["w1728-test"], "integrations": [],
+           "data_classes": sorted(_h1728.DATA_CLASSES), "documents": []}              # G182 (FU-3487)
     _or1728.record("release-manifest", "release", {"manifest_read_whole": {"answer": "yes", "on": today}},
                    fields=_m1, signature=_signed1728(_m1))
     #  CHANGED ON PURPOSE (W2808 review 2): the manifest names H01 alone above; each children's tool with a row of its
     #  own (H02 the tajwid companion, H03 the circle total) needs its own entry, which the Owner's newer manifest adds,
     #  so the gate's tools all open as before (each row's own refusal is test_w2808_review2_'s)
     _m2 = {"commit": "0" * 40, "configurations": ["w1728-test"], "holds": [_ap1728.CHILDREN_HOLD, "H02", "H03"],
-           "audience": "public", "jurisdictions": ["w1728-test"], "integrations": [], "data_classes": [], "documents": []}
+           "audience": "public", "jurisdictions": ["w1728-test"], "integrations": [],
+           "data_classes": sorted(_h1728.DATA_CLASSES), "documents": []}              # G182 (FU-3487)
     _or1728.record("release-manifest", "release", {"manifest_read_whole": {"answer": "yes", "on": today}},
                    fields=_m2, signature=_signed1728(_m2))
     return rec
@@ -191174,8 +191178,11 @@ def _w2808_rec(H, kind, action, at="2026-12-01T10:00:00Z", **subject):
 
 
 def _w2808_manifest(H, holds, documents=(), **over):
+    #  CHANGED ON PURPOSE (G182, FU-3487): a manifest whose data list leaves out a class it keeps names nothing, so
+    #  these made-up ones name every class of the list; what a short one gets is test_g182_'s
     fields = {"commit": "c0ffee" + "0" * 34, "configurations": ["w2808-config"], "holds": list(holds),
-              "audience": "public", "jurisdictions": ["w2808-jurisdiction"], "integrations": [], "data_classes": [],
+              "audience": "public", "jurisdictions": ["w2808-jurisdiction"], "integrations": [],
+              "data_classes": sorted(H.DATA_CLASSES),
               "documents": [{"digest": d, "for": list(f)} for d, f in documents]}
     fields.update(over)
     return _w2808_rec(H, H.MANIFEST_KIND, "release", manifest_hash=H.manifest_hash(fields), **fields)
@@ -191385,7 +191392,8 @@ def test_w2808_the_owners_command_alone_writes_either_kind(client, monkeypatch, 
     doc = {"doc_kind": "w2808-report", "issuer": "w2808 issuer as stated", "digest": D, "issued": "2026-12-01",
            "expiry": "2099-12-31"}
     man = {"commit": "c0ffee" + "0" * 34, "configurations": ["w2808-config"], "holds": [target], "audience": "public",
-           "jurisdictions": ["w2808-jurisdiction"], "integrations": [], "data_classes": [],
+           "jurisdictions": ["w2808-jurisdiction"], "integrations": [],
+           "data_classes": sorted(H.DATA_CLASSES),                # G182 (FU-3487): every class kept is named
            "documents": [{"digest": D, "for": [target]}]}
 
     def refused(*a, **k):
