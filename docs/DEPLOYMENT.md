@@ -1343,6 +1343,29 @@ under the same caps, never the release machine (`docs/capacity_2026-12-26_g147r_
   scripts and page tests running beside it.
 Every figure is within the bound. The release machine's own run is still the Owner's (FU-1861).
 
+ONE ENTITY GENERATED UNDER THE CAPS, AND IVVA'S JOB LIMITS SET FROM WHAT WAS MEASURED (G153, P18.17; FU-3435), 2026-12-26:
+the capacity check now also starts a fresh server in the same groups and generates one made-up entity end to end
+(its journey run, so that every stage from concept to commercialisation is generated and none handed in; the entity
+established from it, its app's archetype confirmed, then its website, web app, phone app and repository), then asks the four
+writes at once. `python -m agentic_core.ivva.capacity --jobs --out docs/capacity_<date>.json` also measures IVVA's own jobs,
+each kind's real work in a child inside the same groups. The record `docs/capacity_2026-12-26_w3494.json` (a round's
+machine under real kernel caps, 1024 MiB and 0.25 of one CPU read back; never the release machine; the machine was busy:
+4 CPUs, load averages 4.86 before and 6.43 after, other rounds' tests beside it):
+- the entity finished: 8.6 s for the seven steps (the journey 2.88 s, established 3.31, website 0.88, web app 0.42, phone app
+  0.39, repository 0.58, both apps on their archetype's kit); a memory peak of 259.1 MiB; no OOM kill; nothing refused, the four
+  writes at once included (the slowest 2.12 s). The review's run on a busier hour, 9.0 s, is kept beside it (`_g153r`). No model was asked: the native floor wrote it. What a model would change: the journey's
+  stages and the website's words are asked of it, one answer after another, each allowed up to 180 s, so seconds become minutes; and a
+  model on the machine needs memory of its own beyond the 1 GiB. Neither is in this figure;
+- IVVA's jobs, the slowest of each kind over this run, the review's and the round's first (`docs/capacity_2026-12-26_g153.json`):
+  a check 303.3 s (followups_register, with the read-only copy a re-verification makes), a request
+  1.5 s, an ingest 0.1 s, an entity's own check 2.4 s, the cadence 0.3 s. This run is the merged tree's,
+  where the model coverage check was new: that check took 0.7 s, and no kind was slower than before, so no limit moved.
+Each kind's time limit is its slowest figure times 2, up to the next whole minute, in one place
+(agentic_core/ivva/job_limits.py, which names the records): 660 s for a check (900 before) and 60 s for each of the others
+(120 before). A job at its limit fails as "seconds" and its run
+says "not finished", with the limit and any row it had filed; it is started again by a person or its trigger. Another
+record joins the list and only a slower figure changes a limit; a guard holds them equal.
+
 COST PER ENTITY AND FAIR USE, IN UNITS (G127 with G129 merged; FU-3228..FU-3231): agentic_core/economy/units.py measures
 an entity's cost in units (tokens and model calls by provider class from the one tally, its jobs, its stored bytes) and
 never in pounds unless a person recorded a dated source price in `docs/UNIT_PRICES.json` (empty: no price is recorded).

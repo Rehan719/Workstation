@@ -67,12 +67,12 @@ def test_g131_fu3257_the_check_is_green_on_the_tree_and_refuses_a_mark_without_a
         got = W.mark_problems(planted, f["defined"])
         assert any("P18.13" in p and says in p for p in got), (record, got)
     #  with a held guard and a blind the mark passes P18.19's clause 1 ...
-    #  CHANGED ON PURPOSE (G147): P18.11 is met and marked now; P18.17 is the open item a row still rides
-    ok = _mark(text, "P18.17", "held by test_g126_the_image_copies_no_answer_file_ (G126's B1: a blind seen red).")
+    #  CHANGED ON PURPOSE (G147, then G153): P18.11, P18.17 and (G146) P18.16 are marked; P18.19 is the open one
+    ok = _mark(text, "P18.19", "held by test_g124_fu3243_sent_is_refused_ (G124's: a blind seen red).")
     assert W.mark_problems(ok, f["defined"]) == []
-    #  ... but the pass does not find P18.17 met (a row rides it; two things its statement asks are unbuilt): refused
+    #  ... but the pass does not find P18.19 met (its clause 2 waits on every other item): refused
     got = W.problems(prompt_text=ok)
-    assert any(p.startswith("P18.17 is marked done but this records pass") for p in got), got
+    assert any(p.startswith("P18.19 is marked done but this records pass") for p in got), got
 
 
 MARKED_HERE = ("P18.5", "P18.10", "P18.15")

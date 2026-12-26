@@ -86097,7 +86097,15 @@
     "is": null,
     "imports": [
      "agentic_core/api/registers.py",
+     "agentic_core/auth/entity_service.py",
+     "agentic_core/ivva/agency.py",
      "agentic_core/ivva/checks.py",
+     "agentic_core/ivva/entity_ivva.py",
+     "agentic_core/ivva/job_limits.py",
+     "agentic_core/ivva/requests.py",
+     "agentic_core/ivva/triggers.py",
+     "agentic_core/ivva/worker.py",
+     "agentic_core/organism/jobs.py",
      "agentic_core/sandbox/contain.py"
     ],
     "stores": []
@@ -86118,6 +86126,7 @@
      "agentic_core/auth/entity_service.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/ivva/agency.py",
+     "agentic_core/ivva/job_limits.py",
      "agentic_core/ivva/outside_review.py",
      "agentic_core/org/design.py",
      "agentic_core/organism/jobs.py",
@@ -86143,6 +86152,12 @@
      "agentic_core/ivva/evidence.py",
      "agentic_core/vbs/registry.py"
     ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/ivva/job_limits.py",
+    "is": null,
+    "imports": [],
     "stores": []
    },
    {
@@ -88639,6 +88654,7 @@
      "agentic_core/interop/agui/remote.py",
      "agentic_core/interop/delegation.py",
      "agentic_core/ivva/agency.py",
+     "agentic_core/ivva/job_limits.py",
      "agentic_core/mcp/perimeter.py",
      "agentic_core/mcp/tasks.py",
      "agentic_core/migration/execute.py",

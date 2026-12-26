@@ -52118,10 +52118,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3494",
       "note": "",
-      "slot_source": "G106 charters P18.17 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "G106 charters P18.17 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G153's reading (2026-12-26): P18.17's ACCEPT clause by clause, each held by a guard with a blind seen red, and what its statement asked beyond them built (FU-3435, FU-3442), no other row open on it; P18.17 marked done W3494. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3093",
@@ -56233,7 +56238,7 @@
       "slot": "P12.6",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G153 (W3494, 2026-12-26): the cause as read: the case asks /api/v1/native-ai/tree for a plan and then one answer a node, at least three model answers one after another, each allowed 180 seconds by the platform, and waits 120 seconds for all of it; shown with a made-up slow runtime (test_g153_fu3423_). NOT PROVED: that the laptop's runs were slow and not hung, since both kept only the timeout. A case out of time is now a stated verdict (\"timeout\", never a pass) with the answers finished by then. The Owner's one run settles it: python -m agentic_core.lab env AE02 --root DIR --model lead_model_8 --wait 1800 (docs/RESUME_ON_MY_MACHINE.md says how to read it). The 120-second cap is in the signed set, so changing it is a new version the Owner signs. Stays open.",
       "slot_source": "P12.6: the agent environments' runs (G09, G84)",
       "tier": 2
     },
@@ -56470,11 +56475,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P18.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3494",
       "note": "",
       "slot_source": "P18.17's own statement",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G153: the capped run (1 GiB, 0.25 of one CPU held by the kernel; a round's machine, busy, never the release machine; docs/capacity_2026-12-26_g153r.json) generates one made-up entity end to end on the native floor, its journey's stages first and both apps on their kit: 9.0 s, 255.9 MiB at the peak, finished, nothing refused, the four writes at once included. IVVA's job kinds measured in the same groups and each limit set from its slowest run times 2, in agentic_core/ivva/job_limits.py: ivva.cadence 0.3 s, limit 60 s, ivva.check 303.3 s, limit 660 s, ivva.entity_check 2.4 s, limit 60 s, ivva.ingest 0.1 s, limit 60 s, ivva.request 1.5 s, limit 60 s. Guards test_g153_fu3435_ (blinds B1 to B5). Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3436",
@@ -56589,6 +56599,30 @@
       "note": "",
       "slot_source": "the truth pass still open: a stated limit of a refusal, found by a review",
       "tier": 2
+    },
+    {
+      "id": "FU-3442",
+      "title": "P18.17's statement asks the IVVA wiring of the four supply-chain checks, run on a lock change, and no round wired them",
+      "why": "Found by G153 reading P18.17's STATEMENT against the tree before marking it: G126 named the four checks (scripts/supply_chain_checks.py CHECKS) and left the wiring to G119, whose registry (agentic_core/ivva/checks.py) held none of them; the seat ivva_supply_chain_verifier played no check, and no trigger read a lock's change. ACCEPT: each of the four is a registered IVVA check, offline, of that seat; a person can start one; a landed commit that changes a lock files the four, under the same switch, off by default; a guard and a blind for each.",
+      "source": "G153 (P18.17 read clause by clause; 2026-12-26)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/ivva/checks.py",
+        "agentic_core/ivva/worker.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.17",
+      "status": "done",
+      "closed_by": "W3494",
+      "note": "",
+      "slot_source": "P18.17's own statement",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G153: the four are in IVVA's registry (E1, the Supply Chain Verifier's), started by a person or filed by the landing trigger when package-lock.json, poetry.lock or requirements.txt changed; the cadence leaves them out; the switch stays off. Guards test_g153_fu3442_ (blinds B6, B7). Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     }
   ],
   "routes": [

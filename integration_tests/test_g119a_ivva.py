@@ -320,7 +320,9 @@ def test_g119a_fu3203_the_registers_name_the_agency():
     import re
     pat = re.compile(r"from agentic_core\.ivva import [^\n]*\b(worker|findings)\b|agentic_core\.ivva\.(worker|findings)\b")
     for f in sorted((ROOT / "agentic_core").rglob("*.py")):
-        if f.name not in ("worker.py",):
+        #  CHANGED ON PURPOSE (G153, FU-3435): the capacity check, imported by the worker alone, measures IVVA's jobs by their
+        #  own runners in a child (test_g127_fu3226_the_capacity_check_is_registered_ holds that no other module does)
+        if f.name not in ("worker.py", "capacity.py"):
             assert not pat.search(f.read_text(encoding="utf-8", errors="ignore")), f
     reg = json.loads((ROOT / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))
     mine = [r for r in reg["items"] if str(r.get("source", "")).startswith("G119a")]

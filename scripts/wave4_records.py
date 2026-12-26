@@ -118,7 +118,7 @@ RECORDS = {
          "G124's 3; G146's B22, B40, R2"),
         ("the measure is counts, never costs", ["test_g124_fu3242_the_measure_is_counts_"], "G124's blinds note")],
         "unbuilt": []},
-    "P18.17": {"rounds": "G126, G127, G147", "clauses": [
+    "P18.17": {"rounds": "G126, G127, G147, G153", "clauses": [
         ("an answer or secret-shaped file in the image is red", ["test_g126_the_image_copies_no_answer_file_"],
          "G126's B1, B6"),
         ("an unclassed licence is red", ["test_w2807_unknown_licences_are_never_guessed_"], "G147's B8, B9"),
@@ -127,8 +127,7 @@ RECORDS = {
         ("four callers within twice the time of one", ["test_g127_fu3226_nothing_is_measured_without_the_caps_"],
          "G127's blind 6"),
         ("no lock changes", ["test_g147_fu3261_the_rounds_of_p18_17_changed_no_lock"], "G147's B12")],
-        "unbuilt": ["the capped run with entity generation in it (the instrument asks read routes only)",
-                    "IVVA's job limits set from the measured figures"]},
+        "unbuilt": []},      # entity generation, the job limits and the four checks' wiring built by G153
     "P18.18": {"rounds": "G130, G147", "clauses": [
         ("a check green on a plant is E1, never E2", ["test_g130_fu3233_", "test_g147_fu3240_an_entitys_ivva_"],
          "G130's B2; G147's B17 to B21"),

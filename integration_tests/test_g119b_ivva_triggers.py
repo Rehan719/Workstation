@@ -356,7 +356,9 @@ def test_g119b_fu3209_the_registers():
     pat = re.compile(r"from agentic_core\.ivva import [^\n]*\b(worker|findings|audit_intake)\b"
                      r"|agentic_core\.ivva\.(worker|findings|audit_intake)\b")
     for f in sorted((ROOT / "agentic_core").rglob("*.py")):
-        if f.name != "worker.py":
+        #  CHANGED ON PURPOSE (G153, FU-3435): the capacity check measures IVVA's jobs by their own runners, in a child; no
+        #  module the server reaches imports it (test_g127_fu3226_the_capacity_check_is_registered_)
+        if f.name not in ("worker.py", "capacity.py"):
             assert not pat.search(f.read_text(encoding="utf-8", errors="ignore")), f
     src = (ROOT / "agentic_core" / "ivva" / "triggers.py").read_text(encoding="utf-8")
     assert "subprocess" not in src and "scripts" not in src.split('"""', 2)[2], "the server's triggers run a script"

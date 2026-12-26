@@ -83,6 +83,8 @@ def _stub_drill(monkeypatch, tmp_path, caps=None, record=None):
     monkeypatch.setattr(K, "_instrument", lambda: Rcm)
     monkeypatch.setattr(K, "hold_groups", lambda: (str(tmp_path), str(tmp_path), lambda: removed.append(1)))
     monkeypatch.setattr(K, "start_server", lambda *a, **k: _Proc())
+    #  CHANGED ON PURPOSE (G153, FU-3435): the check also generates one made-up entity on its server; there is none here
+    monkeypatch.setattr(K, "generate_entity", lambda *a: {"finished": True, "steps": [], "refused": [], "vsb_id": None})
     monkeypatch.setattr(K, "first_read_together", lambda get, route, callers=4: next(
         f for f in (record or _rec())["first_read_together" if callers == 4 else "first_read_alone"]
         if f["route"] == route) if route == K.REGISTER else {"route": route, "callers": callers,

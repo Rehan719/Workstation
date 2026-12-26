@@ -60,6 +60,7 @@ import uuid
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from agentic_core.ivva import agency as A
+from agentic_core.ivva import job_limits
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 JOB_KIND = "ivva.entity_check"
@@ -286,7 +287,9 @@ def _p_may_apply(view: Dict[str, Any]) -> Dict[str, Any]:
 # ── G147 (FU-3240): its repository's own tests, in the box, with a blind per archetype kit ─────────────────────────
 REPO_CHECK = "entity_repository_tests"
 APP_SURFACES = ("webapp", "mobile")
-BOX_SECONDS = 50                                        # each of the two runs, inside the job's 120 s
+#  each of the two runs, both inside the job's own limit with 10 s over, so that the box's stated verdict comes first
+#  (G153 review: 50 s twice was inside 120 s and is not inside the measured limit)
+BOX_SECONDS = (job_limits.seconds("ivva.entity_check") - 10) // 2
 NO_REPOSITORY = ("The entity has no generated repository (its owner generates one: POST /api/v1/vsb/{vsb_id}/repo), so "
                  "it has no tests to run. Nothing was started.")
 #  one defect a kit, in the kit's own script: (the words of agentic_core/vbs/kits.py KIT_JS, what replaces them, what it
@@ -763,7 +766,7 @@ def job_refusal(job: Dict[str, Any]) -> Tuple[Optional[str], Optional[dict]]:
     return None, acct
 
 
-def run(run_rec: Dict[str, Any]) -> Dict[str, Any]:
+def run(run_rec: Dict[str, Any], tick=lambda: None) -> Dict[str, Any]:
     """One run of one check over the entity's own records (the worker calls it, running as the entity's ivva
     identity). Writes the entity's own evidence entry (E1 or E2) and, for its may-apply check, prepared requests."""
     from agentic_core.auth import entity_service as es
@@ -793,6 +796,7 @@ def run(run_rec: Dict[str, Any]) -> Dict[str, Any]:
     except NotEvaluated as e:
         return {"state": NOT_EVALUATED, "said": str(e)}
     cls = grade(red)
+    tick()                                              # G153 review - a job past its limit writes no evidence
     try:
         ev = record_evidence(vid, cls, f"{run_rec['check']} (run {run_rec['id']}): {len(found)} found; "
                                        f"{LABELS.get(cls, '')}")

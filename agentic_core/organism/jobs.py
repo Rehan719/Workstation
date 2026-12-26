@@ -80,6 +80,11 @@ NO_RUNNER = "no runner registered"
 STOPPED = "stopped by the Owner"
 
 
+def _ivva_s(kind: str) -> int:
+    from agentic_core.ivva import job_limits
+    return job_limits.seconds(kind)
+
+
 def _limits(seconds: int, tokens: Optional[int], tool_calls: int, disk_mb: int) -> Dict[str, Any]:
     return {"seconds": seconds, "tokens": tokens, "tool_calls": tool_calls, "retries": 1, "disk_mb": disk_mb,
             "reservation_id": None}
@@ -148,12 +153,14 @@ JOB_KINDS: Dict[str, Dict[str, Any]] = {
     #  Owner's POST /api/v1/ivva/start writes the run's record first): not periodic, no feeder, no DUE (G119b adds
     #  triggers behind the same switch); run by the Owner's command on a development machine, never by the beat. Each runs as the platform's ivva identity, read-only (IVVA_KINDS below); no
     #  model (tokens None); no retry (an expired lease abandons it); its switch the Owner's, OFF by default
+    #  G153 (P18.17; FU-3435) - each IVVA kind's seconds come from its measured figure (agentic_core/ivva/job_limits.py, the
+    #  one place, with its margin and its record), never typed here
     "ivva.check": _kind("auto_ivva", "an IVVA check a person started, read-only, its findings filed as rows (G119a)",
-                        dict(_limits(900, None, 0, 64), retries=0), phases=ALL_PHASES),
+                        dict(_limits(_ivva_s("ivva.check"), None, 0, 64), retries=0), phases=ALL_PHASES),
     "ivva.request": _kind("auto_ivva", "an IVVA verification request a person started, prepared; it starts no "
-                          "session (G119a)", dict(_limits(120, None, 0, 16), retries=0), phases=ALL_PHASES),
+                          "session (G119a)", dict(_limits(_ivva_s("ivva.request"), None, 0, 16), retries=0), phases=ALL_PHASES),
     "ivva.ingest": _kind("auto_ivva", "a sealed record taken back by its digest, for a run a person started (G119a)",
-                         dict(_limits(120, None, 0, 16), retries=0), phases=ALL_PHASES),
+                         dict(_limits(_ivva_s("ivva.ingest"), None, 0, 16), retries=0), phases=ALL_PHASES),
     #  G119b (P18.12 part 2; FU-3206) - IVVA's CADENCE, the last of its triggers (decision 5: allowed, its switch OFF
     #  until the Owner turns it on): periodic, enqueued by the beat only when due (DUE below: auto_ivva AND
     #  auto_ivva_cadence on, and no cadence filed within IVVA_CADENCE days); never claimed by the beat (IVVA_KINDS); its
@@ -163,9 +170,9 @@ JOB_KINDS: Dict[str, Dict[str, Any]] = {
     #  on); runs as the entity's own ivva identity, read-only on its own records; under the Owner's auto_ivva, OFF; never
     #  claimed by the beat (IVVA_KINDS); no model (tokens None); no retry
     "ivva.entity_check": _kind("auto_ivva", "one check of one entity's own records, its owner's run, as its own ivva "
-                               "identity (G130)", dict(_limits(120, None, 0, 16), retries=0), phases=ALL_PHASES),
+                               "identity (G130)", dict(_limits(_ivva_s("ivva.entity_check"), None, 0, 16), retries=0), phases=ALL_PHASES),
     "ivva.cadence": _kind("auto_ivva_cadence", "IVVA's cadence: files its registered checks as runs, nothing else "
-                          "(G119b)", dict(_limits(120, None, 0, 16), retries=0), phases=ALL_PHASES, periodic=True),
+                          "(G119b)", dict(_limits(_ivva_s("ivva.cadence"), None, 0, 16), retries=0), phases=ALL_PHASES, periodic=True),
     #  W2111 (merged round A06, P8.10) - the recovery lane: a recovery kind may use the reserve (admit() below); ATS's
     #  diagnosis (W2109) is registered here as ordinary work, refused the reserve. Both OFF, with no runner yet
     "ops.recover": _kind("auto_ops_recover", "a typed recovery action under a person's standing approval (W2111)",

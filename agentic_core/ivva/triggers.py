@@ -225,7 +225,8 @@ def cadence_due(now: Optional[datetime.datetime] = None) -> bool:
 
 def cadence_checks() -> List[str]:
     from agentic_core.ivva import checks as C
-    return [k for k, v in C.CHECKS.items() if not v.get("slice") and not v.get("run")]
+    #  G153 - the supply-chain checks run on a lock's change (worker.on_landing), so the cadence leaves them out
+    return [k for k, v in C.CHECKS.items() if not v.get("slice") and not v.get("run") and not v.get("on_lock_change")]
 
 
 def cadence() -> Dict[str, Any]:

@@ -813,6 +813,26 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     agentic_core.lab env all --root DIR --model lead_model_<n>`, the floor's `... env all --root DIR` and `python -m
     agentic_core.lab run E2 --root DIR`. A promotion, if you choose one, cites both runs and your capability.promote
     approval (decided at the console with sign-in off: `python -m agentic_core.ops.approvals decide <cca_id>`).
+  - AE02 measured once on the slot it timed out on (FU-3423, G153), in PowerShell, on the development worker. The lab
+    sends only what you signed, and your signature is in the data folder of the clone you signed in
+    (data\lab\requests_signature.json): run it from that clone; from a new checkout first point `$env:DATA_DIR` at that
+    clone's data folder, or the run refuses and sends nothing. The local model's runtime must be running, with no other work
+    on the machine. With the clone's own Python environment active:
+
+        $env:WS_LOOP_WORKER = "on"
+        $env:WS_MODEL_SLOT_LEAD_MODEL_8 = "<the tag you used at the last sitting>"
+        python -m agentic_core.lab env AE02 --root "$env:TEMP\ws-ae02" --model lead_model_8 --wait 1800
+
+    It takes up to 35 minutes and never reads as a pass once past 120 seconds. Read the line under "not_finished":
+    - "it finished in N ... 0 failed": the model is slow and nothing hangs; N seconds is the measure for a new cap.
+    - "it finished in N ... 1 failed" (or more): one answer was cut off or broke and the built-in floor wrote that part, so N is not the
+      model's own time for the whole case; the seconds listed are the answers it did finish.
+    - "not finished in 1800 seconds: no model answer finished by then, 0 failed": nothing came back at all: it hangs, a
+      defect for a round. With 1 or more failed, answers were tried and cut off.
+    - "not finished in 1800 seconds: K model answer(s) finished": too slow for this case on this machine.
+    - "not_finished" empty and "passing" 1: it finished inside its 120 seconds this time.
+    The record is kept in the lab's runs either way: hand it to a round. The cap is in the set you signed, so
+    changing it is a new version and a new signature.
   - The lab input's own thirty acceptance scenarios (FU-2756, G29 W2509): read them beside docs/OSEL_SCENARIOS.json
     and say where they differ; the thirty there were taken from P12's clauses because the input is not in the tree.
   - Whether SimPy, OR-Tools and Docling are installed on the development worker, each in its own worker environment
