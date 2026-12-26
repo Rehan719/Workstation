@@ -59,6 +59,8 @@ const BreakoutRoom: React.FC<{ base: string; onBack: () => void; onInside?: (ins
   );
 };
 
+interface Heard { item_id: string; kind: string; label: string; participant_label: string; text: string | null }
+
 export const Breakouts: React.FC<{ base: string; teacher: boolean; group: boolean; peers: string[]; onInside?: (inside: boolean) => void }> = ({ base, teacher, group, peers, onInside }) => {
   const [groups, setGroups] = useState('');
   const [split, setSplit] = useState<Split | null>(null);
@@ -112,6 +114,7 @@ const Room: React.FC<{ s: Session; onLeft: () => void }> = ({ s, onLeft }) => {
   const [text, setText] = useState('');
   const [kind, setKind] = useState('chat');
   const [ref, setRef] = useState('');
+  const [heard, setHeard] = useState<Heard[]>([]);   // G158 (FU-2895) - a machine's words for made-up recordings, each labelled so
   const [said, setSaid] = useState('');
   const seen = useRef(0);
   const { joined, join, leave: leaveRoom, shareScreen, quiet } = useLiveRoom<Joined>(`${base}/live`, setSaid);
@@ -165,6 +168,8 @@ const Room: React.FC<{ s: Session; onLeft: () => void }> = ({ s, onLeft }) => {
         </>
       )}
       <button type="button" className={act} onClick={() => apiJson(`${base}/records/capture`, { method: 'POST' }).catch(e => setSaid(errorMessage(e)))}>Record this session</button>
+      <button type="button" className={act} onClick={() => apiJson<{ said: string; items: Heard[] }>(`${base}/records/transcribe`, { method: 'POST' }).then(r => { setHeard(r.items.filter(i => i.kind === 'transcript')); setSaid(r.said); }).catch(e => setSaid(errorMessage(e)))}>Transcribe the made-up recordings</button>
+      {heard.length > 0 && <ul aria-label="Made-up transcripts" data-testid="teaching-transcripts">{heard.map(i => <li key={i.item_id} className="text-xs text-ink-secondary">{i.participant_label} ({i.label}): {i.text}</li>)}</ul>}
       <p role="status" aria-live="polite" className={small}>{said}</p>
     </div>
   );

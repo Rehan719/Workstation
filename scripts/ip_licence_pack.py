@@ -428,6 +428,9 @@ def vendored(root: pathlib.Path) -> Dict[str, Any]:
                 files.append({"protocol": ns, "version": r["pinned_version"], "path": f["path"], "licence": r["licence"],
                               "source_repository": f["source_repo"], "source_path": f["source_path"],
                               "source_commit": f["commit"], "sha256": f["sha256"], "read_on": f["read_on"]})
+        #  G160 (FU-2869, FU-3450): a file its release declares and nobody has vendored yet is pending, by its own name
+        pending += [{"protocol": ns, "path": r["schema_release"]["folder"] + f["name"], "licence": r["licence"]}
+                    for f, why in V.declared_left(r) if why.startswith("declared")]
     if not files:
         raise Refused("the protocol register names no vendored schema: examined nothing")
     folder = root / "agentic_core" / "interop" / "schemas"

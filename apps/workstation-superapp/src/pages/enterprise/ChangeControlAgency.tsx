@@ -297,7 +297,7 @@ function CCACard({ entry, onReview, onImplement, refreshing, actionError }: {
               <span className={`text-xs font-mono uppercase ${STATUS_COLORS[entry.status] ?? 'text-ink'}`}>{entry.status.replace('_', ' ')}</span>
             </div>
           </div>
-          <div className="flex items-center gap-3 mt-1 text-xs text-ink">
+          <div className="flex flex-wrap items-center gap-x-3 mt-1 text-xs text-ink">
             <span className="font-mono">{entry.change_type}</span>
             <span>·</span>
             <span>{fmtDate(entry.submitted_at)}</span>
@@ -311,7 +311,7 @@ function CCACard({ entry, onReview, onImplement, refreshing, actionError }: {
             {entry.submitted_by && (
               <>
                 <span>·</span>
-                <span>{entry.submitted_by}</span>
+                <span className="min-w-0 break-words">{entry.submitted_by}</span>
               </>
             )}
           </div>

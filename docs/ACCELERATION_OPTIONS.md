@@ -68,12 +68,12 @@ No item is production-activated.
 
 | Item | Implemented | Executed | Verified | Approved | Production-activated |
 |---|---|---|---|---|---|
-| P12.1 | yes (G09, G20) | no live run: the lab is the Owner's command | yes: test_w2500_ | not required | no |
+| P12.1 | yes (G09, G20) | not recorded: held by its guard's own drive | yes: test_w2500_ | not required | no |
 | P12.2 | yes (G09) | yes: every composition and swarm run records its cost | yes: test_w2501_ | not required | no (the work-budget throttle stays off) |
 | P12.3 | yes (F03, W2502) | yes: the twin routes | yes: test_w2502_ | not required | no (held as the twin surfaces are) |
 | P12.4 | yes (G09) | yes: the Owner's run of E1, kept in docs/lab_runs/ (FU-2683) | yes: test_w2503_ | not required | no |
 | P12.5 | yes (G09) | no: no candidate run is recorded | yes: test_w2504_ | not required | no |
-| P12.6 | yes (G09) | yes: the Owner's runs, kept in docs/lab_runs/ and docs/owner_sitting_b/ (FU-2684); one case timed out (FU-3423, open) | yes: test_w2505_, test_w2506_ | not required | no |
+| P12.6 | yes (G09) | yes: the Owner's runs, kept in docs/lab_runs/ and docs/owner_sitting_b/ (FU-2684); the case that once timed out passed when the Owner ran it again, once (FU-3423) | yes: test_w2505_, test_w2506_ | not required | no |
 | P12.7 | yes (G20) | yes: the pool read | yes: test_w2507_ | not required | no |
 | P12.8 | yes (G20) | yes: the slot runs and E2, the Owner's, kept in docs/owner_sitting_b/ (FU-2747) | yes: test_w2508_ | none recorded (no person has promoted a slot) | no |
 | P12.9 | yes (G29: the LAB_ATTACKS partition, docs/OSEL_SCENARIOS.json) | not applicable (records) | yes: test_w2509_ | not required | no |
@@ -82,7 +82,8 @@ No item is production-activated.
 ### Clause by clause
 
 P12.10 clause (3) asks for the record "per clause", so each numbered clause of the ten items has its row (G164 review 2,
-2026-12-26). "Not recorded" means that no run outside a test is on the record; it is not said to have run.
+2026-12-26). "Not recorded" means that no run outside a test is on the record; it is not said to have run. A row said to be open here is
+open in the register, and the guard reads both.
 
 | Clause | Implemented | Executed | Verified | Approved | Production-activated |
 |---|---|---|---|---|---|
@@ -114,13 +115,13 @@ P12.10 clause (3) asks for the record "per clause", so each numbered clause of t
 | (1) of P12.6 | yes (G09): twelve environments | not applicable (a record) | yes: test_w2505_ | not required | no |
 | (2) of P12.6 | yes (G09): the environments' command | yes: the Owner's runs, kept in docs/lab_runs/ and docs/owner_sitting_b/ | yes: test_w2505_ | not required | no |
 | (3) of P12.6 | yes (G09): verifiers read stores and fields | yes: the Owner's runs, kept in docs/lab_runs/ and docs/owner_sitting_b/ | yes: test_w2505_ | not required | no |
-| (4) of P12.6 | yes (G09): the planted wrong end states | not recorded: held by its guard's own drive; the item's row on one timed-out case is open (FU-3423) | yes: test_w2506_ | not required | no |
+| (4) of P12.6 | yes (G09): the planted wrong end states | yes: every kept run is judged by the calibrated set; the case that once timed out passed when the Owner ran it again, once (FU-3423) | yes: test_w2506_ | not required | no |
 | (5) of P12.6 | yes (G09): protected paths and digests | not recorded: held by its guard's own drive | yes: test_w2506_ | not required | no |
 | (6) of P12.6 | yes (G09): every case with its denominator | yes: the Owner's runs, kept in docs/lab_runs/ and docs/owner_sitting_b/ | yes: test_w2505_ | not required | no |
 | (1) of P12.7 | yes (G20): slots in place of names | not recorded: held by its guard's own drive | yes: test_w2507_ | not required | no |
-| (2) of P12.7 | yes (G20): the pool read | not recorded: held by its guard's own drive; the slots' rows are open (FU-2748) | yes: test_w2507_ | not required | no |
+| (2) of P12.7 | yes (G20): the pool read | not recorded: held by its guard's own drive | yes: test_w2507_ | not required | no |
 | (3) of P12.7 | yes (G20): "not read" is not "not installed" | not recorded: held by its guard's own drive | yes: test_w2507_ | not required | no |
-| (4) of P12.7 | yes (G20): nothing downloads a model | not recorded: held by its guard's own drive | yes: test_w2507_ | not required | no |
+| (4) of P12.7 | yes (G20; G163): nothing downloads a model | not recorded: held by its guard's own drive | yes: test_w2507_, test_g163_p12_7_clause_4_ | not required | no |
 | (5) of P12.7 | yes (G20): a merged slot is refused | not recorded: held by its guard's own drive | yes: test_w2507_ | not required | no |
 | (1) of P12.8 | yes (G20): two calibrated runs before a promotion | no promotion was made | yes: test_w2508_ | none recorded (no person has promoted a slot) | no |
 | (2) of P12.8 | yes (G20): both runs named on the record | no promotion was made | yes: test_w2508_ | none recorded (no person has promoted a slot) | no |

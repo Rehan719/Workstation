@@ -6,7 +6,8 @@ from. A topic is offered only when it names its scholar and a scholar on the ros
 review gate's key ayat-topic:<id>:v<n>, over the topic's words and its references). The Arabic of each passage is never
 here: the page draws each reference through W1956's renderer (GET /api/v1/quran/quotes, components/qep/QuotedText.tsx),
 which inserts the licensed dataset's own bytes, and while no dataset is pinned (FU-2164, the Owner's) answers that the
-Arabic is withheld: the feature fails closed. TOPICS is EMPTY in this tree (no scholar has supplied a list).
+Arabic is withheld: the feature fails closed. Records are entered in
+docs/SCHOLAR_TEXTS.json (scholar_texts.py). TOPICS is EMPTY in this tree (no scholar has supplied a list).
 DUAS (G65, replacing G50's fail-closed source, FU-2855): duas come only from the KEPT SELECTION of Hisn al-Muslim
 (worship/hisn.py), on the source row SOURCE_ROW of docs/SOURCES.json (the sunnah.com API maintainer's answer, by email,
 read by the Owner on 2026-12-18: a selection may be stored and shown word for word, crediting Sunnah.com with a link to
@@ -66,6 +67,12 @@ DUA_CREDIT = "Sunnah.com"
 QUOTED = ("each passage is named by reference and drawn by the renderer from the licensed dataset's own bytes; while "
           "no dataset is pinned its Arabic is withheld and says so")
 NOT_A_TOPIC = "topic_id names no topic offered now."
+
+
+def _entered() -> Tuple[Dict[str, Any], ...]:
+    """G158 - the records entered by a person in docs/SCHOLAR_TEXTS.json with nothing wrong (none today)."""
+    from agentic_core.religious_domain import scholar_texts as _st
+    return TOPICS or _st.entered(KIND)
 
 
 def _body(rec: Dict[str, Any]) -> str:
@@ -199,7 +206,7 @@ def answer(review: bool, topic_id: Optional[str] = None,
     from fastapi import HTTPException
     from agentic_core.ai import quran_arabic_gate as _qag
     from agentic_core.religious_domain import reflection as _r
-    rows = tuple(t for t in (TOPICS if records is None else records) if _well_formed(t))
+    rows = tuple(t for t in (_entered() if records is None else records) if _well_formed(t))
     shown, drafts, why = _r.approved(rows, KIND, _body, review, named_scholar=True)
     topics = [{"topic_id": str(t["id"]), "version": t.get("version"), "topic": t.get("topic"),
                "scholar": t.get("scholar"), "where": t.get("where")} for t in shown]

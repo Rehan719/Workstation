@@ -312,7 +312,7 @@ def test_g110ar1_an_opener_whose_access_is_revoked_after_the_open_runs_nothing(c
 # ══ G110a review 2: what G110a leaves to G110b is named in an open row of P18.4, never only in a commit message ═══
 def test_g110a_review2_the_remainder_left_to_g110b_is_an_open_row():
     reg = json.loads((ROOT / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))
-    #  CHANGED ON PURPOSE (G164 review 2): the row was closed as built by W3950 (G145), and this guard still asked for it
+    #  CHANGED ON PURPOSE (G164 review 2): the row was closed as built by W3521 (G145), and this guard still asked for it
     #  open. It is held open until it is built, and closed only on guards that are in the tree and named by the item
     rows = [r for r in reg["items"] if isinstance(r, dict) and r.get("slot") == "P18.4"
             and "G110b" in str(r.get("title")) + str(r.get("why"))]

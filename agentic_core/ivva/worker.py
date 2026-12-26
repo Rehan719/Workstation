@@ -74,7 +74,8 @@ def run_script(root: pathlib.Path, rel: str, args) -> List[Dict[str, Any]]:
     if done.returncode == 0:
         return []
     if done.returncode != 1:
-        raise C.NotRun(f"{rel} exited {done.returncode}: {done.stderr.strip()[-200:]}")
+        #  batch P landing: a script that refuses says why on its own output, not always on the error stream
+        raise C.NotRun(f"{rel} exited {done.returncode}: {(done.stderr.strip() or done.stdout.strip())[-200:]}")
     lines = [ln.strip() for ln in done.stdout.splitlines() if ln.strip()]
     #  G153 - the supply-chain script's own summary line ("supply_chain.x: FAIL {...}") is no finding either
     lines = [ln for ln in lines if not re.match(r"^(\d+ problem\(s\)|supply_chain\.\w+: (ok|FAIL) \{.*\})$",
@@ -352,6 +353,16 @@ def ingest(digest: Any) -> Dict[str, Any]:
     if kind == "external_document" and (cls == "E7") != any(
             k in str(rec.get("doc_kind") or "").lower() for k in ei.CERTIFYING_KINDS):
         raise R.RequestRefused("E7 only for a certifying kind of outside document; any other outside document is E6")
+    #  G120 (P18.13 clauses 1 and 3) - a counted run (E3), a reproduction (E4) and a calibration (E5) are taken back only as
+    #  the evidence index would take them: the sealed return points at the audit's own record in the tree, and the index's
+    #  rules decide (environment B or C, the calibration and holdout, the Owner's burn mark). The class word alone is none
+    if kind in ("fidelity_run_record", "reproduction", "calibration_result") and cls in ("E3", "E4", "E5"):
+        ptr = rec.get("pointer")
+        why = ei.pointer_problem(ptr) or ei.class_problem(kind, cls, ptr, C.ROOT)
+        if not why and ei.digest_of(ptr, C.ROOT) is None:
+            why = "the record it points at is not in the tree"
+        if why:
+            raise R.RequestRefused(f"a sealed {kind} is {cls} only as the evidence index would take it: {why[:400]}")
     at = rec.get("commit")
     if not isinstance(at, str) or not COMMIT.fullmatch(at):
         raise R.RequestRefused("a sealed record names the exact commit it measured")
@@ -524,6 +535,21 @@ def closed_findings(since: str, head: str) -> List[Dict[str, Any]]:
     return out
 
 
+def recalibration_due(files: List[str]) -> List[Dict[str, Any]]:
+    """G120 (P18.13 clause 4) - the passing calibrations a landed change made not current: read only when the change
+    touches an input of a fingerprint, and empty while none is recorded."""
+    try:
+        results = json.loads((C.ROOT / "docs" / "AUDIT_CALIBRATION_RESULTS.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        results = []
+    if not results:
+        return []
+    ac = _held(lambda r: r._script("audit_calibration"))
+    if not set(files) & ac.input_files(C.ROOT):
+        return []
+    return ac.not_current(results, C.ROOT)
+
+
 def on_landing(since: str, head: str = "HEAD", changed=None, closed=None) -> Dict[str, Any]:
     """The Owner's landing command's two triggers. With auto_ivva off, NOTHING is read or filed, and it says so."""
     ok, why = T.armed("on_change")
@@ -548,6 +574,11 @@ def on_landing(since: str, head: str = "HEAD", changed=None, closed=None) -> Dic
     locks = sorted(set(files) & set(C.LOCKS))
     filed += [T.file("on_change", k, {}, {**cause, "locks": locks}) for k, v in C.CHECKS.items()
               if locks and v.get("on_lock_change")]
+    #  G120: a changed prompt (or another input of the fingerprint) asks for a re-calibration; a trigger files the
+    #  CHECK that says so, and never runs a calibration
+    due = recalibration_due(files)
+    if due:
+        filed.append(T.file("on_change", "calibration_currency", {}, {**cause, "not_current": len(due)}))
     rows = list(closed(since, head) if closed else closed_findings(since, head))
     filed += [T.file("on_fix", r["check"], {"reverify": {"row": r["row"], "key": r["key"], "fixed_at": r["fixed_at"]},
                                             **({"slice": r["slice"]} if r.get("slice") else {})},

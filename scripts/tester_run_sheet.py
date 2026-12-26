@@ -122,7 +122,9 @@ def now(repo: Path = REPO) -> Dict[str, Any]:
     from scripts import tester_passes as tp
     register = json.loads((repo / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
     #  the plan's own gate (every item of Phases 6 to 12 closes first) holds the audit and every pass: said with the stage
-    return {**next_stage(tp.load(), register, tp.digests_now()), "held_by": _pf.audit_gate_refusals(None, None)}
+    #  G177 - and what the Owner's word carries open and switched off, so it is never read as passed
+    return {**next_stage(tp.load(), register, tp.digests_now()), "held_by": _pf.audit_gate_refusals(None, None),
+            "carried_open": [c["said"] for c in _pf.audit_gate_carried()]}
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -143,6 +145,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             if here["held_by"]:
                 print(f"      it cannot start yet: {len(here['held_by'])} item(s) of Phases 6 to 12 are open: "
                       + "; ".join(x.split(" (", 1)[0] for x in here["held_by"]))
+            for c in here["carried_open"]:
+                print(f"      {c}")
             for c in here["commands"] + [f"Workflow {w}" for w in here["workflows"]]:
                 print(f"      {c}")
     return 0

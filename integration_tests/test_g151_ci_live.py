@@ -195,7 +195,28 @@ def test_g151_own_env_is_ci_only_for_the_two_tools_the_ruling_names_and_the_prod
     assert "if not _block_loaded():" in child
     #  the process is started held: its own network, the file system read only but its folder, the tree and data unreadable
     monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    #  G161: a system with no user ids (Windows) has no systemd to hold the process: refused, said; the rest is driven
+    #  there with made-up ids, since nothing is started here on any system
+    with monkeypatch.context() as m:
+        m.delattr(H.os, "getuid", raising=False)
+        with pytest.raises(H.Stop, match="nothing here holds a tool"):
+            H.own_env()
+    for name in ("getuid", "getgid"):
+        if not hasattr(H.os, name):
+            monkeypatch.setattr(H.os, name, lambda: 1001, raising=False)
     monkeypatch.setenv("DATA_DIR", str(tmp_path / "data"))
+    #  G175: a GitHub runner that is not Linux has no systemd to hold it, so none is started, and it says so
+    with monkeypatch.context() as m:
+        m.setattr(H.sys, "platform", "win32")
+        with pytest.raises(H.Stop, match="this system is win32: nothing here holds"):
+            H.own_env()
+    if not sys.platform.startswith("linux"):
+        with pytest.raises(H.Stop, match="nothing here holds"):
+            H.own_env()
+    #  what systemd is asked to hold is read on every system: the command line is composed here and nothing is started
+    monkeypatch.setattr(H, "_no_holder", lambda: None)
+    for name in ("getuid", "getgid"):
+        monkeypatch.setattr(os, name, lambda: 1001, raising=False)
     head = dict(X.lock("duckdb"), status="pinned")
     monkeypatch.setattr(X, "lock", lambda lib, folder=None: dict(head, lib=lib, status=head["status"]))
     seen = []

@@ -278,6 +278,18 @@
     }
    },
    "taught": "both read whole, every control refused; the kept lines are this run's"
+  },
+  {
+   "run": 51941245579,
+   "workflow": "heavy_tools_live.yml",
+   "commit": "c61b0c5583cc",
+   "jobs": {
+    "heavy-agents": {
+     "seconds": 54,
+     "result": "success"
+    }
+   },
+   "taught": "W3504: the three pinned coding agents each did the made-up task started by the product's own functions, kit.open_acp or kit.run_cli, the door's refusal seen first (docs/agent_runs_2026-12-26_w3504.json); the stub is scripted, so nothing is shown about a real model"
   }
  ],
  "kept": {

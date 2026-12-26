@@ -248,7 +248,7 @@ def test_g164r2_p94_a_repair_cut_off_by_a_full_disk_is_not_told_and_goes_on(monk
 def test_g164r2_p1610_an_administrators_yes_never_takes_the_customers_request_away(move):  # noqa: F811
     """A1 an administrator who is not the representative cannot approve a cutover: refused in words that say who must, and
     the request goes on waiting on the representative's page; A2 they may still reject one; A3 the Board's queue says whose
-    yes it has and that both must agree; A4 another customer, a representative too, reads and decides nothing of it."""
+    yes it has and that both must agree; A5 the one waiting list tells each their own half; A4 another customer, a representative too, reads and decides nothing of it."""
     from agentic_core.migration import mandate as M
     m, CC = move, move.CC
     mid = M.make(_doc(), by=m.rep)["mandate_id"]
@@ -266,6 +266,15 @@ def test_g164r2_p1610_an_administrators_yes_never_takes_the_customers_request_aw
                                                                     "reviewer_notes": "made-up", **extra}, 403)
         assert "representative" in got["detail"] and "Nothing was changed" in got["detail"], ("A1", got)
     assert CC._load_change(r["cca_id"])["status"] == "submitted" and waits() == [r["cca_id"]], "A1: it left their page"
+    from agentic_core.api import _waiting_people as WP, waiting as W                             # A5 (the join)
+    from agentic_core import holds
+    with m.mp.context() as mp:
+        mp.setattr(holds, "is_open", lambda h, u: True)
+        listed = [i["ref"] for i in WP._migrations(m.rep)[0]]
+    assert r["cca_id"] in listed, ("A5: the one waiting list does not tell the representative", listed)
+    admin = {"username": m.full["board"], "user_id": f"{m.full['board']}-id", "role": "admin"}
+    on_admin = lambda: {i["cca_id"]: i["kind"] for i in W._changes(admin)[0]}                    # noqa: E731
+    assert r["cca_id"] not in on_admin(), "A5: it tells an administrator that the customer's half waits on them"
     other = {"username": m.full["a"], "user_id": f"{m.full['a']}-id", "role": "user"}           # A4
     theirs = f"/api/v1/migrations/{M.make(_doc(), by=other)['mandate_id']}"
     assert m.c.get(f"{base}/approvals", headers=m.H["a"]).status_code == 404
@@ -277,6 +286,7 @@ def test_g164r2_p1610_an_administrators_yes_never_takes_the_customers_request_aw
     row = next(x for x in m.c.get("/api/v1/board/ratifications", headers=m.H["board"]).json()["pending"]
                if x["cca_id"] == r["cca_id"])
     assert row["decision_source"] == CC.REPRESENTATIVE_SOURCE and "both must agree" in row["both_must_agree"], "A3"
+    assert on_admin()[r["cca_id"]] == "ratification", "A5: the Board's half is not on the list"
     m.ratify("board", r["cca_id"], decision="refuse")
     r = ask()                                                                                   # A2
     m.post("board", f"/api/v1/cca/{r['cca_id']}/review", {"override_decision": "rejected", "reviewer_notes": "made-up",
@@ -300,6 +310,9 @@ def test_g164r2_p1210_phase_12s_completion_record_is_stated_clause_by_clause():
             k += 1
     rows = [[c.strip() for c in ln.strip("|").split("|")] for ln in doc.splitlines() if re.match(r"^\| \(\d\) of P12\.\d+ ", ln)]
     assert [(re.match(r"\((\d)\) of (P12\.\d+)$", r[0]).group(2), r[0][1]) for r in rows] == want
+    rows_now = {r["id"]: r["status"] for r in json.loads((ROOT / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]}
+    said_open = [f for ln in doc.splitlines() if ln.startswith("|") for f in re.findall(r"FU-\d+", ln) if re.search(r"\bopen\b", ln)]
+    assert all(rows_now[f] == "open" for f in said_open), ("a row said to be open is closed", said_open)
     tree = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "integration_tests").glob("test_*.py"))
     for r in rows:
         assert len(r) == 6 and all(r) and r[5].startswith("no"), r[:2]

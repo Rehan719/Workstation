@@ -4,6 +4,7 @@ import { Send, Bot, User, ThumbsUp, ThumbsDown, MoreHorizontal, X, WifiOff, Refr
 import { useNavigate } from 'react-router-dom';
 import { provenanceBadge } from '../lib/api';
 import { aguiPost } from '../lib/agui';   // W1024 - a refused answer, said by its status and reason; W3315 (AP-16) - the one AG-UI client
+import { RunKept } from '../components/RunKept';   // G160 (P17.16) - the page says its run is kept
 import { RichText } from '../components/RichText';   // W1238 - a reply is shown as formatted text, not raw markdown
 import { Mic, Square } from 'lucide-react';
 import { blobToWav } from '../lib/wav';                  // W1923 (G55) - the AI CEO chat's voice, heard by the local transcriber only
@@ -435,6 +436,7 @@ export const CEOChat: React.FC = () => {
           </button>
         </div>
         <p data-testid="ceo-voice-said" className="max-w-4xl mx-auto mt-2 text-xs text-ink-muted">{voiceNote || voice.said}</p>
+        <RunKept className="max-w-4xl mx-auto mt-1" />
       </div>
     </div>
   );

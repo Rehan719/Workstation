@@ -215,7 +215,7 @@ agentic_core/          — FastAPI backend (the real code)
   mcp/ · assurance/    — the read-only MCP server and outbound perimeter; each entity's assurance profile
 
 apps/workstation-superapp/  — Vite + React 18 + TypeScript frontend
-  src/App.tsx          — 96 routes (the only file in src/ that defines any; recomputed by scripts/readme_figures.py)
+  src/App.tsx          — 97 routes (the only file in src/ that defines any; recomputed by scripts/readme_figures.py)
   src/pages/           — Enterprise, Learner, Developer, Scholar realms
                          + domain hubs + all product pages
 ```

@@ -3583,19 +3583,24 @@ def refuse_for_the_customer(c: dict, u: Any) -> None:
     an activation here: the record read "approved", the request left the customer's page, and the act was then refused for
     want of the customer's yes. The approval is refused at the door instead, and the request goes on waiting for them. A
     rejection stays an administrator's; with sign-in off there is one person only and nothing is agreed anyway."""
+    if waits_on_the_customer(c, u):
+        raise HTTPException(status_code=403, detail=CUSTOMERS_HALF.format(id=c.get("cca_id")))
+
+
+def waits_on_the_customer(c: dict, u: Any) -> bool:
+    """Whether this change is a cutover or an activation whose first yes is its customer's representative's, and this
+    person is not them: one rule, read by the review above and by the one waiting list (agentic_core/api/waiting.py)."""
     from agentic_core.migration import execute as _X, mandate as _M
     from agentic_core.ops import approvals as _A
     if not auth_enabled() or c.get("change_type") != "migration_consequential":
-        return
+        return False
     p, _why = _A.payload_of(c)
     if p is None or p.get("action_id") not in _X.AGREED_KINDS:
-        return
+        return False
     try:
-        theirs = _M.is_representative(u, _M.current((p.get("targets") or [None])[0]))
+        return not _M.is_representative(u, _M.current((p.get("targets") or [None])[0]))
     except Exception:                                   # noqa: BLE001 - a mandate not read has no representative here
-        theirs = False
-    if not theirs:
-        raise HTTPException(status_code=403, detail=CUSTOMERS_HALF.format(id=c.get("cca_id")))
+        return True
 
 
 def migration_pending(mandate_id: str, half_agreed: bool = False) -> list[dict]:

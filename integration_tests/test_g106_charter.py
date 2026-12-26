@@ -70,8 +70,9 @@ def test_g106_every_p18_item_is_parsed_with_its_accept_after_phase_17():
             "P18.11": "W3490", "P18.18": "W3490", "P18.17": "W3494",     # and G153's (W3494)
             #  CHANGED ON PURPOSE (G145, 26 Dec 2026): P18.6, P18.7 and P18.8, each with its record (P18.4 not: review 2)
             #  CHANGED ON PURPOSE (G164, 26 Dec 2026): and P18.4, its clause 1 as the Owner reworded it
-            "P18.4": "W3951",
-            "P18.6": "W3950", "P18.7": "W3950", "P18.8": "W3950"}
+            "P18.4": "W3521",
+            "P18.6": "W3521", "P18.7": "W3521", "P18.8": "W3521",
+            "P18.13": "W3503"}                                           # G120's (batch P)
     assert all(it["delivered_by"] == "build" and bool(it["done"]) == (it["slot"] in DONE) and not it["malformed_done"]
                and it["held_until"] is None and it["title"] for it in p18), p18
     assert {it["slot"]: it["done_by"] for it in p18 if it["done"]} == DONE
@@ -125,10 +126,10 @@ def test_g106_every_p18_item_has_its_open_row_and_the_archive_move_waits_on_the_
                 #  CHANGED ON PURPOSE (batch K and L landings): and P18.11's and P18.18's by G147 (W3490)
                 "P18.11": ("done", "W3490"), "P18.18": ("done", "W3490"),
                 "P18.17": ("done", "W3494"),
-                #  CHANGED ON PURPOSE (G145): and P18.6, P18.7 and P18.8's by G145 (W3950); G164: P18.4's (W3951)
-                "P18.4": ("done", "W3951"),
-                "P18.6": ("done", "W3950"), "P18.7": ("done", "W3950"),
-                "P18.8": ("done", "W3950")}.get(slot, ("open", None))
+                #  CHANGED ON PURPOSE (G145): and P18.6, P18.7 and P18.8's by G145 (W3521); G164: P18.4's (W3521)
+                "P18.4": ("done", "W3521"),
+                "P18.6": ("done", "W3521"), "P18.7": ("done", "W3521"),
+                "P18.8": ("done", "W3521"), "P18.13": ("done", "W3503")}.get(slot, ("open", None))
         assert (r["status"], r["closed_by"]) == want and r["title"].startswith(f"{slot}: ") and "not yet delivered" in r["title"], r
         assert r["source"].startswith("G106 (the Phase 18 charter, 2026-12-24)") and not r["owner_gated"], r["id"]
         assert "ACCEPT: (1) " in r["why"] and "AUDIT_GATE_ITEMS' key P18" in r["why"], r["id"]
@@ -156,15 +157,16 @@ def test_g106_the_audit_gate_refuses_while_any_p18_item_is_open_and_not_once_all
     #  CHANGED ON PURPOSE (G146): and P18.14, P18.16, P18.20 and P18.21 (W3492)
     _done = {"P18.1", "P18.2", "P18.3", "P18.5", "P18.9", "P18.10", "P18.12", "P18.15", "P18.14", "P18.16", "P18.20",
              "P18.21", "P18.11", "P18.18", "P18.17",       # G153 (W3494); P18.11 and P18.18: G147 (W3490), batch K
-             #  CHANGED ON PURPOSE (G145): and P18.6, P18.7 and P18.8 (W3950)
+             #  CHANGED ON PURPOSE (G145): and P18.6, P18.7 and P18.8 (W3521)
              "P18.6", "P18.7", "P18.8",
-             "P18.4"}                      #  CHANGED ON PURPOSE (G164): the Owner's ruling of 26 Dec 2026 (W3951)
+             "P18.13",                     #  G120 (W3503), batch P
+             "P18.4"}                      #  CHANGED ON PURPOSE (G164): the Owner's ruling of 26 Dec 2026 (W3521)
     assert named(fable) == set(P18) - _done, named(fable)
     marked = re.sub(r"\n (P18\.\d+) (?!✅)", r"\n \1 ✅ DONE W9999 ", fable)
     assert pf.plan_items(marked) and all(it["done"] for it in pf.plan_items(marked) if it["phase"] == "P18")
     assert named(marked) == set(), named(marked)
-    one = marked.replace("\n P18.13 ✅ DONE W9999 ", "\n P18.13 ")
-    assert named(one) == {"P18.13"}, named(one)
+    one = marked.replace("\n P18.19 ✅ DONE W9999 ", "\n P18.19 ")     # P18.13 is marked now (W3503)
+    assert named(one) == {"P18.19"}, named(one)
     #  the renderer lists P5.22 after every open P18 item
     order = [it["slot"] for it in pf._open_items(pf.plan_items(fable))]
     if "P5.22" in order:

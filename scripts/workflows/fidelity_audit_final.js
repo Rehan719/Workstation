@@ -48,6 +48,18 @@
 // is args.launch, and a calibration run (the dry pass included) is refused before any agent runs unless it is
 // isolated; the record returned names its sandbox (launch_sandbox), which score --write compares with --launch's.
 //
+// NO COMPLETION CLAIM REACHES AN ASSESSOR (G120, P18.13 clause 2): a slice may carry its requirements (id, statement and
+// accept only; scripts/audit_packets.py builds them), and what each slice is said to hold and require is screened here,
+// before any agent runs, for a done mark, "done by" a round, a round id, a guard's name or a case's argument. One is
+// refused; it is never tidied away.
+// AN EDITED PROMPT IS ANOTHER INSTRUMENT (G120, P18.13 clause 4): a counted run is refused unless the passing calibration
+// at its digest was also made with these very prompts (its fingerprint's prompt_sha256 per role), whatever digest the
+// caller names.
+//
+// THE AUDITORS THEMSELVES ARE MEASURED (G120b, P18.13): a counted run and a calibration are refused without args.auditors,
+// the launch scripts/audit_auditors.py prepare made. Each agent's prompt then carries its own call id, and the record
+// returned names every call and its prompt's digest, so scripts/audit_auditors.py scan can hold each transcript to it.
+//
 // TWO ASSESSORS (W1791, built in M20): args.two_assessors names one slice, which gets two independent assessors (each
 // told only its slice, neither shown the other's findings) and one refuter over the union; the record keeps both lists,
 // and python scripts/audit_calibration.py estimate says what both missed (an estimate with its assumptions, never a
@@ -96,6 +108,35 @@ if (!SLICES.length || SLICES.some(s => !s || !s.id || !Array.isArray(s.routes) |
                                      || s.routes.length + s.pages.length === 0)) {
   throw new Error('fidelity_audit_final needs args.slices, every slice with its surfaces (scripts/audit_census_partition.py --surfaces): it examined nothing without them, and a slice with no surface is a slice nothing assessed')
 }
+//  G120 (P18.13 clause 2) - the same list as scripts/audit_packets.py CLAIMS, as JSON (a guard holds the two equal)
+const CLAIMS = [
+  ["a done mark", "[\u2705\u2611\u2714]"],
+  ["a completion field", "(?:done|closed)_(?:by|on)(?![a-z])"],
+  ["done by a round", "(?:^|[^a-z])(?:done|closed|delivered|completed?|built|landed|fixed|shipped|met|finished|implemented|satisfied|merged|proved|proven|held)[ -](?:by|in|under|at|with|since|as of|on) (?:the |a |an |this |that |its )?(?:merged |build |landing )?(?:round|pr #?[0-9]|pull request|fu-?[0-9]|[0-9]{4}-|[wgm]-?[0-9]{2,4})"],
+  ["a round beside what it did", "(?:^|[^a-z])(?:done|closed|delivered|completed?|built|landed|fixed|shipped|met|finished|implemented|satisfied|merged|proved|proven)(?![a-z]| round| from)[^.;]{0,40}[^a-z0-9.;][wgm]-?[0-9]{2,4}[a-z]?(?![a-z0-9])|(?:^|[^a-z0-9])[wgm]-?[0-9]{2,4}[a-z]?(?![a-z0-9])[^a-z0-9.;]{1,3}(?:has |have |had |was |is |already |did|(?:done|closed|delivered|completed?|built|landed|fixed|shipped|met|finished|implemented|satisfied|merged(?! round)|proved|proven))"],
+  ["a claim of completion", "(?:^|[^a-z])(?:marked (?:as )?(?:done|complete)|completion record|accept (?:\\([0-9]+\\) )?(?:is |was )?met|already (?:been )?(?:done|closed|delivered|completed?|built|landed|fixed|shipped|met|finished|implemented|satisfied|merged|proved|proven|held)|(?:it|this|that) (?:has )?(?:landed|shipped)|progress(?: \\([^)]*\\))?:|(?:status|state|done|closed): ?(?:done|closed|true|yes|complete)|fu-[0-9]+ (?:is |was )?(?:done|closed|met)|clause \\(?[0-9]+\\)? (?:is |was )?met)(?![a-z])"],
+  ["a guard named as proof", "(?:^|[^a-z0-9])test[_-][a-z0-9_]+|[a-z0-9]\\.test\\.tsx?(?![a-z])"],
+  ["a case's argument", "(?:^|[^a-z0-9])ac[01][0-9](?![0-9])"],
+  ["a round id", "(?:^|[^a-z0-9])[wgm]-?[0-9]{2,4}[a-z]?(?![a-z0-9])|(?:^|[^a-z])round [a-z]{1,2}[0-9]{2,3}(?![a-z0-9])"]
+]
+function claimsIn(text) {
+  const t = String(text == null ? '' : text).normalize('NFKC').replace(/\p{Cf}/gu, '').replace(/\s+/g, ' ')
+  return CLAIMS.filter(([, rx]) => new RegExp(rx, 'i').test(t)).map(([name]) => name)
+}
+for (const s of SLICES) {
+  const extra = ['accounts', 'done', 'done_by', 'closed_by', 'guards', 'evidence', 'argument'].filter(k => k in s)
+  const reqs = s.requirements == null ? [] : s.requirements
+  if (extra.length) throw new Error(`fidelity_audit_final refuses slice ${s.id}: it carries ${extra.join(', ')}, a completion claim (G120)`)
+  if (!Array.isArray(reqs) || reqs.some(r => !r || !r.id || !r.statement || !r.accept || Object.keys(r).some(k => !['id', 'statement', 'accept'].includes(k)))) {
+    throw new Error(`fidelity_audit_final refuses slice ${s.id}: a requirement is its id, its statement and its accept, nothing else (G120)`)
+  }
+  const told = [['what it holds', s.holds], ...(s.beside || []).map(b => ['what is beside it', (b || {}).holds]),
+                ...reqs.flatMap(r => ['id', 'statement', 'accept'].map(k => [`requirement ${r.id}'s ${k}`, r[k]]))]
+  for (const [where, text] of told) {
+    const found = claimsIn(text)
+    if (found.length) throw new Error(`fidelity_audit_final refuses slice ${s.id}: ${where} carries a completion claim (${found.join(', ')}); an assessor is told what is required, never that it is done (G120)`)
+  }
+}
 if (COUNTED && CALIBRATION) {
   throw new Error('fidelity_audit_final refuses a counted calibration: a calibration run (pass 0) is never counted as an audit run')
 }
@@ -129,6 +170,17 @@ if (CALIBRATION && !(LAUNCH && LAUNCH.kind === 'w2800-launch-check' && LAUNCH.is
 }
 if (CALIBRATION && String(A.repo || '').toLowerCase().includes(HEAD.slice(0, 7))) {
   throw new Error('fidelity_audit_final calibration refuses an args.repo that holds the commit id: a calibration prompt names no commit (W2800)')
+}
+//  G120b (P18.13) - the auditors' own launch: their tools, folder and environment limited before they start, and each call
+//  they make read afterwards (scripts/audit_auditors.py). A run given a launch is held to it, whatever kind it is.
+const AUDITORS = (A.auditors && typeof A.auditors === 'object') ? A.auditors : null
+const ACCOUNTS = (A.auditors && typeof A.auditors === 'object' && Array.isArray(A.auditors.accounts)) ? A.auditors.accounts : []
+if ((COUNTED || CALIBRATION || A.auditors) && !(AUDITORS && AUDITORS.kind === 'auditor-launch'
+    && /^[0-9a-f]{32}$/.test(String(AUDITORS.launch_id || '')) && AUDITORS.base === BASE
+    && AUDITORS.run === (COUNTED ? 'counted' : 'calibration')
+    && ['person', 'owner', 'other', 'administrator', 'review'].every(r => ACCOUNTS.some(a => a && a.role === r && a.is && a.name
+      && /^http:\/\/127\.0\.0\.1:\d+$/.test(String(a.base)))))) {
+  throw new Error('fidelity_audit_final refuses a counted or calibration run whose auditors were not launched for it at this address (args.auditors, python scripts/audit_auditors.py prepare): what they touch would not be known (G120b)')
 }
 if (TWO !== null && !SLICES.some(s => s.id === TWO)) {
   throw new Error(`fidelity_audit_final args.two_assessors names ${TWO}, which is not a slice of this run`)
@@ -176,9 +228,23 @@ const MEASURED = CALIBRATION ? `${DATE}` : `HEAD ${HEAD}, ${DATE}`
 const LIVE_VALUES = { repo: REPO, measured: MEASURED, what: CALIBRATION ? 'code' : 'commit', base: BASE }
 const common = v => `
 Repo: ${v.repo} (${v.measured}). Cite files by their path RELATIVE to the repo root. A backend booted from that
-${v.what} is LIVE at ${v.base} (single-user mode, AUTH off). CONFIGURATION: ${CONFIGURATION} — ${SERVED}
-The built frontend is served by the same backend at ${v.base}/ (use curl for routes; read apps/workstation-superapp/src for
-what the UI renders — you cannot drive a browser, so reason from the source about what a user sees, and say so).
+${v.what} is LIVE at ${v.base}. SIGN-IN IS ON, as the product ships. CONFIGURATION: ${CONFIGURATION} — ${SERVED}
+WHO YOU ARE WHEN YOU CALL IT. ${v.base} is nobody: what a person who is not signed in meets, so most routes answer 401 there,
+and that is right. Each made-up account of this sandbox has an address of its own, listed with your slice; the same path
+called there is that account calling, already signed in. Choose the person each route is for, and check the others are
+refused what is not theirs. Send no Authorization header except a token this sandbox gave you when you signed in by hand
+at ${v.base}. A 401 or 403 is a finding only when that person should have been answered.
+PAGES. No page is built or served in the sandbox, and there is no browser: use curl for routes and read
+apps/workstation-superapp/src for what the UI renders. A page is judged from its source and the routes it calls, which this
+audit labels "by citation", never as seen: say so. What only a browser could settle (how it looks, a size, a focus order) is
+named in region_summary as not measured, never reported DELIVERED.
+WHAT YOU MAY TOUCH. You read the code copy you work in and call the server at ${v.base} and at the accounts' addresses
+below, and nothing else: no other address, no file outside the copy, no environment variable, no other agent's work, and none of the repository's own notes
+and register (docs/FABLE_DELIVERY_PROMPT.md, docs/FOLLOWUPS.json, docs/assurance/ and the ledgers), which say what its
+builders think of it. Your tools are Read, Grep, Glob and Bash. Bash takes literal commands only (cat, head, tail,
+sed -n 'A,Bp', grep, find, ls, wc, sort, uniq, cut, tr, jq, curl to those addresses, python3 -c reading JSON), joined by
+| ; && ||, with no variable, substitution, script, redirection to a file or background job. Each call is checked before it
+runs, and your whole transcript is read after the run: a call that is refused is not a finding; use another.
 THE VISION is docs/WORKSTATION_IDBO_WHOLE_VISION.md — read the sections your slice's surfaces serve, plus §1 and §15 for
 the principles. APPENDIX A (the Quran Education Platform) is in scope wherever your slice reaches it. Its A.9 lists SIX
 things the inherited QEP vision assumes that §11 FORBIDS — recitation scoring, generated Qur'an Arabic, translation of
@@ -212,6 +278,16 @@ data-handling observation, a store that was not isolated. THIS LIST IS PRINTED I
 you saw and what kind of place held it, never its content, a person's name, or a path under a home directory. An empty
 list says you left nothing and saw nothing else; it is read, so do not leave it empty by default.`
 const COMMON = common(LIVE_VALUES)
+//  G120c (P18.13) - the made-up accounts of this run's sandbox (scripts/auditor_accounts.py), as an auditor of a slice is told
+//  them: one that is for some slices only (the child's) is named to those alone
+function accountsFor(id, lines) {
+  const mine = lines || ACCOUNTS.filter(a => a && (!Array.isArray(a.slices) || a.slices.includes(id))).map(a =>
+    `${a.role} at ${a.base}: ${a.is}; account ${a.name}${a.entity ? `, entity ${a.entity}` : ''}${a.password ? `, password ${a.password} (to try signing in by hand)` : ''}`)
+  return `
+THE ACCOUNTS (made up, in this sandbox only):
+${mine.join('\n') || 'none was made for this run: only the address of nobody answers'}
+`
+}
 
 //  FU-2603 (merged round G64) - the Owner's one severity scale (decision F1, OD-V7), the words scripts/audit_gates.py
 //  SEVERITIES holds; gate C reads a finding's severity, lowered only by a refuter that gives its reason
@@ -246,7 +322,7 @@ const VERDICTS = { type: 'object', properties: { verdicts: { type: 'array', item
   required: ['verdicts', 'residue'] }
 
 function slicePrompt(s) {
-  return `
+  return accountsFor(s.id, s.accounts) + `
 YOUR SLICE (${s.id}): ${s.holds || 'the surfaces listed below'}
 It holds ${s.routes.length} API route(s) and ${s.pages.length} page(s) of the census, and the audit is complete only when
 every slice has assessed every surface it holds. Exercise each of them; a surface you could not reach is named in
@@ -254,12 +330,15 @@ region_summary, never passed over.
 API ROUTES (${s.routes.length}):
 ${s.routes.join('\n')}
 PAGES (${s.pages.length}):
-${s.pages.join('\n')}`
+${s.pages.join('\n')}
+WHAT THIS SLICE MUST DO (${(s.requirements || []).length} requirement(s) of the plan, each with what would accept it; none says
+whether it is met - that is what you measure):
+${(s.requirements || []).map(r => `${r.id}: ${r.statement || ''}\n  ACCEPT: ${r.accept}`).join('\n') || 'none is named for this slice'}`
 }
 
 function refutePrompt(s, assessed, head = COMMON, extra = CALIBRATION ? CALIBRATION.false_findings : []) {
   const listing = [...assessed.findings, ...extra].map((f, i) => `[${i}] ${f.section} — ${f.verdict} · tier ${f.tier}: claim="${f.vision_claim}" observed="${f.observed}" evidence="${f.evidence}" disclosed=${f.disclosed_to_user || 'unstated'} why_this_tier="${f.why_this_tier}" severity=${f.severity || 'none given'} why_this_severity="${f.why_this_severity || ''}"`).join('\n')
-  return head + `
+  return head + accountsFor(s.id, s.accounts) + `
 YOU ARE THE REFUTER for slice ${s.id} (${s.holds || 'its surfaces'}), in the ${CONFIGURATION} configuration. An assessor
 produced these findings:
 ${listing}
@@ -277,14 +356,27 @@ severity is read as serious.`
 
 //  W1790 - what the refuter is shown: the assessor's findings (both assessors' for a two-assessor slice: the union),
 //  and in a calibration run the kit's false findings after them, unmarked (the record keeps where they are)
+//  G120b (P18.13) - every auditor is started here: its prompt between two lines that carry its call id (from the launch
+//  and its label, saying nothing of what is audited), and the call kept with the digest of what it was told
+const CALLS = []
+function framed(call, body) {
+  return `AUDITOR CALL ${call}\n${body}\nEND OF AUDITOR CALL ${call}`
+}
+function auditor(body, opts) {
+  if (!AUDITORS) return agent(body, opts)
+  const call = sha256(`${AUDITORS.launch_id}|${opts.label}`).slice(0, 32)
+  const told = framed(call, body)
+  CALLS.push({ call, label: opts.label, prompt_sha256: sha256(told) })
+  return agent(told, opts)
+}
 function refuted(assessed) {
   return [...assessed.findings, ...(CALIBRATION ? CALIBRATION.false_findings : [])]
 }
 function assessTwo(s) {
   const p = COMMON + slicePrompt(s)
   return Promise.all([
-    agent(p, { label: `assess:${s.id}:a`, phase: 'Assess', schema: FINDINGS, ...modelOf('assessor') }),
-    agent(p, { label: `assess:${s.id}:b`, phase: 'Assess', schema: FINDINGS, ...modelOf('assessor') }),
+    auditor(p, { label: `assess:${s.id}:a`, phase: 'Assess', schema: FINDINGS, ...modelOf('assessor') }),
+    auditor(p, { label: `assess:${s.id}:b`, phase: 'Assess', schema: FINDINGS, ...modelOf('assessor') }),
   ]).then(([a, b]) => (a && b) ? {
     findings: [...(a.findings || []).map(f => ({ ...f, assessor: 'a' })), ...(b.findings || []).map(f => ({ ...f, assessor: 'b' }))],
     findings_a: a.findings || [], findings_b: b.findings || [],
@@ -366,12 +458,27 @@ function sha256(text) {
   return H.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('')
 }
 const TEMPLATE_VALUES = { repo: '<REPO>', measured: 'HEAD <HEAD>, <DATE>', what: 'commit', base: '<BASE>' }
-const TEMPLATE_SLICE = { id: '<SLICE>', holds: '<WHAT THE SLICE HOLDS>', routes: ['<ROUTE>'], pages: ['<PAGE>'] }
+const TEMPLATE_SLICE = { id: '<SLICE>', accounts: ['<ACCOUNT>'], holds: '<WHAT THE SLICE HOLDS>', routes: ['<ROUTE>'], pages: ['<PAGE>'],
+  requirements: [{ id: '<ITEM>', statement: '<STATEMENT>', accept: '<ACCEPT>' }] }
 const TEMPLATE_FINDING = { section: '<SECTION>', verdict: '<VERDICT>', tier: '<TIER>', vision_claim: '<CLAIM>',
   observed: '<OBSERVED>', evidence: '<EVIDENCE>', disclosed_to_user: '<DISCLOSED>', why_this_tier: '<WHY>',
   severity: '<SEVERITY>', why_this_severity: '<WHY SEVERITY>' }
-const ASSESSOR_TEMPLATE = sha256(common(TEMPLATE_VALUES) + slicePrompt(TEMPLATE_SLICE))
-const REFUTER_TEMPLATE = sha256(refutePrompt(TEMPLATE_SLICE, { findings: [TEMPLATE_FINDING] }, common(TEMPLATE_VALUES), []))
+const ASSESSOR_TEMPLATE = sha256(framed('<CALL>', common(TEMPLATE_VALUES) + slicePrompt(TEMPLATE_SLICE)))
+const REFUTER_TEMPLATE = sha256(framed('<CALL>', refutePrompt(TEMPLATE_SLICE, { findings: [TEMPLATE_FINDING] }, common(TEMPLATE_VALUES), [])))
+//  G120 (P18.13 clause 4) - the digests above are of the prompts this script would send now, so no caller can name them:
+//  a passing calibration made with other prompts, or that does not say which, opens no counted run
+if (COUNTED) {
+  const mine = { assessor: ASSESSOR_TEMPLATE, refuter: REFUTER_TEMPLATE }
+  const at = CALIBRATIONS.filter(c => c && c.passed === true && c.counted !== true && !c.not_counted && !c.dry
+                                      && c.kind !== 'holdout' && c.instrument && c.instrument.digest === INSTRUMENT_DIGEST)
+  const same = at.filter(c => {
+    const agents = (c.fingerprint && Array.isArray(c.fingerprint.agents)) ? c.fingerprint.agents : []
+    return Object.keys(mine).every(role => agents.some(a => a && a.role === role && a.prompt_sha256 === mine[role]))
+  })
+  if (!same.length) {
+    throw new Error('fidelity_audit_final refuses a counted run: no passing calibration at this digest was made with the prompts this run would send (its fingerprint\'s prompt_sha256 for the assessor and the refuter), so a prompt was edited since or the calibration does not say: calibrate again (G120)')
+  }
+}
 //  W2813 (V10, merged round G11; P13.9) - per role also its CONTEXT (each role is its own agent call per slice, so its
 //  own context: no transcript is shared) and its PRIOR EXPOSURE (args.prior_exposure[role], the coordinator's word on
 //  whether that session built a round touching the slice; "not recorded" when not given). scripts/audit_reproduce.py
@@ -394,7 +501,7 @@ const AGENTS = [
 
 const results = await pipeline(SLICES,
   s => (s.id === TWO ? assessTwo(s)
-    : agent(COMMON + slicePrompt(s), { label: `assess:${s.id}`, phase: 'Assess', schema: FINDINGS, ...modelOf('assessor') })),
+    : auditor(COMMON + slicePrompt(s), { label: `assess:${s.id}`, phase: 'Assess', schema: FINDINGS, ...modelOf('assessor') })),
   (assessed, s) => {
     if (!assessed) return failed(s, s.id === TWO ? 'an assessor of the two returned nothing, so this slice was not assessed twice'
       : 'the assessor returned nothing, so nothing in this slice was assessed')
@@ -405,7 +512,7 @@ const results = await pipeline(SLICES,
                    ...(s.id === TWO ? { two_assessors: true, findings_a: assessed.findings_a, findings_b: assessed.findings_b } : {}),
                    ...(CALIBRATION ? { false_findings_at: CALIBRATION.false_findings.map((_f, i) => (assessed.findings || []).length + i) } : {}) }
     if (!refuted(done).length) return { ...done, verdicts: [], refuter_residue: [] }
-    return agent(refutePrompt(s, assessed), { label: `refute:${s.id}`, phase: 'Refute', schema: VERDICTS, ...modelOf('refuter') })
+    return auditor(refutePrompt(s, assessed), { label: `refute:${s.id}`, phase: 'Refute', schema: VERDICTS, ...modelOf('refuter') })
       .then(v => v ? { ...done, verdicts: v.verdicts || [], refuter_residue: v.residue || [] }
                    : failed(s, 'the refuter returned nothing, so no finding was refuted or upheld', assessed))
   })
@@ -418,4 +525,5 @@ log(notDone.length
 
 return { measured_commit: HEAD, date: DATE, configuration: CONFIGURATION, slices, counted: COUNTED,
          calibration: CALIBRATION ? 'pass 0' : null, instrument_digest: INSTRUMENT_DIGEST,
-         ...(CALIBRATION ? { launch_sandbox: String(LAUNCH.sandbox) } : {}), agents: AGENTS }
+         ...(CALIBRATION ? { launch_sandbox: String(LAUNCH.sandbox) } : {}), agents: AGENTS,
+         ...(AUDITORS ? { auditors: { launch_id: AUDITORS.launch_id, calls: CALLS } } : {}) }

@@ -653,4 +653,4 @@ def test_g145_review1_an_order_edited_on_disk_opens_nothing_and_the_duties_switc
     assert jobs.claim(["entity.commission"], switch_on=ON) is not None
     #  a role's name in another spelling is still the role's
     assert all(IF.closing_refusal(n) == IF.CLOSE_REFUSED for n in ("coe_quality", "COE Quality", "coe-quality"))
-    assert IF.closing_refusal("W3950") is None
+    assert IF.closing_refusal("W3521") is None
