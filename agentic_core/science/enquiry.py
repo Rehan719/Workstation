@@ -318,7 +318,7 @@ def run(user: Any, vsb_id: Optional[str], question: str, mode: str, *, terms: Op
     shown = man.get("shown_records") or []
     kept["answer"]["shown_not_kept"] = shown
     kept["answer"]["verified"] = [{**it, "also_said": _also_said(it["ids"], shown)} for it in verified]
-    return {"state": "answered", "sent": True, "kept": True, "manifest_said": man.get("said"), **kept}
+    return {"state": "answered", "sent": man.get("sent") is True, "kept": True, "manifest_said": man.get("said"), **kept}
 
 
 def _also_said(ids: Dict[str, Any], shown: List[Dict[str, Any]]) -> List[str]:

@@ -66,7 +66,7 @@ describe('TrustedPayment (G36, W3329)', () => {
   });
 
   it('signs an approved and ratified request through the signing route', async () => {
-    const posts = serve({ signin_on: false, decides_here: false, mode: 'synthetic', console: [],
+    const posts = serve({ signin_on: true, decides_here: true, mode: 'synthetic', console: [],
       requests: [req('ready_to_sign')] });
     page();
     await waitFor(() => expect(screen.getByText(WORDS.sign)).toBeTruthy());
@@ -75,5 +75,26 @@ describe('TrustedPayment (G36, W3329)', () => {
     expect(posts[0].url).toBe('/api/v1/interop/ap2/mandates/sign');
     expect(posts[0].body).toMatchObject({ approval_id: 'CCA-G36-1' });
     await waitFor(() => expect(screen.getByText(WORDS.signed)).toBeTruthy());
+  });
+
+  // G44a (FU-2969): the flow over the person's own kept mandate, by the request's id; and with sign-in off no act at all
+  for (const [word, present] of [[WORDS.complete, true], [WORDS.agent, false]] as const) {
+    it(`asks for the flow by the request's id alone (${present ? 'the person' : 'the simulated agent'})`, async () => {
+      const posts = serve({ signin_on: true, decides_here: true, mode: 'synthetic', console: [], requests: [req('signed')] });
+      page();
+      await waitFor(() => expect(screen.getByText(word)).toBeTruthy());
+      fireEvent.click(screen.getByText(word));
+      await waitFor(() => expect(screen.getByText(WORDS.completed)).toBeTruthy());
+      expect(posts).toEqual([{ url: '/api/v1/interop/ap2/surface/flows',
+        body: { approval_id: 'CCA-G36-1', idempotency_key: 'CCA-G36-1', present } }]);
+    });
+  }
+
+  it('with sign-in off draws no control that signs or completes', async () => {
+    serve({ signin_on: false, decides_here: false, mode: 'synthetic', console: ['made-up command'],
+      requests: [req('ready_to_sign'), { ...req('signed'), cca_id: 'CCA-G36-2' }] });
+    page();
+    await waitFor(() => expect(screen.getByTestId('trusted-console')).toBeTruthy());
+    for (const w of [WORDS.sign, WORDS.complete, WORDS.agent]) expect(screen.queryByText(w)).toBeNull();
   });
 });

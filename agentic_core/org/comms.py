@@ -1522,6 +1522,40 @@ def tombstone_imported(vsb_id: str, ws_ids: List[str], tomb: Dict[str, Any]) -> 
     return n
 
 
+def name_imported_readers(vsb_id: str, *, accounts: List[str], record_ws: Optional[str] = None,
+                          person_ws: Optional[str] = None) -> int:
+    """G44a (FU-2815): a person's act (migration/readers.py, which checks who acts and that each account is a member
+    now). record_ws: this one imported channel's members are exactly `accounts`; person_ws: `accounts` added to every
+    imported channel whose source members named that imported person. A channel every member reads already is refused
+    by name, never narrowed. Returns the channels changed."""
+    path = _channels_path(vsb_id)
+    if not path.exists():
+        return 0
+    n = 0
+    with _lock(path):
+        doc = _read(path, _new_channels)
+        for c in doc.get("channels") or []:
+            if not (isinstance(c, dict) and c.get("imported")) or c.get("erased"):
+                continue
+            named = person_ws is not None and person_ws in (c.get("imported_members") or [])
+            if not named and (record_ws is None or c.get("ws_id") != record_ws):
+                continue
+            if c.get("kind") == "announcements":
+                if named:
+                    continue
+                raise Refused(409, "every member reads this imported channel already; nothing was changed")
+            was = list(c.get("members") or [])
+            now = (was + [a for a in accounts if a not in was]) if named else list(accounts)
+            if len(now) > NAMED_CAP:
+                raise Refused(409, f"a channel names at most {NAMED_CAP} members; nothing was changed")
+            if now != was:
+                c["members"] = now
+                n += 1
+        if n:
+            _write(path, doc)
+    return n
+
+
 # ── G42 (AP-32 W3331, P17.31; FU-2734, MQ16) - TWO ENTITIES' OWN CHANNEL, THE A2A CARRIER ─────────────────────────
 #  Two entities of THIS instance share one channel only while an MCP-C01 agreement between them, made by BOTH owners
 #  at the terminal, names "a2a.message" (federation.message_allows, either direction). Built and HELD behind its own

@@ -668,6 +668,7 @@ REVIEWER_REFUSED = (
         ("POST", "/api/v1/interop/ap2/mandates/sign"),
         #  W3329 (merged round G36): a request to sign an open mandate, filed from the trusted surface
         ("POST", "/api/v1/interop/ap2/surface/requests"),
+        ("POST", "/api/v1/interop/ap2/surface/flows"),              # G44a (FU-2969)
     )),
 )
 _REVIEWER_REFUSED_AT = {(m, p): what for what, routes in REVIEWER_REFUSED for m, p in routes}

@@ -105358,6 +105358,9 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
     #  entity's owner check ("platform": an administrator); test_g113_fu3214_ drives another person's, an
     #  administrator's and a member's 404 and a seat not in the tree
     HELD_G113 = {("GET", "/api/v1/org/{vsb_id}/roles/{seat_id}"): ("test_g113_fu3214",)}
+    #  CHANGED ON PURPOSE (2026-12-26, G44a, P17.35): one S0 read of another entity as an A2A task, behind membership,
+    #  the hold and an agreement naming it (test_w3335_c_ drives another person and an id that names nothing to one 404)
+    HELD_G44A = {("POST", "/api/v1/org/{vsb_id}/between/{other}/ask"): ("test_w3335_c_inter",)}
     #  CHANGED ON PURPOSE (2026-12-25, round G130, P18.18): the entity owner's act on one of its own IVVA's prepared
     #  review requests, behind the owner check (test_g130_fu3236_ drives another person's, another entity's owner's and
     #  an administrator's 404, and an AI seat's refusal)
@@ -105368,7 +105371,7 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
     HELD_G144 = {("POST", "/api/v1/org/{vsb_id}/between/{other}/{message_id}/remove"): ("test_fu3068",)}
     HELD_ALL = (set(HELD) | set(HELD_M11) | set(HELD_R03) | set(HELD_R04) | set(HELD_G17) | set(HELD_G18)
                 | set(HELD_G28) | set(HELD_G30) | set(HELD_G56) | set(HELD_G82) | set(HELD_G132) | set(HELD_G109)
-                | set(HELD_G110A) | set(HELD_G108A) | set(HELD_G108B) | set(HELD_G113)
+                | set(HELD_G110A) | set(HELD_G108A) | set(HELD_G108B) | set(HELD_G113) | set(HELD_G44A)
                 | set(HELD_G130) | set(HELD_G144))
     assert mixed == HELD_ALL, (
         "an entity route with a second path parameter is not named with the test that holds it, or a named one is "
@@ -105387,6 +105390,7 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
                                                            here.with_name("test_g108a_bd.py"),
                                                            here.with_name("test_g108b_bd_measures.py"),
                                                            here.with_name("test_g113_org_pages.py"),
+                                                           here.with_name("test_g44a_journeys.py"),
                                                            here.with_name("test_g130_entity_ivva.py"),
                                                            here.with_name("test_g144_audit_ready.py")))
     assert all(f"\ndef {t}_" in suite for ts in (*HELD.values(), *HELD_M11.values(), *HELD_R03.values(),
@@ -105394,7 +105398,7 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
                                                   *HELD_G28.values(), *HELD_G30.values(), *HELD_G56.values(),
                                                   *HELD_G82.values(), *HELD_G132.values(), *HELD_G109.values(),
                                                   *HELD_G110A.values(), *HELD_G108A.values(), *HELD_G108B.values(),
-                                                  *HELD_G113.values(), *HELD_G130.values(), *HELD_G144.values())
+                                                  *HELD_G113.values(), *HELD_G44A.values(), *HELD_G130.values(), *HELD_G144.values())
                for t in ts), (
         "a test named for a route is not in the suite")
     SLASH = ("GET", V + "/mobile/page/")                 # the phone app's own address: no second parameter, same handler
@@ -116958,6 +116962,14 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
         #  register declares (versions.release_state, read whole, each sha256 the register's), under the release's own
         #  folder agentic_core/interop/schemas/a2ui/ (the image copies agentic_core/); none is declared yet (FU-2868)
         "agentic_core/interop/a2ui/schema.py::_load": [],
+        #  CHANGED ON PURPOSE (G44a, FU-2849, FU-2980, 2026-12-26): the mandate's page reaches the named products and the
+        #  heavy tools. recorded.py load opens a separate service's committed recording by its row's own path: under
+        #  integration_tests/, which the image does not hold, so on the image a round trip is refused in words (409, "the
+        #  service's recording could not be read here", api/migrations.py products_roundtrip), and a heavy tool opens
+        #  none (its client is the live one, behind its switch). service_load.py's two are its command's own loader,
+        #  imported beside ROOT and called by no route
+        "agentic_core/adapters/recorded.py::load": [], "agentic_core/adapters/service_load.py::load_file": [],
+        "agentic_core/adapters/service_load.py::known_fields": [],
     }
     assert set(variable) == set(bounded), ("a runtime load whose target this census cannot name is not in its table, or "
                                            "the table names one that is gone", sorted(set(variable) ^ set(bounded)))
@@ -119738,7 +119750,9 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
     #  dispute and its moves, an AP2 mandate signed) is refused to a reviewer, held by scripts/reviewer_money_census.py
     #  CHANGED ON PURPOSE (2026-12-21, merged round G36: W3329) 59 -> 60: the trusted surface's request to sign an AP2
     #  open mandate (POST /api/v1/interop/ap2/surface/requests) is refused to a reviewer, held by the money census
-    assert len(floor) == 60 and {w for w in floor.values()} == {w for w, _r in core.REVIEWER_REFUSED}
+    #  CHANGED ON PURPOSE (2026-12-26, G44a: FU-2969) 60 -> 61: the flow over a person's own signed mandate
+    #  (POST /api/v1/interop/ap2/surface/flows) is refused to a reviewer, held by the money census
+    assert len(floor) == 61 and {w for w in floor.values()} == {w for w, _r in core.REVIEWER_REFUSED}
     assert ("POST", "/api/v1/economy/{vsb_id}/postings/{posting_id}/reverse") in floor
     assert {("POST", "/api/v1/economy/invoices"), ("POST", "/api/v1/economy/invoices/{invoice_id}/approve"),
             ("POST", "/api/v1/economy/invoices/{invoice_id}/settle")} <= set(floor)

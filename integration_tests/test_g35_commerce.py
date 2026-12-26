@@ -227,7 +227,9 @@ def test_w3325_a_review_account_never_pays_and_the_census_fails_on_an_unlisted_r
     mine = [op for op in floor if op[1].startswith(("/api/v1/interop/commerce", "/api/v1/interop/ap2"))]
     #  CHANGED ON PURPOSE (merged round G36, W3329) 8 -> 9: the trusted surface's request to sign an open mandate
     #  (POST /api/v1/interop/ap2/surface/requests) joins the floor
-    assert len(mine) == 9 and ("POST", "/api/v1/interop/commerce/orders/{order_id}/refunds") in mine
+    #  CHANGED ON PURPOSE (G44a, FU-2969) 9 -> 10: the flow over a person's own signed mandate
+    #  (POST /api/v1/interop/ap2/surface/flows) joins it too
+    assert len(mine) == 10 and ("POST", "/api/v1/interop/commerce/orders/{order_id}/refunds") in mine
     assert ("POST", "/api/v1/interop/ap2/mandates/sign") in mine
 
     class Req:

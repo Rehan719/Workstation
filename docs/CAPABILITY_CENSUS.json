@@ -4573,6 +4573,94 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/migrations/{mandate_id}/finance",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#GET /api/v1/migrations/{mandate_id}/finance",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/migrations/{mandate_id}/finance",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/migrations/{mandate_id}/products",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#GET /api/v1/migrations/{mandate_id}/products",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/migrations/{mandate_id}/products",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/migrations/{mandate_id}/products/{run_id}/table",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#GET /api/v1/migrations/{mandate_id}/products/{run_id}/table",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/migrations/{mandate_id}/products/{run_id}/table",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/migrations/{mandate_id}/readers",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#GET /api/v1/migrations/{mandate_id}/readers",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/migrations/{mandate_id}/readers",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/migrations/{mandate_id}/staging",
    "kind": "route",
    "owner": "agentic_core.api.migrations",
@@ -4584,6 +4672,28 @@
    ],
    "exists": true,
    "reached": "GET /api/v1/migrations/{mandate_id}/staging",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/migrations/{mandate_id}/tools",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#GET /api/v1/migrations/{mandate_id}/tools",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/migrations/{mandate_id}/tools",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
    "verified": [
@@ -16820,6 +16930,23 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/interop/ap2/surface/flows",
+   "kind": "route",
+   "owner": "agentic_core.api.ap2_surface",
+   "sources": [
+    "agentic_core/api/ap2_surface.py#POST /api/v1/interop/ap2/surface/flows",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/interop/ap2/surface/flows",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/interop/ap2/surface/requests",
    "kind": "route",
    "owner": "agentic_core.api.ap2_surface",
@@ -17738,6 +17865,26 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/migrations/{mandate_id}/crosswalk/confirm",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#POST /api/v1/migrations/{mandate_id}/crosswalk/confirm",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/crosswalk/confirm",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/migrations/{mandate_id}/crosswalk/decide",
    "kind": "route",
    "owner": "agentic_core.api.migrations",
@@ -17880,6 +18027,86 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/migrations/{mandate_id}/finance/{act}",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#POST /api/v1/migrations/{mandate_id}/finance/{act}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/finance/{act}",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/migrations/{mandate_id}/products/roundtrip",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#POST /api/v1/migrations/{mandate_id}/products/roundtrip",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/products/roundtrip",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/migrations/{mandate_id}/products/run",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#POST /api/v1/migrations/{mandate_id}/products/run",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/products/run",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/migrations/{mandate_id}/readers/{act}",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#POST /api/v1/migrations/{mandate_id}/readers/{act}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/readers/{act}",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/migrations/{mandate_id}/release",
    "kind": "route",
    "owner": "agentic_core.api.migrations",
@@ -17990,6 +18217,26 @@
    ],
    "exists": true,
    "reached": "POST /api/v1/migrations/{mandate_id}/spec/run",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/migrations/{mandate_id}/tools/{tool}",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#POST /api/v1/migrations/{mandate_id}/tools/{tool}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/tools/{tool}",
    "executes": "not run here",
    "verified": [
     "test_w1719_"
@@ -18971,6 +19218,26 @@
    ],
    "exists": true,
    "reached": "POST /api/v1/org/{vsb_id}/between/{other}",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/org/{vsb_id}/between/{other}/ask",
+   "kind": "route",
+   "owner": "agentic_core.api.comms",
+   "sources": [
+    "agentic_core/api/comms.py#POST /api/v1/org/{vsb_id}/between/{other}/ask",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/between/{other}/ask",
    "executes": "not run here",
    "verified": [
     "test_w1075_"
@@ -42742,7 +43009,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 434 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 435 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -43021,6 +43288,7 @@
     "apps/workstation-superapp/src/pages/TransformationDashboard.test.tsx",
     "apps/workstation-superapp/src/pages/centre/Centre.test.tsx",
     "apps/workstation-superapp/src/pages/centre/CentreActs.test.tsx",
+    "apps/workstation-superapp/src/pages/centre/MandateWork.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildrenToolScreen.held.test.tsx",
     "apps/workstation-superapp/src/pages/children/CircleTotal.test.tsx",
@@ -51690,7 +51958,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 753 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 755 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -52202,6 +52470,8 @@
     "apps/workstation-superapp/src/pages/centre/Centre.tsx",
     "apps/workstation-superapp/src/pages/centre/CentreActs.test.tsx",
     "apps/workstation-superapp/src/pages/centre/CentreActs.tsx",
+    "apps/workstation-superapp/src/pages/centre/MandateWork.test.tsx",
+    "apps/workstation-superapp/src/pages/centre/MandateWork.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.tsx",
     "apps/workstation-superapp/src/pages/children/ChildrenToolScreen.held.test.tsx",
@@ -55349,7 +55619,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 452 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 453 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -55645,6 +55915,7 @@
     "apps/workstation-superapp/src/pages/TransformationDashboard.test.tsx",
     "apps/workstation-superapp/src/pages/centre/Centre.test.tsx",
     "apps/workstation-superapp/src/pages/centre/CentreActs.test.tsx",
+    "apps/workstation-superapp/src/pages/centre/MandateWork.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildrenToolScreen.held.test.tsx",
     "apps/workstation-superapp/src/pages/children/CircleTotal.test.tsx",
@@ -67692,7 +67963,8 @@
     "register": "in the register",
     "writers": [
      "agentic_core/api/genesis.py:journey_summary1825",
-     "agentic_core/api/marketplace.py:purchase"
+     "agentic_core/api/marketplace.py:purchase",
+     "agentic_core/interop/commerce/checkout.py:_recover"
     ]
    },
    "exists": true,
@@ -72515,7 +72787,7 @@
    "id": "route_group:agentic_core/api/ap2_surface.py",
    "kind": "route_group",
    "owner": "agentic_core.api.ap2_surface",
-   "what": "3 route path(s) whose handlers are written in agentic_core/api/ap2_surface.py",
+   "what": "4 route path(s) whose handlers are written in agentic_core/api/ap2_surface.py",
    "sources": [
     "agentic_core/api/ap2_surface.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -72527,9 +72799,11 @@
     "health_contract": "none yet",
     "recovery_actions": "none: escalate",
     "depends_on": [
+     "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/interop/ap2/flows.py",
      "module:agentic_core/interop/ap2/mandates.py",
+     "module:agentic_core/interop/commerce/checkout.py",
      "module:agentic_core/interop/commerce/types.py",
      "route_group:agentic_core/api/agent_commerce.py",
      "route_group:agentic_core/auth/core.py"
@@ -73169,7 +73443,7 @@
    "id": "route_group:agentic_core/api/comms.py",
    "kind": "route_group",
    "owner": "agentic_core.api.comms",
-   "what": "19 route path(s) whose handlers are written in agentic_core/api/comms.py",
+   "what": "20 route path(s) whose handlers are written in agentic_core/api/comms.py",
    "sources": [
     "agentic_core/api/comms.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -73183,6 +73457,7 @@
     "depends_on": [
      "check:holds",
      "module:agentic_core/auth/held_sign_in.py",
+     "module:agentic_core/interop/a2a/entities.py",
      "module:agentic_core/mcp/federation.py",
      "module:agentic_core/notifications.py",
      "module:agentic_core/org/ai_participant.py",
@@ -74273,7 +74548,7 @@
    "id": "route_group:agentic_core/api/migrations.py",
    "kind": "route_group",
    "owner": "agentic_core.api.migrations",
-   "what": "35 route path(s) whose handlers are written in agentic_core/api/migrations.py",
+   "what": "46 route path(s) whose handlers are written in agentic_core/api/migrations.py",
    "sources": [
     "agentic_core/api/migrations.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -74286,18 +74561,31 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "check:holds",
+     "module:agentic_core/adapters/recorded.py",
+     "module:agentic_core/adapters/service.py",
+     "module:agentic_core/adapters/service_load.py",
      "module:agentic_core/auth/owner_ids.py",
+     "module:agentic_core/config.py",
      "module:agentic_core/migration/__init__.py",
      "module:agentic_core/migration/assimilate.py",
      "module:agentic_core/migration/authority.py",
+     "module:agentic_core/migration/bank.py",
      "module:agentic_core/migration/blueprint.py",
      "module:agentic_core/migration/bundle.py",
+     "module:agentic_core/migration/cdc.py",
      "module:agentic_core/migration/centre.py",
      "module:agentic_core/migration/crosswalk.py",
      "module:agentic_core/migration/equivalence.py",
      "module:agentic_core/migration/execute.py",
+     "module:agentic_core/migration/extract_text.py",
      "module:agentic_core/migration/fidelity.py",
+     "module:agentic_core/migration/finance.py",
      "module:agentic_core/migration/mandate.py",
+     "module:agentic_core/migration/process_mining.py",
+     "module:agentic_core/migration/products.py",
+     "module:agentic_core/migration/profile_large.py",
+     "module:agentic_core/migration/readers.py",
+     "module:agentic_core/migration/reconcile.py",
      "module:agentic_core/migration/sources/remote.py",
      "module:agentic_core/migration/sources/sql.py",
      "module:agentic_core/migration/spec.py",
@@ -80787,9 +81075,11 @@
     "imports": [
      "agentic_core/api/agent_commerce.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/interop/ap2/flows.py",
      "agentic_core/interop/ap2/mandates.py",
+     "agentic_core/interop/commerce/checkout.py",
      "agentic_core/interop/commerce/types.py"
     ],
     "stores": []
@@ -81098,6 +81388,7 @@
      "agentic_core/auth/core.py",
      "agentic_core/auth/held_sign_in.py",
      "agentic_core/holds.py",
+     "agentic_core/interop/a2a/entities.py",
      "agentic_core/interop/agui/adapter.py",
      "agentic_core/mcp/federation.py",
      "agentic_core/notifications.py",
@@ -81661,21 +81952,34 @@
     "file": "agentic_core/api/migrations.py",
     "is": "route_group:agentic_core/api/migrations.py",
     "imports": [
+     "agentic_core/adapters/recorded.py",
+     "agentic_core/adapters/service.py",
+     "agentic_core/adapters/service_load.py",
      "agentic_core/api/change_control.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
+     "agentic_core/config.py",
      "agentic_core/holds.py",
      "agentic_core/migration/__init__.py",
      "agentic_core/migration/assimilate.py",
      "agentic_core/migration/authority.py",
+     "agentic_core/migration/bank.py",
      "agentic_core/migration/blueprint.py",
      "agentic_core/migration/bundle.py",
+     "agentic_core/migration/cdc.py",
      "agentic_core/migration/centre.py",
      "agentic_core/migration/crosswalk.py",
      "agentic_core/migration/equivalence.py",
      "agentic_core/migration/execute.py",
+     "agentic_core/migration/extract_text.py",
      "agentic_core/migration/fidelity.py",
+     "agentic_core/migration/finance.py",
      "agentic_core/migration/mandate.py",
+     "agentic_core/migration/process_mining.py",
+     "agentic_core/migration/products.py",
+     "agentic_core/migration/profile_large.py",
+     "agentic_core/migration/readers.py",
+     "agentic_core/migration/reconcile.py",
      "agentic_core/migration/sources/remote.py",
      "agentic_core/migration/sources/sql.py",
      "agentic_core/migration/spec.py",
@@ -85911,7 +86215,8 @@
      "agentic_core/ops/approvals.py"
     ],
     "stores": [
-     "store:computed:agentic_core/interop/commerce/checkout.py:store_path"
+     "store:computed:agentic_core/interop/commerce/checkout.py:store_path",
+     "store:marketplace/receipts"
     ]
    },
    {
@@ -87182,6 +87487,7 @@
      "agentic_core/migration/execute.py",
      "agentic_core/migration/fidelity.py",
      "agentic_core/migration/mandate.py",
+     "agentic_core/migration/readers.py",
      "agentic_core/migration/staging.py",
      "agentic_core/org/comms.py",
      "agentic_core/org/imported_people.py",
@@ -87368,6 +87674,7 @@
      "agentic_core/migration/execute.py",
      "agentic_core/migration/mandate.py",
      "agentic_core/migration/spec.py",
+     "agentic_core/migration/staging.py",
      "agentic_core/ops/approvals.py"
     ],
     "stores": []
@@ -87479,6 +87786,22 @@
      "agentic_core/migration/mandate.py",
      "agentic_core/migration/spec.py",
      "agentic_core/migration/staging.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/migration/readers.py",
+    "is": null,
+    "imports": [
+     "agentic_core/config.py",
+     "agentic_core/migration/assimilate.py",
+     "agentic_core/migration/crosswalk.py",
+     "agentic_core/migration/mandate.py",
+     "agentic_core/org/comms.py",
+     "agentic_core/org/imported_people.py",
+     "agentic_core/org/knowledge.py",
+     "agentic_core/org/meetings.py",
+     "agentic_core/org/membership.py"
     ],
     "stores": []
    },

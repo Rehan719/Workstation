@@ -75,6 +75,14 @@ ERASED_SAID = "erased on {date} under the retention register: never exported"
 CREDENTIAL_FIELD_SAID = "a field named like a credential (a password, a token, a key or a secret): never exported"
 OTHER_BUSINESS_SAID = "a record naming another customer business: never in this bundle"
 OTHER_PERSON_SAID = "a record naming another person's account: never in a person's own bundle"
+#  G44a: a person's own bundle never walks an organisation's stores: a segment of a channel holds other people's words
+ORGANISATION_SAID = ("an organisation's own records, which hold other people's words: the business's bundle carries them, "
+                     "and a person takes their own words from the channels' own export")
+#  G44a review 1: the business's bundle goes to its owner, or to an administrator under a grant, and neither reads a
+#  channel, a meeting, a draft or a note they are not in (org/comms.py, "WHO READS A CHANNEL")
+PRIVATE_SAID = ("words or marks only the people in them may read (a private channel, a meeting, a draft, a mentoring pair, "
+                "a person's own progress or notices): never in a business's bundle; they stay on this installation, and "
+                "each person takes their own words from the channels' own export")
 NOT_EXPORTED_DIRS = ("migration_bundle",)
 #  register stores a bundle never walks for rows: appended-only ledgers no restore puts back (ops/snapshots.py
 #  NEVER_RESTORED), each read on its own path (security) or not at all
@@ -358,14 +366,97 @@ def _mandates_of(root: pathlib.Path, vid: str) -> List[str]:
     d = root / "migrations" / "mandates"
     if not d.is_dir():
         return out
+    #  G44a: the mandate a new business was born under (its parent's: mandate.entity_of) is its mandate too. Only an
+    #  existing target's was read, so the bundle of every business Genesis bore held no migration record at all
+    born = {r.get("mandate_id") for r in _born_rows(root, vid) if r.get("born") == "parent"}
     for p in sorted(d.glob("*.json")):
         if not M.valid_id(p.stem):
             continue
         rec = _load(root, f"migrations/mandates/{p.name}")
         t = (((rec or {}).get("versions") or [{}])[-1].get("doc") or {}).get("entity_target") or {}
-        if t.get("kind") == "existing" and t.get("vsb_id") == vid:
+        if (t.get("kind") == "existing" and t.get("vsb_id") == vid) or p.stem in born:
             out.append(p.stem)
     return out
+
+
+CUSTOMER_LIST = "migrations/customer_entities.json"
+
+
+def _born_rows(root: pathlib.Path, vid: str) -> List[Dict[str, Any]]:
+    """The customer list's rows of this entity in this root (mandate.note_born, _note_customer_entity)."""
+    rows = _load(root, CUSTOMER_LIST)
+    return [r for r in rows if isinstance(r, dict) and r.get("vsb_id") == vid] if isinstance(rows, list) else []
+
+
+def _assimilated_of(root: pathlib.Path, mid: str, vid: str) -> Optional[Dict[str, Any]]:
+    """The mandate's assimilation index, this entity's part only (a subsidiary's records are its own bundle's)."""
+    d = _load(root, f"migrations/{mid}/assimilated.json")
+    if not isinstance(d, dict):
+        return None
+    recs = {w: r for w, r in (d.get("records") or {}).items() if isinstance(r, dict) and r.get("vsb_id") == vid}
+    return {**d, "records": recs,
+            **{k: {a: w for a, w in (d.get(k) or {}).items() if w in recs} for k in ("persons", "channels",
+                                                                                    "agreements")},
+            **({"readers": [x for x in d["readers"] if x.get("vsb_id") == vid]} if "readers" in d else {})}
+
+
+def _org_record(root: pathlib.Path, rel: str, vid: str, omissions: Dict[str, Dict[str, Any]]
+                ) -> Optional[Dict[str, Any]]:
+    """G44a review 1: one of this entity's organisation stores as its bundle may carry it, or None. Carried: what was
+    imported (the business brought it), what every member reads (announcements, entity-wide knowledge), and the
+    business's own work (assignments, challenges, pathways, counts, setpoints). Everything else, and a store this does
+    not know, is left out and listed. The same rows filtered again are the same rows (the restore's round trip)."""
+    doc = _load(root, rel)
+    parts = rel.split("/")[2:]
+    name = parts[0]
+    if not isinstance(doc, dict):
+        return None
+
+    def some(rows: Any, keep: Any, what: str) -> List[Any]:
+        rows = rows if isinstance(rows, list) else []
+        out = [r for r in rows if isinstance(r, dict) and keep(r)]
+        if len(out) != len(rows):
+            omit(omissions, f"org: {what}", PRIVATE_SAID, len(rows) - len(out))
+        return out
+
+    def imported(r: Dict[str, Any]) -> bool:
+        return r.get("imported") is True
+
+    if parts == ["channels.json"]:
+        return {**doc, "channels": some(doc.get("channels"), lambda c: imported(c) or c.get("kind") == "announcements",
+                                        "a private channel")}
+    if name == "messages" and len(parts) >= 3:
+        chans = (_load(root, f"org/{vid}/channels.json") or {}).get("channels") or []
+        c = next((x for x in chans if isinstance(x, dict) and x.get("channel_id") == parts[1]), {})
+        every = c.get("kind") == "announcements"
+        if not every and not imported(c):
+            omit(omissions, "org: a private channel's messages, file by file", PRIVATE_SAID)
+            return None
+        if parts[2] == "head.json":                     # each reader's own markers are theirs alone
+            return {**doc, "marks": {}}
+        if parts[2] == "seg":
+            rows = some(doc.get("messages"), lambda m: every or imported(m), "a member's message in a private channel")
+            return {**doc, "messages": [{**m, "acks": []} if m.get("acks") else m for m in rows]}
+        return doc if parts[2] == "ids" else None       # the day's repeat keys and the repairs' record: not carried
+    if parts == ["meetings.json"]:
+        return {**doc, "meetings": [{**m, "rsvp": {}, "joined": {}} for m in
+                                    some(doc.get("meetings"), imported, "a meeting its organiser and invitees read")]}
+    if parts == ["knowledge.json"]:
+        return {**doc, "records": some(doc.get("records"), lambda r: imported(r) or (r.get("scope") or {}).get("kind")
+                                       == "entity", "a knowledge record scoped to a channel"),
+                "derived": some(doc.get("derived"), lambda r: False, "an answer the AI composed for one person")}
+    if parts == ["pathways.json"]:
+        if doc.get("progress"):
+            omit(omissions, "org: a person's own progress on a pathway", PRIVATE_SAID, len(doc["progress"]))
+        return {**doc, "progress": {}}
+    if parts == ["challenges.json"]:
+        return {**doc, "challenges": [{**c, "milestones": some(c.get("milestones"), lambda r: False,
+                                                               "a member's own statement of a milestone")}
+                                      for c in doc.get("challenges") or [] if isinstance(c, dict)]}
+    if parts in (["assignments.json"], ["observations.json"], ["vital_setpoints.json"]):
+        return doc
+    omit(omissions, f"org: {name}", PRIVATE_SAID)
+    return None
 
 
 # ── the partitions ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -382,6 +473,8 @@ def entity_partitions(root: pathlib.Path, vid: str, omissions: Dict[str, Dict[st
     mids = _mandates_of(root, vid)
 
     def authority():
+        for r in _born_rows(root, vid):
+            yield {"store": CUSTOMER_LIST, "key": "item", "record": r}
         for mid in mids:
             rel = f"migrations/mandates/{mid}.json"
             if _load(root, rel) is not None:
@@ -411,6 +504,13 @@ def entity_partitions(root: pathlib.Path, vid: str, omissions: Dict[str, Dict[st
 
     def data():
         for mid in mids:
+            #  G44a: what this format does not carry yet is said, file by file (FU-3455), never left out unsaid
+            for rel in ("finance/finance.json", "finance/reconcile.json", "blueprint.json", "equivalence.json",
+                        "products.json", "execution.json"):
+                if _load(root, f"migrations/{mid}/{rel}") is not None:
+                    omit(omissions, f"migrations/{mid}/{rel}", "a record of the migration this bundle does not carry "
+                                                               "yet: it stays on this installation, and its page shows "
+                                                               "it to the representative")
             rel = f"migrations/{mid}/{ST.AFTER_VALIDATED}/records.json"
             d = _load(root, rel) or {}
             for k in sorted(d):
@@ -427,7 +527,17 @@ def entity_partitions(root: pathlib.Path, vid: str, omissions: Dict[str, Dict[st
         for f in _files(root):
             if f.startswith(("migrations/", "vsb_entities/")):
                 continue
-            for row in _rows_holding(root, f, {vid}):
+            if f.startswith("notifications/"):
+                n = sum(1 for _ in _rows_holding(root, f, {vid}))
+                if n:
+                    omit(omissions, "notifications: a person's own notices", PRIVATE_SAID, n)
+                continue
+            if f.startswith("org/") and f.count("/") >= 2:  # an entity's own folder: this one's, as it may be read
+                rec = _org_record(root, f, vid, omissions) if f.split("/")[1] == vid else None
+                rows = [] if rec is None else [{"store": f, "key": None, "record": rec}]
+            else:
+                rows = _rows_holding(root, f, {vid})
+            for row in rows:
                 others = [v for v in owner_ids.named_entity_ids(row["record"]) if v != vid]
                 if any(owner_ids.is_customer_entity(v) for v in others):
                     omit(omissions, f"{f}: a record", OTHER_BUSINESS_SAID)
@@ -441,6 +551,9 @@ def entity_partitions(root: pathlib.Path, vid: str, omissions: Dict[str, Dict[st
 
     def mappings():
         for mid in mids:
+            idx = _assimilated_of(root, mid, vid)
+            if idx is not None:
+                yield {"store": f"migrations/{mid}/assimilated.json", "key": None, "record": idx}
             rel = f"migrations/{mid}/crosswalk.json"
             d = _load(root, rel)
             if d is None:
@@ -501,6 +614,7 @@ def person_partitions(root: pathlib.Path, account_id: str, names: List[str], oth
     from agentic_core.auth import owner_ids
     needles = {account_id, *[n for n in names if n]}
     walked: List[str] = []
+    omit(omissions, "org: an organisation's channels, messages, meetings and knowledge", ORGANISATION_SAID, 0)
 
     def rows(pred):
         for f in _files(root):
@@ -535,7 +649,7 @@ def person_partitions(root: pathlib.Path, account_id: str, names: List[str], oth
     meta["mandates"] = []
     return {"authority": rows(lambda f: f.startswith("migrations/mandates/")),
             "sources": none("sources", "a person's own bundle has no migration source of its own"),
-            "data": rows(lambda f: not f.startswith(("migrations/", "vsb_entities/"))),
+            "data": rows(lambda f: not f.startswith(("migrations/", "vsb_entities/", "org/"))),
             "organisation": rows(lambda f: f.startswith("vsb_entities/")),
             "processes": none("processes", "the blueprint's process graph is BM-10's (merged round G38): not built "
                                            "yet"),
@@ -788,6 +902,7 @@ def _manifest(work, prog, scope, meta, omissions, C, SN) -> Dict[str, Any]:
                       "partitions": list(PARTITIONS), "mandates": list(meta.get("mandates") or []),
                       "installation": installation_id(), "statement": STATEMENT,
                       "accounts_erased_before": erasure_ids(("erased",)),
+                      "erasures_before": erasure_ids(("subject_erased",)),
                       "register_walk": len(meta.get("walked") or []) if "person" in scope else None}}
     check_manifest(man)
     d = manifest_digest(man)

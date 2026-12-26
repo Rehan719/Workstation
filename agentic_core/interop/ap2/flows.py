@@ -44,7 +44,9 @@ NOT_SYNTHETIC = ("refused: a human-not-present flow runs in simulation only (syn
 PRESENT_NOT_SYNTHETIC = "refused: an AP2 flow runs in simulation only (synthetic); {mode} is refused"
 NOT_YOURS = "refused: a person completes only against their own open mandate"
 CHARGE_PREFIX = "ap2c_"
-STATUSES = ("awaiting_decision", "awaiting_ratification", "ready_to_sign", "refused", "used", "expired")
+#  G44a (FU-2969): "signed" - the signed mandate is kept for its person and no flow charged it; "completed" - one did
+STATUSES = ("awaiting_decision", "awaiting_ratification", "ready_to_sign", "refused", "used", "expired", "signed",
+            "completed")
 VIEW_KEYS = ("cca_id", "status", "kind", "merchant", "person", "mode", "currency", "limit_minor", "items", "payee",
              "expires_at", "claims_digest", "payload_sha256", "claims")
 CCA_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,119}\Z")
@@ -141,7 +143,7 @@ def _status(c: Dict[str, Any], p: Dict[str, Any]) -> str:
     except Exception:                                   # noqa: BLE001 - a store not read whole: shown as used
         used = True
     if used:
-        return "used"
+        return _kept_status(c.get("cca_id"))
     exp = approvals._parse(p.get("expires_at"))
     if exp is None or exp <= approvals._clock():
         return "expired"
@@ -151,6 +153,81 @@ def _status(c: Dict[str, Any], p: Dict[str, Any]) -> str:
     if r.get("decision") != "ratified" or CC.awaiting_board_ratification(c):
         return "awaiting_ratification"
     return "ready_to_sign"
+
+
+def _kept_status(cca_id: Any) -> str:
+    """"signed" (kept, in date, not charged), "completed" (its one charge made), "expired", or "used" (not kept)."""
+    from agentic_core.interop.commerce import checkout
+    try:
+        d = checkout.read()
+    except Exception:                                   # noqa: BLE001 - a store not read whole: used, offered to no flow
+        return "used"
+    r = d["ap2_mandates"].get(cca_id)
+    if not isinstance(r, dict):
+        return "used"
+    if any(isinstance(ch, dict) and ch.get("parent") == r.get("parent") for ch in d["ap2_charges"].values()):
+        return "completed"
+    if not r.get("token"):
+        return "used"
+    return "signed" if type(r.get("expires_at")) is int and r["expires_at"] > _now() else "expired"
+
+
+def keep_signed(cca_id: Any, claims: Dict[str, Any], token: str) -> None:
+    """G44a (FU-2969): the open mandate a person just signed, kept in the one commerce and AP2 store under its request's
+    id, where the person's own flow (complete_kept) reads it. Called by the signing route alone. Expired tokens kept
+    before are blanked as this one is written."""
+    from agentic_core.interop.commerce import checkout
+    with checkout.lock():
+        d = checkout.read()
+        for r in d["ap2_mandates"].values():
+            if isinstance(r, dict) and r.get("token") and not (type(r.get("expires_at")) is int
+                                                               and r["expires_at"] > _now()):
+                r["token"] = None
+        d["ap2_mandates"][str(cca_id)] = {
+            "person": claims["person"], "merchant": claims["merchant"], "kind": claims["type"], "mode": MODE,
+            "expires_at": claims["expires_at"], "parent": mandates.parent_digest(token), "signed_at": checkout.stamp(),
+            "token": token}
+        checkout.write(d)
+
+
+NO_KEPT = "refused: no signed mandate of yours is kept under that request"
+
+
+def complete_kept(cca_id: Any, *, principal: Any, idempotency_key: Any, present: Any = True,
+                  cart: Optional[Dict[str, Any]] = None, payment: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """G44a (FU-2969): the flow a PERSON asks for over their OWN kept mandate (another person's, and an id that names
+    none, answer alike). present: the person completes; else the simulated Shopping Agent closes the hop later, in
+    simulation only, inside the same mandate. With no cart or payment given the hop is the mandate's own: each allowed
+    item once at the merchant's synthetic price, or its payment limit."""
+    from agentic_core.interop.commerce import checkout
+    label = _person(principal)
+    if type(present) is not bool:
+        raise Refused("refused: present is true or false", 422)
+    r = checkout.read()["ap2_mandates"].get(cca_id) if isinstance(cca_id, str) else None
+    if not isinstance(r, dict) or r.get("person") != label or not r.get("token"):
+        raise Refused(NO_KEPT, 404)
+    if cart is None and payment is None:
+        try:
+            k = mandates.read_open_as_closer(r["token"], _now())["constraints"]
+        except mandates.Refused as e:
+            raise Refused(str(e), e.status) from None
+        if r["kind"] == "OpenCheckoutMandate":
+            try:
+                rows = [{"id": i, "quantity": 1, "unit_amount": checkout.synthetic_price(r["merchant"], i)[0]}
+                        for i in k["items"]]
+            except checkout.Refused as e:
+                raise Refused(str(e), e.status) from None
+            cart = {"currency": k["currency"], "total": sum(x["unit_amount"] for x in rows), "items": rows}
+        else:
+            payment = {"currency": k["currency"], "amount": k["max_amount"], "payee": k["payee"]}
+    if present:
+        return human_present(r["token"], principal=principal, idempotency_key=idempotency_key, cart=cart,
+                             payment=payment)
+    return human_not_present(r["token"], agent=SIMULATED_AGENT, mode=MODE, idempotency_key=idempotency_key, cart=cart,
+                             payment=payment)
+
+
+SIMULATED_AGENT = "agent:shopping"
 
 
 def view(c: Any) -> Optional[Dict[str, Any]]:

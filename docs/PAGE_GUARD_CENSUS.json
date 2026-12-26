@@ -13,13 +13,13 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 0,
   "scan_only_no_open_clause": 32,
-  "pages": 309,
-  "rendered_test_files": 434,
-  "testids_declared": 2920,
-  "testids_exercised": 2102,
-  "testids_not_exercised": 818,
-  "testid_templates": 191,
-  "testid_templates_exercised": 131
+  "pages": 310,
+  "rendered_test_files": 435,
+  "testids_declared": 2942,
+  "testids_exercised": 2117,
+  "testids_not_exercised": 825,
+  "testid_templates": 197,
+  "testid_templates_exercised": 136
  },
  "overrides": {
   "test_w3400_pr479_a_page_served_without_preview_asks_nothing_of_preview": {
@@ -8403,6 +8403,16 @@
    "rendered_tests": 0,
    "testids": 15,
    "testids_exercised": 13
+  },
+  "apps/workstation-superapp/src/pages/centre/MandateWork.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 22,
+   "testids_exercised": 15
   },
   "apps/workstation-superapp/src/pages/children/ChildMode.tsx": {
    "tests": 2,
@@ -27185,6 +27195,33 @@
    "exercised": false,
    "queried_by": []
   },
+  "centre-activation-needs": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/MandateWork.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/MandateWork.test.tsx"
+   ]
+  },
+  "centre-activation-said": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/MandateWork.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/MandateWork.test.tsx"
+   ]
+  },
+  "centre-activation-waits": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/MandateWork.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/MandateWork.test.tsx"
+   ]
+  },
   "centre-approvals": {
    "pages": [
     "apps/workstation-superapp/src/pages/centre/Centre.tsx"
@@ -27368,6 +27405,45 @@
     "apps/workstation-superapp/src/pages/centre/Centre.test.tsx"
    ]
   },
+  "centre-finance-history": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/MandateWork.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/MandateWork.test.tsx"
+   ]
+  },
+  "centre-finance-imports": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/MandateWork.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/MandateWork.test.tsx"
+   ]
+  },
+  "centre-finance-proposals": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/MandateWork.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "centre-finance-reconcile": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/MandateWork.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "centre-finance-runs": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/MandateWork.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "centre-ledger": {
    "pages": [
     "apps/workstation-superapp/src/pages/centre/Centre.tsx"
@@ -27513,6 +27589,94 @@
     "apps/workstation-superapp/src/pages/centre/Centre.test.tsx"
    ]
   },
+  "centre-products-basis": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/MandateWork.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/MandateWork.test.tsx"
+   ]
+  },
+  "centre-products-roundtrip": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/MandateWork.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/MandateWork.test.tsx"
+   ]
+  },
+  "centre-products-roundtrips": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/MandateWork.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/MandateWork.test.tsx"
+   ]
+  },
+  "centre-products-run": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/MandateWork.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/MandateWork.test.tsx"
+   ]
+  },
+  "centre-products-runs": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/MandateWork.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "centre-readers-acts": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/MandateWork.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/MandateWork.test.tsx"
+   ]
+  },
+  "centre-readers-person": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/MandateWork.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/MandateWork.test.tsx"
+   ]
+  },
+  "centre-readers-record": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/MandateWork.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/MandateWork.test.tsx"
+   ]
+  },
+  "centre-record-confirm": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/MandateWork.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/MandateWork.test.tsx"
+   ]
+  },
+  "centre-record-said": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/MandateWork.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/MandateWork.test.tsx"
+   ]
+  },
   "centre-restore": {
    "pages": [
     "apps/workstation-superapp/src/pages/centre/Centre.tsx"
@@ -27620,9 +27784,39 @@
    "exercised": false,
    "queried_by": []
   },
+  "centre-table-said": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/MandateWork.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "centre-tool-result": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/MandateWork.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/MandateWork.test.tsx"
+   ]
+  },
+  "centre-tools-label": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/MandateWork.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "centre-unread": {
    "pages": [
     "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "centre-work": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/MandateWork.tsx"
    ],
    "exercised": false,
    "queried_by": []
@@ -48819,6 +49013,18 @@
    ],
    "exercised": true
   },
+  "centre-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/MandateWork.tsx"
+   ],
+   "exercised": true
+  },
+  "centre-activate-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/MandateWork.tsx"
+   ],
+   "exercised": true
+  },
   "centre-ask-": {
    "pages": [
     "apps/workstation-superapp/src/pages/centre/Centre.tsx"
@@ -48873,6 +49079,12 @@
    ],
    "exercised": true
   },
+  "centre-finance-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/MandateWork.tsx"
+   ],
+   "exercised": true
+  },
   "centre-ns-": {
    "pages": [
     "apps/workstation-superapp/src/pages/centre/Centre.tsx"
@@ -48914,6 +49126,24 @@
     "apps/workstation-superapp/src/pages/centre/Centre.tsx"
    ],
    "exercised": false
+  },
+  "centre-table-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/MandateWork.tsx"
+   ],
+   "exercised": false
+  },
+  "centre-tool-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/MandateWork.tsx"
+   ],
+   "exercised": true
+  },
+  "centre-tool-run-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/MandateWork.tsx"
+   ],
+   "exercised": true
   },
   "channel-": {
    "pages": [

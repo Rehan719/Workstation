@@ -1106,7 +1106,7 @@
     "test_w1950_",
     "test_w1676b_"
    ],
-   "open_rows": 2
+   "open_rows": 3
   },
   {
    "id": "P4.3",
@@ -1274,7 +1274,7 @@
     "test_w1805_",
     "test_w1806_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P5.10",
@@ -1526,6 +1526,7 @@
     "test_w3019_",
     "test_w3020_",
     "test_w3024_",
+    "test_w3123_",
     "test_w3301_"
    ],
    "open_rows": 1
@@ -3836,12 +3837,12 @@
   {
    "id": "P16.23",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3500",
    "guards": [
     "test_w3024_",
     "test_w3121_"
    ],
-   "open_rows": 3
+   "open_rows": 0
   },
   {
    "id": "P16.24",
@@ -3858,9 +3859,10 @@
    "phase": "P16",
    "done_by": null,
    "guards": [
-    "test_w3024_"
+    "test_w3024_",
+    "test_w3123_"
    ],
-   "open_rows": 7
+   "open_rows": 6
   },
   {
    "id": "P16.26",
@@ -4336,11 +4338,12 @@
   {
    "id": "P17.35",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3500",
    "guards": [
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3335_"
    ],
-   "open_rows": 2
+   "open_rows": 0
   },
   {
    "id": "P17.36",
@@ -4349,7 +4352,7 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 3
+   "open_rows": 4
   },
   {
    "id": "P17.37",
@@ -5105,7 +5108,7 @@
   },
   {
    "id": "economy",
-   "routes": 94,
+   "routes": 95,
    "pages": 0
   },
   {
@@ -5120,7 +5123,7 @@
   },
   {
    "id": "entities",
-   "routes": 109,
+   "routes": 120,
    "pages": 7
   },
   {
@@ -5150,7 +5153,7 @@
   },
   {
    "id": "marketplace",
-   "routes": 21,
+   "routes": 22,
    "pages": 2
   },
   {
@@ -5215,7 +5218,7 @@
   }
  ],
  "census": {
-  "routes": 1344,
+  "routes": 1357,
   "pages": 75,
   "capability_kinds": {
    "agent_adapter": 5,
@@ -5237,7 +5240,7 @@
    "realm": 4,
    "resource": 88,
    "role": 81,
-   "route": 1344,
+   "route": 1357,
    "route_group": 150,
    "step": 29,
    "store": 289,
@@ -5283,6 +5286,7 @@
    "ivva/runs.json",
    "mcp",
    "migration_bundles",
+   "migrations/readers",
    "ops_action_runs.json",
    "ops_diagnoses.json",
    "ops_entity_actions.json",

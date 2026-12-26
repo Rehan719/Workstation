@@ -44256,8 +44256,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P16.25",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3500",
       "note": "",
       "slot_source": "G37 (W3120) registers it on the migration's completion item (P16.25), before any real record (P16.26)",
       "tier": 3,
@@ -44266,7 +44266,12 @@
         "file": "agentic_core/migration/restore.py",
         "by": "W3409",
         "on": "2026-12-19"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G44a (W3500, a placeholder until its landing): the refusal is recorded as the rule in agentic_core/migration/restore.py, with why, and extended to a data subject whose records are in the organisation's stores. Guards: test_g44a_fu2745_, test_g44a_a_born_businesss_bundle_ (blinds red, S/plan/G44a.blinds.md). Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2746",
@@ -44350,11 +44355,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.23",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3500",
       "note": "NOT BUILT in round G87 (split at finance/products as wave 3's risk note allows): the finance routes (import, read, reconcile, propose, decide, review) are left for a second sitting; G87's _g87_enter (api/migrations.py) is the entry each would use.",
       "slot_source": "the Command Centre (BM-20, P16.23) gives the migration's library functions their routes, as FU-2730 for G24's",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G44a (W3500, a placeholder until its landing): GET /api/v1/migrations/{id}/finance and POST .../finance/{read|import|reconcile|propose|decide|review}, and their part of the Command Centre (MandateWork.tsx). Guards: test_g44a_fu2749_, test_g44a_every_new_route_ (blinds red, S/plan/G44a.blinds.md). Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2750",
@@ -44370,9 +44380,15 @@
       "slot": "P16.25",
       "status": "open",
       "closed_by": null,
-      "note": "G61 (2026-12-22): not checked: a current export of each product is the Owner's, by kind only (no account is made). This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A11), and the row stays open until that read is entered. G76 (2026-12-22), in part: the Owner's laptop session read the finance products' help pages: QuickBooks Online's export differs (an Excel file, other column names: FU-3010), Sage's probably differs (FU-3011), and Xero's page lists no columns. Open: a real export of each (the Owner's, by kind only) is what checks them. G78 (2026-12-23, the Owner's laptop sitting E): QuickBooks Online's and Sage's UK help pages were read (FU-3010, FU-3011): neither gives an exported file's column names in order. Open. G92 (2026-12-23), the Owner's laptop sitting F, part 6: no finance export was made: the Owner has no account in Xero, QuickBooks or Sage. Open.",
+      "note": "G61 (2026-12-22): not checked: a current export of each product is the Owner's, by kind only (no account is made). This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A11), and the row stays open until that read is entered. G76 (2026-12-22), in part: the Owner's laptop session read the finance products' help pages: QuickBooks Online's export differs (an Excel file, other column names: FU-3010), Sage's probably differs (FU-3011), and Xero's page lists no columns. Open: a real export of each (the Owner's, by kind only) is what checks them. G78 (2026-12-23, the Owner's laptop sitting E): QuickBooks Online's and Sage's UK help pages were read (FU-3010, FU-3011): neither gives an exported file's column names in order. Open. G92 (2026-12-23), the Owner's laptop sitting F, part 6: no finance export was made: the Owner has no account in Xero, QuickBooks or Sage. Open. G44a (2026-12-26): not moved. The reference migration runs on made-up files in the shapes the profiles hold; no product's column was invented or changed. Waited for: a real trial balance, journal and aged report exported from Xero, QuickBooks Online and Sage (headers and one made-up row are enough).",
       "slot_source": "BM-16 (P16.19, G39) delivers the profiles on fixtures by design; checking the finance profiles against current exports needs an account, so it rides the migration's completion (P16.25) with FU-2846, before any real record (P16.26)",
-      "tier": 3
+      "tier": 3,
+      "batched_into": {
+        "round": "W3123",
+        "file": "agentic_core/migration/finance.py",
+        "by": "W3500",
+        "on": "2026-12-26"
+      }
     },
     {
       "id": "FU-2751",
@@ -45494,10 +45510,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.35",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3500",
       "note": "",
-      "slot_source": "W3301 charters P17.35 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3301 charters P17.35 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "the ten workflows A to J run through the application, in process and served from the tester sandbox (test_w3335_a_ to j_; docs/REFERENCE_JOURNEYS.json) Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2803",
@@ -45768,11 +45789,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.23",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3500",
       "note": "NOT BUILT in round G87: mapping an imported person to a member and an imported record's readers needs a person's act written into three stores (org/comms channels, meetings, org/knowledge's imported_acl) with who and when; left for the second sitting with FU-2749 and FU-2849.",
       "slot_source": "the Command Centre (P16.23, BM-20) is where a person acts on the migration's exceptions and mappings",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G44a (W3500, a placeholder until its landing): agentic_core/migration/readers.py and POST .../readers/{person|record}: a person's acts, recorded with who and when; the erasures reach them. Guard: test_g44a_fu2815_ (blinds red, S/plan/G44a.blinds.md). Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2816",
@@ -46454,9 +46480,15 @@
       "slot": "P16.25",
       "status": "open",
       "closed_by": null,
-      "note": "G61 (2026-12-22): not checked: a current export of each product is the Owner's, by kind only (no account is made). This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A11), and the row stays open until that read is entered. G76 (2026-12-22), in part: Shopify's help page matches its profile; QuickBooks Online differs (FU-3010) and Sage probably differs (FU-3011); Salesforce, Xero and WooCommerce list no columns; each profile's note says so. The other products were not reported. Open. G78 (2026-12-23, the Owner's laptop sitting E): QuickBooks Online's and Sage's UK help pages were read (FU-3010, FU-3011): no column names in order. Open. G92 (2026-12-23), the Owner's laptop sitting F, part 6: GitHub checked against the Owner's own account export (one .tar.gz of JSON files plus folders; top-level fields only): the profile read an issues file keyed by number and state, which that export does not have, so it now reads the pull requests, keyed by url, its fixture remade with made-up values and its basis \"read from ... on 2026-12-23\"; the report's limits are in its note (only the record kinds that account had; nested fields not listed). Not exported, so still unverified: Xero, QuickBooks, Sage, HubSpot, Salesforce, Shopify and WooCommerce (no account); Slack (the Owner is a member, not an admin; the export is admin-only); Notion, Jira and Confluence (the Owner's choice); Google Workspace (a passkey prompt, not opened; not confirmed a Workspace account); Microsoft 365 (a personal account; no business export). Each profile's note says so. Open.",
+      "note": "G61 (2026-12-22): not checked: a current export of each product is the Owner's, by kind only (no account is made). This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A11), and the row stays open until that read is entered. G76 (2026-12-22), in part: Shopify's help page matches its profile; QuickBooks Online differs (FU-3010) and Sage probably differs (FU-3011); Salesforce, Xero and WooCommerce list no columns; each profile's note says so. The other products were not reported. Open. G78 (2026-12-23, the Owner's laptop sitting E): QuickBooks Online's and Sage's UK help pages were read (FU-3010, FU-3011): no column names in order. Open. G92 (2026-12-23), the Owner's laptop sitting F, part 6: GitHub checked against the Owner's own account export (one .tar.gz of JSON files plus folders; top-level fields only): the profile read an issues file keyed by number and state, which that export does not have, so it now reads the pull requests, keyed by url, its fixture remade with made-up values and its basis \"read from ... on 2026-12-23\"; the report's limits are in its note (only the record kinds that account had; nested fields not listed). Not exported, so still unverified: Xero, QuickBooks, Sage, HubSpot, Salesforce, Shopify and WooCommerce (no account); Slack (the Owner is a member, not an admin; the export is admin-only); Notion, Jira and Confluence (the Owner's choice); Google Workspace (a passkey prompt, not opened; not confirmed a Workspace account); Microsoft 365 (a personal account; no business export). Each profile's note says so. Open. G44a (2026-12-26): not moved. The reference migration runs on made-up files in the shapes the profiles hold; no product's column was invented or changed. Waited for: a real export of each product but GitHub and Shopify, by kind only (headers are enough).",
       "slot_source": "BM-16 (P16.19) delivers the profiles on fixtures by design; checking them against live exports needs an account, so it rides the migration's completion (P16.25), before any real record (P16.26)",
-      "tier": 3
+      "tier": 3,
+      "batched_into": {
+        "round": "W3123",
+        "file": "agentic_core/migration/products.py",
+        "by": "W3500",
+        "on": "2026-12-26"
+      }
     },
     {
       "id": "FU-2847",
@@ -46521,11 +46553,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.23",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3500",
       "note": "NOT BUILT in round G87 (split at finance/products as wave 3's risk note allows): the named-product run, round trip and CSV/XLSX table routes and page are left for a second sitting; G87's _g87_enter (api/migrations.py) is the entry each would use.",
       "slot_source": "the Command Centre (BM-20, P16.23) builds the migration's routes and page",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G44a (W3500, a placeholder until its landing): a run on the representative's own uploads, a round trip over the committed recordings, and the CSV or XLSX table, by route and page. Guard: test_g44a_fu2849_ and MandateWork.test.tsx (blinds red, S/plan/G44a.blinds.md). Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2850",
@@ -49370,11 +49407,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P17.35",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3500",
       "note": "",
       "slot_source": "P17.35's reference workflows run the AP2 flow end to end through the running application; G36 built the flows as the item's library",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G44a (W3500, a placeholder until its landing): POST /api/v1/interop/ap2/surface/flows over the mandate kept when it was signed; the departure settled the narrower way (with sign-in off the page draws no control that signs or completes). Guards: test_g44a_fu2969_, test_w3335_e_, test_w3329_with_signin_off_ and TrustedPayment.test.tsx (blinds red, S/plan/G44a.blinds.md). Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2970",
@@ -49676,8 +49718,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P16.25",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3500",
       "note": "",
       "slot_source": "P16.25, the migration's completion: the heavy tools and the activation reached from the mandate's page",
       "tier": 3,
@@ -49686,7 +49728,12 @@
         "file": "agentic_core/api/genesis.py",
         "by": "W3124",
         "on": "2026-12-22"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G44a (W3500, a placeholder until its landing): GET and POST .../tools, each tool behind its own switch and saying so when off; an extracted text kept only in its upload's own folder; the activation offered with the three persons it needs said (FU-3454). Guards: test_g44a_fu2980_ and MandateWork.test.tsx (blinds red, S/plan/G44a.blinds.md). Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2983",
@@ -50401,9 +50448,15 @@
       "slot": "P16.25",
       "status": "open",
       "closed_by": null,
-      "note": "G78 (2026-12-23, the Owner's laptop sitting E): QuickBooks Online's UK help pages read (docs/SOURCES.json quickbooks-online-uk-help-exports): the Export Data tool gives the Trial Balance and General Ledger in one Excel file; a report on screen exports to Excel or CSV (one view also PDF); receivables ageing periods 1-30, 31-60, 61-90, 91 and over; no UK page for the Journal report or aged payables. No page gives an exported file's column names in order, so the profile is not corrected; a real export or a trial account is needed. Open.",
+      "note": "G78 (2026-12-23, the Owner's laptop sitting E): QuickBooks Online's UK help pages read (docs/SOURCES.json quickbooks-online-uk-help-exports): the Export Data tool gives the Trial Balance and General Ledger in one Excel file; a report on screen exports to Excel or CSV (one view also PDF); receivables ageing periods 1-30, 31-60, 61-90, 91 and over; no UK page for the Journal report or aged payables. No page gives an exported file's column names in order, so the profile is not corrected; a real export or a trial account is needed. Open. G44a (2026-12-26): not moved. The reference migration runs on made-up files in the shapes the profiles hold; no product's column was invented or changed. Waited for: the column names, in order, of QuickBooks Online's Trial Balance, General Ledger and aged receivables exports, from a real or trial account.",
       "slot_source": "P16.25: the named-product profiles checked against current exports (FU-2750, FU-2846)",
-      "tier": 3
+      "tier": 3,
+      "batched_into": {
+        "round": "W3123",
+        "file": "agentic_core/migration/finance.py",
+        "by": "W3500",
+        "on": "2026-12-26"
+      }
     },
     {
       "id": "FU-3011",
@@ -50420,9 +50473,15 @@
       "slot": "P16.25",
       "status": "open",
       "closed_by": null,
-      "note": "G78 (2026-12-23, the Owner's laptop sitting E): Sage's UK knowledge base read (docs/SOURCES.json sage-uk-kb-exports): the Trial Balance, journals (the Audit Trail, Type = Journal) and the aged debtors and creditors export as CSV or PDF; the aged debtors' ageing columns are < 30, < 60, < 90, < 120, Older (by days) or Current, 1 month, 2 months, 3 months, Older (by calendar month). The journal IMPORT template's columns (A to L) are an import's, not an export's, so they are noted only. No page gives an exported file's column names in order, so the profile is not corrected. Open.",
+      "note": "G78 (2026-12-23, the Owner's laptop sitting E): Sage's UK knowledge base read (docs/SOURCES.json sage-uk-kb-exports): the Trial Balance, journals (the Audit Trail, Type = Journal) and the aged debtors and creditors export as CSV or PDF; the aged debtors' ageing columns are < 30, < 60, < 90, < 120, Older (by days) or Current, 1 month, 2 months, 3 months, Older (by calendar month). The journal IMPORT template's columns (A to L) are an import's, not an export's, so they are noted only. No page gives an exported file's column names in order, so the profile is not corrected. Open. G44a (2026-12-26): not moved. The reference migration runs on made-up files in the shapes the profiles hold; no product's column was invented or changed. Waited for: the column names, in order, of Sage's trial balance, Audit Trail and aged debtors exports, from a real or trial account.",
       "slot_source": "P16.25: the named-product profiles checked against current exports (FU-2750, FU-2846)",
-      "tier": 3
+      "tier": 3,
+      "batched_into": {
+        "round": "W3123",
+        "file": "agentic_core/migration/finance.py",
+        "by": "W3500",
+        "on": "2026-12-26"
+      }
     },
     {
       "id": "FU-3012",
@@ -56893,6 +56952,142 @@
       "tier": 2,
       "slot": "P5.1",
       "slot_source": "the entity's own repository, one tenant from concept to output"
+    },
+    {
+      "id": "FU-3453",
+      "title": "A process killed between a marketplace purchase's debit and its receipt leaves a buyer charged with no receipt",
+      "why": "Found by journey J (P17.35): the commerce facade now finds a purchase cut off after its receipt (interop/commerce/checkout.py _recover), but the marketplace's own purchase debits the wallet's snapshot, then saves the listing, then writes the receipt; an exception there is refunded or recorded (W505), a killed process is not. Virtual WST only. ACCEPT: the debit names the sale it is for before the receipt is written, and the next start or purchase completes or refunds it once; a guard kills it at each of the two lines.",
+      "source": "G44a (W3335, W3123; P17.35, P16.25: the reference journeys, 2026-12-26)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/api/marketplace.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.9",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the obligations and the ledger's conservation (P5.9) hold the wallet's side; found by P17.35's catastrophic-failure journey",
+      "tier": 3,
+      "batched_into": {
+        "round": "W3336",
+        "file": "agentic_core/api/marketplace.py",
+        "by": "W3500",
+        "on": "2026-12-26"
+      }
+    },
+    {
+      "id": "FU-3454",
+      "title": "A HIGH migration step can be approved only by a representative who is also an administrator, and never when they filed it",
+      "why": "Found by the reference migration (P16.25): execute._standing asks that the approver of an A2, a cutover or an activation be the mandate's current representative; a HIGH kind is approved only by an administrator's verified decision (Change Control), and the person who files a change may never decide it (the Owner's ruling). So a customer's own representative, an ordinary account, can never have a cutover or an activation approved; and a HIGH step the representative asks for on the Command Centre (G99, FU-3040) can never be approved by anyone. The reference migration runs with a representative who is an administrator and another administrator filing. A QUESTION FOR THE OWNER: who approves a customer's HIGH step - the representative, with the Board ratifying, or an administrator for them? ACCEPT: the Owner's dated ruling, then the standing check, the page's asking and a guard that drives an ordinary representative to a cutover as ruled.",
+      "source": "G44a (W3335, W3123; P17.35, P16.25: the reference journeys, 2026-12-26)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/migration/execute.py",
+        "agentic_core/api/change_control.py",
+        "agentic_core/api/migrations.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner decides who approves a customer's HIGH step; needed before any real customer's cutover (P16.26)",
+      "tier": 2
+    },
+    {
+      "id": "FU-3455",
+      "title": "A business's bundle does not carry its finance records, blueprint, equivalence decisions, product runs or step history",
+      "why": "Found by the reference migration (P16.25). G44a made the bundle of a business born under a mandate carry the mandate, its crosswalk, its assimilation index and the organisation's own stores (it carried none of them and said nothing); these other records of the migration are now listed as omitted, file by file, and stay on the installation. ACCEPT: the bundle carries each as rows of a partition, a data subject's erasure since is honoured on them before a restore writes a byte (or the bundle is refused, FU-2745's rule), and the round trip compares them.",
+      "source": "G44a (W3335, W3123; P17.35, P16.25: the reference journeys, 2026-12-26)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/migration/bundle.py",
+        "agentic_core/migration/restore.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.25",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the migration's completion; needed before any real customer leaves with a bundle (P16.26)",
+      "tier": 2
+    },
+    {
+      "id": "FU-3456",
+      "title": "An entity's internal A2A card names migration.status, which no agreement can open and no A2A task carries",
+      "why": "Found by workflow F (P17.35), whose design reads a migration's status over A2A. The card's rider lists the skill for a customer business, mcp/federation.TOOLS does not hold it, and the entity lane refuses a customer business outright (BM-03), so the status is read only by its owner (the Command Centre, and MCP-A03's entity scope). ACCEPT: the card says the skill is the owner's own grant's, or stops listing it; a guard holds the card to what the lane answers.",
+      "source": "G44a (W3335, W3123; P17.35, P16.25: the reference journeys, 2026-12-26)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/interop/a2a/entities.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P17.36",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P17's completion states what each protocol carries",
+      "tier": 3,
+      "batched_into": {
+        "round": "W3336",
+        "file": "agentic_core/interop/a2a/entities.py",
+        "by": "W3500",
+        "on": "2026-12-26"
+      }
+    },
+    {
+      "id": "FU-3457",
+      "title": "The reference journeys drive no pulled source: the REST, SFTP and SQL Server sources stay undriven in the served run",
+      "why": "The reference journeys run in the suite's process and, since G44a's review 2, over HTTP against the tester sandbox's served copy (integration_tests/journeys.py --served; the record is docs/REFERENCE_JOURNEYS.json's served). Neither drives a pulled source: the served run refuses every outward connect(), loopback too, and an ACP agent's process is the scripted stand-in. ACCEPT: journey R runs once in the served run with the REST source's loopback stand-in as a second source, its records kept inside the sandbox and accounted in a ledger, and every other connection still refused.",
+      "source": "G44a (W3335, W3123; P17.35, P16.25: the reference journeys, 2026-12-26)",
+      "found": "2026-12-26",
+      "files": [
+        "integration_tests/journeys.py",
+        "scripts/tester_sandbox.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the testers' sandbox (P4.2's row, W1675) is what would serve them",
+      "tier": 3,
+      "batched_into": {
+        "round": "W3336",
+        "file": "integration_tests/journeys.py",
+        "by": "W3500",
+        "on": "2026-12-26"
+      }
+    },
+    {
+      "id": "FU-3458",
+      "title": "P16.23's completion: its three clauses read against the built page and its two reviews, at G44a's landing",
+      "why": "G44a built P16.23's remainders (FU-2749, FU-2815, FU-2849) and may not mark the item: the landing does, after two reviews. ACCEPT: at the landing each clause of P16.23 (no percentage or single score; not run where nothing ran; fixed vocabulary plus ids, imported identifiers fenced) is read against its guard with G44a's four parts of the page in place (MandateWork.tsx), a clause not held is a new row, and the item is marked.",
+      "source": "G44a (W3335, W3123; P17.35, P16.25: the reference journeys, 2026-12-26)",
+      "found": "2026-12-26",
+      "files": [
+        "apps/workstation-superapp/src/pages/centre/MandateWork.tsx",
+        "agentic_core/migration/centre.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P16.23",
+      "status": "done",
+      "closed_by": "W3500",
+      "note": "",
+      "slot_source": "the item whose last rows this round closed",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "read at the landing: each clause has its guard with MandateWork.tsx in place (review 2's completion record in the plan); the item is marked with this row Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     }
   ],
   "routes": [

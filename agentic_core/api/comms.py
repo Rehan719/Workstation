@@ -20,6 +20,8 @@
     POST /api/v1/org/{vsb_id}/between/{other} {body, idempotency_key}     a message into it (FU-2987; held, H67)
     POST /api/v1/org/{vsb_id}/between/{other}/{message_id}/remove {confirm_seq}   its author takes their own message
                                                                           out of it, asked first (FU-3068)
+    POST /api/v1/org/{vsb_id}/between/{other}/ask {operation}             one S0 read of the other entity as an A2A task,
+                                                                          under an agreement naming it (G44a; held, H67)
 
 IN THIS ORDER, before anything is read or written: sign-in off answers 423 (SIGNED_OUT: nothing is kept for a person
 then); a child's account 403 (child mode's floor refuses it first; CHILD_NEVER says it again); a caller who is not a
@@ -792,3 +794,26 @@ def between_message_remove(vsb_id: str, other: str, message_id: str, body: Remov
     else's message, and an id that names none, is NOT_FOUND."""
     vid, oid, u = _pair(vsb_id, other, user)
     return {"message": _run(between_remove, vid, oid, u, str(message_id)[:40], body.confirm_seq)}
+
+
+class BetweenAsk(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    operation: str = Field(..., max_length=40)
+
+
+@router.post("/{vsb_id}/between/{other}/ask")
+def between_ask(vsb_id: str, other: str, body: BetweenAsk, user: dict | None = Depends(get_current_user)):
+    """G44a (P17.35 workflow C): a member asks another entity for one S0 read ("entity.overview" or "entity.cascades")
+    as an A2A task, in this instance only (interop/a2a/entities.py send, through the one admission order's entity lane).
+    Gated as the pair's channel is (_gate, H67); unless an agreement in force names exactly this asker, this provider
+    and this operation, the other id is answered NOT_FOUND whatever it is. A refusal past that is said as it is."""
+    from agentic_core.interop.a2a import entities
+    from agentic_core.mcp import federation
+    vid, u, _me, _here = _gate(vsb_id, user if isinstance(user, dict) else None, hold=_hold_between)
+    oid = str(other)[:120]
+    if federation.standing(vid, oid, body.operation) is None:
+        raise HTTPException(status_code=404, detail=NOT_FOUND)
+    task = entities.send(vid, oid, body.operation, principal=u)
+    if task["status"]["state"] != "TASK_STATE_COMPLETED":
+        raise HTTPException(status_code=409, detail=task["status"]["message"]["parts"][0]["text"][:400])
+    return {"vsb_id": vid, "other": oid, "task": task}

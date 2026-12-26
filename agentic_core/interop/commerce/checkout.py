@@ -54,7 +54,7 @@ KEEP_IDEMPOTENCY = datetime.timedelta(hours=24)
 #  G36 (W3329): ap2_charges - the AP2 flows' processor fixture's charges (synthetic, one per closed leaf), kept here so
 #  one store holds every commerce and AP2 money record and the limits count both
 SECTIONS = ("sessions", "orders", "refunds", "disputes", "webhook_nonces", "idempotency", "synthetic_balances",
-            "ap2_charges")
+            "ap2_charges", "ap2_mandates")            # G44a (FU-2969): ap2_mandates - signed open mandates, by request
 AGENT_PREFIX = "agent:"
 AGENT_MAY_NOT = ("refused: an internal agent may prepare a checkout; only the buyer, a person, completes one, with a "
                  "person's exact approval (commerce.checkout_wst)")
@@ -385,6 +385,8 @@ def cancel(session_id: Any, raw: Any, *, principal: Any) -> Dict[str, Any]:
         first = idem_seen(d, key, digest, s["mode"])
         if first is not None:
             return first
+        if s["status"] == IN_PROGRESS and _recover(d, s) is not None:   # paid before it was cut off: never cancelled
+            write(d)
         if s["status"] in ("completed", "canceled"):
             raise Refused(f"refused: the session is {s['status']}; it is not cancelled", 409)
         s.update(status="canceled", updated_at=stamp())
@@ -435,6 +437,12 @@ async def complete(session_id: Any, raw: Any, *, principal: Any, user: Any = Non
         first = idem_seen(d, key, digest, s["mode"])
         if first is not None:
             return first
+        if s["status"] == IN_PROGRESS:                   # a completion this process, or one killed, did not finish
+            done = _recover(d, s)
+            if done is not None:
+                idem_keep(d, key, digest, s["mode"], done)
+                write(d)
+                return done
         stopped(s["merchant"])
         if s["status"] != "ready_for_payment":
             raise Refused(f"refused: the session is {s['status']}; only a session ready for payment completes", 409)
@@ -459,10 +467,15 @@ async def complete(session_id: Any, raw: Any, *, principal: Any, user: Any = Non
                 raise Refused("refused: the price read now is not the amount the person approved; nothing was charged",
                               409)
             consumed = _material(s, total)
+            #  G44a (P17.35 J): written BEFORE the approval is spent and the purchase made: whatever kills this process
+            #  after here, the session says a completion began, and _recover finds the purchase by its receipt
+            s.update(status=IN_PROGRESS, approval_id=b.get("approval_id"), updated_at=stamp())
+            write(d)
         try:
             approvals.claim_exact(ex)
         except approvals.Refused as r:
             _give_back(consumed, s, "the approval could not be taken")
+            _unfinished(d, s)
             raise Refused(f"refused: {r.code}: {r.reason}", 403) from None
         try:
             if s["mode"] == modes.WST:
@@ -471,6 +484,7 @@ async def complete(session_id: Any, raw: Any, *, principal: Any, user: Any = Non
                 receipt = _pay_synthetic(d, s, label, total)
         except Refused:
             _give_back(consumed, s, "the purchase did not complete")
+            _unfinished(d, s)
             raise
         from agentic_core.interop.commerce import orders
         order = orders.from_session(d, s, receipt, approval_id=b.get("approval_id"))
@@ -479,6 +493,46 @@ async def complete(session_id: Any, raw: Any, *, principal: Any, user: Any = Non
         idem_keep(d, key, digest, s["mode"], out)
         write(d)
     return out
+
+
+IN_PROGRESS = "in_progress"
+
+
+def _unfinished(d: Dict[str, Any], s: Dict[str, Any]) -> None:
+    """A completion that ended with nothing bought: the session is ready again, for a new approval."""
+    if s.get("status") == IN_PROGRESS:
+        s.pop("approval_id", None)
+        _ready(s)
+        write(d)
+
+
+def _recover(d: Dict[str, Any], s: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """G44a (P17.35 J, "nothing lost"): a WST session whose completion was cut off. Its purchase is the marketplace
+    receipt that names this session (purchase()'s reference): found, the order is made from it once, with the approval
+    that was spent, and nothing is bought again; not found, nothing was bought, and the session is ready again. Called
+    with the store's lock held; moves no money, so the stop does not keep a paid order from its buyer."""
+    import json as _json
+    from agentic_core.config import data_path
+    from agentic_core.interop.commerce import orders
+    paid = None
+    folder = data_path("marketplace/receipts")
+    for p in sorted(folder.glob("*.json")) if folder.is_dir() else []:
+        try:
+            r = _json.loads(p.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            raise Refused("refused: a marketplace receipt could not be read whole, so whether this checkout was paid is "
+                          "not known; nothing was charged now", 503) from None
+        if isinstance(r, dict) and r.get("reference") == s["id"]:
+            paid = r
+            break
+    if paid is None:
+        _unfinished(d, s)
+        return None
+    order = next((o for o in d["orders"].values() if o.get("session_id") == s["id"]), None) or orders.from_session(
+        d, s, {"receipt_id": paid.get("receipt_id"), "ledger": "the marketplace's purchase (virtual WST)"},
+        approval_id=s.get("approval_id"))
+    s.update(status="completed", order_id=order["id"], updated_at=stamp())
+    return orders.answer(order)
 
 
 def _material(s: Dict[str, Any], total: int) -> Optional[Dict[str, Any]]:
@@ -509,7 +563,7 @@ async def _purchase_wst(s: Dict[str, Any], label: str, acct: Any, user: Any) -> 
     req = M.PurchaseRequest(user_id=buyer_name(label, acct), quantity=line["item"]["quantity"])
     try:
         r = await M.purchase(line["item"]["id"], req, user if isinstance(user, dict) else None,
-                             expect_total_wst=modes.to_ledger_wst(types.total_of(s)))
+                             expect_total_wst=modes.to_ledger_wst(types.total_of(s)), reference=s["id"])
     except HTTPException as e:
         raise Refused(f"refused: the marketplace said: {str(e.detail)[:300]}", e.status_code) from None
     return {"receipt_id": r.get("receipt_id"), "ledger": "the marketplace's purchase (virtual WST)"}
@@ -573,6 +627,11 @@ def erase_hook(name: str, acct: Any) -> int:
                     res[f] = ERASED
                     hit = True
             n += 1 if hit else 0
+        #  G44a (FU-2969): a signed open mandate kept for the person's flow names them inside its token: both go
+        for r in d["ap2_mandates"].values():
+            if isinstance(r, dict) and r.get("person") == label:
+                r.update(person=ERASED, token=None)
+                n += 1
         buyers = d["synthetic_balances"].get("buyers")
         if isinstance(buyers, dict) and label in buyers:
             del buyers[label]
