@@ -5158,7 +5158,7 @@
   },
   {
    "id": "quran-children-and-scholar",
-   "routes": 55,
+   "routes": 57,
    "pages": 7
   },
   {
@@ -5188,7 +5188,7 @@
   }
  ],
  "census": {
-  "routes": 1340,
+  "routes": 1342,
   "pages": 75,
   "capability_kinds": {
    "agent_adapter": 5,
@@ -5210,7 +5210,7 @@
    "realm": 4,
    "resource": 88,
    "role": 81,
-   "route": 1340,
+   "route": 1342,
    "route_group": 150,
    "step": 29,
    "store": 288,

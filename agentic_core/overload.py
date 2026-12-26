@@ -23,9 +23,19 @@ one run on a hosted runner's processor, not on the release machine.
 A read of a kind the record does not hold can be heavier than any it does: the limit bounds how many wait, never how long
 one request takes.
   ONE CALLER    at most half of either (CALLER_IN_HAND, CALLER_WRITES), so no one person fills the queue for everyone. A
-                caller is the account of a sign-in this platform issued, or the address of the connection. An address a
-                proxy forwards is not believed (anyone can write one), so behind a proxy everyone not signed in is one
-                caller between them: they can fill their half, never a signed-in person's (FU-8971).
+                caller is the account of a sign-in this platform issued, or the address of the connection (an issued key
+                counts by its address, so many keys are one caller; an IPv6 address by its first 64 bits, which one home
+                or one school holds whole). This layer reads no forwarded address. The server in front of it (uvicorn)
+                believes one only from the proxy the operator names (FORWARDED_ALLOW_IPS: deploy/gcp/startup.sh names its
+                own proxy), so on the release machine each address has its own share and a forged header changes nothing;
+                behind a proxy nobody named, everyone not signed in is one caller between them (FU-8971).
+  NOT SIGNED IN all together, from however many addresses: at most OPEN_IN_HAND of the 64 and CALLER_WRITES of the changes,
+                so a flood of addresses never takes the last places from the people signed in.
+  A SLOW SENDER a request whose own body has not come within BODY_WAIT seconds gives its place up; when the
+                body has come it takes one again and is worked: a place is for work, never for a sender that says nothing.
+A school behind one address: each person signed in has their own share, whatever the address; those signing in at the same
+moment share the address's half, and one told to try again has lost nothing. Two accounts used together can still hold
+every place (FU-8975): accounts are an administrator's to make and to revoke, and a revocation is always answered.
 
 ALWAYS ANSWERED, never counted and never refused here (always()): the pages and their files, the health checks, where help
 is, everything a child or a worried person needs to tell someone, the safeguarding lead's queue, signing out, and every
@@ -37,9 +47,11 @@ or keeps anything once a request is answered."""
 from __future__ import annotations
 
 import asyncio
+import ipaddress
 import json
 import re
 import threading
+import time
 from collections import Counter, deque
 from typing import Any, Deque, Dict, Optional, Tuple
 
@@ -51,6 +63,8 @@ IN_HAND = 64
 WRITES_AT_ONCE = 7
 CALLER_IN_HAND = IN_HAND // 2
 CALLER_WRITES = (WRITES_AT_ONCE + 1) // 2
+OPEN_IN_HAND = IN_HAND * 3 // 4                 # everyone not signed in, together (sign-in on)
+BODY_WAIT = 5.0             # seconds a place is kept for a body still being sent: a browser sends one at once
 WAIT_MOST = 30.0            # the longest a change waits for its turn: half of WAIT_COMMON
 RETRY_AFTER = 10            # seconds: the heaviest measured request (7.8 s), rounded up
 BUSY = ("The platform is busy, so this request was not started and nothing was changed. Try again in about "
@@ -62,7 +76,10 @@ ALWAYS = frozenset((
     ("GET", "/api/v1/health"), ("GET", "/api/v1/support/where-help-is"), ("GET", "/api/v1/law/urgent"),
     ("GET", "/api/v1/law/help"), ("POST", "/api/v1/care/safeguarding"), ("GET", "/api/v1/child-mode/home"),
     ("POST", "/api/v1/child-mode/tell-someone"), ("POST", "/api/v1/child-mode/moderation/tell-someone"),
-    ("GET", "/api/v1/child-mode/safeguarding"), ("POST", "/api/v1/auth/sign-out-everywhere")))
+    ("GET", "/api/v1/child-mode/safeguarding"), ("POST", "/api/v1/auth/sign-out-everywhere"),
+    #  review 1 - a page asks who is signed in, and renews a sign-in, before it shows the child's screen that tells someone
+    ("GET", "/api/v1/auth/me"), ("POST", "/api/v1/auth/refresh")))
+_CONCERN = re.compile(r"^/api/v1/child-mode/safeguarding/[^/]+/(?:dealt-with|reopen)$")
 _ENDS = re.compile(r"/(?:stop|revoke|suspend)$")
 NOT_A_HEAVY_WRITE = ("/api/v1/auth/",)
 _READS = ("GET", "HEAD", "OPTIONS")
@@ -74,7 +91,7 @@ def always(method: str, path: str) -> bool:
     if p != "/openapi.json" and p != "/api" and not p.startswith("/api/"):
         return True                                         # a page, its files, /health, /health/beat
     return method == "OPTIONS" or (("GET" if method == "HEAD" else method), p) in ALWAYS or bool(
-        method == "POST" and _ENDS.search(p))
+        method == "POST" and (_ENDS.search(p) or _CONCERN.match(p)))
 
 
 def caller_of(scope: Dict[str, Any]) -> str:
@@ -90,18 +107,35 @@ def caller_of(scope: Dict[str, Any]) -> str:
                     return f"account:{sub}"
         except Exception:                                   # noqa: BLE001 - not this platform's token: the address
             pass
-    return f"address:{(scope.get('client') or ('unknown',))[0]}"
+    return f"address:{_home((scope.get('client') or ('unknown',))[0])}"
+
+
+def _home(address: Any) -> str:
+    """An address as one caller: an IPv6 one by its first 64 bits, any one of which its holder can write from."""
+    try:
+        ip = ipaddress.ip_address(str(address).split("%")[0])
+    except ValueError:
+        return str(address)
+    if ip.version == 6:
+        return str(ip.ipv4_mapped or ipaddress.ip_network((ip, 64), strict=False))
+    return str(ip)
 
 
 class Overload:
     """The ASGI layer. Its counts are under one lock and its waiters are woken on their own loop."""
 
     def __init__(self, app, in_hand: Optional[int] = None, writes: Optional[int] = None,
-                 wait_most: Optional[float] = None):
+                 wait_most: Optional[float] = None, open_in_hand: Optional[int] = None,
+                 open_writes: Optional[int] = None, body_wait: float = BODY_WAIT):
         self.app = app
         self.most, self.writes_most = in_hand or IN_HAND, writes or WRITES_AT_ONCE
         self.caller_most = CALLER_IN_HAND if in_hand is None else max(1, in_hand // 2)
         self.caller_writes = CALLER_WRITES if writes is None else (writes + 1) // 2
+        self.open_most = open_in_hand or (OPEN_IN_HAND if in_hand is None else in_hand)
+        self.open_writes_most = open_writes or (CALLER_WRITES if writes is None else writes)
+        self.body_wait = body_wait
+        self.open = 0                   # in hand and changing something, of callers not signed in
+        self.open_writes = 0
         self.wait_most = WAIT_MOST if wait_most is None else wait_most
         self._lock = threading.Lock()
         self.in_hand = 0
@@ -118,9 +152,25 @@ class Overload:
                 return BUSY
             if self.by_caller[who] >= self.caller_most:
                 return YOURS
-            self.in_hand += 1
-            self.by_caller[who] += 1
+            if self._open(who) and self.open >= self.open_most:
+                return BUSY
+            self._count(who)
             return None
+
+    def _count(self, who: str) -> None:
+        self.open += self._open(who)
+        self.in_hand += 1
+        self.by_caller[who] += 1
+
+    def _take(self, who: str) -> None:
+        """A place taken again by a request that was let in already: never refused."""
+        with self._lock:
+            self._count(who)
+
+    @staticmethod
+    def _open(who: str) -> int:
+        """1 for a caller not signed in, 0 for an account."""
+        return 0 if who.startswith("account:") else 1
 
     @staticmethod
     def _less(c: Counter, who: str) -> None:
@@ -131,10 +181,21 @@ class Overload:
     def _leave(self, who: str) -> None:
         with self._lock:
             self.in_hand -= 1
+            self.open -= self._open(who)
             self._less(self.by_caller, who)
 
     def _may_write(self, who: str) -> bool:
-        return self.writing < self.writes_most and self.writes_by[who] < self.caller_writes
+        return (self.writing < self.writes_most and self.writes_by[who] < self.caller_writes
+                and not (self._open(who) and self.open_writes >= self.open_writes_most))
+
+    def _wrote(self, who: str, n: int) -> None:
+        """A turn taken (1) or given back (-1); the lock is held."""
+        self.writing += n
+        self.open_writes += n * self._open(who)
+        if n > 0:
+            self.writes_by[who] += 1
+        else:
+            self._less(self.writes_by, who)
 
     def _next(self) -> None:
         """Give a free turn to the first waiter who may take it (the lock is held): one person's own waiters never hold
@@ -145,20 +206,17 @@ class Overload:
                 return
             if self._may_write(who):
                 self.waiting.remove(w)
-                self.writing += 1
-                self.writes_by[who] += 1
+                self._wrote(who, 1)
                 try:
                     loop.call_soon_threadsafe(lambda t=turn: t.done() or t.set_result(True))
                 except RuntimeError:                        # the waiter's loop is closed: its turn goes back
-                    self.writing -= 1
-                    self._less(self.writes_by, who)
+                    self._wrote(who, -1)
 
     async def _turn(self, who: str) -> bool:
         """A turn to change something, waiting for one at most wait_most seconds. False: none came."""
         with self._lock:
             if self._may_write(who):
-                self.writing += 1
-                self.writes_by[who] += 1
+                self._wrote(who, 1)
                 return True
             loop = asyncio.get_running_loop()
             mine = (who, loop, loop.create_future())
@@ -173,15 +231,13 @@ class Overload:
                     self.waiting.remove(mine)
                     given = False
                 elif not given:                             # cut off as its turn came: the turn goes on
-                    self.writing -= 1
-                    self._less(self.writes_by, who)
+                    self._wrote(who, -1)
                     self._next()
         return given
 
     def _end_write(self, who: str) -> None:
         with self._lock:
-            self.writing -= 1
-            self._less(self.writes_by, who)
+            self._wrote(who, -1)
             self._next()
 
     # ── the request ───────────────────────────────────────────────────────────────────────────────────────────
@@ -211,13 +267,36 @@ class Overload:
                     for k, v in message.get("headers") or []):
                 let_go()                                    # an open stream is not work waiting in the queue
             await send(message)
+        body_over = [False]
+
+        async def receiving():
+            #  a body that does not come gives its place up; when it has come, the request takes a place again (never
+            #  refused now) and, to change something, waits for its turn
+            nonlocal writing
+            if body_over[0]:
+                return await receive()
+            late = asyncio.get_running_loop().call_later(max(0.0, sending_by - time.monotonic()), let_go)
+            try:
+                message = await receive()
+            finally:
+                late.cancel()
+            if message["type"] != "http.request" or not message.get("more_body"):
+                body_over[0] = True
+                if not held[0] and message["type"] == "http.request":
+                    writing = False
+                    self._take(who)
+                    held[0] = True
+                    while heavy and not writing:
+                        writing = await self._turn(who)
+            return message
         try:
             if heavy:
                 writing = await self._turn(who)
                 if not writing:
                     await self._busy(send, BUSY)
                     return
-            await self.app(scope, receive, sending)
+            sending_by = time.monotonic() + self.body_wait
+            await self.app(scope, receiving, sending)
         finally:
             let_go()
 

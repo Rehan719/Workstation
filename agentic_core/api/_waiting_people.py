@@ -43,7 +43,8 @@ READS = [
     "an outside agent's task or paused run, on the Change Control record its decision is made on"]
 
 WHERE = {
-    "safeguarding": "the safeguarding queue (no page yet: the lead reads it at GET /api/v1/child-mode/safeguarding)",
+    "safeguarding": "the safeguarding queue (no page yet: the lead reads it at GET /api/v1/child-mode/safeguarding, and says "
+                    "what was done at POST /api/v1/child-mode/safeguarding/{id}/dealt-with)",
     "access_request": "the access request (no page yet: POST /api/v1/access-grants/{grant_id}/consent answers it)",
     "care_hold": "the held score (no page yet: POST /api/v1/care/holds/{hold_id}/review releases or declines it)",
     "moderation": "the moderators' queue on the Quran platform",
@@ -63,10 +64,13 @@ WHERE = {
 KIND_URGENT = "safeguarding"
 UNREADABLE = "{what} could not be read ({why}), so {lost} may not be shown."
 LEAD_NOT_KNOWN = ("No account on this platform is recorded as the Owner's own, so this list cannot tell which account is "
-                  "the safeguarding lead's and shows no safeguarding concern to anyone, whether or not one waits. Until "
-                  "it is recorded, read the queue itself: GET /api/v1/child-mode/safeguarding.")
+                  "the safeguarding lead's and shows no safeguarding concern to anyone, whether or not one waits. What "
+                  "to do now: signed in as an administrator, read the queue itself (GET /api/v1/child-mode/safeguarding). "
+                  "What to do next: on the machine, the Owner records their own account (python -m "
+                  "agentic_core.owner_records owner-own-accounts release, or the setting WORKSTATION_OWNER_ID).")
 QUEUE_UNREAD = ("URGENT: the safeguarding queue could not be read, so a concern may be waiting that is not shown here. "
-                "Read the queue itself now.")
+                "Read the queue itself now (GET /api/v1/child-mode/safeguarding); if it says the same, whoever runs the "
+                "machine opens its file, safeguarding_queue.jsonl beside the accounts' store: every message sent is in it.")
 
 
 # ── the shared parts ──────────────────────────────────────────────────────────────────────────────────────────────
@@ -115,8 +119,7 @@ def _item(source: str, kind: str, waiting_id: Any, what: str, on: Any, where: st
 
 # ── 1. a safeguarding concern ─────────────────────────────────────────────────────────────────────────────────────
 def _safeguarding(user: Any) -> Got:
-    """Each concern in the queue, to the safeguarding lead only. The queue keeps no mark of one dealt with, so each stays
-    listed (FU-8970). Its position in the queue is its only name here."""
+    """Each concern in the queue, to the safeguarding lead only, until the lead marks it dealt with (FU-8970). Its position in the queue is its only name here."""
     from agentic_core.auth import child_accounts as ca
     if not _a_person(user) or not ca.is_the_lead(user):
         return [], []
@@ -124,7 +127,7 @@ def _safeguarding(user: Any) -> Got:
         rows = ca.queue()
         items = [_item("safeguarding", KIND_URGENT, f"safeguarding-{n}", "a safeguarding concern to read now",
                        "the safeguarding queue", WHERE["safeguarding"], r["at"], urgent=True)
-                 for n, r in enumerate(rows, 1)]
+                 for n, r in enumerate(rows, 1) if r["waiting"]]
     except Exception:                                   # noqa: BLE001 - said, and said first; never an empty queue
         return [], [{"store": "safeguarding", "said": QUEUE_UNREAD, "urgent": True}]
     return items, []

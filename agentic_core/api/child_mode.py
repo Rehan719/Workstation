@@ -58,6 +58,12 @@ def _run(fn, *a):
         return fn(*a)
     except ca.NotKeptWithoutOptIn as exc:              # G47 review 1 - religious data waits for the opt-in (409)
         raise _refused(exc, 409) from None
+    except ca.NoConcern as exc:                        # G155 review 1 (FU-8970)
+        raise _refused(exc, 404) from None
+    except ca.NoteWanted as exc:
+        raise _refused(exc, 422) from None
+    except ca.NotNow as exc:
+        raise _refused(exc, 409) from None
     except ca.NotChildMode as exc:
         raise _refused(exc) from None
     except (OSError, ValueError):
@@ -241,8 +247,30 @@ async def guardian_hand_over(child: str, user: dict | None = Depends(get_current
 
 @router.get("/safeguarding")
 async def safeguarding_queue(user: dict = Depends(require_admin)):
-    """The safeguarding queue, for the administrator: the Owner's account, the Owner being the named lead (W3402)."""
+    """The safeguarding queue, for the safeguarding lead at their own session (the Owner, W3402). G155 review 1: never a
+    key, a job, an AI or another administrator's account; where no account is known as the lead's, an administrator at
+    their own session, so that a concern still has a reader. Each concern says what was done about it and when."""
     if not isinstance(user, dict):
         raise HTTPException(status_code=401, detail="Not authenticated")
+    if not ca.may_read_queue(user):
+        raise HTTPException(status_code=403, detail=ca.QUEUE_LEAD_ONLY)
     return {"lead_named": ca.SAFEGUARDING_LEAD is not None, "messages": _run(ca.queue),
             "said": ca.NO_LEAD_YET if ca.SAFEGUARDING_LEAD is None else ""}
+
+
+class ConcernNote(BaseModel):
+    model_config = {"extra": "forbid"}
+    note: str = Field(..., max_length=ca.NOTE_MOST)
+
+
+@router.post("/safeguarding/{concern_id}/dealt-with")
+async def safeguarding_dealt_with(concern_id: str, req: ConcernNote, user: dict | None = Depends(get_current_user)):
+    """G155 review 1 (FU-8970) - the safeguarding lead marks one concern dealt with, saying what was done. The concern and
+    every note stay in the queue; it leaves the list of what waits, and can be opened again."""
+    return _run(ca.mark, user if isinstance(user, dict) else None, concern_id, ca.DEALT_WITH, req.note)
+
+
+@router.post("/safeguarding/{concern_id}/reopen")
+async def safeguarding_reopen(concern_id: str, req: ConcernNote, user: dict | None = Depends(get_current_user)):
+    """G155 review 1 (FU-8970) - the safeguarding lead opens a concern again, saying why; it waits again."""
+    return _run(ca.mark, user if isinstance(user, dict) else None, concern_id, ca.REOPENED, req.note)

@@ -56299,11 +56299,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P2.40",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3498",
       "note": "",
       "slot_source": "the item FU-8750 rides",
-      "tier": 2
+      "tier": 2,
+      "because": "already_satisfied",
+      "because_means": "measured as satisfied by an earlier round; nothing was built for it here",
+      "close_note": "G155 review 1 (2026-12-26): the operator already names the proxy whose forwarded address is believed (FORWARDED_ALLOW_IPS, read by uvicorn before the queue; deploy/gcp/startup.sh names its own front), so on the release machine each address has its own share and a forged header changes nothing. Added: everyone not signed in holds at most 48 of the 64 places and 4 of the 7 changes together, an IPv6 address counts by its first 64 bits, and a sender whose body does not come gives its place up. A school behind one address: each person signed in has their own share. Guard test_fu8750_many_addresses Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-8972",
@@ -56357,11 +56362,52 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.15",
+      "status": "done",
+      "closed_by": "W3498",
+      "note": "",
+      "slot_source": "the item the one waiting list rides (FU-8801)",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G155 review 1 (2026-12-26): the safeguarding lead alone, at their own signed-in session, marks a concern dealt with, saying what was done, or opens it again, saying why (POST /api/v1/child-mode/safeguarding/{id}/dealt-with and /reopen). Each act is one more line of the queue, dated, with the account that made it, beside the concern and never in place of it; nothing is deleted. A concern dealt with leaves the waiting list and comes back when opened again. The queue is now read by the lead alone, never a key, an AI or another administrator; where no lead is known an administrator reads it at their own session and is told what to do. Guard test_g155_audit_gaps.py test_fu8970_. What is left: the page that opens the queue, its own row Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-8974",
+      "title": "The safeguarding lead reads the queue and marks a concern dealt with through the API only: no page opens it",
+      "why": "G155 review 1 built the act (FU-8970): the lead reads the queue at GET /api/v1/child-mode/safeguarding and marks a concern dealt with, or opens it again, at two POST routes. No page shows it, so a lead who does not use the API cannot read what a child wrote. ACCEPT: a page of the lead's own opens the queue, shows each concern with what was done, and marks or reopens one with a note; every other account is refused in words.",
+      "source": "G155 review 1 (FU-8970)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/api/child_mode.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P5.15",
       "status": "open",
       "closed_by": null,
       "note": "",
       "slot_source": "the item the one waiting list rides (FU-8801)",
-      "tier": 2
+      "tier": 1
+    },
+    {
+      "id": "FU-8975",
+      "title": "Two signed-in accounts can hold every place of the platform's queue between them",
+      "why": "Each signed-in account holds at most 32 of the 64 places (agentic_core/overload.py), so two accounts used together can have others told the platform is busy. Accounts are made by an administrator and self sign-up is off, the always-answered pages and stops still answer, and an administrator can revoke either account while the queue is full. ACCEPT: before self sign-up is opened, a signed-in account's share is set so that several accounts of one person cannot fill the queue, or the reason to leave it is recorded.",
+      "source": "G155 review 1 (FU-8750)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/overload.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the item the queue rides (FU-8750)",
+      "tier": 3
     }
   ],
   "routes": [

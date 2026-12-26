@@ -492,11 +492,28 @@ def tell(acct: dict, text: str, page: str) -> dict:
         raise NotChildMode("Write a few words first, then press send.")
     line = {"at": _now(), "child": acct["username"], "display_name": acct["child"]["display_name"],
             "page": (page or "")[:PAGE_MOST], "text": text[:TELL_MOST], "to": "the safeguarding lead",
-            "lead_named": SAFEGUARDING_LEAD is not None}
-    queue_path().parent.mkdir(parents=True, exist_ok=True)
-    with open(queue_path(), "a", encoding="utf-8") as fh:
-        fh.write(json.dumps(line, ensure_ascii=False) + "\n")
+            "lead_named": SAFEGUARDING_LEAD is not None, "id": f"sg-{_secrets.token_hex(8)}"}
+    _append(line)
     return {**tell_someone_said(), "sent": True, "said": TOLD}
+
+
+def _append(line: dict) -> None:
+    """One line added to the queue, whole. Nothing in the queue is ever changed or taken out."""
+    from agentic_core.config import store_lock
+    p = queue_path()
+    p.parent.mkdir(parents=True, exist_ok=True)
+    with store_lock(p):
+        _add(p, line)
+
+
+def _add(p: pathlib.Path, line: dict) -> None:          # under the queue's lock
+    whole = True
+    if p.exists() and p.stat().st_size:
+        with open(p, "rb") as fh:                       # a line cut short before (a full disk) never takes this one with it
+            fh.seek(-1, 2)
+            whole = fh.read(1) == b"\n"
+    with open(p, "a", encoding="utf-8", errors="replace") as fh:
+        fh.write(("" if whole else "\n") + json.dumps(line, ensure_ascii=False) + "\n")
 
 
 #  G155 (FU-8801) - who the one waiting list tells that a concern waits. The queue's route asks for an administrator
@@ -507,7 +524,8 @@ def is_the_lead(user) -> bool:
     With sign-in off there is one person, the Owner."""
     from agentic_core.auth import core
     if not core.auth_enabled():
-        return True
+        from agentic_core import preview
+        return not preview.is_preview_person(user)      # review 1 - never as one of the preview's made-up people
     return (isinstance(user, dict) and user.get("role") == "admin" and bool(user.get("user_id"))
             and SAFEGUARDING_LEAD == "the Owner" and core.is_owners_own_name(user.get("username"), user["user_id"]))
 
@@ -523,11 +541,107 @@ def lead_known() -> bool:
         return False
 
 
+#  G155 review 1 (FU-8970) - A CONCERN MARKED DEALT WITH. The lead's act is one more line of the queue, beside the concern
+#  and never in place of it: which concern, what was done in the lead's own words, when, and by which account. It can be
+#  opened again, with a reason, by another line. A concern is waiting while its last act is not "dealt with". Nothing here
+#  deletes: the queue is only ever added to.
+DEALT_WITH, REOPENED = "dealt with", "opened again"
+NOTE_MOST = 2000
+LEAD_ONLY = ("Only the safeguarding lead, signed in as themselves, can do this: never a key, a job, an AI or another "
+             "account. Nothing was changed.")
+QUEUE_LEAD_ONLY = ("The safeguarding queue is read by the safeguarding lead, signed in as themselves: never by a key, a "
+                   "job, an AI or another account.")
+NO_CONCERN = "No concern in the queue has that id, so nothing was changed."
+NOTE_WANTED = "Write what was done, in a sentence or more. It is kept with the concern. Nothing was changed."
+WHY_WANTED = "Write why it is opened again. It is kept with the concern. Nothing was changed."
+
+
+class NotTheLead(NotChildMode):
+    pass
+
+
+class NoConcern(NotChildMode):
+    pass
+
+
+class NotNow(NotChildMode):
+    pass
+
+
+class NoteWanted(NotChildMode):
+    pass
+
+
+def _a_person(user) -> bool:
+    from agentic_core.auth import owner_ids
+    from agentic_core.org.meetings import is_ai
+    return owner_ids.person_refusal(user) is None and not is_ai(user)
+
+
+def may_read_queue(user) -> bool:
+    """The lead, at their own session. Where no account is known as the lead's, an administrator at their own session, so
+    that a concern still has a reader (the waiting list tells them so)."""
+    from agentic_core.auth import core
+    if not _a_person(user):
+        return False
+    return is_the_lead(user) or (core.auth_enabled() and isinstance(user, dict) and user.get("role") == "admin"
+                                 and not lead_known())
+
+
+def _concerns(text: str) -> list:
+    """The queue's concerns in the order sent, each with its id, the lead's acts on it and whether it waits. A line that is
+    not a concern, or an act on none, raises ValueError: the queue is then unreadable, never shorter."""
+    out, by, seen = [], {}, {}
+    #  split at the line's end alone: a child's words may hold another of the characters splitlines breaks at (U+2028)
+    for raw in (x for x in text.split("\n") if x.strip()):
+        row = json.loads(raw)
+        if not isinstance(row, dict):
+            raise ValueError("a line of the queue is not a record")
+        if "act" in row:
+            if row.get("of") not in by or row["act"] not in (DEALT_WITH, REOPENED):
+                raise ValueError("an act in the queue is on no concern")
+            c = by[row["of"]]
+            c["acts"].append({k: row.get(k) for k in ("act", "at", "by", "note")})
+            c["waiting"] = row["act"] != DEALT_WITH
+            continue
+        cid = row.get("id")
+        if not cid:                                     # sent before ids were kept: its own words name it, never shown
+            d = _hashlib.sha256(raw.strip().encode("utf-8")).hexdigest()[:16]
+            seen[d] = seen.get(d, 0) + 1
+            cid = f"sg-{d}-{seen[d]}"
+        if cid in by:
+            raise ValueError("two concerns in the queue have one id")
+        by[cid] = {**row, "id": cid, "acts": [], "waiting": True}
+        out.append(by[cid])
+    return out
+
+
 def queue() -> list:
     p = queue_path()
-    if not p.exists():
-        return []
-    return [json.loads(x) for x in p.read_text(encoding="utf-8").splitlines() if x.strip()]
+    return _concerns(p.read_text(encoding="utf-8")) if p.exists() else []
+
+
+def mark(user, concern_id: str, act: str, note: str) -> dict:
+    """The lead's act on one concern: dealt with (what was done), or opened again (why)."""
+    from agentic_core.auth import core
+    from agentic_core.config import store_lock
+    if not (_a_person(user) and is_the_lead(user)):
+        raise NotTheLead(LEAD_ONLY)
+    note = (note or "").strip()
+    if not any(c.isalnum() for c in note):
+        raise NoteWanted(NOTE_WANTED if act == DEALT_WITH else WHY_WANTED)
+    if not queue_path().exists():
+        raise NoConcern(NO_CONCERN)
+    with store_lock(queue_path()):
+        c = next((x for x in queue() if x["id"] == concern_id), None)
+        if c is None:
+            raise NoConcern(NO_CONCERN)
+        if c["waiting"] is (act == REOPENED):
+            raise NotNow("This concern is " + ("still waiting" if c["waiting"] else "marked dealt with already")
+                         + ", so nothing was changed.")
+        by = user["user_id"] if core.auth_enabled() else SAFEGUARDING_LEAD
+        _add(queue_path(), {"act": act, "of": concern_id, "at": _now(), "by": by, "note": note[:NOTE_MOST]})
+        return next(x for x in queue() if x["id"] == concern_id)
 
 
 def guardian_page(user) -> dict:

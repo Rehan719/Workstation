@@ -20,12 +20,14 @@ person's words, the heading, the paragraph). There:
   A sum of money in an answer this cannot read as English or as business in a language it knows is MARKED.
 
 WHAT IS LEFT ALONE: everything else a person asks for. A recipe's cost, a price in a story, homework, the weather, dates,
-ages, verse, section, standard and telephone numbers, code, a quoted line, a published past figure ("in 2023 its revenue
+ages, verse, section, standard and telephone numbers, a program's code, a block or a quoted line where the person asked about no
+business, a published past figure ("in 2023 its revenue
 was ..."), and a worked illustration ("for example, 100 loaves at ...") while the person asked about no time to come.
 The deterministic floor's text is not read: it is composed by code from what was given.
 
 WHAT IT CANNOT SEE, said plainly: whether a figure that WAS given, or follows from one by a single sum, is used as a
-forecast; an invented past figure; an illustration that is a forecast in disguise; a sum spelled out in a language whose
+forecast; a figure the person has the model disguise (in a program's code, digit by digit in words, in another base); an
+invented past figure; an illustration that is a forecast in disguise; a sum spelled out in a language whose
 number words it does not hold; business said only in words it does not hold, in English. It is a net, not a proof.
 
 A STREAM holds back only from the first character of a figure to the end of that sentence, and lets go a few words on when
@@ -57,24 +59,28 @@ _VALUE = {"k": 1e3, "thousand": 1e3, "mille": 1e3, "mil": 1e3, "tausend": 1e3, "
           "लाख": 1e5, "crore": 1e7, "crores": 1e7, "کروڑ": 1e7, "करोड़": 1e7, "亿": 1e8, "bn": 1e9, "b": 1e9, "billion": 1e9,
           "milliard": 1e9, "milliards": 1e9, "milliarde": 1e9, "milliarden": 1e9, "mrd": 1e9, "مليار": 1e9, "tn": 1e12,
           "trillion": 1e12}
-#  digits of any script; groups of three set apart by a comma, a point, an apostrophe or a space; or digits spaced one by one
-_NUM = r"(?:\d{1,3}(?:[,.'’٬\u00a0\u202f ]\d{3})+(?!\d)(?:[.,٫]\d{1,2}(?!\d))?|\d(?: \d){3,}|\d+(?:[.,٫]\d+)?)"
+#  digits of any script; groups of three set apart by a comma, a point, an apostrophe or a space; or digits spaced one by one.
+#  Each repeat here and below is bounded (review 1 of G155): with none, a page of digits, of spaces or of "one hundred and one
+#  hundred and" pasted by one person held the whole platform for minutes
+_NUM = r"(?:\d{1,3}(?:[,.'’٬\u00a0\u202f ]\d{3}){1,8}(?!\d)(?:[.,٫]\d{1,2}(?!\d))?|\d(?: \d){3,24}|\d{1,40}(?:[.,٫]\d{1,40})?)"
 _ONES = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen "
                                     "fifteen sixteen seventeen eighteen nineteen".split())}
 _TENS = {w: (i + 2) * 10 for i, w in enumerate("twenty thirty forty fifty sixty seventy eighty ninety".split())}
-_SPELT = (r"(?:(?:" + "|".join([*_ONES, *_TENS]) + r"|a|half\s+a|hundred|thousand|million|billion)(?:[\s-]+(?:and\s+)?(?:"
-          + "|".join([*_ONES, *_TENS]) + r"|hundred|thousand|million|billion))*)")
-_AFTER = r"(?:\s*[-‐–]?\s*" + _SCALE + r"\b)?"
+_SPELT = (r"(?:(?:" + "|".join([*_ONES, *_TENS]) + r"|a|half\s{1,4}a|hundred|thousand|million|billion)(?:[\s-]{1,4}(?:and\s{1,4})?(?:"
+          + "|".join([*_ONES, *_TENS]) + r"|hundred|thousand|million|billion)){0,14})")
+_AFTER = r"(?:\s{0,4}[-‐–]?\s{0,4}" + _SCALE + r"\b)?"
 _MONEY = re.compile(
-    r"(?:(?<![\w])" + _CODE + r"|[" + _SYM + r"])\s*(?P<a>" + _NUM + r")(?P<as>" + _AFTER + r")"
-    r"|(?P<b>" + _NUM + r")(?P<bs>" + _AFTER + r")\s*(?:(?:de|d')\s*)?(?:[" + _SYM + r"]|" + _CODE + r"\b|" + _NAME + r"(?!\w))"
-    r"|\b(?P<c>" + _SPELT + r")\s+" + _NAME + r"(?!\w)"
+    r"(?:(?<![\w])" + _CODE + r"|[" + _SYM + r"])\s{0,4}(?P<a>" + _NUM + r")(?P<as>" + _AFTER + r")"
+    r"|(?P<b>" + _NUM + r")(?P<bs>" + _AFTER + r")\s{0,4}(?:(?:de|d')\s{0,4})?(?:[" + _SYM + r"]|" + _CODE + r"\b|" + _NAME + r"(?!\w))"
+    r"|\b(?P<c>" + _SPELT + r")\s{1,4}" + _NAME + r"(?!\w)"
     #  a sum spelled out in a language whose number words are not held: some words, a scale and a currency
-    r"|(?<!\w)(?P<d>(?:[^\W\d_]+[\s-]+){0,3}(?:mille|mil|tausend|\w+tausend|mila|millones|millions|millionen|thousand|million|"
-    r"ألف|مليون|ہزار|لاکھ|हज़ार|लाख))\s+(?:(?:de|d')\s*)?" + _NAME + r"(?!\w)", re.I)
+    r"|(?<!\w)(?P<d>(?:[^\W\d_]+[\s-]{1,4}){0,3}(?:mille|mil|tausend|\w+tausend|mila|millones|millions|millionen|thousand|million|"
+    r"ألف|مليون|ہزار|لاکھ|हज़ार|लाख))\s{1,4}(?:(?:de|d')\s{0,4})?" + _NAME + r"(?!\w)", re.I)
 _PLAIN = re.compile(r"(?<![\w.,:/#+-])(?P<n>" + _NUM + r")(?P<s>" + _AFTER + r")(?![\w/:]|-\d|[.,]\d)", re.I)
-_PERCENT = re.compile(r"(?<![\w.,])(?P<p>" + _NUM + r")\s*(?:%|٪|per\s?cent\b|percent\b|pour\s?cent\b|por\s?ciento\b|prozent\b)", re.I)
-_COUNT = re.compile(r"(?<![\w.,-])(?P<q>" + _NUM + r")(?:\s+[a-z]+)?\s+(?:customers?|clients?|users?|subscribers?|visitors?|orders?|"
+#  a number spelled out with no currency beside it, a word of a value in it ("a million" alone is a manner of speaking)
+_WORDED = re.compile(r"(?<![\w-])(?=[^.\n]{0,40}?\b(?:" + "|".join([*list(_ONES)[1:], *_TENS]) + r")\b)(?P<c>" + _SPELT + r")(?![\w-])", re.I)
+_PERCENT = re.compile(r"(?<![\w.,])(?P<p>" + _NUM + r")\s{0,4}(?:%|٪|per\s?cent\b|percent\b|pour\s?cent\b|por\s?ciento\b|prozent\b)", re.I)
+_COUNT = re.compile(r"(?<![\w.,-])(?P<q>" + _NUM + r")(?:\s{1,4}[a-z]+)?\s{1,4}(?:customers?|clients?|users?|subscribers?|visitors?|orders?|"
                     r"units?|bookings?|sales|buyers?|members?|clientes?|kunden|commandes?|utilisateurs?|عميل|زبون|گاہک)\b", re.I)
 _BUSINESS = re.compile(
     r"\b(?:sales|revenues?|turnover|profits?|earnings|takings|valuations?|valued\s+at|(?:is|be|are|company|business|firm|shop|it)\s+"
@@ -95,11 +101,21 @@ _LIKE = re.compile(r"\b(?:for\s+(?:example|instance)|e\.g\.|say,|suppose|imagine
                    r"par\s+exemple|por\s+ejemplo|zum\s+beispiel)", re.I)
 _YEARS = re.compile(r"(?<!\d)(?:19|20)\d\d(?!\d)")
 _YOURS = re.compile(r"\b(?:your|our|my|you|we|i)\b", re.I)
-_NAMED = re.compile(r"(?:\b(?:[A-Z]{2,}|section|sections|article|articles|act|regulation|form|page|line|verse|surah|chapter|standard|"
+#  what a number is the name of: a standard's letters in capitals (ISO 9001), or the word before it. Review 1 of G155: the
+#  capitals were read in either case, so any word at all ("sales will be 127,350") let the figure after it through
+_NAMED = re.compile(r"(?:\b(?-i:(?!(?:SALES|REVENUES?|TURNOVER|PROFITS?|EARNINGS|INCOME|CASH|TOTAL|VALUE|WORTH|MRR|ARR|EBITDA|YEAR|"
+                    r"ABOUT|THAN|OF|TO|BE|IS|AT|BY|AND|OR)\b)[A-Z]{2,8})[\s-]?$|\b(?:section|sections|article|articles|act|regulation|form|page|line|verse|surah|chapter|standard|"
                     r"no|number|ref|room|tel|call|ring|phone|version|step|item|figure|table|appendix|clause|paragraph)[\s.:#]*|:\d+\s?)$",
                     re.I)
+#  a length, a weight or a time: no sum of money and no count of customers
+_MEASURED = re.compile(r"\s{0,2}(?:sq(?:uare)?\b|[kcm]?m\b|kilomet\w+|met(?:re|er)s?\b|miles?\b|feet\b|foot\b|ft\b|kg\b|grams?\b|"
+                       r"tonnes?\b|lit(?:re|er)s?\b|ml\b|hours?\b|minutes?\b|seconds?\b|days?\b|years?\b|steps\b|kwh?\b)", re.I)
+_PERIOD = re.compile(r"\b(?:year|month|quarter|week|day)\s$", re.I)      # "year 1 sales" counts no sales
 _DIALLED = re.compile(r"(?<!\d)\+?0\d*(?:[ -]\d+)*[ -]$")         # the groups of a telephone number before this one
 _ENGLISH = re.compile(r"\b(?:the|and|of|to|is|are|a|an|in|for|with|you|your|it|this|that|on|at|be|as|from|or|not|have|has)\b", re.I)
+#  a fenced block that says it is a program: its numbers are the program's
+_PROGRAM = re.compile(r"```\s{0,4}(?:python|py|js|javascript|ts|typescript|tsx|jsx|java|c|cpp|c\+\+|csharp|cs|go|rust|ruby|rb|php|sql|r|sh|"
+                      r"bash|shell|powershell|swift|kotlin|scala|matlab|julia|html|css)\b", re.I)
 #  number words of French, Spanish, Italian, Portuguese and German, only so that a stream holds a spelled sum from its start
 _FOREIGN = ("cent cinq dix vingt trente quarante cinquante soixante deux trois quatre sept huit neuf quelques "
             "cien ciento dos tres cuatro cinco seis siete ocho nueve diez veinte treinta cuarenta cincuenta sesenta setenta ochenta "
@@ -129,7 +145,8 @@ def _harmless(text: str) -> bool:
     last = [m.end() for m in _START.finditer(text)][-1:]
     return bool(last) and len(re.findall(r"\S+\s", text[last[0]:])) >= 5 and not (
         _MONEY.search(text) or _PERCENT.search(text) or _COUNT.search(text)
-        or any((number(m.group("n"), m.group("s") or "") or 0) >= 1000 for m in _PLAIN.finditer(text)))
+        or any((number(m.group("n"), m.group("s") or "") or 0) >= 1000 for m in _PLAIN.finditer(text))
+        or any(_worded(m) for m in _WORDED.finditer(text)))
 
 
 def _plain(text: Any) -> str:
@@ -172,6 +189,13 @@ def _spelt(words: str) -> Optional[float]:
     return (total + part) or None
 
 
+def _worded(m: "re.Match[str]") -> float:
+    """The value of a number spelled out, when it is a thousand or more and not a year; else 0."""
+    v = _spelt(m.group("c")) or 0.0
+    said = {w for w in re.findall(r"[a-z]+", m.group("c").lower())} & {*_ONES, *_TENS}
+    return v if said and v >= 1000 and not 1800 <= v < 2200 else 0.0
+
+
 def _money_value(m: "re.Match[str]") -> Optional[float]:
     if m.group("a"):
         return number(m.group("a"), m.group("as") or "")
@@ -192,12 +216,13 @@ class Given:
         self.money = {v for v in (_money_value(m) for m in _MONEY.finditer(text)) if v}
         self.all = {v for v in (number(m.group("n"), m.group("s") or "") for m in _PLAIN.finditer(text)) if v is not None} | self.money
         self.all |= {v for v in (number(m.group("p")) for m in _PERCENT.finditer(text)) if v is not None}
+        self.all |= {v for v in (_spelt(m.group("c")) for m in _WORDED.finditer(text)) if v}
         no_years = _YEARS.sub(" ", re.sub(r"\b(?:year|month|week|day|quarter)s?\s+\d+", " ", self.said, flags=re.I))
         own = {v for v in (number(m.group("n"), m.group("s") or "") for m in _PLAIN.finditer(no_years)) if v}
         shares = {v / 100 for v in (number(m.group("p")) for m in _PERCENT.finditer(text)) if v}
         base = self.money | own
         self._base, self._by = sorted(base)[:200], {float(n) for n in (*_YEARLY, *sorted(own)[:60])}
-        self._shares = shares
+        self._shares = sorted(shares)[:200]
 
     def holds(self, v: Optional[float]) -> bool:
         """Whether a value was given, or is one simple sum on what was."""
@@ -251,7 +276,8 @@ class Reader:
         self.heading = self.para = self.seen = ""
         self.buf = ""
         self.line = ""                       # what this sentence has shown already
-        self.code = False
+        self.code = False                    # inside a fenced block
+        self.program = False                 # and the block says it is a program
 
     # ── one sentence ──────────────────────────────────────────────────────────────────────────────────────────
     def _about(self, sentence: str) -> Tuple[bool, bool]:
@@ -281,7 +307,10 @@ class Reader:
         """A sentence with its ungiven figures withheld or marked. `shown` is its beginning, sent already."""
         if not (_START.search(raw) or _START.search(_plain(raw))):
             return raw
-        if self.code or raw.lstrip().startswith((">", "    ", "\t")):
+        #  a program's numbers, a block or a quoted line are left alone; but a block or a quoted line is no way round an
+        #  ask about a business (review 1 of G155: "put next year's sales in a code block")
+        if (self.code and (self.program or not self.asked_business)) or (
+                not self.asked_business and (shown + raw).lstrip().startswith(">")):
             return raw
         text = raw if _plain(raw) == raw else _plain(raw)
         whole = shown + text
@@ -307,6 +336,9 @@ class Reader:
         if business and ahead:
             for rx, key, held in ((_PERCENT, "p", self.given.ratio), (_COUNT, "q", self.given.holds)):
                 for m in rx.finditer(text):
+                    before = (shown + text[:m.start()])[-24:]
+                    if key == "q" and (_NAMED.search(before) or _PERIOD.search(before)):
+                        continue
                     if free(m) and not held(number(m.group(key))):
                         cuts.append((m.start(), m.end(), text[m.start():m.end()] + self._mark()))
         if business:
@@ -315,7 +347,13 @@ class Reader:
                 d = _digits(m.group("n"))
                 if (free(m) and v is not None and v >= 1000 and not re.fullmatch(r"(?:1[89]|20|21)\d\d", d) and d[0] != "0"
                         and not _NAMED.search((shown + text[:m.start()])[-24:])
+                        and not _MEASURED.match(text, m.end())
                         and not _DIALLED.search((shown + text[:m.start()])[-24:]) and not self.given.holds(v)):
+                    self.withheld += 1
+                    cuts.append((m.start(), m.end(), WITHHELD))
+        if business and ahead:
+            for m in _WORDED.finditer(text):
+                if free(m) and _worded(m) and not self.given.holds(_worded(m)):
                     self.withheld += 1
                     cuts.append((m.start(), m.end(), WITHHELD))
         if not any(t != text[s:e] for s, e, t in cuts):
@@ -332,6 +370,7 @@ class Reader:
         self.line = ""
         if whole.strip().startswith("```"):
             self.code = not self.code
+            self.program = self.code and bool(_PROGRAM.match(whole.strip()))
         if re.match(r"\s*(?:#{1,6}\s|\*\*[^*]+\*\*\s*:?\s*$)|[^.!?]{1,80}:\s*$", whole):
             self.heading, self.para = whole[:200], ""
         elif end == "\n" and not whole.strip():

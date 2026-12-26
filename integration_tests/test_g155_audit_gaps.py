@@ -860,3 +860,182 @@ def test_fu8800_the_check_stands_at_every_way_out_of_the_gateway_before_anything
     for said in ("Our sales are \u00a3127,350 a year. Tidy this.", "Our sales are 127350. Tidy this."):
         got = run(g.query_meta("p", agent="g155", user_text=said))
         assert got["output"] == text["now"] and "figures" not in got, got["output"]
+
+
+# ── review 1 of G155 (security) ─────────────────────────────────────────────────────────────────────────────────
+def test_fu8970_the_lead_alone_marks_a_concern_dealt_with_keeps_it_and_can_open_it_again(people, monkeypatch, caplog):
+    """R1 only the lead, at their own session, reads the queue or marks a concern (never another administrator, a person, a
+    reviewer, an AI, the lead's own issued key, or a made-up person of the preview); R2 the note, its time and who made it
+    are added beside the concern and nothing before them changes; R3 it leaves the list, and comes back when opened again;
+    R4 no answer, refusal or log line carries the child's words; R5 with no lead known an administrator still reads the
+    queue and nobody marks; R6 a child's own characters, or a line cut short, never hide the next concern."""
+    from agentic_core import overload as OV, preview
+    from agentic_core.api import _waiting_people as WP
+    from agentic_core.auth import child_accounts as ca, core
+    c, H, U = people["client"], people["H"], people["users"]
+    old = {"at": THEN, "child": CHILD["username"], "display_name": CHILD["child"]["display_name"], "page": "/p",
+           "text": WORDS + "\u2028 and a line more", "to": "the safeguarding lead", "lead_named": True}
+    ca.queue_path().write_text(json.dumps(old, ensure_ascii=False) + "\n", encoding="utf-8")       # sent before ids were kept
+    ca.tell(CHILD, WORDS + " again", "/children/made-up-page")
+    before = ca.queue_path().read_bytes()
+    Q = "/api/v1/child-mode/safeguarding"
+    got = _got(c.get(Q, headers=H["lead"]))["messages"]
+    assert [m["waiting"] for m in got] == [True, True] and len({m["id"] for m in got}) == 2 and got[0]["text"] == old["text"]
+    one = got[0]["id"]
+    done, again = f"{Q}/{one}/dealt-with", f"{Q}/{one}/reopen"
+    assert OV.always("POST", done) and OV.always("POST", again)
+    key = core.API_KEY_MARK + "0123456789abcdef" * 3
+    users = core._load_users()
+    users["g155-lead"]["api_keys"] = [{"key_id": "g155key1", "key_prefix": key[:core.API_KEY_PREFIX_LEN], "created_at": THEN,
+                                       "hashed_key": core._pwd_ctx.hash(key)}]
+    core._save_users(users)
+    callers = {**{k: v for k, v in H.items() if k != "lead"}, "key": {"Authorization": "Bearer " + key}, "none": {}}
+    assert {"adm", "one", "two"} <= set(callers)
+    by_key = _got(c.get("/api/v1/waiting", headers=callers["key"]))              # the key is the lead's, and works
+    assert not [i for i in by_key["items"] if i["kind"] == "safeguarding"] and "safeguarding_said" not in by_key
+    for who, h in callers.items():
+        for r in (c.get(Q, headers=h), c.post(done, headers=h, json={"note": "made-up note"}),
+                  c.post(again, headers=h, json={"note": "made-up note"}),
+                  c.post(f"{Q}/sg-none/dealt-with", headers=h, json={"note": "made-up note"})):
+            assert r.status_code in (401, 403) and WORDS not in r.text and "Madeup" not in r.text, (who, r.status_code, r.text[:200])
+    lead = U["g155-lead"]
+    for other in (U["g155-adm"], U["g155-ai"], U["g155-rev"], {**lead, "is_ai": True}, {**lead, "review_mode": "child", "role": "user"}):
+        with pytest.raises(ca.NotTheLead):
+            ca.mark(other, one, ca.DEALT_WITH, "x")
+    assert ca.queue_path().read_bytes() == before
+    #  what is wanted, said, and nothing changed
+    assert c.post(done, headers=H["lead"], json={"note": " . "}).status_code == 422
+    assert c.post(again, headers=H["lead"], json={"note": "why"}).status_code == 409
+    assert c.post(f"{Q}/sg-none/dealt-with", headers=H["lead"], json={"note": "x"}).status_code == 404
+    assert ca.queue_path().read_bytes() == before
+    r = _got(c.post(done, headers=H["lead"], json={"note": "g155 spoke to the made-up school"}))
+    act = r["acts"][-1]
+    assert r["waiting"] is False and act["note"] == "g155 spoke to the made-up school" and act["at"].endswith("Z")
+    assert act["by"] == lead["user_id"] and c.post(done, headers=H["lead"], json={"note": "twice"}).status_code == 409
+    assert ca.queue_path().read_bytes().startswith(before), "a concern was changed or taken out"
+    waits = lambda: [i["waiting_id"] for i in _list(people, "lead")["items"] if i["kind"] == "safeguarding"]  # noqa: E731
+    assert waits() == ["safeguarding-2"] and "made-up school" not in json.dumps(_list(people, "lead"))
+    _got(c.post(again, headers=H["lead"], json={"note": "g155 a new made-up worry"}))
+    assert waits() == ["safeguarding-1", "safeguarding-2"]
+    assert [a["act"] for a in _got(c.get(Q, headers=H["lead"]))["messages"][0]["acts"]] == [ca.DEALT_WITH, ca.REOPENED]
+    assert not [r for r in caplog.records if WORDS in r.getMessage() or "made-up school" in r.getMessage()]
+    #  no lead known: an administrator is told what to do, and it works; nobody marks
+    monkeypatch.setenv("WORKSTATION_OWNER_ID", "")
+    assert "What to do now" in _list(people, "adm")["safeguarding_said"]
+    assert len(_got(c.get(Q, headers=H["adm"]))["messages"]) == 2 and c.get(Q, headers=H["one"]).status_code == 403
+    assert c.get(Q, headers={"Authorization": "Bearer " + key}).status_code == 403
+    assert c.post(done, headers=H["adm"], json={"note": "x"}).status_code == 403
+    monkeypatch.setenv("WORKSTATION_OWNER_ID", "g155-lead")
+    #  a line cut short is said, and the next concern stands on its own line
+    with open(ca.queue_path(), "ab") as fh:
+        fh.write(b'{"at": "20')
+    ca.tell(CHILD, WORDS + " third", "/p")
+    assert json.loads(ca.queue_path().read_text(encoding="utf-8").split("\n")[-2])["text"].endswith("third")
+    assert _list(people, "lead")["unread"][0]["said"] == WP.QUEUE_UNREAD and "safeguarding_queue.jsonl" in WP.QUEUE_UNREAD
+    r = c.get(Q, headers=H["lead"])
+    assert r.status_code == 503 and WORDS not in r.text
+    #  sign-in off: the one person is the lead; one of the preview's made-up people is not
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    assert ca.is_the_lead(None)
+    monkeypatch.setattr(preview, "is_preview_person", lambda u: isinstance(u, dict))
+    assert not ca.is_the_lead({"username": "made-up", "role": "user"})
+
+
+def test_fu8750_many_addresses_a_forged_header_or_a_slow_sender_never_take_the_places_of_those_signed_in(monkeypatch):
+    from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
+
+    from agentic_core import overload as OV
+    from agentic_core.auth import core
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    ann = core.jwt.encode({"sub": "g155-ann"}, core._JWT_SECRET, algorithm=core._ALGORITHM)
+    assert 0 < OV.OPEN_IN_HAND < OV.IN_HAND and OV.CALLER_IN_HAND < OV.OPEN_IN_HAND
+    assert OV.caller_of({"client": ("2001:db8:1:2::5", 1)}) == OV.caller_of({"client": ("2001:db8:1:2:9::7", 1)})
+    assert OV.caller_of({"client": ("2001:db8:1:3::5", 1)}) != OV.caller_of({"client": ("2001:db8:1:2::5", 1)})
+    many = {OV.caller_of({"client": ("198.51.100.1", 1), "headers": [(b"authorization", f"Bearer {core.API_KEY_MARK}{i}".encode())]})
+            for i in range(5)}
+    assert len(many) == 1, "many keys were many callers"
+
+    async def go():
+        #  a flood of addresses: the last places are for those signed in
+        app, gate = _held_app([])
+        layer = OV.Overload(app)
+        ts = [asyncio.create_task(_asked(layer, "POST" if i < 9 else "GET", who=f"198.51.100.{i}")) for i in range(64)]
+        await asyncio.sleep(0.05)
+        assert layer.in_hand == layer.open == OV.OPEN_IN_HAND and layer.writing == OV.CALLER_WRITES
+        mine = asyncio.create_task(_asked(layer, "POST", token=ann))
+        await asyncio.sleep(0.02)
+        assert not mine.done() and layer.writing == OV.CALLER_WRITES + 1, "a person signed in waits behind a flood"
+        gate.set()
+        assert (await mine)[0] == 200 and {a[0] for a in await asyncio.gather(*ts)} == {200, 503}
+        assert (layer.in_hand, layer.open, layer.writing, layer.open_writes) == (0, 0, 0, 0)
+
+        #  a forged header: the address is the one the named proxy saw; from anyone else a header is not read
+        seen = []
+
+        async def keep(scope, receive, send):
+            seen.append(OV.caller_of(scope))
+        for peer, sent in (("192.0.2.2", "203.0.113.1, 198.51.100.7"), ("192.0.2.2", "203.0.113.2, 198.51.100.7"),
+                           ("198.51.100.9", "203.0.113.3")):
+            await ProxyHeadersMiddleware(keep, trusted_hosts="192.0.2.2")(
+                {"type": "http", "scheme": "http", "client": (peer, 1), "headers": [(b"x-forwarded-for", sent.encode())]}, None, None)
+        assert seen == ["address:198.51.100.7", "address:198.51.100.7", "address:198.51.100.9"]
+
+        #  a sender whose body does not come gives its place up, and is worked in its turn when it has come
+        come, work, done = asyncio.Event(), asyncio.Event(), []
+
+        async def reads(scope, receive, send):
+            while (await receive()).get("more_body"):
+                pass
+            done.append(scope["path"])
+            await work.wait()
+            await send({"type": "http.response.start", "status": 200, "headers": []})
+            await send({"type": "http.response.body", "body": b""})
+        slow = OV.Overload(reads, in_hand=2, writes=1, body_wait=0.05)
+
+        async def late():
+            await come.wait()
+            return {"type": "http.request", "body": b"x", "more_body": False}
+        out = []
+
+        async def send(m):
+            out.append(m.get("status"))
+        t = asyncio.create_task(slow({"type": "http", "method": "POST", "path": "/api/v1/slow", "client": ("198.51.100.1", 1),
+                                      "headers": []}, late, send))
+        await asyncio.sleep(0.02)
+        assert (slow.in_hand, slow.writing) == (1, 1)
+        await asyncio.sleep(0.1)
+        assert (slow.in_hand, slow.writing) == (0, 0), "a sender that says nothing keeps its place"
+        other = asyncio.create_task(_asked(slow, "POST", "/api/v1/other", who="198.51.100.2"))
+        await asyncio.sleep(0.02)
+        come.set()
+        await asyncio.sleep(0.02)
+        assert done == ["/api/v1/other"] and (slow.in_hand, slow.writing) == (2, 1), "worked past the changes at once"
+        work.set()
+        await asyncio.wait_for(asyncio.gather(t, other), 5)
+        assert out[0] == 200 and done == ["/api/v1/other", "/api/v1/slow"] and (slow.in_hand, slow.writing, slow.open) == (0, 0, 0)
+    asyncio.run(go())
+
+
+def test_fu8800_no_way_round_the_withheld_figure_and_no_words_that_hold_the_platform():
+    """Review 1: a bare figure after any word, a block, a quoted line, a number in words; what is recorded says counts only;
+    and no text a person pastes takes the check more than a moment."""
+    import time
+    from agentic_core.ai import answer_figures as AF
+    ask = "Estimate next year's sales."
+    for answer, figure in (("Sales will be 127,350 next year.", "127,350"), ("Sales reach 127,350 next year.", "127,350"),
+                           ("SALES: 127350 next year", "127350"),
+                           ("Sales next year: 127.35k", "127.35"), ("```\nSales 2027: \u00a3127,350\n```", "127,350"),
+                           ("> Sales next year: \u00a3127,350", "127,350"), ("Sales next year: \u00a3**127,350**", "127,350"),
+                           ("Sales will reach one hundred and twenty-seven thousand next year.", "twenty-seven")):
+        said, found = AF.check(answer, ask, (ask,))
+        assert found and found["withheld"] and figure not in said, said
+        assert set(found) == {"withheld", "marked", "said"} and "Estimate" not in json.dumps(found) and figure not in json.dumps(found)
+    for answer in ("In two thousand and twenty-seven sales may rise.", "See ISO 9001 and form 1099 on sales.",
+                   "```python\nsales = 127350\n```", "The van goes 12,000 miles; year 1 sales come first."):
+        assert AF.check(answer, ask, (ask,)) == (answer, None), answer
+    many = AF.Given("p", (" ".join(f"{i / 7:.2f}%" for i in range(4000)),))
+    assert len(many._shares) <= 200, "each figure is held against every percentage pasted"
+    for text in ("one hundred and " * 4000, "1 " * 15000, "1" * 30000, "1" + " " * 15000, " ".join(f"{i / 7:.2f}%" for i in range(4000))):
+        t = time.process_time()
+        AF.check("Sales will be \u00a35 and \u00a36. " + text, f"{ask} \u00a31 \u00a32 \u00a33 {text}", (ask,))
+        assert time.process_time() - t < 10, ("this text holds the platform", text[:20])

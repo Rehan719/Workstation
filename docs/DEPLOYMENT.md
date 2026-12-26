@@ -1293,8 +1293,11 @@ kept record's own times allows (`docs/release_caps_2026-12-26.json`: the two hea
 and 0.062 s for each caller of a read already computed). The 7 is not measured: the record holds no request that changes
 or composes anything, so it is the cautious figure, taken as if each cost what the heaviest measured read did. The
 release machine's own processor has not been measured, nor has any mixture of heavy requests. The pages and
-their files, the health checks, where help is, telling someone, signing out, and every stop are always answered. Behind a
-proxy, everyone not signed in counts as one caller (FU-8971).
+their files, the health checks, where help is, telling someone, signing out, and every stop are always answered.
+Everyone not signed in holds at most 48 of the 64 and 4 of the 7 together, from however many addresses, so the last places
+stay for the people signed in; a request whose own body does not come within 5 s gives its place up until it has come. A
+caller not signed in is counted by the connection's address: on this machine that is the address the front saw, since
+`FORWARDED_ALLOW_IPS` names the front alone; behind a proxy nobody named, all of them are one caller (FU-8971).
 
 CAPACITY AS AN IVVA CHECK (G127, P18.17 clause 4; FU-3226, FU-3227), 2026-12-25: the capped run is now IVVA's check
 `capacity` (agentic_core/ivva/capacity.py; class E3, seat ivva_release_readiness), started only by the Owner
