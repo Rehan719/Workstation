@@ -5172,6 +5172,108 @@
    ]
   },
   {
+   "id": "fcna-fajr-isha-angles",
+   "names": [
+    "the Fiqh Council of North America's page on Fajr and Isha"
+   ],
+   "kind": "prayer-time calculation parameters",
+   "nation": [
+    "any"
+   ],
+   "status": "current",
+   "page": "https://fiqhcouncil.org/the-suggested-calculation-method-for-fajr-and-isha/",
+   "read_on": "2026-12-23",
+   "read_by": "the Owner's laptop session (sitting E), at the publisher's page; entered as a row by round G158 from the record kept on FU-3012",
+   "says": "\"How Should Fajr and Isha Times Be Calculated? - FCNA\", dated November 8, 2021. In substance: Fajr and Isha are both at 15 degrees in the USA and both at 13 degrees in Canada, all year; it says this matches the ISNA choice in most prayer apps. Its table also gives other bodies' figures, second-hand: Muslim World League 18 and 17 degrees; Egypt 19.5 and 17.5 degrees; Umm al-Qura Fajr 18.5 degrees (19 before 1430 AH) and Isha 90 minutes after the sunset prayer.",
+   "not_read": "whether the Council holds or held another position; the other bodies' own pages (each its own row)",
+   "used_by": [
+    "agentic_core/religious_domain/worship/prayer_times.py"
+   ]
+  },
+  {
+   "id": "mwl-fajr-isha-angles",
+   "names": [
+    "the Muslim World League's own figures for Fajr and Isha"
+   ],
+   "kind": "prayer-time calculation parameters",
+   "nation": [
+    "any"
+   ],
+   "status": "named_not_read",
+   "says": "NOT READ. Two of the League's pages were opened on 2026-12-23 and give no Fajr or Isha angle. The platform's 18 and 17 degrees are as commonly given.",
+   "not_read": "the League's own statement of its angles; a person reads it and enters its page and date here",
+   "used_by": [
+    "agentic_core/religious_domain/worship/prayer_times.py"
+   ]
+  },
+  {
+   "id": "egypt-survey-fajr-isha-angles",
+   "names": [
+    "the Egyptian General Authority of Survey's own figures for Fajr and Isha"
+   ],
+   "kind": "prayer-time calculation parameters",
+   "nation": [
+    "any"
+   ],
+   "status": "named_not_read",
+   "says": "NOT READ. The Authority's own page was not found on 2026-12-23. The platform's 19.5 and 17.5 degrees are as commonly given.",
+   "not_read": "the Authority's own statement of its angles; a person reads it and enters its page and date here",
+   "used_by": [
+    "agentic_core/religious_domain/worship/prayer_times.py"
+   ]
+  },
+  {
+   "id": "umm-al-qura-fajr-isha-times",
+   "names": [
+    "Umm al-Qura's own figures for Fajr and Isha"
+   ],
+   "kind": "prayer-time calculation parameters",
+   "nation": [
+    "any"
+   ],
+   "status": "named_not_read",
+   "says": "NOT READ. The official site's pages read on 2026-12-23 state no angle and no minutes. Secondary sites give Isha in Ramadan as 120 minutes after the sunset prayer; the platform has 90 all year (FU-3015).",
+   "not_read": "the calendar's own statement of its Fajr angle and its Isha interval, in Ramadan and outside it; a person reads it and enters its page and date here",
+   "used_by": [
+    "agentic_core/religious_domain/worship/prayer_times.py"
+   ]
+  },
+  {
+   "id": "karachi-fajr-isha-angles",
+   "names": [
+    "the University of Islamic Sciences, Karachi's own figures for Fajr and Isha"
+   ],
+   "kind": "prayer-time calculation parameters",
+   "nation": [
+    "any"
+   ],
+   "status": "named_not_read",
+   "says": "NOT READ. No page of the body itself has been found. The platform's 18 and 18 degrees are as commonly given.",
+   "not_read": "the body's own statement of its angles; a person reads it and enters its page and date here, or the Owner rules whether the method is kept without one",
+   "used_by": [
+    "agentic_core/religious_domain/worship/prayer_times.py"
+   ]
+  },
+  {
+   "id": "practice-bench-model",
+   "names": [
+    "the practice model of the equipment viewer"
+   ],
+   "used_by": [
+    "docs/MODELS.json"
+   ],
+   "kind": "authored model",
+   "nation": [
+    "any"
+   ],
+   "status": "current",
+   "page": "scripts/make_practice_model.py",
+   "read_on": "2026-12-26",
+   "read_by": "merged round G158, authored in this repository",
+   "says": "Authored in this repository by merged round G158 (FU-2733): eight plain boxes, a bench and seven parts on it, written as a self-contained binary glTF by scripts/make_practice_model.py. A made-up practice shape, not real equipment and nobody's model, labelled so wherever it is drawn, with the scene labelled 'simulated, not training certification'. A model of real equipment is the Owner's to supply (FU-2217). No outside asset, licence or term is involved.",
+   "authored_here": true
+  },
+  {
    "id": "gov-online-safety-act-explainer",
    "names": [
     "the Online Safety Act explainer (GOV.UK)"

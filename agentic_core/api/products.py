@@ -24,6 +24,7 @@ from agentic_core.api._ai_provenance import reply_evidence as _reply_evidence   
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
+from agentic_core.ai.figures_rule import SAID_TO_THE_MODEL as _FIGURES   # G155 (FU-3443): no invented figure
 from agentic_core.ai.gateway import gateway
 from agentic_core.config import data_path
 from agentic_core.vbs.quality import assure_delivery
@@ -44,12 +45,12 @@ _REACTOR_DOMAIN_PROMPTS: dict[str, str] = {
 }
 
 _FACTORY_PRODUCT_PROMPTS: dict[str, str] = {
-    "business_model":     "Generate a complete Business Model Canvas for the described production line. Include: Value Proposition, Customer Segments, Channels, Revenue Streams, Cost Structure, Key Activities, Key Resources, Key Partnerships, and Unfair Advantage. Be specific with numbers and named strategies.",
+    "business_model":     "Generate a complete Business Model Canvas for the described production line. Include: Value Proposition, Customer Segments, Channels, Revenue Streams, Cost Structure, Key Activities, Key Resources, Key Partnerships, and Unfair Advantage. Be specific: named strategies. " + _FIGURES,
     "technical_spec":     "Generate a complete Technical Specification document. Include: System Architecture, API Contracts (key endpoints with request/response schemas), Data Models, Infrastructure Requirements, Security Considerations, and a 30-day implementation roadmap.",
-    "marketing_plan":     "Generate a complete Marketing and Go-to-Market plan. Include: Target Personas (3 detailed profiles), Messaging Matrix, Channel Strategy, Content Calendar outline, Launch Sequence, and 90-day KPIs with specific numbers.",
-    "pitch_deck":         "Generate a complete Pitch Deck outline (12 slides). For each slide provide: title, key message, 2-3 bullet points, and what visual/data to include. Cover: Problem, Solution, Market Size, Product Demo, Business Model, Traction, Team, Financials, Ask.",
+    "marketing_plan":     "Generate a complete Marketing and Go-to-Market plan. Include: Target Personas (3 detailed profiles), Messaging Matrix, Channel Strategy, Content Calendar outline, Launch Sequence, and what to measure over 90 days, with the targets the person must set. " + _FIGURES,
+    "pitch_deck":         "Generate a complete outline of a presentation for customers and partners (10 slides). For each slide provide: title, key message, 2-3 bullet points, and what visual/data to include. Cover: Problem, Solution, Who It Is For, Product Demo, How It Works, Business Model, Evidence So Far, Team, Next Steps. It is not a document for investors. " + _FIGURES,
     "research_report":    "Generate a comprehensive Research Report. Include: Executive Summary, Background & Context, Methodology, Key Findings (5-7 findings with evidence), Analysis, Recommendations (prioritised), and Next Steps. Be rigorous and cite reasoning.",
-    "operational_plan":   "Generate a complete Operational Plan. Include: Process Flow (step-by-step), Resource Requirements (people, tools, budget), KPIs and SLAs, Risk Register (top 5 risks with mitigations), Quality Assurance Protocol, and 90-day milestone roadmap.",
+    "operational_plan":   "Generate a complete Operational Plan. Include: Process Flow (step-by-step), Resource Requirements (people, tools, and each cost the person must fill in), KPIs and SLAs, Risk Register (top 5 risks with mitigations), Quality Assurance Protocol, and 90-day milestone roadmap. " + _FIGURES,
 }
 
 
@@ -622,8 +623,8 @@ async def reactor_experiment(req: ExperimentRequest) -> ExperimentResult:
         with _fr3037.asking(sc, req.domain, req.fitness_criteria):
             meta = await gateway.query_meta(
                 f"You are the §7 Reactor's Experimentation engine. Subject: {req.subject} (domain: {req.domain}).\n"
-                f"WHAT-IF scenario: {sc}\n\nProject the outcome under this scenario:\n"
-                "## Projected Outcome\n## Key Risks\n## Opportunities\n## Net Assessment (one line)",
+                f"WHAT-IF scenario: {sc}\n\nSay in words what could follow under this scenario, and what it depends on:\n"
+                "## What Could Follow\n## Key Risks\n## Opportunities\n## Net Assessment (one line)\n\n" + _FIGURES,
                 agent="reactor-experiment", augment=False, user_text=(req.subject or None))   # W641
         outcomes.append(ScenarioOutcome(scenario=sc, outcome=(meta.get("output", "") or "")[:1200],
                                         served_by=_record(meta)))

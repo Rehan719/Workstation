@@ -136,11 +136,21 @@ def owner_bound(register: Optional[pathlib.Path] = None) -> Optional[Dict[str, A
 
 
 def _load() -> Optional[List[float]]:
-    """The machine's own load averages (1, 5, 15 minutes): what else it was doing, beside the figures."""
+    """The machine's own load averages (1, 5, 15 minutes): what else it was doing, beside the figures. None where the
+    system keeps none (Windows has no os.getloadavg at all) or will not say: never a zero, and said in the record."""
     try:
         return [round(x, 2) for x in os.getloadavg()]
-    except OSError:
+    except (AttributeError, OSError):
         return None
+
+
+def machine_load(before: Optional[List[float]], after: Optional[List[float]]) -> Dict[str, Any]:
+    """The record's machine_load: the figures, or that they are not measurable on this system."""
+    said = ("this machine's load averages (1, 5, 15 minutes) before and after the run; the run itself is in the second"
+            if before is not None and after is not None else
+            f"not measurable on this system ({sys.platform}): it gave no load averages, so what else this machine was doing "
+            f"is not known; a missing figure is null, never a zero")
+    return {"said": said, "cpus": os.cpu_count(), "before": before, "after": after}
 
 
 def _instrument():
@@ -416,7 +426,11 @@ def generation_findings(gen: Optional[Dict[str, Any]]) -> List[Dict[str, Any]]:
 
 
 # ── IVVA's own jobs, measured (G153, FU-3435) ──────────────────────────────────────────────────────────────────────
-WORKED = ("ran", "prepared", "ingested", "done")   # the states of a run whose work was done; any other sets no limit
+#  the states of a run whose work was done; any other sets no limit. NOTHING_YET (batch P landing): a check that ran whole
+#  and refused because there is nothing of its kind to read yet (G120's: no passing calibration is recorded); its time is
+#  that refusal's, and it is measured again once there is one
+NOTHING_YET = "examined nothing"
+WORKED = ("ran", "prepared", "ingested", "done", NOTHING_YET)
 JOB_TIMEOUT_S = 1800.0                   # a job's work past this is kept as not finished
 REVERIFY_COPY = "the read-only copy a re-verification makes"
 
@@ -458,7 +472,9 @@ def _start_work(kind: str, work: str, vsb_id: Optional[str]) -> None:
         A.start(None, {"kind": "request", "request": {"kind": "assess", "commit": head, "slices": ["ivva"],
                                                       "packet": packet[:R.PACKET_CAP]}})
     elif kind == "ivva.ingest":
-        raw = json.dumps({"record_kind": "reproduction", "class": "E4", "commit": head,
+        #  a guard's record: since G120 a reproduction's or a calibration's is taken only as the evidence index would take
+        #  it, pointing at a real record, and none is made up here
+        raw = json.dumps({"record_kind": "guard", "class": "E2", "commit": head,
                           "made_up": "x" * 200000}).encode("utf-8")
         digest = hashlib.sha256(raw).hexdigest()
         W.returns_dir().mkdir(parents=True, exist_ok=True)
@@ -502,8 +518,11 @@ def drive_job(kind: str, work: str, vsb_id: Optional[str] = None) -> Dict[str, A
     took = round(time.monotonic() - t0, 3)
     run = A.run_of((j.get("payload") or {}).get("run")) or {}
     end = jobs.fold(jobs.read_rows())[j["id"]]
-    return {"seconds": took, "state": run.get("state") or end.get("state"), "job": end.get("state"),
-            "said": str(run.get("said") or end.get("reason") or out.get("result") or "")[:200]}
+    state = run.get("state") or end.get("state")
+    said = str(run.get("said") or end.get("reason") or out.get("result") or "")
+    if state == "not run" and "REFUSING: " + NOTHING_YET in said:
+        state = NOTHING_YET
+    return {"seconds": took, "state": state, "job": end.get("state"), "said": said[:200]}
 
 
 def _reset_peak(mem_dir: str) -> bool:
@@ -736,9 +755,7 @@ def measure(today: Optional[str] = None, commit: Optional[str] = None, jobs: boo
                 "first_read_alone": alone, "generation": gen,
                 "request_timeout_s": REQUEST_TIMEOUT_S, "bounds": {k: v["says"] for k, v in BOUNDS.items()},
                 "whole_run_seconds": whole, "signed_in": False,
-                "machine_load": {"said": "this machine's load averages (1, 5, 15 minutes) before and after the run; the run "
-                                         "itself is in the second", "cpus": os.cpu_count(), "before": load,
-                                 "after": _load()}})
+                "machine_load": machine_load(load, _load())})
     if job_rows is not None:
         rec["jobs"] = job_rows
         rec["jobs_said"] = ("each IVVA job kind's own work, one at a time, in a child inside the same groups: the seconds of "

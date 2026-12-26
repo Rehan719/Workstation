@@ -251,7 +251,7 @@ def test_g146_c6_no_ai_path_key_or_machine_satisfies_either_exit(monkeypatch, tm
     want = {"jurisdictions": ["UK"], "configurations": [fp]}
     owners = _w2808_manifest(H, ["H41"], **want)
     t["write"]("man", [owners])                          # the Owner's own signed manifest does satisfy both
-    #  CHANGED ON PURPOSE (G178, FU-9330): a third EU row
+    #  CHANGED ON PURPOSE (G178, FU-3485): a third EU row
     assert set(exits()["rows"]) == {"eu-ai-act", "eu-cyber-resilience", "eu-dp-and-online-platforms"} and exits()["activation"] is True
     assert _gate(H) != before
 
@@ -359,7 +359,7 @@ def test_g146_fu3265_the_owner_confirms_or_corrects_a_field_and_the_gate_is_unch
     register = (ROOT / "docs" / "REGULATORY_APPLICABILITY.json").read_bytes()
     before = _gate(H)
     d = client.get(LIST, headers=h["owner"]).json()
-    #  CHANGED ON PURPOSE (G178, FU-9330): 24 rows by four fields
+    #  CHANGED ON PURPOSE (G178, FU-3485): 24 rows by four fields
     assert d["fields"] == 96 == d["not_confirmed"] and d["may_confirm"] is True and d["refusal"] is None, d["refusal"]
     row = d["rows"][0]
     f = row["fields"]["customer_group"]

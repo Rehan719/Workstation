@@ -1777,7 +1777,7 @@
     {
      "path": "agentic_core/api/child_mode.py",
      "exists": true,
-     "census_rows": 17
+     "census_rows": 20
     },
     {
      "path": "agentic_core/auth/child_accounts.py",

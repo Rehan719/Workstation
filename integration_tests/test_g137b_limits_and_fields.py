@@ -93,7 +93,7 @@ def test_g137b_fu3107_every_row_carries_the_four_fields_drafted_with_their_sourc
     reg = _load("REGULATORY_APPLICABILITY.json")
     assert TC.main(["--check"]) == 0
     assert _mod("regulatory_register").main(["--check"]) == 0
-    assert len(reg["rows"]) == 24    # CHANGED ON PURPOSE (G178, FU-9330): six rules no row named were added
+    assert len(reg["rows"]) == 24    # CHANGED ON PURPOSE (G178, FU-3485): six rules no row named were added
     for r in reg["rows"]:
         for k in ("intended_purpose", "customer_group", "data_classes", "decision_owner"):
             f = r[k]

@@ -29,6 +29,7 @@ const GROUPS = ['Home', 'Work and organisation', 'Learning', 'Law and care', 'Mo
 const ADMIN_NAMES: Record<string, string> = {
   accounts: 'Accounts', admin: 'Entity Control', organism: 'Organism', 'sovereign-evolution': 'Sovereign Evolution',
   'sole-trader': 'Sole trader',   // W1692 - the Owner's sole-trader pack, an administrator's page
+  safeguarding: 'Safeguarding',   // G162 - the safeguarding lead's page
   'feedback-inbox': 'Feedback inbox',   // W1674 - the feedback inbox, an administrator's page
 };
 //  W2407 (2026-12-05), CHANGED ON PURPOSE (W2407 first-impression): the page audit's main navigation; Economy, Native AI,
@@ -97,7 +98,8 @@ describe('Sidebar, with a reviewer signed in (W1672)', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument());
     openEveryGroup();
     for (const name of [...Object.values(ADMIN_NAMES), ...PRODUCT]) {
-      expect([name, shown(name)]).toEqual([name, NOT_BUILT.includes(name) || SIGNED_IN_OFF_ONLY.includes(name) ? 0 : 1]);
+      expect([name, shown(name)]).toEqual([name, NOT_BUILT.includes(name) || SIGNED_IN_OFF_ONLY.includes(name)
+        || name === 'Safeguarding' ? 0 : 1]);   // G162: to the lead, or while no lead is known; the server says which
     }
   });
 

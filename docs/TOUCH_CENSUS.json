@@ -812,7 +812,8 @@
    "shares_between_people": true,
    "data_classes": [
     "religious",
-    "recording"
+    "recording",
+    "identity_contact"
    ],
    "activities": [],
    "rows": [
@@ -837,7 +838,8 @@
    "hold": "H05",
    "shares_between_people": true,
    "data_classes": [
-    "religious"
+    "religious",
+    "identity_contact"
    ],
    "activities": [],
    "rows": [
@@ -862,7 +864,8 @@
    "hold": "H06",
    "shares_between_people": true,
    "data_classes": [
-    "religious"
+    "religious",
+    "identity_contact"
    ],
    "activities": [],
    "rows": [
@@ -887,7 +890,8 @@
    "hold": "H07",
    "shares_between_people": false,
    "data_classes": [
-    "health"
+    "health",
+    "identity_contact"
    ],
    "activities": [
     "care"
@@ -913,7 +917,8 @@
    "shares_between_people": false,
    "data_classes": [
     "religious",
-    "recording"
+    "recording",
+    "identity_contact"
    ],
    "activities": [],
    "rows": [
@@ -956,7 +961,9 @@
   {
    "hold": "H10",
    "shares_between_people": false,
-   "data_classes": [],
+   "data_classes": [
+    "identity_contact"
+   ],
    "activities": [],
    "rows": [
     "uk-childrens-code",
@@ -976,7 +983,8 @@
    "hold": "H11",
    "shares_between_people": true,
    "data_classes": [
-    "religious"
+    "religious",
+    "identity_contact"
    ],
    "activities": [],
    "rows": [
@@ -1001,7 +1009,8 @@
    "hold": "H12",
    "shares_between_people": true,
    "data_classes": [
-    "religious"
+    "religious",
+    "identity_contact"
    ],
    "activities": [],
    "rows": [
@@ -1050,7 +1059,8 @@
    "shares_between_people": true,
    "data_classes": [
     "religious",
-    "posted_words"
+    "posted_words",
+    "identity_contact"
    ],
    "activities": [],
    "rows": [
@@ -1076,7 +1086,8 @@
    "shares_between_people": true,
    "data_classes": [
     "religious",
-    "recording"
+    "recording",
+    "identity_contact"
    ],
    "activities": [],
    "rows": [
@@ -1101,7 +1112,8 @@
    "hold": "H16",
    "shares_between_people": false,
    "data_classes": [
-    "religious"
+    "religious",
+    "identity_contact"
    ],
    "activities": [],
    "rows": [
@@ -1124,7 +1136,9 @@
    "shares_between_people": true,
    "data_classes": [
     "religious",
-    "children"
+    "children",
+    "identity_contact",
+    "family"
    ],
    "activities": [],
    "rows": [
@@ -1228,7 +1242,8 @@
    "data_classes": [
     "religious",
     "children",
-    "recording"
+    "recording",
+    "identity_contact"
    ],
    "activities": [],
    "rows": [
@@ -1252,7 +1267,8 @@
    "shares_between_people": true,
    "data_classes": [
     "religious",
-    "posted_words"
+    "posted_words",
+    "identity_contact"
    ],
    "activities": [],
    "rows": [
@@ -1300,7 +1316,10 @@
    "hold": "H24",
    "shares_between_people": false,
    "data_classes": [
-    "children"
+    "children",
+    "identity_contact",
+    "family",
+    "criminal_matters"
    ],
    "activities": [],
    "rows": [
@@ -1322,7 +1341,8 @@
    "hold": "H25",
    "shares_between_people": false,
    "data_classes": [
-    "money"
+    "money",
+    "identity_contact"
    ],
    "activities": [
     "money:real"
@@ -1354,7 +1374,8 @@
    "hold": "H26",
    "shares_between_people": false,
    "data_classes": [
-    "money"
+    "money",
+    "identity_contact"
    ],
    "activities": [
     "money:virtual-wst"
@@ -1402,7 +1423,8 @@
    "shares_between_people": true,
    "data_classes": [
     "religious",
-    "recording"
+    "recording",
+    "identity_contact"
    ],
    "activities": [],
    "rows": [
@@ -1427,7 +1449,8 @@
    "hold": "H29",
    "shares_between_people": false,
    "data_classes": [
-    "religious"
+    "religious",
+    "identity_contact"
    ],
    "activities": [],
    "rows": [
@@ -1471,7 +1494,8 @@
    "hold": "H31",
    "shares_between_people": false,
    "data_classes": [
-    "money"
+    "money",
+    "identity_contact"
    ],
    "activities": [
     "money:virtual-wst",
@@ -1498,7 +1522,8 @@
    "hold": "H32",
    "shares_between_people": true,
    "data_classes": [
-    "religious"
+    "religious",
+    "identity_contact"
    ],
    "activities": [],
    "rows": [
@@ -1565,7 +1590,8 @@
    "shares_between_people": true,
    "data_classes": [
     "religious",
-    "posted_words"
+    "posted_words",
+    "identity_contact"
    ],
    "activities": [],
    "rows": [
@@ -1617,7 +1643,8 @@
    "hold": "H37",
    "shares_between_people": false,
    "data_classes": [
-    "religious"
+    "religious",
+    "identity_contact"
    ],
    "activities": [],
    "rows": [
@@ -1639,7 +1666,8 @@
    "hold": "H38",
    "shares_between_people": true,
    "data_classes": [
-    "money"
+    "money",
+    "identity_contact"
    ],
    "activities": [
     "money:virtual-wst",
@@ -1774,7 +1802,8 @@
    "hold": "H44",
    "shares_between_people": true,
    "data_classes": [
-    "posted_words"
+    "posted_words",
+    "identity_contact"
    ],
    "activities": [],
    "rows": [
@@ -2016,7 +2045,8 @@
    "hold": "H55",
    "shares_between_people": true,
    "data_classes": [
-    "religious"
+    "religious",
+    "identity_contact"
    ],
    "activities": [],
    "rows": [
@@ -2081,7 +2111,9 @@
    "data_classes": [
     "religious",
     "posted_words",
-    "children"
+    "children",
+    "identity_contact",
+    "criminal_matters"
    ],
    "activities": [],
    "rows": [
@@ -2104,7 +2136,9 @@
    "hold": "H59",
    "shares_between_people": true,
    "data_classes": [
-    "posted_words"
+    "posted_words",
+    "identity_contact",
+    "criminal_matters"
    ],
    "activities": [],
    "rows": [
@@ -2127,7 +2161,9 @@
   {
    "hold": "H60",
    "shares_between_people": true,
-   "data_classes": [],
+   "data_classes": [
+    "identity_contact"
+   ],
    "activities": [],
    "rows": [
     "uk-osa-user-to-user",
@@ -2173,7 +2209,8 @@
    "hold": "H62",
    "shares_between_people": false,
    "data_classes": [
-    "religious"
+    "religious",
+    "identity_contact"
    ],
    "activities": [],
    "rows": [
@@ -2195,7 +2232,8 @@
    "hold": "H63",
    "shares_between_people": true,
    "data_classes": [
-    "children"
+    "children",
+    "identity_contact"
    ],
    "activities": [],
    "rows": [
@@ -2219,7 +2257,9 @@
    "shares_between_people": true,
    "data_classes": [
     "religious",
-    "posted_words"
+    "posted_words",
+    "identity_contact",
+    "family"
    ],
    "activities": [],
    "rows": [
@@ -2245,7 +2285,8 @@
    "shares_between_people": true,
    "data_classes": [
     "religious",
-    "location"
+    "location",
+    "identity_contact"
    ],
    "activities": [],
    "rows": [
@@ -2269,7 +2310,9 @@
   {
    "hold": "H66",
    "shares_between_people": false,
-   "data_classes": [],
+   "data_classes": [
+    "identity_contact"
+   ],
    "activities": [],
    "rows": [
     "uk-childrens-code",
@@ -2289,7 +2332,8 @@
    "hold": "H67",
    "shares_between_people": true,
    "data_classes": [
-    "posted_words"
+    "posted_words",
+    "identity_contact"
    ],
    "activities": [],
    "rows": [
@@ -2333,7 +2377,9 @@
   {
    "hold": "H69",
    "shares_between_people": false,
-   "data_classes": [],
+   "data_classes": [
+    "identity_contact"
+   ],
    "activities": [],
    "rows": [
     "uk-childrens-code",

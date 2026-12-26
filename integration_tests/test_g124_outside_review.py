@@ -56,7 +56,7 @@ def test_g124_fu3241_every_row_and_hold_naming_a_professional_has_one_narrow_que
     reg = json.loads((ROOT / "docs/REGULATORY_APPLICABILITY.json").read_text(encoding="utf-8"))["rows"]
     asked = {r for q in doc["questions"] if q["kind"] == "regulatory row" for r in q["unblocks"]["rows"]}
     named = [r["id"] for r in reg if O.row_professionals(r)]
-    #  CHANGED ON PURPOSE (G178, FU-9330): six rows more, each naming a professional (was 17)
+    #  CHANGED ON PURPOSE (G178, FU-3485): six rows more, each naming a professional (was 17)
     assert len(named) == 23 and asked == set(named)
     assert [x["row"] for x in doc["in_house"]] == ["uk-dp-fee"]          # the Owner's own reading: kept in-house
     hr = json.loads((ROOT / "docs/HOLD_READINESS.json").read_text(encoding="utf-8"))["holds"]

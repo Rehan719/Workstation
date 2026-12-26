@@ -54,23 +54,17 @@ MATRIX = DOCS / "RELEASE_MATRIX.md"
 SHARES = "shares_between_people"
 #  G170 (FU-3107, the Owner's word of 2026-12-26, "agree with the three corrections"): three classes the vocabulary
 #  lacked. Each class says what it means (DATA_CLASS_SAID), and the Owner's page prints it.
-DATA_CLASS_SAID: Dict[str, str] = {
-    "identity_contact": "who a person is and how to reach them: a name, an email or postal address, an account and its "
-                        "sign-in records",
-    "religious": "a person's religious practice or belief",
-    "health": "a person's health or care",
-    "children": "a child's own account, learning or safety",
-    "recording": "a recording of a person's voice",
-    "location": "where a person is, or where an event is",
-    "posted_words": "words a person writes for others to read, or in private",
-    "money": "money: prices, balances, pay, debts, gifts and what a person or business owes or earns",
-    "family": "family life: a partner, a relative, a child, a home shared or a relationship ended",
-    "criminal_matters": "an offence alleged, charged or proved, against anyone the words name",
-}
+#  G182 (FU-3487): one source. The words and the places are agentic_core/holds.py's, which the release image holds and the
+#  gate reads; this script, which the image leaves out, takes them from there.
+sys.path.insert(0, str(ROOT))
+from agentic_core import holds as _H                                                          # noqa: E402
+
+DATA_CLASS_SAID, PLACES = _H.DATA_CLASS_SAID, _H.PLACES
 DATA_CLASSES = tuple(DATA_CLASS_SAID)
 ACTIVITIES = ("care", "law", "money:virtual-wst", "money:charging", "money:sale", "money:held-for-another",
               "money:investment", "money:real")
-WHY_NEEDED = (SHARES, "religious", "health", "children") + ACTIVITIES    # a fact that drives a row says why
+#  a fact that drives a row says why; and (G182, FU-3487) so does each class read from a hold's code
+WHY_NEEDED = (SHARES, "religious", "health", "children", "identity_contact", "family", "criminal_matters") + ACTIVITIES
 CENSUS_KEYS = (SHARES, "data_classes", "activities", "why", "not")
 ROW_FIELDS = ("holds", "every", "surfaces", "basis")
 
@@ -94,7 +88,7 @@ RULES: Dict[str, tuple] = {
     "eu-ai-act": (),
     "eu-cyber-resilience": (),
     "uk-consumer-terms": (),        # G123 - the consumer row the core's gate names: any account under the terms
-    #  G178 (FU-9330, under the Owner's standing ruling to go with the recommendations) - six rules no row named
+    #  G178 (FU-3485, under the Owner's standing ruling to go with the recommendations) - six rules no row named
     "uk-device-storage-and-marketing": (),
     "uk-dp-transfers-abroad": (),
     "uk-equality-accessibility": (),
@@ -103,9 +97,7 @@ RULES: Dict[str, tuple] = {
     "uk-gifts-and-fundraising": ("money:held-for-another", "money:real"),
 }
 #  The rows that touch every hold: an outside person's data, a jurisdiction, any part a child is likely to use
-EVERY = ("uk-childrens-code", "uk-dp-fee", "uk-dp-complaints", "eu-ai-act", "eu-cyber-resilience", "uk-consumer-terms",
-         "uk-device-storage-and-marketing", "uk-dp-transfers-abroad", "uk-equality-accessibility",
-         "eu-dp-and-online-platforms")
+EVERY = _H.EVERY_HOLD_ROWS
 #  What the prose of 24 Dec named (REGULATORY_APPLICABILITY.json before G121): the census never names less
 FLOOR: Dict[str, tuple] = {
     "uk-osa-user-to-user": ("H11", "H12", "H14", "H28", "H32", "H44"),
@@ -151,52 +143,10 @@ CONFIRM_PAGE = DOCS / "OWNER_CONFIRM_REGULATORY_FIELDS.md"
 #  recommendations for each") - WHAT A ROW'S PAGES AND ACCOUNTS KEEP BEYOND ANY HOLD. The data classes were the touched
 #  holds' alone, so the Law pages (which no hold holds) read as religious only and no row said that an account holds a
 #  name. Each place below says its classes with the reason, read from the code; a row takes the places ROW_PLACES gives
-#  it; a row that touches every hold takes every place. The fields stay derived: a class is added here, never typed.
-PLACES: Dict[str, Dict[str, str]] = {
-    "an account": {
-        "identity_contact": "an account is kept under its name and, when invited, its email address, with its sign-in "
-                            "records (agentic_core/auth/invite.py, agentic_core/auth/core.py)"},
-    "the Law pages": {
-        "identity_contact": "a document's parties are typed by name and address (agentic_core/api/law.py, parties)",
-        #  G170 review - said of what is KEPT: the urgent routes and the refused own-case question keep nothing
-        "health": "a document pasted in, or a question, may turn on illness, injury or disability; what the three Law "
-                  "forms are sent is kept with its owner while sign-in is on (agentic_core/api/kept.py)",
-        "money": "a contract, a wage claim and a debt are about money",
-        "family": "a document pasted in, or a question, may be about a relationship, a home or a child; kept the same way",
-        "criminal_matters": "a document pasted in, or a question, may name an offence; kept the same way"},
-    "Care's tools": {
-        "identity_contact": "a care plan and a handover may name the person cared for (agentic_core/api/care.py)",
-        "health": "a care plan, a handover and a published score are about a person's health",
-        "children": "a care plan or a handover may be for a child; a safeguarding concern said to be about a child is "
-                    "answered with the children's route and is not kept",
-        "family": "a care plan and a safeguarding concern speak of relatives and carers",
-        "criminal_matters": "a safeguarding concern may say that someone was abused"},
-    #  G170 review - the holds' own census names neither (FU-9332), and the code keeps both
-    "sharing and reporting": {
-        "family": "the guardian link keeps which adult is a child's parent or guardian "
-                  "(agentic_core/auth/child_accounts.py)",
-        "criminal_matters": "a report to a moderator may allege harassment, hate or another wrong against a person "
-                            "(agentic_core/religious_domain/moderation.py)"},
-    "a marketplace listing": {
-        "posted_words": "a seller writes a listing's name and description for others to read "
-                        "(agentic_core/api/marketplace.py)"},
-    "the Owner's own business": {
-        "identity_contact": "a sole trader's own name and address are stated on business papers "
-                            "(companies-act-2006-business-names)"},
-}
-ROW_PLACES: Dict[str, tuple] = {
-    "uk-osa-user-to-user": ("an account", "sharing and reporting", "a marketplace listing"),
-    "uk-dp-dpia": ("an account", "the Law pages", "Care's tools", "sharing and reporting"),
-    "uk-care-intended-purpose": ("an account", "Care's tools"),
-    "uk-law-reserved": ("an account", "the Law pages"),
-    "uk-money-simulated-wst": ("an account",),
-    "uk-money-subscription": ("an account",),
-    "uk-money-marketplace": ("an account", "a marketplace listing"),
-    "uk-money-custody": (), "uk-money-investment": (), "uk-money-tokenisation": (), "uk-money-swf": (),
-    "uk-incorporation-trigger-1": ("the Owner's own business",),
-    "uk-platform-seller-reporting": ("an account", "a marketplace listing"),
-    "uk-gifts-and-fundraising": ("an account",),
-}
+#  it; a row that touches every hold takes every place. The fields stay derived: a class is added there, never typed.
+#  PLACES itself is agentic_core/holds.py's (G182, above).
+#  So are the places of each row and the rows that touch every hold (G178, W3522): one copy, the one the gate has.
+ROW_PLACES = _H.ROW_PLACES
 #  Nothing of these is offered: the row is there so it stays switched off (the Owner's second correction)
 NOT_OFFERED = ("uk-money-custody", "uk-money-investment", "uk-money-tokenisation", "uk-money-swf",
                "uk-platform-seller-reporting", "uk-gifts-and-fundraising")
@@ -288,11 +238,11 @@ PURPOSE: Dict[str, tuple] = {
         "docs/PRIVACY_FACTS.json; gov-duaa-pec-factsheet; gov-direct-marketing"),
     "uk-dp-transfers-abroad": (
         "to run the platform on a rented machine, set to be in the United States, where its accounts, records and daily "
-        "copies would be kept; and, only when switched on or pressed, to use an outside AI model, sign-in, record search, the reciter's "
-        "audio or the browser's own dictation", "docs/DEPLOYMENT.md; gov-uk-us-data-bridge-factsheet"),
+        "copies would be kept; and, only when switched on or pressed, to use an outside AI model, sign-in, record search, "
+        "the reciter's audio or the browser's own dictation", "docs/DEPLOYMENT.md; gov-uk-us-data-bridge-factsheet"),
     "uk-equality-accessibility": (
-        "to offer the platform to the public so that disabled people can use it, and to treat people fairly whatever "
-        "their disability, religion, sex, age or race", "gov-equality-act-service-providers-disability"),
+        "to offer the platform to the public so that disabled people can use it, and to treat everyone who uses "
+        "it fairly", "gov-equality-act-service-providers-disability"),
     "eu-dp-and-online-platforms": (
         "not offered in the EU today: to keep the personal data of people in the EU, and to let them post, share and sell "
         "to each other", "ec-digital-services-act; gov-using-personal-data-eu"),
@@ -375,7 +325,7 @@ CUSTOMER_SOURCE = ("the row's jurisdiction, and the adults-only launch with the 
                    "and E2, the basis of the row uk-childrens-code)")
 DATA_SOURCE = ("the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches"
                ", every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold "
-               "(scripts/touch_census.py PLACES)")
+               "(agentic_core/holds.py PLACES)")
 CONTROLLER = ("the Owner, as the data controller (the one who decides how people's data is used, on whom the rule puts the "
               "duty); whoever the row names as professional advises and does not decide",
               "dp-charges-regulations-2018, regulation 2; uk-gdpr-article-35; gov-duaa-data-protection-changes")
@@ -541,7 +491,8 @@ def confirm_md(reg: Dict[str, Any]) -> str:
          "On the Owner's ruling of 2026-12-25 (FU-3107, \"follow recommendations\"), each row's intended purpose, "
          "customer group, data classes and decision owner were DRAFTED by AI from the touch census and the "
          "platform's own records, and drafted again on 2026-12-26 with the Owner's three corrections and the official "
-         "pages read that day (G170); six more rows were added and drafted the same day (G178). None is confirmed: confirming is the Owner's own act. Information for the Owner, "
+         "pages read that day (G170); six more rows were added and drafted the same day (G178). None is confirmed: "
+         "confirming is the Owner's own act. Information for the Owner, "
          "not advice.", "",
          "## How to confirm", "",
          "- Read each line below. For each row, say \"confirmed\" or give the corrected words for any field.",

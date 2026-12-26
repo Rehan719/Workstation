@@ -10,16 +10,20 @@ built now and idle until those records exist: with none, it says "no audit recor
 WHAT IS READ, BY CLASS (scripts/evidence_index.py's record kinds and rules, unchanged):
   E3  a counted run record of the audit (docs/fidelity_runs/*.json in scripts/audit_completeness.py's record shape: the
       measured commit and its configurations' slices), taken on environment B only: a record not on B, or one rooted
-      in a worktree, is refused (P18.13 ACCEPT 1);
+      in a worktree, is refused (P18.13 ACCEPT 1; G120: by its measured environment, scripts/audit_environments.py);
   E4  each finding a reproduction record says was reproduced (docs/assurance/reproductions/*.json, written by
-      scripts/audit_reproduce.py; its rule, reproduced(), decides);
+      scripts/audit_reproduce.py; its rule, reproduced(), decides), made on environment C, the reproducer's own;
   E5  a calibration with its holdout passing on the same fingerprint (docs/AUDIT_CALIBRATION_RESULTS.json; the index's
-      own rule) AND the Owner's burn mark on that holdout (burned: true): E5 without a burn mark is refused (ACCEPT 3).
+      own rule) AND the Owner's burn mark on that holdout: E5 without a burn mark is refused (ACCEPT 3). G120: the mark
+      is the one in docs/AUDIT_HOLDOUT_COMMITMENTS.json (digests and dates only), never a word in the results file.
 Each is appended as a pointer and a digest (never a copy), by "IVVA".
 
 INVALIDATED ON CHANGE: an entry of IVVA's whose pointer's digest moved, or whose slice changed after the commit its
 record measured (scripts/assurance_stale.py's table maps the changed files to slices; a record naming no slice is
-taken as every slice, fail closed), gets an APPENDED invalidation: it counts for nothing from then on.
+taken as every slice, fail closed), gets an APPENDED invalidation: it counts for nothing from then on. G120 (P18.13
+clause 4): so does an entry resting on a calibration that is no longer current: an input of the fingerprint it ran on (a
+prompt, the slices, a kit, the sandbox recipe, the native floor) changed since (scripts/audit_calibration.py
+inputs_changed). The local model's own file is not here to read, and is said by check-run --local-model.
 
 THE CASES RE-GRADED: a case of docs/ASSURANCE_CASES.json citing a record (an evidence row of kind "record" whose ref is
 an index entry's id) carries that record's class only while the entry is counted; its strength is the weakest class on
@@ -44,7 +48,6 @@ REPRO_DIR = "docs/assurance/reproductions"
 CALIBRATIONS = "docs/AUDIT_CALIBRATION_RESULTS.json"
 CASES = "docs/ASSURANCE_CASES.json"
 EVERY = "every"
-WORKTREE_WORDS = ("worktree", "wt_", "/.git/")
 
 
 def _scripts():
@@ -70,14 +73,6 @@ def _regions(doc: Dict[str, Any]) -> List[str]:
     return sorted(out)
 
 
-def _rooted_in_worktree(doc: Dict[str, Any]) -> bool:
-    for k in ("root", "sandbox", "where", "environment_root"):
-        v = str(doc.get(k) or "").replace("\\", "/").lower()
-        if any(w in v for w in WORKTREE_WORDS):
-            return True
-    return False
-
-
 def discover(root: pathlib.Path = C.ROOT) -> Dict[str, List[Dict[str, Any]]]:
     """{"records": [...], "refused": [...]}: what the audit's records would add, by class."""
     ei, _st, ar = _scripts()
@@ -89,11 +84,13 @@ def discover(root: pathlib.Path = C.ROOT) -> Dict[str, List[Dict[str, Any]]]:
                 not isinstance(doc.get("configurations"), dict):
             continue                                    # not an audit run record (a ledger, a census)
         rel = f"{RUNS_DIR}/{f.name}"
-        if doc.get("environment") != "B" or _rooted_in_worktree(doc):
+        ran = [c for c in doc["configurations"].values() if isinstance(c, dict) and c.get("ran") is True]
+        if doc.get("counted") is False or not any(c.get("counted") is True for c in ran):
+            continue                                    # a run nobody marked counted is not evidence of the audit
+        why = ei.environment_problem("fidelity_run_record", "E3", rel, root)
+        if why:
             refused.append(f"{rel}: a counted record is taken on environment B only; this one is not on B or is "
-                           f"rooted in a worktree, so it counts for nothing")
-            continue
-        if doc.get("counted") is False:
+                           f"rooted in a worktree, so it counts for nothing ({why[:200]})")
             continue
         recs.append({"record_kind": "fidelity_run_record", "class": "E3", "pointer": rel,
                      "commit": doc["measured_commit"], "slices": _regions(doc) or EVERY,
@@ -104,6 +101,10 @@ def discover(root: pathlib.Path = C.ROOT) -> Dict[str, List[Dict[str, Any]]]:
             continue
         rel = f"{REPRO_DIR}/{f.name}"
         at = str(doc.get("measured_commit") or "")
+        why = ei.environment_problem("reproduction", "E4", rel, root)
+        if why:
+            refused.append(f"{rel}: {why[:260]}")
+            continue
         for x in doc.get("results") or []:
             fid = str((x or {}).get("finding") or "")
             if fid and ar.reproduced(doc, fid):
@@ -117,12 +118,13 @@ def discover(root: pathlib.Path = C.ROOT) -> Dict[str, List[Dict[str, Any]]]:
         ptr = f"{CALIBRATIONS}#{fp}"
         if not ei._e5_supported(ptr, root):
             continue
-        burned = any(isinstance(r, dict) and r.get("kind") == "holdout" and r.get("passed") is True
-                     and (r.get("fingerprint") or {}).get("digest") == fp and r.get("burned") is True
-                     for r in results)
-        if not burned:
-            refused.append(f"{ptr[:90]}: E5 needs the Owner's burn mark on its holdout (burned: true); without it the "
-                           f"calibration is not E5")
+        why = ei.class_problem("calibration_result", "E5", ptr, root)
+        if why and "auditors" in why:                   # G120b: the auditors' own scan, missing or not clean
+            refused.append(f"{ptr[:90]}: {why}")
+            continue
+        if not ei.burn_marked(ptr, root):
+            refused.append(f"{ptr[:90]}: E5 needs the Owner's burn mark on its holdout "
+                           f"(docs/AUDIT_HOLDOUT_COMMITMENTS.json); without it the calibration is not E5")
             continue
         recs.append({"record_kind": "calibration_result", "class": "E5", "pointer": ptr, "commit": None, "slices": [],
                      "says": f"a passing calibration and burned holdout on fingerprint {fp[:12]}"})
@@ -176,6 +178,34 @@ def slice_changed(e: Dict[str, Any], root: pathlib.Path, changed_since: Callable
     return None
 
 
+def _fingerprints(e: Dict[str, Any], root: pathlib.Path) -> List[Any]:
+    """The configuration fingerprints an entry's record rests on: a run's own, a reproduction's run's, or the
+    calibration's and its holdout's."""
+    rel, _, part = e["pointer"].partition("#")
+    doc = _json(root / rel)
+    if e["record_kind"] == "calibration_result":
+        return [r["fingerprint"] for r in doc or [] if isinstance(r, dict) and isinstance(r.get("fingerprint"), dict)
+                and r["fingerprint"].get("digest") == part] or [None]
+    if e["record_kind"] == "reproduction":
+        ids = set((doc or {}).get("run_ids") or []) if isinstance(doc, dict) else set()
+        runs = [_json(f) for f in sorted((root / RUNS_DIR).glob("*.json"))]
+    else:
+        ids, runs = None, [doc]
+    got = {c.get("run_id"): c.get("fingerprint") for d in runs if isinstance(d, dict)
+           and isinstance(d.get("configurations"), dict) for c in d["configurations"].values()
+           if isinstance(c, dict) and c.get("ran") is True and (ids is None or c.get("run_id") in ids)}
+    return list(got.values()) if got and (ids is None or set(got) == ids) else [None]
+
+
+def calibration_moved(e: Dict[str, Any], root: pathlib.Path, now: Dict[str, Any]) -> Optional[str]:
+    """G120 (P18.13 clause 4) - why the calibration an entry rests on is no longer current, or None. The instrument read
+    is this tree's (C.ROOT), the records' folder is root."""
+    from scripts import audit_calibration as ac
+    changed = sorted({k for fp in _fingerprints(e, root) for k in ac.inputs_changed(fp, C.ROOT, now)})
+    return (f"the calibration it rests on is not current: {', '.join(changed)[:160]} changed since, so it is stale and "
+            f"counts for nothing until it is calibrated again") if changed else None
+
+
 def regrade(root: pathlib.Path, counted_ids: set, cases_doc: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """Each case citing a record, graded on the records counted now (weakest class on its critical path)."""
     if str(C.ROOT) not in sys.path:
@@ -226,17 +256,23 @@ def intake(root: pathlib.Path = C.ROOT, index: Optional[pathlib.Path] = None, wr
         except ei.Refused as x:
             refused.append(f"{r['pointer'][:90]}: {x}")
     invalidated = []
+    now_inputs = None
     for e in [x for x in ei.live(doc) if x.get("by") == BY]:
         now = ei.digest_of(e["pointer"], root)
         why = (f"digest mismatch: recorded {e['sha256'][:12]}, now " + (now[:12] if now else "not there")
                if now != e["sha256"] else slice_changed(e, root, changed_since))
+        if not why:
+            if now_inputs is None:
+                from scripts import audit_calibration as ac
+                now_inputs = ac.inputs_now(C.ROOT)
+            why = calibration_moved(e, root, now_inputs)
         if why:
             why = why[:300 - len(MODEL_NONE) - 2] + "; " + MODEL_NONE                    # G136b (FU-3211)
             ei._append(doc, {"kind": "invalidation", "invalidates": e["id"], "reason": why[:300],
                              "added": __import__("time").strftime("%Y-%m-%d", __import__("time").gmtime()), "by": BY})
             invalidated.append({"entry": e["id"], "reason": why[:300]})
     counted = [e for e in ei.current(doc, root) if e.get("by") == BY]
-    graded = regrade(root, {e["id"] for e in counted})
+    graded = regrade(root, {e["id"] for e in ei.current(doc, root)})      # G120: a case may cite any counted entry
     if write and (added or invalidated):
         ei.save(doc, index)
     by_class: Dict[str, int] = {}

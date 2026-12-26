@@ -1,4 +1,4 @@
-"""G178 (FU-9330) - the six rules no regulatory row named, drafted as rows under the Owner's standing ruling to go with the
+"""G178 (FU-3485) - the six rules no regulatory row named, drafted as rows under the Owner's standing ruling to go with the
 recommendations, and not one of them confirmed or answered.
 
 Each row is unresolved, has its release item, and its four fields are drafts whose sources are dated. The two that are not
@@ -111,8 +111,7 @@ def test_g178_no_holds_answer_moves_and_every_old_reason_stands(monkeypatch, tmp
 
 
 def test_g178_the_register_checks_are_red_when_a_new_row_is_taken_out():
-    """The gate's own list of rows (agentic_core/holds.py) is changed by the round that owns it, not here; until then a
-    row that goes missing is found by the census's check."""
+    """The census's check names it; the gate refuses too (the test below)."""
     TC = _mod("touch_census")
     world = [_load(n) for n in ("HOLDS_REGISTER.json", "BEFORE_PUBLIC_RELEASE.json", "FOLLOWUPS.json")]
     whole = _load("REGULATORY_APPLICABILITY.json")
@@ -120,6 +119,51 @@ def test_g178_the_register_checks_are_red_when_a_new_row_is_taken_out():
     for rid in SIX:
         bare = {**whole, "rows": [r for r in whole["rows"] if r["id"] != rid]}
         assert any(rid in p for p in TC.problems(bare, *world)), rid
+
+
+def _without(monkeypatch, tmp_path, *gone):
+    """The gate over a register where every row is answered and every item signed off but for `gone`, taken out of the
+    register and of the release list together; the Owner's manifest stood in for as naming whatever is asked."""
+    from agentic_core import holds as H
+    reg, bpr, sch = (_load(n) for n in ("REGULATORY_APPLICABILITY.json", "BEFORE_PUBLIC_RELEASE.json",
+                                        "SCHOLAR_REVIEW_LIST.json"))
+    items = {r["release_item"] for r in reg["rows"] if r["id"] in gone}
+    reg["rows"] = [{**r, "status": "resolved-by-professional"} for r in reg["rows"] if r["id"] not in gone]
+    bpr["items"] = [{**i, "status": H.SIGNED_OFF} for i in bpr["items"] if i["what"] not in items]
+    sch["items"] = [{**i, "status": H.SIGNED_OFF} for i in sch["items"]]
+    for name, doc in (("MATRIX", reg), ("RELEASE_LIST", bpr), ("SCHOLAR_LIST", sch)):
+        (tmp_path / f"{name}.json").write_text(json.dumps(doc), encoding="utf-8")
+        monkeypatch.setattr(H, name, tmp_path / f"{name}.json")
+    monkeypatch.setattr(H, "manifest_allows", lambda h: True)
+    return H
+
+
+@pytest.mark.parametrize("rid", [r["id"] for r in _load("REGULATORY_APPLICABILITY.json")["rows"]])
+def test_g178_review_a_row_deleted_with_its_release_item_is_refused_by_the_gate_itself(rid, monkeypatch, tmp_path):
+    """Any of the 24, the core's or not: every hold and the core are refused, and the row is named."""
+    H = _without(monkeypatch, tmp_path)
+    assert H.hold_release_refusals(["H41"]) == [] == H.core_release_refusals()          # whole: nothing is missing
+    H = _without(monkeypatch, tmp_path, rid)
+    assert [w for w in H.hold_release_refusals(["H41"]) if rid in w], rid
+    assert [w for w in H.core_release_refusals() if w.startswith(f"{rid}: ")] and H.core_gate()["refused"], rid
+
+
+def test_g178_review_the_gate_the_register_and_the_census_name_the_same_rows():
+    from agentic_core import holds as H
+    TC, rows = _mod("touch_census"), _rows()
+    assert set(H.MATRIX_ROWS) == set(rows) == set(TC.RULES) and len(H.MATRIX_ROWS) == len(rows) == 24
+    assert set(EVERY) <= set(H.CORE_ROWS) and not set(OFF) & set(H.CORE_ROWS)
+    assert set(H.EVERY_HOLD_ROWS) == {i for i, r in rows.items() if r["every"]} <= set(H.CORE_ROWS)
+    #  one copy of each row's places, the gate's; every place named is one the list has
+    assert TC.ROW_PLACES is H.ROW_PLACES and TC.EVERY is H.EVERY_HOLD_ROWS
+    assert set(H.ROW_PLACES) | set(H.EVERY_HOLD_ROWS) == set(rows) and set(OFF) <= set(H.ROW_PLACES)
+    assert {p for ps in H.ROW_PLACES.values() for p in ps} <= set(H.PLACES)
+
+
+def test_g178_review_the_equality_row_claims_no_more_than_the_page_read():
+    """The one page read is about disability: no other protected characteristic is named as if it had been read."""
+    said = _rows()["uk-equality-accessibility"]["intended_purpose"]["value"]
+    assert "disabled people" in said and not re.search(r"\b(?:religion|sex|age|race)\b", said)
 
 
 def test_g178_a_duty_a_source_does_not_settle_is_said_as_if_it_applies():
