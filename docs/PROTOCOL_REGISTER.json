@@ -31,18 +31,18 @@
         {
           "path": "agentic_core/interop/schemas/a2a/1.0.1/a2a.proto",
           "source_repo": "a2aproject/A2A",
-          "source_path": null,
-          "commit": null,
-          "sha256": null,
-          "read_on": null
+          "source_path": "specification/a2a.proto",
+          "commit": "3303592588e388e62e0f69f701af531d2f4e3991",
+          "sha256": "e195bf96ab630c69797851970203e1b2b6b19528f2e9803b7d904b91a5104016",
+          "read_on": "2026-12-25"
         },
         {
           "path": "agentic_core/interop/schemas/a2a/1.0.1/a2a_from_proto.json",
           "source_repo": "a2aproject/A2A",
-          "source_path": null,
-          "commit": null,
-          "sha256": null,
-          "read_on": null,
+          "source_path": "specification/a2a.proto",
+          "commit": "3303592588e388e62e0f69f701af531d2f4e3991",
+          "sha256": "91eb433a0e9c73073fced001da811e7ce1b75a1782aeb049dea3a08c68e08853",
+          "read_on": "2026-12-25",
           "derived_from": {
             "rule": "proto_to_json_schema/1",
             "from": "agentic_core/interop/schemas/a2a/1.0.1/a2a.proto",
@@ -265,14 +265,16 @@
         {
           "path": "agentic_core/interop/schemas/mcp/2026-07-28/schema.json",
           "source_repo": "modelcontextprotocol/modelcontextprotocol",
-          "source_path": null,
-          "commit": null,
-          "sha256": null,
-          "read_on": null,
+          "source_path": "schema/2026-07-28/schema.json",
+          "commit": "5f5440bb26a62e2cf3440b92da5a667efa03b267",
+          "sha256": "0e41b4ad60f4d5b68129b608dc2569399379f5e165ab30069fc2cbcc354ce6a2",
+          "read_on": "2026-12-25",
           "derived_from": {
             "rule": "examples_removed/1",
             "upstream_sha256": "ef70b61f99b6d2e5e3b46863822eab08dff6a45bedc7a08914e0e5b133f40203",
-            "removed": null,
+            "removed": [
+              "/$defs/ModelHint/properties/name/description"
+            ],
             "ruling": "the Owner's ruling of 23 Dec 2026 (decision sheet A4; FU-2768, FU-2866): the published 2026-07-28 schema (tag 2026-07-28, commit 5f5440bb26a62e2cf3440b92da5a667efa03b267, schema/2026-07-28/schema.json) is stored with its example values that carry model-name shapes removed; the model-name rule is not loosened (merged round G85)"
           }
         }
