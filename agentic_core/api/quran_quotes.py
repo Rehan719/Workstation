@@ -46,6 +46,8 @@ async def quran_quotes_read(refs: str = "", user: dict | None = Depends(get_curr
         raise HTTPException(status_code=422, detail=BAD_REFS)
     verses = _qag.dataset()
     row = _qag._licence_row(_qag.ROOT) if verses is not None else None
+    if row:                                      # G187 - the file's own notice, as the file has it
+        row = {**row, "notice": _qag.file_notice() or row.get("notice")}
     quotes = []
     for s, a, w1, w2 in wanted:
         text, why = _qag.quotable(verses, s, a, w1, w2)
@@ -53,5 +55,5 @@ async def quran_quotes_read(refs: str = "", user: dict | None = Depends(get_curr
                        "arabic": text,
                        "withheld": why})
     return {"quotes": quotes, "dataset_pinned": verses is not None,
-            "source": ({"row": row.get("id"), "notice": _qag.file_notice() or row.get("notice"), "page": row.get("page")} if row else None),
+            "source": ({"row": row.get("id"), "notice": row.get("notice"), "page": row.get("page")} if row else None),
             "basis": BASIS, "hold": _qag.HOLD}
