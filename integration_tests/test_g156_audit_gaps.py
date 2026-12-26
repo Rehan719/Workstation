@@ -309,7 +309,7 @@ def test_g156r2_an_answer_from_a_real_socket_is_kept_only_when_it_is_the_whole_t
             self.end_headers()
             try:
                 if said.how == "drip":
-                    for i in range(60):
+                    for i in range(200):
                         self.wfile.write(body[i:i + 1])
                         time.sleep(0.1)
                 else:
@@ -326,14 +326,18 @@ def test_g156r2_an_answer_from_a_real_socket_is_kept_only_when_it_is_the_whole_t
         monkeypatch.setenv("NO_PROXY", "127.0.0.1")
         name, path = "surah_112_quran-uthmani", "/surah/112/quran-uthmani"
 
+        #  G189: the time a request is given holds the making of its client, which took a busy Windows machine over the 1 s
+        #  given here, so the server was never asked. An answer sent at once has the product's own 10 s; only the slow one, 20 s
+        #  long, is cut short, and must be
         async def _two():
-            return await asyncio.gather(*(q.publisher_text(name, path, 1.0) for _ in range(2)), return_exceptions=True)
+            within = 4.0 if said.how == "drip" else 10.0
+            return await asyncio.gather(*(q.publisher_text(name, path, within) for _ in range(2)), return_exceptions=True)
         for how in ("page", "half", "error", "count", "number", "markup", "broken", "long", "large", "drip"):
             said.how, said.hits, at = how, 0, time.monotonic()
             q._NO_TEXT_SINCE.clear()
             got = asyncio.run(_two())
             assert all(isinstance(g, q.TextNotHere) for g in got) and said.hits == 1, (how, got, said.hits)
-            assert list(q._QURAN_CACHE.glob("*.json")) == [] and time.monotonic() - at < 4, how
+            assert list(q._QURAN_CACHE.glob("*.json")) == [] and time.monotonic() - at < 10, how
         said.how, said.hits = None, 0
         q._NO_TEXT_SINCE.clear()
         got = asyncio.run(_two())
