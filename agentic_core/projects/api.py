@@ -38,6 +38,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from agentic_core.auth.core import get_current_user, request_owner_id, user_can_access
+from agentic_core.ai.figures_rule import SAID_TO_THE_MODEL as _FIGURES   # G155 (FU-3443): no invented figure
 from agentic_core.auth import owner_ids as _oi2707      # W2707 - a project's owner is its account id
 
 from agentic_core.ai.gateway import gateway
@@ -112,8 +113,8 @@ STAGE_PROMPTS: dict[Stage, str] = {
     "commercialise": (
         "Generate a Commercialisation Playbook for the following project. "
         "Include: go-to-market strategy, pricing model, customer acquisition channels, "
-        "revenue projections (12-month), partnership opportunities, and launch checklist. "
-        "Be specific with numbers, timelines, and named channels."
+        "the assumptions the person must fill in (customers, prices, costs), partnership opportunities, and launch checklist. "
+        "Be specific: timelines and named channels. " + _FIGURES
     ),
 }
 

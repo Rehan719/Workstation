@@ -28,6 +28,7 @@ from pydantic import BaseModel, Field
 from agentic_core.auth.core import auth_enabled, get_current_user, user_can_access
 from agentic_core.auth import owner_ids as _oi3102                     # W3102 - the asker by account id
 
+from agentic_core.ai.figures_rule import SAID_TO_THE_MODEL as _FIGURES   # G155 (FU-3443): no invented figure
 from agentic_core.ai.gateway import gateway
 from agentic_core.organism.biobus import biobus
 from agentic_core.api._ai_provenance import (reply_evidence as _reply_evidence)   # W727
@@ -1192,7 +1193,8 @@ async def generate_fund_report(req: FundReportRequest, user: dict | None = Depen
         "## Risk Assessment\n"
         "## Value Creation Highlights\n"
         "## Recommendations (capital reallocation, new opportunities)\n"
-        "## Outlook\n"
+        "## Outlook (what to watch, in words)\n\n"
+        + _FIGURES
     )
 
     biobus.fire_signal("cognitive", "fund.report", f"Fund report: {req.focus}/{req.period}", 0.5)
@@ -1244,27 +1246,27 @@ class ValuationRequest(BaseModel):
 
 @router.post("/marketplace/value")
 async def ai_valuation(req: ValuationRequest, user: dict | None = Depends(get_current_user)):
-    """AI market-valuation assessment for a product or service. W444 — provenance-honest:
-    refuses when only the deterministic floor would serve (a template cannot value anything),
-    and carries served_by/is_external so the UI renders the provenance badge."""
+    """What setting a price for a product or service needs. G155 (FU-3443): it asked a model for a market valuation, which
+    the Owner's rulings exclude and no model can know; it now asks for the questions, the comparisons to look up and the
+    assumptions a person fills in, and for no figure. W444 — provenance-honest: refuses when only the deterministic floor
+    would serve, and carries served_by/is_external so the UI renders the provenance badge."""
     #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
     from agentic_core.legal import specialist as _sp1975
-    _sp1975.refuse_at_door("this valuation", "fund", ("the title", req.title), ("the description", req.description), ("the domain", req.domain), ("the market context", req.market_context))
+    _sp1975.refuse_at_door("this pricing guide", "fund", ("the title", req.title), ("the description", req.description), ("the domain", req.domain), ("the market context", req.market_context))
     prompt = (
-        f"Draft a market valuation assessment, stating every assumption.\n\n"
+        f"Draft what a person needs to know to set a price for this product or service. Give no value for it.\n\n"
         f"Product/Service: {req.title}\n"
         f"Description: {req.description}\n"
         f"Domain: {req.domain}\n"
         + (f"Market context: {req.market_context}\n" if req.market_context else "")
         + "\nDeliver:\n"
-        "## Valuation Summary (range in £ and WST equivalent)\n"
-        "## Valuation Methodology Used\n"
-        "## Market Comparable Analysis\n"
-        "## Revenue Potential (Year 1, 3, 5 projections)\n"
-        "## Key Value Drivers\n"
-        "## Key Value Detractors / Risks\n"
-        "## Recommended Pricing Strategy\n"
-        "## Exit Multiple Estimate\n"
+        "## Questions To Ask Buyers\n"
+        "## What To Compare It With (the kinds of product to look up, and where; no price)\n"
+        "## What Makes It Worth More\n"
+        "## What Makes It Worth Less\n"
+        "## Ways To Price It\n"
+        "## Assumptions To Fill In (each the person's stated figure or \"not stated\")\n\n"
+        + _FIGURES
     )
 
     # §17.5 invariant 1 (W343, FU-276) — the caller's identity reaches the memory layer, or what they asked for is stored where even they cannot recall it.
@@ -1277,17 +1279,17 @@ async def ai_valuation(req: ValuationRequest, user: dict | None = Depends(get_cu
         meta = await gateway.query_meta(prompt, agent="marketplace_valuation", augment=False, owner_id=_owner_id, user_text=(chr(10).join(x for x in (req.title, req.description) if isinstance(x, str) and x.strip()) or None))
     if meta.get("served_by") == "native":
         raise HTTPException(status_code=503, detail=(
-            "No model is available to produce a valuation — the deterministic floor can only "
-            "emit an outline, and an outline presented as a valuation would be fabrication. "
+            "No model is available to write this pricing guide — the deterministic floor can only "
+            "emit an outline, and an outline presented as advice on a price would be fabrication. "
             "Load a local model or enable an external provider (Owner-gated)."))
 
     return {**_reply_evidence(meta.get('served_by')), 
-        "valuation_id": uuid.uuid4().hex[:10],
+        "guide_id": uuid.uuid4().hex[:10],
         "title": req.title,
         "domain": req.domain,
-        "valuation": meta.get("output"),
+        "guide": meta.get("output"),
         "served_by": meta.get("served_by"),
         "is_external": meta.get("is_external"),
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "disclaimer": "AI valuation for planning purposes only. Professional financial advice required for investment decisions.",
+        "disclaimer": "Written by AI to help you set your own price. It gives no value and no forecast; any figure in it that you did not state is not to be relied on.",
     }

@@ -30,7 +30,10 @@ THE RULES (P13.4 ACCEPT):
       environment file, is refused before anything is written;
   (3) E4 and above come only from their record kinds (CLASS_FROM): E4 a reproduction record, E5 a calibration result
       with its holdout on the same fingerprint, E6 and E7 the Owner's outside-document record (E7 for a certifying
-      kind only); a lower record kind claiming them is refused;
+      kind only); a lower record kind claiming them is refused. G120 (P18.13): E3 of a counted audit run only when it
+      was taken on environment B, E4 only when reproduced on environment C (docs/assurance/ENVIRONMENTS.json; a record
+      rooted in a working tree is neither), and E5 only once the Owner's BURN MARK is on the holdout it rests on
+      (docs/AUDIT_HOLDOUT_COMMITMENTS.json, burned: digests and a date only), never a word in the results file;
   (4) append-only: each entry carries the sha256 of the one before (a chain from GENESIS); `check` fails on a broken
       chain, and on any committed entry changed or removed (read from git at HEAD).
 Nothing here sets a switch, sends anything, or puts a calibration or holdout answer in the tree (an entry is a pointer
@@ -39,6 +42,7 @@ and a digest; a calibration's answer key is never a pointer: ANSWER_POINTERS).
 from __future__ import annotations
 
 import argparse
+import ast
 import hashlib
 import json
 import re
@@ -55,6 +59,10 @@ if str(ROOT) not in sys.path:
 INDEX = ROOT / "docs" / "assurance" / "EVIDENCE_INDEX.json"
 REL_INDEX = "docs/assurance/EVIDENCE_INDEX.json"
 GENESIS = "0" * 64
+#  G120 review 1 - where the audit writes its records; one anywhere else (a copy, a typed file) is not the audit's
+RUNS_DIR = "docs/fidelity_runs/"
+REPRO_DIR = "docs/assurance/reproductions/"
+RESULTS = "docs/AUDIT_CALIBRATION_RESULTS.json"
 CLASSES = {
     "E0": "assertion: a document or page says so",
     "E1": "inspection: the code was read and cited (file and line at a commit)",
@@ -171,7 +179,38 @@ def digest_of(pointer: str, root: Path = ROOT) -> Optional[str]:
     p = root / _file_of(pointer)
     if not p.is_file():
         return None
+    if GUARD_POINTER.fullmatch(pointer):                # G120: one guard's own text, not its whole file's
+        text = guard_source(p, pointer.split("#", 1)[1])
+        return hashlib.sha256(text.encode("utf-8")).hexdigest() if text else None
     return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+#  G120 (P18.13 clause 5) - a guard is pointed at by its name, and its digest is of that test alone: a record of it goes
+#  stale when the guard itself is edited, renamed or removed, never because another test joined its file
+GUARD_POINTER = re.compile(r"integration_tests/[A-Za-z0-9_]+\.py#test_[A-Za-z0-9_]+")
+_FILES: Dict[tuple, str] = {}
+
+
+def guard_source(path: Path, name: str) -> Optional[str]:
+    """The text of the one top-level test of this name in the file, or None (none, or more than one)."""
+    st = path.stat()
+    key = (str(path), st.st_mtime_ns, st.st_size)
+    if key not in _FILES:
+        _FILES.clear()
+        _FILES[key] = path.read_text(encoding="utf-8").replace("\r\n", "\n")
+    text = _FILES[key]
+    found = list(re.finditer(rf"(?m)^(?:async )?def {re.escape(name)}\(", text))
+    if len(found) != 1:
+        return None
+    start = found[0].start()
+    for end in [m.start() for m in re.compile(r"(?m)^[A-Za-z_@]").finditer(text, start + 1)] + [len(text)]:
+        piece = text[start:end]
+        try:
+            ast.parse(piece)                            # a line at the margin inside a string does not end the test
+        except SyntaxError:
+            continue
+        return piece.rstrip() + "\n"
+    return None
 
 
 # ── G11 review 1: an E3 entry points at a run that happened ─────────────────────────────────────────────────────────
@@ -187,23 +226,132 @@ def _executed(record_kind: str, pointer: str, root: Path) -> bool:
     if record_kind == "ops_drill":
         recs = doc.get("records") if isinstance(doc, dict) else doc
         return isinstance(recs, list) and any(isinstance(r, dict) and r.get("ran") is True for r in recs)
+    #  G120 review 1 - and the audit's own records: each where the audit writes it, holding what it says happened
+    f, part = _file_of(pointer), pointer.partition("#")[2]
+    if record_kind == "fidelity_run_record":
+        configs = doc.get("configurations") if isinstance(doc, dict) else None
+        ran = [c for c in configs.values() if isinstance(c, dict) and c.get("ran") is True] if isinstance(
+            configs, dict) else []
+        return f.startswith(RUNS_DIR) and bool(ran) and all(any(
+            isinstance(s, dict) and s.get("status") == "ok" for s in c.get("slices") or []) for c in ran)
+    if record_kind == "calibration_result":
+        return f == RESULTS and isinstance(doc, list) and any(
+            isinstance(r, dict) and r.get("dry") is not True and not r.get("not_counted")
+            and isinstance(r.get("fingerprint"), dict) and r["fingerprint"].get("digest") == part for r in doc)
+    if record_kind == "reproduction":
+        return f.startswith(REPRO_DIR) and isinstance(doc, dict) and doc.get("kind") == "reproduction" and any(
+            isinstance(x, dict) and x.get("finding") == part for x in doc.get("results") or [])
     return True
+
+
+# ── G120 (P18.13): where an audit record was taken, and the Owner's burn mark ─────────────────────────────────────────
+def _record(pointer: str, root: Path) -> Any:
+    try:
+        return json.loads((root / _file_of(pointer)).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def environment_problem(record_kind: str, cls: str, pointer: str, root: Path) -> Optional[str]:
+    """Why an audit run's record (E3) or a reproduction's (E3, E4) was not taken where it must be, or None."""
+    from scripts import audit_environments as ae
+    doc = _record(pointer, root)
+    if record_kind == "fidelity_run_record" and cls == "E3" and isinstance(doc, dict):
+        if ae.rooted_in_worktree(doc):
+            return "E3 only for a record taken on environment B: this one is rooted in a working tree"
+        configs = doc.get("configurations")
+        if isinstance(configs, dict):
+            ran = [c for c in configs.values() if isinstance(c, dict) and c.get("ran") is True]
+            if not ran or any(c.get("counted") is not True for c in ran):
+                return "E3 only for a counted run: a configuration of this record is not marked counted"
+            bad = ae.run_problems(doc)
+            if bad:
+                return "E3 only for a counted record taken on environment B: " + "; ".join(bad)
+    if record_kind == "calibration_result" and cls == "E3" and not any(
+            auditors_kept(r) for r in _on(pointer, root)):
+        return "E3 only for a calibration whose auditors' own transcripts were scanned and are clean (G120b)"
+    if record_kind == "reproduction" and cls in ("E3", "E4") and isinstance(doc, dict):
+        bad = ae.reproduction_problems(doc) or _reproduced_runs_problems(doc, root)
+        if bad:
+            return f"{cls} only for a reproduction made on environment C: " + "; ".join(bad)
+    return None
+
+
+def _on(pointer: str, root: Path) -> List[Dict[str, Any]]:
+    """The results entries on the pointer's fingerprint."""
+    doc, fp = _record(pointer, root), pointer.partition("#")[2]
+    return [r for r in doc if isinstance(r, dict) and isinstance(r.get("fingerprint"), dict)
+            and r["fingerprint"].get("digest") == fp] if isinstance(doc, list) else []
+
+
+def auditors_kept(r: Dict[str, Any]) -> bool:
+    """G120b (P18.13) - whether a calibration's or a holdout's auditors are shown to have kept to the sandbox: the signed
+    scan of their transcripts, of that run, clean ("not known" is not clean)."""
+    from scripts import audit_auditors as aa
+    return not aa.scan_problems(r.get("auditors"), "calibration", r.get("measured_commit"), run_id=r.get("run_id"))
+
+
+def _reproduced_runs_problems(rec: Dict[str, Any], root: Path) -> List[str]:
+    """G120 review 1 - a reproduction is of runs that happened: each run id it names is a configuration of a counted run
+    record this index would take, at the commit it measured, and none of those runs' own sandboxes was the reproducer's
+    (read from the runs, not only from the reproduction's word)."""
+    at: Dict[str, Dict[str, Any]] = {}
+    for p in sorted((root / RUNS_DIR).glob("*.json")):
+        rel = RUNS_DIR + p.name
+        doc = _record(rel, root)
+        if isinstance(doc, dict) and isinstance(doc.get("configurations"), dict) and \
+                doc.get("measured_commit") == rec.get("measured_commit") and \
+                class_problem("fidelity_run_record", "E3", rel, root) is None:
+            at.update({c["run_id"]: c for c in doc["configurations"].values()
+                       if isinstance(c, dict) and c.get("ran") is True and isinstance(c.get("run_id"), str)})
+    ids = rec.get("run_ids")
+    if not isinstance(ids, list) or not ids or any(not isinstance(i, str) or i not in at for i in ids):
+        return ["it names no counted run recorded in docs/fidelity_runs/ at its commit, so nothing was reproduced"]
+    if rec["environment"].get("sandbox_id") in {at[i]["environment"].get("sandbox_id") for i in ids}:
+        return ["it was made in the run's own sandbox: the reproducer's sandbox is fresh"]
+    return []
+
+
+def burn_marked(pointer: str, root: Path) -> bool:
+    """Whether a passing holdout on the pointer's fingerprint rests on a commitment the Owner has BURNED: the results
+    entry names its commitment by digest, and the commitments file (read whole, digests and dates only) carries that
+    commitment's burn mark. Anything unread or unnamed is no burn mark. G120 review 1: the order is the Owner's
+    procedure's - committed, then calibrated and the holdout scored, then burned - so a commitment made after the
+    calibration, or a burn dated before the score, supports nothing."""
+    from scripts import audit_mutations as am
+    results = _record(pointer, root)
+    try:
+        doc = am.load_commitments(root / "docs" / "AUDIT_HOLDOUT_COMMITMENTS.json")
+    except (OSError, ValueError):
+        return False
+    if "#" not in pointer or not isinstance(results, list) or am.validate_commitments(doc):
+        return False
+    fp = pointer.split("#", 1)[1]
+    on = [r for r in results if isinstance(r, dict) and r.get("passed") is True and r.get("dry") is not True
+          and not r.get("not_counted") and isinstance(r.get("fingerprint"), dict)
+          and r["fingerprint"].get("digest") == fp and auditors_kept(r) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(r.get("date")))]
+    calibrated = max((r["date"] for r in on if r.get("kind") != am.RESULT_KIND), default="")
+    burnt = {b["seed_sha256"]: b["burned_on"] for b in doc.get("burned") or []}
+    return any(r.get("kind") == am.RESULT_KIND and r.get("commitment_sha256") == am.commitment_digest(c)
+               and c["made_on"] <= calibrated and c["made_on"] <= r["date"] <= burnt.get(c["seed_sha256"], "")
+               for c in doc.get("commitments") or [] for r in on)
 
 
 # ── rule (3): E4 and above come only from their record kinds ───────────────────────────────────────────────────────
 def _e5_supported(pointer: str, root: Path) -> bool:
     """A passing, counted (not dry) calibration AND a passing holdout on the same fingerprint digest (the pointer's
     part after #), both in the results file the pointer names."""
-    if "#" not in pointer:
+    if "#" not in pointer or _file_of(pointer) != RESULTS:      # G120 review 1: a copy or a typed file supports none
         return False
     fp = pointer.split("#", 1)[1]
+    from scripts import audit_calibration as ac
     try:
         results = json.loads((root / _file_of(pointer)).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return False
     on = [r for r in results if isinstance(r, dict) and isinstance(r.get("fingerprint"), dict)
           and r["fingerprint"].get("digest") == fp and r.get("passed") is True and r.get("dry") is not True
-          and not r.get("not_counted")]
+          and not r.get("not_counted") and ac.fingerprint_digest(r["fingerprint"]) == fp]
     return any(r.get("kind") == "holdout" for r in on) and any(r.get("kind") != "holdout" for r in on)
 
 
@@ -235,6 +383,18 @@ def class_problem(record_kind: str, cls: str, pointer: str, root: Path = ROOT) -
         return "E4 only for a finding its reproduction record says a reproducer reproduced (otherwise E3)"
     if cls == "E5" and not _e5_supported(pointer, root):
         return "E5 only with a passing calibration AND a passing holdout on the same fingerprint"
+    if cls == "E5":                                         # G120b: and each by its own auditors, scanned and clean
+        kept = [r for r in _on(pointer, root) if r.get("passed") is True and auditors_kept(r)]
+        cal, held = ({r["auditors"]["launch_id"] for r in kept if (r.get("kind") == "holdout") is h} for h in (False, True))
+        if not cal or not held or cal & held:
+            return ("E5 only when the calibration's and the holdout's auditors were each launched and scanned, and are clean "
+                    "(scripts/audit_auditors.py)")
+    if cls == "E5" and not burn_marked(pointer, root):
+        return ("E5 only once the Owner's burn mark is on the holdout it rests on (docs/AUDIT_HOLDOUT_COMMITMENTS.json): "
+                "this one has none")
+    why = environment_problem(record_kind, cls, pointer, root)
+    if why:
+        return why
     if record_kind == "external_document":
         try:
             from agentic_core import holds as H
@@ -282,7 +442,7 @@ def add(doc: Dict[str, Any], record_kind: str, pointer: str, cls: str, says: str
         if why:
             raise Refused(why)
     #  G119b (FU-3208): or IVVA, whose intake reads the audit's records in (agentic_core/ivva/audit_intake.py)
-    if not re.fullmatch(r"(W\d{3,}[a-z]?|G\d{2}|IVVA)", str(by or "")):
+    if not re.fullmatch(r"(W\d{3,}[a-z]?|G\d{2,3}|IVVA)", str(by or "")):
         raise Refused("an entry names the round that added it (W#### or G##), or IVVA")
     says = str(says or "").strip()
     if not says or len(says) > 300:

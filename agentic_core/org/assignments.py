@@ -520,6 +520,32 @@ async def ai_draft(vsb_id: str, assignment_id: str, me: str, here) -> Dict[str, 
     return _change(vsb_id, assignment_id, me, here, act)
 
 
+def check_refusal(a: Dict[str, Any], me: str, here) -> Optional[Refused]:
+    """Why this person may not check this delivered assignment, or None. check() raises it, and the one list of what
+    waits on a person (agentic_core/api/_waiting_people.py) lists a check only to whoever this lets make it."""
+    if here.account_for_seat(a.get("review_seat") or "") != me:
+        return Refused(403, NOT_REVIEWER)
+    if (a.get("output") or {}).get("by") == me:
+        return Refused(403, "The person who handed in the output does not check it. Nothing was written.")
+    out = a.get("output") or {}
+    if out.get("seat") and (out["seat"] == a.get("review_seat")
+                            or (out.get("provenance") or {}).get("as") == me):
+        return Refused(403, "The seat that did the work, or the identity it ran as, does not check it. Nothing was "
+                            "written.")
+    #  G110b (P18.4) - never its maker: the person who holds the seat that did the work does not check it either
+    if a.get("holder") == "ai" and here.account_for_seat(a.get("responsible_seat") or "") == me:
+        return Refused(403, "The seat that did the work does not check it. Nothing was written.")
+    #  G110b - a standing duty is accepted or returned by the review seat its catalogue record names, read now
+    duty = a.get("from_duty") if isinstance(a.get("from_duty"), dict) else None
+    if duty:
+        from agentic_core.org import role_duties as _rd110
+        named = _rd110.review_seat_now(duty)
+        if named is None or named != a.get("review_seat") or named == a.get("responsible_seat"):
+            return Refused(409, "The review seat this duty's catalogue record names now is not this assignment's, "
+                                "so it is not checked here. Nothing was written.")
+    return None
+
+
 def check(vsb_id: str, assignment_id: str, me: str, here, user: Any, met: bool, note: str) -> Dict[str, Any]:
     """The named reviewer's check against the stated criterion, recorded: met accepts it; not met sends it back to
     open (the check kept). Never an AI's."""
@@ -538,26 +564,9 @@ def check(vsb_id: str, assignment_id: str, me: str, here, user: Any, met: bool, 
         if a.get("state") != "delivered":
             raise Refused(409, CLOSED.format(state=a.get("state")) if a.get("state") in ("accepted", "failed")
                           else "There is no output to check yet. Nothing was written.")
-        if here.account_for_seat(a.get("review_seat") or "") != me:
-            raise Refused(403, NOT_REVIEWER)
-        if (a.get("output") or {}).get("by") == me:
-            raise Refused(403, "The person who handed in the output does not check it. Nothing was written.")
-        out = a.get("output") or {}
-        if out.get("seat") and (out["seat"] == a.get("review_seat")
-                                or (out.get("provenance") or {}).get("as") == me):
-            raise Refused(403, "The seat that did the work, or the identity it ran as, does not check it. Nothing was "
-                               "written.")
-        #  G110b (P18.4) - never its maker: the person who holds the seat that did the work does not check it either
-        if a.get("holder") == "ai" and here.account_for_seat(a.get("responsible_seat") or "") == me:
-            raise Refused(403, "The seat that did the work does not check it. Nothing was written.")
-        #  G110b - a standing duty is accepted or returned by the review seat its catalogue record names, read now
-        duty = a.get("from_duty") if isinstance(a.get("from_duty"), dict) else None
-        if duty:
-            from agentic_core.org import role_duties as _rd110
-            named = _rd110.review_seat_now(duty)
-            if named is None or named != a.get("review_seat") or named == a.get("responsible_seat"):
-                raise Refused(409, "The review seat this duty's catalogue record names now is not this assignment's, "
-                                   "so it is not checked here. Nothing was written.")
+        no = check_refusal(a, me, here)                  # G155 (FU-3444) - one rule: this act's and the waiting list's
+        if no is not None:
+            raise no
         a.setdefault("checks", []).append({"met": bool(met), "note": note, "by": me, "at": _now(),
                                            "criterion": a.get("acceptance_criterion")})
         a["state"] = "accepted" if met else "open"

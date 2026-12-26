@@ -6,6 +6,7 @@ from. No model writes, rewords, shortens or translates a prompt, and nothing her
 learner only in the exact text a scholar on the roster approved at its version, under the versioned key
 reflection-prompt:<id>:v<n> (agentic_core/api/scholar_review.published_body: the text's hash bound to the decision; a
 changed text is withheld). No tester, AI tester or review account decides.
+Records are entered in docs/SCHOLAR_TEXTS.json (scholar_texts.py: each with its source row and digest).
 PROMPTS is EMPTY in this tree: no source has been named and read, so no prompt text exists to enter, and the list says
 so; while no scholar is on the roster every prompt would be withheld and says so (H09). A review account (H09 open)
 sees each prompt not approved in a reviewer view, marked "draft, not approved by a scholar".
@@ -30,6 +31,12 @@ BASIS = ("each prompt is shown only in the exact text a scholar on the roster ap
          "a prompt")
 
 
+def _entered() -> Tuple[Dict[str, Any], ...]:
+    """G158 - the records entered by a person in docs/SCHOLAR_TEXTS.json with nothing wrong (none today)."""
+    from agentic_core.religious_domain import scholar_texts as _st
+    return PROMPTS or _st.entered(KIND)
+
+
 def _body(rec: Dict[str, Any]) -> str:
     return str(rec.get("text") or "")
 
@@ -37,7 +44,7 @@ def _body(rec: Dict[str, Any]) -> str:
 def answer(review: bool, theme: Optional[str] = None, records: Optional[Tuple[Dict[str, Any], ...]] = None) -> Dict[str, Any]:
     """What a learner may be shown (approved prompts, by theme when one is chosen), and (review) the drafts."""
     from agentic_core.religious_domain import reflection as _r
-    rows = PROMPTS if records is None else records
+    rows = _entered() if records is None else records
     if theme is not None and theme not in THEMES:
         from fastapi import HTTPException
         raise HTTPException(status_code=422, detail=BAD_THEME)
@@ -63,5 +70,5 @@ def answer(review: bool, theme: Optional[str] = None, records: Optional[Tuple[Di
 def approved_ids(records: Optional[Tuple[Dict[str, Any], ...]] = None) -> FrozenSet[str]:
     """The ids of the prompts a learner may answer: those shown approved now."""
     from agentic_core.religious_domain import reflection as _r
-    shown, _d, _w = _r.approved(PROMPTS if records is None else records, KIND, _body, False)
+    shown, _d, _w = _r.approved(_entered() if records is None else records, KIND, _body, False)
     return frozenset(str(p["id"]) for p in shown)

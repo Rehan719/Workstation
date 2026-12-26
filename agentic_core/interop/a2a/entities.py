@@ -72,7 +72,8 @@ def card(vsb_id: Any) -> Dict[str, Any]:
                                                   "it", "tags": ["entity_metadata"], "inputModes": ["application/json"],
                "outputModes": ["application/json"]} for s in allowed]
     if owner_ids.is_customer_entity(vsb_id) and _rider_present():
-        skills.append({"id": RIDER, "name": RIDER, "description": "the migration's state: ids, counts and states only",
+        skills.append({"id": RIDER, "name": RIDER, "description": "the migration's state, read by this entity's own owner "
+                       "through their own grant; no agreement can name it and no A2A task carries it: ids, counts and states only",
                        "tags": ["read-only"], "inputModes": ["application/json"], "outputModes": ["application/json"]})
     agreements = []
     for r in federation.rows():

@@ -6,8 +6,8 @@ rights and relationships it speaks of, in the source's words), its exact text an
 learner only in the exact text a scholar on the roster approved at its version (the review gate's key
 guidance-text:<id>:v<n>, the text's hash bound to the decision; a changed text is withheld). The learner chooses a
 topic from the topics of the approved texts; nothing is chosen, written, summarised or ruled for them, and a question
-asking for a ruling is not answered here (there is no question box: Ask a Scholar is the route). GUIDANCE is EMPTY in
-this tree (no source has been named and read), and says so; while the roster is empty every text is withheld and says
+asking for a ruling is not answered here (there is no question box: Ask a Scholar is the route). Records are entered in
+docs/SCHOLAR_TEXTS.json (scholar_texts.py). GUIDANCE is EMPTY in this tree (no source has been named and read), and says so; while the roster is empty every text is withheld and says
 so (H09); a review account (H09 open) sees the drafts in a reviewer view.
 """
 from __future__ import annotations
@@ -26,6 +26,12 @@ BASIS = ("each text is shown only in the exact words a scholar on the roster app
          "key guidance-text:<id>:v<n>); no model writes, rewords or summarises guidance, and none gives a ruling")
 
 
+def _entered() -> Tuple[Dict[str, Any], ...]:
+    """G158 - the records entered by a person in docs/SCHOLAR_TEXTS.json with nothing wrong (none today)."""
+    from agentic_core.religious_domain import scholar_texts as _st
+    return GUIDANCE or _st.entered(KIND)
+
+
 def _body(rec: Dict[str, Any]) -> str:
     return str(rec.get("text") or "")
 
@@ -34,7 +40,7 @@ def answer(review: bool, topic: Optional[str] = None,
            records: Optional[Tuple[Dict[str, Any], ...]] = None) -> Dict[str, Any]:
     from fastapi import HTTPException
     from agentic_core.religious_domain import reflection as _r
-    rows = GUIDANCE if records is None else records
+    rows = _entered() if records is None else records
     shown, drafts, why = _r.approved(rows, KIND, _body, review)
     topics = sorted({str(g.get("topic")) for g in shown})
     if topic is not None and topic not in topics:

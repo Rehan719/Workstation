@@ -4,6 +4,7 @@ import { GenesisFreeList } from '../../components/GenesisFreeList';   // G62b (F
 import { qmsChip, provenanceMapBadge, complianceChip, layerTitle, immuneReading, apiJson, errorMessage, bodyOrNull, bodyDetail } from '../../lib/api';
 import { asClause } from '../../lib/api';   // W1062 - the establishment's reason, whole and as a clause
 import { aguiPost, refusalOf } from '../../lib/agui';   // W1025 - a refusal by its reason, not its status alone; W3315 - the one AG-UI client
+import { RunKept } from '../../components/RunKept';   // G160 (P17.16) - the page says its run is kept
 import { ReadFailures, useReadFailures, silenceIsRight } from '../../components/ReadFailures';   // W928
 import { REALMS as CANON_REALMS, DOMAINS as CANON_DOMAINS, PRODUCTS, PRODUCT_LABELS } from '../../lib/taxonomy';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -1673,6 +1674,7 @@ Document-controlled under the QMS (DCMS) · record ${result.quality_assurance.qu
                       )}
                     </div>
                   )}
+                  {!vsb && <RunKept />}
                   <Button onClick={establish}
                     disabled={establishing || result.status === 'blocked_by_screen' || !enterpriseName.trim() || floorUnconfirmed}
                     title={result.status === 'blocked_by_screen'

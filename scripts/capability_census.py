@@ -645,7 +645,7 @@ def _build() -> Dict[str, Any]:
         proto_reg, proto_rows = {}, {}
         unread.append(f"{interop_versions.REGISTER_REL}: {r}")
     for ns, row in sorted(proto_rows.items()):
-        pend = sum(1 for f in row["schema_files"] if f["sha256"] is None)
+        pend = sum(1 for f in row["schema_files"] if f["sha256"] is None) + len(interop_versions.declared_left(row))
         caps.append(_entry(f"protocol:{ns}", "protocol", "agentic_core.interop.versions",
                            [f"{interop_versions.REGISTER_REL}#{ns}"],
                            what=f"{row['name']}" + (f", pinned {row['pinned_version']}" if row["pinned_version"] else ""),
@@ -1289,6 +1289,8 @@ def library_rows(root: pathlib.Path = ROOT) -> Tuple[List[Dict[str, Any]], Dict[
     py_licences = py_rec.get("licences") if isinstance(py_rec.get("licences"), dict) else {}
     #  W3486: a package the lock moved past the Owner's record has its licence as read in a delivery round, said so
     here = {k: v["licence"] for k, v in ((dep.get("python_licences_read_here") or {}).get("licences") or {}).items()}
+    #  G173 (FU-3105): why the record names no licence, and what the package's own metadata says; the class stays unknown
+    unread = (dep.get("python_licences_unread") or {}).get("packages") or {}
     open_adv: Dict[Tuple[str, str], List[str]] = {}
     #  W3486: a Python advisory entry speaks for the version it names. Where the lock has moved past it, the dated local
     #  scan's word for the locked version stands (the scan reads the release image); the old version's is never carried
@@ -1357,7 +1359,8 @@ def library_rows(root: pathlib.Path = ROOT) -> Tuple[List[Dict[str, Any]], Dict[
                               if lic else "as the installed package's own metadata declares it for this version, read "
                                           "in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json "
                                           "python_licences_read_here)"
-                              if lic_here else "unknown: poetry.lock carries no licence and the Owner's pip record (sitting "
+                              if lic_here else _unread_words(unread[f"{name}@{p.get('version')}"])
+                              if f"{name}@{p.get('version')}" in unread else "unknown: poetry.lock carries no licence and the Owner's pip record (sitting "
                                           "(1)) has not read this version; never guessed"), sorted(set(imp))))
     by_name: Dict[str, List[Tuple[str, Dict[str, Any]]]] = {}
     for path, v in npm_pkgs.items():
@@ -1409,6 +1412,12 @@ def library_rows(root: pathlib.Path = ROOT) -> Tuple[List[Dict[str, Any]], Dict[
         "findings": findings,
     }
     return rows, sections
+
+
+def _unread_words(e: Dict[str, Any]) -> str:
+    says = f"{e.get('says')} ({e.get('field')})" if e.get("says") else "nothing about a licence"
+    return (f"unknown in the Owner's pip record: {e.get('why')}. Its own wheel's metadata, read in a delivery round and not "
+            f"by the Owner, says {says}; not taken as the licence here (docs/DEPENDENCY_AUDIT.json python_licences_unread)")
 
 
 def _fonts(root: pathlib.Path) -> Dict[str, Any]:

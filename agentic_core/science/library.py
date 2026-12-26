@@ -285,6 +285,7 @@ def upload(owner_id, vsb_id, data: bytes, filename: str, *, title: Optional[str]
         lib["documents"][did] = {"id": did, "vsb_id": scope, "source_id": src["id"], "filename": shown,
                                  "sha256": got["sha256"], "bytes": got["bytes"], "page_count": got["page_count"],
                                  "pages_with_text": len(spans), "adapter": got["adapter"], "read_at": at,
+                                 **({"fell_back": got["fell_back"]} if got.get("fell_back") else {}),     # G163 review
                                  "limits": got.get("limits"), "said": BYTES_NOT_KEPT, "rights": PRIVATE_SAID}
         entry = bib.entry_from_source(src, f"upload{did[4:12]}")
         _item(lib, src["id"], scope, entry, "upload", at)

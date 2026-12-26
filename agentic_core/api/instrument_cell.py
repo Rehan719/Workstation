@@ -1234,6 +1234,21 @@ def _basis3005(d: Dict[str, Any]) -> str:
     return str(d.get("basis") or "")
 
 
+def _slot_formats(slots: List[Dict[str, Any]]) -> Dict[str, str]:
+    """G163 (FU-2748, P12.7) - each pool slot's weight format where a machine has already read it, so no search is needed
+    for it: {slot: format}. First what the local runtime lists for the slot installed here, read now;
+    then the slot's kept weights record (docs/model_coverage, made by its producer from the file's own header). A slot
+    nobody has installed or tested is in neither, and stays "not read"."""
+    from agentic_core.ai.native import coverage as _cov
+    out: Dict[str, str] = {}
+    for f in sorted((_cov.ROOT / "docs" / "model_coverage").glob("lead_model_*__llm__weights.json")):
+        rec = _cov._read_json(f)
+        if _cov.record_problem(rec) is None and not _cov.unfinished(rec):
+            out[rec["slot"]] = str(rec["weight_format"]).lower()
+    out.update({s["slot"]: str(s["weight_format"]).lower() for s in slots if s.get("weight_format")})
+    return out
+
+
 def lifecycle_rows(installed: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
     import pathlib as _pl
     from agentic_core import capability_lifecycle as _cl
@@ -1262,15 +1277,19 @@ def lifecycle_rows(installed: Optional[Dict[str, Any]] = None) -> List[Dict[str,
         out.append({"lead_id": r.get("lead_id"), "kind": r.get("kind"), "function": r.get("function"),
                     "gap_ref": r.get("gap_ref"), "state": d["state"], "basis": _basis3005(d),
                     "evidence": [e.get("digest") for e in evs if e.get("lead_id") == r.get("lead_id")]})
+    formats = _slot_formats(pooled)
     for s in pooled:
         lic = _cl.classify_licence(s.get("licence_named"))["class"]
         lead = {"lead_id": s["slot"], "kind": "model", "recorded_by": None, "code_licence_class": lic,
-                "weight_licence_class": lic, "requires": {"weight_format": "not read"}}
+                "weight_licence_class": lic,
+                "requires": {"weight_format": formats.get(s["slot"], "not read")}}
         row = read.get(s["slot"])
         if row:                                             # the licence is the stricter of the named and the read
             lead = dict(row, code_licence_class=_cl.stricter(lic, row.get("code_licence_class")),
                         weight_licence_class=_cl.stricter(lic, row.get("weight_licence_class")),
                         requires=dict(row.get("requires") or {"weight_format": "not read"}))
+            if str(lead["requires"].get("weight_format") or "not read") == "not read" and s["slot"] in formats:
+                lead["requires"]["weight_format"] = formats[s["slot"]]
         d = _cl.derive(lead, present=s.get("installed"), present_basis=s.get("installed_basis") or "",
                        evaluations=evs,
                        decisions=[*((row or {}).get("decisions") or []), *decs])

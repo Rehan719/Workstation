@@ -13,12 +13,12 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 0,
   "scan_only_no_open_clause": 32,
-  "pages": 313,
-  "rendered_test_files": 437,
-  "testids_declared": 2962,
-  "testids_exercised": 2120,
-  "testids_not_exercised": 842,
-  "testid_templates": 197,
+  "pages": 314,
+  "rendered_test_files": 439,
+  "testids_declared": 2987,
+  "testids_exercised": 2153,
+  "testids_not_exercised": 834,
+  "testid_templates": 198,
   "testid_templates_exercised": 136
  },
  "overrides": {
@@ -6382,7 +6382,7 @@
    "driving_a_route": 0,
    "rendered_tests": 1,
    "testids": 6,
-   "testids_exercised": 6
+   "testids_exercised": 4
   },
   "apps/workstation-superapp/src/components/ChecklistsPanel.tsx": {
    "tests": 1,
@@ -6904,6 +6904,26 @@
    "testids": 0,
    "testids_exercised": 0
   },
+  "apps/workstation-superapp/src/components/RunKept.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 1,
+   "testids_exercised": 1
+  },
+  "apps/workstation-superapp/src/components/SafeguardingLeadNotice.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 1,
+   "testids_exercised": 1
+  },
   "apps/workstation-superapp/src/components/SearchMeshModal.tsx": {
    "tests": 1,
    "seen": 0,
@@ -7060,9 +7080,9 @@
    "source": 0,
    "unclassified": 1,
    "driving_a_route": 2,
-   "rendered_tests": 1,
-   "testids": 7,
-   "testids_exercised": 7
+   "rendered_tests": 2,
+   "testids": 9,
+   "testids_exercised": 9
   },
   "apps/workstation-superapp/src/components/WhereHelpIs.tsx": {
    "tests": 4,
@@ -7340,9 +7360,9 @@
    "source": 0,
    "unclassified": 0,
    "driving_a_route": 1,
-   "rendered_tests": 1,
-   "testids": 6,
-   "testids_exercised": 5
+   "rendered_tests": 2,
+   "testids": 10,
+   "testids_exercised": 9
   },
   "apps/workstation-superapp/src/components/immersive/Scene.tsx": {
    "tests": 2,
@@ -7630,7 +7650,7 @@
    "source": 3,
    "unclassified": 0,
    "driving_a_route": 7,
-   "rendered_tests": 4,
+   "rendered_tests": 5,
    "testids": 8,
    "testids_exercised": 8
   },
@@ -7991,8 +8011,8 @@
    "unclassified": 0,
    "driving_a_route": 0,
    "rendered_tests": 3,
-   "testids": 8,
-   "testids_exercised": 7
+   "testids": 9,
+   "testids_exercised": 8
   },
   "apps/workstation-superapp/src/components/qep/TrackPage.tsx": {
    "tests": 1,
@@ -8021,8 +8041,8 @@
    "unclassified": 0,
    "driving_a_route": 1,
    "rendered_tests": 1,
-   "testids": 41,
-   "testids_exercised": 20
+   "testids": 42,
+   "testids_exercised": 21
   },
   "apps/workstation-superapp/src/components/science/ScienceAtlas.tsx": {
    "tests": 0,
@@ -8200,7 +8220,7 @@
    "source": 3,
    "unclassified": 4,
    "driving_a_route": 7,
-   "rendered_tests": 4,
+   "rendered_tests": 5,
    "testids": 6,
    "testids_exercised": 6
   },
@@ -8270,7 +8290,7 @@
    "source": 1,
    "unclassified": 0,
    "driving_a_route": 3,
-   "rendered_tests": 2,
+   "rendered_tests": 3,
    "testids": 0,
    "testids_exercised": 0
   },
@@ -8353,6 +8373,16 @@
    "rendered_tests": 1,
    "testids": 32,
    "testids_exercised": 23
+  },
+  "apps/workstation-superapp/src/pages/Safeguarding.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 22,
+   "testids_exercised": 15
   },
   "apps/workstation-superapp/src/pages/SetPassword.tsx": {
    "tests": 1,
@@ -8450,9 +8480,19 @@
    "source": 1,
    "unclassified": 1,
    "driving_a_route": 2,
-   "rendered_tests": 2,
-   "testids": 25,
-   "testids_exercised": 17
+   "rendered_tests": 3,
+   "testids": 27,
+   "testids_exercised": 20
+  },
+  "apps/workstation-superapp/src/pages/children/ChildRecitation.tsx": {
+   "tests": 1,
+   "seen": 1,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 1,
+   "rendered_tests": 0,
+   "testids": 8,
+   "testids_exercised": 7
   },
   "apps/workstation-superapp/src/pages/children/ChildrenToolScreen.tsx": {
    "tests": 2,
@@ -8570,7 +8610,7 @@
    "source": 1,
    "unclassified": 0,
    "driving_a_route": 4,
-   "rendered_tests": 2,
+   "rendered_tests": 3,
    "testids": 1,
    "testids_exercised": 1
   },
@@ -8580,7 +8620,7 @@
    "source": 0,
    "unclassified": 0,
    "driving_a_route": 1,
-   "rendered_tests": 2,
+   "rendered_tests": 3,
    "testids": 0,
    "testids_exercised": 0
   },
@@ -8861,8 +8901,8 @@
    "unclassified": 2,
    "driving_a_route": 10,
    "rendered_tests": 2,
-   "testids": 7,
-   "testids_exercised": 6
+   "testids": 8,
+   "testids_exercised": 7
   },
   "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx": {
    "tests": 84,
@@ -8890,7 +8930,7 @@
    "source": 2,
    "unclassified": 5,
    "driving_a_route": 13,
-   "rendered_tests": 2,
+   "rendered_tests": 3,
    "testids": 8,
    "testids_exercised": 6
   },
@@ -9130,7 +9170,7 @@
    "source": 2,
    "unclassified": 0,
    "driving_a_route": 4,
-   "rendered_tests": 2,
+   "rendered_tests": 3,
    "testids": 0,
    "testids_exercised": 0
   },
@@ -9140,9 +9180,9 @@
    "source": 1,
    "unclassified": 0,
    "driving_a_route": 3,
-   "rendered_tests": 2,
-   "testids": 4,
-   "testids_exercised": 4
+   "rendered_tests": 1,
+   "testids": 6,
+   "testids_exercised": 6
   },
   "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx": {
    "tests": 68,
@@ -9200,7 +9240,7 @@
    "source": 1,
    "unclassified": 0,
    "driving_a_route": 4,
-   "rendered_tests": 2,
+   "rendered_tests": 3,
    "testids": 2,
    "testids_exercised": 2
   },
@@ -9210,7 +9250,7 @@
    "source": 6,
    "unclassified": 1,
    "driving_a_route": 12,
-   "rendered_tests": 5,
+   "rendered_tests": 6,
    "testids": 14,
    "testids_exercised": 13
   },
@@ -9359,6 +9399,7 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
@@ -10326,6 +10367,7 @@
    "drives_route": true,
    "kind": "source",
    "rendered_tests": [
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/IntelligenceLab.test.tsx",
@@ -10356,6 +10398,7 @@
    "drives_route": true,
    "kind": "source",
    "rendered_tests": [
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
@@ -10497,6 +10540,7 @@
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.test.tsx",
     "apps/workstation-superapp/src/components/qep/QEPIntelligence.explain.test.tsx",
     "apps/workstation-superapp/src/components/qep/QEPIntelligence.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
@@ -10591,6 +10635,7 @@
    "kind": "source",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.handed.test.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.test.tsx",
@@ -10647,7 +10692,7 @@
    "drives_route": true,
    "kind": "source",
    "rendered_tests": [
-    "apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.test.tsx",
@@ -10663,6 +10708,7 @@
    "drives_route": true,
    "kind": "source",
    "rendered_tests": [
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.firststep.test.tsx",
@@ -10678,6 +10724,7 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/PresentationPlayer.test.tsx",
@@ -10697,6 +10744,7 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.handed.test.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.test.tsx",
@@ -10727,6 +10775,7 @@
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.development.test.tsx",
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
@@ -10865,6 +10914,7 @@
    "kind": "source",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/layout/FourthColumn.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ChangeControlAgency.records.test.tsx",
@@ -11021,6 +11071,7 @@
    "drives_route": true,
    "kind": "source",
    "rendered_tests": [
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/AuthorshipEngine.test.tsx"
    ]
@@ -11032,6 +11083,7 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
     "apps/workstation-superapp/src/pages/developers/DesignDevEngine.test.tsx"
    ],
@@ -11056,6 +11108,7 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBSpawnStudio.test.tsx"
    ],
@@ -11085,6 +11138,7 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisNexus.test.tsx"
    ],
@@ -11662,6 +11716,7 @@
     "apps/workstation-superapp/src/components/PageSignInShell.hub.test.tsx",
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.test.tsx",
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.withheld.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx"
    ],
    "held_by_render": [
@@ -11914,6 +11969,7 @@
     "apps/workstation-superapp/src/components/WaitingPanel.test.tsx",
     "apps/workstation-superapp/src/components/law/EquipmentPanel.test.tsx",
     "apps/workstation-superapp/src/components/law/PremisesPanel.test.tsx",
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
     "apps/workstation-superapp/src/pages/domains/LawHub.test.tsx"
    ]
@@ -11929,7 +11985,8 @@
     "apps/workstation-superapp/src/components/WaitingPanel.test.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.fu399.test.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.test.tsx",
-    "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx"
+    "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
    ],
    "held_by_render": [
     "WaitingPanel: says what waits soonest first, each with the record it is on and where it is acted on",
@@ -12359,6 +12416,7 @@
    "drives_route": true,
    "kind": "unclassified",
    "rendered_tests": [
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/developers/Generator.richtext.test.tsx",
@@ -12491,6 +12549,7 @@
     "apps/workstation-superapp/src/components/employment/ApplicationStudio.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.signin.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.handed.test.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.test.tsx",
@@ -12520,6 +12579,7 @@
    "drives_route": true,
    "kind": "source",
    "rendered_tests": [
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.handed.test.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.test.tsx",
@@ -12533,6 +12593,7 @@
    "drives_route": true,
    "kind": "source",
    "rendered_tests": [
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.handed.test.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.test.tsx",
@@ -12842,6 +12903,7 @@
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
     "apps/workstation-superapp/src/components/ValueView.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
@@ -12903,6 +12965,7 @@
     "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.test.tsx",
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.withheld.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.journey.test.tsx",
@@ -13500,6 +13563,7 @@
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.screen.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.withheld.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
     "apps/workstation-superapp/src/pages/governance/GovernanceHub.test.tsx",
@@ -13784,6 +13848,7 @@
     "apps/workstation-superapp/src/components/qep/AiLabel.test.tsx",
     "apps/workstation-superapp/src/lib/sessionOnce.g62b.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.test.tsx",
     "apps/workstation-superapp/src/pages/children/TellAModerator.test.tsx"
    ]
   },
@@ -13922,6 +13987,7 @@
     "apps/workstation-superapp/src/components/layout/WorkspaceSync.race.test.tsx",
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.test.tsx",
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.withheld.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
     "apps/workstation-superapp/src/pages/MyWork.lastrecord.test.tsx",
@@ -13970,6 +14036,7 @@
     "apps/workstation-superapp/src/components/PageSignInShell.hub.test.tsx",
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.test.tsx",
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.withheld.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
     "apps/workstation-superapp/src/pages/governance/HorizonCompanion.requests.test.tsx",
@@ -13994,6 +14061,7 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/VBSSystemsPanel.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
@@ -14354,6 +14422,7 @@
     "apps/workstation-superapp/src/components/HearYourself.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.tsx",
     "apps/workstation-superapp/src/components/qep/PracticeTake.tsx",
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.tsx",
     "apps/workstation-superapp/src/pages/children/TajwidCompanion.tsx",
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx"
    ],
@@ -14635,6 +14704,7 @@
     "apps/workstation-superapp/src/components/org/LiveMeeting.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
     "apps/workstation-superapp/src/components/qep/ReferencePlayer.listen.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.handed.test.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.test.tsx",
@@ -15054,6 +15124,7 @@
     "apps/workstation-superapp/src/components/immersive/HistoricalSettings.test.tsx",
     "apps/workstation-superapp/src/components/immersive/MemoryPalace.test.tsx",
     "apps/workstation-superapp/src/components/immersive/ModelViewer.test.tsx",
+    "apps/workstation-superapp/src/components/immersive/ModelViewer.vr.g158.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Scene.test.tsx",
     "apps/workstation-superapp/src/components/qep/LessonPlayer.test.tsx",
     "apps/workstation-superapp/src/components/qep/LessonQuiz.test.tsx",
@@ -15180,6 +15251,7 @@
     "apps/workstation-superapp/src/components/qep/QEPDelivered.test.tsx",
     "apps/workstation-superapp/src/components/qep/QEPIntelligence.explain.test.tsx",
     "apps/workstation-superapp/src/components/qep/QEPIntelligence.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
@@ -15236,6 +15308,7 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/lib/sessionOnce.g62b.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.test.tsx",
     "apps/workstation-superapp/src/pages/children/TellAModerator.test.tsx"
    ],
    "override": "W1976 (G12, F06's last part): its seen markers are App.tsx's closing tags, read only for the order in which the child-mode gate wraps the theme (code); of ChildMode.tsx and ChildModeGate.tsx it reads one mount line, words absent and the gate's catch (code); what a child sees is ChildMode.test.tsx's and the gate's rendered tests'"
@@ -15419,6 +15492,7 @@
     "apps/workstation-superapp/src/components/DomainTool.richtext.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
@@ -15941,6 +16015,7 @@
     "apps/workstation-superapp/src/components/qep/LessonAuthoring.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
     "apps/workstation-superapp/src/components/qep/QEPDelivered.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.fu399.test.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.test.tsx",
@@ -16034,6 +16109,7 @@
     "apps/workstation-superapp/src/components/employment/ApplicationStudio.test.tsx",
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.test.tsx",
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.withheld.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.richtext.test.tsx",
@@ -16397,6 +16473,7 @@
    "drives_route": true,
    "kind": "unclassified",
    "rendered_tests": [
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.handed.test.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.test.tsx",
@@ -16526,6 +16603,7 @@
     "apps/workstation-superapp/src/components/layout/Header.notifications.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.w2406.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
@@ -16604,6 +16682,7 @@
    "drives_route": true,
    "kind": "unclassified",
    "rendered_tests": [
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/TransformationDashboard.held.test.tsx",
     "apps/workstation-superapp/src/pages/TransformationDashboard.pillars.test.tsx",
@@ -17074,6 +17153,7 @@
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
     "apps/workstation-superapp/src/pages/CognitionIntegration.test.tsx",
@@ -17116,6 +17196,7 @@
    "drives_route": true,
    "kind": "unclassified",
    "rendered_tests": [
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/TransformationDashboard.held.test.tsx",
     "apps/workstation-superapp/src/pages/TransformationDashboard.pillars.test.tsx",
@@ -17346,6 +17427,7 @@
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.development.test.tsx",
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.test.tsx",
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2708.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/TornStores.test.tsx",
     "apps/workstation-superapp/src/pages/coe/KnowledgeHub.centres.test.tsx",
@@ -17392,6 +17474,7 @@
     "apps/workstation-superapp/src/components/employment/ApplicationStudio.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.signin.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/CognitionIntegration.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
@@ -17661,6 +17744,7 @@
     "apps/workstation-superapp/src/components/VBSSystemsPanel.test.tsx",
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.development.test.tsx",
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/BTOCatalog.test.tsx",
     "apps/workstation-superapp/src/pages/CognitionIntegration.test.tsx",
@@ -17746,6 +17830,7 @@
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
     "apps/workstation-superapp/src/components/employment/ApplicationStudio.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
@@ -18312,7 +18397,6 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
-    "apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx",
     "apps/workstation-superapp/src/pages/BTOCatalog.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/evolution/SovereignEvolution.test.tsx",
@@ -18559,6 +18643,7 @@
    "drives_route": false,
    "kind": "unclassified",
    "rendered_tests": [
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.handed.test.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.test.tsx",
@@ -19525,6 +19610,7 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.handed.test.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.test.tsx",
@@ -19720,6 +19806,7 @@
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
@@ -20393,6 +20480,7 @@
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.screen.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.withheld.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
@@ -20451,6 +20539,7 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/TornStores.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.actions.test.tsx",
@@ -20783,6 +20872,7 @@
    "drives_route": true,
    "kind": "unclassified",
    "rendered_tests": [
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBSpawnStudio.test.tsx"
    ]
@@ -21028,6 +21118,7 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/Downloads.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.actions.test.tsx",
@@ -21320,6 +21411,7 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/components/qep/QEPIntelligence.explain.test.tsx",
     "apps/workstation-superapp/src/components/qep/QEPIntelligence.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/BTOCatalog.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
@@ -21670,6 +21762,7 @@
     "apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx",
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.development.test.tsx",
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.handed.test.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.test.tsx",
@@ -21800,6 +21893,7 @@
    "kind": "unclassified",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/PlanOpening.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/TransformationDashboard.held.test.tsx",
     "apps/workstation-superapp/src/pages/TransformationDashboard.pillars.test.tsx",
@@ -22775,6 +22869,7 @@
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.fu399.test.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.test.tsx",
@@ -22910,6 +23005,7 @@
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.withheld.test.tsx",
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.development.test.tsx",
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/TornStores.test.tsx",
@@ -23171,6 +23267,7 @@
     "apps/workstation-superapp/src/components/employment/ApplicationStudio.test.tsx",
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.development.test.tsx",
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/TornStores.test.tsx",
     "apps/workstation-superapp/src/pages/developers/ForgePipeline.test.tsx",
@@ -23447,6 +23544,7 @@
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.withheld.test.tsx",
     "apps/workstation-superapp/src/components/qep/QEPIntelligence.explain.test.tsx",
     "apps/workstation-superapp/src/components/qep/QEPIntelligence.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/TornStores.test.tsx",
@@ -23520,7 +23618,8 @@
     "apps/workstation-superapp/src/components/WaitingPanel.test.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.fu399.test.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.test.tsx",
-    "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx"
+    "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
    ],
    "held_by_render": [
     "DashboardNew: the levers are the heartbeat's own: none on; one set while the heartbeat is stopped; and unread",
@@ -24292,7 +24391,8 @@
    ],
    "exercised": true,
    "queried_by": [
-    "apps/workstation-superapp/src/components/qep/AiLabel.test.tsx"
+    "apps/workstation-superapp/src/components/qep/AiLabel.test.tsx",
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.test.tsx"
    ]
   },
   "ai-label-confidence": {
@@ -24312,7 +24412,8 @@
    "queried_by": [
     "apps/workstation-superapp/src/components/qep/AiLabel.test.tsx",
     "apps/workstation-superapp/src/components/qep/AskAScholarAI.test.tsx",
-    "apps/workstation-superapp/src/components/qep/RecitationScoring.test.tsx"
+    "apps/workstation-superapp/src/components/qep/RecitationScoring.test.tsx",
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.test.tsx"
    ]
   },
   "ai-label-scope": {
@@ -25156,6 +25257,15 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/components/conversation/ConversationView.test.tsx"
+   ]
+  },
+  "assumptions": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.test.tsx"
    ]
   },
   "atlas-edge": {
@@ -27994,19 +28104,15 @@
    "pages": [
     "apps/workstation-superapp/src/components/ChartFrame.tsx"
    ],
-   "exercised": true,
-   "queried_by": [
-    "apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx"
-   ]
+   "exercised": false,
+   "queried_by": []
   },
   "chart-units": {
    "pages": [
     "apps/workstation-superapp/src/components/ChartFrame.tsx"
    ],
-   "exercised": true,
-   "queried_by": [
-    "apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx"
-   ]
+   "exercised": false,
+   "queried_by": []
   },
   "checkin-chosen": {
    "pages": [
@@ -28214,6 +28320,15 @@
    "exercised": false,
    "queried_by": []
   },
+  "child-chapter": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.test.tsx"
+   ]
+  },
   "child-code": {
    "pages": [
     "apps/workstation-superapp/src/components/ChildCodeSignIn.tsx"
@@ -28252,8 +28367,10 @@
    "pages": [
     "apps/workstation-superapp/src/pages/children/ChildMode.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.test.tsx"
+   ]
   },
   "child-feature-said": {
    "pages": [
@@ -28261,6 +28378,15 @@
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "child-grown-up": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.test.tsx"
+   ]
   },
   "child-mode": {
    "pages": [
@@ -28304,7 +28430,8 @@
    ],
    "exercised": true,
    "queried_by": [
-    "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx"
+    "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.test.tsx"
    ]
   },
   "child-mode-held": {
@@ -28355,6 +28482,58 @@
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "child-recitation": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.test.tsx"
+   ]
+  },
+  "child-recitation-failed": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.test.tsx"
+   ]
+  },
+  "child-send": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.test.tsx"
+   ]
+  },
+  "child-tips": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.test.tsx"
+   ]
+  },
+  "child-tips-said": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "child-verse": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.test.tsx"
+   ]
   },
   "children-approval-pack": {
    "pages": [
@@ -29950,6 +30129,104 @@
     "apps/workstation-superapp/src/pages/organism/OrganismDashboard.test.tsx"
    ]
   },
+  "concern": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "concern-act": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
+   ]
+  },
+  "concern-acts": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
+   ]
+  },
+  "concern-back": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
+   ]
+  },
+  "concern-child": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "concern-failed": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
+   ]
+  },
+  "concern-note": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
+   ]
+  },
+  "concern-open": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
+   ]
+  },
+  "concern-openings": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "concern-send": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "concern-typed": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "concern-words": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
+   ]
+  },
   "config-edit-nested": {
    "pages": [
     "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.tsx"
@@ -30136,6 +30413,15 @@
    ]
   },
   "contract-kpi-gate": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.lifecycle.test.tsx"
+   ]
+  },
+  "contract-not-for-sale": {
    "pages": [
     "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.tsx"
    ],
@@ -34226,6 +34512,7 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.test.tsx",
     "apps/workstation-superapp/src/pages/children/TajwidCompanion.test.tsx"
    ]
   },
@@ -34324,6 +34611,7 @@
     "apps/workstation-superapp/src/components/HearYourself.test.tsx",
     "apps/workstation-superapp/src/components/HearYourselfShare.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Articulation.test.tsx",
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.test.tsx",
     "apps/workstation-superapp/src/pages/children/TajwidCompanion.test.tsx"
    ]
   },
@@ -34336,6 +34624,7 @@
     "apps/workstation-superapp/src/components/HearYourself.test.tsx",
     "apps/workstation-superapp/src/components/HearYourselfShare.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Articulation.test.tsx",
+    "apps/workstation-superapp/src/pages/children/ChildRecitation.test.tsx",
     "apps/workstation-superapp/src/pages/children/TajwidCompanion.test.tsx"
    ]
   },
@@ -37996,7 +38285,17 @@
    ],
    "exercised": true,
    "queried_by": [
-    "apps/workstation-superapp/src/components/immersive/ModelViewer.test.tsx"
+    "apps/workstation-superapp/src/components/immersive/ModelViewer.test.tsx",
+    "apps/workstation-superapp/src/components/immersive/ModelViewer.vr.g158.test.tsx"
+   ]
+  },
+  "model-exit-vr": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/ModelViewer.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/ModelViewer.vr.g158.test.tsx"
    ]
   },
   "model-fallback": {
@@ -38015,6 +38314,24 @@
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "model-label": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/ModelViewer.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/ModelViewer.vr.g158.test.tsx"
+   ]
+  },
+  "model-parts": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/ModelViewer.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/ModelViewer.vr.g158.test.tsx"
+   ]
   },
   "model-provenance": {
    "pages": [
@@ -38050,7 +38367,8 @@
    ],
    "exercised": true,
    "queried_by": [
-    "apps/workstation-superapp/src/components/immersive/ModelViewer.test.tsx"
+    "apps/workstation-superapp/src/components/immersive/ModelViewer.test.tsx",
+    "apps/workstation-superapp/src/components/immersive/ModelViewer.vr.g158.test.tsx"
    ]
   },
   "model-viewer": {
@@ -38060,6 +38378,15 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/components/immersive/ModelViewer.test.tsx"
+   ]
+  },
+  "model-vr-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/ModelViewer.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/ModelViewer.vr.g158.test.tsx"
    ]
   },
   "moderation": {
@@ -38485,6 +38812,15 @@
     "apps/workstation-superapp/src/pages/synthesis/SynthesisNexus.test.tsx"
    ]
   },
+  "no-assumptions": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.test.tsx"
+   ]
+  },
   "no-link": {
    "pages": [
     "apps/workstation-superapp/src/pages/SetPassword.tsx"
@@ -38573,7 +38909,7 @@
    "exercised": false,
    "queried_by": []
   },
-  "no-sim-parameters": {
+  "no-scenarios": {
    "pages": [
     "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.tsx"
    ],
@@ -41123,15 +41459,6 @@
    "queried_by": [
     "apps/workstation-superapp/src/pages/projects/ProjectsHub.test.tsx",
     "apps/workstation-superapp/src/pages/projects/ProjectsHub.waiting.test.tsx"
-   ]
-  },
-  "projections-chart": {
-   "pages": [
-    "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.tsx"
-   ],
-   "exercised": true,
-   "queried_by": [
-    "apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx"
    ]
   },
   "projects-scope-note": {
@@ -44764,6 +45091,15 @@
    "exercised": false,
    "queried_by": []
   },
+  "run-kept": {
+   "pages": [
+    "apps/workstation-superapp/src/components/RunKept.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx"
+   ]
+  },
   "runs-unreadable": {
    "pages": [
     "apps/workstation-superapp/src/pages/TransformationDashboard.tsx"
@@ -44780,6 +45116,33 @@
    "exercised": false,
    "queried_by": []
   },
+  "safeguarding-cannot": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
+   ]
+  },
+  "safeguarding-failed": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
+   ]
+  },
+  "safeguarding-help": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
+   ]
+  },
   "safeguarding-lead": {
    "pages": [
     "apps/workstation-superapp/src/components/org/Mentoring.tsx"
@@ -44787,6 +45150,74 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/components/org/Mentoring.test.tsx"
+   ]
+  },
+  "safeguarding-lead-notice": {
+   "pages": [
+    "apps/workstation-superapp/src/components/SafeguardingLeadNotice.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
+   ]
+  },
+  "safeguarding-name-a-lead": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
+   ]
+  },
+  "safeguarding-none": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "safeguarding-not-opened": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
+   ]
+  },
+  "safeguarding-page": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "safeguarding-status": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
+   ]
+  },
+  "safeguarding-unread": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
+   ]
+  },
+  "safeguarding-waits": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
    ]
   },
   "sanctum-error": {
@@ -44827,6 +45258,15 @@
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "scenarios": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.test.tsx"
+   ]
   },
   "scene": {
    "pages": [
@@ -47438,6 +47878,15 @@
     "apps/workstation-superapp/src/components/qep/TeachingSession.mute.test.tsx"
    ]
   },
+  "teaching-transcripts": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/TeachingSession.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/TeachingSession.test.tsx"
+   ]
+  },
   "technical-details-toggle": {
    "pages": [
     "apps/workstation-superapp/src/components/TechnicalDetails.tsx"
@@ -47452,12 +47901,22 @@
    "exercised": false,
    "queried_by": []
   },
+  "tell-a-moderator-first": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/ChildMode.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx"
+   ]
+  },
   "tell-a-moderator-open": {
    "pages": [
     "apps/workstation-superapp/src/pages/children/ChildMode.tsx"
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
     "apps/workstation-superapp/src/pages/children/TellAModerator.test.tsx"
    ]
   },
@@ -47467,6 +47926,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
     "apps/workstation-superapp/src/pages/children/TellAModerator.test.tsx"
    ]
   },
@@ -47476,6 +47936,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
     "apps/workstation-superapp/src/pages/children/TellAModerator.test.tsx"
    ]
   },
@@ -47489,6 +47950,15 @@
    ]
   },
   "tell-someone": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/ChildMode.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx"
+   ]
+  },
+  "tell-someone-first": {
    "pages": [
     "apps/workstation-superapp/src/pages/children/ChildMode.tsx"
    ],
@@ -48320,6 +48790,24 @@
     "apps/workstation-superapp/src/components/WaitingPanel.test.tsx"
    ]
   },
+  "waiting-safeguarding-link": {
+   "pages": [
+    "apps/workstation-superapp/src/components/WaitingPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
+   ]
+  },
+  "waiting-safeguarding-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/WaitingPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/WaitingPanel.test.tsx"
+   ]
+  },
   "waiting-store-unread": {
    "pages": [
     "apps/workstation-superapp/src/components/WaitingPanel.tsx"
@@ -48996,6 +49484,15 @@
    "exercised": false,
    "queried_by": []
   },
+  "worship-published": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Worship.test.tsx"
+   ]
+  },
   "worship-remind": {
    "pages": [
     "apps/workstation-superapp/src/components/qep/Worship.tsx"
@@ -49580,6 +50077,12 @@
     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.tsx"
    ],
    "exercised": true
+  },
+  "ingest-fell-back-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx"
+   ],
+   "exercised": false
   },
   "ingest-unread-": {
    "pages": [

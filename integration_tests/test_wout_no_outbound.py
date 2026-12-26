@@ -170,13 +170,24 @@ def test_wout_l4_a_non_httpx_client_reaches_nothing_and_the_provider_fails_close
     assert cf.SUITE_REFUSED_SOCKETS[since:] == []
 
 
+def contexts_not_stood_in(text):
+    """How many browser contexts a check's script opens, and the start of each that goes to an address before the Qur'an
+    text routes are stood in on it. G171: read context by context, since G144 put a planted page first that is given its
+    HTML and asks no server. G172: the one reading, used by test_g80_checks.py's test_fu2993_ too."""
+    parts = text.split("browser.newContext(")[1:]
+    return len(parts), [p[:80] for p in parts if ".goto(" in p and
+                        "standInQuranText(ctx)" not in p.split("await ctx.newPage()", 1)[0]]
+
+
 def test_wout_l5_the_browser_checks_answer_the_text_routes_from_captures(tmp_path):
     smoke = (ROOT / "scripts" / "browser_smoke.mjs").read_text(encoding="utf-8")
     look = (ROOT / "scripts" / "appearance_smoke.mjs").read_text(encoding="utf-8")
     stood = (ROOT / "scripts" / "qep_text_stood_in.mjs").read_text(encoding="utf-8")
     assert "await standInQuranText(ctx)" in smoke and "await standInQuranText(ctx);" in look
     assert smoke.index("standInQuranText(ctx)") < smoke.index("await ctx.newPage()")
-    assert look.index("standInQuranText(ctx)") < look.index("await ctx.newPage()")
+    n, bare = contexts_not_stood_in(look)
+    assert n >= 3 and bare == [], bare
+    assert contexts_not_stood_in(look.replace("    await standInQuranText(ctx);\n", "", 1))[1], "the check reads nothing"
     #  every Qur'an text route the pages ask is one the stand-in answers
     src = ROOT / "apps" / "workstation-superapp" / "src"
     asked = set()
@@ -253,3 +264,33 @@ def test_wout_l6_the_other_ways_out_review1(request):
         fam = socket.AF_INET6 if ":" in spelled[0] else socket.AF_INET
         assert not cf.socket_address_is_this_machine(fam, spelled, proxies), spelled
     assert cf.socket_address_is_this_machine(socket.AF_INET6, ("::ffff:127.0.0.1", 39406, 0, 0), proxies)
+
+
+def test_g171_a_port_of_the_environments_proxy_is_never_the_free_port_a_test_is_given(request):
+    """G171 - the run's own network does not show it the environment's proxy, so the proxy's port was free there and a
+    test's own server was once given it: the guard then refused that server as the proxy. The session's guard holds each
+    such port, on both loopback addresses, bound and never listening; another host's proxy is nothing to hold."""
+    cf = _cf(request)
+    #  a port nobody holds, found by holding it: never read from a socket and handed on (test_w1133o_)
+    port, held = next(((p, h) for p in range(20171, 20271)
+                       if (h := cf.hold_proxy_ports(cf._proxy_addresses({"HTTPS_PROXY": f"http://127.0.0.1:{p}"})))), (0, []))
+    try:
+        assert held, "nothing was held"
+        #  http.server asks for the port with SO_REUSEADDR, which on Windows means another thing
+        for reuse in ((0,) if sys.platform == "win32" else (0, 1)):
+            with socket.socket() as t:
+                t.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, reuse)
+                with pytest.raises(OSError):
+                    t.bind(("127.0.0.1", port))
+        with socket.socket() as t:
+            assert t.connect_ex(("127.0.0.1", port)) != 0, "a held port must not answer"
+    finally:
+        for h in held:
+            h.close()
+    assert cf.hold_proxy_ports(cf._proxy_addresses({"HTTPS_PROXY": "http://proxy.invalid:8080"})) == []
+    #  and the session's own guard did it for the environment this run was started in
+    if cf._net_seal.state()["sealed"]:
+        for host, p in sorted(cf.SESSION_PROXIES, key=str):
+            if host == "this machine" and p and p >= 1024:
+                with socket.socket() as t, pytest.raises(OSError):
+                    t.bind(("127.0.0.1", p))

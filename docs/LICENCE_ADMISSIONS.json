@@ -30,7 +30,7 @@
    "gap_ref": "FU-3422",
    "recorded_by": "W3485 (landing Owner sitting H)",
    "recorded_as": "the Owner's word in the coordinator conversation of 26 Dec 2026, recorded by this round as the Owner's; no machine decided or approved it",
-   "licence_text_read": "the Mozilla Public License, v. 2.0 (the notice in certifi 2026.2.25's LICENSE, its wheel's dist-info licenses/LICENSE)"
+   "licence_text_read": "MPL-2.0 (the notice in certifi 2026.2.25's LICENSE, its wheel's dist-info licenses/LICENSE)"
   },
   {
    "ecosystem": "pypi",

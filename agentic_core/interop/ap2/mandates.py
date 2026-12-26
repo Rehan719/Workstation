@@ -3,11 +3,14 @@
 THE FOUR KINDS: OpenCheckoutMandate -> CheckoutMandate (closed), OpenPaymentMandate -> PaymentMandate (closed). They are
 v0.2's four IN THIS PLATFORM'S OWN SHAPE: the published v0.2 types name other members (vct, a list of constraints,
 checkout_jwt and the rest) and join a chain another way, so the official SDK refuses ours as its types and ours refuses
-its chain, while the SD-JWT itself agrees both ways (W3498, FU-2886's run; FU-3450 before any outside party).
+its chain, while the SD-JWT itself agrees both ways (W3498, FU-2886's run). DEVIATIONS (below, and the register's AP2
+row, word for word) names each difference with its reason; nothing is exchanged with anyone, and P17.44 and any outside
+peer (P17.38, FU-3482) wait until each is aligned: no route, tool or job of this platform hands a mandate to a party.
 An OPEN hop carries cnf (the deterministic closer's key, closer.py) and its constraints; a CLOSED hop is
 terminal (no cnf), signed by the key its open hop's cnf names, and names its parent by the sha-256 of the open hop's
-issuer part. A receipt binds the sha-256 of the closed leaf. v0.1's IntentMandate and CartMandate, and any
-ap2_version but 0.2, are refused (the register's downgrade policy).
+issuer part. A receipt binds the sha-256 of the closed leaf. v0.1's IntentMandate and CartMandate, a mandate that names
+no ap2_version (as the published types do not), and any ap2_version but 0.2 are each refused, each for its own reason
+(the register's downgrade policy).
 
 NO AGENT, MODEL OR PEER SIGNS ANY MANDATE (S-7). The Shopping Agent only PROPOSES a cart (propose_cart: a record of
 words, signed by no one). A person's OPEN mandate is signed only by sign_open():
@@ -30,6 +33,7 @@ from __future__ import annotations
 
 import datetime
 import hashlib
+import re
 from decimal import Decimal
 from typing import Any, Callable, Dict, List, Optional
 
@@ -49,6 +53,42 @@ MAX_HOURS = 24
 NONCES = ("interop", "ap2", "nonces.json")
 KEEP_NONCE = 600
 V01_REFUSED = "refused: AP2 v0.1's IntentMandate and CartMandate are not accepted (0.2 only, no downgrade)"
+#  G160 (FU-3450): each refusal says its own reason; a mandate that names no version is not called v0.1
+NO_VERSION = ("refused: the mandate names no ap2_version; only this platform's own mandates, which name 0.2, are read here "
+              "(an AP2 0.2 mandate in the published shape is not: DEVIATIONS)")
+OTHER_VERSION = "refused: the mandate names another ap2_version; only 0.2 is accepted (no downgrade)"
+#  G160 (FU-3450) - WHAT DIFFERS FROM THE PUBLISHED v0.2 (code/sdk/schemas/ap2 at the register's commit, and the SDK's
+#  chain), each with its reason: (name, difference, reason). Every member the official SDK missed in our mandates (the
+#  kept run, docs/ci_live_runs_2026-12-26.json) is in one of these. An item leaves this list only by being aligned.
+DEVIATIONS = (
+    ("kind", "a mandate names its kind and version in `type` and `ap2_version`; the published types name both in `vct`",
+     "written from the design's text before the published files were read; the type is part of the claims a person approves "
+     "and signs by digest, so it is changed with the rest, once, and not member by member"),
+    ("constraints", "an open mandate's `constraints` is one object (currency, a most, and the items or the payee); published, "
+                    "it is a list of typed constraints (line items with quantities, allowed merchants and payees, amount "
+                    "range, budget, recurrence and others)",
+     "one object with one most is what the closer checks whole; the published list allows kinds this platform holds to no "
+     "check, and an unchecked constraint would let a mandate mean more than the person read"),
+    ("checkout", "a closed checkout carries its `cart`; published, it carries `checkout_jwt` (the merchant's own signed "
+                 "checkout) and `checkout_hash`",
+     "no merchant signs anything here: every seller is this instance's own simulation, so there is no merchant's token to carry"),
+    ("payment", "a closed payment carries `payment` {currency, amount, payee}; published, it carries `transaction_id`, `payee` "
+                "(an object with a name), `payment_amount` and `payment_instrument`",
+     "no payment instrument exists here (real money is refused, P17.45), and the transaction id is the hash of the "
+     "checkout_jwt there is none of"),
+    ("our own members", "`mode` and `merchant` are in every mandate, `person`, `expires_at`, `approved_digest` and `key_cert` in an "
+                        "open one, and in no published type",
+     "they hold this platform's rules: synthetic only, the named person, and never more than the person approved; they stay, "
+     "as added members, when the rest is aligned"),
+    ("chain", "a closed hop's typ is `dc+sd-jwt` and it names its parent by a sha-256 (`parent`); published, hops are joined by "
+              "`~~`, the first is not typed `dc+sd-jwt`, a later hop's typ is `kb+sd-jwt` and it binds the one before by "
+              "`sd_hash`, and every hop's members stand inside `delegate_payload`",
+     "each hop is read by itself with its own key, strictly; the joined form needs a second reader, written when there is a "
+     "party to read it"),
+    ("receipt", "a receipt is {receipt_id, leaf_sha256, mode}; published, it is a status, `iss`, `iat`, `reference` and an order's or a "
+                "payment's id",
+     "the receipt is this instance's own record that a simulated flow ended; it is issued to no one"),
+)
 NOT_SURFACE = ("refused: a person's mandate is signed only through the trusted surface's route; no other path (a tool, "
                "a loop, an agent, a model or a peer) signs one")
 
@@ -85,8 +125,13 @@ def _int(v: Any, what: str) -> int:
 def check_version(claims: Any) -> None:
     if not isinstance(claims, dict):
         raise Refused("refused: a mandate's claims are an object", 422)
-    if claims.get("type") in V01 or claims.get("ap2_version") != VERSION:
+    named = claims.get("ap2_version")
+    if claims.get("type") in V01 or isinstance(named, str) and re.match(r"0\.1(?:\.|\Z)", named):
         raise Refused(V01_REFUSED, 422)
+    if "ap2_version" not in claims:
+        raise Refused(NO_VERSION, 422)
+    if named != VERSION:
+        raise Refused(OTHER_VERSION, 422)
 
 
 def check_open_claims(c: Any) -> Dict[str, Any]:

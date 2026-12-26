@@ -1,0 +1,19 @@
+{
+ "about": "G158 (P6.4 clause 4, P6.6 clauses 3-6; FU-2145, FU-2856): the one place a person enters the fixed religious texts these features show, read by agentic_core/religious_domain/scholar_texts.py. EMPTY: no source has been named and read, and no text here is written, reworded, shortened or translated by a model. Each record is entered word for word from a source whose row of docs/SOURCES.json is current, with where in it, the day it was entered and the SHA-256 of its exact text (python -m agentic_core.religious_domain.scholar_texts digest prints it); check lists what is wrong with each record, and a record with anything wrong is not read. The Owner's sign-off that a record may go to a scholar is owner_signed_on, a date the Owner enters; submit queues only a signed record. Nothing here approves: a record reaches a learner only once a scholar on the roster approves its exact text at its version through the scholar review's gate, and any change withholds it again. No name is written here: a scholar who supplied a list is named by their roster id (scholar_id), and their name is read from the roster.",
+ "version": 1,
+ "fields": {
+  "every kind": "id, version, source (a row of docs/SOURCES.json), where (the place in it), entered_on (YYYY-MM-DD), owner_signed_on (YYYY-MM-DD, or null until the Owner signs), sha256",
+  "tip": "text (a memorisation method tip; its source is hifz-method-primary-text)",
+  "reflection-prompt": "theme, text",
+  "fitrah-aspect": "scholar_id, text",
+  "ayat-topic": "scholar_id, topic, references (surah:ayah:first-last, never Arabic)",
+  "guidance-text": "topic, text"
+ },
+ "records": {
+  "tip": [],
+  "reflection-prompt": [],
+  "fitrah-aspect": [],
+  "ayat-topic": [],
+  "guidance-text": []
+ }
+}
