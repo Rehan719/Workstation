@@ -71447,6 +71447,11 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         #  on a CI runner (each module or adapter against its tool, made-up records), not a census; it exits 2 on a
         #  refused step and 1 when a tool did not read whole, saying only its own lines (names and counts)
         #  CHANGED ON PURPOSE (G157, 2026-12-26, FU-2950): the pinned coding agents' run, heavy_ci.py's own part
+        #  CHANGED ON PURPOSE (G163, 2026-12-26, FU-3430): the test machine's commands and the coverage records' producers
+        "scripts/test_machine.py": "the borrowed test machine's five commands (check, install, run, pack, remove); pack "
+                                   "refuses a folder with no record",
+        "scripts/coverage_producers.py": "runs one coverage check against the slot served and writes its record; a check that "
+                                         "did not finish is written as that, never as a result",
         "scripts/agents_ci.py": "drives each pinned coding agent once on a CI runner, in the box against the platform's "
                                 "own stub, on a made-up task (heavy_ci.py agents exits 1 when a task was not done)",
         "scripts/heavy_ci.py": "drives the heavy services and add-on tools on a CI runner: runs the repository's own "

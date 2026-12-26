@@ -87,6 +87,7 @@ interface IngestedFile {
   // engine at all). Before this round every upload said INGESTED and carried invented text.
   status: string;
   extraction_basis?: string;
+  reader_fell_back?: string | null;      // G163 review - why the promoted reader did not read it
   in_knowledge_base?: boolean;
 }
 
@@ -957,6 +958,10 @@ export const SynthesisStudio: React.FC = () => {
                     {f.in_knowledge_base === false && (
                       <span className="text-xs font-black uppercase px-1 rounded bg-warn/15 text-warn shrink-0"
                             data-testid={`ingest-unread-${f.file_id}`}>not read</span>
+                    )}
+                    {f.reader_fell_back && (
+                      <span className="text-xs font-bold px-1 rounded bg-warn/15 text-warn shrink-0" title={f.reader_fell_back}
+                            data-testid={`ingest-fell-back-${f.file_id}`}>read by the plain reader</span>
                     )}
                     {active && <CheckSquare size={9} className="text-accent shrink-0" />}
                     <span

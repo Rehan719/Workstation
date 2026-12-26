@@ -813,6 +813,14 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-3048 (G103): the Science reviewer among the AI testers cannot do its main task until a qualified reviewer sets
     up the hazard screen. Have that done first, or rule that its composing steps are left out of the passes until then.
     Default if you say nothing: the screen stays closed and that role's task counts as not done.
+  - FU-3428 (G138; moved here by G163, 2026-12-26): arrange the test machine (a borrowed one, 16 GB; its owner says yes in
+    person), follow the one page that opens docs/BIG_MACHINE_RUNBOOK.md, and decide each promotion yourself. Give its
+    coordinator data/lab/requests_signature.json from this laptop. Default if you say nothing: no larger model and no
+    picture, speech or embedding model is used, and the floor or the small models serve.
+  - FU-3429 (G138; moved here by G163): name an embedding model for the dated register (none is there; its runner is built
+    and held). Default if you say nothing: the word-count floor serves and no page uses embeddings.
+  - FU-3483 (G163): rule whether the transcriber's own file container may be used beside GGUF and safetensors. Default if
+    you say nothing: it may not, so the transcriber's coverage row stays incomplete and it is held.
   - The two sittings (docs/OWNER_SITTINGS.md, W3402), as you ruled on 12 December: Sitting 1 about Tuesday 22
     December (the E1 lab run, FU-2683, and the agent environments' live run, FU-2684, G09 having landed; the MCP protocol
     test runs, OD-M3; the signing key, FU-2453; installing Docling, FU-2687), and Sitting 2 at build complete, about

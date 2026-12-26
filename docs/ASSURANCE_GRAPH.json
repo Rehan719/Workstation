@@ -2900,13 +2900,13 @@
   {
    "id": "P12.7",
    "phase": "P12",
-   "done_by": null,
+   "done_by": "W3513",
    "guards": [
     "test_w1203_",
     "test_w2507_",
     "test_w2600_"
    ],
-   "open_rows": 4
+   "open_rows": 0
   },
   {
    "id": "P12.8",

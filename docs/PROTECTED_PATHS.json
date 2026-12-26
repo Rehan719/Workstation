@@ -310,6 +310,18 @@
    "why": "the model coverage matrix and the gate every consumer reads (G138, FU-3428): a loop that could edit it could mark a cell met without its record, or let a consumer reach a slot whose row is incomplete"
   },
   {
+   "glob": "scripts/coverage_producers.py",
+   "why": "the producers of the coverage records (G163, FU-3430): a loop that could edit one could write a check as passed that never ran, on the evidence a person's promotion of a model rests on"
+  },
+  {
+   "glob": "scripts/test_machine.py",
+   "why": "the test machine's commands (G163): the one program that fetches weights and starts a runtime (the Owner's ruling of 2026-12-26), its secret check and its hiding of every GPU (MQ40)"
+  },
+  {
+   "glob": "agentic_core/ai/native/embeddings.py",
+   "why": "the embedding runner and its gate (G163, FU-3429): a loop that could edit it could run a model file whose coverage row is not complete"
+  },
+  {
    "glob": "docs/MODEL_COVERAGE.json",
    "why": "the generated model coverage matrix (G138, FU-3428): never edited by hand; scripts/model_coverage.py writes it from the records"
   },

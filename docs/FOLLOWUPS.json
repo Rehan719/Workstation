@@ -44341,11 +44341,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P12.7",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3513",
       "note": "OWNER RULING 2026-12-26 (G138, FU-3428), the Owner's \"Yes to both\": on the test machine its Claude session may download weights itself, only those already in the dated register, permissive licences only, safe formats (no pickle, no remote code), each digest recorded in its slot (a weights record under docs/model_coverage/, docs/BIG_MACHINE_RUNBOOK.md), no model id in tracked files. G157 (2026-12-26): the code half is built. The lifecycle read takes a pool slot's lead row (its weight format, its licence as read, the stricter of the two licences kept) and gives one line a slot; the search's new --pool puts each repository in its own slot of the dated register, and no other model takes a pool slot (test_g157_p12_7_the_owners_search_, on saved answers). The format was looked for in what the laptop recorded (docs/lab_runs, docs/MODEL_COVERAGE.json, the dated register): none names it. LEFT: the Owner runs one command in a plain terminal, scripts/capability_watch.py search --online --gap FU-2748 --kind model --function \"small local model\" --pool with the eight repository ids (docs/RESUME_ON_MY_MACHINE.md), and commits docs/CAPABILITY_CENSUS.json.",
       "slot_source": "the pool by slot is P12.7's (W2507); the lifecycle read lists its slots",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its ACCEPT is a behaviour: once the search writes a slot's lead row, the lifecycle read takes that row's weight format and derives the slot's state from it. G157 built it and drives it with a search on saved answers (test_g157_p12_7_the_owners_search_). G163 (2026-12-26) looked again for the format in what the Owner's laptop recorded: no kept record names it, so none is claimed. It no longer needs the Owner's command either: the lifecycle read now takes the format from the local runtime's own list for a slot installed on the machine, read at that moment (so the laptop's installed slot reads its own), or from the slot's kept weights record, made from the file itself on a test machine (test_g163_fu2748_). A slot nobody has installed or tested still reads 'not read' and held, which is true. The command stays in docs/RESUME_ON_MY_MACHINE.md for anyone who wants the publishers' pages read. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2749",
@@ -56489,16 +56494,16 @@
         "docs/BIG_MACHINE_RUNBOOK.md"
       ],
       "severity": "medium",
-      "owner_gated": false,
-      "slot": "P12.7",
+      "owner_gated": true,
+      "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "",
-      "slot_source": "the pool's coverage (P12.7), carried by the bigger-machine rounds"
+      "note": "G163 (2026-12-26) moved this row from P12.7 to its true place: it waits for a machine the Owner arranges (a borrowed one, 16 GB, perhaps a GPU), and then for a person's promotion. P12.7's own ACCEPT reads \"each numbered clause above is driven by its round's guard with a blind driven red\", and none of its five clauses asks for a run on a test machine; G138 slotted the row there because the matrix covers the pool's slots. Everything that could be built without a model is built: docs/BIG_MACHINE_RUNBOOK.md opens with one page a person follows (check, install, run, pack, remove: scripts/test_machine.py), and each record has its producer (scripts/coverage_producers.py), driven against stand-ins only. LEFT: the Owner arranges the machine and its owner says yes; the page is followed; the records land; a person promotes a row or does not. GPU use stays closed until the Owner's dated word (MQ40).",
+      "slot_source": "a machine the Owner arranges, and a person's promotion (moved from P12.7 by G163, 2026-12-26)"
     },
     {
       "id": "FU-3429",
-      "title": "No embedding runner exists behind agentic_core/ai/native/embeddings.py: the deterministic lexical floor serves every call",
+      "title": "No embedding model is named, so the built runner (agentic_core/ai/native/embeddings.py) is held and the deterministic lexical floor serves every call",
       "why": "G138 (FU-3428): embeddings are a slot kind (engine:embeddings) with its interface and its floor (hashed word counts, L2-normalised); no consumer is wired. ACCEPT: an embedding model from the dated register's rules (permissive, safe format, digest in its slot) has a runner in a contained process, its coverage row completes on a test machine (a made-up retrieval set against the lexical floor) and a person promotes it; only then is a consumer (agentic_core/synthesis/knowledge_synthesis.py) wired to it.",
       "source": "G138 (FU-3428)",
       "found": "2026-12-25",
@@ -56506,12 +56511,12 @@
         "agentic_core/ai/native/embeddings.py"
       ],
       "severity": "low",
-      "owner_gated": false,
-      "slot": "P12.7",
+      "owner_gated": true,
+      "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "",
-      "slot_source": "the pool's embedding slot kind (P12.7)",
+      "note": "G163 (2026-12-26) built the runner: a local program in the namespace box (a process of its own, the network none), a GGUF file only, held by the gate for every consumer until the row of that very file is complete, the floor serving the whole call when anything goes wrong; and a made-up retrieval set of 14 queries beside the floor (which finds 3). Driven with a stand-in program in the real box. No real program or model was run: its options and answer's shape are written from what is published and are checked at the first run. Not done, and not claimed: no consumer is wired. Moved from P12.7, whose own five clauses ask for no embedding model. LEFT: the Owner names an embedding model for the dated register (none is there, and only registered weights may be fetched); its row is run on FU-3428's machine; a person promotes it; then agentic_core/synthesis/knowledge_synthesis.py is wired to it.",
+      "slot_source": "the Owner names an embedding model; then FU-3428's machine and a person's promotion (moved from P12.7 by G163, 2026-12-26)",
       "tier": 2
     },
     {
@@ -56527,10 +56532,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P12.7",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3513",
       "note": "",
-      "slot_source": "the pool's evidence (P12.7), built at the start of G139"
+      "slot_source": "the pool's evidence (P12.7), built at the start of G139",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G163 (2026-12-26): one producer per kind in scripts/coverage_producers.py (weights, held-out, environments, screens, capacity, fallback, multimodal eval, consumers), each run by scripts/test_machine.py run, in order, against the slot the machine's own runtime serves. No option takes a value; every record is sealed and coverage.py refuses one that is typed or edited; a check that did not finish is written as that and counts for nothing. Each producer driven by a guard against a stand-in, honest and dishonest (answers everything, slow, mute, lies about its size, count, digest, licence or format, uses a GPU, changes during and between checks). No real model has been run by them: that is FU-3428's. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3431",
@@ -57668,6 +57678,25 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P17.38 is the open item that would first meet an outside party; P17.44, whose wait this is, is marked as a gate",
+      "tier": 3
+    },
+    {
+      "id": "FU-3483",
+      "title": "The transcriber's own model files are an older container (not GGUF or safetensors), so its coverage row can never complete under the ruling as it stands",
+      "why": "G163 (FU-3430): the ruling of 2026-12-26 allows weights in GGUF or safetensors only, and scripts/coverage_producers.py reads the file's own header, so the weights producer refuses the files whisper.cpp's converter writes (their own flat container, with no code in it). The transcriber's other producers are built and driven with a stand-in, but its licence_and_weights item stays unmet whatever they say. ACCEPT: the Owner's dated word admits that container (its header read by the producer, its format added to coverage.SAFE_WEIGHT_FORMATS, a guard on a made-up file and on one that is not it), or the transcriber runs a GGUF file and its row is made on that.",
+      "source": "G163 (FU-3430)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/ai/native/coverage.py",
+        "scripts/coverage_producers.py"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "THE QUESTION FOR THE OWNER (G163 review): The program that writes down speech keeps its model in an older kind of file, which holds only numbers and no program code, but your rule allows only two kinds (GGUF and safetensors). May we use that third kind for the speech model alone, checked like the others, or should its test wait until there is a speech model in one of the two allowed kinds?",
+      "slot_source": "the Owner's ruling on file formats (2026-12-26) would have to be widened",
       "tier": 3
     }
   ],

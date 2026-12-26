@@ -13,12 +13,12 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 0,
   "scan_only_no_open_clause": 32,
-  "pages": 313,
-  "rendered_test_files": 438,
-  "testids_declared": 2985,
-  "testids_exercised": 2151,
+  "pages": 314,
+  "rendered_test_files": 439,
+  "testids_declared": 2986,
+  "testids_exercised": 2152,
   "testids_not_exercised": 834,
-  "testid_templates": 197,
+  "testid_templates": 198,
   "testid_templates_exercised": 136
  },
  "overrides": {
@@ -6884,6 +6884,16 @@
    "testids": 0,
    "testids_exercised": 0
   },
+  "apps/workstation-superapp/src/components/RunKept.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 1,
+   "testids_exercised": 1
+  },
   "apps/workstation-superapp/src/components/SafeguardingLeadNotice.tsx": {
    "tests": 0,
    "seen": 0,
@@ -10652,6 +10662,7 @@
    "drives_route": true,
    "kind": "source",
    "rendered_tests": [
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.test.tsx",
@@ -49879,6 +49890,12 @@
     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.tsx"
    ],
    "exercised": true
+  },
+  "ingest-fell-back-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx"
+   ],
+   "exercised": false
   },
   "ingest-unread-": {
    "pages": [
