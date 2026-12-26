@@ -223,14 +223,14 @@
   "on": "2026-12-26",
   "sandbox": {
    "configuration": "floor",
-   "code": "28e070834894c0d54340de4f1f0a6f53b8bd875320708080800d5bf0e798f8c1",
+   "code": "93fc9a1c609711d22c70491a1f1d7fe0dec13fb97391d3664ed313c36cfa60f6",
    "recipe": "w2800"
   },
   "sign_in": true,
   "connections_attempted": 0,
   "server_starts": 12,
   "server_killed": 2,
-  "requests": 725,
+  "requests": 729,
   "journeys": [
    {
     "id": "A",
@@ -349,6 +349,7 @@
      "uploads",
      "records_accounted",
      "ground_truth_met",
+     "pulled",
      "finance_reconciled",
      "restricted_entity",
      "assimilated",
@@ -365,7 +366,7 @@
     "approvals_by_persons": 2,
     "refused_as_unknown": 3,
     "levels": {
-     "digital transfer": "verified true: 11 ledger(s) reconcile and hold every staged record, each with one disposition",
+     "digital transfer": "verified true: 12 ledger(s) reconcile and hold every staged record, each with one disposition",
      "semantic assimilation": "verified true: 16 crosswalk entry(ies) and no open exception",
      "organisational reconstruction": "verified true: all 8 record(s) assimilated confirmed by their source or by a person",
      "operational transplantation": "verified true: 1 function(s) transferred or beyond",
@@ -389,7 +390,7 @@
    }
   ],
   "whole_installation_restored": {
-   "files": 889,
+   "files": 901,
    "answers": 8
   },
   "routes": [
@@ -455,13 +456,13 @@
    "PUT /api/v1/people/{vsb_id}/seats/{seat_id}/fill"
   ],
   "subject": {
-   "agentic_core/interop": "2b6ca45766e55499b4218010af8e36bef59264aba5b08cf68df6bbafe03afbd8",
+   "agentic_core/interop": "ea0c05a8ba3a16a3ccafd98245d0f91d16db1f47e8f419c035a1b0bad90606b7",
    "agentic_core/migration": "3a9f513fbec848191f0a50e2ee0b19e7839d633086b49259510abb53e61615cd",
    "agentic_core/api/ap2_surface.py": "016d6a168bc285404670583c3c1bc06e10450396431d75cab0b236648f180cda",
    "agentic_core/api/agent_commerce.py": "e16248a7f131d597fea971da1edfa4de527e99dbdc0d5003aff8a3ad12739923",
    "agentic_core/api/migrations.py": "8d4fe13bf4e8383e2a66f952d3d32bc56321b6948e554db0277f828ea137a157",
    "agentic_core/api/commissions.py": "ea3a42a1ac10859fbe7162bff7e5612ebb0d7fbe82ece7e25727abb2e2e9125d",
-   "integration_tests/journeys.py": "b997e4dfc1448011a797dc427df5008717ced7a74b2e7b00692dfba92d7b44ba"
+   "integration_tests/journeys.py": "9a3250bccc7cb99a91d1775200999e14ccb94f91d0b4a4796810dffcd5c773fb"
   }
  }
 }
