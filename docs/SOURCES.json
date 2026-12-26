@@ -591,7 +591,9 @@
    "notice_read_on": "2026-11-28",
    "notice_read_by": "the Owner's local session, in a browser, 28 Nov 2026 23:34-23:41 UTC, word for word (entered by W1730, merged round M06)",
    "use_w1956": "the byte check and the renderer (W1956): an AI's Arabic quote is shown only as this text's own bytes for the words it cites, read from the one file dataset_pins names by its sha256 (the same pins as scripts/quran_content_scan.py's DATASET_PINS, under docs/, knowledge/ or agentic_core/, which the image copies), verbatim and with this notice; no file is pinned yet, so every quote is withheld",
-   "dataset_pins": {},
+   "dataset_pins": {
+    "docs/quran/tanzil-uthmani-v1.1.txt": "7f30c647331a61100ebf24a80507dc0fcdd9f2df97f1312b5b2dfcb982a7f326"
+   },
    "licence_check": {
     "read_on": "2026-12-21",
     "read_by": "the Owner's laptop session (read-only)",
@@ -4268,7 +4270,18 @@
    "permits": [
     "show article text, credited by a link to the article, kept separate from this platform's own text, with any changed or added text shared under CC BY-SA 4.0 or later"
    ],
-   "share_alike": {"text_hosts": ["wikipedia.org"], "api_hosts": ["api.wikimedia.org"], "shown_through": ["agentic_core/share_alike.py", "apps/workstation-superapp/src/components/ShareAlikeText.tsx"]},
+   "share_alike": {
+    "text_hosts": [
+     "wikipedia.org"
+    ],
+    "api_hosts": [
+     "api.wikimedia.org"
+    ],
+    "shown_through": [
+     "agentic_core/share_alike.py",
+     "apps/workstation-superapp/src/components/ShareAlikeText.tsx"
+    ]
+   },
    "licence_check": {
     "read_on": "2026-12-21",
     "read_by": "the Owner's laptop session (read-only)",

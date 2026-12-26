@@ -121,7 +121,7 @@ HELD_FOR = ("a scholar's reading: whether the run is Quran text, a name or an in
 #  W1970 (F01) - the licensed dataset's files in the tree, each by its sha256, pinned when the dataset is entered with
 #  its register row (DATASET_ROW). None is in the tree yet (P6.18 brings it), so no run is a dataset quote yet
 DATASET_ROW = "tanzil-text-licence"
-DATASET_PINS: Dict[str, str] = {}
+DATASET_PINS: Dict[str, str] = {"docs/quran/tanzil-uthmani-v1.1.txt": "7f30c647331a61100ebf24a80507dc0fcdd9f2df97f1312b5b2dfcb982a7f326"}
 CLASSES = ("dataset", "dataset quote", "test letters", "held", "new")
 #  paths that name the keys or the addresses and hold no saved answer, each with why
 ALLOWED: Dict[str, str] = {
