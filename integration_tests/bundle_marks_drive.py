@@ -27,6 +27,7 @@ import zipfile
 
 os.environ.setdefault("GATEWAY_RPM", "6000")                          # as the suite's own conftest sets it
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 PEOPLE = ("alice", "bobby", "carol", "david", "paren", "kiddo", "adama")
 MARK = {p: f"zq{p}zq" for p in PEOPLE}
 #  never called by the drive: they end the drive's own people, sign-in or processes, or make a bundle
@@ -106,7 +107,9 @@ class Drive:
     def known(self, name, who):
         """What a field's name says it takes: a date, a currency, an id this person was answered."""
         n = str(name)
-        if n in ("vsb_id", "entity", "entity_id", "issuer_vsb", "client_vsb", "provider_vsb", "concerns_entity"):
+        if n in ("to_vsb", "payer_vsb", "provider_vsb", "other"):   # the other side of a dealing: the other business
+            return self.biz["alice" if who == "bobby" else "bobby"]
+        if "vsb" in n or n in ("entity", "entity_id", "concerns_entity", "merchant"):
             return self.biz.get(who) or "vsb-0000000000"
         if n in ("uid", "username", "learner", "user_id"):
             return self.names[who]
@@ -114,6 +117,11 @@ class Drive:
             return self.names["kiddo"]
         if n.endswith("_id") and self.ids[who].get(n):
             return self.ids[who][n][-1]
+        if n.endswith("_id"):                                       # what this person was answered where such things are made
+            stem = n[:-3][:max(3, len(n) - 4)]
+            got = next((v[-1] for k, v in self.pool[who].items() if k.rsplit("/", 1)[-1].startswith(stem)), None)
+            if got or n == "project_id":
+                return got or self.biz.get(who)
         if n.endswith(("_at", "_on", "date", "_from", "_until", "due", "starts", "ends")):
             return "2027-01-20T10:00:00Z" if n.endswith(("_at", "starts", "ends")) else "2027-01-20"
         if n == "currency":
@@ -134,8 +142,8 @@ class Drive:
         if not isinstance(v, str) or not v:
             return v
         if v.startswith("$"):                                       # "$word", or a name the drive knows by another field
-            return self.known(v[1:], who) or self.word(who, name)
-        if name.endswith("_id") or name in ("entity", "uid", "username", "learner", "child"):
+            return self.known(v[1:], who) or self.known(name, who) or self.word(who, name)
+        if name.endswith(("_id", "_vsb")) or name in ("entity", "uid", "username", "learner", "child", "expires_at"):
             return self.known(name, who) or v
         return f"{MARK[who]} {v}" if " " in v.strip() and len(v) > 8 else v
 
@@ -411,6 +419,9 @@ def read(raw, heads=""):
     import io
     out = {"<headers>": heads, "<raw>": raw.decode("latin-1")}
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        for i in z.infolist():                          # a member stored as it is is read by its own name, below
+            if i.compress_type == zipfile.ZIP_STORED:
+                out["<raw>"] = out["<raw>"].replace(z.read(i).decode("latin-1"), "")
         out["<archive>"] = repr((z.comment, [(i.filename, i.comment, i.extra, i.date_time) for i in z.infolist()]))
         for n in z.namelist():
             text = z.read(n).decode("utf-8")
@@ -465,14 +476,29 @@ def unowned(data):
     return out
 
 
-def theirs_too(d, place, whose, vid, owner):
+def theirs_too(d, place, whose, vid, owner, me=None):
     """What is left of a finding once a business's own records are read as its own: the account ids of the people in its
     channels; a record its members wrote for the whole entity, which its owner reads on its own page (org/knowledge.py
-    readable: scope entity); and what its former owner wrote in it, once it changed hands."""
+    readable: scope entity); and what its former owner wrote in it, once it changed hands. G186, once every store has rows:
+    what the other side of a trade wrote on the invoice, the offer or the receipt both sides hold; the judges a business
+    named; who read a business's records (its own view of the log); what a teacher set for a learner; a guardian's child."""
     if vid and place.endswith(f"org/{vid}/knowledge.json"):
         whose = [w for w in whose if w.split(":")[0] not in ("carol", "david")]
     if vid and place.endswith("channels.json"):
         whose = [w for w in whose if not w.endswith(":id")]
+    both = ("economy_invoices.json", "vsb_contracts.json") if vid else ()
+    if place.endswith(both) or "marketplace/receipts/" in place:
+        whose = [w for w in whose if w.split(":")[0] not in ("alice", "bobby")]
+    if vid and place.endswith("challenges.json"):
+        whose = [w for w in whose if not w.endswith(":id")]
+    if me == "alice" and place.endswith("care/holds.json"):              # what her reviewer wrote to her on her score
+        whose = [w for w in whose if w != "carol:mark"]
+    if vid and "security.jsonl" in place:
+        whose = [w for w in whose if w != "adama:id"]
+    if not vid and place.endswith("qep_circle.json"):
+        whose = [w for w in whose if w != "bobby:mark"]
+    if me == "paren" and "own_parts.jsonl" in place:
+        whose = [w for w in whose if w.split(":")[0] != "kiddo"]
     if owner["bobby"] != "bobby" and (vid == d.biz["bobby"] or place.endswith(f"vsb_entities/{d.biz['bobby']}.json")):
         whose = [w for w in whose if not w.startswith("bobby:")]
     return whose
@@ -496,7 +522,7 @@ def search(d, tag, out, expect=None, gone=()):
         files[(who, vid)] = raw
         places = read(raw, heads)
         for k, v in foreign(d, places, (who,)).items():
-            v = theirs_too(d, k, v, vid, owner)
+            v = theirs_too(d, k, v, vid, owner, who)
             if v:
                 found[f"{tag} {who} {'business' if vid else 'own'} {k}"] = v
         if vid:
@@ -505,7 +531,10 @@ def search(d, tag, out, expect=None, gone=()):
         whole = places["files/bundle/data.jsonl"] if "files/bundle/data.jsonl" in places else "".join(
             v for k, v in places.items() if k.startswith(("data.jsonl", "organisation.jsonl", "own_parts.jsonl")))
         for f, r in ruled.items():
-            if r and f not in whole and f != f"vsb_entities/{d.biz['bobby']}.json":   # it changed hands: the new owner's
+            others = f == f"vsb_entities/{d.biz['bobby']}.json"          # it changed hands: the new owner's
+            others |= (who, f) == ("carol", "care/holds.json")           # the reviewer's note is on the requester's score
+            others |= who == "alice" and f.startswith("marketplace/receipts/")      # the buyer's, naming what she sells
+            if r and f not in whole and not others:
                 lost[f"{tag} {who} {f}"] = "a rule names it, their mark is in it, and no row of it is in their file"
     out["found"].update(found)
     out["lost"].update(lost)
@@ -524,6 +553,24 @@ def erase(name):
         builtins.input = real
 
 
+def taken_and_missing(data, names):
+    """Each person erased in a copy of what they all wrote: every value the erasure took that their own file does not hold
+    (bundle_marks_reach.py), said by store and field; none, but for the reasons it names."""
+    import shutil
+    import subprocess
+    copy, to = data.parent / f"{data.name}-reach", data.parent / f"{data.name}-reach.json"
+    shutil.copytree(data, copy, ignore=shutil.ignore_patterns("migration_bundles", "ops_snapshots", "*.lock"))
+    env = {k: v.replace(str(data), str(copy)) for k, v in os.environ.items()}
+    r = subprocess.run([sys.executable, str(pathlib.Path(__file__).with_name("bundle_marks_reach.py")), str(to), *names],
+                       env=env, capture_output=True, text=True, encoding="utf-8", timeout=600)
+    try:
+        return {n: m for n, m in json.loads(to.read_text(encoding="utf-8")).items() if m} if r.returncode == 0 else {
+            "the erasure's own check": f"it did not finish: {r.stderr[-1500:]}"}
+    finally:
+        shutil.rmtree(copy, ignore_errors=True)
+        to.unlink(missing_ok=True)
+
+
 def main(to, only=None):
     data = pathlib.Path(os.environ["DATA_DIR"])
     if any(data.iterdir()):
@@ -537,7 +584,14 @@ def main(to, only=None):
         out["took"][what] = round(time.time() - t0)
         pathlib.Path(to).write_text(json.dumps(out, indent=1, sort_keys=True), encoding="utf-8", newline="\n")
     world(d, data)
+    #  what must be named, agreed, taught or decided first is taken by hand (bundle_marks_journeys.py): before the routes, so
+    #  that they have it to name, and once more after them, for what they took away; a step refused both times is said
+    from bundle_marks_journeys import UNWRITTEN, Journeys, unwritten
+    said = Journeys(d, data).all()
+    took("journeys")
     d.everything(PEOPLE, only and re.compile(only).search)
+    again = Journeys(d, data).all()
+    out["journeys"] = {k: v for k, v in said.items() if k in again}
     took("written")
     ok = {(m, p) for (_w, m, p), st in d.status.items() if st in (200, 201, 202)}
     out.update(routes=d.ops, answered=len(ok), long=getattr(d, "long", []), stores=len(held(data)),
@@ -550,6 +604,8 @@ def main(to, only=None):
     child = {"kiddo": 403}                                          # a child has no such door: their guardian asks
     first = search(d, "first", out, child)
     took("first")
+    out["missing"] = taken_and_missing(data, [d.names[k] for k in ("alice", "bobby", "carol", "david", "paren")])
+    took("missing")
     ea, eb = d.biz["alice"], d.biz["bobby"]
     #  a business renamed (the platform renames no account); a member taken out; a member erased; a business that changes hands
     out["seat"] = str(d.got("alice", "PUT", f"/api/v1/people/{ea}/seats/{d.seat['carol']}/fill/state",
@@ -561,6 +617,8 @@ def main(to, only=None):
                              "owner_account_id": d.uid["carol"]}), encoding="utf-8")
     after = search(d, "after", out, child, gone=("david",))
     took("after")
+    left, named = set(unwritten(data)), {p for _why, ps in UNWRITTEN for p in ps}
+    out["unwritten"] = {"not named": sorted(left - named), "named and written": sorted(named - left)}
     #  every older file refused or restored whole, and a restored one read again
     out["restored"] = {}
     for tag, files in (("first", first), ("after", after)):
@@ -574,7 +632,7 @@ def main(to, only=None):
                 bad = foreign(d, {f.relative_to(into).as_posix(): f.as_posix()[len(into.as_posix()):] + f.read_bytes().decode(
                     "utf-8", "replace") for f in into.rglob("*") if f.is_file()}, (who,))
                 owner = {"bobby": "carol" if tag == "after" else "bobby"}
-                bad = {k: theirs_too(d, k, v, vid, owner) for k, v in bad.items()}
+                bad = {k: theirs_too(d, k, v, vid, owner, who) for k, v in bad.items()}
                 out["found"].update({f"{tag} {who} {vid or 'own'} restored {k}": v for k, v in bad.items() if v})
             except RS.Refused as exc:
                 got = f"refused {exc.status}: {exc}"

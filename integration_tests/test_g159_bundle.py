@@ -586,7 +586,8 @@ def test_g159_review2_a_row_nobody_owns_is_the_administrators_never_the_business
 
 
 def test_g159_review2_a_persons_bundle_names_no_other_person_and_no_store_that_names_them(biz):
-    """Another person by their account's name, or inside words, or as a key; a customer business's record of them."""
+    """Another person by their account's name, or inside words, or as a key; a customer business's record of them. G186
+    (FU-3516, the Owner's ruling of 2026-12-26): the person's own record that names them is carried, without their part."""
     import sqlite3
     from agentic_core.migration import bundle as B, mandate as M
     me, a, b = biz["rep"], biz["who"]["a"], biz["who"]["b"]
@@ -600,7 +601,7 @@ def test_g159_review2_a_persons_bundle_names_no_other_person_and_no_store_that_n
     cp = pathlib.Path(M.customer_entities_path())
     other = "vsb-00000000ff"
     cp.write_text(json.dumps(json.loads(cp.read_text(encoding="utf-8")) + [{"vsb_id": other}]), encoding="utf-8")
-    deep = {"by": a["user_id"]}
+    deep = {"by": a["user_id"], "words": "THEIRS"}
     for _ in range(14):
         deep = {"x": deep}
     _put(biz["data"], "support_tickets.json", [
@@ -608,12 +609,15 @@ def test_g159_review2_a_persons_bundle_names_no_other_person_and_no_store_that_n
         {"id": "t2", "user_id": me["username"], "messages": [{"by": a["username"], "words": "THEIRS"}]},
         {"id": "t3", "user_id": me["username"], "query": f"THEIRS: {a['user_id']} said so"},
         {"id": "t4", "user_id": me["username"], "answer": {a["username"]: "THEIRS"}},
-        {"id": "t5", "user_id": me["username"], "query": "THEIRS", "answer": deep},
+        {"id": "t5", "user_id": me["username"], "query": "MINE-BESIDE", "answer": deep, "history": [
+            {"by": a["username"], "words": "THEIRS"}, {"by": f"user:{me['username']}", "state": "MY-STATE"}]},
         {"id": "t6", "user_id": me["username"], "query": "ALSO-MINE", "words": "THEIRS: a field no rule names"}])
     _put(biz["data"], "ops_incidents.json", [{"id": "i1", "account": me["user_id"], "vsb_id": other, "words": "THEIRS"}])
     made = B.export({"person": me["user_id"]}, by=me)
     text = _whole(made["path"])
     assert "THEIRS" not in text and "MY-WORDS" in text and "MY-PROMPT" in text and "ALSO-MINE" in text
+    assert "MINE-BESIDE" in text and "MY-STATE" in text and '"t2"' in text, "a record of theirs was left out for whom it names"
+    assert a["username"] not in text and a["user_id"] not in text and other not in text
     assert "ops_incidents" not in text and made["manifest"]["omitted"] == before, "the list names the store"
     assert "sqlite:logs:1" in text and "sqlite:logs:42" not in text, "how many rows others hold"
 
@@ -862,6 +866,7 @@ def _rows_of_rules(root, uid, name, word, more=()):
     for i, (pat, at, by, fields) in enumerate(B.PERSON_STORES):
         doc = {f: f"{word}-{i}-{f}" for f in fields or ("all",)}
         doc.update({"created_at": "2026-12-02T00:00:00Z", "a_new_field": f"{word}-UNNAMED", **dict(more)})
+        doc.update({"state": "released"} if pat == "care/holds.json" else {})       # a score is carried once released
         stem = f"{word.lower()}{i}"
         for f in by:
             who = uid if f.endswith("_id") and f not in ("owner_id", "user_id", "creator_id") else name
@@ -911,7 +916,8 @@ def test_g159_fu3515_a_persons_bundle_holds_every_named_stores_own_rows_and_name
     z, man = _person(biz)
     text = _whole(z)
     missing = [(r[0], f) for i, r in enumerate(B.PERSON_STORES) for f in r[3] or ("all",)
-               if f not in ("created_at", "metadata", "given_by_verified") and f not in r[2] and f"MINE-{i}-{f}\"" not in text]
+               if f not in ("created_at", "metadata", "given_by_verified") and f not in r[2]
+               and (r[0], f) != ("care/holds.json", "state") and f"MINE-{i}-{f}\"" not in text]
     assert missing == []
     assert "THEIRS" not in text and "UNNAMED" not in text.replace("MINE-UNNAMED", "", sum(r[3] is None for r in B.PERSON_STORES))
     assert man["omitted"] == before, "what is left out is said the same whatever is held"
@@ -1016,8 +1022,7 @@ def test_g159_fu3515_a_name_an_earlier_account_held_brings_none_of_its_records(b
 
 
 #  fields the platform's writers keep that a rule leaves out on purpose, each said by PERSON_FIELDS_OUT
-OUT_ON_PURPOSE = {"care/holds.json": {"score", "reviewer", "note", "reviewed_by", "reviewer_account_id"},
-                  "support_claims.json": {"named_owner"}}
+OUT_ON_PURPOSE = {"care/holds.json": {"score", "reviewer", "note", "reviewed_by", "reviewer_account_id"}}
 
 
 def test_g159_fu3515_the_rules_name_every_field_the_platforms_own_writers_keep(tmp_path, monkeypatch):
@@ -1178,7 +1183,7 @@ def test_g159_review3_a_folder_that_cannot_take_the_root_in_one_step_is_refused_
 
 def test_g159_review3_a_person_takes_their_own_part_of_every_record_a_rule_names_and_nobody_elses(biz):
     """P16.21 clause (4), as far as a rule carries it: in one document of each store, a row this person acted in and one
-    another did, one that names them both, and a value no rule names."""
+    another did, one whose every value names the other, one with one such value, and a value no rule names."""
     from agentic_core.migration import bundle as B
     me, b = biz["rep"], biz["who"]["b"]
     docs = {}
@@ -1195,18 +1200,31 @@ def test_g159_review3_a_person_takes_their_own_part_of_every_record_a_rule_names
                 else:
                     out[f] = v
             part, _, k = by[0].rpartition(".")
-            (out.setdefault(part, {}) if part else out)[k] = ("account:" if "commerce" in pat else "") + who["user_id"]
+            is_ = ("account:" if "commerce" in pat else "") + who["user_id"]
+            is_ = [is_] if k.endswith("[]") else {is_: f"{word}-{i}-{k}"} if k.endswith("{}") else is_
+            (out.setdefault(part, {}) if part else out)[k.rstrip("[]{}")] = is_
             return {**out, **dict(more)}
         rel = pat.replace("migrations/mandates/*", "migrations/mandates/mandate-000000000001").replace("*", "x1")
         d = docs.setdefault(rel, {"rows": []})
-        d["rows"] += [row(me, "MINE"), row(b, "THEIRS"), row(me, "BOTH", {"at": b["username"], **{
-            f: b["username"] for f in fields if "." not in f}}.items())]
+        named = {f: b["username"] for f in fields if "." not in f}
+        both = row(me, "BOTH", {"at": b["username"], **named}.items())
+        for f in fields:
+            if "." in f and isinstance(both[f.split(".")[0]], list):
+                both[f.split(".")[0]][0][f.split(".")[1]] = b["user_id"]
+        d["rows"] += [row(me, "MINE"), row(b, "THEIRS")]
+        if by[0][-1] != "}" and not any(f.startswith(by[0].rpartition(".")[0] + ".") for f in fields):
+            d["rows"].append(both)
+        d["rows"].append(row(me, "MIXED", list(named.items())[:1]))
     for rel, d in docs.items():
         _put(biz["data"], rel, d)
     z, man = _person(biz)
     rows = _held(z)["own_parts"]
     text = "\n".join(json.dumps(r) for r in rows)
     missing = [(p[0], f) for i, p in enumerate(B.PERSON_PARTS) for f in p[2] if f"MINE-{i}-{f}\"" not in text]
+    missing += [(p[0], f) for i, p in enumerate(B.PERSON_PARTS) for f in [f for f in p[2] if "." not in f][1:]
+                if f not in p[1] and f"MIXED-{i}-{f}\"" not in text]
+    missing += [(p[0], p[1][0]) for i, p in enumerate(B.PERSON_PARTS) if p[1][0].endswith("{}")
+                and f"MINE-{i}-{p[1][0]}\"" not in text]
     assert missing == []
     whole = _whole(z)
     assert "THEIRS" not in whole and "UNRULED" not in whole and "BOTH" not in text and "vsb-00000000aa" not in whole
@@ -1358,6 +1376,7 @@ def test_g159_review3_no_byte_of_anyones_file_is_anothers_and_nothing_of_their_o
     assert r.returncode == 0, r.stderr[-3000:]
     got = json.loads(out.read_text(encoding="utf-8"))
     assert got["found"] == {} and got["lost"] == {}
+    assert got["missing"] == {}, "the erasure takes what the person's own file does not hold (P16.21 clause 4, FU-3516)"
     assert got["answered"] >= 60 and got["stores"] >= 100, (got["answered"], got["stores"])
     back = got["restored"]
     assert all(v == EQUAL for k, v in back.items() if k.startswith("after")), back

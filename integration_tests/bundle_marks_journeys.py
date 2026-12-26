@@ -53,6 +53,7 @@ class Journeys:
 
     # ── the learner's own religious records, after the opt-in ──
     def faith(self):
+        from agentic_core.religious_domain.memorisation_extras import plans as PLAN
         n = self.d.names
         for who in ("alice", "bobby", "carol", "david", "paren"):
             h = self.go("consent", who, "GET", "/api/v1/qep/consent").get("wording_hash")
@@ -66,6 +67,9 @@ class Journeys:
             self.go("deed", who, "POST", "/api/v1/qep/worship/deeds", {"day": "2026-12-20", "words": self.w(who, "deed")})
             self.go("explanation", who, "POST", "/api/v1/qep/explanation-requests", {"passage": "2:255"})
             self.go("review", who, "POST", "/api/v1/qep/hifz/review", {"uid": n[who], "ayah_ref": "1:1", "quality": 4})
+            self.go("plan-import", who, "POST", f"/api/v1/qep/memorisation/plan/{n[who]}/import", {
+                "format": PLAN.FORMAT, "version": PLAN.VERSION, "portions": [{"track": "recent_revision", "unit": "ayah_range",
+                                                                              "start": "2:1", "end": "2:5"}]})
             self.go("companion", who, "POST", "/api/v1/qep/study-companion", {"question": "patience in hardship"})
             self.go("search", who, "POST", "/api/v1/qep/sourced-search", {"query": "patience"})
 
@@ -357,7 +361,7 @@ UNWRITTEN = (
       "qep_lessons.json", "quran_cache/*", "composition_runs.json", "ops_action_runs.json")),
     ("another folder or an older place of a store the drive does write, or a file only a demonstration or a render "
      "makes",
-     ("customers", "proposals/*", "render-*.py", "anim_*.py", "draft_*.md", "draft-*.md", "journey_artefacts/*",
+     ("proposals/*", "render-*.py", "anim_*.py", "draft_*.md", "draft-*.md", "journey_artefacts/*",
       "root:ACH_HANDOFFS_DIR", "root:ACH_MESSAGES_DIR", "root:ACH_REGISTRY_DIR", "root:LISTINGS_DIR", "root:PROJECTS_DIR",
       "root:PROPOSALS_DIR", "root:SYNTHESIS_OUTPUT_DIR", "root:WORKSTATION_UEG_PATH", "demo_seed.json",
       "PREVIEW_STORE.json", "preview_people.json")),
@@ -373,7 +377,7 @@ def unwritten(data):
     import fnmatch
     import re
     from agentic_core import retention
-    files = [f.relative_to(data).as_posix() for f in data.rglob("*") if f.is_file()]
+    files = [f.relative_to(data).as_posix() for f in data.rglob("*") if f.is_file() and f.suffix != ".lock"]
     names = {p for e in retention.load_register()["stores"] for p in (e.get("lives") or [e["store"]])}
     return sorted(p for p in names if not any(fnmatch.fnmatchcase(f, q) or f.startswith(q.rstrip("/") + "/") for q in [
         re.sub(r"<[^>]+>|\{[^}]+\}", "*", p)] for f in files))

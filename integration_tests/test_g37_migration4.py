@@ -459,7 +459,8 @@ def test_w3119_a_persons_bundle_reaches_what_erasure_reaches_and_never_another_p
     """W3119 (BM-18, P16.21) clause 4. Each store the person's bundle takes is named with its rule (FU-3515): a record kept by the
     account's name (support tickets), one kept by the account's id (feedback), the account's own file (the
     workspace) and a SQLite row, each a store the erasure reaches by that same key, are all in it; another person's
-    records in the same stores never are, nor a record naming them too; only the person has their own bundle."""
+    records in the same stores never are. A record of the person's own that names someone else is theirs, and is carried without
+    that person (G186, FU-3516, the Owner's word of 2026-12-26); only the person has their own bundle."""
     import sqlite3
     from agentic_core.config import data_path
     from agentic_core.migration import bundle as B
@@ -498,12 +499,12 @@ def test_w3119_a_persons_bundle_reaches_what_erasure_reaches_and_never_another_p
         con.close()
         made = B.export({"person": a["user_id"]}, by=a)
         zb = _zip_bytes(made["path"]).decode("utf-8")
-        for t in ("a's made-up ticket", "a's made-up note", "a's made-up profile", "a's made-up prompt"):
+        assert b["user_id"] not in zb and full["b"] not in zb
+        for t in ("a's made-up ticket", "a's made-up note", "a's made-up profile", "a's made-up prompt", "shared made-up"):
             assert f"{t} {run}" in zb, t
-        for t in ("b's made-up ticket", "b's made-up note", "b's made-up profile", "b's made-up prompt",
-                  "shared made-up"):
+        for t in ("b's made-up ticket", "b's made-up note", "b's made-up profile", "b's made-up prompt"):
             assert f"{t} {run}" not in zb, t
-        assert any(o["why"] == B.OTHER_PERSON_SAID for o in made["manifest"]["omitted"])
+        assert any(o["why"] == B.OTHERS_IN_YOURS_SAID for o in made["manifest"]["omitted"])
         assert made["manifest"]["bundle"]["register_walk"] > 0
         with pytest.raises(B.Refused) as e:
             B.export({"person": a["user_id"]}, by=b)

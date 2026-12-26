@@ -1,0 +1,122 @@
+"""WHAT AN ERASURE TAKES AND THE PERSON'S OWN FILE DOES NOT HOLD (G186, FU-3516; P16.21 clause 4). Not a test module.
+
+Run by bundle_marks_drive.py on a COPY of the data root its made-up people wrote, in a process of its own:
+    python integration_tests/bundle_marks_reach.py OUT.json NAME [NAME ...]     (DATA_DIR = the copy, sign-in on)
+For each person: their own file is made as the page makes it, every value of every store is read, they are erased by the platform's own
+erasure (retention.erase), every store is read again, and each value that went and is not in their file is said by its
+store and field. NOT_THEIRS names, each with its reason, what may be missing: the one exception (safety, security and
+administration records), other people's part of a record, and ids that point at a record carried under its own words."""
+import json
+import os
+import pathlib
+import re
+import sys
+import zipfile
+from collections import Counter
+
+NOT_THEIRS = (                                          # (store, field) as regular expressions: why it is not in the file
+    (r"users\.json", r".*(password|refresh_chains|made_through|review_|api_keys|account_kind).*", "security: what signs in"),
+    (r"(second_factor|outside_signin|child_codes)\.json|mcp/.*", r".*", "security"),
+    (r"(teacher_vetting|qep_moderation)\.json", r".*", "safety"),
+    (r"(admin_actions\.jsonl|record_returns\.json|qep_teachers\.json|qep_lesson_authors\.json|care/reviewers\.json|"
+     r"scholar_roster\.json)", r".*", "administration"),
+    (r"scholar_review\.json", r".*", "administration: whose review opens a teaching; its words are where they were written"),
+    (r"care/holds\.json", r"\[\]/(reviewer|reviewed_by|reviewer_account_id)", "another person, the reviewer"),
+    (r"care/holds\.json", r"\[\]/score/.*", "safety: a score no reviewer released"),
+    (r"child_recordings/.*", r".*", "the child's: promised to the child only"),
+    (r"child_facts\.json", r".*", "the child's: the guardian's page's own view is in the guardian's file"),
+    (r"qep_circle\.json", r".*(learner|learner_id|account|account_id|with|with_id|educator|educator_id)", "another person"),
+    (r"qep_circle\.json", r"shares/.*", "a learner's words to their teacher: the learner's own file"),
+    (r"qep_circle\.json", r".*(/circle|/id)", "an id of a row carried by its words"),
+    (r"qep_circle\.json|qep_translations\.json", r".*/named_by", "the command that named them"),
+    (r"people/seats\.json", r".*/(entered_by|owner_id|by)", "another person, the business's owner"),
+    (r"org/.*/meetings\.json", r".*/drafts/.*", "an AI draft of everybody's notes"),
+    (r"org/.*/(ai_roles|meeting_records|meetings|knowledge|assignments)\.json", r".*(envelope|sources|call|read|source_ids)/.*",
+     "the platform's own envelope of an AI answer: ids and constants"),
+    (r"org(_between)?/.*/keys/.*", r".*", "the day's list of repeat keys, each on its message too"),
+)
+
+
+def leaves(v, path, out):
+    if isinstance(v, dict):
+        for k, x in v.items():
+            leaves(x, path + (str(k),), out)
+    elif isinstance(v, list):
+        for x in v:
+            leaves(x, path + ("[]",), out)
+    elif isinstance(v, (str, int, float)) and not isinstance(v, bool) and str(v) != "":
+        out.append((path, str(v)))
+
+
+def read(root):
+    """{store file: every (field, value) of it}, a file of bytes as its digest."""
+    import hashlib
+    import sqlite3
+    got = {}
+    for p in sorted(root.rglob("*")):
+        rel = p.relative_to(root).as_posix()
+        if not p.is_file() or rel.endswith((".lock", ".key")) or rel.startswith(("migration_bundles/", "ops_snapshots/")) \
+                or rel == "erasure_journal.jsonl":
+            continue
+        out = []
+        if rel.endswith(".json"):
+            leaves(json.loads(p.read_text(encoding="utf-8")), (), out)
+        elif rel.endswith((".jsonl", ".log")):
+            for ln in p.read_text(encoding="utf-8").split("\n"):
+                if ln.strip():
+                    leaves(json.loads(ln), ("[]",), out)
+        elif rel.endswith(".db"):
+            con = sqlite3.connect(str(p))
+            for (t,) in con.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall():
+                cur = con.execute(f'SELECT * FROM "{t}"')
+                cols = [c[0] for c in cur.description]
+                for row in cur:
+                    leaves(dict(zip(cols, row)), (t,), out)
+            con.close()
+        else:
+            out.append((("<its bytes>",), hashlib.sha256(p.read_bytes()).hexdigest()))
+        got[rel] = out
+    return got
+
+
+def missing(root, name):
+    """{store | field: (how many values, one of them)} an erasure of this person takes that their file does not hold."""
+    from agentic_core import retention as R
+    from agentic_core.auth import core
+    from agentic_core.migration import bundle as B
+    acct = core._load_users()[name]
+    uid, have = acct["user_id"], []
+    z = B.export({"person": uid}, by=acct)["path"]          # their file as the page gives it, read from its own snapshot
+    with zipfile.ZipFile(z) as f:
+        for n in f.namelist():
+            for ln in f.read(n).decode("utf-8").splitlines() if n.endswith(".jsonl") else ():
+                leaves(json.loads(ln), (), have)
+    held = {v for _p, v in have}
+    text = "\0".join(held)
+    before = read(root)
+    rep = R.erase(name)
+    if rep.get("stopped"):
+        raise SystemExit(f"the erasure stopped: {rep['stopped']}")
+    after, out = read(root), {}
+    for rel, rows in before.items():
+        left = Counter(after.get(rel, ()))
+        for path, v in rows:
+            if left[(path, v)] > 0:
+                left[(path, v)] -= 1
+                continue
+            if v in held or uid in v and len(v) < len(uid) + 12 or v == name or len(v) > 12 and v in text:
+                continue
+            store = re.sub(r"[0-9a-f]{8,}[-0-9a-f]*", "*", rel)
+            field = "/".join("*" if re.search(r"\d|@", x) or len(x) > 28 else x for x in path)
+            if any(re.fullmatch(a, rel) and re.fullmatch(b, field) for a, b, _why in NOT_THEIRS):
+                continue
+            n = out.get(f"{store} | {field}", (0, ""))
+            out[f"{store} | {field}"] = (n[0] + 1, v[:160])
+    return out
+
+
+if __name__ == "__main__":
+    at = pathlib.Path(os.environ["DATA_DIR"])
+    got = {n: missing(at, n) for n in sys.argv[2:]}
+    pathlib.Path(sys.argv[1]).write_text(json.dumps(got, indent=1, sort_keys=True), encoding="utf-8", newline="\n")
+    os._exit(0)
