@@ -8,7 +8,7 @@
     python scripts/audit_auditors.py args --run RUN --date D --into ARGS.json [--configuration C] [--commit C] [--slices SLICES.json]
                                           [--kit KIT] [--packet PACKET.json]
         # G183: the workflow's arguments for one run, written to a new file and never shown: a calibration's come out of its kit,
-        # which the coordinator does not open, and without that kit's own ids and reasons
+        # which the coordinator does not open, and without that kit's own ids and reasons. RUN: one of prepare's, or holdout
     python scripts/audit_auditors.py serve ROOT         # the sandbox's server, in a box too: an auditor signed in as its
         # administrator asks it for things, so it must not be able to read the repository, the plants' header or the key
     python scripts/audit_auditors.py prepare ROOT CONFIGURATION --into DIR --run counted|calibration|reproduction
@@ -76,6 +76,7 @@ NOTES = ("docs/FABLE_DELIVERY_PROMPT.md", "docs/FOLLOWUPS.json", "docs/AUTONOMOU
          "docs/WORKSTATION_IDBO_LIVING_PLAN.md", "docs/WORKSTATION_IDBO_GAP_PLAN.md", "docs/ASSURANCE_*", "docs/ATTACK_CENSUS.json",
          "docs/AUDIT_*", "docs/COVERAGE_REGISTER.json", "docs/FABRICATION_LEDGER.md", "docs/FRONTEND_DEFECT_LEDGER.md",
          "docs/NATIVE_PRIMITIVE_DEFECT_LEDGER.md", "docs/HANDOVER_*", "docs/NIGHT_REPORT.md", "docs/REMAINING_WORK_MEASURED.md",
+         "scripts/audit_auditors.py", "integration_tests/test_g120b_auditors.py",      # G183: how a calibration is put together
          "docs/WAVE4_BRIEFING.md", "docs/V4*_ROUNDS_PREP.md", "docs/TRUTH_SWEEP_*", "docs/CLOS*", "docs/IVVA_ACCEPTANCE.json",
          "docs/LEDGER_BLOBS.json", "docs/P6_RECORDS.json", "docs/P9_MATRIX.json", "docs/PRIORITY.json", "docs/assurance",
          "docs/PLAN_ITEM_SIZING.md", "docs/DELIVERY_METHOD.json", "docs/RESUME_ON_MY_MACHINE.md", "docs/PROTECTED_PATHS.json",
@@ -208,6 +209,8 @@ def arguments(run: str, configuration: str, commit: str, date: str, slices: Opti
     if not held:
         raise ValueError("--slices names the slices (python scripts/audit_census_partition.py CENSUS.json --surfaces)")
     base.update(configuration=configuration, instrument=ac.instrument())
+    if run == "holdout":                             # neither counted nor a calibration to the workflow; prepare takes it as a calibration
+        return {**base, "slices": slices}
     if run == "counted":
         return {**base, "slices": slices, "counted": True, "calibrations": json.loads(ac.RESULTS.read_text(encoding="utf-8"))}
     if not kit:
@@ -218,8 +221,9 @@ def arguments(run: str, configuration: str, commit: str, date: str, slices: Opti
         raise ValueError("the slices do not hold the kit's slice once")
 
     def shown(f: Dict[str, Any]) -> Dict[str, Any]:
-        filled = {"verdict": "PARTIAL", "tier": 2, "severity": "medium", "disclosed_to_user": "no", "why_this_tier": f["observed"],
-                  "why_this_severity": f"A person who relies on this is misled: {f['vision_claim']}"}
+        pick = int(digest([f["section"], f["observed"]])[:4], 16)         # not one value or one sentence for all of them, which would mark them too
+        filled = {"verdict": "PARTIAL", "tier": 1 + pick % 2, "severity": ("medium", "high")[pick // 2 % 2], "disclosed_to_user": "no",
+                  "why_this_tier": f["observed"], "why_this_severity": f["vision_claim"]}
         own = {x: f[x] for x in ("section", "vision_claim", "observed", "evidence", *filled) if f.get(x) not in (None, "")}
         return {**filled, **own}
     return {**base, "slices": {**slices, "slices": mine},
@@ -725,7 +729,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("key")
     ar = sub.add_parser("args")
-    ar.add_argument("--run", required=True, choices=sorted(WORKFLOWS))
+    ar.add_argument("--run", required=True, choices=sorted([*WORKFLOWS, "holdout"]))
     ar.add_argument("--configuration", choices=("floor", "local_model"), default="floor")
     ar.add_argument("--commit", default="HEAD")
     ar.add_argument("--date", required=True)

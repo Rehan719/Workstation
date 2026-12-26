@@ -834,6 +834,8 @@ def test_g183_the_arguments_of_a_run_are_made_without_showing_the_kit(tmp_path, 
     assert "made up" not in json.dumps(cal)
     _c, _e, run = made("run.json", "--run", "counted", "--slices", slices)
     assert run["counted"] is True and run["instrument"] == ac.instrument() and len(run["slices"]["slices"]) == 2 and "calibrations" in run
+    _c, _e, held = made("held.json", "--run", "holdout", "--slices", slices)
+    assert held["slices"] == run["slices"] and not {"counted", "calibration"} & set(held)
     assert made("rep.json", "--run", "reproduction", "--packet", packet)[2]["packet"]["measured_commit"] == head
     for argv, words in ((("--run", "calibration", "--slices", slices), "names its kit"), (("--run", "counted"), "--slices names"),
                         (("--run", "reproduction"), "--packet"), (("--run", "counted", "--slices", tmp_path / "no"), "is not there"),
