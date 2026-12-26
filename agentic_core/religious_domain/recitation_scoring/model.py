@@ -78,12 +78,13 @@ def load(measure: bool = False) -> Tuple[Optional[AcousticModel], str]:
         return None, NOT_NAMED
     if not entry:
         return None, NO_RUNTIME
-    if not _digests_hold(entry):
+    files = _held_files(entry)
+    if files is None:
         return None, DIGEST_MISMATCH
     #  G167 - the files are the ones the Owner read: acoustic_runtime opens the one kind of model it can run, from
     #  safetensors only and in its own contained process, or says NO_RUNTIME
     from agentic_core.religious_domain.recitation_scoring import acoustic_runtime
-    return acoustic_runtime.open_model(entry, _listed(_outside(pathlib.Path(entry["manifest"]))) or [], measure)
+    return acoustic_runtime.open_model(entry, files, measure)
 
 
 def _register_path() -> pathlib.Path:
@@ -216,11 +217,12 @@ def _outside(p: pathlib.Path) -> Optional[pathlib.Path]:
     return None if inside_the_tree(real) else real
 
 
-def _listed(manifest: pathlib.Path) -> Optional[list]:
+def _listed(manifest: pathlib.Path, raw: Optional[bytes] = None) -> Optional[list]:
     """The files the manifest lists ("<sha256>  <name>" lines, beside it), as [(path, sha256)]; None when a line is not
     in that shape, a name climbs out of the manifest's folder or carries a drive or root (on any system), a file
     resolves inside the repository, or the manifest lists nothing."""
-    raw = read_regular(manifest, MAX_MANIFEST_BYTES)          # review 2: a regular file, bounded
+    if raw is None:
+        raw = read_regular(manifest, MAX_MANIFEST_BYTES)      # review 2: a regular file, bounded
     try:
         text = raw.decode("utf-8") if raw is not None else None
     except UnicodeDecodeError:
@@ -251,20 +253,29 @@ def _listed(manifest: pathlib.Path) -> Optional[list]:
 
 
 def _digests_hold(entry: dict) -> bool:
+    return _held_files(entry) is not None
+
+
+def _held_files(entry: dict) -> Optional[list]:
     """The weights file, the manifest and every file the manifest lists ("<sha256>  <name>" lines, beside it) are the
     files whose SHA-256 the entry holds; checked again whenever any of those files' size or time changed (review 1:
-    the manifest is required, and every listed file is in the key, not only the weights and the manifest)."""
+    the manifest is required, and every listed file is in the key, not only the weights and the manifest). Returns the
+    files the manifest lists, or None. G167 review 2: the manifest is read once, and the list is made from the bytes
+    that were hashed: it was read again afterwards, so another list put there meanwhile named the settings files."""
     w, wd = entry.get("weights"), entry.get("weights_sha256")
     m, md = entry.get("manifest"), entry.get("manifest_sha256")
     if not (isinstance(w, str) and isinstance(wd, str) and _HEX.fullmatch(wd)
             and isinstance(m, str) and isinstance(md, str) and _HEX.fullmatch(md)):
-        return False
+        return None
     wp, mp = _outside(pathlib.Path(w)), _outside(pathlib.Path(m))
-    if wp is None or mp is None or _sha256(mp) != md:
-        return False
-    listed = _listed(mp)
+    if wp is None or mp is None:
+        return None
+    raw = read_regular(mp, MAX_MANIFEST_BYTES)
+    if raw is None or hashlib.sha256(raw).hexdigest() != md:
+        return None
+    listed = _listed(mp, raw)
     if listed is None:
-        return False
+        return None
     files = [(wp, wd), (mp, md)] + listed
     #  review 2: the key is each file's identity (device, inode, size, modified and CHANGED time, the last of which no
     #  one can set back), taken from the descriptor that was hashed; a file swapped, touched back or replaced through a
@@ -273,17 +284,17 @@ def _digests_hold(entry: dict) -> bool:
     try:
         key = tuple((p.as_posix(), d, _identity(os.stat(p, follow_symlinks=False))) for p, d in files)
     except (OSError, NotImplementedError):
-        return False
+        return None
     if _verified["key"] == key:
-        return True
+        return listed
     seen = []
     for p, d in files:
         got = _hash_regular(p)
         if got is None or got[0] != d:
-            return False
+            return None
         seen.append((p.as_posix(), d, got[1]))
     _verified["key"] = tuple(seen)
-    return True
+    return listed
 
 
 def said(measure: bool = False) -> dict:

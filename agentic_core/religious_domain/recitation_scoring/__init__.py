@@ -240,6 +240,9 @@ async def child_score(acct: dict, body: bytes, verse) -> dict:
         return {"scored": False, "kept": False, "said": CHILD_TAKE_SAID, "label": _label.CHILD_LABEL,
                 "ai_label": _label.block(child=True)}
     m, _why = _model.load()
+    if m is None:     # G167 review 2 - the model went away, or its files changed, after the status above was read
+        return {"scored": False, "kept": False, "said": _pipeline.CHILD_NOT_READY, "label": _label.CHILD_LABEL,
+                "ai_label": _label.block(child=True)}
     try:
         result = await asyncio.to_thread(_pipeline.run, passage, samples, m)     # G167 - as score_verse
     except ValueError as e:     # review 1 (G53) - a take the pipeline cannot read (shorter than the verse's sounds) is

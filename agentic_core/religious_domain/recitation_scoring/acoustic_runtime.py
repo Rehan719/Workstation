@@ -28,6 +28,7 @@ import json
 import os
 import pathlib
 import shutil
+import subprocess
 import tempfile
 import threading
 from typing import Any, Dict, List, Optional, Tuple
@@ -41,6 +42,7 @@ CHILD = pathlib.Path(__file__).resolve().parent / "_acoustic_child.py"
 CONFIG, VOCAB = "config.json", "vocab.json"
 KIND, LEVEL, BLANK = "multi_level_ctc", "phonemes", "[PAD]"
 SECONDS, CPU_SECONDS, MEMORY_MB = 600, 1800, 12_288
+NO_SOUND = 1e-3                                # review 2: a take whose loudest 25 ms is below this holds no reading
 QUIET = 0.02                                   # of the take's loudest 25 ms: below it, "nothing new" is silence
 HOLD, SILENCE = "hold", "sil"
 RUNS_HERE = os.name == "posix"
@@ -140,6 +142,12 @@ class ContainedModel:
         if not _ONE.acquire(blocking=False):
             raise NotRun("another recording is being read by the model now; try again in a few minutes")
         try:
+            if not np.isfinite(x).all():
+                raise NotRun("the take is not whole")
+            #  review 2: a muted microphone is not a reading with every word left out: no finding is made of silence
+            loudest = max(float((x[i:i + 400].astype(np.float64) ** 2).mean()) for i in range(0, len(x) - 399, 160))
+            if loudest < NO_SOUND ** 2:
+                raise NotRun("the take holds no sound")
             return to_classes(self.symbols_heard(x), self._symbols, x, frames)
         finally:
             _ONE.release()
@@ -147,9 +155,9 @@ class ContainedModel:
     def symbols_heard(self, x: np.ndarray) -> np.ndarray:
         """The model's own answer: a row about every 40 ms, a log-probability for each of its symbols."""
         from agentic_core.sandbox import contain, runner
-        work = pathlib.Path(tempfile.mkdtemp(prefix="recitation-model-"))
-        pipes = None
+        work = pipes = None
         try:
+            work = pathlib.Path(tempfile.mkdtemp(prefix="recitation-model-"))
             block, cwd = work / "block", work / "cwd"
             block.mkdir()
             cwd.mkdir()
@@ -165,14 +173,17 @@ class ContainedModel:
             pipes = contain.spawn_pipes([contain.python(), "-s", "-B", str(CHILD), str(req)], str(cwd),
                                         contain.scrubbed_env(str(work), benv), cpu_seconds=CPU_SECONDS,
                                         address_mb=MEMORY_MB, cap=16 * 1024 * 1024)
-            pipes.send(base64.b64encode(x.tobytes()))
+            #  review 2: sent from a thread of its own. A process that never reads would hold the write for ever, past
+            #  SECONDS and with _ONE kept; now the wait ends, close() kills the process and the write ends with it
+            threading.Thread(target=pipes.send, args=(base64.b64encode(x.tobytes()),), daemon=True).start()
             kind, line = pipes.read_line(SECONDS)
-        except contain.Refused:
+        except (contain.Refused, OSError, subprocess.SubprocessError):     # review 2: a full disk, a limit it may not set
             raise NotRun("the speech model's process could not be started here") from None
         finally:
             if pipes is not None:
                 pipes.close()
-            shutil.rmtree(str(work), ignore_errors=True)
+            if work is not None:
+                shutil.rmtree(str(work), ignore_errors=True)
         return self._read(kind, line)
 
     def _read(self, kind: str, line: bytes) -> np.ndarray:

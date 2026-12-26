@@ -4,6 +4,7 @@ models and two small sets as read, none in use; the Owner's Qur'an text steps, o
 import hashlib
 import importlib.util
 import json
+import os
 import pathlib
 import re
 import sys
@@ -160,6 +161,128 @@ def test_g167_only_the_calibration_s_command_opens_a_model_past_the_gate():
     assert init.count("await asyncio.to_thread(_pipeline.run,") == 2 and "= _pipeline.run(" not in init
 
 
+def _ends(fn, seconds):
+    """What fn raised (or None), with a limit on the wait: a call that never ends fails the guard, not the run."""
+    import threading
+    said = []
+
+    def go():
+        try:
+            fn()
+            said.append(None)
+        except Exception as e:                   # noqa: BLE001 - what it said is what is checked
+            said.append(e)
+    t = threading.Thread(target=go, daemon=True)
+    t.start()
+    t.join(seconds)
+    assert said, "it never ended"
+    return said[0]
+
+
+@posix
+def test_g167_r2_a_process_that_never_reads_is_ended_and_the_next_take_is_not_shut_out(set_up, tmp_path, monkeypatch):
+    """Review 2: the take is longer than a pipe holds, so the write itself waited for ever, past the time limit."""
+    set_up()
+    m, _ = model.load(measure=True)
+    stuck = tmp_path / "stuck.py"
+    stuck.write_text("import time\ntime.sleep(60)\n", encoding="utf-8")
+    monkeypatch.setattr(rt, "CHILD", stuck)
+    monkeypatch.setattr(rt, "SECONDS", 2)
+    e = _ends(lambda: m.log_posteriors(np.full(48000, 0.1, dtype=np.float32)), 20)
+    assert isinstance(e, rt.NotRun) and not rt._ONE.locked(), e
+
+
+@posix
+def test_g167_r2_a_pipe_put_where_the_weights_were_is_refused_not_waited_for(tmp_path):
+    os.mkfifo(tmp_path / "w")
+    e = _ends(lambda: child.read_checked(str(tmp_path / "w"), "0" * 64, 100), 5)
+    assert isinstance(e, child.Refuse), e
+
+
+@posix
+def test_g167_r2_the_settings_are_those_of_the_manifest_that_was_checked(set_up, tmp_path, monkeypatch):
+    """The manifest and the vocabulary are changed together once every digest held: the signs' order would be another's."""
+    set_up()
+    folder, real = tmp_path / "model", model._hash_regular
+    other = {rt.LEVEL: dict(zip(made_up.VOCAB[rt.LEVEL], [0, *reversed(range(1, len(rt.SYMBOLS) + 1))]))}
+
+    def hashed(path, *a):
+        got = real(path, *a)
+        if path.name == "vocab.json":
+            was = hashlib.sha256((folder / "vocab.json").read_bytes()).hexdigest()
+            (folder / "vocab.json").write_text(json.dumps(other), encoding="utf-8")
+            now = hashlib.sha256((folder / "vocab.json").read_bytes()).hexdigest()
+            (folder / "manifest.txt").write_text((folder / "manifest.txt").read_text().replace(was, now))
+        return got
+    monkeypatch.setattr(model, "_hash_regular", hashed)
+    monkeypatch.setattr(model, "_verified", {"key": None})
+    assert model.load(measure=True) == (None, model.DIGEST_MISMATCH)
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="the limit is read from /proc")
+def test_g167_r2_the_process_holding_the_take_leaves_no_copy_of_its_memory(set_up, monkeypatch):
+    """Before the take is sent the process has given up its core file (1 byte: a collecting program is refused too)."""
+    import resource
+    import time
+    from agentic_core.sandbox import contain
+    set_up()
+    m, _ = model.load(measure=True)
+    real, seen, limits = contain.Pipes.send, [], resource.getrlimit(resource.RLIMIT_CORE)
+
+    def send(self, line):
+        for _i in range(400):                    # the process reads the weights first, then waits for the take
+            text = pathlib.Path(f"/proc/{self._p.pid}/limits").read_text()
+            seen.append(re.search(r"Max core file size +(\S+) +(\S+)", text).groups())
+            if seen[-1] in (("1", "1"), ("0", "0")):
+                break
+            time.sleep(0.02)
+        return real(self, line)
+    monkeypatch.setattr(contain.Pipes, "send", send)
+    resource.setrlimit(resource.RLIMIT_CORE, (limits[1], limits[1]))
+    try:
+        m.log_posteriors(fixtures.take(_passage()))
+    finally:
+        resource.setrlimit(resource.RLIMIT_CORE, limits)
+    assert seen[-1] == (("0", "0") if limits[1] == 0 else ("1", "1")), seen[-1]
+
+
+def test_g167_r2_silence_and_a_broken_take_are_said_never_scored(set_up, monkeypatch):
+    """A muted microphone was answered with every word left out, at 0.98; a start that fails is said, not an error."""
+    m = rt.ContainedModel(pathlib.Path("none"), "0" * 64, {}, [rt.HOLD, "a"])
+    x = np.full(16000, 0.1, dtype=np.float32)
+    for bad, says in ((x * 0, "no sound"), (x * 1e-3, "no sound"), (np.r_[x, np.nan].astype(np.float32), "not whole"),
+                      (np.r_[np.inf, x].astype(np.float32), "not whole"), (x[:0], "too short")):
+        with pytest.raises(rt.NotRun, match=says):
+            m.log_posteriors(bad)
+    from agentic_core.sandbox import contain
+    import subprocess
+
+    def fails(e):
+        def go(*a, **k):
+            raise e
+        return go
+    for where, name, e in ((contain, "spawn_pipes", subprocess.SubprocessError("x")), (rt.tempfile, "mkdtemp", OSError("x"))):
+        with monkeypatch.context() as mp:
+            mp.setattr(where, name, fails(e))
+            with pytest.raises(rt.NotRun, match="could not be started"):
+                m.log_posteriors(x)
+        assert not rt._ONE.locked()
+
+
+def test_g167_r2_a_child_is_told_when_the_model_goes_away_after_it_was_ready(monkeypatch):
+    import asyncio
+    from agentic_core.religious_domain import recitation_scoring as rs
+
+    async def text(s, a):
+        return "x"
+    monkeypatch.setattr(rs._pipeline, "child_status", lambda: {"ready": True})
+    monkeypatch.setattr(rs, "_verse_text", text)
+    monkeypatch.setattr(rs._phonemes, "derive", lambda *a, **k: _passage())
+    monkeypatch.setattr(rs._model, "load", lambda: (None, model.DIGEST_MISMATCH))
+    out = asyncio.run(rs.child_score({}, rs._audio.to_wav(np.full(16000, 0.1)), "1:1"))
+    assert out["scored"] is False and out["kept"] is False and out["said"] == pipeline.CHILD_NOT_READY and "tips" not in out
+
+
 #  ── the sources ──────────────────────────────────────────────────────────────────────────────────────────────────
 def test_g167_the_two_models_and_two_sets_are_read_and_none_is_in_use():
     rows = {r["id"]: r for r in _json("docs/SOURCES.json")["rows"]}
@@ -204,6 +327,13 @@ def test_g167_the_text_command_takes_the_whole_file_unchanged_and_no_altered_one
     for rel in ("docs/SOURCES.json", pin.SCAN):
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / rel).write_bytes((ROOT / rel).read_bytes())
+    #  review 2: the copy pins nothing, whatever the tree pins, so the Owner's file landing does not turn this red
+    src, scan = tmp_path / "docs/SOURCES.json", tmp_path / pin.SCAN
+    doc = json.loads(src.read_text(encoding="utf-8"))
+    next(r for r in doc["rows"] if r["id"] == pin.ROW)["dataset_pins"] = {}
+    src.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    scan.write_text(re.sub(r"(?m)^DATASET_PINS: .*\n", lambda _: pin.NO_PINS, scan.read_text(encoding="utf-8")),
+                    encoding="utf-8", newline="\n")
     monkeypatch.setattr(pin, "ROOT", tmp_path)
     f = tmp_path / "quran-uthmani.txt"
 
@@ -230,6 +360,21 @@ def test_g167_the_text_command_takes_the_whole_file_unchanged_and_no_altered_one
     assert pin.main([str(f)]) == 0 and (tmp_path / pin.PLACE).read_bytes() == good
     from agentic_core.ai import quran_arabic_gate as qag
     assert qag.tracked_pins(tmp_path) == {pin.PLACE: hashlib.sha256(good).hexdigest()}
+
+
+def test_g167_r2_git_takes_the_text_file_where_the_command_puts_it():
+    """The tree ignores *.txt, so the Owner's git add was refused and the pins would have been committed without the file."""
+    import shutil
+    import subprocess
+    if not (ROOT / ".git").exists() or not shutil.which("git"):
+        pytest.skip("not a git checkout")
+    got = subprocess.run(["git", "check-ignore", "-q", "--no-index", _script("pin_quran_text").PLACE], cwd=ROOT)
+    assert got.returncode == 1, "git ignores the Qur'an text file"
+    note = next(r for r in _json("docs/FOLLOWUPS.json")["items"] if r["id"] == "FU-2164")["note"]
+    named = set(re.findall(r"test_[gw][0-9]+_[a-z0-9_]{20,}", note))
+    defined = {n for p in (ROOT / "integration_tests").glob("test_*.py")
+               for n in re.findall(r"(?m)^def (test_\w+)", p.read_text(encoding="utf-8"))}
+    assert len(named) == 7 and named <= defined, "a test the landing round must change is named as it is written"
 
 
 def test_g167_the_owner_s_steps_give_the_command_what_it_checks_and_what_stays_held():

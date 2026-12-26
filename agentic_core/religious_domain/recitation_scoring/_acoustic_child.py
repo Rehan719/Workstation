@@ -17,6 +17,7 @@ import base64
 import hashlib
 import json
 import os
+import stat
 import struct
 import sys
 
@@ -51,8 +52,13 @@ class Refuse(Exception):
 def read_checked(path, sha256, most):
     """The file's bytes, hashed as they are read; refused when they are not the ones asked for."""
     h = hashlib.sha256()
-    with open(path, "rb") as f:
-        size = os.fstat(f.fileno()).st_size
+    #  review 2: opened without waiting (a pipe put there after the check would never open), and a regular file only
+    fd = os.open(path, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_NOFOLLOW", 0))
+    with os.fdopen(fd, "rb") as f:
+        st = os.fstat(fd)
+        if not stat.S_ISREG(st.st_mode):
+            raise Refuse("the weights are not a file")
+        size = st.st_size
         if size > most:
             raise Refuse("the weights file is larger than any this version reads")
         buf, at = bytearray(size), 0
@@ -225,9 +231,18 @@ class Net:
         return (z - np.log(np.exp(z).sum(1, keepdims=True))).astype(np.float32)
 
 
+def no_core():
+    """Review 2: if this process is killed, the system writes no copy of its memory (the take is in it) to a file. The
+    limit is 1 byte, not 0: Linux ignores 0 when a program collects the copies, and 1 stops both ways."""
+    import resource
+    n = 0 if resource.getrlimit(resource.RLIMIT_CORE)[1] == 0 else 1
+    resource.setrlimit(resource.RLIMIT_CORE, (n, n))
+
+
 def main():
     if not _block_loaded():
         return EXIT_NO_BLOCK
+    no_core()
     sys.path[:] = [p for p in sys.path if p and os.path.realpath(p) not in (HERE, ROOT)]
     sys.modules["ctypes"] = None                # the block refuses ctypes; numpy does without it when it cannot be imported
     import numpy as np

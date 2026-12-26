@@ -233,7 +233,7 @@ step 2 are from general knowledge of the page and may read a little differently.
    `git add docs/quran/tanzil-uthmani-v1.1.txt docs/SOURCES.json scripts/quran_content_scan.py`
    `git commit -m "The Qur'an text file the Owner chose on 4 December, pinned (FU-2164)"`
    `git push -u origin quran-text-file`
-5. Tell the cloud session it is pushed. A round then changes the five tests that still expect no file, runs the gate's
+5. Tell the cloud session it is pushed. A round then changes the seven tests (named on FU-2164) that still expect no file, runs the gate's
    guard on the real text, and lands it.
 
 What the command checks: the file is byte for byte the one you recorded on 4 December (its SHA-256), so not one letter,
