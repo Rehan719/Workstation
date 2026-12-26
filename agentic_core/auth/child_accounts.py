@@ -36,6 +36,8 @@ import pathlib
 import re
 from typing import Protocol
 
+from agentic_core.auth.account_origin import NAME_THE_OWNERS_ACCOUNT
+
 CONSENT_NAME = "child_consent.json"
 QUEUE_NAME = "safeguarding_queue.jsonl"
 TELL_MOST = 2000                       # a "tell someone" message is kept whole up to this many characters
@@ -619,9 +621,8 @@ NAME_A_LEAD = (
     "No safeguarding lead is known on this platform, so nobody can mark a concern dealt with.",
     "The lead is the Owner. The platform has to be told which account is the Owner's own.",
     "The person who runs the machine does this there, not on this page. Either they set WORKSTATION_OWNER_ID to the user "
-    "name of the Owner's administrator account and start the platform again, or the Owner runs: python -m "
-    "agentic_core.owner_records owner-own-accounts release --account NAME=ACCOUNT_ID --attest "
-    "each_account_is_the_owners_own=yes:YYYY-MM-DD",
+    "name of the Owner's administrator account and start the platform again, or the Owner runs: "
+    + NAME_THE_OWNERS_ACCOUNT,
     "The account must be an administrator's and must be able to sign in. Then sign in as that account and open the "
     "Safeguarding page.",
     "Until then nobody can read a concern here, an administrator included. If you think a child may be in danger, do not wait "

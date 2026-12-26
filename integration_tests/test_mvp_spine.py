@@ -134024,6 +134024,8 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
                or "(G135; P18.4 and P18.8, a wave 4 gap round)" in h
                #  G44a (batch O's landing, 2026-12-26), ON PURPOSE: the reference journeys' entry, a later round's too
                or "(G44a; P17.35, P16.25 in part, P16.23's remainders)" in h
+               #  2026-12-26, ON PURPOSE: an entry of the 26th that opens with its merged round is a later round's
+               or re.match(r"- \*\*2026-12-26 \(G\d", h)
                for h in re.findall(r"^- \*\*[^*]+\*\*", log[:_at1740],
                                                                    re.M)), (
         "an entry above W1740's is not a later round's")
