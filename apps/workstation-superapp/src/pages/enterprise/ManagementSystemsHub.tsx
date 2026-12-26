@@ -439,7 +439,7 @@ export const ManagementSystemsHub: React.FC = () => {
         {activeTab === 'ems'   && <EMSPanel   onResult={handleResult} onFailed={handleFailed} />}
         {activeTab === 'audit' && <AuditPanel onResult={handleResult} onFailed={handleFailed} />}
         {activeTab === 'risk'  && <RiskPanel  onResult={handleResult} onFailed={handleFailed} />}
-        {failed && <p role="alert" data-testid="mgmt-generate-failed" className="mt-4 text-sm font-semibold text-vital">{failed}</p>}
+        {failed && <p role="alert" data-testid="mgmt-generate-failed" className="mt-4 text-sm font-semibold text-danger">{failed}</p>}
       </motion.div>
     </div>
   );

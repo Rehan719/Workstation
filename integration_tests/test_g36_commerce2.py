@@ -200,7 +200,9 @@ def test_w3329_with_signin_off_the_page_decides_nothing(g35, monkeypatch):
     # carries out the console's decision; it decides nothing). While it is, that departure is recorded in an open row
     # for the Owner to confirm, so it is never taken as settled.
     assert len(re.findall(r"WORDS\.sign\b", src)) == 1
-    assert "{r.status === 'ready_to_sign' && (" in src
+    #  G44a (FU-2969) CHANGED ON PURPOSE: the departure is settled the narrower way, sign-in on only, and no other act
+    assert "{answer.decides_here && r.status === 'ready_to_sign' && (" in src
+    assert src.count("{answer.decides_here && r.status === 'signed' && (") == 1 == src.count("/surface/flows'")
     if "{answer.decides_here && r.status === 'ready_to_sign'" not in src:
         rows = json.loads((ROOT / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))
         rows = rows["items"]

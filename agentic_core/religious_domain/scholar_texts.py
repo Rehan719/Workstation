@@ -46,6 +46,8 @@ NOT_THE_METHOD = "a tip comes only from the memorisation method source"
 DIGEST = "its sha256 is not the digest of its text as it stands"
 ARABIC = "Arabic script: a passage is named by reference, never typed here"
 NO_SCHOLAR = "its scholar_id is not on the roster"
+RELABELLED = ("its source, place, topic, theme or scholar is not the one its version was submitted with: enter it as a new "
+              "version")
 UNSIGNED = "the Owner has not signed it (owner_signed_on)"
 QUEUED_BY = "person"
 
@@ -74,6 +76,12 @@ def digest(kind: str, rec: Dict[str, Any]) -> str:
 
 def review_key(kind: str, rec: Dict[str, Any]) -> str:
     return f"{kind}:{rec.get('id')}:v{rec.get('version')}"
+
+
+def reference(kind: str, rec: Dict[str, Any]) -> str:
+    """What a scholar is shown beside the text, and what binds it: where it is from and how it is labelled."""
+    own = [f"{f} {rec[f]}" for f in KINDS[kind] if f in ("scholar_id", "theme", "topic")]
+    return ", ".join([rec["source"], rec["where"], *own])
 
 
 def _day(v: Any) -> bool:
@@ -122,6 +130,10 @@ def problems(kind: str, rec: Any, rows: Optional[Dict[str, Any]] = None) -> List
         out.append(ARABIC)
     if "scholar_id" in KINDS[kind] and not isinstance(_sr.roster().get(rec["scholar_id"]), dict):
         out.append(NO_SCHOLAR)
+    #  review 1 - the gate binds the text alone, so a changed place, topic or scholar would have kept its approval
+    queued = _sr._load(_sr._review_path()).get(review_key(kind, rec))
+    if isinstance(queued, dict) and queued.get("reference") != reference(kind, rec):
+        out.append(RELABELLED)
     return out
 
 
@@ -161,7 +173,7 @@ def submit_for_review() -> List[Tuple[str, str]]:
             out.append((key, "refused: " + "; ".join(wrong)))
             continue
         got = _sr.submit_if_new(key, SURFACES[kind], body(kind, rec), served_by=QUEUED_BY,
-                                reference=f"{rec['source']}, {rec['where']}")
+                                reference=reference(kind, rec))
         out.append((key, str(got.get("state"))))
     return out
 

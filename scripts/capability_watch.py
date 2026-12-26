@@ -4,6 +4,7 @@
     python scripts/capability_watch.py search --online --gap FU-#### --kind library --ecosystem npm --keyword FUNCTION
     python scripts/capability_watch.py search --online --gap FU-#### --kind model --hub REPO_ID
     python scripts/capability_watch.py search --online --gap FU-#### --kind model --keyword FUNCTION
+    python scripts/capability_watch.py search --online --gap FU-2748 --kind model --pool REPO_ID [REPO_ID ...]
     python scripts/capability_watch.py watch --online [--native-ai http://localhost:8000]
     python scripts/capability_watch.py check                (offline: no network; CI runs it)
     python scripts/capability_watch.py record-decision --cca ID   (W3006: a person's decision onto its lead row)
@@ -17,7 +18,10 @@ paths, the user's and the machine's names, re-scans what it would write (no mode
 lead rows into the ONE capability register's `leads` block (docs/CAPABILITY_CENSUS.json, with its lead rows and
 functions recomputed as the census computes them). A model lead is tracked by slot, keyed tag (agentic_core/model_tag.py,
 K_local) and the hub's revision digest; its repository id goes only to the untracked sidecar. A row is not screened as
-passed by being found: agentic_core/capability_lifecycle.py screens it, and use is the Owner's decision.
+passed by being found. G157 (FU-2748): --pool reads the native pool's own models: each repository id is matched to its slot
+of the dated register (its entry's id, whole, in the repository's name; none or two is refused). Only --pool gives a pool
+slot: whatever --hub or --keyword finds takes a slot past the pool's, and a person's decision on one build of a slot's
+model is never carried to another build. agentic_core/capability_lifecycle.py screens it, and use is the Owner's decision.
 
 WATCH (P15.7). For each incumbent library: its latest release, the licence at the latest and whether the installed
 version is yanked or deprecated (PyPI, npm); advisories are read from docs/DEPENDENCY_AUDIT.json (V11's python side and
@@ -56,6 +60,7 @@ sys.path.insert(0, str(ROOT))
 
 from agentic_core import capability_lifecycle as cl  # noqa: E402
 from agentic_core import model_tag as mt  # noqa: E402
+from agentic_core.ai.native import model_resource as _mr  # noqa: E402
 
 REGISTER = "docs/CAPABILITY_CENSUS.json"
 WATCH_RECORD = "docs/CAPABILITY_WATCH.json"
@@ -256,7 +261,18 @@ def keyword_hits(f: Fetcher, ecosystem: str, word: str) -> List[str]:
 def _next_slot(rows: List[Dict[str, Any]], kind: str) -> str:
     n = [int(m.group(1)) for r in rows for m in [re.match(rf"^lead_{kind}_(\d+)$", str(r.get("slot") or
                                                                                          r.get("lead_id") or ""))] if m]
-    return f"lead_{kind}_{max(n, default=0) + 1}"
+    #  G157 (FU-2748): the pool's own slots (the dated register's) are never given to another model
+    least = len(_mr.candidate_slots()) if kind == "model" else 0
+    return f"lead_{kind}_{max([*n, least]) + 1}"
+
+
+def pool_slot(repo_id: str) -> Optional[str]:
+    """G157 (FU-2748) - the native pool's slot this hub repository is, or None: the one dated entry whose id stands whole
+    in the repository's own name (never the owner's part of it)."""
+    name = str(repo_id).rsplit("/", 1)[-1].lower()
+    hits = [s["slot"] for s in _mr.candidate_slots()
+            if re.search(rf"(?<![a-z0-9.]){re.escape(str(s['entry']).lower())}(?![a-z0-9.])", name)]
+    return hits[0] if len(hits) == 1 else None
 
 
 def search(args: argparse.Namespace, root: pathlib.Path = ROOT, fetcher: Optional[Fetcher] = None,
@@ -278,8 +294,14 @@ def search(args: argparse.Namespace, root: pathlib.Path = ROOT, fetcher: Optiona
         raise Refused("refused: --function names one of the 25 functions of the census's vocabulary")
     f = fetcher or Fetcher()
     found: List[Tuple[str, Dict[str, Any]]] = []
+    pool: List[str] = []
     if args.kind == "model":
-        repos = [args.hub] if args.hub else keyword_hits(f, "hub", args.keyword) if args.keyword else []
+        pool = list(getattr(args, "pool", None) or [])
+        lost = [i + 1 for i, r in enumerate(pool) if pool_slot(r) is None]
+        if lost or len({pool_slot(r) for r in pool}) != len(pool):
+            raise Refused(f"refused: --pool names a repository that is no slot of the native pool, or one slot twice "
+                          f"(number {', '.join(map(str, lost)) or 'repeated'}): {NOTHING}")
+        repos = pool or [args.hub] if pool or args.hub else keyword_hits(f, "hub", args.keyword) if args.keyword else []
         for repo in repos:
             found.append(("model", hub_lead(f, repo)))
     else:
@@ -302,7 +324,16 @@ def search(args: argparse.Namespace, root: pathlib.Path = ROOT, fetcher: Optiona
             key = mt.tag_key(data_dir)
             tag = mt.model_tag(facts["repo_id"], key)
             old = next((r for r in block["rows"] if r.get("model_tag") == tag), None)
-            slot = old["slot"] if old else _next_slot(block["rows"], "model")
+            #  G157 review: a pool slot is given only where --pool names it. A keyword or --hub find whose name carries an
+            #  entry's id (a retrained copy of a pool model) is another model, and takes a slot past the pool's
+            slot = (pool_slot(facts["repo_id"]) if pool else None) or (
+                old["slot"] if old else _next_slot(block["rows"], "model"))
+            held_by = by_id.get(slot)
+            if held_by and held_by.get("model_tag") != tag:     # the slot named again with another build of its model
+                if held_by.get("decisions"):
+                    raise Refused(f"refused: a person's decision stands on {slot} for another build of its model, and it "
+                                  f"is never carried to this one: {NOTHING}")
+                block["rows"] = [r for r in block["rows"] if r["lead_id"] != slot]
             row.update({"lead_id": slot, "slot": slot, "upstream": slot, "publisher": "huggingface.co (by tag)",
                         "model_tag": tag, "revision_digest": facts["revision"] or "not read",
                         "weight_licence_class": cls["class"], "file_sha256": "none"})
@@ -612,6 +643,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     s.add_argument("--candidates", nargs="*", default=None)
     s.add_argument("--keyword", default=None)
     s.add_argument("--hub", default=None)
+    s.add_argument("--pool", nargs="*", default=None, help="the native pool's own models, by repository id (FU-2748)")
     s.add_argument("--online", action="store_true")
     s.add_argument("--saved", default=None, help="saved answers ({url: answer}) instead of the network")
     w = sub.add_parser("watch")

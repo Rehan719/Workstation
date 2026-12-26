@@ -83,7 +83,8 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
      "WORDS" (I type the id again); then, for each gap a library, agent or service round needs, python
      scripts/capability_watch.py search --online --gap FU-#### --kind library --function "FUNCTION"
      --candidates NAME (a model: --kind model --hub <the repository id>; the repository id stays in data/ and only its slot
-     and keyed tag reach the register). Sitting (2), about 4 January, then monthly and before any redeploy:
+     and keyed tag reach the register; the native pool's own models, FU-2748: --kind model --gap FU-2748 --function
+     "small local model" --pool <each model's repository id, all in one command>). Sitting (2), about 4 January, then monthly and before any redeploy:
      python scripts/capability_watch.py watch --online --native-ai http://localhost:8000 (it raises register
      rows and changes nothing). After either: python scripts/capability_watch.py check and python
      scripts/dependency_audit.py --check, then commit the records on my branch and push.
@@ -661,14 +662,21 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     whether a pinned worker environment's own library may load it, or whether these two tools stay out. Default if you
     say nothing: the block is unchanged and the CI run's DuckDB and Docling jobs stay red.
   - FU-3102 (G126, 24 Dec 2026): a local Python scan names 158 advisories in 19 pinned packages (18 in the release
-    image). You wrote the Python dependency record on 25 Dec 2026, on the lock as it was before the update you approved
-    (G137a, landed by W3486), so it has to be made once more: in a plain terminal,
-    `python scripts/dependency_audit.py --write-pip --online`, then commit docs/DEPENDENCY_AUDIT.json on your branch.
-    Default if you say nothing: the two checks that read the record stay red.
+    image). Your Python dependency record of 26 Dec 2026 (sitting I) is this lock's: 10 packages fixed, 8 still open, each
+    with its reason (docs/DEPENDENCY_AUDIT.json). Nothing to run now.
+  - FU-3480 and FU-3481 (G173, 26 Dec 2026): four packages outside the release image hold an advisory with a fix: black,
+    pygments, pytest and torch. Recommended: allow one lock change for them; torch's new release also lets setuptools
+    take its fix (FU-3427). Default if you say nothing: they stay as recorded and nothing in the lock moves.
   - FU-3424, FU-3425, FU-3426, FU-3427 (G137a, your word of 25 Dec 2026): eleven release-image packages moved to their
     fixed releases; five advisories stay in four packages: ecdsa, python-jose and one of pillow's have no fixed release,
     and setuptools' fix is held back by torch (outside the image). Fix or accept each by your dated record, then sign off
     the release list's item for them. Default if you say nothing: the five stay open and the item gates every hold.
+  - FU-3449 (W3498, G44b's review 1): one command at your own terminal takes the made-up person's name, e-mail addresses
+    and telephone number out of the published commerce schema kept here (scripts/protocol_register.py vendor --rule); the
+    exact command is in the row. Or rule that a publisher's own samples may stay.
+  - FU-2869, FU-3450 (G160): one block of commands at your own terminal stores the commerce release's seven published files
+    and AP2's published files, and does FU-3449's command with them (docs/OWNER_SITTINGS.md, "The published schemas, one
+    act"; about 5 minutes). Nothing waits for it to run: until then those files read as pending and nothing uses them.
   - FU-3438, FU-3439, FU-3440 (G152, your reading sitting of 26 Dec 2026): the Tanzil Project was asked on 26 December,
     as the laptop session reports, whether its Quran text may be used where a platform also charges; send its answer when it
     comes (until then the text stays in the free tools, and a price is refused to typed text found to carry it; the check
@@ -692,6 +700,13 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-3107 (G146, 26 Dec 2026): each regulatory row's four drafted fields wait for you. With sign-in on, open
     Change Control, "A regulatory row's drafted fields", and confirm each as shown or correct it; or mark
     docs/OWNER_CONFIRM_REGULATORY_FIELDS.md. Default if you say nothing: they stay drafts, and the gate reads none.
+  - FU-3485 (G170, 26 Dec 2026): some rules may reach the product and have no row among the eighteen regulatory
+    rows (what is kept on a person's device and marketing messages, data sent abroad, EU rules for an EU audience,
+    reporting sellers to the tax authority, gifts, accessibility). Say which become rows. Default if you say nothing:
+    none is added, and the row stays open.
+  - FU-3486 (G170, 26 Dec 2026): confirming the drafted fields takes 72 confirmations, one at a time. A quicker way is
+    proposed, not built: each different wording shown once with the rows it stands on, and a dated record kept for
+    each field. Say yes or no. Default if you say nothing: you confirm one at a time, as now.
   - From G146 (26 Dec 2026): with sign-in on, an account written into the users store by hand, or made before that
     round, other than admin, a review account or the configured owner's name, may use none of the platform's tools
     while the core's gate refuses. Name your own with the owner-own-accounts command the refusal prints. Default if
@@ -699,6 +714,10 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-3231 (G127, 25 Dec 2026): fair use in units - an entity's included outside-model work a month is set at 100
     calls and 250,000 tokens (`agentic_core/economy/units.py` ALLOWANCE), unruled; past it the entity's own work falls
     back to the native floor, never billed. Rule the two figures. Default if you say nothing: they stay as set, unruled.
+  - FU-3454 (G44a, 26 Dec 2026): who approves a customer's HIGH migration step (a cutover, an activation). As built the
+    approver must be the customer's representative, an administrator, and not the one who filed it, so an ordinary
+    representative can never have one approved. Rule it: the representative with the Board ratifying, or an
+    administrator for them. Default if you say nothing: as built; no real customer's cutover can be approved.
   - FU-3042 (G96, your word of 23 Dec 2026): at a sitting, if you choose, pin the SFTP client's and the PostgreSQL
     and MySQL/MariaDB drivers' own environments (`scripts/worker_lock.py`); a round then registers each adapter
     behind the worker runner. Default if you say nothing: no driver is installed and those pulls are refused.
@@ -752,20 +771,20 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-3070 (G158, 26 Dec 2026): say whether a given name that is also a surah's ("Yusuf"), standing alone, is kept
     on the platform; and somebody who knows the spellings reads them. Default if you say nothing: a name standing
     alone is not flagged.
-  - FU-9030 (G158, 26 Dec 2026): a person puts on a headset once and looks at the practice model from Headquarters,
+  - FU-3468 (G158, 26 Dec 2026): a person puts on a headset once and looks at the practice model from Headquarters,
     Studios. Default if you say nothing: VR stays offered where a device supports it, checked with a stand-in only.
-  - FU-9270 (G167, 26 Dec 2026): Model A is free to use under its own licence, but it was made from 22 reciters'
+  - FU-3492 (G167, 26 Dec 2026): Model A is free to use under its own licence, but it was made from 22 reciters'
     recordings taken from three websites, and nothing shows that the reciters or their publishers agreed. Do you name
     it for use on our own machine all the same, ask the solicitor first, or wait for a model whose recordings are
     cleared? Recommended: wait for a model whose recordings are cleared, and put the rights question to the solicitor
     meanwhile; recordings from two other sources are already kept out here for want of written permission. Default if
     you say nothing: no model is named and no recitation is assessed.
-  - FU-9271 (G167, 26 Dec 2026): Should the recitation rules be checked by computer against openly licensed
+  - FU-3493 (G167, 26 Dec 2026): Should the recitation rules be checked by computer against openly licensed
     recitations with mistakes put in, as P6.16 says, or only against recordings marked by two qualified, independent
     teachers, as your decision E8 says? Recommended: only the two teachers, as E8 says; recordings with mistakes put
     in by computer may help the builders in development, and never let a rule be shown. Default if you say nothing:
     they wait for the teachers and no rule is shown.
-  - FU-9272 (G167, 26 Dec 2026): Must AI Ask-a-Scholar's example sentences be labelled by independent people, as the
+  - FU-3494 (G167, 26 Dec 2026): Must AI Ask-a-Scholar's example sentences be labelled by independent people, as the
     check is built now, or may you or someone on the team label them, as P6.17's own words leave open? Recommended:
     independent people, as built now; sentences you or the team label may help in development, and never let an answer
     type be shown. Default if you say nothing: it waits for independent people and no answer type is shown.
@@ -816,9 +835,14 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-3048 (G103): the Science reviewer among the AI testers cannot do its main task until a qualified reviewer sets
     up the hazard screen. Have that done first, or rule that its composing steps are left out of the passes until then.
     Default if you say nothing: the screen stays closed and that role's task counts as not done.
-  - FU-3105 (G128): the pip record was made at your sitting H (25 Dec 2026, landed by W3485): 105 licences read as the
-    index declares them. Left: the open Python advisories each fixed or recorded with its reason, and the lock's packages
-    with no licence entry yet. Default if you say nothing: those stay open, and the solicitor's pack says so.
+  - FU-3428 (G138; moved here by G163, 2026-12-26): arrange the test machine (a borrowed one, 16 GB; its owner says yes in
+    person), follow the one page that opens docs/BIG_MACHINE_RUNBOOK.md, and decide each promotion yourself. Give its
+    coordinator data/lab/requests_signature.json from this laptop. Default if you say nothing: no larger model and no
+    picture, speech or embedding model is used, and the floor or the small models serve.
+  - FU-3429 (G138; moved here by G163): name an embedding model for the dated register (none is there; its runner is built
+    and held). Default if you say nothing: the word-count floor serves and no page uses embeddings.
+  - FU-3483 (G163): rule whether the transcriber's own file container may be used beside GGUF and safetensors. Default if
+    you say nothing: it may not, so the transcriber's coverage row stays incomplete and it is held.
   - The two sittings (docs/OWNER_SITTINGS.md, W3402), as you ruled on 12 December: Sitting 1 about Tuesday 22
     December (the E1 lab run, FU-2683, and the agent environments' live run, FU-2684, G09 having landed; the MCP protocol
     test runs, OD-M3; the signing key, FU-2453; installing Docling, FU-2687), and Sitting 2 at build complete, about
@@ -843,7 +867,14 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     agentic_core.lab env all --root DIR --model lead_model_<n>`, the floor's `... env all --root DIR` and `python -m
     agentic_core.lab run E2 --root DIR`. A promotion, if you choose one, cites both runs and your capability.promote
     approval (decided at the console with sign-in off: `python -m agentic_core.ops.approvals decide <cca_id>`).
-  - AE02 measured once on the slot it timed out on (FU-3423, G153), in PowerShell, on the development worker. The lab
+  - Two tests of the sandbox's box that need Node, in the Ubuntu under WSL (FU-2954, G173): your run of 26 December
+    2026 passed 20 and skipped these two. In the clone, with its Python environment active:
+
+        sudo apt-get install -y nodejs npm && python -m pytest integration_tests/test_g72_mcp_sandbox.py -k fu2622 -rs
+
+    Wanted: 2 passed, none skipped.
+  - (Done on 26 December 2026: it finished in 94.6 seconds of its 120, one run; kept here for a later measurement.)
+    AE02 measured once on the slot it timed out on (FU-3423, G153), in PowerShell, on the development worker. The lab
     sends only what you signed, and your signature is in the data folder of the clone you signed in
     (data\lab\requests_signature.json): run it from that clone; from a new checkout first point `$env:DATA_DIR` at that
     clone's data folder, or the run refuses and sends nothing. The local model's runtime must be running, with no other work

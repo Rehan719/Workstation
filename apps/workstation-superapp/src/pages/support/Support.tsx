@@ -308,7 +308,7 @@ export const Support: React.FC = () => {
         </button>
         {err && <div role="alert" className="text-danger font-bold">{err}</div>}
         {/* W2100 - who reads a ticket: nobody is notified, and the page says so before anyone asks */}
-        <p data-testid="support-staffing" className="text-amber-400 text-sm font-bold">{staffing}</p>
+        <p data-testid="support-staffing" className="text-warn text-sm font-bold">{staffing}</p>
       </section>
 
       {ans && (
@@ -391,7 +391,7 @@ export const Support: React.FC = () => {
                 {t.provenance_basis && <p className="text-ink-muted text-xs font-bold">{t.provenance_basis}</p>}
                 {/* review 2 of A01 - a reopened ticket is not answered by anyone either: the sentence stands beside it too */}
                 {(t.escalated || t.state === 'reopened') && (
-                  <p data-testid="support-ticket-staffing" className="text-amber-400 text-sm font-bold">{staffing}</p>
+                  <p data-testid="support-ticket-staffing" className="text-warn text-sm font-bold">{staffing}</p>
                 )}
                 {t.history.length > 0 && (
                   <ol className="text-ink-muted text-xs font-bold space-y-0.5">

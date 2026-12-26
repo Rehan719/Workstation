@@ -822,7 +822,9 @@ def test_g60_registers_name_every_heavy_tool_its_switch_its_licence_and_its_atta
                             "agentic_core/lab/workers/duckdb_worker.py"):
         assert any(fnmatch.fnmatch(f, g) or f == g for g in globs), f
     att = json.loads((ROOT / "docs/ATTACK_CENSUS.json").read_text(encoding="utf-8"))["partitions"]["MIGRATION_ATTACKS"]
-    mine = [r for r in att["rows"] if "G60" in r.get("held", "") or r["driven_by"].startswith(("test_w312", "test_fu2814"))]
+    mine = [r for r in att["rows"] if "G60" in r.get("held", "") or r["driven_by"].startswith(
+        #  CHANGED ON PURPOSE (merged round G44, second half, W3498): the census's rows of W3120, W3121 and W3129 are others'
+        ("test_w3124_", "test_w3125_", "test_w3126_", "test_w3127_", "test_w3128_", "test_fu2814"))]
     assert len(mine) >= 6, mine
     here = (ROOT / "integration_tests/test_g60_heavy_tools.py").read_text(encoding="utf-8")
     for r in mine:

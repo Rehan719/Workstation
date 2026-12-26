@@ -50,7 +50,7 @@ export const LivingOrganisationHub: React.FC = () => {
         ))}
         <Link to="/native-ai?focus=cascade-designer" data-testid="swarm-designer-link"
           title="role + instruction stages · save · edit · run · each stage shows what served it"
-          className="ml-auto flex items-center gap-2 px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest text-aura border border-aura/30 hover:bg-aura/10">
+          className="ml-auto flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-accent border border-accent/30 hover:bg-accent/10">
           <Cpu size={13} /> Design a swarm cascade → Native AI
         </Link>
       </div>

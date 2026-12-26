@@ -52,6 +52,19 @@ function framesText(sse: string): string {
     .filter(ev => ev.token !== undefined).map(ev => String(ev.token).replace(/\\n/g, '\n')).join('');
 }
 
+//  G163 review - whichever reader read a file, the page says when it was not the one a person chose, on the chip's face
+describe('a file the chosen reader did not read (G163)', () => {
+  afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+  it.each([['the promoted adapter did not read it (made up), so the incumbent did', 1], [null, 0]])('%s', async (why, n) => {
+    serve();
+    vi.spyOn(axios, 'get').mockImplementation(async (url: string) => ({ status: 200,
+      data: url === '/api/v1/ingest/list' ? [{ ...FILE, reader_fell_back: why }] : captured.history }) as never);
+    render(<MemoryRouter><SynthesisStudio /></MemoryRouter>);
+    await screen.findAllByText(FILE.filename);
+    expect(screen.queryAllByText('read by the plain reader').length).toBe(n as number);
+  });
+});
+
 type Read = { ok: true } | { refused: number; body: unknown };
 function serve(opts: { files?: Read; history?: Read; generate?: Read } = {}) {
   const get = vi.spyOn(axios, 'get').mockImplementation(async (url: string) => {

@@ -161,7 +161,7 @@ def test_w1953_every_result_carries_the_one_label_with_scope_confidence_and_sour
         monkeypatch.setattr(model, "load", lambda: (stand, "a made-up model, for this test only"))
         r = client.post(f"{S}/score/2/7", json=body)
         assert r.status_code == 200 and label.carries(r.json()), r.text[:300]
-        #  CHANGED ON PURPOSE (2026-12-26, G167 review 2, FU-9273): a rule no report calibrates is shown to nobody and said
+        #  CHANGED ON PURPOSE (2026-12-26, G167 review 2, FU-3495): a rule no report calibrates is shown to nobody and said
         #  as not assessed; with the rule calibrated (made up, this test only) the planted fault is shown
         assert r.json()["ai_label"]["label"] == label.LABEL and (r.json()["findings"], r.json()["rules"]) == ([], [])
         assert r.json()["assessed_said"] == pipeline.NOTHING_ASSESSED and r.json()["for_your_teacher"] is None
@@ -399,7 +399,7 @@ def test_w1953_adult_practice_competitions_are_labelled_closed_until_opened_and_
     scoring_for.add(A)
     monkeypatch.setattr(model, "load", lambda: (fixtures.StandIn(), "a made-up model, for this test only"))
     store_before = ci._path().read_bytes()
-    _calibrated(monkeypatch)           # CHANGED ON PURPOSE (G167 review 2, FU-9273): only a calibrated rule is shown
+    _calibrated(monkeypatch)           # CHANGED ON PURPOSE (G167 review 2, FU-3495): only a calibrated rule is shown
     r = client.post(P, json=body, headers=Hh[A])
     assert r.status_code == 200, r.text[:300]
     a = r.json()

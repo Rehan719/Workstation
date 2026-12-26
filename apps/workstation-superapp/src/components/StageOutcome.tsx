@@ -37,7 +37,7 @@ export const StageMark: React.FC<{ data?: StageData | null; size?: number; class
   const k = stageOutcome(data);
   if (k === 'failed') return <XCircle size={size} className={`text-danger shrink-0 ${className}`} aria-label="stage did not run" />;
   if (k === 'floor') return <CircleDashed size={size} className={`text-ink-muted shrink-0 ${className}`} aria-label="structured floor scaffold" />;
-  if (k === 'external') return <CheckCircle2 size={size} className={`text-amber-400 shrink-0 ${className}`} aria-label="served by an external accelerant (opt-in)" />;
+  if (k === 'external') return <CheckCircle2 size={size} className={`text-warn shrink-0 ${className}`} aria-label="served by an external accelerant (opt-in)" />;
   return <CheckCircle2 size={size} className={`text-ok shrink-0 ${className}`} aria-label="served by a model" />;
 };
 

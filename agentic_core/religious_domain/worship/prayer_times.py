@@ -10,7 +10,7 @@ NOT read from each body's own publication (nothing connects outward; FU-2857), a
 each against its body and a scholar confirms the list before the public sees it (H52's release condition).
 
 THE PUBLISHED FIGURES BESIDE OURS (PUBLISHED; G158, FU-2857): for each method, the register row of its own body's page,
-and the figures a person has read so far, each saying whose page they were on. They change no number of METHODS and
+and the figures read so far, each saying whose page they were on, who read it (READ_BY) and when. They change no number of METHODS and
 choose nothing: published() says, for each, whether what was read is the same as ours, and where it differs. Only a
 person's reading at a publisher's page enters a figure here, never a search result; a scholar still confirms the list.
 
@@ -42,9 +42,12 @@ METHODS: Dict[str, Dict[str, Any]] = {
     "karachi": {"name": "University of Islamic Sciences, Karachi", "fajr_angle": 18.0, "isha_angle": 18.0,
                 "isha_minutes": None},
 }
+#  review 1 - a figure is shown only with the page it was on: the 120 minutes some sites give for Isha in Ramadan was read
+#  on sites the record does not name, so it stays with its question (FU-3015) and is not shown as published
 FCNA_ROW = "fcna-fajr-isha-angles"
 FCNA_SECOND_HAND = "a table on another body's page (the Fiqh Council of North America's): second-hand"
 NOT_READ_THERE = "its own page has not been read by a person"
+READ_BY = "the Owner's laptop session"
 SAME = "the same as ours"
 DIFFERENT = "different from ours, which is unchanged until a scholar confirms"
 #  method id -> its body's own register row, and each reading: (whose page, own page?, the day read, Fajr angle, Isha
@@ -60,8 +63,7 @@ PUBLISHED: Dict[str, Dict[str, Any]] = {
     "egypt": {"row": "egypt-survey-fajr-isha-angles",
               "read": ((FCNA_SECOND_HAND, False, "2026-12-23", 19.5, 17.5, None, "all year"),)},
     "makkah": {"row": "umm-al-qura-fajr-isha-times",
-               "read": ((FCNA_SECOND_HAND, False, "2026-12-23", 18.5, None, 90, "all year"),
-                        ("secondary sites, not named", False, "2026-12-22", None, None, 120, "Isha in Ramadan"))},
+               "read": ((FCNA_SECOND_HAND, False, "2026-12-23", 18.5, None, 90, "all year"),)},
     "karachi": {"row": "karachi-fajr-isha-angles", "read": ()},
 }
 ASR = {"standard": {"name": "the standard rule: a shadow equal to the object's length (plus its noon shadow)",
@@ -93,7 +95,7 @@ def published(method_id: str) -> Dict[str, Any]:
         ours = {"fajr_angle": m["fajr_angle"], "isha_angle": m["isha_angle"], "isha_minutes": m["isha_minutes"]}
         given = {k: v for k, v in (("fajr_angle", fajr), ("isha_angle", isha), ("isha_minutes", minutes)) if v is not None}
         same = all(ours[k] == v for k, v in given.items())
-        out.append({"whose": whose, "own_page": own, "read_on": on, "applies": when, **given, "same_as_ours": same,
+        out.append({"whose": whose, "own_page": own, "read_on": on, "read_by": READ_BY, "source_row": FCNA_ROW, "applies": when, **given, "same_as_ours": same,
                     "said": SAME if same else DIFFERENT})
     return {"row": p["row"], "read": out, "own_page_read": any(x["own_page"] for x in out),
             "said": "" if any(x["own_page"] for x in out) else NOT_READ_THERE}

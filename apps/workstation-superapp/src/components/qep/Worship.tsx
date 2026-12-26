@@ -35,7 +35,7 @@ type Guidance = { topics: string[]; texts: { guidance_id: string; text: string; 
 
 const head = 'text-xs font-semibold text-accent-2';
 const small = 'text-xs text-ink-muted leading-relaxed';
-const field = 'bg-surface border border-strong rounded px-2 py-1 text-xs text-ink';
+const field = 'max-w-full bg-surface border border-strong rounded px-2 py-1 text-xs text-ink';
 const act = 'text-xs font-bold text-accent underline disabled:text-ink-muted disabled:no-underline';
 const said = (e: unknown) => (e instanceof ApiError ? e.detail : errorMessage(e));
 export const NAMES: Record<Prayer, string> = { fajr: 'Fajr', sunrise: 'Sunrise', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' };
@@ -139,13 +139,13 @@ export const Worship: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
             <p data-testid="worship-on-device" className={small}>{times.calculated}</p>
             <p className={small}>{times.choice} {times.confirmed}</p>
             <form className="flex flex-wrap gap-2 items-end" onSubmit={e => { e.preventDefault(); work(); }}>
-              <label className={small}>Method{' '}
+              <label className={`${small} max-w-full`}>Method{' '}
                 <select data-testid="worship-method" value={methodId} onChange={e => setMethodId(e.target.value)} className={field}>
                   <option value="">choose a method</option>
                   {times.methods.map(m => <option key={m.method_id} value={m.method_id}>{m.name}</option>)}
                 </select>
               </label>
-              <label className={small}>Asr{' '}
+              <label className={`${small} max-w-full`}>Asr{' '}
                 <select data-testid="worship-asr" value={ruleId} onChange={e => setRuleId(e.target.value)} className={field}>
                   {times.asr_rules.map(r => <option key={r.rule_id} value={r.rule_id}>{r.name}</option>)}
                 </select>
@@ -155,7 +155,7 @@ export const Worship: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
               <label className={small}>Clock offset from UTC (hours) <input data-testid="worship-offset" value={offset} onChange={e => setOffset(e.target.value)} inputMode="decimal" autoComplete="off" className={`${field} w-16`} /></label>
               <button type="submit" data-testid="worship-calculate" className={act}>Calculate on this device</button>
             </form>
-            {/* G158 (FU-2857): the figures a person has read, beside ours; none of them is used in the calculation */}
+            {/* G158 (FU-2857): the figures read so far, beside ours; none of them is used in the calculation */}
             {published && (
               <div data-testid="worship-published" className={small}>
                 <p>Published figures read so far, beside this platform&rsquo;s{published.said ? `: ${published.said}` : ''}.</p>
@@ -163,7 +163,7 @@ export const Worship: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
                   {published.read.map(f => (
                     <li key={`${f.whose} ${f.applies}`}>{f.applies}: {[f.fajr_angle !== undefined ? `Fajr ${f.fajr_angle} degrees` : '',
                       f.isha_angle !== undefined ? `Isha ${f.isha_angle} degrees` : '',
-                      f.isha_minutes !== undefined ? `Isha ${f.isha_minutes} minutes after Maghrib` : ''].filter(Boolean).join(', ')} ({f.whose}, read on {f.read_on}): {f.said}</li>
+                      f.isha_minutes !== undefined ? `Isha ${f.isha_minutes} minutes after Maghrib` : ''].filter(Boolean).join(', ')} ({f.whose}, read on {f.read_on} by {f.read_by}): {f.said}</li>
                   ))}
                 </ul>
               </div>

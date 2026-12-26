@@ -10,6 +10,13 @@ here passes a sentence only when, in ONE sentence of ONE cited span:
   the edge that changes what is said ("false testimony") is not cut away;
 - NOTHING THAT LIMITS IT LEFT OUT: no word of the source's sentence that limits, conditions or denies it (LIMITING), and
   no part of it that opens with a condition or a circumstance (OPENS_A_LIMIT), is missing from the sentence.
+Review 1 (G158) adds, for a source quoted into saying what it does not:
+- WHOSE WORDS THEY ARE KEPT: a part is left out only where "and" joins it on, never one that a colon, a bracket or a
+  plain comma ties to the rest, and never one that says who holds it or what it is worth (FRAMES: "the deniers said",
+  "a weak report"); words inside a quotation opened in an earlier sentence are not the source's own;
+- A QUESTION SAYS NOTHING: a source sentence that asks is no support, whatever its words;
+- WHAT WAS, IS NOT WHAT IS: a source's "was" is not drafted as "is" (the rule may have been lifted since);
+- EVERY SOURCE CITED SAYS IT: each cited span keeps the sentence, so none is credited with another's words.
 Failing closed: a fair paraphrase is blocked too, and that is the safe side. What it is not: it does not read meaning,
 so a word used in two senses, or a sentence that only its neighbours in the source limit, is not caught (LIMIT). It is
 LABELLED "automated, uncalibrated" (agentic_core/evidence/support.AUTOMATED_LABEL) until the generated calibration report
@@ -31,11 +38,19 @@ LIMITING = frozenset((
 OPENS_A_LIMIT = LIMITING | frozenset((
     "in on at by for with within under over from to of upon between among through because since so where wherever once "
     "provided according").split())
+FRAMES = frozenset((
+    "say said tell told claim alleg assert argue argu hold held think thought believ believe suppose suppos assum "
+    "assume report reported narrated relate related opinion view school scholar weak false fabricated wrong error "
+    "mistake mistaken reject rejected deny denied denie abrogated repealed lifted lie myth untrue doubt doubtful doubted "
+    "dispute disputed differ disagree disagreed ask asked claimed alleged asserted argued believed supposed assumed "
+    "who whoever whosoever whatever those falsely wrongly formerly once").split())
+_PAST = re.compile(r"\b(?:was|were|had|did)\b", re.I)
+_CLAUSE = re.compile(r"(?<=;)\s+")
 WHY = ("a sentence does not keep its cited source's words whole and in the source's order, or leaves out words that "
        "limit them, so it may not mean what the source means")
 LIMIT = ("the order and wholeness of the source's words only; the meaning is not read, so a sentence that passes is not a "
          "scholar's reading")
-_SENTENCE = re.compile(r"(?<=[.!?;])\s+")
+_SENTENCE = re.compile(r"(?<=[.!?])\s+")
 _PART = re.compile(r"[,;:.!?()\"\u201c\u201d\u2013\u2014]+(?=\s|$)|(?<=\s)[(\"\u201c\u2013\u2014-]+|^[(\"\u201c]+")
 _WORD = re.compile(r"[a-z]+(?:'[a-z]+)?|\d+")
 
@@ -65,18 +80,40 @@ def _keeps(claim: List[str], source: str) -> bool:
             if claim not in (run, run[1:] if run[0] == "and" else run):
                 continue
             left = parts[:i] + parts[j:]
-            if not any(p[0] in OPENS_A_LIMIT or LIMITING & set(p) for p in left):
+            if (i and parts[i][0] != "and") or (j < len(parts) and parts[j][0] != "and"):
+                continue                            # tied to what is left out by a colon, a bracket or a plain comma
+            if not any(p[0] in OPENS_A_LIMIT or (LIMITING | FRAMES) & set(p) for p in left):
                 return True
     return False
 
 
+def _clauses(text: str) -> List[str]:
+    """The clauses of a span a sentence may rest on: none of a question, none inside a quotation an earlier sentence
+    opened, and none beside a clause (after a semicolon) that opens with a limit or says whose words these are."""
+    out: List[str] = []
+    quoted = False
+    for s in _SENTENCE.split(text):
+        inside = quoted
+        for c in s:
+            quoted = not quoted if c == '"' else True if c == "\u201c" else False if c == "\u201d" else quoted
+        if inside or s.rstrip(" \"\u201d)").endswith("?"):
+            continue
+        cl = _CLAUSE.split(s)
+        words = [_words(c) for c in cl]
+        for n, c in enumerate(cl):
+            if not any(w and (w[0] in OPENS_A_LIMIT or FRAMES & set(w)) for m, w in enumerate(words) if m != n):
+                out.append(c)
+    return out
+
+
 def check(sentence: str, cites: List[str], spans: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
-    """{"kept": bool, "said"}: whether the sentence keeps one cited span's words whole and in order."""
+    """{"kept": bool, "said"}: whether the sentence keeps, whole and in order, the words of every span it cites."""
     from agentic_core.ai import quran_arabic_gate as _qag
     claim = [w for p in _parts(_qag.REFERENCE.sub(" ", str(sentence or ""))) for w in p]
-    kept = bool(claim) and any(
-        _keeps(claim, s) for c in cites if c in spans
-        for s in _SENTENCE.split(str((spans[c] or {}).get("text") or "")))
+    text = str(sentence or "")
+    kept = bool(claim) and bool(cites) and "?" not in text and all(
+        any(_keeps(claim, s) for s in _clauses(str((spans.get(c) or {}).get("text") or ""))
+            if _PAST.search(text) or not _PAST.search(s)) for c in cites)
     return {"kept": kept, "said": "the source's words, whole and in its order, within the check's limit" if kept else WHY}
 
 

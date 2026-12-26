@@ -557,11 +557,14 @@ def load_register(path: pathlib.Path = REGISTER_FILE) -> dict:
 
 
 def entry_for(relpath: str, register: dict | None = None):
-    """The register's entries whose `lives` patterns match a file under the data root ([] when none does)."""
+    """The register's entries whose `lives` patterns match a file under the data root ([] when none does). G44a: a
+    computed store's {vsb_id}, {channel_id} or {account_id} is read as any one name (it was matched letter for letter, so
+    no file of the organisation's stores was ever named, and every snapshot and every bundle left them out)."""
     import fnmatch
+    import re
     register = load_register() if register is None else register
     return [e["store"] for e in register["stores"]
-            if any(fnmatch.fnmatchcase(relpath, pat) for pat in e.get("lives") or ())]
+            if any(fnmatch.fnmatchcase(relpath, re.sub(r"\{[a-z_]+\}", "*", pat)) for pat in e.get("lives") or ())]
 
 
 # ── the erasure ────────────────────────────────────────────────────────────────────────────────────────────────────

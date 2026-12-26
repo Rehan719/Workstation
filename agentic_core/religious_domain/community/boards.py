@@ -25,7 +25,8 @@ reactions and in-platform sharing, every post reportable to P6.2's named moderat
    post is kept and shown to its author alone, a case is opened for a named moderator (moderation.open_word_check),
    and it goes on the board only when that person says so. No model reads it for this. What no list of words settles,
    and is therefore posted: a ruling asked with none of these words ("My teacher says I should stop. Are they right?"), or in
-   another language of Latin letters with neither a question mark nor one of a few opening words. A post that waits is not given to
+   another language of Latin letters with neither a question mark nor one of a few opening words, or in one whose small
+   words are not listed (_ELSEWHERE) and that is short or shares words with English. A post that waits is not given to
    the flag-only assist either (to_the_assist): a person reads it, and no model. A
    scholar's list stays a scholar's: the moderator decides only whether the post may go up, never the question asked.
 5. REACTIONS are one of REACTIONS, one of each kind a person per post, given or taken back.
@@ -108,6 +109,8 @@ _SCRIPT_WORD = re.compile(
 #  G158 (FU-2933) - A QUESTION IN ANOTHER LANGUAGE OF LATIN LETTERS (French, Spanish, Turkish, Malay): the lists above are
 #  English and common transliterations, so such a question was posted unread. A question of four words or more in which
 #  almost no word is one of the commonest English words waits for a person. It guesses no language and reads no meaning.
+#  Review 1: a question of any length that holds the small words of such languages (_ELSEWHERE) waits too, for "on", "in",
+#  "was" and "is" are theirs as well as English's, and hid it; a mixed post waits when two of them stand in it.
 _ENGLISH = frozenset((
     "a about after again all also am an and any anyone are as ask at be because been before best better book but by can "
     "class come could day did do does done each easy eid else every everyone find first for free from get give go going "
@@ -118,8 +121,18 @@ _ENGLISH = frozenset((
     "too try up us use very want was way we week welcome well were what when where which who whose why will with work "
     "would year yes you your brother brothers sister sisters monday tuesday wednesday thursday friday saturday sunday "
     "morning afternoon evening tonight favourite wanted revision").split())
+#  words of _ENGLISH that these languages write too, so they do not show that a question is English
+_SHARED = frozenset("on in is was will so no me as an am all do come day we us use may be at first".split())
+_ELSEWHERE = frozenset((
+    "je tu il nous vous peut peux puis est sont les des une pour avec dans sans que qui quand mon mes ou permis interdit "
+    "interdite puedo puede podemos es esta los las una para por con sin como cuando si se rezar pecado permitido "
+    "ich wenn und der das ein eine mit ist nicht kann darf muss auf beim oder wir verboten erlaubt "
+    "che non sono posso puo della nel per sul lecito vietato het een mag ik niet met voor toegestaan "
+    "posso pode podemos eu voce sem ve ile icin bir miyim misin midir "
+    "saya kami boleh yang untuk dengan tidak apakah adakah bolehkah").split())
 _ASKS_ELSEWHERE = re.compile(
-    r"^ ?(?:est ?ce que|puis ?je|peut ?on|ai ?je|dois ?je|puedo|se puede|es permitido|darf ich|darf man|muss ich|posso|"
+    r"^ ?(?:kann (?:man|ich)|on peut|je peux|je (?:me )?demande|je voudrais savoir|me pregunto|quiero saber|"
+    r"ich frage mich|mi chiedo|is het|e lecito|est ?ce que|puis ?je|peut ?on|ai ?je|dois ?je|puedo|se puede|es permitido|darf ich|darf man|muss ich|posso|"
     r"si puo|e permesso|mag ik|bolehkah|adakah|apakah|kya)\b")
 
 
@@ -128,7 +141,21 @@ def _not_english(raw: str) -> bool:
     whole = _folded(raw)
     words = [w for w in re.findall(r"[a-z]+", whole) if len(w) > 1]
     asks = bool(re.search("[?\uff1f\u00bf]", raw)) or any(_ASKS_ELSEWHERE.search(x) for x in whole.split(" . "))
-    return asks and len(words) >= 4 and sum(w in _ENGLISH for w in words) * 5 < len(words)
+    if not asks:
+        return False
+    other = len({w for w in words if w in _ELSEWHERE})
+    if other >= 2 or (other and not any(w in _ENGLISH and w not in _SHARED for w in words)):
+        return True
+    return len(words) >= 4 and sum(w in _ENGLISH for w in words) * 5 < len(words)
+
+
+def not_read(text: Any) -> bool:
+    """Whether TEXT asks in a language, or is written mostly in a script, that the English word lists cannot read."""
+    import unicodedata
+    raw = unicodedata.normalize("NFKC", str(text or ""))
+    letters = [c for c in raw if c.isalpha()]
+    other = sum(not unicodedata.name(c, "").startswith("LATIN") for c in letters)
+    return other * 2 > len(letters) or _not_english(raw)
 
 
 #  G158's review 2 (FU-2933) - plain questions of practice the two lists above let through ("May I combine prayers when

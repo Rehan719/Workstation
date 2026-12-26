@@ -1,4 +1,4 @@
-"""Merged round G85 (FU-2866 and FU-2867; P14.14, P17.13) - THE TWO RULES BY WHICH A STORED SCHEMA IS MADE FROM ANOTHER.
+"""Merged round G85 (FU-2866 and FU-2867; P14.14, P17.13) - THE RULES BY WHICH A STORED SCHEMA IS MADE FROM ANOTHER.
 
 The compatibility register (docs/PROTOCOL_REGISTER.json) stores a schema file as it was published, except where an
 entry carries `derived_from`, which names the rule that made the stored file and what it was made from:
@@ -18,6 +18,11 @@ entry carries `derived_from`, which names the rule that made the stored file and
                            each value the rule changed (removed). The published file is never stored; the check
                            re-derives the stored file from it wherever the Owner hands it in (`protocol_register.py
                            check --upstream FILE`), and every check refuses a model-name shape in the stored file.
+  personal_examples_removed/1  (G44b's review 1, FU-3449; the commerce schema of 2026-04-17). The same rule, for a published
+                           file whose examples write a made-up person: an example value holding an e-mail address, a
+                           person's contact member (PERSON_KEYS) or a postal address is dropped whole, and a telephone
+                           number in a `description` becomes [example removed]. Refused if an e-mail address is left
+                           anywhere. Both sha256 and every pointer are recorded in the same members.
   proto_to_json_schema/1   (A2A 1.0.1). The stored a2a_from_proto.json is generated from the VENDORED a2a.proto by the
                            named, pinned generator agentic_core/interop/proto_schema.py (its sha256 pinned in the
                            entry); the check regenerates it from the vendored proto every time and compares. (G93's
@@ -31,7 +36,15 @@ import re
 from typing import Any, Dict, List, Tuple
 
 EXAMPLES_REMOVED = "examples_removed/1"
+PERSONAL_REMOVED = "personal_examples_removed/1"
 REMOVED = "[example removed]"
+#  FU-3449 - what makes an example a person's: an address, or a member only a person's (or a place's) record has
+EMAIL = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)+")
+#  G160 (FU-2869): the release's other files write a card (its holder's name and number stand beside exp_month) and a
+#  device's network address, so those members make an example a person's too; a date in prose is no telephone number
+PERSON_KEYS = frozenset({"email", "phone", "phone_number", "first_name", "last_name", "full_name", "line_one", "exp_month",
+                         "ip_address"})
+_PHONE = re.compile(r"(?<![\w+])(?!\d{4}-\d\d-\d\d(?!\d))\+?\d[\d ()\-]{8,}\d(?!\w)")
 _SPAN = re.compile(r"`([^`\n]{1,400})`")
 
 
@@ -57,18 +70,35 @@ _NAME_MAPS = frozenset({"properties", "patternProperties", "$defs", "definitions
 _VALUES = frozenset({"enum", "const", "default"})
 
 
-def _walk(node: Any, path: List[str], removed: List[str], names: bool = False) -> Any:
+def _models(value: Any) -> bool:
+    return bool(_shapes(json.dumps(value, ensure_ascii=False)))
+
+
+def _personal(value: Any) -> bool:
+    if isinstance(value, dict):
+        return bool(PERSON_KEYS & set(value)) or any(_personal(v) for v in value.values())
+    if isinstance(value, list):
+        return any(_personal(v) for v in value)
+    return isinstance(value, str) and bool(EMAIL.search(value))
+
+
+def _no_span(text: str) -> str:
+    return _SPAN.sub(lambda m: "`" + REMOVED + "`" if _shapes(m.group(1)) else m.group(0), text)
+
+
+def _walk(node: Any, path: List[str], removed: List[str], names: bool = False, drop: Any = _models,
+          prose: Any = _no_span) -> Any:
     if isinstance(node, dict):
         out = {}
         for k, v in node.items():
             here = path + [k]
             if names:                                   # a map of names: each value is a schema
-                out[k] = _walk(v, here, removed)
+                out[k] = _walk(v, here, removed, drop=drop, prose=prose)
                 continue
             if k == "examples" and isinstance(v, list):
                 kept = []
                 for i, item in enumerate(v):
-                    if _shapes(json.dumps(item, ensure_ascii=False)):
+                    if drop(item):
                         removed.append(_ptr(here + [str(i)]))
                     else:
                         kept.append(item)
@@ -76,7 +106,7 @@ def _walk(node: Any, path: List[str], removed: List[str], names: bool = False) -
                     out[k] = kept
                 continue
             if k == "example":
-                if _shapes(json.dumps(v, ensure_ascii=False)):
+                if drop(v):
                     removed.append(_ptr(here))
                 else:
                     out[k] = v
@@ -85,15 +115,15 @@ def _walk(node: Any, path: List[str], removed: List[str], names: bool = False) -
                 out[k] = v
                 continue
             if k == "description" and isinstance(v, str):
-                new = _SPAN.sub(lambda m: "`" + REMOVED + "`" if _shapes(m.group(1)) else m.group(0), v)
+                new = prose(v)
                 if new != v:
                     removed.append(_ptr(here))
                 out[k] = new
                 continue
-            out[k] = _walk(v, here, removed, names=k in _NAME_MAPS and isinstance(v, dict))
+            out[k] = _walk(v, here, removed, names=k in _NAME_MAPS and isinstance(v, dict), drop=drop, prose=prose)
         return out
     if isinstance(node, list):
-        return [_walk(v, path + [str(i)], removed) for i, v in enumerate(node)]
+        return [_walk(v, path + [str(i)], removed, drop=drop, prose=prose) for i, v in enumerate(node)]
     return node
 
 
@@ -117,7 +147,30 @@ def remove_examples(data: bytes) -> Tuple[bytes, List[str]]:
     return text.encode("utf-8"), removed
 
 
+def remove_personal(data: bytes) -> Tuple[bytes, List[str]]:
+    """personal_examples_removed/1 (see the module): (the stored file's bytes, the pointers the rule changed). DeriveRefused
+    when the published file is not JSON, when nothing was removed, or when an e-mail address or a model-name shape is left."""
+    try:
+        doc = json.loads(data.replace(b"\r\n", b"\n").decode("utf-8"))
+    except (UnicodeDecodeError, ValueError):
+        raise DeriveRefused("refused: the published schema is not JSON (UTF-8)") from None
+    removed: List[str] = []
+    made = _walk(doc, [], removed, drop=_personal, prose=lambda t: _PHONE.sub(REMOVED, t))
+    text = json.dumps(made, indent=4, ensure_ascii=False) + "\n"
+    if EMAIL.search(text) or _shapes(text):
+        raise DeriveRefused("refused: an e-mail address or a model-name shape is left outside an example; the rule is "
+                            "not widened and nothing is stored")
+    if not removed:
+        raise DeriveRefused("refused: the published file holds no example of a person, so it is stored as it is")
+    return text.encode("utf-8"), removed
+
+
+#  the rules that take values out of a published file, by name: what vendor and check --upstream both run
+REMOVALS = {EXAMPLES_REMOVED: remove_examples, PERSONAL_REMOVED: remove_personal}
+
+
 def rule_names() -> Dict[str, str]:
     from agentic_core.interop import proto_schema
     return {EXAMPLES_REMOVED: "the published file's example values carrying model-name shapes removed",
+            PERSONAL_REMOVED: "the published file's example values that write a made-up person removed",
             proto_schema.RULE: "a JSON Schema generated from the vendored proto by " + proto_schema.GENERATOR}

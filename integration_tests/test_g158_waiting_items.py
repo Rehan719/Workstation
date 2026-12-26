@@ -128,6 +128,9 @@ def test_g158_texts_a_record_reaches_a_learner_only_whole_signed_and_approved_wo
     shown = tips.tips_answer(False)["tips"]
     assert [t["text"] for t in shown] == [tip["text"]] and "Made-up Scholar G158" in shown[0]["approved"]
     assert re.search(r"\d{4}-\d\d-\d\d", shown[0]["approved"]), shown
+    #  review 1: the approval covers where the text is from too, and a record's labels
+    _texts(monkeypatch, tmp_path, st, {"tip": [{**tip, "where": "another made-up place"}]})
+    assert tips.tips_answer(False)["tips"] == [] and [w for *_x, w in st.standing()] == [[st.RELABELLED]]
     changed = {**tip, "text": tip["text"] + " Changed."}
     changed["sha256"] = st.digest("tip", changed)
     _texts(monkeypatch, tmp_path, st, {"tip": [changed]})
@@ -144,6 +147,13 @@ def test_g158_texts_a_record_reaches_a_learner_only_whole_signed_and_approved_wo
         k = f"{kind}:t1:v1"
         assert sr.decide(k, "s158", True, seen_hash=_shown_hash2154(k))["ok"] is True, kind
         assert len(read()) == 1, kind
+    sr.add_scholar("s159", "Another Made-up Scholar", "made up", "the Owner")
+    for kind, over in (("fitrah-aspect", {"scholar_id": "s159"}), ("ayat-topic", {"scholar_id": "s159"}),
+                       ("reflection-prompt", {"theme": next(t for t in prompts.THEMES if t != "character")}),
+                       ("guidance-text", {"topic": "another topic"})):            # review 1: relabelled is not approved
+        _texts(monkeypatch, tmp_path, st, {kind: [{**recs[kind][0], **over}]})
+        assert reads[kind]() == [], kind
+    _texts(monkeypatch, tmp_path, st, recs)
     assert fitrah.answer(None, False)["aspects"][0]["scholar"] == "Made-up Scholar G158"      # the name from the roster
     assert "Made-up Scholar" not in (tmp_path / "texts.json").read_text(encoding="utf-8")
 
@@ -152,7 +162,7 @@ def test_g158_texts_a_record_reaches_a_learner_only_whole_signed_and_approved_wo
 def test_g158_prayer_figures_a_reading_beside_ours_changes_no_number_and_each_method_names_its_bodys_row():
     """P1 every method names one row of the register, its own; the one body's page a person read is current, the four not
     read say so and what they wait for. P2 the readings are shown beside ours with whose page they were on, and say same
-    or different: Canada's 13 and Ramadan's 120 differ, and no number of METHODS is changed. P3 the times are calculated
+    or different: Canada's 13 differs, and no number of METHODS is changed. P3 the times are calculated
     from METHODS alone."""
     from agentic_core.religious_domain.worship import prayer_times as pt
     assert {k: (m["fajr_angle"], m["isha_angle"], m["isha_minutes"]) for k, m in pt.METHODS.items()} == {
@@ -167,10 +177,10 @@ def test_g158_prayer_figures_a_reading_beside_ours_changes_no_number_and_each_me
         assert (r["status"] == "current") is p["own_page_read"] is (k == "isna"), k
         if k != "isna":
             assert p["said"] == pt.NOT_READ_THERE and r["not_read"] and not r.get("page"), k
-        assert all(x["read_on"] and x["whose"] and x["said"] == (pt.SAME if x["same_as_ours"] else pt.DIFFERENT)
+        assert all(x["read_on"] and x["read_by"] and rows[x["source_row"]]["page"] and "not named" not in x["whose"] and x["said"] == (pt.SAME if x["same_as_ours"] else pt.DIFFERENT)
                    for x in p["read"]), k
     differ = [(k, x["applies"]) for k, p in got.items() for x in p["read"] if not x["same_as_ours"]]
-    assert differ == [("isna", "Canada, all year"), ("makkah", "Isha in Ramadan")], differ
+    assert differ == [("isna", "Canada, all year")], differ
     assert "PUBLISHED" not in (ROOT / "agentic_core/religious_domain/worship/prayer_times.py").read_text(
         encoding="utf-8").split("def calculate(")[1].split("def clock(")[0]
 
@@ -178,7 +188,11 @@ def test_g158_prayer_figures_a_reading_beside_ours_changes_no_number_and_each_me
 # ── P6.7: a ruling asked in another language ────────────────────────────────────────────────────────────────────────
 OTHER_LANGUAGES = ["Est-ce que je peux prier avec du vernis ?", "\u00bfPuedo rezar sin hacer la abluci\u00f3n?",
                    "Oje \u00e7\u0131karmadan namaz k\u0131labilir miyim?", "Bolehkah saya solat dengan cat kuku",
-                   "Darf ich mit Nagellack beten?", "Puis-je je\u00fbner si je suis malade"]
+                   "Darf ich mit Nagellack beten?", "Puis-je je\u00fbner si je suis malade",
+                   #  review 1: short ones, ones whose small words are English words too, and a mixed one
+                   "On peut prier en chaussures?", "Puedo rezar sentado?", "\u00bfEs pecado bailar?", "Ist Musik verboten?",
+                   "Was passiert, wenn man so in der Moschee betet?", "Come si prega in viaggio?", "Est-ce permis?",
+                   "Kann man im Auto beten", "Hello brothers, please: est-ce que je peux prier avec du vernis ?"]
 PLAIN_ENGLISH = ["Where is Sunday's halaqa held?", "Anyone free Sunday afternoon?", "Which surah comes after Baqarah?",
                  "Tajweed lesson Sunday?", "Assalamu alaikum brothers and sisters, where is Friday iftar?",
                  "Favourite reciters for Juz Amma revision?", "Merci pour la halaqa de vendredi"]
@@ -227,7 +241,7 @@ def test_g158_review2_a_plain_question_of_practice_waits_and_an_ordinary_one_bes
 
 
 # ── P6.17 clause 2: the second check ────────────────────────────────────────────────────────────────────────────────
-SPAN = ("Made up: patience is better than anger, and anger brings loss to the angry. In war a trick is allowed. "
+SPAN = ("Made up. Patience is better than anger, and anger brings loss to the angry. In war a trick is allowed. "
         "False testimony is a grave wrong. Alms are taken from the rich and given to the poor; travellers may shorten it, "
         "unless they settle.")
 
@@ -261,6 +275,30 @@ def test_g158_the_second_check_blocks_a_reordering_that_inverts_its_source_and_o
     fig = calibration.compute(doc)["types"]["theme"]
     assert fig["second_check"] == {"blocked": 1, "blocked_rightly": 1, "passed_wrongly": 0}
     assert (fig["passed"], fig["agreement"], fig["shown"]) == (1, 1.0, False)
+
+
+def test_g158_the_second_check_keeps_whose_words_they_are_and_an_own_case_in_another_language_is_refused():
+    """Review 1. M5 a source's words said without who said them, cut from a bracket, a colon, a question, a quotation or a
+    past rule, or credited to a second source that does not hold them, are blocked. M6 a question on one's own case that
+    the English lists cannot read, or put as "should" or "given that", gets no AI answer; a general question does."""
+    from agentic_core.religious_domain.ask_scholar import meaning_check as mc
+    from agentic_core.religious_domain.ask_scholar import own_case, support_check
+    said = "Made-up tricks are lawful."
+    for src in ("The liars said: made-up tricks are lawful.", "Made-up tricks are lawful, the liars said.",
+                "Liars boast, made-up tricks are lawful.", "Made-up tricks are lawful (a weak report).",
+                "It is false: made-up tricks are lawful.", "Are made-up tricks lawful?", "Made-up tricks were lawful.",
+                "Unless harmful; made-up tricks are lawful.", "The liars said; made-up tricks are lawful.",
+                'The liars said: "We won. Made-up tricks are lawful. We go on."', "Liars agree, and they say, and made-up tricks are lawful."):
+        spans = {"E1": {"text": src, "verse": None}}
+        assert support_check.check(said, ["E1"], spans)["supported"] is True, src
+        assert mc.check(said, ["E1"], spans)["kept"] is False, src
+    two = {"E1": {"text": said, "verse": None}, "E2": {"text": "Made-up tricks are rare.", "verse": None}}
+    assert [mc.check(said, c, two)["kept"] for c in (["E1"], ["E1", "E2"], ["E2"], [])] == [True, False, False, False]
+    for q in ("Puis-je prier si je suis malade ?", "Darf ich mich scheiden lassen?", "".join(chr(0x628) for _ in range(9)) + "?",
+              "Should a mother of three skip fasting when nursing?", "Given that talaq was said thrice, what follows?"):
+        assert own_case.is_own_case(q) is True, q
+    assert not [q for q in ("What does the source say about patience?", "What is said about divorce?",
+                            "What does " + chr(0x628) * 4 + " mean?") if own_case.is_own_case(q)]
 
 
 # ── P6.8 clause 3: a machine's words, for made-up recordings, once a policy is dated ────────────────────────────────

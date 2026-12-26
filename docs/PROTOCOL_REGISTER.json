@@ -58,7 +58,7 @@
         ],
         "environment": "locks/worker/a2a.txt",
         "role": "oracle and reference_peer",
-        "state": "pinned: the Owner's Sitting 1 (2026-12-18) installed a2a-sdk 1.4.1 into its own worker environment (locks/worker/a2a.txt), never the product's lock or process; its conformance legs are not yet run (FU-2874)"
+        "state": "pinned: the Owner's Sitting 1 (2026-12-18) installed a2a-sdk 1.4.1 into its own worker environment (locks/worker/a2a.txt), never the product's lock or process; its conformance legs were run on 2026-12-26 on GitHub's runner, in an environment of its own pinned by hash (.github/heavy/a2a.requirements.txt; W3498, FU-2874; docs/A2A_CONFORMANCE.json)"
       },
       "refused_packages": [],
       "downgrade_policy": "A2A below 1.0 (0.3 and earlier) is refused; 1.0 and 1.0.1 are read by the 1.0 rules",
@@ -379,6 +379,68 @@
           "read_on": "2026-12-23"
         }
       ],
+      "schema_release": {
+        "folder": "agentic_core/interop/schemas/acp_commerce/2026-04-17/",
+        "source_repo": "agentic-commerce-protocol/agentic-commerce-protocol",
+        "files_expected": 7,
+        "note": "the release's seven files, declared by merged round G160 (FU-2869). schema.json is the checkout bundle the Owner vendored at sitting G (published as schema.agentic_checkout.json, the name schema.cart.json refers to it by); it stands alone and is read while the other six are pending. Nothing reads one of the six: commerce/types.py reads the checkout, and the delegated payment token's shape is still from the text (its DEVIATIONS). Read on 26 Dec 2026: extension and feed hold no example of a person and are stored as published; the other five do.",
+        "declared": {
+          "commit": "17adf494cf8b4bcb41967a0386188b8103316d2f",
+          "licence": "Apache-2.0 (LICENSE at the commit; its NOTICE names two copyright holders)",
+          "ruling": "the Owner's ruling of 23 Dec 2026 on a publisher's example values (decision sheet A4), taken for a made-up person's by the coordinator on 26 Dec 2026 under the Owner's standing rule (FU-3449): the tree holds no name and no e-mail address, a publisher's sample included, so a file whose examples write a person is stored with those examples removed (personal_examples_removed/1)",
+          "files": [
+            {
+              "name": "schema.json",
+              "source_path": "spec/2026-04-17/json-schema/schema.agentic_checkout.json",
+              "sha256": "d0e4290617d66bf05d002b8ace388732be2b3eb9a92a1003db7a2daa1e0436f2",
+              "rule": "personal_examples_removed/1",
+              "stands_alone": true
+            },
+            {
+              "name": "schema.cart.json",
+              "source_path": "spec/2026-04-17/json-schema/schema.cart.json",
+              "sha256": "4480260393132f24da09fb99554dd510822f22345755394c72c2444e24ddd0b3",
+              "rule": "personal_examples_removed/1",
+              "stands_alone": false
+            },
+            {
+              "name": "schema.delegate_authentication.json",
+              "source_path": "spec/2026-04-17/json-schema/schema.delegate_authentication.json",
+              "sha256": "e550e881594748cb9f69a68e1c5710efa326ed6d4ee5ec8a19330ef86eaa5b52",
+              "rule": "personal_examples_removed/1",
+              "stands_alone": false
+            },
+            {
+              "name": "schema.delegate_payment.json",
+              "source_path": "spec/2026-04-17/json-schema/schema.delegate_payment.json",
+              "sha256": "307739ae400e7368eaa25c6024d30751348a4af8a516d071565fcd8aa328cf4d",
+              "rule": "personal_examples_removed/1",
+              "stands_alone": false
+            },
+            {
+              "name": "schema.discount.json",
+              "source_path": "spec/2026-04-17/json-schema/schema.discount.json",
+              "sha256": "792ca48fca11bd1363ce0c5c74aa42b1f5fd5ba5eb3adb8582a4bef872c092ae",
+              "rule": "personal_examples_removed/1",
+              "stands_alone": false
+            },
+            {
+              "name": "schema.extension.json",
+              "source_path": "spec/2026-04-17/json-schema/schema.extension.json",
+              "sha256": "08a4415d66413e712f5a9ceb9fbe651f9a8e4c5c795ce1f7019ffda7d238cfd4",
+              "rule": null,
+              "stands_alone": false
+            },
+            {
+              "name": "schema.feed.json",
+              "source_path": "spec/2026-04-17/json-schema/schema.feed.json",
+              "sha256": "5ef3eea431f6a860bb810793843018c8ea5b8c17aa60420ad66ebec3575189c4",
+              "rule": null,
+              "stands_alone": false
+            }
+          ]
+        }
+      },
       "licence": "Apache-2.0 (the specification)",
       "sdk": null,
       "refused_packages": [
@@ -398,7 +460,7 @@
         "agentic_core/api/agent_commerce.py"
       ],
       "activation_item": "P17.41, P17.42 (outside engagements); real money is refused (P17.45, OD-P7)",
-      "note": "no official Python library exists; the third-party package of the same name is refused. Types are built from the vendored specification (AP-26, merged round G35); WST mode writes XWS, synthetic XTS, never WST in a currency field; built off by merged round G35 (W3325, W3326): the facade inside this instance only (WST through the marketplace's purchase, synthetic fixtures; real refused); nothing is serialised to the wire (types.wire refuses). G73 (FU-2888): ACP_COMMERCE on the one list of peers; a webhook's peer trusted for ACP_COMMERCE and the event's type; receive mounted on the listener (POST /interop/v1/commerce/webhook) only while COMMERCE_WEBHOOKS is \"true\", behind the peer signature and the one admission order. G93 (W3425; FU-2885): the checkout bundle was vendored at the Owner's sitting G (2026-12-23), the one file this row names; the release's six sibling files are not vendored (FU-2869). Its currency fields read: CheckoutSessionBase and CheckoutSessionCreateRequest take any string (ISO 4217 in words); Coupon and Adjustment hold ^[a-z]{3}$, so an upper-case XWS or XTS fails there and commerce/types.py gives those two the lower-case code, or refuses them in WST mode. Upstream changed this file on 1 May 2026 (its pull request 232) under the same version name, so a file of this version is told apart by its commit and sha256 only. Merged round G97 (W3327, P17.27): the processor sandbox (processor_sandbox.py), answered from hand-written recorded fixtures only, off (PROCESSOR_SANDBOX); no processor is chosen or called. G93 landing (W3425; the coordinator's resolution of G93 with G85, 2026-12-24): THE FILE THE OWNER VENDORED IS THE RECORD. The row names the one file the Owner vendored at sitting G (23 Dec 2026): schema.json, the release's checkout bundle (spec/2026-04-17/json-schema/schema.agentic_checkout.json at 17adf494). G85's declaration of the release as seven files (schema_release, files_expected 7) is the TARGET, not met, and is not declared on the row while it holds one file (a declared release is handed out only whole): the six files still to be vendored by the Owner are the release's cart, delegate_authentication, delegate_payment, discount, extension and feed schemas (named in the Owner's sitting G report); FU-2869 is open until they are."
+      "note": "no official Python library exists; the third-party package of the same name is refused. Types are built from the vendored specification (AP-26, merged round G35); WST mode writes XWS, synthetic XTS, never WST in a currency field; built off by merged round G35 (W3325, W3326): the facade inside this instance only (WST through the marketplace's purchase, synthetic fixtures; real refused); nothing is serialised to the wire (types.wire refuses). G73 (FU-2888): ACP_COMMERCE on the one list of peers; a webhook's peer trusted for ACP_COMMERCE and the event's type; receive mounted on the listener (POST /interop/v1/commerce/webhook) only while COMMERCE_WEBHOOKS is \"true\", behind the peer signature and the one admission order. G93 (W3425; FU-2885): the checkout bundle was vendored at the Owner's sitting G (2026-12-23), the one file this row names; the release's six sibling files are not vendored (FU-2869). Its currency fields read: CheckoutSessionBase and CheckoutSessionCreateRequest take any string (ISO 4217 in words); Coupon and Adjustment hold ^[a-z]{3}$, so an upper-case XWS or XTS fails there and commerce/types.py gives those two the lower-case code, or refuses them in WST mode. Upstream changed this file on 1 May 2026 (its pull request 232) under the same version name, so a file of this version is told apart by its commit and sha256 only. Merged round G97 (W3327, P17.27): the processor sandbox (processor_sandbox.py), answered from hand-written recorded fixtures only, off (PROCESSOR_SANDBOX); no processor is chosen or called. G93 landing (W3425; the coordinator's resolution of G93 with G85, 2026-12-24): THE FILE THE OWNER VENDORED IS THE RECORD. The row names the one file the Owner vendored at sitting G (23 Dec 2026): schema.json, the release's checkout bundle (spec/2026-04-17/json-schema/schema.agentic_checkout.json at 17adf494). G85's declaration of the release as seven files (schema_release, files_expected 7) is the TARGET, not met, and is not declared on the row while it holds one file (a declared release is handed out only whole): the six files still to be vendored by the Owner are the release's cart, delegate_authentication, delegate_payment, discount, extension and feed schemas (named in the Owner's sitting G report); FU-2869 is open until they are. G160 (FU-2869, 2026-12-26): the seven files are now declared one by one (schema_release.declared: published path, commit, licence, sha256), so the check names each pending file and the bundle is still handed out by itself; the six, and the bundle again with its examples of a person removed (FU-3449), are vendored by the Owner's one command (docs/OWNER_SITTINGS.md)."
     },
     {
       "namespace": "AP2",
@@ -411,6 +473,110 @@
       ],
       "floor": "0.2",
       "schema_files": [],
+      "schema_release": {
+        "folder": "agentic_core/interop/schemas/ap2/0.2.0/",
+        "source_repo": "google-agentic-commerce/AP2",
+        "files_expected": 13,
+        "note": "declared by merged round G160 (FU-3450): the six mandate and receipt files the project publishes at tag v0.2.0 and the seven shared types beside them, which the six refer to and cannot be read without. None is vendored and nothing reads one; what our mandates do differently is in this row's deviations.",
+        "declared": {
+          "commit": "b4587ac1d055888a73b4b21750973cffba961793",
+          "licence": "Apache-2.0 (LICENSE at the commit)",
+          "ruling": "stored as published: read whole on 26 Dec 2026, none of the thirteen holds an example value, a name, an e-mail address or a model-name shape (merged round G160)",
+          "files": [
+            {
+              "name": "open_checkout_mandate.json",
+              "source_path": "code/sdk/schemas/ap2/open_checkout_mandate.json",
+              "sha256": "bd6eb1c95a5ccb967259fae49100287755251c9d1bdb48342d96dd99fcb30b41",
+              "rule": null,
+              "stands_alone": false
+            },
+            {
+              "name": "checkout_mandate.json",
+              "source_path": "code/sdk/schemas/ap2/checkout_mandate.json",
+              "sha256": "10c0341edfeaa9084d3704ef8e94869de20499c8e357068d65f8d622bf79483a",
+              "rule": null,
+              "stands_alone": false
+            },
+            {
+              "name": "open_payment_mandate.json",
+              "source_path": "code/sdk/schemas/ap2/open_payment_mandate.json",
+              "sha256": "65394d52af4d3326ab6b4bdcc2aa38d65a918d11b90efd8518c583bf015ab568",
+              "rule": null,
+              "stands_alone": false
+            },
+            {
+              "name": "payment_mandate.json",
+              "source_path": "code/sdk/schemas/ap2/payment_mandate.json",
+              "sha256": "94c4af64ed29825cb956705ae763d42f3c04d22feb60b8d838dae2bb1eea1fb1",
+              "rule": null,
+              "stands_alone": false
+            },
+            {
+              "name": "checkout_receipt.json",
+              "source_path": "code/sdk/schemas/ap2/checkout_receipt.json",
+              "sha256": "941198a1fc1916d04813a8b8ccba4b407471305a6eb1b5338b1f67b6299764ea",
+              "rule": null,
+              "stands_alone": false
+            },
+            {
+              "name": "payment_receipt.json",
+              "source_path": "code/sdk/schemas/ap2/payment_receipt.json",
+              "sha256": "e7d52266c407d32bcc49959f91e8ddb73024a1803bef75b7bd368fb93849ba88",
+              "rule": null,
+              "stands_alone": false
+            },
+            {
+              "name": "types/amount.json",
+              "source_path": "code/sdk/schemas/ap2/types/amount.json",
+              "sha256": "15271efa8064539b8ded7c69f213ed7a1e64f8d9634b405ce926c2dcbbc41c0f",
+              "rule": null,
+              "stands_alone": false
+            },
+            {
+              "name": "types/item.json",
+              "source_path": "code/sdk/schemas/ap2/types/item.json",
+              "sha256": "48c24532f105fda096ab89a27e04e896a597fda7e308e96cc88e11ce6a6632f9",
+              "rule": null,
+              "stands_alone": false
+            },
+            {
+              "name": "types/jwk.json",
+              "source_path": "code/sdk/schemas/ap2/types/jwk.json",
+              "sha256": "4040c2b2a105cc5d66241896189cb9c59956246c9fab7dc38f9c1da98f12cacb",
+              "rule": null,
+              "stands_alone": false
+            },
+            {
+              "name": "types/merchant.json",
+              "source_path": "code/sdk/schemas/ap2/types/merchant.json",
+              "sha256": "13457334d8577230a1cce5265971cfc02f68f5d4e97f74bd2e78128105d3ab31",
+              "rule": null,
+              "stands_alone": false
+            },
+            {
+              "name": "types/payment_instrument.json",
+              "source_path": "code/sdk/schemas/ap2/types/payment_instrument.json",
+              "sha256": "b3bcea7a7b5bbf2b0aa781135ac3b6907280822aa84797161c2d3d104d0cbe8c",
+              "rule": null,
+              "stands_alone": false
+            },
+            {
+              "name": "types/pisp.json",
+              "source_path": "code/sdk/schemas/ap2/types/pisp.json",
+              "sha256": "60a5c8c09236f5d1e84a25bff4fd4cff05fb3fa8e3648cbab483322f27388630",
+              "rule": null,
+              "stands_alone": false
+            },
+            {
+              "name": "types/receipt_status.json",
+              "source_path": "code/sdk/schemas/ap2/types/receipt_status.json",
+              "sha256": "ad51c1c20be72e286f4ff6fe2819145dcec7e5e3e0f6dc7870fcf748c06c1da0",
+              "rule": null,
+              "stands_alone": false
+            }
+          ]
+        }
+      },
       "licence": "Apache-2.0",
       "sdk": {
         "packages": [
@@ -418,7 +584,7 @@
         ],
         "environment": "AP-29's (merged round G35), from the repository at a pinned commit",
         "role": "oracle",
-        "state": "pinned by commit, install pending: tag v0.2.0 is commit b4587ac1d055888a73b4b21750973cffba961793 (28 April 2026), also the last commit that changed code/sdk/python (read at the Owner's sitting G, 2026-12-23); no environment is made in this tree (nothing is fetched), and the oracle comparison waits for the install (FU-2886); the package index's ap2 is third-party and refused"
+        "state": "pinned by commit, run in CI only: tag v0.2.0 is commit b4587ac1d055888a73b4b21750973cffba961793 (28 April 2026), also the last commit that changed code/sdk/python (read at the Owner's sitting G, 2026-12-23). W3498 (FU-2886): its hash-pinned environment is made on GitHub's runner only (.github/heavy/ap2.requirements.txt, the job heavy-ap2), never in this tree or the product, and an issued chain was compared both ways on 2026-12-26: the SD-JWT layer agrees both ways; the mandates' types and the way a chain is joined differ (docs/ci_live_runs_2026-12-26.json; FU-3450); the package index's ap2 is third-party and refused"
       },
       "refused_packages": [
         "ap2"
@@ -431,8 +597,45 @@
         "agentic_core/interop/ap2/closer.py",
         "agentic_core/api/ap2_surface.py"
       ],
-      "activation_item": "P17.44; real money is refused (P17.45, OD-P7)",
-      "note": "test trust roots only, made per test under data/, never tracked (AP-29); built off by merged round G35 (W3328): SD-JWT chains in simulation (synthetic, XTS) on stand-in test roots"
+      "activation_item": "P17.44, which waits until every difference in this row's deviations is aligned (FU-3482), as any outside peer does (P17.38); real money is refused (P17.45, OD-P7)",
+      "note": "test trust roots only, made per test under data/, never tracked (AP-29); built off by merged round G35 (W3328): SD-JWT chains in simulation (synthetic, XTS) on stand-in test roots; W3498 (review 2 of G44's second half): the repository publishes its schemas at that commit (code/sdk/schemas/ap2: six mandate and receipt files and their shared types); G160 declares them (schema_release) and none is vendored yet: the Owner's act (docs/OWNER_SITTINGS.md); our mandates are not those types, and each difference is kept with its reason in deviations (FU-3450)",
+      "deviations": [
+        {
+          "name": "kind",
+          "difference": "a mandate names its kind and version in `type` and `ap2_version`; the published types name both in `vct`",
+          "reason": "written from the design's text before the published files were read; the type is part of the claims a person approves and signs by digest, so it is changed with the rest, once, and not member by member"
+        },
+        {
+          "name": "constraints",
+          "difference": "an open mandate's `constraints` is one object (currency, a most, and the items or the payee); published, it is a list of typed constraints (line items with quantities, allowed merchants and payees, amount range, budget, recurrence and others)",
+          "reason": "one object with one most is what the closer checks whole; the published list allows kinds this platform holds to no check, and an unchecked constraint would let a mandate mean more than the person read"
+        },
+        {
+          "name": "checkout",
+          "difference": "a closed checkout carries its `cart`; published, it carries `checkout_jwt` (the merchant's own signed checkout) and `checkout_hash`",
+          "reason": "no merchant signs anything here: every seller is this instance's own simulation, so there is no merchant's token to carry"
+        },
+        {
+          "name": "payment",
+          "difference": "a closed payment carries `payment` {currency, amount, payee}; published, it carries `transaction_id`, `payee` (an object with a name), `payment_amount` and `payment_instrument`",
+          "reason": "no payment instrument exists here (real money is refused, P17.45), and the transaction id is the hash of the checkout_jwt there is none of"
+        },
+        {
+          "name": "our own members",
+          "difference": "`mode` and `merchant` are in every mandate, `person`, `expires_at`, `approved_digest` and `key_cert` in an open one, and in no published type",
+          "reason": "they hold this platform's rules: synthetic only, the named person, and never more than the person approved; they stay, as added members, when the rest is aligned"
+        },
+        {
+          "name": "chain",
+          "difference": "a closed hop's typ is `dc+sd-jwt` and it names its parent by a sha-256 (`parent`); published, hops are joined by `~~`, the first is not typed `dc+sd-jwt`, a later hop's typ is `kb+sd-jwt` and it binds the one before by `sd_hash`, and every hop's members stand inside `delegate_payload`",
+          "reason": "each hop is read by itself with its own key, strictly; the joined form needs a second reader, written when there is a party to read it"
+        },
+        {
+          "name": "receipt",
+          "difference": "a receipt is {receipt_id, leaf_sha256, mode}; published, it is a status, `iss`, `iat`, `reference` and an order's or a payment's id",
+          "reason": "the receipt is this instance's own record that a simulated flow ended; it is issued to no one"
+        }
+      ]
     },
     {
       "namespace": "ACP_COMMUNICATION_LEGACY",

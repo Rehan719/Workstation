@@ -45,7 +45,7 @@ from __future__ import annotations
 import json
 import os
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from agentic_core.interop.admit import admitted
 from agentic_core.interop.agui import adapter as AD
@@ -99,9 +99,17 @@ def _bad(op: str, text: str, status: int = 400, code: str = "invalid_params") ->
     return Call(operation=op, error={"status": status, "code": code, "text": text})
 
 
+def _once(pairs: List[Tuple[str, Any]]) -> Dict[str, Any]:
+    out = dict(pairs)
+    if len(out) != len(pairs):                      # G44b's review 1: a member named twice is no JSON a peer may send
+        raise ValueError("a member named twice")
+    return out
+
+
 def _json(body: bytes) -> Any:
     try:
-        return json.loads(body.decode("utf-8"), parse_constant=lambda c: (_ for _ in ()).throw(ValueError(c)))
+        return json.loads(body.decode("utf-8"), parse_constant=lambda c: (_ for _ in ()).throw(ValueError(c)),
+                          object_pairs_hook=_once)
     except (UnicodeDecodeError, ValueError):
         return None
 

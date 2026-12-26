@@ -921,13 +921,14 @@ def test_w3322_the_cascade_records_each_run_with_the_verifiers_verdict_and_promo
         assert rec["leg"] == "ats" and rec["verdict"]["verdict"] == "PASS" and rec["promoted"] is False, rec
         assert [m["file"] for m in rec["made"]] == ["fix.patch"] and len(rec["made"][0]["sha256"]) == 64
     else:                                                             # PR 490: the write is refused, naming the system
-        assert rec["leg"] == "ats" and rec["verdict"]["verdict"] == "FAIL" and rec["promoted"] is False, rec
+        #  CHANGED ON PURPOSE (G175): it read FAIL, which laid the missing box on the agent; it is REFUSED, never a pass
+        assert rec["leg"] == "ats" and rec["verdict"]["verdict"] == "REFUSED" and rec["promoted"] is False, rec
         assert rec["refused_legs"] == ["fs_write"] and rec["made"] == [], rec
         assert opened[-1].refusals and f"this system is {sys.platform}" in opened[-1].refusals[-1]["why"]
     bad = opener(lambda t: [("fs/write_text_file", {"path": str(t / "s_tree" / "x.py"), "content": "x"}),
                             ("fs/write_text_file", {"path": str(t / "s_env" / "y.txt"), "content": "y"})])
     _ended2, rec2 = _delegated_turn(g27, "cm-0000000000a1", A, WORDS, bad)
-    assert rec2["verdict"]["verdict"] == "FAIL" and "fs_write" in rec2["verdict"]["why"], rec2
+    assert rec2["verdict"]["verdict"] == ("FAIL" if POSIX else "REFUSED") and "fs_write" in rec2["verdict"]["why"], rec2
     assert rec2["refused_legs"] == ["fs_write"] and rec2["promoted"] is False
     assert all(s.pipes.closed for s in opened)
     stored = C.store()

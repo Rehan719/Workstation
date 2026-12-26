@@ -347,7 +347,7 @@ export const VSBEconomy: React.FC<{ start?: string; apex?: boolean }> = ({ start
         <p className="text-ink-muted font-bold mt-2 max-w-2xl leading-relaxed">
           The VSB's value flows like a <span className="text-accent-2">biogeochemical nutrient cycle</span> — intake →
           homeostasis → circulation → giving-back → storage → growth. A hybrid Waqf/Trust/Multinational entity that pays
-          you, reinvests, funds users, and donates intelligently. <span className="text-amber-400">All flows are virtual/simulated WST — no real money moves.</span>
+          you, reinvests, funds users, and donates intelligently. <span className="text-warn">All flows are virtual/simulated WST — no real money moves.</span>
         </p>
       </header>
 
@@ -424,7 +424,7 @@ export const VSBEconomy: React.FC<{ start?: string; apex?: boolean }> = ({ start
           <p className="text-xs text-ink-muted font-bold mb-4">
             Proportions of distributable profit (after reserves). Adjust and save — the next cycle uses your split.
             {wf.constraints.capital_preserved && <span className="text-accent"> · this form preserves capital (capital fund must be &gt; 0)</span>}
-            {!wf.constraints.distributes_profit && <span className="text-amber-400"> · this form distributes no owner profit (owner must be 0)</span>}
+            {!wf.constraints.distributes_profit && <span className="text-warn"> · this form distributes no owner profit (owner must be 0)</span>}
           </p>
           <div className="grid grid-cols-2 @[560px]:grid-cols-5 gap-3">
             {(wf.stages || []).map(s => {
@@ -696,7 +696,7 @@ export const VSBEconomy: React.FC<{ start?: string; apex?: boolean }> = ({ start
                 §8→§12 survival instinct: {cycle.energy_state}{cycle.reserve_rate_applied != null ? ` · reserve ${Math.round(cycle.reserve_rate_applied * 100)}%` : ''}
               </p>
             )}
-            <p className="text-xs font-mono text-ink-muted mt-3 flex items-center gap-2"><ShieldCheck size={11} className={gov === 'allowed' ? 'text-emerald-400' : gov ? 'text-amber-400' : 'text-slate-500'} /> governance: {gov} · {cycle.biogeochemical_model}</p>
+            <p className="text-xs font-mono text-ink-muted mt-3 flex items-center gap-2"><ShieldCheck size={11} className={gov === 'allowed' ? 'text-ok' : gov ? 'text-warn' : 'text-ink-muted'} /> governance: {gov} · {cycle.biogeochemical_model}</p>
             {cycle.owner_accrual && cycle.owner_accrual.accrued === false && cycle.owner_accrual.error && (
               <p role="alert" data-testid="owner-accrual-failed" className="text-xs font-bold text-danger mt-2">
                 The owner share of {cycle.owner_accrual.amount_wst.toLocaleString()} WST was distributed but NOT recorded in Owner
@@ -761,7 +761,7 @@ export const VSBEconomy: React.FC<{ start?: string; apex?: boolean }> = ({ start
                   arithmetic over them is real; the inputs are not observations. */}
               <p className="text-xs text-ink-muted mt-3">
                 Ranked by a weighted sum of urgency × gravity × reach × marginal-impact × trust — and those five
-                are <span className="text-amber-400">EDITORIAL CONSTANTS a maintainer typed</span> to encode the
+                are <span className="text-warn">EDITORIAL CONSTANTS a maintainer typed</span> to encode the
                 2026-06-21 Owner directive: no needs, impact or trust data is measured or sourced. The ranking
                 over them is real arithmetic; the inputs are not measurements, and the 100%-donation flag is an
                 eligibility rule reported as <span className="font-black">not_checked</span>, never verified.
@@ -889,7 +889,7 @@ export const VSBEconomy: React.FC<{ start?: string; apex?: boolean }> = ({ start
           </div>
           {closeMsg && <p className="text-ok text-xs font-bold mt-2 flex items-center gap-1.5"><ShieldCheck size={12} /> {closeMsg}</p>}
           {closeErr && <p className="text-danger text-xs font-bold mt-2 flex items-center gap-1.5"><AlertCircle size={12} /> {closeErr}</p>}
-          <p className="text-xs font-mono text-ink-muted mt-3 flex items-center gap-2"><ShieldCheck size={11} className="text-slate-500" /> {bp.governance}</p>
+          <p className="text-xs font-mono text-ink-muted mt-3 flex items-center gap-2"><ShieldCheck size={11} className="text-ink-muted" /> {bp.governance}</p>
           <p className="text-xs text-warn italic mt-1">{bp.disclaimer}</p>
         </Card>
       )}
@@ -918,7 +918,7 @@ export const VSBEconomy: React.FC<{ start?: string; apex?: boolean }> = ({ start
       {living && (living.living_vsbs?.length ?? 0) > 0 && (
         <Card className="p-6">
           <div className="flex items-center justify-between gap-3 flex-wrap mb-1">
-            <h3 className="text-xs font-semibold text-ink-muted flex items-center gap-2"><HeartPulse size={14} className="text-emerald-400" /> Living Enterprises · the living roster (§4)</h3>
+            <h3 className="text-xs font-semibold text-ink-muted flex items-center gap-2"><HeartPulse size={14} className="text-ok" /> Living Enterprises · the living roster (§4)</h3>
             <span className="text-xs font-black uppercase px-2 py-0.5 rounded bg-ok/15 text-ok">{living.total} living</span>
           </div>
           {/* W475 (ledger v4 R2.0) — the present tense only while the heartbeat's Self-run lever is on */}

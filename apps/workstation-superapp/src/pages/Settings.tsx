@@ -121,7 +121,7 @@ export const Settings: React.FC = () => {
   return (
     <div className="space-y-8 pb-16 max-w-2xl">
       <header>
-        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-aura mb-2 flex items-center gap-2"><SettingsIcon size={12} /> Workstation IDBO</p>
+        <p className="text-xs font-black uppercase tracking-[0.3em] text-accent mb-2 flex items-center gap-2"><SettingsIcon size={12} /> Workstation IDBO</p>
         <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-ink uppercase italic">{t('settings.title', 'System Settings')}</h1>
         <p className="text-ink-muted font-bold mt-2 leading-relaxed">
           Personalise your experience. Signed in, these preferences are saved to your account and follow you
@@ -130,7 +130,7 @@ export const Settings: React.FC = () => {
       </header>
 
       <Card className="p-8 space-y-6">
-        <h3 className="text-sm font-black text-ink uppercase tracking-wide flex items-center gap-2"><User size={16} className="text-aura" /> Profile & defaults</h3>
+        <h3 className="text-sm font-black text-ink uppercase tracking-wide flex items-center gap-2"><User size={16} className="text-accent" /> Profile & defaults</h3>
 
         <div>
           <label htmlFor="pref-name" className="text-xs font-semibold text-ink-muted">Display name</label>

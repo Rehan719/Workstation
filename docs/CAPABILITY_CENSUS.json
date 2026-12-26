@@ -4573,6 +4573,94 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/migrations/{mandate_id}/finance",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#GET /api/v1/migrations/{mandate_id}/finance",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/migrations/{mandate_id}/finance",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/migrations/{mandate_id}/products",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#GET /api/v1/migrations/{mandate_id}/products",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/migrations/{mandate_id}/products",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/migrations/{mandate_id}/products/{run_id}/table",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#GET /api/v1/migrations/{mandate_id}/products/{run_id}/table",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/migrations/{mandate_id}/products/{run_id}/table",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/migrations/{mandate_id}/readers",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#GET /api/v1/migrations/{mandate_id}/readers",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/migrations/{mandate_id}/readers",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/migrations/{mandate_id}/staging",
    "kind": "route",
    "owner": "agentic_core.api.migrations",
@@ -4584,6 +4672,28 @@
    ],
    "exists": true,
    "reached": "GET /api/v1/migrations/{mandate_id}/staging",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/migrations/{mandate_id}/tools",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#GET /api/v1/migrations/{mandate_id}/tools",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/migrations/{mandate_id}/tools",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
    "verified": [
@@ -14835,6 +14945,57 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/child-mode/safeguarding/{concern_id}/dealt-with",
+   "kind": "route",
+   "owner": "agentic_core.api.child_mode",
+   "sources": [
+    "agentic_core/api/child_mode.py#POST /api/v1/child-mode/safeguarding/{concern_id}/dealt-with",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/child-mode/safeguarding/{concern_id}/dealt-with",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/child-mode/safeguarding/{concern_id}/open",
+   "kind": "route",
+   "owner": "agentic_core.api.child_mode",
+   "sources": [
+    "agentic_core/api/child_mode.py#POST /api/v1/child-mode/safeguarding/{concern_id}/open",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/child-mode/safeguarding/{concern_id}/open",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/child-mode/safeguarding/{concern_id}/reopen",
+   "kind": "route",
+   "owner": "agentic_core.api.child_mode",
+   "sources": [
+    "agentic_core/api/child_mode.py#POST /api/v1/child-mode/safeguarding/{concern_id}/reopen",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/child-mode/safeguarding/{concern_id}/reopen",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/child-mode/tell-someone",
    "kind": "route",
    "owner": "agentic_core.api.child_mode",
@@ -16820,6 +16981,23 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/interop/ap2/surface/flows",
+   "kind": "route",
+   "owner": "agentic_core.api.ap2_surface",
+   "sources": [
+    "agentic_core/api/ap2_surface.py#POST /api/v1/interop/ap2/surface/flows",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/interop/ap2/surface/flows",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/interop/ap2/surface/requests",
    "kind": "route",
    "owner": "agentic_core.api.ap2_surface",
@@ -17738,6 +17916,26 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/migrations/{mandate_id}/crosswalk/confirm",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#POST /api/v1/migrations/{mandate_id}/crosswalk/confirm",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/crosswalk/confirm",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/migrations/{mandate_id}/crosswalk/decide",
    "kind": "route",
    "owner": "agentic_core.api.migrations",
@@ -17880,6 +18078,86 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/migrations/{mandate_id}/finance/{act}",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#POST /api/v1/migrations/{mandate_id}/finance/{act}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/finance/{act}",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/migrations/{mandate_id}/products/roundtrip",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#POST /api/v1/migrations/{mandate_id}/products/roundtrip",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/products/roundtrip",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/migrations/{mandate_id}/products/run",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#POST /api/v1/migrations/{mandate_id}/products/run",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/products/run",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/migrations/{mandate_id}/readers/{act}",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#POST /api/v1/migrations/{mandate_id}/readers/{act}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/readers/{act}",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/migrations/{mandate_id}/release",
    "kind": "route",
    "owner": "agentic_core.api.migrations",
@@ -17990,6 +18268,26 @@
    ],
    "exists": true,
    "reached": "POST /api/v1/migrations/{mandate_id}/spec/run",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/migrations/{mandate_id}/tools/{tool}",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#POST /api/v1/migrations/{mandate_id}/tools/{tool}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/tools/{tool}",
    "executes": "not run here",
    "verified": [
     "test_w1719_"
@@ -18971,6 +19269,46 @@
    ],
    "exists": true,
    "reached": "POST /api/v1/org/{vsb_id}/between/{other}",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/org/{vsb_id}/between/{other}/ask",
+   "kind": "route",
+   "owner": "agentic_core.api.comms",
+   "sources": [
+    "agentic_core/api/comms.py#POST /api/v1/org/{vsb_id}/between/{other}/ask",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/between/{other}/ask",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/org/{vsb_id}/between/{other}/{message_id}/remove",
+   "kind": "route",
+   "owner": "agentic_core.api.comms",
+   "sources": [
+    "agentic_core/api/comms.py#POST /api/v1/org/{vsb_id}/between/{other}/{message_id}/remove",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/between/{other}/{message_id}/remove",
    "executes": "not run here",
    "verified": [
     "test_w1075_"
@@ -31209,7 +31547,6 @@
     "test_w1957b_the_search_says_how_much_it_holds_and_the_rendering_is_fetched_whole_only_on_the_owners_command",
     "test_w1971_dictation_never_takes_religious_text_or_arabic_by_voice",
     "test_w2300_every_science_answer_says_it_is_a_draft_and_no_canned_finding_or_listed_name_poses_as_real",
-    "test_w2400_one_token_file_draws_every_colour_the_tree_uses_and_the_dark_theme_is_unchanged",
     "test_w2704_review2_ideas_and_websites_are_isolated_and_the_demo_path_reads_plainly",
     "test_w2704_the_seeded_idea_is_reachable_from_genesis_with_its_plan_documents_and_website",
     "test_w2708_the_pages_say_plain_words_ask_the_vitals_once_and_draw_rulings_without_their_date",
@@ -31295,7 +31632,6 @@
      "test_w1957b_the_search_says_how_much_it_holds_and_the_rendering_is_fetched_whole_only_on_the_owners_command",
      "test_w1971_dictation_never_takes_religious_text_or_arabic_by_voice",
      "test_w2300_every_science_answer_says_it_is_a_draft_and_no_canned_finding_or_listed_name_poses_as_real",
-     "test_w2400_one_token_file_draws_every_colour_the_tree_uses_and_the_dark_theme_is_unchanged",
      "test_w2704_review2_ideas_and_websites_are_isolated_and_the_demo_path_reads_plainly",
      "test_w2704_the_seeded_idea_is_reachable_from_genesis_with_its_plan_documents_and_website",
      "test_w2708_the_pages_say_plain_words_ask_the_vitals_once_and_draw_rulings_without_their_date",
@@ -32690,6 +33026,35 @@
    }
   },
   {
+   "id": "page:/safeguarding",
+   "kind": "page",
+   "owner": "apps/workstation-superapp/src/pages/Safeguarding.tsx",
+   "what": "Safeguarding",
+   "sources": [
+    "apps/workstation-superapp/src/App.tsx#<Route path=\"/safeguarding\" element={<Safeguarding />}>",
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx#Safeguarding"
+   ],
+   "exists": true,
+   "reached": "page route /safeguarding",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "operations": {
+    "kind": "page",
+    "criticality": "optional",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json: the row for every page (proposed, not yet declared)",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "route_group:agentic_core/api/child_mode.py"
+    ],
+    "guards": "none",
+    "depends_on_basis": "the API paths the page's own file names, matched to the routes that serve them; the components it imports are not followed"
+   }
+  },
+  {
    "id": "page:/science",
    "kind": "page",
    "owner": "apps/workstation-superapp/src/pages/domains/ScienceHub.tsx",
@@ -33326,7 +33691,6 @@
     "test_w2014_the_owner_sees_each_commissions_chain_labelled_and_a_commission_starts_only_on_its_own_job",
     "test_w2203_an_entity_sees_its_people_and_ai_resources_together_from_registries_that_exist",
     "test_w2207_a_meetings_decision_is_only_ever_a_change_control_or_board_record_and_its_ai_draft_stays_a_draft",
-    "test_w2400_one_token_file_draws_every_colour_the_tree_uses_and_the_dark_theme_is_unchanged",
     "test_w2704_the_seeded_idea_is_reachable_from_genesis_with_its_plan_documents_and_website",
     "test_w460_compliance_badges_are_evaluated_or_absent",
     "test_w461_transformation_validation_is_honest",
@@ -33435,7 +33799,6 @@
      "test_w2014_the_owner_sees_each_commissions_chain_labelled_and_a_commission_starts_only_on_its_own_job",
      "test_w2203_an_entity_sees_its_people_and_ai_resources_together_from_registries_that_exist",
      "test_w2207_a_meetings_decision_is_only_ever_a_change_control_or_board_record_and_its_ai_draft_stays_a_draft",
-     "test_w2400_one_token_file_draws_every_colour_the_tree_uses_and_the_dark_theme_is_unchanged",
      "test_w2704_the_seeded_idea_is_reachable_from_genesis_with_its_plan_documents_and_website",
      "test_w460_compliance_badges_are_evaluated_or_absent",
      "test_w461_transformation_validation_is_honest",
@@ -34679,7 +35042,7 @@
     "agentic_core/api/comms.py#holds.is_open(\"H67\", user)"
    ],
    "exists": true,
-   "reached": "agentic_core/api/comms.py between_gate, asked by between_post and between_read before org/comms.py's A2A carrier, after sign-in and child mode; and (G82, FU-2987) GET and POST /api/v1/org/{vsb_id}/between/{other}, which ask it after the entity's membership and before the other id is looked at, read by components/org/BetweenChannel.tsx on pages/Messages.tsx; then the one admission order's entity lane (A2A_ENTITIES off)",
+   "reached": "agentic_core/api/comms.py between_gate, asked by between_post and between_read before org/comms.py's A2A carrier, after sign-in and child mode; and (G82, FU-2987) GET and POST /api/v1/org/{vsb_id}/between/{other} and (G144, FU-3068) POST .../between/{other}/{message_id}/remove, which ask it after the entity's membership and before the other id is looked at, read by components/org/BetweenChannel.tsx on pages/Messages.tsx; then the one admission order's entity lane (A2A_ENTITIES off)",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -43000,7 +43363,7 @@
     "package-lock.json#@tanstack/react-query"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx, apps/workstation-superapp/src/main.tsx, apps/workstation-superapp/src/pages/Seen.g150.test.tsx and 11 more",
+   "reached": "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx, apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx, apps/workstation-superapp/src/main.tsx and 12 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -43024,6 +43387,7 @@
    "commercial_use": "permitted",
    "advisories": [],
    "imported_by": [
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/main.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
@@ -43126,7 +43490,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 436 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 440 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -43311,6 +43675,7 @@
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
     "apps/workstation-superapp/src/components/qep/OwnStreak.test.tsx",
     "apps/workstation-superapp/src/components/qep/PlanFile.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PracticeTake.test.tsx",
     "apps/workstation-superapp/src/components/qep/QEPDelivered.test.tsx",
     "apps/workstation-superapp/src/components/qep/QEPIntelligence.explain.test.tsx",
     "apps/workstation-superapp/src/components/qep/QEPIntelligence.test.tsx",
@@ -43345,6 +43710,7 @@
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2704.test.tsx",
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2708.test.tsx",
     "apps/workstation-superapp/src/kits/EntityKits.test.ts",
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
     "apps/workstation-superapp/src/lib/pageSignIn.test.tsx",
@@ -43391,6 +43757,7 @@
     "apps/workstation-superapp/src/pages/OperationalExcellence.test.tsx",
     "apps/workstation-superapp/src/pages/OutsideSignInCallback.test.tsx",
     "apps/workstation-superapp/src/pages/Pricing.test.tsx",
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
     "apps/workstation-superapp/src/pages/SetPassword.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
@@ -43406,6 +43773,7 @@
     "apps/workstation-superapp/src/pages/TransformationDashboard.test.tsx",
     "apps/workstation-superapp/src/pages/centre/Centre.test.tsx",
     "apps/workstation-superapp/src/pages/centre/CentreActs.test.tsx",
+    "apps/workstation-superapp/src/pages/centre/MandateWork.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildRecitation.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildrenToolScreen.held.test.tsx",
@@ -45977,7 +46345,7 @@
     "package-lock.json#axe-core"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/enterprise/EntityAssetsPanel.test.tsx, apps/workstation-superapp/src/components/enterprise/EntityIvvaCard.test.tsx and 5 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/enterprise/EntityAssetsPanel.test.tsx, apps/workstation-superapp/src/components/enterprise/EntityIvvaCard.test.tsx and 6 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -46008,7 +46376,8 @@
     "apps/workstation-superapp/src/components/org/CoverageMatrix.test.tsx",
     "apps/workstation-superapp/src/components/org/OrganisationTree.test.tsx",
     "apps/workstation-superapp/src/components/org/RoleActs.test.tsx",
-    "apps/workstation-superapp/src/components/org/RoleDetail.test.tsx"
+    "apps/workstation-superapp/src/components/org/RoleDetail.test.tsx",
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
    ],
    "function": "not one of the 25 functions: a part the platform is built from",
    "lifecycle": "not tracked",
@@ -46023,7 +46392,7 @@
     "package-lock.json#axios"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/components/BiometricStatus.test.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 132 more",
+   "reached": "apps/workstation-superapp/src/components/BiometricStatus.test.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 133 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -46078,6 +46447,7 @@
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2708.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/lib/auth.ts",
+    "apps/workstation-superapp/src/lib/busy.test.ts",
     "apps/workstation-superapp/src/lib/pageSignIn.test.tsx",
     "apps/workstation-superapp/src/lib/session.othertab.test.ts",
     "apps/workstation-superapp/src/lib/session.race.test.ts",
@@ -52076,7 +52446,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 756 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 764 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -52230,6 +52600,8 @@
     "apps/workstation-superapp/src/components/RichText.test.tsx",
     "apps/workstation-superapp/src/components/RichText.tsx",
     "apps/workstation-superapp/src/components/RichText.w2701.test.tsx",
+    "apps/workstation-superapp/src/components/RunKept.tsx",
+    "apps/workstation-superapp/src/components/SafeguardingLeadNotice.tsx",
     "apps/workstation-superapp/src/components/SearchMeshModal.tsx",
     "apps/workstation-superapp/src/components/SecurityPanel.tsx",
     "apps/workstation-superapp/src/components/ServingNow.tsx",
@@ -52434,6 +52806,7 @@
     "apps/workstation-superapp/src/components/qep/OwnStreak.test.tsx",
     "apps/workstation-superapp/src/components/qep/PlanFile.test.tsx",
     "apps/workstation-superapp/src/components/qep/PlanFile.tsx",
+    "apps/workstation-superapp/src/components/qep/PracticeTake.test.tsx",
     "apps/workstation-superapp/src/components/qep/PracticeTake.tsx",
     "apps/workstation-superapp/src/components/qep/QEPDelivered.test.tsx",
     "apps/workstation-superapp/src/components/qep/QEPIntelligence.explain.test.tsx",
@@ -52495,6 +52868,7 @@
     "apps/workstation-superapp/src/hooks/useResilientWebSocket.ts",
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.ts",
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2708.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
     "apps/workstation-superapp/src/lib/circleRecordingShare.ts",
@@ -52566,6 +52940,8 @@
     "apps/workstation-superapp/src/pages/OutsideSignInCallback.tsx",
     "apps/workstation-superapp/src/pages/Pricing.test.tsx",
     "apps/workstation-superapp/src/pages/Pricing.tsx",
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx",
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
     "apps/workstation-superapp/src/pages/SetPassword.test.tsx",
     "apps/workstation-superapp/src/pages/SetPassword.tsx",
@@ -52589,6 +52965,8 @@
     "apps/workstation-superapp/src/pages/centre/Centre.tsx",
     "apps/workstation-superapp/src/pages/centre/CentreActs.test.tsx",
     "apps/workstation-superapp/src/pages/centre/CentreActs.tsx",
+    "apps/workstation-superapp/src/pages/centre/MandateWork.test.tsx",
+    "apps/workstation-superapp/src/pages/centre/MandateWork.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.tsx",
     "apps/workstation-superapp/src/pages/children/ChildRecitation.test.tsx",
@@ -52873,7 +53251,7 @@
     "package-lock.json#react-dom"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/main.tsx, packages/ui/src/toaster.tsx",
+   "reached": "apps/workstation-superapp/src/main.tsx, apps/workstation-superapp/src/pages/Safeguarding.tsx, packages/ui/src/toaster.tsx",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -52898,6 +53276,7 @@
    "advisories": [],
    "imported_by": [
     "apps/workstation-superapp/src/main.tsx",
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx",
     "packages/ui/src/toaster.tsx"
    ],
    "function": "not one of the 25 functions: a part the platform is built from",
@@ -53220,7 +53599,7 @@
     "package-lock.json#react-router-dom"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 237 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 240 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -53259,6 +53638,7 @@
     "apps/workstation-superapp/src/components/GenesisIdeas.tsx",
     "apps/workstation-superapp/src/components/LearnTeachModule.test.tsx",
     "apps/workstation-superapp/src/components/LearnTeachModule.tsx",
+    "apps/workstation-superapp/src/components/SafeguardingLeadNotice.tsx",
     "apps/workstation-superapp/src/components/SearchMeshModal.tsx",
     "apps/workstation-superapp/src/components/StartProjectCTA.tsx",
     "apps/workstation-superapp/src/components/avatar/AvatarWidget.figure.test.tsx",
@@ -53289,6 +53669,7 @@
     "apps/workstation-superapp/src/hooks/useAvatarSession.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.ts",
     "apps/workstation-superapp/src/hooks/useAvatarSession.voice.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
     "apps/workstation-superapp/src/lib/signedOut.g62.test.tsx",
@@ -53329,6 +53710,7 @@
     "apps/workstation-superapp/src/pages/Notifications.tsx",
     "apps/workstation-superapp/src/pages/OutsideSignInCallback.test.tsx",
     "apps/workstation-superapp/src/pages/OutsideSignInCallback.tsx",
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
     "apps/workstation-superapp/src/pages/SetPassword.test.tsx",
     "apps/workstation-superapp/src/pages/SetPassword.tsx",
@@ -53725,7 +54107,7 @@
     "package-lock.json#recharts"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/pages/enterprise/CapitalDashboard.tsx, apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.tsx",
+   "reached": "apps/workstation-superapp/src/pages/enterprise/CapitalDashboard.tsx",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -53749,8 +54131,7 @@
    "commercial_use": "permitted",
    "advisories": [],
    "imported_by": [
-    "apps/workstation-superapp/src/pages/enterprise/CapitalDashboard.tsx",
-    "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.tsx"
+    "apps/workstation-superapp/src/pages/enterprise/CapitalDashboard.tsx"
    ],
    "function": "not one of the 25 functions: a part the platform is built from",
    "lifecycle": "incumbent",
@@ -55740,7 +56121,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 454 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 459 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -55930,6 +56311,7 @@
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
     "apps/workstation-superapp/src/components/qep/OwnStreak.test.tsx",
     "apps/workstation-superapp/src/components/qep/PlanFile.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PracticeTake.test.tsx",
     "apps/workstation-superapp/src/components/qep/QEPDelivered.test.tsx",
     "apps/workstation-superapp/src/components/qep/QEPIntelligence.explain.test.tsx",
     "apps/workstation-superapp/src/components/qep/QEPIntelligence.test.tsx",
@@ -55964,11 +56346,13 @@
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2704.test.tsx",
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2708.test.tsx",
     "apps/workstation-superapp/src/kits/EntityKits.test.ts",
+    "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
     "apps/workstation-superapp/src/lib/agui.test.ts",
     "apps/workstation-superapp/src/lib/api.test.ts",
     "apps/workstation-superapp/src/lib/auth.test.ts",
+    "apps/workstation-superapp/src/lib/busy.test.ts",
     "apps/workstation-superapp/src/lib/drafts.test.ts",
     "apps/workstation-superapp/src/lib/genesisIdea.test.ts",
     "apps/workstation-superapp/src/lib/navRegistry.test.ts",
@@ -56022,6 +56406,7 @@
     "apps/workstation-superapp/src/pages/OperationalExcellence.test.tsx",
     "apps/workstation-superapp/src/pages/OutsideSignInCallback.test.tsx",
     "apps/workstation-superapp/src/pages/Pricing.test.tsx",
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
     "apps/workstation-superapp/src/pages/SetPassword.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
@@ -56037,6 +56422,7 @@
     "apps/workstation-superapp/src/pages/TransformationDashboard.test.tsx",
     "apps/workstation-superapp/src/pages/centre/Centre.test.tsx",
     "apps/workstation-superapp/src/pages/centre/CentreActs.test.tsx",
+    "apps/workstation-superapp/src/pages/centre/MandateWork.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildRecitation.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildrenToolScreen.held.test.tsx",
@@ -56666,7 +57052,7 @@
     "5f471de0ed6527f35613f7f0b0d1ac2d138671b6f33c622c1d8d37cfb712fd0f"
    ],
    "licence_declared": "MIT",
-   "licence_basis": "as the installed package's own metadata declares it for this version, read in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json python_licences_read_here)",
+   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
    "licence_class": "permissive",
    "commercial_use": "permitted",
    "advisories": [],
@@ -56819,7 +57205,7 @@
     "cd087039fe58216475e41c5dc829798ec221912f53df446e84d3a932564bbc28"
    ],
    "licence_declared": "MPL-2.0",
-   "licence_basis": "as the installed package's own metadata declares it for this version, read in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json python_licences_read_here)",
+   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
    "licence_class": "weak_copyleft",
    "commercial_use": "permitted",
    "advisories": [],
@@ -57006,7 +57392,7 @@
     "3bb1c719ee3a113b2ec829da3e599976afec3b01513cff6a82924bfec60c1297"
    ],
    "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
+   "licence_basis": "unknown in the Owner's pip record: PyPI's License field holds the whole licence text, which the record does not keep, and the script did not then read the classifier (corrected in G173). Its own wheel's metadata, read in a delivery round and not by the Owner, says BSD License (Classifier); not taken as the licence here (docs/DEPENDENCY_AUDIT.json python_licences_unread)",
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
@@ -57168,7 +57554,7 @@
     "32d13dd8d86bdad94ee967b6a3ab7113e2d9a0d7e1b2a409a83804e1c20f9f71"
    ],
    "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
+   "licence_basis": "unknown in the Owner's pip record: PyPI's entry for this version states no licence: no expression, no License field, no classifier. Its own wheel's metadata, read in a delivery round and not by the Owner, says nothing about a licence; not taken as the licence here (docs/DEPENDENCY_AUDIT.json python_licences_unread)",
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
@@ -57205,7 +57591,7 @@
     "e6dbf2e29b44c79937324d9e4235ffd404262306c344c9606f4cfec4aeb24727"
    ],
    "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
+   "licence_basis": "unknown in the Owner's pip record: PyPI's License field holds the whole licence text, which the record does not keep, and the script did not then read the classifier (corrected in G173). Its own wheel's metadata, read in a delivery round and not by the Owner, says BSD License (Classifier); not taken as the licence here (docs/DEPENDENCY_AUDIT.json python_licences_unread)",
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
@@ -57413,7 +57799,7 @@
     "poetry.lock#fastapi"
    ],
    "exists": true,
-   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_irreversible.py and 175 more",
+   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_irreversible.py and 176 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -57441,6 +57827,7 @@
     "agentic_core/ai/use_register.py",
     "agentic_core/api/_irreversible.py",
     "agentic_core/api/_review_misses.py",
+    "agentic_core/api/_waiting_people.py",
     "agentic_core/api/a2ui.py",
     "agentic_core/api/access_grants.py",
     "agentic_core/api/agent_card.py",
@@ -57648,7 +58035,7 @@
     "912fd0a5c8fbf6b12a0c7fc3b871db1f33845d2063ac38853eab79ed9a6e8e98"
    ],
    "licence_declared": "MIT",
-   "licence_basis": "as the installed package's own metadata declares it for this version, read in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json python_licences_read_here)",
+   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
    "licence_class": "permissive",
    "commercial_use": "permitted",
    "advisories": [],
@@ -57722,7 +58109,7 @@
     "3c1a75d8ef63bab8b873073e35a66d7c997f429be1087ddd16fb28adfbb727a9"
    ],
    "licence_declared": "LGPL-3.0-only",
-   "licence_basis": "as the installed package's own metadata declares it for this version, read in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json python_licences_read_here)",
+   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
    "licence_class": "weak_copyleft",
    "commercial_use": "permitted",
    "advisories": [],
@@ -57762,7 +58149,7 @@
     "02e605425cb0b1c4cbe922d42777e7c282e9870183006dc345e0ab1cd70bc47f"
    ],
    "licence_declared": "BSD-3-Clause",
-   "licence_basis": "as the installed package's own metadata declares it for this version, read in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json python_licences_read_here)",
+   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
    "licence_class": "permissive",
    "commercial_use": "permitted",
    "advisories": [],
@@ -57873,7 +58260,7 @@
     "eab5898d6e3da4ef57918abe65fa22138d0aeb056c09881c9eb7502e96f1ddab"
    ],
    "licence_declared": "BSD-3-Clause",
-   "licence_basis": "as the installed package's own metadata declares it for this version, read in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json python_licences_read_here)",
+   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
    "licence_class": "permissive",
    "commercial_use": "permitted",
    "advisories": [],
@@ -57963,7 +58350,7 @@
     "f7eeb8b6077592a61a1aef2ee33fe32bdd943bd8bb1249f0d618d9a5b3281bac"
    ],
    "licence_declared": "BSD-3-Clause",
-   "licence_basis": "as the installed package's own metadata declares it for this version, read in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json python_licences_read_here)",
+   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
    "licence_class": "permissive",
    "commercial_use": "permitted",
    "advisories": [],
@@ -57999,10 +58386,10 @@
    "hashes": [
     "b5b737accba7670b5d3ad5405f4f7ca8d2441c56f2e7f3d7d1581c10a67c8a58"
    ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
+   "licence_declared": "BSD-3-Clause",
+   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
+   "licence_class": "permissive",
+   "commercial_use": "permitted",
    "advisories": [],
    "imported_by": [],
    "function": "not one of the 25 functions: a part the platform is built from",
@@ -58037,7 +58424,7 @@
     "e195d262f32a9800a4e39e5b62c7d2cb16e4e54df504ac0acde36c90746b1233"
    ],
    "licence_declared": "BSD-3-Clause",
-   "licence_basis": "as the installed package's own metadata declares it for this version, read in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json python_licences_read_here)",
+   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
    "licence_class": "permissive",
    "commercial_use": "permitted",
    "advisories": [],
@@ -58166,7 +58553,7 @@
     "poetry.lock#jsonschema"
    ],
    "exists": true,
-   "reached": "agentic_core/interop/a2a/types.py, agentic_core/interop/a2ui/schema.py, agentic_core/interop/acp_agent/handlers.py and 1 more",
+   "reached": "agentic_core/interop/a2a/types.py, agentic_core/interop/a2ui/schema.py, agentic_core/interop/acp_agent/handlers.py and 2 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -58193,6 +58580,7 @@
     "agentic_core/interop/a2a/types.py",
     "agentic_core/interop/a2ui/schema.py",
     "agentic_core/interop/acp_agent/handlers.py",
+    "agentic_core/interop/commerce/types.py",
     "scripts/mcp_conformance.py (loads it)"
    ],
    "function": "not one of the 25 functions: a part the platform is built from",
@@ -58264,7 +58652,7 @@
     "de52394bfc5fecce1e414262db0402983128d192184c8b5f09959f82807c3898"
    ],
    "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
+   "licence_basis": "unknown in the Owner's pip record: PyPI's License field holds the whole licence text, which the record does not keep, and the script did not then read the classifier (corrected in G173). Its own wheel's metadata, read in a delivery round and not by the Owner, says BSD License (Classifier); not taken as the licence here (docs/DEPENDENCY_AUDIT.json python_licences_unread)",
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
@@ -58412,7 +58800,7 @@
     "9e308a8da3d6b1fb739dc0dfce9faf43e58d980a768d906a76e152cc32fb565a"
    ],
    "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
+   "licence_basis": "unknown in the Owner's pip record: PyPI's License field holds the whole licence text, which the record does not keep, and the script did not then read the classifier (corrected in G173). Its own wheel's metadata, read in a delivery round and not by the Owner, says Python Software Foundation License (Classifier); not taken as the licence here (docs/DEPENDENCY_AUDIT.json python_licences_unread)",
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
@@ -58601,7 +58989,7 @@
     "d9e62bcf0b1597ee92ce09ffe8b25c412ec847438db0b4f3f262310a6fb4569d"
    ],
    "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
+   "licence_basis": "unknown in the Owner's pip record: PyPI's entry for this version states no licence: no expression, no License field, no classifier. Its own wheel's metadata, read in a delivery round and not by the Owner, says MIT (License-Expression); not taken as the licence here (docs/DEPENDENCY_AUDIT.json python_licences_unread)",
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
@@ -58659,7 +59047,7 @@
     "poetry.lock#numpy"
    ],
    "exists": true,
-   "reached": "agentic_core/biomimicry/minimisation/core/_utils.py, agentic_core/biomimicry/minimisation/core/optimal_transport.py, agentic_core/cognition/minimax_optimizer.py and 21 more",
+   "reached": "agentic_core/biomimicry/minimisation/core/_utils.py, agentic_core/biomimicry/minimisation/core/optimal_transport.py, agentic_core/cognition/minimax_optimizer.py and 23 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -58678,7 +59066,7 @@
     "c392a6b6dcf71fc2017629e26bdedf42efde764bf8eb214b5657adaad8c42160"
    ],
    "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
+   "licence_basis": "unknown in the Owner's pip record: PyPI's License field holds the whole licence text, which the record does not keep, and the script did not then read the classifier (corrected in G173). Its own wheel's metadata, read in a delivery round and not by the Owner, says BSD License (Classifier); not taken as the licence here (docs/DEPENDENCY_AUDIT.json python_licences_unread)",
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
@@ -58693,6 +59081,8 @@
     "agentic_core/governance/trustworthiness_engine.py",
     "agentic_core/molecular/atp_simulator.py",
     "agentic_core/optimizer/predictor.py",
+    "agentic_core/religious_domain/recitation_scoring/_acoustic_child.py",
+    "agentic_core/religious_domain/recitation_scoring/acoustic_runtime.py",
     "agentic_core/religious_domain/recitation_scoring/align.py",
     "agentic_core/religious_domain/recitation_scoring/audio.py",
     "agentic_core/religious_domain/recitation_scoring/detectors.py",
@@ -58740,7 +59130,7 @@
     "9e8bb028f7ef7fc53b9e5873fba1887e92f3101daa7953cc09ab7372c634c1e2"
    ],
    "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
+   "licence_basis": "unknown in the Owner's pip record: PyPI's entry for this version states no licence: no expression, no License field, no classifier. Its own wheel's metadata, read in a delivery round and not by the Owner, says LicenseRef-NVIDIA-Proprietary (License-Expression); not taken as the licence here (docs/DEPENDENCY_AUDIT.json python_licences_unread)",
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
@@ -58851,7 +59241,7 @@
     "f42cd6deaa9c5b0f8cb62af3958c78a6034ca1cb6d34f1a39972c552c4083c58"
    ],
    "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
+   "licence_basis": "unknown in the Owner's pip record: PyPI's entry for this version states no licence: no expression, no License field, no classifier. Its own wheel's metadata, read in a delivery round and not by the Owner, says LicenseRef-NVIDIA-Proprietary (License-Expression); not taken as the licence here (docs/DEPENDENCY_AUDIT.json python_licences_unread)",
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
@@ -58888,7 +59278,7 @@
     "d6b7427cf04308ac85b6a038709036dabebebb912d5c6b3423a07bf46a8288ca"
    ],
    "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
+   "licence_basis": "unknown in the Owner's pip record: PyPI's entry for this version states no licence: no expression, no License field, no classifier. Its own wheel's metadata, read in a delivery round and not by the Owner, says LicenseRef-NVIDIA-Proprietary (License-Expression); not taken as the licence here (docs/DEPENDENCY_AUDIT.json python_licences_unread)",
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
@@ -59147,7 +59537,7 @@
     "395559b1807eaa7be61f40419b999a233db71567821e21eb9f8f4ce72f261f85"
    ],
    "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
+   "licence_basis": "unknown in the Owner's pip record: PyPI's entry for this version states no licence: no expression, no License field, no classifier. Its own wheel's metadata, read in a delivery round and not by the Owner, says LicenseRef-NVIDIA-Proprietary (License-Expression); not taken as the licence here (docs/DEPENDENCY_AUDIT.json python_licences_unread)",
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
@@ -59221,7 +59611,7 @@
     "2f905dbb79c75fbb9140d3bc152ceb3b9b9ddcc7fde50a6400f8559e64e16ac1"
    ],
    "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
+   "licence_basis": "unknown in the Owner's pip record: PyPI's entry for this version states no licence: no expression, no License field, no classifier. Its own wheel's metadata, read in a delivery round and not by the Owner, says LicenseRef-NVIDIA-Proprietary (License-Expression); not taken as the licence here (docs/DEPENDENCY_AUDIT.json python_licences_unread)",
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
@@ -59378,7 +59768,7 @@
     "31611585b4c9b17d672dc77051bc806a0f939fcd34954ec5c2bedc7536d69fb4"
    ],
    "licence_declared": "Apache-2.0",
-   "licence_basis": "as the installed package's own metadata declares it for this version, read in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json python_licences_read_here)",
+   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
    "licence_class": "permissive",
    "commercial_use": "permitted",
    "advisories": [],
@@ -59452,7 +59842,7 @@
     "ba8294c0eb55d9be56c04d5ef4596b35c43e287c4ad4c46ea0866b4dcd602cb5"
    ],
    "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
+   "licence_basis": "unknown in the Owner's pip record: PyPI's License field holds the whole licence text, which the record does not keep, and the script did not then read the classifier (corrected in G173). Its own wheel's metadata, read in a delivery round and not by the Owner, says BSD License (Classifier); not taken as the licence here (docs/DEPENDENCY_AUDIT.json python_licences_unread)",
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
@@ -59566,11 +59956,11 @@
     "39baa3c412e0fc1b120ec82a2d22c607037f420c89497d3e77d8b291e5f750ab"
    ],
    "licence_declared": "MIT-CMU",
-   "licence_basis": "as the installed package's own metadata declares it for this version, read in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json python_licences_read_here)",
+   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
    "licence_class": "permissive",
    "commercial_use": "permitted",
    "advisories": [
-    "CVE-2026-137940"
+    "GHSA-rr9w-vmjp-9cg9"
    ],
    "imported_by": [],
    "function": "not one of the 25 functions: a part the platform is built from",
@@ -59720,7 +60110,7 @@
     "2bd195c07feb166eb391f0c9bc711526c149b719e561b25ffa4fd32ff30562be"
    ],
    "licence_declared": "BSD-2-Clause",
-   "licence_basis": "as the installed package's own metadata declares it for this version, read in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json python_licences_read_here)",
+   "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
    "licence_class": "permissive",
    "commercial_use": "permitted",
    "advisories": [],
@@ -60683,7 +61073,7 @@
     "e216f75a4c7feb4b822d45e8041f7d0179bd74b12176a90624b4e60707467df4"
    ],
    "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
+   "licence_basis": "unknown in the Owner's pip record: PyPI's License field holds the whole licence text, which the record does not keep, and the script did not then read the classifier (corrected in G173). Its own wheel's metadata, read in a delivery round and not by the Owner, says BSD License (Classifier); not taken as the licence here (docs/DEPENDENCY_AUDIT.json python_licences_unread)",
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
@@ -61428,7 +61818,7 @@
    "effective": "not measured",
    "native": "not classified",
    "nature": "not classified",
-   "nature_basis": "the register's status built_off: built, every activation off; 1 schema file(s), 0 pending the Owner's sitting (1)"
+   "nature_basis": "the register's status built_off: built, every activation off; 1 schema file(s), 7 pending the Owner's sitting (1)"
   },
   {
    "id": "protocol:ACP_COMMUNICATION_LEGACY",
@@ -61479,7 +61869,7 @@
    "effective": "not measured",
    "native": "not classified",
    "nature": "not classified",
-   "nature_basis": "the register's status built_off: built, every activation off; 0 schema file(s), 0 pending the Owner's sitting (1)"
+   "nature_basis": "the register's status built_off: built, every activation off; 0 schema file(s), 13 pending the Owner's sitting (1)"
   },
   {
    "id": "protocol:MCP",
@@ -68084,7 +68474,8 @@
     "register": "in the register",
     "writers": [
      "agentic_core/api/genesis.py:journey_summary1825",
-     "agentic_core/api/marketplace.py:purchase"
+     "agentic_core/api/marketplace.py:purchase",
+     "agentic_core/interop/commerce/checkout.py:_recover"
     ]
    },
    "exists": true,
@@ -72907,7 +73298,7 @@
    "id": "route_group:agentic_core/api/ap2_surface.py",
    "kind": "route_group",
    "owner": "agentic_core.api.ap2_surface",
-   "what": "3 route path(s) whose handlers are written in agentic_core/api/ap2_surface.py",
+   "what": "4 route path(s) whose handlers are written in agentic_core/api/ap2_surface.py",
    "sources": [
     "agentic_core/api/ap2_surface.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -72919,9 +73310,11 @@
     "health_contract": "none yet",
     "recovery_actions": "none: escalate",
     "depends_on": [
+     "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/interop/ap2/flows.py",
      "module:agentic_core/interop/ap2/mandates.py",
+     "module:agentic_core/interop/commerce/checkout.py",
      "module:agentic_core/interop/commerce/types.py",
      "route_group:agentic_core/api/agent_commerce.py",
      "route_group:agentic_core/auth/core.py"
@@ -73145,6 +73538,7 @@
     "depends_on": [
      "gateway",
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/figures_rule.py",
      "module:agentic_core/ai/forecast_rule.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/auth/owner_ids.py",
@@ -73352,7 +73746,7 @@
    "id": "route_group:agentic_core/api/child_mode.py",
    "kind": "route_group",
    "owner": "agentic_core.api.child_mode",
-   "what": "16 route path(s) whose handlers are written in agentic_core/api/child_mode.py",
+   "what": "19 route path(s) whose handlers are written in agentic_core/api/child_mode.py",
    "sources": [
     "agentic_core/api/child_mode.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -73561,7 +73955,7 @@
    "id": "route_group:agentic_core/api/comms.py",
    "kind": "route_group",
    "owner": "agentic_core.api.comms",
-   "what": "18 route path(s) whose handlers are written in agentic_core/api/comms.py",
+   "what": "20 route path(s) whose handlers are written in agentic_core/api/comms.py",
    "sources": [
     "agentic_core/api/comms.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -73575,6 +73969,7 @@
     "depends_on": [
      "check:holds",
      "module:agentic_core/auth/held_sign_in.py",
+     "module:agentic_core/interop/a2a/entities.py",
      "module:agentic_core/mcp/federation.py",
      "module:agentic_core/notifications.py",
      "module:agentic_core/org/ai_participant.py",
@@ -74050,6 +74445,7 @@
      "gateway",
      "heartbeat",
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/figures_rule.py",
      "module:agentic_core/ai/native/model_resource.py",
      "module:agentic_core/ai/native/orchestrator.py",
      "module:agentic_core/ai/user_context.py",
@@ -74208,6 +74604,7 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/native/coverage.py",
      "module:agentic_core/ai/native/model_resource.py",
      "module:agentic_core/ai/native/pool.py",
      "module:agentic_core/ai/native/tiers.py",
@@ -74305,6 +74702,7 @@
     "depends_on": [
      "gateway",
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/figures_rule.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/legal/specialist.py",
      "route_group:agentic_core/auth/core.py",
@@ -74577,6 +74975,7 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/figures_rule.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/legal/specialist.py"
     ],
@@ -74665,7 +75064,7 @@
    "id": "route_group:agentic_core/api/migrations.py",
    "kind": "route_group",
    "owner": "agentic_core.api.migrations",
-   "what": "35 route path(s) whose handlers are written in agentic_core/api/migrations.py",
+   "what": "46 route path(s) whose handlers are written in agentic_core/api/migrations.py",
    "sources": [
     "agentic_core/api/migrations.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -74678,18 +75077,31 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "check:holds",
+     "module:agentic_core/adapters/recorded.py",
+     "module:agentic_core/adapters/service.py",
+     "module:agentic_core/adapters/service_load.py",
      "module:agentic_core/auth/owner_ids.py",
+     "module:agentic_core/config.py",
      "module:agentic_core/migration/__init__.py",
      "module:agentic_core/migration/assimilate.py",
      "module:agentic_core/migration/authority.py",
+     "module:agentic_core/migration/bank.py",
      "module:agentic_core/migration/blueprint.py",
      "module:agentic_core/migration/bundle.py",
+     "module:agentic_core/migration/cdc.py",
      "module:agentic_core/migration/centre.py",
      "module:agentic_core/migration/crosswalk.py",
      "module:agentic_core/migration/equivalence.py",
      "module:agentic_core/migration/execute.py",
+     "module:agentic_core/migration/extract_text.py",
      "module:agentic_core/migration/fidelity.py",
+     "module:agentic_core/migration/finance.py",
      "module:agentic_core/migration/mandate.py",
+     "module:agentic_core/migration/process_mining.py",
+     "module:agentic_core/migration/products.py",
+     "module:agentic_core/migration/profile_large.py",
+     "module:agentic_core/migration/readers.py",
+     "module:agentic_core/migration/reconcile.py",
      "module:agentic_core/migration/sources/remote.py",
      "module:agentic_core/migration/sources/sql.py",
      "module:agentic_core/migration/spec.py",
@@ -75236,6 +75648,7 @@
     "depends_on": [
      "gateway",
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/figures_rule.py",
      "module:agentic_core/ai/forecast_rule.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/auth/owner_ids.py",
@@ -76210,6 +76623,7 @@
     "depends_on": [
      "gateway",
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/figures_rule.py",
      "module:agentic_core/ai/native/homeostasis.py",
      "module:agentic_core/ai/native/orchestrator.py",
      "module:agentic_core/api/_ai_provenance.py",
@@ -76276,6 +76690,7 @@
     "depends_on": [
      "gateway",
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/figures_rule.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
@@ -76698,6 +77113,7 @@
     "depends_on": [
      "gateway",
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/figures_rule.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/legal/specialist.py",
      "module:agentic_core/taxonomy.py",
@@ -76769,6 +77185,7 @@
     "depends_on": [
      "gateway",
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/figures_rule.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/legal/specialist.py",
      "route_group:agentic_core/auth/core.py",
@@ -77015,6 +77432,7 @@
     "depends_on": [
      "module:agentic_core/api/_review_misses.py",
      "module:agentic_core/api/_waiting_census.py",
+     "module:agentic_core/api/_waiting_people.py",
      "module:agentic_core/auth/access_grants.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/avatars/core/ratifications.py",
@@ -77153,6 +77571,7 @@
      "module:agentic_core/ops/observations.py",
      "module:agentic_core/organism/biobus.py",
      "module:agentic_core/organism/host_observation.py",
+     "module:agentic_core/overload.py",
      "module:agentic_core/request_guard.py",
      "module:agentic_core/sandbox_request_log.py",
      "module:agentic_core/site_hosts.py",
@@ -78009,6 +78428,7 @@
     "depends_on": [
      "gateway",
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/figures_rule.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/legal/specialist.py",
@@ -78618,6 +79038,7 @@
     "depends_on": [
      "gateway",
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/figures_rule.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/design_tokens.py",
      "module:agentic_core/legal/specialist.py",
@@ -79559,6 +79980,7 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "check:immune",
+     "module:agentic_core/ai/answer_figures.py",
      "module:agentic_core/ai/data_class.py",
      "module:agentic_core/ai/forecast_rule.py",
      "module:agentic_core/ai/guardrails.py",
@@ -80653,6 +81075,14 @@
     "stores": []
    },
    {
+    "file": "agentic_core/ai/answer_figures.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/forecast_rule.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/ai/balance_record.py",
     "is": null,
     "imports": [
@@ -80706,6 +81136,12 @@
     "stores": []
    },
    {
+    "file": "agentic_core/ai/figures_rule.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
     "file": "agentic_core/ai/forecast_rule.py",
     "is": null,
     "imports": [
@@ -80718,6 +81154,7 @@
     "file": "agentic_core/ai/gateway.py",
     "is": "gateway",
     "imports": [
+     "agentic_core/ai/answer_figures.py",
      "agentic_core/ai/data_class.py",
      "agentic_core/ai/forecast_rule.py",
      "agentic_core/ai/guardrails.py",
@@ -80826,6 +81263,7 @@
      "agentic_core/ai/native/model_resource.py",
      "agentic_core/ai/native/pool.py",
      "agentic_core/ai/native/tiers.py",
+     "agentic_core/auth/testers.py",
      "agentic_core/capability_lifecycle.py",
      "agentic_core/ivva/checks.py"
     ],
@@ -80835,7 +81273,10 @@
     "file": "agentic_core/ai/native/embeddings.py",
     "is": null,
     "imports": [
-     "agentic_core/ai/native/coverage.py"
+     "agentic_core/ai/native/coverage.py",
+     "agentic_core/describe/media.py",
+     "agentic_core/sandbox/contain.py",
+     "agentic_core/sandbox/namespace.py"
     ],
     "stores": []
    },
@@ -81061,6 +81502,42 @@
     "stores": []
    },
    {
+    "file": "agentic_core/api/_waiting_people.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/commissions.py",
+     "agentic_core/api/sole_trader.py",
+     "agentic_core/auth/access_grants.py",
+     "agentic_core/auth/child_accounts.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/auth/record_returns.py",
+     "agentic_core/care/hold.py",
+     "agentic_core/economy/invoices.py",
+     "agentic_core/holds.py",
+     "agentic_core/migration/centre.py",
+     "agentic_core/migration/crosswalk.py",
+     "agentic_core/migration/reconcile.py",
+     "agentic_core/migration/staging.py",
+     "agentic_core/notifications.py",
+     "agentic_core/ops/alerts.py",
+     "agentic_core/ops/federation.py",
+     "agentic_core/ops/incidents.py",
+     "agentic_core/org/ai_participant.py",
+     "agentic_core/org/assignments.py",
+     "agentic_core/org/challenges.py",
+     "agentic_core/org/comms.py",
+     "agentic_core/org/meetings.py",
+     "agentic_core/org/mentoring.py",
+     "agentic_core/org/platform_org.py",
+     "agentic_core/religious_domain/authored_lessons/explanations.py",
+     "agentic_core/religious_domain/authored_lessons/store.py",
+     "agentic_core/religious_domain/moderation.py",
+     "agentic_core/religious_domain/translations.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/api/a2ui.py",
     "is": "route_group:agentic_core/api/a2ui.py",
     "imports": [
@@ -81179,9 +81656,11 @@
     "imports": [
      "agentic_core/api/agent_commerce.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/interop/ap2/flows.py",
      "agentic_core/interop/ap2/mandates.py",
+     "agentic_core/interop/commerce/checkout.py",
      "agentic_core/interop/commerce/types.py"
     ],
     "stores": []
@@ -81278,6 +81757,7 @@
     "is": "route_group:agentic_core/api/capital_fund.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/figures_rule.py",
      "agentic_core/ai/forecast_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/api/_ai_provenance.py",
@@ -81490,6 +81970,7 @@
      "agentic_core/auth/core.py",
      "agentic_core/auth/held_sign_in.py",
      "agentic_core/holds.py",
+     "agentic_core/interop/a2a/entities.py",
      "agentic_core/interop/agui/adapter.py",
      "agentic_core/mcp/federation.py",
      "agentic_core/notifications.py",
@@ -81730,6 +82211,7 @@
     "is": "route_group:agentic_core/api/genesis.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/figures_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/ai/native/model_resource.py",
      "agentic_core/ai/native/orchestrator.py",
@@ -81826,6 +82308,7 @@
     "is": "route_group:agentic_core/api/instrument_cell.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/native/coverage.py",
      "agentic_core/ai/native/model_resource.py",
      "agentic_core/ai/native/pool.py",
      "agentic_core/ai/native/tiers.py",
@@ -81880,6 +82363,7 @@
     "is": "route_group:agentic_core/api/intelligence.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/figures_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/auth/core.py",
@@ -82014,6 +82498,7 @@
     "is": "route_group:agentic_core/api/mega_project.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/figures_rule.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/legal/specialist.py"
     ],
@@ -82053,21 +82538,34 @@
     "file": "agentic_core/api/migrations.py",
     "is": "route_group:agentic_core/api/migrations.py",
     "imports": [
+     "agentic_core/adapters/recorded.py",
+     "agentic_core/adapters/service.py",
+     "agentic_core/adapters/service_load.py",
      "agentic_core/api/change_control.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
+     "agentic_core/config.py",
      "agentic_core/holds.py",
      "agentic_core/migration/__init__.py",
      "agentic_core/migration/assimilate.py",
      "agentic_core/migration/authority.py",
+     "agentic_core/migration/bank.py",
      "agentic_core/migration/blueprint.py",
      "agentic_core/migration/bundle.py",
+     "agentic_core/migration/cdc.py",
      "agentic_core/migration/centre.py",
      "agentic_core/migration/crosswalk.py",
      "agentic_core/migration/equivalence.py",
      "agentic_core/migration/execute.py",
+     "agentic_core/migration/extract_text.py",
      "agentic_core/migration/fidelity.py",
+     "agentic_core/migration/finance.py",
      "agentic_core/migration/mandate.py",
+     "agentic_core/migration/process_mining.py",
+     "agentic_core/migration/products.py",
+     "agentic_core/migration/profile_large.py",
+     "agentic_core/migration/readers.py",
+     "agentic_core/migration/reconcile.py",
      "agentic_core/migration/sources/remote.py",
      "agentic_core/migration/sources/sql.py",
      "agentic_core/migration/spec.py",
@@ -82350,6 +82848,7 @@
     "is": "route_group:agentic_core/api/products.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/figures_rule.py",
      "agentic_core/ai/forecast_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/api/_ai_provenance.py",
@@ -82818,6 +83317,7 @@
     "is": "route_group:agentic_core/api/swarm.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/figures_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/ai/native/homeostasis.py",
      "agentic_core/ai/native/orchestrator.py",
@@ -82862,6 +83362,7 @@
     "is": "route_group:agentic_core/api/synthesis_studio.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/figures_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/api/vsb.py",
@@ -83091,6 +83592,7 @@
     "is": "route_group:agentic_core/api/v290/ceo_generate.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/figures_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/auth/core.py",
@@ -83119,6 +83621,7 @@
     "is": "route_group:agentic_core/api/v310/business.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/figures_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/auth/core.py",
@@ -83238,6 +83741,7 @@
     "imports": [
      "agentic_core/api/_review_misses.py",
      "agentic_core/api/_waiting_census.py",
+     "agentic_core/api/_waiting_people.py",
      "agentic_core/api/agreements.py",
      "agentic_core/api/assets.py",
      "agentic_core/api/change_control.py",
@@ -83447,6 +83951,7 @@
      "agentic_core/organism/nervous.py",
      "agentic_core/organism/reconfiguration.py",
      "agentic_core/organism/self_healing.py",
+     "agentic_core/overload.py",
      "agentic_core/projects/api.py",
      "agentic_core/religious_domain/api.py",
      "agentic_core/request_guard.py",
@@ -83562,15 +84067,19 @@
     "file": "agentic_core/auth/child_accounts.py",
     "is": null,
     "imports": [
+     "agentic_core/api/care.py",
      "agentic_core/api/qep_children.py",
+     "agentic_core/auth/account_origin.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/auth/review_accounts.py",
      "agentic_core/config.py",
      "agentic_core/holds.py",
+     "agentic_core/org/meetings.py",
      "agentic_core/preview/__init__.py",
      "agentic_core/religious_domain/approval_pack.py",
-     "agentic_core/religious_domain/consent.py"
+     "agentic_core/religious_domain/consent.py",
+     "agentic_core/religious_domain/moderation.py"
     ],
     "stores": [
      "store:child_codes.json",
@@ -86273,6 +86782,7 @@
      "agentic_core/interop/delegation.py",
      "agentic_core/interop/peers.py",
      "agentic_core/interop/stop.py",
+     "agentic_core/interop/versions.py",
      "agentic_core/interop/witness.py",
      "agentic_core/migration/centre.py"
     ],
@@ -86303,7 +86813,8 @@
      "agentic_core/ops/approvals.py"
     ],
     "stores": [
-     "store:computed:agentic_core/interop/commerce/checkout.py:store_path"
+     "store:computed:agentic_core/interop/commerce/checkout.py:store_path",
+     "store:marketplace/receipts"
     ]
    },
    {
@@ -87574,6 +88085,7 @@
      "agentic_core/migration/execute.py",
      "agentic_core/migration/fidelity.py",
      "agentic_core/migration/mandate.py",
+     "agentic_core/migration/readers.py",
      "agentic_core/migration/staging.py",
      "agentic_core/org/comms.py",
      "agentic_core/org/imported_people.py",
@@ -87760,6 +88272,7 @@
      "agentic_core/migration/execute.py",
      "agentic_core/migration/mandate.py",
      "agentic_core/migration/spec.py",
+     "agentic_core/migration/staging.py",
      "agentic_core/ops/approvals.py"
     ],
     "stores": []
@@ -87875,6 +88388,22 @@
     "stores": []
    },
    {
+    "file": "agentic_core/migration/readers.py",
+    "is": null,
+    "imports": [
+     "agentic_core/config.py",
+     "agentic_core/migration/assimilate.py",
+     "agentic_core/migration/crosswalk.py",
+     "agentic_core/migration/mandate.py",
+     "agentic_core/org/comms.py",
+     "agentic_core/org/imported_people.py",
+     "agentic_core/org/knowledge.py",
+     "agentic_core/org/meetings.py",
+     "agentic_core/org/membership.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/migration/reconcile.py",
     "is": null,
     "imports": [
@@ -87937,6 +88466,7 @@
      "agentic_core/adapters/pull.py",
      "agentic_core/migration/contract.py",
      "agentic_core/migration/mandate.py",
+     "agentic_core/migration/sources/files.py",
      "agentic_core/migration/sources/sql.py",
      "agentic_core/migration/spec.py"
     ],
@@ -88958,6 +89488,7 @@
     "file": "agentic_core/org/mentoring.py",
     "is": null,
     "imports": [
+     "agentic_core/api/care.py",
      "agentic_core/auth/child_accounts.py",
      "agentic_core/auth/core.py",
      "agentic_core/config.py",
@@ -89295,6 +89826,14 @@
     ]
    },
    {
+    "file": "agentic_core/overload.py",
+    "is": null,
+    "imports": [
+     "agentic_core/auth/core.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/owner_records.py",
     "is": null,
     "imports": [
@@ -89354,6 +89893,7 @@
     "is": null,
     "imports": [
      "agentic_core/api/registers.py",
+     "agentic_core/holds.py",
      "agentic_core/plan_priority.py"
     ],
     "stores": []
@@ -89446,6 +89986,7 @@
     "is": "route_group:agentic_core/projects/api.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/figures_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
@@ -89763,6 +90304,7 @@
     "file": "agentic_core/religious_domain/ask_scholar/own_case.py",
     "is": null,
     "imports": [
+     "agentic_core/religious_domain/community/boards.py",
      "agentic_core/religious_domain/composed_text.py",
      "agentic_core/religious_domain/study_companion/companion.py"
     ],
@@ -90021,6 +90563,7 @@
     "imports": [
      "agentic_core/auth/core.py",
      "agentic_core/religious_domain/circle.py",
+     "agentic_core/religious_domain/recitation_scoring/calibration.py",
      "agentic_core/religious_domain/recitation_scoring/label.py",
      "agentic_core/religious_domain/recitation_scoring/scope.py"
     ],
@@ -90372,6 +90915,25 @@
     "stores": []
    },
    {
+    "file": "agentic_core/religious_domain/recitation_scoring/_acoustic_child.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/religious_domain/recitation_scoring/acoustic_runtime.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/native/coverage.py",
+     "agentic_core/religious_domain/recitation_scoring/audio.py",
+     "agentic_core/religious_domain/recitation_scoring/model.py",
+     "agentic_core/religious_domain/recitation_scoring/phonemes.py",
+     "agentic_core/sandbox/contain.py",
+     "agentic_core/sandbox/runner.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/religious_domain/recitation_scoring/align.py",
     "is": null,
     "imports": [
@@ -90432,7 +90994,8 @@
     "is": null,
     "imports": [
      "agentic_core/config.py",
-     "agentic_core/religious_domain/passages.py"
+     "agentic_core/religious_domain/passages.py",
+     "agentic_core/religious_domain/recitation_scoring/acoustic_runtime.py"
     ],
     "stores": [
      "store:recitation_model.json"
@@ -91568,6 +92131,7 @@
     "is": "route_group:agentic_core/synthesis/api.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/figures_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/auth/core.py",
@@ -91979,8 +92543,8 @@
      "weak_copyleft": 1
     },
     "pypi": {
-     "permissive": 77,
-     "unknown": 37,
+     "permissive": 78,
+     "unknown": 36,
      "weak_copyleft": 4
     }
    },
@@ -92051,6 +92615,38 @@
      "licence_class": "unknown",
      "commercial_use": "unknown",
      "permits_recorded": false,
+     "basis": "the row's terms are recorded in prose as read (its says and permits); no class is guessed from them, and the Owner's reading governs each use"
+    },
+    {
+     "source": "docs/SOURCES.json#phoneme-model-a",
+     "kind": "model licence",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "permits_recorded": false,
+     "basis": "the row's terms are recorded in prose as read (its says and permits); no class is guessed from them, and the Owner's reading governs each use"
+    },
+    {
+     "source": "docs/SOURCES.json#phoneme-model-b",
+     "kind": "model licence",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "permits_recorded": false,
+     "basis": "the row's terms are recorded in prose as read (its says and permits); no class is guessed from them, and the Owner's reading governs each use"
+    },
+    {
+     "source": "docs/SOURCES.json#qdat-bench",
+     "kind": "data licence",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "permits_recorded": false,
+     "basis": "the row's terms are recorded in prose as read (its says and permits); no class is guessed from them, and the Owner's reading governs each use"
+    },
+    {
+     "source": "docs/SOURCES.json#islamiceval-2025-subtask-1",
+     "kind": "data licence",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "permits_recorded": true,
      "basis": "the row's terms are recorded in prose as read (its says and permits); no class is guessed from them, and the Owner's reading governs each use"
     },
     {
@@ -92635,10 +93231,10 @@
      "package": "pyasn1",
      "version": "0.6.5",
      "pinned": true,
-     "licence_declared": "unknown",
-     "licence_class": "unknown",
-     "commercial_use": "unknown",
-     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "licence_declared": "BSD-2-Clause",
+     "licence_class": "permissive",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
      "outside_product": true
     },
     {
@@ -93811,10 +94407,10 @@
      "package": "pillow",
      "version": "13.0.0",
      "pinned": true,
-     "licence_declared": "unknown",
-     "licence_class": "unknown",
-     "commercial_use": "unknown",
-     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "licence_declared": "MIT-CMU",
+     "licence_class": "permissive",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
      "outside_product": true
     },
     {
@@ -94507,10 +95103,10 @@
      "package": "anyio",
      "version": "4.14.2",
      "pinned": true,
-     "licence_declared": "unknown",
-     "licence_class": "unknown",
-     "commercial_use": "unknown",
-     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "licence_declared": "MIT",
+     "licence_class": "permissive",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
      "outside_product": true
     },
     {
@@ -94543,10 +95139,10 @@
      "package": "certifi",
      "version": "2026.10.18",
      "pinned": true,
-     "licence_declared": "unknown",
-     "licence_class": "unknown",
-     "commercial_use": "unknown",
-     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "licence_declared": "MPL-2.0",
+     "licence_class": "weak_copyleft",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
      "outside_product": true
     },
     {
@@ -94699,10 +95295,10 @@
      "package": "filelock",
      "version": "4.3.0",
      "pinned": true,
-     "licence_declared": "unknown",
-     "licence_class": "unknown",
-     "commercial_use": "unknown",
-     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "licence_declared": "MIT",
+     "licence_class": "permissive",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
      "outside_product": true
     },
     {
@@ -94723,10 +95319,10 @@
      "package": "fpdf2",
      "version": "2.8.8",
      "pinned": true,
-     "licence_declared": "unknown",
-     "licence_class": "unknown",
-     "commercial_use": "unknown",
-     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "licence_declared": "LGPL-3.0-only",
+     "licence_class": "weak_copyleft",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
      "outside_product": true
     },
     {
@@ -94735,10 +95331,10 @@
      "package": "fsspec",
      "version": "2026.6.0",
      "pinned": true,
-     "licence_declared": "unknown",
-     "licence_class": "unknown",
-     "commercial_use": "unknown",
-     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "licence_declared": "BSD-3-Clause",
+     "licence_class": "permissive",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
      "outside_product": true
     },
     {
@@ -94759,10 +95355,10 @@
      "package": "httpcore2",
      "version": "2.12.0",
      "pinned": true,
-     "licence_declared": "unknown",
-     "licence_class": "unknown",
-     "commercial_use": "unknown",
-     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "licence_declared": "BSD-3-Clause",
+     "licence_class": "permissive",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
      "outside_product": true
     },
     {
@@ -94783,10 +95379,10 @@
      "package": "httpx2",
      "version": "2.12.0",
      "pinned": true,
-     "licence_declared": "unknown",
-     "licence_class": "unknown",
-     "commercial_use": "unknown",
-     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "licence_declared": "BSD-3-Clause",
+     "licence_class": "permissive",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
      "outside_product": true
     },
     {
@@ -94807,10 +95403,10 @@
      "package": "idna",
      "version": "3.18",
      "pinned": true,
-     "licence_declared": "unknown",
-     "licence_class": "unknown",
-     "commercial_use": "unknown",
-     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "licence_declared": "BSD-3-Clause",
+     "licence_class": "permissive",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
      "outside_product": true
     },
     {
@@ -94987,10 +95583,10 @@
      "package": "opentelemetry-api",
      "version": "1.45.2",
      "pinned": true,
-     "licence_declared": "unknown",
-     "licence_class": "unknown",
-     "commercial_use": "unknown",
-     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "licence_declared": "Apache-2.0",
+     "licence_class": "permissive",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
      "outside_product": true
     },
     {
@@ -95035,10 +95631,10 @@
      "package": "pillow",
      "version": "13.0.0",
      "pinned": true,
-     "licence_declared": "unknown",
-     "licence_class": "unknown",
-     "commercial_use": "unknown",
-     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "licence_declared": "MIT-CMU",
+     "licence_class": "permissive",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
      "outside_product": true
     },
     {
@@ -95059,10 +95655,10 @@
      "package": "pyasn1",
      "version": "0.6.5",
      "pinned": true,
-     "licence_declared": "unknown",
-     "licence_class": "unknown",
-     "commercial_use": "unknown",
-     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "licence_declared": "BSD-2-Clause",
+     "licence_class": "permissive",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
      "outside_product": true
     },
     {
@@ -95803,10 +96399,10 @@
      "package": "pillow",
      "version": "13.0.0",
      "pinned": true,
-     "licence_declared": "unknown",
-     "licence_class": "unknown",
-     "commercial_use": "unknown",
-     "licence_basis": "unknown: the pin file carries no licence and the Owner's pip record has not read this version; never guessed",
+     "licence_declared": "MIT-CMU",
+     "licence_class": "permissive",
+     "commercial_use": "permitted",
+     "licence_basis": "as PyPI declares it for this version, in the Owner's pip record",
      "outside_product": true
     },
     {

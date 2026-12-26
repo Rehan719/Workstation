@@ -335,7 +335,7 @@ export const LivingMarketplace: React.FC = () => {
                               </div>
                             ))}
                           </div>
-                          <div className="flex items-center justify-between mt-auto pt-4 border-t border-slate-800/50">
+                          <div className="flex flex-wrap gap-2 items-center justify-between mt-auto pt-4 border-t border-slate-800/50">
                             <Badge variant="outline" className={`font-black text-xs ${isPremium ? 'border-accent-2/40 text-accent-2' : 'border-subtle text-ink-muted'}`}>
                               {product.tier}
                             </Badge>
@@ -399,7 +399,7 @@ export const LivingMarketplace: React.FC = () => {
             state — this hint line is permanent, not conditional on what happens to be priced. */}
         {listings.length > 0 && (
           <p className="text-xs text-ink-muted font-bold mt-2">
-            Open any listing to set its price (virtual WST), edit it, or get an AI valuation.
+            Open any listing to set its price (virtual WST), edit it, or get help setting the price.
             {' '}A listing that carries the Qur&apos;an&apos;s text takes no price. That check reads typed text only: it does not
             see a quotation under five words, words mixed with others, or text inside a picture or a recording, so please keep
             those out of anything you price.
@@ -428,7 +428,7 @@ export const LivingMarketplace: React.FC = () => {
               {listings.map(l => (
                 <Card key={l.id} className="p-4 flex flex-col gap-2 border-subtle cursor-pointer hover:border-subtle transition-colors"
                   onClick={() => setDrawerId(l.id)}>
-                  <div className="flex items-start justify-between gap-2">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
                     <h3 className="text-sm font-black text-ink leading-tight">{l.name}</h3>
                     <div className="flex items-center gap-1.5 shrink-0">
                       {l.certified && <Badge className="text-xs">Certified</Badge>}
@@ -477,7 +477,7 @@ export const LivingMarketplace: React.FC = () => {
 
 // ── W444 — listing detail drawer: the GET-by-id, PATCH (pricing/editing) and DELETE ops had no
 // surface; the §11 compliance verdicts stored on every listing were invisible; and the AI
-// valuation helper ships with the provenance badge (a floor scaffold is refused server-side).
+// price-setting help (no value: G155, FU-3443) ships with the provenance badge (a floor scaffold is refused server-side).
 const ListingDrawer: React.FC<{ id: string; onClose: () => void }> = ({ id, onClose }) => {
   const [detail, setDetail] = useState<any>(null);
   const [dErr, setDErr] = useState('');
@@ -658,13 +658,13 @@ const ListingDrawer: React.FC<{ id: string; onClose: () => void }> = ({ id, onCl
             <div className="pt-2 border-t border-subtle">
               <button type="button" onClick={getValuation} disabled={busy === 'val'}
                 className="px-3 py-2 bg-surface border border-subtle text-ink-secondary font-semibold rounded-xl text-xs disabled:opacity-40">
-                {busy === 'val' ? 'Valuing…' : 'Get AI valuation'}
+                {busy === 'val' ? 'Writing…' : 'Help me set a price'}
               </button>
-              <p className="text-xs text-ink-muted mt-1">Advisory only — nothing is auto-priced; a floor-only backend refuses rather than fabricating a valuation.</p>
+              <p className="text-xs text-ink-muted mt-1">Questions to ask, what to compare it with, and what you need to fill in. It gives no value and prices nothing; with no model available it refuses.</p>
               {valuation && badge && (
                 <div className="mt-2 p-3 rounded-xl bg-surface border border-subtle">
                   <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${badge.cls}`} title={badge.title}>{badge.label}</span>
-                  <pre className="text-xs text-ink-secondary whitespace-pre-wrap max-h-48 overflow-y-auto mt-1.5">{valuation.valuation}</pre>
+                  <pre className="text-xs text-ink-secondary whitespace-pre-wrap max-h-48 overflow-y-auto mt-1.5">{valuation.guide}</pre>
                   <p className="text-xs text-warn italic mt-1">{valuation.disclaimer}</p>
                 </div>
               )}

@@ -953,8 +953,11 @@ EXPECT_DIFFERS = ("Not bought: the price read now ({now} WST) is not the amount 
                   "Nothing was charged.")
 
 
+#  G44a (P17.35): reference, the facade's too: its checkout session's id, written on the receipt with the sale, so a
+#  process killed between the purchase and the order finds its own purchase again. The route passes none, and its
+#  receipt is the receipt it was.
 async def purchase(listing_id: str, req: PurchaseRequest, user: dict | None, *,
-                   expect_total_wst=None) -> dict:
+                   expect_total_wst=None, reference: str | None = None) -> dict:
     """The marketplace's purchase (see purchase_listing). Raises HTTPException as the route answers."""
     from agentic_core.auth.core import request_owner_id
     req.user_id = request_owner_id(user if isinstance(user, dict) else None, req.user_id)
@@ -1069,6 +1072,7 @@ async def purchase(listing_id: str, req: PurchaseRequest, user: dict | None, *,
             "total_cost_wst": total_cost,
             "purchased_at": time.time(),
             "status": "confirmed",
+            **({"reference": reference} if reference else {}),
         }
         if _sale1787 is not None:
             #  W1787 (P5.2; OWNER RULING 2026-11-22) - still under the purchase's one lock, after the debit: the receipt

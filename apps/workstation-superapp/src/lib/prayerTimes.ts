@@ -8,9 +8,9 @@
 
 export type Method = { method_id: string; name: string; fajr_angle: number; isha_angle: number | null;
   isha_minutes: number | null; published?: Published };
-//  G158 (FU-2857) - what a person has read of the method's published figures, each beside ours; said, never used below
+//  G158 (FU-2857) - what has been read of the method's published figures, each beside ours; said, never used below
 export type Published = { row: string; said: string; own_page_read: boolean; read: { whose: string; own_page: boolean;
-  read_on: string; applies: string; fajr_angle?: number; isha_angle?: number; isha_minutes?: number; said: string }[] };
+  read_on: string; read_by: string; source_row: string; applies: string; fajr_angle?: number; isha_angle?: number; isha_minutes?: number; said: string }[] };
 export type Prayer = 'fajr' | 'sunrise' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';
 export const PRAYERS: Prayer[] = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
 export const SUNRISE_ANGLE = 0.833;

@@ -536,15 +536,15 @@ export const OrganismAnatomy: React.FC = () => {
             {config.key_wiring.map(k => {
               const val = config.config?.[k.section]?.[k.key];
               return (
-                <div key={`${k.section}.${k.key}`} className="flex items-center justify-between gap-2 p-2 rounded-lg bg-overlay border border-subtle">
+                <div key={`${k.section}.${k.key}`} className="flex flex-wrap items-center justify-between gap-2 p-2 rounded-lg bg-overlay border border-subtle">
                   <div className="min-w-0">
                     {/* W1256 - a setting that holds settings of its own is a nested list: String() read "[object Object]" */}
                     {isPlainValue(val)
-                      ? <p className="text-xs font-bold text-ink-secondary truncate">{k.section}.{k.key} = <span className="text-white">{valueText(val)}</span></p>
-                      : <div data-testid="config-nested" className="text-[10px] font-bold text-slate-300">{k.section}.{k.key}:<div className="text-white font-normal"><ValueView value={val} /></div></div>}
+                      ? <p className="text-xs font-bold text-ink-secondary truncate">{k.section}.{k.key} = <span className="text-ink">{valueText(val)}</span></p>
+                      : <div data-testid="config-nested" className="text-xs font-bold text-ink-secondary">{k.section}.{k.key}:<div className="text-ink font-normal"><ValueView value={val} /></div></div>}
                     <p className="text-xs text-ink-muted truncate" title={k.consumer}>{k.consumer}</p>
                   </div>
-                  <div className="flex items-center gap-1 shrink-0">
+                  <div className="flex flex-wrap items-center gap-1 min-w-0">
                     {k.governed && <Chip tone="gov">governed</Chip>}
                     <Chip tone={k.wired && k.consumer_can_act !== false ? 'ok' : 'dim'}>{!k.wired ? 'stored-only' : k.consumer_can_act === false ? 'wired · cannot act' : 'wired'}</Chip>
                     {k.consumer_can_act === false && <span className="text-xs text-warn" data-testid="consumer-cannot-act">{k.consumer_can_act_basis}</span>}
@@ -625,7 +625,7 @@ export const OrganismAnatomy: React.FC = () => {
               {history?.history != null && history.history.length === 0 && <p className="text-xs text-ink-muted italic">no changes recorded yet</p>}
               {(history?.history ?? []).map((c: any, i: number) => (
                 <p key={i} className="text-xs font-mono text-ink-muted">
-                  {String(c.applied_at || c.at || '').slice(0, 19)} · {c.section}.{c.key}: {valueText(c.old_value)} → <span className="text-white">{valueText(c.new_value)}</span>
+                  {String(c.applied_at || c.at || '').slice(0, 19)} · {c.section}.{c.key}: {valueText(c.old_value)} → <span className="text-ink">{valueText(c.new_value)}</span>
                   <span className="text-ink-muted"> · by {c.updated_by}{c.wired === false ? ' · stored-only' : ''}</span>
                 </p>
               ))}

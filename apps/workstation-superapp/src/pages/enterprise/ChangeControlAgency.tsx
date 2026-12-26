@@ -133,9 +133,9 @@ const STATUS_COLORS: Record<Status, string> = {
   submitted:    'text-warn',
   under_review: 'text-warn',
   approved:     'text-ok',
-  rejected:     'text-red-400',
+  rejected:     'text-danger',
   implemented:  'text-info',
-  withdrawn:    'text-slate-400',
+  withdrawn:    'text-ink-muted',
 };
 
 const STATUS_ICONS: Record<Status, LucideIcon> = {
@@ -283,14 +283,14 @@ function CCACard({ entry, onReview, onImplement, refreshing, actionError }: {
                     <span>{' · '}+{entry.variance.over_by_rounds}r over</span>
                   )}
                   {entry.variance.rounds_equivalent == null && (
-                    <span className="text-white/40">{' · not derivable in rounds'}</span>
+                    <span className="text-ink">{' · not derivable in rounds'}</span>
                   )}
                 </span>
               )}
               <span className={`text-xs font-mono uppercase ${STATUS_COLORS[entry.status] ?? 'text-ink'}`}>{entry.status.replace('_', ' ')}</span>
             </div>
           </div>
-          <div className="flex items-center gap-3 mt-1 text-xs text-ink">
+          <div className="flex flex-wrap items-center gap-x-3 mt-1 text-xs text-ink">
             <span className="font-mono">{entry.change_type}</span>
             <span>·</span>
             <span>{fmtDate(entry.submitted_at)}</span>
@@ -304,7 +304,7 @@ function CCACard({ entry, onReview, onImplement, refreshing, actionError }: {
             {entry.submitted_by && (
               <>
                 <span>·</span>
-                <span>{entry.submitted_by}</span>
+                <span className="min-w-0 break-words">{entry.submitted_by}</span>
               </>
             )}
           </div>
@@ -322,7 +322,7 @@ function CCACard({ entry, onReview, onImplement, refreshing, actionError }: {
               <ReadFailures failures={readFailures} />
               {detail
                 ? <p className="text-sm text-ink">{detail.description || 'No description recorded.'}</p>
-                : !Object.keys(readFailures).length && <p className="text-sm text-white/30">Loading details…</p>}
+                : !Object.keys(readFailures).length && <p className="text-sm text-ink">Loading details…</p>}
 
               {detail?.review_result && (
                 <div className="bg-white/3 border border-white/8 rounded-lg p-3">
@@ -344,7 +344,7 @@ function CCACard({ entry, onReview, onImplement, refreshing, actionError }: {
                       ? 'applied — platform behaviour changed'
                       : 'recorded only — nothing was applied to the platform'}
                     {detail.implementation_effect_basis && (
-                      <span className="text-white/40"> · {detail.implementation_effect_basis}</span>
+                      <span className="text-ink"> · {detail.implementation_effect_basis}</span>
                     )}
                   </span>
                 </div>
@@ -365,13 +365,13 @@ function CCACard({ entry, onReview, onImplement, refreshing, actionError }: {
                       one read as a validated change. */}
                   <span className={detail.twin_prevalidation.verdict === 'pass'
                       ? (detail.twin_prevalidation.source === 'twin_marker' ? 'text-ok' : 'text-warn')
-                    : detail.twin_prevalidation.verdict === 'fail' ? 'text-red-400' : 'text-slate-400'}
+                    : detail.twin_prevalidation.verdict === 'fail' ? 'text-danger' : 'text-ink-muted'}
                         title={detail.twin_prevalidation.method} data-testid="cca-twin-verdict">
                     {detail.twin_prevalidation.verdict.replace(/_/g, ' ').toUpperCase()}
                   </span>{' '}
                   {/* W459 — the label, not the raw token: on the floor there is NO twin model and the
                       verdict is an organism health gate; the old line read as a simulation result */}
-                  <span className={detail.twin_prevalidation.source === 'twin_marker' ? 'text-white/40' : 'text-warn'}>
+                  <span className={detail.twin_prevalidation.source === 'twin_marker' ? 'text-ink' : 'text-warn'}>
                     ({detail.twin_prevalidation.source_label ?? detail.twin_prevalidation.source})
                   </span>
                   {/* P3.30 r6 (ledger v16 R6.11) - HOW the verdict was reached, as text, whenever it was not a
@@ -774,7 +774,7 @@ export const ChangeControlAgency: React.FC = () => {
     { id: 'pending',     label: 'Pending',      count: stats.pending,     color: 'text-warn' },
     { id: 'awaiting',    label: 'Awaiting Board', count: stats.awaiting,  color: 'text-orange-300' },
     { id: 'approved',    label: 'Approved',     count: stats.approved,    color: 'text-ok'  },
-    { id: 'rejected',    label: 'Rejected',     count: stats.rejected,    color: 'text-red-400'    },
+    { id: 'rejected',    label: 'Rejected',     count: stats.rejected,    color: 'text-danger'    },
     { id: 'implemented', label: 'Implemented',  count: stats.implemented, color: 'text-info'   },
   ];
 
@@ -799,7 +799,7 @@ export const ChangeControlAgency: React.FC = () => {
           { label: 'Pending', value: stats.pending, color: 'text-warn' },
           { label: 'Awaiting Board', value: stats.awaiting, color: 'text-orange-300' },
           { label: 'Approved', value: stats.approved, color: 'text-ok' },
-          { label: 'Rejected', value: stats.rejected, color: 'text-red-400' },
+          { label: 'Rejected', value: stats.rejected, color: 'text-danger' },
           { label: 'Implemented', value: stats.implemented, color: 'text-info',
             sub: `${stats.implementedApplied} applied · ${stats.implementedRecordedOnly} recorded only — nothing applied`
               + (stats.implementedEffectNotRecorded ? ` · ${stats.implementedEffectNotRecorded} effect not recorded` : '') },
@@ -807,7 +807,7 @@ export const ChangeControlAgency: React.FC = () => {
           <div key={s.label} className="bg-white/5 border border-subtle rounded-xl p-4 text-center">
             <p className={`text-2xl font-black ${s.color}`}>{s.value}</p>
             <p className="text-xs text-ink mt-1">{s.label}</p>
-            {s.sub && <p className="text-[10px] text-white/40 mt-1" data-testid="cca-implemented-effect">{s.sub}</p>}
+            {s.sub && <p className="text-xs text-ink mt-1" data-testid="cca-implemented-effect">{s.sub}</p>}
           </div>
         ))}
       </div>

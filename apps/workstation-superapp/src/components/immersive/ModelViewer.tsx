@@ -145,7 +145,7 @@ export const ModelViewer: React.FC<{ modelId: string; annotations: Annotation[] 
         over = true;
         leave.current = async () => undefined;
         if (!gone.current) { setInVr('no'); setXrSaid(VR_OVER); }
-      });
+      }, row.label ?? '');
       if (over) return;
       if (gone.current) { await end(); return; }
       leave.current = end;

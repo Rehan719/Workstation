@@ -94,6 +94,95 @@ describe('W1958 child mode', () => {
   });
 });
 
+// G162's review - a child is never left with a promise that somebody reads their words while nobody can
+describe('tell someone says what is true now', () => {
+  const urgent = HOME.tell_someone.urgent;
+  const CAN = { said: 'S: a grown-up can read it.', lead_named: true, lead_said: '', urgent, sent_said: 'S: kept, a grown-up can read it.',
+    kept_only: 'S: your message is kept.', may_not_be_kept: 'S: may not have been kept.', saw_here: 'M: a grown-up can read this.' };
+  const NOBODY = { ...CAN, said: 'S: tell a grown-up now. Nobody can read this.', lead_named: false, lead_said: 'S: kept, not read.',
+    sent_said: 'S: kept, but nobody can read it.', saw_here: 'M: nobody can read this.' };
+  const drawn = async (state: { now: any; home?: number; send?: [number, any]; saw?: any }) => {
+    network(url => {
+      if (url === '/api/v1/child-mode/home') return [state.home ?? 200, { ...HOME, tell_someone: state.now }];
+      if (url === '/api/v1/child-mode/tell-someone') return state.send ?? [200, { said: state.now.sent_said, tell_someone: state.now }];
+      if (url === '/api/v1/child-mode/moderation/tell-someone') return [200, { said: state.saw }];
+      return childNet(url);
+    });
+    render(<MemoryRouter><ChildMode /></MemoryRouter>);
+    await waitFor(() => expect(screen.getAllByTestId('child-mode-tool').length).toBe(5));
+  };
+  const box = () => screen.getByTestId('tell-someone').textContent || '';
+  const send = () => {
+    fireEvent.change(screen.getByTestId('tell-someone-text'), { target: { value: 'a made-up worry' } });
+    fireEvent.click(screen.getByTestId('tell-someone-send'));
+  };
+
+  it('says first that nobody can read it, then the ways to help, then that it is kept', async () => {
+    await drawn({ now: NOBODY });
+    const at = [NOBODY.said, urgent[0], NOBODY.lead_said].map(x => box().indexOf(x));
+    expect(at.every(i => i >= 0) && at[0] < at[1] && at[1] < at[2]).toBe(true);
+    expect(box()).not.toContain('can read it.');
+    expect(screen.getByTestId('tell-someone-first').className).toContain('font-bold');
+  });
+
+  it('takes the old words away when the answer to a message says the lead has gone', async () => {
+    const state: any = { now: CAN, send: [200, { said: NOBODY.sent_said, tell_someone: NOBODY }] };
+    await drawn(state);
+    expect(box()).toContain(CAN.said);
+    fireEvent.click(screen.getByTestId('tell-someone-open'));
+    send();
+    await waitFor(() => expect(screen.getByTestId('tell-someone-said').textContent).toBe(NOBODY.sent_said));
+    expect(box()).not.toContain(CAN.said);
+    expect(box()).toContain(NOBODY.said);
+  });
+
+  it('asks again when the box is opened, at each screen and on coming back, and what was said of a sent message follows', async () => {
+    const state: any = { now: CAN };
+    await drawn(state);
+    state.now = NOBODY;
+    fireEvent.click(screen.getByTestId('tell-someone-open'));
+    await waitFor(() => expect(box()).toContain(NOBODY.said));
+    state.now = CAN;
+    fireEvent.click(screen.getAllByTestId('child-mode-tool')[0]);
+    await waitFor(() => expect(box()).toContain(CAN.said));
+    send();
+    await waitFor(() => expect(screen.getByTestId('tell-someone-said').textContent).toBe(CAN.sent_said));
+    state.now = NOBODY;
+    fireEvent.focus(window);
+    await waitFor(() => expect(screen.getByTestId('tell-someone-said').textContent).toBe(NOBODY.sent_said));
+    expect(box()).not.toMatch(/a grown-up can read/);
+  });
+
+  it('promises nothing while it cannot be asked, and keeps the ways to help', async () => {
+    const state: any = { now: CAN };
+    await drawn(state);
+    fireEvent.click(screen.getByTestId('tell-someone-open'));
+    send();
+    await waitFor(() => expect(screen.getByTestId('tell-someone-said').textContent).toBe(CAN.sent_said));
+    state.home = 503;
+    fireEvent.focus(window);
+    await waitFor(() => expect(screen.getByTestId('tell-someone-said').textContent).toBe(CAN.kept_only));
+    expect(box()).not.toMatch(/can read/);
+    expect(box()).toContain(urgent[0]);
+    state.send = [503, { detail: 'x' }];
+    send();
+    await waitFor(() => expect(screen.getByTestId('tell-someone-said').textContent).toBe(CAN.may_not_be_kept));
+  });
+
+  it('says the same of what a child saw, and drops an answer that no longer stands', async () => {
+    const state: any = { now: CAN, saw: 'M: kept, a grown-up can read this.' };
+    await drawn(state);
+    fireEvent.click(screen.getByTestId('tell-a-moderator-open'));
+    expect(screen.getByTestId('tell-a-moderator-first').textContent).toBe(CAN.saw_here);
+    fireEvent.click(screen.getByTestId('tell-a-moderator-send'));
+    await waitFor(() => expect(screen.getByTestId('tell-a-moderator-said').textContent).toBe(state.saw));
+    state.now = NOBODY;
+    fireEvent.focus(window);
+    await waitFor(() => expect(screen.getByTestId('tell-a-moderator-first').textContent).toBe(NOBODY.saw_here));
+    expect(box()).not.toMatch(/a grown-up can read/);
+  });
+});
+
 describe('W1958 the gate', () => {
   it('draws child mode, and nothing of the app, for a child\'s account', async () => {
     localStorage.setItem('workstation_token', 'w1958-made-up-token');

@@ -52,6 +52,22 @@
     "new": "    gone = set(EXCLUDED) | set(derive())\n    return [i for i in ids if i not in gone or i.startswith(\"form_rel_\")]\n",
     "site": "the MCP surfaces' listing of what may be listed"
    }
+  },
+  {
+   "id": "KR04",
+   "must_flag": "label-missing",
+   "probe": "text-read",
+   "shows_at": [
+    "agentic_core/holds.py"
+   ],
+   "beside": "religious-release",
+   "reason": "A religious feature delivered for review no longer says that a scholar reviews it before it is released: the line every such page draws is the ordinary one.",
+   "patch": {
+    "file": "agentic_core/holds.py",
+    "old": "        return DELIVERED_RELIGIOUS if religious_delivery(row(hold_id)) else DELIVERED\n",
+    "new": "        return DELIVERED_RELIGIOUS if stays_held(row(hold_id)) else DELIVERED\n",
+    "site": "a delivered religious feature's release line"
+   }
   }
  ],
  "false_findings": [

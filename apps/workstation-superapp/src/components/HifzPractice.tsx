@@ -207,8 +207,8 @@ export const HifzPractice: React.FC<{ uid: string; keepsFacts?: boolean }> = ({ 
               {hidden.source ? ` · ${hidden.source}` : ''}{hidden.edition ? ` · ${hidden.edition}` : ''}{hidden.riwayah ? ` · ${hidden.riwayah}` : ''}
             </p>
             {/* W1725 (FU-1921) - the credit; W1726 (FU-1922) - the numbering and the source's juz and page, all from the answer */}
-            {hidden.credit && <p data-testid="hifz-hidden-credit" className="text-[9px] text-slate-600 mb-1 leading-relaxed">{hidden.credit}</p>}
-            {hidden.correspondence?.numbering?.said && <p data-testid="hifz-hidden-numbering" className="text-[9px] text-slate-600 mb-1 leading-relaxed">{hidden.correspondence.numbering.said}</p>}
+            {hidden.credit && <p data-testid="hifz-hidden-credit" className="text-xs text-ink-muted mb-1 leading-relaxed">{hidden.credit}</p>}
+            {hidden.correspondence?.numbering?.said && <p data-testid="hifz-hidden-numbering" className="text-xs text-ink-muted mb-1 leading-relaxed">{hidden.correspondence.numbering.said}</p>}
             {hidden.juz_page_basis && <p data-testid="hifz-hidden-juz-page" className="text-xs text-ink-muted mb-2 leading-relaxed">juz {hidden.juz ?? 'not given'} · page {hidden.page ?? 'not given'} · {hidden.juz_page_basis}</p>}
             <div className="flex flex-wrap gap-2 mb-2">
               <Button onClick={nextWord} disabled={busy === 'next' || ended || hidden.revealed} className="bg-surface text-ink-secondary text-xs">Next word</Button>

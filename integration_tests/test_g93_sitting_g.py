@@ -249,7 +249,7 @@ def test_g93_commerce_a_coupon_or_an_adjustment_never_carries_an_upper_case_code
             with pytest.raises(CT.Refused):
                 CT.check_currency({"mode": modes.WST, "currency": "XWS", **where(bad)})
     CT.check_currency({"mode": modes.WST, "currency": "XWS"})
-    with pytest.raises(CT.Refused):
+    with pytest.raises(CT.Refused):                       # not a whole session (test_g44b_: a whole one is serialised)
         CT.wire({"mode": modes.SYNTHETIC, "currency": "XTS"})
     src = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "agentic_core/interop/commerce").glob("*.py")
                   if p.name != "types.py")
@@ -346,8 +346,8 @@ def test_g93_admission_other_rows_are_still_refused_and_no_admission_is_recorded
 
 # ═══ (d) (e) (g) (h) what the registers say ══════════════════════════════════════════════════════════════════════════
 def test_g93_register_each_sdk_state_is_its_locks_own_and_the_sittings_facts_are_recorded():
-    """An SDK's state says pinned exactly when its lock is, naming the lock's version; AP2's commit is recorded and its
-    install pending; A2UI's sample.json is recorded as left out; MCP is pending, with why (and A2A's proto, G93's landing); the commerce schema's
+    """An SDK's state says pinned exactly when its lock is, naming the lock's version; AP2's commit is recorded and that
+    it is installed in CI only; A2UI's sample.json is recorded as left out; MCP is pending, with why (and A2A's proto, G93's landing); the commerce schema's
     change under one version name is recorded; no model-name shape is in the register."""
     from agentic_core.interop import versions as V
     rows = V.rows()
@@ -358,12 +358,14 @@ def test_g93_register_each_sdk_state_is_its_locks_own_and_the_sittings_facts_are
         assert rows[ns]["sdk"]["state"].startswith("pinned") and pkg.replace("==", " ") in rows[ns]["sdk"]["state"], ns
     ap2 = rows["AP2"]["sdk"]
     assert "b4587ac1d055888a73b4b21750973cffba961793" in ap2["packages"][0] and "v0.2.0" in ap2["state"]
-    assert "install pending" in ap2["state"]
+    #  CHANGED ON PURPOSE (W3498, FU-2886): installed on GitHub's runner only, and compared; never here or in the product
+    assert "run in CI only" in ap2["state"] and "never in this tree or the product" in ap2["state"]
     assert "sample.json" in rows["A2UI"]["note"] and not any("sample" in f["path"] for f in rows["A2UI"]["schema_files"])
     #  G93's landing (W3425), CHANGED ON PURPOSE (the coordinator's resolution with G85): A2A's a2a.proto and the
     #  schema G85's generator makes from it stay pending (the Owner's act, FU-2867); a2a.json, the Owner's bundle, is not
     #  CHANGED ON PURPOSE (W3485): the Owner vendored both at sitting H (25 Dec 2026, act 4): nothing is pending
-    assert V.pending() == []
+    #  CHANGED ON PURPOSE (merged round G160): the two releases declared file by file (test_g160_), and nothing else
+    assert {ns for ns, _p in V.pending()} <= {"ACP_COMMERCE", "AP2"}
     for fact in ("5f5440bb26a62e2cf3440b92da5a667efa03b267", "model-name shapes",
                  "ef70b61f99b6d2e5e3b46863822eab08dff6a45bedc7a08914e0e5b133f40203"):
         assert fact in rows["MCP"]["note"], fact
@@ -382,7 +384,10 @@ def test_g93_vendored_the_three_protocols_files_are_byte_for_byte_the_owners():
                              "d0e4290617d66bf05d002b8ace388732be2b3eb9a92a1003db7a2daa1e0436f2")}
     for ns, (commit, sha) in want.items():
         f = rows[ns]["schema_files"][0]
-        assert (f["commit"], f["sha256"], V.sha256_lf(V.schema(ns).read_bytes())) == (commit, sha, sha), ns
+        #  G44b's review 1 (FU-3449): once the Owner takes the examples of a person out, the PUBLISHED file's sha256 is still
+        #  the sitting's (upstream_sha256), and the stored file's is the register's own
+        assert (f["commit"], f.get("derived_from", {}).get("upstream_sha256", f["sha256"])) == (commit, sha), ns
+        assert V.sha256_lf(V.schema(ns).read_bytes()) == f["sha256"], ns
     a2ui = rows["A2UI"]["schema_files"]
     assert len(a2ui) == 11 and {f["commit"] for f in a2ui} == {"64e7a9d541b549ea663b1bf57a92c2e36c04a9b1"}
     joined = "\n".join(f"{f['path'].rsplit('/', 1)[1]} {V.sha256_lf((ROOT / f['path']).read_bytes())}"

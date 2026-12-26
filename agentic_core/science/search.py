@@ -281,6 +281,9 @@ def run(user: Any, vsb_id: Optional[str], p: Dict[str, Any], *, adapters: Option
         from agentic_core.science.providers import MAX_PAGES
         state = "succeeded" if got.get("state") == "searched" and not got.get("stopped") else \
             "unavailable" if got.get("kind") in ("unavailable", "rate_limited") or got.get("stopped") else "not_searched"
+        #  G44a: a provider that was not asked (retrieval off, a refusal before the wire) gives no time of evidence: the
+        #  summary said "evidence up to <now>" with nothing fetched
+        fetched = None if state == "not_searched" else fetched
         entry.update(state=state, said=got.get("said"), fetched_at=fetched, returned=len(recs), total_offered=total,
                      cache={"used": False, "fresh_at": fetched},
                      truncation={"truncated": truncated, "cap_pages": MAX_PAGES, "rows_per_page": p["rows"],
@@ -388,7 +391,10 @@ def run(user: Any, vsb_id: Optional[str], p: Dict[str, Any], *, adapters: Option
         r = doc["retrievals"][rec["id"]]
         r.update(copy.deepcopy(manifest))
         return copy.deepcopy(r)
-    return {"state": "searched", "sent": True, **evidence.mutate(owner_id, fill),
+    #  G44a: "sent" is whether any provider was asked now; with every one off or refused, or answered from the kept
+    #  copy, nothing left the platform, and the answer says so (it said sent: True whatever happened)
+    sent = any(e.get("state") not in (None, "not_searched") and not (e.get("cache") or {}).get("used") for e in entries)
+    return {"state": "searched", "sent": sent, **evidence.mutate(owner_id, fill),
             "shown_records": shown_not_kept}        # for this answer only: never in the stored manifest
 
 

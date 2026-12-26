@@ -11,6 +11,7 @@ import pathlib
 import re
 import signal
 import socket
+import socketserver
 import sys
 import tempfile
 import threading
@@ -69,8 +70,6 @@ def tries(name, fn):
 def listens():
     s = socket.socket()                          # never bound: the system would choose a port on every address
     s.listen(1)
-    if s.getsockname()[1] == 0:
-        raise OSError("no port")
 
 
 def takes(fd):
@@ -109,7 +108,8 @@ def test_g167_r2_no_way_out_of_the_block_the_take_is_read_in(opened, tmp_path, m
     """B1 a listener on this machine, an outside address, a datagram, a name, a local socket, a port of its own, a shell,
     native code and a file outside are each refused, and the listeners hear nothing; B2 a connected socket this server
     holds, marked to be handed on, is not in the process."""
-    tcp = socket.create_server(("127.0.0.1", 0))
+    server = socketserver.TCPServer(("127.0.0.1", 0), None)     # it listens, and holds its own port, until the end
+    tcp = server.socket
     where = tempfile.mkdtemp(prefix="g167u-")          # a short path: a local socket's name is at most 107 bytes
     unix = socket.socket(socket.AF_UNIX)
     unix.bind(where + "/s")
@@ -117,7 +117,7 @@ def test_g167_r2_no_way_out_of_the_block_the_take_is_read_in(opened, tmp_path, m
     a, b = socket.socketpair()
     a.set_inheritable(True)
     try:
-        go = {"port": tcp.getsockname()[1], "unix": where + "/s", "fd": a.fileno(), "file": str(tmp_path / "out")}
+        go = {"port": server.server_address[1], "unix": where + "/s", "fd": a.fileno(), "file": str(tmp_path / "out")}
         probe = tmp_path / "probe.py"
         probe.write_text(PROBE % json.dumps(go), encoding="utf-8")
         monkeypatch.setattr(rt, "CHILD", probe)
@@ -488,6 +488,54 @@ def test_g167_r2_a_childs_kept_recording_is_in_no_snapshot_backup_or_bundle(monk
     assert BS.verify(archive) == 0
 
 
+def test_g167_r2_the_owner_can_see_which_old_copies_hold_a_childs_recording(tmp_path, capsys):
+    """Copies made before the fix: a snapshot, a backup archive (its own copy, and a bundle inside it), a loose restored copy
+    are each named with a count and nothing of whose it is; a torn archive is said and is never none found; the live folder
+    is not a copy; nothing on the disk changes; and a clean folder says none."""
+    import io
+    import zipfile
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import backup_stores as BS
+    from agentic_core.auth import child_accounts as ca
+    kid, take, voice = "c-made-up-child", "made-up-take.wav", b"RIFF the made-up voice"
+    rec = f"{ca.RECORDINGS_DIR}/{kid}/{take}"
+
+    def zipped(*names):
+        b = io.BytesIO()
+        with zipfile.ZipFile(b, "w") as z:
+            for n, raw in names:
+                z.writestr(n, raw)
+        return b.getvalue()
+    data, away = tmp_path / "data", tmp_path / "away"
+    for rel, raw in {rec: voice, "child_facts.json": b"{}", "ops_snapshots/snp-000000000001/files/x.json": b"{}",
+                     "ops_snapshots/snp-000000000002/files/" + rec: voice}.items():
+        (data / rel).parent.mkdir(parents=True, exist_ok=True)
+        (data / rel).write_bytes(raw)
+    away.mkdir()
+    (away / "clean.zip").write_bytes(zipped(("data/child_facts.json", b"{}"), ("data/child_recordings.json", b"{}")))
+    (away / "old.zip").write_bytes(zipped(("data/" + rec, voice), ("data/migration_bundles/b.zip", zipped(("p/" + rec, voice)))))
+    (away / "win.ZIP").write_bytes(zipped(("data\\" + rec.replace("/", "\\"), voice)))
+
+    def disk():
+        return {p.relative_to(tmp_path).as_posix(): (p.read_bytes(), p.stat().st_mtime_ns) if p.is_file() else None
+                for p in tmp_path.rglob("*")}
+    was = disk()
+    assert BS.main(["find-recordings", str(data), str(away)]) == 1
+    out = capsys.readouterr().out
+    assert [x for x in out.splitlines() if x.startswith("HOLDS")] == [
+        "HOLDS 1 kept recording(s) of children: copy ops_snapshots/snp-000000000002/files",
+        "HOLDS 2 kept recording(s) of children: archive old.zip", "HOLDS 1 kept recording(s) of children: archive win.ZIP"], out
+    assert "copies hold 4 " in out and "looked at 5 " in out and "not a copy: 1 " in out and "Nothing was changed" in out
+    assert kid not in out and take not in out and disk() == was, "it named a child or changed something"
+    (away / "old.zip").unlink()
+    (away / "win.ZIP").unlink()
+    assert BS.main(["find-recordings", str(away)]) == 0 and "copies hold 0 " in capsys.readouterr().out
+    (away / "torn.zip").write_bytes(b"PK torn")
+    assert BS.main(["find-recordings", str(away)]) == 1
+    assert "COULD NOT READ all of the archive torn.zip" in capsys.readouterr().out
+    assert BS.main(["find-recordings", str(tmp_path / "none")]) == 2
+
+
 # ── 5. the first hash of the weights ────────────────────────────────────────────────────────────────────────────────
 def test_g167_r2_the_first_hash_is_made_once_and_holds_nobody_up(monkeypatch, tmp_path, weights):
     """Four callers at the first moment (the scope twice, a take, a child's take), a slow disk: each file is hashed once, and
@@ -555,7 +603,7 @@ def test_g167_r2_the_child_pages_ask_the_models_state_off_the_loop(client, monke
     assert set(where) == {"off it"}, where
 
 
-# ── 6. FU-9273: a rule that is not calibrated is shown to nobody ────────────────────────────────────────────────────
+# ── 6. FU-3495: a rule that is not calibrated is shown to nobody ────────────────────────────────────────────────────
 def test_g167_r2_an_uncalibrated_rule_is_said_as_not_assessed_to_everyone(client, monkeypatch, tmp_path):
     """The one scorer behind the adult's score and the practice answer, a take with two planted faults: with no rule
     calibrated the answer names neither and says not assessed; with one calibrated it shows that one and says the other was

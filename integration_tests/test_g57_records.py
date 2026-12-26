@@ -345,7 +345,8 @@ def test_g57_the_p6_records_are_rendered_fresh_and_cite_every_guard(tmp_path, mo
     #  CHANGED ON PURPOSE (merged round G158 and its review 2, 2026-12-26): P6.17 is built and held (H22) and still not
     #  COMPLETE: clause 5's calibration waits for the Owner's labelled set, a row its record names (clause_rows)
     assert f["items"]["P6.17"]["complete"] is False and "built and held (H22" in f["items"]["P6.17"]["state"]
-    assert f["items"]["P6.17"]["open_rows"] == ["FU-2996"]
+    #  and G158's landing put review 1's residual on it: a question no word list reads (FU-3469)
+    assert f["items"]["P6.17"]["open_rows"] == ["FU-2996", "FU-3469"]
     assert {"test_g54_", "test_g158_"} <= set(f["items"]["P6.17"]["guards"])
     assert sorted(k for k, v in f["items"].items() if not v["complete"]) == ["P6.16", "P6.17", "P6.18", "P6.9"]
     assert "test_g57_" in f["items"]["P6.14"]["guards"] and "test_g57_" in f["items"]["P6.21"]["guards"]

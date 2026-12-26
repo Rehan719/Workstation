@@ -247,7 +247,7 @@ def _scoring(client, monkeypatch, tmp_path):
     from agentic_core.religious_domain import recitation_scoring as rs
     from agentic_core.religious_domain.recitation_scoring import fixtures, model
     ci, gate, N, H = _m44_circle(client, monkeypatch, tmp_path, uuid.uuid4().hex[:8])
-    _calibrated(monkeypatch)           # CHANGED ON PURPOSE (G167 review 2, FU-9273): only a calibrated rule is shown
+    _calibrated(monkeypatch)           # CHANGED ON PURPOSE (G167 review 2, FU-3495): only a calibrated rule is shown
     _p, wav, verse = _made_up(counts={_madd_at(_made_up()[0]): 1})
     _cache_verse(monkeypatch, verse)
     inner = _holds.is_open

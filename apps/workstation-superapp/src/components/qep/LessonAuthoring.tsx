@@ -83,7 +83,7 @@ export const LessonAuthoring: React.FC<{ signedIn: boolean }> = ({ signedIn }) =
       {held && <p data-testid="authored-lessons-held" className="text-xs text-ink-muted">{held}</p>}
       {list && (
         <>
-          {list.delivered && <p data-testid="authored-lessons-delivered" className="text-[10px] text-amber-300">{list.delivered}</p>}
+          {list.delivered && <p data-testid="authored-lessons-delivered" className="text-xs text-warn">{list.delivered}</p>}
           <p data-testid="authored-lessons-said" className="text-xs text-ink-muted">{list.said}</p>
           {list.lessons.map(l => (
             <article key={l.id} data-testid="authored-lesson" className="p-2 rounded border border-subtle">

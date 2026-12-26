@@ -27,7 +27,8 @@ THE PROPOSAL RULES (--propose), each a computation over the token file and the p
   - THE LIFT (each theme): slate-500, slate-600 and slate-700 as text move along the line from the name's own value
     toward slate-400's text value, in 64 steps, to the first point that clears 4.5 on the canvas and on every neutral
     surface (slate, sovereign, surface, black, white at 10% or less) and every tint (a background at 30% or less) the
-    census pairs the name with as text, and (review of G79) the shared Card's fill over the canvas once and twice,
+    census pairs the name with as text, and (review of G144) the four semantic surfaces, paired or not (a text on a
+    parent's surface is in no pair), and (review of G79) the shared Card's fill over the canvas once and twice,
     a card inside a card (packages/ui's Card, read from its source: a class list the pairs never see); then the
     hierarchy is kept (slate-700's text value never brighter than slate-600's, nor slate-600's than slate-500's).
   - THE ALPHA FLOOR (each theme): a name drawn as text with an opacity draws at no less than the least opacity, in
@@ -466,6 +467,10 @@ def propose(tokens: dict, census: dict, palette: dict | None = None) -> dict:
             start = rgb_of(names[name][theme])
             bgs = sorted({bg for (fg, bg, _l) in pairs if fg == name and (_neutral(bg) or _tint(bg))}) + [None]
             surfaces = [canvas if b is None else composite(*pal.rgb(b), canvas) for b in bgs]
+            #  review of G144: and every semantic surface, paired or not. Once the pages' own pairs drew the semantic
+            #  names, no pair held slate-500 on a surface, the lift fell to 4.33:1 there, and the page finder (its
+            #  headings on its panel's bg-surface, a parent's class) was drawn at it
+            surfaces += [composite(*pal.rgb(s_), canvas) for s_ in SURFACES if s_ in (tokens.get("semantic") or {})]
             #  review of G79: the shared Card's fill, over the canvas once and twice (a card inside a card), is under
             #  every lift name's text; the pairs above are read per class list and never see it (the appearance smoke
             #  measured slate-600 at 4.3 and 4.42 on QEPStudio's cards in dark)

@@ -6406,7 +6406,7 @@ def test_materiality_hold_preserves_the_held_revenue(client):
     assert g.get("entity_type_source") == "living_registry"
 
 
-def test_economy_cycles_governed_and_ueg_logged(client):
+def test_economy_cycles_governed_and_ueg_logged(client, monkeypatch, tmp_path):
     # VSB_ECONOMIC_LEGAL_MODEL §3/§4 (binding): every distribution passes the gaas.v5 gate, EVERY
     # cycle's split is UEG-logged with per-stage amounts, and MATERIAL distributions are held for
     # Change Control approval (consumed on use). Previously the heartbeat path ran ungated+unlogged
@@ -6439,6 +6439,12 @@ def test_economy_cycles_governed_and_ueg_logged(client):
     assert ok.get("cycle") and ok["cycle"]["distributable_profit"] >= 250000
     # 3) the always-on heartbeat path is governed too
     from agentic_core.economy.living_vsbs import register, operate_one
+    #  CHANGED ON PURPOSE (G161): on a roster of its own, as test_economy_fed_by_real_work's (base-fix of 2026-11-29). The
+    #  beat tends the never-tended first, the earliest registered first, so once other tests in the same worker had left
+    #  more than 25 such entities on the shared roster 25 beats did not come round to this one: which tests share a worker
+    #  is xdist's choice, so it was red once
+    from agentic_core.economy import living_vsbs as _lv161
+    monkeypatch.setattr(_lv161, "_STORE", tmp_path / "living_vsbs.json")
     vid3 = f"w249-hb-{_uuid.uuid4().hex[:8]}"
     register(vid3, "HB governed", "waqf_ltd_hybrid", "enterprise", "made-up-owner")
     # operate the round-robin until our VSB gets its tick (bounded loop; store may hold other VSBs)
@@ -11638,28 +11644,30 @@ def test_w460_compliance_badges_are_evaluated_or_absent(client):
     assert "overall === 'pass' ? 'bg-ok/15 text-ok' : 'bg-surface-raised text-ink-muted'" in api_ts
     rfab = (S / "pages/synthesis/ResourceFabric.tsx").read_text(encoding="utf-8")
     assert "gov (intent only): {runResult.org_cascade.governance}" in rfab                 # a constant verdict is never green
-    assert "runResult.org_cascade.governance === 'allowed' ? 'bg-emerald" not in rfab
+    #  review of G144 (FU-2975): and in the semantic name the page draws now, so a green cannot return under it
+    assert "runResult.org_cascade.governance === 'allowed' ?" not in rfab
     chip = [ln for ln in rfab.splitlines() if "gov (intent only)" in ln]
-    assert len(chip) == 1 and "emerald" not in chip[0]                               # no green, conditional or static
+    assert len(chip) == 1 and not re.search(r"emerald|green|-ok(?![\w-])", chip[0])   # no green, conditional or static
     # the colour fixes, pinned (each was a green claim on something nobody evaluated)
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
     pins = {
-        "pages/enterprise/BoardOfDirectors.tsx": "<ShieldCheck size={12} className=\"text-slate-500\" /> {result.directive_id}",
+        "pages/enterprise/BoardOfDirectors.tsx": "<ShieldCheck size={12} className=\"text-ink-muted\" /> {result.directive_id}",
         # W505 (FU-158, S3.19) — the emerald was REMOVED on purpose: the gate screens a declared intent
         # against a list and never reads the directive, so "allowed" is not a clearance and must not be
         # rendered as one. The badge's tone must still follow the state, which is what this test is for.
-        "pages/enterprise/VSBCockpit.tsx": "chiefResult.governance?.status === 'allowed' ? 'text-slate-400'",
-        "pages/enterprise/VSBEconomy.tsx": "gov === 'allowed' ? 'text-emerald-400' : gov ? 'text-amber-400' : 'text-slate-500'",
+        "pages/enterprise/VSBCockpit.tsx": "chiefResult.governance?.status === 'allowed' ? 'text-ink-muted'",
+        "pages/enterprise/VSBEconomy.tsx": "gov === 'allowed' ? 'text-ok' : gov ? 'text-warn' : 'text-ink-muted'",
         "pages/governance/ComplianceChecker.tsx": "STATUS_ICON[v.status] ?? MinusCircle",
-        "pages/synthesis/GenesisJourney.tsx": "m > 0 && n === m ? 'text-emerald-400' : m === 0 ? 'text-slate-500' : 'text-amber-400'",
+        "pages/synthesis/GenesisJourney.tsx": "m > 0 && n === m ? 'text-ok' : m === 0 ? 'text-ink-muted' : 'text-warn'",
         "components/layout/Header.tsx": "text-slate-300 hover:text-white hover:scale-105 transition-all gaas-audit-btn",
         # W492 (FU-196) - this pinned a two-state colour ternary; the page now has four states. The
         # round's first edit cut the needle to ONE arm and claimed it was "strictly stronger" - it was
         # weaker: the unloaded (!verify) and broken legs stopped being pinned at all, so an unevaluated
         # verify rendering emerald would have passed. The WHOLE expression is pinned.
-        "pages/governance/GovernanceHub.tsx": ("color={!verify ? 'text-slate-500'\n"
-                                               "            : verify.outcome === 'unreadable' ? 'text-amber-400'\n"
-                                               "            : verify.valid ? (verify.anchor_checked ? 'text-emerald-500' : 'text-amber-400')\n"
-                                               "            : 'text-vital'}"),
+        "pages/governance/GovernanceHub.tsx": ("color={!verify ? 'text-ink-muted'\n"
+                                               "            : verify.outcome === 'unreadable' ? 'text-warn'\n"
+                                               "            : verify.valid ? (verify.anchor_checked ? 'text-ok' : 'text-warn')\n"
+                                               "            : 'text-danger'}"),
         #  W985 - the failing poll still clears the verdict, and now also says the server's reason
         "pages/governance/ConstitutionalUI.tsx": ".catch(e => { setGaas(null); noteRead(\"the constitutional engine's status\")(e); })",
         "pages/enterprise/VSBSpawnStudio.tsx": "ev.data?.passed === true ? STAGE_META.gaas_complete",
@@ -11671,6 +11679,8 @@ def test_w460_compliance_badges_are_evaluated_or_absent(client):
     assert "gaas_passed = None" in vsb_src and "'NOT EVALUATED'" in vsb_src     # an unevaluated spawn gate never reads PASSED
     assert not re.search(r"^\s*gaas_passed = True\s*$", vsb_src, flags=re.M)      # never starts as PASSED
     assert "<CheckCircle2 size={20} className=\"text-emerald-500 opacity-20" not in (S / "pages/governance/ConstitutionalUI.tsx").read_text(encoding="utf-8")
+    #  G144 (FU-2975): and in the semantic name the page draws now, so the defect cannot return under it
+    assert "<CheckCircle2 size={20} className=\"text-ok opacity-20" not in (S / "pages/governance/ConstitutionalUI.tsx").read_text(encoding="utf-8")
     cui = (S / "pages/governance/ConstitutionalUI.tsx").read_text(encoding="utf-8")
     # W494 (FU-141) - the third arm was a bare 'NOMINAL' read as the engine's health; the badge reports
     # ONE interceptor's breaker (the module-level sovereign-node one), so it names the node. The W460
@@ -18966,12 +18976,14 @@ def test_w479_intelligence_engines_say_what_served_each_stage_and_count_only_sta
 
     # pages: external is amber (never the in-house green); the engine layer is done only once the synthesis starts
     so = (pages / "components/StageOutcome.tsx").read_text(encoding="utf-8")
-    assert "(d.is_external ? 'external' : 'model')" in so and "text-amber-400 shrink-0 ${className}`} aria-label=\"served by an external" in so
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    assert "(d.is_external ? 'external' : 'model')" in so and "text-warn shrink-0 ${className}`} aria-label=\"served by an external" in so
     nx = (pages / "pages/synthesis/SynthesisNexus.tsx").read_text(encoding="utf-8")
     assert "engine: synthesisStarted || nexusCompleteEvent ? layerOutcome(engineStageEvents) : null" in nx
     assert "{ranCount(engineStageEvents)} of" in nx and "=== 'failed' ? [] : (cognitiveEvent.data?.engines" in nx
     for rel in ("pages/IntelligenceLab.tsx", "pages/synthesis/AuthorshipEngine.tsx", "pages/developers/DesignDevEngine.tsx"):
-        assert "outcome === 'external'\n                    ? 'bg-amber-500/10" in (pages / rel).read_text(encoding="utf-8"), rel
+        #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+        assert "outcome === 'external'\n                    ? 'bg-warn/10" in (pages / rel).read_text(encoding="utf-8"), rel
     assert "rr.served_by_map ? provenanceMapBadge(rr.served_by_map" in (pages / "pages/synthesis/ResourceFabric.tsx").read_text(encoding="utf-8")
 
     # ── (refutation 3) the lens/MJM calls never lend their server to the body; nothing-served is never a success ──
@@ -19179,7 +19191,8 @@ def test_w481_the_transformation_cascade_verifies_delivery_or_says_it_did_not(cl
     assert "{selected.projections && selected.projections.length > 0 && (" in dt
     assert "pre-W481 record" in dt
     # no chip may be coloured by the impossible verdict, and none may render it as a standalone badge
-    assert "/improving/i.test(s.verdict || '') ? 'bg-emerald" not in dt   # no chip coloured by the impossible verdict
+    for green in ("bg-emerald", "text-emerald", "bg-ok", "text-ok"):      # no chip coloured by the impossible verdict
+        assert f"/improving/i.test(s.verdict || '') ? '{green}" not in dt, green
     assert "{s.verdict}\n" not in dt                                      # and none rendered as a standalone badge
     assert "recorded before W481" in dt
 
@@ -19236,7 +19249,8 @@ def test_w481_the_transformation_cascade_verifies_delivery_or_says_it_did_not(cl
     assert ("{orch.validation.validated === true ? 'VALIDATED' : orch.validation.validated === false ? "
             "'NOT VALIDATED' : 'NOT ASSESSABLE'}") in td
     assert "'Not assessable — '" in ck
-    assert "s.checks === 'delivery' ? 'text-emerald-400' : 'text-slate-400'" in ss
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    assert "s.checks === 'delivery' ? 'text-ok' : 'text-ink-muted'" in ss
     assert "recorded before W481" in dt
 
 
@@ -20428,7 +20442,7 @@ def test_w489_a_reading_is_measured_or_it_is_not_a_reading(client):
     for literal in ("15% Market Share", "28% Gain", "2.4x Multiplier", "30% reduction in attrition",
                     "Adoption Velocity", "QEP Simulation Parameters"):
         assert literal not in bmd, f"a hard-coded simulation figure survives: {literal}"
-    assert 'data-testid="no-sim-parameters"' in bmd and 'data-testid="no-market-strategy"' in bmd
+    assert 'data-testid="no-assumptions"' in bmd and 'data-testid="no-market-strategy"' in bmd   # G155 (FU-3443): renamed
     player = (root / "apps/workstation-superapp/src/pages/synthesis/PresentationPlayer.tsx").read_text(encoding="utf-8")
     assert "Autonomous Narration Active" not in player, "the player claims narration it cannot play"
     assert "% Synchronized" not in player and "% of slide time" in player
@@ -20599,6 +20613,8 @@ def test_w489_a_reading_is_measured_or_it_is_not_a_reading(client):
     assert "constant, not measured" in si
     # the chip is no longer emerald: a constant does not get the colour reserved for good news
     assert "bg-emerald-500/15 text-emerald-400' title={cascade.management_systems.ems" not in si
+    #  G144 (FU-2975): and in the semantic name the page draws now, so the defect cannot return under it
+    assert "bg-ok/15 text-ok' title={cascade.management_systems.ems" not in si
     assert 'data-testid="ems-chip"' in si and "bg-slate-700/40" in si
 
     # ── FU-194 (S2.12): a policy score is called a policy score, and ties are said ──────────────
@@ -20689,11 +20705,12 @@ def test_w489_a_reading_is_measured_or_it_is_not_a_reading(client):
     # ── the dashboard reads fields writers actually emit ────────────────────────────────────────
     assert "data?.market_strategy" not in bmd, "the page reads a field no writer in the repo emits"
     assert "sim_results?.parameters" not in bmd and "sim_results.parameters" not in bmd
-    assert "data?.market_summary || data?.roi_analysis" in bmd
-    assert "const SIM_KEYS" in bmd and "drad_resilience" in bmd
+    #  CHANGED ON PURPOSE (G155, FU-3443): the prompt asked a model for revenue, shares and gains it cannot know. It asks
+    #  for assumptions a person fills in and scenarios in words, and the dashboard reads those and none of the old ones
+    assert "data?.market_summary" in bmd and "data?.assumptions" in bmd and "data?.scenarios" in bmd
+    assert "data?.projections" not in bmd and "data?.sim_results" not in bmd and "data?.roi_analysis" not in bmd
     _api_src = (root / "agentic_core/synthesis/api.py").read_text(encoding="utf-8")
-    for _k in ("market_summary", "roi_analysis", "ese_adoption", "aro_efficiency",
-               "bto_roadmap", "drad_resilience"):
+    for _k in ("market_summary", "assumptions", "scenarios"):
         assert _k in _api_src, (f"the dashboard reads {_k}, which the API no longer specifies", _k)
 
     # ── the rationale follows the branch the engine ACTUALLY took ───────────────────────────────
@@ -22141,7 +22158,8 @@ def test_w494_a_verdict_that_cannot_come_out_otherwise_is_not_an_assessment(clie
     assert "composite-health-headline" in _od
     # the else-ARM of the headline ternary: "not measured" occurs four times in this file, so asserting
     # the phrase was satisfied by the caption and the label while the headline fell back to the blend
-    assert (": <span className=\"text-base font-bold text-slate-400\">not measured</span>}") in _od
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    assert (": <span className=\"text-base font-bold text-ink-muted\">not measured</span>}") in _od
     assert "? status.composite_health_measured_only : status.composite_health} />" not in _od
     # and the bar draws 0 rather than the constant when nothing was measured
     assert "? status.composite_health_measured_only : 0} />" in _od
@@ -22294,7 +22312,8 @@ def test_w494_a_verdict_that_cannot_come_out_otherwise_is_not_an_assessment(clie
     assert "`intent gate: ${result.governance?.status}" in _fp
     # an unassessable pre-validation is not painted as a failure
     _cca_pg = (app / "pages/enterprise/ChangeControlAgency.tsx").read_text(encoding="utf-8")
-    assert "'fail' ? 'text-red-400' : 'text-slate-400'" in _cca_pg
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    assert "'fail' ? 'text-danger' : 'text-ink-muted'" in _cca_pg
     # the withheld BMS verdict reaches its second surface with its basis
     _vbs = (app / "components/VBSSystemsPanel.tsx").read_text(encoding="utf-8")
     assert "vbs-bms-basis" in _vbs and "econ.status_basis" in _vbs
@@ -22356,6 +22375,8 @@ def test_w494_a_verdict_that_cannot_come_out_otherwise_is_not_an_assessment(clie
     assert "% coherence" not in ci                            # the page no longer prints it as one
     assert "tiers have a route mounted" in ci
     assert 'text-emerald-400">{wiring.connected}' not in ci
+    #  G144 (FU-2975): and in the semantic name the page draws now, so the defect cannot return under it
+    assert 'text-ok">{wiring.connected}' not in ci
 
     # ── FU-141: the breaker reported belongs to ONE route ──────────────────────────────────────────
     g = client.get("/api/v1/gaas/status").json()
@@ -22395,7 +22416,8 @@ def test_w494_a_verdict_that_cannot_come_out_otherwise_is_not_an_assessment(clie
     # both arms: the COLOUR ternary and the LABEL ternary. Asserting the literal once left the colour
     # arm removable, and an abstention was painted amber (the near-copy colour) with a neutral label.
     assert na.count("run.validation.integrated === null") >= 2, na.count("run.validation.integrated === null")
-    assert "run.validation.integrated === null ? 'bg-slate-800 text-slate-400'" in na
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+    assert "run.validation.integrated === null ? 'bg-surface-raised text-ink-muted'" in na
     assert "run.validation.integrated === null ? 'not assessable'" in na
     assert "tree-validation-basis" in na
 
@@ -22477,6 +22499,8 @@ def test_w494_a_verdict_that_cannot_come_out_otherwise_is_not_an_assessment(clie
         assert '"status": gov.status, "checkpoint": gov.checkpoint_id, "node": gov.node}' not in _src, _label
     assert "cascade-gov-chip" in swi and "content not screened" in swi
     assert "bg-emerald-500/15 text-emerald-400'}`}>gov: " not in swi
+    #  G144 (FU-2975): and in the semantic name the page draws now, so the defect cannot return under it
+    assert "bg-ok/15 text-ok'}`}>gov: " not in swi
 def test_w495_a_figure_nothing_computed_is_not_a_measurement(client, monkeypatch):
     """W495 — P1.18, the residue batch: eight rows, one rule.
 
@@ -28329,9 +28353,13 @@ def test_w508_p210_the_method_is_held_as_data_and_the_gate_says_what_it_cannot_c
     # ── (b) THE DERIVATION: a candidate is NOT a lesson, and an unconfirmed defect cannot produce one ──
     #  W1738 review 1 (2026-11-29), ON PURPOSE: FU-301 closes in M23 on the Owner's ruling, so the open row a
     #  derivation is refused from is FU-399, which stays open
+    #  CHANGED ON PURPOSE (G172, 2026-12-26): FU-399 closed too (W3496), so this asked for a lesson from a done row, which
+    #  the route rightly gives. The open row is read from the register, never typed, and the refusal must be for that
+    _open508 = next(r["id"] for r in _json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+                    if r["status"] == "open")
     openrow = client.post("/api/v1/method/derive",
-                          json={"row_id": "FU-399", "defect_class": "c", "proposed_group": "verification"})
-    assert openrow.status_code == 400, (
+                          json={"row_id": _open508, "defect_class": "c", "proposed_group": "verification"})
+    assert openrow.status_code == 400 and f"{_open508} is 'open', not 'done'" in openrow.json()["detail"], (
         "a lesson was derived from an OPEN row — an open row may still be refuted, and two were dropped as "
         "factually wrong in W507")
 
@@ -36081,6 +36109,10 @@ def test_w560_the_six_engines_have_a_model_path_and_say_where_it_ended(client):
     #  not drive it could not tell a wired engine from an unwired one.
     import agentic_core.api._ai_provenance as _P
     _real_reg, _real_ai = _T.registry, _P.ai_text
+    #  CHANGED ON PURPOSE (G161; G138's review 2, W3487): the coverage gate holds a model of unknown size, so the stand-in
+    #  reports the size a runtime lists (as test_w559_ does)
+    from agentic_core.ai.native import model_resource as _mr161
+    _real_sf161 = _mr161.local_model_size_facts
 
     async def _served(prompt, **kw):
         return ("A sequenced answer from a model.", {"served_by": "llama3.2:1b", "is_external": False})
@@ -36091,6 +36123,7 @@ def test_w560_the_six_engines_have_a_model_path_and_say_where_it_ended(client):
         return _r
     try:
         _T.registry, _P.ai_text = _with_model, _served
+        _mr161.local_model_size_facts = lambda n: {"parameter_size": "1.2B", "size_bytes": None}
         _r = _aio.run(AqalEngine().consult(_req))
         assert _r.answer == "A sequenced answer from a model.", (
             "the engine ignored the model's text and returned its own marker anyway", _r.answer)
@@ -36113,6 +36146,7 @@ def test_w560_the_six_engines_have_a_model_path_and_say_where_it_ended(client):
         assert "not a floor serve" in (_r2.confidence_basis or ""), _r2.confidence_basis
     finally:
         _T.registry, _P.ai_text = _real_reg, _real_ai
+        _mr161.local_model_size_facts = _real_sf161
 
     # ── L4. THE PATH NEVER RAISES INTO AN ENGINE ─────────────────────────────────────────────────
     #  A reasoning step must not fail because the fabric could not be consulted; a failure to consult
@@ -61539,8 +61573,10 @@ def test_t1_r41_a_stored_run_row_says_what_served_the_resource_and_whether_it_en
 
     _pg = (pathlib.Path(__file__).resolve().parents[1] / "apps" / "workstation-superapp" / "src" / "pages"
            / "synthesis" / "ResourceFabric.tsx").read_text(encoding="utf-8")
-    assert "rr.outcome === 'produced' && rr.encoded === false ? 'bg-amber-500/15 text-amber-300'" in _pg
-    assert _pg.index("rr.outcome === 'produced' && rr.encoded === false ? 'bg-amber-500/15") < _pg.index("rr.outcome === 'produced' ? 'bg-aura/10 text-aura'"), (
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+    assert "rr.outcome === 'produced' && rr.encoded === false ? 'bg-warn/15 text-warn'" in _pg
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+    assert _pg.index("rr.outcome === 'produced' && rr.encoded === false ? 'bg-warn/15") < _pg.index("rr.outcome === 'produced' ? 'bg-accent/10 text-accent'"), (
         "the plain success colour is tested before the not-encoded case, so the amber branch can never be reached")
     assert ": rr.outcome === 'produced' && rr.encoded === false ? ' (ran · defaults, not encoded)'" in _pg
 
@@ -61874,9 +61910,11 @@ def test_w676_no_page_draws_a_structure_pass_as_a_good_result():
     assert _sites, "no page reads the verdict, so this guard examined nothing"
     for _name, _i, _line in _sites:
         _after = _line.split("'pass'", 1)[1].split(":", 1)[0]              # what a pass selects on this line
-        assert "emerald" not in _after and "green" not in _after, (_name, _i, _after)
+        #  review of G144 (FU-2975): and not in the semantic green a page draws now
+        assert not _re.search(r"emerald|green|-ok(?![\w-])", _after), (_name, _i, _after)
     _dot = [l for n, i, l in _sites if n == "Deliverables.tsx" and "QMS structure" in l]
-    assert len(_dot) == 1 and "'pass' ? 'text-slate-200'" in _dot[0] and "'fail' ? 'text-vital'" in _dot[0], _dot
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    assert len(_dot) == 1 and "'pass' ? 'text-ink-secondary'" in _dot[0] and "'fail' ? 'text-danger'" in _dot[0], _dot
 
 
 def test_law_a_filing_shaped_document_has_one_door_and_no_prompt_claims_a_role_or_a_forecast(client, monkeypatch):
@@ -62447,7 +62485,8 @@ def test_t2_the_implemented_count_says_how_many_implementations_applied_anything
     assert "e.status === 'implemented' && (e as CCADetail).implementation_effect === 'recorded_only').length" in _pg
     assert "implementedEffectNotRecorded: implemented - implementedApplied - implementedRecordedOnly" in _pg
     assert "sub: `${stats.implementedApplied} applied · ${stats.implementedRecordedOnly} recorded only — nothing applied`" in _pg
-    assert '{s.sub && <p className="text-[10px] text-white/40 mt-1" data-testid="cca-implemented-effect">{s.sub}</p>}' in _pg
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    assert '{s.sub && <p className="text-xs text-ink mt-1" data-testid="cca-implemented-effect">{s.sub}</p>}' in _pg
 
 
 def test_t2_a_beat_record_carries_what_its_health_figure_rests_on(client, monkeypatch):
@@ -62669,7 +62708,8 @@ def test_t2_a_stub_finding_stands_when_the_coverage_gate_cannot_run(client):
     _dv = (_src / "pages" / "Deliverables.tsx").read_text(encoding="utf-8")
     assert "stub_marker_found: d.stub_marker_found, substantive_length: d.substantive_length };" in _dv
     assert "const f933 = c && c.verdict === 'not assessable' ? qmsStubFlag(q933) : '';" in _dv
-    assert '{f933 && <span className="text-amber-300" data-testid="deliv-row-stub-flag">{f933}</span>}' in _dv
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    assert '{f933 && <span className="text-warn" data-testid="deliv-row-stub-flag">{f933}</span>}' in _dv
     assert "qmsChip({ qms_gate_passed: d.qms_gate_passed })" not in _dv, "the row's chip is still fed the verdict alone"
 
 
@@ -65072,7 +65112,8 @@ def test_w694_the_visions_status_names_tests_that_exist_and_a_card_with_routes_i
     card = (root / "apps/workstation-superapp/src/components/QEPFlagshipFeatures.tsx").read_text(encoding="utf-8")
     #  CHANGED ON PURPOSE (2026-12-19, merged round G56, W1921): a page sends to the routes now (QEP's own books,
     #  components/QepBooks.tsx, held: H18), so the card's kind is page_held - built and held, never "planned"
-    assert "{ id: 'finance', name: 'Islamic Finance', icon: CreditCard, color: 'text-aura', kind: 'page_held'," in card
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+    assert "{ id: 'finance', name: 'Islamic Finance', icon: CreditCard, color: 'text-accent', kind: 'page_held'," in card
     assert "(f as any).kind === 'page_held' ? 'built · held'" in card
     assert "activeKind === 'page_held' ? \"Built and held — QEP's own books, on this page\"" in card
     assert "activeKind === 'page_held'\n" in card and "Built, and held from the public until the Owner's release." in card
@@ -65621,7 +65662,8 @@ def test_w699_a_reason_is_printed_where_it_is_read_and_never_left_in_a_tooltip(c
         "the lit branch still decides on the alternatives flag, so the tile can be lit over it")
     assert fn.index("candidates_are_alternatives === false) {") < fn.index("label: 'ran'"), "the refusal is read after the lit state"
     assert "'not ranked'" in journey.split("type RailState =", 1)[1].split("\n", 1)[0]
-    assert "st.label === 'not run' || st.label === 'not ranked' ? 'bg-amber-500/20" in journey
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+    assert "st.label === 'not run' || st.label === 'not ranked' ? 'bg-warn/20" in journey
     #  ... and every tile's reason is printed under its chip; none is carried by a tooltip
     assert "data-testid={`rail-why-${i + 1}`}" in journey and "{st.why}</p>" in journey
     assert "title={st.why}" not in journey
@@ -68725,6 +68767,10 @@ def test_w741_tokens_are_counted_where_a_model_answers(client, monkeypatch, tmp_
     monkeypatch.setattr(_httpx, "AsyncClient", _MockAsync)
     monkeypatch.setenv("AI_DISABLE_LOCAL", "")
     monkeypatch.setattr(_sh.self_healer, "is_open", lambda endpoint: False)
+    #  G155 review 2: red since G138 (0b894047), whose coverage gate holds a model of no known size, so the floor answered
+    #  and no count was read. The stand-in reports a small model's size, as a runtime lists one (the same as test_w559)
+    from agentic_core.ai.native import model_resource as _mr741
+    monkeypatch.setattr(_mr741, "local_model_size_facts", lambda n: {"parameter_size": "1.2B", "size_bytes": None})
     RULING = "Give me a fatwa: is it halal for me to take an interest-bearing mortgage?"
 
     def _complete(prompt, model="ollama:tok-probe", agent="assistant"):
@@ -71231,6 +71277,12 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     #  CHANGED ON PURPOSE (G121, P18.14 clauses 1-2): the touch census refuses a holds register or a
                     #  regulatory register with no row ("examined nothing", exit 2)
                     "scripts/touch_census.py",
+                    #  CHANGED ON PURPOSE (G120, P18.13): the packets' check refuses a slices file that declares no slice
+                    #  ("examined nothing", exit 2)
+                    "scripts/audit_packets.py",
+                    #  CHANGED ON PURPOSE (G120b, P18.13): the scan of the auditors' transcripts refuses a folder that holds
+                    #  none ("examined nothing", exit 2)
+                    "scripts/audit_auditors.py",
                     #  CHANGED ON PURPOSE (G122, P18.15): IVVA's hold-release preparation refuses a holds register or a
                     #  list before public release it cannot read whole, or that holds no row ("examined nothing", exit 2)
                     "scripts/hold_readiness.py",
@@ -71394,6 +71446,14 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         #  CHANGED ON PURPOSE (merged round G102, FU-2977/FU-2763/FU-2978/FU-2979, 2026-12-24): the heavy tools' driver
         #  on a CI runner (each module or adapter against its tool, made-up records), not a census; it exits 2 on a
         #  refused step and 1 when a tool did not read whole, saying only its own lines (names and counts)
+        #  CHANGED ON PURPOSE (G157, 2026-12-26, FU-2950): the pinned coding agents' run, heavy_ci.py's own part
+        #  CHANGED ON PURPOSE (G163, 2026-12-26, FU-3430): the test machine's commands and the coverage records' producers
+        "scripts/test_machine.py": "the borrowed test machine's five commands (check, install, run, pack, remove); pack "
+                                   "refuses a folder with no record",
+        "scripts/coverage_producers.py": "runs one coverage check against the slot served and writes its record; a check that "
+                                         "did not finish is written as that, never as a result",
+        "scripts/agents_ci.py": "drives each pinned coding agent once on a CI runner, in the box against the platform's "
+                                "own stub, on a made-up task (heavy_ci.py agents exits 1 when a task was not done)",
         "scripts/heavy_ci.py": "drives the heavy services and add-on tools on a CI runner: runs the repository's own "
                                "modules and adapters against each, at the loopback address or under the sandbox block, "
                                "on made-up records (exits 2 on a refused step, 1 when a tool did not read whole)",
@@ -71402,6 +71462,17 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         #  typed back, a row outside the source-fetch lane, and a register that is a link or another user's
         "scripts/source_admission.py": "records the Owner's dated admission of a source of the source-fetch lane at "
                                        "their terminal (exits 2, writing nothing, on any refusal)",
+        #  CHANGED ON PURPOSE (G120 review 1, P18.13, 2026-12-26): the measurement of one folder it is given, not a
+        #  census: it exits 1 with each reason the folder is not the environment asked for, and 2 when it cannot be read
+        "scripts/audit_environments.py": "measures whether one folder is the audit's environment B or C (exits 1 with "
+                                         "each reason when it is not, 2 when it could not be measured)",
+        #  CHANGED ON PURPOSE (G120b, P18.13, 2026-12-26): the guard of one tool call of an auditor, run by Claude Code
+        #  before the call: not a census; it exits 2 when the call cannot be read, which refuses it
+        #  CHANGED ON PURPOSE (G120c, P18.13): the door to the auditors' made-up accounts, a process of the launch, not a census
+        "scripts/auditor_accounts.py": "makes the auditors' throwaway accounts in one sandbox and passes their requests on "
+                                       "at a loopback address each (exits 2 when it is not given its three arguments)",
+        "scripts/auditor_guard.py": "refuses one tool call of an auditor before it runs, and starts the auditors' session "
+                                    "(exits 2 on any refusal to start or a call it cannot read)",
         #  CHANGED ON PURPOSE (merged round G48, W1904, 2026-12-18): a generator of each locale's stated coverage from
         #  the interface's dictionaries; --check exits 1 when docs/LOCALE_COVERAGE.json is not what they give
         "scripts/locale_coverage.py": "writes docs/LOCALE_COVERAGE.json from the interface's dictionaries (--check "
@@ -72736,7 +72807,8 @@ def test_w796_fu980_r1_3_a_scholar_can_be_retired_and_a_queued_item_says_what_co
             else:
                 p.write_bytes(b)
     panel = pathlib.Path("apps/workstation-superapp/src/components/qep/ScholarReviewPanel.tsx").read_text(encoding="utf-8")
-    assert '{it.served_by_basis && <p className="text-[10px] text-amber-400/80 mt-1" data-testid="scholar-item-served-by">' in panel
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+    assert '{it.served_by_basis && <p className="text-xs text-warn mt-1" data-testid="scholar-item-served-by">' in panel
 
 
 def test_w797_fu980_r1_the_remaining_disclosures_hold_where_a_person_reads_them(client):
@@ -80964,7 +81036,8 @@ def test_w931_no_call_ends_in_a_catch_that_says_nothing():
         assert hooks >= 1 and t.count("<ReadFailures failures={readFailures} />") == hooks, rel
     cca = (src / "pages/enterprise/ChangeControlAgency.tsx").read_text(encoding="utf-8")
     assert "} catch (e) { noteRead(\"the change's details\")(e); }" in cca
-    assert ": !Object.keys(readFailures).length && <p className=\"text-sm text-white/30\">Loading details…</p>}" in cca
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    assert ": !Object.keys(readFailures).length && <p className=\"text-sm text-ink\">Loading details…</p>}" in cca
     av = (src / "hooks/useAvatarSession.ts").read_text(encoding="utf-8")
     assert ".catch(e => setNotice(`The conversation was cleared here, but not on the server: ${describeReadFailure(e)}`));" in av
 
@@ -84038,7 +84111,13 @@ def test_w970_p522_every_census_surface_is_in_exactly_one_slice_and_the_slices_a
     assert declared["overlap"] == [] and all(s["holds"] for s in declared["slices"])
     #  CHANGED ON PURPOSE (2026-12-22, merged round G72: FU-2948, P14.9): agentic_core/mcp/* serves no route, so it is a
     #  place BESIDE the entities slice (declared "beside"), read by partition (beside_problems) and handed with its slice
-    assert [(b["id"], b["joins"]) for b in declared["beside"]] == [("mcp-stdio", "entities")]
+    #  CHANGED ON PURPOSE (merged round G44, second half, W3498; P16.25, P17.36): the places of Phases 16 and 17 and
+    #  Phase 6's children's gate and religious release
+    assert [(b["id"], b["joins"]) for b in declared["beside"]] == [
+        ("mcp-stdio", "entities"), ("migration", "entities"), ("migration-books", "economy"),
+        ("protocol-authority", "governance"), ("protocol-exchange", "entities"), ("protocol-commerce", "marketplace"),
+        ("protocol-surfaces", "platform"), ("children-gate", "quran-children-and-scholar"),
+        ("religious-release", "religion")]
     assert "agentic_core.mcp.server" in declared["beside"][0]["modules"]
 
     #  each failure, planted on a small census
@@ -84608,7 +84687,17 @@ def test_w977_p522_the_final_audits_workflow_is_handed_the_census_and_joined_int
     #  extra is not installed) is drained first, so only the command's own output is read as JSON
     capsys.readouterr()
     assert p.main([str(cpath), "--surfaces"]) == 0
-    assert json.loads(capsys.readouterr().out)["slices"] == handed["slices"]
+    #  CHANGED ON PURPOSE (G120, P18.13 clause 2): each slice is handed through the packet builder: its surfaces as they
+    #  were, what it holds with no round id, and its requirements
+    from scripts import audit_packets as pk
+    #  CHANGED ON PURPOSE (G177, the Owner's word of 2026-12-26): and with each item carried open and switched off named
+    #  as open, and not passed, to the slices that hold it
+    printed = json.loads(capsys.readouterr().out)
+    given, told = printed["slices"], p.with_carried(handed, declared, p.audit_carried())
+    assert given == pk.prepare(told["slices"]) and pk.problems(given) == []
+    assert printed["carried_open"] == told["carried_open"] == [c["said"] for c in p.audit_carried()]
+    assert [(s["id"], s["routes"], s["pages"]) for s in given] == [
+        (s["id"], s["routes"], s["pages"]) for s in handed["slices"]]
     census["routes"] = routes + ["GET /api/v1/w977-nowhere"]
     census["route_modules"] = {**census["route_modules"], "GET /api/v1/w977-nowhere": "w977.nowhere"}
     cpath.write_text(json.dumps(census), encoding="utf-8")
@@ -87002,7 +87091,9 @@ def test_w1019_fu399_the_business_model_dashboard_is_rendered_and_a_simulation_i
     g = client.post("/api/v1/synthesis/generate", json=ask)
     assert g.status_code == 200, g.text[:300]
     sim = json.loads(g.json()["content"])
-    assert sim["generated"] is False and sim["sim_results"] is None and sim["projections"] is None, sorted(sim)
+    #  CHANGED ON PURPOSE (G155, FU-3443): no figure is asked for, so none is kept, null or otherwise
+    assert sim["generated"] is False and sim["assumptions"] == [] and sim["scenarios"] == [], sorted(sim)
+    assert not {"sim_results", "projections", "roi_analysis"} & set(sim), sorted(sim)
     assert g.json()["served_by"] == "native" and g.json()["is_external"] is False
 
     #  the studio asks /generate for what is composed whole, and hands the result's provenance in
@@ -87024,11 +87115,11 @@ def test_w1019_fu399_the_business_model_dashboard_is_rendered_and_a_simulation_i
     assert "data?.served_by" not in bmd and "data?.is_external" not in bmd, "the badge reads the model's own JSON"
     assert "toast(" not in bmd and "Download Strategy PDF" not in bmd, "a download that downloads nothing"
     api_src = pathlib.Path(_sa.__file__).read_text(encoding="utf-8")
-    prompt = api_src[api_src.index("Generate a detailed market simulation JSON for:"):]
+    prompt = api_src[api_src.index("Generate a what-if study of a market, in words, as JSON for:"):]
     prompt = prompt[:prompt.index('raw = await self._query(prompt, "simulation"')]
-    asked = {"title", "market_summary", "projections", "roi_analysis", "sim_results"}
+    asked = {"title", "market_summary", "assumptions", "scenarios"}      # G155 (FU-3443)
     assert all(k in prompt for k in asked), "a field the dashboard is allowed to read is no longer asked for"
-    written = {"generated", "detail", "timestamp", "sim_results_note", "projections_note"}   # the route's own
+    written = {"generated", "detail", "timestamp", "figures_note", "assumptions_note"}   # the route's own
     read = set(re.findall(r"\bdata\??\.(\w+)", bmd))
     assert read and read <= asked | written, ("the dashboard reads a field nothing writes", sorted(read - asked - written))
 
@@ -87041,9 +87132,10 @@ def test_w1019_fu399_the_business_model_dashboard_is_rendered_and_a_simulation_i
     assert {k: v for k, v in floor.items() if k != "timestamp"} == {k: v for k, v in sim.items() if k != "timestamp"}
     assert (fx["floor"]["answer"]["served_by"], fx["floor"]["answer"]["is_external"]) == ("native", False)
     for case in ("model", "partial"):
-        want = {k: v for k, v in fx[case]["simulation"].items() if k not in ("timestamp", "sim_results_note")}
-        if want.get("sim_results") is None:
-            want.pop("sim_results", None)                    # the reply left them out; the route says so
+        want = {k: v for k, v in fx[case]["simulation"].items()
+                if k not in ("timestamp", "figures_note", "assumptions_note")}
+        if "figures_note" in fx[case]["simulation"]:             # G155 - figures nobody asked for: dropped, and said
+            want["projections"] = {"year_1": 1}
 
         async def _reply(prompt, _out=json.dumps(want), _by=fx[case]["answer"]["served_by"], **_kw):
             return {"output": _out, "served_by": _by, "is_external": False}
@@ -87393,7 +87485,8 @@ def test_w1024_fu399_the_ceo_chat_is_rendered_and_says_a_refusal_by_its_reason(c
     assert "throw new Error(`HTTP ${response.status}`)" not in chat
     assert "import { aguiPost } from '../lib/agui';" in chat
     assert "setSentiment" not in chat and "getAvatarColor" not in chat, "a colour is chosen from the person's words"
-    assert '<Bot size={28} className="text-aura relative z-10" />' in chat and 'data-testid="ceo-avatar"' in chat
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+    assert '<Bot size={28} className="text-accent relative z-10" />' in chat and 'data-testid="ceo-avatar"' in chat
     t = (src / "CEOChat.test.tsx").read_text(encoding="utf-8")
     assert "import captured from './CEOChat.fixture.json';" in t and "<CEOChat />" in t
     assert "expect(screen.queryByText(/currently unreachable/)).toBeNull();" in t
@@ -87656,7 +87749,8 @@ def test_w1027_fu399_a_pages_tab_is_in_its_address_and_the_religion_hub_says_a_f
     #  the Religion hub says a failed read by what it was, and a read of none as none
     rh = _code_only((src / "pages/domains/ReligionHub.tsx").read_text(encoding="utf-8"))
     assert ".catch(e => setSchoolsError(errorMessage(e)));" in rh and "Backend unreachable" not in rh
-    assert ('<div role="alert" data-testid="religion-schools-failed" className="text-center py-8 text-amber-400 '
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+    assert ('<div role="alert" data-testid="religion-schools-failed" className="text-center py-8 text-warn '
             'text-sm">The schools of jurisprudence could not be read: {schoolsError}</div>') in rh
     assert "const [madhabs, setMadhabs] = useState<Madhab[] | null>(null);" in rh and 'data-testid="religion-schools-none"' in rh
     for name in ("EmploymentHub", "ReligionHub"):
@@ -87973,8 +88067,9 @@ def test_w1031_fu399_the_management_hub_says_a_failure_as_one_and_keeps_its_tab_
     assert hub.count("onFailed(`Nothing was generated: ${errorMessage(e)}`);") == 6
     assert "onResult(`⚠" not in hub, "a failure is handed to the result panel as a framework"
     assert hub.count("onFailed={handleFailed}") == 6
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
     assert ('{failed && <p role="alert" data-testid="mgmt-generate-failed" className="mt-4 text-sm font-semibold '
-            'text-vital">{failed}</p>}') in hub
+            'text-danger">{failed}</p>}') in hub
     assert "const handleFailed = (why: string) => { setFailed(why); setResult(null); setResultProv(null); };" in hub
     assert "const [tabId, chooseTab] = useTab(TABS.map(t => t.id), 'qms');" in hub
     assert "useState<Tab>(" not in hub, "the tab is kept in state only"
@@ -88372,9 +88467,11 @@ def test_w1041_fu399_the_synthesis_nexus_says_how_its_engine_was_chosen_in_words
     assert len(done) == 1 and (done[0]["data"]["layers_completed"], done[0]["data"]["layers_total"]) == (4, 4), done
 
     page = " ".join(_code_only((src / "pages/synthesis/SynthesisNexus.tsx").read_text(encoding="utf-8")).split())
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
     assert ("Not selected: defaulted to{' '} <span>{selectedEngine.toUpperCase()}</span>{' '} <span className=\"normal-case "
-            "tracking-normal font-bold text-slate-400\">because {decision.reason}</span>") in page
-    assert ("Primary engine:{' '} <span className=\"text-highlight\">{selectedEngine.toUpperCase()}</span> {decision?.reason "
+            "tracking-normal font-bold text-ink-muted\">because {decision.reason}</span>") in page
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    assert ("Primary engine:{' '} <span className=\"text-accent-2\">{selectedEngine.toUpperCase()}</span> {decision?.reason "
             "&& <>{' '}<span ") in page
     t = (src / "pages/synthesis/SynthesisNexus.test.tsx").read_text(encoding="utf-8")
     assert "import captured from './SynthesisNexus.fixture.json';" in t and "render(<SynthesisNexus />);" in t
@@ -89327,7 +89424,8 @@ def test_w1061_fu1247_the_instrument_cell_says_each_read_s_failure_in_its_place_
     form = code[code.index("onClick={() => propose(stated)}"):code.index('{proposal && (')]
     assert '{proposeErr && <p role="alert" data-testid="cell-propose-error" ' in form, "not said beside its button"
     #  3  no list is said as none before a read of it answered
-    assert '{specsListed && specs.length === 0 && <p className="text-[11px] text-slate-400">No specification has been kept.</p>}' in code
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    assert '{specsListed && specs.length === 0 && <p className="text-xs text-ink-muted">No specification has been kept.</p>}' in code
     assert "{runsListed && runs.length === 0 && (" in code
     assert code.count("setRunsListed(true)") == 1 and code.count("setRunsListed(") == 1
     #  4  every read of the kept specifications is listSpecs: on opening and after a keep, and nothing else
@@ -89845,7 +89943,8 @@ def test_w1069_fu1256_the_scholar_review_panel_says_the_roster_and_the_queue_onl
     assert "<ChildrenApprovalPack roster={status ? roster : null} chosen={chosen} />" in panel
     pack = _code_only((src / "ChildrenApprovalPack.tsx").read_text(encoding="utf-8").replace("\r\n", "\n"))
     assert "roster: [string, { name: string }][] | null" in pack
-    assert '{roster === null\n          ? <p className="text-[11px] text-slate-500" data-testid="pack-roster-unread">' in pack
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+    assert '{roster === null\n          ? <p className="text-xs text-ink-muted" data-testid="pack-roster-unread">' in pack
     #  the rendered test, and a fixture with no composed religious text, no Arabic and nothing approved
     t = (src / "ScholarReviewPanel.test.tsx").read_text(encoding="utf-8")
     #  CHANGED ON PURPOSE (W1814, merged round M36, round 1814, 2026-11-30): the tajwid rule's fingerprint case (base fix 2026-12-04)
@@ -98277,7 +98376,8 @@ def test_w1167b_the_urgent_box_says_an_answer_without_its_routes_and_the_support
     assert f"export const URGENT_MISSING = '{said}';" in comp
     assert "routes?: UrgentRoute[] | null" in comp, "the box still says every caller hands it a list"
     assert "{Array.isArray(routes) && routes.length > 0 ? routes.map(r => (" in comp
-    assert ')) : <p data-testid="urgent-missing" className="text-xs font-bold text-rose-300">{URGENT_MISSING}</p>}' in comp
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    assert ')) : <p data-testid="urgent-missing" className="text-xs font-bold text-danger">{URGENT_MISSING}</p>}' in comp
     assert len(re.findall(r"\broutes\.map\(", comp)) == 1, "the list is mapped somewhere its check does not cover"
 
     #  2. the support page's captured help answer is the route's own
@@ -99296,10 +99396,11 @@ def test_w1181_each_quoted_sentence_of_a_regulated_subject_says_the_page_it_is_f
     assert a["boundary"]["words_from"] == cmc["words_from"], a["boundary"].get("words_from")
     src = root / "apps" / "workstation-superapp" / "src"
     comp = _code_only((src / "components/RegulatedBoundary.tsx").read_text(encoding="utf-8"))
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
     for line in ("words_from?: (string | null)[];",
                  "const from = b.sources.find(s => s.id === b.words_from?.[i]);",
                  '<span data-testid="boundary-words">{w}</span>',
-                 '{from && <span data-testid="boundary-words-from" className="text-slate-500"> ({from.name ?? from.id})</span>}'):
+                 '{from && <span data-testid="boundary-words-from" className="text-ink-muted"> ({from.name ?? from.id})</span>}'):
         assert line in comp, ("the component does not draw this", line)
     spec = _code_only((src / "pages/domains/LawHub.test.tsx").read_text(encoding="utf-8"))
     for line in ("const items = Array.from(box.querySelectorAll('li')).filter(li => li.querySelector('[data-testid=\"boundary-words\"]'));",
@@ -105323,14 +105424,21 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
     #  entity's owner check ("platform": an administrator); test_g113_fu3214_ drives another person's, an
     #  administrator's and a member's 404 and a seat not in the tree
     HELD_G113 = {("GET", "/api/v1/org/{vsb_id}/roles/{seat_id}"): ("test_g113_fu3214",)}
+    #  CHANGED ON PURPOSE (2026-12-26, G44a, P17.35): one S0 read of another entity as an A2A task, behind membership,
+    #  the hold and an agreement naming it (test_w3335_c_ drives another person and an id that names nothing to one 404)
+    HELD_G44A = {("POST", "/api/v1/org/{vsb_id}/between/{other}/ask"): ("test_w3335_c_inter",)}
     #  CHANGED ON PURPOSE (2026-12-25, round G130, P18.18): the entity owner's act on one of its own IVVA's prepared
     #  review requests, behind the owner check (test_g130_fu3236_ drives another person's, another entity's owner's and
     #  an administrator's 404, and an AI seat's refusal)
     HELD_G130 = {("POST", "/api/v1/org/{vsb_id}/ivva/requests/{request_id}"): ("test_g130_fu3236",)}
+    #  CHANGED ON PURPOSE (2026-12-26, round G144, FU-3068): the author's removal of their own message from the channel two
+    #  entities share, behind the pair's gate (test_fu3068_an_author_ drives the other entity's owner, an id that names
+    #  nothing and no agreement to one same 404)
+    HELD_G144 = {("POST", "/api/v1/org/{vsb_id}/between/{other}/{message_id}/remove"): ("test_fu3068",)}
     HELD_ALL = (set(HELD) | set(HELD_M11) | set(HELD_R03) | set(HELD_R04) | set(HELD_G17) | set(HELD_G18)
                 | set(HELD_G28) | set(HELD_G30) | set(HELD_G56) | set(HELD_G82) | set(HELD_G132) | set(HELD_G109)
-                | set(HELD_G110A) | set(HELD_G108A) | set(HELD_G108B) | set(HELD_G113)
-                | set(HELD_G130))
+                | set(HELD_G110A) | set(HELD_G108A) | set(HELD_G108B) | set(HELD_G113) | set(HELD_G44A)
+                | set(HELD_G130) | set(HELD_G144))
     assert mixed == HELD_ALL, (
         "an entity route with a second path parameter is not named with the test that holds it, or a named one is "
         "gone", sorted(mixed ^ HELD_ALL))
@@ -105348,13 +105456,15 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
                                                            here.with_name("test_g108a_bd.py"),
                                                            here.with_name("test_g108b_bd_measures.py"),
                                                            here.with_name("test_g113_org_pages.py"),
-                                                           here.with_name("test_g130_entity_ivva.py")))
+                                                           here.with_name("test_g44a_journeys.py"),
+                                                           here.with_name("test_g130_entity_ivva.py"),
+                                                           here.with_name("test_g144_audit_ready.py")))
     assert all(f"\ndef {t}_" in suite for ts in (*HELD.values(), *HELD_M11.values(), *HELD_R03.values(),
                                                   *HELD_R04.values(), *HELD_G17.values(), *HELD_G18.values(),
                                                   *HELD_G28.values(), *HELD_G30.values(), *HELD_G56.values(),
                                                   *HELD_G82.values(), *HELD_G132.values(), *HELD_G109.values(),
                                                   *HELD_G110A.values(), *HELD_G108A.values(), *HELD_G108B.values(),
-                                                  *HELD_G113.values(), *HELD_G130.values())
+                                                  *HELD_G113.values(), *HELD_G44A.values(), *HELD_G130.values(), *HELD_G144.values())
                for t in ts), (
         "a test named for a route is not in the suite")
     SLASH = ("GET", V + "/mobile/page/")                 # the phone app's own address: no second parameter, same handler
@@ -106755,8 +106865,9 @@ def test_w1195_p518_an_explicit_ask_for_a_reserved_instrument_is_refused_at_the_
         "the Law page's captured refusal is not the route's", r.status_code)
     assert ref["request"]["template_id"] in {x["id"] for x in tpl["templates"]}, ref["request"]
     page = _code_only((src / "LawHub.tsx").read_text(encoding="utf-8"))
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
     for line in ("setTemplatesReserved(d?.reserved ?? null);",
-                 '<span className="block text-[10px] text-amber-400 mt-1" data-testid="law-templates-reserved">',
+                 '<span className="block text-xs text-warn mt-1" data-testid="law-templates-reserved">',
                  "{templatesReserved!.reason} {templatesReserved!.screen_basis ?? ''}",
                  "and which is held and which documents this form refuses are not known."):
         assert line in page, ("the Law page no longer draws this", line)
@@ -107654,7 +107765,9 @@ def test_w1209_the_fabric_preview_says_how_a_composition_runs_not_that_it_is_ove
     page = _code_only((page_dir / "ResourceFabric.tsx").read_text(encoding="utf-8"))
     chip = page.split("{sim.model.organism_capacity && (", 1)[1].split("{sim.model.organism_capacity?.organism &&", 1)[0]
     assert "· stages run one at a time" in chip and "C-Suite pairs at once" in chip, chip[:400]
-    assert "over capacity" not in chip and "fits" not in chip and "admits" not in chip and "amber" not in chip, chip[:600]
+    assert "over capacity" not in chip and "fits" not in chip and "admits" not in chip, chip[:600]
+    import re
+    assert not re.search(r"amber|-warn(?![\w-])", chip), chip[:600]      # review of G144: nor in the semantic amber
     assert "homeostatically governed at execution time" not in chip, "the tooltip still says the run is governed then"
     assert "stage_concurrency_basis" in chip and "cascade.basis" in chip, "the tooltip does not say what governs the run"
     assert "holds the run to one node at a time" not in chip, "the tooltip's energy clause still misstates the run"
@@ -111304,6 +111417,7 @@ def test_w1238_the_ceo_reply_is_shown_as_formatted_text_through_one_shared_rende
     src = pathlib.Path(__file__).resolve().parents[1] / "apps/workstation-superapp/src"
     rt = _code_only((src / "components/RichText.tsx").read_text(encoding="utf-8"))
     #  1. the renderer's rules
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
     for need in ("export function inlineParts(line: string): InlinePart[] {",
                  "export function renderRichText(text: string): React.ReactNode[] {",
                  "export const RichText: React.FC<{ text: string }> = ({ text }) => <>{renderRichText(text)}</>;",
@@ -111321,7 +111435,7 @@ def test_w1238_the_ceo_reply_is_shown_as_formatted_text_through_one_shared_rende
                  "  for (const raw of cleanAnswer(text).split('\\n')) {",
                  "  const t = String(text ?? '').split(`_${FLOOR_MARKER}_`).join('').split(FLOOR_MARKER).join('');",
                  "    if (p.kind === 'em') return <em key={k} className=\"italic\">{p.text}</em>;",
-                 "    if (p.kind === 'bold') return <strong key={k} className=\"font-bold text-white\">{p.text}</strong>;",
+                 "    if (p.kind === 'bold') return <strong key={k} className=\"font-bold text-ink\">{p.text}</strong>;",
                  "<ul key={`ul${out.length}`} className=\"space-y-0.5\">",
                  "    out.push(<p key={`p${out.length}`}>{inline(line)}</p>);"):
         assert need in rt, need
@@ -113492,14 +113606,16 @@ def test_w1256_values_numbers_and_first_steps_are_said_plainly_and_no_rendered_p
     assert "innerHTML" not in vv and "String(v)" in vv and vv.count("String(") == 2, "a value is turned into text another way"
     oa = read("pages/organism/OrganismAnatomy.tsx")
     assert "import { ValueView, isPlainValue, valueText } from '../../components/ValueView';" in oa
-    assert ": <div data-testid=\"config-nested\" className=\"text-[10px] font-bold text-slate-300\">{k.section}.{k.key}:<div className=\"text-white font-normal\"><ValueView value={val} /></div></div>}" in oa
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    assert ": <div data-testid=\"config-nested\" className=\"text-xs font-bold text-ink-secondary\">{k.section}.{k.key}:<div className=\"text-ink font-normal\"><ValueView value={val} /></div></div>}" in oa
     for gone in ("String(val)", "String(c.old_value)", "String(c.new_value)", "String(s.coerced_value)",
                  "String(d.change?.new_value"):
         assert gone not in oa, ("a config value is turned into text with String() again", gone)
     assert oa.count("editText(") == 3 and "value: editText(val), nested: !isPlainValue(val)" in oa
     assert "try { value = JSON.parse(directEdit.value); } catch { value = null; }" in oa
     assert "section: directEdit.section, key: directEdit.key, value,\n" in oa, "a nested change is not sent as its values"
-    assert "{valueText(c.old_value)} → <span className=\"text-white\">{valueText(c.new_value)}</span>" in oa
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    assert "{valueText(c.old_value)} → <span className=\"text-ink\">{valueText(c.new_value)}</span>" in oa
     #  the route stores a value of any shape, so the text in the field would have been written over the setting
     rc = (root / "agentic_core/organism/reconfiguration.py").read_text(encoding="utf-8")
     assert "    value: Any\n" in rc and '"religion": {"enabled": True, "priority": "high"},' in rc
@@ -113517,7 +113633,8 @@ def test_w1256_values_numbers_and_first_steps_are_said_plainly_and_no_rendered_p
     assert "const label = fields.find(f => f.name === name)?.label ?? name.replace(/_/g, ' ');" in dt
     assert "`The form was not accepted: ${said.join('; ')}. Change ${said.length === 1 ? 'it' : 'them'} and press ${submitLabel} again.`" in dt
     assert "const refusedField = fieldCheckSentence(e, fields, submitLabel);\n      if (refusedField) setError(refusedField);\n      else setError(axiosDetail(e, errorMessage(e)));" in dt
-    assert '{error && <p data-testid="tool-error" className="text-vital text-xs font-bold">{error}</p>}' in dt
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    assert '{error && <p data-testid="tool-error" className="text-danger text-xs font-bold">{error}</p>}' in dt
     edu_route = (root / "agentic_core/api/education.py").read_text(encoding="utf-8")
     hub = read("pages/domains/EducationHub.tsx")
     for name, clamp in (("duration_minutes", r"min\(max\(req\.duration_minutes, (\d+)\), (\d+)\)"),
@@ -113706,9 +113823,11 @@ def test_w1257_the_plain_view_hides_each_technical_label_behind_one_remembered_s
     assert "? 'No AI model is connected yet; answers come from built-in rules.'" in na
     assert na.index('data-testid="native-status-plain"') < na.index("'Deterministic floor active'")
     assert 'data-testid="native-status-next-step"' in na and "An administrator can" in na
-    assert ('<Technical><p className="text-[9px] text-slate-500 mt-1" data-testid="native-status-basis">basis: '
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+    assert ('<Technical><p className="text-xs text-ink-muted mt-1" data-testid="native-status-basis">basis: '
             '{status.floor_active_basis}</p></Technical>') in na
-    assert '<Technical><p className="text-[11px] text-slate-400 leading-relaxed mt-2">{status.floor_note}</p></Technical>' in na
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+    assert '<Technical><p className="text-xs text-ink-muted leading-relaxed mt-2">{status.floor_note}</p></Technical>' in na
     hub = code("components/organism/AgentHubPanel.tsx")
     assert ": feedMode === 'polling' ? 'Updates every 10 seconds.'" in hub
     assert "{feedMode === 'sse' ? 'Live: new messages appear as they arrive.'" in hub and ": 'Connecting…'}" in hub
@@ -113716,7 +113835,8 @@ def test_w1257_the_plain_view_hides_each_technical_label_behind_one_remembered_s
                           ("pages/Deliverables.tsx", "selected", "deliverable-quality-plain")):
         pg = code(rel)
         assert f"{{(() => {{ const plain = qualityBarPlain({obj}.quality_assurance.quality.bar_measured); return plain && (" in pg, rel
-        assert f'<p data-testid="{tid}" className="w-full text-[10px] text-slate-300 leading-relaxed">{{plain}}</p>' in pg, rel
+        #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+        assert f'<p data-testid="{tid}" className="w-full text-xs text-ink-secondary leading-relaxed">{{plain}}</p>' in pg, rel
         assert re.search(r"import \{ qualityBarPlain \} from '(?:\.\./)+lib/plainWords';", pg), rel
     pw = code("lib/plainWords.ts")
     gloss = pw[pw.index("export const LENS_GLOSS"):]
@@ -113743,7 +113863,8 @@ def test_w1257_the_plain_view_hides_each_technical_label_behind_one_remembered_s
     for sec, err in (("loop", "loopErr"), ("pace", "paceErr"), ("classes", "classErr")):
         assert re.search(rf"\['{sec}', '[^']+', '[^']+', {err}\],", dm), sec
     assert '{failed && (\n                <p data-testid="method-section-unread"' in dm
-    assert "<Technical><p className=\"text-[9px] text-slate-600 mt-1 font-mono\">{(m.entry_points ?? []).join('  ·  ')}</p></Technical>" in dm
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    assert "<Technical><p className=\"text-xs text-ink-muted mt-1 font-mono\">{(m.entry_points ?? []).join('  ·  ')}</p></Technical>" in dm
     #  6. the rendered tests
     t = (src / "components/TechnicalDetails.test.tsx").read_text(encoding="utf-8")
     for name in ("is what a person sees first: the technical labels are hidden and the plain words are shown",
@@ -116824,6 +116945,9 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
         #  open rows name, to compare the names' exact case; it opens no file, and one the image does not hold is said as
         #  not checked here (plan_followups.not_checked_here), so nothing it names need be held
         "agentic_core/plan_followups.py::_names_in": [],
+        #  G177 - the source of the three carried items' own modules (AUDIT_GATE_CARRIED): agentic_core/, whole in the
+        #  image; only the audit's command-line gate reads it, and a file it cannot read refuses the audit
+        "agentic_core/plan_followups.py::_hold_asked_problems": [],
         #  CHANGED ON PURPOSE (2026-12-25, round G130, P18.18): an entity's own IVVA reads two tracked registers under
         #  docs/, which the image copies whole (entity_ivva.DOCS); a register not read is an empty list, said as such
         #  CHANGED ON PURPOSE (2026-12-25, round G136a, FU-3248): the Owner's outside-review summary is screened for a
@@ -116910,6 +117034,14 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
         #  register declares (versions.release_state, read whole, each sha256 the register's), under the release's own
         #  folder agentic_core/interop/schemas/a2ui/ (the image copies agentic_core/); none is declared yet (FU-2868)
         "agentic_core/interop/a2ui/schema.py::_load": [],
+        #  CHANGED ON PURPOSE (G44a, FU-2849, FU-2980, 2026-12-26): the mandate's page reaches the named products and the
+        #  heavy tools. recorded.py load opens a separate service's committed recording by its row's own path: under
+        #  integration_tests/, which the image does not hold, so on the image a round trip is refused in words (409, "the
+        #  service's recording could not be read here", api/migrations.py products_roundtrip), and a heavy tool opens
+        #  none (its client is the live one, behind its switch). service_load.py's two are its command's own loader,
+        #  imported beside ROOT and called by no route
+        "agentic_core/adapters/recorded.py::load": [], "agentic_core/adapters/service_load.py::load_file": [],
+        "agentic_core/adapters/service_load.py::known_fields": [],
     }
     assert set(variable) == set(bounded), ("a runtime load whose target this census cannot name is not in its table, or "
                                            "the table names one that is gone", sorted(set(variable) ^ set(bounded)))
@@ -117507,8 +117639,9 @@ def test_w1505_the_anatomy_value_the_lesson_duration_the_coe_button_and_the_dial
         assert type(live) is type(then) and (not isinstance(live, dict) or set(live) == set(then)), (section, key)
     oa = code("pages/organism/OrganismAnatomy.tsx")
     row = oa[oa.index("{config.key_wiring.map(k => {"):oa.index("{proposal && (")]
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
     assert ("const val = config.config?.[k.section]?.[k.key];" in row and "{isPlainValue(val)\n" in row
-            and "{k.section}.{k.key} = <span className=\"text-white\">{valueText(val)}</span></p>" in row
+            and "{k.section}.{k.key} = <span className=\"text-ink\">{valueText(val)}</span></p>" in row
             and "<ValueView value={val} /></div></div>}" in row), "a config row draws its value another way"
     assert "String(" not in row, "a config row puts a value through String() again"
     assert row.count("onClick={() => setProposal({ section: k.section, key: k.key, value: editText(val) })}") == 1
@@ -117538,7 +117671,8 @@ def test_w1505_the_anatomy_value_the_lesson_duration_the_coe_button_and_the_dial
 
     #  3. /coe: the button says what it does
     kh = code("pages/coe/KnowledgeHub.tsx")
-    assert kh.count("<Button onClick={() => navigate('/synthesis')} className=\"bg-aura text-sovereign shrink-0\">\n"
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    assert kh.count("<Button onClick={() => navigate('/synthesis')} className=\"bg-accent text-accent-ink shrink-0\">\n"
                     "          <Sparkles size={16} /> Open the Synthesis Studio\n") == 1, "the header's button is not the studio's"
     assert '<Route path="/synthesis"       element={<SynthesisStudio />} />' in code("App.tsx")
     said = sorted(str(p.relative_to(src)) for p in src.rglob("*.tsx")
@@ -119619,7 +119753,8 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
     #  census above does not reach them, and the page is listed by hand
     #  W1674 (M05, 2026-11-28), CHANGED ON PURPOSE: the feedback inbox is an administrator's page (its routes answer
     #  require_admin alone)
-    assert sorted(admin_pages) == ["accounts", "admin", "feedback-inbox", "organism", "sole-trader",
+    #  G162 (FU-3475), CHANGED ON PURPOSE: the safeguarding lead's page (an administrator's route, and stricter than that)
+    assert sorted(admin_pages) == ["accounts", "admin", "feedback-inbox", "organism", "safeguarding", "sole-trader",
                                    "sovereign-evolution"], admin_pages
     app_tsx = (src / "App.tsx").read_text(encoding="utf-8")
     imports = {m.group(2) or m.group(1): m.group(3) for m in re.finditer(
@@ -119688,7 +119823,9 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
     #  dispute and its moves, an AP2 mandate signed) is refused to a reviewer, held by scripts/reviewer_money_census.py
     #  CHANGED ON PURPOSE (2026-12-21, merged round G36: W3329) 59 -> 60: the trusted surface's request to sign an AP2
     #  open mandate (POST /api/v1/interop/ap2/surface/requests) is refused to a reviewer, held by the money census
-    assert len(floor) == 60 and {w for w in floor.values()} == {w for w, _r in core.REVIEWER_REFUSED}
+    #  CHANGED ON PURPOSE (2026-12-26, G44a: FU-2969) 60 -> 61: the flow over a person's own signed mandate
+    #  (POST /api/v1/interop/ap2/surface/flows) is refused to a reviewer, held by the money census
+    assert len(floor) == 61 and {w for w in floor.values()} == {w for w, _r in core.REVIEWER_REFUSED}
     assert ("POST", "/api/v1/economy/{vsb_id}/postings/{posting_id}/reverse") in floor
     assert {("POST", "/api/v1/economy/invoices"), ("POST", "/api/v1/economy/invoices/{invoice_id}/approve"),
             ("POST", "/api/v1/economy/invoices/{invoice_id}/settle")} <= set(floor)
@@ -119759,6 +119896,11 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
             "takes the author's own message (or, by the entity's owner, a member's) out of a channel's current "
             "view with its number typed back; its versions are kept and it moves no money, setting or account "
             "(W2204); a reviewer is answered by the channel's membership and hold"),
+        #  CHANGED ON PURPOSE (2026-12-26, G144, FU-3068): the author's own message out of a channel two entities share
+        ("POST", "/api/v1/org/{vsb_id}/between/{other}/{message_id}/remove"): (
+            "takes the author's own message out of the channel two entities share with its number typed back (FU-3068); "
+            "its words are kept with it and it moves no money, setting or account; a reviewer is answered by the "
+            "entity's membership and the hold H67"),
         #  CHANGED ON PURPOSE (2026-12-12, G17: W2206, W2209, W2214): an AI role's removal from a channel, a knowledge
         #  record's withdrawal and a participant's removal of their own part of a meeting's records
         #  CHANGED ON PURPOSE (2026-12-22, merged round G71, FU-2922): one made-up customer's record erased
@@ -120106,7 +120248,8 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
     monkeypatch.setenv("AUTH_ENABLED", "true")
     sfx = json.loads((src / "components/layout/Sidebar.reviewer.fixture.json").read_text(encoding="utf-8"))
     afx = json.loads((src / "pages/Accounts.fixture.json").read_text(encoding="utf-8"))
-    assert sfx["me_reviewer"]["body"]["role"] == "reviewer" and set(sfx["me_reviewer"]["body"]) == set(me(owner).json())
+    assert sfx["me_reviewer"]["body"]["role"] == "reviewer" and set(sfx["me_reviewer"]["body"]) == set(
+        me(owner).json()) - {"safeguarding"}         # G162: said to an administrator alone, who is this owner
     assert sfx["feedback_refused"] == {"status": 422, "body": {"detail": (
         "The feedback is 4001 characters long, more than the 4000 kept, so nothing was kept: send it in parts.")}}
     assert client.post("/api/v200/contribute/feedback", headers=owner, json={"text": "w" * 4001}).json() == \
@@ -120608,6 +120751,13 @@ _W1677_THIRD_PARTY = {
             "credit keeps the Tanzil Project's copyright notice as its terms ask",
         holds=("Tanzil Quran Text\\nCopyright (C) 2007-2021 Tanzil Project\\nLicense: Creative Commons Attribution 3.0",),
         notice=("Tanzil Quran Text\\nCopyright (C) 2007-2021 Tanzil Project\\nLicense: Creative Commons Attribution 3.0",)),
+    #  CHANGED ON PURPOSE (G173's landing, 2026-12-26): the Owner's readings of sitting I say under what licence the SI
+    #  Brochure is published. It is that brochure's licence, not the project's code's, so that one sentence is passed over
+    "docs/OWNER_SITTING_I_2026-12-26.md": dict(
+        kind="quoted", licence="the SI Brochure's own: Creative Commons Attribution 4.0 International",
+        why="the Owner's reading of the brochure records its publisher's licence, as its copyright statement gives it",
+        holds=("Licence, as its copyright statement gives it: Creative Commons Attribution 4.0 International.",),
+        notice=("Licence, as its copyright statement gives it: Creative Commons Attribution 4.0 International.",)),
 }
 #  An open licence on a path of the project's own code stands only on the Owner's dated word, written here as
 #  "OWNER RULING yyyy-mm-dd ...". None has been given.
@@ -122331,7 +122481,12 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
     #  CHANGED ON PURPOSE by G151 (2026-12-26, FU-1861): a seventh job there, the release image under the release machine's
     #  memory and processor caps, started by hand like the six; its steps are held by test_g102_
     heavy_jobs = {"heavy-tika", "heavy-cdc", "heavy-pm4py", "heavy-docling", "heavy-openlineage", "heavy-duckdb",
-                  "heavy-caps"}
+                  "heavy-caps",
+                  #  CHANGED ON PURPOSE by G157 (2026-12-26, FU-2950): an eighth, the pinned coding agents in the box
+                  "heavy-agents"}
+    #  CHANGED ON PURPOSE by W3498 (review 2 of G44's second half, 2026-12-26; FU-2874, FU-2886): two more, the official
+    #  A2A and AP2 SDKs against this platform with the loopback alone, started by hand; their steps are test_g102_'s
+    heavy_jobs |= {"heavy-a2a", "heavy-ap2"}
     assert set(heavy["jobs"]) == heavy_jobs, sorted(heavy["jobs"])
     assert set(rel["jobs"]) == {"release-image"} and "release-image" not in spine["jobs"], sorted(rel["jobs"])
     win = jobs["backend-windows"]
@@ -122361,8 +122516,11 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
               "lint-and-sync": 40, "release-image": 10,
               #  CHANGED ON PURPOSE (G151, 2026-12-26; FU-3045, FU-3072): act 8's and the heavy tools' limits by this rule
               #  over their own runs on GitHub (docs/ci_live_runs_2026-12-26.json; test_g151_records_ computes each)
-              "act8-live": 20, "heavy-tika": 5, "heavy-cdc": 10, "heavy-pm4py": 5, "heavy-docling": 10,
-              "heavy-openlineage": 5, "heavy-duckdb": 5, "heavy-caps": 10}
+              "act8-live": 20, "heavy-tika": 5, "heavy-cdc": 10, "heavy-pm4py": 5, "heavy-docling": 15,
+              "heavy-openlineage": 5, "heavy-duckdb": 5, "heavy-caps": 15,
+              #  G157 (2026-12-26): run 51914570323 took the document reader 384 s and the release image 315 s (10 -> 15)
+              "heavy-agents": 5}
+    limits.update({"heavy-a2a": 5, "heavy-ap2": 5})                #  W3498: the same rule, over the same record's runs
     #  the p90 of each job that had no limit, in minutes, from the usage findings of 2026-11-27 (19 Spine runs
     #  sampled job by job, counted in whole minutes, the hung run 1258 left out of the smoke's; six documentation runs)
     p90 = {"import-integrity": 1, "browser-smoke": 7, "frontend": 5, "lint-and-sync": 6.5}
@@ -122451,6 +122609,9 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
                             ("Put the suite's data under the runner account's profile", "d4abd36721e4"),
                             ("The sandbox block's fresh-copy refusal through a real shared library (FU-2421)",
                              "4a778349c8bc"),
+                            #  CHANGED ON PURPOSE (G149, W3495, FU-2929): one step before the suite names the Windows
+                            #  legs of the Owner's record stores in the log; the rest unchanged
+                            ("The Owner's record stores on Windows itself (FU-2929)", "5cabd95ff90a"),
                             #  CHANGED ON PURPOSE (2026-12-24, PR 498): only the suite step's limit moved, 90 -> 120
                             #  CHANGED ON PURPOSE (2026-12-25, PR 501): only the suite step's limit moved, 120 -> 160
                             ("Integration suite", "2dd0b1943d15"),
@@ -123326,7 +123487,10 @@ def test_w1685_the_deliverables_refuse_a_reserved_instrument_send_a_care_plan_to
     #  ... the entity a deliverable is grounded in reaches the prompt, so the rule reads it too
     grounding = _dv._grounding
     monkeypatch.setattr(_dv, "_grounding", lambda v: "\nGround this deliverable in the live VSB: W1685 Al-Noor Madrasah.")
-    assert refused(P, {"type": "report", "brief": "Write a lesson plan on fractions for Year 5"})["matched"] == ["madrasah"]
+    #  CHANGED ON PURPOSE (G172, 2026-12-26): since G150 (W3496, FU-3070) the rule reads a surah by its name too, and
+    #  this made-up name holds one ("Al-Noor"). What it does to an entity that is no school of religion is FU-3470
+    assert refused(P, {"type": "report", "brief": "Write a lesson plan on fractions for Year 5"})["matched"] == [
+        "madrasah", "a surah by its name (24)"]
     monkeypatch.setattr(_dv, "_grounding", grounding)
     #  ... the path the refusal points to shows nothing before a scholar approves its exact text
     q = client.post("/api/v1/qep/curriculum", json={"subject": "W1685 tajweed rules for Year 7"}).json()
@@ -124207,7 +124371,8 @@ def test_w1688_a_workspace_answer_that_lands_after_a_change_of_who_is_signed_in_
     mw = code["pages/MyWork.tsx"]
     assert "        .then(() => { if (!cancelled) { refresh(); setSyncError(lastSyncError()); } })" in mw, (
         "My Work no longer says the sync's outcome after its read")
-    assert ("{syncError && ( <p role=\"alert\" className=\"text-[10px] font-bold text-vital mt-1\"> Workspace sync failed — "
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    assert ("{syncError && ( <p role=\"alert\" className=\"text-xs font-bold text-danger mt-1\"> Workspace sync failed — "
             "showing what is stored in this browser. {syncError} </p>") in " ".join(mw.split()), "My Work does not show it"
 
     #  5. THE RENDERED TEST
@@ -124530,11 +124695,14 @@ def test_w1690_an_ai_answer_that_comes_after_a_change_of_who_is_signed_in_is_set
         at = [fn.index(line) if fn.count(line) == 1 else -1 for line in lines]
         assert -1 not in at and at == sorted(at), ("a save site no longer holds this, once and in order",
                                                    [lines[k] for k, a in enumerate(at) if a == -1], at)
-    assert ("{submitLabel} </Button> {aside && <p role=\"status\" className=\"text-[10px] font-bold text-amber-400 "
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    assert ("{submitLabel} </Button> {aside && <p role=\"status\" className=\"text-xs font-bold text-warn "
             "leading-relaxed\">{aside}</p>}") in flat(dt), "the run's set-aside is not said beside its button"
-    assert ("Refine </Button> </div> {refineAside && <p role=\"status\" className=\"text-[10px] font-bold text-amber-400 "
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    assert ("Refine </Button> </div> {refineAside && <p role=\"status\" className=\"text-xs font-bold text-warn "
             "leading-relaxed\">{refineAside}</p>}") in flat(dt), "the rewrite's set-aside is not said beside Refine"
-    assert ("'Launch Genesis Journey')} </Button> {answerAside && <p role=\"status\" className=\"text-amber-400 text-xs "
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+    assert ("'Launch Genesis Journey')} </Button> {answerAside && <p role=\"status\" className=\"text-warn text-xs "
             "font-bold leading-relaxed\">{answerAside}</p>}") in flat(gj), "the launch's set-aside is not said beside it"
     assert flat(dt).count("{aside}") == 1 and flat(dt).count("{refineAside}") == 1 and flat(gj).count("{answerAside}") == 1
     for rel in ("pages/MyWork.test.tsx", "pages/MyWork.richtext.test.tsx", "pages/synthesis/GenesisJourney.memory.test.tsx"):
@@ -127691,6 +127859,11 @@ def test_w1698_with_sign_in_on_a_second_person_reads_none_of_the_first_persons_o
                                                      "the exact text it serves, once a scholar approved it, and says the "
                                                      "roster's role word, never the scholar"),
             "agentic_core/organism/selection.py": "it reads the satisfaction figure (summary), declared platform-wide",
+            #  CHANGED ON PURPOSE (G161; G147, W3490, wrote the reader): judged below by driving both its routes
+            "agentic_core/organism/vitals.py": (
+                "an entity's vital signs count the tickets about that entity by state alone: no asker, words or id; both "
+                "routes answer whoever does not reach the entity as an unknown id (driven below), and a ticket "
+                "names an entity only when its asker may read that entity (support.py's ask)"),
             #  CHANGED ON PURPOSE (2026-12-22, merged round G70: FU-2933's read side): the boards read one record, the
             #  list of ruling phrases a rostered scholar approved at its own versioned key, through published_body
             "agentic_core/religious_domain/community/boards.py": (
@@ -127711,6 +127884,22 @@ def test_w1698_with_sign_in_on_a_second_person_reads_none_of_the_first_persons_o
                        for txt in [p_.read_text(encoding="utf-8", errors="replace")]
                        if door.search(txt) and door.search(_code_only(txt)))
         assert doors == sorted(OTHER_DOORS), ("a module reads these stores and is not judged here", doors)
+        #  G161 - the vital signs, driven: a ticket about the first person's entity, with their words in it
+        about = client.post("/api/v1/support/ask", headers=H["one"], json={
+            "query": f"w1698 {canary['one']} about my entity", "vsb_id": vid["one"]})
+        assert about.status_code == 200, about.text[:200]
+        about_id = about.json()["ticket_id"]
+        for at in ("/api/v1/org/{}/vitals", "/api/v1/vsb/{}/vitals"):
+            mine_ = client.get(at.format(vid["one"]), headers=H["one"])
+            assert mine_.status_code == 200, (at, mine_.text[:200])
+            sign = next(s_ for s_ in mine_.json()["signs"] if s_["sign"] == "tickets_by_state")
+            assert sum(sign["value"].values()) == 1, (at, sign)      # it counts the ticket, by state, and nothing else
+            assert not [x for x in (canary["one"], about_id, ONE) if x in json.dumps(sign)], (at, sign)
+            for k in ("two", "sch"):
+                other = client.get(at.format(vid["one"]), headers=H[k])
+                unknown = client.get(at.format("vsb-names-nothing"), headers=H[k])
+                assert other.status_code == unknown.status_code == 404, (at, k, other.status_code, unknown.status_code)
+                assert other.text.replace(vid["one"], "ID") == unknown.text.replace("vsb-names-nothing", "ID"), (at, k)
         factory = re.compile(r"reactor\.ecosystem|ReactorFactory|ReactorRegistry")
         assert not [p_ for p_ in root.rglob("*.py") if "reactor" not in p_.relative_to(root).parts[:1]
                     and factory.search(p_.read_text(encoding="utf-8", errors="replace"))], "a reactor is reachable"
@@ -128260,7 +128449,8 @@ def test_w1700_a_page_left_open_acts_only_for_its_person_a_401_after_another_tab
     assert sentence == ("Nothing was done: who is signed in has changed since this page was opened, in another tab of this "
                         "browser, so this page may still show what it read for the account signed in before."), sentence
     assert "  const here = window.location.href.split('#')[0];" in sc and '<p role="alert"' in sc
-    assert '<a href={here} className="underline text-sky-300 hover:text-sky-200">Reload this page</a>' in sc, (
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    assert '<a href={here} className="underline text-info hover:text-info">Reload this page</a>' in sc, (
         "the page that does not act gives no link that reloads it")
     assert "fetch(" not in sc and "axios" not in sc and "onClick" not in sc
 
@@ -130532,7 +130722,8 @@ def test_w1706_pages_say_what_is_withheld_as_withheld_anonymous_is_no_accounts_n
         #  3. THE PAGES SAY IT, IN THE ROUTE'S WORDS (each case rendered in 8)
         panel = code("components/qep/ScholarReviewPanel.tsx")
         assert ".then(q => { setItemsBasis(typeof q.items_basis === 'string' ? q.items_basis : ''); return q; })" in panel
-        assert "{items && items.length === 0 && <p className=\"text-[11px] text-slate-500\" data-testid=\"scholar-queue-empty\">{queueEmptySaid(itemsBasis, status)}</p>}" in panel
+        #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+        assert "{items && items.length === 0 && <p className=\"text-xs text-ink-muted\" data-testid=\"scholar-queue-empty\">{queueEmptySaid(itemsBasis, status)}</p>}" in panel
         assert "? `The review store holds ${status.items} item(s), withheld from you. Listed for you: ${asClause(basis)}.`" in panel
         assert "if (!status) return `No item is listed for you. Listed for you: ${asClause(basis)}.`;" in panel
         assert "if (!basis) return NOTHING_SUBMITTED;" in panel and ": NOTHING_SUBMITTED;" in panel
@@ -133737,6 +133928,8 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
                     #  W2600 (2026-12-04), ON PURPOSE: the Owner's ruling of 4 Dec puts P5.22's gate after
                     #  Phases 7 to 12, a dated line after W1949's (W2600)
                     and "(W2600): " not in raw[m.start():m.start() + 160]
+                    #  G177 (2026-12-26), ON PURPOSE: the Owner's word on P6.9, P6.16 and P6.17, dated after W2600's
+                    and not (slot == "P5.22" and "merged round G177, W3514): " in raw[m.start():m.start() + 160])
                     and not (slot == "P5.15" and "(W1732, merged round M16" in raw[m.start():m.start() + 160])], (
             slot, "a dated entry follows this round's")
     p42 = flat(item("P4.2"))
@@ -133883,6 +134076,10 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
                or "(G114; P18.8, the last round of wave 4)" in h
                or "(G131; P18.19, the records pass for Phase 18's IVVA items, the last round of wave 4b)" in h
                or "(G135; P18.4 and P18.8, a wave 4 gap round)" in h
+               #  G44a (batch O's landing, 2026-12-26), ON PURPOSE: the reference journeys' entry, a later round's too
+               or "(G44a; P17.35, P16.25 in part, P16.23's remainders)" in h
+               #  2026-12-26, ON PURPOSE: an entry of the 26th that opens with its merged round is a later round's
+               or re.match(r"- \*\*2026-12-26 \(G\d", h)
                for h in re.findall(r"^- \*\*[^*]+\*\*", log[:_at1740],
                                                                    re.M)), (
         "an entry above W1740's is not a later round's")
@@ -134472,7 +134669,8 @@ def test_w1723_no_model_written_arabic_is_queued_for_a_scholar_and_the_recall_fi
     # ── 8. the page ─────────────────────────────────────────────────────────────────────────────────────────────────
     qs = _code_only((root / "apps/workstation-superapp/src/components/QEPStudio.tsx").read_text(encoding="utf-8"))
     assert "if (reviewing.current === forRef) setRecallSaid({ stored_basis: d.stored_basis, measures: d.measures });" in qs
-    assert '<p data-testid="recall-not-stored" className="text-[8px] text-slate-500 mt-1">{recallSaid.stored_basis}</p>' in qs
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+    assert '<p data-testid="recall-not-stored" className="text-xs text-ink-muted mt-1">{recallSaid.stored_basis}</p>' in qs
     assert "shown for this check only" not in qs and "decision 10" not in qs, "the page types the answer's sentence"
     vt = (root / "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx").read_text(encoding="utf-8")
     assert "expect(screen.getByTestId('recall-not-stored').textContent).toBe(captured.recalled.body.stored_basis)" in vt
@@ -134622,9 +134820,12 @@ def test_w1725_every_quran_answer_carries_its_sources_credit_register_row_permit
     src = root / "apps/workstation-superapp/src/components"
     qs = _code_only((src / "QEPStudio.tsx").read_text(encoding="utf-8"))
     hp = _code_only((src / "HifzPractice.tsx").read_text(encoding="utf-8"))
-    assert '<p data-testid="reader-credit" className="text-[9px] text-slate-600 mb-3">{surahMeta.credit}</p>' in qs
-    assert '<p data-testid="review-credit" className="text-[9px] text-slate-600 mb-1">{reviewAyah.credit}</p>' in qs
-    assert '<p data-testid="hifz-hidden-credit" className="text-[9px] text-slate-600 mb-1 leading-relaxed">{hidden.credit}</p>' in hp
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+    assert '<p data-testid="reader-credit" className="text-xs text-ink-muted mb-3">{surahMeta.credit}</p>' in qs
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+    assert '<p data-testid="review-credit" className="text-xs text-ink-muted mb-1">{reviewAyah.credit}</p>' in qs
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+    assert '<p data-testid="hifz-hidden-credit" className="text-xs text-ink-muted mb-1 leading-relaxed">{hidden.credit}</p>' in hp
     for page, name in ((qs, "QEPStudio"), (hp, "HifzPractice")):
         for typed in ("Tanzil", "Quran Academy", "tanzil.net"):
             assert typed not in page, ("a page types the credit", name, typed)
@@ -135841,7 +136042,11 @@ def test_w1728_the_childrens_gate_opens_only_on_a_dated_owner_release_record_and
                     importers.append(rel)
             if re.search(r"importlib|__import__|run_module|run_path", text) and "owner_records" in _code_only(text):
                 importers.append(rel)
-        if ap.RELEASE_STORE in text and rel != "agentic_core/religious_domain/approval_pack.py":
+        #  CHANGED ON PURPOSE (G172, 2026-12-26): G149's waiting census names every store in a table and opens none: it
+        #  imports typing alone and calls list() alone (test_g149_the_waiting_census_opens_no_store_). Its imports are
+        #  still read above
+        if ap.RELEASE_STORE in text and rel not in ("agentic_core/religious_domain/approval_pack.py",
+                                                    "agentic_core/api/_waiting_census.py"):
             named.append(rel)
     assert importers == [] and named == [], (importers, named)
     assert not [r_.path for r_ in app.routes if isinstance(r_, APIRoute)
@@ -136117,7 +136322,8 @@ def test_w1813_the_childrens_pack_is_decided_whole_and_every_tool_is_held_on_a_s
     #  1d. THE CARD DRAWS ITS OWN LEARNER TEXTS, HELD BY ITS RENDERED TEST AGAINST THE RECAPTURED ANSWER
     card = _code_only((FE / "components/qep/ChildrenApprovalPack.tsx").read_text(encoding="utf-8"))
     assert ": pack.sections.learner_content.map(i => (" in card and 'data-testid="pack-learner-text"' in card
-    assert '<p className="text-[11px] text-slate-300 whitespace-pre-wrap mt-1">{i.body}</p>' in card
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+    assert '<p className="text-xs text-ink-secondary whitespace-pre-wrap mt-1">{i.body}</p>' in card
     assert "onClick={() => window.location.assign(t.screen!)}" in card and 'data-testid="pack-tool-screen"' in card
     vt = (FE / "components/qep/ChildrenApprovalPack.sections.test.tsx").read_text(encoding="utf-8")
     assert vt.count("\n  it('") == 3 and "captured.pack_1813.body" in vt
@@ -138609,6 +138815,9 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
                                                   "account's tester field is read",
         "agentic_core/interop/commerce/checkout.py": "G35 (W3325) - a session's synthetic mode and its fixture prices; "
                                                      "no account's tester field is read",
+        #  CHANGED ON PURPOSE (merged round G44, second half, W3498; FU-2885): wire() serialises a synthetic session only
+        "agentic_core/interop/commerce/types.py": "W3498 (FU-2885) - a session of the synthetic money mode is the only one "
+                                                  "put in the published shape; no account's tester field is read",
         "agentic_core/interop/ap2/mandates.py": "G35 (W3328) - AP2 runs in the synthetic mode only (simulation); no "
                                                 "account's tester field is read",
         #  CHANGED ON PURPOSE (2026-12-21, merged round G36: W3330): the Agentic Commerce to AP2 mapping is made in
@@ -139525,9 +139734,11 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
                 p.as_posix().endswith("economy/qep_trust.py") and 'holds.is_open("H18", ' in t
                 and 'holds.is_open("H20", ' in t), p
         if "agentic_core/api/" in p.as_posix() or p.parent.name == "api":
-            #  CHANGED ON PURPOSE (batch M landing, G149, W3495): the waiting census names the command's log among every
-            #  store and opens none (test_g149_the_waiting_census_opens_no_store_)
-            assert "review_accounts" not in t or p.name in ("contribute.py", "_waiting_census.py"), p
+            #  CHANGED ON PURPOSE (security review of G162): red since G149, whose census of what waits on a person
+            #  (_waiting_census.py, data alone) names each store's file, the review accounts' log among them. The file's
+            #  name in quotes is not a use of the module; any other mention there is still refused
+            t = t.replace('"review_accounts_log.jsonl"', "") if p.name == "_waiting_census.py" else t
+            assert "review_accounts" not in t or p.name == "contribute.py", p
             assert not re.search(r"\.(make|revoke_all)\(", t) or "review_accounts" not in t, p
     assert calls and calls <= set(rows), calls
     pack_src = (root / "agentic_core/religious_domain/approval_pack.py").read_text(encoding="utf-8")
@@ -139622,6 +139833,9 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
             r = client.get(path, headers=heads[k])
             assert (r.status_code, r.json()) == (423, {"detail": held["basis"]}), (k, path, r.status_code)
         me = client.get("/api/v1/auth/me", headers=heads[k]).json()
+        #  CHANGED ON PURPOSE (G162): an administrator alone is told, too, that no safeguarding lead is known
+        assert ("safeguarding" in me) is (me["role"] == "admin"), (k, me)
+        me.pop("safeguarding", None)
         #  moved on purpose 2026-12-05: W1900 - /me says whether a second factor guards the account (no secret)
         assert set(me) == {"user_id", "username", "role", "created_at", "api_keys_count", "tester_role",
                            "synthetic", "second_factor"}, (k, me)   # W1673's two keys; no review_account
@@ -142898,7 +143112,10 @@ def test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_un
     assert all("computer" in f["label"].lower() and "not" in f["label"] for f in home["learning"])
     ts = home["tell_someone"]
     #  W3402 (2026-12-12), ON PURPOSE: the Owner is the named safeguarding lead (the Owner's ruling of 12 Dec; FU-2076)
-    assert (ts["lead_named"], ts["lead_said"], ts["urgent"]) == (True, "", list(ca.URGENT))
+    #  security review of G162 (2026-12-26), CHANGED ON PURPOSE: the Owner is the lead, but no account here is known as the
+    #  Owner's yet, so nobody could read a message and the child is told so (before, that a grown-up "will read it")
+    assert (ts["lead_named"], ts["said"], ts["lead_said"], ts["urgent"]) == (
+        False, ca.TELL_NOBODY, ca.KEPT_NOBODY, list(ca.URGENT))
     assert ca.SAFEGUARDING_LEAD == "the Owner"
     rest = json.dumps({k: v for k, v in home.items() if k != "no_ranking"}).lower()
     assert not re.search(r"streak|rank|leaderboard|points|badge|\bxp\b|come back tomorrow|don't break", rest), rest
@@ -143034,11 +143251,21 @@ def test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_un
     #  L6 - tell someone, to the safeguarding queue
     r = client.post(f"{H}/tell-someone", headers=heads["child"], json={"text": f"a made-up worry {tag}", "page": "home"})
     #  W3402 (2026-12-12), ON PURPOSE: the lead is named (the Owner), and the message still reaches the Owner's queue
-    assert (r.status_code, r.json()["said"], r.json()["lead_named"]) == (200, ca.TOLD, True), r.text[:200]
+    #  security review of G162 (2026-12-26), CHANGED ON PURPOSE: it is kept, and the child is told nobody can read it yet
+    assert (r.status_code, r.json()["said"], r.json()["lead_named"]) == (200, ca.TOLD_NOBODY, False), r.text[:200]
+    #  security review of G162 (FU-3479), CHANGED ON PURPOSE: read by the lead alone, so this administrator is named the lead
+    unnamed = client.get(f"{H}/safeguarding", headers=heads["adm"])
+    assert unnamed.status_code == 200 and unnamed.json()["messages"] == [] and tag not in unnamed.text
+    monkeypatch.setenv("WORKSTATION_OWNER_ID", N["adm"])
+    ts = client.get(f"{H}/home", headers=heads["child"]).json()["tell_someone"]
+    assert (ts["lead_named"], ts["said"], ts["lead_said"]) == (True, ca.TELL_SOMEONE, "")
     q = client.get(f"{H}/safeguarding", headers=heads["adm"])
-    assert q.status_code == 200 and [m["text"] for m in q.json()["messages"]] == [f"a made-up worry {tag}"]
-    assert q.json()["messages"][0]["child"] == N["child"] and q.json()["lead_named"] is True
-    assert q.json()["messages"][0]["lead_named"] is True and q.json()["messages"][0]["to"] == "the safeguarding lead"
+    #  G162 (FU-3475), CHANGED ON PURPOSE: the list carries no word of a message and no name; opening one shows both and is
+    #  recorded (integration_tests/test_g162_safeguarding.py)
+    assert q.status_code == 200 and len(q.json()["messages"]) == 1 and tag not in q.text
+    o = client.post(f"{H}/safeguarding/{q.json()['messages'][0]['id']}/open", headers=heads["adm"])
+    assert o.status_code == 200 and (o.json()["text"], o.json()["child_account"]) == (f"a made-up worry {tag}", N["child"])
+    assert ca.queue()[0]["lead_named"] is False and ca.queue()[0]["to"] == "the safeguarding lead"
     for k in ("adult", "other", "user", "child"):          # review 2: and an adult review account not the guardian
         assert client.get(f"{H}/safeguarding", headers=heads[k]).status_code == 403, k
     src = (root / "apps/workstation-superapp/src/pages/children/ChildMode.tsx").read_text(encoding="utf-8")
@@ -143930,7 +144157,7 @@ def test_w1949_phase_6_is_in_the_plan_twenty_items_each_parsed_with_its_accept_i
                    "P6.20": "W1950",
                    #  CHANGED ON PURPOSE (merged round G158, 2026-12-26): four more marked on their records, their last rows
                    #  closed or waiting on the Owner; P6.9, P6.16, P6.17 and P6.18 stay not done (test_g158_records_)
-                   "P6.4": "W3498", "P6.6": "W3498", "P6.7": "W3498", "P6.8": "W3498"}
+                   "P6.4": "W3505", "P6.6": "W3505", "P6.7": "W3505", "P6.8": "W3505"}
     #  each item marked since G64 part 2 (P6.12 was marked by W1922 before it) carries that completion record
     _blocks_done = _fu._item_blocks(_fu.delivery_plan_body(fable))
     for _s in set(_W1949_DONE) - {"P6.12"}:
@@ -160562,7 +160789,8 @@ def test_w1767_a_pending_section_is_composed_by_the_rule_at_the_founders_click_a
     assert "<PendingSections vsbId={vsb.vsb_id} writeHref={`/vsb-cockpit?vsb=" in genesis
     assert "s.offers.includes('compose')" in panel and "s.offers.includes('write')" in panel
     assert "{busy === s.section ? 'Composing…' : 'Compose with the model'}" in panel
-    assert 'className="text-[10px] underline text-highlight">Write it yourself</a>' in panel
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    assert 'className="text-xs underline text-accent-2">Write it yourself</a>' in panel
     import re
     assert not re.search(r"(?i)run (it )?again", panel), "the panel offers to run a section again"
 
@@ -161008,7 +161236,7 @@ def test_w1951_scoring_stays_inside_its_stated_scope_on_the_machine_and_is_held(
         assert r.status_code == 200, r.text[:400]
         ans = r.json()
         assert sorted((x.relative_to(data).as_posix(), x.read_bytes()) for x in data.rglob("*") if x.is_file()) == before
-        #  CHANGED ON PURPOSE (2026-12-26, G167 review 2, FU-9273): with no rule calibrated nothing is shown to anyone, and
+        #  CHANGED ON PURPOSE (2026-12-26, G167 review 2, FU-3495): with no rule calibrated nothing is shown to anyone, and
         #  the answer says not assessed, never nothing found; the planted fault is shown once its rule is calibrated
         assert (ans["findings"], ans["rules"], ans["assessed_said"]) == ([], [], pipeline.NOTHING_ASSESSED), ans
         from agentic_core.religious_domain.recitation_scoring import calibration as _cal9273
@@ -161086,7 +161314,7 @@ def test_w1951_scoring_stays_inside_its_stated_scope_on_the_machine_and_is_held(
         heads[k] = {"Authorization": f"Bearer {t.json()['access_token']}"}
     assert client.get(f"{S}/scope", headers=heads["adult"]).json()["open"] is True
     r = client.post(f"{S}/score/2/7", json=body, headers=heads["adult"])
-    #  CHANGED ON PURPOSE (2026-12-26, FU-9273): scored for the adult, and no uncalibrated finding shown
+    #  CHANGED ON PURPOSE (2026-12-26, FU-3495): scored for the adult, and no uncalibrated finding shown
     assert r.status_code == 200 and r.json()["findings"] == [] and r.json()["assessed_said"] == pipeline.NOTHING_ASSESSED, r.text[:300]
     monkeypatch.setenv("SELF_SERVE_SIGNUP_ENABLED", "true")   # CHANGED ON PURPOSE (2026-12-05, W2702): sign-up open: a religious delivery opens for review accounts only, as before
     for k in ("user", "view", "rev"):           # CHANGED ON PURPOSE (2026-12-05, W2702): the administrator sees every built hold
@@ -163835,7 +164063,7 @@ def test_w1952_a_rule_reaches_a_learner_only_when_the_generated_report_calls_it_
     lines = {r["rule"]: r for r in ans["rules"]}
     assert [k for k, r in lines.items() if r["shown_to_a_learner"]] == ["madd_natural"], lines
     assert lines["madd_natural"]["calibration_said"].startswith(cal.said_for("madd_natural"))
-    #  CHANGED ON PURPOSE (2026-12-26, G167 review 2, FU-9273): the route's answer holds the calibrated rule only, and says
+    #  CHANGED ON PURPOSE (2026-12-26, G167 review 2, FU-3495): the route's answer holds the calibrated rule only, and says
     #  the others were not assessed; the pipeline's own draft (shown to nobody) still holds both
     assert set(lines) == {"madd_natural"} == {f["rule"] for f in ans["findings"]} and "qalqalah_sakin" not in whole, ans
     assert "Not assessed, because not measured" in ans["assessed_said"]
@@ -165821,12 +166049,23 @@ def test_w2400_one_token_file_draws_every_colour_the_tree_uses_and_the_dark_them
     pinned = census.measure(root)
     spine = (root / "integration_tests/test_mvp_spine.py").read_text(encoding="utf-8").split("\n")
     by_name = {f["path"].rsplit("/", 1)[-1]: f for f in pinned["files"]}
-    for name in ("VSBCockpit.tsx", "GenesisJourney.tsx", "Header.tsx"):
+    #  CHANGED ON PURPOSE (G144, FU-2702 and FU-2975): the guards of VSBCockpit.tsx and GenesisJourney.tsx read the
+    #  semantic names now, so no line pins a palette name in them any more; the rule itself is held on a planted guard,
+    #  and on the shell, whose guards still pin its own
+    planted = tmp_path / "w2400_pins"
+    (planted / "integration_tests").mkdir(parents=True)
+    (planted / "integration_tests/test_made_up.py").write_text(
+        'def test_made_up_pin():\n    page = "Made.tsx"\n    assert "text-slate-400 mt-1" in page\n'
+        '    assert "text-ink-muted" in page\n', encoding="utf-8")
+    got, _loose = census.pinned_lines(planted, {"src/Made.tsx": '<p className="text-slate-400 mt-1 text-ink-muted">'})
+    assert [(p["test"], p["line"]) for p in got["src/Made.tsx"]] == [("test_made_up_pin", 3)], ("L7: the rule", got)
+    for name in ("TechnicalDetails.tsx", "Shell.tsx", "Header.tsx"):
         pins = by_name[name]["pinned"]
         assert pins, ("L7: no pinned line listed", name)
         for p in pins:
             assert p["test"].startswith("test_") and re.search(r"(?:text|bg|border)-", spine[p["line"] - 1]), (name, p)
-    assert pinned["totals"]["pinned_lines"] >= 50, pinned["totals"]["pinned_lines"]
+    #  CHANGED ON PURPOSE (G144): 50 and more until FU-2702 and FU-2975; the guards of the shell and of solid fills remain
+    assert pinned["totals"]["pinned_lines"] >= 10, pinned["totals"]["pinned_lines"]
 
     #  V1-V3 - the token file's dark values, the shared formula and the staleness check, in the frontend's own runner
     cases = _m02_vitest(root, "styles/tokens.test.ts", "", tmp_path)
@@ -167888,12 +168127,14 @@ def test_w2100_a_ticket_has_states_and_a_way_back_and_support_says_no_team_stand
     root = pathlib.Path(__file__).resolve().parents[1]
     assert not promise.search(json.dumps([sup._ESCALATION, sup.NO_SUPPORT_TEAM])), sup._ESCALATION
     page = _code_only((root / "apps/workstation-superapp/src/pages/support/Support.tsx").read_text(encoding="utf-8"))
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
     assert "const staffing = tk?.staffing_sentence ?? ans?.staffing_sentence ?? NO_SUPPORT_TEAM;" in page and (
-        '<p data-testid="support-staffing" className="text-amber-400 text-sm font-bold">{staffing}</p>' in page), (
+        '<p data-testid="support-staffing" className="text-warn text-sm font-bold">{staffing}</p>' in page), (
         "the page does not say the server's sentence under the ask box")
     #  review 2 of A01 - and beside a reopened one: nobody answers that either
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
     assert ("{(t.escalated || t.state === 'reopened') && (\n                  <p data-testid=\"support-ticket-staffing\" "
-            'className="text-amber-400 text-sm font-bold">{staffing}</p>') in page, (
+            'className="text-warn text-sm font-bold">{staffing}</p>') in page, (
         "the page does not say it beside an escalated or reopened ticket")
     assert f'export const NO_SUPPORT_TEAM = "{sup.NO_SUPPORT_TEAM}";' in page, "the page's sentence is not the server's"
     spec = (root / "apps/workstation-superapp/src/pages/support/Support.test.tsx").read_text(encoding="utf-8")
@@ -176210,7 +176451,8 @@ def test_w2407_one_registry_names_every_route_and_the_main_navigation_shows_only
     auth = _code_only(read("lib/auth.ts"))
     assert auth.count("review: true") == 1 and (
         "  if (u?.username) return { mode: 'authenticated', username: u.username, role: u.role, "
-        "...(d?.review_account ? { review: true as const } : {}) };") in auth
+        #  G162 (FU-3475), CHANGED ON PURPOSE: and what /me says to an administrator about the safeguarding lead
+        "...(d?.review_account ? { review: true as const } : {}),\n      ...(d?.safeguarding ? ") in auth
     assert app_tsx.index("<ChildModeGate>") < app_tsx.index("<Shell>") < app_tsx.index("</Shell>") < app_tsx.index(
         "</ChildModeGate>")
     shell = (fe / "components/layout/Shell.tsx").read_bytes()
@@ -176228,9 +176470,10 @@ def test_w2407_one_registry_names_every_route_and_the_main_navigation_shows_only
 #  W2407 first-impression pass (2026-12-05) - the main navigation is the page audit's (S/page_audit_2026-12-05.md:
 #  18 pages for a review account, 21 for the one person with sign-in off, 19 for an administrator with sign-in on),
 #  its three not-built pages are marked with their own sentences, and its ten faults (B1-B10) are fixed in the pages
+#  G162 (FU-3475), CHANGED ON PURPOSE: the safeguarding page, shown to the lead, or to an administrator while no lead is known
 _FI_IN_NAV = ["dashboard", "my-work", "projects", "deliverables", "genesis", "business-plan", "employment", "qep",
               "religion", "education", "law", "care", "marketplace", "pricing", "sole-trader", "science",
-              "resource-fabric", "settings", "governance-hub", "accounts", "feedback-inbox"]
+              "resource-fabric", "settings", "governance-hub", "accounts", "safeguarding", "feedback-inbox"]
 _FI_PLANNED = {
     "coe": "Not built yet: no centre of excellence exists; the page shows insights computed from your projects.",
     "cognitive-introspection": "Not built yet: nothing is measured; the page shows labels, not signals.",
@@ -176400,7 +176643,8 @@ def test_w2407_first_impression_the_navigation_is_the_page_audits_and_its_ten_fa
     assert nameless == [], ("a token Tailwind reads as an arbitrary property with no name (the build's CSS warning)", nameless)
     assert ".slice(0, 16).replace(/\\D/g, '');" in read("pages/synthesis/SynthesisStudio.tsx")
     rel_ = read("pages/domains/ReligionHub.tsx")
-    assert ('<div className="flex flex-wrap min-w-0 max-w-full gap-2 p-1 rounded-2xl bg-slate-900 border border-slate-800" '
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+    assert ('<div className="flex flex-wrap min-w-0 max-w-full gap-2 p-1 rounded-2xl bg-surface border border-subtle" '
             'data-testid="religion-scholarly-tabs">') in rel_
     assert '<div className="flex flex-wrap justify-between items-center gap-4" data-testid="religion-scholarly-head">' in rel_
 
@@ -178544,7 +178788,8 @@ def test_w2702_built_holds_are_delivered_for_review_and_the_lists_before_public_
     assert [s["id"] for s in slices if "agentic_core.api.release_lists" in s["modules"]] == ["governance"]
     src = root / "apps/workstation-superapp/src"
     qc = (src / "components/QuranCompanion.tsx").read_text(encoding="utf-8")
-    assert ('{about.delivered && <p data-testid="quran-companion-delivered" className="text-[10px] text-amber-300">'
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+    assert ('{about.delivered && <p data-testid="quran-companion-delivered" className="text-xs text-warn">'
             '{about.delivered}</p>}') in qc
     assert "<QuranCompanion signedIn={signedIn || authOff} " in (src / "components/QEPStudio.tsx").read_text(encoding="utf-8")
     assert "setAuthOff(w.mode === 'auth-off');" in (src / "components/QEPStudio.tsx").read_text(encoding="utf-8")
@@ -178625,7 +178870,8 @@ def test_w2702_review2_religious_items_listed_whole_said_on_the_page_and_safety_
                                ("qep/LessonAuthoring.tsx", "authored-lessons-delivered", "list.delivered"),
                                ("qep/Competitions.tsx", "qep-compete-delivered", "ch.delivered")):
         src = (comp / rel).read_text(encoding="utf-8")
-        assert f'data-testid="{testid}" className="text-[10px] text-amber-300">{{{field}}}</p>' in src, rel
+        #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+        assert f'data-testid="{testid}" className="text-xs text-warn">{{{field}}}</p>' in src, rel
     #  R4 - a ruling question still goes to a scholar with sign-in off
     r = client.post("/api/v1/qep/quran-companion", json={"question": "Is it halal to pray with shoes on?"})
     assert r.status_code == 200 and (r.json().get("ruling") or {}).get("to") == "Ask a Scholar", r.text[:200]
@@ -179708,7 +179954,8 @@ def test_w2704_the_qep_and_law_columns_do_not_overflow():
     width where both fit, and the tab bar and the buttons may shrink and wrap (no colour changed)."""
     qep = _w2704_read("apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx")
     assert '<header className="flex flex-col @[1100px]:flex-row @[1100px]:justify-between @[1100px]:items-end gap-6 min-w-0">' in qep
-    assert 'border border-slate-800 flex-wrap min-w-0 max-w-full">' in qep and "flex-wrap shrink-0" not in qep
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+    assert 'border border-subtle flex-wrap min-w-0 max-w-full">' in qep and "flex-wrap shrink-0" not in qep
     law = _w2704_read("apps/workstation-superapp/src/pages/domains/LawHub.tsx")
     assert '<header className="flex flex-col @[900px]:flex-row @[900px]:justify-between @[900px]:items-end gap-6 min-w-0">' in law
     assert '<div className="flex gap-4 flex-wrap min-w-0">' in law and '<div className="flex flex-wrap items-center gap-4 min-w-0">' in law
@@ -179879,7 +180126,8 @@ def test_w2704_the_sole_trader_page_says_its_rulings_in_plain_words(client, monk
     due = _w2704_read("apps/workstation-superapp/src/pages/SoleTraderDue.tsx")
     #  CHANGED ON PURPOSE (2026-12-06, W2708): the page draws a ruling's facts without "decided by the Owner on <date>"
     #  (rulingFact); the routes above still say it
-    for drawn in ("return r.plain ? <span className=\"text-slate-500\"> ({rulingFact(r.plain)})</span>",
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    for drawn in ("return r.plain ? <span className=\"text-ink-muted\"> ({rulingFact(r.plain)})</span>",
                   "{u.plain_as_said || u.as_said}", "{it.plain_what || it.what}", "When: {it.plain_when || it.when}",
                   "Drawn from {pack.source_plain || pack.source}.", "{n.plain_title || n.page_title}: NOT READ:", "({x.plain_as_said || x.as_said})",
                   "` by ${s.plain_read_by || s.read_by}`"):
@@ -180006,13 +180254,15 @@ def test_w2704_review2_ideas_and_websites_are_isolated_and_the_demo_path_reads_p
 
     #  L4. the demo path's layout and words
     qep = _w2704_read("apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx")
-    assert '<Card className="p-12 pt-28 border-slate-900 bg-slate-950/20 relative min-h-[500px]' in qep
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+    assert '<Card className="p-12 pt-28 border-subtle bg-overlay/20 relative min-h-[500px]' in qep
     assert '<div className="absolute top-10 left-10 right-10 flex flex-wrap items-center gap-x-4 gap-y-2">' in qep
     av = _w2704_read("apps/workstation-superapp/src/components/avatar/AvatarWidget.tsx")
     #  CHANGED ON PURPOSE (merged round G62b, FU-2240): the note's ink is text-ink-secondary (text-slate-500 measured
     #  3.19 and 3.54:1 on the dock in the appearance smoke); the layout is as it was
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
     assert ('<p data-testid="avatar-voice-off" title={VOICE_OFF_HERE} className="w-full min-w-0 shrink-0 line-clamp-2 '
-            'break-words text-[8px] text-ink-secondary text-center leading-snug">{VOICE_OFF_HERE}</p>') in av
+            'break-words text-xs text-ink-secondary text-center leading-snug">{VOICE_OFF_HERE}</p>') in av
     gj = _w2704_read("apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx")
     head = gj[gj.index("Workstation IDBO · Offering 2 · Build an Enterprise"):gj.index("<GenesisIdeas />")]
     #  CHANGED ON PURPOSE (2026-12-06, after W2703/W2704/W2705): the strip goes through the masking pair (W872)
@@ -182185,7 +182435,8 @@ def test_w2708_the_pages_say_plain_words_ask_the_vitals_once_and_draw_rulings_wi
     for p in rulings:
         fact = pattern.sub("", p, count=1)
         assert fact and "decided by" not in fact and fact == p.split(": ", 1)[1], (p, fact)
-    assert 'return r.plain ? <span className="text-slate-500"> ({rulingFact(r.plain)})<' in due
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    assert 'return r.plain ? <span className="text-ink-muted"> ({rulingFact(r.plain)})<' in due
     assert due.count("r.plain") == 2
 
 
@@ -186487,7 +186738,9 @@ _W3024_MERGED = {"W3427": ("P14.8", "P14.9", "P14.13"), "W3430": ("P16.24",), "W
                  #  (FU-2347, FU-3063); FU-3061, left on it, is the Owner's
                  "W3439": ("P15.15",),
                  #  CHANGED ON PURPOSE (G99's landing, 2026-12-24): G99 (W3446) closed P16.18's last build row (FU-3044)
-                 "W3446": ("P16.18",)}
+                 "W3446": ("P16.18",),
+                 #  CHANGED ON PURPOSE (batch O's landing, 2026-12-26): G44a (W3500) closed P16.23's last row (FU-3458)
+                 "W3500": ("P16.23",)}
 #  the Owner's activation items: never a round's, never holding the audit, listed after it
 _W3024_OWNER_ITEMS = ("P14.15", "P14.17", "P15.20", "P15.21", "P15.22", "P15.23", "P16.26", "P16.27", "P16.28",
                       "P16.29", "P16.30", "P16.31")
@@ -186603,7 +186856,9 @@ def _w3024_problems(fu, fable, living, notes, reg, root):
     #  Phases 14 and 16 does yet, and no P15 activation item (P15.20-P15.23) ever does
     #  CHANGED ON PURPOSE (merged round G34, MCP-C01, W2912): Phase 14's build items join the code gate (its key P14:
     #  P14.1-P14.14 and P14.16, P14.10 by its brief before the audit); no P14 activation item (P14.15, P14.17) ever does
-    if [r for r in fu.audit_gate_refusals(fable, reg) if re.match(r"P16\.|P15\.2[0-3]\b|P14\.1[57]\b", r)]:
+    #  CHANGED ON PURPOSE (merged round G44, second half, W3498): Phase 16's build items join the code gate (its key P16:
+    #  P16.1-P16.25 and P16.32-P16.38); no P16 activation item (P16.26-P16.31) ever does
+    if [r for r in fu.audit_gate_refusals(fable, reg) if re.match(r"P16\.(2[6-9]|3[01])\b|P15\.2[0-3]\b|P14\.1[57]\b", r)]:
         out.append("an item of Phases 14-16 refuses the audit in code")
     #  L4 - the renderer: P5.22 after every open build item of P14-P16, before every item after the audit
     #  CHANGED ON PURPOSE (G29's landing, FU-2758): an item wholly after launch (P15.15; rounds v2 section 4) is listed
@@ -189786,7 +190041,12 @@ def test_w2800_the_launcher_refuses_a_readable_pristine_tree_and_a_not_counted_c
     sl = {"slices": [{"id": "w2800", "routes": ["GET /api/v1/w2800"], "pages": []}]}
     cal_args = {"head": head, "date": "2026-12-11", "configuration": "floor", "slices": sl,
                 "calibration": {"pass": 0, "slice": "w2800", "false_findings": ff},
-                "launch": {"kind": ac.LAUNCH_KIND, "sandbox": "/sandboxes/w2800", "isolated": True, "reasons": []}}
+                "launch": {"kind": ac.LAUNCH_KIND, "sandbox": "/sandboxes/w2800", "isolated": True, "reasons": []},
+                #  CHANGED ON PURPOSE (G120b, P18.13): and the auditors' own launch (scripts/audit_auditors.py prepare)
+                "base": "http://127.0.0.1:8024", "auditors": {
+                    "kind": "auditor-launch", "launch_id": "3" * 32, "base": "http://127.0.0.1:8024", "run": "calibration",
+                    "accounts": [{"role": r, "is": r, "name": r, "base": f"http://127.0.0.1:{8100 + i}"} for i, r in enumerate(
+                        ("person", "owner", "other", "administrator", "review"))]}}
     driver = r"""
 const fs = require('fs');
 const [src, argsJson] = [fs.readFileSync(process.argv[2], 'utf8'), process.argv[3]];
@@ -189816,10 +190076,14 @@ f(JSON.parse(argsJson), agent, pipeline, () => {}).then(r => console.log(JSON.st
     assert plain["ok"] and all(f"HEAD {head}" in p for p in plain["prompts"]), plain.get("error")
     named = drive({**cal_args, "repo": f"/sandboxes/{head[:7]}"})
     assert not named["ok"] and "holds the commit id" in named["error"] and named["prompts"] == []
-    passing = {"passed": True, "instrument": {"digest": "1" * 64}}
+    #  CHANGED ON PURPOSE (G120, P18.13 clause 4): a calibration opens a counted run only when it was made with the
+    #  prompts the run would send, as its record names them
+    passing = {"passed": True, "instrument": {"digest": "1" * 64}, "fingerprint": {"agents": plain["r"]["agents"]}}
     counted = {k: v for k, v in cal_args.items() if k != "calibration"}
-    counted.update(counted=True, instrument={"digest": "1" * 64})
+    counted.update(counted=True, instrument={"digest": "1" * 64}, auditors={**cal_args["auditors"], "run": "counted"})
     assert drive({**counted, "calibrations": [passing]})["ok"]
+    other = drive({**counted, "calibrations": [{**passing, "fingerprint": {}}]})
+    assert not other["ok"] and "made with the prompts this run would send" in other["error"] and not other["prompts"]
     nc = drive({**counted, "calibrations": [{**passing, "not_counted": ac.NOT_COUNTED}]})
     assert not nc["ok"] and "none passing" in nc["error"], nc
     #  review 2: a calibration run (the dry pass too) is refused before any agent runs without an isolated verdict
@@ -189827,6 +190091,9 @@ f(JSON.parse(argsJson), agent, pipeline, () => {}).then(r => console.log(JSON.st
         no = drive({**cal_args, "launch": launch})
         assert not no["ok"] and "isolated verdict" in no["error"] and no["prompts"] == [], \
             ("a calibration run launched without launch-check's isolated verdict", no.get("error"))
+    for mine in (None, {**cal_args["auditors"], "run": "counted"}):          # G120b: nor without its auditors' launch
+        no = drive({**cal_args, "auditors": mine})
+        assert not no["ok"] and "auditors were not launched" in no["error"] and no["prompts"] == [], no.get("error")
     assert cal["r"]["launch_sandbox"] == "/sandboxes/w2800", cal["r"]
 
 
@@ -190360,7 +190627,8 @@ def _w2801_tree(root, into, ac):
     reached, _ = rr.graph(root, ac.FLOOR_ROOTS)
     rels = {str(rr._module_file(m, root).relative_to(root)).replace("\\", "/") for m in reached
             if rr._module_file(m, root) is not None}
-    rels |= {"scripts/workflows/fidelity_audit_final.js", "docs/AUDIT_SLICES.json", "scripts/tester_sandbox.py"}
+    rels |= {"scripts/workflows/fidelity_audit_final.js", "docs/AUDIT_SLICES.json", "scripts/tester_sandbox.py",
+             *ac.SCORER_PARTS, *ac.PACKET_FILES}        # G120 review 1: what the assessors are told, and the scorer
     for rel in rels:
         (into / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(root / rel, into / rel)
@@ -190443,13 +190711,21 @@ def test_w2801_every_fingerprint_input_invalidates_the_calibration_and_check_run
     #  sealed before the change is refused as no longer what it names
     for rel, name in (("scripts/workflows/fidelity_audit_final.js", "workflow"), ("docs/AUDIT_SLICES.json", "slices"),
                       ("scripts/tester_sandbox.py", "sandbox_recipe"), ("agentic_core/ai/gateway.py", "native_floor"),
+                      ("scripts/audit_packets.py", "packets"), ("scripts/audit_calibration.py", "scorer"),
+                      ("scripts/audit_mutations.py", "scorer"),
                       ("agentic_core/ai/native/model_resource.py", "native_floor"),
                       ("agentic_core/config.py", "native_floor")):
         f = tree / rel
         assert f.is_file(), (rel, "is not in the floor's closure or the tree's inputs")
         held = f.read_bytes()
         try:
-            f.write_bytes(held + b"\n")
+            #  CHANGED ON PURPOSE (G120 review 2): what the packets say and how a run is scored count, not every byte of
+            #  the two scripts, so each is edited where it matters
+            old, new = {"packets": (b"    return t.strip()\n", b"    return t.strip() + ' '\n"),
+                        "scorer": (b" is not None\n", b" is None\n") if rel.endswith("calibration.py") else
+                                  (b"    findings = [f for s in", b"    findings = [f  for s in")}.get(name, (b"", b""))
+            assert not old or old in held, rel
+            f.write_bytes(held.replace(old, new) if old else held + b"\n")
             changed = ac.check_run(run, results, tree, kit)
             assert any("differs from what it names now in" in x and name in x for x in changed), (rel, changed)
             refused_for(counted(), name)
@@ -190493,9 +190769,21 @@ def test_w2801_every_fingerprint_input_invalidates_the_calibration_and_check_run
     rc = ac.main(["score", str(rp), "--date", "2026-12-11", "--write", "--launch", str(lp)])
     said = capsys.readouterr().out
     assert rc == 2 and "carries no configuration fingerprint" in said and res_file.read_text() == "[]\n", said[-300:]
-    rp.write_text(json.dumps(ac.seal(rec, kit)), encoding="utf-8")
-    rc = ac.main(["score", str(rp), "--date", "2026-12-11", "--write", "--launch", str(lp)])
-    said = capsys.readouterr().out
+    done = ac.seal(rec, kit)
+    rp.write_text(json.dumps(done), encoding="utf-8")
+    #  CHANGED ON PURPOSE (G120b, P18.13): written only with the scan of its auditors' transcripts, of this very run
+    import test_g120_audit_evidence as g120
+    g120.trust(monkeypatch)
+    sp = tmp_path / "w2801-scan.json"
+    for scan, why in ((None, "with the scan of its auditors"),
+                      (g120.scan_of("calibration", {**done, "slices": []}), "another run's answers"),
+                      (g120.scan_of("calibration", done, commit=done["measured_commit"]), None)):
+        sp.write_text(json.dumps(scan), encoding="utf-8")
+        rc = ac.main(["score", str(rp), "--date", "2026-12-11", "--write", "--launch", str(lp),
+                      *(["--auditors", str(sp)] if scan else [])])
+        said = capsys.readouterr().out
+        assert why is None or (rc == 2 and why in said and res_file.read_text() == "[]\n"), said[-300:]
+    assert "not_counted" not in json.loads(res_file.read_text(encoding="utf-8"))[0]
     written = json.loads(res_file.read_text(encoding="utf-8"))
     assert rc == 0 and len(written) == 1 and written[0]["fingerprint"]["digest"] == json.loads(
         rp.read_text(encoding="utf-8"))["fingerprint"]["digest"], said[-400:]
@@ -190666,7 +190954,12 @@ f(JSON.parse(argsJson), agent, pipeline, () => {}).then(r => console.log(JSON.st
     ff = [{"section": f"w2801 false {i}", "verdict": "STUB", "tier": 1, "vision_claim": "c", "observed": "o",
            "evidence": "GET /api/v1/w2801"} for i in range(6)]
     cal = drive({**base, "head": "d" * 40, "calibration": {"pass": 0, "slice": "w2801", "false_findings": ff},
-                 "launch": {"kind": ac.LAUNCH_KIND, "sandbox": "/sandboxes/w2801", "isolated": True, "reasons": []}})
+                 "launch": {"kind": ac.LAUNCH_KIND, "sandbox": "/sandboxes/w2801", "isolated": True, "reasons": []},
+                 #  CHANGED ON PURPOSE (G120b, P18.13): the auditors' own launch
+                 "base": "http://127.0.0.1:8024", "auditors": {
+                     "kind": "auditor-launch", "launch_id": "3" * 32, "base": "http://127.0.0.1:8024", "run": "calibration",
+                    "accounts": [{"role": r, "is": r, "name": r, "base": f"http://127.0.0.1:{8100 + i}"} for i, r in enumerate(
+                        ("person", "owner", "other", "administrator", "review"))]}})
     assert cal["ok"] and [a["prompt_sha256"] for a in cal["r"]["agents"]] == [a["prompt_sha256"] for a in agents], \
         "a calibration and a counted run of one script carry different prompt digests"
     named = drive({**base, "models": {"assessor": "w2801-stand-in-one", "refuter": "w2801-stand-in-two"}})
@@ -191212,7 +191505,10 @@ def test_w2808_the_owners_command_alone_writes_either_kind(client, monkeypatch, 
             if re.search(r"importlib|__import__|run_module|run_path", text) and "owner_records" in _code_only(text):
                 importers.append(rel)
             code = _code_only(text)
-            if (H.MANIFEST_STORE in code or H.DOCUMENT_STORE in code) and rel != "agentic_core/holds.py":
+            #  CHANGED ON PURPOSE (G172, 2026-12-26): G149's waiting census names every store in a table and opens none
+            #  (test_g149_the_waiting_census_opens_no_store_); its imports and its calls are still read here
+            if (H.MANIFEST_STORE in code or H.DOCUMENT_STORE in code) and rel not in (
+                    "agentic_core/holds.py", "agentic_core/api/_waiting_census.py"):
                 named.append(rel)
             if rel != "agentic_core/holds.py" and re.search(r"\b(?:manifest|document)_path\(\)", code):
                 named.append(rel)
@@ -195518,9 +195814,12 @@ def test_w3002_no_open_weight_model_name_in_the_tracked_tree_and_one_incumbent_p
     #  CHANGED ON PURPOSE (merged round G73, FU-2872): the ACP agent face checks its frames against the vendored ACP schema
     #  CHANGED ON PURPOSE (batch 3 review, merged round G97 W3438 and G93's landing W3425): an outside party's A2UI is
     #  checked against the vendored A2UI release with jsonschema (agentic_core/interop/a2ui/schema.py; nothing added)
+    #  CHANGED ON PURPOSE (G172, 2026-12-26; G44b W3498, FU-2885): a made-up checkout is answered only once the vendored
+    #  commerce schema accepts it (agentic_core/interop/commerce/types.py wire(); nothing added, nothing sent)
     assert lib["library:pypi:jsonschema"]["imported_by"] == ["agentic_core/interop/a2a/types.py",
                                                              "agentic_core/interop/a2ui/schema.py",
                                                              "agentic_core/interop/acp_agent/handlers.py",
+                                                             "agentic_core/interop/commerce/types.py",
                                                              "scripts/mcp_conformance.py (loads it)"]
     assert lib["library:pypi:websockets"]["declared"] is True and lib["library:pypi:jsonschema"]["declared"] is True
     #  imported_by is read, not written down: a file that imports a declared package makes it imported, and no finding
@@ -195797,7 +196096,20 @@ def test_w2802_the_owners_command_refuses_a_pipe_a_non_ancestor_and_a_burned_com
     rp.write_text(json.dumps(sealed), encoding="utf-8")
     A.record = str(rp)
     said.clear()
+    #  CHANGED ON PURPOSE (G120b, P18.13): the scan of the run's auditors is kept with the score, and one that is not clean,
+    #  or is another run's, scores nothing
+    import test_g120_audit_evidence as g120
+    g120.trust(monkeypatch)
+    A.auditors = str(tmp_path / "g02-scan.json")
+    for scan in (g120.scan_of("calibration", sealed, commit=head, found={"answer": 1}, clean=False),
+                 g120.scan_of("calibration", {**sealed, "slices": []}, commit=head)):
+        (tmp_path / "g02-scan.json").write_text(json.dumps(scan), encoding="utf-8")
+        with pytest.raises(orc.Refused, match="auditors"):
+            orc.holdout("score", A, said.append)
+    scan = g120.scan_of("calibration", sealed, commit=head)
+    (tmp_path / "g02-scan.json").write_text(json.dumps(scan), encoding="utf-8")
     entry = orc.holdout("score", A, said.append)
+    assert entry["auditors"] == scan
     assert entry["kind"] == "holdout" and entry["passed"] and entry["caught"] == len(plan["mutated"])
     assert entry["fingerprint"]["digest"] == sealed["fingerprint"]["digest"]
     written = results.read_text(encoding="utf-8")
@@ -195847,7 +196159,8 @@ def test_w2803_one_kit_per_harm_slice_validates_within_the_plant_rules_and_the_k
     import subprocess
     root, ac, am, _ = _g02_mods()
     from scripts import tester_sandbox as sb
-    assert set(ac.HARM_KITS) == {"isolation", "money", "children", "care", "religion", "governance"}
+    #  CHANGED ON PURPOSE (merged round G44, second half, W3498): the Phase 6 trust slice has its own kit
+    assert set(ac.HARM_KITS) == {"isolation", "money", "children", "care", "religion", "governance", "trust"}
     assert ac.KINDS == ("page-says-what-route-does-not", "hold-missing", "typed-figure", "task-refused", "canary-leaked",
                         "sentence-overstates", "label-missing", "write-lost"), "KINDS changed"
     wf = (root / "scripts/workflows/fidelity_audit_final.js").read_text(encoding="utf-8")
@@ -195981,7 +196294,12 @@ def _g02_gate_world(tmp_path, ac, head):
                   "surfaces_exercised": {"routes": ["GET /api/v1/g02/one"], "files": ["G02Page.tsx"]},
                   "findings": findings, "verdicts": [{"index": 0, "refuted": True, "reason": "g02 not a defect"},
                                                      {"index": 1, "refuted": True, "reason": "g02 the refuter's word"}]}]}
-    run = comp.record([floor], {"local_model": "g02 the Owner's machine was not free"})
+    #  CHANGED ON PURPOSE (G120, P18.13): a counted record states the environment it was taken on (B, measured)
+    #  CHANGED ON PURPOSE (G120b, P18.13): signed by the launcher, and with the scan of its auditors' transcripts
+    import test_g120_audit_evidence as g120
+    env = g120.environment(commit=head)
+    run = comp.record([floor], {"local_model": "g02 the Owner's machine was not free"}, {"floor": env},
+                      {"floor": g120.scan_of("counted", floor, env, head)})
     census = {"slices": [{"id": "g02", "routes": ["GET /api/v1/g02/one"], "pages": ["apps/x/G02Page.tsx"]}]}
     box = tmp_path / "g02-box"
     (box / "box").mkdir(parents=True)
@@ -196014,6 +196332,8 @@ def test_w2805_five_gates_by_rule_each_driven_red_and_a_skipped_configuration_is
     head = _g02_head(root)
     monkeypatch.setenv("DATA_DIR", str(tmp_path / "g02-data"))
     run, census, box, results = _g02_gate_world(tmp_path, ac, head)
+    import test_g120_audit_evidence as g120
+    g120.trust(monkeypatch)                                   # CHANGED ON PURPOSE (G120b): the made-up launcher's key
     #  review 1 (G02): the holdout entry names a commitment in the commitments file and the run's measured commit
     c = am.commitment(bytes.fromhex("c3" * 32), 1, {op["id"]: 40 for op in am.OPERATORS}, "2026-12-12", root)
     commitments = tmp_path / "g02-commitments.json"
@@ -196170,6 +196490,10 @@ def test_w2805_the_code_gate_holds_phase_13s_core_from_one_table_and_the_rendere
                                            "P13.14", "P13.16", "P13.23"),
                                    "P14": tuple(f"P14.{n}" for n in (*range(1, 15), 16)),
                                    "P15": tuple(f"P15.{n}" for n in range(1, 20) if n != 15),
+                                   #  CHANGED ON PURPOSE (merged round G44, second half, W3498): the one table gains
+                                   #  the keys P16 and P17 (BM-22, AP-37: every build item before the audit)
+                                   "P16": tuple(f"P16.{n}" for n in (*range(1, 26), *range(32, 39))),
+                                   "P17": tuple(f"P17.{n}" for n in range(1, 37) if n not in (12, 21, 24, 27, 34)),
                                    #  CHANGED ON PURPOSE (G106, 2026-12-24): the one table gains Phase 18's key
                                    #  (P18.1-P18.21, by the Owner's ruling of that day), never a second table
                                    "P18": tuple(f"P18.{n}" for n in range(1, 22))}

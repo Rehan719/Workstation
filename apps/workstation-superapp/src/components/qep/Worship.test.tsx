@@ -59,7 +59,7 @@ describe('Worship (G50, W1913)', () => {
 
   it('G158 (FU-2857) shows the published figures read beside ours, says where they differ, and calculates with ours only', async () => {
     const had = TIMES.methods[0];
-    const read = (applies: string, isha: number, said: string) => ({ whose: 'made-up page', own_page: false, read_on: '2026-12-23', applies, isha_minutes: isha, said });
+    const read = (applies: string, isha: number, said: string) => ({ whose: 'made-up page', own_page: false, read_on: '2026-12-23', read_by: 'made-up reader', applies, isha_minutes: isha, said });
     TIMES.methods[0] = { ...had, published: { row: 'made-up-row', said: 'made-up not read', own_page_read: false,
       read: [read('all year', 90, 'made-up same'), read('made-up month', 120, 'made-up different')] } } as typeof had;
     try {
@@ -70,7 +70,7 @@ describe('Worship (G50, W1913)', () => {
       fireEvent.change(screen.getByTestId('worship-method'), { target: { value: 'mwl' } });
       const said = screen.getByTestId('worship-published').textContent ?? '';
       expect(said).toContain('made-up not read');
-      expect(said).toContain('made-up month: Isha 120 minutes after Maghrib (made-up page, read on 2026-12-23): made-up different');
+      expect(said).toContain('made-up month: Isha 120 minutes after Maghrib (made-up page, read on 2026-12-23 by made-up reader): made-up different');
       expect(screen.getByTestId('worship-method').textContent).not.toMatch(/120/);
     } finally { TIMES.methods[0] = had; }
   });

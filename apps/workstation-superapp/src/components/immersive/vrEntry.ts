@@ -2,7 +2,7 @@
 // the person. The viewer (ModelViewer.tsx) offers it only where navigator.xr says a session is supported, and hands it a
 // model already checked by modelGuard.ts; nothing is read or fetched here. In the headset the person sees the model, a
 // numbered mark on each annotated part, the parts and their SOP titles as text, and the label "simulated, not training
-// certification", which stays in the scene for as long as the session lasts. Nothing moves by itself. It is a scene of
+// certification" with the model's own label (made up, review 1), which stays in the scene for as long as the session lasts. Nothing moves by itself. It is a scene of
 // its own and never an overlay on a real procedure: the only session asked for is 'immersive-vr', no camera or
 // passthrough feature is asked for, and nothing about the person is read or kept.
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -52,7 +52,7 @@ function plate(T: Three, lines: string[], wide: number): import('three').Mesh {
 }
 
 /** The scene a headset draws: the model before the person at its own size, its label, its parts and their marks. */
-export function vrWorld({ T, gltf }: VrModel, parts: VrPart[], label: string, floor: boolean): import('three').Scene {
+export function vrWorld({ T, gltf }: VrModel, parts: VrPart[], label: string, floor: boolean, made = ''): import('three').Scene {
   const world = new T.Scene();
   const all = new T.Group();
   all.position.set(0, floor ? 0 : -1.6, -1.8);        // without a floor to stand on, the origin is at the eyes
@@ -63,6 +63,11 @@ export function vrWorld({ T, gltf }: VrModel, parts: VrPart[], label: string, fl
   gltf.scene.updateMatrixWorld(true);
   const words = plate(T, [`This scene is ${label}.`], 1.6);
   words.position.set(0, 1.9, -0.4);
+  if (made) {
+    const whose = plate(T, made.split('; '), 1.6);
+    whose.position.set(0, 1.7, -0.4);
+    all.add(whose);
+  }
   const list = plate(T, partLines(parts), 1.2);
   list.position.set(1.7, 1.3, 0.2);
   list.rotation.y = -0.6;
@@ -81,7 +86,7 @@ export function vrWorld({ T, gltf }: VrModel, parts: VrPart[], label: string, fl
 
 /** Starts the session on the person's act (a click), draws until it ends, and says when it has ended, however it ended. */
 export async function enterVr(xr: VrSystem, read: () => Promise<VrModel>, parts: VrPart[], label: string,
-  ended: () => void): Promise<() => Promise<void>> {
+  ended: () => void, made = ''): Promise<() => Promise<void>> {
   if (typeof xr.requestSession !== 'function') throw new Error('this browser cannot start a VR session');
   const session = await xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor'] });
   let over = false;
@@ -93,7 +98,7 @@ export async function enterVr(xr: VrSystem, read: () => Promise<VrModel>, parts:
     if (over) return end;
     const { T } = model;
     const floor = (session.enabledFeatures ?? []).includes('local-floor');
-    const world = vrWorld(model, parts, label, floor);
+    const world = vrWorld(model, parts, label, floor, made);
     const camera = new T.PerspectiveCamera(70, 1, 0.05, 50);
     const renderer = new T.WebGLRenderer({ antialias: true });
     stop = () => { renderer.setAnimationLoop(null); renderer.xr.enabled = false; renderer.dispose(); };

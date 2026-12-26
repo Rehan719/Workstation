@@ -79,6 +79,7 @@ describe('the VR entry (G158, FU-2733)', () => {
     expect(drawn.sessions).toEqual([session]);
     const seen = names(drawn.worlds[drawn.worlds.length - 1]);
     for (let i = 0; i < 8; i += 1) expect(seen).toContain(`part-${i}`);
+    expect(seen.join('\n')).toMatch(/made-up practice model/);     // review 1: labelled made up in the headset too
     expect(seen).toContain(`This scene is ${SIMULATED}.`);
     expect(seen).toContain('1. Made-up bench: Made-up opening SOP\n2. Made-up switch: no SOP record linked');
     expect(screen.getByTestId('model-simulated').textContent).toContain(SIMULATED);

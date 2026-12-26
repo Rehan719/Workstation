@@ -10,9 +10,12 @@
 //   * sign-in on: a person decides here through Change Control's own review route (an administrator's verified
 //     override, approved with the Board's ratification asked of another person, or refused);
 //   * sign-in off: THE PAGE DECIDES NOTHING. It says the decision is the Owner's at the console and shows the two
-//     commands; no decide or refuse control is drawn.
+//     commands; no decide, refuse, sign or complete control is drawn (G44a, FU-2969: G36 drew "Sign the mandate" with
+//     sign-in off too; it is drawn with sign-in on only, so with it off this page acts on nothing).
 // Once approved and ratified, the person signs their own open mandate through the trusted surface's signing route
-// (POST /api/v1/interop/ap2/mandates/sign), which checks the approval's digest against the claims.
+// (POST /api/v1/interop/ap2/mandates/sign), which checks the approval's digest against the claims. The signed mandate is
+// kept for them on the server, never shown here; their flow over it (POST /api/v1/interop/ap2/surface/flows, simulation
+// only) is asked for by the request's id, completed by themselves or left to the simulated shopping agent.
 import React, { useCallback, useEffect, useState } from 'react';
 import { Button } from '@workstation/ui';
 import { apiJson, errorMessage } from '../../lib/api';
@@ -45,6 +48,9 @@ export const WORDS = {
   refuse: 'Refuse',
   sign: 'Sign the mandate',
   signed: 'Signed. Simulation only: no real money moves.',
+  complete: 'Complete it myself (simulation)',
+  agent: 'Let the simulated agent complete it',
+  completed: 'Completed once. Simulation only: a synthetic balance was charged, no real money moved.',
   decided: 'Decided.',
   failed: 'Not done:',
 } as const;
@@ -55,6 +61,8 @@ export const STATUS_WORDS: Record<string, string> = {
   ready_to_sign: 'Approved and ratified: ready to sign',
   refused: 'Refused',
   used: 'Signed already',
+  signed: 'Signed: kept for you, not completed yet',
+  completed: 'Completed in simulation: charged once',
   expired: 'Expired',
 };
 
@@ -147,7 +155,13 @@ export const TrustedPayment: React.FC = () => {
                 { override_decision: 'rejected', owner_decision_acknowledged: true,
                   reviewer_notes: 'refused on the trusted payment surface' }, WORDS.decided)}>{WORDS.refuse}</Button>
             </>)}
-            {r.status === 'ready_to_sign' && (
+            {answer.decides_here && r.status === 'signed' && ([[true, WORDS.complete], [false, WORDS.agent]] as const).map(
+              ([present, word]) => (
+                <Button key={word} variant={present ? undefined : 'outline'} onClick={() => act(r.cca_id,
+                  '/api/v1/interop/ap2/surface/flows', { approval_id: r.cca_id, idempotency_key: r.cca_id, present },
+                  WORDS.completed)}>{word}</Button>
+              ))}
+            {answer.decides_here && r.status === 'ready_to_sign' && (
               <Button onClick={() => act(r.cca_id, '/api/v1/interop/ap2/mandates/sign',
                 { claims: r.claims, approval_id: r.cca_id }, WORDS.signed)}>{WORDS.sign}</Button>
             )}
