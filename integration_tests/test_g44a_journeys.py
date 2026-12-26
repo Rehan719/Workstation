@@ -119,7 +119,8 @@ def test_w3335_each_workflow_names_its_guard_and_the_register_is_the_drivers():
         assert any(t.startswith(j["guard"]) for t in everywhere) and j["simulated"].strip() and j["stages"], j["id"]
     doc = json.loads((ROOT / "docs/REFERENCE_JOURNEYS.json").read_text(encoding="utf-8"))
     assert doc["journeys"] == [{"id": j["id"], "title": j["title"], "guard": j["guard"], "stages": list(j["stages"]),
-                                "simulated": j["simulated"], "switched_on_here": j["switched_on_here"]}
+                                "simulated": j["simulated"], "by_the_driver": j["by_the_driver"],
+                                "switched_on_here": j["switched_on_here"]}
                                for j in JR.JOURNEYS.values()], "run: python integration_tests/journeys.py --write"
     osel = json.loads((ROOT / "docs/OSEL_SCENARIOS.json").read_text(encoding="utf-8"))["reference_journeys"]
     assert osel["file"] == "docs/REFERENCE_JOURNEYS.json" and osel["rows"] == [j["id"] for j in doc["journeys"]]
@@ -266,3 +267,28 @@ def test_g166_fu3457_the_rest_source_is_driven_and_nothing_else_is_reached_or_cl
     doc = json.loads((ROOT / "docs/REFERENCE_JOURNEYS.json").read_text(encoding="utf-8"))                         # P6
     [r] = [x for x in doc["served"]["journeys"] if x["id"] == "R"]
     assert "pulled" in r["stages"] and doc["served"]["connections_attempted"] == 0 and JR.served_problems(doc) == []
+
+
+# ══ G166 review 2 - what the driver does by itself is said ══════════════════════════════════════════════════════════════
+#  an act of the product, by the call a journey's own code makes to it -> what its row must then say
+ACTS = {r"\bE\.send\(": "A2A", r"\bC\.(ask|delegate|run)\(": "coding agent's turn", r"\bOUT\b": "outward client",
+        r"\b_agreement\(|\bF\.(propose|decide|revoke)\(": "agreement", r"\bRS\.restore\(": "restore command",
+        r"\b_pulled\(": "REST source", r"\bPE\.(add|issue_key|approve)\(": "peer",
+        r"\.initialize_user\(": "wallet", r"\b_fund\(": "fixture balance", r"\b_name_readers\(": "named reader",
+        r"\b_plant\(": "incident", r"\bprojections\.": "status", r"\bMigration\(": "source"}
+
+
+def test_g166r2_each_journey_says_what_its_driver_does_by_itself():
+    """A stage of a served journey is a request to the server, or its row says that the driver did it in its own process
+    and why; the rendered record says the same."""
+    import inspect
+    rows = {r["id"]: r for r in json.loads((ROOT / "docs/REFERENCE_JOURNEYS.json").read_text(encoding="utf-8"))["journeys"]}
+    seen = 0
+    for jid in JR.SERVED:
+        said, code = JR.JOURNEYS[jid]["by_the_driver"], inspect.getsource(JR.JOURNEYS[jid]["run"])
+        assert rows[jid]["by_the_driver"] == said
+        for call, word in ACTS.items():
+            if re.search(call, code):
+                seen += 1
+                assert word in said, (jid, call, word)
+    assert seen > 12

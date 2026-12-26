@@ -7,7 +7,6 @@ import json
 import os
 import pathlib
 import signal
-import socket
 import subprocess
 import sys
 import textwrap
@@ -202,6 +201,8 @@ def test_g166r1_the_labs_listener_ends_with_what_started_it(tmp_path, how):
             time.sleep(0.1)
         held = _ports(child)
         assert held and {h for h, _ in held} == {"127.0.0.1"}
+        stands = _sockets(held[0][1])
+        assert stands
         time.sleep(1)
         p.send_signal(how)
         p.wait(30)
@@ -209,8 +210,9 @@ def test_g166r1_the_labs_listener_ends_with_what_started_it(tmp_path, how):
         while time.monotonic() < end and _alive(child):
             time.sleep(0.1)
         assert not _alive(child), "the listener outlived what started it"
-        with pytest.raises(OSError):
-            socket.create_connection(("127.0.0.1", held[0][1]), 2).close()
+        #  review 2: the very socket is gone, read by its inode; a connect() told nothing, since on a busy machine another
+        #  process is given the freed port at once (seen on 2026-12-26)
+        assert not stands & _sockets(held[0][1]), "the port is still held by the socket that was opened on it"
     finally:
         for pid in (p.pid, child):
             if pid and _alive(pid):
@@ -240,6 +242,12 @@ def _child_of(pid):
             except OSError:
                 pass
     return None
+
+
+def _sockets(port):
+    """The inodes of the sockets listening on PORT now, whoever's they are."""
+    rows = [r.split() for r in pathlib.Path("/proc/net/tcp").read_text(encoding="utf-8").splitlines()[1:]]
+    return {r[9] for r in rows if r[3] == "0A" and int(r[1].split(":")[1], 16) == port}
 
 
 def _ports(pid):

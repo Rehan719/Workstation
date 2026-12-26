@@ -20,6 +20,9 @@ session and every waiting sign-in and, when the switch, sign-in, the Owner's dec
 loopback is refused), and every request that is not a page or the metadata names ONE Origin the Owner listed for a
 client: a missing or foreign one is 403. Then the token (remote_auth.check), whose own client's Origin it must be: 401.
 
+A request with a body is gated TWICE (review 2 of G166): before its body is read and again when it is whole, so one held
+open half sent while remote access is ended is refused with the rest; and its body is whole within BODY_SECONDS, or 408.
+
 THE TRANSPORT. POST one JSON-RPC message and get one JSON answer (202 for a notification); no event stream is offered
 (GET is 405). The 2026-07-28 revision is stateless, and what its transport page asks is held (G166, FU-3051; the pages
 read, each rule and what this does are in docs/MCP_CONFORMANCE.json, http): its version and method headers, and a name header on a call or a
@@ -32,11 +35,14 @@ ownership checks. One request at a time for a token, RATE_PER_MINUTE a minute.
 
 Nothing here connects outward, reaches a model or passes a token on. No access log; no header lets another site read an
 answer (no cross-origin sharing). HONEST LIMIT: behind a proxy every caller has the proxy's address, so the per-address
-count of failed sign-ins is shared by all of them; the per-name count is not."""
+count of failed sign-ins is shared by all of them; the per-name count is not. It holds
+CONNECTIONS_KEPT connections at once, whoever opened them: one caller who keeps opening more can keep others waiting, and
+only the proxy, which knows who is who, can hold each to a share."""
 from __future__ import annotations
 
 import base64
 import html
+import json
 import os
 import re
 import secrets
@@ -57,6 +63,9 @@ RESOURCE_META = "/.well-known/oauth-protected-resource" + PATH
 SERVER_META = "/.well-known/oauth-authorization-server"
 BODY_CAP = 1_048_576
 FORM_CAP = 16_384
+BODY_SECONDS = 30.0
+HEAD_SECONDS = 10.0
+CONNECTIONS_KEPT = 256
 SESSIONS_KEPT = 64
 SESSIONS_PER_TOKEN = 4
 SESSION_IDLE = 1800
@@ -491,16 +500,21 @@ class RemoteAccess:
 
     def gated(self, step: Callable[[Asked], Any]) -> Callable[..., Any]:
         from starlette.concurrency import run_in_threadpool
+        from starlette.requests import ClientDisconnect
 
         async def endpoint(request):
             if await run_in_threadpool(self.gate) is not None:          # before anything of the request is read
                 return _response(503, {"error": "temporarily_unavailable", "error_description": CLOSED})
             body: Optional[bytes] = b""
-            async for chunk in request.stream():
-                if body is not None:
+            try:
+                async for chunk in request.stream():
                     body = body + chunk if len(body) + len(chunk) <= BODY_CAP else None
-                if body is None:
-                    break
+                    if body is None:
+                        break
+            except ClientDisconnect:                       # nobody is left to answer (or _reader ended a body too slow)
+                return _response(400)
+            if body and await run_in_threadpool(self.gate) is not None:     # ... and again: the body may have taken long
+                return _response(503, {"error": "temporarily_unavailable", "error_description": CLOSED})
             return await run_in_threadpool(self.answer, step, request, body)
         setattr(endpoint, GATED, True)
         endpoint.__name__ = getattr(step, "__name__", "endpoint")
@@ -524,7 +538,11 @@ class RemoteAccess:
             """review 1 of G166 - a path or a method this app does not have: its own fixed answer, kept by no cache."""
             return _response(exc.status_code, {"error": "invalid_request", "error_description": "there is nothing here"},
                              dict(exc.headers or {}))
-        app = Starlette(routes=routes, exception_handlers={HTTPException: no_such})
+
+        async def broke(_request, _exc):
+            """review 2 of G166 - a fault nobody foresaw says nothing of itself, and is kept by no cache either."""
+            return _response(500, {"error": "temporarily_unavailable", "error_description": "nothing was done"})
+        app = Starlette(routes=routes, exception_handlers={HTTPException: no_such, Exception: broke})
         #  ... and no redirect for a slash too many: it was sent before the gate and the Host check, to whatever address
         #  the request's own Host named
         app.router.redirect_slashes = False
@@ -556,6 +574,68 @@ def start_refusal(host: Any, port: Any, main_port: Optional[int] = None, resourc
     return None
 
 
+def _reader() -> Any:
+    """uvicorn's own reader of HTTP, but for what the app never sees (review 2 of G166): what is not HTTP gets a fixed
+    refusal like the app's, kept by no cache (uvicorn's says nothing of it); a connection whose next request has no whole
+    head within HEAD_SECONDS, or whose body is not whole BODY_SECONDS after its head, is ended; one past CONNECTIONS_KEPT is refused. uvicorn itself waits, and takes, without end."""
+    from uvicorn.protocols.http.auto import AutoHTTPProtocol
+
+    class Reader(AutoHTTPProtocol):                        # type: ignore[misc, valid-type]
+        _late: Any = None
+
+        def _refuse(self, line: str, said: str) -> None:
+            body = json.dumps({"error": "invalid_request", "error_description": said}).encode("ascii")
+            self.transport.write(f"HTTP/1.1 {line}\r\nContent-Type: application/json\r\nCache-Control: no-store\r\n"
+                                 "X-Content-Type-Options: nosniff\r\nConnection: close\r\n"
+                                 f"Content-Length: {len(body)}\r\n\r\n".encode("ascii") + body)
+            self.transport.close()
+
+        def send_400_response(self, msg: str) -> None:
+            self._refuse("400 Bad Request", "that is not a request")
+
+        def _wait(self) -> None:
+            if self._late is None and (self.cycle is None or self.cycle.response_complete):
+                self._late = self.loop.call_later(HEAD_SECONDS, self._ended)
+
+        def _over(self) -> None:
+            if self._late is not None:
+                self._late.cancel()
+                self._late = None
+
+        def _ended(self) -> None:
+            self._late = None
+            begun = self.cycle is not None and self.cycle.response_started and not self.cycle.response_complete
+            if self.transport.is_closing():
+                return
+            if begun:                                      # an answer is on its way: nothing is written into it
+                self.transport.close()
+            else:
+                self._refuse("408 Request Timeout", "the request was not whole in time")
+
+        def connection_made(self, transport: Any) -> None:
+            super().connection_made(transport)
+            if len(self.connections) > CONNECTIONS_KEPT:
+                self._refuse("503 Service Unavailable", "too many connections are open")
+            else:
+                self._wait()
+
+        def data_received(self, data: bytes) -> None:
+            self._wait()
+            was = self.cycle
+            super().data_received(data)
+            if self.cycle is not was:                      # the head is whole: a request was made of it
+                self._over()
+                if self.cycle.more_body:
+                    self._late = self.loop.call_later(BODY_SECONDS, self._ended)
+            elif self.cycle is not None and not self.cycle.more_body and not self.cycle.response_complete:
+                self._over()                               # ... and its body
+
+        def connection_lost(self, exc: Any) -> None:
+            self._over()
+            super().connection_lost(exc)
+    return Reader
+
+
 def serve(host: Optional[str] = None, port: Optional[int] = None, main_port: Optional[int] = None,
           resource: Optional[str] = None, server_factory: Optional[Callable[[Any], Any]] = None) -> str:
     """Start it, or answer why not (nothing is bound then). server_factory is uvicorn.Server unless a test hands its
@@ -568,13 +648,16 @@ def serve(host: Optional[str] = None, port: Optional[int] = None, main_port: Opt
         return why
     access = RemoteAccess(resource or default_resource(host, port))
     import uvicorn
-    #  proxy_headers off: the peer's address is the socket's, never one a header claims
+    #  proxy_headers off: the peer's address is the socket's, never one a header claims; no web socket is spoken, so a
+    #  request to become one is answered by the app as any other
     config = uvicorn.Config(access.app(), host=host, port=port, access_log=False, log_level="warning",
-                            server_header=False, proxy_headers=False)
+                            server_header=False, proxy_headers=False, ws="none", http=_reader())
     held = loopback.hold(host, port)
     if held is None:
         return REFUSE_BUSY
-    remote_auth.end_every_token()      # none outlives the listener that issued it: the conditions were unread meanwhile
+    #  none outlives the listener that issued it: the conditions were unread meanwhile. Only this address's own: another
+    #  listener on the same store reads them at every request, and its people are not thrown out (review 2 of G166)
+    remote_auth.end_every_token(access.resource)
     LIVE.append(port)
     try:
         (server_factory or uvicorn.Server)(config).run(sockets=[held])

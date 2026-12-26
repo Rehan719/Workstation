@@ -5,7 +5,8 @@
   "path": "openapi/fixtures3.json",
   "commit": "2b75040c793dde22a3382eed6054a4bdbcf6e028",
   "sha256": "ffbb9d03c561be2d2eb845cae57af76ea2b8aa59f55d09004852664cdf309d3b",
-  "read_on": "2026-12-26"
+  "read_on": "2026-12-26",
+  "digest": "written down by the round that read the file; no reviewer has fetched the file again and compared it (G166 review 2, 2026-12-26: nothing outward was asked)"
  },
  "basis": "read from stripe/openapi:openapi/fixtures3.json on 2026-12-26",
  "verified": "not verified against the live service",

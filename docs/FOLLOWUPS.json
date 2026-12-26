@@ -51370,7 +51370,7 @@
       "slot_source": "P14.10's statement names this part and G95 did not build it, so its row rides the same item",
       "because": "built",
       "because_means": "the work this row asked for was done in this round, not found already done",
-      "close_note": "G166: docs/MCP_CONFORMANCE.json's http section now holds the transport read against the publisher's own four pages (their commit, digests and date recorded), our server driven over a real loopback socket (33 requests and answers, honest and hostile) and the official client 2.3.0 driven against it. Six faults were found and mended: a request without its method or name header was let through; a Base64-written name was refused; an unknown method was answered 200, not 404; missing client capabilities were answered 200, not 400; a signed-in person's records were marked as cacheable by anyone (over stdio too); a stale session id beside a stateless request ended it. What differs on purpose is recorded with its reason (a missing Origin is refused; DELETE is served for 2025-11-25). The record makes the move to the official library (FU-3050) less needed. test_g166_fu3051_ Learned: nothing new was learned",
+      "close_note": "G166: docs/MCP_CONFORMANCE.json's http section now holds the transport read against the publisher's own four pages (their commit, digests and date recorded), our server driven over a real loopback socket (33 requests and answers, honest and hostile) and the official client 2.3.0 driven against it. Six faults were found and mended: a request without its method or name header was let through; a Base64-written name was refused; an unknown method was answered 200, not 404; missing client capabilities were answered 200, not 400; a signed-in person's records were marked as cacheable by anyone (over stdio too); a stale session id beside a stateless request ended it. What differs on purpose is recorded with its reason (a missing Origin is refused; DELETE is served for 2025-11-25). The record makes the move to the official library (FU-3050) less needed. Review 2 drove what the pages do not cover (a slow, dropped, malformed or upgraded request, a flood of sign-ins, two listeners on one store) and mended seven faults: test_g166r2_. test_g166_fu3051_ Learned: nothing new was learned",
       "closed_on": "2026-12-26",
       "learned": "nothing new was learned"
     },
@@ -57855,7 +57855,7 @@
       "slot": "P16.27",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G166 review 2 (2026-12-26) read P16.27 and P16.25 word by word: neither needs this act before the audit. P16.27: \"What is built is P16.18's switch, off\"; its clauses are \"(1) no round sets the switch; (2) a pull with the switch off is refused\"; its WHEN is \"on the Owner's word, after completion ... it never holds the audit and is listed after it\". P16.25's clauses are the attack rows' guards, the five levels and the list of build items; its statement, \"The synthetic SME migrated end to end through the running application\", names no pulled source, and the SME's own records go in through the served upload. The act is needed before the switch is of any use.",
       "slot_source": "the pull switch's own item: switched on, there is still nothing to start a pull",
       "tier": 2
     },
@@ -57874,7 +57874,7 @@
       "slot": "P17.34",
       "status": "open",
       "closed_by": null,
-      "note": "G166 review 1 (2026-12-26) read the two clauses against the code and both hold: (1) each trial keeps its rows, differences or clock readings, and a figure is computed again from them; (2) a score-like key is refused in a definition, an arm's measures and a kept record. The sentence after them (nothing here sets a switch, listens, or sends anything to anyone) is no longer true to the letter: E6's child listens on 127.0.0.1 with sign-in on in that one process, as FU-3062 asked. The landing says so when it marks the item.",
+      "note": "G166 review 1 (2026-12-26) read the two clauses against the code and both hold: (1) each trial keeps its rows, differences or clock readings, and a figure is computed again from them; (2) a score-like key is refused in a definition, an arm's measures and a kept record. The sentence after them (nothing here sets a switch, listens, or sends anything to anyone) is no longer true to the letter: E6's child listens on 127.0.0.1 with sign-in on in that one process, as FU-3062 asked. The landing says so when it marks the item. G166 review 2 (2026-12-26): the listener cannot be moved to the test driver and FU-3062 stay met: its ACCEPT asks that E6 itself gain the path \"through the loopback listener with sign-in on in the arm's sandbox\", and E6 is run by the lab's own runner at the Owner's command, so what starts the listener is the product's lab. P17.34 therefore STAYS OPEN: its sentence \"nothing here sets a switch, listens\" is not true of that one path. It closes when the Owner says that a loopback listener inside a trial's own sandbox is allowed there, or when that path is taken out and FU-3062 opened again. No landing marks it before.",
       "slot_source": "the item whose last row this round closed",
       "tier": 2
     }

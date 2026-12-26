@@ -50,11 +50,37 @@ SERVED = tuple("ABCDEFGHIR") + ("J",)       # the served run's order: J last, si
 JOURNEYS: Dict[str, Dict[str, Any]] = {}
 
 
+#  G166 review 2 - WHAT THE DRIVER DOES BY ITSELF. In the served run too, these acts are the product's own functions called in
+#  the driver's process, not requests to the server; every other act of the journey is a request. (Reading a store back
+#  to check what a request did is not an act.) test_g166r2_each_journey_ holds each row to the calls its code makes
+NOTHING = "nothing: each act is a request to the server"
+_AGREED = ("the agreement between the two entities is proposed, decided and ended by calls that stand for the owners at the "
+           "machine's terminal, since no route makes one")
+BY_THE_DRIVER: Dict[str, str] = {
+    "A": "the buyer's wallet is opened",
+    "B": "the incident, its problem and its diagnosis are planted; the coding agent's turn is asked for, delegated, queued "
+         "and run, since no route starts one",
+    "C": _AGREED,
+    "E": "the made-up buyer's fixture balance is set",
+    "F": "the made-up source id is made by the fixture maker's own function; the status is read from the projection, "
+         "and the refused A2A message is sent, by calls: neither is asked of the server",
+    "H": _AGREED,
+    "I": "the outward client is called for each refusal, with no address and no route between",
+    "J": "the buyer's wallet is opened and the fixture balance set; the peer is listed, given its key and moved to approved by "
+         "calls that stand for the terminal; its approval is a person's, through the routes",
+    "R": "the source ids are made by the fixture maker's own function; the REST source is read (no act of the product starts a "
+         "pull: FU-9240); what the named reader may see is read by the stores' own rule, since the channel and knowledge "
+         "routes are held; the bundle is restored by the restore command's own function",
+    "A10": "all of it: the rehearsal is the drill's own process",
+    "N07": "the choosing rule and the filing are the exercise's own functions; the change is submitted by a request",
+}
+
+
 def journey(jid: str, title: str, guard: str, stages: tuple, simulated: str, on: tuple = ()):
     def keep(fn: Callable[["World"], Dict[str, Any]]):
         assert jid not in JOURNEYS, f"two journeys named {jid}"
         JOURNEYS[jid] = {"id": jid, "title": title, "guard": guard, "stages": stages, "simulated": simulated,
-                         "switched_on_here": list(on), "run": fn}
+                         "by_the_driver": BY_THE_DRIVER.get(jid, NOTHING), "switched_on_here": list(on), "run": fn}
         return fn
     return keep
 
@@ -1846,12 +1872,13 @@ def document() -> Dict[str, Any]:
     """docs/REFERENCE_JOURNEYS.json, rendered from the table above (never typed)."""
     return {"about": "G44a (P17.35, P16.25; integration I14): the reference journeys, rendered from the ONE driver "
                      "(integration_tests/journeys.py: python integration_tests/journeys.py --write). Each row names its "
-                     "guard, the stages that must each produce something, what is simulated, and the switches its test "
+                     "guard, the stages that must each produce something, what is simulated, what the driver does by "
+                     "itself (every other act is a request), and the switches its test "
                      "sets for itself alone. served is the last run over HTTP against the tester sandbox's own "
                      "server, with sign-in on (python integration_tests/journeys.py --served R): what ran, on which "
                      "code, and the digests that say whether it is current.",
             "journeys": [{"id": j["id"], "title": j["title"], "guard": j["guard"], "stages": list(j["stages"]),
-                          "simulated": j["simulated"], "switched_on_here": j["switched_on_here"]}
+                          "simulated": j["simulated"], "by_the_driver": j["by_the_driver"], "switched_on_here": j["switched_on_here"]}
                          for j in JOURNEYS.values()]}
 
 
