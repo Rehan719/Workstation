@@ -34,6 +34,7 @@ data (fixtures.py builds made-up signals only); Arabic in an answer (a word is n
 """
 from __future__ import annotations
 
+import asyncio
 import base64
 import binascii
 import json
@@ -196,7 +197,8 @@ async def score_verse(s: int, a: int, request: Request) -> dict:
         raise HTTPException(status_code=503, detail=why)
     samples = await _take(request)
     try:
-        result = _pipeline.run(passage, samples, m)
+        #  G167 - off the event loop: a model's process can take minutes, and the other requests go on meanwhile
+        result = await asyncio.to_thread(_pipeline.run, passage, samples, m)
     except ValueError as e:
         if isinstance(e, _scope.OutOfScope):
             raise
@@ -239,7 +241,7 @@ async def child_score(acct: dict, body: bytes, verse) -> dict:
                 "ai_label": _label.block(child=True)}
     m, _why = _model.load()
     try:
-        result = _pipeline.run(passage, samples, m)
+        result = await asyncio.to_thread(_pipeline.run, passage, samples, m)     # G167 - as score_verse
     except ValueError as e:     # review 1 (G53) - a take the pipeline cannot read (shorter than the verse's sounds) is
         if isinstance(e, _scope.OutOfScope):    # said in a child's words, as the adult's route says it (422), never a
             raise                               # server error and a failure record for a child's request

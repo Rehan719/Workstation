@@ -4,8 +4,8 @@ The model that turns a take into per-frame probabilities over phonemes.CLASSES i
 docs/SOURCES.json ROW. Until the Owner names a model, a person reads its licence and enters the row as current with
 what its terms permit (and the setup step fetches its files to this machine and checks their digests, when the licence
 forbids their being checked into the tree), no model is loaded and every take is answered "not assessed" (503) with
-NOT_NAMED; once the row is current, the runtime that reads the named model's files is the round after the naming's
-(its format is not known before), so the answer is NO_RUNTIME. The reference-audio publisher's content is never a
+NOT_NAMED; once it is named, acoustic_runtime.py (G167) opens a model that gives a sound for each moment, from
+safetensors only; any other kind or format is answered NO_RUNTIME. The reference-audio publisher's content is never a
 model's input, reference or test data (its terms forbid using its content on a model: X19), and nothing here reaches
 the network: no download, no outside service.
 
@@ -30,9 +30,9 @@ ROW = "recitation-acoustic-model"
 #  model's name, licence page and what the licence permits as the Owner read them, the weights file's path and SHA-256,
 #  the manifest (the model's files' SHA-256 list) and its SHA-256, and the weights' format. No tracked file names the
 #  model or holds its digest. Before anything could load, every digest is checked here; a file missing or different is
-#  DIGEST_MISMATCH. Nothing here loads the weights: the runtime is the round after the naming's, and it must load them
-#  safely (torch.load with weights_only=True, or a one-time conversion to safetensors), never unpickling arbitrary
-#  objects. Nothing here downloads or installs anything, and nothing loads in CI.
+#  DIGEST_MISMATCH. Nothing here loads the weights: acoustic_runtime.py's own process does (G167), from safetensors
+#  only; a pickle needs a one-time conversion first (torch.load with weights_only=True), never an arbitrary unpickle.
+#  Nothing here downloads or installs anything; CI loads only the guard's made-up stand-in.
 REGISTER_FILE = "recitation_model.json"
 _HEX = re.compile(r"[0-9a-f]{64}")
 #  review 2: bounds, so no file named in the entry or the manifest can hang the check (a pipe, a device, a file larger
@@ -45,8 +45,8 @@ _DEVICE = re.compile(r"(?i)(con|prn|aux|nul|conin\$|conout\$|com[0-9\u00b9\u00b2
 NOT_NAMED = ("Nothing was assessed: no acoustic model is installed on this machine. The model is chosen by the Owner "
              "(open-licensed and run here, never an outside service), and its register row is not yet read. Your take "
              "was read in memory and not kept.")
-NO_RUNTIME = ("Nothing was assessed: the acoustic model the register names has no runtime on this machine yet (it is "
-              "added in the round after the model is named). Your take was read in memory and not kept.")
+NO_RUNTIME = ("Nothing was assessed: this platform has no runtime for the speech model the register names (it runs only "
+              "a model that names a sound for each moment, kept as safetensors). Your take was read in memory and not kept.")
 ROW_UNREAD = ("Nothing was assessed: the register of sources could not be read, so no model's licence is known. Your "
               "take was read in memory and not kept.")
 
@@ -64,8 +64,9 @@ class AcousticModel(Protocol):
     def log_posteriors(self, samples): ...
 
 
-def load() -> Tuple[Optional[AcousticModel], str]:
-    """(the model, why) or (None, why not): see the module's words."""
+def load(measure: bool = False) -> Tuple[Optional[AcousticModel], str]:
+    """(the model, why) or (None, why not): see the module's words. measure=True is the calibration command's alone
+    (G167): it opens the model past the coverage gate, never past the Owner's naming or a digest."""
     from agentic_core.religious_domain import passages as _passages
     rows = _passages.register_rows()
     if rows is None:
@@ -79,8 +80,10 @@ def load() -> Tuple[Optional[AcousticModel], str]:
         return None, NO_RUNTIME
     if not _digests_hold(entry):
         return None, DIGEST_MISMATCH
-    #  the files are the ones the Owner read: the runtime that loads them safely is the next round's
-    return None, NO_RUNTIME
+    #  G167 - the files are the ones the Owner read: acoustic_runtime opens the one kind of model it can run, from
+    #  safetensors only and in its own contained process, or says NO_RUNTIME
+    from agentic_core.religious_domain.recitation_scoring import acoustic_runtime
+    return acoustic_runtime.open_model(entry, _listed(_outside(pathlib.Path(entry["manifest"]))) or [], measure)
 
 
 def _register_path() -> pathlib.Path:
@@ -283,7 +286,7 @@ def _digests_hold(entry: dict) -> bool:
     return True
 
 
-def said() -> dict:
-    """What the scope answer says of the model."""
-    m, why = load()
+def said(measure: bool = False) -> dict:
+    """What the scope answer says of the model (measure: load's)."""
+    m, why = load(measure=True) if measure else load()
     return {"row": ROW, "installed": m is not None, "said": why if m is None else "an acoustic model is installed"}

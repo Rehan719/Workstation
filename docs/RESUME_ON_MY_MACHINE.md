@@ -754,6 +754,16 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     alone is not flagged.
   - FU-9030 (G158, 26 Dec 2026): a person puts on a headset once and looks at the practice model from Headquarters,
     Studios. Default if you say nothing: VR stays offered where a device supports it, checked with a stand-in only.
+  - FU-9270 (G167, 26 Dec 2026): Model A is free to use under its own licence, but it was made from 22 reciters'
+    recordings taken from three websites, and nothing shows that the reciters or their publishers agreed. Do you name
+    it for use on our own machine all the same, ask the solicitor first, or wait for a model whose recordings are
+    cleared? Default if you say nothing: no model is named and no recitation is assessed.
+  - FU-9271 (G167, 26 Dec 2026): Should the recitation rules be checked by computer against openly licensed
+    recitations with mistakes put in, as P6.16 says, or only against recordings marked by two qualified, independent
+    teachers, as your decision E8 says? Default if you say nothing: they wait for the teachers and no rule is shown.
+  - FU-9272 (G167, 26 Dec 2026): Must AI Ask-a-Scholar's example sentences be labelled by independent people, as the
+    check is built now, or may you or someone on the team label them, as P6.17's own words leave open? Default if you
+    say nothing: it waits for independent people and no answer type is shown.
   - FU-2861 (G46, W1922): a launch from an institution's learning platform signs no one in; rule whether it may (a
     link only by the account's holder signed in). Default if you say nothing: a launch signs no one in.
   - FU-2863 (G46, W1901): a teacher's onboarding is a second command after naming the circle's educator; rule whether

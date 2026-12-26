@@ -3086,10 +3086,113 @@
    ],
    "status": "named_not_read",
    "says": "NOT READ. No acoustic model has been named (the Owner's question 54): it is to be open-licensed, run on this machine and never an outside service, and never built, tuned or evaluated on the reference-audio publisher's content. Until this row is read and current with what its terms permit, recitation scoring assesses nothing on a real take.",
-   "not_read": "the model and its licence: a person enters here the model's publisher page, its licence and what it permits, and the digests of its files, which the setup step fetches to the machine when the licence forbids their being in the repository",
+   "not_read": "the model and its licence: a person enters here the model's publisher page, its licence and what it permits, and the digests of its files, which the setup step fetches to the machine when the licence forbids their being in the repository. G167 (2026-12-26) read two published models of the kind this place needs (rows phoneme-model-a and phoneme-model-b) and chose neither: the Owner names the model",
    "used_by": [
     "agentic_core/religious_domain/recitation_scoring/model.py"
-   ]
+   ],
+   "prepared": {
+    "by": "round G167, 2026-12-26: prepared for the Owner's word, not in force; this row stays not read",
+    "candidates": [
+     "phoneme-model-a",
+     "phoneme-model-b"
+    ],
+    "if_the_owner_names_one": [
+     "the question on that row about the rights in the recordings is answered in the Owner's own words",
+     "this row takes the model's page, the date, the licence's words and what they permit",
+     "its files are fetched to the Owner's machine and their digests entered there (scripts/recitation_model_setting.py), never in the tree",
+     "its coverage row (engine:speech_acoustic) is completed; until then no route uses it"
+    ]
+   }
+  },
+  {
+   "id": "phoneme-model-a",
+   "names": [
+    "obadx/muaalem-model-v3_1"
+   ],
+   "kind": "model licence",
+   "nation": [
+    "any"
+   ],
+   "status": "current",
+   "page": "https://huggingface.co/obadx/muaalem-model-v3_1",
+   "read_on": "2026-12-26",
+   "read_by": "round G167, by the delivery assistant, on 2026-12-26: the model card, its settings and vocabulary files; its data set's card and the viewer's table of where each set of recordings came from; the data set's code README; the paper (arxiv.org/html/2509.00094v2)",
+   "says": "THE MODEL. The card's licence tag reads 'license: mit'; its License line still reads '[More Information Needed]'. 605,754,251 numbers (F32), one safetensors file of 2,423,124,012 bytes. Settings: model_type 'multi_level_ctc'; the phonemes level has 43 symbols: it writes sounds, not words. Its training data is named as 'obadx/muaalem-annotated-v3' (tag 'license: mit'). Its successor, v3_2, is NOT under this licence: 'released under the Quran Muaalem License (QML), Version 1.0 - the Apache License 2.0 plus additional conditions'. THE RECORDINGS. The paper: 'We collected recitations from 22 world-class reciters with premium audio quality, totaling 893 hours pre-filtering'. The code's README: 'we are building and downloading recitations form the web'. The data set's own table (moshaf_metadata, 27 whole recitations by 22 reciters, each with its sources) names where each was downloaded: 23 as an archive from download.quran.islamway.net, 3 surah by surah from mp3quran.net's servers and 1 from cdns1.zekr.online; 5 of the 23 also have one or two surahs from mp3quran.net, zekr.online or islamway.net. Neither quran.com, the Quran Foundation nor everyayah.com is named in the table. The paper names EveryAyah for one other thing: the model that cut the recordings at pauses was made 'using EveryAyah (pre-segmented by ayah) as ground truth'.",
+   "not_read": "the terms of the three sites the recordings came from (this session's network does not reach them); whether any reciter or publisher permitted the use (the card, the README and the paper say nothing of it); whether some of these are the same performances the reference-audio publisher also serves; what the base model it was made from had heard; the weights",
+   "hosts": [
+    "huggingface.co/obadx"
+   ],
+   "permits": [],
+   "permits_basis": "nothing yet: the licence on the weights is permissive, and that does not settle the rights in the recordings it was made from; and the Owner has not named it (row recitation-acoustic-model)",
+   "against_p6_16": "P6.16 keeps out 'the reference-audio publisher's content' (row quran-foundation-developer-terms). On what is shown, this model was not built, tuned or evaluated on it: none of its named sources is that publisher. That is what the data set's makers say of themselves, and it was not checked another way. So it is not ruled out by that rule, and it is not cleared either",
+   "open_question": "May a model be used here whose weights are MIT-licensed, when it was made from 22 reciters' studio recordings downloaded from three websites and nothing shows that the reciters or their publishers agreed? Open: a rights question for the Owner and the solicitor, not answered here"
+  },
+  {
+   "id": "phoneme-model-b",
+   "names": [
+    "uabbas79/mutqin-phoneme"
+   ],
+   "kind": "model licence",
+   "nation": [
+    "any"
+   ],
+   "status": "current",
+   "page": "https://huggingface.co/uabbas79/mutqin-phoneme",
+   "read_on": "2026-12-26",
+   "read_by": "round G167, by the delivery assistant, on 2026-12-26: the model card whole, and the cards of the data sets it names where they open",
+   "says": "THE MODEL (v0.8). 'license: apache-2.0'; two of its parts are 'under its own MIT licence'. It writes '43 phoneme symbols', 'one frame per 40 ms'. 'Four models, about 12.6 GB (fp32); they need a GPU with at least 16 GB'. Its own words: 'trained mostly on professional recitation by adult men'; 'Not validated on learners or children'; 'It is not a ruling on tajweed: check it with a teacher'. THE RECORDINGS. It was made from model A's data set; from 'the clean split of tarteel-ai/tlog (CC-BY-4.0), 44,555 clips'; and from 'fawazahmed0/quran-audio (CC0), 169,363 clips (545 h)', whose own card gives its source as 'https://everyayah.com' and 'https://qurancomplex.gov.sa/en/sounds'.",
+   "not_read": "the card of tarteel-ai/tlog and that of the benchmark it was measured on (1,780 recitations by 16 professional reciters): both answer that access is restricted, so where the measured recordings came from is not shown; the terms of model A's three sources; the weights",
+   "hosts": [
+    "huggingface.co/uabbas79"
+   ],
+   "permits": [],
+   "permits_basis": "nothing: it was made from recordings of two sources this register holds as not to be used (rows everyayah-audio and kfgqpc-recitations-fonts), and the licence on the weights does not settle the rights in them",
+   "against_p6_16": "neither of those two sources is the reference-audio publisher itself, so P6.16's words alone do not rule it out; where its test recordings came from is not shown, so it cannot be said that the publisher's content was never used to evaluate it. The two rows named above are the stronger reason against it",
+   "open_question": "Could a model made from EveryAyah's and the King Fahd Complex's recordings be used while both are held here as not to be used? Open: the Owner's; the runtime built by G167 does not run this one (it reads another kind of network)"
+  },
+  {
+   "id": "qdat-bench",
+   "names": [
+    "obadx/qdat_bench"
+   ],
+   "kind": "data licence",
+   "nation": [
+    "any"
+   ],
+   "status": "current",
+   "page": "https://huggingface.co/datasets/obadx/qdat_bench",
+   "read_on": "2026-12-26",
+   "read_by": "round G167, by the delivery assistant, on 2026-12-26: the data set's card, and the paper's section on it (arxiv.org/html/2509.00094v2)",
+   "says": "'license: apache-2.0'. 159 recordings, one for each reciter (120 women, 39 men), all of one verse (5:109). For each, the lengths of four natural madds, one separated madd and one madd at the stop, two noon sounds and one qalqalah. The paper: 'The dataset was annotated by a single hafiz of the Moshaf with Tajweed knowledge'. An age is kept for each reciter.",
+   "not_read": "any consent by the reciters, the youngest age among them, and the terms of the older set it was chosen from (qdat); no recording was opened",
+   "hosts": [
+    "huggingface.co/datasets/obadx"
+   ],
+   "permits": [],
+   "permits_basis": "nothing until the reciters' consent is shown: a voice reciting is personal data that tells a person's religion, whatever licence the files carry",
+   "against_accept": "P6.16's calibration needs at least two qualified, independent teachers for each mark, at least 200 instances of a rule, and each reciter's consent (row FU-2173, docs/RECITATION_CALIBRATION_SET.schema.json). This has one annotator and no stated consent, and only the natural madd could reach 200 instances (four in each recording); every other rule stops at 159 and four of the eight sound rules are not in it at all. It does not meet it. If the consent were shown it could serve as a development check, labelled as one, and never as a calibration"
+  },
+  {
+   "id": "islamiceval-2025-subtask-1",
+   "names": [
+    "IslamicEval 2025"
+   ],
+   "kind": "data licence",
+   "nation": [
+    "any"
+   ],
+   "status": "current",
+   "page": "https://github.com/qcri/IslamicEval-2025-Subtask-1",
+   "read_on": "2026-12-26",
+   "read_by": "round G167, by the delivery assistant, on 2026-12-26: the repository's README and LICENSE; and the card of a filtered copy (huggingface.co/datasets/IFM/IslamicEval2025-Subtask1B_verified). No page of that name opens at the model hub itself (it answers 401)",
+   "says": "The LICENSE file is the Apache License, Version 2.0. The copy's card: 'classify a span of an LLM answer as a correct or wrong Qur'anic verse or Hadith'; 247 rows from 50 questions in the development part; the labels are CorrectAyah, WrongAyah, CorrectHadith and WrongHadith.",
+   "not_read": "who labelled it, how many people and how far they agreed (the shared task's paper is on a host this session's network does not reach); the data itself",
+   "hosts": [],
+   "permits": [
+    "a development check kept outside the repository and labelled as one; never a calibration, and never shown to a learner"
+   ],
+   "never_in_the_tree": "it holds wrong verses written by a model, so no part of it is ever copied into this repository or shown",
+   "against_accept": "P6.17's calibration needs sentences, the span each one cites, and a person's word whether the span supports the sentence, by independent labellers (row FU-2996). This says whether a quoted verse or hadith is quoted rightly: another question. It holds no cited source, no 'supports' label and no question about a person's own case. It does not meet it. What it could check, in development, is the Arabic gate's refusal of a wrong verse (P6.18)"
   },
   {
    "id": "gcp-free-tier-data-out",

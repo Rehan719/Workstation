@@ -35054,7 +35054,7 @@
       "slot": "P6.16",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision E7: the acoustic model is the open-licensed (Apache-2.0) speech model the Owner chose and installed on 4 December (OQ19), run on the Owner's machine only; a round enters its licence row and adds its runtime. Scoring then runs in preview, still not calibrated. The decision is the Owner's and is recorded here; building it is a round's, so the row moves to P6.16, the item that builds it (W3401). G158 (2026-12-26): still open, and a point for the Owner before the runtime round. The pipeline needs, for each 20 to 40 thousandths of a second, a probability for each sound (model.AcousticModel.log_posteriors). The record of 4 December describes the chosen model as a speech-to-text model that writes words, a kind that gives no such figure, so it may not be able to fill this place as it is; an open-licensed model of the kind that labels each moment with a sound would. The runtime cannot be written or tested until the model's kind is settled.",
+      "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision E7: the acoustic model is the open-licensed (Apache-2.0) speech model the Owner chose and installed on 4 December (OQ19), run on the Owner's machine only; a round enters its licence row and adds its runtime. Scoring then runs in preview, still not calibrated. The decision is the Owner's and is recorded here; building it is a round's, so the row moves to P6.16, the item that builds it (W3401). G158 (2026-12-26): still open, and a point for the Owner before the runtime round. The pipeline needs, for each 20 to 40 thousandths of a second, a probability for each sound (model.AcousticModel.log_posteriors). The record of 4 December describes the chosen model as a speech-to-text model that writes words, a kind that gives no such figure, so it may not be able to fill this place as it is; an open-licensed model of the kind that labels each moment with a sound would. The runtime cannot be written or tested until the model's kind is settled. G167 (2026-12-26): the runtime now exists for the kind of model that names a sound for each moment (safetensors only, every digest checked, its own process with no network, Linux only), driven on a tiny made-up model; held by the coverage gate as well (engine:speech_acoustic) until the marked set is in. Two published models were read and neither is chosen: the Owner's word is FU-9270.",
       "slot_source": "the Owner named the model (OQ19, 4 Dec) and ruled on 2026-12-11 (E7) that its licence row is entered: P6.16 clause 2's round enters the row and the runtime"
     },
     {
@@ -35073,7 +35073,7 @@
       "slot": "P6.18",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision E6: yes, a small round: the Qur'an text file the Owner chose on 4 December (Uthmani, its SHA-256 recorded) goes into the tree as its exact bytes, with a -text attribute and the licence's credit and link, and is pinned, which turns on exact quoting in preview. The decision is the Owner's and is recorded here; building it is a round's, so the row moves to P6.18, the item that builds it (W3401). G70 (merged round, 2026-12-22) did NOT pin the file: no licensed Tanzil file is in the tree yet (the Owner places it; the licence check of 21 Dec reads PASS, verbatim with credit). The 0.25-day rider runs once the file is placed. G152 (2026-12-26): still open. The licence row's commercial use is corrected to \"not settled\" (Tanzil's FAQ says \"for non-commercial purposes\"); the permits for the free tools are as they were, so this row waits for the same file and pin. G158 (2026-12-26): the round this row waits for is now one command. python scripts/pin_quran_text.py FILE takes only the file whose SHA-256 the Owner recorded on 4 December, copies its exact bytes to docs/quran/ (kept by .gitattributes), enters the pin in both places and reads it back through the gate; any other file is refused and nothing is written (test_g158_only_the_chosen_). It waits for the file itself.",
+      "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision E6: yes, a small round: the Qur'an text file the Owner chose on 4 December (Uthmani, its SHA-256 recorded) goes into the tree as its exact bytes, with a -text attribute and the licence's credit and link, and is pinned, which turns on exact quoting in preview. The decision is the Owner's and is recorded here; building it is a round's, so the row moves to P6.18, the item that builds it (W3401). G70 (merged round, 2026-12-22) did NOT pin the file: no licensed Tanzil file is in the tree yet (the Owner places it; the licence check of 21 Dec reads PASS, verbatim with credit). The 0.25-day rider runs once the file is placed. G152 (2026-12-26): still open. The licence row's commercial use is corrected to \"not settled\" (Tanzil's FAQ says \"for non-commercial purposes\"); the permits for the free tools are as they were, so this row waits for the same file and pin. G158 (2026-12-26): the round this row waits for is now one command. python scripts/pin_quran_text.py FILE takes only the file whose SHA-256 the Owner recorded on 4 December, copies its exact bytes to docs/quran/ (kept by .gitattributes), enters the pin in both places and reads it back through the gate; any other file is refused and nothing is written (test_g158_only_the_chosen_). It waits for the file itself. G167 (2026-12-26): the Owner's steps are in docs/OWNER_SITTINGS.md (\"The Qur'an text file\"), and a refused file is now described in counts. P6.18's ACCEPT asks for \"a quote matching the dataset passes\" and that \"the dataset's licence row names the use\": pinning the file and the gate's guard run on it meet those words. A scholar is named in it only for the release (\"held from the public (H23) until a scholar approves the explanation sources and the Owner's dated release\"), not for the edition; this row's own words leave the edition for the scholar to confirm, which stays wanted before release. The landing round changes five assertions that expect no pin (two of test_g152_ and test_g158_, three of the spine's) and use_w1956's last words.",
       "slot_source": "the Owner chose the file on 4 Dec and ruled on 2026-12-11 (E6) that a round puts it in the tree and pins it: P6.18 clause 1's",
       "tier": 3
     },
@@ -35297,7 +35297,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision E8: deferred: recitation scores stay held from the public; the trigger is two qualified, independent teachers engaged after launch. Scoring is seen in preview, not calibrated. Still the Owner's: supplying the marked set is the Owner's act; the row stays open.",
+      "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision E8: deferred: recitation scores stay held from the public; the trigger is two qualified, independent teachers engaged after launch. Scoring is seen in preview, not calibrated. Still the Owner's: supplying the marked set is the Owner's act; the row stays open. G167 (2026-12-26): one open set (row qdat-bench) was read and refused as this set: 159 recordings of one verse, one annotator, no consent shown. Whether the teachers are needed at all is asked on FU-9271.",
       "slot_source": "P6.16 clause 3: the teachers and their marked recordings are the Owner's to supply (questions 53 and 62); the calibration is built without them"
     },
     {
@@ -49898,7 +49898,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "G158 (2026-12-26): the generated report now also counts what the second check (FU-2998) blocked, and rightly. The set is still the Owner's to supply. G158 review 2: P6.17 is not marked while this row is open: its clause (5) asks for the agreement measured and published, and nothing is measured without the set (P6.16 is held to the same).",
+      "note": "G158 (2026-12-26): the generated report now also counts what the second check (FU-2998) blocked, and rightly. The set is still the Owner's to supply. G158 review 2: P6.17 is not marked while this row is open: its clause (5) asks for the agreement measured and published, and nothing is measured without the set (P6.16 is held to the same). G167 (2026-12-26): one open set (row islamiceval-2025-subtask-1) was read and is not this set: it says whether a verse or hadith is quoted rightly, not whether a source supports a sentence. Who may label is asked on FU-9272.",
       "slot_source": "the labelled set and its labellers are the Owner's to supply",
       "tier": 3
     },
@@ -56733,6 +56733,79 @@
       "note": "",
       "slot_source": "a headset and a person to wear it are the Owner's",
       "tier": 3
+    },
+    {
+      "id": "FU-9270",
+      "title": "OWNER: may a speech model be used whose recordings' rights are not shown, and which model do you name?",
+      "why": "G167 read two published models on 2026-12-26 (docs/SOURCES.json, rows phoneme-model-a and phoneme-model-b). QUESTION FOR THE OWNER: \"Model A is free to use under its own licence, but it was made from 22 reciters' recordings taken from three websites, and nothing shows that the reciters or their publishers agreed. Do you name it for use on our own machine all the same, ask the solicitor first, or wait for a model whose recordings are cleared?\" Model A is not ruled out by P6.16's rule (none of its named sources is the reference-audio publisher). Model B is made partly from two sources the Owner keeps out (rows everyayah-audio and kfgqpc-recitations-fonts), so it is not offered. The model the Owner chose on 4 December writes words and cannot fill this place. Also to read, in the Owner's browser: the terms of the three sites Model A's recordings came from, which the cloud session cannot open. ACCEPT: the Owner's dated answer is recorded; if a model is named, row recitation-acoustic-model becomes current with what its terms permit, by a round.",
+      "source": "G167",
+      "found": "2026-12-26",
+      "files": [
+        "docs/SOURCES.json"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner names the model (OQ19; E7), and the rights question is the Owner's and the solicitor's",
+      "tier": 3
+    },
+    {
+      "id": "FU-9271",
+      "title": "OWNER: may recitation scoring be checked against recordings with mistakes put in by computer, or only against two teachers' marks?",
+      "why": "Two of the plan's own texts differ. P6.16 clause (3): \"CALIBRATION runs autonomously against trusted, licence-checked references (about 21:40): word-level errors by the known text; tajwid rules against open-licensed reference recitations with synthesised errors\". Decision E8 (11 December): \"deferred: recitation scores stay held from the public; the trigger is two qualified, independent teachers engaged after launch\"; the calibration built by W1952 follows the teachers' way (FU-2173). QUESTION FOR THE OWNER: \"Should the recitation rules be checked by computer against openly licensed recitations with mistakes put in, as P6.16 says, or only against recordings marked by two qualified, independent teachers, as your decision E8 says? Until you answer, they wait for the teachers and no rule is shown.\" Known when asking: G167 found no openly licensed recitation whose reciters' consent is shown, so the computer's way has no recordings to start from yet either; and it can show that a planted mistake is found, not that a teacher would agree. ACCEPT: the Owner's dated answer is recorded on P6.16, and the calibration's words follow it.",
+      "source": "G167",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/religious_domain/recitation_scoring/calibration.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "a choice between two of the Owner's own rulings",
+      "tier": 3
+    },
+    {
+      "id": "FU-9272",
+      "title": "OWNER: who may label the example sentences AI Ask-a-Scholar is checked on?",
+      "why": "P6.17 clause (5) says: \"CALIBRATION runs autonomously (about 21:40): answers checked sentence by sentence against their cited sources, refusal routing measured, the agreement published with each answer type\"; it names nobody who labels. The check as built (G54, FU-2996) counts only labels by independent people: not the Owner, a reviewer, a tester or an AI account. QUESTION FOR THE OWNER: \"Must the example sentences be labelled by independent people, as the check is built now, or may you or someone on the team label them, as P6.17's own words leave open? Until you answer, it waits for independent people and no answer type is shown.\" Known when asking: G167 found no openly licensed set of this kind (row islamiceval-2025-subtask-1 answers another question). ACCEPT: the Owner's dated answer is recorded on P6.17, and the set's rule follows it.",
+      "source": "G167",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/religious_domain/ask_scholar/calibration.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "a choice about who labels, which the plan's words leave open",
+      "tier": 3
+    },
+    {
+      "id": "FU-9273",
+      "title": "A sound-by-sound speech model answers too coarsely for the length rules, and its real speed on a real take is not known",
+      "why": "G167 built the runtime (acoustic_runtime.py) and drove it on a tiny made-up model only. A published model of this kind answers about every 40 thousandths of a second, while a count is about 100. Driven on made-up tones at 20, a count of 100 was measured as 80 and a right necessary madd was flagged as too long; so madd and ghunnah cannot be trusted with it as it is (a rule below its threshold is not shown, so nobody would be told wrongly, but the rule would stay unusable). Also not known: the time and memory a 2.4 GB model takes for one take (the process is limited to 10 minutes and 12 GB; only one take at a time; Linux only), and model.load reads the whole file again to check it on every request. ACCEPT: once the Owner names a model (FU-9270), a round measures these on the machine that will run it, and either refines the length measure or says the length rules are not assessed.",
+      "source": "G167",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/religious_domain/recitation_scoring/acoustic_runtime.py",
+        "agentic_core/religious_domain/recitation_scoring/pipeline.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P6.16",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P6.16 clause 2's runtime, after the Owner names a model",
+      "tier": 2
     }
   ],
   "routes": [

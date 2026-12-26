@@ -207,6 +207,44 @@ Act 1 comes before act 2: the held-out replay case is sealed under the holdout c
 | 5 | Three acts on the release machine: the daily local snapshot, the erasure journal's mirror, and the heartbeat-stop drill | FU-2541 | The switch `auto_ops_snapshot` (job kind `ops.snapshot`) on or left off; `ERASURE_JOURNAL_MIRROR` set on the release machine to a path off the data disk (or left unset, knowing a disk restore may lose the journal's newest lines); the heartbeat-stop drill of `docs/OPS_LIVE_DRILLS.md` section 2 (POST `/api/v1/heartbeat/stop`, read GET `/api/v1/ops/ready` every minute until stale, POST `/api/v1/heartbeat/start`, read until healthy) | The Owner's dated word on the switch and the mirror; the drill's measured minutes to stale and back to healthy, with the date, written into `docs/OPS_LIVE_DRILLS.md` | 25 min (estimate) |
 | 6 | Vendor the three protocol schemas the register's new forms take (merged round G85; the Owner's ruling of 23 Dec 2026, decision sheet A4, for MCP) | FU-2768, FU-2866, FU-2867, FU-2869 | Copy each file out of its project's own repository at the pinned commit into a folder outside the clone, read its sha256 there, then at your own terminal in the clone's venv. MCP: `python scripts/protocol_register.py vendor MCP <folder>/schema.json --sha256 ef70b61f99b6d2e5e3b46863822eab08dff6a45bedc7a08914e0e5b133f40203 --commit 5f5440bb26a62e2cf3440b92da5a667efa03b267 --source-path schema/2026-07-28/schema.json` (the file is schema/2026-07-28/schema.json at tag 2026-07-28 of modelcontextprotocol/modelcontextprotocol; the command stores it with its example values that carry model-name shapes removed and refuses if any shape is left), then `python scripts/protocol_register.py check --upstream <folder>/schema.json`. A2A: `python scripts/protocol_register.py vendor A2A <folder>/a2a.proto --index 1 --sha256 HEX --commit COMMIT --source-path PATH` (the release's a2a.proto at tag v1.0.1; the command writes a2a_from_proto.json, generated from it. a2a.json is the published bundle you vendored at sitting G and stays the record: G93's landing, W3425; FU-2867 checks the generated schema against it). ACP_COMMERCE: the checkout bundle was vendored at sitting G as schema.json; the release's six other files (cart, delegate_authentication, delegate_payment, discount, extension, feed) are still to vendor, each with `python scripts/protocol_register.py vendor ACP_COMMERCE FILE --add NAME --sha256 HEX --commit COMMIT --source-path PATH` from the bundle's commit, once a round declares the seven-file release on the row again (FU-2869; the row names the one file until then). Then `python scripts/protocol_register.py check`. Delete the folder outside the clone afterwards (the published MCP file is never committed) | The stored files under `agentic_core/interop/schemas/` (mcp, a2a, acp_commerce) and `docs/PROTOCOL_REGISTER.json` (for MCP both the published file's sha256 and the stored file's, and the pointers of what was removed); commit those. Until then each of the three stays pending and everything that needs it refuses | 20 min (estimate) |
 
+## The Qur'an text file (P6.18, FU-2164; written by G167 on 26 December 2026; about 15 minutes, any day)
+
+You chose this file on 4 December: Tanzil's Uthmani text, version 1.1 (`quran-uthmani.txt`, 1,396,684 bytes). The command
+takes that exact file and no other. NOT CHECKED: the cloud session cannot open tanzil.net, so the names of the choices in
+step 2 are from general knowledge of the page and may read a little differently.
+
+1. Look first on the laptop for the file you downloaded on 4 December (Downloads, `quran-uthmani.txt`). If it is there, go
+   to step 3: the same file is the surest way.
+2. If it is gone: in a browser open `https://tanzil.net/download/`. Quran text type: Uthmani. Output file format: Text
+   (with aya numbers), the one that writes each verse as surah number, bar, verse number, bar, text. The boxes for pause
+   marks, sajdah signs and rub-el-hizb signs: leave them as the page first shows them (which ones you ticked on 4 December
+   was not recorded). Download. Do not open and save it in Notepad or Word: that can change it.
+3. In PowerShell, in the clone, with its venv active:
+   `python scripts\pin_quran_text.py --check "$HOME\Downloads\quran-uthmani.txt"`
+   It must say `this is the file the Owner chose, whole; nothing was written`.
+   If it says `refused`, it lists the size, the number of verses, the line ends and whether the notice is there, and never a
+   verse. Send those lines to the cloud session and stop. A newer download can be refused with nothing wrong in it (the
+   publisher may have changed the year in its notice, or a box was ticked differently). Then you choose: find the
+   old file, or say in a dated line that the new one is your file, and a round enters its digest.
+4. Put it in, on a branch of its own:
+   `git switch -c quran-text-file`
+   `python scripts\pin_quran_text.py "$HOME\Downloads\quran-uthmani.txt"`
+   It says `written unchanged to docs/quran/tanzil-uthmani-v1.1.txt and pinned`.
+   `git add docs/quran/tanzil-uthmani-v1.1.txt docs/SOURCES.json scripts/quran_content_scan.py`
+   `git commit -m "The Qur'an text file the Owner chose on 4 December, pinned (FU-2164)"`
+   `git push -u origin quran-text-file`
+5. Tell the cloud session it is pushed. A round then changes the five tests that still expect no file, runs the gate's
+   guard on the real text, and lands it.
+
+What the command checks: the file is byte for byte the one you recorded on 4 December (its SHA-256), so not one letter,
+mark or line end differs; it holds 6,236 verses, each once; the publisher's notice is present. It then copies the same
+bytes, enters the digest in two places, and reads the file back. If any of that fails, nothing is left written.
+
+What stays held afterwards: H23 (the study companion) and H34 (the AI quoting the Qur'an) both stay on, so no
+visitor sees anything new. The text is used only as Tanzil allows: exact copies, credit to the Tanzil Project with a link,
+its notice kept. Its licence page does not mention commercial use, its FAQ says "for non-commercial purposes", and your
+question to Tanzil is not answered yet, so nothing that is sold may use the text until it is.
+
 ## What the ruling of 12 December decided without a sitting
 
 - FU-2641: a customer's emergency-access notice is always on and cannot be turned off; the Board's review window is 72
