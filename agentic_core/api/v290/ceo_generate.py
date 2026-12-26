@@ -19,6 +19,7 @@ from pydantic import BaseModel
 from typing import Optional
 
 from agentic_core.ai.gateway import gateway
+from agentic_core.ai.forecast_rule import NO_FIGURES     # G165 (FU-3443)
 from agentic_core.auth.core import get_current_user   # F04 (W1974)
 from agentic_core.api._ai_provenance import (reply_evidence as _reply_evidence)   # W727
 
@@ -84,17 +85,19 @@ _STAGE_INSTRUCTIONS: dict[str, str] = {
         "4. Partnerships and Distribution\n"
         "5. Pipeline Components (launch workflow modules)\n"
         "6. 90-Day Launch KPIs\n"
-        "Be specific with numbers, named channels, and timelines."
+        "Be specific with named channels and timelines."
+        + NO_FIGURES
     ),
     "commercialise": (
         "Generate a Commercialisation Playbook. Include:\n"
-        "1. Revenue Model (ARR projection, 12-month)\n"
+        "1. Revenue Model (how money comes in, and the assumptions a person must supply)\n"
         "2. Scaling Strategy (from pilot to growth)\n"
         "3. Enterprise Sales Process\n"
         "4. Partnership and Channel Strategy\n"
         "5. Pipeline Components (commercial operations modules)\n"
         "6. Investment/Funding Readiness Checklist\n"
-        "Be specific with financial projections and named strategies."
+        "Be specific with named strategies."
+        + NO_FIGURES
     ),
 }
 

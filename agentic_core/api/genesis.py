@@ -38,6 +38,7 @@ from agentic_core.taxonomy import (PRODUCT_LABELS, REALM_LABELS, normalise_produ
                                    normalise_realm, realm_directive)
 from agentic_core.taxonomy import is_realm as _is_realm
 from agentic_core.vbs.quality import assure_delivery
+from agentic_core.ai.forecast_rule import NO_FIGURES     # G165 (FU-3443)
 
 router = APIRouter(prefix="/api/v1/genesis", tags=["genesis-journey"])
 
@@ -1274,7 +1275,7 @@ async def genesis_journey(req: JourneyRequest, request: Request = None,
         f"Concept: {concept[:500]}\nDesign: {design[:500]}\nOperational intelligence: {operations[:500]}\n"
         f"Domain: {req.domain}\n\n"
         "## Go-To-Market Strategy\n## Revenue Model\n"
-        "## VSB Blueprint (AI CEO + C-Suite → CoE → BTO; living BMS/QMS/DCS/EMS)\n## First 90 Days",
+        "## VSB Blueprint (AI CEO + C-Suite → CoE → BTO; living BMS/QMS/DCS/EMS)\n## First 90 Days" + NO_FIGURES,
         "genesis_commercial",
     )
 
@@ -1802,7 +1803,7 @@ _DERIVED_STAGE_SPECS = {
         "agent": "genesis_economics",
         "sections": ["Costs", "Value", "Economic Viability"],
         "prompt": ("You are the IDBO Economics engine. Assess this solution's costs, the value it creates and "
-                   "whether it is economically viable.\n\n## Costs\n## Value\n## Economic Viability"),
+                   "whether it is economically viable.\n\n## Costs\n## Value\n## Economic Viability" + NO_FIGURES),
     },
     "implementation": {
         "agent": "genesis_implementation",

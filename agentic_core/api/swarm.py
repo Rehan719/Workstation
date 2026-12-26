@@ -29,6 +29,7 @@ from agentic_core.ai.gateway import gateway
 from agentic_core.organism.biobus import biobus
 from agentic_core.vbs.quality import assure_delivery, gate_word
 from agentic_core import facts as _facts107        # G107 (FU-3120) - the chain the CEO directive names
+from agentic_core.ai.forecast_rule import NO_FIGURES     # G165 (FU-3443)
 
 #  W676 - whether a quality-gate pass alone records a delivery's simulated tariff as revenue. False by the
 #  Owner's ruling of 2026-10-12; the recording code below is kept, and True restores it exactly.
@@ -232,6 +233,7 @@ async def delegate_task(req: DelegateRequest, user: dict | None = Depends(get_cu
             + (f"Context: {req.context}\n" if req.context else "")
             + "\nProvide your expert analysis and recommendations from your functional perspective. "
             "Be specific, actionable, and concise (aim for 200-400 words)."
+            + NO_FIGURES
         )
         response = await _dq(agent_prompt, f"swarm_{aid.lower()}")
         agent_responses[aid] = response
@@ -914,6 +916,7 @@ async def cascade_orchestration(req: CascadeRequest,
         "## Boundaries (what we will NOT do)\n"
         "## Mandate to the Board (what you direct the Board to govern, action-plan, and approve)\n"
         "Speak with founder-level conviction and care."
+        + NO_FIGURES
     )
     chief_mandate = await _q(chief_prompt, "cascade_chief")
 
@@ -982,6 +985,7 @@ async def cascade_orchestration(req: CascadeRequest,
             "## Resources Required\n"
             "## Metrics You Own\n"
             "## Your Centre of Excellence (the specialist team/capability you stand up and develop)"
+            + NO_FIGURES
         )
         cs = await _q(prompt + _dev_for("ceo_appraises_csuite", "AI CEO"), f"cascade_{role.lower()}")
         # That officer DRIVES its CoE — specialist functional + operational delivery for its workstream.
@@ -992,6 +996,7 @@ async def cascade_orchestration(req: CascadeRequest,
             "Deliver your CoE contribution (100-150 words):\n"
             "## Specialist Capability Applied\n## Operational Delivery (what your team produces)\n"
             "## Standards & Best Practice Enforced"
+            + NO_FIGURES
         )
         coe = await _q(coe_prompt + _dev_for("csuite_appraises_coe", "your C-Suite officer"), f"cascade_coe_{role.lower()}")
         return role, cs, coe

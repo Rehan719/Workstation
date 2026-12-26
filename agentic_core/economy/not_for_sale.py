@@ -57,9 +57,31 @@ FIELDS = ("domain", "type", "title", "brief")
 SOURCE_TEXT_ROW = "tanzil-text-licence"
 SOURCE_TEXT_WORDS = 5                  # so many words of one verse in a row, read against the text this platform fetched
 SOURCE_TEXT_LETTERS = 20               # review 1: or so many of its letters in a row, however they are spaced or joined
+#  G165 (FU-3441) - the register's faith words written in Arabic letters, as code points (dictionary words, no line of any
+#  text). A word that is also an everyday one is read only where its own words make it the faith's: hadith ("modern", "talk")
+#  beside prophetic, noble, sound or sacred; tafsir not before dreams; and the Qur'an written without its madda ("a joining")
+#  only with the article. When unsure it is kept from a price, as the Latin words are
+_ARABIC_TERMS = tuple((name, re.compile(rx)) for name, rx in (
+    ("Qur'an", "\u0642\u0631(?:\u0622|\u0621\u0627)\u0646|(?:\u0627\u0644|\u0644\u0644)\u0642\u0631\u0627\u0646"),
+    ("recitation", "\u062a\u0644\u0627\u0648(?:\u0629|\u0647|\u062a)\\b"),
+    ("mushaf", "\u0645\u0635(?:\u062d\u0641|\u0627\u062d\u0641)\\b"),
+    ("tafsir", "\u062a\u0641\u0633\u064a\u0631(?!\\s+(?:\u0627\u0644)?(?:\u0627\u062d\u0644\u0627\u0645|\u062d\u0644\u0645|\u0645\u0646\u0627\u0645))"),
+    ("hadith", "\u062d(?:\u062f\u064a\u062b|\u0627\u062f\u064a\u062b)\\s+(?:\u0627\u0644)?(?:\u0646\u0628\u0648|\u0634\u0631\u064a\u0641|\u0635\u062d\u064a\u062d|\u0642\u062f\u0633)")))
+_LETTER = {0x671: 0x627, 0x623: 0x627, 0x625: 0x627, 0x649: 0x64A, 0x6CC: 0x64A, 0x6A9: 0x643,
+           0x6BE: 0x647, 0x6C1: 0x647, 0x6D5: 0x647}
+
+
+def arabic_faith_term(text: Any) -> Optional[str]:
+    """The faith content's word this text holds in Arabic letters, by its English name, or None. Marks, joiners, stretched
+    letters and the Persian and Urdu forms are read as the plain letter."""
+    t = "".join(c for c in unicodedata.normalize("NFKC", html.unescape(str(text or "")))
+                if unicodedata.category(c) not in ("Mn", "Me", "Cf") and c != "\u0640").translate(_LETTER)
+    return next((name for name, rx in _ARABIC_TERMS if rx.search(t)), None)
+
+
 #  review 1 - said where a person reads it (the register, the marketplace page, docs/RESUME_ON_MY_MACHINE.md)
 NOT_SEEN = ("The check reads typed text only. It does not see fewer than five words of a verse with no sign or credit of the "
-            "source, a verse this platform never fetched, words of a verse mixed with other words, or the text inside a "
+            "source, a verse this platform holds no copy of, words of a verse mixed with other words, or the text inside a "
             "picture or a recording: keeping those out of what is priced is the seller's own duty.")
 #  the letters and signs below are written as code point numbers: a class of letters is no phrase, and the repository's scan
 #  for Arabic runs (scripts/quran_content_scan.py) reads escapes set side by side as one
@@ -102,6 +124,23 @@ def _bare(text: str) -> List[str]:
 
 def _runs(seq: Any, n: int) -> Iterator[Any]:
     return (seq[i:i + n] for i in range(len(seq) - n + 1))
+
+
+@functools.lru_cache(maxsize=1)
+def _whole_text(pins: Tuple[Tuple[str, str], ...]) -> Tuple[Tuple[str, ...], ...]:
+    from agentic_core.ai import quran_arabic_gate as _gate
+    return tuple(tuple(_bare(v)) for v in (_gate.dataset() or {}).values())
+
+
+def _pinned_verses() -> Tuple[Tuple[str, ...], ...]:
+    """G165 (FU-3441) - every verse of the one pinned, permitted text file where the tree holds it (the Arabic gate's own
+    reader, which refuses any other bytes); none while no file is pinned, and NOT_SEEN then says what is not seen."""
+    from agentic_core.ai import quran_arabic_gate as _gate
+    try:
+        pins = tuple(sorted(_gate.tracked_pins().items()))       # a pin is its file's digest, so one pin is one text
+        return _whole_text(pins) if pins else ()
+    except (OSError, ValueError, AttributeError):
+        return ()
 
 
 def _fetched_verses() -> Tuple[Tuple[str, ...], ...]:
@@ -152,10 +191,10 @@ def source_text_in(*texts: Any) -> Optional[str]:
     by_word = set(_runs(tuple(words), SOURCE_TEXT_WORDS))
     by_letter = set(_runs("".join(words), SOURCE_TEXT_LETTERS))
     if by_word or by_letter:
-        for v in _fetched_verses():
+        for v in _pinned_verses() + _fetched_verses():
             if (by_word and any(r in by_word for r in _runs(v, SOURCE_TEXT_WORDS))
                     or by_letter and any(r in by_letter for r in _runs("".join(v), SOURCE_TEXT_LETTERS))):
-                return "it holds words of a verse this platform fetched"
+                return "it holds words of a verse this platform has read from its source"
     return None
 
 
@@ -167,6 +206,16 @@ def source_text_refusal(*texts: Any) -> Optional[str]:
     return (f"this carries the Qur'an's sourced text ({why}), which is not for sale, and whether the Tanzil Project's text "
             f"may be used commercially is {commercial_use()} (docs/SOURCES.json, {SOURCE_TEXT_ROW}). The Qur'an tools "
             "stay free")
+
+
+def held(*texts: Any) -> Optional[Dict[str, Any]]:
+    """G165 (FU-3441) - THE ONE ANSWER FOR A RECORD MADE BEFORE THE RULE: an approved invoice or an accepted contract that
+    carries the sourced text is named to whoever holds it, with why, wherever it is read, and is not paid or delivered while
+    it does. The record itself is never changed or deleted here."""
+    why = source_text_refusal(*texts)
+    if why is None:
+        return None
+    return {"held": True, "said": f"Held: {why}. The record is kept as it was made, and from now on it is neither paid nor delivered on this platform."}
 
 
 def sale_refusal(name: Any, *texts: Any) -> Optional[str]:
@@ -196,6 +245,9 @@ def named_exclusion(deliverable: Dict[str, Any]) -> Optional[Dict[str, Any]]:
             for term in ex["terms"]:
                 if term in low:
                     return {**ex, "named_by": {"field": field, "term": term}}
+            named = arabic_faith_term(values[field]) if ex["id"] == "faith_content" else None
+            if named:                                                    # G165 (FU-3441)
+                return {**ex, "named_by": {"field": field, "term": f"{named}, in Arabic letters"}}
     #  G152 - what it HOLDS, not only what it is called: a deliverable whose text carries the sourced text
     why = source_text_in(*[deliverable.get(k) for k in ("title", "content")], values["brief"])
     if why:
@@ -208,6 +260,6 @@ def register() -> Dict[str, Any]:
             "read_by": list(FIELDS),
             "basis": ("Not for sale, and not offered as a paid tier (the Owner's ruling of 2026-09-27, P5.5). A deliverable "
                       "names an exclusion when its domain is one the exclusion names, or its type, title or brief names "
-                      "one of its terms, or when what it holds is the Qur'an's sourced text; the pricing surface refuses to "
+                      "one of its terms (the faith content's read in Arabic letters too), or when what it holds is the Qur'an's sourced text; the pricing surface refuses to "
                       "price it, with the ruling in the reason."),
             "not_seen": NOT_SEEN}

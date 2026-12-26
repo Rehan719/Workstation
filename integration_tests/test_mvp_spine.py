@@ -20702,8 +20702,9 @@ def test_w489_a_reading_is_measured_or_it_is_not_a_reading(client):
     assert "data?.market_summary || data?.roi_analysis" in bmd
     assert "const SIM_KEYS" in bmd and "drad_resilience" in bmd
     _api_src = (root / "agentic_core/synthesis/api.py").read_text(encoding="utf-8")
-    for _k in ("market_summary", "roi_analysis", "ese_adoption", "aro_efficiency",
-               "bto_roadmap", "drad_resilience"):
+    #  CHANGED ON PURPOSE (merged round G165, FU-3443): the simulation asks for no invented figure, so the four sim_results
+    #  keys are no longer specified; the dashboard draws them only from a simulation kept from before
+    for _k in ("market_summary", "roi_analysis", "assumptions_to_supply"):
         assert _k in _api_src, (f"the dashboard reads {_k}, which the API no longer specifies", _k)
 
     # ── the rationale follows the branch the engine ACTUALLY took ───────────────────────────────
@@ -87052,9 +87053,13 @@ def test_w1019_fu399_the_business_model_dashboard_is_rendered_and_a_simulation_i
     api_src = pathlib.Path(_sa.__file__).read_text(encoding="utf-8")
     prompt = api_src[api_src.index("Generate a detailed market simulation JSON for:"):]
     prompt = prompt[:prompt.index('raw = await self._query(prompt, "simulation"')]
-    asked = {"title", "market_summary", "projections", "roi_analysis", "sim_results"}
+    #  CHANGED ON PURPOSE (merged round G165, FU-3443): it asks for the assumptions a person must supply and for no figure;
+    #  projections and sim_results are the route's own now, always null with a note
+    asked = {"title", "market_summary", "assumptions_to_supply", "roi_analysis"}
+    assert "projections" not in prompt and "sim_results" not in prompt, "the platform asks a model for invented figures again"
     assert all(k in prompt for k in asked), "a field the dashboard is allowed to read is no longer asked for"
-    written = {"generated", "detail", "timestamp", "sim_results_note", "projections_note"}   # the route's own
+    written = {"generated", "detail", "timestamp", "sim_results_note", "projections_note",
+               "projections", "sim_results"}   # the route's own
     read = set(re.findall(r"\bdata\??\.(\w+)", bmd))
     assert read and read <= asked | written, ("the dashboard reads a field nothing writes", sorted(read - asked - written))
 
@@ -123406,7 +123411,11 @@ def test_w1685_the_deliverables_refuse_a_reserved_instrument_send_a_care_plan_to
     #  ... the entity a deliverable is grounded in reaches the prompt, so the rule reads it too
     grounding = _dv._grounding
     monkeypatch.setattr(_dv, "_grounding", lambda v: "\nGround this deliverable in the live VSB: W1685 Al-Noor Madrasah.")
-    assert refused(P, {"type": "report", "brief": "Write a lesson plan on fractions for Year 5"})["matched"] == ["madrasah"]
+    #  CHANGED ON PURPOSE (G165; G172 found it): since G150 (W3496, FU-3070) the rule reads a surah by its name too, and this
+    #  name holds one. It is a school of religion's, so the whole name is read; an ordinary business's is not (FU-9360,
+    #  test_g165_fu9360_)
+    assert refused(P, {"type": "report", "brief": "Write a lesson plan on fractions for Year 5"})["matched"] == [
+        "madrasah", "a surah by its name (24)"]
     monkeypatch.setattr(_dv, "_grounding", grounding)
     #  ... the path the refusal points to shows nothing before a scholar approves its exact text
     q = client.post("/api/v1/qep/curriculum", json={"subject": "W1685 tajweed rules for Year 7"}).json()

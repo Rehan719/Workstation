@@ -1,6 +1,6 @@
 // W2408 (merged round G12, D06; P11.16) - EACH CHART SAYS WHAT IT SHOWS AND HAS A TABLE. The three charts the pages draw
 // from data are mounted as their pages draw them: the business-model simulation's projections (against the
-// simulation route's answers W1019 captured, BusinessModelDashboard.fixture.json), the Reactor studio's chart of a
+// a simulation kept from before G165, olderSimulation.testdata.ts: the route writes no projected figure now), the Reactor studio's chart of a
 // series the person typed (against the studio route's answer W1026 captured, ReactorStudio.fixture.json), and the swarm
 // hub's QMS scatter (against the hub's captured answers, SwarmIntelligence.fixture.json, its run list given one
 // made-up run the quality gate assessed, since the capture's list is empty). Each says its title, units and source,
@@ -11,10 +11,10 @@ import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import model from '../pages/synthesis/BusinessModelDashboard.fixture.json';
 import studio from '../pages/synthesis/ReactorStudio.fixture.json';
 import swarm from './organism/SwarmIntelligence.fixture.json';
 import { BusinessModelDashboard } from '../pages/synthesis/BusinessModelDashboard';
+import { OLDER } from '../pages/synthesis/olderSimulation.testdata';
 import { ReactorStudio } from '../pages/synthesis/ReactorStudio';
 import SwarmIntelligence from './organism/SwarmIntelligence';
 import { CHART_CATEGORICAL, chartColour } from './ChartFrame';
@@ -30,9 +30,8 @@ afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 describe('the charts (W2408, P11.16)', () => {
   it('the projections: simulated, dashed, with their source, and the table holds each projected figure', () => {
-    const { answer } = model.model;
-    const data = JSON.parse(answer.content);
-    render(<BusinessModelDashboard data={data} servedBy={answer.served_by} isExternal={answer.is_external} />);
+    const data = OLDER;
+    render(<BusinessModelDashboard data={data} servedBy="ollama:w1019-made-up" isExternal={false} />);
     const frame = screen.getByTestId('projections-chart');
     expect(within(frame).getByTestId('chart-basis').textContent).toBe('Simulated');
     expect(within(frame).getByTestId('chart-title').textContent).toBe('Projected revenue, years 1, 3 and 5');

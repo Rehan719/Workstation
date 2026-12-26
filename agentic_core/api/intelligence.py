@@ -46,6 +46,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from agentic_core.ai.gateway import gateway
+from agentic_core.ai.forecast_rule import NO_FIGURES     # G165 (FU-3443)
 
 router = APIRouter(prefix="/api/v1/intelligence", tags=["intelligence-engines"])
 
@@ -60,7 +61,7 @@ _BDP_STAGES = [
     ("customer_discovery", "Customer Discovery",       "Identify ideal customer profiles and their jobs-to-be-done"),
     ("business_model",     "Business Model Design",    "Design revenue model, pricing, and unit economics"),
     ("go_to_market",       "Go-to-Market Strategy",    "Build acquisition, distribution, and sales strategy"),
-    ("financial_model",    "Financial Modelling",      "Project revenue, costs, cash flow, and break-even"),
+    ("financial_model",    "Financial Modelling",      "Set out how money moves, and the assumptions a person must supply"),
     ("risk_assessment",    "Risk & Resilience",        "Identify and mitigate key business risks"),
     ("executive_summary",  "Executive Summary",        "Synthesise into a complete executive summary"),
 ]
@@ -70,13 +71,14 @@ _BDP_PROMPTS = {
         "You are the CMO and Chief Strategy Officer of Workstation IDBO. "
         "Deliver a rigorous, complete market analysis:\n\n"
         "Challenge: {challenge}\nDomain: {domain}\nContext: {context}\n\n"
-        "## Market Size (TAM / SAM / SOM with specific £/$ estimates and methodology)\n"
+        "## Market Size (how it would be worked out, the published sources to read, and what a person must supply)\n"
         "## Market Segmentation (3-5 distinct segments ranked by opportunity)\n"
-        "## Competitive Landscape (top 5 competitors: strengths, weaknesses, market share)\n"
+        "## Competitive Landscape (top 5 competitors: strengths, weaknesses)\n"
         "## Market Trends & Tailwinds (3-5 structural forces favouring this opportunity)\n"
         "## Market Timing (why now — what has changed in the last 2 years)\n"
         "## Barriers to Entry (what protects a well-positioned entrant)\n"
         "## Win Strategy (the 1 asymmetric advantage that makes this winnable)\n"
+        + NO_FIGURES
     ),
     "value_proposition": (
         "You are the Chief Product Officer of Workstation IDBO. "
@@ -100,19 +102,21 @@ _BDP_PROMPTS = {
         "## Pain Points Hierarchy (ranked by severity and frequency — top 6 pains)\n"
         "## Buyer Journey Map (Awareness → Consideration → Decision → Onboarding → Expansion)\n"
         "## Willingness-to-Pay Signals (pricing anchors, budget cycles, decision-making criteria)\n"
-        "## Early Adopter Profile (the precise segment to target in month 1-3)\n"
+        "## Early Adopter Profile (the precise segment to target first)\n"
+        + NO_FIGURES
     ),
     "business_model": (
         "You are the CFO designing the complete business model:\n\n"
         "Challenge: {challenge}\nDomain: {domain}\nContext: {context}\n\n"
-        "## Revenue Streams (all revenue streams with % of total revenue projection)\n"
+        "## Revenue Streams (each way money comes in, and who pays)\n"
         "## Pricing Strategy (pricing model, tiers, anchoring, freemium/trial logic)\n"
-        "## Unit Economics (CAC, LTV, Payback Period, LTV:CAC ratio — with methodology)\n"
+        "## Unit Economics (CAC, LTV, payback — how each is worked out, and what a person must supply)\n"
         "## Cost Structure (fixed costs, variable costs, COGS, key cost drivers)\n"
         "## Key Partnerships (3-5 critical partners — what each unlocks)\n"
         "## Key Resources (AI, data, IP, talent — what is essential to deliver value)\n"
-        "## Financial Projections (Month 1, 3, 6, 12, 24, 36 — revenue, customers, burn)\n"
-        "## Break-Even Analysis (when and at what revenue/volume level)\n"
+        "## Financial Assumptions You Must Supply (each with why it matters and a marked blank)\n"
+        "## Break-Even Method (how it is worked out from those assumptions)\n"
+        + NO_FIGURES
     ),
     "go_to_market": (
         "You are the CMO designing the go-to-market strategy:\n\n"
@@ -120,23 +124,25 @@ _BDP_PROMPTS = {
         "## GTM Motion (PLG / SLG / Channel-led / Hybrid — justify for this market)\n"
         "## Beachhead Market (the one segment to win first and why)\n"
         "## Launch Sequence (pre-launch → launch → post-launch — week-by-week for 12 weeks)\n"
-        "## Acquisition Channels (ranked by expected CAC, volume, and strategic value)\n"
+        "## Acquisition Channels (ranked by strategic value, with what to measure)\n"
         "## First 100 Customers Plan (exactly how to acquire the first 100 paying customers)\n"
         "## Content & Thought Leadership Strategy (owned media, SEO, community)\n"
         "## Partnerships & Distribution Leverage (channel partners, integrations, co-selling)\n"
-        "## 90-Day Commercial Targets (specific KPIs with numbers for revenue, pipeline, CAC)\n"
+        "## 90-Day Commercial Measures (what to measure; each target is a marked blank for you)\n"
+        + NO_FIGURES
     ),
     "financial_model": (
         "You are the CFO building the financial model:\n\n"
         "Challenge: {challenge}\nDomain: {domain}\nContext: {context}\n\n"
         "## Revenue Model Architecture (how revenue scales with customers and usage)\n"
-        "## Year 1 Monthly Projection (M1-M12: customers, MRR, churn, net revenue)\n"
-        "## Year 2-3 Annual Projection (ARR, growth rate, gross margin, EBITDA trajectory)\n"
-        "## Cost Breakdown (headcount, infrastructure, sales & marketing, G&A — phased)\n"
-        "## Monthly Cash Burn Rate (by phase: pre-product, MVP, growth)\n"
-        "## Break-Even Analysis (revenue and customer count to reach cash-flow positive)\n"
+        "## Assumptions You Must Supply (customers, prices, churn, costs: each with why it matters and a marked blank)\n"
+        "## Structure of the Model (which lines follow from which assumptions)\n"
+        "## Cost Breakdown (headcount, infrastructure, sales & marketing, G&A — the kinds of cost)\n"
+        "## Cash Use (what uses cash in each phase: pre-product, MVP, growth)\n"
+        "## Break-Even Method (how it is worked out from the assumptions)\n"
         "## Cash Needs (what running the plan costs, runway, the milestones each step needs)\n"
-        "## Key Assumptions & Sensitivities (top 5 assumptions; bull/base/bear scenarios)\n"
+        "## Key Assumptions & Sensitivities (which assumptions change the answer most)\n"
+        + NO_FIGURES
     ),
     "risk_assessment": (
         "You are the CLO and COO conducting risk assessment:\n\n"
@@ -156,13 +162,14 @@ _BDP_PROMPTS = {
         "Full analysis: {context}\n\n"
         "## The Opportunity (the problem, why it matters, why now)\n"
         "## The Solution (what it is, how it works, why it's 10x better)\n"
-        "## Market (TAM/SAM/SOM, target segment, market timing)\n"
+        "## Market (target segment, market timing)\n"
         "## Business Model (revenue model, unit economics, margin profile)\n"
-        "## Traction & Validation (early evidence, customers, metrics)\n"
+        "## Traction & Validation (only the evidence given above)\n"
         "## Competitive Advantage (the moat — what makes this defensible)\n"
         "## Team (key people, relevant experience, unfair advantages)\n"
         "## Next Steps (the milestones and what each needs)\n"
-        "## 12-Month Vision (where this is in 12 months)\n"
+        "## 12-Month Vision (where this is in 12 months, in words)\n"
+        + NO_FIGURES
     ),
 }
 
@@ -208,10 +215,10 @@ _SPI_PROMPTS = {
         "Generate rigorous hypotheses:\n\n"
         "Research Question: {challenge}\nDomain: {domain}\nContext: {context}\n\n"
         "## Null Hypothesis H0 (precise, testable, falsifiable)\n"
-        "## Alternative Hypothesis H1 (directional prediction with rationale)\n"
+        "## Alternative Hypothesis H1 (its direction, with rationale)\n"
         "## Secondary Hypotheses (2-3 subsidiary hypotheses to test)\n"
         "## Mechanistic Model (proposed causal mechanism linking variables)\n"
-        "## Effect Size Prediction (expected magnitude and direction with justification)\n"
+        "## Effect Size (the smallest that would matter, and which earlier study to take it from)\n"
         "## Key Assumptions (5 assumptions that must hold for the hypotheses to be valid)\n"
         "## Feasibility Assessment (technical, ethical, resource feasibility — 1-10 each)\n"
         "## Hypothesis Prioritisation (which to test first and why)\n"
@@ -265,8 +272,9 @@ _SPI_PROMPTS = {
         "## Commercial Potential (IP, spin-out, licensing, industry partnership opportunities)\n"
         "## Ethical Impact (potential harms, dual-use concerns, equity implications)\n"
         "## Impact Timeline (when impacts materialise: 1 year / 5 years / 10 years)\n"
-        "## Impact Metrics (Research Excellence Framework / Altmetrics / citation prediction)\n"
+        "## Impact Metrics (Research Excellence Framework / Altmetrics)\n"
         "## Impact Maximisation Actions (3 high-leverage activities to amplify research impact)\n"
+        + NO_FIGURES
     ),
     "dissemination_plan": (
         "Plan the research communication and knowledge translation:\n\n"
@@ -1374,7 +1382,7 @@ _DDPIE_PROMPTS = {
         "## Unit Test Strategy (what to test, mocking strategy, coverage targets per module)\n"
         "## Integration Test Strategy (which integrations to test, test doubles vs real systems)\n"
         "## End-to-End Test Scenarios (10 critical user journeys to automate)\n"
-        "## Performance Test Plan (load testing, stress testing, SLA targets with specific numbers)\n"
+        "## Performance Test Plan (load testing, stress testing, and the response times a person must set)\n"
         "## Security Test Plan (SAST tools, DAST schedule, penetration test scope)\n"
         "## Test Data Management (fixtures, factories, anonymisation, environment isolation)\n"
         "## Quality Gates (must pass before merge, before staging, before production)\n"
@@ -1392,11 +1400,12 @@ _DDPIE_PROMPTS = {
         "## Environment Strategy (dev/staging/prod — config, secrets, promotion gates)\n"
         "## Deployment Strategy (blue/green / canary / rolling — justify for this system)\n"
         "## Observability Stack (metrics, logging, distributed tracing, alerting — tools and dashboards)\n"
-        "## SLA / SLO / SLI Definitions (availability, latency, error rate targets with numbers)\n"
+        "## SLA / SLO / SLI Definitions (availability, latency, error rate — each target is yours to set)\n"
         "## On-Call Runbook (escalation path, incident severity levels, war room procedure)\n"
         "## Disaster Recovery Plan (RPO/RTO targets, backup strategy, failover procedure)\n"
         "## Cost Optimisation Strategy (right-sizing, auto-scaling, reserved vs spot instances)\n"
         "## GitOps Workflow (branch strategy, PR gates, automated deploy trigger rules)\n"
+        + NO_FIGURES
     ),
     "technical_review": (
         "Review this design as a technical review board would. "
@@ -1410,9 +1419,9 @@ _DDPIE_PROMPTS = {
         "## Code Review Standards Charter (criteria, time expectations, reviewer responsibilities)\n"
         "## Non-Functional Requirements Validation (each NFR: met / partially / not met — with evidence)\n"
         "## Dependency Vulnerability Assessment (key dependencies, update cadence, CVE monitoring)\n"
-        "## Scalability Projection (current design supports N users — re-architecture trigger points)\n"
+        "## Scalability (current design supports N users — re-architecture trigger points)\n"
         "## Operational Readiness Checklist (24-point go-live readiness gate)\n"
-        "## Technical Debt Budget (what debt is acceptable now vs what must be paid before launch)\n"
+        "## Technical Debt (what debt is acceptable now vs what must be paid before launch)\n"
         "## Go / No-Go Decision with Conditions (gate recommendation with specific criteria)\n"
         "## Technical Roadmap — Post-Launch Priorities (next 6 months engineering agenda)\n"
     ),

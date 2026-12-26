@@ -1173,6 +1173,20 @@ def _grounding(vsb_id: Optional[str]) -> str:
         return ""
 
 
+def _grounding_as_read(vsb_id: Optional[str], *beside: Any) -> str:
+    """G165 (FU-9360) - the grounding as the teaching rule reads it: word for word, but for the entity's own name in the
+    place this module puts it, read by subject_screen.business_name_as_read. Its domain and mission, and the name again
+    in either, are a person's words and are read as they are. What reaches the prompt is _grounding, unchanged."""
+    said = _grounding(vsb_id)
+    if not said or not vsb_id:
+        return said
+    from agentic_core.api.vsb import _load_vsb
+    from agentic_core.religious_domain.subject_screen import business_name_as_read
+    name = str((_load_vsb(vsb_id) or {}).get("name") or "")
+    before, at, after = said.partition(f"in the live VSB: {name} (")
+    return before + at.replace(name, business_name_as_read(name, *beside, after)) + after if name and at else said
+
+
 def _weakest_sections(content: str, secs: List[str]) -> List[str]:
     """The declared sections a draft does NOT actually cover — the concrete thing an improvement
     pass should attack. Measured from the draft, never guessed."""
@@ -1237,7 +1251,8 @@ def _refuse_asks1685(subject: str, act: str, title: Any, brief: Any, d_type: Any
         if said:
             from agentic_core.religious_domain.subject_screen import refuse_if_religious_teaching
             from agentic_core.religious_domain.subject_screen import _words as _marks_dropped   # W1242c's reading
-            parts = (title, brief, d_type, domain, *secs, _grounding(vsb_id))
+            parts = (title, brief, d_type, domain, *secs,
+                     _grounding_as_read(vsb_id, title, brief, d_type, domain, *secs))      # G165 (FU-9360)
             #  W1720 - a teaching ask that names RE or RS as the subject's name (W1699's reading, typed: a capital R and
             #  no colon) is refused by the Owner's ruling of 2026-10-12, whatever its topic
             import unicodedata as _ud1720

@@ -4,7 +4,8 @@
 // beside the result's own provenance. Until now it was read only as source text. This mounts the real dashboard
 // against POST /api/v1/synthesis/generate's answers (BusinessModelDashboard.fixture.json, captured on a fresh store):
 // the floor's, which says no simulation came back, and two replies made up for the capture and run through the
-// route, one whole and one without its simulation results. Each is drawn as the studio draws it: the content
+// route, one with what a person must supply and one without. No projected figure is asked for or passed on (G165, FU-3443), and an
+// older simulation kept with figures (olderSimulation.testdata.ts) is still drawn. Each is drawn as the studio draws it: the content
 // parsed, and the result's served_by and is_external handed in beside it.
 //
 // Rendering found three defects, fixed in this round:
@@ -18,6 +19,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import captured from './BusinessModelDashboard.fixture.json';
 import { BusinessModelDashboard } from './BusinessModelDashboard';
+import { OLDER } from './olderSimulation.testdata';
 
 type Answer = { content: string; served_by: string | null; is_external: boolean };
 
@@ -31,7 +33,7 @@ function draw(answer: Answer) {
 // a card's figure: the line under its label
 const figure = (label: string) => screen.getByText(label).nextElementSibling?.textContent;
 
-const NONE_CHARTED = 'The model returned no financial projections, so none are charted.';
+const NONE_CHARTED = 'No projected figure is given here, so none is charted.';
 const CHART = '.recharts-responsive-container';
 
 describe('BusinessModelDashboard, a simulation drawn as the route answered it', () => {
@@ -61,36 +63,43 @@ describe('BusinessModelDashboard, a simulation drawn as the route answered it', 
     expect(screen.queryByRole('button')).toBeNull();
   });
 
-  it('a whole reply: each figure the model gave, under its own label, and the badge names the model', () => {
+  it('G165: a whole reply lists what the person must supply, with a marked blank, and shows no figure', () => {
     const { answer, simulation } = captured.model;
     const { container } = draw(answer);
     expect(screen.getByTestId('model-provenance').textContent).toBe(`in-house · ${answer.served_by}`);
-    expect(screen.queryByRole('status')).toBeNull();                 // nothing is missing, so nothing is noted
+    const asks = screen.getByTestId('assumptions').textContent ?? '';
+    for (const a of simulation.assumptions_to_supply) expect(asks).toContain(a.assumption);
+    expect(asks.split('Yours to supply: not given').length - 1).toBe(simulation.assumptions_to_supply.length);
+    expect(screen.getByTestId('no-projection').textContent).toBe(simulation.projections_note);
+    expect(screen.getByRole('status').textContent).toBe(simulation.sim_results_note);
+    expect(screen.getByText(NONE_CHARTED)).toBeTruthy();
+    expect(container.querySelector(CHART)).toBeNull();
+    expect(screen.getByText(simulation.market_summary)).toBeTruthy();
+    expect(screen.getByText(simulation.roi_analysis)).toBeTruthy();
+  });
+
+  it('a simulation kept from before is still drawn: each figure it holds, under its own label', () => {
+    const { container } = render(<BusinessModelDashboard data={OLDER} servedBy="ollama:w1019-made-up" isExternal={false} />);
+    expect(screen.queryByRole('status')).toBeNull();
     expect(figure('ROI Efficiency')).toBe('18%');
     expect(figure('Swarm Multiplier')).toBe('1.5x');
     expect(figure('ESE Adoption')).toBe('4%');
     expect(figure('ARO Efficiency')).toBe('18%');
     expect(figure('BTO Velocity')).toBe('1.5x');
     expect(figure('DRAD Resilience')).toBe('120ms');
-    expect(screen.getByText(simulation.market_summary)).toBeTruthy();
-    expect(screen.getByText(simulation.roi_analysis)).toBeTruthy();
     expect(screen.queryByText(NONE_CHARTED)).toBeNull();
     expect(container.querySelector(CHART)).not.toBeNull();
     expect(screen.queryByTestId('no-sim-parameters')).toBeNull();
     expect(screen.queryByTestId('no-market-strategy')).toBeNull();
   });
 
-  it('a reply without simulation results: the route\'s note says so, and what the model did give is shown', () => {
+  it('a reply that lists no assumption: says so, and what the model did give is shown', () => {
     const { answer, simulation } = captured.partial;
-    const { container } = draw(answer);
+    draw(answer);
     expect(screen.getByRole('status').textContent).toBe(simulation.sim_results_note);
+    expect(screen.getByTestId('no-assumptions')).toBeTruthy();
     expect(figure('ROI Efficiency')).toBe('—');
-    expect(figure('Swarm Multiplier')).toBe('—');
-    const none = screen.getByTestId('no-sim-parameters').textContent;
-    expect(none).toContain('No simulation parameters were returned.');
-    expect(none).not.toContain('the model produced no simulation');  // it did; only its results are missing
-    expect(screen.queryByText(NONE_CHARTED)).toBeNull();                 // its projections came back
-    expect(container.querySelector(CHART)).not.toBeNull();
+    expect(screen.getByTestId('no-sim-parameters').textContent).not.toContain('the model produced no simulation');
     expect(screen.getByText(simulation.market_summary)).toBeTruthy();
   });
 

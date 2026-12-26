@@ -676,7 +676,7 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-3438, FU-3439, FU-3440 (G152, your reading sitting of 26 Dec 2026): the Tanzil Project was asked on 26 December,
     as the laptop session reports, whether its Quran text may be used where a platform also charges; send its answer when it
     comes (until then the text stays in the free tools, and a price is refused to typed text found to carry it; the check
-    does not see fewer than five words with no sign or credit of the source, a verse this platform never fetched, words
+    does not see fewer than five words with no sign or credit of the source, a verse this platform holds no copy of, words
     mixed with others, or text in a picture or a recording, so those are for a person to keep out). May Europe PMC's metadata be
     kept: for the solicitor or the provider (until then it is shown with credit and not kept). And the Companies Act 2006's
     provisions on forming a company, to be read in your own session before trigger 1. Default if you

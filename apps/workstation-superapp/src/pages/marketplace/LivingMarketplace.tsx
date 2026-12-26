@@ -401,7 +401,7 @@ export const LivingMarketplace: React.FC = () => {
           <p className="text-xs text-ink-muted font-bold mt-2">
             Open any listing to set its price (virtual WST), edit it, or get an AI valuation.
             {' '}A listing that carries the Qur&apos;an&apos;s text takes no price. That check reads typed text only: it does not
-            see a quotation under five words, words mixed with others, or text inside a picture or a recording, so please keep
+            see a quotation under five words, a verse this platform holds no copy of, words mixed with others, or text inside a picture or a recording, so please keep
             those out of anything you price.
           </p>
         )}
@@ -660,7 +660,7 @@ const ListingDrawer: React.FC<{ id: string; onClose: () => void }> = ({ id, onCl
                 className="px-3 py-2 bg-surface border border-subtle text-ink-secondary font-semibold rounded-xl text-xs disabled:opacity-40">
                 {busy === 'val' ? 'Valuing…' : 'Get AI valuation'}
               </button>
-              <p className="text-xs text-ink-muted mt-1">Advisory only — nothing is auto-priced; a floor-only backend refuses rather than fabricating a valuation.</p>
+              <p className="text-xs text-ink-muted mt-1">Advisory only — a method and what you must supply, never a figure; nothing is auto-priced.</p>
               {valuation && badge && (
                 <div className="mt-2 p-3 rounded-xl bg-surface border border-subtle">
                   <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${badge.cls}`} title={badge.title}>{badge.label}</span>

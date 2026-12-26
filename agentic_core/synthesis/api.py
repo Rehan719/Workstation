@@ -14,6 +14,7 @@ import uuid
 
 from agentic_core.store_paths import DATA_DIR
 from agentic_core.ai.gateway import gateway
+from agentic_core.ai.forecast_rule import NO_FIGURES, figures_dropped     # G165 (FU-3443)
 #  W1020 - the two template modules, synthesis/presentation.py and synthesis/business_model.py, are removed: their
 #  last callers were the audiobook's and the canvas's fallbacks below, which handed a template over as the topic's
 #  content when the model's reply did not parse
@@ -389,6 +390,7 @@ class SynthesisManager:
                 "revenue_streams (array), key_resources (array), key_activities (array), "
                 "key_partners (array), cost_structure (array), market_opportunity, "
                 "competitive_advantage. No markdown — only the JSON object."
+                + NO_FIGURES
             )
             raw = await self._query(prompt, "business_model", said=instructions)
             canvas = self._extract_json_object(raw)
@@ -412,14 +414,12 @@ class SynthesisManager:
             prompt = (
                 f'Generate a detailed market simulation JSON for: "{topic}".{ctx_block}\n\n'
                 "Return ONLY a JSON object with keys: "
-                "title, market_summary, projections ({{year_1, year_3, year_5}} as USD numbers), "
-                "roi_analysis (string), "
-                "sim_results (object with ese_adoption, aro_efficiency, bto_roadmap, drad_resilience — "
-                "matching the structure: ese_adoption has early_adopter/fast_follower/laggard each with revenue+market_share, "
-                "aro_efficiency has resource_optimization_gain+cost_reduction_per_patient, "
-                "bto_roadmap has implementation_speed_multiplier+milestone_confidence, "
-                "drad_resilience has adaptation_latency_ms). "
+                "title, market_summary (string), "
+                "roi_analysis (string: how a return would be worked out, in words), "
+                "assumptions_to_supply (array of {assumption, why_it_matters}: what a person must supply before any "
+                "figure could be worked out). "
                 "No markdown — only the JSON object."
+                + NO_FIGURES
             )
             raw = await self._query(prompt, "simulation", said=instructions)
             model = self._extract_json_object(raw)
@@ -444,16 +444,21 @@ class SynthesisManager:
             # nothing marking which was which — the consumer could not tell them apart, and the UI
             # rendered both identically. Real mixed with fabricated is worse than either alone.
             #
-            # Absence is now reported as absence. The dashboard shows what the model produced and
-            # says plainly when it produced no simulation.
-            if not isinstance(model.get("sim_results"), dict) or not model.get("sim_results"):
-                model["sim_results"] = None
-                model["sim_results_note"] = ("The model did not return simulation results. None are "
-                                             "shown, because any shown here would be invented.")
-            if not model.get("projections"):
-                model["projections"] = None
-                model["projections_note"] = ("The model did not return financial projections. None "
-                                             "are shown.")
+            # G165 (FU-3443) - AND THE MODEL'S OWN ARE NOT ASKED FOR. The prompt asked for revenue in years 1, 3 and 5,
+            # market shares and efficiency gains, none measured by anybody: the Owner bars invented figures. It asks for
+            # the assumptions a person must supply; a figure the model gives all the same is not passed on. A simulation
+            # kept from before is not changed, and the dashboard still draws what it holds.
+            figures_dropped(model)
+            model["sim_results"] = None
+            model["sim_results_note"] = ("No simulation results are shown: nothing was measured, so any figure here "
+                                         "would be invented.")
+            model["projections"] = None
+            model["projections_note"] = ("No projected figure is given: the platform gives none. What a person must "
+                                         "supply to work one out is listed.")
+            _asks = model.get("assumptions_to_supply")
+            model["assumptions_to_supply"] = [
+                {k: str(a[k])[:400] for k in ("assumption", "why_it_matters") if a.get(k)}
+                for a in (_asks if isinstance(_asks, list) else []) if isinstance(a, dict) and a.get("assumption")]
             content = json.dumps(model, indent=2)
             metadata.update(format="json", title=model["title"])
 

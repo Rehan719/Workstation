@@ -35,6 +35,10 @@ export const BusinessModelDashboard: React.FC<{ data: any; servedBy?: string | n
   { data, servedBy, isExternal }) => {
   const sim = data?.sim_results ?? null;
   const proj = data?.projections ?? null;
+  //  G165 (FU-3443) - what a person must supply before a figure could be worked out. The route gives no projected figure any
+  //  more; the chart and the parameters below draw only a simulation kept from before
+  const asks: { assumption: string; why_it_matters?: string }[] =
+    Array.isArray(data?.assumptions_to_supply) ? data.assumptions_to_supply : [];
   const chartData = proj
     ? [
         { name: "Year 1", value: proj.year_1 },
@@ -60,6 +64,27 @@ export const BusinessModelDashboard: React.FC<{ data: any; servedBy?: string | n
           {data?.detail || data?.sim_results_note || data?.projections_note}
         </p>
       )}
+      {data?.sim_results_note && data?.projections_note && (
+        <p data-testid="no-projection" className="text-xs text-ink-muted leading-relaxed">{data.projections_note}</p>
+      )}
+      <Card className="p-8 border-subtle bg-overlay/40">
+         <h3 className="text-sm font-semibold text-ink mb-4">What you need to supply</h3>
+         {asks.length === 0 ? (
+            <p data-testid="no-assumptions" className="text-xs text-ink-muted leading-relaxed">
+               No assumption was listed. A figure needs one from you before it can be worked out.
+            </p>
+         ) : (
+            <ul data-testid="assumptions" className="space-y-3">
+               {asks.map((a, i) => (
+                  <li key={i} className="text-xs text-ink leading-relaxed">
+                     <span className="font-bold">{a.assumption}</span>
+                     {a.why_it_matters && <span className="text-ink-muted"> — {a.why_it_matters}</span>}
+                     <span className="block text-ink-muted">Yours to supply: not given</span>
+                  </li>
+               ))}
+            </ul>
+         )}
+      </Card>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
          {/* W1019 — a "Market Size" card read data.market_size, a field the route never asks the model for and no
              writer of a simulation emits, so it said "—" over every one. Removed, as the alignment card was. */}
@@ -76,7 +101,7 @@ export const BusinessModelDashboard: React.FC<{ data: any; servedBy?: string | n
             </h3>
             {chartData.length === 0 ? (
                <p className="text-xs text-ink-muted italic py-10">
-                  The model returned no financial projections, so none are charted.
+                  No projected figure is given here, so none is charted.
                </p>
             ) : (
             <ChartFrame

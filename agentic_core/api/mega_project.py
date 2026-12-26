@@ -19,6 +19,7 @@ from fastapi import APIRouter
 from pydantic import BaseModel
 
 from agentic_core.api._ai_provenance import ai_text, person_said
+from agentic_core.ai.forecast_rule import NO_FIGURES     # G165 (FU-3443)
 
 router = APIRouter(prefix="/api/v1/mega-project", tags=["mega-project"])
 
@@ -45,10 +46,11 @@ async def synthesise(req: SynthesiseRequest):
     _sp1744.refuse_at_door("this synthesis", "mega_project", ("the concept", req.concept), ("the domain", req.domain))
     prompt = (
         "You are the Mega-Project Synthesis Engine. Produce honest, investor-grade deliverables for a "
-        "large-scale concept. Do NOT invent specific figures — frame valuations, ROI and confidence as "
-        "to-be-modelled with the method to derive them.\n\n"
+        "large-scale concept. Frame valuations, ROI and confidence as to-be-modelled, with the method to derive "
+        "them.\n\n"
         f"Concept: {req.concept}\nDomain: {req.domain}\n\n"
         + "\n".join(f"## {s}" for s in _SECTIONS)
+        + NO_FIGURES
     )
     #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the concept, of the domain it names
     from agentic_core.ai import data_class as _dc1754

@@ -52,6 +52,22 @@ SAID = ("Refused: this platform gives no forecast figure. A forecast is not a me
         "estimated here. The records you hold, and what they say has happened, can be read instead.")
 
 
+def figures_dropped(answer: Dict[str, Any]) -> bool:
+    """G165 (FU-3443) - take out of a model's JSON answer, in place, each part that by its name holds figures to come or a
+    simulation's, which no prompt asks for; True when one was there, so the caller can say so. It reads names, not values."""
+    named = [k for k in answer if re.search(r"projection|projected|forecast|sim_results|valuation", str(k), re.I)]
+    return any([bool(answer.pop(k)) for k in named])
+
+
+#  G165 (FU-3443) - THE PLATFORM'S OWN PROMPTS ASK FOR NO FIGURE EITHER (the Owner bars invented figures). Each prompt that
+#  speaks of money or of a market ends with these words, and none asks for a figure to come: the guard reads every prompt
+#  the product writes (integration_tests/g165_prompts.py), so a new one is held to it too
+NO_FIGURES = ("\nMake up no figure. An amount of money, a percentage, a price, a market size or share, a rate of growth or a number "
+              "of customers is written only when the text above gives it, and none is given for a time to come. Where one is "
+              "needed, name the assumption a person must supply, say why it matters, and leave a marked blank, written as "
+              "[yours to supply].\n")
+
+
 #  G149 (FU-3037) - what is said about a forecast without asking for one. Each is read against the words just before a
 #  mention, or just after it, inside its own sentence
 _END = re.compile(r"[.?!](?=\s|$)|[;\n]")

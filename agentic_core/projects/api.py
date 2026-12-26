@@ -41,6 +41,7 @@ from agentic_core.auth.core import get_current_user, request_owner_id, user_can_
 from agentic_core.auth import owner_ids as _oi2707      # W2707 - a project's owner is its account id
 
 from agentic_core.ai.gateway import gateway
+from agentic_core.ai.forecast_rule import NO_FIGURES     # G165 (FU-3443)
 from agentic_core.organism.biobus import biobus
 
 router = APIRouter(prefix="/projects", tags=["projects"])
@@ -112,8 +113,9 @@ STAGE_PROMPTS: dict[Stage, str] = {
     "commercialise": (
         "Generate a Commercialisation Playbook for the following project. "
         "Include: go-to-market strategy, pricing model, customer acquisition channels, "
-        "revenue projections (12-month), partnership opportunities, and launch checklist. "
-        "Be specific with numbers, timelines, and named channels."
+        "the assumptions about income a person must supply, partnership opportunities, and launch checklist. "
+        "Be specific with timelines and named channels."
+        + NO_FIGURES
     ),
 }
 

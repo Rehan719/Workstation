@@ -29,6 +29,7 @@ from agentic_core.auth.core import auth_enabled, get_current_user, user_can_acce
 from agentic_core.auth import owner_ids as _oi3102                     # W3102 - the asker by account id
 
 from agentic_core.ai.gateway import gateway
+from agentic_core.ai.forecast_rule import NO_FIGURES     # G165 (FU-3443)
 from agentic_core.organism.biobus import biobus
 from agentic_core.api._ai_provenance import (reply_evidence as _reply_evidence)   # W727
 
@@ -1192,7 +1193,8 @@ async def generate_fund_report(req: FundReportRequest, user: dict | None = Depen
         "## Risk Assessment\n"
         "## Value Creation Highlights\n"
         "## Recommendations (capital reallocation, new opportunities)\n"
-        "## Outlook\n"
+        "## Outlook (in words)\n"
+        + NO_FIGURES
     )
 
     biobus.fire_signal("cognitive", "fund.report", f"Fund report: {req.focus}/{req.period}", 0.5)
@@ -1251,20 +1253,19 @@ async def ai_valuation(req: ValuationRequest, user: dict | None = Depends(get_cu
     from agentic_core.legal import specialist as _sp1975
     _sp1975.refuse_at_door("this valuation", "fund", ("the title", req.title), ("the description", req.description), ("the domain", req.domain), ("the market context", req.market_context))
     prompt = (
-        f"Draft a market valuation assessment, stating every assumption.\n\n"
+        f"Set out how this product or service could be valued, as a method and never as a figure.\n\n"
         f"Product/Service: {req.title}\n"
         f"Description: {req.description}\n"
         f"Domain: {req.domain}\n"
         + (f"Market context: {req.market_context}\n" if req.market_context else "")
         + "\nDeliver:\n"
-        "## Valuation Summary (range in £ and WST equivalent)\n"
-        "## Valuation Methodology Used\n"
-        "## Market Comparable Analysis\n"
-        "## Revenue Potential (Year 1, 3, 5 projections)\n"
+        "## Methods That Fit (and why)\n"
+        "## Comparables to Look Up (what to compare with and where it is published)\n"
+        "## Assumptions You Must Supply (each with a marked blank)\n"
         "## Key Value Drivers\n"
         "## Key Value Detractors / Risks\n"
-        "## Recommended Pricing Strategy\n"
-        "## Exit Multiple Estimate\n"
+        "## Pricing Approach (how a price could be set, with no price)\n"
+        + NO_FIGURES
     )
 
     # §17.5 invariant 1 (W343, FU-276) — the caller's identity reaches the memory layer, or what they asked for is stored where even they cannot recall it.
@@ -1289,5 +1290,5 @@ async def ai_valuation(req: ValuationRequest, user: dict | None = Depends(get_cu
         "served_by": meta.get("served_by"),
         "is_external": meta.get("is_external"),
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "disclaimer": "AI valuation for planning purposes only. Professional financial advice required for investment decisions.",
+        "disclaimer": "A way to value it, with no figure: the platform gives none (G165). For planning purposes only. Professional financial advice required for investment decisions.",
     }

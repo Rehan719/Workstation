@@ -15,8 +15,8 @@
   "scan_only_no_open_clause": 32,
   "pages": 310,
   "rendered_test_files": 435,
-  "testids_declared": 2942,
-  "testids_exercised": 2117,
+  "testids_declared": 2946,
+  "testids_exercised": 2121,
   "testids_not_exercised": 825,
   "testid_templates": 197,
   "testid_templates_exercised": 136
@@ -8831,8 +8831,8 @@
    "unclassified": 2,
    "driving_a_route": 10,
    "rendered_tests": 2,
-   "testids": 7,
-   "testids_exercised": 6
+   "testids": 8,
+   "testids_exercised": 7
   },
   "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx": {
    "tests": 84,
@@ -9111,8 +9111,8 @@
    "unclassified": 0,
    "driving_a_route": 3,
    "rendered_tests": 2,
-   "testids": 4,
-   "testids_exercised": 4
+   "testids": 7,
+   "testids_exercised": 7
   },
   "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx": {
    "tests": 68,
@@ -25126,6 +25126,15 @@
     "apps/workstation-superapp/src/components/conversation/ConversationView.test.tsx"
    ]
   },
+  "assumptions": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.test.tsx"
+   ]
+  },
   "atlas-edge": {
    "pages": [
     "apps/workstation-superapp/src/components/science/ScienceAtlas.tsx"
@@ -30104,6 +30113,15 @@
    ]
   },
   "contract-kpi-gate": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.lifecycle.test.tsx"
+   ]
+  },
+  "contract-not-for-sale": {
    "pages": [
     "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.tsx"
    ],
@@ -38307,6 +38325,15 @@
     "apps/workstation-superapp/src/pages/synthesis/SynthesisNexus.test.tsx"
    ]
   },
+  "no-assumptions": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.test.tsx"
+   ]
+  },
   "no-link": {
    "pages": [
     "apps/workstation-superapp/src/pages/SetPassword.tsx"
@@ -38394,6 +38421,15 @@
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "no-projection": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.test.tsx"
+   ]
   },
   "no-sim-parameters": {
    "pages": [

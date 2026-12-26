@@ -551,12 +551,16 @@ def children_stage_named(*texts: Any) -> str:
     _long = _too_long1752(texts)
     if _long:
         return _long
+    #  G165 (FU-2943) - an ordinary phrase is read past only where nobody is spoken of in any text sent with it
+    from agentic_core.ai import ordinary_phrases as _op165
+    given, texts = texts, _op165.ordinary(texts)
     for t in texts:
         for part in (t if isinstance(t, (list, tuple)) else [t]):
             m = CHILDREN_STAGE.search(str(part if part is not None else ""))
             if m:
                 return m.group(0).strip()
-    return _folded_named1697(CHILDREN_STAGE, texts) or _a_child_beside_150(texts)
+    return (_folded_named1697(CHILDREN_STAGE, texts) or _a_child_beside_150(given)
+            or _op165.said_of_somebody(given, child=True) or "")
 
 
 def education_class(confirmed: Any, *texts: Any, what: str = "this request", care_notes: Any = "") -> Dict[str, Any]:
@@ -987,12 +991,15 @@ def care_health_named(*texts: Any) -> str:
     _long = _too_long1752(texts)
     if _long:
         return _long
+    from agentic_core.ai import ordinary_phrases as _op165          # G165 (FU-2943), as children_stage_named
+    given, texts = texts, _op165.ordinary(texts)
     for t in texts:
         for part in (t if isinstance(t, (list, tuple)) else [t]):
             m = CARE_HEALTH.search(str(part if part is not None else ""))
             if m:
                 return m.group(0).strip()
-    return _folded_named1697(CARE_HEALTH, texts) or _a_person_beside_150(texts)
+    return (_folded_named1697(CARE_HEALTH, texts) or _a_person_beside_150(given)
+            or _op165.said_of_somebody(given) or "")
 
 
 def domain_class(data_class: Optional[str], domain: Any, *texts: Any) -> Dict[str, Any]:

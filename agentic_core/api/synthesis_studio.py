@@ -42,6 +42,7 @@ from pydantic import BaseModel
 
 from agentic_core.ai.gateway import gateway
 from agentic_core.organism.biobus import biobus
+from agentic_core.ai.forecast_rule import NO_FIGURES     # G165 (FU-3443)
 from agentic_core.api._ai_provenance import (reply_evidence as _reply_evidence)   # W727
 
 router = APIRouter(prefix="/api/v1/studio", tags=["synthesis-studio"])
@@ -122,9 +123,10 @@ _STAGE_PROMPTS: dict[str, str] = {
         "## Root Cause Analysis (5 Whys or Fishbone)\n"
         "## Opportunity Mapping (what value can be created)\n"
         "## Affected Stakeholders (who benefits and how)\n"
-        "## Market Size Estimate (TAM/SAM/SOM)\n"
+        "## Market Size (how it would be worked out, and what a person must supply)\n"
         "## Urgency and Impact Score (1-10 each with rationale)\n"
         "## Solution Feasibility Assessment\n"
+        + NO_FIGURES
     ),
     "solution_concept": (
         "Building on the challenge analysis, design the optimal solution concept.\n\n"
@@ -158,12 +160,13 @@ _STAGE_PROMPTS: dict[str, str] = {
         "## Customer Segments (who are the early adopters, early majority)\n"
         "## Channels (how we reach and serve customers)\n"
         "## Customer Relationships (how we acquire, retain, grow)\n"
-        "## Revenue Streams (pricing model, revenue architecture, projections)\n"
+        "## Revenue Streams (pricing model, revenue architecture)\n"
         "## Key Resources (AI, IP, data, partnerships)\n"
         "## Key Activities (what must the VSB execute excellently)\n"
         "## Key Partnerships (who we need in the ecosystem)\n"
         "## Cost Structure (fixed vs variable, unit economics)\n"
-        "## Financial Projections (Year 1, 2, 3 estimates with assumptions)\n"
+        "## Financial Assumptions You Must Supply (each with why it matters and a marked blank)\n"
+        + NO_FIGURES
     ),
     "management_systems": (
         "Design the integrated management systems for this VSB entity.\n\n"
@@ -182,6 +185,7 @@ _STAGE_PROMPTS: dict[str, str] = {
         "   - Version control and approval workflow\n"
         "## Environmental Management System (EMS) — environmental considerations\n"
         "## AI Governance Framework\n"
+        + NO_FIGURES
     ),
     "regulatory_map": (
         "Map the regulatory, legal, and compliance landscape for this solution.\n\n"
@@ -208,8 +212,9 @@ _STAGE_PROMPTS: dict[str, str] = {
         "## Marketing Strategy (content, digital, partnerships, events)\n"
         "## Partnerships and Distribution Strategy\n"
         "## Launch Campaign Design (pre-launch, launch, post-launch)\n"
-        "## 90-Day Commercial Targets (KPIs with specific numbers)\n"
+        "## 90-Day Commercial Measures (what to measure; each target is a marked blank for you)\n"
         "## Customer Success and Retention Strategy\n"
+        + NO_FIGURES
     ),
     "digital_twin": (
         "Design a digital twin simulation model for this solution.\n\n"
@@ -238,15 +243,16 @@ _STAGE_PROMPTS: dict[str, str] = {
         "   - Beta customer acquisition\n"
         "   - Product/market fit validation\n"
         "   - Regulatory clearances\n"
-        "   - First revenue target\n"
+        "   - First paying customers\n"
         "## Phase 3: Launch (Days 61-90)\n"
         "   - Public launch activities\n"
         "   - Scale-up plan\n"
         "   - Investment/funding strategy\n"
-        "   - 12-month growth trajectory\n"
+        "   - What to watch over the next 12 months\n"
         "## Critical Path (dependencies and blockers)\n"
-        "## Budget Estimate (total cost to launch)\n"
+        "## Budget Headings (what it costs money to launch, each amount a marked blank)\n"
         "## Decision Gates (go/no-go criteria at each phase)\n"
+        + NO_FIGURES
     ),
 }
 
