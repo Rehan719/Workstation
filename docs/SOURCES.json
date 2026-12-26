@@ -576,7 +576,7 @@
    "read_on": "2026-12-21",
    "read_by": "the Owner's laptop session (read-only), on 2026-12-21, at the publisher's licence page; earlier: round W683, by the delivery assistant through a fetch that summarises the page; and the Owner's local session, 2026-11-28, word for word",
    "says": "Creative Commons Attribution 3.0 with added conditions: verbatim copies only - changing the text is not allowed; credit the Tanzil Project and link to tanzil.net; keep the copyright notice in copies and derived files. Bundling in an application is allowed on those conditions. The page does not mention commercial use. READ AGAIN 2026-11-28 (the Owner's local session, word for word): the notice reads, line by line, 'Tanzil Quran Text', 'Copyright (C) 2007-2021 Tanzil Project', 'License: Creative Commons Attribution 3.0'; its TERMS OF USE: verbatim copies only ('CHANGING IT IS NOT ALLOWED'); the source (Tanzil Project) clearly indicated, with a link to tanzil.net; the notice included in all verbatim copies, and reproduced appropriately in files derived from or containing a substantial portion of the text. READ AGAIN 2026-12-21 (the Owner's laptop session, read-only): CC BY 3.0 with Tanzil's stricter terms, verbatim copies only; commercial use allowed; name the Tanzil Project, link to tanzil.net and keep its notice; bulk download offered (text, XML, SQL) with no limits stated; last text release v1.1, 12 Feb 2021. Verdict: PASS (verbatim only; attribution). Nothing is released or un-held by this reading: religious content still waits on the scholar's review (holds H09 and H16 stay held), and no content was fetched or copied.",
-   "not_read": "the Tanzil translations page's separate terms",
+   "not_read": "the Tanzil translations page's separate terms; the resources page the FAQ names",
    "used_by": [
     "agentic_core/religious_domain/api.py",
     "agentic_core/ai/quran_arabic_gate.py"
@@ -606,6 +606,21 @@
     "page_read": "https://tanzil.net/docs/Text_License",
     "page_dated": "text release v1.1, 12 Feb 2021",
     "verdict": "PASS: verbatim only, with attribution; usable on those terms (permits)"
+   },
+   "commercial_words": {
+    "on": "2026-12-26",
+    "by": "the Owner's laptop session (an AI session reading for the Owner), 2026-12-26, in the app's own browser, the pages read whole, the words copied from them; nothing was downloaded",
+    "licence_page": {
+     "page": "https://tanzil.net/docs/text_license",
+     "says": "The page has no word on commercial use, for or against. On use it says:",
+     "words": "This Quran text can be used in any website or application, provided that its source (Tanzil Project) is clearly indicated, and a link is made to tanzil.net to enable users to keep track of changes."
+    },
+    "faq": {
+     "page": "https://tanzil.net/docs/faq",
+     "says": "Under 'For Developers', to 'I want to develop a Quranic website/application. Can I use your resources?':",
+     "words": "Sure. We have provided all resources used in Tanzil in our resources page. They are available for non-commercial purposes."
+    },
+    "said": "The two pages differ, and neither says which governs. The licence_check above says commercial use is \"allowed\" (read 2026-12-21, from the licence page); the FAQ was not read then. Whether the FAQ's sentence reaches the text is not settled here: it is a question for the Tanzil Project, or a professional, before any commercial use. No permit is changed by this entry."
    }
   },
   {
@@ -1243,7 +1258,7 @@
    "read_on": "2026-11-20",
    "read_by": "round W1148, the publisher's own text read whole (its data file at legislation.gov.uk), not through a summary: sections 61 to 76 and Schedule 2",
    "says": "In force from 1 October 2015 (s.73 in this form from 31 December 2020, s.74 from 1 January 2024); no outstanding change touches Part 2 on the publisher's record. It applies to a contract between a trader and a consumer, and to a consumer notice (s.61). An unfair term or notice is not binding on the consumer, who may still rely on it; a term is unfair if, contrary to the requirement of good faith, it causes a significant imbalance in the parties' rights and obligations to the detriment of the consumer, judged by its subject matter and all the circumstances when it was agreed (s.62). Schedule 2 Part 1 is an indicative and non-exhaustive list of twenty kinds of term that may be unfair (s.63). The main subject matter and the appropriateness of the price are excluded from the assessment only if the term is transparent and prominent (s.64). A trader cannot exclude or restrict liability for death or personal injury resulting from negligence (s.65). A written term must be transparent (s.68); a term that could have different meanings takes the one most favourable to the consumer (s.69); a court must consider fairness of its own motion where it has the material (s.71).",
-   "not_read": "Part 1 (goods, digital content and services) and its exclusion rules in ss.31, 47 and 57; Schedules 3 and 5 (enforcement); the CMA's guidance on unfair terms"
+   "not_read": "Part 1 (goods and services) and its exclusion rules in ss.31 and 57 (its Chapter 3, digital content, ss.33 to 47, was read on 2026-12-26 and is the row cra-2015-part-1-chapter-3); Schedules 3 and 5 (enforcement); the CMA's guidance on unfair terms"
   },
   {
    "id": "ucta-1977-part-1",
@@ -1328,7 +1343,7 @@
    "read_on": "2026-11-20",
    "read_by": "round W1148, the publisher's own text read whole (its data file at legislation.gov.uk), not through a summary",
    "says": "In this form from 1 March 2019; the Act's file was last modified 9 September 2026, and no outstanding change touches s.19. No person may carry on a regulated activity in the United Kingdom, or purport to do so, unless that person is an authorised person or an exempt person; this is the general prohibition.",
-   "not_read": "the rest of the Act, including what follows a breach (ss.23 to 26) and who is exempt"
+   "not_read": "the rest of the Act, including what follows a breach (ss.23 to 26) and who is exempt; sections 21 and 235 were read on 2026-12-26 and are the row fsma-2000-s21-s235"
   },
   {
    "id": "dar-al-ifta-egypt-ai-fatwa-2025",
@@ -1805,7 +1820,7 @@
    ],
    "status": "current",
    "says": "Reported 2026-12-22: the data protection fee is 52, 78 or 3,763 pounds, by the organisation's tier. The provision's own words and which tier each figure is for, as the Regulations word it, were not carried in the report.",
-   "not_read": "the provisions' own words, quoted, including each tier's description and regulation 2(2) and (3) as changed on 30.9.2026",
+   "not_read": "the Data Protection Act 2018 provisions the Regulations cite; the regulator's guidance on the fee",
    "page": "https://www.legislation.gov.uk/uksi/2018/480",
    "read_on": "2026-12-22",
    "read_by": "the Owner's laptop session, reported 2026-12-22",
@@ -1815,6 +1830,13 @@
     "on": "2026-12-23",
     "by": "the Owner's laptop session, reported 2026-12-23",
     "said": "the address confirmed (the Regulations' own page). The charges shown: tier 1 £52, tier 2 £78, tier 3 £3,763. The wording of regulation 2(2) and (3) changed on 30.9.2026; the report's words, paraphrased unless in quotation marks"
+   },
+   "read_whole": {
+    "on": "2026-12-26",
+    "by": "the Owner's laptop session (an AI session reading for the Owner), 2026-12-26: the publisher's own text read whole (its data file at legislation.gov.uk), not through a summary; fetched by the session at the Owner's word, not saved by the Owner",
+    "licence": "\"All content is available under the Open Government Licence v3.0 except where otherwise stated.\" (the site's own words)",
+    "sections_read": "every regulation and the Schedule",
+    "said": "Every regulation and the Schedule, in the site's revised text valid from 30 September 2026 (its file last modified 6 October 2026; no outstanding changes). Regulation 2: a data controller gives the Information Commission the stated information and pays the charge within the first 21 days of each 12-month charge period, unless all its processing is exempt. Regulation 3: £52 for tier 1 (turnover up to £632,000, or no more than 10 staff, or a charity or small occupational pension scheme); £78 for tier 2 (turnover up to £36 million, or no more than 250 staff); £3,763 for tier 3; £5 less by direct debit. The Schedule lists the exempt processing, among it staff administration, a controller's own advertising, marketing and public relations, and accounts and records. The professional's answer decides whether any of it reaches this platform."
    }
   },
   {
@@ -3201,7 +3223,7 @@
     "agentic_core/science/egress.py",
     "agentic_core/science/providers/crossref.py"
    ],
-   "not_read": "the terms' own words, quoted (the report paraphrased them), so permits stays empty: only the Owner admits a provider (FU-2297, FU-3013)",
+   "not_read": "the terms of Crossref's paid service (Metadata Plus) and its privacy page. Its words on querying, keeping, text and data mining and a contact are quoted under words (2026-12-26); permits stays empty: only the Owner admits a provider (FU-2297, FU-3013)",
    "page_title": "Access and authentication - Crossref",
    "page_date": "last updated 2025-October-16",
    "pages": [
@@ -3308,7 +3330,65 @@
     "subtype",
     "article-number"
    ],
-   "documented_fields_basis": "the work record's fields in the API description at api.crossref.org, version 4.11.3, as the Owner's laptop session listed them on 2026-12-23"
+   "documented_fields_basis": "the work record's fields in the API description at api.crossref.org, version 4.11.3, as the Owner's laptop session listed them on 2026-12-23",
+   "words": {
+    "on": "2026-12-26",
+    "by": "the Owner's laptop session (an AI session reading for the Owner), 2026-12-26, in the app's own browser, the pages read whole, the words copied from them",
+    "licence": "\"The content of this site is licensed under a Creative Commons Attribution 4.0 International License\"",
+    "quoted": [
+     {
+      "on": "querying",
+      "page": "https://www.crossref.org/documentation/retrieve-metadata/rest-api/access-and-authentication/",
+      "words": "Anyone can access the REST API, no signup or registration is required."
+     },
+     {
+      "on": "querying, in production",
+      "page": "https://www.crossref.org/documentation/retrieve-metadata/rest-api/access-and-authentication/",
+      "words": "Metadata Plus is our premium service that offers higher rate limits and priority support, and is designed for those who wish to integrate Crossref metadata into production services."
+     },
+     {
+      "on": "keeping metadata",
+      "page": "https://www.crossref.org/documentation/retrieve-metadata/rest-api/",
+      "words": "almost none of the metadata is subject to copyright, and you may use it for any purpose."
+     },
+     {
+      "on": "keeping metadata",
+      "page": "https://www.crossref.org/documentation/retrieve-metadata/rest-api/tips-for-using-the-crossref-rest-api/",
+      "words": "make sure you save the responses locally"
+     },
+     {
+      "on": "keeping abstracts",
+      "page": "https://www.crossref.org/documentation/retrieve-metadata/rest-api/",
+      "words": "Some abstracts contained in the metadata may be subject to copyright by publishers or authors."
+     },
+     {
+      "on": "text and data mining",
+      "page": "https://www.crossref.org/documentation/retrieve-metadata/text-and-data-mining/",
+      "words": "the presence of a URL in one of these fields does not guarantee access."
+     },
+     {
+      "on": "text and data mining",
+      "page": "https://www.crossref.org/documentation/retrieve-metadata/text-and-data-mining/",
+      "words": "Such requirements are at the discretion of the Crossref member and are not controlled by Crossref."
+     },
+     {
+      "on": "a contact in requests",
+      "page": "https://www.crossref.org/documentation/retrieve-metadata/rest-api/access-and-authentication/",
+      "words": "we strongly recommend providing a mailto parameter in all requests."
+     },
+     {
+      "on": "a contact in requests",
+      "page": "https://www.crossref.org/documentation/retrieve-metadata/rest-api/access-and-authentication/",
+      "words": "Use the mailto parameter and specify a User-Agent header that identifies you and your script."
+     }
+    ],
+    "field_names": "every name agentic_core/science/providers/crossref.py declares (metadata_fields, 16) is in documented_fields; compared 2026-12-26",
+    "permits_proposed": [
+     "query the REST API for metadata, within its stated rate and concurrency limits",
+     "use and keep the metadata, for any purpose, other than abstracts"
+    ],
+    "permits_proposed_basis": "the words above and no wider: an abstract may be a publisher's or an author's copyright, so none is kept (permits_keeping stays empty). A proposal only: permits is unchanged, and entering it is the coordinating round's, with its guards"
+   }
   },
   {
    "id": "europe-pmc-web-services-terms",
@@ -3333,7 +3413,7 @@
     "agentic_core/science/egress.py",
     "agentic_core/science/providers/europepmc.py"
    ],
-   "not_read": "the terms' own words, quoted (the report paraphrased them), so permits stays empty: only the Owner admits a provider (FU-2297, FU-3013)",
+   "not_read": "EMBL's Internal Policy No 68 on data protection and the cookies page, which the Privacy Notice and the terms cite; the licence of any one article. The words on querying, keeping, text and data mining and a contact are quoted under words (2026-12-26); permits stays empty: only the Owner admits a provider (FU-2297, FU-3013)",
    "page_title": "Europe PMC",
    "page_date": "no date shown",
    "pages": [
@@ -3429,7 +3509,99 @@
     "dateUpdated",
     "fullTextXML"
    ],
-   "documented_fields_basis": "the fields of \"Result\" in the service's own API description, as the Owner's laptop session listed them on 2026-12-23"
+   "documented_fields_basis": "the fields of \"Result\" in the service's own API description, as the Owner's laptop session listed them on 2026-12-23",
+   "words": {
+    "on": "2026-12-26",
+    "by": "the Owner's laptop session (an AI session reading for the Owner), 2026-12-26, in the app's own browser, the pages read whole, the words copied from them. The Privacy Notice and the Reference Guide are PDFs the site answered with a bot check, which the session did not work around: the Owner opened and saved both in their own browser, and the session read the saved copies whole",
+    "licence": "no reuse licence for the site's own text was found on the pages; short quotes and links only",
+    "documents": [
+     {
+      "page": "https://europepmc.org/RestfulWebService",
+      "title": "Articles RESTful API",
+      "date": "no date on the page"
+     },
+     {
+      "page": "https://europepmc.org/Copyright",
+      "title": "Copyright",
+      "date": "no date on the page"
+     },
+     {
+      "page": "https://europepmc.org/doc/Privacy%20Notice%20Europe%20PMC%20Website.pdf",
+      "title": "Privacy Notice (Europe PMC Website)",
+      "date": "last update 17 September 2025"
+     },
+     {
+      "page": "https://europepmc.org/docs/EBI_Europe_PMC_Web_Service_Reference.pdf",
+      "title": "EBI Europe PMC SOAP Web Service 6.9.0 Reference Guide",
+      "date": "document version 1.51, 31 August 2023"
+     },
+     {
+      "page": "https://www.ebi.ac.uk/about/terms-of-use/",
+      "title": "EMBL-EBI terms of use",
+      "date": "last revised 14 October 2026"
+     }
+    ],
+    "quoted": [
+     {
+      "on": "querying",
+      "page": "https://europepmc.org/RestfulWebService",
+      "words": "The search module can be used to query search fields."
+     },
+     {
+      "on": "querying",
+      "page": "https://europepmc.org/docs/EBI_Europe_PMC_Web_Service_Reference.pdf",
+      "words": "This web service gives programmatic access to all of the publications and related information in Europe PMC."
+     },
+     {
+      "on": "the terms of querying",
+      "page": "https://europepmc.org/RestfulWebService",
+      "words": "By using our public API you agree to accept the terms of the Privacy Notice."
+     },
+     {
+      "on": "how much querying",
+      "page": "https://www.ebi.ac.uk/about/terms-of-use/",
+      "words": "Any attempt to use EMBL-EBI Data Resources and Tools to a level that prevents, or is likely to prevent, EMBL-EBI providing services to others, will result in the user being blocked."
+     },
+     {
+      "on": "keeping metadata",
+      "page": "https://www.ebi.ac.uk/about/terms-of-use/",
+      "words": "EMBL-EBI itself places no additional restrictions on the use or redistribution of the data available via its Data Resources and Tools other than those provided by the original data owners"
+     },
+     {
+      "on": "credit",
+      "page": "https://www.ebi.ac.uk/about/terms-of-use/",
+      "words": "EMBL-EBI expects attribution (e.g. in publications, services or products) for the use of any of its Data Resources and Tools"
+     },
+     {
+      "on": "keeping abstracts",
+      "page": "https://europepmc.org/Copyright",
+      "words": "Users of Europe PMC are directly and solely responsible for compliance with copyright restrictions"
+     },
+     {
+      "on": "text and data mining",
+      "page": "https://europepmc.org/Copyright",
+      "words": "These are the only services that may be used for automated downloading of articles in Europe PMC."
+     },
+     {
+      "on": "text and data mining",
+      "page": "https://europepmc.org/Copyright",
+      "words": "Please refer to the license statement in each article for specific terms of use."
+     },
+     {
+      "on": "a contact in requests",
+      "page": "https://europepmc.org/docs/EBI_Europe_PMC_Web_Service_Reference.pdf",
+      "words": "Registers the user's email address with EBI."
+     }
+    ],
+    "privacy_notice_says": "What the site records of a visitor (among it the IP address, access logs, usage and cookies) and why, including to check that the service's terms of use are followed. Web logs lose the IP address after 30 days; security logs are kept 90 days. It has no word on metadata, abstracts, the API or text mining, and no reuse licence.",
+    "none_found": "no rate limit in any of the five; a contact is optional (the email parameter), never required; no word on keeping abstracts as such. The Privacy Notice speaks of the service's terms of use without a link, and the RESTful page links none: the EMBL-EBI terms are the operator's general ones, do not name Europe PMC, and say a resource's own terms prevail over them",
+    "field_names": "every name agentic_core/science/providers/europepmc.py declares (metadata_fields, 18) is in documented_fields and in the Reference Guide; compared 2026-12-26",
+    "permits_proposed": [
+     "query the RESTful web service for metadata, through its own interface and without crowding out other users",
+     "use and keep the bibliographic metadata, with credit to Europe PMC, other than abstracts"
+    ],
+    "permits_proposed_basis": "the words above and no wider. Two things are for the Owner and the coordinating round to weigh first: using the API accepts the Privacy Notice, and the words on keeping metadata are EMBL-EBI's general terms, which leave the original owners' rights in place. No abstract is kept (permits_keeping stays empty). A proposal only: permits is unchanged"
+   }
   },
   {
    "id": "rob2-tool-terms",
@@ -4247,13 +4419,21 @@
    "read_on": "2026-12-22",
    "read_by": "the Owner's laptop session, reported 2026-12-22",
    "says": "Reported 2026-12-22: the Regulation's rules apply from 11 December 2027.",
-   "not_read": "the provisions' own words (the report paraphrased Article 71's dates) and the definition of a product with digital elements",
+   "not_read": "the consolidated version the page names (dated 20/11/2024); the acts the Regulation amends or cites; any delegated act or guidance under it",
    "page_title": "Regulation - 2024/2847 - EN - EUR-Lex",
    "page_date": "Official Journal 20.11.2024; Regulation of 23 October 2024",
    "read_again": {
     "on": "2026-12-23",
     "by": "the Owner's laptop session, reported 2026-12-23",
     "said": "the address confirmed. Article 71: it applies from 11 December 2027; Article 14 from 11 September 2026; Chapter IV from 11 June 2026; the report's words, paraphrased unless in quotation marks"
+   },
+   "read_whole": {
+    "on": "2026-12-26",
+    "by": "the Owner's laptop session (an AI session reading for the Owner), 2026-12-26: the publisher's page read whole in the app's own browser by a helper of the session, the quoted words checked against the page by the session",
+    "licence": "The site's legal notice: \"Unless otherwise specified, you can re-use the legal documents published in EUR-Lex for commercial or non-commercial purposes.\"",
+    "sections_read": "recitals 1 to 130, Articles 1 to 71 and Annexes I to VIII",
+    "page_says": "This act has been changed. Current consolidated version: 20/11/2024",
+    "said": "Every recital, article and annex, in the Official Journal's text (OJ L, 2024/2847, 20.11.2024). Article 71: \"This Regulation shall apply from 11 December 2027.\" \"However, Article 14 shall apply from 11 September 2026 and Chapter IV (Articles 35 to 51) shall apply from 11 June 2026.\" Article 3(1): a product with digital elements is \"a software or hardware product and its remote data processing solutions, including software or hardware components being placed on the market separately\", and Article 2 covers those made available on the Union market, \"in the course of a commercial activity\" (Article 3(22)), for payment or free. Recital 12: a cloud service counts only as remote data processing the product needs. Article 13: the manufacturer's duties; Article 14: reports of exploited vulnerabilities and severe incidents within 24 and 72 hours, then a final report; Article 64: fines up to EUR 15 000 000 or 2,5 % of worldwide turnover. The professional's answer decides whether any of it reaches this platform."
    }
   },
   {
@@ -4379,7 +4559,15 @@
    "read_on": "2026-12-23",
    "read_by": "the Owner's laptop session, reported 2026-12-23",
    "says": "Reported 2026-12-23: regulation 1(2) sets 25 October 2027 as the full commencement day; regulation 1(3) starts the FCA's rule-making and applications earlier (the report's words, paraphrased).",
-   "not_read": "the regulations' own words, quoted; every Part after Part 1; the regulations as amended since made"
+   "not_read": "the Orders and Acts the Regulations amend, as amended; the FCA's rules made under them; any later amendment of the Regulations",
+   "read_whole": {
+    "on": "2026-12-26",
+    "by": "the Owner's laptop session (an AI session reading for the Owner), 2026-12-26: the publisher's own text (its data file) read whole by a helper of the session, the quoted words checked against the text by the session",
+    "licence": "\"All content is available under the Open Government Licence v3.0 except where otherwise stated.\" (the site's own words)",
+    "sections_read": "the whole instrument with its explanatory note",
+    "page": "https://www.legislation.gov.uk/uksi/2026/102/made",
+    "said": "Regulations 1 to 65 and Schedules 1 and 2, as made on 4 February 2026 (the site's file last modified 5 February 2026). Regulation 1(2): \"these Regulations come into force on 25th October 2027\"; regulation 1(3) starts the FCA's rule-making and the applications for permission earlier, 21 days after they were made. Part 2: public offers, admission to trading and market abuse. Part 3 adds to the Regulated Activities Order issuing qualifying stablecoin, safeguarding, operating a trading platform, dealing, arranging and staking, with their exclusions, and defines a qualifying cryptoasset (article 88F); one that \"cannot be transferred or sold in exchange for money or other cryptoassets, except by way of redemption with the issuer\" and can only be used with the issuer or its limited network is left out. Part 5 amends the financial promotion order. Part 7: an application period set by FCA direction, with saving and transitional rules. The professional's answer decides whether any of it reaches this platform."
+   }
   },
   {
    "id": "ucas-filling-in-your-application",
@@ -4497,6 +4685,370 @@
    "read_by": "the Owner's laptop session, reported 2026-12-23",
    "says": "Reported 2026-12-23: the Trial Balance exports as PDF or CSV; journals come from the Audit Trail report (Type = Journal), PDF or CSV; the Aged Debtors and Aged Creditors reports export as CSV or PDF. The Aged Debtors report's ageing columns: by days, < 30, < 60, < 90, < 120, Older; by calendar month, Current, 1 month, 2 months, 3 months, Older. The journal IMPORT template (CSV, columns A to L: Reference, Date, Description, Nominal Code, Details, Include on VAT/Tax Return?, Debit, Credit, Analysis Type 1, Analysis Type 2, Analysis Type 3, Exchange Rate) is an import, not an export, so it is noted only. The pages give no exported file's column names in order (the report's words, paraphrased).",
    "not_read": "an exported file's column names in order: no page gives them, so a real export or a trial account is needed (FU-3011)"
+  },
+  {
+   "id": "uksi-2026-1365-dmcca-commencement-4",
+   "names": [
+    "The Digital Markets, Competition and Consumers Act 2024 (Commencement No. 4) Regulations 2026",
+    "S.I. 2026/1365"
+   ],
+   "kind": "statutory instrument",
+   "nation": [
+    "UK"
+   ],
+   "status": "current",
+   "page": "https://www.legislation.gov.uk/uksi/2026/1365/made",
+   "page_title": "The Digital Markets, Competition and Consumers Act 2024 (Commencement No. 4) Regulations 2026",
+   "page_date": "as made, 15 December 2026; the site holds the original version only (its file last modified 17 December 2026)",
+   "read_on": "2026-12-26",
+   "read_by": "the Owner's laptop session (an AI session reading for the Owner), 2026-12-26: the publisher's own text read whole (its data file at legislation.gov.uk), not through a summary; fetched by the session at the Owner's word, not saved by the Owner",
+   "licence": "\"All content is available under the Open Government Licence v3.0 except where otherwise stated.\" (the site's own words)",
+   "sections_read": "the whole instrument, with its explanatory note and its table of earlier commencements",
+   "says": "Regulation 2 brings into force on 1 January 2027, so far as not already in force, Chapter 2 of Part 4 of the 2024 Act (subscription contracts), Schedule 22 (excluded contracts) and Schedule 23 (pre-contract information and reminder notices): \"come into force on 1st January 2027\". It is the fourth set of commencement regulations under the Act.",
+   "not_read": "the earlier commencement regulations its note lists",
+   "read_for": [
+    "uk-consumer-terms",
+    "uk-money-subscription"
+   ]
+  },
+  {
+   "id": "dmcca-2024-part-4-chapter-2",
+   "names": [
+    "Digital Markets, Competition and Consumers Act 2024 Part 4 Chapter 2",
+    "subscription contracts (2024 Act)"
+   ],
+   "kind": "statute",
+   "nation": [
+    "UK"
+   ],
+   "status": "current",
+   "page": "https://www.legislation.gov.uk/ukpga/2024/13/part/4/chapter/2",
+   "page_title": "Digital Markets, Competition and Consumers Act 2024, Part 4 Chapter 2 (subscription contracts), with Schedules 22 and 23",
+   "page_date": "the site's revised text, valid from 29 October 2026 (its file last modified 2 November 2026); it lists as still to be applied the commencement by S.I. 2026/1365 and the changes S.I. 2026/1275 makes to Schedule 22",
+   "read_on": "2026-12-26",
+   "read_by": "the Owner's laptop session (an AI session reading for the Owner), 2026-12-26: the publisher's own text read whole (its data file at legislation.gov.uk), not through a summary; fetched by the session at the Owner's word, not saved by the Owner",
+   "licence": "\"All content is available under the Open Government Licence v3.0 except where otherwise stated.\" (the site's own words)",
+   "sections_read": "sections 253 to 281; Schedules 22 and 23 whole",
+   "says": "In force from 1 January 2027 (S.I. 2026/1365). Section 254: a subscription contract is one between a trader and a consumer for goods, services or digital content \"in exchange for payment by the consumer\", which recurs or continues automatically with a right to end it, or which begins free or at a lower rate and then becomes chargeable or dearer unless ended, and which is not excluded by Schedule 22. Section 275: the Chapter \"does not apply in relation to contracts entered into before section 254 comes into force\". The professional's answer decides whether any of it reaches this platform.",
+   "not_read": "the rest of the Act, including Chapter 1 of Part 4 (unfair commercial practices) and Part 3 (enforcement); any guidance on the Chapter",
+   "read_for": [
+    "uk-consumer-terms",
+    "uk-money-subscription"
+   ],
+   "pages": [
+    {
+     "page": "https://www.legislation.gov.uk/ukpga/2024/13/schedule/22",
+     "title": "Schedule 22, excluded contracts"
+    },
+    {
+     "page": "https://www.legislation.gov.uk/ukpga/2024/13/schedule/23",
+     "title": "Schedule 23, pre-contract information and reminder notices"
+    }
+   ],
+   "excluded_contracts": "Schedule 22 lists the kinds of contract the Chapter does not reach, among them: utilities; banking, credit, insurance, pension, investment and payment services; medical prescriptions and health services; services the communications regulator regulates; residential rent; food deliveries by very small businesses; package travel; timeshare; childcare, including school-age education by registered or listed providers; gambling; and, by S.I. 2026/1275, some charity contracts for viewing property or performances.",
+   "duties": {
+    "information before the contract": "Sections 256 and 257, Schedule 23 Parts 1 and 2. The key information is given as close in time to the contract as is practicable, \"all be given together\" and \"separately from the full pre-contract information and any other information\"; online, in writing and with no extra step to read it. It covers, among other things, that the contract continues until ended, any free or lower-rate period and the first charge, how often and how much is charged, how the price may change, how to end it and the notice needed, the reminder period and the cooling-off rights. The full information (the trader, the product, delivery, complaints, statutory rights and the rest) is given or made available, and on a durable medium before supply starts. Online, the last step must be the consumer \"expressly acknowledging that the contract imposes an obligation on the consumer to make payments to the trader\"; if not, \"the consumer is not bound by the subscription contract\".",
+    "reminder notices": "Sections 258 and 259, Schedule 23 Part 3. One before the first charge after a free or lower-rate period; one for the renewal payment of each six-month period after that (or from the start, where there was no such period); and an extra, earlier one where the next charge would then be more than 12 months away. Each comes within the reasonable period named in the key information, before the last day to cancel, more prominent than anything sent with it.",
+    "cooling-off": "Sections 264 to 266. The consumer may cancel \"in any circumstances\" in the first 14 days (counted from the day after the contract, or after the first goods arrive), and again for 14 days after a free or lower-rate period ends or when a payment renews the contract for 12 months or more. The trader gives a cooling-off notice for each renewal cooling-off period. \"No penalty or charge may be imposed on a consumer for cancelling\".",
+    "ending and cancelling": "Sections 260 to 263. Ending the contract must be \"straightforward\", without steps \"which are not reasonably necessary for bringing the contract to an end\"; a contract made online can be ended online, with the instructions where a consumer would look. Any clear statement is enough. The trader acknowledges it on a durable medium, within 24 hours of an online notification or 3 working days otherwise. A breach of the key information, reminder or ending duties gives the consumer a right to cancel.",
+    "refunds": "Section 261 (an overpayment is refunded) and S.I. 2026/1275 (its own row: how much, and within 14 days).",
+    "proof and terms": "Section 272: \"The burden of proof lies with the trader\" on whether information or a notice was given. Section 273: a term that contradicts the Chapter has no effect."
+   },
+   "questions_for_the_solicitor": [
+    "Which of the platform's paid plans, free or lower-rate trials and renewals, if any, would be subscription contracts under section 254, and does anything in Schedule 22, or a customer acting in the course of business, change that?",
+    "For contracts made online from 1 January 2027, what key and full information, final-step wording, reminder and cooling-off notices, way of ending and refund calculation would be needed, and which rules govern contracts made before that date?"
+   ],
+   "questions_note": "The questions are for the solicitor. This register gives and suggests no answer."
+  },
+  {
+   "id": "uksi-2026-1275-subscription-contracts",
+   "names": [
+    "The Consumer Subscription Contracts (Cancellation and Information) Regulations 2026",
+    "S.I. 2026/1275"
+   ],
+   "kind": "statutory instrument",
+   "nation": [
+    "UK"
+   ],
+   "status": "current",
+   "page": "https://www.legislation.gov.uk/uksi/2026/1275/made",
+   "page_title": "The Consumer Subscription Contracts (Cancellation and Information) Regulations 2026",
+   "page_date": "as made, 3 December 2026; in force 1 January 2027 (its file last modified 9 December 2026)",
+   "read_on": "2026-12-26",
+   "read_by": "the Owner's laptop session (an AI session reading for the Owner), 2026-12-26: the publisher's own text read whole (its data file at legislation.gov.uk), not through a summary; fetched by the session at the Owner's word, not saved by the Owner",
+   "licence": "\"All content is available under the Open Government Licence v3.0 except where otherwise stated.\" (the site's own words)",
+   "sections_read": "regulations 1 to 41, the Schedule and the explanatory note",
+   "says": "\"These Regulations apply only to a subscription contract entered into on or after section 254 of the DMCCA comes into force\" (regulation 2(2)); they extend to the whole UK. They fill in the cooling-off, refund, ending and notice rules of the 2024 Act's Chapter 2. The professional's answer decides whether any of it reaches this platform.",
+   "not_read": "the provisions of other Acts the Regulations amend or cite, beyond the 2024 Act's Chapter 2 and Schedules 22 and 23",
+   "read_for": [
+    "uk-consumer-terms",
+    "uk-money-subscription"
+   ],
+   "duties": {
+    "cooling-off": "Regulations 5 and 6: where the cooling-off information or notice was not given, the period is extended: 14 days from the day it is given in writing on a durable medium, if that is within 12 months beginning with the first of the 14 days; otherwise it runs for 12 months from the day it would have ended. Regulation 7: for digital content alone, the right in the first period is lost when supply begins, but only if the consumer gave express consent and acknowledged the loss, and the trader confirmed both on a durable medium.",
+    "refunds": "Regulations 11, 19 and 20: the relevant payments are refunded, less a proportionate amount for services (or, on a renewal, digital content) already supplied. That amount may be kept only where the information or notice was given and, in the first period, the consumer expressly asked for the service to start. Regulation 21: the refund is made \"without undue delay\" and within the 14 days beginning with the day after cancelling (for goods to be returned, counted from their return), by the same means of payment.",
+    "ending": "Regulation 32: \"A consumer may exercise a right to bring a subscription contract to an end at any time.\"",
+    "cancelling for breach": "Regulations 23 to 29: within 12 months; payments from the relevant date are refunded within 14 days, less for a consumer's unreasonable delay.",
+    "notices": "Regulations 34 to 36: reminder and cooling-off notices are in writing on a durable medium with their purpose readily apparent, and an end of contract notice is prominent."
+   }
+  },
+  {
+   "id": "uksi-2013-3134-consumer-contracts",
+   "names": [
+    "The Consumer Contracts (Information, Cancellation and Additional Charges) Regulations 2013",
+    "S.I. 2013/3134"
+   ],
+   "kind": "statutory instrument",
+   "nation": [
+    "UK"
+   ],
+   "status": "current",
+   "page": "https://www.legislation.gov.uk/uksi/2013/3134",
+   "page_title": "The Consumer Contracts (Information, Cancellation and Additional Charges) Regulations 2013",
+   "page_date": "the site's revised text, valid from 1 January 2026 (its file last modified 8 January 2026); it lists as still to be applied the 2024 Act's insertions in regulations 5, 7 and 27",
+   "read_on": "2026-12-26",
+   "read_by": "the Owner's laptop session (an AI session reading for the Owner), 2026-12-26: the publisher's own text read whole (its data file at legislation.gov.uk), not through a summary; fetched by the session at the Owner's word, not saved by the Owner",
+   "licence": "\"All content is available under the Open Government Licence v3.0 except where otherwise stated.\" (the site's own words)",
+   "sections_read": "the whole instrument: every regulation and Schedules 1 to 4 (Schedule 3, the model forms, is published as pictures and was read as such)",
+   "says": "In force from 13 June 2014. What a trader tells a consumer before a contract (regulations 9, 10 and 13; Schedules 1 and 2); an online order button must make the duty to pay plain, or the consumer is not bound (14); confirmation on a durable medium (16); a 14-day right to cancel a distance or off-premises contract, longer if the information was not given (29 to 31); refund within 14 days by the same means (34); payment in proportion for a service the consumer asked to start (36); digital content supplied at once with express consent and acknowledgement loses the right (37); no pre-ticked extra charges (40). Section 279 of the 2024 Act takes subscription contracts made after its Chapter is in force out of Parts 2 and 3 of these Regulations. The professional's answer decides whether any of it reaches this platform.",
+   "not_read": "the enactments the exclusions in regulations 6 and 28 cite; the government's guidance on the Regulations",
+   "read_for": [
+    "uk-consumer-terms"
+   ]
+  },
+  {
+   "id": "cra-2015-part-1-chapter-3",
+   "names": [
+    "Consumer Rights Act 2015 Part 1 Chapter 3",
+    "digital content rights (2015 Act)"
+   ],
+   "kind": "statute",
+   "nation": [
+    "UK"
+   ],
+   "status": "current",
+   "page": "https://www.legislation.gov.uk/ukpga/2015/15/part/1/chapter/3",
+   "page_title": "Consumer Rights Act 2015, Part 1 Chapter 3 (digital content)",
+   "page_date": "the site's revised text, valid from 29 October 2026; it lists changes by the 2024 Act as still to be applied",
+   "read_on": "2026-12-26",
+   "read_by": "the Owner's laptop session (an AI session reading for the Owner), 2026-12-26: the publisher's own text read whole (its data file at legislation.gov.uk), not through a summary; fetched by the session at the Owner's word, not saved by the Owner",
+   "licence": "\"All content is available under the Open Government Licence v3.0 except where otherwise stated.\" (the site's own words)",
+   "sections_read": "sections 33 to 47",
+   "says": "In force from 1 October 2015. Digital content supplied for a price (or free with something paid for, and not generally free) is to be of satisfactory quality (34), fit for a particular purpose (35) and as described (36), with the trader entitled to supply it (41); changes by the trader must keep to those standards (40). The remedies are repair or replacement (43), a price reduction (44) and, with no right to supply, a refund (45); a refund comes \"within 14 days\". Damage to a consumer's device or other content that reasonable care would have prevented is repaired or compensated (46). Liability under 34 to 37 and 41 cannot be excluded (47). The professional's answer decides whether any of it reaches this platform.",
+   "not_read": "the rest of Part 1 (goods in Chapter 2, services in Chapter 4, the general provisions in Chapter 5)",
+   "read_for": [
+    "uk-consumer-terms"
+   ]
+  },
+  {
+   "id": "uksi-2002-618-medical-devices-reg2",
+   "names": [
+    "The Medical Devices Regulations 2002",
+    "S.I. 2002/618"
+   ],
+   "kind": "statutory instrument",
+   "nation": [
+    "UK"
+   ],
+   "status": "current",
+   "page": "https://www.legislation.gov.uk/uksi/2002/618/regulation/2",
+   "page_title": "The Medical Devices Regulations 2002, regulation 2 (interpretation)",
+   "page_date": "the site's revised text, valid from 1 April 2026 (its file last modified 9 April 2026); it lists many changes by S.I. 2019/791 as still to be applied",
+   "read_on": "2026-12-26",
+   "read_by": "the Owner's laptop session (an AI session reading for the Owner), 2026-12-26: the publisher's own text read whole (its data file at legislation.gov.uk), not through a summary; fetched by the session at the Owner's word, not saved by the Owner",
+   "licence": "\"All content is available under the Open Government Licence v3.0 except where otherwise stated.\" (the site's own words)",
+   "sections_read": "regulation 2, in both versions the site gives (Great Britain, and Northern Ireland)",
+   "says": "In Great Britain a \"medical device\" is an instrument, apparatus, appliance, software, material or other article intended by its manufacturer to be used for human beings for diagnosis, prevention, monitoring, treatment or alleviation of disease, for injury or handicap, for the anatomy or a physiological process, or for control of conception; its \"intended purpose\" is the use its manufacturer's labelling, instructions or promotional materials give. In Northern Ireland the meaning is that of Article 2(1) of Regulation (EU) 2017/745. The professional's answer decides whether any of it reaches this platform.",
+   "not_read": "every other regulation; Regulation (EU) 2017/745 itself; the medicines and healthcare regulator's guidance on software",
+   "read_for": [
+    "uk-care-intended-purpose"
+   ]
+  },
+  {
+   "id": "uksi-2011-99-electronic-money",
+   "names": [
+    "The Electronic Money Regulations 2011",
+    "S.I. 2011/99"
+   ],
+   "kind": "statutory instrument",
+   "nation": [
+    "UK"
+   ],
+   "status": "current",
+   "page": "https://www.legislation.gov.uk/uksi/2011/99/regulation/2",
+   "page_title": "The Electronic Money Regulations 2011, regulations 2, 3 and 20",
+   "page_date": "the site's revised text, valid from 25 February 2026; it lists the Regulations' revocation by the Financial Services and Markets Act 2023 (c. 29) as still to be applied",
+   "read_on": "2026-12-26",
+   "read_by": "the Owner's laptop session (an AI session reading for the Owner), 2026-12-26: the publisher's own text read whole (its data file at legislation.gov.uk), not through a summary; fetched by the session at the Owner's word, not saved by the Owner",
+   "licence": "\"All content is available under the Open Government Licence v3.0 except where otherwise stated.\" (the site's own words)",
+   "sections_read": "regulations 2, 3 and 20",
+   "says": "Regulation 2: \"electronic money\" is electronically (including magnetically) stored monetary value, represented by a claim on the issuer, issued on receipt of funds for making payment transactions, and accepted by someone other than the issuer. Regulation 3 leaves out value usable only in a limited way (with the issuer, in a limited network, for a very limited range) and small purchases on a telecoms bill. Regulation 20: electronic money institutions safeguard the funds they receive for it. The professional's answer decides whether any of it reaches this platform.",
+   "not_read": "every other regulation, among them 3ZA (added in 2026) and 21 and 22 (how funds are safeguarded)",
+   "read_for": [
+    "uk-money-simulated-wst",
+    "uk-money-custody",
+    "uk-money-tokenisation"
+   ],
+   "pages": [
+    {
+     "page": "https://www.legislation.gov.uk/uksi/2011/99/regulation/3",
+     "title": "regulation 3"
+    },
+    {
+     "page": "https://www.legislation.gov.uk/uksi/2011/99/regulation/20",
+     "title": "regulation 20"
+    }
+   ]
+  },
+  {
+   "id": "uksi-2017-752-payment-services",
+   "names": [
+    "The Payment Services Regulations 2017",
+    "S.I. 2017/752"
+   ],
+   "kind": "statutory instrument",
+   "nation": [
+    "UK"
+   ],
+   "status": "current",
+   "page": "https://www.legislation.gov.uk/uksi/2017/752/regulation/2",
+   "page_title": "The Payment Services Regulations 2017, regulations 2 and 23 and Schedule 1",
+   "page_date": "the site's revised text, valid from 28 April 2026; it lists a temporary application by S.I. 2026/1302 among the changes to be applied",
+   "read_on": "2026-12-26",
+   "read_by": "the Owner's laptop session (an AI session reading for the Owner), 2026-12-26: the publisher's own text read whole (its data file at legislation.gov.uk), not through a summary; fetched by the session at the Owner's word, not saved by the Owner",
+   "licence": "\"All content is available under the Open Government Licence v3.0 except where otherwise stated.\" (the site's own words)",
+   "sections_read": "regulations 2 and 23; Schedule 1",
+   "says": "Payment services are the activities in Schedule 1 Part 1 \"when carried out as a regular occupation or business activity\", other than those in Part 2. Part 2 leaves out, among others, payments through a commercial agent authorised to negotiate or conclude for the payer or the payee \"but not both\" (2(b)), technical service providers that never hold the funds (2(j)) and instruments usable only in a limited way (2(k)). Regulation 23: an authorised payment institution keeps relevant funds apart, or covers them by insurance or a guarantee, and keeps records. The professional's answer decides whether any of it reaches this platform.",
+   "not_read": "every other regulation and Schedule",
+   "read_for": [
+    "uk-money-simulated-wst",
+    "uk-money-subscription",
+    "uk-money-marketplace",
+    "uk-money-custody"
+   ],
+   "pages": [
+    {
+     "page": "https://www.legislation.gov.uk/uksi/2017/752/regulation/23",
+     "title": "regulation 23"
+    },
+    {
+     "page": "https://www.legislation.gov.uk/uksi/2017/752/schedule/1",
+     "title": "Schedule 1"
+    }
+   ]
+  },
+  {
+   "id": "fsma-2000-s21-s235",
+   "names": [
+    "Financial Services and Markets Act 2000 s.21",
+    "Financial Services and Markets Act 2000 s.235",
+    "the restriction on financial promotion",
+    "collective investment schemes (2000 Act)"
+   ],
+   "kind": "statute",
+   "nation": [
+    "UK"
+   ],
+   "status": "current",
+   "page": "https://www.legislation.gov.uk/ukpga/2000/8/section/21",
+   "page_title": "Financial Services and Markets Act 2000, sections 21 and 235",
+   "page_date": "the site's revised text, valid from 15 July 2026 (the Act's file last modified 9 September 2026)",
+   "read_on": "2026-12-26",
+   "read_by": "the Owner's laptop session (an AI session reading for the Owner), 2026-12-26: the publisher's own text read whole (its data file at legislation.gov.uk), not through a summary; fetched by the session at the Owner's word, not saved by the Owner",
+   "licence": "\"All content is available under the Open Government Licence v3.0 except where otherwise stated.\" (the site's own words)",
+   "sections_read": "sections 21 and 235",
+   "says": "Section 21: a person must not, in the course of business, \"communicate an invitation or inducement\" to engage in investment activity or claims management activity unless authorised, or the content is approved by an authorised person permitted to approve it; the Treasury may make exemptions by order. Section 235: a collective investment scheme is arrangements about property of any description, including money, that let participants share its profits or income without day-to-day control over it, with their contributions pooled or the property managed as a whole. The professional's answer decides whether any of it reaches this platform.",
+   "not_read": "the rest of the Act; the financial promotion order (S.I. 2005/1529), which holds the exemptions",
+   "read_for": [
+    "uk-money-investment",
+    "uk-money-swf"
+   ],
+   "pages": [
+    {
+     "page": "https://www.legislation.gov.uk/ukpga/2000/8/section/235",
+     "title": "section 235"
+    }
+   ]
+  },
+  {
+   "id": "rao-2001-part-iii-specified-investments",
+   "names": [
+    "Regulated Activities Order 2001 Part III",
+    "specified investments"
+   ],
+   "kind": "statutory instrument",
+   "nation": [
+    "UK"
+   ],
+   "status": "current",
+   "page": "https://www.legislation.gov.uk/uksi/2001/544/part/III",
+   "page_title": "The Financial Services and Markets Act 2000 (Regulated Activities) Order 2001, Part III",
+   "page_date": "the site's revised text, valid from 15 July 2026 (its file last modified 7 August 2026); it lists changes by S.I. 2026/1219 among those to be applied",
+   "read_on": "2026-12-26",
+   "read_by": "the Owner's laptop session (an AI session reading for the Owner), 2026-12-26: the publisher's own text read whole (its data file at legislation.gov.uk), not through a summary; fetched by the session at the Owner's word, not saved by the Owner",
+   "licence": "\"All content is available under the Open Government Licence v3.0 except where otherwise stated.\" (the site's own words)",
+   "sections_read": "Part III, articles 73 to 89",
+   "says": "The list of specified investments: deposits, electronic money, insurance, shares, debentures, bonds, warrants, certificates, fund units, pensions, emission allowances, options, futures, contracts for differences, funeral plans, mortgages and other credit and hire agreements, qualifying cryptoassets (88F), qualifying stablecoin (88G) and rights to any of them (89). A qualifying cryptoasset is \"fungible\", \"transferable\" and \"not solely a record of value or contractual rights\"; one that can only be used with its issuer or in a limited network, and cannot be sold or transferred except back to the issuer, is outside it. The professional's answer decides whether any of it reaches this platform.",
+   "not_read": "Part II (the activities, save article 36A and 60N in the row rao-2001-credit-broking) and the Schedules",
+   "read_for": [
+    "uk-money-investment",
+    "uk-money-tokenisation",
+    "uk-money-simulated-wst"
+   ]
+  },
+  {
+   "id": "uksi-2001-1062-collective-investment",
+   "names": [
+    "The Financial Services and Markets Act 2000 (Collective Investment Schemes) Order 2001",
+    "S.I. 2001/1062"
+   ],
+   "kind": "statutory instrument",
+   "nation": [
+    "UK"
+   ],
+   "status": "current",
+   "page": "https://www.legislation.gov.uk/uksi/2001/1062",
+   "page_title": "The Financial Services and Markets Act 2000 (Collective Investment Schemes) Order 2001",
+   "page_date": "the site's revised text, valid from 6 April 2026 (its file last modified 5 June 2026)",
+   "read_on": "2026-12-26",
+   "read_by": "the Owner's laptop session (an AI session reading for the Owner), 2026-12-26: the publisher's own text read whole (its data file at legislation.gov.uk), not through a summary; fetched by the session at the Owner's word, not saved by the Owner",
+   "licence": "\"All content is available under the Open Government Licence v3.0 except where otherwise stated.\" (the site's own words)",
+   "sections_read": "the whole Order: its articles and its Schedule",
+   "says": "Lists arrangements that \"do not amount to a collective investment scheme\", among them: individual investment management, enterprise initiative and social investment schemes, pure deposits, qualifying stablecoin (3A), schemes not run by way of business (4), common accounts (6), lending platforms (6A), employee shares, commercial purposes tied to an existing business (9), groups, franchises, use or enjoyment of property (14), pension schemes, most bodies corporate (21) and qualifying cryptoasset staking (22). Each has its own conditions. The professional's answer decides whether any of it reaches this platform.",
+   "not_read": "the instruments its paragraphs cite",
+   "read_for": [
+    "uk-money-swf",
+    "uk-money-investment"
+   ]
+  },
+  {
+   "id": "fca-handbook-perg-15-payment-services",
+   "names": [
+    "PERG 15 Guidance on the scope of the Payment Services Regulations 2017 (FCA Handbook)"
+   ],
+   "kind": "regulator guidance",
+   "nation": [
+    "England",
+    "Wales",
+    "Scotland",
+    "Northern Ireland"
+   ],
+   "status": "current",
+   "page": "https://handbook.fca.org.uk/handbook/perg15",
+   "page_title": "FCA Handbook - PERG 15 Guidance on the scope of the Payment Services Regulations 2017",
+   "page_date": "the chapter as the Handbook gave it on 26 December 2026 (the PDF's pages are headed November 2026)",
+   "read_on": "2026-12-26",
+   "read_by": "the Owner's laptop session (an AI session reading for the Owner), 2026-12-26, from the PDF of the chapter (33 pages) the Owner opened and saved in their own browser: read whole, and this row checked against it. The session had first read the page with the app's browser tool, and only then found that the Handbook's terms bar automated tools (see licence); it has not opened the site since. A further read is the Owner's, in their own browser",
+   "licence": "The Handbook's terms and conditions, clause 25, put its information under the Open Government Licence v3.0, with the source acknowledged (clause 26, © FCA). Clause 35.3 bars any scraper, bot or other automated tool from the site without the FCA's prior written consent, other than its API. Short quotes and a link only are kept here.",
+   "sections_read": "PERG 15.1 to 15.6, Annex 2 and Annex 3",
+   "says": "The FCA's view, as questions and answers, on when the Payment Services Regulations 2017 reach a business; it says the courts have the last word (Q3). Q33A, on an e-commerce platform that takes buyers' money and passes it to sellers: it turns on the business model. A platform reselling as principal may provide no payment service. The commercial agent exclusion covers an agent for the payer or the payee, \"but not both the payer and the payee\", with authority to bind the one it acts for; giving the technical means to order is not that. Escrow as a regular business is given as a likely case for authorisation. Q9: a service that is only ancillary to another business is not generally one. Q39: technical service providers that never hold the funds are outside (payment initiation and account information services are not such providers). Q40: the limited network exclusion and its tests. Q46: a provider outside the UK serving UK customers only from there is not generally one. The professional's answer decides whether any of it reaches this platform.",
+   "not_read": "PERG 15.7 (transitional arrangements), which the chapter names and the PDF does not hold; PERG 3A (electronic money); the FCA's Approach Document; clauses 41 and after of the Handbook's terms",
+   "read_for": [
+    "uk-money-marketplace",
+    "uk-money-subscription",
+    "uk-money-custody",
+    "uk-money-simulated-wst"
+   ]
   }
  ]
 }
