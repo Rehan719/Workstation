@@ -57421,7 +57421,8 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "the item of the deliverables' teaching rule (W1685, FU-1986)"
+      "slot_source": "the item of the deliverables' teaching rule (W1685, FU-1986)",
+      "tier": 2
     },
     {
       "id": "FU-3472",
