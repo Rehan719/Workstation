@@ -133969,6 +133969,8 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
                or "(G114; P18.8, the last round of wave 4)" in h
                or "(G131; P18.19, the records pass for Phase 18's IVVA items, the last round of wave 4b)" in h
                or "(G135; P18.4 and P18.8, a wave 4 gap round)" in h
+               #  G44a (batch O's landing, 2026-12-26), ON PURPOSE: the reference journeys' entry, a later round's too
+               or "(G44a; P17.35, P16.25 in part, P16.23's remainders)" in h
                for h in re.findall(r"^- \*\*[^*]+\*\*", log[:_at1740],
                                                                    re.M)), (
         "an entry above W1740's is not a later round's")
@@ -186573,7 +186575,9 @@ _W3024_MERGED = {"W3427": ("P14.8", "P14.9", "P14.13"), "W3430": ("P16.24",), "W
                  #  (FU-2347, FU-3063); FU-3061, left on it, is the Owner's
                  "W3439": ("P15.15",),
                  #  CHANGED ON PURPOSE (G99's landing, 2026-12-24): G99 (W3446) closed P16.18's last build row (FU-3044)
-                 "W3446": ("P16.18",)}
+                 "W3446": ("P16.18",),
+                 #  CHANGED ON PURPOSE (batch O's landing, 2026-12-26): G44a (W3500) closed P16.23's last row (FU-3458)
+                 "W3500": ("P16.23",)}
 #  the Owner's activation items: never a round's, never holding the audit, listed after it
 _W3024_OWNER_ITEMS = ("P14.15", "P14.17", "P15.20", "P15.21", "P15.22", "P15.23", "P16.26", "P16.27", "P16.28",
                       "P16.29", "P16.30", "P16.31")

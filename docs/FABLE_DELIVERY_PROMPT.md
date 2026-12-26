@@ -15400,7 +15400,7 @@ PHASE P16 — BUSINESS MIGRATION AND PORTABILITY (Tier 16; delivered_by: build; 
       an administrator without a grant as an unknown id, and a machine 403. FU-2749, FU-2815 and FU-2849 closed by it.
       Held by test_g44a_fu2749_, test_g44a_fu2815_, test_g44a_fu2849_, test_g44a_every_new_route_ and
       MandateWork.test.tsx.
-      COMPLETION RECORD (landing of merged round G44a, W3500, 2026-12-26; FU-3458): the three clauses read against the whole page
+      COMPLETION RECORD (landing of merged round G44a, 2026-12-26; FU-3458): the three clauses read against the whole page
       by its review 2, which found and repaired what the new part missed. (1) no percentage or single score: test_w3121_,
       Centre.test.tsx, and MandateWork.test.tsx over the four new parts; (2) not run where nothing ran: the same, each
       new list says "Not run" (it drew nothing), and a level reads verified only over what was verified (a staged record
