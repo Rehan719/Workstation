@@ -148003,8 +148003,10 @@ def test_w1717_an_administrators_erasure_of_one_made_up_person_reaches_every_sto
                        cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))), env=env, capture_output=True,
                        text=True, timeout=180)
     rep_text = (p.stdout + p.stderr).split("Type its name again to erase it: ", 1)[-1]
+    #  G183: this test's whole folder, not the first 20 letters of its path: those are any checkout's too when both lie under
+    #  one temporary folder, and a Python warning names the checkout
     assert p.returncode == 1 and "STOPPED at user_workspace" in rep_text and "w1717" not in rep_text and \
-        str(d)[:20] not in rep_text and \
+        str(tmp_path) not in rep_text and \
         "w1717-cy" in json.loads((d / "users.json").read_text()), (
         "L7: a stop names the person, or did not stop", p.returncode, rep_text[-600:])
     #  review 2: the account's access had ended before the first store was touched, so no live session of the person
@@ -196565,9 +196567,15 @@ def test_w2805_five_gates_by_rule_each_driven_red_and_a_skipped_configuration_is
                                                 f"not on the list: every hold is refused"]
     matrix[H.MATRIX_ROWS[0]] = {**matrix[H.MATRIX_ROWS[0]], "status": H.MATRIX_RESOLVED[1]}
     assert ag.hold_release_refusals(["H1"]) == [] and ag.hold_release_refusals(["H2"]) == ["H2's item is not signed off"]
-    assert floor_of(release=None, manifest={"configurations": ["floor"], "holds": ["H1"]})[1]["state"].startswith(
-        "eligible by rule")
-    assert floor_of(release=None, manifest={"configurations": ["floor"], "holds": ["H2"]})[1]["state"] == "fail"
+    #  CHANGED ON PURPOSE (G182, W3519): a manifest names every kind of personal data its release keeps, so the made-up one
+    #  does; the same with one kind left out, or with no list, is refused for that
+    whole = {"configurations": ["floor"], "data_classes": list(H.RELEASE_KEEPS)}
+    assert floor_of(release=None, manifest={**whole, "holds": ["H1"]})[1]["state"].startswith("eligible by rule")
+    for short, words in (({"data_classes": list(H.RELEASE_KEEPS)[1:]}, "leaves out " + H.RELEASE_KEEPS[0]), ({"data_classes": None}, "no data list")):
+        e = floor_of(release=None, manifest={**whole, "holds": ["H1"], **short})[1]
+        assert e["state"] == "fail" and any(words in r for r in e["reasons"]), e
+    e = floor_of(release=None, manifest={**whole, "holds": ["H2"]})[1]
+    assert e["state"] == "fail" and e["reasons"] == ["H2's item is not signed off"], e
     lists["o"].append({"what": "g02 a list-wide item", "status": "open"})
     assert ag.hold_release_refusals(["H1"]) == ["an item that names no hold is not signed off: g02 a list-wide item"]
     monkeypatch.setattr(H, "rows", lambda: 1 / 0)
