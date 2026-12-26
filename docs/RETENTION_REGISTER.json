@@ -1979,6 +1979,7 @@
    "writer": [
     "agentic_core/api/genesis.py:journey_summary1825",
     "agentic_core/api/marketplace.py:purchase",
+    "agentic_core/api/marketplace.py:_settle",
     "agentic_core/interop/commerce/checkout.py:_recover"
    ],
    "lives": [
@@ -3345,8 +3346,9 @@
   },
   {
    "store": "token_ledger_snapshot.json",
-   "kind": "data_root_join",
+   "kind": "data_path",
    "writer": [
+    "agentic_core/api/marketplace.py:settle_sales",
     "agentic_core/commercial/token_ledger.py:__init__",
     "agentic_core/interop/commerce/refunds.py:_wst"
    ],

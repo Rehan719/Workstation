@@ -141,7 +141,7 @@ def _supplied_report(set_path: pathlib.Path, audio_dir) -> str:
         if _model.inside_the_tree(pathlib.Path(audio_dir)):
             raise SystemExit("NOT GENERATED: the recordings' folder lies inside the repository; their audio stays "
                              "outside it")
-    m, why = _model.load()
+    m, why = _model.load(measure=True)     # G167 - the calibration's own command measures what the coverage gate still holds
     verdicts, not_read = {}, []
     for r in doc["recordings"]:
         if m is None:
@@ -171,7 +171,7 @@ def _supplied_report(set_path: pathlib.Path, audio_dir) -> str:
             verdicts[r["id"]] = _verdicts(p, audio.read_wav(wav), m)
         except (HTTPException, phonemes.NotReadable, audio.NotATake, ValueError) as e:
             not_read.append({"recording": r["id"], "why": str(getattr(e, "detail", e))[:300]})
-    return cal.dumps(cal.build_report(doc, cal.SET, cal.sha256(raw), verdicts, _model.said(), tuple(not_read)))
+    return cal.dumps(cal.build_report(doc, cal.SET, cal.sha256(raw), verdicts, _model.said(measure=True), tuple(not_read)))
 
 
 def _atomic(out: pathlib.Path, text: str) -> None:
