@@ -72,6 +72,10 @@ def test_g170_a_row_that_covers_accounts_names_identity_and_contact(rid):
 def test_g170_the_check_is_red_when_the_tables_themselves_lose_a_correction(monkeypatch):
     """Rendering again cannot launder it: the draft and the register agree here, and the check is red all the same."""
     row, holds = _rows()["uk-money-subscription"], _holds()
+    #  CHANGED ON PURPOSE (G182, FU-3487): the holds' own census names these classes now, so they are taken out of it too;
+    #  otherwise the row would still name the class by its hold and nothing would be lost
+    for h in holds:
+        h["census"] = {**h["census"], "data_classes": [c for c in h["census"]["data_classes"] if c not in NEW]}
     monkeypatch.setitem(TC.ROW_PLACES, "uk-money-subscription", ())
     row.update(TC.drafted_fields(row, holds))
     assert [p for p in TC.field_problems(row, holds) if "leave out identity_contact" in p]
@@ -172,21 +176,24 @@ def test_g170_review_the_drafted_manifest_names_what_every_release_keeps(monkeyp
     """FU-3487: the draft offered for the Owner's signature took the holds' classes alone, so it left out who a person
     is, family and criminal matters though every release has accounts and the Law and Care pages."""
     from agentic_core.ivva import readiness as R
-    kept = {c for p in ("an account", "the Law pages", "Care's tools") for c in TC.PLACES[p]}
+    from agentic_core import holds as H
+    kept = {c for p in H.EVERY_RELEASE for c in TC.PLACES[p]}          # G182: one list, holds.py's
     assert set(R.CORE_KEEPS) == kept
     hold = {"id": "H41", "phase": R.HELD, "phase_why": "", "built": True, "gate_refuses": False, "gate_says": [],
             "open_items": {"this hold": 0, "every hold": 0}}
     d = R.manifest_draft("a" * 40, readiness={"holds": [hold]},
-                         tables={"table": {"H41": {"census": {"data_classes": ["religious"]}}}})
-    assert d["fields_valid"] and set(d["fields"]["data_classes"]) == kept | {"religious"}
+                         tables={"table": {"H41": {"census": {"data_classes": ["location"]}}}})
+    assert d["fields_valid"] and set(d["fields"]["data_classes"]) == kept | {"location"}
     assert d["released"] == []
 
 
-def test_g170_no_holds_census_took_a_new_class_so_no_holds_answer_moves():
-    """The holds' own census is as it was (FU-3487 is the row that asks for it), and the gate's answers are the same with
-    the fields taken out."""
-    for h in _holds():
-        assert not set(NEW) & set((h.get("census") or {}).get("data_classes") or []), h["id"]
+def test_g170_no_hold_is_released_by_the_classes_its_census_took():
+    """CHANGED ON PURPOSE by G182 (FU-3487): the holds' census now says the three classes where the code keeps them (each
+    with its reason and file: test_g182_), so this asks what it guarded: no hold is released, and none is touched by a row
+    because of them."""
+    from agentic_core import holds as H
+    assert not any(H.released(h) for h in H.rows())
+    assert not set(NEW) & {c for want in TC.RULES.values() for c in want}
 
 
 def test_g170_the_gates_answers_are_the_same_without_the_fields(monkeypatch, tmp_path):

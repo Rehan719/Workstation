@@ -77,7 +77,7 @@
      "criminal_matters"
     ],
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (scripts/touch_census.py PLACES): an account, sharing and reporting, a marketplace listing"
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account, sharing and reporting, a marketplace listing"
    },
    "decision_owner": {
     "value": "the Owner, as the provider of the service, on whom the rule puts the duty if it applies; the professional the row names advises",
@@ -139,7 +139,7 @@
      "criminal_matters"
     ],
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (scripts/touch_census.py PLACES): an account, the Law pages, Care's tools, sharing and reporting, a marketplace listing, the Owner's own business"
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account, the Law pages, Care's tools, the Religion page, sharing and reporting, a marketplace listing, the Owner's own business"
    },
    "decision_owner": {
     "value": "the Owner, as the data controller (the one who decides how people's data is used, on whom the rule puts the duty); whoever the row names as professional advises and does not decide",
@@ -191,7 +191,7 @@
      "criminal_matters"
     ],
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (scripts/touch_census.py PLACES): an account, the Law pages, Care's tools, sharing and reporting, a marketplace listing, the Owner's own business"
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account, the Law pages, Care's tools, the Religion page, sharing and reporting, a marketplace listing, the Owner's own business"
    },
    "decision_owner": {
     "value": "the Owner, as the data controller, who registers and pays if the fee is due; the row names no professional",
@@ -290,7 +290,7 @@
      "criminal_matters"
     ],
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (scripts/touch_census.py PLACES): an account, the Law pages, Care's tools, sharing and reporting"
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account, the Law pages, Care's tools, the Religion page, sharing and reporting"
    },
    "decision_owner": {
     "value": "the Owner, as the data controller (the one who decides how people's data is used, on whom the rule puts the duty); whoever the row names as professional advises and does not decide",
@@ -342,7 +342,7 @@
      "criminal_matters"
     ],
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (scripts/touch_census.py PLACES): an account, the Law pages, Care's tools, sharing and reporting, a marketplace listing, the Owner's own business"
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account, the Law pages, Care's tools, the Religion page, sharing and reporting, a marketplace listing, the Owner's own business"
    },
    "decision_owner": {
     "value": "the Owner, as the data controller (the one who decides how people's data is used, on whom the rule puts the duty); whoever the row names as professional advises and does not decide",
@@ -395,7 +395,7 @@
      "criminal_matters"
     ],
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (scripts/touch_census.py PLACES): an account, Care's tools"
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account, Care's tools"
    },
    "decision_owner": {
     "value": "the Owner, as the maker who says what each tool is for, with the professional the row names advising; a score for someone's care is released only by the clinical reviewer named for it",
@@ -448,7 +448,7 @@
      "criminal_matters"
     ],
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (scripts/touch_census.py PLACES): an account, the Law pages"
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account, the Law pages"
    },
    "decision_owner": {
     "value": "the Owner, who runs the pages and answers for them, with a solicitor advising; a reserved legal activity may be carried on only by a person entitled to do it",
@@ -502,7 +502,7 @@
      "money"
     ],
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (scripts/touch_census.py PLACES): an account"
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account"
    },
    "decision_owner": {
     "value": "the Owner, whose platform keeps the virtual WST; the professional the row names advises",
@@ -554,7 +554,7 @@
      "money"
     ],
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (scripts/touch_census.py PLACES): an account"
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account"
    },
    "decision_owner": {
     "value": "the Owner, as the trader who makes the contract with the customer, if the rule applies; the professional the row names advises",
@@ -604,7 +604,7 @@
      "money"
     ],
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (scripts/touch_census.py PLACES): an account, a marketplace listing"
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account, a marketplace listing"
    },
    "decision_owner": {
     "value": "the Owner, as the operator of the marketplace, with the professional the row names advising; each seller answers for their own listing as well",
@@ -651,11 +651,12 @@
    },
    "data_classes": {
     "value": [
+     "identity_contact",
      "religious",
      "money"
     ],
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (scripts/touch_census.py PLACES): none"
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): none"
    },
    "decision_owner": {
     "value": "the Owner alone may decide to offer it, and only after a solicitor's advice and any permission the regulator requires",
@@ -703,11 +704,12 @@
    },
    "data_classes": {
     "value": [
+     "identity_contact",
      "religious",
      "money"
     ],
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (scripts/touch_census.py PLACES): none"
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): none"
    },
    "decision_owner": {
     "value": "the Owner alone may decide to offer it, and only after a solicitor's advice and any permission the regulator requires",
@@ -752,10 +754,11 @@
    },
    "data_classes": {
     "value": [
+     "identity_contact",
      "money"
     ],
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (scripts/touch_census.py PLACES): none"
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): none"
    },
    "decision_owner": {
     "value": "the Owner alone may decide to offer it, and only after a solicitor's advice and any permission the regulator requires",
@@ -798,10 +801,11 @@
    },
    "data_classes": {
     "value": [
+     "identity_contact",
      "money"
     ],
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (scripts/touch_census.py PLACES): none"
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): none"
    },
    "decision_owner": {
     "value": "the Owner alone may decide to offer it, and only after a solicitor's advice and any permission the regulator requires",
@@ -850,7 +854,7 @@
      "money"
     ],
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (scripts/touch_census.py PLACES): the Owner's own business"
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): the Owner's own business"
    },
    "decision_owner": {
     "value": "the Owner, in person, as the sole trader; once a company is formed, its directors",
@@ -903,7 +907,7 @@
      "criminal_matters"
     ],
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (scripts/touch_census.py PLACES): an account, the Law pages, Care's tools, sharing and reporting, a marketplace listing, the Owner's own business"
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account, the Law pages, Care's tools, the Religion page, sharing and reporting, a marketplace listing, the Owner's own business"
    },
    "decision_owner": {
     "value": "the Owner, in the part the rule calls the provider if it applies, with the professional the row names advising; an organisation that uses them has duties of its own",
@@ -956,7 +960,7 @@
      "criminal_matters"
     ],
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (scripts/touch_census.py PLACES): an account, the Law pages, Care's tools, sharing and reporting, a marketplace listing, the Owner's own business"
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account, the Law pages, Care's tools, the Religion page, sharing and reporting, a marketplace listing, the Owner's own business"
    },
    "decision_owner": {
     "value": "the Owner, in the part the rule calls the manufacturer (the one who markets the software under their own name) if it applies, with the professional the row names advising",
@@ -1013,7 +1017,7 @@
      "criminal_matters"
     ],
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (scripts/touch_census.py PLACES): an account, the Law pages, Care's tools, sharing and reporting, a marketplace listing, the Owner's own business"
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account, the Law pages, Care's tools, the Religion page, sharing and reporting, a marketplace listing, the Owner's own business"
    },
    "decision_owner": {
     "value": "the Owner, as the trader who makes the contract with the customer, if the rule applies; the professional the row names advises",
