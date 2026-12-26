@@ -4522,6 +4522,356 @@
     "licence_class": "unknown"
    },
    {
+    "environment": ".github/heavy/a2a.requirements.txt",
+    "package": "a2a-sdk",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/a2a.requirements.txt",
+    "package": "aiologic",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/a2a.requirements.txt",
+    "package": "annotated-doc",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/a2a.requirements.txt",
+    "package": "annotated-types",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/a2a.requirements.txt",
+    "package": "anyio",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/a2a.requirements.txt",
+    "package": "certifi",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/a2a.requirements.txt",
+    "package": "cffi",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/a2a.requirements.txt",
+    "package": "charset-normalizer",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/a2a.requirements.txt",
+    "package": "click",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/a2a.requirements.txt",
+    "package": "cryptography",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/a2a.requirements.txt",
+    "package": "culsans",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/a2a.requirements.txt",
+    "package": "fastapi",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/a2a.requirements.txt",
+    "package": "google-api-core",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/a2a.requirements.txt",
+    "package": "google-auth",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/a2a.requirements.txt",
+    "package": "googleapis-common-protos",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/a2a.requirements.txt",
+    "package": "grpcio",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/a2a.requirements.txt",
+    "package": "h11",
+    "pinned": true,
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
+   },
+   {
+    "environment": ".github/heavy/a2a.requirements.txt",
+    "package": "httpcore",
+    "pinned": true,
+    "licence_declared": "BSD-3-Clause",
+    "licence_class": "permissive"
+   },
+   {
+    "environment": ".github/heavy/a2a.requirements.txt",
+    "package": "httpx",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/a2a.requirements.txt",
+    "package": "idna",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/a2a.requirements.txt",
+    "package": "json-rpc",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/a2a.requirements.txt",
+    "package": "opentelemetry-api",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/a2a.requirements.txt",
+    "package": "packaging",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/a2a.requirements.txt",
+    "package": "proto-plus",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/a2a.requirements.txt",
+    "package": "protobuf",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/a2a.requirements.txt",
+    "package": "pyasn1",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/a2a.requirements.txt",
+    "package": "pyasn1-modules",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/a2a.requirements.txt",
+    "package": "pycparser",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/a2a.requirements.txt",
+    "package": "pydantic",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/a2a.requirements.txt",
+    "package": "pydantic-core",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/a2a.requirements.txt",
+    "package": "requests",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/a2a.requirements.txt",
+    "package": "sniffio",
+    "pinned": true,
+    "licence_declared": "MIT OR Apache-2.0",
+    "licence_class": "permissive"
+   },
+   {
+    "environment": ".github/heavy/a2a.requirements.txt",
+    "package": "sse-starlette",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/a2a.requirements.txt",
+    "package": "starlette",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/a2a.requirements.txt",
+    "package": "typing-extensions",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/a2a.requirements.txt",
+    "package": "typing-inspection",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/a2a.requirements.txt",
+    "package": "urllib3",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/a2a.requirements.txt",
+    "package": "uvicorn",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/a2a.requirements.txt",
+    "package": "wrapt",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/ap2.requirements.txt",
+    "package": "annotated-types",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/ap2.requirements.txt",
+    "package": "cffi",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/ap2.requirements.txt",
+    "package": "cryptography",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/ap2.requirements.txt",
+    "package": "jwcrypto",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/ap2.requirements.txt",
+    "package": "pycparser",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/ap2.requirements.txt",
+    "package": "pydantic",
+    "pinned": true,
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
+   },
+   {
+    "environment": ".github/heavy/ap2.requirements.txt",
+    "package": "pydantic-core",
+    "pinned": true,
+    "licence_declared": "MIT",
+    "licence_class": "permissive"
+   },
+   {
+    "environment": ".github/heavy/ap2.requirements.txt",
+    "package": "pyyaml",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/ap2.requirements.txt",
+    "package": "sd-jwt",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/ap2.requirements.txt",
+    "package": "typing-extensions",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
+    "environment": ".github/heavy/ap2.requirements.txt",
+    "package": "typing-inspection",
+    "pinned": true,
+    "licence_declared": "unknown",
+    "licence_class": "unknown"
+   },
+   {
     "environment": ".github/heavy/docling.requirements.txt",
     "package": "accelerate",
     "pinned": true,
@@ -6628,8 +6978,8 @@
   }
  ],
  "timing": {
-  "full_run_seconds": 0.9,
-  "history_read_seconds": 0.4,
+  "full_run_seconds": 0.6,
+  "history_read_seconds": 0.3,
   "basis": "one run on the machine that wrote this file; not compared by --check"
  }
 }

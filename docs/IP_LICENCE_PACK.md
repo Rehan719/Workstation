@@ -181,7 +181,7 @@ Data and model terms: the census's rows of docs/SOURCES.json, by kind; each row'
 | model licence, no permitted use recorded | 1 |
 | translation of the meanings, no permitted use recorded | 1 |
 
-Outside the product (268 packages in 18 pin files): the packages pinned for the separate worker environments (locks/worker/) and the CI heavy tools (.github/heavy/), and the worker modules still pending, each installed in an environment of its own and never in the product: as the census's licence rows hold them (the Owner's pip record's word, else unknown). By class: permissive 70, unknown 197, weak copyleft 1. Each is listed in `docs/IP_LICENCE_PACK.json`.
+Outside the product (318 packages in 20 pin files): the packages pinned for the separate worker environments (locks/worker/) and the CI heavy tools (.github/heavy/), and the worker modules still pending, each installed in an environment of its own and never in the product: as the census's licence rows hold them (the Owner's pip record's word, else unknown). By class: permissive 75, unknown 242, weak copyleft 1. Each is listed in `docs/IP_LICENCE_PACK.json`.
 
 Font files tracked: 0. Not covered: the retired code under _archive/ is not in the census.
 

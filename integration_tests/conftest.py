@@ -404,6 +404,13 @@ if os.path.dirname(os.path.abspath(__file__)) not in _sys3006.path:
     _sys3006.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _net_seal                                                                                        # noqa: E402
 _net_seal.seal()
+#  Batch M landing (W3495) - a commit a test makes, in a repository of its own, is not signed by this machine's key: a
+#  signer that asks a service cannot answer from the sealed network, and the commit would silently not be made
+#  (test_w936_ on a machine whose git signs every commit). Only the run's own processes read this; no setting is changed.
+_GIT_N = int(os.environ.get("GIT_CONFIG_COUNT") or 0)
+if "commit.gpgsign" not in [os.environ.get(f"GIT_CONFIG_KEY_{_i}") for _i in range(_GIT_N)]:
+    os.environ.update({"GIT_CONFIG_COUNT": str(_GIT_N + 1), f"GIT_CONFIG_KEY_{_GIT_N}": "commit.gpgsign",
+                       f"GIT_CONFIG_VALUE_{_GIT_N}": "false"})
 SUITE_DEAD_PROXY = "http://127.0.0.1:47"           # a port nothing serves and no test names
 CHILD_GUARD_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_child_socket_guard")   # G80 (FU-3006)
 CHILD_RECORD = {"path": None}        # the file a test's Python child writes each refused attempt to (G80, FU-3006)
