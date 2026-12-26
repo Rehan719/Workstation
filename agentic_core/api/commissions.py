@@ -128,10 +128,14 @@ ENTITY_FOUNDER = "entity founder"
 PLATFORM_ORG_BOARD = "Workstation's own Board (an administrator, a person)"
 
 
+#  G145 (P18.6; FU-3175 (c)) - and a proposal of its own loop's, for a person to decide (agentic_core/org/role_terms.py)
+ORG_SOURCES = ("organisation_assignment", "organisation_observation")
+
+
 def org_platform(c: Any) -> bool:
     """Whether this commission is Workstation's own organisation's work (G135), not the loop's."""
     return isinstance(c, dict) and c.get("scope") == "platform" and c.get("kind") == "organisation" \
-        and (c.get("source") or {}).get("kind") == "organisation_assignment"
+        and (c.get("source") or {}).get("kind") in ORG_SOURCES
 ERASED = "an erased account"
 MOVES = {"proposed": ("authorised", "deferred", "dormant"), "authorised": ("in_progress", "deferred"),
          "in_progress": ("delivered", "failed", "deferred"), "delivered": ("verified", "failed")}
@@ -305,7 +309,7 @@ def _proposal_valid(*, source_kind, lead_id=None, max_exposure=None, kind=None, 
     if max_exposure is not None and (isinstance(max_exposure, bool) or not isinstance(max_exposure, int)):
         raise ValueError("max_exposure is an integer")
     if kind is not None and (kind not in KINDS or not scope or (scope == "platform" and not (
-            kind == "organisation" and source_kind == "organisation_assignment"))):
+            kind == "organisation" and source_kind in ORG_SOURCES))):
         raise ValueError(f"a commission's kind is one of {KINDS}, and only for an entity's scope (or Workstation's own "
                          "organisation's assignment, G135)")
 
@@ -466,6 +470,13 @@ def erase_hook(name, acct) -> int:
             for c in d["commissions"].values():
                 if isinstance(c, dict) and _erase_bd(c, keys):
                     n += 1                               # review 1 (G108a): an opportunity's path, erased with them
+                if isinstance(c, dict) and c.get("opened_by") not in keys and c.get("kind") == "organisation":
+                    #  G145 - a duty the switch filed and a person opened (by hand or by their standing order): the
+                    #  mover's account id goes with them; its words are the catalogue's, not theirs
+                    gone = [h for h in c.get("history") or [] if isinstance(h, dict) and h.get("principal_id") in keys]
+                    for h in gone:
+                        h["principal_id"] = ERASED
+                    n += bool(gone)
                 if not isinstance(c, dict) or c.get("opened_by") not in keys:
                     continue
                 c["need"] = dict(c.get("need") or {}, what="[erased]", evidence="[erased]")
@@ -796,6 +807,75 @@ def transition(cid: str, from_state: str, to: str, evidence: Dict[str, Any], use
     return c
 
 
+#  G145 (P18.4 clause 1) - A STANDING DUTY'S COMMISSION OPENED ON ITS OWNER'S STANDING ORDER. An organisation's
+#  commission is authorised by its own Board, a person (W2013; _who above). Its owner may decide once, in person, for
+#  their standing duties (agentic_core/org/standing_order.py: typed back, dated, withdrawable; none by default); this
+#  writer acts on that decision and makes none. It reads the order ITSELF, now, never from its caller, moves only a
+#  commission of an assignment filed as a standing duty the order covers, makes the two moves the owner's click makes
+#  (authorised, then in progress naming its queued job) with the same prerequisites, and says on both whose decision it
+#  rests on. It never delivers, verifies, accepts or ends one.
+BY_STANDING_ORDER = "the organisation's owner, by the standing order they gave in person"
+
+
+def _left_half_opened(c: Dict[str, Any], s: Dict[str, Any]) -> bool:
+    run = c.get("seat_run")
+    return (c.get("state") == "in_progress" and s.get("unopened") is True and not c.get("entity_artefact")
+            and isinstance(run, dict) and bool(run.get("standing_order")))
+
+
+def start_on_standing_order(scope: str, starts: List[Dict[str, Any]], jobs_now: Dict[str, Any]) -> List[Any]:
+    """[{cid, job_id, from_duty, seat_run, unopened}] of one scope, in one read and one write; in order, None for one moved
+    or the reason it was not. `jobs_now` - the job store's jobs by id, read by the caller under its lock. G164 review 2:
+    a commission already moved on a standing order whose assignment names no run (`unopened`, read under that lock) was
+    left by a process that stopped between the two writes; its job can never run, so this one takes its place."""
+    from agentic_core.config import store_lock
+    from agentic_core.org import standing_order
+    from agentic_core.organism import loop_stop as _ls145
+    order = standing_order.live(scope)
+    if order is None:
+        return ["no standing order stands for this organisation"] * len(starts)
+    if _ls145.stopped():
+        return ["the loop is stopped by the Owner, so no work starts"] * len(starts)
+    now_terms = standing_order.terms()
+    out: List[Any] = []
+    with store_lock(_store()):
+        d = read_all()
+        for s in starts:
+            c = d["commissions"].get(s["cid"])
+            job = jobs_now.get(s["job_id"]) or {}
+            if not isinstance(c, dict) or c.get("scope") != str(scope) or c.get("kind") != "organisation" \
+                    or (c.get("source") or {}).get("kind") != "organisation_assignment" \
+                    or (c.get("state") != "proposed" and not _left_half_opened(c, s)):
+                out.append("the commission is not this organisation's proposed work")
+                continue
+            if not standing_order.covers(order, s.get("from_duty"), now_terms):
+                out.append("the standing order does not cover this duty as its record reads now")
+                continue
+            if job.get("commission_id") != c["id"] or job.get("kind") != ENTITY_JOB_KIND or job.get("state") != "queued":
+                out.append("the job named is not this commission's queued work")
+                continue
+            at = _now()
+            said = {"authority": {"cca_id": None, "effective_tier": "ENTITY", "ratified": True, "decided_digest": None,
+                                  "decision_source": BY_STANDING_ORDER, "standing_order": order["order_id"],
+                                  "given_at": order["at"], "until": order["until"]}}
+            c["authority"] = {"cca_id": None, "effective_tier": "ENTITY", "ratified": True}
+            again = c["state"] == "in_progress"
+            c["history"] = list(c.get("history") or []) + ([
+                {"from": "in_progress", "to": "in_progress", "by_principal": BY_STANDING_ORDER, "principal_id": order["by"],
+                 "at": at, "evidence": {**said, "job_id": job["id"], "job_kind": job["kind"],
+                                        "in_place_of": c["seat_run"].get("job_id")}}] if again else [
+                {"from": "proposed", "to": "authorised", "by_principal": BY_STANDING_ORDER, "principal_id": order["by"],
+                 "at": at, "evidence": said},
+                {"from": "authorised", "to": "in_progress", "by_principal": BY_STANDING_ORDER,
+                 "principal_id": order["by"], "at": at, "evidence": {"job_id": job["id"], "job_kind": job["kind"]}}])
+            c["state"] = "in_progress"
+            c["seat_run"] = s["seat_run"]
+            out.append(None)
+        if any(x is None for x in out):
+            _write(d)
+    return out
+
+
 # ── routes ───────────────────────────────────────────────────────────────────────────────────────────────────────
 class TransitionRequest(BaseModel):
     model_config = STRICT
@@ -914,6 +994,11 @@ def run_entity_job(job: Dict[str, Any]) -> str:
         c = d["commissions"].get(cid)
         if not c or c.get("state") != "in_progress":
             raise ValueError("the commission moved first; nothing was delivered")
+        #  review 1 of G164 - the switch or the owner's standing order taken away while this composed: nothing delivered
+        from agentic_core.org import role_run as _rr164
+        why = _rr164.order_refusal(job)
+        if why:
+            raise ValueError(f"{why}; nothing was delivered")
         at = _now()
         from agentic_core.api._ai_provenance import call_evidence as _call_evidence2623
         c["entity_artefact"] = {"text": text, "label": ENTITY_DRAFT_LABEL, "job_id": job.get("id"),

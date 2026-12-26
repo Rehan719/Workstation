@@ -13,13 +13,13 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 0,
   "scan_only_no_open_clause": 32,
-  "pages": 314,
-  "rendered_test_files": 440,
-  "testids_declared": 2993,
-  "testids_exercised": 2162,
-  "testids_not_exercised": 831,
-  "testid_templates": 198,
-  "testid_templates_exercised": 136
+  "pages": 315,
+  "rendered_test_files": 441,
+  "testids_declared": 3017,
+  "testids_exercised": 2179,
+  "testids_not_exercised": 838,
+  "testid_templates": 204,
+  "testid_templates_exercised": 142
  },
  "overrides": {
   "test_w3400_pr479_a_page_served_without_preview_asks_nothing_of_preview": {
@@ -7501,8 +7501,8 @@
    "unclassified": 0,
    "driving_a_route": 0,
    "rendered_tests": 0,
-   "testids": 10,
-   "testids_exercised": 10
+   "testids": 16,
+   "testids_exercised": 16
   },
   "apps/workstation-superapp/src/components/org/Community.tsx": {
    "tests": 0,
@@ -7574,6 +7574,16 @@
    "testids": 1,
    "testids_exercised": 1
   },
+  "apps/workstation-superapp/src/components/org/OrganisationAtWork.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 13,
+   "testids_exercised": 7
+  },
   "apps/workstation-superapp/src/components/org/OrganisationHierarchy.tsx": {
    "tests": 0,
    "seen": 0,
@@ -7611,7 +7621,7 @@
    "unclassified": 0,
    "driving_a_route": 0,
    "rendered_tests": 1,
-   "testids": 9,
+   "testids": 10,
    "testids_exercised": 6
   },
   "apps/workstation-superapp/src/components/org/RoleDetail.tsx": {
@@ -7621,7 +7631,7 @@
    "unclassified": 0,
    "driving_a_route": 0,
    "rendered_tests": 1,
-   "testids": 12,
+   "testids": 14,
    "testids_exercised": 11
   },
   "apps/workstation-superapp/src/components/organism/AgentHubPanel.tsx": {
@@ -8291,8 +8301,8 @@
    "unclassified": 1,
    "driving_a_route": 1,
    "rendered_tests": 4,
-   "testids": 21,
-   "testids_exercised": 15
+   "testids": 22,
+   "testids_exercised": 18
   },
   "apps/workstation-superapp/src/pages/MyWeek.tsx": {
    "tests": 0,
@@ -8761,8 +8771,8 @@
    "unclassified": 6,
    "driving_a_route": 18,
    "rendered_tests": 1,
-   "testids": 31,
-   "testids_exercised": 23
+   "testids": 32,
+   "testids_exercised": 24
   },
   "apps/workstation-superapp/src/pages/enterprise/BusinessPlan.tsx": {
    "tests": 16,
@@ -25239,6 +25249,68 @@
     "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.test.tsx"
    ]
   },
+  "at-work-card": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationAtWork.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/OrganisationAtWork.test.tsx"
+   ]
+  },
+  "at-work-duties": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationAtWork.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "at-work-no-findings": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationAtWork.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "at-work-no-proposals": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationAtWork.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "at-work-none": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationAtWork.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "at-work-refused": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationAtWork.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/OrganisationAtWork.test.tsx"
+   ]
+  },
+  "at-work-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationAtWork.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/OrganisationAtWork.test.tsx"
+   ]
+  },
+  "at-work-unread": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationAtWork.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "atlas-edge": {
    "pages": [
     "apps/workstation-superapp/src/components/science/ScienceAtlas.tsx"
@@ -25694,6 +25766,15 @@
     "apps/workstation-superapp/src/components/org/BetweenChannel.test.tsx"
    ]
   },
+  "between-lost": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/BetweenChannel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/BetweenChannel.test.tsx"
+   ]
+  },
   "between-none": {
    "pages": [
     "apps/workstation-superapp/src/components/org/BetweenChannel.tsx"
@@ -25722,6 +25803,51 @@
    ]
   },
   "between-remove-ask": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/BetweenChannel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/BetweenChannel.test.tsx"
+   ]
+  },
+  "between-repair": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/BetweenChannel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/BetweenChannel.test.tsx"
+   ]
+  },
+  "between-repair-do": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/BetweenChannel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/BetweenChannel.test.tsx"
+   ]
+  },
+  "between-repair-last": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/BetweenChannel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/BetweenChannel.test.tsx"
+   ]
+  },
+  "between-repair-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/BetweenChannel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/BetweenChannel.test.tsx"
+   ]
+  },
+  "between-repaired": {
    "pages": [
     "apps/workstation-superapp/src/components/org/BetweenChannel.tsx"
    ],
@@ -37684,8 +37810,10 @@
    "pages": [
     "apps/workstation-superapp/src/pages/Messages.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Messages.test.tsx"
+   ]
   },
   "messages-entity": {
    "pages": [
@@ -37798,6 +37926,15 @@
     "apps/workstation-superapp/src/pages/Messages.test.tsx"
    ]
   },
+  "messages-repaired": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Messages.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Messages.test.tsx"
+   ]
+  },
   "messages-said": {
    "pages": [
     "apps/workstation-superapp/src/pages/Messages.tsx"
@@ -37811,8 +37948,10 @@
    "pages": [
     "apps/workstation-superapp/src/pages/Messages.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Messages.test.tsx"
+   ]
   },
   "messages-thread": {
    "pages": [
@@ -39103,6 +39242,40 @@
     "apps/workstation-superapp/src/pages/TransformationDashboard.test.tsx"
    ]
   },
+  "order-act": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationAtWork.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/OrganisationAtWork.test.tsx"
+   ]
+  },
+  "order-days": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationAtWork.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/OrganisationAtWork.test.tsx"
+   ]
+  },
+  "order-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationAtWork.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "order-typed": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationAtWork.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/OrganisationAtWork.test.tsx"
+   ]
+  },
   "org-ai-resources": {
    "pages": [
     "apps/workstation-superapp/src/components/org/OrganisationView.tsx"
@@ -39238,6 +39411,15 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/components/org/OrganisationView.test.tsx"
+   ]
+  },
+  "organisation-at-work": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationAtWork.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/OrganisationAtWork.test.tsx"
    ]
   },
   "organisation-hierarchy": {
@@ -43371,6 +43553,15 @@
     "apps/workstation-superapp/src/pages/OperationalExcellence.test.tsx"
    ]
   },
+  "ratification-both": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/BoardOfDirectors.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/enterprise/BoardOfDirectors.test.tsx"
+   ]
+  },
   "ratification-source-inferred": {
    "pages": [
     "apps/workstation-superapp/src/pages/enterprise/BoardOfDirectors.tsx"
@@ -44735,6 +44926,13 @@
     "apps/workstation-superapp/src/components/org/RoleActs.test.tsx"
    ]
   },
+  "role-act-holder": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/RoleActs.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "role-act-needs": {
    "pages": [
     "apps/workstation-superapp/src/components/org/RoleActs.tsx"
@@ -44811,6 +45009,13 @@
     "apps/workstation-superapp/src/components/org/RoleDetail.test.tsx"
    ]
   },
+  "role-card": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/RoleDetail.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "role-detail": {
    "pages": [
     "apps/workstation-superapp/src/components/org/RoleDetail.tsx"
@@ -44844,6 +45049,13 @@
    "queried_by": [
     "apps/workstation-superapp/src/components/org/RoleDetail.test.tsx"
    ]
+  },
+  "role-mandate": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/RoleDetail.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
   },
   "role-no-runs": {
    "pages": [
@@ -49591,7 +49803,19 @@
    ],
    "exercised": true
   },
+  "centre-ask-activation-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/MandateWork.tsx"
+   ],
+   "exercised": true
+  },
   "centre-ask-said-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true
+  },
+  "centre-both-": {
    "pages": [
     "apps/workstation-superapp/src/pages/centre/Centre.tsx"
    ],
@@ -49879,6 +50103,12 @@
    ],
    "exercised": true
   },
+  "duty-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationAtWork.tsx"
+   ],
+   "exercised": true
+  },
   "entity-asset-": {
    "pages": [
     "apps/workstation-superapp/src/components/enterprise/EntityAssetsPanel.tsx"
@@ -49918,6 +50148,12 @@
   "field-": {
    "pages": [
     "apps/workstation-superapp/src/pages/governance/HorizonCompanion.tsx"
+   ],
+   "exercised": true
+  },
+  "finding-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationAtWork.tsx"
    ],
    "exercised": true
   },
@@ -50232,6 +50468,12 @@
     "apps/workstation-superapp/src/pages/projects/ProjectsHub.tsx"
    ],
    "exercised": false
+  },
+  "proposal-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationAtWork.tsx"
+   ],
+   "exercised": true
   },
   "qep-give-": {
    "pages": [
@@ -50604,6 +50846,12 @@
     "apps/workstation-superapp/src/components/VBSSystemsPanel.tsx"
    ],
    "exercised": false
+  },
+  "work-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationAtWork.tsx"
+   ],
+   "exercised": true
   },
   "work-review-": {
    "pages": [

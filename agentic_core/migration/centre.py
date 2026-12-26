@@ -89,6 +89,11 @@ BASIS = {
     "approval_change": "change {id} of kind {id} waits in Change Control for a person's decision",
     "approval_change_rep": "change {id} of kind {id} waits in Change Control: a MEDIUM step the representative "
                            "decides, the payload's digest typed back",
+    #  G164 (FU-3454; the Owner's ruling of 26 Dec 2026, "Both must agree")
+    "approval_change_both": "change {id} of kind {id} waits for you: both must agree, so say yes here with its digest "
+                            "typed back, and then the Board, another person, confirms it",
+    "approval_change_half": "change {id} of kind {id}: you said yes; it waits for the Board, another person, to confirm "
+                            "it, and nothing is done until then",
     "approval_change_board": "change {id} of kind {id} waits in Change Control: a HIGH step a person approves and "
                              "the Board ratifies",
     "approvals_unread": "Change Control's pending approvals could not be read whole, so they are not shown",
@@ -343,13 +348,18 @@ def pending(mandate_id: str) -> List[Dict[str, Any]]:
     """G87 (FU-2973): each Change Control migration approval bound to this mandate and not yet decided (read through
     Change Control's own listing), with its id, its kind, its tier word, its payload's digest and its basis."""
     from agentic_core.api import change_control as CC
+    from agentic_core.migration import execute as X
     out = []
     for r in CC.migration_pending(mandate_id):
-        key = "approval_change_rep" if r["tier"] == "medium" else "approval_change_board" if r["tier"] == "high" \
+        key = "approval_change_both" if r["kind"] in X.AGREED_KINDS else "approval_change_rep" if r["tier"] == "medium" else "approval_change_board" if r["tier"] == "high" \
             else "approval_change"
         out.append({"kind": "change", "id": r["cca_id"], "action": r["kind"], "tier": r["tier"],
                     "payload_sha256": r["payload_sha256"],
+                    "yours": r["tier"] == "medium" or r["kind"] in X.AGREED_KINDS,      # theirs to decide, here
                     "basis": BASIS[key].replace("{id}", r["cca_id"], 1).replace("{id}", r["kind"], 1)})
+    for r in CC.migration_pending(mandate_id, half_agreed=True):
+        out.append({"kind": "half", "id": r["cca_id"], "action": r["kind"], "tier": r["tier"], "yours": False,
+                    "basis": BASIS["approval_change_half"].replace("{id}", r["cca_id"], 1).replace("{id}", r["kind"], 1)})
     return out
 
 

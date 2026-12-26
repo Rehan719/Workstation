@@ -8,7 +8,7 @@
   "listing_filtered": "a listing, count, aggregate or export of every row: its rows pass owner_ids.listed / listed_rows (a customer business's only under a current grant)"
  },
  "counts": {
-  "entity_record": 18,
+  "entity_record": 19,
   "helper": 1,
   "listing_filtered": 21,
   "own_record": 16,
@@ -1642,10 +1642,19 @@
   },
   {
    "file": "agentic_core/migration/bundle.py",
+   "function": "may_read",
+   "kind": "admin_reach",
+   "n": 1,
+   "line": 977,
+   "class": "entity_record",
+   "why": "which of a customer business's own stores its bundle holds for an administrator who is not its owner: only under a current grant that covers the record; without one they are left out (G159 review)"
+  },
+  {
+   "file": "agentic_core/migration/bundle.py",
    "function": "authorise",
    "kind": "admin_reach",
    "n": 1,
-   "line": 717,
+   "line": 1448,
    "class": "entity_record",
    "why": "a customer business's bundle is an export of its records: an administrator who is not its owner has it only under a current grant, logged to the customer (G37, BM-18)"
   },
@@ -1663,7 +1672,7 @@
    "function": "_standing",
    "kind": "role_test",
    "n": 1,
-   "line": 227,
+   "line": 228,
    "class": "platform_op",
    "why": "whether a ratifier is still on the Board"
   },

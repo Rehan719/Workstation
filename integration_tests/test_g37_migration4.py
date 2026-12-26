@@ -448,12 +448,15 @@ def test_w3119_the_bundle_is_a08s_format_holds_no_secret_names_every_omission_an
     n0 = len(AG.log_lines(vid))
     viaadm = B.export({"entity": vid}, by=adm)
     assert viaadm["manifest"]["bundle"]["made_as"] == "administrator under a current grant"
-    assert len(AG.log_lines(vid)) == n0 + 1 and AG.log_lines(vid)[-1]["outcome"] == "allowed"
+    #  CHANGED ON PURPOSE (G159): the grant names the entity alone, so the mandate's older partitions are asked for
+    #  as their own pages ask, and each kind refused is a line the customer sees; the entity's own records are carried
+    asked = AG.log_lines(vid)[n0:]
+    assert asked[0]["outcome"] == "allowed" and [x["outcome"] for x in asked[1:]] == ["denied"] * len(set(B.OLDER.values()))
     assert X  # the executor module stays imported for the SME
 
 
 def test_w3119_a_persons_bundle_reaches_what_erasure_reaches_and_never_another_persons_records(monkeypatch, tmp_path):
-    """W3119 (BM-18, P16.21) clause 4. A person's own bundle walks the retention register: a record kept by the
+    """W3119 (BM-18, P16.21) clause 4. Each store the person's bundle takes is named with its rule (FU-3515): a record kept by the
     account's name (support tickets), one kept by the account's id (feedback), the account's own file (the
     workspace) and a SQLite row, each a store the erasure reaches by that same key, are all in it; another person's
     records in the same stores never are, nor a record naming them too; only the person has their own bundle."""
@@ -475,22 +478,22 @@ def test_w3119_a_persons_bundle_reaches_what_erasure_reaches_and_never_another_p
         tickets = json.loads(pathlib.Path(data_path("support_tickets.json")).read_text(encoding="utf-8")) \
             if pathlib.Path(data_path("support_tickets.json")).exists() else []
         put("support_tickets.json", tickets + [
-            {"id": f"t-a-{run}", "user_id": full["a"], "text": f"a's made-up ticket {run}"},
-            {"id": f"t-b-{run}", "user_id": full["b"], "text": f"b's made-up ticket {run}"},
-            {"id": f"t-ab-{run}", "user_id": full["a"], "text": f"shared made-up {run}", "cc": b["user_id"]}])
+            {"id": f"t-a-{run}", "user_id": full["a"], "query": f"a's made-up ticket {run}"},
+            {"id": f"t-b-{run}", "user_id": full["b"], "query": f"b's made-up ticket {run}"},
+            {"id": f"t-ab-{run}", "user_id": full["a"], "query": f"shared made-up {run}", "messages": [{"by": b["user_id"]}]}])
         fb = json.loads(pathlib.Path(data_path("feedback.json")).read_text(encoding="utf-8")) \
             if pathlib.Path(data_path("feedback.json")).exists() else []
-        put("feedback.json", fb + [{"id": f"f-a-{run}", "owner_id": a["user_id"], "note": f"a's made-up note {run}"},
-                                   {"id": f"f-b-{run}", "owner_id": b["user_id"], "note": f"b's made-up note {run}"}])
+        put("feedback.json", fb + [{"id": f"f-a-{run}", "owner_id": a["user_id"], "text": f"a's made-up note {run}"},
+                                   {"id": f"f-b-{run}", "owner_id": b["user_id"], "text": f"b's made-up note {run}"}])
         put(f"user_workspace/{full['a']}.json", {"owner_id": full["a"], "profile": f"a's made-up profile {run}"})
         put(f"user_workspace/{full['b']}.json", {"owner_id": full["b"], "profile": f"b's made-up profile {run}"})
         dbp = pathlib.Path(data_path("interactions.db"))
         old_db = dbp.read_bytes() if dbp.exists() else None
         made_paths.append((dbp, old_db))
         con = sqlite3.connect(str(dbp))
-        con.execute("CREATE TABLE IF NOT EXISTS interactions (owner_id TEXT, prompt TEXT)")
-        con.execute("INSERT INTO interactions VALUES (?, ?)", (full["a"], f"a's made-up prompt {run}"))
-        con.execute("INSERT INTO interactions VALUES (?, ?)", (full["b"], f"b's made-up prompt {run}"))
+        con.execute("CREATE TABLE IF NOT EXISTS logs (owner_id TEXT, user_query TEXT)")
+        con.execute("INSERT INTO logs (owner_id, user_query) VALUES (?, ?)", (full["a"], f"a's made-up prompt {run}"))
+        con.execute("INSERT INTO logs (owner_id, user_query) VALUES (?, ?)", (full["b"], f"b's made-up prompt {run}"))
         con.commit()
         con.close()
         made = B.export({"person": a["user_id"]}, by=a)

@@ -205,7 +205,10 @@ MATRIX_KIND = "regulatory"
 MATRIX_ROWS = ("uk-osa-user-to-user", "uk-childrens-code", "uk-dp-fee", "uk-dp-dpia", "uk-dp-complaints",
                "uk-care-intended-purpose", "uk-law-reserved", "uk-money-simulated-wst", "uk-money-subscription",
                "uk-money-marketplace", "uk-money-custody", "uk-money-investment", "uk-money-tokenisation",
-               "uk-money-swf", "uk-incorporation-trigger-1", "eu-ai-act", "eu-cyber-resilience", "uk-consumer-terms")
+               "uk-money-swf", "uk-incorporation-trigger-1", "eu-ai-act", "eu-cyber-resilience", "uk-consumer-terms",
+               #  G178 (W3522, FU-3485) - the six rules no row named
+               "uk-device-storage-and-marketing", "uk-dp-transfers-abroad", "uk-equality-accessibility",
+               "eu-dp-and-online-platforms", "uk-platform-seller-reporting", "uk-gifts-and-fundraising")
 MATRIX_UNREAD = "the regulatory applicability register (the release matrix) could not be read whole"
 
 
@@ -558,7 +561,9 @@ def release_gate() -> dict:
 #  conftest.py) turns it off, for the length of one test, as W1900's fixture does.
 CORE_SCOPE = "core"
 CORE_ROWS = ("uk-dp-fee", "uk-dp-dpia", "uk-dp-complaints", "uk-law-reserved", "uk-consumer-terms",
-             "uk-osa-user-to-user", "uk-childrens-code", "eu-ai-act", "eu-cyber-resilience")
+             "uk-osa-user-to-user", "uk-childrens-code", "eu-ai-act", "eu-cyber-resilience",
+             "uk-device-storage-and-marketing", "uk-dp-transfers-abroad", "uk-equality-accessibility",
+             "eu-dp-and-online-platforms")                                  # the last four: G178 (W3522, FU-3485)
 CORE_GATE_ENFORCED = True
 CORE_REFUSED = ("Not yet: this would open the platform's core (entities, Genesis, Business Development, the generated "
                 "application and the Law pages' tools) to someone other than the Owner, and the release gate refuses "
@@ -597,6 +602,10 @@ def core_release_refusals() -> list:
         it = items.get(r.get("release_item"))
         if it is not None and it.get("status") != SIGNED_OFF:
             out.append(f"{rid}: its release item is not signed off")
+    #  G178 review (W3522) - a row that is not the core's own refuses the core too once it is gone: the register read is
+    #  then not the one the gate knows, so what the rest of it says cannot be relied on
+    out += [f"{rid}: a row the gate knows is not in the regulatory register" for rid in MATRIX_ROWS
+            if rid not in matrix and rid not in CORE_ROWS]
     if not manifest_allows(CORE_SCOPE):
         out.append(f"no current release manifest of the Owner's names the core ('{CORE_SCOPE}')")
     return out
@@ -796,6 +805,14 @@ PLACES = {
                   "(agentic_core/auth/child_accounts.py)",
         "criminal_matters": "a report to a moderator may allege harassment, hate or another wrong against a person "
                             "(agentic_core/religious_domain/moderation.py)"},
+    #  G178 review (W3522) - what the pages write in the person's own browser (docs/PRIVACY_FACTS.json has the list)
+    "a person's own device": {
+        "identity_contact": "the sign-in keys, and the name typed in Genesis "
+                            "(apps/workstation-superapp/src/lib/auth.ts, genesisIdea.ts)",
+        "religious": "a kept result or an unsent text may speak of a person's faith "
+                     "(apps/workstation-superapp/src/lib/outputHistory.ts, drafts.ts)",
+        "health": "a kept result or an unsent text may speak of a person's health (the same two files)",
+        "posted_words": "unsent text, the idea typed in Genesis and part of what was asked (the same files)"},
     "a marketplace listing": {
         "posted_words": "a seller writes a listing's name and description for others to read "
                         "(agentic_core/api/marketplace.py)"},
@@ -803,7 +820,25 @@ PLACES = {
         "identity_contact": "a sole trader's own name and address are stated on business papers "
                             "(companies-act-2006-business-names)"},
 }
-EVERY_RELEASE = ("an account", "the Law pages", "Care's tools", "the Religion page", "a marketplace listing")
+EVERY_RELEASE = ("an account", "the Law pages", "Care's tools", "the Religion page", "a person's own device",
+                 "a marketplace listing")
+#  Which places each row of the regulatory register covers, and the rows that touch every hold (they take every place)
+ROW_PLACES = {
+    "uk-osa-user-to-user": ("an account", "sharing and reporting", "a marketplace listing"),
+    "uk-dp-dpia": ("an account", "the Law pages", "Care's tools", "the Religion page", "sharing and reporting"),
+    "uk-care-intended-purpose": ("an account", "Care's tools"),
+    "uk-law-reserved": ("an account", "the Law pages"),
+    "uk-money-simulated-wst": ("an account",),
+    "uk-money-subscription": ("an account",),
+    "uk-money-marketplace": ("an account", "a marketplace listing"),
+    "uk-money-custody": (), "uk-money-investment": (), "uk-money-tokenisation": (), "uk-money-swf": (),
+    "uk-incorporation-trigger-1": ("the Owner's own business",),
+    "uk-platform-seller-reporting": ("an account", "a marketplace listing"),
+    "uk-gifts-and-fundraising": ("an account",),
+}
+EVERY_HOLD_ROWS = ("uk-childrens-code", "uk-dp-fee", "uk-dp-complaints", "eu-ai-act", "eu-cyber-resilience", "uk-consumer-terms",
+                   "uk-device-storage-and-marketing", "uk-dp-transfers-abroad", "uk-equality-accessibility",
+                   "eu-dp-and-online-platforms")
 RELEASE_KEEPS = tuple(c for c in DATA_CLASSES if any(c in PLACES[p] for p in EVERY_RELEASE))
 DATA_LEFT_OUT = "the manifest's data list leaves out {cls}, which {who} keeps"
 DATA_UNKNOWN = "the manifest's data list names {cls}, which is not a class of this platform's list"

@@ -48,10 +48,10 @@ def _module(rel: str, name: str):
     return mod
 
 
-def test_g144_records_every_marked_item_cites_guards_the_suite_holds_and_p94_stays_open_on_its_row():
+def test_g144_records_every_marked_item_cites_guards_the_suite_holds_and_p94_waited_for_the_owners_rule():
     """L1 each marked item's record is before its ROUNDS line, cites at least one guard, and every guard or rendered test
-    it cites exists; L2 the item is marked by this round and none of its rows is open; L3 P9.4 is not marked and FU-3068
-    is open on it, naming the one clause left and that it waits for the Owner."""
+    it cites exists; L2 the item is marked by this round and none of its rows is open; L3 CHANGED ON PURPOSE (G164,
+    2026-12-26): the Owner ruled who repairs ("Yes, only people in it"), so FU-3068 is closed and P9.4 is marked by G164."""
     from agentic_core import plan_followups as pf
     text = _read("docs/FABLE_DELIVERY_PROMPT.md")
     blocks = pf._item_blocks(pf.delivery_plan_body(text))
@@ -76,8 +76,8 @@ def test_g144_records_every_marked_item_cites_guards_the_suite_holds_and_p94_sta
     assert not items["P11.21"]["done"] and [r["title"] for r in rows if r.get("slot") == "P11.21" and r.get("status") == "open"
                                             and "eleven" in r["title"]], "L3: P11.21"
     row = next(r for r in rows if r["id"] == "FU-3068")
-    assert not items["P9.4"]["done"] and row["slot"] == "P9.4" and row["status"] == "open", "L3"
-    assert "WAITS FOR THE OWNER" in row["note"] and "who repairs" in row["note"], "L3"
+    assert items["P9.4"]["done"] and items["P9.4"]["done_by"] == row["closed_by"] == "W3521", "L3"
+    assert row["slot"] == "P9.4" and row["status"] == "done" and "only people in it" in row["close_note"], "L3"
 
 
 def test_g144_p117_p1114_the_appearance_step_names_its_own_planted_defects_reflows_at_320_and_mirrors_the_shell():
@@ -182,11 +182,11 @@ def test_fu2702_fu2975_no_literal_is_kept_for_a_guard_and_the_codemod_skips_arab
 
 
 # ── FU-3068 (P9.4) ──────────────────────────────────────────────────────────────────────────────────────────────────
-def test_fu3068_a_lost_channel_is_listed_beside_the_others_and_only_the_owner_is_offered_its_repair(
+def test_fu3068_a_lost_channel_is_listed_beside_the_others_and_its_readers_are_offered_its_repair(
         client, g42):  # noqa: F811
     """R1 one channel whose record cannot be read is listed as not read, in the refusal's own words, with no number
-    guessed and nothing to post into, and the other channels are listed whole beside it; the owner is told they may repair
-    it, another reader is not; the list writes nothing. R2 a channels.json that cannot be read is still 503. R3 after the
+    guessed and nothing to post into, and the other channels are listed whole beside it; a reader is told they may repair
+    it, the entity's owner or not (CHANGED ON PURPOSE, G164: the Owner's ruling of 26 Dec 2026); the list writes nothing. R2 a channels.json that cannot be read is still 503. R3 after the
     owner's repair it is listed as any other."""
     from agentic_core import holds
     from agentic_core.org import comms
@@ -219,8 +219,8 @@ def test_fu3068_a_lost_channel_is_listed_beside_the_others_and_only_the_owner_is
             self.owner_id = "acct-someone-else"
         m.setattr(comms.Here, "__init__", not_owner)
         shown = {c["channel_id"]: c for c in client.get(base, headers=H["a"]).json()["channels"]}
-        assert shown[ids[0]]["may_repair"] is False, "R1: a reader who is not the owner is offered the repair"
-        assert client.post(f"{base}/{ids[0]}/repair", headers=H["a"], json={"confirm_last": 1}).status_code == 404
+        assert shown[ids[0]]["may_repair"] is True, "R1: a reader who is not the owner is not offered the repair"
+        assert client.post(f"{base}/{ids[0]}/repair", headers=H["a"], json={}).status_code == 409
     for not_typed in (True, "1"):                         # review of G144: `true` was read as 1 and repaired it
         assert client.post(f"{base}/{ids[0]}/repair", headers=H["a"], json={"confirm_last": not_typed}).status_code == 422
     assert snap() == before, "R1: the list, or a repair with no number, wrote"

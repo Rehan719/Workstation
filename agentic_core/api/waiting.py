@@ -205,6 +205,8 @@ def _changes(user) -> tuple:
                 unread += 1
             continue
         if c.get("status") in ("submitted", "under_review"):
+            if cc.waits_on_the_customer(c, user):       # G164 - on its customer's representative (_waiting_people)
+                continue
             kind, what, where = "decision", "a decision on this change", WHERE["change"]
         elif cc.awaiting_board_ratification(c):
             kind, what, where = ("ratification", "the Board's ratification of this change, on the Owner's direction",

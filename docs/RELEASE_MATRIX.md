@@ -24,6 +24,12 @@ Rendered by `scripts/touch_census.py` from `docs/HOLDS_REGISTER.json` (each hold
 | eu-ai-act | EU | unresolved | yes | - | - |
 | eu-cyber-resilience | EU | unresolved | yes | - | - |
 | uk-consumer-terms | UK | unresolved | yes | - | - |
+| uk-device-storage-and-marketing | UK | unresolved | yes | - | - |
+| uk-dp-transfers-abroad | UK | unresolved | yes | - | - |
+| uk-equality-accessibility | UK | unresolved | yes | - | - |
+| eu-dp-and-online-platforms | EU | unresolved | yes | - | - |
+| uk-platform-seller-reporting | UK | unresolved | no | H25, H38 | - |
+| uk-gifts-and-fundraising | UK | unresolved | no | H18, H25 | - |
 
 ## By hold
 
@@ -46,14 +52,14 @@ Rendered by `scripts/touch_census.py` from `docs/HOLDS_REGISTER.json` (each hold
 | H15 | yes | religious, recording, identity_contact | - | uk-osa-user-to-user, uk-dp-dpia |
 | H16 | no | religious, identity_contact | - | uk-dp-dpia |
 | H17 | yes | religious, children, identity_contact, family | - | uk-osa-user-to-user, uk-dp-dpia |
-| H18 | no | religious, money | money:virtual-wst, money:held-for-another | uk-dp-dpia, uk-money-simulated-wst, uk-money-custody |
+| H18 | no | religious, money | money:virtual-wst, money:held-for-another | uk-dp-dpia, uk-money-simulated-wst, uk-money-custody, uk-gifts-and-fundraising |
 | H19 | no | religious | - | uk-dp-dpia |
 | H20 | no | religious, money | money:investment | uk-dp-dpia, uk-money-investment |
 | H21 | yes | religious, children, recording, identity_contact | - | uk-osa-user-to-user, uk-dp-dpia |
 | H22 | yes | religious, posted_words, identity_contact | - | uk-osa-user-to-user, uk-dp-dpia |
 | H23 | no | religious, posted_words | - | uk-dp-dpia |
 | H24 | no | children, identity_contact, family, criminal_matters | - | uk-dp-dpia |
-| H25 | no | money, identity_contact | money:real | uk-money-subscription, uk-money-marketplace, uk-money-custody, uk-money-investment, uk-money-tokenisation, uk-money-swf, uk-incorporation-trigger-1 |
+| H25 | no | money, identity_contact | money:real | uk-money-subscription, uk-money-marketplace, uk-money-custody, uk-money-investment, uk-money-tokenisation, uk-money-swf, uk-incorporation-trigger-1, uk-platform-seller-reporting, uk-gifts-and-fundraising |
 | H26 | no | money, identity_contact | money:virtual-wst | uk-money-simulated-wst |
 | H27 | no | religious, recording | - | uk-dp-dpia |
 | H28 | yes | religious, recording, identity_contact | - | uk-osa-user-to-user, uk-dp-dpia |
@@ -66,7 +72,7 @@ Rendered by `scripts/touch_census.py` from `docs/HOLDS_REGISTER.json` (each hold
 | H35 | yes | religious, posted_words, identity_contact | - | uk-osa-user-to-user, uk-dp-dpia |
 | H36 | no | money | money:virtual-wst, money:charging | uk-money-simulated-wst, uk-money-subscription, uk-incorporation-trigger-1 |
 | H37 | no | religious, identity_contact | - | uk-dp-dpia |
-| H38 | yes | money, identity_contact | money:virtual-wst, money:sale | uk-osa-user-to-user, uk-money-simulated-wst, uk-money-marketplace, uk-incorporation-trigger-1 |
+| H38 | yes | money, identity_contact | money:virtual-wst, money:sale | uk-osa-user-to-user, uk-money-simulated-wst, uk-money-marketplace, uk-incorporation-trigger-1, uk-platform-seller-reporting |
 | H39 | no | - | - | - |
 | H40 | no | - | - | - |
 | H41 | no | - | - | - |

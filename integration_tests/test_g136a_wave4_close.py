@@ -28,7 +28,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from test_mvp_spine import client  # noqa: E402,F401
 
 OSA = "uk-osa-user-to-user"
-EU_ROWS = ("eu-ai-act", "eu-cyber-resilience")
+#  CHANGED ON PURPOSE (G178, FU-3485): the EU data protection and online platforms row is a third
+EU_ROWS = ("eu-ai-act", "eu-cyber-resilience", "eu-dp-and-online-platforms")
 
 
 @pytest.fixture

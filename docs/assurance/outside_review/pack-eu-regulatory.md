@@ -6,8 +6,8 @@ Prepared by IVVA's Outside Review Preparer; rendered by scripts/dossier.py; do n
 
 - When: later: before any EU audience
 - State: prepared
-- Scope: 2 question(s): 2 regulatory row(s) and 69 hold(s) their answers unblock
-- Measure (counts, never costs): 2 question(s), 2 row(s) and 69 hold(s) unblocked
+- Scope: 3 question(s): 3 regulatory row(s) and 69 hold(s) their answers unblock
+- Measure (counts, never costs): 3 question(s), 3 row(s) and 69 hold(s) unblocked
 - Fee: to be quoted
 - Independence asked: a professional who had no part in building the platform answers in writing to the Owner; no AI answers any question
 - Requested work: a written answer to each question, on what is established here; nothing more
@@ -67,10 +67,38 @@ Established in-house (classes are labels, never scores; below E4 is not independ
 | E0 | docs/SOURCES.json#eu-cyber-resilience-act-2024-2847 | a primary source read in-house on 2026-12-22 |
 | E1 | docs/TOUCH_CENSUS.json#eu-cyber-resilience | it touches every hold (scripts/touch_census.py, checked) |
 
+### 3. Q-eu-dp-and-online-platforms (regulatory row; register: docs/REGULATORY_APPLICABILITY.json#eu-dp-and-online-platforms)
+
+The activity (the register's words):
+
+> any EU audience's personal data, posts and sales
+
+The obligation class (the register's words):
+
+> EU data protection law, and the EU's rules for online platforms
+
+Asked: Given what is established here, does the obligation quoted with this question apply to the activity quoted with it (EU); and if it does, what must be in place before the platform opens to the public (the row touches every hold)?
+
+Not asked: what is established here: the activity, the features it touches and the sources read.
+
+Unblocks: rows eu-dp-and-online-platforms; holds every hold.
+
+When: later: before any EU audience.
+
+Established in-house (classes are labels, never scores; below E4 is not independently verified):
+
+| Class | Pointer | What it says |
+|---|---|---|
+| E0 | docs/REGULATORY_APPLICABILITY.json#eu-dp-and-online-platforms | the register states the activity, the jurisdiction and the obligation class to be asked about, and its status: unresolved |
+| E0 | docs/SOURCES.json#ec-digital-services-act | a primary source read in-house on 2026-12-26 |
+| E0 | docs/SOURCES.json#gov-using-personal-data-eu | a primary source read in-house on 2026-12-26 |
+| E1 | docs/TOUCH_CENSUS.json#eu-dp-and-online-platforms | it touches every hold (scripts/touch_census.py, checked) |
+
 ## Deficiencies
 
 - Q-eu-ai-act: a professional's answer
 - Q-eu-cyber-resilience: a professional's answer
+- Q-eu-dp-and-online-platforms: a professional's answer
 
 ## What it cites (each bound by its sha256 at an exact commit by `python scripts/dossier.py pack pack-eu-regulatory --commit SHA`)
 
