@@ -35,7 +35,9 @@ def plan(root: pathlib.Path, targets):
 
 def move(root: pathlib.Path, dest: pathlib.Path, targets, apply: bool = False) -> dict:
     dest = dest.resolve()
-    if str(dest).lower().startswith(str(root.resolve()).lower()):
+    #  whole folder names are compared, not letters: "Workstation archived" is a sibling of "Workstation", not inside it
+    inside = [p.lower() for p in root.resolve().parts]
+    if [p.lower() for p in dest.parts][:len(inside)] == inside:
         raise SystemExit("the destination is inside the repository - that would not make anything private")
     files, empty = plan(root, targets)
     if empty:
