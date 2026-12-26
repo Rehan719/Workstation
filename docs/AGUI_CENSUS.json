@@ -71,7 +71,7 @@
  "totals": {
   "yes": 13,
   "no": 0,
-  "not_streaming": 349
+  "not_streaming": 352
  },
  "religion_children": {
   "about": "P17.16 ACCEPT (2): the religion, Qur'an and children's pages, each held to the label, Arabic and interrupt rules (see the script); 'applies when built': no page of the set streams today",
@@ -152,6 +152,7 @@
   {"path": "apps/workstation-superapp/src/components/SearchMeshModal.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/SecurityPanel.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/ServingNow.tsx", "agui": "not_streaming"},
+  {"path": "apps/workstation-superapp/src/components/ShareAlikeText.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/SignInChanged.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/StageOutcome.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/StartProjectCTA.tsx", "agui": "not_streaming"},
@@ -178,6 +179,7 @@
   {"path": "apps/workstation-superapp/src/components/enterprise/CustomersPanel.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/enterprise/EntityAssetsPanel.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/enterprise/EntityBooksView.tsx", "agui": "not_streaming"},
+  {"path": "apps/workstation-superapp/src/components/enterprise/EntityIvvaCard.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/enterprise/EntityProfilePanel.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/enterprise/FundingPanel.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/enterprise/InvoicesPanel.tsx", "agui": "not_streaming"},
@@ -395,6 +397,7 @@
   {"path": "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/enterprise/ImmuneDayList.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/enterprise/ManagementSystemsHub.tsx", "agui": "not_streaming"},
+  {"path": "apps/workstation-superapp/src/pages/enterprise/RegulatoryFields.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.tsx", "agui": "not_streaming"},

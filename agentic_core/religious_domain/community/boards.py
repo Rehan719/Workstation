@@ -17,6 +17,16 @@ reactions and in-platform sharing, every post reportable to P6.2's named moderat
    RULING_LIST_KEY (the review gate's record, its body one phrase a line, its text's hash bound to the decision) are
    read by _ruling. Until such a list is approved, or while it cannot be read, the fixed list alone applies; an
    approved list only adds phrases and never takes one of the fixed list away.
+   G150 (FU-2933) - A POST THAT MAY ASK FOR A RULING IN OTHER WORDS WAITS FOR A PERSON. The fixed list is read on the
+   text folded too (marks, look-alikes and hidden characters read through), and _unsure reads three more things: a
+   word for a ruling as other spellings and languages write it, a question of what one may or must do beside a word of
+   religious practice, and a question in a script the list cannot read. None of these decides that it is a ruling: the
+   post is kept and shown to its author alone, a case is opened for a named moderator (moderation.open_word_check),
+   and it goes on the board only when that person says so. No model reads it for this. What no list of words settles,
+   and is therefore posted: a ruling asked with none of these words ("My teacher says I should stop. Are they right?"), or
+   in a language in Latin letters whose words are not among them (French, Spanish). A post that waits is not given to
+   the flag-only assist either (to_the_assist): a person reads it, and no model. A
+   scholar's list stays a scholar's: the moderator decides only whether the post may go up, never the question asked.
 5. REACTIONS are one of REACTIONS, one of each kind a person per post, given or taken back.
 6. SHARING IS IN-PLATFORM ONLY: a post is shared with a person on the platform by their account's name, and only with
    someone who may read its board (anyone else is answered as for no such person); no link, web address or email is
@@ -48,6 +58,64 @@ RULING = re.compile(r"(?i)\b(?:fatwa|fatwas|fatawa|fatwā|ruling|rulings|halal|h
 RULING_LIST_VERSION = 1
 RULING_LIST_KEY = f"board-ruling-phrases:v{RULING_LIST_VERSION}"
 RULING_PHRASES_MOST = 500
+#  G150 (FU-2933) - words that MAY ask for a ruling (this round's, from no published list; no scholar has reviewed them).
+#  Read over the text folded (subject_screen._words): lower case, marks dropped, every other sign a space.
+_RULING_WORD = re.compile(
+    r"\b(?:haraam|halaal|hallal|hukm|hukum|hukam|ahkam|ja'?iz|jaa'?iz|jaez|caiz|najaiz|na ja'?iz|mubah|mustahabb?|"
+    r"mandub|makrooh?|mekruh|vacip|waajib|fard|fardh|farz|fardhu|gunah|gunaah|bid'?ah?|fetva|fatwah|"
+    r"shari'?ah? compliant|(?:allowed|permitted|forbidden|lawful) in islam|sinful|a sin|sinning|against islam|"
+    r"(?:ok|okay|fine|wrong|bad|acceptable|allowed|permitted|forbidden) (?:in islam|for (?:a )?muslims?)|"
+    r"h ?a ?r ?a ?m|h ?a ?l ?a ?l|f ?a ?t ?w ?a)\b")
+#  what is asked of nothing but a rule, whatever the practice beside it
+_IS_IT_ALLOWED = re.compile(
+    r"\b(?:am i (?:allowed|permitted|supposed|obliged|required)|are (?:we|women|men|children|muslims) (?:allowed|permitted|"
+    r"supposed|obliged|required)|do (?:i|we) (?:have|need) to|is it (?:ok|okay|fine|alright|all right|wrong|bad|acceptable|"
+    r"valid|required|compulsory|obligatory|lawful|necessary|recommended|disliked)|is (?:my|our|this|that|the) "
+    r"[a-z' ]{0,40}?(?:valid|accepted|broken|void|counted|invalid|lawful|obligatory|compulsory)|does (?:it|this|that|"
+    r"[a-z]+ing [a-z' ]{0,30}?) ?(?:break|breaks|count|invalidate)|do(?:es)? (?:my|our|her|hi\w) [a-z' ]{0,30}?count|"
+    r"(?:do|must|should|can|may) i make (?:it|them) up|are we divorced|what does islam say|what is islam's (?:view|position))\b")
+_PRACTICE = re.compile(
+    r"\b(?:pray|prays|prayed|prayers?|praying|salah|salat|namaz|fasts?|fasted|fasting|sawm|ramadh?an|iftar|suhoor|wudh?u|"
+    r"ablution|ghusl|tayammum|(?:zakat|zakah)|sadaq(?:a|ah)|hajj|umrah|qurbani|udhiya|quran|qur'an|mushaf|hijab|niqab|period|"
+    r"menstruat\w*|marry|marriage|nikah|divorce|talaq|iddah|interest|riba|mortgage|insurance|music|alcohol|wine|pork|"
+    r"gelatine?|meat|slaughter\w*|dogs?|tattoos?|gambling|lottery|inheritance|islam|islamic|muslims?|allah|god|prophet|"
+    r"mosque|masjid|imam|janazah|funeral|grave|dua|du'a|dhikr|sunnah|qada|kaffarah)\b")
+#  "can I", "may I", "should I" are ordinary too ("Can we recite the Quran together on Sunday?"), so they are read only
+#  beside an act a ruling is asked about, and a word such as Quran, mosque or Islam is not one
+_MAY_I = re.compile(r"\b(?:can|may|could|should|must) (?:i|we|you|one|a (?:muslim|woman|man|person|child)|women|men)\b")
+_ACT = re.compile(
+    r"\b(?:pray|salah|salat|namaz|(?:i|we|you|one|muslim|women|woman|men|man|person|child|still|also|not|and|or|to|a|my|her|hi\w) fast"
+    r"(?! (?:forward|food|train|lane|track|pace|reader|way|version))|fasting|wudh?u|ablution|ghusl|tayammum|(?:zakat|zakah)|"
+    r"qurbani|hijab|niqab|(?:my|her|a|on) period|menstruat\w*|marry|nikah|divorce|talaq|iddah|(?:pay|take|charge|earn|"
+    r"receive|accept) interest|interest on|riba|mortgage|insurance|alcohol|wine|pork|gelatine?|eat [a-z ]{0,20}?meat|"
+    r"tattoos?|gambl(?:e|ing)|lottery|inherit|inheritance|janazah|qada|kaffarah)\b")
+#  G150's review - the words of a lesson, a class or an errand about one, taken out before the question is read, so "Is it
+#  okay to arrive late to the Quran class?" is not one; an act named beside them is still read
+_ERRAND = re.compile(
+    r"\b(?:quran|qur'an|mosque|masjid|islamic|islam|inheritance|zakat|zakah|hajj|umrah|wudh?u|salah|salat|prayer|fasting) "
+    r"(?:chapter|lessons?|class|classes|classroom|homework|worksheet|quiz|slides|video|course|timetable|times)\b"
+    r"|\bbring(?:ing)? (?:my |our |a |your |own )*(?:prayer mats?|quran|qur'an|mushaf)\b"
+    r"|\binsurance (?:form|forms|papers|certificate|details|number|documents?)\b"
+    r"|\bhelp (?:me|us) with the word '?[a-z]+\b|\bhow (?:do|would) (?:i|you|we) (?:say|spell|pronounce) '?[a-z]+\b")
+#  greetings in Arabic letters, and the words that ask for a ruling in them (Arabic and Urdu; Cyrillic and Bengali for
+#  the two commonest), with or without a question mark; "the Sacred Mosque", "House" and "month" are names
+_GREETING = re.compile("\u0627?\u0644?\u0633\u0644\u0627\u0645|\u0648?\u0639\u0644\u064a\u0643\u0645|\u0648\u0631\u062d\u0645\u0629 \u0627\u0644\u0644\u0647|\u0648\u0628\u0631\u0643\u0627\u062a\u0647|\u0643\u064a\u0641 (?:\u062d\u0627\u0644\u0643\u0645|\u062d\u0627\u0644\u0643|\u0627\u0644\u062d\u0627\u0644)")
+_SACRED = re.compile("(?:\u0627\u0644\u0645\u0633\u062c\u062f|\u0627\u0644\u0628\u064a\u062a|\u0627\u0644\u0634\u0647\u0631) \u0627\u0644\u062d\u0631\u0627\u0645")
+_SCRIPT_WORD = re.compile(
+    "\u064a\u062c\u0648\u0632|\u062d\u0631\u0627\u0645|\u062d\u0644\u0627\u0644|\u0645\u0643\u0631\u0648\u0647|\u0641\u062a\u0648\u0649|\u062c\u0627\u0626\u0632|\u0645\u0627 \u062d\u0643\u0645|(?<!\\w)\u0647\u0644(?!\\w)|"
+    "\u0445\u0430\u0440\u0430\u043c|\u0445\u0430\u043b\u044f\u043b|\u09b9\u09be\u09b0\u09be\u09ae|\u09b9\u09be\u09b2\u09be\u09b2")
+UNSURE = {
+    "word": "a word that other spellings and languages use for a ruling",
+    "may": "a question of what a person may or must do, beside a word of religious practice",
+    "script": "a question, or a word for a ruling, in a script this platform's list of words cannot read",
+}
+WAITS_SAID = ("This may ask for a ruling, so it waits: a named moderator reads it before anyone else does, and it is on "
+              "the board only if they say so. Until then only you see it. A ruling itself is asked of a scholar, at Ask "
+              "a Scholar (POST /api/v1/qep/community/scholar/questions), and no moderator or model gives one.")
+WAITS_NO_ACT = ("This post waits for a named moderator, so it takes no reply, reaction or share yet. Nothing was "
+                "changed.")
+NOT_QUEUED = ("This may ask for a ruling, so a person has to read it first, and it could not be given to one just now. "
+              "Nothing was posted.")
 HELD = ("Held: boards (posts, replies, peer questions, reactions and sharing on the platform) are built and held from "
         "the public until the Owner's dated release, with the moderators of hold H58 on the roster and the privacy "
         "notice saying what a post keeps. They are open only to the Owner's review accounts (hold H64), and this "
@@ -118,8 +186,59 @@ def approved_phrases() -> List[str]:
     return out[:RULING_PHRASES_MOST]
 
 
+def _folded(t: Optional[str]) -> str:
+    from agentic_core.religious_domain.subject_screen import _LOOKALIKES_1720R2, _words
+    return _words(str(t or "").translate(_LOOKALIKES_1720R2))
+
+
+def _unsure(*texts: Optional[str]) -> Optional[str]:
+    """G150 (FU-2933) - a key of UNSURE when the words may ask for a ruling, else None. It never says that they do."""
+    import unicodedata
+    whole = _folded(" . ".join(t for t in texts if t))
+    if _RULING_WORD.search(_ERRAND.sub(" . ", whole)):
+        return "word"
+    whole = _ERRAND.sub(" . ", whole)
+    if (_IS_IT_ALLOWED.search(whole) and _PRACTICE.search(whole)) or (_MAY_I.search(whole) and _ACT.search(whole)):
+        return "may"
+    raw = unicodedata.normalize("NFKC", " ".join(t for t in texts if t)).lower()
+    bare = _SACRED.sub(" ", _GREETING.sub(" ", "".join(
+        c for c in raw if unicodedata.category(c) not in ("Mn", "Cf") and c != "\u0640")))
+    if _SCRIPT_WORD.search(bare) or (re.search("[?\u061f\uff1f\u037e]", raw) and sum(
+            1 for c in bare if c.isalpha() and not unicodedata.name(c, "").startswith("LATIN")) >= 4):
+        return "script"
+    return None
+
+
+def _wait_for_a_person(rec: Dict[str, Any]) -> None:
+    """Give a post that waits to a named moderator. When it cannot be given, the post is taken back out and refused, so
+    nothing waits where nobody will read it."""
+    from agentic_core.religious_domain import moderation as _mo
+    try:
+        _mo.open_word_check(KIND, rec["id"], f"it may ask for a ruling: {UNSURE[rec['waits']]}. The words were matched "
+                                             "by a fixed rule, not read by a model; the board shows it only if you say so")
+    except Exception as e:                      # noqa: BLE001 - whatever the queue's failure, the post does not stand
+        _c.change(lambda d: d["posts"].__setitem__(slice(None), [p for p in d["posts"] if p.get("id") != rec["id"]]))
+        raise Refusal(503, NOT_QUEUED) from e
+
+
+def _waits(p: Dict[str, Any]) -> bool:
+    if not p.get("waits"):
+        return False
+    from agentic_core.religious_domain import moderation as _mo
+    return _mo.waits(KIND, p["id"])
+
+
+def waiting_words(ref: Any) -> Optional[Dict[str, Any]]:
+    """The waiting post's own words, for the moderator it was given to (moderation.queue asks, for their cases only)."""
+    try:
+        p = next((p for p in _c.read()["posts"] if p.get("id") == str(ref) and p.get("waits")), None)
+    except Refusal:
+        return None
+    return {k: p.get(k) for k in ("kind", "title", "text", "author", "author_role", "on")} if p else None
+
+
 def _ruling(*texts: Optional[str]) -> None:
-    if any(t and RULING.search(t) for t in texts):
+    if any(t and (RULING.search(t) or RULING.search(_folded(t))) for t in texts):
         raise Refusal(409, ASK_A_SCHOLAR)
     phrases = approved_phrases() if any(texts) else []
     for t in texts:
@@ -141,7 +260,8 @@ def _shown(p: Dict[str, Any], d: Dict[str, Any], user: dict) -> Dict[str, Any]:
            "reactions": {k: sum(1 for r in rs if r.get("reaction") == k) for k in REACTIONS},
            "mine": sorted({r["reaction"] for r in rs if str(r.get("account_id")) == uid}),
            "report": {"kind": KIND, "ref": p["id"], "to": "/api/v1/qep/moderation/reports"},
-           "helpful": p.get("helpful"), "helpful_said": HELPFUL_SAID if p.get("helpful") else None}
+           "helpful": p.get("helpful"), "helpful_said": HELPFUL_SAID if p.get("helpful") else None,
+           "waits": WAITS_SAID if _waits(p) else None}
     return out
 
 
@@ -149,6 +269,10 @@ def _find(d: Dict[str, Any], user: dict, pid: Any) -> Dict[str, Any]:
     p = next((p for p in d["posts"] if p.get("id") == str(pid)), None)
     if p is None or _c.role_in(user, p.get("board")) is None:
         raise Refusal(404, NOT_FOUND)
+    if _waits(p):                           # G150: to everyone but its author it is not there yet
+        if not _c.same(p, user, "author", "author_id"):
+            raise Refusal(404, NOT_FOUND)
+        raise Refusal(409, WAITS_NO_ACT)
     return p
 
 
@@ -161,11 +285,12 @@ def listing(user: dict) -> Dict[str, Any]:
 def posts(user: dict, board_id: str) -> Dict[str, Any]:
     board, role = _c.board_of(user, board_id)
     d = _c.read()
-    tops = [p for p in d["posts"] if p.get("board") == board and not p.get("parent")]
+    seen = [p for p in d["posts"] if _c.same(p, user, "author", "author_id") or not _waits(p)]     # G150
+    tops = [p for p in seen if p.get("board") == board and not p.get("parent")]
     tops = sorted(tops, key=lambda p: (str(p.get("on")), p["id"]), reverse=True)[:LIST_CAP]
     out = []
     for p in tops:
-        replies = [_shown(r, d, user) for r in d["posts"] if r.get("parent") == p["id"]]
+        replies = [_shown(r, d, user) for r in seen if r.get("parent") == p["id"]]
         out.append({**_shown(p, d, user), "replies": replies})
     return {"board": board, "you": role, "posts": out, "legal": _c.legal(), "basis": SCOPE}
 
@@ -180,10 +305,13 @@ def post(user: dict, board_id: str, kind: str, title: Any, text: Any, refs: Any)
     w = _c.words(text, TEXT_CAP, "A post")
     ps = _c.passages(refs)
     _ruling(t, w)
+    may = _unsure(t, w)
     rec = {"id": _c.new_id("bp"), "board": board, "parent": None, "kind": kind, "title": t, "text": w,
            "passages": ps, "author": user["username"], "author_id": str(user["user_id"]), "author_role": role,
-           "on": _c.today(), "helpful": None}
+           "on": _c.today(), "helpful": None, **({"waits": may} if may else {})}
     _c.change(lambda d: d["posts"].append(rec))
+    if may:
+        _wait_for_a_person(rec)
     return rec
 
 
@@ -192,6 +320,7 @@ def reply(user: dict, post_id: str, text: Any, refs: Any) -> Dict[str, Any]:
     w = _c.words(text, TEXT_CAP, "A reply")
     ps = _c.passages(refs)
     _ruling(w)
+    may = _unsure(w)
 
     def run(d):
         p = _find(d, user, post_id)
@@ -203,10 +332,13 @@ def reply(user: dict, post_id: str, text: Any, refs: Any) -> Dict[str, Any]:
         role = _c.role_in(user, p["board"])
         rec = {"id": _c.new_id("bp"), "board": p["board"], "parent": p["id"], "kind": "reply", "title": None,
                "text": w, "passages": ps, "author": user["username"], "author_id": str(user["user_id"]),
-               "author_role": role, "on": _c.today(), "helpful": None}
+               "author_role": role, "on": _c.today(), "helpful": None, **({"waits": may} if may else {})}
         d["posts"].append(rec)
         return rec
-    return _c.change(run)
+    rec = _c.change(run)
+    if may:
+        _wait_for_a_person(rec)
+    return rec
 
 
 def shown(user: dict, rec: Dict[str, Any]) -> Dict[str, Any]:
@@ -216,6 +348,8 @@ def shown(user: dict, rec: Dict[str, Any]) -> Dict[str, Any]:
 async def to_the_assist(rec: Dict[str, Any], user: dict) -> Dict[str, Any]:
     """FU-2889: an adult's post or reply, once written, is given to the flag-only assist (local model only, held H59),
     which only flags it into a named moderator's queue. A child never posts here; the assist refuses one anyway."""
+    if _waits(rec):                         # G150's review: what waits for a person is read by that person and by no model
+        return {"flagged": False, "said": "not run: this post waits for a named moderator, and no model reads it"}
     from agentic_core.religious_domain import moderation_assist as _ma
     text = " ".join(x for x in (rec.get("title"), rec.get("text")) if x)
     try:

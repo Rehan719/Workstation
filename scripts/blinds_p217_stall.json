@@ -38,8 +38,8 @@
   {
     "tag": "the watchdog repeats, taking hundreds of dumps during a long run",
     "file": "integration_tests/conftest.py",
-    "old": "        faulthandler.dump_traceback_later(_STALL_AFTER_S, repeat=False, file=_STALL_FH[\"f\"])",
-    "new": "        faulthandler.dump_traceback_later(_STALL_AFTER_S, repeat=True, file=_STALL_FH[\"f\"])",
+    "old": "    faulthandler.dump_traceback_later(2 * _STALL_AFTER_S, repeat=False, file=_STALL_FH[\"f\"])",
+    "new": "    faulthandler.dump_traceback_later(2 * _STALL_AFTER_S, repeat=True, file=_STALL_FH[\"f\"])",
     "selector": "w567",
     "expect": "BLIND(red)",
     "why": "L4, and it is a SAFETY property rather than a tidiness one. Driven at a 3s threshold with repeat=True this fired about thirty times in a hundred seconds — 233 KB of tracebacks taken while the interpreter was importing and rewriting test modules — and that run also printed 'Windows fatal exception: access violation' where a control run at the same selector with the watchdog off did not. Causation was NOT established, and that is precisely the reason: one stack is what the row needs, and a watchdog that might take down the run it watches is worse than no watchdog."

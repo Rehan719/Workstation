@@ -37512,6 +37512,7 @@ def test_w567_the_controller_owns_the_progress_file_and_a_stalled_worker_can_dum
     _cf3.pytest_configure(_cfgw)
     assert _cf3._IS_WORKER["v"] is True, "a config WITH workerinput was not read as a worker"
     assert _os567.path.exists(_os567.path.join(_sd, "stall-gw2.txt")), _os567.listdir(_sd)
+    _cf3._STALL_WATCH["stop"].set()             # G150 review: this copy's watchdog thread ends with its leg
 
     # ── L4. IT FIRES ONCE, NOT REPEATEDLY — AND THAT IS A SAFETY DECISION ───────────────────────
     #  Driven at a 3s threshold with repeat=True it fired ~30 times in 100s, 233 KB of tracebacks taken
@@ -95839,7 +95840,9 @@ def test_w1143_no_document_a_round_wrote_gives_the_owner_a_pronoun_the_owner_has
         "agentic_core/legal/specialist.py": ["|our|his|her|their|"],
         #  W1261 - the children's-stage screen's possessives, a regex: it gives no person a pronoun
         #  W1508 (2026-11-27), ON PURPOSE: the care-and-health screen's possessives, a regex: no person's pronoun
-        "agentic_core/ai/data_class.py": ["(?:my|our|your|their|his|her)", "(?:my|his|her|their|our|your)"],
+        #  G150 review (2026-12-26), ON PURPOSE: the words that say a person is spoken of beside a narrowed phrase, a regex
+        "agentic_core/ai/data_class.py": ["(?:my|our|your|their|his|her)", "(?:my|his|her|their|our|your)",
+                                          "he|she|him|his|hers?|himself|herself"],
         #  W1160 - the publisher's data file for article 7 of the Scotland Order 1994, kept word for word: its
         #  description of the Order, as the publisher gives it
         "integration_tests/fixtures/statute_order_article_unapplied.xml": [
@@ -129679,6 +129682,9 @@ def test_w1701_the_owners_archive_and_fields_stay_on_the_owners_install_and_each
         #  every module outside these that reads the Horizon stores or the fund's allocations, and why it hands a person
         #  nothing of another's (read as code, comments left out)
         OTHER_DOORS = {
+            #  CHANGED ON PURPOSE (batch M landing, G149, W3495, FU-3046)
+            "agentic_core/api/_waiting_census.py": (
+                "it names each store in a table that says whether a record of it waits on a person; it opens none"),
             "agentic_core/gaas/v5/horizon_guardrails.py": (
                 "a refused gate writes a lesson with no owner stamp (the administrator's): the gates' verdicts, no "
                 "person's text; it reads none"),

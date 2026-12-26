@@ -6628,8 +6628,8 @@
   }
  ],
  "timing": {
-  "full_run_seconds": 0.5,
-  "history_read_seconds": 0.2,
+  "full_run_seconds": 0.9,
+  "history_read_seconds": 0.4,
   "basis": "one run on the machine that wrote this file; not compared by --check"
  }
 }

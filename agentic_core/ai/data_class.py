@@ -263,6 +263,13 @@ _FORECAST = (r"(?!\s+(?:[a-z][a-z-]*\s+)?(?:revenues?|sales|turnover|profits?|eb
              r"|funding|burn|allowances?|reliefs?|depreciation|sold|booked|rents?|occupancy)\b)")
 _PLAN_YEAR = (r"(?<!even\s)(?<!profitable\s)(?<!profit\s)(?<!payback\s)(?<!returns\s)(?<!return\s)"
               r"(?<!positive\s)(?<!breakeven\s)(?<!revenue\s)(?<!revenues\s)")
+#  G150 (FU-2943) - "the business is my baby": a venture said to be somebody's baby, read as that only with the venture's
+#  word, "is" or "was" and a possessive straight before it, and only where the phrase ends (a full stop, a comma, "and",
+#  "so", "but" or the text's end), so "the shop is our baby's nursery fund" is still read.
+_A_VENTURE_AS_A_BABY = "".join(
+    rf"(?!(?<=\b{n}\s{v}\s{p}\s)baby(?:\s*(?:[.,;:!?)]|\Z)|\s+(?:and|so|but)\b))"
+    for n in ("business", "company", "startup", "start-up", "shop", "brand", "venture", "app")
+    for v in ("is", "was") for p in ("my", "our", "their"))
 CHILDREN_STAGE = _re1261.compile(
     r"\b(?:ks\s?[1-4]|key\s+stage\s+[1-4]|eyfs|kindergarten|pre-?school|school\s?children|schoolkids"
     r"|kids(?!['\u2019]?[\s-]+(?:clothing|clothes|wear|fashion|shoes|footwear|toys?\s+(?:shop|store|range|brand)"
@@ -319,7 +326,7 @@ CHILDREN_STAGE = _re1261.compile(
     #  W1702 - a teen (its review 1: a preteen too), an infant (not an infant industry), a newborn, a babysitter, a baby
     #  (not baby boomers, baby steps or a menu's baby vegetables)
     r"|teen(?![\s-]+(?:friendly|rated)\b)|teenaged?|pre-?teens?|infant(?![\s-]+industr(?:y|ies)\b)(?![\s-]+(?:phase|stage)\s+of\s+(?:a|an|the|our|their)\b)(?![\s-]+mortality\s+(?:rates?\s+)?(?:of|among|for)\s+(?:new\s+|young\s+)?(?:firms|businesses|start-?ups|companies|ventures)\b)|new[\s-]?borns?|babysit(?:s|ters?|ting)?|babysat"
-    r"|bab(?:y|ies)(?![\s-]+(?:blue|pink|boom(?:ers?|s)?|steps?|grand|spinach|corn|carrots?|potatoes|leaf|leaves|gem|plum"
+    r"|(?=bab)" + _A_VENTURE_AS_A_BABY + r"bab(?:y|ies)(?![\s-]+(?:blue|pink|boom(?:ers?|s)?|steps?|grand|spinach|corn|carrots?|potatoes|leaf|leaves|gem|plum"
     r"|back\s+ribs?|bonds?|vegetables?|veg|new\s+potatoes|potato|leeks?|beets?|beetroots?|courgettes?|tomato(?:es)?"
     r"|onions?|kale|sweetcorn|aubergines?|peppers?|turnips?|squid|octopus|artichokes?|fennel|asparagus|chard"
     r"|cucumbers?|marrows?|cabbages?|cauliflowers?|broccoli|sprouts?|shallots?|figs?|pineapples?|bananas?|lettuces?"
@@ -422,7 +429,10 @@ CHILDREN_STAGE = _re1261.compile(
     r"|packs?|jamborees?|badges?|units?|sections?|halls?)|(?:cub|beaver|sea|explorer|boy|girl)[\s-]+scouts?"
     r"|cubs\s+and\s+scouts|beavers,?\s+cubs|girl[\s-]?guid(?:es|ing)|brownies\s+and\s+guides|rainbows,?\s+brownies"
     r"|(?<!like\s)(?:(?:my|our|your|their|his|her)|a|the|each|every)\s+kid(?:['\u2019]s)?(?![\s-]+(?:gloves?|leather"
-    r"|goats?|skin|suede|mohair)\b)(?!\s+on\s+the\s+block)|kidd(?:ies|ie|os?)"
+    r"|goats?|skin|suede|mohair)\b)(?!\s+on\s+the\s+block)"
+    #  G150 (FU-2943) - a colleague by their department ("the kid from accounting"), never a child by a place
+    r"(?!\s+from\s+(?:accounting|accounts|finance|marketing|sales|payroll|procurement|engineering)\b"
+    r"(?!\s+(?:class|club|camp|lessons?|homework)\b))|kidd(?:ies|ie|os?)"
     r"|grand[\s-]?kids?|grand(?:sons?|daughters?)|step[\s-]?(?:sons?|daughters?|child(?:ren)?|kids?)"
     r"|god(?:sons?|daughters?|child(?:ren)?)|(?:my|our|your|their|his|her)\s+little\s+(?:girls?|boys?|ones?)"
     r"|prep[\s-]+schools?|soft[\s-]+play|free\s+school\s+meals|school\s+(?:trips?|dinners|lunch(?:es)?|uniforms?)"
@@ -475,6 +485,65 @@ def _too_long1752(texts: Any) -> str:
     return f"a text that {too_long_said(n)}" if n else ""
 
 
+#  G150's review (FU-2943) - THE FOUR NARROWINGS HOLD ONLY WHERE NOBODY IS SPOKEN OF. Each lets an ordinary phrase go by the
+#  words straight beside it, and the rest of the text can be about a person: "my drugs come from the NHS supply chain and
+#  I am ill", "the kid from marketing told me their dad hits them", "PLEASE SEND US HELP SHE HITS ME" were all let out. So where
+#  one of the phrases stands and any of the texts sent with it names a person, an age, a body or a harm, the phrase is
+#  read as it was before it was narrowed. It keeps in more than it must ("the kid from accounting sent her invoice").
+_PERSON_150 = (r"he|she|him|his|hers?|himself|herself|son|sons|daughters?|mothers?|mum|mums|fathers?|dads?|parents?|carers?|wife"
+               r"|husband|partner|sisters?|brothers?|uncle|aunt|nan|gran\w*|child\w*|boys?|girls?|pupils?|learners?|juniors?|school\w*"
+               r"|class\w*|gcses?|born|birth\w*|aged?|(?:days?|weeks?|months?|years?) old|two|three|four|five|six|seven|eight|nine"
+               r"|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|[1-9] ?(?:yo|yrs?)|1[0-7]|ill|illness\w*|sick\w*"
+               r"|unwell|hurt\w*|hit|hits|hitting|beat\w*|abus\w*|harm\w*|bull(?:y|ied|ies|ying)|threat\w*|touch\w*|scared|afraid"
+               r"|frighten\w*|cry|cries|crying|cried|lonely|upset|suicid\w*|depress\w*|anxi\w*|pregnan\w*|died|dies|dying|dead|death"
+               r"|lost|missing|asleep|sleep\w*|doctors?|nurses?|ambulance|police|social|ward|wards|hospital\w*|patients?|treat\w*"
+               r"|drugs?|medic\w*|tablets?|insulin|oxygen|kidney|cancer|dialysis|diagnos\w*|disab\w*|wheelchair|feeding|therap\w*"
+               r"|surgery|operation|pain|bleed\w*|autis\w*|adhd|psycholog\w*|tribunals?|safeguard\w*")
+_ANY_PERSON_150 = _re1261.compile(rf"\b(?:{_PERSON_150})\b")
+_ONE_SPEAKING_150 = _re1261.compile(rf"\b(?:i|i'm|me|my|mine|{_PERSON_150})\b")
+_BABY_OR_KID_150 = _re1261.compile(
+    r"\b(?:business|company|startup|start up|shop|brand|venture|app) (?:is|was) (?:my|our|their) baby\b"
+    r"|\bkid(?:'s)? from (?:accounting|accounts|finance|marketing|sales|payroll|procurement|engineering)\b")
+_THEIR_KID_150 = _re1261.compile(r"\b(?:my|our|your|their) kid(?:'s)? from\b")
+_NHS_BUYS_150 = _re1261.compile(
+    r"\bnhs(?:'s)? (?:funded )?(?:trusts?|services?) (?:tender\w*|procurement|purchasing|buyers?|suppliers?|framework"
+    r"|contract)\b|\bnhs (?:supply chain|procurement|dynamic purchasing)\b")
+#  the verb in capitals goes only before a thing of business
+_SEND_CAPS_150 = _re1261.compile(
+    r"\b(?:PLEASE|DO\s+NOT|CAN\s+YOU)\s+SEND\b(?!(?:\s+(?:ME|US|THE|THIS|THAT|THESE|THOSE|YOUR|OUR|MY|A|AN|ALL)){0,3}(?:\s+[A-Z]+)?"
+    r"\s+(?:INVOICES?|PAYMENTS?|QUOTES?|QUOTATIONS?|PRICES?|PRICE\s+LISTS?|GOODS|ORDERS?|CONTRACTS?|RECEIPTS?|STATEMENTS?"
+    r"|DELIVER(?:Y|IES)|SAMPLES?|STOCK|PARTS|PARCELS?|CATALOGUES?|BROCHURES?|ACCOUNTS|FIGURES|DRAWINGS?)\b)")
+
+
+def _texts_150(texts: Any) -> List[str]:
+    return [str(p) for t in texts for p in (t if isinstance(t, (list, tuple)) else [t]) if p is not None]
+
+
+def _a_child_beside_150(texts: Any) -> str:
+    """The narrowed phrase about a baby or a kid, when the texts speak of a person too; "" otherwise."""
+    from agentic_core.religious_domain.subject_screen import _words
+    whole = _words(" . ".join(_texts_150(texts)))
+    m = _BABY_OR_KID_150.search(whole)
+    return m.group(0) if m and (_THEIR_KID_150.search(whole) or _ANY_PERSON_150.search(whole)) else ""
+
+
+def _a_person_beside_150(texts: Any) -> str:
+    """The narrowed phrase about the NHS as a buyer, when the texts speak of a person too, or the verb SEND in capitals
+    before anything but a thing of business; "" otherwise."""
+    import unicodedata
+    from agentic_core.religious_domain.subject_screen import _words
+    raw = " . ".join(_texts_150(texts))
+    m = _SEND_CAPS_150.search(unicodedata.normalize("NFKC", raw))
+    if m:
+        return m.group(0)
+    whole = _words(raw)
+    m = _NHS_BUYS_150.search(whole)
+    if m and _ONE_SPEAKING_150.search(whole):
+        return m.group(0)
+    m = _re1261.search(r"(?:PLEASE|DO NOT|CAN YOU) SEND\b", unicodedata.normalize("NFKC", raw))
+    return m.group(0) if m and _ANY_PERSON_150.search(whole) else ""
+
+
 def children_stage_named(*texts: Any) -> str:
     """W1261 - the first children's stage of education any of `texts` names, as written, or "" for none.
     W1697's review 2 - and, when none is named as written, as the religious-content screen folds a text.
@@ -487,7 +556,7 @@ def children_stage_named(*texts: Any) -> str:
             m = CHILDREN_STAGE.search(str(part if part is not None else ""))
             if m:
                 return m.group(0).strip()
-    return _folded_named1697(CHILDREN_STAGE, texts)
+    return _folded_named1697(CHILDREN_STAGE, texts) or _a_child_beside_150(texts)
 
 
 def education_class(confirmed: Any, *texts: Any, what: str = "this request", care_notes: Any = "") -> Dict[str, Any]:
@@ -772,6 +841,16 @@ def kept_here(why: Optional[str]) -> Iterator[None]:
 #  tree diseases, fault, engine or system diagnosis, the symptoms of a failing machine or of a wider problem, a
 #  household-goods home care range or products, a SEND button, and the verb foster before a family business. No word
 #  left the list.
+#  G150 (FU-2943) NARROWED FOUR MORE, each guarded both ways in integration_tests/test_g150_words.py: an NHS trust or NHS
+#  services before a word only a purchase has (a tender, procurement, a framework agreement), the NHS Supply Chain, the
+#  verb SEND in capitals after "PLEASE", "DO NOT" or "CAN YOU" and before what is sent, and "suppliers send needs lists";
+#  and, on the children's list above, a business that is somebody's baby and the kid from accounting. WHAT WORDS CANNOT
+#  SETTLE, so it stays on the platform: "from the NHS to the private sector" (a career, or a relative's treatment moved),
+#  an NHS trust or NHS services with no word of a purchase beside it, any other SEND in capitals, a school run on
+#  Montessori lines (it is a school), twins, and a Scottish P1 to P7 with no school word.
+#  G150 (FU-2943) - a word only a purchase has, straight after an NHS trust or NHS services: the buyer, not a person's care
+_A_BUYER = (r"(?!\s+(?:tenders?|tendering|procurement|purchasing|buyers?|suppliers?|framework\s+agreements?"
+            r"|contract\s+(?:notices?|awards?|opportunit(?:y|ies)))\b)")
 CARE_HEALTH = _re1261.compile(
     r"\b(?:care\s+(?:plans?|homes?|packages?|needs|workers?|assessments?|settings?|leavers?|recipients?)"
     r"|social\s+care|(?:personal|nursing|residential|domiciliary|respite|palliative|elderly|dementia|foster|kinship)\s+care"
@@ -815,7 +894,13 @@ CARE_HEALTH = _re1261.compile(
     r"|(?:fostering|foster\s+care)\s+(?:(?:and|or|&)\s+)?adoption|adoption\s+(?:(?:and|or|&)\s+)?fostering"
     #  W1702 - special educational needs and disabilities: SEND and SEN in capitals, or before a word of their provision
     #  (its review 1: a SENDCo too)
-    r"|(?-i:SEND?)(?![\s-]+(?:button|btn|icon)\b)|send?cos?|send\s+(?:provision|code\s+of\s+practice|tribunals?|sufficiency|reforms?|co-?ordinators?"
+    #  G150 (FU-2943) - not the verb in a text written in capitals, where "PLEASE", "DO NOT" or "CAN YOU" stands before it
+    #  and what is sent after it ("PLEASE SEND THE INVOICE"); nor "suppliers send needs lists"
+    r"|(?-i:SEND?)(?![\s-]+(?:button|btn|icon)\b)"
+    r"(?!(?-i:(?:(?<=\bPLEASE\sSEND)|(?<=\bDO\sNOT\sSEND)|(?<=\bCAN\sYOU\sSEND))\s+"
+    r"(?:THE|THIS|THAT|THESE|THOSE|ME|US|IT|THEM|YOUR|OUR|MY|A|AN|ALL|INVOICES?|PAYMENTS?|QUOTES?)\b))"
+    r"|send?cos?|(?!(?:(?<=\bsuppliers\s)|(?<=\bvendors\s)|(?<=\bcustomers\s)|(?<=\bbuyers\s))(?-i:send)\s+needs\s+lists?\b)"
+    r"send\s+(?:provision|code\s+of\s+practice|tribunals?|sufficiency|reforms?|co-?ordinators?"
     r"|needs)|sen\s+(?:support|provision|pupils?|children|learners?|register|code\s+of\s+practice|needs|units?"
     r"|departments?|co-?ordinators?)|(?:learners?|students?|pupils?|children|young\s+people|kids)\s+with\s+(?:send|sen)"
     #  W1702 - an EHCP, home care, and the NHS by a word of a person's care after it or as treatment through it (its
@@ -824,9 +909,10 @@ CARE_HEALTH = _re1261.compile(
     r"|home[\s-]?care(?![\s-]+(?:range(?!\s+of\s+(?:services?|care|support)\b)|products?|brands?|aisle|section|goods|items?)\b)"
     r"|nhs(?:['\u2019]s)?(?:[\s-]+funded)?[\s-]+(?:appointments?|waiting[\s-]+(?:lists?|times?)|waits?|numbers?"
     r"|records?|treatments?|referrals?|dentists?|dental|physio(?:therapy)?|maternity"
-    r"|dentistry|patients?|app|111|scans?|operations?|care|prescriptions?|letters?|continuing\s+healthcare|trusts?"
-    r"|hospitals?|clinics?|services?|surgery|surgeries|health\s+checks?|screening|vaccinations?|jabs?)"
-    r"|(?:on|via|through|from|by|under|using)\s+the\s+nhs"
+    r"|dentistry|patients?|app|111|scans?|operations?|care|prescriptions?|letters?|continuing\s+healthcare"
+    #  G150 (FU-2943) - an NHS trust or NHS services as a buyer: before a word only a purchase has
+    r"|trusts?" + _A_BUYER + r"|hospitals?|clinics?|services?" + _A_BUYER + r"|surgery|surgeries|health\s+checks?|screening|vaccinations?|jabs?)"
+    r"|(?:on|via|through|from|by|under|using)\s+the\s+nhs(?!\s+(?:supply\s+chain|procurement|dynamic\s+purchasing)\b)"
     #  W1702's review 1 - the words its brief named that neither list read: a midwife and midwifery, care before or
     #  after a birth, CAMHS, A&E and accident and emergency; therapy written with its kind joined to it
     #  (physiotherapy, psychotherapy, chemotherapy, radiotherapy) and a physio; a playgroup, an au pair and a nanny (not
@@ -906,7 +992,7 @@ def care_health_named(*texts: Any) -> str:
             m = CARE_HEALTH.search(str(part if part is not None else ""))
             if m:
                 return m.group(0).strip()
-    return _folded_named1697(CARE_HEALTH, texts)
+    return _folded_named1697(CARE_HEALTH, texts) or _a_person_beside_150(texts)
 
 
 def domain_class(data_class: Optional[str], domain: Any, *texts: Any) -> Dict[str, Any]:

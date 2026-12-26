@@ -4163,6 +4163,7 @@
    "permits": [
     "show article text, credited by a link to the article, kept separate from this platform's own text, with any changed or added text shared under CC BY-SA 4.0 or later"
    ],
+   "share_alike": {"text_hosts": ["wikipedia.org"], "api_hosts": ["api.wikimedia.org"], "shown_through": ["agentic_core/share_alike.py", "apps/workstation-superapp/src/components/ShareAlikeText.tsx"]},
    "licence_check": {
     "read_on": "2026-12-21",
     "read_by": "the Owner's laptop session (read-only)",

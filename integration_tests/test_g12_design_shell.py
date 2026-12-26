@@ -135,7 +135,12 @@ def test_w2406_the_shell_carries_identity_place_and_one_dock_resized_by_keyboard
     assert "return !!theme && theme.available.includes('light');" in lm
     assert "atob(" not in lm and "'workstation_token'" not in lm, "L3: a second reader of the token"
     assert "if (layoutsOpen) saveLayout(next);" in sh and "const focus = layoutsOpen && focusAsked;" in sh
-    assert "const next = layoutsOpen ? readLayout() : { ...DEFAULT_LAYOUT };" in sh
+    #  CHANGED ON PURPOSE (G150 review): G143 (ae126ffe) starts the shell from the layout the person stated in Settings;
+    #  with saved layouts held it still reads no kept layout, and nothing but that one stated choice moves the defaults
+    assert "const next = layoutsOpen ? readLayout() : startLayout();" in sh
+    start = lm[lm.index("export function startLayout(): ShellLayout {"):]
+    start = start[:start.index("\n}")]
+    assert "return { ...DEFAULT_LAYOUT, dockCollapsed: statedLayout() === 'simple' };" in start and "localStorage" not in start
     assert "}, [signIn, layoutsOpen]);" in sh
     holds = {h["id"]: h for h in json.loads(_read("docs/HOLDS_REGISTER.json"))["holds"]}
     h41 = holds["H41"]
