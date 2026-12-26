@@ -494,6 +494,29 @@
    "added": "2026-12-26",
    "by": "G183",
    "prev": "f9eea1acfae415e60cccbdcbdf132f244b1cf7fbc9acdb02c522475d1e22f58e"
+  },
+  {
+   "seq": 34,
+   "id": "ev-60bd71144719",
+   "kind": "invalidation",
+   "invalidates": "ev-5ca4141950a1",
+   "reason": "digest mismatch: recorded 1a482c2075a9, now a14ea8894a54",
+   "added": "2026-12-26",
+   "by": "G187",
+   "prev": "e2f6687870fc54ec59958cfb168f01b4715b0b242050176f4b580110ba18fcd4"
+  },
+  {
+   "seq": 35,
+   "id": "ev-8582a2d850ab",
+   "kind": "platform",
+   "record_kind": "guard",
+   "pointer": "integration_tests/test_mvp_spine.py#test_w1957_the_companion_quotes_by_id_and_explains_only_from_approved_texts",
+   "sha256": "a14ea8894a54e31021d17265c698e20a9602bbeb3cb56fcea8602add0b040f28",
+   "class": "E2",
+   "says": "the guard AC04 already names as its evidence, by its own text after G187 changed it (its no-pin legs now take the tree's one pin away); its blind seen red again",
+   "added": "2026-12-26",
+   "by": "G187",
+   "prev": "249e3dae8ff7163ebdacd2000b7792dc7a4aac778148644bef6252a2e22a42f7"
   }
  ]
 }
