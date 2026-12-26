@@ -462,6 +462,24 @@ def decide(mandate_id: str, exception_id: str, ws_id: Optional[str], *, by: Any,
         return e
 
 
+def to_put_right(mandate_id: str, args: Any, user: Any) -> Optional[Dict[str, Any]]:
+    """G180 (FU-9180) - what one waiting migration.remediate_sensitive would put right, read from its own arguments for a
+    reader of this mandate (reach: anyone else meets the unknown id's 404): a join's exception and the id it would be
+    joined to, a re-seal's entries, or a plan step. None where they name nothing that is open here now."""
+    reach(mandate_id, user)
+    a = args if isinstance(args, dict) else {}
+    if set(a) == {"exception_id", "ws_id"}:
+        x = next((x for x in _read(mandate_id).get("exceptions") or [] if x.get("exception_id") == a["exception_id"]), None)
+        if x is None or x.get("state") != "open" or a["ws_id"] not in (x.get("candidates") or []):
+            return None
+        return {"join": x, "ws_id": a["ws_id"]}
+    if "reseal" in a:
+        return {"reseal": len(a["entries"])} if a == reseal_args(mandate_id) and a["entries"] else None
+    from agentic_core.migration import execute as X
+    st = (X.state(mandate_id).get("steps") or {}).get(a["step_id"]) if isinstance(a.get("step_id"), str) else None
+    return {"step": a["step_id"]} if isinstance(st, dict) and a == X.execution_args(mandate_id, st) else None
+
+
 def merge_args(exception_id: str, ws_id: str) -> Dict[str, Any]:
     return {"exception_id": exception_id, "ws_id": ws_id}
 
@@ -483,7 +501,7 @@ def _approved_merge(mandate_id: str, exception_id: str, ws_id: str, approval_id:
         raise Refused(f"the merge's approval does not hold ({r.code}): {r.reason}"[:300], 403) from None
     if ok.get("ratifier") is None:
         raise Refused("a HIGH merge needs the Board's ratification of a person's approval", 403)
-    why = X._standing(M.current(mandate_id), ok["approver"], ok.get("ratifier"))
+    why = X._standing(M.current(mandate_id), ok["approver"], ok.get("ratifier"), kind)       # both must agree (G180)
     if why:
         raise Refused(why, 403)
 
@@ -586,7 +604,7 @@ def _approved_reseal(mandate_id: str, args: Dict[str, Any], approval_id: Optiona
         raise Refused(f"the re-seal's approval does not hold ({r.code}): {r.reason}"[:300], 403) from None
     if ok.get("ratifier") is None:
         raise Refused("a HIGH re-seal needs the Board's ratification of a person's approval", 403)
-    why = X._standing(M.current(mandate_id), ok["approver"], ok.get("ratifier"))
+    why = X._standing(M.current(mandate_id), ok["approver"], ok.get("ratifier"), RESEAL_KIND)   # both (G180)
     if why:
         raise Refused(why, 403)
 

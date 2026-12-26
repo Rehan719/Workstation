@@ -92,6 +92,12 @@ BASIS = {
     #  G164 (FU-3454; the Owner's ruling of 26 Dec 2026, "Both must agree")
     "approval_change_both": "change {id} of kind {id} waits for you: both must agree, so say yes here with its digest "
                             "typed back, and then the Board, another person, confirms it",
+    #  G180 (FU-9180): what putting a sensitive record right would do, to a reader of this mandate only
+    "right_filer": "change {id} of kind {id} waits: you filed it, so another person says yes or no to it",
+    "right_join": "it joins the source record shown here to the existing record {id}, which settles exception {id}",
+    "right_reseal": "it seals {n} crosswalk entry(ies) made before seals were kept, and changes no other field",
+    "right_step": "it runs step {id} of the plan",
+    "right_none": "what it names is not open here now, so there is nothing to say yes to",
     "approval_change_half": "change {id} of kind {id}: you said yes; it waits for the Board, another person, to confirm "
                             "it, and nothing is done until then",
     "approval_change_board": "change {id} of kind {id} waits in Change Control: a HIGH step a person approves and "
@@ -114,6 +120,7 @@ BASIS = {
     #  G99 (FU-3041): records held because their file's charset was guessed
     "charset_waiting": "{n} record(s) read under a guessed charset wait for a person to state it",
     "exceptions_basis": "the crosswalk's open exceptions and the staging zones' exceptions, each for a person",
+    "register_empty": "no object type is in the register, so no function can be planned yet",
     "authority_basis": "a person moves authority; no machine cuts over, and the source is never decommissioned",
     "unreadable": "{id} could not be read whole, so it is not shown",
 }
@@ -274,7 +281,7 @@ def status(mandate_id: str, user: Any) -> Dict[str, Any]:
     for sid, s in sorted((ex.get("steps") or {}).items()):
         if isinstance(s, dict) and s.get("state") == "blocked":
             waiting.append({"kind": "step", "id": sid, "basis": _basis("approval_step", id_=sid)})
-    waiting.extend(read(lambda: pending(mandate_id), "change_control", []))
+    waiting.extend(read(lambda: pending(mandate_id, user), "change_control", []))
     by_disp: Dict[str, int] = {d: 0 for d in FI.DISPOSITIONS}
     for lg in ledgers:
         for d in FI.DISPOSITIONS:
@@ -310,12 +317,15 @@ def status(mandate_id: str, user: Any) -> Dict[str, Any]:
         "exceptions": {"crosswalk": exceptions, "staging": int(staging.get("exceptions") or 0),
                        "basis": _basis("exceptions_basis")},
         #  a function's and an object type's names are the representative's own words: fenced, never a text here
-        "authority": {"functions": [{"function": fenced(f.get("function")), "state": f.get("state"),
+        "authority": {"objects": [{"object_type": fenced(o.get("object_type")), "fence": o.get("fence"),       # G180
+                                   "system_of_record": o.get("system_of_record")} for o in auth.get("objects") or []],
+                      "functions": [{"function": fenced(f.get("function")), "state": f.get("state"),
                                      "object_types": [fenced(o) for o in f.get("object_types") or []]}
                                     for f in auth.get("functions") or []],
                       "cutovers": [{"function": fenced(c.get("function")), "direction": c.get("direction"),
                                     "at": c.get("at")} for c in auth.get("cutovers") or []],
-                      "basis": _basis("authority_basis")},
+                      "basis": _basis("authority_basis"),
+                      **({} if auth.get("objects") else {"empty": _basis("register_empty")})},
         "equivalence": {"rows": [{"function": r.get("function"), "status": r.get("status"),
                                   "disposition": r.get("disposition"), "proposals": r.get("proposals")}
                                  for r in matrix],
@@ -344,13 +354,41 @@ def _paused(mandate_id: str, read) -> List[Dict[str, Any]]:
             for r in read(lambda: RS.paused(mandate_id), "sources", [])]
 
 
-def pending(mandate_id: str) -> List[Dict[str, Any]]:
+def _put_right(mandate_id: str, args: Any, user: Any) -> Dict[str, Any]:
+    """G180 (FU-9180): what one waiting migration.remediate_sensitive would do, in this page's sentences; a source's own
+    names fenced as the exception's row shows them, and only the reader crosswalk.reach admits gets any of it."""
+    from agentic_core.migration import crosswalk as XW
+    r = XW.to_put_right(mandate_id, args, user)
+    if r is None:
+        return {"open": False, "basis": _basis("right_none")}
+    if "join" in r:
+        x = r["join"]
+        return {"open": True, "exception_id": x.get("exception_id"), "ws_id": r["ws_id"],
+                "object_type": x.get("object_type"), "source": fenced(x.get("source")),
+                "source_id": fenced(x.get("source_id")),
+                "basis": BASIS["right_join"].replace("{id}", r["ws_id"], 1).replace("{id}", str(x.get("exception_id")), 1)}
+    return {"open": True, "basis": _basis("right_reseal", n=r["reseal"]) if "reseal" in r
+            else _basis("right_step", id_=r["step"])}
+
+
+def pending(mandate_id: str, user: Any = None) -> List[Dict[str, Any]]:
     """G87 (FU-2973): each Change Control migration approval bound to this mandate and not yet decided (read through
-    Change Control's own listing), with its id, its kind, its tier word, its payload's digest and its basis."""
+    Change Control's own listing), with its id, its kind, its tier word, its payload's digest and its basis. G180: for a
+    record put right, with what it would do (user, a reader of this mandate); whoever filed one is offered no yes."""
     from agentic_core.api import change_control as CC
+    from agentic_core.auth import owner_ids
     from agentic_core.migration import execute as X
     out = []
     for r in CC.migration_pending(mandate_id):
+        if r["kind"] in X.FILED_APART:
+            uid = owner_ids.account_id_of(user) if isinstance(user, dict) else None
+            theirs = uid is not None and r["filed_by"] == uid
+            out.append({"kind": "change", "id": r["cca_id"], "action": r["kind"], "tier": r["tier"],
+                        "payload_sha256": r["payload_sha256"], "yours": not theirs,
+                        **({"what": _put_right(mandate_id, r["args"], user)} if user is not None else {}),
+                        "basis": BASIS["right_filer" if theirs else "approval_change_both"].replace(
+                            "{id}", r["cca_id"], 1).replace("{id}", r["kind"], 1)})
+            continue
         key = "approval_change_both" if r["kind"] in X.AGREED_KINDS else "approval_change_rep" if r["tier"] == "medium" else "approval_change_board" if r["tier"] == "high" \
             else "approval_change"
         out.append({"kind": "change", "id": r["cca_id"], "action": r["kind"], "tier": r["tier"],

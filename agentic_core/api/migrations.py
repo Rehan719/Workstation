@@ -500,7 +500,7 @@ async def mandate_approvals(mandate_id: str, user: dict | None = Depends(get_cur
     """The Change Control migration approvals bound to this mandate and not yet decided (ids, kind, tier, digest)."""
     from agentic_core.migration import centre as CC
     _g87_enter(user, mandate_id, act=False)
-    return _said(mandate_id, CC.pending(mandate_id), "approvals")
+    return _said(mandate_id, CC.pending(mandate_id, user), "approvals")
 
 
 @router.post("/{mandate_id}/approvals")
@@ -511,8 +511,8 @@ async def file_approval(mandate_id: str, body: Dict[str, Any], user: dict | None
     cutover, forward or revert, bound to its object types' fences now, or {vsb_id} a restricted business's activation,
     bound to its approved blueprint's digest. The kind and the arguments are read from the mandate's
     record, never typed. Filing decides nothing: a MEDIUM step is then decided with its digest typed back; a cutover or an
-    activation by them AND the Board (the Owner's ruling of 26 Dec 2026, "Both must agree"); another HIGH one by an
-    administrator and the Board. The same request waiting already is answered as it stands, never filed twice."""
+    activation by them AND the Board (the Owner's ruling of 26 Dec 2026, "Both must agree"); a step that puts right a
+    sensitive record is not theirs to file (G180: whoever files it decides neither side). The same request waiting already is answered as it stands, never filed twice."""
     import datetime
     from agentic_core.api import change_control as CCA
     from agentic_core.auth.core import auth_enabled, request_owner_id
@@ -535,6 +535,9 @@ async def file_approval(mandate_id: str, body: Dict[str, Any], user: dict | None
         if st.get("state") not in ("planned", "blocked", "stopped_by_authority"):
             raise HTTPException(status_code=409, detail=f"the step is {st.get('state')}: it waits on no approval")
         kind, args = st["kind"], X.execution_args(mandate_id, st)
+        if kind in X.FILED_APART:                           # G180 (FU-9180): their own filing would bar their own yes
+            raise HTTPException(status_code=409, detail=f"not filed by the representative, whose yes it needs: "
+                                                        f"{X.FILED_APART_SAID}")
     elif "item_id" not in b:                                # G164 (FU-3454)
         try:
             kind, args = (X.ACTIVATE_KIND, X.activation_request(mandate_id, b["vsb_id"])) if "vsb_id" in b else (
@@ -609,7 +612,8 @@ async def release_upload(mandate_id: str, body: Dict[str, Any], user: dict | Non
 async def decide_exception(mandate_id: str, body: Dict[str, Any],
                            user: dict | None = Depends(get_current_user)) -> dict:
     """A crosswalk exception decided by the representative ({exception_id, ws_id (a candidate, or null for a new id),
-    approval_id?}: joining a person's record needs the HIGH migration.remediate_sensitive, ratified)."""
+    approval_id?}: joining a person's record needs the HIGH migration.remediate_sensitive, which this representative and the Board both
+    agree to and neither of them filed: G180)."""
     from agentic_core.migration import crosswalk as XW
     b = _body(body, {"exception_id", "ws_id", "approval_id"}, {"exception_id", "ws_id"})
     _g87_enter(user, mandate_id, act=True)

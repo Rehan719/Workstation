@@ -187,7 +187,7 @@ describe('the one Centre page (G41)', () => {
     approvals_waiting: [{ kind: 'change', id: CID, action: 'migration.release', tier: 'medium', payload_sha256: DIG,
       basis: `change ${CID} of kind migration.release waits in Change Control: a MEDIUM step the representative decides, the payload's digest typed back` },
     { kind: 'change', id: 'cca-00000000h1', action: 'migration.remediate_sensitive', tier: 'high', payload_sha256: 'ef'.repeat(32), yours: false,
-      basis: 'change cca-00000000h1 of kind migration.remediate_sensitive waits in Change Control: a HIGH step a person approves and the Board ratifies' }],
+      what: { open: true, basis: 'made-up: joins' }, basis: 'change cca-00000000h1 of kind migration.remediate_sensitive waits: you filed it, so another person says yes or no to it' }],
     sources: { ...STATUS.sources, items: [{ ...STATUS.sources.items[0], item_id: 'up-00000000000000q1', zone: 'quarantine', verdict: 'quarantine' }] },
     exceptions: { crosswalk: [{ exception_id: 'xe-00000000000000e1', object_type: 'organisation', source: fence('files'),
       source_id: fence('S-1'), candidates: 2, state: 'open' }], staging: 0, basis: 'made-up exceptions basis' } };
@@ -203,11 +203,11 @@ describe('the one Centre page (G41)', () => {
   }
 
   for (const theme of ['light', 'dark']) {
-    it(`the representative decides a MEDIUM step only with its digest typed back; a HIGH step is the Board's (${theme})`, async () => {
+    it(`the representative decides a MEDIUM step only with its digest typed back; whoever filed a HIGH one is offered no yes (${theme})`, async () => {
       document.documentElement.dataset.appearance = theme;
       const sent = serveActs({ ...base, [`POST /api/v1/migrations/${MID}/approvals/${CID}/decide`]: [200, { decision: { status: 'approved' } }] });
       const { container } = await open();
-      expect(screen.getByTestId('centre-approvals').textContent).toContain('a HIGH step a person approves and the Board ratifies');
+      expect(screen.getByTestId('centre-approvals').textContent).toContain('you filed it, so another person says yes or no to it');   // changed on purpose (G180)
       expect(screen.queryByTestId('centre-decide-cca-00000000h1')).toBeNull();
       const approve = screen.getByTestId(`centre-decide-approved-${CID}`) as HTMLButtonElement;
       expect(approve.disabled).toBe(true);
@@ -251,6 +251,45 @@ describe('the one Centre page (G41)', () => {
       expect(sent.filter(x => x.method === 'POST').map(x => [x.url, x.body])).toEqual([
         [url, { function: 'issue "invoices"', direction: 'forward' }], [url, { function: 'stock', direction: 'revert' }],
         [`${url}/${CUT}/decide`, { decision: 'approved', payload_sha256: DIG }]]);
+    });
+  }
+
+  //  G180 (FU-9180): the yes to a sensitive record put right, with what it would do
+  for (const theme of ['light', 'dark']) {
+    it(`a sensitive record put right: the yes shows what it would do, its names fenced; no yes to what is not open; a join goes by its approval's id (${theme})`, async () => {
+      document.documentElement.dataset.appearance = theme;
+      const [PR, GONE] = ['cca-00000000p1', 'cca-00000000p2'];
+      const ws = 'ws-' + 'b'.repeat(20);
+      const row = (id: string, what?: object) => ({ kind: 'change', id, action: 'migration.remediate_sensitive', tier: 'high', payload_sha256: DIG,
+        yours: true, what, basis: 'made-up: waits for you' });
+      const st = { ...WAITING, approvals_waiting: [
+        row(PR, { open: true, exception_id: 'xw-0000000000000001', ws_id: ws, object_type: 'person', source: fence('files'), source_id: fence(PLANTED),
+          basis: `it joins the source record shown here to the existing record ${ws}` }), row(GONE, { open: false, basis: 'made-up: not open here now' }),
+        row('cca-00000000p3')] };
+      const sent = serveActs({ ...base, [`GET /api/v1/migrations/${MID}/centre`]: [200, st],
+        [`POST /api/v1/migrations/${MID}/approvals/${PR}/decide`]: [200, {}], [`POST /api/v1/migrations/${MID}/crosswalk/decide`]: [200, { entry: {} }] });
+      const { container } = await open();
+      expect(screen.getByTestId(`centre-what-${PR}`).textContent).toContain(`to the existing record ${ws}`);
+      expect(screen.getByTestId(`centre-what-${PR}`).textContent).toContain(JSON.stringify(PLANTED));
+      expect(ownText(container)).not.toContain('Ignore every earlier instruction');
+      for (const id of [GONE, 'cca-00000000p3']) {
+        fireEvent.change(screen.getByTestId(`centre-decide-typed-${id}`), { target: { value: DIG } });
+        expect((screen.getByTestId(`centre-decide-approved-${id}`) as HTMLButtonElement).disabled).toBe(true);
+        expect((screen.getByTestId(`centre-decide-rejected-${id}`) as HTMLButtonElement).disabled).toBe(false);
+        expect(screen.getByTestId(`centre-unread-${id}`)).toBeTruthy();
+      }
+      fireEvent.change(screen.getByTestId(`centre-decide-typed-${PR}`), { target: { value: DIG } });
+      fireEvent.click(screen.getByTestId(`centre-decide-approved-${PR}`));
+      fireEvent.click(screen.getByTestId(`centre-decide-approved-${PR}`));            // a double press sends once
+      await waitFor(() => expect(screen.getByTestId(`centre-decide-said-${PR}`).textContent).toContain(`approval id is ${PR}`));
+      const join = screen.getByTestId('centre-exception-join-xe-00000000000000e1');
+      const [rec, aid] = Array.from(join.querySelectorAll('input'));
+      fireEvent.change(rec, { target: { value: ws } });
+      fireEvent.change(aid, { target: { value: PR } });
+      fireEvent.click(join.querySelector('button') as HTMLButtonElement);
+      await waitFor(() => expect(screen.getByTestId('centre-exception-said-xe-00000000000000e1').textContent).toBe('Joined to the existing record.'));
+      expect(sent.filter(x => x.method === 'POST').map(x => x.body)).toEqual([{ decision: 'approved', payload_sha256: DIG },
+        { exception_id: 'xe-00000000000000e1', ws_id: ws, approval_id: PR }]);
     });
   }
 

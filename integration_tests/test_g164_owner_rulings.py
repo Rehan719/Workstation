@@ -399,7 +399,9 @@ def test_g164_p1610_an_ordinary_representative_and_the_board_cut_a_function_over
     m.store.write_text(json.dumps(users), encoding="utf-8")
     m.ratify("board", r["cca_id"])
     assert back(r["cca_id"], 200)["authority"]["state"] == "parallel"
-    assert X.HIGH_KINDS[2] not in X.AGREED_KINDS and CC.representative_decides(X.HIGH_KINDS[2], "migration_consequential") is None
+    #  CHANGED ON PURPOSE (G180, FU-9180; the coordinator's decision of 26 Dec 2026): putting a sensitive record right needs
+    #  both too (test_g180_fu9180_ drives it), so every HIGH migration kind does
+    assert X.AGREED_KINDS == X.HIGH_KINDS and CC.representative_decides(X.HIGH_KINDS[2], "migration_consequential") == "HIGH"
 
 
 def _soon() -> str:

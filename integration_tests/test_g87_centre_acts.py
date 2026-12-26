@@ -191,7 +191,7 @@ def test_g87_fu2640_a_representative_without_admin_decides_their_own_medium_step
     step from the Command Centre, recorded in Change Control as a person's decision bound to the step's digest (no
     second approval store); the step's own check (staging.release through approvals.authorise) accepts it. Refused:
     a digest not typed back (409); another person and an administrator without a grant (the unknown id's 404); a
-    machine or a loop principal (403); a HIGH kind and another mandate's record (as an unknown approval, 404); sign-in
+    machine or a loop principal (403); another mandate's record (as an unknown approval, 404); sign-in
     off (403). A decision whose recorded decider is not the representative now is not a person's decision."""
     from agentic_core.api import change_control as CCA, migrations as MA
     from agentic_core.migration import staging as ST
@@ -202,7 +202,8 @@ def test_g87_fu2640_a_representative_without_admin_decides_their_own_medium_step
     held = _land(mid, who["rep"], "made-up.xlsm", _macro_book())
     args = ST.release_args(mid, held["item_id"])
     cid, dig = _file("migration.release", mid, args, who["filer"])
-    #  CHANGED ON PURPOSE (G164): a HIGH kind outside the Owner's "Both must agree" (a cutover is in it: test_g164_p1610_)
+    #  CHANGED ON PURPOSE (G180, FU-9180): no HIGH kind is outside "both must agree" now, so this one is the representative's
+    #  first half, never the whole (test_g180_fu9180_ drives both)
     high, hdig = _file("migration.remediate_sensitive", mid, {"record": "made-up"}, who["filer"])
     theirs, tdig = _file("migration.exclude", other_mid, {"source": "s", "snapshot": "n", "excluded": []},
                          who["filer"])
@@ -214,8 +215,8 @@ def test_g87_fu2640_a_representative_without_admin_decides_their_own_medium_step
     #  the digest typed back, or nothing is decided
     r = c.post(path.format(mid=mid), json={"decision": "approved", "payload_sha256": "0" * 64})
     assert r.status_code == 409 and CCA._load_change(cid)["status"] == "submitted", r.text[:200]
-    #  that HIGH kind stays the Board's, and another mandate's record is no approval of this one
-    for x, d in ((high, hdig), (theirs, tdig)):
+    #  another mandate's record is no approval of this one
+    for x, d in ((theirs, tdig),):
         r = c.post(f"/api/v1/migrations/{mid}/approvals/{x}/decide", json={"decision": "approved",
                                                                          "payload_sha256": d})
         assert r.status_code == 404 and CCA._load_change(x)["status"] == "submitted", (x, r.text[:200])
@@ -249,6 +250,11 @@ def test_g87_fu2640_a_representative_without_admin_decides_their_own_medium_step
     assert last["user_id"] == who["rep"]["user_id"] and last["by_verified"] is True and last["typed_digest"] == dig
     assert rec[CCA.DECISION_DIGEST_KEY] == CCA.body_digest(rec)
     assert A.persons_decision(rec) == {"name": who["rep"]["username"], "user_id": who["rep"]["user_id"]}
+    #  a HIGH one is only half agreed by them: nothing holds until the Board, another person, confirms it
+    r = c.post(path.format(mid=mid).replace(cid, high), json={"decision": "approved", "payload_sha256": hdig})
+    assert r.status_code == 200 and r.json()["decision"]["waits_for_the_board"] is True, r.text[:300]
+    with pytest.raises(A.Refused):
+        A._ratified_by_a_person(CCA._load_change(high))
     #  a decided record is decided: a second decision is the unknown approval's
     assert c.post(path.format(mid=mid), json={"decision": "rejected", "payload_sha256": dig}).status_code == 404
     #  the step's own check accepts the representative's decision: the release runs on it

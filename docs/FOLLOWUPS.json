@@ -39407,7 +39407,7 @@
       "slot": "P15.14",
       "status": "open",
       "closed_by": null,
-      "note": "G27 (W3010, W3011, 2026-12-20) built OS-03b and OS-03c: clauses (1)-(3) driven by test_w3010_ and test_w3011_ (integration_tests/test_g27_agents.py); the item stays open on FU-2622, FU-2950 and FU-2951. G93 (W3425, 2026-12-24): the pins' part moved on (FU-2949: four of five pinned, the program's own sha256 compared); the item stays open on FU-2950, FU-2951 and what is left of FU-2949. G148 (2026-12-26): FU-2950's names are read and corrected; the item stays open on FU-2950's runs and FU-2951. G157 (2026-12-26): FU-2950 closed: OpenCode, Gemini CLI and Codex CLI each ran in the box against the stub, every switch off. The item stays open on FU-2951 and FU-2954. G157 review (2026-12-26): that run built the box from the kit's parts and did not go through kit.open_acp or kit.run_cli; the script does now. LEFT: heavy-agents started once more, to show the three real agents by that path. That run is FU-3451's (W3499). G164 (2026-12-26): FU-2951 dropped by the Owner's ruling. The item stays open on FU-2954 (two test files on the Owner's laptop) and FU-3451 (one agreed run).",
+      "note": "G27 (W3010, W3011, 2026-12-20) built OS-03b and OS-03c: clauses (1)-(3) driven by test_w3010_ and test_w3011_ (integration_tests/test_g27_agents.py); the item stays open on FU-2622, FU-2950 and FU-2951. G93 (W3425, 2026-12-24): the pins' part moved on (FU-2949: four of five pinned, the program's own sha256 compared); the item stays open on FU-2950, FU-2951 and what is left of FU-2949. G148 (2026-12-26): FU-2950's names are read and corrected; the item stays open on FU-2950's runs and FU-2951. G157 (2026-12-26): FU-2950 closed: OpenCode, Gemini CLI and Codex CLI each ran in the box against the stub, every switch off. The item stays open on FU-2951 and FU-2954. G157 review (2026-12-26): that run built the box from the kit's parts and did not go through kit.open_acp or kit.run_cli; the script does now. LEFT: heavy-agents started once more, to show the three real agents by that path. That run is FU-3451's (W3499). G164 (2026-12-26): FU-2951 dropped by the Owner's ruling. The item stays open on FU-2954 (two test files on the Owner's laptop) and FU-3451 (one agreed run). FU-3451 closed since (W3504, run 51941245579): the item waits only for FU-2954.",
       "slot_source": "W3024 charters P15.14 and registers this row so the plan's tooling measures it; the item's own round closes it"
     },
     {
@@ -57007,12 +57007,17 @@
       ],
       "severity": "low",
       "owner_gated": false,
-      "status": "open",
-      "closed_by": null,
-      "note": "G164 (2026-12-26): the coordinating session recorded that the Owner was asked among the same four to \"let me run the coding-agent test once more on GitHub's machines, after a safety check paused a repeat run\" and answered \"Agree to all four\". G164 did not start it. Whoever starts it, on the landed tree, confirms that word first.",
+      "status": "done",
+      "closed_by": "W3504",
+      "note": "",
       "tier": 2,
       "slot": "P15.14",
-      "slot_source": "P15.14 is the coding agents' item"
+      "slot_source": "P15.14 is the coding agents' item",
+      "close_note": "W3504 (2026-12-26): the Owner allowed one more run. Run 51941245579 on c61b0c558, job heavy-agents, green in 54 s: OpenCode v2.6.7 and Gemini CLI v0.74.1 by kit.open_acp, Codex CLI rust-v0.180.0 by kit.run_cli, each refused by the door first, each did the made-up task over the box's loopback alone. Record docs/agent_runs_2026-12-26_w3504.json and docs/ci_live_runs_2026-12-26.json; guard test_g157_w3504_. The stub is scripted, so nothing is shown about a real model. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3452",
@@ -57186,11 +57191,16 @@
       "severity": "low",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3952",
       "note": "",
       "slot_source": "the ruling's reach is the Owner's; placeholder id, renumbered at the landing",
-      "tier": 3
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G180 (2026-12-26): THE COORDINATOR'S DECISION, yes, made on 26 December 2026 under the Owner's standing ruling to go with the recommendation, and told to the Owner the same day; these are not the Owner's words. migration.remediate_sensitive joins execute.AGREED_KINDS: the mandate's representative, an ordinary account, says yes on the Command Centre with the digest typed back and what it would do shown, and the Board, another person, confirms; neither alone, and whoever filed it decides neither side (execute.FILED_APART), however many administrators there are. test_g180_fu9180_ drives an ordinary representative to a person's record joined. W3952 is a placeholder round id; the landing renumbers. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-9181",
@@ -57205,11 +57215,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.25",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3952",
       "note": "",
       "slot_source": "P16.25: the reference migration's page; found while building the Owner's ruling (placeholder id, renumbered at the landing)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G180 (2026-12-26): the authority register's part of the Command Centre page registers an object type, plans a function, moves it one state on and returns it, one act at a time, the cutover and the return by their approval's id, with the server's own words on a refusal. test_g180_fu9181_ drives the routes (stale, used, another business's and another function's approval refused; a double press acts once) and the rendered page; scripts/centre_register_check.mjs drives the built page by the keyboard at 375 and 320 px in both themes. W3952 is a placeholder round id; the landing renumbers. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-9182",

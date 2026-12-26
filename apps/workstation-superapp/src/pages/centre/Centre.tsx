@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { HoldMark } from '../../components/HoldMark';   // G81 - this section names its hold
 import { useSearchParams } from 'react-router-dom';
 import { Card } from '@workstation/ui';
 import { apiJson, errorMessage } from '../../lib/api';
 import { postDownload } from '../../lib/download';
 import { AgentCardRead, PeerMoves, StopForm } from './CentreActs';
+import { AuthorityRegister } from './AuthorityRegister';
 import { MandateWork } from './MandateWork';
 
 // Merged round G41 (W3121 BM-20, P16.23; W3333 AP-34, P17.33; integration I11) - THE ONE CENTRE PAGE: the Command
@@ -28,19 +29,24 @@ import { MandateWork } from './MandateWork';
 // entity's export and exit offered to its owner (exit with the entity's id typed back) and a person's own bundle, each
 // with the fixed sentences and every omission's reason shown. A restore is never offered: it is a machine command.
 // Every act is a person's, sent from their own signed-in session; the server decides whether they may.
+// G180 (FU-9180, FU-9181): the yes to a sensitive record put right, with what it would do; and the authority register's acts
+// (AuthorityRegister.tsx).
 
 export type Fenced = { untrusted: string };
+/** G180 (FU-9180): what putting a sensitive record right would do, read from the request itself for this mandate's reader. */
+export type PutRight = { open: boolean; basis: string; exception_id?: string; ws_id?: string; object_type?: string;
+  source?: Fenced; source_id?: Fenced };
 type Fact = { state: string; value: boolean | null; basis: string };
 type Step = Fact & { step: string };
 type Level = Fact & { level: string };
 type Mine = { mandates: { mandate_id: string; entry: { kind: string; word: string }; state: string; versions: number }[];
   entries: { kind: string; word: string }[]; sentence: string; operator_sentence: string };
-type Status = {
+export type Status = {
   mandate_id: string; entry: { kind: string; word: string };
   mandate: { state: string; versions: { version: number; made_at: string; digest: string }[]; entity: string | null };
   restricted: string | null; steps: Step[]; levels: Level[];
   approvals_waiting: { kind: string; id?: string; action?: string; tier?: string; payload_sha256?: string; yours?: boolean;
-    basis: string }[];
+    what?: PutRight; basis: string }[];
   sources: { items: { item_id: string; name: Fenced; zone: string; verdict: string; size: number;
     charset?: { waiting: number; basis: string };
     objects: { object: Fenced; inspected: string; records: number | null }[] }[]; zones: Record<string, number>; basis: string;
@@ -48,7 +54,8 @@ type Status = {
   ledger: { by_disposition: Record<string, number>; ledgers: number; basis: string };
   exceptions: { crosswalk: { exception_id: string; object_type: string; source: Fenced; source_id: Fenced;
     candidates: number; state: string }[]; staging: number; basis: string };
-  authority: { functions: { function: Fenced; state: string; object_types: Fenced[] }[];
+  authority: { objects?: { object_type: Fenced; system_of_record: string; fence: number }[]; empty?: string;
+    functions: { function: Fenced; state: string; object_types: Fenced[] }[];
     cutovers: { function: Fenced; direction: string; at: string }[]; basis: string };
   equivalence: { rows: { function: string; status: string; disposition: string | null; proposals: number }[]; basis: string };
   unread: string[]; sentence: string; operator_sentence: string;
@@ -86,7 +93,7 @@ export function FencedText({ f }: { f: Fenced | null | undefined }) {
   if (!f) return <span className="text-ink-muted">none</span>;
   return (
     <code data-fenced="imported" title="imported material, untrusted: shown as text, never followed"
-      className="rounded border border-subtle bg-surface-raised px-1 text-ink-secondary">{f.untrusted}</code>
+      className="break-all rounded border border-subtle bg-surface-raised px-1 text-ink-secondary">{f.untrusted}</code>
   );
 }
 
@@ -113,36 +120,51 @@ function FactText({ name, f }: { name: string; f: Fact }) {
   );
 }
 
-/** One act sent by the person at this page; the server's answer (or its refusal) is said in its own words. */
-function useAct(): { said: string; send: (url: string, body: unknown, done: string) => Promise<void> } {
+/** One act sent by the person at this page; the server's answer (or its refusal) is said in its own words. G180: one act
+ *  at a time, so a double press sends once (a press while one is on its way does nothing). */
+type Done = string | ((answer: unknown) => string);
+export function useAct(): { said: string; send: (url: string, body: unknown, done: Done, after?: () => Promise<void>) => Promise<void> } {
   const [said, setSaid] = useState('');
-  const send = async (url: string, body: unknown, done: string) => {
+  const busy = useRef(false);
+  const send = async (url: string, body: unknown, done: Done, after?: () => Promise<void>) => {
+    if (busy.current) return;
+    busy.current = true;
     setSaid('Sending.');
-    try { await apiJson(url, { method: 'POST', body }); setSaid(done); } catch (e) { setSaid(errorMessage(e)); }
+    try {
+      const got = await apiJson<unknown>(url, { method: 'POST', body });
+      setSaid(typeof done === 'string' ? done : done(got));
+    } catch (e) { setSaid(errorMessage(e)); }
+    try { if (after) await after(); } finally { busy.current = false; }
   };
   return { said, send };
 }
 
 /** FU-2640: a MEDIUM step the representative decides, the payload's digest typed back; and G164 (FU-3454, the Owner's
- *  ruling "Both must agree"): the customer's yes or no to a cutover or an activation, which the Board must confirm too. */
+ *  ruling "Both must agree"): the customer's yes or no to a cutover or an activation, which the Board must confirm too.
+ *  G180 (FU-9180): and to a sensitive record put right, with what it would do; no yes to what is not open now. */
+const PUT_RIGHT = 'migration.remediate_sensitive';
 function DecideStep({ mid, a }: { mid: string; a: Status['approvals_waiting'][number] }) {
   const [typed, setTyped] = useState('');
   const { said, send } = useAct();
   const both = a.tier === 'high';
+  const unread = a.action === PUT_RIGHT && !(a.what && a.what.open);
   const url = `/api/v1/migrations/${encodeURIComponent(mid)}/approvals/${encodeURIComponent(a.id || '')}/decide`;
   return (
     <div data-testid={`centre-decide-${a.id}`} className="pl-3 space-y-1">
       {both && <p data-testid={`centre-both-${a.id}`} className="text-ink-secondary">Both must agree: your yes, for the customer,
         and then the Board&apos;s, by another person. Neither is enough alone.</p>}
-      <p className="text-ink-muted">Payload digest: <code>{a.payload_sha256}</code></p>
+      {a.what && <p data-testid={`centre-what-${a.id}`} className="text-ink-secondary">What is to be put right: {a.what.basis}
+        {a.what.source && <> ({a.what.object_type}) <FencedText f={a.what.source} /> <FencedText f={a.what.source_id} /></>}</p>}
+      {unread && <p data-testid={`centre-unread-${a.id}`} className="text-ink-secondary">What it would do cannot be shown, so no yes is offered.</p>}
+      <p className="text-ink-muted">Payload digest: <code className="break-all">{a.payload_sha256}</code></p>
       <label className="block text-ink-secondary">Type the digest back to decide
         <input data-testid={`centre-decide-typed-${a.id}`} value={typed} onChange={e => setTyped(e.target.value)}
           className="ml-2 rounded border border-subtle bg-surface px-1 text-ink" /></label>
       {(['approved', 'rejected'] as const).map(d => (
-        <button key={d} type="button" disabled={typed !== a.payload_sha256} data-testid={`centre-decide-${d}-${a.id}`}
+        <button key={d} type="button" disabled={typed !== a.payload_sha256 || (d === 'approved' && unread)} data-testid={`centre-decide-${d}-${a.id}`}
           className="mr-2 rounded border border-subtle px-2 text-ink disabled:text-ink-muted"
           onClick={() => send(url, { decision: d, payload_sha256: typed }, both && d === 'approved'
-            ? 'Your yes is recorded. Nothing is done until the Board, another person, confirms it too.'
+            ? `Your yes is recorded. Nothing is done until the Board, another person, confirms it too. Its approval id is ${a.id}.`
             : `Recorded in Change Control: ${d}.`)}>
           {d === 'approved' ? 'Approve' : 'Reject'}</button>))}
       {said && <p data-testid={`centre-decide-said-${a.id}`} className="text-ink-secondary">{said}</p>}
@@ -166,11 +188,26 @@ function Release({ mid, item }: { mid: string; item: string }) {
   );
 }
 
-/** FU-2713: a crosswalk exception decided by a person as a new id. */
-function DecideException({ mid, x }: { mid: string; x: string }) {
+/** FU-2713: a crosswalk exception decided by a person as a new id; G180 (FU-9180): or joined to an existing record by its
+ *  id, a person's record only on an approval both agreed to (the server decides, and says why not). */
+function DecideException({ mid, x, joinable }: { mid: string; x: string; joinable: boolean }) {
   const { said, send } = useAct();
+  const [ws, setWs] = useState('');
+  const [aid, setAid] = useState('');
   return (
     <span className="pl-2">
+      {joinable && (
+        <span data-testid={`centre-exception-join-${x}`} className="block">Join it to an existing record: a person's record needs
+          an approval that somebody else files, that you say yes to and that the Board confirms.
+          <input aria-label={`the existing record's id for ${x}`} value={ws} onChange={e => setWs(e.target.value)}
+            placeholder="existing record's id" className="mr-1 w-full max-w-xs rounded border border-subtle bg-surface px-1 text-ink" />
+          <input aria-label={`the join's approval id for ${x}`} value={aid} onChange={e => setAid(e.target.value)}
+            placeholder="approval id" className="mr-1 w-full max-w-xs rounded border border-subtle bg-surface px-1 text-ink" />
+          <button type="button" disabled={!ws.trim()} className="rounded border border-subtle px-2 text-ink disabled:text-ink-muted"
+            onClick={() => send(`/api/v1/migrations/${encodeURIComponent(mid)}/crosswalk/decide`,
+              { exception_id: x, ws_id: ws.trim(), ...(aid.trim() ? { approval_id: aid.trim() } : {}) }, 'Joined to the existing record.')}>
+            Join</button>
+        </span>)}
       <button type="button" data-testid={`centre-exception-new-${x}`} className="rounded border border-subtle px-2 text-ink"
         onClick={() => send(`/api/v1/migrations/${encodeURIComponent(mid)}/crosswalk/decide`, { exception_id: x, ws_id: null },
           'Decided: a new id.')}>Decide as a new id</button>
@@ -185,7 +222,7 @@ function DecideException({ mid, x }: { mid: string; x: string }) {
 type AskedOf = { step_id: string } | { item_id: string } | { function: string; direction: 'forward' | 'revert' };
 const askedId = (of: AskedOf) => ('step_id' in of ? of.step_id : 'item_id' in of ? of.item_id : `${of.direction}-${of.function}`);
 /** The cutover a function's state allows asking for, if any. */
-const cutoverOf = (state: string): 'forward' | 'revert' | null =>
+export const cutoverOf = (state: string): 'forward' | 'revert' | null =>
   (state === 'parallel' ? 'forward' : ['transferred', 'stabilised', 'accepted'].includes(state) ? 'revert' : null);
 export function AskApproval({ mid, of }: { mid: string; of: AskedOf }) {
   const id = askedId(of);
@@ -194,7 +231,8 @@ export function AskApproval({ mid, of }: { mid: string; of: AskedOf }) {
     <span className="pl-2">
       <button type="button" data-testid={`centre-ask-${id}`} className="rounded border border-subtle px-2 text-ink"
         onClick={() => send(`/api/v1/migrations/${encodeURIComponent(mid)}/approvals`, of,
-          'Asked: the request waits in Change Control; nothing is decided by asking.')}>
+          r => { const cca = (r as { request?: { cca_id?: string } } | null)?.request?.cca_id;
+            return `Asked: the request ${cca ? `${cca} ` : ''}waits in Change Control; nothing is decided by asking.`; })}>
         {!('direction' in of) ? 'Ask for approval' : of.direction === 'forward' ? 'Ask for its cutover' : 'Ask for its return to the source'}</button>
       {said && <span data-testid={`centre-ask-said-${id}`} className="ml-2 text-ink-secondary">{said}</span>}
     </span>
@@ -301,7 +339,14 @@ function Bundles({ entity }: { entity: string | null }) {
 }
 
 function MandateStatus({ id }: { id: string }) {
-  const { data: s, err } = useRead<Status>(`/api/v1/migrations/${encodeURIComponent(id)}/centre`);
+  const url = `/api/v1/migrations/${encodeURIComponent(id)}/centre`;
+  const { data, err } = useRead<Status>(url);
+  //  G180 (FU-9181): read again after an act without taking the page (and the person's place in it) away
+  const [again, setAgain] = useState<Status | null>(null);
+  const refresh = useCallback(async () => {
+    try { setAgain(await apiJson<Status>(url)); } catch (e) { setAgain(null); }
+  }, [url]);
+  const s = again && again.mandate_id === id ? again : data;
   if (err) return <p data-testid="centre-status-unread" className="text-xs text-ink-muted">{err}</p>;
   if (!s) return <p className="text-xs text-ink-muted">Reading the mandate.</p>;
   return (
@@ -341,18 +386,11 @@ function MandateStatus({ id }: { id: string }) {
       <section data-testid="centre-exceptions"><h4 className="text-xs font-semibold text-ink-muted">Exceptions</h4>
         <ul className="text-xs text-ink-secondary">{s.exceptions.crosswalk.map(x => (
           <li key={x.exception_id}>{x.exception_id} ({x.object_type}) <FencedText f={x.source} /> <FencedText f={x.source_id} />:
-            {' '}{x.candidates} candidate(s), {x.state}{x.state === 'open' && <DecideException mid={s.mandate_id} x={x.exception_id} />}</li>))}
+            {' '}{x.candidates} candidate(s), {x.state}{x.state === 'open' && <DecideException mid={s.mandate_id} x={x.exception_id} joinable={x.candidates > 0} />}</li>))}
           <li>staging: {s.exceptions.staging}</li></ul>
         <p className="text-xs text-ink-muted">{s.exceptions.basis}</p>
       </section>
-      <section data-testid="centre-authority"><h4 className="text-xs font-semibold text-ink-muted">The authority register</h4>
-        <ul className="text-xs text-ink-secondary">{s.authority.functions.map((f, i) => {
-          const direction = cutoverOf(f.state);
-          return <li key={i}><FencedText f={f.function} />: {f.state}
-            {direction && <AskApproval mid={s.mandate_id} of={{ function: JSON.parse(f.function.untrusted) as string, direction }} />}</li>;
-        })}</ul>
-        <p className="text-xs text-ink-muted">{s.authority.basis}</p>
-      </section>
+      <AuthorityRegister mid={s.mandate_id} a={s.authority} refresh={refresh} />
       <section data-testid="centre-equivalence"><h4 className="text-xs font-semibold text-ink-muted">The equivalence matrix</h4>
         <ul className="text-xs text-ink-secondary">{s.equivalence.rows.map(r => (
           <li key={r.function}>{r.function}: {r.status}{r.disposition ? ` (${r.disposition})` : ''}, {r.proposals} proposal(s)</li>))}</ul>

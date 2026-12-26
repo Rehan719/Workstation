@@ -13,13 +13,13 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 0,
   "scan_only_no_open_clause": 32,
-  "pages": 311,
-  "rendered_test_files": 436,
-  "testids_declared": 2965,
-  "testids_exercised": 2131,
-  "testids_not_exercised": 834,
-  "testid_templates": 203,
-  "testid_templates_exercised": 142
+  "pages": 312,
+  "rendered_test_files": 437,
+  "testids_declared": 2969,
+  "testids_exercised": 2136,
+  "testids_not_exercised": 833,
+  "testid_templates": 210,
+  "testid_templates_exercised": 149
  },
  "overrides": {
   "test_w3400_pr479_a_page_served_without_preview_asks_nothing_of_preview": {
@@ -8394,14 +8394,24 @@
    "testids": 24,
    "testids_exercised": 23
   },
+  "apps/workstation-superapp/src/pages/centre/AuthorityRegister.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 0,
+   "testids": 5,
+   "testids_exercised": 5
+  },
   "apps/workstation-superapp/src/pages/centre/Centre.tsx": {
    "tests": 0,
    "seen": 0,
    "source": 0,
    "unclassified": 0,
    "driving_a_route": 0,
-   "rendered_tests": 2,
-   "testids": 39,
+   "rendered_tests": 3,
+   "testids": 38,
    "testids_exercised": 19
   },
   "apps/workstation-superapp/src/pages/centre/CentreActs.tsx": {
@@ -27359,10 +27369,21 @@
   },
   "centre-authority": {
    "pages": [
-    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+    "apps/workstation-superapp/src/pages/centre/AuthorityRegister.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/AuthorityRegister.test.tsx"
+   ]
+  },
+  "centre-authority-said": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/AuthorityRegister.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/AuthorityRegister.test.tsx"
+   ]
   },
   "centre-bundle-entity": {
    "pages": [
@@ -27636,6 +27657,15 @@
    "exercised": false,
    "queried_by": []
   },
+  "centre-objects": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/AuthorityRegister.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/AuthorityRegister.test.tsx"
+   ]
+  },
   "centre-operator": {
    "pages": [
     "apps/workstation-superapp/src/pages/centre/Centre.tsx"
@@ -27713,6 +27743,15 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/pages/centre/Centre.test.tsx"
+   ]
+  },
+  "centre-plan": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/AuthorityRegister.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/AuthorityRegister.test.tsx"
    ]
   },
   "centre-products-basis": {
@@ -27801,6 +27840,15 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/pages/centre/MandateWork.test.tsx"
+   ]
+  },
+  "centre-register": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/AuthorityRegister.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/AuthorityRegister.test.tsx"
    ]
   },
   "centre-restore": {
@@ -49224,6 +49272,18 @@
    ],
    "exercised": true
   },
+  "centre-advance-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/AuthorityRegister.tsx"
+   ],
+   "exercised": true
+  },
+  "centre-approval-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/AuthorityRegister.tsx"
+   ],
+   "exercised": true
+  },
   "centre-ask-": {
    "pages": [
     "apps/workstation-superapp/src/pages/centre/Centre.tsx"
@@ -49278,6 +49338,12 @@
    ],
    "exercised": true
   },
+  "centre-exception-join-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true
+  },
   "centre-exception-new-": {
    "pages": [
     "apps/workstation-superapp/src/pages/centre/Centre.tsx"
@@ -49293,6 +49359,12 @@
   "centre-finance-": {
    "pages": [
     "apps/workstation-superapp/src/pages/centre/MandateWork.tsx"
+   ],
+   "exercised": true
+  },
+  "centre-function-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/AuthorityRegister.tsx"
    ],
    "exercised": true
   },
@@ -49326,6 +49398,12 @@
    ],
    "exercised": true
   },
+  "centre-revert-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/AuthorityRegister.tsx"
+   ],
+   "exercised": true
+  },
   "centre-step-": {
    "pages": [
     "apps/workstation-superapp/src/pages/centre/Centre.tsx"
@@ -49353,6 +49431,18 @@
   "centre-tool-run-": {
    "pages": [
     "apps/workstation-superapp/src/pages/centre/MandateWork.tsx"
+   ],
+   "exercised": true
+  },
+  "centre-unread-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true
+  },
+  "centre-what-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
    ],
    "exercised": true
   },

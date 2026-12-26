@@ -710,7 +710,7 @@ REPRESENTATIVE_SOURCE = "mandate_representative"
 def _representative_decision(c: Dict[str, Any]) -> Dict[str, Any]:
     """G87 (FU-2640) - a mandate's representative's own decision (api/change_control.representative_decision), accepted
     only for a MEDIUM migration kind filed as migration_step, or (G164, the Owner's "Both must agree") the customer's half
-    of a cutover or an activation filed as migration_consequential (_ratified_by_a_person then asks the Board's), whose
+    of an execute.AGREED_KINDS act filed as migration_consequential (_ratified_by_a_person then asks the Board's), whose
     one target is that mandate, decided at a signed-in
     session by the account that is the mandate's CURRENT representative now (read again here), that account a person's
     (no loop principal, no machine name, not revoked). Anything else is not a person's decision here."""
@@ -730,8 +730,8 @@ def _representative_decision(c: Dict[str, Any]) -> Dict[str, Any]:
             and last.get("mandate_id") == p["targets"][0] and last.get("typed_digest") == digest(p)
             and isinstance(last.get("user_id"), str) and last.get("by") not in MACHINE_NAMES):
         raise Refused("not_a_person", f"change {cid} is not recorded as a representative's own decision of a MEDIUM "
-                                      f"migration step, a cutover or an activation of their mandate, at a signed-in "
-                                      f"session")
+                                      f"migration step, or of the customer's half of an act both must agree, of their "
+                                      f"mandate, at a signed-in session")
     try:
         rec = M.current(p["targets"][0])
     except Exception:                                   # noqa: BLE001 - a mandate that cannot be read has no one
@@ -855,6 +855,13 @@ def authorise(ex: Dict[str, Any]) -> Dict[str, Any]:
                                           f"ratifies another person's approval")
     except Refused as r:
         _refuse(r.code, r.reason, ex)
+    from agentic_core.migration import execute as _mx180
+    if a["action_id"] in _mx180.FILED_APART and _signin_on() and (
+            not c.get("owner_account_id") or c["owner_account_id"] in (
+                approver.get("user_id"), (ratifier or {}).get("user_id"))):
+        #  G180 (FU-9180): read again at the act; a record that does not say who filed it holds nothing
+        _refuse("filer_decided", f"change {cid} was decided by the person who filed it, or does not say who did; "
+                                 f"{_mx180.FILED_APART_SAID}", ex, 403)
     b = CC.body_binding(c)
     if b["same_body"] is not True:
         _refuse("body_changed", f"change {cid}'s body is not the body the person decided ({b['basis']})", ex)

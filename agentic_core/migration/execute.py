@@ -56,8 +56,16 @@ HIGH_KINDS = ("migration.activate", "migration.cutover", "migration.remediate_se
 #  (api/change_control.representative_decision, or their own decision there when they are an administrator) AND the Board
 #  confirms it, another person (ops/approvals.authorise refuses one person as both). Neither alone; an administrator
 #  who is not the representative never stands for the customer; no key, model or machine counts; with sign-in off there
-#  is one person only, so nothing is agreed. migration.remediate_sensitive is not in the ruling: it stays as it was.
-AGREED_KINDS = ("migration.activate", "migration.cutover")
+#  is one person only, so nothing is agreed.
+#  THE COORDINATOR'S DECISION 2026-12-26 (G180, FU-9180), under the Owner's standing ruling to go with the
+#  recommendation, and told to the Owner the same day; these are not the Owner's words: putting right a customer's
+#  identity, finance, legal, staff or regulated record (migration.remediate_sensitive) needs both too, never one alone,
+#  and whoever FILED it decides neither side (FILED_APART), however many administrators there are.
+AGREED_KINDS = ("migration.activate", "migration.cutover", "migration.remediate_sensitive")
+FILED_APART = ("migration.remediate_sensitive",)
+FILED_APART_SAID = ("putting right an identity, finance, legal, staff or regulated record is decided by neither side's filer: "
+                    "one person files it, the customer's own representative says yes, and the Board, another person, "
+                    "confirms it")
 BOTH_SAID = ("both must agree: the customer's own representative, at their own sign-in, and the Board, another person; "
              "with sign-in off there is one person only, so nothing is agreed")
 MAX_ATTEMPTS = 3
