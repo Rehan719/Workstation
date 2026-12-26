@@ -135,11 +135,18 @@ def _cache_write(name: str, data, fetched_at: str | None = None) -> None:
 TEXT_SETTING = "QURAN_TEXT_FETCH"
 TEXT_ROW = "alquran-cloud-terms"
 ASK_AGAIN_S = 3600
+#  second review of G156 - an answer is read up to this many bytes and within the request's own seconds in all (a timeout
+#  between two bytes alone let an answer sent a byte at a time hold every reader of that text without end)
+MOST_BYTES = 4_000_000
+MOST_VERSE = 8_000                                             # characters; the longest verse is well under half of it
+_NOT_TEXT = re.compile("[<>\ufffd\x00-\x08\x0b\x0c\x0e-\x1f]")     # markup, a broken character, a control: no verse holds one
 TEXT_OFF = "asking its publisher for it is switched off on this machine, and no copy of it is kept here"
 TEXT_TERMS = "the publisher's terms are not recorded as current and permitting a copy, so it was not asked for"
 TEXT_NO_ANSWER = "its publisher was asked and did not answer with it; it is not asked for again for up to an hour"
 TEXT_NOT_WHOLE = ("its publisher's answer was not the whole text that was asked for, so it was not kept or shown; it is not "
                   "asked for again for up to an hour")
+TEXT_KEPT_NOT_WHOLE = ("the copy kept here is not the whole text that was asked for, so it is not shown, and its publisher "
+                       "is not asked for it on this machine now")
 _NO_TEXT_SINCE: dict = {}                                      # path -> (monotonic time, why): the texts that did not come
 _ASKING: dict = {}                                             # (event loop, path) -> the lock its readers share
 
@@ -177,11 +184,13 @@ def answer_fault(path: str, doc) -> str | None:
     verses are not all there in order, a verse with no text, an index that is not the 114 chapters with their counts. It
     cannot tell a changed word: no dataset of the text is held here to compare with."""
     data = doc.get("data") if isinstance(doc, dict) else None
+    if isinstance(doc, dict) and doc.get("code", 200) != 200:
+        return "an answer that says it is an error"
     if path == "/surah":
         rows = data if isinstance(data, list) and all(isinstance(r, dict) for r in data) else []
         if [(r.get("number"), r.get("numberOfAyahs")) for r in rows] != list(enumerate(_AYAH_COUNTS))[1:]:
             return "not the 114 chapters with their counts of verses"
-        named = all(isinstance(r.get(k), str) for r in rows for k in ("name", "englishName", "englishNameTranslation"))
+        named = all(isinstance(r.get(k), str) and not _NOT_TEXT.search(r[k]) for r in rows for k in ("name", "englishName", "englishNameTranslation"))
         return None if named else "a chapter with no name"
     m = re.fullmatch(r"/(surah|ayah)/(\d+)(?::(\d+))?/([\w.-]+)", path)
     if not m or not isinstance(data, dict):
@@ -200,6 +209,15 @@ def answer_fault(path: str, doc) -> str | None:
         return "not the verses asked for, all and in order"
     if not all(isinstance(v.get("text"), str) and v["text"].strip() for v in verses):
         return "a verse with no text"
+    #  second review of G156: an answer that contradicts itself (its own count of verses, or a verse's number in the whole
+    #  text), and a "verse" that is a page's markup, broken characters or longer than any verse, were kept for good
+    chapter = data if what == "surah" else data["surah"]
+    before = sum(_AYAH_COUNTS[:surah])
+    if (chapter.get("numberOfAyahs", _AYAH_COUNTS[surah]) != _AYAH_COUNTS[surah]
+            or any(v.get("number", before + v["numberInSurah"]) != before + v["numberInSurah"] for v in verses)):
+        return "numbers that are not this text's"
+    if any(len(v["text"]) > MOST_VERSE or _NOT_TEXT.search(v["text"]) for v in verses):
+        return "a verse that is not a text"
     return None
 
 
@@ -217,16 +235,45 @@ def _names_of(path: str) -> list:
     return [f"ayah_full_{s}_{a}_{ed}", f"ayah_{s}_{a}_{ed}"] + ([f"ayah_{ed}_1_1_basmala_ref"] if (s, a) == ("1", "1") else [])
 
 
+def _whole(held, path: str):
+    """The kept copy, if it is the whole text the path names; copies kept before answers were read are read here too."""
+    return held if isinstance(held, dict) and answer_fault(path, held.get("data")) is None else None
+
+
 def _kept(name: str, path: str):
-    held = _cache_read(name)
+    held = _whole(_cache_read(name), path)
     if held:
         return held
     for other in _names_of(path):
-        held = _cache_read(other) if other != name else None
+        held = _whole(_cache_read(other), path) if other != name else None
         if held:
             _cache_write(name, held["data"], held.get("fetched_at"))
             return held
+    #  second review of G156: 1:1 is what a chapter's opening line is told apart by, and a kept chapter 1 holds it
+    m = re.fullmatch(r"/ayah/1:1/([\w.-]+)", path)
+    if m and m.group(1) in _ALLOWED_EDITIONS:
+        held = _whole(_cache_read(f"surah_1_{m.group(1)}"), f"/surah/1/{m.group(1)}")
+        if held:
+            chapter = held["data"]["data"]
+            return {"fetched_at": held.get("fetched_at"), "data": {"data": {
+                **chapter["ayahs"][0], "edition": chapter["edition"],
+                "surah": {k: v for k, v in chapter.items() if k not in ("ayahs", "edition")}}}}
     return None
+
+
+async def _read_answer(url: str, timeout: float):
+    """The publisher's answer as JSON, whole within `timeout` seconds and MOST_BYTES, or an error; never a part of one."""
+    async def _go() -> bytes:
+        body = bytearray()
+        async with httpx.AsyncClient(timeout=timeout) as client:
+            async with client.stream("GET", url) as resp:
+                resp.raise_for_status()
+                async for part in resp.aiter_bytes():
+                    body += part
+                    if len(body) > MOST_BYTES:
+                        raise ValueError("the answer is larger than any text")
+        return bytes(body)
+    return json.loads((await asyncio.wait_for(_go(), timeout)).decode("utf-8"))
 
 
 async def publisher_text(name: str, path: str, timeout: float = 10.0, check=None) -> tuple:
@@ -244,15 +291,12 @@ async def publisher_text(name: str, path: str, timeout: float = 10.0, check=None
                 return held["data"], held.get("fetched_at")
             why = text_refusal()
             if why:
-                raise TextNotHere(why)
+                raise TextNotHere(why if not _cache_read(name) else TEXT_KEPT_NOT_WHOLE)
             since = _NO_TEXT_SINCE.get(path)
             if since is not None and time.monotonic() - since[0] < ASK_AGAIN_S:
                 raise TextNotHere(since[1])
             try:
-                async with httpx.AsyncClient(timeout=timeout) as client:
-                    resp = await client.get(f"{_QURAN_API}{path}")
-                    resp.raise_for_status()
-                    data = resp.json()
+                data = await _read_answer(f"{_QURAN_API}{path}", timeout)
                 if check is not None:
                     check(data)
                 fault = answer_fault(path, data)
@@ -939,8 +983,10 @@ async def fetch_ayah_arabic(surah: int, ayah: int) -> str | None:
         return raw
     # W483 (R1.2) — the text injected into a prompt must be the text of THIS ayah: the edition's
     # prepended Basmala is separated off (and the BOM removed) before the text travels anywhere.
-    text, _note = await normalise_ayah_text(raw, surah, ayah)
-    return text
+    text, note = await normalise_ayah_text(raw, surah, ayah)
+    #  second review of G156 - with nothing asked (the setting off) 1:1 may not be here, and the opening line was then given
+    #  to the practice, the sheet and the study notes as part of the verse, with no word of it: such a verse is not given
+    return None if note.get("basmala_separated") is None else text
 
 
 # ── Quran Text (alquran.cloud) ────────────────────────────────────────────────
@@ -1159,6 +1205,8 @@ async def recitation_reciters(user: dict | None = Depends(get_current_user)):
 #  not read, the answer says "timings for a different text" and the page lights nothing; the audio still plays. The
 #  publisher's words are compared in this request and never returned, stored or logged.
 TIMINGS_DIFFER = "timings for a different text"
+TIMINGS_NOT_ASKED = (f"{TIMINGS_DIFFER} cannot be ruled out: the publisher was not asked for the words of this verse (asking "
+                     "for the text is switched off or stopped on this machine), so nothing lights")
 HUMAN_RECITATION_BASIS = ("a recording of a named reciter, as the publisher lists it; nothing here is a synthesised "
                           "voice, so the page offers a playback-speed control for it")
 
@@ -1191,8 +1239,12 @@ async def _timings_said(surah_number: int, ayah: int, verses: list) -> dict:
     if v is None:
         return {"verse_key": key, "matches": False, "said": f"the publisher gives no timing for {key}"}
     shown = await fetch_ayah_arabic(surah_number, ayah)
+    #  second review of G156 - this publisher's words of a verse are the Qur'an's text asked of an outside host too, so the
+    #  one setting holds them, and they are not asked for where there is no text here to compare them with
+    if text_refusal():
+        return {"verse_key": key, "matches": False, "said": TIMINGS_NOT_ASKED}
     try:
-        theirs = await _qf.verse_words(key)
+        theirs = await _qf.verse_words(key) if shown else None
     except (_qf.NotConfigured, _qf.PublisherRefused):
         theirs = None
     ok, said = _timed_words_match(shown, theirs, v.get("words") or [])

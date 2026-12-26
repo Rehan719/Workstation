@@ -255,11 +255,13 @@ class TokenLedger:
             return
         if user_id not in self.ledgers:
             self.initialize_user(user_id)
-        if closes is not None:
-            del self.open_sales[str(closes)]
-
         ledger = self.ledgers[user_id]
         ledger["balance"] += amount
+        if closes is not None:
+            del self.open_sales[str(closes)]
+            #  second review of G156 - the sale did not happen, so the wallet has not consumed it: its balance and what it
+            #  consumed sum to what it was given again (they summed to more by every such refund)
+            ledger["total_consumed"] = round(ledger["total_consumed"] - amount, 6)
 
         tx_data = {
             "user_id": user_id,

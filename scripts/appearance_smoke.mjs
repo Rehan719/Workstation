@@ -465,7 +465,7 @@ const lines = [`Appearance checks: ${ROUTES.length} route(s) x ${APPEARANCES.len
   `  mirrored: the navigation and the dock on their sides on ${mirroredOk} of ${MIRRORED.length} (English, Arabic, Urdu)`,
   `  axe (the rule engine, h.): ${Math.round(axeMs / 100) / 10} s of the ${seconds} s, the planted control's run included; its findings are findings, never a verdict on the pages`,
   `  registered findings (each named by an open row of docs/FOLLOWUPS.json): ${known.length}`,
-  `  pictured: ${picturedOn.same} of ${picturedOn.asked} views of the design slice draw what their kept picture shows`,
+  `  pictured: ${picturedOn.same} of ${picturedOn.asked} views of the design slice keep the headings, colours and tokens of their kept picture (a changed layout or body text is not seen here)`,
   `  text not measurable (over a gradient or an image, or drawn transparent): ${notMeasurable.count} node(s), counted, never passed`];
 if (shotBytes || shotsSkipped) lines.push(`  screenshots of failing combinations: ${Math.round(shotBytes / 1024)} KB written to ${SHOT_DIR}/, ${shotsSkipped} skipped (the 25 MB cap)`);
 //  the production build's five largest chunks: lab figures on this runner, with the commit; nothing is asserted on them

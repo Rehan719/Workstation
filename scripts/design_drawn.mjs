@@ -18,6 +18,13 @@ export function pictured(route, theme) {
 
 //  runs in the page
 export function drawnOn() {
+  //  second review of G156: what moves by itself is left out - an amount with its separators (999 to 1,000 and 5 to 5.50 read
+  //  as a changed page), a date's month beside its number, and the day of the week - so the check is not red every day
+  const month = '(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sept?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)';
+  const still = (t) => t.replace(/\d+(?:[.,:]\d+)*/g, '#')
+    .replace(new RegExp(`# ${month}\\b|\\b${month} #`, 'g'), '#')
+    .replace(/\b(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day\b/g, '#')
+    .replace(/\s+/g, ' ').trim();
   const look = (el, k) => (el ? getComputedStyle(el)[k] : null);
   const main = document.querySelector('main');
   const shown = [...main.querySelectorAll('h1, h2')].filter((h) => h.getClientRects().length);
@@ -36,6 +43,6 @@ export function drawnOn() {
     ground: look(document.body, 'backgroundColor'),
     words: look(document.body, 'color'),
     heading: look(shown[0], 'color'),
-    headings: shown.map((h) => `${h.tagName} ${(h.textContent || '').replace(/\d+/g, '#').replace(/\s+/g, ' ').trim()}`),
+    headings: shown.map((h) => `${h.tagName} ${still(h.textContent || '')}`),
   };
 }

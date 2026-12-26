@@ -15,12 +15,14 @@ import linecache
 import os
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 import types
 
 import pytest
 
+from fixtures import publisher_stand_in
 from test_g35_commerce import _approve_checkout, _balance, _buyer, _complete, _k, _listing, _open_wallet, _session, g35  # noqa: F401
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -87,6 +89,7 @@ def publisher(monkeypatch, tmp_path):
             seen.sent.append((a, k))
             await asyncio.sleep(seen.slow)
             return _Resp(url)
+    _Client.stream = publisher_stand_in.stream              # read as a stream (second review)
     monkeypatch.setattr(q, "httpx", types.SimpleNamespace(AsyncClient=_Client))
     monkeypatch.setattr(q, "_QURAN_CACHE", tmp_path)
     monkeypatch.setattr(q, "_NO_TEXT_SINCE", {})
@@ -243,9 +246,12 @@ def test_g156_the_outside_call_has_one_door_and_is_declared(monkeypatch):
     tree = ast.parse(src)
     opens = {f.name for f in ast.walk(tree) if isinstance(f, (ast.FunctionDef, ast.AsyncFunctionDef))
              for n in ast.walk(f) if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) and n.value.id == "httpx"}
-    assert opens == {"publisher_text"} and src.count("httpx.") == 1, opens
+    assert opens == {"_read_answer", "_go"} and src.count("httpx.") == 1, opens           # _go is its own inner function
+    asks = [f.name for f in ast.walk(tree) if isinstance(f, (ast.FunctionDef, ast.AsyncFunctionDef))
+            and "_read_answer(" in ast.unparse(f) and f.name != "_read_answer"]
+    assert asks == ["publisher_text"], asks
     body = src[src.index("async def publisher_text("):]
-    assert 0 < body.index("text_refusal()") < body.index("httpx.AsyncClient(")
+    assert 0 < body.index("text_refusal()") < body.index("_read_answer(")
     reads = [f.name for f in ast.walk(tree) if isinstance(f, ast.FunctionDef) and "TEXT_SETTING" in ast.unparse(f)]
     assert reads == ["text_fetch_on"], reads
     from agentic_core.sandbox import contain
@@ -265,6 +271,161 @@ def test_g156_the_outside_call_has_one_door_and_is_declared(monkeypatch):
     assert fact["asked_again"].endswith("not for 60 minutes") and "number" in fact["sends"]
     assert fact in json.loads(_read("docs/PRIVACY_FACTS.json"))["facts"]["fetched_by_the_server"]
     assert "quran-text-fetch" in _read("docs/DEPLOYMENT.md")
+
+
+def test_g156r2_an_answer_from_a_real_socket_is_kept_only_when_it_is_the_whole_text(publisher, monkeypatch):
+    """Second review. A server on this machine answers as a publisher that has gone wrong. L1 a page, half an answer, an
+    answer that says it is an error, one that contradicts its own numbers, a verse that is markup, broken or longer than
+    any verse, and an answer larger than any text: none is kept or shown; L2 one sent a byte at a time ends within the
+    request's own time, and the readers waiting on it with it; L3 the whole answer is kept, and then served unchanged."""
+    import http.server
+    import threading
+    import time
+    import httpx
+    q, said = publisher.api, types.SimpleNamespace(how=None, hits=0)
+
+    def _doc():
+        doc = whole_answer(q, "/surah/112/quran-uthmani")
+        doc.update(code=200)
+        for v in doc["data"]["ayahs"]:
+            v["number"] = sum(q._AYAH_COUNTS[:112]) + v["numberInSurah"]
+        return doc
+
+    class _Server(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def do_GET(self):
+            said.hits += 1
+            doc = _doc()
+            verse = doc["data"]["ayahs"][2]
+            {"error": lambda: doc.update(code=404), "count": lambda: doc["data"].update(numberOfAyahs=3),
+             "number": lambda: verse.update(number=7), "markup": lambda: verse.update(text="<h1>g156 gateway</h1>"),
+             "broken": lambda: verse.update(text="g156 \ufffd words"), "long": lambda: verse.update(text="g156 " * 5000),
+             "large": lambda: doc.update(more="x" * (q.MOST_BYTES + 1))}.get(said.how, lambda: None)()
+            body = b"<html>g156</html>" if said.how == "page" else json.dumps(doc).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            try:
+                if said.how == "drip":
+                    for i in range(60):
+                        self.wfile.write(body[i:i + 1])
+                        time.sleep(0.1)
+                else:
+                    self.wfile.write(body[:len(body) // 2] if said.how == "half" else body)
+            except OSError:
+                pass
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _Server)
+    server.daemon_threads = True
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        monkeypatch.setattr(q, "httpx", httpx)
+        monkeypatch.setattr(q, "_QURAN_API", f"http://127.0.0.1:{server.server_port}")
+        monkeypatch.setattr(q, "text_refusal", lambda: None)
+        monkeypatch.setenv("NO_PROXY", "127.0.0.1")
+        name, path = "surah_112_quran-uthmani", "/surah/112/quran-uthmani"
+
+        async def _two():
+            return await asyncio.gather(*(q.publisher_text(name, path, 1.0) for _ in range(2)), return_exceptions=True)
+        for how in ("page", "half", "error", "count", "number", "markup", "broken", "long", "large", "drip"):
+            said.how, said.hits, at = how, 0, time.monotonic()
+            q._NO_TEXT_SINCE.clear()
+            got = asyncio.run(_two())
+            assert all(isinstance(g, q.TextNotHere) for g in got) and said.hits == 1, (how, got, said.hits)
+            assert list(q._QURAN_CACHE.glob("*.json")) == [] and time.monotonic() - at < 4, how
+        said.how, said.hits = None, 0
+        q._NO_TEXT_SINCE.clear()
+        got = asyncio.run(_two())
+        assert [g[0] for g in got] == [_doc()] * 2 and said.hits == 1
+        kept = (q._QURAN_CACHE / f"{name}.json").read_bytes()
+        said.how = "markup"
+        assert asyncio.run(_two())[0][0] == _doc() and said.hits == 1
+        assert (q._QURAN_CACHE / f"{name}.json").read_bytes() == kept
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+def test_g156r2_a_kept_copy_that_is_not_whole_is_not_shown_and_an_opening_line_is_told_apart(client, publisher, monkeypatch):
+    """Second review, the setting off. L1 a copy kept before answers were read, cut short or of another chapter, is not
+    shown, and the page says why; on, it is asked for again and replaced; L2 a first verse whose opening line cannot be
+    told apart (1:1 not kept) says so on its page and is given to no tool; L3 a kept chapter 1 is enough to tell it."""
+    q = publisher.api
+
+    def keep(name, doc):
+        (q._QURAN_CACHE / f"{name}.json").write_text(json.dumps({"fetched_at": "2026-01-01T00:00:00Z", "data": doc}), encoding="utf-8")
+    cut, other = whole_answer(q, "/surah/2/quran-uthmani"), whole_answer(q, "/surah/3/quran-uthmani")
+    cut["data"]["ayahs"].pop()
+    for bad in (cut, other, {}, [], {"data": {}}):
+        keep("surah_2_quran-uthmani", bad)
+        r = client.get("/api/v1/qep/surah/2")
+        assert r.status_code == 503 and WORDS not in r.text, r.text[:200]
+        assert not bad or "is not the whole text that was asked for" in r.json()["detail"], r.text
+    monkeypatch.setenv("QURAN_TEXT_FETCH", "true")
+    assert client.get("/api/v1/qep/surah/2").json()["ayah_count"] == 286
+    monkeypatch.delenv("QURAN_TEXT_FETCH")
+    #  L2, L3
+    for p in q._QURAN_CACHE.glob("*.json"):
+        p.unlink()
+    publisher.asked.clear()
+    first = whole_answer(q, "/ayah/112:1/quran-uthmani")
+    first["data"]["text"] = "open line then g156 body"
+    keep("ayah_112_1_quran-uthmani", first)
+    r = client.get("/api/v1/qep/ayah/112/1").json()
+    assert r["basmala_separated"] is None and r["basmala_basis"].startswith("not checked"), r
+    assert asyncio.run(q.fetch_ayah_arabic(112, 1)) is None
+    one = whole_answer(q, "/surah/1/quran-uthmani")
+    one["data"]["ayahs"][0]["text"] = "open line"
+    keep("surah_1_quran-uthmani", one)
+    r = client.get("/api/v1/qep/ayah/112/1").json()
+    assert (r["basmala"], r["text_arabic"]) == ("open line", "then g156 body"), r
+    assert asyncio.run(q.fetch_ayah_arabic(112, 1)) == "then g156 body" and publisher.asked == []
+    page = _read("apps/workstation-superapp/src/components/QEPStudio.tsx")
+    assert 'data-testid="reader-basmala-not-checked"' in page and 'data-testid="review-basmala-not-checked"' in page
+
+
+def test_g156r2_study_notes_on_a_range_only_partly_kept_say_which_verses_are_shown(client, publisher):
+    """Second review: with the setting off, some verses of a range are kept and some are not; the Arabic of the first ones
+    was shown under the whole range's name."""
+    q = publisher.api
+    for a in (5, 6):
+        (q._QURAN_CACHE / f"ayah_2_{a}_quran-uthmani.json").write_text(json.dumps(
+            {"fetched_at": "2026-01-01T00:00:00Z", "data": whole_answer(q, f"/ayah/2:{a}/quran-uthmani")}), encoding="utf-8")
+    from agentic_core.api import religion as R
+    ask = lambda end: asyncio.run(R.quran_tafsir(R.QuranTafsirRequest(surah=2, ayah_start=5, ayah_end=end)))    # noqa: E731
+    part = ask(8)
+    assert part["arabic_text"].count(WORDS) == 2 and "the Arabic shown is 2:5-6 only" in part["range_note"], part
+    assert "2:7 is not kept here" in part["range_note"]
+    assert "range_note" not in ask(6)
+
+
+def test_g156r2_no_other_code_asks_an_outside_host_for_the_text():
+    """Second review. No code of the platform but the two named modules holds the address of a host of the text, or reads
+    the one address there is (that the second module asks for a verse's words only while the setting is on is
+    test_w1774_'s, the one place outside the platform that stands its publisher in)."""
+    host = re.compile(r"https?://[\w.-]*(?:alquran\.cloud|quran\.com|qurancdn\.com|quran\.foundation|tanzil\.net|everyayah\.com"
+                      r"|islamic\.network|quranenc\.com)", re.I)
+    holds, reads = set(), set()
+    for p in [*(ROOT / "agentic_core").rglob("*.py"), *(ROOT / "scripts").rglob("*.py")]:
+        src = p.read_text(encoding="utf-8")
+        rel = p.relative_to(ROOT).as_posix()
+        if "_QURAN_API" in src:
+            reads.add(rel)
+        if host.search(src):
+            tree = ast.parse(src)
+            docs = {id(n.body[0].value) for n in ast.walk(tree) if isinstance(n, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+                    and n.body and isinstance(n.body[0], ast.Expr)}
+            if any(isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in docs and host.search(n.value)
+                   for n in ast.walk(tree)):
+                holds.add(rel)
+    d = "agentic_core/religious_domain/"
+    assert holds == {d + "api.py", d + "quran_foundation.py"}, holds
+    assert reads == {d + "api.py", d + "rendering_fetch.py"}, reads            # the second: typed by a person at a terminal
+    asks = re.compile(r"(?:fetch|import|open|src\s*=|href\s*=)[^\n]{0,40}" + host.pattern, re.I)
+    for p in (ROOT / "apps/workstation-superapp").glob("**/*"):
+        if "node_modules" not in p.parts and "dist" not in p.parts and p.suffix in (".ts", ".tsx", ".js", ".html"):
+            assert ".test." in p.name or not asks.search(p.read_text(encoding="utf-8")), p
 
 
 # ── FU-3453 ─────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -333,6 +494,43 @@ def test_g156_a_refund_that_failed_leaves_the_sale_open_and_the_start_settles_it
     assert asyncio.run(M.recover_sales()) == {"completed": 1, "closed": 0, "refunded": 0, "open": 0}
     assert TokenLedger().open_sales == {} and TokenLedger().ledgers["g156-buyer"]["balance"] == balance
     assert "recover_sales()" in inspect.getsource(app_mvp._startup)
+
+
+def test_g156r2_a_wallet_given_back_a_sale_sums_again(monkeypatch):
+    """Second review: the refund of a sale that did not happen gave the WST back and left it counted as consumed, so the
+    wallet's balance and what it consumed summed to more than it was given. Both ways a sale is given back are read."""
+    from fastapi import HTTPException
+    from agentic_core.api import marketplace as M
+    from agentic_core.commercial.token_ledger import TokenLedger
+    asyncio.run(M.recover_sales())
+
+    def wallet():
+        w = TokenLedger().ledgers["g156r2-buyer"]
+        return round(w["balance"], 2), round(w["total_consumed"], 2)
+    M._save(M.Listing(id="g156r2-sum", name="g156r2 sum", price_wst=15.0))
+    buy = lambda: asyncio.run(M.purchase("g156r2-sum", M.PurchaseRequest(user_id="g156r2-buyer"), None))    # noqa: E731
+    buy()
+    assert wallet() == (1085.0, 15.0)
+    real = M.atomic_write_json
+
+    def _no_receipt(path, data):
+        if "receipts" in str(path):
+            raise OSError("g156r2")
+        return real(path, data)
+    with monkeypatch.context() as m:
+        m.setattr(M, "atomic_write_json", _no_receipt)
+        with pytest.raises(HTTPException, match="was refunded"):
+            buy()
+        assert wallet() == (1085.0, 15.0)
+        real_credit = TokenLedger.credit_now
+        m.setattr(TokenLedger, "credit_now", lambda self, *a, **k: (_ for _ in ()).throw(OSError("g156r2")))
+        with pytest.raises(HTTPException, match="kept open"):
+            buy()
+        assert wallet() == (1070.0, 30.0)
+        m.setattr(TokenLedger, "credit_now", real_credit)
+        M._listing_path("g156r2-sum").unlink()
+        assert asyncio.run(M.recover_sales())["refunded"] == 1
+        assert wallet() == (1085.0, 15.0) and asyncio.run(M.recover_sales())["refunded"] == 0
 
 
 # ── FU-8980: a checkout whose purchase was cut off between the debit and the receipt ─────────────────────────────────
@@ -489,3 +687,27 @@ def test_g156_the_eleven_views_are_named_on_a_stated_basis_and_each_picture_is_o
     look = _read("scripts/appearance_smoke.mjs")
     assert "pictured(route, appearance)" in look and "find('pictured'" in look and "design_drawn.mjs" in look
     assert "outside the repository" in _read("scripts/design_views.mjs")
+
+
+def test_g156r2_the_picture_check_names_a_changed_heading_and_not_a_moved_date_or_amount(tmp_path):
+    """Second review: 999 to 1,000, 5 to 5.50, a month or a day of the week moving read as a changed page. The function
+    the page runs is run on made-up headings by node, the document stood in."""
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed here")
+    probe = tmp_path / "probe.mjs"
+    probe.write_text(
+        "const { drawnOn, drawnDigest } = await import(process.argv[2]);\n"
+        "const at = (t) => { const h = { tagName: 'H2', textContent: t, getClientRects: () => [1] };\n"
+        "  const root = { dataset: { appearance: 'light' } };\n"
+        "  globalThis.getComputedStyle = () => ({ getPropertyValue: () => '' });\n"
+        "  globalThis.document = { documentElement: root, body: {}, styleSheets: [], querySelector: () => ({ querySelectorAll: () => [h] }) };\n"
+        "  return drawnDigest(drawnOn()); };\n"
+        "console.log(JSON.stringify(JSON.parse(process.argv[3]).map(([a, b]) => at(a) === at(b))));\n", encoding="utf-8")
+    still = [["Deals 7", "Deals 12"], ["Deals 999", "Deals 1,000"], ["WST 5", "WST 5.50"], ["At 9:05", "At 10:15:30"],
+             ["Today, 31 December 2026", "Today, 1 January 2027"], ["Friday, Dec 25", "Saturday, Dec 26"]]
+    moved = [["Deals", "Offers"], ["Deals 7", "Deals"], ["What may change", "What march change"], ["May we help", "We help"]]
+    p = subprocess.run([node, str(probe), (ROOT / "scripts/design_drawn.mjs").as_uri(), json.dumps(still + moved)],
+                       capture_output=True, text=True, timeout=60)
+    assert p.returncode == 0, p.stderr[-800:]
+    assert json.loads(p.stdout) == [True] * len(still) + [False] * len(moved), p.stdout

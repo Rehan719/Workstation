@@ -49620,6 +49620,7 @@ def test_w640_a_translation_of_the_meanings_is_fetched_named_and_never_taken_for
             return _Resp(_Client.payload)
 
     monkeypatch.setattr(_rd.httpx, "AsyncClient", _Client)
+    _Client.stream = __import__("fixtures.publisher_stand_in", fromlist=["stream"]).stream   # review 2 of G156: read as a stream
     monkeypatch.setenv("QURAN_TEXT_FETCH", "true")      # G156 (on purpose): the publisher is stood in here; off, nobody is asked
     monkeypatch.setattr(_rd, "_cache_read", lambda name: None)
     _written = []
@@ -55439,7 +55440,8 @@ def test_p3a_r2_a_record_holds_what_happened(client, monkeypatch):
     assert _recall(114, 7).status_code == 422 and _fetched == [], ("a fetch was attempted for an ayah that does not exist", _fetched)
     _down = _recall(1, 3)
     assert _down.status_code == 503 and _fetched == [(1, 3)], (_down.status_code, _fetched)
-    assert "unreachable" in _down.json()["detail"] and "no such ayah" not in _down.json()["detail"], _down.text[:300]
+    #  review 2 of G156 (on purpose): the source may not have been asked, so the words are G156's, not "unreachable"
+    assert "its source was not read and no copy is kept here" in _down.json()["detail"] and "no such ayah" not in _down.json()["detail"], _down.text[:300]
     assert _recall(114, 6).status_code == 503, "the last ayah of a surah is refused as not existing"
     monkeypatch.undo()
 
@@ -134254,10 +134256,13 @@ def _w1723_plant(monkeypatch, verses=None, extra=None):
     stamp = "2026-11-28T00:00:00Z"
     table = {}
     for (s, a), text in verses.items():
-        d = {"data": {"text": text, "juz": 7, "page": 400 + a, "surah": {"name": "w1723 made-up name"}}}
+        #  review 2 of G156 (on purpose): a kept copy says which text it is, as the publisher's does, or it is not shown
+        d = {"data": {"text": text, "juz": 7, "page": 400 + a, "surah": {"number": s, "name": "w1723 made-up name"},
+                      "numberInSurah": a, "edition": {"identifier": "quran-uthmani"}}}
         for name in (f"ayah_{s}_{a}_quran-uthmani", f"ayah_full_{s}_{a}_quran-uthmani"):
             table[name] = {"fetched_at": stamp, "data": d}
     table["surah_1_quran-uthmani"] = {"fetched_at": stamp, "data": {"data": {
+        "number": 1, "edition": {"identifier": "quran-uthmani"},
         "name": "w1723 made-up name", "englishNameTranslation": "w1723 made-up",
         "ayahs": [{"numberInSurah": a, "text": verses[(1, a)]} for a in range(1, 8) if (1, a) in verses]}}}
     table.update(extra or {})
@@ -134638,7 +134643,8 @@ def test_w1725_every_quran_answer_carries_its_sources_credit_register_row_permit
     rows = {r["id"]: r for r in json.loads((root / "docs/SOURCES.json").read_text(encoding="utf-8"))["rows"]}
     tr_text = "W1725 made up: placeholder words standing in for a translation of 1:2"
     _q, verses = _w1723_plant(monkeypatch, extra={"translation_1_2_en.pickthall": {
-        "fetched_at": "2026-11-28T00:00:00Z", "data": {"data": {"text": tr_text, "edition": {"identifier": "en.pickthall"}}}}})
+        "fetched_at": "2026-11-28T00:00:00Z", "data": {"data": {"text": tr_text, "surah": {"number": 1},
+                                                                       "numberInSurah": 2, "edition": {"identifier": "en.pickthall"}}}}})
     PID = "quran-uthmani/hafs-an-asim/1:2"
 
     def credited(ans, ids):
@@ -135179,6 +135185,7 @@ def test_w1722_a_quoted_provision_that_differs_by_one_character_is_refused_and_e
                                      "surah": {"number": 1}, "numberInSurah": 2}}
             return _R()
     monkeypatch.setattr(_rd.httpx, "AsyncClient", _Tr)
+    _Tr.stream = __import__("fixtures.publisher_stand_in", fromlist=["stream"]).stream   # review 2 of G156: read as a stream
     monkeypatch.setenv("QURAN_TEXT_FETCH", "true")      # G156 (on purpose): the publisher is stood in here; off, nobody is asked
     monkeypatch.setattr(_rd, "_cache_read", lambda key: None)
     monkeypatch.setattr(_rd, "_cache_write", lambda key, data: None)
@@ -135769,6 +135776,7 @@ def test_w1728_the_childrens_gate_opens_only_on_a_dated_owner_release_record_and
         async def get(self, url, *a, **k):
             return _Resp(url)
     monkeypatch.setattr(qep, "httpx", types.SimpleNamespace(AsyncClient=_Client))
+    _Client.stream = __import__("fixtures.publisher_stand_in", fromlist=["stream"]).stream   # review 2 of G156: read as a stream
     monkeypatch.setenv("QURAN_TEXT_FETCH", "true")      # G156 (on purpose): the publisher is stood in here; off, nobody is asked
     cache = data_path("quran_cache", f"w1728-{tag}")
     cache.mkdir(parents=True, exist_ok=True)
@@ -136176,6 +136184,7 @@ def test_w1813_the_childrens_pack_is_decided_whole_and_every_tool_is_held_on_a_s
         async def get(self, url, *a, **k):
             return _Resp(url)
     monkeypatch.setattr(qep, "httpx", types.SimpleNamespace(AsyncClient=_Client))
+    _Client.stream = __import__("fixtures.publisher_stand_in", fromlist=["stream"]).stream   # review 2 of G156: read as a stream
     monkeypatch.setenv("QURAN_TEXT_FETCH", "true")      # G156 (on purpose): the publisher is stood in here; off, nobody is asked
     monkeypatch.setattr(qep, "_QURAN_CACHE", tmp_path / "quran_cache")
     (tmp_path / "quran_cache").mkdir()
@@ -152356,6 +152365,7 @@ def test_w1774_listening_is_offered_beside_practice_with_its_reciter_and_riwayah
         return reply["content"]
     monkeypatch.setattr(qf, "_credentials", lambda: ("w1774-made-up-id", "w1774-made-up-secret"))
     monkeypatch.setattr(qf.httpx, "AsyncClient", lambda **kw: _real(transport=httpx.MockTransport(_answer), **kw))
+    monkeypatch.setenv("QURAN_TEXT_FETCH", "true")      # review 2 of G156 (on purpose): the words of a verse are asked for only while it is on
     for tok, body in ((None, httpx.Response(200, text="<html>w1774 made-up page</html>")),
                       (None, httpx.Response(200, json=["w1774 made-up list"])),
                       (httpx.Response(200, text="w1774 made-up token page"), None)):
@@ -152388,6 +152398,25 @@ def test_w1774_listening_is_offered_beside_practice_with_its_reciter_and_riwayah
         assert b["timings_text"]["matches"] is False and RD.TIMINGS_DIFFER in b["timings_text"]["said"], (why, b)
         assert "w1774x" not in json.dumps(b), "the publisher's words reached the answer"
     words["now"] = shown.split()
+    #  review 2 of G156 - the publisher's words are its text of the Qur'an, asked of an outside host: with the one setting
+    #  off they are not asked for, the audio still plays and nothing lights; and never with no text here to compare
+    asked = []
+
+    async def _heard(path, params=None):
+        asked.append(path)
+        return await _get(path, params)
+    with monkeypatch.context() as m:
+        m.setattr(qf, "_get", _heard)
+        m.delenv("QURAN_TEXT_FETCH")
+        off = heard()
+        assert off["audio_url"] and off["timings_text"] == {"verse_key": "1:1", "matches": False, "said": RD.TIMINGS_NOT_ASKED}
+        m.setenv("QURAN_TEXT_FETCH", "true")
+
+        async def _none(s, a):
+            return None
+        m.setattr(RD, "fetch_ayah_arabic", _none)
+        assert heard()["timings_text"]["matches"] is False
+        assert len(asked) == 2 and not [p for p in asked if "/verses/" in p], asked
     assert "timings_text" not in client.get("/api/v1/qep/recitation/audio/1?reciter_id=7").json()
     assert client.get("/api/v1/qep/recitation/audio/1?reciter_id=7&verse=8").status_code == 422
     #  the marks are not counted, as a written recall's letters are compared (made-up words with a made-up mark)
@@ -171028,6 +171057,7 @@ def test_w1975_the_quran_list_writes_its_cache_on_first_touch_and_the_read_censu
             fetched.append(url)
             return _Resp()
     monkeypatch.setattr(_qa.httpx, "AsyncClient", _Client)
+    _Client.stream = __import__("fixtures.publisher_stand_in", fromlist=["stream"]).stream   # review 2 of G156: read as a stream
     monkeypatch.setenv("QURAN_TEXT_FETCH", "true")      # G156 (on purpose): the publisher is stood in here; off, nobody is asked
     first = client.get("/api/v1/qep/suwar")
     assert first.status_code == 200 and first.json()["total"] == 114, first.text[:300]
@@ -174894,7 +174924,8 @@ def test_w1911_search_returns_only_verbatim_sourced_passages_and_the_companion_p
     raw = _rd._BOM + prefix + " " + body_
     (cache / "surah_5_quran-uthmani.json").write_text(json.dumps({"fetched_at": "2026-12-05T09:00:00Z", "data": {
         "data": {"ayahs": [{"numberInSurah": 1, "text": raw}]}}}), encoding="utf-8")
-    (cache / "ayah_quran-uthmani_1_1_basmala_ref.json").write_text(json.dumps({"data": {"data": {"text": prefix}}}),
+    (cache / "ayah_quran-uthmani_1_1_basmala_ref.json").write_text(json.dumps({"data": {"data": {
+        "text": prefix, "surah": {"number": 1}, "numberInSurah": 1, "edition": {"identifier": "quran-uthmani"}}}}),
                                                                    encoding="utf-8")
     got = client.post(S, json={"query": ra_ + za_}, headers=LA).json()
     assert got["passages"] == [] and got["matched"] == 0, ("the prepended Basmala was searched as the ayah", got)

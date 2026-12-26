@@ -58,6 +58,7 @@ def test_w1728_capture(client, monkeypatch, tmp_path):
 
         async def get(self, url, *a, **k):
             return _Resp(url)
+    _Client.stream = __import__("fixtures.publisher_stand_in", fromlist=["stream"]).stream   # review 2 of G156
     monkeypatch.setattr(qep, "httpx", types.SimpleNamespace(AsyncClient=_Client))
     monkeypatch.setattr(qep, "_QURAN_CACHE", tmp_path / "quran_cache")
     (tmp_path / "quran_cache").mkdir()

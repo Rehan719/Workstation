@@ -474,6 +474,10 @@ async def quran_tafsir(req: QuranTafsirRequest):
             break   # source down — do not stall through the remaining fetch timeouts
         sourced.append(f"({_a}) {_txt}")
     arabic_text = "\n".join(sourced) if sourced else None
+    if sourced and len(sourced) < ayah_end - ayah_start + 1:   # second review of G156: a part shown under the whole's name
+        _short = (f"the Arabic shown is {surah}:{ayah_start}" + (f"-{ayah_start + len(sourced) - 1}" if len(sourced) > 1 else "")
+                  + f" only: the text of {surah}:{ayah_start + len(sourced)} is not kept here and was not read from its source")
+        range_note = "; ".join(n for n in (range_note, _short) if n)
 
     prompt = (
         f"Claim no professional or scholarly role. "
