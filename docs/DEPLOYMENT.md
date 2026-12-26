@@ -564,7 +564,11 @@ and the disk made from it keeps the device name the startup script looks for, so
 its file system and keeps it. The old disk is deleted once the restored one has been read; until then the two
 together are past the free 30 GB-months [disk-pricing]. Drilled on this machine (below).
 At the first start on the restored disk the platform replays its erasure journal before it serves (W2114): a person
-erased after the snapshot was taken is erased again. The restore drill and the heartbeat-stop drill for the release
+erased after the snapshot was taken is erased again. THE OWNER'S OWN RECORDS come back as old as the disk (W3528): a release,
+clearance or sign-off withdrawn since the snapshot stands again, and nothing on a restored disk can tell. So before the
+platform is opened to anyone, the Owner reads each kind (`python -m agentic_core.owner_records KIND show`) and withdraws
+again what was withdrawn since. The platform's own snapshots, a business's bundle and
+`scripts/backup_stores.py restore` never bring one back. The restore drill and the heartbeat-stop drill for the release
 machine, with their one-page runbook, are in docs/OPS_LIVE_DRILLS.md (FU-1288, FU-2541).
 
 **Step 10. The uptime check and its alert, from outside the machine (FU-1095)** [uptime]

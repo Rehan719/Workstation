@@ -30,7 +30,8 @@ that may be listed either way round: restore onto NTFS. A time a disk refuses is
 verify checks every file in an archive against its manifest: missing, extra and changed files are each named.
 
 restore refuses a folder that is not empty, so nothing is ever overwritten. It checks the archive before it writes
-anything, then checks every file it wrote against the manifest. Point DATA_DIR at the folder to use the restored
+anything, then checks every file it wrote against the manifest. The Owner's own records (agentic_core/owner_stores.py) are
+put aside under a name nothing reads, and said (W3528): an older copy could undo a withdrawal made since the backup. Point DATA_DIR at the folder to use the restored
 stores. Merged round G37 (BM-19, P16.22): an archive is UNTRUSTED until checked, so BM-04's decompression limits are
 applied before a byte is read (agentic_core/migration/screens.py): no member whose path steps up (".."), is absolute,
 names a drive or holds a NUL; no link and no folder member; no more members than the manifest lists; each member's
@@ -347,7 +348,7 @@ def verify(archive: Path) -> int:
     return 0
 
 
-def _set_times(rows, zipped: dict, into: Path):
+def _set_times(rows, zipped: dict, at: dict):
     """Each restored file given the time it had (its row's mtime_ns; an older archive's own zip time). Returns how many
     rows held no time, and the files whose time could not be set."""
     old, refused = 0, []
@@ -357,10 +358,31 @@ def _set_times(rows, zipped: dict, into: Path):
             if isinstance(t, bool) or not isinstance(t, int):
                 old += 1
                 t = int(time.mktime((*zipped[PREFIX + e["path"]], 0, 0, -1))) * 10 ** 9
-            os.utime(into.joinpath(*e["path"].split("/")), ns=(t, t))
+            os.utime(at[e["path"]], ns=(t, t))
         except (OSError, OverflowError, ValueError):
             refused.append(e["path"])
     return old, refused
+
+
+def _put_aside(manifest: dict, into: Path):
+    """W3528 - the Owner's own records in an archive (agentic_core/owner_stores.py) and the name each is restored under. The
+    latest record decides, so an older copy put back as it was could undo a withdrawal made since the backup: it is kept
+    beside, under a name nothing reads. {the archive's path: the name it is restored under}."""
+    _roots()
+    from agentic_core import owner_stores
+    live = owner_stores.names()
+    stamp = "".join(c for c in str(manifest.get("made_at") or "") if c.isalnum())[:20] or "unknown-time"
+    out = {}
+    for e in manifest["files"]:
+        #  the name as the disk will hold it: a step or a dot in a path, a trailing dot or the case never hides one
+        name = into.joinpath(*e["path"].split("/")).resolve().name
+        #  a lock beside a store holds no record
+        if owner_stores.is_one(name, live) and FROM_BACKUP not in name and not name.casefold().endswith(".lock"):
+            out[e["path"]] = e["path"].rstrip("/. ") + FROM_BACKUP + stamp
+    return out
+
+
+FROM_BACKUP = ".from-backup-"
 
 
 def restore(archive: Path, into: Path) -> int:
@@ -378,8 +400,10 @@ def restore(archive: Path, into: Path) -> int:
                     _say(f"FAILED: {f}")
                 _say(f"{archive} does not match its manifest, so nothing was restored.")
                 return 1
+            aside = _put_aside(manifest, into)
+            at = {e["path"]: into.joinpath(*aside.get(e["path"], e["path"]).split("/")) for e in manifest["files"]}
             for e in manifest["files"]:
-                target = into.joinpath(*e["path"].split("/"))
+                target = at[e["path"]]
                 if not _inside(target.resolve(), into):
                     _say(f"FAILED: {e['path']} would be written outside {into}, so nothing more was restored.")
                     return 1
@@ -392,12 +416,12 @@ def restore(archive: Path, into: Path) -> int:
         return 1
     #  every file written is read back and checked against the manifest
     wrong = [e["path"] for e in manifest["files"]
-             if _sha256(into.joinpath(*e["path"].split("/"))) != e["sha256"]]
+             if _sha256(at[e["path"]]) != e["sha256"]]
     for w in wrong:
         _say(f"FAILED: restored, and does not match the manifest: {w}")
     if wrong:
         return 1
-    old, refused = _set_times(manifest["files"], zipped, into)
+    old, refused = _set_times(manifest["files"], zipped, at)
     if old:
         _say(f"this archive was made before backups kept each file's time: {old} file(s) were given the zip's own, to two "
              f"seconds, so two changed closer together than that may be listed either way round.")
@@ -405,6 +429,11 @@ def restore(archive: Path, into: Path) -> int:
         _say(f"NOT SET: the time of {r}: a page that orders by it may list it out of its order. Its bytes are whole.")
     _say(f"restored {manifest['file_count']} files ({manifest['total_bytes']} bytes) into {into}, each checked against "
          f"the manifest. To use them, stop the backend, set DATA_DIR to {into}, and start it again.")
+    if aside:
+        _say(f"PUT ASIDE: {len(aside)} file(s) of the Owner's own records: " + ", ".join(sorted(aside.values())) + ". This "
+             "copy is older than a withdrawal the Owner may have made since, so nothing reads it, and what those records "
+             "opened stays shut. The Owner gives each again (python -m agentic_core.owner_records), or, if nothing was "
+             "withdrawn since the backup, takes the added end off the file's name while the backend is stopped.")
     return 0
 
 

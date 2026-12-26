@@ -644,11 +644,12 @@ def _refuse_ended_person(b: Dict[str, Any], parts: Dict[str, List[Any]]) -> None
 
 
 def _safe_rel(rel: Any) -> str:
+    from agentic_core import owner_stores
     from agentic_core.migration import screens as SC
     from agentic_core.ops import snapshots as SN
     if not isinstance(rel, str) or not rel or "\\" in rel or SC.unsafe_name(rel):
         raise Refused("a store row names a path that leaves the data root: refused")
-    if rel in SN.NEVER_RESTORED or SN.CREDENTIAL.search(rel.rsplit("/", 1)[-1]) or rel.endswith(".key"):
+    if rel in SN.NEVER_RESTORED or owner_stores.is_one(rel) or SN.CREDENTIAL.search(rel.rsplit("/", 1)[-1]) or rel.endswith(".key"):
         raise Refused("a store row names a store no restore writes: refused")
     return rel
 
