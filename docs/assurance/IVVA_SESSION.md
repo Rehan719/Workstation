@@ -61,12 +61,15 @@ on, C the reproducer's own fresh sandbox.
    bubblewrap, use a separate account of the machine instead: serve and take launch-check there (`--launch LAUNCH.json`),
    give that account DIR to read and `DIR/agents` to write, and run `python3 -I DIR/guard.py start DIR/launch.json --login
    FOLDER -- -p "..."` in it. The start says why when it refuses,
-   and a refused start does not use the launch up; one that began does, even when the sign-in turns out to be missing.
+   and a refused start does not use the launch up, nor does a folder nobody is signed in in; one that began does.
    Pages: no page is built in the sandbox and an auditor has no browser and runs no test. That is the audit's method
    (P13.5's gate B: a page counts by citation, labelled E1, or by the browser smoke the repository already has): the
    prompt says so, and what only a browser could settle is reported as not measured, never as delivered.
 5. **Close.** `python scripts/audit_auditors.py close DIR` when the session has ended: the accounts' door shut, the server
-   stopped, the sandbox sealed, the passwords removed. A scan of a launch still open is not clean.
+   stopped, the sandbox sealed, the passwords removed. It says closed only when nothing answers any more. A scan of a
+   launch still open is not clean. The transcripts lie in FOLDER, under `projects`: after the scan the person who signed
+   in there copies them out if they are kept, ends the sign-in (`claude auth logout`, with CLAUDE_CONFIG_DIR that folder)
+   and deletes the folder. No tool here does it: the sign-in is theirs.
 6. **Scan.** Seal the record, then in the coordinator's account
    `python scripts/audit_auditors.py scan SEALED.json DIR TRANSCRIPTS_FOLDER > SCAN.json`. It is clean (exit 0) or says why
    not, and "not known" is not clean. Do this on the dry pass 0 first: it is where a kind of line this version of Claude
@@ -76,7 +79,9 @@ on, C the reproducer's own fresh sandbox.
    floor SCAN.json ...`. A counted record rooted in a working tree is refused; one that states no environment B, or
    carries no clean scan, is never complete. A calibration's `score --write` and a holdout's `score` take
    `--auditors SCAN.json` too, and a calibration's `--launch DIR/launch-check.json`, the verdict `prepare` took in the box.
-8. **Reproduce.** `python scripts/audit_reproduce.py record RUN.json REPRO.json --environment DIR/statement.json
+8. **Reproduce.** `python scripts/audit_reproduce.py packet RUN.json --into PACKET.json`, then steps 3 to 6 on a new sandbox
+   with `--run reproduction` (its args: head, date and the packet), then
+   `python scripts/audit_reproduce.py record RUN.json REPRO.json --environment DIR/statement.json
    --auditors SCAN.json`, both of the reproducer's own launch.
 9. **Burn.** E5 waits for the Owner's own `holdout burn` command; IVVA and the coordinator never run it.
 10. **Read in.** `python -m agentic_core.ivva.worker audit-intake` says what would be read, refused and invalidated;

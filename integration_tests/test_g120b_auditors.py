@@ -790,6 +790,75 @@ def test_g183_a_calibration_is_launched_on_its_planted_copy_and_carries_its_verd
         aa.prepare(tmp_path / "N", "floor", g120._sandbox(tmp_path / "N"), tmp_path / "m", DOORS, ACCOUNTS, "calibration", None, key)
 
 
+def test_g183_a_reproduction_carries_the_verdict_its_workflow_asks_for_and_a_counted_run_does_not(tmp_path):
+    """The reproducer's workflow refuses a sandbox without launch-check's verdict, and prepare gave it to a calibration only, so
+    no reproduction could begin once its launch was made."""
+    key = tmp_path / "k.key"
+    key.write_bytes(g120.KEY)
+    root = tmp_path / "R"
+    verdict = {**g120._sandbox(root), "reasons": []}
+    for run, given in (("reproduction", True), ("counted", False)):
+        aa.prepare(root, "floor", verdict, tmp_path / run, DOORS, ACCOUNTS, run, {"date": "2026-12-26"}, key)
+        args = json.loads((tmp_path / run / "args.json").read_text(encoding="utf-8"))
+        assert (args.get("launch") == verdict) is given and (tmp_path / run / "launch-check.json").exists() is given, run
+
+
+def test_g183_close_says_closed_only_when_nothing_answers_and_then_names_what_is_left_to_do(tmp_path, monkeypatch, capsys):
+    from scripts import auditor_accounts as acc
+    open_ = [True]
+    monkeypatch.setattr(aa, "the_launch", lambda d: {"sandbox": str(tmp_path), "ports": [1]})
+    monkeypatch.setattr(aa.time, "sleep", lambda s: None)
+    monkeypatch.setattr(acc.sb, "marker", lambda root: {"serving": {"port": 2}})
+    monkeypatch.setattr(acc.sb, "answers", lambda port: open_[0] and port == 2)      # the server alone still answers
+    monkeypatch.setattr(acc, "close_accounts", lambda root, into: None)
+    monkeypatch.setattr(acc, "still_open", lambda root, ports: False)
+    assert aa.main(["close", str(tmp_path)]) == 2
+    said = capsys.readouterr()
+    assert "not closed" in said.out + said.err and "closed: the accounts'" not in said.out
+    open_[0] = False
+    assert aa.main(["close", str(tmp_path)]) == 0
+    said = capsys.readouterr().out
+    assert "closed: the accounts' door is shut" in said and "scan its transcripts, then end the sign-in" in said
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="the stand-in for Claude Code is a script with a shebang")
+def test_g183_a_folder_nobody_is_signed_in_in_does_not_use_the_launch_up(tmp_path):
+    L = Launch(tmp_path)
+    shutil.rmtree(str(L.root) + ".header")
+    out = tmp_path / "signed-out"
+    out.write_text('#!/bin/sh\n[ "$1" = auth ] && { echo \'{"loggedIn": false}\'; exit 1; }\necho 1\n', encoding="utf-8")
+    out.chmod(0o755)
+    r = subprocess.run([sys.executable, "-I", str(L.dir / "guard.py"), "start", str(L.dir / "launch.json"), "--login", str(tmp_path / "login"),
+                        "--claude", str(out), "--", "-p", "x"], capture_output=True, text=True, timeout=120)
+    assert r.returncode == 2 and "nobody is signed in" in r.stderr and "nothing was started" in r.stderr, r.stderr
+    assert not pathlib.Path(L.ctx["ledger"]).exists(), "the launch was used up"
+
+
+def test_g183_a_step_that_is_missing_is_said_in_words_before_anything_is_done(tmp_path, monkeypatch, capsys):
+    """The reproduction, the gates and the Owner's holdout score. The holdout itself is never reached here."""
+    from agentic_core import owner_records as orc
+    from scripts import audit_gates, audit_reproduce
+    none, whole, half = (str(tmp_path / n) for n in ("none.json", "whole.json", "half.json"))
+    pathlib.Path(whole).write_text("{}", encoding="utf-8")
+    pathlib.Path(half).write_text("{", encoding="utf-8")
+    monkeypatch.setattr(orc, "holdout", lambda *a, **k: pytest.fail("the holdout was reached"))
+    monkeypatch.setattr(orc, "_typed_at_a_terminal", lambda: False)
+    score = ["score", whole, "--into", str(tmp_path)]
+    for main, argv, words in (
+            (audit_reproduce.main, ["roles", none], "none.json is not there"),
+            (audit_reproduce.main, ["record", whole, half, "--environment", whole, "--auditors", whole], "not a whole JSON record"),
+            (audit_gates.main, [whole, none], "none.json is not there"),
+            (audit_gates.main, ["report", whole, whole, "--states", half, "--out", none], "not a whole JSON record"),
+            (orc.holdout_main, score, "--auditors names the scan"),
+            (orc.holdout_main, [*score, "--auditors", none], "the scan is not there"),
+            (orc.holdout_main, ["score", half, "--into", str(tmp_path), "--auditors", whole], "not a whole JSON record"),
+            (orc.holdout_main, [*score, "--auditors", whole], "holds no holdout.sealed"),
+            (orc.holdout_main, ["run", "--commit", "x"], "--into names")):
+        assert main(argv) == 2, (argv, words)
+        assert words in capsys.readouterr().out, (argv, words)
+    assert not pathlib.Path(none).exists()
+
+
 @pytest.mark.skipif(sys.platform == "win32", reason="the box is bubblewrap's, on Linux: a Windows machine has none to show anything to")
 def test_g183_start_shows_the_box_the_python_that_runs_the_guard_and_no_more(tmp_path, monkeypatch):
     """The box holds the system's programs. A Python installed elsewhere (a CI runner's) was not in it, so the guard could not
