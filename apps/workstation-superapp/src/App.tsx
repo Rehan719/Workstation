@@ -127,8 +127,8 @@ import { TajwidCompanion } from './pages/children/TajwidCompanion';
 import { CircleTotal } from './pages/children/CircleTotal';
 import { Login } from './pages/Login';
 import { SetPassword } from './pages/SetPassword';   // W1671 - the page an invitation's link opens
-import { KeptHere } from './pages/KeptHere';   // G185 (FU-9601) - what this browser keeps; no account asked
-import { Accessibility } from './pages/Accessibility';   // G185 (FU-9602) - what is hard to use, and how to say so
+import { KeptHere } from './pages/KeptHere';   // G185 (FU-3513) - what this browser keeps; no account asked
+import { Accessibility } from './pages/Accessibility';   // G185 (FU-3514) - what is hard to use, and how to say so
 import { OutsideSignInCallback } from './pages/OutsideSignInCallback';   // G58 (FU-2862) - outside sign-in's return (H10)
 import { TrustedPayment } from './pages/payments/TrustedPayment';   // merged round G36 (W3329) - the trusted payment surface (never A2UI)
 import { installAuth, sendSignedOutToLogin } from './lib/auth';

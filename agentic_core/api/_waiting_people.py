@@ -438,7 +438,7 @@ def _migrations(user: Any) -> Got:
                                                  p.get("made_at")) for p in RC.proposals(mid, user)
                                             if not p.get("final")]),
                 ("approvals", lambda: [item("approval", a["id"], "your decision on a step of the migration")
-                                       for a in CC.pending(mid) if a.get("tier") == "medium"]))
+                                       for a in CC.pending(mid) if a.get("yours")]))     # G164 - a cutover or going live too
     try:
         mids = [m["mandate_id"] for m in CC.mine(user)["mandates"] if m.get("state") != "revoked"]
     except Exception as e:                              # noqa: BLE001 - said, never taken for no mandate
@@ -472,7 +472,7 @@ def _commissions(user: Any) -> Got:
 
 
 def _accessibility(user: Any) -> Got:
-    """G185 (FU-9602) - each barrier reported or format asked for and not yet answered, to an administrator. Its number is
+    """G185 (FU-3514) - each barrier reported or format asked for and not yet answered, to an administrator. Its number is
     its only name here: the words, and any way to reply, are read on the page."""
     from agentic_core.api import accessibility as AX
     if not _a_person(user) or (auth_enabled() and not (isinstance(user, dict) and user.get("role") == "admin")):

@@ -207,7 +207,7 @@ export const NAV: NavEntry[] = [
   page('settings',       '/settings',     'Settings',           'settings', Settings),
   detail('support',      '/support',      'Support',            'settings', LifeBuoy,
     FINDER + 'floor answers, and its own words: "There is no support team"'),
-  //  G185 (FU-9601, FU-9602) - the two pages anyone may read without an account (lib/auth.ts OPEN_PAGES)
+  //  G185 (FU-3513, FU-3514) - the two pages anyone may read without an account (lib/auth.ts OPEN_PAGES)
   detail('accessibility', '/accessibility', 'Accessibility',     'settings', Eye,
     FINDER + 'what is hard to use, and how to report a barrier or ask for another format', { reachedFrom: ['/login', '/support', '/settings'] }),
   detail('kept-here',    '/kept-in-your-browser', 'What this browser keeps', 'settings', FileText,

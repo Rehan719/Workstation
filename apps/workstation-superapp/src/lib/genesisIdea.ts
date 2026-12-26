@@ -164,7 +164,7 @@ export function recallGenesis(by: string | null = genesisPerson()): GenesisMemor
   } catch { return null; }
 }
 
-//  G185 (FU-9601) - SIGNING OUT CLEARS IT. A person who signs out of a shared browser leaves nothing of an idea behind: the
+//  G185 (FU-3513) - SIGNING OUT CLEARS IT. A person who signs out of a shared browser leaves nothing of an idea behind: the
 //  memory, a seed handed to the page and the idea box's draft go. (A session that ends by itself is not a sign-out: the
 //  person is sent to sign in and finds their idea again, as W1253 and W1254 decided.) A journey's answer that comes back
 //  after the sign-out is not kept for that account either, in this tab or in another whose copy was removed.

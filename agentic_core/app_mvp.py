@@ -759,7 +759,7 @@ app.include_router(vbs_systems_api.router, dependencies=[_Depends(_get_current_u
 # only over confirmations.
 from agentic_core.api import support as support_api
 app.include_router(support_api.router, dependencies=[_Depends(_get_current_user)])
-#  G185 (FU-9602) - a barrier reported or another format asked for, by anyone: no account is asked (docs/PUBLIC_ROUTES.json;
+#  G185 (FU-3514) - a barrier reported or another format asked for, by anyone: no account is asked (docs/PUBLIC_ROUTES.json;
 #  its bounds are the module's own), and reading or closing a report is the administrator's (require_admin on each)
 from agentic_core.api import accessibility as accessibility_api
 app.include_router(accessibility_api.router)
@@ -1397,6 +1397,13 @@ async def _startup():
             _ep2114h.hold(f"the replay at the server's start raised {type(exc).__name__}")
         except Exception:             # noqa: BLE001 - said; the hold layer fails closed when it cannot ask
             logger.error("erasure journal: the hold could not be made")
+    #  G156 (FU-3453) - a marketplace purchase an earlier process was killed in is finished or given back, once, before a
+    #  request is served; counts only are logged. Never raises.
+    try:
+        from agentic_core.api import marketplace as _mk156
+        logger.info("marketplace sales left open: %s", await _mk156.recover_sales())
+    except Exception as exc:          # noqa: BLE001 - said; the next purchase settles them
+        logger.warning("marketplace sales left open: not settled (%s)", type(exc).__name__)
     asyncio.create_task(_vitals_loop())
     # Start the continuous-autonomy circadian heartbeat — the organism runs itself.
     try:

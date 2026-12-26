@@ -1,4 +1,4 @@
-import { forgetGenesisAtSignOut } from '../lib/genesisIdea';   // G185 (FU-9601)
+import { forgetGenesisAtSignOut } from '../lib/genesisIdea';   // G185 (FU-3513)
 import React, { useCallback, useEffect, useState } from 'react';
 import { Card, Button } from '@workstation/ui';
 import { KeyRound, LogOut, ShieldCheck } from 'lucide-react';

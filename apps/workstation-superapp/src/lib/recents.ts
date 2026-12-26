@@ -5,7 +5,7 @@
 // write first removes every other sign-in's recents, and the palette asks forgetOtherSignIns at each change of who is
 // signed in (ws:identity, which setToken and clearToken dispatch, and another tab's change of the token): so a sign-out
 // clears the last person's recents, and another sign-in never reads them. Browser storage refused: nothing is kept.
-// G185 (FU-9601) - AND ONLY ONCE THE PERSON CHOSE IT (UserPrefs.keepRecents, on the page that says what this browser
+// G185 (FU-3513) - AND ONLY ONCE THE PERSON CHOSE IT (UserPrefs.keepRecents, on the page that says what this browser
 // keeps): until then none is written, and any kept before is removed.
 import { getToken } from './auth';
 import { accountOf } from './sameSignIn';

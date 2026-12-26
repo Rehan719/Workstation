@@ -1,4 +1,4 @@
-// G185 (FU-9601) - CLEAR WHAT THIS PLATFORM KEPT IN THIS BROWSER, item by item, from the same list the page draws
+// G185 (FU-3513) - CLEAR WHAT THIS PLATFORM KEPT IN THIS BROWSER, item by item, from the same list the page draws
 // (lib/keptHere.generated.ts), so nothing named there is missed and nothing else of the browser's is touched. It says
 // what is still there afterwards, read back, never that all is gone because it was asked to go.
 import { clearToken } from './auth';

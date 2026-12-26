@@ -1,4 +1,4 @@
-// G185 (FU-9602) - ACCESSIBILITY: what has been checked, what is known to be hard to use, and how to tell the Owner, for
+// G185 (FU-3514) - ACCESSIBILITY: what has been checked, what is known to be hard to use, and how to tell the Owner, for
 // anyone, with or without an account (lib/auth.ts OPEN_PAGES). The two lists are written from the checks' own files
 // (agentic_core/accessibility_page.py); the page says no standard is met. The form asks for no account and keeps a report
 // for the Owner with a dated receipt (agentic_core/api/accessibility.py, which bounds it). An administrator reads the

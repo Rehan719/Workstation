@@ -35054,7 +35054,7 @@
       "slot": "P6.16",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision E7: the acoustic model is the open-licensed (Apache-2.0) speech model the Owner chose and installed on 4 December (OQ19), run on the Owner's machine only; a round enters its licence row and adds its runtime. Scoring then runs in preview, still not calibrated. The decision is the Owner's and is recorded here; building it is a round's, so the row moves to P6.16, the item that builds it (W3401). G158 (2026-12-26): still open, and a point for the Owner before the runtime round. The pipeline needs, for each 20 to 40 thousandths of a second, a probability for each sound (model.AcousticModel.log_posteriors). The record of 4 December describes the chosen model as a speech-to-text model that writes words, a kind that gives no such figure, so it may not be able to fill this place as it is; an open-licensed model of the kind that labels each moment with a sound would. The runtime cannot be written or tested until the model's kind is settled.",
+      "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision E7: the acoustic model is the open-licensed (Apache-2.0) speech model the Owner chose and installed on 4 December (OQ19), run on the Owner's machine only; a round enters its licence row and adds its runtime. Scoring then runs in preview, still not calibrated. The decision is the Owner's and is recorded here; building it is a round's, so the row moves to P6.16, the item that builds it (W3401). G158 (2026-12-26): still open, and a point for the Owner before the runtime round. The pipeline needs, for each 20 to 40 thousandths of a second, a probability for each sound (model.AcousticModel.log_posteriors). The record of 4 December describes the chosen model as a speech-to-text model that writes words, a kind that gives no such figure, so it may not be able to fill this place as it is; an open-licensed model of the kind that labels each moment with a sound would. The runtime cannot be written or tested until the model's kind is settled. G167 (2026-12-26): the runtime now exists for the kind of model that names a sound for each moment (safetensors only, every digest checked, its own process with no network, Linux only), driven on a tiny made-up model; held by the coverage gate as well (engine:speech_acoustic) until the marked set is in. Two published models were read and neither is chosen: the Owner's word is FU-3492.",
       "slot_source": "the Owner named the model (OQ19, 4 Dec) and ruled on 2026-12-11 (E7) that its licence row is entered: P6.16 clause 2's round enters the row and the runtime"
     },
     {
@@ -35073,7 +35073,7 @@
       "slot": "P6.18",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision E6: yes, a small round: the Qur'an text file the Owner chose on 4 December (Uthmani, its SHA-256 recorded) goes into the tree as its exact bytes, with a -text attribute and the licence's credit and link, and is pinned, which turns on exact quoting in preview. The decision is the Owner's and is recorded here; building it is a round's, so the row moves to P6.18, the item that builds it (W3401). G70 (merged round, 2026-12-22) did NOT pin the file: no licensed Tanzil file is in the tree yet (the Owner places it; the licence check of 21 Dec reads PASS, verbatim with credit). The 0.25-day rider runs once the file is placed. G152 (2026-12-26): still open. The licence row's commercial use is corrected to \"not settled\" (Tanzil's FAQ says \"for non-commercial purposes\"); the permits for the free tools are as they were, so this row waits for the same file and pin. G158 (2026-12-26): the round this row waits for is now one command. python scripts/pin_quran_text.py FILE takes only the file whose SHA-256 the Owner recorded on 4 December, copies its exact bytes to docs/quran/ (kept by .gitattributes), enters the pin in both places and reads it back through the gate; any other file is refused and nothing is written (test_g158_only_the_chosen_). It waits for the file itself.",
+      "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision E6: yes, a small round: the Qur'an text file the Owner chose on 4 December (Uthmani, its SHA-256 recorded) goes into the tree as its exact bytes, with a -text attribute and the licence's credit and link, and is pinned, which turns on exact quoting in preview. The decision is the Owner's and is recorded here; building it is a round's, so the row moves to P6.18, the item that builds it (W3401). G70 (merged round, 2026-12-22) did NOT pin the file: no licensed Tanzil file is in the tree yet (the Owner places it; the licence check of 21 Dec reads PASS, verbatim with credit). The 0.25-day rider runs once the file is placed. G152 (2026-12-26): still open. The licence row's commercial use is corrected to \"not settled\" (Tanzil's FAQ says \"for non-commercial purposes\"); the permits for the free tools are as they were, so this row waits for the same file and pin. G158 (2026-12-26): the round this row waits for is now one command. python scripts/pin_quran_text.py FILE takes only the file whose SHA-256 the Owner recorded on 4 December, copies its exact bytes to docs/quran/ (kept by .gitattributes), enters the pin in both places and reads it back through the gate; any other file is refused and nothing is written (test_g158_only_the_chosen_). It waits for the file itself. G167 (2026-12-26): the Owner's steps are in docs/OWNER_SITTINGS.md (\"The Qur'an text file\"), and a refused file is now described in counts. P6.18's ACCEPT asks for \"a quote matching the dataset passes\" and that \"the dataset's licence row names the use\": pinning the file, a guard that drives an exact quote of the real file through a route (test_w1956_ uses made-up letters today, so the landing round writes it) and the licence row's use_w1956 brought up to date meet those words. NOT KNOWN until the file is read: whether it writes the Basmala at the head of verse 1 of the other surahs, as the edition of the same name the platform fetches does (basmala_is_prepended); the gate counts words from the start of the line, so there a quote named as verse 1 could be the Basmala. The landing round finds out by comparing with the file's own 1:1, never by typing a verse, and withholds such quotes until a scholar says how they are named. A scholar is named in it only for the release (\"held from the public (H23) until a scholar approves the explanation sources and the Owner's dated release\"), not for the edition; this row's own words leave the edition for the scholar to confirm, which stays wanted before release. The landing round changes seven tests that expect no pin, found by landing a made-up file of the same shape in a copy of the tree (G167 review 2; the suites that read the text were run, not the whole spine): test_w1913_duas_and_ayat_come_only_from_a_licensed_source_and_guidance_only_as_approved, test_g152_tanzil_commercial_use_is_not_settled_both_quotations_stand_and_the_free_tools_permits_are_unchanged, test_g158_only_the_chosen_file_is_pinned_unchanged_and_the_gate_then_passes_its_exact_quote, test_g167_the_owner_s_steps_give_the_command_what_it_checks_and_what_stays_held, test_w1956_no_model_arabic_reaches_a_page_unless_it_is_the_dataset_s_bytes_at_its_id, test_w1957_the_companion_quotes_by_id_and_explains_only_from_approved_texts, test_w1970_every_marked_arabic_run_is_classified_without_calling_any_scripture_and_a_provisions_list_block_and_closing_words_are_shown; and use_w1956's last words. The tree's *.txt rule made git refuse the file; .gitignore now lets docs/quran/*.txt in. The Owner's laptop session reported on 2026-12-26 that the chosen file is on the laptop, one copy, its size and SHA-256 the recorded ones; nothing was copied into the tree. The date, the address and the boxes ticked for that download are not known here: the Owner reads the note kept beside the file and says them in their own words, and a round enters them here and in docs/SOURCES.json.",
       "slot_source": "the Owner chose the file on 4 Dec and ruled on 2026-12-11 (E6) that a round puts it in the tree and pins it: P6.18 clause 1's",
       "tier": 3
     },
@@ -35297,7 +35297,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision E8: deferred: recitation scores stay held from the public; the trigger is two qualified, independent teachers engaged after launch. Scoring is seen in preview, not calibrated. Still the Owner's: supplying the marked set is the Owner's act; the row stays open.",
+      "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision E8: deferred: recitation scores stay held from the public; the trigger is two qualified, independent teachers engaged after launch. Scoring is seen in preview, not calibrated. Still the Owner's: supplying the marked set is the Owner's act; the row stays open. G167 (2026-12-26): one open set (row qdat-bench) was read and refused as this set: 159 recordings of one verse, one annotator, no consent shown. Whether the teachers are needed at all is asked on FU-3493.",
       "slot_source": "P6.16 clause 3: the teachers and their marked recordings are the Owner's to supply (questions 53 and 62); the calibration is built without them"
     },
     {
@@ -39407,7 +39407,7 @@
       "slot": "P15.14",
       "status": "open",
       "closed_by": null,
-      "note": "G27 (W3010, W3011, 2026-12-20) built OS-03b and OS-03c: clauses (1)-(3) driven by test_w3010_ and test_w3011_ (integration_tests/test_g27_agents.py); the item stays open on FU-2622, FU-2950 and FU-2951. G93 (W3425, 2026-12-24): the pins' part moved on (FU-2949: four of five pinned, the program's own sha256 compared); the item stays open on FU-2950, FU-2951 and what is left of FU-2949. G148 (2026-12-26): FU-2950's names are read and corrected; the item stays open on FU-2950's runs and FU-2951. G157 (2026-12-26): FU-2950 closed: OpenCode, Gemini CLI and Codex CLI each ran in the box against the stub, every switch off. The item stays open on FU-2951 and FU-2954. G157 review (2026-12-26): that run built the box from the kit's parts and did not go through kit.open_acp or kit.run_cli; the script does now. LEFT: heavy-agents started once more, to show the three real agents by that path. That run is FU-3451's (W3499). G173 (2026-12-26): still open on FU-2951 (the Owner's choice) and FU-2954 (two box tests that need Node on the laptop).",
+      "note": "G27 (W3010, W3011, 2026-12-20) built OS-03b and OS-03c: clauses (1)-(3) driven by test_w3010_ and test_w3011_ (integration_tests/test_g27_agents.py); the item stays open on FU-2622, FU-2950 and FU-2951. G93 (W3425, 2026-12-24): the pins' part moved on (FU-2949: four of five pinned, the program's own sha256 compared); the item stays open on FU-2950, FU-2951 and what is left of FU-2949. G148 (2026-12-26): FU-2950's names are read and corrected; the item stays open on FU-2950's runs and FU-2951. G157 (2026-12-26): FU-2950 closed: OpenCode, Gemini CLI and Codex CLI each ran in the box against the stub, every switch off. The item stays open on FU-2951 and FU-2954. G157 review (2026-12-26): that run built the box from the kit's parts and did not go through kit.open_acp or kit.run_cli; the script does now. LEFT: heavy-agents started once more, to show the three real agents by that path. That run is FU-3451's (W3499). G173 (2026-12-26): still open on FU-2951 (the Owner's choice) and FU-2954 (two box tests that need Node on the laptop). G164 (2026-12-26): FU-2951 dropped by the Owner's ruling. The item stays open on FU-2954 (two test files on the Owner's laptop) and FU-3451 (one agreed run).",
       "slot_source": "W3024 charters P15.14 and registers this row so the plan's tooling measures it; the item's own round closes it"
     },
     {
@@ -48548,7 +48548,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "G70 (merged round, 2026-12-22) built the READ SIDE: boards.approved_phrases() reads the list a rostered scholar approved at board-ruling-phrases:v1 through the review gate (a changed text not read), adding to the fixed list, never removing from it; guard test_g70_trust_money.py::test_fu2933_, blinds B16-B17. The row stays open for the scholar's approved list (Scholar). G150 (merged round, 2026-12-26): the fixed list is read on the text folded too (a mark, a look-alike letter or a hidden character no longer hides a word of it), and a post or reply that MAY ask for a ruling in other words now waits for a person: a word for a ruling in other spellings and languages, a question of what one may or must do beside a word of religious practice, or a question in a script the list cannot read (boards._unsure). It is kept, shown to its author alone with why, and given to a named moderator (moderation.open_word_check), who lets it on or keeps it off; no model reads it for this, nothing says that it is a ruling, and when it cannot be given to anybody it is not posted. test_g150_words.py holds both kinds of post side by side. WHAT WORDS CANNOT SETTLE, and is posted: a ruling asked with none of these words (\"My teacher says I should stop. Are they right?\"). The row stays open for what its ACCEPT asks and only a scholar can give: the approved list of phrases at board-ruling-phrases:v1. G150 REVIEW (2026-12-26): a post that waits was still handed to the flag-only assist, a model, by the route; it is not now (boards.to_the_assist). Lesson words, errands and greetings no longer wait, and questions in Arabic letters with no question mark, 'okay for Muslims', 'against Islam' and spelled-out words do. A ruling asked in a language in Latin letters whose words are not listed (French, Spanish) is still posted. G158 (2026-12-26): a question in another language of Latin letters (French, Spanish, Turkish, Malay, German), which was still posted, now waits for the named moderator too (boards._not_english; test_g158_a_question_). What is left only a scholar can give: the approved list of phrases at board-ruling-phrases:v1. So the row waits on the Owner engaging one; P6.7's ACCEPT asks that a question asking for a ruling is routed; what the word lists still miss in other languages is FU-3469's.",
+      "note": "G70 (merged round, 2026-12-22) built the READ SIDE: boards.approved_phrases() reads the list a rostered scholar approved at board-ruling-phrases:v1 through the review gate (a changed text not read), adding to the fixed list, never removing from it; guard test_g70_trust_money.py::test_fu2933_, blinds B16-B17. The row stays open for the scholar's approved list (Scholar). G150 (merged round, 2026-12-26): the fixed list is read on the text folded too (a mark, a look-alike letter or a hidden character no longer hides a word of it), and a post or reply that MAY ask for a ruling in other words now waits for a person: a word for a ruling in other spellings and languages, a question of what one may or must do beside a word of religious practice, or a question in a script the list cannot read (boards._unsure). It is kept, shown to its author alone with why, and given to a named moderator (moderation.open_word_check), who lets it on or keeps it off; no model reads it for this, nothing says that it is a ruling, and when it cannot be given to anybody it is not posted. test_g150_words.py holds both kinds of post side by side. WHAT WORDS CANNOT SETTLE, and is posted: a ruling asked with none of these words (\"My teacher says I should stop. Are they right?\"). The row stays open for what its ACCEPT asks and only a scholar can give: the approved list of phrases at board-ruling-phrases:v1. G150 REVIEW (2026-12-26): a post that waits was still handed to the flag-only assist, a model, by the route; it is not now (boards.to_the_assist). Lesson words, errands and greetings no longer wait, and questions in Arabic letters with no question mark, 'okay for Muslims', 'against Islam' and spelled-out words do. A ruling asked in a language in Latin letters whose words are not listed (French, Spanish) is still posted. G158 (2026-12-26): a question in another language of Latin letters (French, Spanish, Turkish, Malay, German), which was still posted, now waits for the named moderator too (boards._not_english; test_g158_a_question_). What is left only a scholar can give: the approved list of phrases at board-ruling-phrases:v1. So the row waits on the Owner engaging one; P6.7's ACCEPT asks that a question asking for a ruling is routed; what the word lists still miss in other languages is FU-3469's. G165 (2026-12-26): a question about a prayer by its own name, or an act of worship missed, skipped, shortened or made up (\"Can I combine Dhuhr and Asr?\"), was posted and now waits for a named moderator; \"Can we meet after Maghrib?\" does not. Languages other than English are G158's. STILL OPEN: the scholar's approved list at board-ruling-phrases:v1; \"My teacher says I should stop. Are they right?\" is still posted.",
       "slot_source": "P6.7 clause 1's ACCEPT (the ruling routed to Ask a Scholar)",
       "tier": 2
     },
@@ -48779,7 +48779,7 @@
       "slot": "P4.2",
       "status": "open",
       "closed_by": null,
-      "note": "G150 (merged round, 2026-12-26): narrowed four more, each by a word beside it, with both kinds side by side in test_g150_words.py (17 pairs) and no word taken off a list: an NHS trust or NHS services before a word only a purchase has (a tender, procurement, a framework agreement, a contract notice) and the NHS Supply Chain; the verb SEND in capitals after PLEASE, DO NOT or CAN YOU and before what is sent, and \"suppliers send needs lists\"; a business that is somebody's baby, only where the phrase ends; and the kid from accounting. WORDS CANNOT SETTLE THE REST, so it stays on the platform: \"from the NHS to the private sector\" (a career, or a relative's treatment moved), an NHS trust or NHS services with no word of a purchase beside it, any other SEND in capitals, a school run on Montessori lines (it is a school), twins, and a Scottish P1 to P7. Open because its ACCEPT asks what real use shows, and there has been none to read. G150 REVIEW (2026-12-26): the four narrowings also let out texts about a person ('my drugs come from the NHS supply chain and I am ill', 'the kid from marketing told me their dad hits them', 'PLEASE SEND US HELP SHE HITS ME'); each narrowed phrase is now read as before wherever any text sent with it speaks of a person, an age, a body or a harm, and SEND in capitals goes only before a thing of business (test_g150_review_fu2943_).",
+      "note": "G150 (merged round, 2026-12-26): narrowed four more, each by a word beside it, with both kinds side by side in test_g150_words.py (17 pairs) and no word taken off a list: an NHS trust or NHS services before a word only a purchase has (a tender, procurement, a framework agreement, a contract notice) and the NHS Supply Chain; the verb SEND in capitals after PLEASE, DO NOT or CAN YOU and before what is sent, and \"suppliers send needs lists\"; a business that is somebody's baby, only where the phrase ends; and the kid from accounting. WORDS CANNOT SETTLE THE REST, so it stays on the platform: \"from the NHS to the private sector\" (a career, or a relative's treatment moved), an NHS trust or NHS services with no word of a purchase beside it, any other SEND in capitals, a school run on Montessori lines (it is a school), twins, and a Scottish P1 to P7. Open because its ACCEPT asks what real use shows, and there has been none to read. G150 REVIEW (2026-12-26): the four narrowings also let out texts about a person ('my drugs come from the NHS supply chain and I am ill', 'the kid from marketing told me their dad hits them', 'PLEASE SEND US HELP SHE HITS ME'); each narrowed phrase is now read as before wherever any text sent with it speaks of a person, an age, a body or a harm, and SEND in capitals goes only before a thing of business (test_g150_review_fu2943_). G165 (2026-12-26): a change to both screens was built, measured and TAKEN OUT by its second review, so the screens are as G150 left them. On its own list it kept in 24 more texts about somebody's health or childhood; on 75 its first reviewer wrote without reading that list, 52 were let out before it and 52 after; and of 40 ordinary texts close to its patterns 23 were kept in instead of 3. G181 repairs the screens and holds the 24 (\"is blind in one eye\", \"orphaned at six\").",
       "slot_source": "P4.2, FU-2037's remainder: the screens' precision under the Owner's ruling 4 of 2026-11-27",
       "tier": 2
     },
@@ -48928,7 +48928,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER RULING 2026-12-23 (G101, W3426), the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A25): done at Sitting G (23 Dec 2026): the five coding agents fetched and pinned. The row closes when round G93 lands the sitting's work (G101 closes nothing here).G93 (W3425, 2026-12-24): the Owner's sitting G (23 Dec 2026) pinned OpenCode, Gemini CLI and Codex CLI (fetched; release and program sha256 both recorded) and the OpenHands wheel (its sha256 read from the package index, not downloaded: fetched_on null). kit.pin_refusal now compares the program's own sha256; before, it compared the release archive's, which no program could match. Left: OpenHands' download and environment (locks/worker/openhands.txt pending) and Grok Build (no release to pin; a piped install is forbidden). Owner sitting H (2026-12-25, landed by W3485): openhands-sdk 1.73.1 pulls a dependency whose licence is marked LicenseRef-Proprietary, so nothing was installed; locks/worker/openhands.txt stays pending. The row stays open. G157 (2026-12-26): the OpenHands requirement was read again (FU-2951): no version its SDK accepts is without it, so there is nothing to fetch.",
+      "note": "OWNER RULING 2026-12-23 (G101, W3426), the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A25): done at Sitting G (23 Dec 2026): the five coding agents fetched and pinned. The row closes when round G93 lands the sitting's work (G101 closes nothing here).G93 (W3425, 2026-12-24): the Owner's sitting G (23 Dec 2026) pinned OpenCode, Gemini CLI and Codex CLI (fetched; release and program sha256 both recorded) and the OpenHands wheel (its sha256 read from the package index, not downloaded: fetched_on null). kit.pin_refusal now compares the program's own sha256; before, it compared the release archive's, which no program could match. Left: OpenHands' download and environment (locks/worker/openhands.txt pending) and Grok Build (no release to pin; a piped install is forbidden). Owner sitting H (2026-12-25, landed by W3485): openhands-sdk 1.73.1 pulls a dependency whose licence is marked LicenseRef-Proprietary, so nothing was installed; locks/worker/openhands.txt stays pending. The row stays open. G157 (2026-12-26): the OpenHands requirement was read again (FU-2951): no version its SDK accepts is without it, so there is nothing to fetch. G164 (2026-12-26): the Owner's ruling of 26 Dec 2026 (\"Agree to all four\", asked to \"leave out the OpenHands coding agent, which needs a proprietary package\") drops the framework, so its download and environment are no longer asked for. Left: Grok Build alone, which has no release to pin.",
       "slot_source": "merged round G27: the Owner's step at sitting (1)"
     },
     {
@@ -48965,9 +48965,9 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P15.14",
-      "status": "open",
+      "status": "dropped",
       "closed_by": null,
-      "note": "G157 (2026-12-26): not run, because it may not be installed. Every version of lmnr the pinned SDK accepts (0.7.60 to 0.7.67) requires lmnr-claude-code-proxy: \"All rights reserved\" from 0.1.24, no licence at all in 0.1.22 and 0.1.23 (docs/agent_runs_2026-12-26.json). The kit now refuses it for that reason whatever else is met. So its entry script and its comparison with the native loop are not built. It waits for the Owner: drop OpenHands (OpenCode, MIT, ran whole and could be the open agent compared instead), or wait for a release that does not require that package. G157 review (2026-12-26): waiting closes nothing; the sentence that closes this row is \"Drop OpenHands and its comparison with the native loop.\"",
+      "note": "G157 (2026-12-26): not run, because it may not be installed. Every version of lmnr the pinned SDK accepts (0.7.60 to 0.7.67) requires lmnr-claude-code-proxy: \"All rights reserved\" from 0.1.24, no licence at all in 0.1.22 and 0.1.23 (docs/agent_runs_2026-12-26.json). The kit now refuses it for that reason whatever else is met. So its entry script and its comparison with the native loop are not built. It waits for the Owner: drop OpenHands (OpenCode, MIT, ran whole and could be the open agent compared instead), or wait for a release that does not require that package. G157 review (2026-12-26): waiting closes nothing; the sentence that closes this row is \"Drop OpenHands and its comparison with the native loop.\" G164: the Owner's ruling of 26 Dec 2026, asked to \"leave out the OpenHands coding agent, which needs a proprietary package\": \"Agree to all four\". OpenHands and its comparison with the native loop are dropped; the kit refuses it as dropped whatever else is met. Guard test_g164_records_.",
       "slot_source": "merged round G27: the clause this row carries is P15.14's"
     },
     {
@@ -49030,7 +49030,7 @@
       "slot_source": "P15.14 is the agent adapters item; running them on the laptop is its remaining step",
       "status": "open",
       "closed_by": null,
-      "note": "G92 (2026-12-23), the Owner's laptop sitting F, part 3: bubblewrap 0.9.0 installed with the Owner's yes in the Ubuntu 24.04 under WSL2; the clone on the Linux file system at main d1e5e0c0, packages as CI installs them (requirements.txt without torch and CUDA), run as an ordinary user. test_g72_mcp_sandbox.py and test_g27*.py: 2 failed, 19 passed, 1 skipped (38.66 s; the same on a second run). Failure 1, test_fu2622_the_table_marks_vitest_: box_reads refused vitest_file because Node is not on that machine's PATH; FIXED here: the test skips with the reason where Node is absent, as its sibling does, and keeps its whole check where Node exists. Failure 2, test_w3322_the_snoop_: the snoop's real_home leg said LEAKED because the box lays the folders down to a read-only virtual environment under /home (home listed only the clone's folder, which listed only the venv); FIXED here, strict: the leg is told the prefixes the box binds (namespace.ro_prefixes) and says REFUSED only when everything listed, at every level from the real home down, is a folder on the path to one of them; a file or any other folder listed, or the home itself mounted, says LEAKED (test_g92_owner_sitting_f, in a real box over a stand-in home). The row has no ACCEPT beyond the box's tools installed there and a sitting step; it stays open until those two tests run green in WSL after these fixes (the stand-in home is not the Owner's WSL). G157 (2026-12-26): the box, the kit and three of the real agents ran on a Linux runner (docs/agent_runs_2026-12-26.json); that is not the WSL this row asks about. LEFT, on the Owner's laptop, in the Ubuntu under WSL, on a fresh clone: python -m pytest integration_tests/test_g72_mcp_sandbox.py integration_tests/test_g27_agents.py, both green. G173 (Owner sitting I, act 3, 2026-12-26), as the laptop session reports (no record file was kept): in the Ubuntu under WSL, bubblewrap 0.9.0, no Node: the two files gave 20 passed, 0 failed, 2 skipped. The agents' box tests all ran. The two skipped are test_fu2622_the_table_ (what the box may read for a Node command) and test_fu2622_vitest_runs_inside_the_box_ (a planted test in the box refused the parent's environment, the live .env and a write to node_modules): they cover the box itself, so that run does not cover them. Elsewhere: both ran and passed on 2026-12-26 on a Linux machine with Node 22 and bubblewrap (22 passed, none skipped), which is not the laptop. The main branch's CI run 51884459022 passed whole on Linux (3,359 passed, 33 skipped) but its log does not name what was skipped, so it is not cited for them. LEFT, one command in that Ubuntu, in the clone, with its Python environment active: sudo apt-get install -y nodejs npm && python -m pytest integration_tests/test_g72_mcp_sandbox.py -k fu2622 -rs, wanting 2 passed and none skipped.",
+      "note": "G92 (2026-12-23), the Owner's laptop sitting F, part 3: bubblewrap 0.9.0 installed with the Owner's yes in the Ubuntu 24.04 under WSL2; the clone on the Linux file system at main d1e5e0c0, packages as CI installs them (requirements.txt without torch and CUDA), run as an ordinary user. test_g72_mcp_sandbox.py and test_g27*.py: 2 failed, 19 passed, 1 skipped (38.66 s; the same on a second run). Failure 1, test_fu2622_the_table_marks_vitest_: box_reads refused vitest_file because Node is not on that machine's PATH; FIXED here: the test skips with the reason where Node is absent, as its sibling does, and keeps its whole check where Node exists. Failure 2, test_w3322_the_snoop_: the snoop's real_home leg said LEAKED because the box lays the folders down to a read-only virtual environment under /home (home listed only the clone's folder, which listed only the venv); FIXED here, strict: the leg is told the prefixes the box binds (namespace.ro_prefixes) and says REFUSED only when everything listed, at every level from the real home down, is a folder on the path to one of them; a file or any other folder listed, or the home itself mounted, says LEAKED (test_g92_owner_sitting_f, in a real box over a stand-in home). The row has no ACCEPT beyond the box's tools installed there and a sitting step; it stays open until those two tests run green in WSL after these fixes (the stand-in home is not the Owner's WSL). G157 (2026-12-26): the box, the kit and three of the real agents ran on a Linux runner (docs/agent_runs_2026-12-26.json); that is not the WSL this row asks about. LEFT, on the Owner's laptop, in the Ubuntu under WSL, on a fresh clone: python -m pytest integration_tests/test_g72_mcp_sandbox.py integration_tests/test_g27_agents.py, both green. G173 (Owner sitting I, act 3, 2026-12-26), as the laptop session reports (no record file was kept): in the Ubuntu under WSL, bubblewrap 0.9.0, no Node: the two files gave 20 passed, 0 failed, 2 skipped. The agents' box tests all ran. The two skipped are test_fu2622_the_table_ (what the box may read for a Node command) and test_fu2622_vitest_runs_inside_the_box_ (a planted test in the box refused the parent's environment, the live .env and a write to node_modules): they cover the box itself, so that run does not cover them. Elsewhere: both ran and passed on 2026-12-26 on a Linux machine with Node 22 and bubblewrap (22 passed, none skipped), which is not the laptop. The main branch's CI run 51884459022 passed whole on Linux (3,359 passed, 33 skipped) but its log does not name what was skipped, so it is not cited for them. LEFT, one command in that Ubuntu, in the clone, with its Python environment active: sudo apt-get install -y nodejs npm && python -m pytest integration_tests/test_g72_mcp_sandbox.py -k fu2622 -rs, wanting 2 passed and none skipped. G164 (2026-12-26): not settled by the day's rulings: the two test files on the Owner's laptop are still to be run.",
       "tier": 3,
       "batched_into": {
         "round": "W3010",
@@ -49636,11 +49636,11 @@
       ],
       "severity": "medium",
       "owner_gated": false,
-      "slot": "P14.14",
+      "slot": "P14.10",
       "status": "open",
       "closed_by": null,
-      "note": "G76 (2026-12-22): the MCP registry's documentation was read by the Owner's laptop session: the registry is in preview, with no guarantees (docs/SOURCES.json mcp-registry-docs; docs/MCP_REGISTRY_ENTRY.json registry_read). Its entry schema's version and required fields were not carried, and the next revision check is at or after 2027-03-30, so this row stays open. G78 (2026-12-23, the Owner's laptop sitting E): the registry's terms of service (effective 2025-09-02) and its aggregators page were read for their addresses (docs/SOURCES.json mcp-registry-docs); the entry schema's version and required fields were not, so this row stays open. G148 (2026-12-26): the protocol's own repository read: still not published, the newest release is 2026-07-28 and the target 2027-03-30 (docs/PROTOCOL_REGISTER.json revision_watch.read_again). The registry's draft entry schema was read at its own repository (docs/SOURCES.json mcp-registry-server-json); the dated schema's own file was not (the project's website is not open to this session). FU-2946 closed on the record; its re-check of the Task messages stays this row's. This row waits on a release, so it cannot close before 2027-03-30. G157 (2026-12-26): no rule in the plan moves this row. Section 4 of the merged plan does not name MCP-F01, and P17.34, whose trigger is a new upstream revision, reads one and adopts nothing. So it waits for the Owner's one sentence, \"P14.14 is done on its record that the revision is not published; FU-2982 waits for the March 2027 revision after launch, on P17.34.\" G157 review (2026-12-26): P17.34 adopts nothing, so it cannot carry this build; the honest sentence is \"P14.14 is done on its record that the revision is not published; FU-2982 is built after launch, when it is.\"",
-      "slot_source": "P14.14: the revision move G61 recorded as not published",
+      "note": "G76 (2026-12-22): the MCP registry's documentation was read by the Owner's laptop session: the registry is in preview, with no guarantees (docs/SOURCES.json mcp-registry-docs; docs/MCP_REGISTRY_ENTRY.json registry_read). Its entry schema's version and required fields were not carried, and the next revision check is at or after 2027-03-30, so this row stays open. G78 (2026-12-23, the Owner's laptop sitting E): the registry's terms of service (effective 2025-09-02) and its aggregators page were read for their addresses (docs/SOURCES.json mcp-registry-docs); the entry schema's version and required fields were not, so this row stays open. G148 (2026-12-26): the protocol's own repository read: still not published, the newest release is 2026-07-28 and the target 2027-03-30 (docs/PROTOCOL_REGISTER.json revision_watch.read_again). The registry's draft entry schema was read at its own repository (docs/SOURCES.json mcp-registry-server-json); the dated schema's own file was not (the project's website is not open to this session). FU-2946 closed on the record; its re-check of the Task messages stays this row's. This row waits on a release, so it cannot close before 2027-03-30. G157 (2026-12-26): no rule in the plan moves this row. Section 4 of the merged plan does not name MCP-F01, and P17.34, whose trigger is a new upstream revision, reads one and adopts nothing. So it waits for the Owner's one sentence, \"P14.14 is done on its record that the revision is not published; FU-2982 waits for the March 2027 revision after launch, on P17.34.\" G157 review (2026-12-26): P17.34 adopts nothing, so it cannot carry this build; the honest sentence is \"P14.14 is done on its record that the revision is not published; FU-2982 is built after launch, when it is.\" G164 (2026-12-26): the Owner's ruling of 26 Dec 2026, asked to \"follow up the next protocol version after launch, as it isn't due until 30 March 2027\": \"Agree to all four\". P14.14 is done on its record that the revision is not published; this row is built after launch, when it is, and rides P14.10, whose protocol work after launch it belongs with.",
+      "slot_source": "P14.10: MCP-B01 to B03's protocol work is after launch by the merged plan; the Owner's ruling of 26 Dec 2026 builds this move after launch, when the revision is published",
       "tier": 2
     },
     {
@@ -50005,7 +50005,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "G158 (2026-12-26): the generated report now also counts what the second check (FU-2998) blocked, and rightly. The set is still the Owner's to supply. G158 review 2: P6.17 is not marked while this row is open: its clause (5) asks for the agreement measured and published, and nothing is measured without the set (P6.16 is held to the same).",
+      "note": "G158 (2026-12-26): the generated report now also counts what the second check (FU-2998) blocked, and rightly. The set is still the Owner's to supply. G158 review 2: P6.17 is not marked while this row is open: its clause (5) asks for the agreement measured and published, and nothing is measured without the set (P6.16 is held to the same). G167 (2026-12-26): one open set (row islamiceval-2025-subtask-1) was read and is not this set: it says whether a verse or hadith is quoted rightly, not whether a source supports a sentence. Who may label is asked on FU-3494.",
       "slot_source": "the labelled set and its labellers are the Owner's to supply",
       "tier": 3
     },
@@ -51734,8 +51734,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P9.4",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3521",
       "note": "G144 (merged round, 2026-12-26): progressed, left open for one clause. BUILT: the channels list says a lost channel is not read, in the refusal's own words, beside the others (GET /api/v1/org/{vsb_id}/channels); the Messages page asks the entity's owner's repair on the existing route, the server saying what it would take and the owner typing the last number back; an author removes their own message from a pair's channel with its number typed back (POST /api/v1/org/{vsb_id}/between/{other}/{message_id}/remove, behind H67); rendered tests; test_fu3068_ (three). WAITS FOR THE OWNER: the ACCEPT's clause \"a rule the Owner agrees says who repairs a channel the entity's owner does not read, telling them nothing of its words or its members, and who repairs a pair's\". Until that rule is given both stay refused as they are (404 for a channel the owner does not read; a pair's channel has no repair), and nothing was assumed. A rule to put to the Owner: a channel's own reader may repair it, by the same typed-back act; a pair's, a member of either entity who has written in it.",
       "slot_source": "P9.4: the entity's channels and the pair channel (FU-3025, FU-2987)",
       "tier": 3,
@@ -51744,7 +51744,12 @@
         "file": "apps/workstation-superapp/src/pages/Messages.tsx",
         "by": "W3443",
         "on": "2026-12-24"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G164 (2026-12-26): the Owner ruled on 26 Dec 2026, \"Yes, only people in it\". A reader of a channel repairs it with the last number typed back (either person of a private one; the entity's owner who is not in it is answered as for no id); a member of either entity who has written in a pair's channel repairs it (POST /api/v1/org/{vsb_id}/between/{other}/repair, behind H67; 403 for one who has written nothing); never an issued key; the others read when, by whom and how much, and may switch on a notice; recorded with who did it, taken out by their erasure. test_g164_p94_ (four), test_fu3025_, test_fu3068_; rendered tests. W3521 is a placeholder round id; the landing renumbers. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3069",
@@ -51783,7 +51788,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "G150 (merged round, 2026-12-26): of its three parts, the third is done: screen_subject reads named_references, with 19 ordinary lesson titles that are not flagged (Yusuf's bakery, Maryam Mirzakhani, Muhammad Ali among them) and eight references that are (test_g150_words.py). And one case words do settle: a surah named as a person is, straight after \"recite\" or \"memorise\" and with no surname after it, is read by both screens; \"I heard Yusuf recite\" is not. Still a person's to say: whether the name standing alone (\"Yusuf\") is kept on the platform (a scholar or the Owner), and the spellings (somebody who knows them). G158 (2026-12-26): nothing of ours is left on this row (G150 built its third part). It waits on a scholar's or the Owner's word whether a given name standing alone is kept on the platform, and on somebody who knows the spellings reading them.",
+      "note": "G150 (merged round, 2026-12-26): of its three parts, the third is done: screen_subject reads named_references, with 19 ordinary lesson titles that are not flagged (Yusuf's bakery, Maryam Mirzakhani, Muhammad Ali among them) and eight references that are (test_g150_words.py). And one case words do settle: a surah named as a person is, straight after \"recite\" or \"memorise\" and with no surname after it, is read by both screens; \"I heard Yusuf recite\" is not. Still a person's to say: whether the name standing alone (\"Yusuf\") is kept on the platform (a scholar or the Owner), and the spellings (somebody who knows them). G158 (2026-12-26): nothing of ours is left on this row (G150 built its third part). It waits on a scholar's or the Owner's word whether a given name standing alone is kept on the platform, and on somebody who knows the spellings reading them. G165 (2026-12-26): a teaching form's field that says nothing but such a name (\"Yusuf\", \"Lesson on Maryam\") is not composed: the answer says that it cannot tell the person from the surah and asks which. Nothing is decided by it. STILL OPEN, a scholar's or the Owner's: whether the name alone is kept on the platform elsewhere, and the spellings. And an ordinary lesson plan for a business called like \"Al-Noor Bakery\" is no longer refused for that name: where the platform itself puts the business's name beside the ask, it is read past only when it holds one such name and words of trade, and nothing beside it asks about the name; the person's own words, a madrasah's name and a name with any other word are read as before (test_g165_fu3470_). G165 REVIEW (2026-12-26): 21 of 21 lesson asks that point at such a name without a word the rule lists (\"what is written over our door\") were let through with the name in the prompt; now the prompt of a teaching document is not given the name the rule read past, and a name with no word of trade is read whole. Everyday words (Tin, Tour, Feel) are no longer asked about. ALSO LEFT, as before G165: of 51 teaching asks the review made up, 23 are not read by the teaching screen (a chapter and verse by numbers alone, \"fatwa\", a surah's English or Turkish name, a misspelling, two shared names together, a line in Latin letters); which words to add waits on a scholar.",
       "slot_source": "P6.17: what is kept on the platform as religious content",
       "tier": 2
     },
@@ -52006,10 +52011,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.4",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3521",
       "note": "",
-      "slot_source": "G106 charters P18.4 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "G106 charters P18.4 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G164 (2026-12-26): the Owner's ruling of 26 Dec 2026, \"Switch + owner's order\", rewords clause 1; every clause is held by a guard with a blind seen red (P18.4's completion record). W3521 is a placeholder round id; the landing renumbers. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3080",
@@ -52045,10 +52055,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.6",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3521",
       "note": "",
-      "slot_source": "G106 charters P18.6 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "G106 charters P18.6 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G145 (2026-12-26): P18.6's ACCEPT read clause by clause, each clause held by a guard with a blind seen red; no other row rides it (its completion record). W3521 is a placeholder round id; the landing renumbers. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3082",
@@ -52062,10 +52077,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.7",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3521",
       "note": "",
-      "slot_source": "G106 charters P18.7 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "G106 charters P18.7 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G145 (2026-12-26): P18.7's ACCEPT read clause by clause, each clause held by a guard with a blind seen red; no other row rides it (its completion record). W3521 is a placeholder round id; the landing renumbers. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3083",
@@ -52079,10 +52099,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.8",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3521",
       "note": "",
-      "slot_source": "G106 charters P18.8 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "G106 charters P18.8 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G145 (2026-12-26): P18.8's ACCEPT read clause by clause, each clause held by a guard with a blind seen red; no other row rides it (its completion record). W3521 is a placeholder round id; the landing renumbers. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3084",
@@ -53747,11 +53772,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.4",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3521",
       "note": "G110b landing (W3462, 2026-12-25): NARROWED. Landed by G110b (FU-3167..3169, closed as built): (b) standing duties filed by the beat under the Owner's switch auto_role_duties (off), filed as assignments, opened by a person; (c) the Agent Hub work-order filed by a person as an assignment, the hub running nothing; (f) the catalogue's review seat read again at the check; (a) in part, the seat composing through the contracts its record names (read, never called); (e) THREAT_MODEL's role-seat-run boundary with its LLM01 and LLM06 rows and its LOOP legs (G110b review 2). STILL OPEN here: (a)'s rest - the role's lessons as material (P7.9) and the fabric resources the seat plays called; (d) clause 6, an IVVA finding as an assignment to its owning role, which cannot close it; (g) the budget still a declared token reservation (role_run.SEAT_BUDGET); clause 1's 'with it on, every active role reaches delivered' reached only through a person's open (G110b departure 1); LAYER_STATE Respiratory not re-measured. G114 records pass (2026-12-25): (a)'s 'the role's lessons as material' is built - G112 (W3463) quotes a returned draft's lesson into the seat's next run and cites it (test_g112_fu3174_; test_g114_fu3249_ drives it for two entities). Still open here: (a)'s fabric resources called, (d) clause 6, (g), clause 1's delivered-by-the-beat; every active role having a duty at all is FU-3254.",
       "slot_source": "P18.4 is G110a's and G110b's item (chartered by G106); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G145 (2026-12-26): clause 1, as far as built: with the switch on AND the standing order the entity's owner gives once in person, every active role of a fresh Owner-only entity reaches delivered, none accepted (test_g145_fu3154_the_owners_standing_order_); with the switch alone each duty is filed and none runs, so clause 1 as written is not met and is the Owner's choice, its own row (G145 review 2); (d) clause 6: an IVVA finding is its owning role's assignment and that role cannot close it (test_g145_fu3154_an_ivva_finding_, _a_findings_row_); (a) one native stage per contract, the resource's own handler never called, as it answers from Workstation's whole state; (g) the run counts its own tokens against its reservation. Blinds G145 B1-B13, B25, B26. W3521 is a placeholder round id; the landing renumbers. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3155",
@@ -54217,8 +54247,8 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.6",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3521",
       "note": "",
       "slot_source": "P18.6 is G112's item (chartered by G106); placeholder id, renumbered at the landing",
       "tier": 2,
@@ -54227,7 +54257,12 @@
       "why": "G112 departures, named so that a round takes them: (a) wave4's draft row 4185 (a role's work scorecard, 'the work, never the person') and draft row 4186 (the loops on the Owner's morning brief) are not built - the re-plan kept only outcomes, role observations, growth re-reads and lessons; (b) independent verification reads agentic_core/ivva/evidence.py records_for(kind, ref) returning evidence-index entries {id, class, sha256}: G119a (P18.12 part 1, rows FU-3199..3203, numbered at its landing W3468) builds the agency, its runs, checks, findings and a sealed return's ingest by digest (agentic_core/ivva/requests.py ingest), but no reader of evidence by commission, so no name could be aligned (G112 review 2): the round that wires IVVA's evidence to commissions builds this reader under this name, or this module follows the name it gives; (c) a role proposal is a design-store proposal with the Change Control record it needs, not a P7.5 commission (the scheduled observation files no commission by itself, FU-2717); (d) a proposal changes a role's state only (active, pooled, latent) - a mandate's wording or a duty's cadence is the catalogue's (G107) and not proposed here; (e) the re-read's periodic job is the existing organisation_observation kind, not a kind of its own. ACCEPT: each built, or recorded as the Owner rules.",
       "files": [
         "agentic_core/org/learning.py"
-      ]
+      ],
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G145 (2026-12-26): (a) the scorecard and the brief's lines; (b) IVVA's reader records_for over the sealed records that name a commission; (c) each role proposal a commission; (d) a cadence and a mandate proposed, decided by a person; (e) stands: the re-read rides the existing kind. Guards test_g145_fu3175_; blinds B14-B18, B23. W3521 is a placeholder round id; the landing renumbers. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3176",
@@ -55239,8 +55274,8 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.7",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3521",
       "note": "G136c (2026-12-25): (a) built - the Owner applies a ratified platform_roster record from the role's page through POST /api/v1/org/platform/roster/{seat_id}, the seat's id typed back, into people.change_platform_roster (an issued key, a machine, a loop principal and a service identity refused 403; a child's account refused); (b) built - the tree's IVVA node reads IVVA's runs, findings and readiness reports read only (G119's status read, an entity's own IVVA); the organisation view draws each service identity in G111's words. Guards test_g136c_fu3217a_, test_g136c_fu3217b_. (e) was a statement, not work: the assignment pages carry those acts. G136c review 2 (2026-12-25): (f) done, so it leaves the row - the appearance step's check was run in Chromium (headless, axe-core's WCAG 2.2 AA rules, light and dark, at 320px and 1280px) on the Organisation tab (Workstation's own tree and an entity's, a role's page with its act chosen) and on the Cockpit's Organisation tab (the seats, assets and service identity panels): no violation, nothing past the viewport, and every enabled control reached by keyboard (the make and apply buttons stay disabled until the id and the record are typed).",
       "slot_source": "P18.7 is G113's item (chartered by G106); placeholder id, renumbered at the landing",
       "tier": 2,
@@ -55251,7 +55286,12 @@
         "agentic_core/api/org.py",
         "agentic_core/api/people.py",
         "apps/workstation-superapp/src/components/org/RoleActs.tsx"
-      ]
+      ],
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G145 (2026-12-26): (c) the design act reads the typed-back id on the server (test_g145_fu3217_the_server_reads_); (d) a latent seat of Workstation's is activated on a ratified record (test_g145_fu3217_fu3256_); blinds B20, B22, B28. W3521 is a placeholder round id; the landing renumbers. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "source": "G113 (P18.7, the hierarchy seen and operated: the organisation tree, each role's duties and runs, the coverage view, activation acts)",
@@ -56103,11 +56143,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P18.7",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3521",
       "note": "",
       "slot_source": "P18.7 is G113's item (Workstation's roster changed from the page); G135 files the page's remainder on it",
-      "tier": 3
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G145 (2026-12-26): the organisation-at-work page (OrganisationAtWork.tsx) reads the duties, assignments, proposals and findings and offers the person's acts; nothing applies itself (test_g145_fu3255_ and its rendered test); blind B29. W3521 is a placeholder round id; the landing renumbers. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3256",
@@ -56122,11 +56167,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P18.6",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3521",
       "note": "",
       "slot_source": "P18.6 is G112's item (the organisation learns; its loop proposes role changes); G135 files Workstation's remainder on it",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G145 (2026-12-26): Workstation's roster takes active, pooled and latent on a ratified record and its loop proposes by an entity's own rules (test_g145_fu3217_fu3256_); blinds B19, B20, B21. W3521 is a placeholder round id; the landing renumbers. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3257",
@@ -56582,9 +56632,14 @@
       "tier": 3,
       "found": "2026-12-26",
       "owner_gated": false,
-      "status": "open",
-      "closed_by": null,
-      "note": "G157 (2026-12-26): looked for again, in the tree, in the rounds' notes and in the sessions' records kept since 6 December: the lab input of 4 December and the reading notes made from it are in none of them. No NVIDIA page would supply it: what is missing is the list, not a page. It waits for the Owner: the 4 December message given again, or the row's own other branch in one sentence, \"P12.10 clause (1) covers the NVIDIA options the tree records: NIM with the API catalog, NeMo and the CUDA libraries.\" G157 review (2026-12-26): the CUDA row holds no page read, only the lock's rows, so the sentence must accept each row as it stands: \"P12.10 clause (1) covers NIM with the API catalog, NeMo and the CUDA libraries, as the tree records them.\""
+      "status": "done",
+      "closed_by": "W3521",
+      "note": "G157 (2026-12-26): looked for again, in the tree, in the rounds' notes and in the sessions' records kept since 6 December: the lab input of 4 December and the reading notes made from it are in none of them. No NVIDIA page would supply it: what is missing is the list, not a page. It waits for the Owner: the 4 December message given again, or the row's own other branch in one sentence, \"P12.10 clause (1) covers the NVIDIA options the tree records: NIM with the API catalog, NeMo and the CUDA libraries.\" G157 review (2026-12-26): the CUDA row holds no page read, only the lock's rows, so the sentence must accept each row as it stands: \"P12.10 clause (1) covers NIM with the API catalog, NeMo and the CUDA libraries, as the tree records them.\"",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G164: the row's own other branch, the Owner's dated word: asked whether \"the hardware decision covers the NVIDIA options already recorded, with no further list needed\", \"Agree to all four\" (26 Dec 2026). P12.10 clause (1) covers NIM with the API catalog, NeMo and the CUDA libraries, as the tree records them; the table's last row says so. Guard test_g164_records_. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3433",
@@ -56760,11 +56815,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P2.40",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3516",
       "note": "",
       "slot_source": "the truth pass still open: a stated limit of a refusal, found by a review",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G165: (1, 2) not_for_sale.held() is the one door both share: an approved invoice (whatever field holds it, or the contract it bills) and an accepted contract that carry the text say so, with why, wherever they are read; neither is paid or delivered from now on, one whose money already left is completed, and no stored record is changed. (3) the faith's words are read in Arabic letters (everyday words beside them are not). (4) the comparison reads the whole pinned text where the tree holds one, and none is pinned today, so the limit is said where the seller reads it. Guards test_g165_fu3441_. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3442",
@@ -56814,7 +56874,7 @@
       "slot_source": "the same slot FU-3037 rode: the tier-3 queue for the forecast rule's reach",
       "because": "built",
       "because_means": "the work this row asked for was done in this round, not found already done",
-      "close_note": "G155 (2026-12-26): the Owner's standing rulings (no valuation, no investors' material, no invented figure) decide what the row waited for. Every prompt, template and tool description that asked a model for a forecast, a valuation, a market's size, a budget or a unit cost asks for the person's own stated figures or the assumptions they must fill in, under one rule (agentic_core/ai/figures_rule.py); projections a model returns all the same are dropped and said in the plan and the simulation; the simulation's page, the marketplace's price help and the factory's presentation were changed to match. And one check on every model's answer, at the gateway's ways out (agentic_core/ai/answer_figures.py): a sum of money nobody gave is withheld, a percentage or count ahead marked, before anything is kept. Guards test_g155_audit_gaps.py test_fu3443_ (a census red for a new prompt; the doors driven; every ask G149's reviews held, with invented answers in nine languages; fifty ordinary answers unchanged), blinds B16-B21 and B33-B42 red. What is left: FU-3474 Learned: nothing new was learned",
+      "close_note": "G155 (2026-12-26): the Owner's standing rulings (no valuation, no investors' material, no invented figure) decide what the row waited for. Every prompt, template and tool description that asked a model for a forecast, a valuation, a market's size, a budget or a unit cost asks for the person's own stated figures or the assumptions they must fill in, under one rule (agentic_core/ai/figures_rule.py); projections a model returns all the same are dropped and said in the plan and the simulation; the simulation's page, the marketplace's price help and the factory's presentation were changed to match. And one check on every model's answer, at the gateway's ways out (agentic_core/ai/answer_figures.py): a sum of money nobody gave is withheld, a percentage or count ahead marked, before anything is kept. Guards test_g155_audit_gaps.py test_fu3443_ (a census red for a new prompt; the doors driven; every ask G149's reviews held, with invented answers in nine languages; fifty ordinary answers unchanged), blinds B16-B21 and B33-B42 red. What is left: FU-3474. G165 (W3516, 2026-12-26) built the same row at the same time and was joined to it: G155's words stand where both rewrote a prompt, every other prompt that speaks of money carries forecast_rule.NO_FIGURES, integration_tests/g165_prompts.py finds a prompt by its shape, name or use, an assumption's \"stated\" figure is shown only where the person gave it, and under the platform's own rule or headings an ungiven figure is withheld or marked. Guards test_g165_fu3443_ and test_g165r2_. What is left there: FU-3491 Learned: nothing new was learned",
       "closed_on": "2026-12-26",
       "learned": "nothing new was learned"
     },
@@ -56880,7 +56940,7 @@
       "slot": "P11.21",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G156 (2026-12-26): the eleven are named on a stated, inferred basis and all 22 pictures are taken and on record (docs/DESIGN_VIEWS.json; guard test_g156_the_eleven_views_). LEFT: a place that outlives the session. A person puts the 22 files there, reads them back against the digests, and kept_at says where, in words; or, when the audit opens, takes them again on its own build (node scripts/design_views.mjs --take FOLDER) into such a place.",
       "slot_source": "P11.21 clause (4)",
       "tier": 2
     },
@@ -56898,10 +56958,57 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.17",
+      "status": "done",
+      "closed_by": "W3518",
+      "note": "",
+      "slot_source": "P5.17: the Quran platform's text and its sources",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G156: every request for the text goes through one function (religious_domain/api.py publisher_text) behind QURAN_TEXT_FETCH, off unless the Owner sets the exact word true; the Owner's stop and the publisher's register row are read too; each text is asked for once and kept, and one that did not come is not asked for again for an hour; off, the page says that the text is not available here yet. Declared in the privacy facts, the protected settings and docs/DEPLOYMENT.md. Whether the live server has it on is the Owner's (FU-3511). Guards: the test_g156_ tests of integration_tests/test_g156_audit_gaps.py, blinds red. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3510",
+      "title": "The commerce checkout's own recovery reads the receipts without settling the marketplace's open sales first",
+      "why": "G156 (FU-3453) and G44a (P17.35) each repaired one half of a checkout cut off. After both land, agentic_core/interop/commerce/checkout.py _recover looks for the marketplace receipt that names its session; when the purchase was debited and its receipt is still to come (the refund and the receipt both failed, or another process was ended there), it finds none, says that nothing was bought and lets the session be paid again. The next purchase first finishes the open sale, so the buyer holds two. At a server's start the open sales are settled before a request is served, so one process that is killed and started again is not affected. Virtual WST only. ACCEPT: _recover awaits marketplace.recover_sales() before it reads the receipts, and refuses (503, nothing charged) while the wallet store still names a sale whose receipt carries this session; a guard that ends the purchase after its debit, in one process that lives on, and completes the session once.",
+      "source": "G156 (FU-3453)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/interop/commerce/checkout.py",
+        "agentic_core/api/marketplace.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.9",
+      "status": "done",
+      "closed_by": "W3518",
+      "note": "",
+      "slot_source": "the obligations and the ledger's conservation (P5.9), beside FU-3453",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Review of G156: checkout._recover settles the marketplace's open sales before it reads the receipts and refuses (503, nothing charged) while this session's sale is open; a purchase refused after its debit leaves the session in progress, not ready to be paid again. Guards: the two test_g156r_a_checkout_ tests of integration_tests/test_g156_audit_gaps.py, red without each part Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3511",
+      "title": "OWNER: decide whether the live server may ask the Qur'an text's publisher for a text it does not keep yet (QURAN_TEXT_FETCH)",
+      "why": "THE QUESTION: May the live server ask the Qur'an text's publisher (alquran.cloud) for a chapter or verse that it does not hold yet? If yes, each text is asked for once, kept and shown, and the publisher sees the server's address and a verse number, nothing about a person; if no, only the texts already kept are shown, a fresh installation shows none of the Qur'an, and the page says that the text is not available here yet. BACKGROUND: G156 (FU-3447) put every request for the Qur'an's text behind one setting, off by default as every outbound setting is. Until now a page that opened a text not kept made the server ask alquran.cloud. From the next deploy, a machine that does not have the setting shows the texts it already keeps and says that any other is not available here yet. On, each text is asked for once and kept, and the request carries a chapter or verse number and nothing about a person. To switch it on: on the server, the metadata key quran-text-fetch=true and a restart (docs/DEPLOYMENT.md); on the laptop, QURAN_TEXT_FETCH=true in its own environment, also for the demo's prepare command. ACCEPT: the Owner's dated yes or no is recorded here; on a yes, the setting is made by the Owner on the machine, never in the tree.",
+      "source": "G156 (FU-3447)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/religious_domain/api.py",
+        "docs/DEPLOYMENT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "P5.17: the Quran platform's text and its sources",
       "tier": 2
     },
     {
@@ -56982,7 +57089,7 @@
       "owner_gated": false,
       "status": "done",
       "closed_by": "W3504",
-      "note": "",
+      "note": "G164 (2026-12-26): the coordinating session recorded that the Owner was asked among the same four to \"let me run the coding-agent test once more on GitHub's machines, after a safety check paused a repeat run\" and answered \"Agree to all four\". G164 did not start it. Whoever starts it, on the landed tree, confirms that word first.",
       "tier": 2,
       "slot": "P15.14",
       "slot_source": "P15.14 is the coding agents' item",
@@ -57027,8 +57134,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.9",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3518",
       "note": "",
       "slot_source": "the obligations and the ledger's conservation (P5.9) hold the wallet's side; found by P17.35's catastrophic-failure journey",
       "tier": 3,
@@ -57037,7 +57144,12 @@
         "file": "agentic_core/api/marketplace.py",
         "by": "W3500",
         "on": "2026-12-26"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G156: the debit names its sale in the wallet store's own write (TokenLedger.open_sales); marketplace.settle_sales, at the server's start and before each purchase, finishes the sale or gives the charge back, once. Guards: test_g156_a_purchase_killed_at_any_line_is_finished_or_given_back_once and test_g156_a_refund_that_failed_leaves_the_sale_open_and_the_start_settles_it Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3454",
@@ -57053,11 +57165,16 @@
       "severity": "medium",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3521",
       "note": "",
       "slot_source": "the Owner decides who approves a customer's HIGH step; needed before any real customer's cutover (P16.26)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G164 (2026-12-26): the Owner ruled on 26 Dec 2026, \"Both must agree\". For migration.cutover and migration.activate (execute.AGREED_KINDS) the mandate's representative, an ordinary account, asks on the Command Centre and says yes at their own sign-in with the digest typed back; it then waits for the Board, another person; neither alone, no administrator for the customer, no key, nothing with sign-in off. test_g164_p1610_ and test_g164_p1625_ drive an ordinary representative to a cutover, its return and an activation. migration.remediate_sensitive is asked apart. W3521 is a placeholder round id; the landing renumbers. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3455",
@@ -57418,11 +57535,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.12",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3516",
       "note": "",
       "slot_source": "the item of the deliverables' teaching rule (W1685, FU-1986)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned",
+      "close_note": "G165 (W3516): where the platform itself puts the entity's own name beside the ask, that name is read past only when it holds one such surah's name and words of trade and nothing beside it asks about the name (subject_screen.business_name_as_read); a madrasah's name, a name with any other word, a surah in the person's own words and every reference of test_g150_words.py are read as before. A teaching document made again is not given an earlier draft that holds religious teaching. FU-3070 stays open for a scholar. Guards test_g165_fu3470_ and test_g165r2_a_teaching_document_. Learned: nothing new was learned"
     },
     {
       "id": "FU-3472",
@@ -57775,11 +57897,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P2.40",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3519",
       "note": "",
       "slot_source": "P13.16 owns the applicability register and its census",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G182 (placeholder round id, numbered at landing): each hold's census says identity_contact, family and criminal_matters where its code keeps them, each with its reason and file; holds.manifest_data_refusals names each class a manifest's data list leaves out and who keeps it, an unknown class, a hold with no census and an unreadable register, and the gate, the Owner's writer, the draft and the audit's gate E all ask it; the words and places have one source (agentic_core/holds.py). Guards: integration_tests/test_g182_manifest_data.py. No hold's or entity row's answer moved. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3488",
@@ -57820,7 +57947,206 @@
       "tier": 2
     },
     {
-      "id": "FU-9600",
+      "id": "FU-3490",
+      "title": "A bill of materials made by a model carries the model's own unit costs",
+      "why": "Found by G165 (FU-3443). agentic_core/api/genesis.py's Develop engine asks a model for a bill of materials with realistic unit costs, and checks only that they add up. They are present costs and not a forecast, but no supplier gave them: they are the model's own. ACCEPT: each unit cost is a person's or a named source's with its date, or is a marked blank and the total says that it is not known; with a guard and a blind.",
+      "source": "G165 (FU-3443)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/api/genesis.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P3.30",
+      "status": "done",
+      "closed_by": "W3516",
+      "note": "",
+      "slot_source": "the same slot FU-3037 rode: the tier-3 queue for the forecast rule's reach",
+      "because": "already_satisfied",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned",
+      "close_note": "G155 (FU-3443) had already changed the Develop engine's prompt: each unit cost is the person's stated price or `not stated`, a bill with an unpriced part says so and does not pass, and the total is `not stated`. Seen when G155 and G165 were joined (G165's second review); test_g155_audit_gaps.py test_fu3443_ holds it. Learned: nothing new was learned",
+      "because_means": "measured as satisfied by an earlier round; nothing was built for it here"
+    },
+    {
+      "slot_source": "the slot FU-3443 rode",
+      "id": "FU-3491",
+      "title": "Two ways a figure a model made up can still stand unmarked: a short ask with no headings, and a piece of an earlier answer cut just before its mark",
+      "why": "G165's second review gave thirteen doors a model that always makes figures up, and every figure on their pages is now withheld, marked or said as not stated. Two are left. A call whose prompt carries neither rule nor a heading of its own (a chat, a one-line helper) marks a sum only where a business is spoken of, as before. And a step that takes the first so many characters of an earlier answer can cut a figure from its mark; it is read as made up only when the same figure is marked elsewhere in the prompt. ACCEPT: a stand-in model that always makes figures up is put at every model-served door, and no figure of money stands on a page unmarked; a cut never parts a figure from its mark.",
+      "source": "G165 (second review)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/ai/answer_figures.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P3.30",
+      "status": "open",
+      "closed_by": null,
+      "note": null,
+      "tier": 3
+    },
+    {
+      "id": "FU-3492",
+      "title": "OWNER: may a speech model be used whose recordings' rights are not shown, and which model do you name?",
+      "why": "G167 read two published models on 2026-12-26 (docs/SOURCES.json, rows phoneme-model-a and phoneme-model-b). QUESTION FOR THE OWNER: \"Model A is free to use under its own licence, but it was made from 22 reciters' recordings taken from three websites, and nothing shows that the reciters or their publishers agreed. Do you name it for use on our own machine all the same, ask the solicitor first, or wait for a model whose recordings are cleared?\" RECOMMENDED: wait for a model whose recordings are cleared, and put the rights question to the solicitor meanwhile; recordings from two other sources are already kept out here for want of written permission. Model A is not ruled out by P6.16's rule (none of its named sources is the reference-audio publisher), and it is not cleared by it either: that is its makers' own word; whether some are the same performances that publisher serves is not known; the model that cut the recordings into pieces was made with EveryAyah's, a source you keep out; and which recordings the model that wrote down their words was made from is not read. Its licence is one tag on its page (mit); the page's own licence line is blank. Model B is made partly from two sources the Owner keeps out (rows everyayah-audio and kfgqpc-recitations-fonts), so it is not offered. The model the Owner chose on 4 December writes words and cannot fill this place. Also to read, in the Owner's browser: the terms of the three sites Model A's recordings came from, which the cloud session cannot open. ACCEPT: the Owner's dated answer is recorded; if a model is named, row recitation-acoustic-model becomes current with what its terms permit, by a round.",
+      "source": "G167",
+      "found": "2026-12-26",
+      "files": [
+        "docs/SOURCES.json"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner names the model (OQ19; E7), and the rights question is the Owner's and the solicitor's",
+      "tier": 3
+    },
+    {
+      "id": "FU-3493",
+      "title": "OWNER: may recitation scoring be checked against recordings with mistakes put in by computer, or only against two teachers' marks?",
+      "why": "Two of the plan's own texts differ. P6.16 clause (3): \"CALIBRATION runs autonomously against trusted, licence-checked references (about 21:40): word-level errors by the known text; tajwid rules against open-licensed reference recitations with synthesised errors\". Decision E8 (11 December): \"deferred: recitation scores stay held from the public; the trigger is two qualified, independent teachers engaged after launch\"; the calibration built by W1952 follows the teachers' way (FU-2173). QUESTION FOR THE OWNER: \"Should the recitation rules be checked by computer against openly licensed recitations with mistakes put in, as P6.16 says, or only against recordings marked by two qualified, independent teachers, as your decision E8 says? Until you answer, they wait for the teachers and no rule is shown.\" RECOMMENDED: only the two teachers, as E8 says; recordings with mistakes put in by computer may help the builders in development, and never let a rule be shown. Known when asking: G167 found no openly licensed recitation whose reciters' consent is shown, so the computer's way has no recordings to start from yet either; and it can show that a planted mistake is found, not that a teacher would agree. ACCEPT: the Owner's dated answer is recorded on P6.16, and the calibration's words follow it.",
+      "source": "G167",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/religious_domain/recitation_scoring/calibration.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "a choice between two of the Owner's own rulings",
+      "tier": 3
+    },
+    {
+      "id": "FU-3494",
+      "title": "OWNER: who may label the example sentences AI Ask-a-Scholar is checked on?",
+      "why": "P6.17 clause (5) says: \"CALIBRATION runs autonomously (about 21:40): answers checked sentence by sentence against their cited sources, refusal routing measured, the agreement published with each answer type\"; it names nobody who labels. The check as built (G54, FU-2996) counts only labels by independent people: not the Owner, a reviewer, a tester or an AI account. QUESTION FOR THE OWNER: \"Must the example sentences be labelled by independent people, as the check is built now, or may you or someone on the team label them, as P6.17's own words leave open? Until you answer, it waits for independent people and no answer type is shown.\" RECOMMENDED: independent people, as built now; sentences you or the team label may help in development, and never let an answer type be shown. Known when asking: G167 found no openly licensed set of this kind (row islamiceval-2025-subtask-1 answers another question). ACCEPT: the Owner's dated answer is recorded on P6.17, and the set's rule follows it.",
+      "source": "G167",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/religious_domain/ask_scholar/calibration.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "a choice about who labels, which the plan's words leave open",
+      "tier": 3
+    },
+    {
+      "id": "FU-3495",
+      "title": "A sound-by-sound speech model answers too coarsely for the length rules, and its real speed on a real take is not known",
+      "why": "G167 built the runtime (acoustic_runtime.py) and drove it on a tiny made-up model only. A published model of this kind answers about every 40 thousandths of a second, while a count is about 100. Driven on made-up tones at 20, a count of 100 was measured as 80 and a right necessary madd was flagged as too long; so madd and ghunnah cannot be trusted with it as it is (nobody sees a finding from it today: no model is named, the coverage gate gives no route a model, and the hold is on; the child's form leaves out a rule that is not calibrated, but the adult's score and the practice competition's answer give every finding, each marked not calibrated, to whoever the hold opens for). Also not known: the time and memory a 2.4 GB model takes for one take (the process is limited to 10 minutes and 12 GB; only one take at a time; Linux only), and model.load reads the whole file again to check it on every request. ACCEPT: once the Owner names a model (FU-3492), a round measures these on the machine that will run it, and either refines the length measure or says the length rules are not assessed; and before the hold opens for any learner, the adult's score and the practice answer go through pipeline.learner_view, so a rule that is not calibrated is not shown there either, and the page then says it was not assessed, never that nothing was found.",
+      "source": "G167",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/religious_domain/recitation_scoring/acoustic_runtime.py",
+        "agentic_core/religious_domain/recitation_scoring/pipeline.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P6.16",
+      "status": "open",
+      "closed_by": null,
+      "note": "G167 review 2 (2026-12-26): the second half is built. The adult's score and the practice answer go through pipeline.learner_view (score_verse), so a rule that is not calibrated is shown to nobody, a review account included; the answer's own sentence (assessed_said) says which rules were not assessed and never that nothing was found, and the three pages draw it (test_g167_r2_an_uncalibrated_rule_is_said_as_not_assessed_to_everyone and two rendered tests). A finding kept for a teacher is shown only while its rule is calibrated. The first read of a model file is now off the server's loop and done once, however many ask. Still open: the measurements a named model needs (its answer's step against a count, and the time and memory of a real take).",
+      "slot_source": "P6.16 clause 2's runtime, after the Owner names a model",
+      "tier": 2
+    },
+    {
+      "id": "FU-3496",
+      "title": "OWNER: does your standing order meet P18.4's first clause, or must the switch alone run each role's duty?",
+      "why": "Found by G145's review 2. P18.4's ACCEPT (1) reads: with the switch off nothing runs; with it on, every active role in a fresh Owner-only entity has a duty run that reaches \"delivered\", never \"accepted\". As built, the switch alone files each duty and opens none; each runs only after the entity's owner has also given a standing order in person (typed back, at most 92 days, withdrawable, none by default). The clause names one condition, the switch, so it is not met as written and P18.4 is not marked. THE CHOICE: (A, recommended) the clause is reworded to say \"with it on, and the standing order the entity's owner gives once in person\": nothing more is built, and no entity's work starts without its owner's decision (W2013); (B) the clause stands: the switch alone opens the duties of every entity, with no act of its owner, W2013's rule is changed for standing duties, and a round builds and guards it. Either way both switches ship off and only a person accepts a draft. ACCEPT: the Owner's choice recorded with its date; then the clause reworded, or B built with its guard and a blind; then P18.4 is marked with its record. Default if nothing is said: P18.4 stays open and holds the final audit.",
+      "source": "G145 review 2 (P18.4 clause 1; 2026-12-26)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/org/standing_order.py",
+        "agentic_core/org/role_duties.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "done",
+      "closed_by": "W3521",
+      "note": "",
+      "slot_source": "the reading of an ACCEPT clause is the Owner's; placeholder id, renumbered at the landing",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G164 (2026-12-26): the Owner answered on 26 Dec 2026: \"Switch + owner's order\". P18.4's clause 1 is reworded to it, its old words quoted beside the ruling. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3497",
+      "title": "OWNER: does \"Both must agree\" cover putting right a customer's identity, finance, legal, staff or regulated record too?",
+      "why": "G164 built the Owner's ruling of 26 Dec 2026 (\"Both must agree\") for the two acts the question named: a customer's final switch-over (migration.cutover) and going live (migration.activate). A third kind filed the same way, migration.remediate_sensitive (HIGH: joining or putting right an identity, finance, legal, HR or regulated record in a migration), was not in the question, so it stays as built: its approver must be the mandate's representative and an administrator, and the Board ratifies, so an ordinary representative can never have one approved. A QUESTION FOR THE OWNER: does the same rule cover it? ACCEPT: the Owner's dated answer; if yes, the kind joins execute.AGREED_KINDS, the page offers its yes, and test_g164_p1610_ drives it.",
+      "source": "G164 (the Owner's rulings of 26 December 2026)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/migration/execute.py",
+        "agentic_core/api/change_control.py"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the ruling's reach is the Owner's; placeholder id, renumbered at the landing",
+      "tier": 3
+    },
+    {
+      "id": "FU-3498",
+      "title": "The Command Centre's page asks for a cutover and its return, and carries out neither",
+      "why": "G164 put the asking and the representative's yes for one function's cutover and its return on the Command Centre page. The acts themselves (POST /api/v1/migrations/{mandate_id}/authority/register, plan, advance and revert) are routes with no control on any page, so a representative who has both agreements still has nothing to press; the activation has its control (MandateWork.tsx). ACCEPT: the authority register's part of the page offers registering an object type, planning a function, moving it one state on and returning it, each by the approval's id where one is needed, in the server's words on a refusal, with a rendered test in both themes.",
+      "source": "G164 (the Owner's rulings of 26 December 2026)",
+      "found": "2026-12-26",
+      "files": [
+        "apps/workstation-superapp/src/pages/centre/Centre.tsx",
+        "agentic_core/api/migrations.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.25",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P16.25: the reference migration's page; found while building the Owner's ruling (placeholder id, renumbered at the landing)",
+      "tier": 2
+    },
+    {
+      "id": "FU-3499",
+      "title": "P14.14's mark and the place of its move after launch waited for the Owner's word",
+      "why": "Both ACCEPT clauses were met on the record (G148), and FU-2982 kept the item open: moving it past the audit was the Owner's word, not a round's. ACCEPT: the Owner's dated word is on the item, the register's revision_watch and FU-2982, and FU-2982 rides an open item that does not hold the audit by it.",
+      "source": "G148 and G157's notes on FU-2982; the Owner's ruling of 26 December 2026",
+      "found": "2026-12-26",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md",
+        "docs/PROTOCOL_REGISTER.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P14.14",
+      "status": "done",
+      "closed_by": "W3521",
+      "note": "",
+      "slot_source": "P14.14: the item the ruling marks",
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G164: the ruling is recorded on P14.14, in revision_watch and on FU-2982, which rides P14.10. Guard test_g164_records_. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3512",
       "title": "The enterprise cockpit's microphone says its voice input is 'in-house', though the browser may send the voice to its maker",
       "why": "A person's voice may leave their device for the browser maker's speech service, perhaps abroad: components/DictateButton.tsx says so in its own comment, and the Quran pages were closed to it for that reason (FU-2127). Yet the cockpit's button is titled 'Voice input (browser-native, in-house)', the ordinary dictation button says only 'Dictate by voice', and neither docs/PRIVACY_FACTS.json nor the list of outside parties (docs/compliance/PROCESSORS_AND_DPO_QUESTIONS_DRAFT.md) names it. ACCEPT: each microphone says beside it, before it is pressed, that the browser may send the voice to its maker; no page calls it in-house; both records name it; and a guard finds every page file that opens the browser's speech recognition in the record.",
       "source": "G178 (FU-3485, six rules drafted as rows; 2026-12-26)",
@@ -57845,7 +58171,7 @@
       "learned": "nothing new was learned"
     },
     {
-      "id": "FU-9601",
+      "id": "FU-3513",
       "title": "No page tells a person what is kept in their browser, and two items are kept without being asked for or cleared",
       "why": "docs/PRIVACY_FACTS.json lists fifteen kinds of item a page may write, and no page shows a person that list. Two are the weakest cases. The last eight pages opened from the menu are kept without the person asking (lib/recents.ts). The idea, domain and name typed in Genesis stay in clear text after signing out (lib/genesisIdea.ts; lib/auth.ts _clearLocalUserData does not clear them); no other account is shown them, but they can be read on a shared computer. ACCEPT: one page lists every item in plain words with what it is for and how to clear it, drawn from the facts; signing out clears the Genesis memory, or the page says that it stays; recent pages can be turned off; a guard fails when an item has no words.",
       "source": "G178 (FU-3485, six rules drafted as rows; 2026-12-26)",
@@ -57871,7 +58197,7 @@
       "learned": "nothing new was learned"
     },
     {
-      "id": "FU-9602",
+      "id": "FU-3514",
       "title": "No page says how to report a barrier or ask for another format, and no disabled person's trial is recorded",
       "why": "The row uk-equality-accessibility is about offering the service to the public. The release step looks for barriers by rule (scripts/a11y_axe.mjs), and its findings are findings, never a verdict. G178 found no page that says what is known to be hard to use, how to report a barrier, or how to ask for information in another format, and no record of a disabled person having tried the platform. The government's guide for service providers says they must think ahead. ACCEPT: a page reachable without an account says what has been checked, what is known to be hard and how to ask; the request reaches the Owner with a dated receipt; and it makes no claim of meeting a standard. A trial by disabled people is the Owner's to arrange.",
       "source": "G178 (FU-3485, six rules drafted as rows; 2026-12-26)",
@@ -57898,8 +58224,8 @@
     {
       "id": "FU-9990",
       "title": "OWNER: arrange a trial of the platform by disabled people, before the public release",
-      "why": "A trial of the platform by disabled people has not been held, and none is recorded, so nobody knows what they would find: the checks are a program's, and a rule engine cannot say whether a page makes sense when it is read aloud. G185 built the page that says what is known to be hard and takes a report from anyone (FU-9602); it is no substitute. RECOMMENDED: before the public release, ask three to five people who use the web differently (a screen reader, the keyboard alone, large text or zoom, a learning difficulty) to do three real tasks each, pay them for their time, and keep what they say as follow-up rows. Whom to ask, when and what to pay are the Owner's: no letter is sent by the platform.",
-      "source": "G185 (FU-9602; 2026-12-26)",
+      "why": "A trial of the platform by disabled people has not been held, and none is recorded, so nobody knows what they would find: the checks are a program's, and a rule engine cannot say whether a page makes sense when it is read aloud. G185 built the page that says what is known to be hard and takes a report from anyone (FU-3514); it is no substitute. RECOMMENDED: before the public release, ask three to five people who use the web differently (a screen reader, the keyboard alone, large text or zoom, a learning difficulty) to do three real tasks each, pay them for their time, and keep what they say as follow-up rows. Whom to ask, when and what to pay are the Owner's: no letter is sent by the platform.",
+      "source": "G185 (FU-3514; 2026-12-26)",
       "found": "2026-12-26",
       "files": [
         "docs/REGULATORY_APPLICABILITY.json",

@@ -116,9 +116,16 @@ const DECIDED_BY_WORDS: Record<string, string> = {
   admin_override: 'an explicit admin decision',
   board_refusal: 'the Board, on the Owner’s direction — ratification refused',
   low_tier_auto_approval: 'LOW-tier auto-approval (organism healthy, no immune threat)',
+  mandate_representative: 'the customer’s own representative, at their own sign-in',   // G87, G164
   immune_defence_reflex: 'the immune system’s defensive reflex',
   unrecorded_decision: 'not recorded (decided before W459) — read as a review’s',
 };
+
+// G164 review 2 — who has said yes to a change that waits for the Board: never "a review" where a person did
+const awaitingWords = (source?: string | null): string =>
+  source === 'mandate_representative' ? 'the customer’s representative said yes; both must agree, so it waits for the Board, another person'
+    : source === 'admin_override' ? 'approved by a person — awaiting Board ratification'
+      : 'approved by review — awaiting Board ratification';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -406,7 +413,7 @@ function CCACard({ entry, onReview, onImplement, refreshing, actionError }: {
                     {DECIDED_BY_WORDS[detail.decision_source] ?? detail.decision_source}
                   </span>
                   {/* W464 (FU-012) \u2014 a review's approval of a HIGH change is not final until the Board ratifies it */}
-                  {entry.awaiting_board_ratification ? ' \u2014 approved by a review, awaiting Board ratification'
+                  {entry.awaiting_board_ratification ? ` \u2014 ${awaitingWords(detail.decision_source)}`
                     : entry.board_ratification === 'ratified' ? ' \u2014 ratified by the Board on the Owner\u2019s direction' : ''}
                 </p>
               ))}
@@ -450,7 +457,7 @@ function CCACard({ entry, onReview, onImplement, refreshing, actionError }: {
                 {entry.status === 'approved' && entry.change_type !== 'economy_material' && entry.awaiting_board_ratification && (
                   <a href="/ceo?tab=board" onClick={e => e.stopPropagation()} data-testid="cca-awaiting-ratification"
                      className="text-xs text-orange-300/90 underline">
-                    approved by review — awaiting Board ratification (ratify or refuse it on the Board page)
+                    {awaitingWords(entry.decision_source)} (ratify or refuse it on the Board page)
                   </a>
                 )}
                 {entry.status === 'approved' && entry.change_type !== 'economy_material' && !entry.awaiting_board_ratification && (

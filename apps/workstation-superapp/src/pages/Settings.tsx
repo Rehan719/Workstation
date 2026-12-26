@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { browserHears, HEARD_ELSEWHERE } from '../lib/browserSpeech';   // G185 (FU-9600)
+import { browserHears, HEARD_ELSEWHERE } from '../lib/browserSpeech';   // G185 (FU-3512)
 import { REALMS as CANON_REALMS, DOMAINS as CANON_DOMAINS, REALM_MEANS } from '../lib/taxonomy';
 import { Card, Button } from '@workstation/ui';
 import { Check, Trash2, User, Settings as SettingsIcon } from 'lucide-react';
@@ -36,7 +36,7 @@ const DOMAINS = [...CANON_DOMAINS];
 // across devices; in auth-off single-user mode they live in this browser only.
 // W505 (P2.3 / FU-168) — the SAME reading DictateButton uses to decide whether it can run at all.
 // Read here rather than assumed, so Settings cannot promise a capability the browser does not have.
-const dictationAvailable = browserHears();   // G185 (FU-9600): lib/browserSpeech.ts, the one file that opens it
+const dictationAvailable = browserHears();   // G185 (FU-3512): lib/browserSpeech.ts, the one file that opens it
 
 export const Settings: React.FC = () => {
   //  P3.6 clause (1) — this surface reads the translation; the fallback is the English it used to hardcode
@@ -268,7 +268,7 @@ export const Settings: React.FC = () => {
             true: only the hub badges read guidance and tone. Text size genuinely applies app-wide. */}
         <p className="text-xs text-ink-muted" data-testid="prefs-effect-basis">On save, text size takes effect across the whole app. Guidance and tone are saved and shown on the domain hubs, but nothing yet changes with them — no affordance is gated on guidance and no request carries the tone.</p>
 
-        {/* G185 (FU-9601, FU-9602) - the two pages anyone may read without an account */}
+        {/* G185 (FU-3513, FU-3514) - the two pages anyone may read without an account */}
         <p className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
           <a href="/kept-in-your-browser" className="text-accent underline">What this browser keeps, how to clear it, and whether it keeps your recent pages</a>
           <a href="/accessibility" className="text-accent underline">Accessibility: what is hard to use, and how to tell us</a>

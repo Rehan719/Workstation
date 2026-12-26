@@ -256,6 +256,18 @@ def fetched_by_the_server(root: pathlib.Path) -> List[Dict[str, Any]]:
                     "hosts": [h for h in hosts if h not in by_host],
                     "register_rows_whose_hosts_it_fetches": named,
                     "receives": "the server's request; no person's address or words"})
+        #  G156 (FU-3447) - a page load can cause this one, so when it happens and what governs it are facts too, read
+        #  from the module: its setting, that every request passes the one door, and the pause after a text not given
+        setting = re.search(r'^TEXT_SETTING = "([A-Z_]+)"$', text, re.M)
+        if setting:
+            pause = re.search(r"^ASK_AGAIN_S = (\d+)$", text, re.M)
+            if text.count("httpx.AsyncClient(") != 1 or not pause:
+                raise Unread(f"{rel}: more than one place asks the publisher, or no pause is stated")
+            out[-1].update(
+                setting=setting.group(1), setting_by_default="off: only the exact word true, set on the machine, turns it on",
+                asked_when="a page or a tool shows a text this machine does not keep yet and the setting is on",
+                sends="a chapter or verse number and an edition's name",
+                asked_again=f"never once kept; a text not given, not for {int(pause.group(1)) // 60} minutes")
     return out
 
 
@@ -313,7 +325,7 @@ def _device_stores(root: pathlib.Path, src: pathlib.Path) -> Dict[str, Any]:
                                     "reports")}
 
 
-#  G185 (FU-9600) - THE BROWSER'S OWN SPEECH ENGINES. A browser may turn a voice into words, or read words aloud, by a
+#  G185 (FU-3512) - THE BROWSER'S OWN SPEECH ENGINES. A browser may turn a voice into words, or read words aloud, by a
 #  service of its maker: the browser's act, which no page can see. THE RECORD of the page files that may name either
 #  engine (one), of the files that open one through it, and of the file that shows where the voice or the words go
 #  beside each control. A file found and not recorded here is a finding, whatever docs/PRIVACY_FACTS.json holds.
@@ -454,7 +466,7 @@ def main(argv=None) -> int:
         print(f"examined nothing: {e} is not in the tree at {root}, so no fact was measured")
         return 2
     out = pathlib.Path(a.facts) if a.facts else root / OUT
-    found = speech_findings(root)                        # G185 (FU-9600) - red whether writing or checking
+    found = speech_findings(root)                        # G185 (FU-3512) - red whether writing or checking
     for line in found:
         print("SPEECH " + line)
     if found:

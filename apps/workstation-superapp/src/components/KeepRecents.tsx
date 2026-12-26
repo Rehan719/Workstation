@@ -1,4 +1,4 @@
-// G185 (FU-9601) - the one choice to keep the pages opened last (lib/recents.ts). Off until the person turns it on.
+// G185 (FU-3513) - the one choice to keep the pages opened last (lib/recents.ts). Off until the person turns it on.
 import React, { useEffect, useState } from 'react';
 import { forgetRecents } from '../lib/recents';
 import { getPrefs, setPrefs } from '../lib/userPrefs';

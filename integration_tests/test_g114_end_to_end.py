@@ -341,7 +341,7 @@ def test_g114_fu3249_workstation_and_two_entities_driven_end_to_end_and_read_bac
         prop = next(p for p in now["proposals"] if p["seat_id"] == "cascade_cfo" and p["source"] == "role_observation")
         names = f"organisation_design:cascade_cfo:{prop['to'] if 'to' in prop else 'latent'}"
         assert prop["needs"]["names"] == names
-        body = {"to": names.rsplit(":", 1)[1], "reason": "made-up: its drafts are sent back",
+        body = {"typed": "cascade_cfo", "to": names.rsplit(":", 1)[1], "reason": "made-up: its drafts are sent back",
                 "proposal_id": prop["proposal_id"]}
         url = f"/api/v1/org/{vid}/design/roles/cascade_cfo"
         assert client.post(url, headers=own, json={**body, "cca_id": None}).status_code == 409   # no person's record
@@ -488,7 +488,8 @@ def test_g114_fu3249_workstation_and_two_entities_driven_end_to_end_and_read_bac
     _got(client.post(f"/api/v1/board/ratifications/{wcid}", headers=adm,
                      json={"decision": "ratify", "notes": "made-up", "on_owner_direction": True}))
     PO.apply(wprop["proposal_id"], wcid, {**core._load_users()["admin"], "username": "admin"})
-    assert next(s for s in people.platform_roster_seats() if s["seat_id"] == "cascade_cfo")["state"] == "retired"
+    #  CHANGED ON PURPOSE (G145, FU-3256): the loop proposes latent, as an entity's does
+    assert next(s for s in people.platform_roster_seats() if s["seat_id"] == "cascade_cfo")["state"] == "L"
     P["loop_proposal_decided"] = sum(1 for p in PO.proposals() if p["state"] == "applied")
     #  its IVVA stays the separate identity: no Workstation job ran as it
     assert all(j["payload"]["as"] != (es.live(es.PLATFORM, es.IVVA_KIND) or {}).get("user_id") for j in wran)
@@ -664,11 +665,11 @@ def _review1_every_direction(client, H, N, E, opp, fresh, duty_rows, pc, jobs, e
                  client.post(f"/api/v1/org/{vid}/assignments/{aid}/check", headers=h,
                              json={"met": True, "note": "made-up"}),
                  client.post(f"/api/v1/org/{vid}/design/roles/cascade_cso", headers=h,
-                             json={"to": "latent", "reason": "made-up", "cca_id": cid_role}),
+                             json={"typed": "cascade_cso", "to": "latent", "reason": "made-up", "cca_id": cid_role}),
                  client.post(f"/api/v1/org/{vid}/service-identity/revoke", headers=h, json={"typed": vid}),
                  client.post(f"/api/v1/org/{vid}/bd/{fresh}/records", headers=h, json=EVIDENCE),
                  client.post(f"/api/v1/org/{E['shop']}/design/roles/cascade_cso", headers=h,
-                             json={"to": "latent", "reason": "made-up", "cca_id": _cca112(E["shop"], names)}))
+                             json={"typed": "cascade_cso", "to": "latent", "reason": "made-up", "cca_id": _cca112(E["shop"], names)}))
         for r in steps:
             assert r.status_code in (403, 404), (who, r.request.url.path, r.status_code, r.text[:200])
     assert snap() + json.dumps(core._load_users_strict(), sort_keys=True, default=str) == before

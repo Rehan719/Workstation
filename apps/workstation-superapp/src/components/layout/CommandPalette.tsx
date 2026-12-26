@@ -47,7 +47,7 @@ export const CommandPalette = ({ open, setOpen, setActiveTab }: CommandPalettePr
     //  a change of who is signed in, in this tab or another (any change of this browser's storage is asked about:
     //  the asking is cheap and removes only other sign-ins' recents): the last sign-in's recents go
     const who = () => forgetOtherSignIns()
-    readRecents()   // G185 (FU-9601) - a list kept before it was a choice is removed at once
+    readRecents()   // G185 (FU-3513) - a list kept before it was a choice is removed at once
     document.addEventListener('keydown', down)
     window.addEventListener(OPEN_PALETTE_EVENT, ask)
     window.addEventListener('ws:identity', who)

@@ -75,7 +75,7 @@ READ_KINDS: Dict[str, Tuple[str, Tuple[str, ...]]] = {
     "a migration's held upload, mapping exception or proposed match": ("_migrations", ("migrations",)),
     "a commission delivered or held, waiting for a person to end it": ("_commissions", ("commissions.json",)),
     "an operator's alert or incident waiting for a person": ("_operations", ("ops_alerts.json", "ops_incidents.json",)),
-    #  G185 (FU-9602) - what anyone, with or without an account, tells the Owner is hard to use
+    #  G185 (FU-3514) - what anyone, with or without an account, tells the Owner is hard to use
     "a barrier reported, or another format asked for, waiting for an administrator":
         ("_accessibility", ("accessibility_reports.json",)),
     "an outside agent's task or paused run waiting for a decision":
@@ -128,6 +128,7 @@ NOTHING: Dict[str, Tuple[str, ...]] = {
         "computed:agentic_core/org/imported_people.py:_imported_path",
         "computed:agentic_core/org/knowledge.py:_path", "computed:agentic_core/org/meeting_store.py:_path",
         "computed:agentic_core/org/observations.py:_kept_path", "computed:agentic_core/org/pathways.py:_path",
+        "computed:agentic_core/org/standing_order.py:_path",                     # G145: an order given or withdrawn
         "computed:agentic_core/organism/vitals.py:_setpoints_path",
         "computed:agentic_core/religious_domain/consent.py:_path", "computed:agentic_core/science/evidence.py:_path",
         "computed:agentic_core/science/observatory.py:_due_path",

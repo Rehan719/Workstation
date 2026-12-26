@@ -24,6 +24,7 @@ from fastapi.testclient import TestClient            # noqa: E402
 from agentic_core.app_mvp import app                 # noqa: E402
 from agentic_core.organism import heartbeat as hb    # noqa: E402
 import agentic_core.religious_domain.api as RD        # noqa: E402
+RD.answer_fault = lambda path, doc: None    # review 2 of G156: made-up stand-ins below are parts, never a whole text
 
 ARABIC = re.compile(r"[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufeff]")
 STAMP = "2026-11-15T13:00:00Z"

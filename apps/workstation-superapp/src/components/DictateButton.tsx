@@ -5,7 +5,7 @@ import { browserHears, HEARD_ELSEWHERE, HEARD_ON_DEVICE, NO_BROWSER_VOICE, openR
 import { holdsArabicScript } from '../lib/arabicVoice';   // F02 (W1971) - the voice's own ranges, never a second copy
 
 // E6 — voice input (§9 multimodal). A mic button that dictates speech into a text field using the browser's
-// own speech recognition, opened by lib/browserSpeech.ts. G185 (FU-9600): that is NOT this platform's and may not be
+// own speech recognition, opened by lib/browserSpeech.ts. G185 (FU-3512): that is NOT this platform's and may not be
 // on this device - a browser may send the voice to its maker - so the button says so beside itself, before it is
 // pressed, and is closed on the pages of faith, health and law and to a child. FEATURE-DETECTED — if the API is
 // unavailable, it renders nothing (honest: no fake mic). On a final transcript it calls onTranscript(text);

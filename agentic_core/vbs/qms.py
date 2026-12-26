@@ -294,7 +294,20 @@ class QualityManagementSystem:
         runs as a service identity (the ivva identity included): IVVA never closes its own finding or any record."""
         from agentic_core.auth import entity_service as _es119
         if _es119.refusal(None):
-            raise PermissionError(_es119.DECIDE_REFUSAL + " IVVA never closes a finding: the owning role does.")
+            raise PermissionError(_es119.DECIDE_REFUSAL + " IVVA never closes a finding; a person does, once IVVA's "
+                                  "later run no longer finds it.")
+
+    #  G145 (P18.4 clause 6) - THE ROLE THAT OWNS AN IVVA FINDING NEVER CLOSES IT: no act on its record is made in a
+    #  role's name, and a re-verification waits for IVVA's own later run (agentic_core/org/ivva_findings.py)
+    def _ivva_refusal(self, d: Dict[str, Any], by: Any, rerun: bool = False) -> None:
+        if d.get("label") != self.IVVA_LABEL:
+            return
+        from agentic_core.org import ivva_findings as _if145
+        m = d.get("meta") or {}
+        why = _if145.closing_refusal(by, key=(_if145._key(str(m.get("check")), str(m.get("description"))) if rerun
+                                              else None))
+        if why:
+            raise PermissionError(why)
 
     # ── §10 (W307) — the defect → correction → re-verify loop (ISO 9001 §8.7 / §10.2) ──
     def correct_defect(self, defect_id: str, correction: str, actor: str = "owner") -> Optional[Dict[str, Any]]:
@@ -304,6 +317,7 @@ class QualityManagementSystem:
         st = self._load_state()
         for d in st["defects"]:
             if d["id"] == defect_id and d["status"] == "open":
+                self._ivva_refusal(d, actor)
                 d["status"] = "corrected"
                 d["correction"] = str(correction)[:2000]
                 d["corrected_at"] = _now()
@@ -319,6 +333,7 @@ class QualityManagementSystem:
         st = self._load_state()
         for d in st["defects"]:
             if d["id"] == defect_id and d["status"] == "corrected":
+                self._ivva_refusal(d, metadata.get("actor"), rerun=True)
                 coverage = float(metadata.get("coverage", 0.0))
                 stubs_found = bool(metadata.get("stubs_found", False))
                 passed = (coverage >= self.min_coverage) and not stubs_found
@@ -367,6 +382,7 @@ class QualityManagementSystem:
         st = self._load_state()
         for d in st["defects"]:
             if d["id"] == defect_id and d.get("status") in ("open", "corrected"):
+                self._ivva_refusal(d, by)
                 _before = d.get("status")
                 d["status"] = how
                 d["closure"] = {"how": how, "reason": str(reason)[:2000], "by": str(by)[:120],

@@ -1,4 +1,4 @@
-// G185 (FU-9600) - what a person is told before the browser's speech engines are opened, and where they are never opened.
+// G185 (FU-3512) - what a person is told before the browser's speech engines are opened, and where they are never opened.
 // The engines are stand-ins (no microphone, no network).
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
@@ -18,7 +18,7 @@ function engine(available?: (o: unknown) => Promise<string>, local = true) {
 const button = () => screen.queryByRole('button', { name: 'Dictate by voice' });
 const settle = () => act(async () => { await Promise.resolve(); await Promise.resolve(); });
 
-describe('the browser\'s speech engines (G185, FU-9600)', () => {
+describe('the browser\'s speech engines (G185, FU-3512)', () => {
   afterEach(() => { made.length = 0; vi.unstubAllGlobals(); window.history.pushState({}, '', '/'); });
 
   it('says beside the button, before it is pressed, that the voice may leave the device', async () => {

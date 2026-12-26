@@ -507,17 +507,21 @@ async def mandate_approvals(mandate_id: str, user: dict | None = Depends(get_cur
 async def file_approval(mandate_id: str, body: Dict[str, Any], user: dict | None = Depends(get_current_user)) -> dict:
     """G99 (FU-3040): the representative files the approval REQUEST of one of their own mandate's acts, from a signed-in
     session: {step_id} an A2 step of the plan (its own kind, MEDIUM or HIGH, bound to its digest), or {item_id} an upload
-    held in quarantine (migration.release, bound to its sha256). The kind and the arguments are read from the mandate's
-    record, never typed. Filing decides nothing: a MEDIUM step is then decided with its digest typed back, a HIGH one by
-    a person and the Board. The same request waiting already is answered as it stands, never filed twice."""
+    held in quarantine (migration.release, bound to its sha256); G164 (FU-3454): {function, direction} one function's
+    cutover, forward or revert, bound to its object types' fences now, or {vsb_id} a restricted business's activation,
+    bound to its approved blueprint's digest. The kind and the arguments are read from the mandate's
+    record, never typed. Filing decides nothing: a MEDIUM step is then decided with its digest typed back; a cutover or an
+    activation by them AND the Board (the Owner's ruling of 26 Dec 2026, "Both must agree"); another HIGH one by an
+    administrator and the Board. The same request waiting already is answered as it stands, never filed twice."""
     import datetime
     from agentic_core.api import change_control as CCA
     from agentic_core.auth.core import auth_enabled, request_owner_id
-    from agentic_core.migration import execute as X, mandate as M, staging as ST
+    from agentic_core.migration import authority as AU, execute as X, mandate as M, staging as ST
     from agentic_core.ops import approvals as A
-    b = _body(body, {"step_id", "item_id"}, set())
-    if len(b) != 1:
-        raise HTTPException(status_code=422, detail="the body is {step_id} or {item_id}, one of them")
+    b = _body(body, {"step_id", "item_id", "function", "direction", "vsb_id"}, set())
+    if set(b) not in ({"step_id"}, {"item_id"}, {"function", "direction"}, {"vsb_id"}):
+        raise HTTPException(status_code=422, detail="the body is {step_id}, {item_id}, {function, direction} or {vsb_id}, "
+                                                    "one of them")
     rec = _g87_enter(user, mandate_id, act=True)
     if not auth_enabled() or not isinstance(user, dict):
         raise HTTPException(status_code=403, detail="a representative files a request at a signed-in session")
@@ -531,6 +535,12 @@ async def file_approval(mandate_id: str, body: Dict[str, Any], user: dict | None
         if st.get("state") not in ("planned", "blocked", "stopped_by_authority"):
             raise HTTPException(status_code=409, detail=f"the step is {st.get('state')}: it waits on no approval")
         kind, args = st["kind"], X.execution_args(mandate_id, st)
+    elif "item_id" not in b:                                # G164 (FU-3454)
+        try:
+            kind, args = (X.ACTIVATE_KIND, X.activation_request(mandate_id, b["vsb_id"])) if "vsb_id" in b else (
+                AU.CUTOVER_KIND, AU.cutover_request(mandate_id, b["function"], b["direction"]))
+        except (X.Refused, AU.Refused) as e:
+            raise HTTPException(status_code=e.status, detail=str(e)) from None
     else:
         it = ST.item_view(mandate_id, b["item_id"]) if isinstance(b["item_id"], str) else {}
         if it.get("zone") != "quarantine" or it.get("erased") or it.get("verdict") == "refused":
@@ -572,7 +582,8 @@ async def state_charset(mandate_id: str, body: Dict[str, Any], user: dict | None
 @router.post("/{mandate_id}/approvals/{cca_id}/decide")
 async def decide_approval(mandate_id: str, cca_id: str, body: Dict[str, Any],
                           user: dict | None = Depends(get_current_user)) -> dict:
-    """FU-2640: the representative decides their own mandate's MEDIUM step ({decision, payload_sha256} typed back),
+    """FU-2640: the representative decides their own mandate's MEDIUM step, or (G164, FU-3454) says yes or no for the
+    customer to a cutover or an activation, which then waits for the Board ({decision, payload_sha256} typed back),
     recorded on the Change Control record as their decision (api/change_control.representative_decision)."""
     from agentic_core.api import change_control as CCA
     b = _body(body, {"decision", "payload_sha256"}, {"decision", "payload_sha256"})
@@ -1072,12 +1083,11 @@ async def readers_act(mandate_id: str, act: str, body: Dict[str, Any],
 # FU-2980 - the heavy tools from the mandate's page: each behind its own switch, off, saying so when off
 TOOL_LABEL = "made-up data: the tools read a mandate's synthetic sources only, before any real record (P16.26)"
 TOOLS = ("changes", "text", "process", "profile")
-#  who does what for an activation (execute.activate reads it all again): filing it is not offered to the
-#  representative, since the person who files a change may never decide it (the Owner's ruling) and the approver must be
-#  the representative (execute._standing), so a request they filed could never be approved (FU-3454)
-ACTIVATION_SAID = ("an activation needs three persons: another administrator files migration.activate, the mandate's "
-                   "representative, an administrator, approves it, and a third ratifies it for the Board; then it is "
-                   "carried out here by the approval's id")
+#  who does what for an activation (execute.activate reads it all again): OWNER RULING 2026-12-26, "Both must agree"
+#  (G164, FU-3454)
+ACTIVATION_SAID = ("both must agree to an activation: the customer's representative asks for it here and says yes at their "
+                   "own sign-in, the request's digest typed back, and the Board, another person, confirms it; neither is "
+                   "enough alone, and no key counts. Then it is carried out here by the approval's id")
 TOOL_BODIES = {"changes": ({"table"}, {"table"}), "text": ({"item_id"}, {"item_id"}), "process": (set(), set()),
                "profile": ({"item_id"}, {"item_id"})}
 

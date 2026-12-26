@@ -1,4 +1,4 @@
-// G185 (FU-9601) - the page of what this browser keeps: every generated item is drawn in words with whether it is here; one
+// G185 (FU-3513) - the page of what this browser keeps: every generated item is drawn in words with whether it is here; one
 // button, asked for by typed words, clears each and nothing else; recent pages are kept only once chosen; signing out
 // clears the Genesis memory, and an answer that comes back afterwards is not kept.
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -17,7 +17,7 @@ const mount = () => render(<MemoryRouter><KeptHere /></MemoryRouter>);
 const stored = KEPT_HERE.filter(i => i.kind === 'localStorage' || i.kind === 'sessionStorage');
 const keyFor = (key: string) => (key.endsWith('*') ? `${key.slice(0, -1)}made-up` : key);
 
-describe('what this browser keeps (G185, FU-9601)', () => {
+describe('what this browser keeps (G185, FU-3513)', () => {
   beforeEach(() => { localStorage.clear(); sessionStorage.clear(); });
   afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); window.history.pushState({}, '', '/'); });
 

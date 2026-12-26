@@ -1,4 +1,4 @@
-// G185 (FU-9602) - the accessibility page: what is hard and what was checked, no standard claimed; a report sent without an
+// G185 (FU-3514) - the accessibility page: what is hard and what was checked, no standard claimed; a report sent without an
 // account and its dated receipt; a refusal said in the server's words with nothing typed lost; the reports for an
 // administrator only.
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -27,7 +27,7 @@ function serve(me: Response, post: Response, list: unknown = { reports: [] }) {
 const mount = async () => { await act(async () => { render(<MemoryRouter><Accessibility /></MemoryRouter>); }); };
 const RECEIPT = { receipt: 'AR-0A1B2C3D4E5F', kept_at: '2026-12-26T10:00:00Z', said: 'Kept for the Owner.', reply_said: 'You gave no way to reply.' };
 
-describe('the accessibility page (G185, FU-9602)', () => {
+describe('the accessibility page (G185, FU-3514)', () => {
   beforeEach(() => { calls.length = 0; localStorage.clear(); });
   afterEach(() => { vi.unstubAllGlobals(); });
 

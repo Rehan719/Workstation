@@ -295,11 +295,16 @@ def box(read: Iterable[Any], write: Iterable[Any], cwd: Any, server: bool = Fals
     return out if server else out + ["--die-with-parent", "--new-session", "--clearenv", "--setenv", "PATH", "/usr/local/bin:/usr/bin:/bin"]
 
 
+def _python(*prefixes: str) -> List[Path]:
+    """The folders of this Python that are not the system's own, which a box shows already."""
+    return sorted({Path(p).resolve() for p in prefixes if not str(Path(p).resolve()).startswith("/usr")})
+
+
 def serve(root: Path, bound: float = 180.0) -> Dict[str, Any]:
     """The sandbox's server in a box of its own: its code read only, its stores, and nothing of the coordinator's."""
     from scripts import tester_sandbox as sb
     root = Path(root).resolve()
-    extra = [Path(p) for p in {sys.prefix} if not p.startswith("/usr")]
+    extra = _python(sys.prefix, sys.base_prefix)
     return sb.serve(root, bound, wrap=box([root / "code", root / "SANDBOX.json", *extra], [root / "box"], root / "code", server=True))
 
 
@@ -326,7 +331,7 @@ def launch_check(root: Path) -> Dict[str, Any]:
     root = Path(root).resolve()
     code = ("import json, sys; sys.path.insert(0, '/instrument'); from scripts import audit_calibration as ac; "
             "from pathlib import Path; print(json.dumps(ac.launch_check(Path(sys.argv[1]), Path(sys.argv[2]))))")
-    extra = [Path(p) for p in {sys.prefix} if not p.startswith("/usr")]
+    extra = _python(sys.prefix, sys.base_prefix)
     cmd = box([root / "code", root / "SANDBOX.json", *extra], [], root) + [
         "--ro-bind", str(ROOT / "scripts"), "/instrument/scripts", "--ro-bind", str(ROOT / "agentic_core"), "/instrument/agentic_core",
         "--setenv", "PYTHONDONTWRITEBYTECODE", "1", sys.executable, "-c", code, str(root), str(ROOT)]
@@ -346,7 +351,13 @@ def start(into: Path, login: Path, claude: str, args: List[str]) -> int:
     if not found or not login.is_dir():
         raise ValueError("--claude names Claude Code's file and --login a folder a person has signed it in to")
     real = Path(os.path.realpath(found))
-    cmd = box([Path(ctx["folder"]), into, *([] if str(real).startswith("/usr/") else [real.parent])],
+    #  G183: the Python that runs the guard is shown too when it is not the system's own (a runner's, a person's build): its
+    #  installation alone. Without it the box could not start the guard, and no launch was possible on such a machine
+    home = _python(sys.base_prefix)
+    if any(kept == h or h in kept.parents for h in home for kept in (ROOT, Path(ctx["key"]).resolve(), Path(ctx["sandbox"]).resolve())):
+        raise ValueError("this Python is installed in a folder that holds what the auditors may not read: start it with another")
+    cmd = box([Path(ctx["folder"]), into, *([] if str(real).startswith("/usr/") else [real.parent]),
+               *home],
               [into / "agents", login], ctx["folder"])
     return subprocess.run([*cmd, os.path.realpath(sys.executable), "-I", str(into / "guard.py"), "start", str(into / "launch.json"),
                            "--login", str(login), "--claude", str(real), "--", *args]).returncode

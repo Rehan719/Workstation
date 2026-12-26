@@ -36,7 +36,7 @@ export interface UserPrefs {
   stated?: { age_band: string; role: string; skill: string; preference: string };
   pacing?: 'unhurried' | 'standard';
   layout?: 'simple' | 'standard';
-  keepRecents?: boolean;   // G185 (FU-9601) - keep the pages opened last (lib/recents.ts); off until the person chooses it
+  keepRecents?: boolean;   // G185 (FU-3513) - keep the pages opened last (lib/recents.ts); off until the person chooses it
 }
 
 // E7 — supported languages (§9 "accessible to all — all languages"). BCP-47 codes are used by the

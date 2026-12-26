@@ -1,4 +1,4 @@
-// G185 (FU-9601) - WHAT THIS BROWSER KEEPS, for anyone, with or without an account (lib/auth.ts OPEN_PAGES). Every item
+// G185 (FU-3513) - WHAT THIS BROWSER KEEPS, for anyone, with or without an account (lib/auth.ts OPEN_PAGES). Every item
 // is drawn from the measured facts (agentic_core/kept_here.py writes lib/keptHere.generated.ts from
 // docs/PRIVACY_FACTS.json), in plain words: what it is, what it is for and when it goes. One button clears all of it.
 // The page asks the server for nothing, and says nothing of what any law asks.

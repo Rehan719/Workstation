@@ -52,6 +52,7 @@ NO_PERSONS_WORDS = {
 #  the callers of the floor itself, past the gateway
 FLOOR_ITSELF = {
     ("agentic_core/api/commissions.py", "run_entity_job"): "reads the rule over what the commission needs, itself",
+    ("agentic_core/org/role_run.py", "stages"): "reads the rule over what the seat's work asks, itself (G145, G164)",
     ("agentic_core/org/meetings.py", "_model"): "drafts minutes of what was said, from the notes and nothing else",
     ("agentic_core/ai/gateway.py", "query_meta"): "its own fallback, after the rule was read",
     ("agentic_core/ai/gateway.py", "_stream_meta_inner"): "its own floor, after the rule was read",

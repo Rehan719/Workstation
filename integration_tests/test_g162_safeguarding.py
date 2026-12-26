@@ -521,7 +521,7 @@ def test_fu3444_each_of_the_other_eighteen_kinds_is_shown_to_nobody_but_whoever_
             "mentor": ("bo",),
             "minutes": ("q",),
             "aidraft": ("bo",),
-            "barrier": ("adm", "adm2",),               # G185 (FU-9602): an accessibility report, to an administrator
+            "barrier": ("adm", "adm2",),               # G185 (FU-3514): an accessibility report, to an administrator
         }
         sees = {f"zq{k}zq": set(who) for k, who in waits_on.items()}
 

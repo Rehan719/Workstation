@@ -262,7 +262,7 @@ _PLATFORM = "the platform's own state, read by every account by design"
 #  W1719 item 4): the guards hold this list equal to the walk, and a new module-level store holding a person's data
 #  with no scope fails them
 PROCESS_MEMORY = {
-    #  G185 (FU-9602) - the door for a barrier reported with no account: each address's own times, to bound it
+    #  G185 (FU-3514) - the door for a barrier reported with no account: each address's own times, to bound it
     "agentic_core/api/accessibility.py:_from": _pm(True, "per network address: the instants of its reports in the last "
                                                          "hour, dropped as they pass it; never written, never beside a "
                                                          "report"),
@@ -301,6 +301,8 @@ PROCESS_MEMORY = {
     "agentic_core/ai/improvement_engine.py:improvement_engine": _pm(False, _PLATFORM),
     #  G83 (FU-2231) - the former model aliases, empty since they are refused
     "agentic_core/ai/model_roles.py:ALIASES": _pm(False, "empty: the former model-setting aliases, refused (FU-2231)"),
+    "agentic_core/ai/native/model_resource.py:_LAST_SIZES": _pm(False, "G161 - each local runtime's own list of its "
+                                                                       "models' sizes, as last read; no person's data"),
     "agentic_core/ai/native/orchestrator.py:LOCAL_REQUEST_OPTIONS": _pm(False, "the local model's request options"),
     "agentic_core/ai/native/coverage.py:_FILE_DIGESTS": _pm(False, "G138 review 2 - the sha256 of an engine's model "
                                                          "file, keyed by its path, size and time; no person's data"),
@@ -464,6 +466,8 @@ PROCESS_MEMORY = {
     "agentic_core/organism/immune.py:immune": _pm(False, "error events' times and kinds; no person's words"),
     "agentic_core/organism/nervous.py:nervous": _pm(False, "the platform's signals and totals"),
     "agentic_core/organism/self_healing.py:self_healer": _pm(False, "circuit states and healing events"),
+    "agentic_core/religious_domain/api.py:_ASKING": _pm(False, "the addresses of published texts being fetched now"),
+    "agentic_core/religious_domain/api.py:_NO_TEXT_SINCE": _pm(False, "the addresses of published texts not given, and when"),
     "agentic_core/religious_domain/api.py:_SURAH_NAMES_CACHE": _pm(False, "a published catalogue's names"),
     "agentic_core/religious_domain/subject_screen.py:_SINGLE_TERMS_1720R2": _pm(False, "a screen's fixed terms"),
     "agentic_core/request_guard.py:_SAID_OFF": _pm(False, _COUNTS),

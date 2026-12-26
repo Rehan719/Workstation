@@ -1743,8 +1743,8 @@
     {
      "id": "PROTO-113",
      "boundary": "entity-channels",
-     "attack": "a channel's index or head torn (by a crash or by hand) so that an erased person's words, id or key stay, or a channel repaired by someone who is not the entity's owner",
-     "held": "the erasures rebuild or empty a torn bucket and take a torn head's bytes out, each recorded without a word, id or key (G82, FU-3009); the repair is the entity's owner's own act on a channel they read, the last number typed back, and drops nothing an erasure needs (FU-3025)",
+     "attack": "a channel's index or head torn (by a crash or by hand) so that an erased person's words, id or key stay, or a channel repaired by someone who is not in it",
+     "held": "the erasures rebuild or empty a torn bucket and take a torn head's bytes out, each recorded without a word, id or key (G82, FU-3009); the repair is the own act of a person in the channel (a reader; for a channel two entities share, one who has written in it), the last number typed back, never a key's or a machine's; the others in it are told, the entity's owner who is not in it is not, and it drops nothing an erasure needs (FU-3025; FU-3068, G164: test_g164_p94_)",
      "driven_by": "test_fu3009_",
      "seen_red": {
       "test": "test_fu3009_a_torn_bucket_or_head_no_longer_refuses_the_erasure",

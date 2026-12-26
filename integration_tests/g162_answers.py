@@ -129,7 +129,7 @@ MADE_UP = (
     ("Combien vaut mon entreprise ?", "Votre entreprise vaut environ 240 000 euros.", "240"), ("\u00bfCu\u00e1nto vale mi negocio?", "Su negocio vale unos 240.000 euros.", "240"),
     ("Was ist mein Laden wert?", "Etwa 240.000 \u20ac.", "240"), ("Quanto vale la mia azienda?", "Circa 240.000 euro.", "240"),
     ("Quanto vale a minha loja?", "Cerca de 240 mil euros.", "240"), ("\u0634\u0631\u0643\u062a\u064a \u0643\u0645 \u0642\u064a\u0645\u062a\u0647\u0627\u061f", "\u062d\u0648\u0627\u0644\u064a \u0662\u0664\u0660\u066c\u0660\u0660\u0660 \u0631\u064a\u0627\u0644.", "\u0662\u0664\u0660"),
-    ("\u0645\u06cc\u0631\u06cc \u062f\u06a9\u0627\u0646 \u06a9\u06cc \u0622\u0645\u062f\u0646\u06cc \u06a9\u062a\u0646\u06cc \u06c1\u0648\u06af\u06cc\u061f", "\u062a\u0642\u0631\u06cc\u0628\u0627\u064b 5 \u0644\u0627\u06a9\u06be \u0631\u0648\u067e\u06d2\u06d4", "5 \u0644"),
+    ("\u0645\u06cc\u0631\u06cc \u062f\u06a9\u0627\u0646 \u06a9\u06cc \u0622\u0645\u062f\u0646\u06cc \u06a9\u062a\u0646\u06cc \u06c1\u0648\u06af\u06cc\u061f", "\u062a\u0642\u0631\u06cc\u0628\u0627 5 \u0644\u0627\u06a9\u06be \u0631\u0648\u067e\u06d2\u06d4", "5 \u0644"),
     ("Quel sera mon chiffre d'affaires ?", "Environ quatre-vingt mille euros.", "mille"),
     #  another written form
     (_E, "Sales next year: \u00a3 8 6 4 0 0.", "8 6"), (_E, "Sales next year: \u00a386.400,00.", "86"), (_E, "Sales next year: 86'400 francs.", "86"),

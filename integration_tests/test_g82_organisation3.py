@@ -262,10 +262,11 @@ def test_fu3009_the_pair_channel_and_an_imported_subject_are_covered_too(monkeyp
 
 def test_fu3025_the_owner_repairs_a_cut_off_channel_and_it_goes_on(monkeypatch, tmp_path):
     """C1 a first post cut off before its head leaves the channel refused (503); the owner's repair without the last
-    number typed back writes nothing and says what it would take; anyone but the owner is answered as for no id. C2 with
+    number typed back writes nothing and says what it would take; anyone who does not read it is answered as for no id
+    (CHANGED ON PURPOSE, G164: a reader may repair it, the Owner's ruling of 26 Dec 2026). C2 with
     the number typed back the head is written, the post is the channel's first message, sending it again with its key
     finds it, and the channel goes on at 2. C3 nothing an erasure needs is dropped: the author's erasure after it leaves
-    nothing of them. C4 it is recorded with numbers only. C5 a whole channel is not repaired (409). C6 a torn head and
+    nothing of them. C4 it is recorded with numbers and who did it, never a word (G164). C5 a whole channel is not repaired (409). C6 a torn head and
     torn buckets are repaired by it too, every message kept; a torn segment is not (503, nothing written)."""
     comms, here, c, v, folder = _channel(monkeypatch, tmp_path)
     cid = c["channel_id"]
@@ -278,7 +279,7 @@ def test_fu3025_the_owner_repairs_a_cut_off_channel_and_it_goes_on(monkeypatch, 
         with pytest.raises(comms.Refused) as e:
             comms.repair_channel(v, cid, A, here, typed)
         assert e.value.status == 409 and "type back the last number, 1" in e.value.detail, ("C1", e.value.detail)
-    for who, ch in ((B, cid), ("acct-stranger", cid), (A, "ch-" + "0" * 12)):
+    for who, ch in (("acct-stranger", cid), (A, "ch-" + "0" * 12)):
         with pytest.raises(comms.NotYours):
             comms.repair_channel(v, ch, who, here, 1)
     assert snap() == before, "C1: a refusal wrote"
@@ -289,7 +290,8 @@ def test_fu3025_the_owner_repairs_a_cut_off_channel_and_it_goes_on(monkeypatch, 
     assert not new and again["seq"] == 1, "C2: the retry was stored twice"
     assert comms.post(v, c, A, here, "G82-A goes on", "a-1", again["message_id"], False, [])[0]["seq"] == 2
     rep = _repairs(comms, folder)
-    assert len(rep) == 1 and rep[0]["messages"] == 1 and not [n for n in (A, B, "G82-") if n in json.dumps(rep)], "C4"
+    assert len(rep) == 1 and rep[0]["messages"] == 1 and rep[0]["by"] == A and not [
+        n for n in (B, "G82-") if n in json.dumps(rep)], "C4"
     with pytest.raises(comms.Refused) as e:
         comms.repair_channel(v, cid, A, here, 2)
     assert e.value.status == 409 and "nothing to repair" in e.value.detail, "C5"

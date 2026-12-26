@@ -38,47 +38,47 @@ Rendered by `scripts/touch_census.py` from `docs/HOLDS_REGISTER.json` (each hold
 | H01 | no | religious, children | - | uk-dp-dpia |
 | H02 | no | religious, children | - | uk-dp-dpia |
 | H03 | no | religious, children | - | uk-dp-dpia |
-| H04 | yes | religious, recording | - | uk-osa-user-to-user, uk-dp-dpia |
-| H05 | yes | religious | - | uk-osa-user-to-user, uk-dp-dpia |
-| H06 | yes | religious | - | uk-osa-user-to-user, uk-dp-dpia |
-| H07 | no | health | care | uk-dp-dpia, uk-care-intended-purpose |
-| H08 | no | religious, recording | - | uk-dp-dpia |
+| H04 | yes | religious, recording, identity_contact | - | uk-osa-user-to-user, uk-dp-dpia |
+| H05 | yes | religious, identity_contact | - | uk-osa-user-to-user, uk-dp-dpia |
+| H06 | yes | religious, identity_contact | - | uk-osa-user-to-user, uk-dp-dpia |
+| H07 | no | health, identity_contact | care | uk-dp-dpia, uk-care-intended-purpose |
+| H08 | no | religious, recording, identity_contact | - | uk-dp-dpia |
 | H09 | no | religious | - | uk-dp-dpia |
-| H10 | no | - | - | - |
-| H11 | yes | religious | - | uk-osa-user-to-user, uk-dp-dpia |
-| H12 | yes | religious | - | uk-osa-user-to-user, uk-dp-dpia |
+| H10 | no | identity_contact | - | - |
+| H11 | yes | religious, identity_contact | - | uk-osa-user-to-user, uk-dp-dpia |
+| H12 | yes | religious, identity_contact | - | uk-osa-user-to-user, uk-dp-dpia |
 | H13 | no | religious, posted_words | - | uk-dp-dpia |
-| H14 | yes | religious, posted_words | - | uk-osa-user-to-user, uk-dp-dpia |
-| H15 | yes | religious, recording | - | uk-osa-user-to-user, uk-dp-dpia |
-| H16 | no | religious | - | uk-dp-dpia |
-| H17 | yes | religious, children | - | uk-osa-user-to-user, uk-dp-dpia |
+| H14 | yes | religious, posted_words, identity_contact | - | uk-osa-user-to-user, uk-dp-dpia |
+| H15 | yes | religious, recording, identity_contact | - | uk-osa-user-to-user, uk-dp-dpia |
+| H16 | no | religious, identity_contact | - | uk-dp-dpia |
+| H17 | yes | religious, children, identity_contact, family | - | uk-osa-user-to-user, uk-dp-dpia |
 | H18 | no | religious, money | money:virtual-wst, money:held-for-another | uk-dp-dpia, uk-money-simulated-wst, uk-money-custody, uk-gifts-and-fundraising |
 | H19 | no | religious | - | uk-dp-dpia |
 | H20 | no | religious, money | money:investment | uk-dp-dpia, uk-money-investment |
-| H21 | yes | religious, children, recording | - | uk-osa-user-to-user, uk-dp-dpia |
-| H22 | yes | religious, posted_words | - | uk-osa-user-to-user, uk-dp-dpia |
+| H21 | yes | religious, children, recording, identity_contact | - | uk-osa-user-to-user, uk-dp-dpia |
+| H22 | yes | religious, posted_words, identity_contact | - | uk-osa-user-to-user, uk-dp-dpia |
 | H23 | no | religious, posted_words | - | uk-dp-dpia |
-| H24 | no | children | - | uk-dp-dpia |
-| H25 | no | money | money:real | uk-money-subscription, uk-money-marketplace, uk-money-custody, uk-money-investment, uk-money-tokenisation, uk-money-swf, uk-incorporation-trigger-1, uk-platform-seller-reporting, uk-gifts-and-fundraising |
-| H26 | no | money | money:virtual-wst | uk-money-simulated-wst |
+| H24 | no | children, identity_contact, family, criminal_matters | - | uk-dp-dpia |
+| H25 | no | money, identity_contact | money:real | uk-money-subscription, uk-money-marketplace, uk-money-custody, uk-money-investment, uk-money-tokenisation, uk-money-swf, uk-incorporation-trigger-1, uk-platform-seller-reporting, uk-gifts-and-fundraising |
+| H26 | no | money, identity_contact | money:virtual-wst | uk-money-simulated-wst |
 | H27 | no | religious, recording | - | uk-dp-dpia |
-| H28 | yes | religious, recording | - | uk-osa-user-to-user, uk-dp-dpia |
-| H29 | no | religious | - | uk-dp-dpia |
+| H28 | yes | religious, recording, identity_contact | - | uk-osa-user-to-user, uk-dp-dpia |
+| H29 | no | religious, identity_contact | - | uk-dp-dpia |
 | H30 | no | religious | - | uk-dp-dpia |
-| H31 | no | money | money:virtual-wst, money:charging | uk-money-simulated-wst, uk-money-subscription, uk-incorporation-trigger-1 |
-| H32 | yes | religious | - | uk-osa-user-to-user, uk-dp-dpia |
+| H31 | no | money, identity_contact | money:virtual-wst, money:charging | uk-money-simulated-wst, uk-money-subscription, uk-incorporation-trigger-1 |
+| H32 | yes | religious, identity_contact | - | uk-osa-user-to-user, uk-dp-dpia |
 | H33 | no | - | - | - |
 | H34 | no | religious | - | uk-dp-dpia |
-| H35 | yes | religious, posted_words | - | uk-osa-user-to-user, uk-dp-dpia |
+| H35 | yes | religious, posted_words, identity_contact | - | uk-osa-user-to-user, uk-dp-dpia |
 | H36 | no | money | money:virtual-wst, money:charging | uk-money-simulated-wst, uk-money-subscription, uk-incorporation-trigger-1 |
-| H37 | no | religious | - | uk-dp-dpia |
-| H38 | yes | money | money:virtual-wst, money:sale | uk-osa-user-to-user, uk-money-simulated-wst, uk-money-marketplace, uk-incorporation-trigger-1, uk-platform-seller-reporting |
+| H37 | no | religious, identity_contact | - | uk-dp-dpia |
+| H38 | yes | money, identity_contact | money:virtual-wst, money:sale | uk-osa-user-to-user, uk-money-simulated-wst, uk-money-marketplace, uk-incorporation-trigger-1, uk-platform-seller-reporting |
 | H39 | no | - | - | - |
 | H40 | no | - | - | - |
 | H41 | no | - | - | - |
 | H42 | no | religious | - | uk-dp-dpia |
 | H43 | no | religious, recording | - | uk-dp-dpia |
-| H44 | yes | posted_words | - | uk-osa-user-to-user |
+| H44 | yes | posted_words, identity_contact | - | uk-osa-user-to-user |
 | H45 | yes | - | - | uk-osa-user-to-user |
 | H46 | no | - | - | - |
 | H47 | no | - | - | - |
@@ -89,21 +89,21 @@ Rendered by `scripts/touch_census.py` from `docs/HOLDS_REGISTER.json` (each hold
 | H52 | no | religious, location | - | uk-dp-dpia |
 | H53 | no | religious | - | uk-dp-dpia |
 | H54 | no | religious | law | uk-dp-dpia, uk-law-reserved |
-| H55 | yes | religious | - | uk-osa-user-to-user, uk-dp-dpia |
+| H55 | yes | religious, identity_contact | - | uk-osa-user-to-user, uk-dp-dpia |
 | H56 | no | - | - | - |
 | H57 | no | - | - | - |
-| H58 | yes | religious, posted_words, children | - | uk-osa-user-to-user, uk-dp-dpia |
-| H59 | yes | posted_words | - | uk-osa-user-to-user |
-| H60 | yes | - | - | uk-osa-user-to-user |
+| H58 | yes | religious, posted_words, children, identity_contact, criminal_matters | - | uk-osa-user-to-user, uk-dp-dpia |
+| H59 | yes | posted_words, identity_contact, criminal_matters | - | uk-osa-user-to-user |
+| H60 | yes | identity_contact | - | uk-osa-user-to-user |
 | H61 | no | religious | - | uk-dp-dpia |
-| H62 | no | religious | - | uk-dp-dpia |
-| H63 | yes | children | - | uk-osa-user-to-user, uk-dp-dpia |
-| H64 | yes | religious, posted_words | - | uk-osa-user-to-user, uk-dp-dpia |
-| H65 | yes | religious, location | - | uk-osa-user-to-user, uk-dp-dpia |
-| H66 | no | - | - | - |
-| H67 | yes | posted_words | - | uk-osa-user-to-user |
+| H62 | no | religious, identity_contact | - | uk-dp-dpia |
+| H63 | yes | children, identity_contact | - | uk-osa-user-to-user, uk-dp-dpia |
+| H64 | yes | religious, posted_words, identity_contact, family | - | uk-osa-user-to-user, uk-dp-dpia |
+| H65 | yes | religious, location, identity_contact | - | uk-osa-user-to-user, uk-dp-dpia |
+| H66 | no | identity_contact | - | - |
+| H67 | yes | posted_words, identity_contact | - | uk-osa-user-to-user |
 | H68 | no | - | - | - |
-| H69 | no | - | - | - |
+| H69 | no | identity_contact | - | - |
 
 ## Findings
 

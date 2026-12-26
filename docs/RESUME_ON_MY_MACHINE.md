@@ -680,7 +680,7 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-3438, FU-3439, FU-3440 (G152, your reading sitting of 26 Dec 2026): the Tanzil Project was asked on 26 December,
     as the laptop session reports, whether its Quran text may be used where a platform also charges; send its answer when it
     comes (until then the text stays in the free tools, and a price is refused to typed text found to carry it; the check
-    does not see fewer than five words with no sign or credit of the source, a verse this platform never fetched, words
+    does not see fewer than five words with no sign or credit of the source, a verse this platform holds no copy of, words
     mixed with others, or text in a picture or a recording, so those are for a person to keep out). May Europe PMC's metadata be
     kept: for the solicitor or the provider (until then it is shown with credit and not kept). And the Companies Act 2006's
     provisions on forming a company, to be read in your own session before trigger 1. Default if you
@@ -718,10 +718,10 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-3231 (G127, 25 Dec 2026): fair use in units - an entity's included outside-model work a month is set at 100
     calls and 250,000 tokens (`agentic_core/economy/units.py` ALLOWANCE), unruled; past it the entity's own work falls
     back to the native floor, never billed. Rule the two figures. Default if you say nothing: they stay as set, unruled.
-  - FU-3454 (G44a, 26 Dec 2026): who approves a customer's HIGH migration step (a cutover, an activation). As built the
-    approver must be the customer's representative, an administrator, and not the one who filed it, so an ordinary
-    representative can never have one approved. Rule it: the representative with the Board ratifying, or an
-    administrator for them. Default if you say nothing: as built; no real customer's cutover can be approved.
+  - FU-3497 (G164, 26 Dec 2026): you ruled "Both must agree" for a customer's final switch-over and going live. A third
+    HIGH act of the same kind, putting right an identity, finance, legal, staff or regulated record while a customer
+    moves in, was not in the question and stays as built: only a representative who is an administrator can have one
+    approved. Does the same rule cover it? Default if you say nothing: as built, so an ordinary representative has none.
   - FU-3042 (G96, your word of 23 Dec 2026): at a sitting, if you choose, pin the SFTP client's and the PostgreSQL
     and MySQL/MariaDB drivers' own environments (`scripts/worker_lock.py`); a round then registers each adapter
     behind the worker runner. Default if you say nothing: no driver is installed and those pulls are refused.
@@ -759,6 +759,10 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     entry's exact text (H09). Default if you say nothing: the public is shown no dua.
   - FU-2992 (G74): whether, and when, the live server fetches the selected texts itself. Default if you say nothing:
     nothing is fetched there and the server shows no dua.
+  - FU-3511 (G156): whether a machine may ask the Qur'an text's publisher for a chapter or verse that it does not keep
+    yet (QURAN_TEXT_FETCH). On this laptop too: set it to true in the laptop's own environment, and for the run of
+    scripts/demo_backend.py prepare. Default if you say nothing: it is off; the texts already kept are shown, and the
+    page says that any other is not available here yet. A fresh installation keeps none, so it shows none of the Qur'an.
   - FU-2856 (G50, W1912 and W1913): the reflection prompts, the Fitrah aid's aspect list (from a named scholar), the
     topics of ayat and the guidance texts are empty; name the sources and the scholar. Default if you say nothing:
     each list says it is empty.
@@ -777,6 +781,21 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     alone is not flagged.
   - FU-3468 (G158, 26 Dec 2026): a person puts on a headset once and looks at the practice model from Headquarters,
     Studios. Default if you say nothing: VR stays offered where a device supports it, checked with a stand-in only.
+  - FU-3492 (G167, 26 Dec 2026): Model A is free to use under its own licence, but it was made from 22 reciters'
+    recordings taken from three websites, and nothing shows that the reciters or their publishers agreed. Do you name
+    it for use on our own machine all the same, ask the solicitor first, or wait for a model whose recordings are
+    cleared? Recommended: wait for a model whose recordings are cleared, and put the rights question to the solicitor
+    meanwhile; recordings from two other sources are already kept out here for want of written permission. Default if
+    you say nothing: no model is named and no recitation is assessed.
+  - FU-3493 (G167, 26 Dec 2026): Should the recitation rules be checked by computer against openly licensed
+    recitations with mistakes put in, as P6.16 says, or only against recordings marked by two qualified, independent
+    teachers, as your decision E8 says? Recommended: only the two teachers, as E8 says; recordings with mistakes put
+    in by computer may help the builders in development, and never let a rule be shown. Default if you say nothing:
+    they wait for the teachers and no rule is shown.
+  - FU-3494 (G167, 26 Dec 2026): Must AI Ask-a-Scholar's example sentences be labelled by independent people, as the
+    check is built now, or may you or someone on the team label them, as P6.17's own words leave open? Recommended:
+    independent people, as built now; sentences you or the team label may help in development, and never let an answer
+    type be shown. Default if you say nothing: it waits for independent people and no answer type is shown.
   - FU-2861 (G46, W1922): a launch from an institution's learning platform signs no one in; rule whether it may (a
     link only by the account's holder signed in). Default if you say nothing: a launch signs no one in.
   - FU-2863 (G46, W1901): a teacher's onboarding is a second command after naming the circle's educator; rule whether
@@ -805,7 +824,8 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     nothing: every setting stays withheld.
   - FU-2949 (G27, W3010, W3011): at sitting (1), fetch the five agent programs' pinned releases and record each
     version, sha256 and date in locks/worker/agents.json, and write the framework's lock with scripts/worker_lock.py.
-    Your sitting G (23 December) pinned four; left: OpenHands' own environment, and Grok Build (no release to pin).
+    Your sitting G (23 December) pinned four; OpenHands is dropped by your ruling of
+    26 December 2026. Left: Grok Build alone (no release to pin).
     Default if you say nothing: every agent stays "not installed here"; a pin switches nothing on.
   - FU-2958, FU-2959, FU-2960 (LIC2, your licence check of 21 December): the Quranic Arabic Corpus morphology
     (GNU GPL) needs a solicitor's advice before use; EveryAyah needs written permission from each reciter or

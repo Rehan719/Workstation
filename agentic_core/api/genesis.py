@@ -1253,7 +1253,7 @@ async def genesis_journey(req: JourneyRequest, request: Request = None,
         "`Total: <sum>` line, then your assumptions. Use real components for this domain. A unit cost is one "
         "the person stated; where none is stated write `not stated` for the unit cost and the line total, and "
         "`Total: not stated`. Do not state a total that does not match the lines.\n\n"
-        "## Bill of Materials\n## Total\n## Assumptions",
+        "## Bill of Materials\n## Total\n## Assumptions\n\n" + _FIGURES,
         "genesis_develop",
     )
     # ── Stage 7 — Enhance via Operational Intelligence (§4.7): make the designed solution not just

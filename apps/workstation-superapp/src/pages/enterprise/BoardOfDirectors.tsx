@@ -24,6 +24,7 @@ interface Charter {
 // W464 (FU-012) — a HIGH change a review approved, waiting for the Board (GET /api/v1/board/ratifications)
 interface PendingRatification {
   cca_id: string; title: string; change_type?: string; impact_tier?: string;
+  both_must_agree?: string;   // G164 — a customer's switch-over or going live: the representative's yes, waiting for the Board's
   decision_source?: string; decision_source_inferred?: boolean; approved_at?: string | null; submitted_by?: string; vsb_id?: string | null;
   description?: string; review_result?: string;
   twin_prevalidation?: { verdict?: string; source?: string; source_label?: string } | null;
@@ -255,7 +256,9 @@ export const BoardOfDirectors: React.FC = () => {
         <p className="text-xs text-ink-muted leading-relaxed">
           A HIGH-tier change approved by a review — the reviewing model&rsquo;s decision marker or the organism-health
           threshold rule, not your explicit decision; a decision made before W459 that recorded no source is read as a
-          review&rsquo;s — is not implemented until the Board ratifies it on your direction.
+          review&rsquo;s — is not implemented until the Board ratifies it on your direction. A change a person approved
+          asking for the Board, and a customer&rsquo;s switch-over or going live that their representative said yes to, wait
+          here too: a person other than that representative confirms it.
           Refusing it rejects the change. Each decision is recorded on the change and, when that write lands, on the
           constitutional ledger (the result below says whether it did).
         </p>
@@ -277,12 +280,15 @@ export const BoardOfDirectors: React.FC = () => {
               approved by: {q.decision_source === 'model_decision_marker' ? 'the reviewing model\u2019s decision marker'
                 : q.decision_source === 'health_threshold_rule' ? 'the organism-health threshold rule (not the model)'
                 : q.decision_source === 'unrecorded_decision' ? 'a decision made before W459 that recorded no source (read as a review\u2019s)'
+                : q.decision_source === 'mandate_representative' ? 'the customer\u2019s own representative, at their own sign-in'
+                : q.decision_source === 'admin_override' ? 'an administrator, a person, asking for the Board'
                 : q.decision_source}
               {q.decision_source_inferred && (
                 <span data-testid="ratification-source-inferred"> (read from the record&rsquo;s shape; the record itself names no source)</span>
               )}
               {q.approved_at ? ` · ${q.approved_at}` : ''}{q.submitted_by ? ` · submitted by ${q.submitted_by}` : ''}{q.vsb_id ? ` · VSB ${q.vsb_id}` : ''}
             </p>
+            {q.both_must_agree && <p data-testid="ratification-both" className="text-xs font-bold text-ink-secondary">{q.both_must_agree}.</p>}
             <p className="text-xs text-ink-muted">
               §17.5 pre-validation: {q.twin_prevalidation?.verdict
                 ? `${q.twin_prevalidation.verdict.toUpperCase()} (${q.twin_prevalidation.source_label ?? q.twin_prevalidation.source})`

@@ -102,7 +102,7 @@ export function goToSignIn(ended: boolean): void {
   //  its address is written (the router matches it in any case and with a closing '/'), so its token never rides into
   //  ?next=, which the browser sends to the server and its access log (review 2)
   if (window.location.pathname.replace(/\/+$/, '').toLowerCase() === '/set-password') return;
-  //  G185 (FU-9601, FU-9602) - nor the two pages anyone may read without an account
+  //  G185 (FU-3513, FU-3514) - nor the two pages anyone may read without an account
   if (openPage(window.location.pathname)) return;
   if (getToken() || getRefreshToken()) clearToken();
   window.location.assign(signInAddress(ended));

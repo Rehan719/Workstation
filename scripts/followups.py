@@ -387,6 +387,18 @@ def main() -> int:
         sys.exit(f"REFUSED - IVVA never {args.cmd}s a row, so no {args.cmd} is made in its name (--by "
                  f"{str(args.by)[:30]}); the owning role acts (G119a, P18.12). Nothing was changed")
 
+    #  G145 (P18.4 clause 6) - THE ROLE THAT OWNS AN IVVA FINDING NEVER CLOSES IT: a finding's row is closed or dropped by
+    #  the round that landed the remedy (IVVA's later run read), never in a role's name (agentic_core/org/ivva_findings.py)
+    if args.cmd in ("close", "drop"):
+        from agentic_core.org.ivva_findings import closing_refusal
+        _why145 = closing_refusal(getattr(args, "by", None))
+        if _why145:
+            with register_lock():
+                _reg145 = _texts()[0]
+            if any(isinstance(r, dict) and r.get("id") == args.id and "ivva-key:" in str(r.get("why") or "")
+                   for r in _reg145.get("items") or []):
+                sys.exit(f"REFUSED - {_why145} (--by {str(args.by)[:30]})")
+
     # W519 (FU-255 rider) - "bundles" was MISSING from this tuple while its handler sits INSIDE the
     # block, so the handler was unreachable: the command printed nothing and fell through to the
     # mutating path, which RE-RENDERS both watched plan documents. A query that writes is a trap for

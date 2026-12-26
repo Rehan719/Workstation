@@ -14,7 +14,7 @@ import { EntityChip } from '../../components/EntityChip';   // W2411 (G14; P11.2
 import { DecisionCard } from '../../components/DecisionCard';   // W1798 (G14) - a review gate is decided on a decision card
 import { layerSource } from './BusinessPlan';                  // W822 (FU-830) - one helper, both pages
 import { browserHears, browserReads, HEARD_ELSEWHERE, HEARD_ON_DEVICE, NO_BROWSER_VOICE, openRecogniser, READ_ELSEWHERE, READ_NOT_HERE,
-         READ_ON_DEVICE, readAloud, stopReading, useClosedToBrowserVoice, useHearsOnDevice, useReadsOnDevice } from '../../lib/browserSpeech';   // G185 (FU-9600)
+         READ_ON_DEVICE, readAloud, stopReading, useClosedToBrowserVoice, useHearsOnDevice, useReadsOnDevice } from '../../lib/browserSpeech';   // G185 (FU-3512)
 import { DictateButton } from '../../components/DictateButton';   // P3.30 (ledger v16 R3.14, R2.9)
 import { LocalVoiceButton } from '../../components/LocalVoiceButton';   // FU-2918 (G71) - the Chief's instruction by the local voice
 import { getPrefs } from '../../lib/userPrefs';
@@ -270,7 +270,7 @@ export const VSBCockpit: React.FC = () => {
   const [listening, setListening] = useState(false);
   const [speakReplies, setSpeakReplies] = useState(false);
   const recognitionRef = React.useRef<any>(null);
-  //  G185 (FU-9600) - the browser's own speech engines, NOT this platform's: a browser may send the voice, or the words
+  //  G185 (FU-3512) - the browser's own speech engines, NOT this platform's: a browser may send the voice, or the words
   //  it reads aloud, to its maker. Said beside each control before it is pressed (lib/browserSpeech.ts), and the
   //  microphone is closed for an entity of faith, care or law (and until the entity's domain has been read)
   const canHear = browserHears();

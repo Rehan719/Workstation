@@ -8,7 +8,7 @@ import { signInNow, stillSignedIn } from '../lib/outputHistory';   // W1700 - th
 import { CONVERSATION_WORDS } from '../lib/deleteWords';   // G58 (FU-2703)
 import { voiceable } from '../lib/arabicVoice';   // W1826 (M40) - no synthesised voice reads Arabic script
 import { arabicDictation, heardArabic } from '../components/DictateButton';   // F03 (W1972) - the dictation button's own reads
-import { browserReads, closedPage, READ_NOT_HERE, readAloud } from '../lib/browserSpeech';   // G185 (FU-9600)
+import { browserReads, closedPage, READ_NOT_HERE, readAloud } from '../lib/browserSpeech';   // G185 (FU-3512)
 import { VOICE_ROUTE } from '../components/LocalVoiceButton';   // FU-2915 (G82) - the local transcriber's route, one spelling
 import { blobToWav } from '../lib/wav';   // FU-2915 (G82) - the recording made a WAV in this tab
 
@@ -260,7 +260,7 @@ export function useAvatarSession(asks: boolean = true) {
   }, [speaking, recording]);
 
   const speakText = useCallback(async (text: string) => {
-    // W325, corrected by G185 (FU-9600) — the browser's own voice first (opened by
+    // W325, corrected by G185 (FU-3512) — the browser's own voice first (opened by
     // lib/browserSpeech.ts). It is not this platform's: a browser may send the words to its maker to be read, so a voice
     // it marks as on this device is used when it names one, the sentence beside the control says which, and on the pages
     // of faith, care and law only such a voice reads. The /speak path is the Owner-gated outside accelerant.

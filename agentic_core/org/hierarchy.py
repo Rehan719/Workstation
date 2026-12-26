@@ -53,8 +53,6 @@ CHARTER_ONLY_SAID = ("held {state}, but nothing in the code engages this seat (t
 NO_DESIGN_SAID = ("this entity was made before the organisation designer (G109): the catalogue's default states are "
                   "shown, as its cascade reads them")
 NOT_IN_SET_SAID = "not in this entity's proportionate IVVA seat-set"
-PLATFORM_RUNS_SAID = ("Workstation's own seats keep no assignments: what runs for a seat is the code that engages it "
-                      "(the measured line above). An entity's role shows its runs and drafts here.")
 ACT_SAID = ("This page only starts an act: it files a Change Control request, and a person decides it there. A role "
             "becomes active only by its owner's act with that approved record; a machine, a loop principal or a "
             "service identity is refused, and an approval no person made activates nothing.")
@@ -240,20 +238,18 @@ def _runs(vid: str, sid: str) -> List[Dict[str, Any]]:
 
 
 def _duties(scope: str, vsb: Optional[Dict[str, Any]], seat: Dict[str, Any]) -> Dict[str, Any]:
-    if scope == PLATFORM:
-        return {"rows": [{"duty": d.get("duty"), "every": d.get("every"), "output": d.get("output"),
-                          "acceptance": d.get("acceptance"), "state": "the catalogue's record"}
-                         for d in seat.get("duties") or [] if isinstance(d, dict)],
-                "basis": "the catalogue's standing duties of this seat (G107, G110b); Workstation files none as work"}
-    from agentic_core.org import comms, role_duties
-    vid = str((vsb or {}).get("vsb_id") or "")
+    from agentic_core.org import comms, platform_org, role_duties
+    #  G145 (FU-3255) - Workstation's own duties are read as an entity's are (G135 files them), never "files none"
+    rec = platform_org.record() if scope == PLATFORM else (vsb or {})
+    vid = str(rec.get("vsb_id") or "")
     try:
-        rows = [r for r in role_duties.due(vsb or {}, comms.Here(vid)) if r.get("seat_id") == seat["seat_id"]]
+        here = platform_org.switch_here() if scope == PLATFORM else comms.Here(vid)
+        rows = [r for r in role_duties.due(rec, here) if r.get("seat_id") == seat["seat_id"]]
     except Exception as e:                              # noqa: BLE001 - said, never guessed
         return {"rows": [], "basis": f"the duties could not be read ({type(e).__name__})"}
     return {"rows": [{k: r.get(k) for k in ("duty_key", "duty", "every", "period", "output", "acceptance", "state",
                                             "why", "assignment_id")} for r in rows],
-            "basis": "each recurring duty read for this entity now: due, filed, waiting (with why) or not active (G110b)"}
+            "basis": "each recurring duty read for this organisation now: due, filed, waiting (with why) or not active (G110b)"}
 
 
 def role(scope: str, vsb: Optional[Dict[str, Any]], seat_id: str) -> Dict[str, Any]:
@@ -267,20 +263,18 @@ def role(scope: str, vsb: Optional[Dict[str, Any]], seat_id: str) -> Dict[str, A
         raise NotFound(seat_id)
     node = _node(seat, now["state"][seat_id])
     is_ivva = seat["tier"] in IVVA_TIERS
-    vid = None if scope == PLATFORM else str((vsb or {}).get("vsb_id") or "")
-    if scope == PLATFORM:
-        runs, outcomes, lessons = [], [], []
-        runs_basis = PLATFORM_RUNS_SAID
-    else:
-        from agentic_core.org import knowledge, learning
-        runs = _runs(vid, seat_id)
-        outcomes = [{"kind": o.get("kind"), "assignment_id": o.get("assignment_id"),
-                     "evidence_class": o.get("evidence_class"), "at": o.get("at"),
-                     "independent": (o.get("independent") or {}).get("said")}
-                    for o in learning.outcomes(vid) if o.get("seat_id") == seat_id]
-        lessons = knowledge.lessons_for(vid, seat_id)
-        runs_basis = ("this seat's assignments in this entity, with each run's honest status and its draft (G110a); "
-                      "a draft is a draft until the named person checks it")
+    vid = PLATFORM if scope == PLATFORM else str((vsb or {}).get("vsb_id") or "")
+    from agentic_core.org import knowledge, learning, role_terms
+    runs = _runs(vid, seat_id)
+    outcomes = [{"kind": o.get("kind"), "assignment_id": o.get("assignment_id"),
+                 "evidence_class": o.get("evidence_class"), "at": o.get("at"),
+                 "independent": (o.get("independent") or {}).get("said")}
+                for o in learning.outcomes(vid) if o.get("seat_id") == seat_id]
+    lessons = knowledge.lessons_for(vid, seat_id)
+    runs_basis = ("this seat's assignments in this organisation, with each run's honest status and its draft (G110a); "
+                  "a draft is a draft until the named person checks it")
+    card = learning.scorecard(vid)
+    terms = role_terms.now(vid)
     acts = [] if is_ivva or seat["tier"] == "board" else _acts(scope, seat_id, node["state"])
     return {
         "scope": PLATFORM if scope == PLATFORM else vid, "seat_id": seat_id, "title": seat["title"],
@@ -292,6 +286,11 @@ def role(scope: str, vsb: Optional[Dict[str, Any]], seat_id: str) -> Dict[str, A
         "duties": _duties(scope, vsb, seat),
         "runs": runs, "runs_basis": runs_basis if not is_ivva else IVVA_RUNS_SAID,
         "outcomes": outcomes, "lessons": lessons,
+        #  G145 (FU-3175 (a), (d)) - the role's work counted, and its terms as its owner decided them (none: the
+        #  catalogue's)
+        "scorecard": {"row": next((r for r in card["seats"] if r["seat_id"] == seat_id), None), "said": card["said"]},
+        "terms": {"mandate": terms["mandate"].get(seat_id),
+                  "cadence": {k: v for k, v in terms["cadence"].items() if k.startswith(f"{seat_id}#")}},
         "lessons_basis": ("a returned draft's reason kept as material for this seat's next run, never instructions "
                           "(G112); this entity's own store only"),
         "acts": acts, "acts_said": ACT_SAID if acts else ("No act is offered here: " + (
@@ -305,11 +304,12 @@ def role(scope: str, vsb: Optional[Dict[str, Any]], seat_id: str) -> Dict[str, A
 def _acts(scope: str, seat_id: str, state: Optional[str]) -> List[Dict[str, Any]]:
     """The owner's acts on this role, each with the Change Control record it needs. This module starts none."""
     if scope == PLATFORM:
-        op = "restore" if state == RETIRED else "retire"
+        #  G145 (FU-3217 (d), FU-3256) - the three states as an entity's role has, beside retire and restore
+        ops = ["restore"] if state == RETIRED else [x for x in (ACTIVE, POOLED, LATENT) if x != state] + ["retire"]
         return [{"act": op, "change_type": "platform_roster", "tier": "HIGH",
                  "names": f"platform_roster:{seat_id}:{op}",
                  "needs": "a person's approval, then the Board's ratification on the Owner's direction",
-                 "applied_by": APPLY_PLATFORM_SAID}]
+                 "applied_by": APPLY_PLATFORM_SAID, **({"held_with": True} if op == POOLED else {})} for op in ops]
     out = []
     for to in (ACTIVE, POOLED, LATENT):
         if to == state:

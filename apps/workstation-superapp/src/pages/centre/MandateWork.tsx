@@ -284,6 +284,9 @@ export function ToolsPart({ mid }: { mid: string }) {
         {d.activation_waits && <p data-testid="centre-activation-waits">Waits: {d.activation_waits}</p>}
         <p data-testid="centre-activation-needs">{d.activation_needs}</p>
         {d.entities.map(v => <div key={v}>{v}
+          <button type="button" className={`ml-2 ${button}`} data-testid={`centre-ask-activation-${v}`}
+            onClick={() => send(`/api/v1/migrations/${encodeURIComponent(mid)}/approvals`, { vsb_id: v },
+              'Asked: the request waits above, for your yes and then the Board\'s; nothing is decided by asking.')}>Ask for its activation</button>
           <Field label={`Approval id for ${v}`} value={approval[v] || ''} set={x => setApproval(a => ({ ...a, [v]: x }))} />
           <button type="button" className={button} data-testid={`centre-activate-${v}`} disabled={!(approval[v] || '').trim()}
             onClick={() => send('/api/v1/genesis/established/activate', { mandate_id: mid, vsb_id: v, approval_id: approval[v].trim() },

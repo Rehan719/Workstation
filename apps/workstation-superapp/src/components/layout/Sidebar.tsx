@@ -9,7 +9,7 @@ import { useIdentity } from '../../lib/useIdentity';
 //  W2407 (P11.13) - the pages, their sections, roles and holds are the navigation registry's (lib/navRegistry.ts);
 //  this file draws them and keeps nothing of its own
 import { NAV_BY_ID, OPEN_PALETTE_EVENT, inNavFor, sidebarSections, type NavEntry } from '../../lib/navRegistry';
-import { forgetGenesisAtSignOut } from '../../lib/genesisIdea';   // G185 (FU-9601)
+import { forgetGenesisAtSignOut } from '../../lib/genesisIdea';   // G185 (FU-3513)
 import { rememberOpened } from '../../lib/recents';
 import { FeedbackBox } from '../FeedbackBox';
 

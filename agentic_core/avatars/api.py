@@ -28,7 +28,7 @@ stated honestly (never a fabricated description). The response reports `image_se
 `image_is_external` so vision provenance is explicit. Voice: the CLIENT's own voice is heard
 only by this platform's LOCAL transcriber (FU-2915, G82: useAvatarSession posts a WAV to
 /api/v1/describe/voice, or says it does not listen) and replies are spoken by the browser's
-own voice (W325), which is not this platform's and may be its maker's service (G185, FU-9600: the page says so). `/transcribe`, which sent a recording to an outside provider, is RETIRED (G99, FU-3069: 410 to
+own voice (W325), which is not this platform's and may be its maker's service (G185, FU-3512: the page says so). `/transcribe`, which sent a recording to an outside provider, is RETIRED (G99, FU-3069: 410 to
 everyone, its code kept below its switch). `/speak` is the OPTIONAL external accelerant (the second provider's
 text-to-speech, 503 without a working key — honestly labelled; W2002/W2003: admitted in money before its client, and
 no model named in the tree).
@@ -47,6 +47,7 @@ from pydantic import BaseModel
 from agentic_core.api._strict_models import STRICT     # W1796 (G14)
 
 from agentic_core.ai.gateway import gateway
+from agentic_core.ai.forecast_rule import NO_FIGURES     # G165 (FU-3443)
 from agentic_core.avatars.core.avatar_engine import AvatarState
 
 logger = logging.getLogger(__name__)
@@ -59,7 +60,7 @@ _AVATAR_DOMAIN1753: Dict[str, str] = {"domains": "religion, science, law, care a
 
 DOMAIN_PROMPTS: Dict[str, str] = {
     "ceo": "You are the Workstation AI CEO's executive assistant avatar. Be decisive, strategic, and concise.",
-    "c-suite": "You are a C-Suite advisory avatar (CFO/CTO/COO perspective). Focus on operational and financial clarity.",
+    "c-suite": "You are a C-Suite advisory avatar (CFO/CTO/COO perspective). Focus on operational and financial clarity." + NO_FIGURES,
     "coe": "You are a Center of Excellence advisory avatar. Focus on best practice, standards, and cross-team enablement.",
     "bto": "You are the BTO (Build-to-Order) Catalog avatar. Help the user configure, understand, and order BTO products.",
     "capital": "You are the Capital Fund avatar. Help with questions on the virtual fund's own records: its allocations and reports. Give no investment advice, valuation or forecast.",
