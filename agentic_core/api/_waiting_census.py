@@ -44,46 +44,45 @@ READ: Dict[str, str] = {
     "vsb_entities": "_entities",
 }
 
-NOT_READ: Dict[str, Tuple[str, ...]] = {
+#  G155 (FU-3444) - the nineteen kinds this census first named as not read yet, each read now: the kind, the function that
+#  reads it for whoever may act on it, and the stores it is in. An outside agent's task and paused run are decided on a
+#  Change Control record (protocol.delegate, a2a.input, agui.interrupt), which the list reads from Change Control
+READ_KINDS: Dict[str, Tuple[str, Tuple[str, ...]]] = {
+    "a safeguarding concern waiting for the safeguarding lead": ("_safeguarding", ("safeguarding_queue.jsonl",)),
     "an administrator's request to reach your business's records, waiting for your consent":
-        ("mcp",),
-    "a clinical score held for a named reviewer":
-        ("care/holds.json",),
-    "a safeguarding concern waiting for the safeguarding lead":
-        ("safeguarding_queue.jsonl",),
+        ("_access_requests", ("mcp",)),
+    "a clinical score held for a named reviewer": ("_care_holds", ("care/holds.json",)),
     "a report, a flag or an appeal waiting for a moderator of the Quran platform":
-        ("qep_moderation.json",),
-    "an interface translation waiting for its named reviewer":
-        ("qep_translations.json",),
+        ("_moderation", ("qep_moderation.json",)),
+    "an interface translation waiting for its named reviewer": ("_translations", ("qep_translations.json",)),
     "a learner's request for an explanation, waiting for a lesson's author":
-        ("qep_explanation_requests",),
-    "a record offered back to you, waiting for your confirmation":
-        ("record_returns.json",),
+        ("_explanations", ("qep_explanation_requests",)),
+    "a record offered back to you, waiting for your confirmation": ("_record_returns", ("record_returns.json",)),
     "an assignment open on your seat, or delivered and waiting to be checked":
-        ("computed:agentic_core/org/assignments.py:_path",),
-    "a challenge waiting for your judgement":
-        ("computed:agentic_core/org/challenges.py:_path",),
-    "a mentoring offer or request waiting for your answer":
-        ("computed:agentic_core/org/mentoring.py:_path",),
+        ("_organisation", ("computed:agentic_core/org/assignments.py:_path",)),
+    "a challenge waiting for your judgement": ("_organisation", ("computed:agentic_core/org/challenges.py:_path",)),
+    "a mentoring request waiting for your answer": ("_organisation", ("computed:agentic_core/org/mentoring.py:_path",)),
     "a draft of a meeting's minutes waiting to be adopted":
-        ("computed:agentic_core/org/meetings.py:_path",),
+        ("_organisation", ("computed:agentic_core/org/meetings.py:_path",)),
     "an announcement waiting for your acknowledgement":
-        ("computed:agentic_core/org/comms.py:_messages_path", "computed:agentic_core/notifications.py:_path",),
+        ("_organisation", ("computed:agentic_core/org/comms.py:_messages_path",)),
+    "a notice waiting for your acknowledgement": ("_notices", ("computed:agentic_core/notifications.py:_path",)),
     "a draft the organisation's AI wrote for you, neither sent nor discarded":
-        ("computed:agentic_core/org/ai_participant.py:_path",),
-    "an unusual entry in a sole trader's books waiting for its category":
-        ("computed:agentic_core/api/sole_trader.py:store_path",),
-    "an invoice in draft waiting for approval":
-        ("economy_invoices.json",),
-    "a migration's held upload, mapping exception or reconciliation difference":
-        ("migrations",),
-    "a commission delivered and waiting for a person to end it":
-        ("commissions.json",),
-    "an operator's alert or incident waiting for a person":
-        ("ops_alerts.json", "ops_incidents.json",),
+        ("_organisation", ("computed:agentic_core/org/ai_participant.py:_path",)),
+    "an entry in a sole trader's books waiting for its category":
+        ("_sole_trader", ("computed:agentic_core/api/sole_trader.py:store_path",)),
+    "an invoice in draft waiting for approval": ("_invoices", ("economy_invoices.json",)),
+    "a migration's held upload, mapping exception or proposed match": ("_migrations", ("migrations",)),
+    "a commission delivered or held, waiting for a person to end it": ("_commissions", ("commissions.json",)),
+    "an operator's alert or incident waiting for a person": ("_operations", ("ops_alerts.json", "ops_incidents.json",)),
     "an outside agent's task or paused run waiting for a decision":
-        ("computed:agentic_core/interop/a2a/tasks.py:store_path", "computed:agentic_core/interop/agui/log.py:root",),
+        ("_changes", ("computed:agentic_core/interop/a2a/tasks.py:store_path",
+                      "computed:agentic_core/interop/agui/log.py:root",)),
 }
+READ.update({s: fn for fn, stores in READ_KINDS.values() for s in stores if s not in READ})
+
+#  a kind found and not read yet goes here, and the list then names it (waiting.NOT_READ_YET); none is left (G155)
+NOT_READ: Dict[str, Tuple[str, ...]] = {k: v for k, v in ()}
 
 NOTHING: Dict[str, Tuple[str, ...]] = {
     ("its decision is a Change Control record, which the list reads from Change Control's own store"): (

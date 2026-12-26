@@ -741,6 +741,8 @@ def page(acp, monkeypatch):  # noqa: F811
     monkeypatch.setattr(kit, "switch_on", lambda a: on["agent"])
     monkeypatch.setattr(J, "_switch_on", lambda s: on["job"])
     monkeypatch.setattr(heartbeat, "running", True)
+    #  G175: a system with no box is a reason of its own, said on the page; the stand-in opener here launches nothing
+    monkeypatch.setattr(kit, "launch_platform_refusal", lambda: None)
     C.install_opener(M["agent"].name, lambda cid: M["opener"]())
     app = FastAPI()
     app.include_router(CM.router)

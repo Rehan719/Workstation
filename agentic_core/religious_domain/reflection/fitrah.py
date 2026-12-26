@@ -8,7 +8,8 @@ THE ASPECT LIST is a list of FIXED RECORDS a named scholar supplies: each aspect
 scholar who supplied it (by name, as the scholar asks to be named) and where it is taken from. An aspect is offered
 only when (1) it names the scholar who supplied it and (2) a scholar on the roster approved its exact words at its
 version, under the versioned key fitrah-aspect:<id>:v<n> (scholar_review.published_body). No model writes, rewords or
-adds an aspect. ASPECTS is EMPTY in this tree (no scholar has supplied the list), and the aid says so: EMPTY_LIST.
+adds an aspect. Records are
+entered in docs/SCHOLAR_TEXTS.json (scholar_texts.py). ASPECTS is EMPTY in this tree (no scholar has supplied the list), and the aid says so: EMPTY_LIST.
 THE CALIBRATION of an aid that never measures is its list: only the approved aspects are offered, so the aid is
 calibrated when the named scholar's list is approved, and not before.
 
@@ -44,13 +45,19 @@ BAD_WORDS = (f"Nothing was kept: the Fitrah aid takes aspect_id (an offered aspe
 NOT_AN_ASPECT = "Nothing was kept: aspect_id names no aspect offered now (only a named scholar's approved aspects are)."
 
 
+def _entered() -> Tuple[Dict[str, Any], ...]:
+    """G158 - the records entered by a person in docs/SCHOLAR_TEXTS.json with nothing wrong (none today)."""
+    from agentic_core.religious_domain import scholar_texts as _st
+    return ASPECTS or _st.entered(KIND)
+
+
 def _body(rec: Dict[str, Any]) -> str:
     return str(rec.get("text") or "")
 
 
 def offered(review: bool = False, records: Optional[Tuple[Dict[str, Any], ...]] = None):
     from agentic_core.religious_domain import reflection as _r
-    return _r.approved(ASPECTS if records is None else records, KIND, _body, review, named_scholar=True)
+    return _r.approved(_entered() if records is None else records, KIND, _body, review, named_scholar=True)
 
 
 def _aspect(rec: Dict[str, Any]) -> Dict[str, Any]:
@@ -63,7 +70,7 @@ def answer(doc: Optional[Dict[str, Any]], review: bool,
     """The aid for this adult: the offered aspects (or the empty list said as empty), and their own words, in both
     forms. No number anywhere."""
     from agentic_core.religious_domain import reflection as _r
-    rows = ASPECTS if records is None else records
+    rows = _entered() if records is None else records
     shown, drafts, why = offered(review, rows)
     mine = [e for e in (doc or {}).get("fitrah") or [] if isinstance(e, dict)]
     mine.sort(key=lambda e: str(e.get("written_at")))

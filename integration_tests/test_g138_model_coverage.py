@@ -122,6 +122,13 @@ def test_g138_the_copy_is_the_rendering_and_a_typed_cell_is_red_and_admits_nothi
     assert coverage.admit("lead_model_1", "llm")["admitted"] is False     # the gate reads the records, not the copy
 
 
+def _made(rec):
+    """CHANGED ON PURPOSE (G163, FU-3430): every record but a person's promotion is sealed as its producer writes it; one
+    without a seal is typed, and is refused (integration_tests/test_g163_test_machine.py drives the producers)."""
+    from agentic_core.ai.native import coverage
+    return rec if rec["kind"] == "promotion" else coverage.sealed(rec)
+
+
 def _fake_root(tmp_path, slot="lead_model_1", drop=()):
     """A made-up tree: every record of the bar for one slot, written as a test machine would (no model id)."""
     from agentic_core.ai.native import coverage
@@ -150,7 +157,7 @@ def _fake_root(tmp_path, slot="lead_model_1", drop=()):
     for k, v in recs.items():
         if k not in drop:
             (d / "model_coverage" / f"{slot}__llm__{k}.json").write_text(
-                json.dumps({"kind": k, **common, **v}), encoding="utf-8")
+                json.dumps(_made({"kind": k, **common, **v})), encoding="utf-8")
     return tmp_path
 
 
@@ -176,10 +183,10 @@ def test_g138_a_record_naming_a_model_or_lacking_a_field_is_refused():
     from agentic_core.ai.native import coverage
     good = {"kind": "capacity", "slot": "lead_model_2", "modality": "llm", "machine_label": "t", "recorded_on": "d",
             "honest_line": "x", "memory_peak_mib": 1, "latency_s": 1, "runtime_digest": "9" * 64}
-    assert coverage.record_problem(good) is None
-    assert "model id" in coverage.record_problem({**good, "model": "something"})
-    assert "latency_s" in coverage.record_problem({k: v for k, v in good.items() if k != "latency_s"})
-    assert coverage.record_problem({**good, "modality": "smell"})
+    assert coverage.record_problem(_made(good)) is None
+    assert "model id" in coverage.record_problem(_made({**good, "model": "something"}))
+    assert "latency_s" in coverage.record_problem(_made({k: v for k, v in good.items() if k != "latency_s"}))
+    assert "is not one of" in coverage.record_problem(_made({**good, "modality": "smell"}))
 
 
 # ── (4) the gate ───────────────────────────────────────────────────────────────────────────────────────────────────
@@ -369,8 +376,8 @@ def _engine_root(tmp_path, key, modality, build, ev_build=None):
             "fallback": {"cases": {c: {"floor_served": True} for c in coverage.FALLBACK_CASES}},
             "promotion": {"evidence_digests": ["1" * 64, "2" * 64], "approval_id": "appr-1", "decided_by": "person"}}
     for k, v in recs.items():
-        (d / "model_coverage" / f"{key.replace(':', '_')}__{modality}__{k}.json").write_text(json.dumps(
-            {"kind": k, **common, "runtime_digest": build if k == "weights" else (ev_build or build), **v}),
+        (d / "model_coverage" / f"{key.replace(':', '_')}__{modality}__{k}.json").write_text(json.dumps(_made(
+            {"kind": k, **common, "runtime_digest": build if k == "weights" else (ev_build or build), **v})),
             encoding="utf-8")
     return tmp_path
 
@@ -384,10 +391,10 @@ def test_g138r1_a_row_counts_only_its_builds_records_and_an_engine_admits_only_i
     #  a record with no build is refused; evidence made on another build (a stale record) completes nothing
     good = {"kind": "capacity", "slot": "lead_model_2", "modality": "llm", "machine_label": "t", "recorded_on": "d",
             "honest_line": "x", "memory_peak_mib": 1, "latency_s": 1, "runtime_digest": "9" * 64}
-    assert "runtime_digest" in coverage.record_problem({k: v for k, v in good.items() if k != "runtime_digest"})
+    assert "runtime_digest" in coverage.record_problem(_made({k: v for k, v in good.items() if k != "runtime_digest"}))
     root = _fake_root(tmp_path / "stale")
     f = root / "docs" / "model_coverage" / "lead_model_1__llm__screens.json"
-    f.write_text(json.dumps({**json.loads(f.read_text(encoding="utf-8")), "runtime_digest": "a" * 64}),
+    f.write_text(json.dumps(_made({**json.loads(f.read_text(encoding="utf-8")), "runtime_digest": "a" * 64})),
                  encoding="utf-8")
     r = _row_of(coverage.matrix(root), "lead_model_1", "llm")
     assert not r["complete"] and "screens_and_grave_routing" in r["missing"], r["missing"]

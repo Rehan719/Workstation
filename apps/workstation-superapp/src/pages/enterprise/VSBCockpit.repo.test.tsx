@@ -107,4 +107,23 @@ describe('VSBCockpit\'s repository panel, rendered against its routes\' own answ
       `The products were not listed (HTTP 409): ${why.replace(/\.$/, '')}. Nothing was added to the marketplace.`));
     expect(screen.getByTestId('cockpit-repo-error').textContent).not.toContain('kpi_gate');
   });
+
+  // G171 (FU-3452) - git can refuse an entity repository's commit: the answer then holds no id, and says why
+  it('a ship whose commit git refused says so, and one that was committed shows its id', async () => {
+    serve();
+    const vc = (answers[`/api/v1/vsb/${VID}/repo/ship`].body as { version_control: { commit: string } }).version_control;
+    const note = 'git refused this commit (git commit ended 128)';
+    let said: unknown = { ...vc, commit: null, recorded: false, note };
+    vi.spyOn(axios, 'post').mockImplementation(async () => (
+      { status: 200, data: { ...(answers[`/api/v1/vsb/${VID}/repo/ship`].body as object), version_control: said } }));
+    mount();
+    await waitFor(() => expect(current()).toBeTruthy());
+    const ship = screen.getByRole('button', { name: /Ship the repo/ });
+    fireEvent.click(ship);
+    await waitFor(() => expect(screen.getByText(/^Shipped \d+ of/).textContent).toContain(` · not committed: ${note}`));
+    said = vc;
+    await waitFor(() => expect((ship as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(ship);
+    await waitFor(() => expect(screen.getByText(/^Shipped \d+ of/).textContent).toContain(` · commit ${vc.commit}`));
+  });
 });

@@ -174,6 +174,7 @@ def pool(installed: Optional[Dict[str, Any]] = None, runs: Optional[List[Dict[st
                     "licence_read_basis": lic.get("licence_family_basis"),
                     "quantisation": (row or {}).get("quantization_level"),
                     "parameter_size": (row or {}).get("parameter_size"),
+                    "weight_format": (row or {}).get("format"),       # G163 (FU-2748) - as the runtime lists it, or none
                     "described_basis": ("as the runtime describes it" if row is not None else
                                         "not described: " + installed_basis),
                     "latest_environment_run": latest,

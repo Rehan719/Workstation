@@ -2043,9 +2043,9 @@ export const VSBCockpit: React.FC = () => {
                           : <>Nothing was applied — {String(growthResult.reason ?? 'no reason reported')}{growthResult.detail ? `: ${String(growthResult.detail)}` : ''}. An evolution must be APPROVED in Change Control first; filing a proposal does not mutate the genome.</>}
                       </p>
                     ) : growthResult.kind === 'ship' ? (
-                      <p>Shipped {Object.values(growthResult.surfaces || {}).filter((s: any) => s && !s.error && !s.deferred).length} of {Object.keys(growthResult.surfaces || {}).length} surfaces · all surfaces written: {String(growthResult.coherent_whole)}{growthResult.coherent_whole_basis ? ` (${growthResult.coherent_whole_basis})` : ''} · commit {growthResult.version_control?.commit}</p>
+                      <p>Shipped {Object.values(growthResult.surfaces || {}).filter((s: any) => s && !s.error && !s.deferred).length} of {Object.keys(growthResult.surfaces || {}).length} surfaces · all surfaces written: {String(growthResult.coherent_whole)}{growthResult.coherent_whole_basis ? ` (${growthResult.coherent_whole_basis})` : ''} · {growthResult.version_control?.commit ? `commit ${growthResult.version_control.commit}` : `not committed: ${String(growthResult.version_control?.note ?? 'no reason reported')}`}</p>
                     ) : growthResult.kind === 'cascade' ? (
-                      <p>Cascade run {growthResult.repo_run?.run_id} · plan: {growthResult.repo_run?.plan_binding?.result ?? '—'} · committed {growthResult.version_control?.commit}</p>
+                      <p>Cascade run {growthResult.repo_run?.run_id} · plan: {growthResult.repo_run?.plan_binding?.result ?? '—'} · {growthResult.version_control?.commit ? `committed ${growthResult.version_control.commit}` : `not committed: ${String(growthResult.version_control?.note ?? 'no reason reported')}`}</p>
                     ) : (
                       /* W493 (FU-165, C4) - this read "Generation 1 · 1 proposals" for a cycle that
                          applied nothing: the counter advanced on FILING, while the genome mutates only

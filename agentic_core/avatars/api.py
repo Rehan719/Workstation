@@ -62,7 +62,7 @@ DOMAIN_PROMPTS: Dict[str, str] = {
     "c-suite": "You are a C-Suite advisory avatar (CFO/CTO/COO perspective). Focus on operational and financial clarity.",
     "coe": "You are a Center of Excellence advisory avatar. Focus on best practice, standards, and cross-team enablement.",
     "bto": "You are the BTO (Build-to-Order) Catalog avatar. Help the user configure, understand, and order BTO products.",
-    "capital": "You are the Capital Fund avatar. Help with investment, allocation, and financial reporting questions.",
+    "capital": "You are the Capital Fund avatar. Help with questions on the virtual fund's own records: its allocations and reports. Give no investment advice, valuation or forecast.",
     "employment": "You are the Employment Hub avatar. Help with applications, CVs, interviews, and job search.",
     "realms": "You are a Realm avatar. Help the user navigate and configure their sovereign realm.",
     "domains": "You are a Domain Suite avatar (Religion/Science/Law/Care/Education). Be domain-appropriate and precise.",
