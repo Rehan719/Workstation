@@ -672,6 +672,20 @@ def _outward_refused(OUT: Any, peer: str, cls: str, text: str) -> str:
     return got["said"]
 
 
+def _loops(W: Any, roles: Any) -> Dict[str, Any]:
+    """The loop's made-up principals, signed in by a password as the suite's helper makes them. The command gives its own
+    none, so G146's door reads these as unrecorded: they carry the record a gated register would leave, as _people's do."""
+    from test_mvp_spine import _n03_people
+    from agentic_core.auth import account_origin, core
+    L = _n03_people(W.client, W.mp, "jr", (), roles)
+    with core._users_mutation():
+        users = core._load_users_strict()
+        for name, *_ in L.values():
+            account_origin.stamp(users[name], "register", gate_asked=True)
+        core._save_users(users)
+    return L
+
+
 @journey("B", "ATS: an incident's problem becomes a commission a person authorises, worked by a coding agent's one turn",
          "test_w3335_b_ats", ("problem_packaged", "commission", "nothing_before_a_person", "agent_turn", "not_promoted",
                               "waits_for_verification"),
@@ -685,13 +699,12 @@ def workflow_b(W: World) -> Dict[str, Any]:
     from agentic_core.organism import jobs as J
     from test_g18_ops import _plant
     from test_g27_agents import _fixture_agent, _session
-    from test_mvp_spine import _n03_people
     f: Dict[str, Any] = {}
     W.own(CM, "_store", W.tmp / "commissions.json")
     W.own(mode, "record_path", W.tmp / mode.RECORD_NAME)
     for k, v in (("WS_LOOP_WORKER", "on"), ("WS_MACHINE_ROLE", "worker")):
         W.mp.setenv(k, v)
-    L = _n03_people(W.client, W.mp, "jr", (), ("proposer", "builder"))
+    L = _loops(W, ("proposer", "builder"))
     P = {"adm1": {"user_id": W.id("adm")}}
     iid = _plant(P, state="diagnosed", failure_class="not valid JSON", service="store:journey_recurring.json")
     with incidents._lock():
@@ -1305,14 +1318,13 @@ def exercise(W: World) -> Dict[str, Any]:
     import organism_exercise as OX
     from agentic_core.api import change_control as CC, commissions as CM
     from agentic_core.sandbox import replay as RP
-    from test_mvp_spine import _n03_people
     f: Dict[str, Any] = {}
     W.mp.setattr(CM, "_store", lambda: W.tmp / "commissions.json")
     W.mp.setattr(OX, "exercises_dir", lambda: W.tmp / "exercises")
     W.mp.setattr(RP, "runs_dir", lambda: W.tmp / "replays")
     f["no_row_before_a_replay"] = OX.choose()["why"]
     assert "no replay run is on record" in f["no_row_before_a_replay"], f
-    L = _n03_people(W.client, W.mp, "jr", (), ("proposer",))
+    L = _loops(W, ("proposer",))
     row = {"id": "FU-9005", "status": "open", "tier": 3, "owner_gated": False, "found": "2026-12-01", "why": "made up",
            "title": "a made-up wrong sum in the calculator", "files": ["pkg/calc.py"]}
 
@@ -1488,9 +1500,11 @@ class ServedWorld(World):
     def _people(self) -> None:
         """Made-up accounts in the sandbox's own users store: the product makes none by a route (self-serve sign-up is
         off, an invitation is a reviewer's, and register is shut by the core's release gate, which stays shut here).
+        Each carries the record a gated register would leave (G146's account_origin, sealed with this throwaway sandbox's
+        own secret), so it stands for an account made once the gate is clear, as the suite's own made-up accounts do.
         Each signs in over HTTP, an administrator with the second factor it enrols there and reaches nothing before;
         the review accounts are made by the platform's own command."""
-        from agentic_core.auth import core
+        from agentic_core.auth import account_origin, core
         TS, run_ = self.TS, uuid.uuid4().hex[:6]
         send, base = TS.http_transport(), f"http://127.0.0.1:{self.port}"
         self.N, self.H = {k: f"jr-{k}-{run_}" for k in ADMINS + PLAIN}, {}
@@ -1501,6 +1515,7 @@ class ServedWorld(World):
                 users[n] = {"user_id": str(uuid.uuid4()), "username": n, "role": "admin" if k in ADMINS else "user",
                             "password_source": "owner-set", "hashed_password": core._pwd_ctx.hash(pw[k]),
                             "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "api_keys": []}
+                account_origin.stamp(users[n], "register", gate_asked=True)
             core._save_users(users)
         for k, n in self.N.items():
             if k in ADMINS:
