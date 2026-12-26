@@ -192,13 +192,12 @@ describe('RecitationScoring: held, sent once at the learner\'s choice, every fin
 
   it('G168 says when no model is installed, and a take with no finding says which rules were assessed', async () => {
     vi.stubGlobal('OfflineAudioContext', FakeOffline);
-    serve({ status: 200, body: { ...RESULT, findings: [] } });
+    serve({ status: 200, body: { ...RESULT, findings: [], assessed_said: 'made-up: one rule was assessed, and two were not' } });
     render(<RecitationScoring verseRef="2:7" take={madeUpTake()} hold={{ ...OPEN, model: { installed: false, said: 'made-up: no acoustic model is installed' } }} />);
     expect(screen.getByTestId('recitation-scoring-model').textContent).toBe('made-up: no acoustic model is installed');
     fireEvent.click(screen.getByTestId('recitation-send'));
     //  joined with G167: no finding is never said as nothing wrong; the page says what was assessed, in the server's words
-    await waitFor(() => expect(screen.getByTestId('recitation-assessed').textContent).toBe(assessedSaid({ ...RESULT, findings: [] } as never)));
-    expect(screen.getByTestId('recitation-assessed').textContent).not.toBe('');
+    await waitFor(() => expect(screen.getByTestId('recitation-assessed').textContent).toBe('made-up: one rule was assessed, and two were not'));
     expect(screen.queryAllByTestId('recitation-finding')).toEqual([]);
   });
 });

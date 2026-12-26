@@ -337,7 +337,13 @@ def test_g64b_p1522_no_product_module_or_script_downloads_a_model(tmp_path):
     hub's or a framework's download function, the local runtime's pull, or a hub's file address; a test reaches no other
     machine (test_wout_l1_: refused, recorded and failed), a library's first use downloads nothing (test_w3015_), and the
     weights a test needs are random bytes it makes (test_w3020_). Plants in a copy: each download form is found."""
-    assert _download_sites(ROOT) == []
+    #  CHANGED ON PURPOSE (G183; G163, W3513, by the Owner's ruling of 2026-12-26 on P12.7's test machine): one program asks a
+    #  runtime for a download, once: the borrowed test machine's `install`, which a person types there. No module names it
+    #  (test_g163_p12_7_clause_4_) and no workflow starts it
+    assert [s.rsplit(":", 1)[0] + " " + s.rsplit(" ", 1)[1] for s in _download_sites(ROOT)] == [
+        "scripts/test_machine.py /api/pull"], _download_sites(ROOT)
+    assert not [p for p in (ROOT / ".github").rglob("*") if p.is_file() and "test_machine" in p.read_text(
+        encoding="utf-8", errors="replace").replace("test_g163_test_machine", "")]
     base = tmp_path / "copy"
     (base / "agentic_core" / "x").mkdir(parents=True)
     (base / "scripts").mkdir()

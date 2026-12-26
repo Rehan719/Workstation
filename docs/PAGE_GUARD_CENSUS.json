@@ -15,10 +15,10 @@
   "scan_only_no_open_clause": 0,
   "pages": 315,
   "rendered_test_files": 450,
-  "testids_declared": 2998,
-  "testids_exercised": 2458,
-  "testids_not_exercised": 540,
-  "testids_acts_not_exercised": 0,
+  "testids_declared": 3000,
+  "testids_exercised": 2459,
+  "testids_not_exercised": 541,
+  "testids_acts_not_exercised": 1,
   "testids_says_not_exercised": 184,
   "testids_control_not_exercised": 113,
   "testids_structure_not_exercised": 243,
@@ -9474,14 +9474,14 @@
    "testids_exercised": 24
   },
   "apps/workstation-superapp/src/pages/Safeguarding.tsx": {
-   "tests": 0,
+   "tests": 1,
    "seen": 0,
-   "source": 0,
+   "source": 1,
    "unclassified": 0,
    "driving_a_route": 0,
    "rendered_tests": 1,
-   "testids": 22,
-   "testids_exercised": 17
+   "testids": 24,
+   "testids_exercised": 18
   },
   "apps/workstation-superapp/src/pages/SetPassword.tsx": {
    "tests": 1,
@@ -14658,7 +14658,8 @@
     "apps/workstation-superapp/src/components/GuardianPanel.tsx",
     "apps/workstation-superapp/src/components/layout/Sidebar.tsx",
     "apps/workstation-superapp/src/pages/Login.tsx",
-    "apps/workstation-superapp/src/pages/OutsideSignInCallback.tsx"
+    "apps/workstation-superapp/src/pages/OutsideSignInCallback.tsx",
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
    ],
    "drives_route": false,
    "kind": "source",
@@ -14674,6 +14675,7 @@
     "apps/workstation-superapp/src/pages/Login.test.tsx",
     "apps/workstation-superapp/src/pages/Login.w2701.test.tsx",
     "apps/workstation-superapp/src/pages/OutsideSignInCallback.test.tsx",
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
     "apps/workstation-superapp/src/theme/ThemeContext.test.tsx"
    ]
@@ -47831,6 +47833,14 @@
     "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
    ]
   },
+  "safeguarding-done": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": false,
+   "queried_by": [],
+   "carries": "acts"
+  },
   "safeguarding-failed": {
    "pages": [
     "apps/workstation-superapp/src/pages/Safeguarding.tsx"
@@ -47913,6 +47923,15 @@
    ]
   },
   "safeguarding-unread": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Safeguarding.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
+   ]
+  },
+  "safeguarding-waiting": {
    "pages": [
     "apps/workstation-superapp/src/pages/Safeguarding.tsx"
    ],

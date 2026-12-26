@@ -270,7 +270,8 @@ def test_g126_the_readmes_test_count_is_a_dated_collection_not_a_pass_count():
     assert m, "the README's test count says what it is: collected, dated, not a pass count"
     #  CHANGED ON PURPOSE (PR 501 CI fix, 2026-12-25): the count is recollected on the wave-4 tree (3,391, was 3,008 of
     #  2026-12-24), so its date moves with it; a count is only true of the tree it was taken on
-    assert m.group(2) == "2026-12-25"
+    #  CHANGED ON PURPOSE (G183): recollected after wave 5's rounds (4,060; the tree defines more tests than 3,391)
+    assert m.group(2) == "2026-12-26"
     assert "1,330 integration tests passing" not in text, "the 22 Nov pass count is not today's tree"
     n = int(m.group(1).replace(",", ""))
     #  a collection is never below the test functions the tree defines at module level (parametrised ones add more)
