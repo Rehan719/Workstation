@@ -427,7 +427,13 @@ def test_w1913_duas_and_ayat_come_only_from_a_licensed_source_and_guidance_only_
     got = client.get(f"{Q}/worship/duas?topic_id=t1", headers=LA)
     assert got.status_code == 200 and not _ARABIC.search(got.text), got.text[:300]
     assert [a["reference"] for a in got.json()["ayat"]] == ["{{quran:1:1:1-2}}", "{{quran:2:2:1-3}}"], got.text[:300]
-    assert got.json()["dataset_pinned"] is (qag.dataset() is not None) is False
+    #  CHANGED ON PURPOSE (merged round G187, FU-2164): the tree pins the Owner's file now; with the pin taken away the
+    #  answer says none is pinned, as before
+    assert got.json()["dataset_pinned"] is (qag.dataset() is not None) is True
+    with monkeypatch.context() as unpinned:
+        unpinned.setattr(qag, "tracked_pins", lambda root=None: {})
+        got = client.get(f"{Q}/worship/duas?topic_id=t1", headers=LA)
+        assert got.json()["dataset_pinned"] is (qag.dataset() is not None) is False and not _ARABIC.search(got.text)
     assert client.get(f"{Q}/worship/duas?topic_id=t2", headers=LA).status_code == 404
     quoted = (APP / "components" / "qep" / "Worship.tsx").read_text(encoding="utf-8")
     assert "<QuotedText key={a.ref} text={a.reference}" in quoted, "the ayat are not drawn through W1956's renderer"

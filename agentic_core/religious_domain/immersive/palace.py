@@ -146,9 +146,12 @@ def verses(surah: int, first: int, last: int, data=None) -> List[Dict[str, Any]]
     out = []
     for a in range(first, last + 1):
         text = data.get((surah, a)) if isinstance(data, dict) else None
+        #  G187 - the file writes the Basmala at the head of this verse 1: how it is named is a scholar's to say
+        opens = bool(text) and _qag.opening_words(data, surah, a) > 0
+        text = None if opens else text
         out.append({"ref": f"{surah}:{a}", "passage_id": _q._pid(surah, a), "text_arabic": text,
                     "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest() if text else None,
-                    "said": ("the verified dataset's bytes at this verse's id" if text else NO_DATASET_SAID)})
+                    "said": ("the verified dataset's bytes at this verse's id" if text else _qag.OPENING if opens else NO_DATASET_SAID)})
     return out
 
 

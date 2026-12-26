@@ -357,14 +357,15 @@ def passage_view(ref: str, verses: Optional[Dict[Tuple[int, int], str]]) -> Dict
     if len(bits) > 2:
         w1, w2 = (int(x) for x in bits[2].split("-"))
     elif verses and (s, a) in verses:
-        w1, w2 = 1, len(verses[(s, a)].split(" "))
+        w1, w2 = 1, len(_qag.word_spans(verses[(s, a)]))
     else:
         w1 = w2 = 0
     span = f"{s}:{a}:{w1}-{w2}" if w1 else None
     #  review 2 (W1957): the answer says a quote is withheld whenever the renderer would withhold it: no licensed
     #  dataset pinned (for a span the model named too), or words the pinned verse does not hold
+    #  G187: and a quote of verse 1 that holds the Basmala written at its head, until a scholar says how it is named
     withheld = (_qag.NO_DATASET if not verses else
-                _qag.NO_PASSAGE if not span or _qag.source_words(verses, s, a, w1, w2) is None else None)
+                _qag.NO_PASSAGE if not span else _qag.quotable(verses, s, a, w1, w2)[1])
     if withheld:
         span = None
     found = explanations(f"{s}:{a}")

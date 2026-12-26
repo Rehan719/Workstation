@@ -29,9 +29,16 @@ writes new Qur'anic text.
    row because the production image holds docs/ and not scripts/), under a folder the image copies (IMAGE_HELD), read
    only when its bytes hash to the pin and only while the row is current. It is in
    Tanzil's text form: one line per verse, SURAH|AYAH|TEXT, words split by single spaces, lines starting with # its
-   notice. NO DATASET IS PINNED IN THIS TREE: until the Owner supplies the licensed file and its pin, every Arabic run a
-   model writes is blocked, so the feature fails closed. Tests plant a made-up dataset of chr()-built abjad letters in
-   their own temporary folder and pin it in their own process only.
+   notice. G187 (26 Dec 2026): the file the Owner chose is pinned (docs/quran/). With no pin, or any other bytes, every
+   Arabic run a model writes is blocked, so the feature fails closed. A scholar has yet to confirm the edition.
+   WHAT A WORD IS (G187): the file writes many of its pause, quarter and prostration signs with a space on each side, so a
+   word is what holds a letter; a sign standing alone is no word, and goes with the word before it (the quarter sign,
+   and any sign that opens a verse, with the word after it). A quote has every sign of its words or it is not exact.
+   THE BASMALA (G187): the file writes it at the head of verse 1 of other surahs (opening_words finds where, by comparing
+   with the file's own 1:1). How such a quote is named is a scholar's to say, so until one says, a quote named as verse 1
+   that holds any of those words is withheld (OPENING).
+   Tests also plant a made-up dataset of chr()-built abjad letters in their own temporary folder and pin it in their own
+   process only.
 4. HELD (hold HOLD of docs/HOLDS_REGISTER.json, found by HOLD_WHAT): the gate, the reference form, the renderer and the
    log are ON only for the Owner's review accounts (agentic_core/holds.py; never a child's account, never with
    sign-in off). For every other account each output is ruled exactly as before (W738's apply_arabic_rule: Arabic
@@ -83,6 +90,11 @@ _ESCAPE = re.compile(r"\\u([dD][89abAB][0-9a-fA-F]{2})\\u([dD][c-fC-F][0-9a-fA-F
 _ESCAPE_ALPHABET = re.compile(r"[\\&#;uxX0-9a-fA-F]*", re.ASCII)
 _REFERENCE_AT_END = re.compile(REFERENCE.pattern + r"\s*\Z", re.ASCII)
 BLOCKED = "Arabic withheld: it did not match the source"
+#  G187 - the same sentence, and why, where the letters are the source's and only its marks or signs are not
+MARKS_DIFFER = BLOCKED + " (the letters are the same, but a vowel mark, a pause mark, another sign or a space is missing or different)"
+#  G187 - a quote of verse 1 that holds the Basmala this file writes at its head
+OPENING = ("Arabic withheld: the source file writes the Basmala at the head of this verse 1, and a scholar has yet to say "
+           "how a quote that holds it is named")
 NO_DATASET = ("Arabic withheld: no licensed dataset is pinned in the platform yet, so the verified source text cannot "
               "be shown")
 NO_PASSAGE = "Arabic withheld: the reference names no passage of the verified source"
@@ -93,6 +105,9 @@ REASONS = {
     "no_dataset": "no licensed dataset is pinned, so no Arabic can be checked against the source",
     "no_passage": "the reference names no passage or word of the verified source",
     "not_the_source": "the Arabic is not the verified source's bytes at the passage it cites",
+    "marks_differ": "the letters are the verified source's at the passage it cites, but a mark, a sign or a space is missing or different",
+    "opening_words": ("the quote is named as verse 1 and holds the Basmala the source file writes at its head; a scholar has "
+                      "yet to say how it is named"),
 }
 LOG_CAP = 5_000_000            # bytes: past this the log keeps each block's hash and why, without its bytes
 LOG_NAME = "quran_arabic_blocks.jsonl"
@@ -172,7 +187,15 @@ def dataset(pins: Optional[Dict[str, str]] = None,
     verse twice, or the licence row not current. None means every Arabic run is blocked."""
     root = pathlib.Path(root or ROOT)
     pins = tracked_pins(root) if pins is None else pins
-    if not isinstance(pins, dict) or len(pins) != 1 or _licence_row(root) is None:
+    if _licence_row(root) is None:
+        return None
+    raw = pinned_bytes(pins, root)
+    return None if raw is None else verses_of(raw)
+
+
+def pinned_bytes(pins: Any, root: pathlib.Path) -> Optional[bytes]:
+    """The bytes of the one pinned file, hashed now and equal to the pin, or None (G184: the pages read it here too)."""
+    if not isinstance(pins, dict) or len(pins) != 1:
         return None
     (rel, sha), = pins.items()
     if not str(rel).startswith(IMAGE_HELD):          # a file the image does not copy could never be read in production
@@ -187,6 +210,11 @@ def dataset(pins: Optional[Dict[str, str]] = None,
     digest = hashlib.sha256(raw).hexdigest()
     if digest != sha:
         return None
+    return raw
+
+
+def verses_of(raw: bytes) -> Optional[Dict[Tuple[int, int], str]]:
+    """{(surah, ayah): the verse's text} of a file in Tanzil's text form, or None when any line is not one."""
     try:
         text = raw.decode("utf-8")
     except UnicodeDecodeError:
@@ -209,18 +237,84 @@ def dataset(pins: Optional[Dict[str, str]] = None,
     return verses
 
 
+def file_notice(root: Optional[pathlib.Path] = None) -> Optional[str]:
+    """G187 - the pinned file's own notice (its title, copyright and licence lines, as the file has them), or None."""
+    root = pathlib.Path(root or ROOT)
+    raw = pinned_bytes(tracked_pins(root), root)
+    lines = [x[1:].strip() for x in (raw or b"").decode("utf-8", "replace").splitlines() if x.startswith("#")]
+    at = next((i for i, x in enumerate(lines) if x.startswith("Tanzil Quran Text")), None)
+    if at is None:
+        return None
+    end = next((i for i in range(at, len(lines)) if not lines[i]), len(lines))
+    return "\n".join(lines[at:end])
+
+
+_QUARTER_SIGN = chr(0x6DE)
+
+
+def _letters(text: str) -> str:
+    """The letters alone: marks, signs and stretching taken out, words parted by one space. Only ever used to say why a
+    quote is withheld, or to withhold one: never to call a quote exact."""
+    return " ".join("".join(c if c == " " or unicodedata.category(c) == "Lo" else "" for c in text).split())
+
+
+def word_spans(text: str) -> List[Tuple[int, int]]:
+    """G187 - where each word of a verse stands among its space-separated pieces: (first, last) piece, the signs that go
+    with it included. A piece with no letter is a sign, never a word."""
+    out: List[List[int]] = []
+    ahead: Optional[int] = None
+    for i, piece in enumerate(text.split(" ")):
+        if any(unicodedata.category(c) == "Lo" for c in piece):
+            out.append([i if ahead is None else ahead, i])
+            ahead = None
+        elif ahead is None and out and not piece.startswith(_QUARTER_SIGN):
+            out[-1][1] = i
+        elif ahead is None:
+            ahead = i
+    if ahead is not None and out:
+        out[-1][1] = i
+    return [(a, b) for a, b in out]
+
+
+def opening_words(verses: Optional[Dict[Tuple[int, int], str]], surah: int, ayah: int) -> int:
+    """G187 - how many words at the head of this line are the Basmala written before verse 1 of another surah: 0 where the
+    line does not open with the letters of the file's own 1:1. Compared by letters, since two lines write a mark of it
+    otherwise; what it finds is only ever withheld, never shown or changed."""
+    first = (verses or {}).get((1, 1))
+    text = (verses or {}).get((surah, ayah))
+    if surah == 1 or ayah != 1 or not first or not text:
+        return 0
+    n, own = len(word_spans(first)), _letters(first)
+    words = _letters(text).split()
+    return n if own and " ".join(words[:n]) == own else 0
+
+
 def source_words(verses: Optional[Dict[Tuple[int, int], str]], surah: int, ayah: int, first: int,
                  last: int) -> Optional[str]:
-    """The dataset's own bytes for words first..last of the verse (its single spaces kept), or None."""
+    """The dataset's own bytes for words first..last of the verse (its single spaces and its signs kept), or None."""
     if not verses:
         return None
     text = verses.get((surah, ayah))
     if text is None:
         return None
-    words = text.split(" ")
-    if first < 1 or last < first or last > len(words) or any(w == "" for w in words[first - 1:last]):
+    pieces, spans = text.split(" "), word_spans(text)
+    if first < 1 or last < first or last > len(spans):
         return None
-    return " ".join(words[first - 1:last])
+    chosen = pieces[spans[first - 1][0]:spans[last - 1][1] + 1]
+    return None if "" in chosen else " ".join(chosen)
+
+
+def quotable(verses: Optional[Dict[Tuple[int, int], str]], surah: int, ayah: int, first: int,
+             last: int) -> Tuple[Optional[str], Optional[str]]:
+    """G187 - (the source's bytes for a reference, None), or (None, the sentence saying why they are withheld)."""
+    if verses is None:
+        return None, NO_DATASET
+    text = source_words(verses, surah, ayah, first, last)
+    if text is None:
+        return None, NO_PASSAGE
+    if first <= opening_words(verses, surah, ayah):
+        return None, OPENING
+    return text, None
 
 
 # ── the gate ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -403,9 +497,9 @@ def gate(text: Any, *, agent: str = "", verses: Any = "tracked", log: bool = Tru
             if src is None:
                 why = "no_passage"
             elif run.encode("utf-8") == stripped(src).encode("utf-8"):
-                why = None
+                why = "opening_words" if w1 <= opening_words(data, s, a) else None
             else:
-                why = "not_the_source"
+                why = "marks_differ" if _letters(run) == _letters(src) else "not_the_source"
         cut = ref.start() if ref is not None else start
         if why is None:                       # an exact quote: the reference stays, the model's bytes go
             pieces.append(clean[at:ref.end()])
@@ -415,7 +509,7 @@ def gate(text: Any, *, agent: str = "", verses: Any = "tracked", log: bool = Tru
             #  review 2: BLOCKED begins with "A", a hex digit, so after an escape not whole ("\\u062", "&#x62") it
             #  completed one into Arabic for whatever parses the output (json.loads read U+062A); a space ends it first
             pieces.append(before + " " if _escape_hold(before) < len(before) else before)
-            pieces.append(BLOCKED)
+            pieces.append({"marks_differ": MARKS_DIFFER, "opening_words": OPENING}.get(why, BLOCKED))
             blocked.append({"why": why, "reference": ":".join(ref.groups()[:2]) + ":" + "-".join(ref.groups()[2:])
                             if ref is not None else None, "bytes": run.encode("utf-8")})
         at = end

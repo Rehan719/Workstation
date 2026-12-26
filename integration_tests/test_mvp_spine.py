@@ -116933,7 +116933,8 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
         "agentic_core/auth/testers.py::_inside": [],
         #  CHANGED ON PURPOSE (W1956, P6.18 clauses 1 and 2, round 1956, 2026-12-04): the gate's dataset file,
         #  named by the licence row's dataset_pins under a folder the image copies (quran_arabic_gate.IMAGE_HELD)
-        "agentic_core/ai/quran_arabic_gate.py::dataset": [t for t in _qag1956.tracked_pins() if not held(t)],
+        #  G187: read by pinned_bytes, which dataset() asks
+        "agentic_core/ai/quran_arabic_gate.py::pinned_bytes": [t for t in _qag1956.tracked_pins() if not held(t)],
         #  CHANGED ON PURPOSE (merged round G158, P6.8 clause 3): the recording policy's own file, named by its dated record
         #  under docs/ (_POLICY_PATH), which the image copies; none is named today, and one that is missing holds
         "agentic_core/religious_domain/teaching_transcript.py::policy_state": [],
@@ -157613,8 +157614,12 @@ def test_w1970_every_marked_arabic_run_is_classified_without_calling_any_scriptu
     assert not arabic.search(held_raw) and all(re.fullmatch(r"[0-9a-f]{64}", k) for v in held["paths"].values()
                                                for k in v["runs"]), "the held list carries text"
     assert "Nothing here says a run is or is not Quran text" in held["about"] and "scholar" in held["about"]
-    assert _qs.DATASET_PINS == {} and not any(v.get("dataset") or v.get("dataset quote")
-                                              for v in res["arabic_classes"].values()), "a dataset is claimed"
+    #  CHANGED ON PURPOSE (merged round G187, FU-2164): the Owner's file is pinned: it alone is the dataset, each of its
+    #  6,236 lines, and no other file's run is called a quote of it (a run held for a scholar stays held)
+    assert list(_qs.DATASET_PINS) == ["docs/quran/tanzil-uthmani-v1.1.txt"]
+    assert {p: v["dataset"] for p, v in res["arabic_classes"].items() if v.get("dataset")} == {
+        "docs/quran/tanzil-uthmani-v1.1.txt": 6236}, "a dataset is claimed"
+    assert not any(v.get("dataset quote") for v in res["arabic_classes"].values()), "a held run was taken off the list"
     reg = json.loads((root / "docs/SOURCES.json").read_text(encoding="utf-8"))
     assert any(r["id"] == _qs.DATASET_ROW for r in reg["rows"]), "the dataset's licence row is not in the register"
     assert not arabic.search((root / "scripts/quran_content_scan.py").read_text(encoding="utf-8"))
@@ -161556,6 +161561,22 @@ def _w1956_dataset(tmp_path):
     return fx, pins, words
 
 
+def _g187_unpinned(tmp_path):
+    """G187 (FU-2164) - a root whose register of sources is the tree's with its one pin taken away, so what W1956 and W1957
+    prove with no dataset pinned is still proved now that the tree pins the Owner's file."""
+    import json
+    import pathlib
+    real = pathlib.Path(__file__).resolve().parents[1]
+    bare = tmp_path / "g187-unpinned"
+    (bare / "docs").mkdir(parents=True, exist_ok=True)
+    src = json.loads((real / "docs/SOURCES.json").read_text(encoding="utf-8"))
+    row = next(r for r in src["rows"] if r.get("id") == "tanzil-text-licence")
+    assert row["dataset_pins"], "the tree pins nothing"
+    row["dataset_pins"] = {}
+    (bare / "docs/SOURCES.json").write_text(json.dumps(src), encoding="utf-8")
+    return bare
+
+
 def test_w1956_no_model_arabic_reaches_a_page_unless_it_is_the_dataset_s_bytes_at_its_id(client, monkeypatch, tmp_path):
     """W1956 (P6.18 clauses 1 and 2; the Owner's ruling of 28 Nov 2026 ~20:45 UK, the safe form: the AI selects, quotes
     and explains, the Arabic shown is always the verified source, the AI never writes new Qur'anic text). Held with
@@ -161566,10 +161587,10 @@ def test_w1956_no_model_arabic_reaches_a_page_unless_it_is_the_dataset_s_bytes_a
        character references (review 1: three callers parse a model's JSON after the gate), reaches the page with no
        Arabic and BLOCKED in its place; each block is in the Owner's log once with its route, why, the sha256 of its
        bytes and the bytes, and the caller's name without what a request or a record put in it; the Owner's command
-       counts per route and never prints the bytes. The tracked pins are empty, so with the
-       tree's own dataset an exact quote is blocked too (fails closed). FAILS TODAY: the gate does not exist;
+       counts per route and never prints the bytes. With the tree's one pin taken
+       away an exact quote is blocked too (fails closed; G187). FAILS TODAY: the gate does not exist;
     L2 AN EXACT QUOTE PASSES: the model's bytes are taken out and its reference stays; the renderer's route answers the
-       dataset's own bytes for that span (and its licence row), the tree's own answer says no dataset is pinned; a
+       dataset's own bytes for that span (and its licence row), with no pin the answer says no dataset is pinned; a
        format character inside the quote is not text; the stream lets out no Arabic token and ends with the whole
        answer gated; with no grant (a user, the administrator), each answer is W738's rule exactly and the route is
        a path not served (404); nothing is logged for them;
@@ -161620,13 +161641,15 @@ def test_w1956_no_model_arabic_reaches_a_page_unless_it_is_the_dataset_s_bytes_a
     def logged():
         return [json.loads(x) for x in logp.read_text(encoding="utf-8").splitlines()] if logp.exists() else []
 
-    #  the tree pins no dataset: the licence row's dataset_pins (the gate's) and F01's DATASET_PINS (the scan's) are
-    #  the same pins, both empty, and the dataset the gate reads is none
+    #  CHANGED ON PURPOSE (merged round G187, FU-2164): the tree pins the Owner's one file: the licence row's dataset_pins
+    #  (the gate's) and F01's DATASET_PINS (the scan's) are the same pin; with it taken away the gate reads none
     import ast as _ast0
     scan = _ast0.parse((root / "scripts/quran_content_scan.py").read_text(encoding="utf-8"))
     scan_pins = [_ast0.literal_eval(n.value) for n in scan.body if isinstance(n, _ast0.AnnAssign)
                  and getattr(n.target, "id", "") == "DATASET_PINS"]
-    assert scan_pins == [qag.tracked_pins()] == [{}] and qag.dataset() is None, scan_pins
+    assert scan_pins == [qag.tracked_pins()] and len(scan_pins[0]) == 1 and len(qag.dataset() or ()) == 6236, scan_pins
+    unpinned = _g187_unpinned(tmp_path)
+    assert qag.tracked_pins(unpinned) == {} and qag.dataset(root=unpinned) is None
     assert all(str(k).startswith(qag.IMAGE_HELD) for k in scan_pins[0]), "a pinned file the image does not copy"
     fx, pins, words = _w1956_dataset(tmp_path)
     w = words[(1, 1)]
@@ -161657,7 +161680,7 @@ def test_w1956_no_model_arabic_reaches_a_page_unless_it_is_the_dataset_s_bytes_a
     no_mark = w[0] + " " + "".join(c for c in w[1] if c != chr(0x64F))  # a vowel mark taken away
     pform = w[0] + " " + chr(0xFEE3) + w[1][1:]                         # the first letter as its presentation form
     cases = {"one letter changed": (f"Explained: {{{{quran:1:1:1-2}}}} {one_letter} and why.", "not_the_source", one_letter),
-             "a mark taken away": (f"Explained: {{{{quran:1:1:1-2}}}} {no_mark} and why.", "not_the_source", no_mark),
+             "a mark taken away": (f"Explained: {{{{quran:1:1:1-2}}}} {no_mark} and why.", "marks_differ", no_mark),
              "a presentation form": (f"Explained: {{{{quran:1:1:1-2}}}} {pform} and why.", "not_the_source", pform),
              "Extended-B": (f"A sign {chr(0x0889)}{chr(0x0898)} here.", "no_reference", chr(0x0889) + chr(0x0898)),
              "Arabic-Indic digits": (f"Verse {chr(0x0662)}{chr(0x0665)}{chr(0x0665)} here.", "no_reference",
@@ -161772,8 +161795,8 @@ def test_w1956_no_model_arabic_reaches_a_page_unless_it_is_the_dataset_s_bytes_a
     o = _ensure_loop().run_until_complete(_w2909_admitted("complete", "x", agent="w1956", prefer="native"))
     assert qag.BLOCKED in o["output"] and arabic_in(o["output"]) == [] and o["arabic"]["quran_gate"]["blocked"] == 1
     _prov.set_request_user("")
-    #  with the tree's own pins (none): an exact quote is blocked, and the renderer says no dataset is pinned
-    monkeypatch.setattr(qag, "ROOT", root)
+    #  with no pin (the tree's taken away): an exact quote is blocked, and the renderer says no dataset is pinned
+    monkeypatch.setattr(qag, "ROOT", unpinned)
     out, body = ask("adult", f"Explained: {{{{quran:1:1:1-2}}}} {exact} and why.")
     assert qag.BLOCKED in out and arabic_in(body) == [] and logged()[-1]["why"] == "no_dataset"
     q0 = client.get("/api/v1/quran/quotes?refs=1:1:1-2", headers=heads["adult"]).json()
@@ -161829,7 +161852,7 @@ def test_w1956_no_model_arabic_reaches_a_page_unless_it_is_the_dataset_s_bytes_a
     assert f'is_open("{qag.HOLD}", user)' in gate_src and h["held_text"] == holds.held_text_for(h)
     src_rows = {r["id"]: r for r in json.loads((root / "docs/SOURCES.json").read_text(encoding="utf-8"))["rows"]}
     assert "agentic_core/ai/quran_arabic_gate.py" in src_rows["tanzil-text-licence"]["used_by"]
-    assert src_rows["tanzil-text-licence"]["dataset_pins"] == {} and qag.DATASET_ROW == "tanzil-text-licence"
+    assert list(src_rows["tanzil-text-licence"]["dataset_pins"]) == ["docs/quran/tanzil-uthmani-v1.1.txt"] and qag.DATASET_ROW == "tanzil-text-licence"
     ret = {e["store"]: e for e in json.loads((root / "docs/RETENTION_REGISTER.json").read_text(encoding="utf-8"))["stores"]}
     assert ret[qag.LOG_NAME]["writer"] == ["agentic_core/ai/quran_arabic_gate.py:log_path"]
     reg = json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
@@ -161838,8 +161861,9 @@ def test_w1956_no_model_arabic_reaches_a_page_unless_it_is_the_dataset_s_bytes_a
     assert len(qa_rows) == 1 and (qa_rows[0]["status"] == "open" or qa_rows[0].get("closed_by") == "W1956"), qa_rows
     #  W3401 (2026-12-11), ON PURPOSE: the Owner chose the file on 4 Dec and ruled on 11 Dec (E6) that a round puts it
     #  in the tree and pins it, so the row is open at P6.18 with the Owner's words, no longer the Owner's
-    assert len(ds_rows) == 1 and ds_rows[0]["status"] == "open" and (ds_rows[0]["owner_gated"] is True or (
-        ds_rows[0]["slot"] == "P6.18" and _W3401_WORDS in ds_rows[0]["note"])), ds_rows
+    #  CHANGED ON PURPOSE (merged round G187): the Owner put the file in and pinned it, so the row is done, by that round
+    assert len(ds_rows) == 1 and (ds_rows[0]["status"], ds_rows[0]["closed_by"]) == ("done", "W3527"), ds_rows[0]["id"]
+    assert ds_rows[0]["slot"] == "P6.18" and _W3401_WORDS in ds_rows[0]["note"], ds_rows[0]["id"]
     qt = (app / "components/qep/QuotedText.tsx").read_text(encoding="utf-8")
     assert f"export const BLOCKED = '{qag.BLOCKED}';" in qt
     assert "export const QURAN_REFERENCE = /" + qag.REFERENCE.pattern + "/g;" in qt
@@ -169101,7 +169125,7 @@ def test_w1957_the_companion_quotes_by_id_and_explains_only_from_approved_texts(
        only as a reference in W1956's form (a passage the Qur'an has not, and a second naming of one, dropped), whose
        renderer answers the dataset's own bytes; the model's own Arabic never reaches the answer, and a run of it that
        is not the source is blocked and logged under the companion's route; a passage named by number is quoted the
-       same way, and with the tree's own pins (none) it is withheld with the renderer's sentence;
+       same way, and with no pin (the tree's taken away, G187) it is withheld with the renderer's sentence;
     L2 AN UNAPPROVED EXPLANATION IS REFUSED: a passage shows the explanation a rostered scholar approved, in its exact
        words with the scholar's line, and a passage whose explanation is only in review shows "no approved explanation
        yet" and not its text; the rendering is the named 1930 rendering's own route and row, with no text of the
@@ -169246,7 +169270,7 @@ def test_w1957_the_companion_quotes_by_id_and_explains_only_from_approved_texts(
         assert r.json()["said"] == co.BY_NUMBER and arabic_in(r.text) == [] and review_text not in r.text
     assert len(planted["prompts"]) == 1
     #  with the tree's own pins (none), a whole verse cannot be spanned: withheld with the renderer's sentence
-    monkeypatch.setattr(qag, "ROOT", root)
+    monkeypatch.setattr(qag, "ROOT", _g187_unpinned(tmp_path))   # G187: with the pin taken away
     r = client.post(C, json={"passage": "1:2"}, headers=H["la"])
     assert [(p["quote"], p["quote_withheld"]) for p in r.json()["passages"]] == [(None, qag.NO_DATASET)], r.text[:300]
     monkeypatch.setattr(qag, "ROOT", fx)
@@ -169326,7 +169350,7 @@ def test_w1957_the_companion_quotes_by_id_and_explains_only_from_approved_texts(
         ("1:2:1-2", "{{quran:1:2:1-2}}", None)], r.text[:400]
     r = client.post(C, json={"passage": "2:255"}, headers=H["la"])
     assert [(p["quote"], p["quote_withheld"]) for p in r.json()["passages"]] == [(None, qag.NO_PASSAGE)], r.text[:300]
-    monkeypatch.setattr(qag, "ROOT", root)
+    monkeypatch.setattr(qag, "ROOT", _g187_unpinned(tmp_path))   # G187: with the pin taken away
     r = client.post(C, json={"question": "w1957 review 2 a theme"}, headers=H["la"])
     assert [(p["quote"], p["quote_route"], p["quote_withheld"]) for p in r.json()["passages"]] == [
         (None, None, qag.NO_DATASET)] * 3, r.text[:400]

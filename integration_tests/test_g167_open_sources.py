@@ -345,7 +345,7 @@ def test_g167_the_text_command_takes_the_whole_file_unchanged_and_no_altered_one
         code = pin.main(["--check", str(f)])
         return code, capsys.readouterr().out
     letter = good.replace(chr(0x62F).encode(), chr(0x630).encode(), 1)
-    for raw, says in ((letter, "6236 different verses in 6236 lines"), (good.replace(b"\r\n", b"\n"), "not all Windows (CRLF)"),
+    for raw, says in ((letter, "6236 different verses in 6236 lines"), (good.replace(b"\r\n", b"\n"), "line ends: plain (LF)"),
                       (good.split(b"\r\n", 1)[1], "6235 different verses"), (good.replace(b"Tanzil", b"nobody"), "notice: missing"),
                       (good.replace(b"\r\n", b"\r\n\r\n", 1), "size:"), (b"\xff" + good, "not UTF-8")):
         code, out = run(raw)
@@ -386,7 +386,8 @@ def test_g167_the_owner_s_steps_give_the_command_what_it_checks_and_what_stays_h
         assert w in part, w
     holds = {h["id"]: h for h in _json("docs/HOLDS_REGISTER.json")["holds"]}
     assert all(holds[h].get("released_on") is None for h in ("H21", "H22", "H23", "H34"))
-    assert pin._gate().tracked_pins() == {} and pin.CHOSEN_SHA256.startswith("7f30c647")
+    #  CHANGED ON PURPOSE (merged round G187, FU-2164): the steps are done, and what they leave held is still held
+    assert pin._gate().tracked_pins() == {pin.PLACE: pin.CHOSEN_SHA256} and pin.CHOSEN_SHA256.startswith("7f30c647")
 
 
 #  ── review 1: religion and honesty ──────────────────────────────────────────────────────────────────────────────
@@ -399,7 +400,15 @@ def test_g167r1_the_text_command_works_on_a_windows_checkout(tmp_path):
         root = tmp_path / str(len(ends))
         for rel in ("docs/SOURCES.json", pin.SCAN):
             (root / rel).parent.mkdir(parents=True, exist_ok=True)
-            (root / rel).write_bytes((ROOT / rel).read_bytes().replace(b"\r\n", b"\n").replace(b"\n", ends))
+            raw = (ROOT / rel).read_bytes().replace(b"\r\n", b"\n")
+            #  CHANGED ON PURPOSE (merged round G187): the tree pins the Owner's file; the copy starts with no pin
+            if rel == pin.SCAN:
+                raw = re.sub(r"(?m)^DATASET_PINS: .*\n", lambda _: pin.NO_PINS, raw.decode("utf-8")).encode("utf-8")
+            else:
+                doc = json.loads(raw)
+                next(r for r in doc["rows"] if r["id"] == pin.ROW)["dataset_pins"] = {}
+                raw = (json.dumps(doc, ensure_ascii=False, indent=1) + "\n").encode("utf-8")
+            (root / rel).write_bytes(raw.replace(b"\n", ends))
         was = {rel: (root / rel).read_bytes() for rel in ("docs/SOURCES.json", pin.SCAN)}
         good, sha = _whole(), hashlib.sha256(_whole()).hexdigest()
         bad = good.replace(b"1|2|", b"1|x|", 1)

@@ -435,7 +435,14 @@ def vendored(root: pathlib.Path) -> Dict[str, Any]:
         raise Refused("the protocol register names no vendored schema: examined nothing")
     folder = root / "agentic_core" / "interop" / "schemas"
     notices = [p for p in folder.rglob("*") if re.match(r"(?i)(?:licen[cs]e|notice|copying)", p.name)]
+    #  G187 - and the text another party wrote that is kept whole in the tree: the licence row's own pin and words
+    kept = [{"row": r["id"], "path": path, "sha256": sha, "licence": (r.get("licence_check") or {}).get("licence", "not read"),
+             "commercial_use": (r.get("licence_check") or {}).get("commercial_use", "not read"),
+             "duties": (r.get("licence_check") or {}).get("duties") or []}
+            for r in json.loads((root / "docs/SOURCES.json").read_text(encoding="utf-8"))["rows"]
+            for path, sha in sorted((r.get("dataset_pins") or {}).items())]
     return {"source": f"{V.REGISTER_REL} (its own check: scripts/protocol_register.py check)",
+            "texts": kept, "texts_basis": "the rows of docs/SOURCES.json that pin a file, each with that row's own words",
             "basis": "the licence is the register's word for the protocol; no licence is read again here",
             "files": files, "by_licence": dict(sorted(collections.Counter(f["licence"] for f in files).items())),
             "licence_or_notice_files_beside_them": len(notices), "pending": pending, "written_here": own}
@@ -635,6 +642,9 @@ def render(d: Dict[str, Any]) -> str:
                    [[f["protocol"], f["version"], f["path"].rsplit("/", 1)[1], f["licence"], f["source_repository"],
                      f"`{f['source_commit'][:SHOWN]}`" if f["source_commit"] else "not recorded", f["read_on"]]
                     for f in v["files"]])
+    o += [f"Texts of another party kept whole in the tree: {v['texts_basis']}.", ""]
+    o += _md_table(["Row", "File", "Licence", "Commercial use", "Duties"],
+                   [[x["row"], x["path"], x["licence"], x["commercial_use"], "; ".join(x["duties"])] for x in v["texts"]])
     o += [f"Licence or notice files kept beside them: {v['licence_or_notice_files_beside_them']}. Named in the register "
           f"but not yet in the tree: {len(v['pending'])}. Written in this project, not vendored: "
           f"{len(v['written_here'])}.", "",
