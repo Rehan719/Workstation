@@ -325,6 +325,78 @@ def _device_stores(root: pathlib.Path, src: pathlib.Path) -> Dict[str, Any]:
                                     "reports")}
 
 
+#  G185 (FU-3512) - THE BROWSER'S OWN SPEECH ENGINES. A browser may turn a voice into words, or read words aloud, by a
+#  service of its maker: the browser's act, which no page can see. THE RECORD of the page files that may name either
+#  engine (one), of the files that open one through it, and of the file that shows where the voice or the words go
+#  beside each control. A file found and not recorded here is a finding, whatever docs/PRIVACY_FACTS.json holds.
+SPEECH_MODULE = f"{APP}/src/lib/browserSpeech.ts"
+SPEECH_HEARS = {f"{APP}/src/components/DictateButton.tsx": f"{APP}/src/components/DictateButton.tsx",
+                f"{APP}/src/pages/enterprise/VSBCockpit.tsx": f"{APP}/src/pages/enterprise/VSBCockpit.tsx"}
+SPEECH_READS = {f"{APP}/src/hooks/useAvatarSession.ts": f"{APP}/src/components/avatar/ConversationPanel.tsx",
+                f"{APP}/src/pages/enterprise/VSBCockpit.tsx": f"{APP}/src/pages/enterprise/VSBCockpit.tsx"}
+SPEECH_CLOSED = {"/religion", "/qep", "/children", "/care", "/law"}
+_SPEECH_NAME = re.compile(r"\b\w*(?:SpeechRecognition|[sS]peechSynthesis)\w*")
+
+
+def _page_files(root: pathlib.Path) -> List[pathlib.Path]:
+    """Every page file the app or a package ships: its code, its public scripts and its page (tests left out)."""
+    out = []
+    for top in ("apps", "packages"):
+        for p in sorted((root / top).rglob("*")) if (root / top).is_dir() else []:
+            if p.suffix in (".ts", ".tsx", ".js", ".jsx", ".mjs", ".html") and p.is_file() and ".test." not in p.name \
+                    and not {"node_modules", "dist", "__tests__"} & set(p.parts):
+                out.append(p)
+    return out
+
+
+def browser_speech(root: pathlib.Path) -> Dict[str, Any]:
+    module = _read(root, SPEECH_MODULE)
+    names, hears, reads = [], [], []
+    for p in _page_files(root):
+        text, rel = p.read_text(encoding="utf-8", errors="replace"), p.relative_to(root).as_posix()
+        if _SPEECH_NAME.search(text):
+            names.append(rel)
+        if rel != SPEECH_MODULE and re.search(r"\bopenRecogniser\(", text):
+            hears.append(rel)
+        if rel != SPEECH_MODULE and re.search(r"\breadAloud\(", text):
+            reads.append(rel)
+    said = {n: "".join(re.findall(r"'([^']*)'", m.group(1))) for n in ("HEARD_ELSEWHERE", "HEARD_ON_DEVICE",
+            "READ_ELSEWHERE", "READ_ON_DEVICE", "READ_NOT_HERE", "NO_BROWSER_VOICE")
+            if (m := re.search(rf"export const {n} = (.*?);\n", module, re.S))}
+    lists = {n: re.findall(r"'([^']+)'", m.group(1)) for n in ("CLOSED_PAGES", "CLOSED_SUBJECTS")
+             if (m := re.search(rf"export const {n} = \[(.*?)\]", module))}
+    return {"what": ("the browser's own speech engines, opened by a page: a browser may send the voice, or the words it "
+                     "reads aloud, to the company that makes it, perhaps in another country; the platform never "
+                     "receives the voice, and cannot see where the browser sent it"),
+            "other_party": "the maker of the person's browser (whichever browser they use)",
+            "off_until": "the person presses the control; the sentence is beside it before that",
+            "named_by": names, "voice_to_words": hears, "words_to_voice": reads,
+            "closed_pages": lists.get("CLOSED_PAGES", []), "closed_subjects": lists.get("CLOSED_SUBJECTS", []),
+            "said_beside_the_control": said,
+            "on_this_device_said_only_when": ("the browser answers that this language is recognised on the device, and is "
+                                              "then told to keep it there; or marks the voice it reads with as local"),
+            "read_from": [SPEECH_MODULE, "agentic_core/privacy_facts.py SPEECH_HEARS and SPEECH_READS"]}
+
+
+def speech_findings(root: pathlib.Path = ROOT) -> List[str]:
+    """What the record of speech files does not hold, or a control that does not say where the voice or words go."""
+    d, out = browser_speech(root), []
+    for rel in d["named_by"]:
+        if rel != SPEECH_MODULE:
+            out.append(f"{rel} names the browser's speech engine itself: only {SPEECH_MODULE} may")
+    for kind, found, record, said in (("voice into words", d["voice_to_words"], SPEECH_HEARS, "HEARD_ELSEWHERE"),
+                                      ("words into voice", d["words_to_voice"], SPEECH_READS, "READ_ELSEWHERE")):
+        out += [f"{rel} opens the browser's {kind} and is not on the record" for rel in found if rel not in record]
+        out += [f"{rel} is on the record for {kind} and opens nothing" for rel in record if rel not in found]
+        out += [f"{shows} does not show where the {kind} may be done" for shows in sorted(set(record.values()))
+                if len(re.findall(rf"\b{said}\b", _read(root, shows))) < 2]        # imported and drawn
+    missing = SPEECH_CLOSED - set(d["closed_pages"])
+    out += [f"{p} is not closed to the browser's recogniser" for p in sorted(missing)]
+    if len(d["said_beside_the_control"]) != 6:
+        out.append(f"{SPEECH_MODULE} does not hold its six sentences")
+    return out
+
+
 def _key(arg: str, consts: Dict[str, str]) -> str:
     m = re.fullmatch(r"""['"]([^'"]+)['"]""", arg)
     if m:
@@ -357,6 +429,7 @@ def measure(root: pathlib.Path = ROOT) -> Dict[str, Any]:
             "recitation_audio": recitation_audio(root),
             "fetched_by_the_server": fetched_by_the_server(root),
             "kept_in_the_browser": browser_storage(root),
+            "browser_speech": browser_speech(root),
         },
     }
 
@@ -393,6 +466,11 @@ def main(argv=None) -> int:
         print(f"examined nothing: {e} is not in the tree at {root}, so no fact was measured")
         return 2
     out = pathlib.Path(a.facts) if a.facts else root / OUT
+    found = speech_findings(root)                        # G185 (FU-3512) - red whether writing or checking
+    for line in found:
+        print("SPEECH " + line)
+    if found:
+        return 1
     if not a.check:
         out.write_text(render(d), encoding="utf-8")
         print(f"written: {out}")

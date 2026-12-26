@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { browserHears, HEARD_ELSEWHERE } from '../lib/browserSpeech';   // G185 (FU-3512)
 import { REALMS as CANON_REALMS, DOMAINS as CANON_DOMAINS, REALM_MEANS } from '../lib/taxonomy';
 import { Card, Button } from '@workstation/ui';
 import { Check, Trash2, User, Settings as SettingsIcon } from 'lucide-react';
@@ -33,10 +34,9 @@ const DOMAINS = [...CANON_DOMAINS];
 // §9 — System Settings: real preferences (display name, defaults, adaptive UI) that personalise the
 // experience. Signed in, they are saved to the user's own server-side workspace and follow them
 // across devices; in auth-off single-user mode they live in this browser only.
-// W505 (P2.3 / FU-168) — the SAME expression DictateButton uses to decide whether it can run at all.
+// W505 (P2.3 / FU-168) — the SAME reading DictateButton uses to decide whether it can run at all.
 // Read here rather than assumed, so Settings cannot promise a capability the browser does not have.
-const dictationAvailable = typeof window !== 'undefined'
-  && !!((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition);
+const dictationAvailable = browserHears();   // G185 (FU-3512): lib/browserSpeech.ts, the one file that opens it
 
 export const Settings: React.FC = () => {
   //  P3.6 clause (1) — this surface reads the translation; the fallback is the English it used to hardcode
@@ -187,9 +187,8 @@ export const Settings: React.FC = () => {
                 this comment: a guard requiring a token can be satisfied by a comment naming it. */}
             {dictationAvailable ? (
               <span className="text-ink-muted">
-                Voice dictation is <span className="font-bold">sent to your browser</span> in your chosen
-                language. Whether your browser recognises it is its own capability, which this platform
-                cannot check.{' '}
+                Voice dictation is done by <span className="font-bold">your browser</span>, in your chosen
+                language. Whether your browser recognises it is its own capability.{' '}
               </span>
             ) : (
               <span className="text-warn font-bold">
@@ -230,7 +229,9 @@ export const Settings: React.FC = () => {
             {' '}{interfaceLanguages(LANGUAGES).length} language(s), and dictation is limited by your
             browser's speech recognition rather than by us. Whether recognition exists at all, and which
             languages it covers, is your browser and operating system's business — we set the language on
-            it and nothing more.
+            it and nothing more. {dictationAvailable && <span data-testid="settings-voice-where">{HEARD_ELSEWHERE} The
+            dictation button says so where your browser answers that it is done on this device instead. It is not offered on
+            the pages of faith, care or law.</span>}
           </p>
         </div>
 

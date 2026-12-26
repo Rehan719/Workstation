@@ -58159,11 +58159,16 @@
       "severity": "high",
       "owner_gated": false,
       "slot": "P2.40",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3525",
       "note": "",
       "slot_source": "P2.40 holds the pages' open truth rows; the privacy register's own item is done",
-      "tier": 1
+      "tier": 1,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G185: one module opens the browser's speech engines (lib/browserSpeech.ts); each control says beside itself, before it is pressed, that the voice or the words may go to the browser's maker, and 'on this device' only on the browser's own plain yes. Closed on the faith, care and law pages, for those subjects and to a child. The record (agentic_core/privacy_facts.py) and the outside-parties draft name it; a page file off the record is a finding. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3513",

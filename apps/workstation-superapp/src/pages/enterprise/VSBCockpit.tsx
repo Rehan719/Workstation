@@ -13,6 +13,8 @@ import { PlanOpening } from '../../components/PlanOpening';   // W505 (FU-074)
 import { EntityChip } from '../../components/EntityChip';   // W2411 (G14; P11.20) - the entity's identity, on its chip only
 import { DecisionCard } from '../../components/DecisionCard';   // W1798 (G14) - a review gate is decided on a decision card
 import { layerSource } from './BusinessPlan';                  // W822 (FU-830) - one helper, both pages
+import { browserHears, browserReads, HEARD_ELSEWHERE, HEARD_ON_DEVICE, NO_BROWSER_VOICE, openRecogniser, READ_ELSEWHERE, READ_NOT_HERE,
+         READ_ON_DEVICE, readAloud, stopReading, useClosedToBrowserVoice, useHearsOnDevice, useReadsOnDevice } from '../../lib/browserSpeech';   // G185 (FU-3512)
 import { DictateButton } from '../../components/DictateButton';   // P3.30 (ledger v16 R3.14, R2.9)
 import { LocalVoiceButton } from '../../components/LocalVoiceButton';   // FU-2918 (G71) - the Chief's instruction by the local voice
 import { getPrefs } from '../../lib/userPrefs';
@@ -268,9 +270,14 @@ export const VSBCockpit: React.FC = () => {
   const [listening, setListening] = useState(false);
   const [speakReplies, setSpeakReplies] = useState(false);
   const recognitionRef = React.useRef<any>(null);
-  // Browser-native multimodal — speech-to-text in / text-to-speech out, fully in-house (no external API).
-  const SpeechRec: any = typeof window !== 'undefined' ? ((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition) : null;
-  const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window;
+  //  G185 (FU-3512) - the browser's own speech engines, NOT this platform's: a browser may send the voice, or the words
+  //  it reads aloud, to its maker. Said beside each control before it is pressed (lib/browserSpeech.ts), and the
+  //  microphone is closed for an entity of faith, care or law (and until the entity's domain has been read)
+  const canHear = browserHears();
+  const canSpeak = browserReads();
+  const voiceClosed = useClosedToBrowserVoice(detail?.domain) || !detail;
+  const hearsHere = useHearsOnDevice('en-GB');
+  const readsHere = useReadsOnDevice();
 
   // W440 refuter catch: nothing tracked the LIST fetch — the "no VSBs" empty state (and the
   // platform panel) rendered on first paint before the list arrived, and FOREVER after a failed
@@ -730,7 +737,7 @@ export const VSBCockpit: React.FC = () => {
 
   const speak = (text: string) => {
     if (!speakReplies || !canSpeak || !text) return;
-    try { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(voiceable(text.slice(0, 600)).text)); } catch { silenceIsRight('reading a reply aloud is an optional browser feature; the reply is on the page')(); }
+    try { stopReading(); readAloud(voiceable(text.slice(0, 600)).text, { deviceOnly: voiceClosed }); } catch { silenceIsRight('reading a reply aloud is an optional browser feature; the reply is on the page')(); }
   };
 
   //  W1253 - the Converse box holds what was being written to the entity on screen: kept in this tab as it is typed,
@@ -778,12 +785,17 @@ export const VSBCockpit: React.FC = () => {
     reader.readAsDataURL(file);
   };
 
+  //  G185 - a listening still open when the entity on screen becomes a closed one is stopped, its words dropped
+  useEffect(() => {
+    if (voiceClosed) { try { recognitionRef.current?.abort?.(); } catch { silenceIsRight('the browser speech recognition may already have stopped')(); } }
+  }, [voiceClosed]);
+
   const listenVoice = () => {
-    if (!SpeechRec) return;
+    if (!canHear || voiceClosed) return;
     if (listening) { try { recognitionRef.current?.stop(); } catch { silenceIsRight('the browser speech recognition may already have stopped')(); } return; }
-    const rec = new SpeechRec();
+    const rec = openRecogniser('en-GB', hearsHere);
     recognitionRef.current = rec;
-    rec.lang = 'en-GB'; rec.interimResults = false; rec.maxAlternatives = 1;
+    rec.interimResults = false; rec.maxAlternatives = 1;
     rec.onresult = (e: any) => {
       const transcript = e.results?.[0]?.[0]?.transcript || '';
       if (transcript) { setChatInput(transcript); sendChat(transcript); }   // speak → transcribe → send
@@ -1055,7 +1067,7 @@ export const VSBCockpit: React.FC = () => {
                             placeholder={`Write the ${sec} in your own words`}
                             className="w-full bg-surface border border-subtle rounded-xl p-3 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent-2/50" />
                           <div className="flex flex-wrap items-center gap-2">
-                            <DictateButton lang={getPrefs().dictationLanguage || getPrefs().language || 'en-US'}
+                            <DictateButton subject={detail?.domain} lang={getPrefs().dictationLanguage || getPrefs().language || 'en-US'}
                               onTranscript={text => setBodyDraft(d => ({ ...d, [sec]: (d[sec] ? d[sec] + ' ' : '') + text }))} />
                             <Button type="button" data-testid={`cockpit-body-save-${sec}`} onClick={() => saveBodySection(sec)}
                               disabled={bodyBusy === sec || !(bodyDraft[sec] ?? '').trim()} className="text-xs px-3 py-1">
@@ -2255,16 +2267,16 @@ export const VSBCockpit: React.FC = () => {
                   <Paperclip size={14} />
                   <input type="file" accept="image/*" className="hidden" onChange={e => attachImage(e.target.files?.[0])} />
                 </label>
-                {SpeechRec && (
+                {canHear && !voiceClosed && (
                   <button type="button" onClick={listenVoice} aria-label={listening ? 'Stop listening' : 'Speak to the enterprise'}
-                    title="Voice input (browser-native, in-house)"
+                    title="Speak, and your browser turns it into words" aria-describedby="cockpit-voice-where"
                     className={`p-3 rounded-xl shrink-0 transition-all ${listening ? 'bg-danger/20 text-danger animate-pulse' : 'bg-surface-raised text-ink-muted hover:text-ink'}`}>
                     <Mic size={14} />
                   </button>
                 )}
                 {canSpeak && (
                   <button type="button" onClick={() => setSpeakReplies(s => !s)} aria-label="Toggle spoken replies"
-                    title="Speak the enterprise's replies aloud (browser-native)"
+                    title="Your browser reads the enterprise's replies aloud" aria-describedby="cockpit-read-where"
                     className={`p-3 rounded-xl shrink-0 transition-all ${speakReplies ? 'bg-accent/20 text-accent' : 'bg-surface-raised text-ink-muted hover:text-ink'}`}>
                     <Volume2 size={14} />
                   </button>
@@ -2288,7 +2300,11 @@ export const VSBCockpit: React.FC = () => {
                   reply comes. Press Send when you are ready.
                 </p>
               )}
-              <p className="text-xs text-ink-muted">Voice (browser-native, in-house) + image (analysed in-house by a local Ollama vision model, with honest provenance) — no external service required.</p>
+              {canHear && <p id="cockpit-voice-where" data-testid="cockpit-voice-where" className="text-xs text-ink-muted">
+                {voiceClosed ? NO_BROWSER_VOICE : hearsHere ? HEARD_ON_DEVICE : HEARD_ELSEWHERE}</p>}
+              {canSpeak && <p id="cockpit-read-where" data-testid="cockpit-read-where" className="text-xs text-ink-muted">
+                {readsHere ? READ_ON_DEVICE : voiceClosed ? READ_NOT_HERE : READ_ELSEWHERE}</p>}
+              <p className="text-xs text-ink-muted">An image is read by a vision model on this platform when one is set up; the reply says which read it, and says so when none did.</p>
             </Card>
           )}
         </>

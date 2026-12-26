@@ -5909,7 +5909,9 @@ def test_avatar_grounding_live_and_honest(client):
     assert "resolveGroundingVsb()" in hook and "prefLanguageName()" in hook
     #  CHANGED ON PURPOSE (merged round G82, FU-2915): the voice is heard by this platform's local transcriber only (the
     #  browser's recogniser may send it to its maker), so the hook names no recogniser and no outside route
-    assert "speechSynthesis" in _code_only(hook) and "axios.post(VOICE_ROUTE, formData)" in _code_only(hook)
+    #  CHANGED ON PURPOSE (2026-12-26, merged round G185, FU-3512): the browser's voices are reached through lib/browserSpeech.ts alone
+    assert "readAloud(" in _code_only(hook) and "speechSynthesis" not in _code_only(hook)
+    assert "axios.post(VOICE_ROUTE, formData)" in _code_only(hook)
     assert "SpeechRecognition" not in hook and "avatar/transcribe" not in hook, "the companion's voice can leave the platform"
     panel = open("apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx",
                  encoding="utf-8").read()
@@ -25732,8 +25734,9 @@ def test_w505_p23_avatar_and_profile_honesty(client):
     assert "dictationAvailable" in _code_only(settings), "the claim is not conditional on the browser's capability"
     # the EXPRESSION, not the bare identifier: my own comment used to name the identifier, so a blind
     # that removed the check left the guard green off the prose (W503 recorded this twice; C08 is the third)
-    assert ("!!((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition)"
-            in settings), "Settings does not check the same constructor DictateButton needs"
+    #  CHANGED ON PURPOSE (2026-12-26, merged round G185, FU-3512): the one check, lib/browserSpeech.ts's, which the button asks too
+    assert "const dictationAvailable = browserHears();" in settings, "Settings does not check what DictateButton needs"
+    assert "browserHears()" in (root / "apps/workstation-superapp/src/components/DictateButton.tsx").read_text(encoding="utf-8")
     assert "{dictationAvailable ? (" in settings, "the two dictation states are not gated"
 
 
@@ -90414,7 +90417,7 @@ def test_w1076_fu1264_the_avatar_session_is_one_conversation_for_one_person_answ
     assert hook.count("if (text) sendLatest.current(text);") == 1 and hook.count("sendLatest.current(") == 1
     assert "if (text) sendMessage(text);" not in hook
     #  no rewind offered for a reply the browser speaks
-    spoken = hook[hook.index("window.speechSynthesis.speak(u);"):hook.index("const resp = await axios.post('/api/v1/avatar/speak'")]
+    spoken = hook[hook.index("if (!readAloud("):hook.index("const resp = await axios.post('/api/v1/avatar/speak'")]
     assert "setHasPlayedAudio(true)" not in spoken
     #  CHANGED ON PURPOSE (2026-12-06, W2404): the reply notes moved whole from "components/avatar/ConversationPanel.tsx"
     #  (which renders them, as the header's assistant and the Output column do) to the one conversation view
@@ -158692,7 +158695,10 @@ def test_w1826_no_arabic_script_reaches_a_synthesised_voice_and_every_arabic_nod
         if "node_modules" in p.parts or ".test." in p.name:
             continue
         t = p.read_text(encoding="utf-8")
-        for m in re.finditer(r"new SpeechSynthesisUtterance\(", t):
+        #  CHANGED ON PURPOSE (G185, FU-3512): the utterance is made in lib/browserSpeech.ts alone, by readAloud, and
+        #  every caller hands it voiceable()'s text
+        assert "SpeechSynthesisUtterance" not in t or p.name in ("browserSpeech.ts",), p
+        for m in re.finditer(r"(?<!function )\breadAloud\(", t):
             made.setdefault(p.relative_to(app).as_posix(), []).append(t[m.end():m.end() + 10])
         for m in re.finditer(r"axios\.post\('/api/v1/avatar/speak', ", t):
             assert t[m.end():m.end() + 30].startswith("{ text: voiceable(text).text }"), p
