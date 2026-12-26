@@ -216,7 +216,18 @@ def main(argv: List[str] | None = None) -> int:
             print(f"REFUSING: the slices are not the census ({len(out['problems'])} problem(s)), so no slice is "
                   "handed to an audit. That is not a pass.", file=sys.stderr)
             return 1
-        print(json.dumps(surfaces(census, declared, out), indent=1, ensure_ascii=False))
+        #  G120 (P18.13 clause 2) - each slice with its requirements and their ACCEPT text, and never a claim that
+        #  anything is done: a packet that would carry one is refused, and nothing is handed on
+        from scripts import audit_packets as pk
+        got = surfaces(census, declared, out)
+        try:
+            got["slices"] = pk.prepare(got["slices"])
+        except pk.Refused as why:
+            print(f"  {why}", file=sys.stderr)
+            print("REFUSING: a slice's packet carries a completion claim, so no slice is handed to an audit. That is "
+                  "not a pass.", file=sys.stderr)
+            return 1
+        print(json.dumps(got, indent=1, ensure_ascii=False))
         return 0
     for sid, h in out["slices"].items():
         print(f"  {sid}: {len(h['routes'])} route(s), {len(h['pages'])} page(s)")

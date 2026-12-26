@@ -299,7 +299,14 @@ def test_g119a_fu3200_a_request_refuses_an_answer_or_a_claim_and_an_ingest_keeps
         dg = hashlib.sha256(raw).hexdigest()
         (iv["tmp"] / "returns" / f"{dg}.json").write_bytes(raw)
         return dg
-    ok = sealed({"record_kind": "reproduction", "class": "E4", "commit": head})
+    #  CHANGED ON PURPOSE (G120, P18.13): an E4 return points at the audit's own reproduction record (made up here), which
+    #  the evidence index would take; the class word alone is refused
+    from agentic_core.ivva import checks as C
+    import test_g120_audit_evidence as g120
+    g120.audit_records(iv["tmp"] / "tree")
+    monkeypatch.setattr(C, "ROOT", iv["tmp"] / "tree")
+    ok = sealed({"record_kind": "reproduction", "class": "E4", "commit": head,
+                 "pointer": "docs/assurance/reproductions/g45_made_up.json#governance-1"})
     over = sealed({"record_kind": "inspection", "class": "E4", "commit": head})
     for dg, state in ((ok, "ingested"), (over, "refused")):
         o = _start(client, {"kind": "ingest", "digest": dg})

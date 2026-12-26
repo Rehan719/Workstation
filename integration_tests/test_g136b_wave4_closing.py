@@ -327,7 +327,14 @@ def test_g136b_review_a_record_the_audits_agents_made_never_says_no_model_served
     """G136b review (FU-3211's ACCEPT: an honest line). Blind: an ingest or an intake entry of a reproduction, a counted
     run or a calibration result saying "model: none", when the audit's agents (a model outside the product) made it."""
     import hashlib
-    from agentic_core.ivva import evidence as E, worker
+    from agentic_core.ivva import checks as C, evidence as E, worker
+    #  CHANGED ON PURPOSE (G120, P18.13): a sealed reproduction or calibration is taken back only when the audit's own
+    #  record in the tree carries its class (made up here), never on the class word alone
+    import test_g120_audit_evidence as g120
+    g120.audit_records(tmp_path / "tree")
+    monkeypatch.setattr(C, "ROOT", tmp_path / "tree")
+    rep = "docs/assurance/reproductions/g45_made_up.json#governance-1"
+    cal = f"docs/AUDIT_CALIBRATION_RESULTS.json#{g120.fingerprint('1')['digest']}"
     assert E.model_line_problem(E.MODEL_AGENTS) == "" and "none" not in E.MODEL_AGENTS
     monkeypatch.setattr(worker, "returns_dir", lambda: tmp_path / "returns")
     (tmp_path / "returns").mkdir()
@@ -337,9 +344,10 @@ def test_g136b_review_a_record_the_audits_agents_made_never_says_no_model_served
         dg = hashlib.sha256(raw).hexdigest()
         (tmp_path / "returns" / f"{dg}.json").write_bytes(raw)
         return dg
-    got = worker.ingest(sealed({"record_kind": "reproduction", "class": "E4"}))
+    got = worker.ingest(sealed({"record_kind": "reproduction", "class": "E4", "pointer": rep}))
     assert got["model"] == E.MODEL_AGENTS, got
-    assert worker.ingest(sealed({"record_kind": "calibration_result", "class": "E5"}))["model"] == E.MODEL_AGENTS
+    assert worker.ingest(sealed({"record_kind": "calibration_result", "class": "E5", "pointer": cal}))["model"] == \
+        E.MODEL_AGENTS
     #  a record no agent of the audit made (the Owner's outside document, an attack census) keeps none
     assert worker.ingest(sealed({"record_kind": "attack_census", "class": "E2"}))["model"] == E.MODEL_NONE
 

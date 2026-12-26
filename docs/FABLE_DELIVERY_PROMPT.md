@@ -4228,7 +4228,7 @@ PHASE P2 — REACH AND DISCLOSURE (Tier 2; delivered_by: build; ESTIMATED ~9 rou
       SILENTLY DOES NOT ESCALATE. The mapping is therefore stated as the change_type each disposition FILES, and
       not as a rank — CORRECTED AGAIN W556, under the same ruling, because a rank is DERIVED from the type
       by _TIER_MAP, so a bar naming a rank still leaves the round to invent the type and the invented
-      choice is what decides whether the Board ever sees the lesson (the correction W549 already made to
+      choice is what decides whether the Board ever sees the lesson (the correction W549 made to
       the spec, left behind here). Two of the ranks this sentence stated were also not true of the code,
       which is why the edit is a correction rather than a rephrasing. (i) APPLIED AND LOGGED files NO
       CHANGE AT ALL, so it has no rank: "LOW" named a rank for an act that never reaches the Agency.

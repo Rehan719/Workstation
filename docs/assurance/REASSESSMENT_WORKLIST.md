@@ -72,12 +72,12 @@ Open rows: FU-3083.
 ### P18.13 The evidence ivva produces, ready for the audit
 
 Open rows: FU-3088.
-- (1) a record rooted in a worktree is refused: open: no guard.
-- (2) "done by" planted in a requirement is refused: open: no guard.
-- (3) E5 without a burn mark is refused: open: no guard.
-- (4) an edited prompt makes the next counted run refuse: open: no guard.
-- (5) a case citing no record is red: open: no guard.
-- not built: G120 is not built.
+- (1) a record rooted in a worktree is refused: held: `test_g120_c1_` (G120's B1-B4).
+- (2) "done by" planted in a requirement is refused: held: `test_g120_c2_` (G120's B5-B7).
+- (3) E5 without a burn mark is refused: held: `test_g120_c3_` (G120's B8-B10).
+- (4) an edited prompt makes the next counted run refuse: held: `test_g120_c4_` (G120's B11-B14).
+- (5) a case citing no record is red: held: `test_g120_c5_` (G120's B15-B17).
+- not built: the item's own two reviews.
 
 ### P18.19 The records pass for phase 18's ivva items
 

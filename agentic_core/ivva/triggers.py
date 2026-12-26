@@ -33,7 +33,7 @@ CADENCE_KIND = "ivva.cadence"
 CADENCE_ENV = "IVVA_CADENCE"               # whole days between cadences (the Owner's setting); 7 by default
 CADENCE_DEFAULT_DAYS = 7
 #  12 since the batch K landing (2026-12-26): G138's model_coverage is the cadence's eleventh check, and at 10 it was
-#  dropped with nothing said
+#  dropped with nothing said; G120's calibration_currency is its twelfth
 FILE_CAP = 12                              # at most this many runs one trigger files at once; the rest are said
 ROW = re.compile(r"FU-\d{1,6}")
 KEY = re.compile(r"[0-9a-f]{16}")

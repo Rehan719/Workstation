@@ -24,6 +24,10 @@ measured_commit.
         run complete in one configuration whose other did not run is its own state, "COMPLETE FOR floor ONLY —
         local_model NOT QUALIFIED (not run: <why>)" (3), never COMPLETE
     python scripts/audit_completeness.py record FLOOR.json [LOCAL_MODEL.json] [--not-run CONFIGURATION WHY]
+                                                [--environment CONFIGURATION ENVIRONMENT.json]
+        G120 (P18.13): a counted configuration's record states the environment it was taken on (python
+        scripts/audit_environments.py measure); one rooted in a working tree is refused here, and a counted record not
+        on environment B is never complete
         W977: the run record above, joined from the records scripts/workflows/fidelity_audit_final.js returns (one
         per configuration, each naming its own) and the reason a configuration did not run; refused (2) when they
         cannot be one record. W1790 (M20): a calibration run's record (pass 0, on a planted sandbox) is refused: it
@@ -137,11 +141,24 @@ def reasons(run: dict, declared: List[str], ledger_commit: str,
                            f"{commit[:12]}")
         for sid in sorted(set(by_slice) - set(declared)):
             out.append(f"{name}: there is a result for {sid}, which is not a declared slice")
+    #  G120 (P18.13 clause 1) - a counted record is taken on environment B, and one rooted in a working tree is refused
+    #  (an uncounted run is judged by the reasons above alone, and gate D counts nothing not marked counted)
+    if run.get("counted") is True or any(isinstance(c, dict) and c.get("counted") is True for c in configs.values()):
+        out += _environments().run_problems(run)
     return out
 
 
-def record(runs: List[dict], not_run: Dict[str, str]) -> Dict[str, Any]:
+def _environments():
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from scripts import audit_environments
+    return audit_environments
+
+
+def record(runs: List[dict], not_run: Dict[str, str],
+           environments: Dict[str, dict] | None = None) -> Dict[str, Any]:
     """W977 - the run record, from each configuration's workflow record and the reason any other did not run.
+    G120: `environments` holds each configuration's measured environment (scripts/audit_environments.py), kept with it.
     Raises ValueError with the sentence when they cannot be one record."""
     if not runs:
         raise ValueError("examined nothing - no configuration's record was given, so there is no run to record")
@@ -178,6 +195,16 @@ def record(runs: List[dict], not_run: Dict[str, str]) -> Dict[str, Any]:
         for k in ("run_id", "fingerprint", "agents", "correlation"):
             if k in r:
                 configurations[n][k] = r[k]
+    #  G120 (P18.13 clause 1) - the environment each configuration was taken on; a counted one in a working tree is no
+    #  record at all (one that states none is joined, and reasons() above says it is not on environment B)
+    for n, st in (environments or {}).items():
+        if n not in by:
+            raise ValueError(f"an environment is stated for the {n} configuration, whose record was not given")
+        configurations[n]["environment"] = st
+    for n, r in by.items():
+        if r.get("counted") is True and _environments().rooted_in_worktree(r, configurations[n]):
+            raise ValueError(f"the {n} record is rooted in a working tree (environment A), and a counted record is "
+                             "taken on environment B only (docs/assurance/ENVIRONMENTS.json)")
     #  W2801 - the run-record writer refuses a model id: a tracked record holds slot labels and keyed tags only
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
@@ -190,17 +217,21 @@ def record(runs: List[dict], not_run: Dict[str, str]) -> Dict[str, Any]:
 
 
 def _record_main(argv: List[str]) -> int:
-    files, not_run, i = [], {}, 0
+    files, not_run, envs, i = [], {}, {}, 0
     while i < len(argv):
         if argv[i] == "--not-run" and i + 2 < len(argv):
             not_run[argv[i + 1]] = argv[i + 2]
+            i += 3
+        elif argv[i] == "--environment" and i + 2 < len(argv):
+            envs[argv[i + 1]] = argv[i + 2]
             i += 3
         else:
             files.append(argv[i])
             i += 1
     try:
         runs = [json.loads(pathlib.Path(f).read_text(encoding="utf-8")) for f in files]
-        joined = record(runs, not_run)
+        joined = record(runs, not_run, {n: json.loads(pathlib.Path(f).read_text(encoding="utf-8"))
+                                        for n, f in envs.items()})
     except Exception as e:                                   # noqa: BLE001 - said, never written as a record
         print(f"REFUSING: no run record is written ({type(e).__name__}: {e}).", file=sys.stderr)
         return 2

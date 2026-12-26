@@ -84,12 +84,12 @@ RECORDS = {
         ("a session request is never IVVA's", ["test_g119b_fu3207_", "test_g119a_review2_"], "G119b's B3")],
         "unbuilt": []},
     "P18.13": {"rounds": "G120", "clauses": [
-        ("a record rooted in a worktree is refused", [], None),
-        ("\"done by\" planted in a requirement is refused", [], None),
-        ("E5 without a burn mark is refused", [], None),
-        ("an edited prompt makes the next counted run refuse", [], None),
-        ("a case citing no record is red", [], None)],
-        "unbuilt": ["G120 is not built"]},
+        ("a record rooted in a worktree is refused", ["test_g120_c1_"], "G120's B1-B4"),
+        ("\"done by\" planted in a requirement is refused", ["test_g120_c2_"], "G120's B5-B7"),
+        ("E5 without a burn mark is refused", ["test_g120_c3_"], "G120's B8-B10"),
+        ("an edited prompt makes the next counted run refuse", ["test_g120_c4_"], "G120's B11-B14"),
+        ("a case citing no record is red", ["test_g120_c5_"], "G120's B15-B17")],
+        "unbuilt": ["the item's own two reviews"]},
     "P18.14": {"rounds": "G121, G123, G136a, G146", "clauses": [
         ("a disagreeing hand edit of touches is red", ["test_g121_c4_"], "G121's blinds note"),
         ("removing H64 from the Online Safety row is red", ["test_g121_c2_the_online_safety_row_"],
@@ -429,7 +429,7 @@ def render_briefing(f: dict) -> str:
          "that hold it, is in docs/assurance/REASSESSMENT_WORKLIST.md, the list the audit starts from.", "",
          f"Who acts on the {len(open4)} open wave-4 rows: " + ", ".join(f"{w} {who[w]}" for w in OWNERS) + ".", "",
          "The final audit waits while any Phase 18 item is open (P5.22's gate reads them). The evidence item (P18.13) "
-         "is not built, so the audit's own evidence riders are not ready either.", "",
+         "is built by G120 and stays open until its two reviews have landed.", "",
          "## Your own pending acts from wave 4", "",
          "Each is yours alone; nothing waits on a round, and no round does it for you.", ""]
     L += [f"- {r['id']}: {r['title']}" for r in owners] or ["- None."]

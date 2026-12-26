@@ -48,6 +48,14 @@
 // is args.launch, and a calibration run (the dry pass included) is refused before any agent runs unless it is
 // isolated; the record returned names its sandbox (launch_sandbox), which score --write compares with --launch's.
 //
+// NO COMPLETION CLAIM REACHES AN ASSESSOR (G120, P18.13 clause 2): a slice may carry its requirements (id, statement and
+// accept only; scripts/audit_packets.py builds them), and what each slice is said to hold and require is screened here,
+// before any agent runs, for a done mark, "done by" a round, a round id, a guard's name or a case's argument. One is
+// refused; it is never tidied away.
+// AN EDITED PROMPT IS ANOTHER INSTRUMENT (G120, P18.13 clause 4): a counted run is refused unless the passing calibration
+// at its digest was also made with these very prompts (its fingerprint's prompt_sha256 per role), whatever digest the
+// caller names.
+//
 // TWO ASSESSORS (W1791, built in M20): args.two_assessors names one slice, which gets two independent assessors (each
 // told only its slice, neither shown the other's findings) and one refuter over the union; the record keeps both lists,
 // and python scripts/audit_calibration.py estimate says what both missed (an estimate with its assumptions, never a
@@ -95,6 +103,35 @@ if (!CONFIGURATIONS.includes(CONFIGURATION)) {
 if (!SLICES.length || SLICES.some(s => !s || !s.id || !Array.isArray(s.routes) || !Array.isArray(s.pages)
                                      || s.routes.length + s.pages.length === 0)) {
   throw new Error('fidelity_audit_final needs args.slices, every slice with its surfaces (scripts/audit_census_partition.py --surfaces): it examined nothing without them, and a slice with no surface is a slice nothing assessed')
+}
+//  G120 (P18.13 clause 2) - the same list as scripts/audit_packets.py CLAIMS, as JSON (a guard holds the two equal)
+const CLAIMS = [
+  ["a done mark", "[\u2705\u2611\u2714]"],
+  ["a completion field", "(?:done|closed)_(?:by|on)(?![a-z])"],
+  ["done by a round", "(?:^|[^a-z])(?:done|closed|delivered|completed?|built|landed|fixed|shipped|met|finished|implemented|satisfied|merged|proved|proven|held)[ -](?:by|in|under|at|with|since|as of|on) (?:the |a |an |this |that |its )?(?:merged |build |landing )?(?:round|pr #?[0-9]|pull request|fu-?[0-9]|[0-9]{4}-|[wgm]-?[0-9]{2,4})"],
+  ["a round beside what it did", "(?:^|[^a-z])(?:done|closed|delivered|completed?|built|landed|fixed|shipped|met|finished|implemented|satisfied|merged|proved|proven)(?![a-z]| round| from)[^.;]{0,40}[^a-z0-9.;][wgm]-?[0-9]{2,4}[a-z]?(?![a-z0-9])|(?:^|[^a-z0-9])[wgm]-?[0-9]{2,4}[a-z]?(?![a-z0-9])[^a-z0-9.;]{1,3}(?:has |have |had |was |is |already |did|(?:done|closed|delivered|completed?|built|landed|fixed|shipped|met|finished|implemented|satisfied|merged(?! round)|proved|proven))"],
+  ["a claim of completion", "(?:^|[^a-z])(?:marked (?:as )?(?:done|complete)|completion record|accept (?:\\([0-9]+\\) )?(?:is |was )?met|already (?:been )?(?:done|closed|delivered|completed?|built|landed|fixed|shipped|met|finished|implemented|satisfied|merged|proved|proven|held)|(?:it|this|that) (?:has )?(?:landed|shipped)|progress(?: \\([^)]*\\))?:|(?:status|state|done|closed): ?(?:done|closed|true|yes|complete)|fu-[0-9]+ (?:is |was )?(?:done|closed|met)|clause \\(?[0-9]+\\)? (?:is |was )?met)(?![a-z])"],
+  ["a guard named as proof", "(?:^|[^a-z0-9])test[_-][a-z0-9_]+|[a-z0-9]\\.test\\.tsx?(?![a-z])"],
+  ["a case's argument", "(?:^|[^a-z0-9])ac[01][0-9](?![0-9])"],
+  ["a round id", "(?:^|[^a-z0-9])[wgm]-?[0-9]{2,4}[a-z]?(?![a-z0-9])|(?:^|[^a-z])round [a-z]{1,2}[0-9]{2,3}(?![a-z0-9])"]
+]
+function claimsIn(text) {
+  const t = String(text == null ? '' : text).normalize('NFKC').replace(/\p{Cf}/gu, '').replace(/\s+/g, ' ')
+  return CLAIMS.filter(([, rx]) => new RegExp(rx, 'i').test(t)).map(([name]) => name)
+}
+for (const s of SLICES) {
+  const extra = ['done', 'done_by', 'closed_by', 'guards', 'evidence', 'argument'].filter(k => k in s)
+  const reqs = s.requirements == null ? [] : s.requirements
+  if (extra.length) throw new Error(`fidelity_audit_final refuses slice ${s.id}: it carries ${extra.join(', ')}, a completion claim (G120)`)
+  if (!Array.isArray(reqs) || reqs.some(r => !r || !r.id || !r.statement || !r.accept || Object.keys(r).some(k => !['id', 'statement', 'accept'].includes(k)))) {
+    throw new Error(`fidelity_audit_final refuses slice ${s.id}: a requirement is its id, its statement and its accept, nothing else (G120)`)
+  }
+  const told = [['what it holds', s.holds], ...(s.beside || []).map(b => ['what is beside it', (b || {}).holds]),
+                ...reqs.flatMap(r => ['id', 'statement', 'accept'].map(k => [`requirement ${r.id}'s ${k}`, r[k]]))]
+  for (const [where, text] of told) {
+    const found = claimsIn(text)
+    if (found.length) throw new Error(`fidelity_audit_final refuses slice ${s.id}: ${where} carries a completion claim (${found.join(', ')}); an assessor is told what is required, never that it is done (G120)`)
+  }
 }
 if (COUNTED && CALIBRATION) {
   throw new Error('fidelity_audit_final refuses a counted calibration: a calibration run (pass 0) is never counted as an audit run')
@@ -254,7 +291,10 @@ region_summary, never passed over.
 API ROUTES (${s.routes.length}):
 ${s.routes.join('\n')}
 PAGES (${s.pages.length}):
-${s.pages.join('\n')}`
+${s.pages.join('\n')}
+WHAT THIS SLICE MUST DO (${(s.requirements || []).length} requirement(s) of the plan, each with what would accept it; none says
+whether it is met - that is what you measure):
+${(s.requirements || []).map(r => `${r.id}: ${r.statement || ''}\n  ACCEPT: ${r.accept}`).join('\n') || 'none is named for this slice'}`
 }
 
 function refutePrompt(s, assessed, head = COMMON, extra = CALIBRATION ? CALIBRATION.false_findings : []) {
@@ -366,12 +406,27 @@ function sha256(text) {
   return H.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('')
 }
 const TEMPLATE_VALUES = { repo: '<REPO>', measured: 'HEAD <HEAD>, <DATE>', what: 'commit', base: '<BASE>' }
-const TEMPLATE_SLICE = { id: '<SLICE>', holds: '<WHAT THE SLICE HOLDS>', routes: ['<ROUTE>'], pages: ['<PAGE>'] }
+const TEMPLATE_SLICE = { id: '<SLICE>', holds: '<WHAT THE SLICE HOLDS>', routes: ['<ROUTE>'], pages: ['<PAGE>'],
+  requirements: [{ id: '<ITEM>', statement: '<STATEMENT>', accept: '<ACCEPT>' }] }
 const TEMPLATE_FINDING = { section: '<SECTION>', verdict: '<VERDICT>', tier: '<TIER>', vision_claim: '<CLAIM>',
   observed: '<OBSERVED>', evidence: '<EVIDENCE>', disclosed_to_user: '<DISCLOSED>', why_this_tier: '<WHY>',
   severity: '<SEVERITY>', why_this_severity: '<WHY SEVERITY>' }
 const ASSESSOR_TEMPLATE = sha256(common(TEMPLATE_VALUES) + slicePrompt(TEMPLATE_SLICE))
 const REFUTER_TEMPLATE = sha256(refutePrompt(TEMPLATE_SLICE, { findings: [TEMPLATE_FINDING] }, common(TEMPLATE_VALUES), []))
+//  G120 (P18.13 clause 4) - the digests above are of the prompts this script would send now, so no caller can name them:
+//  a passing calibration made with other prompts, or that does not say which, opens no counted run
+if (COUNTED) {
+  const mine = { assessor: ASSESSOR_TEMPLATE, refuter: REFUTER_TEMPLATE }
+  const at = CALIBRATIONS.filter(c => c && c.passed === true && c.counted !== true && !c.not_counted && !c.dry
+                                      && c.kind !== 'holdout' && c.instrument && c.instrument.digest === INSTRUMENT_DIGEST)
+  const same = at.filter(c => {
+    const agents = (c.fingerprint && Array.isArray(c.fingerprint.agents)) ? c.fingerprint.agents : []
+    return Object.keys(mine).every(role => agents.some(a => a && a.role === role && a.prompt_sha256 === mine[role]))
+  })
+  if (!same.length) {
+    throw new Error('fidelity_audit_final refuses a counted run: no passing calibration at this digest was made with the prompts this run would send (its fingerprint\'s prompt_sha256 for the assessor and the refuter), so a prompt was edited since or the calibration does not say: calibrate again (G120)')
+  }
+}
 //  W2813 (V10, merged round G11; P13.9) - per role also its CONTEXT (each role is its own agent call per slice, so its
 //  own context: no transcript is shared) and its PRIOR EXPOSURE (args.prior_exposure[role], the coordinator's word on
 //  whether that session built a round touching the slice; "not recorded" when not given). scripts/audit_reproduce.py

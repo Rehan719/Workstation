@@ -71256,6 +71256,9 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     #  CHANGED ON PURPOSE (G121, P18.14 clauses 1-2): the touch census refuses a holds register or a
                     #  regulatory register with no row ("examined nothing", exit 2)
                     "scripts/touch_census.py",
+                    #  CHANGED ON PURPOSE (G120, P18.13): the packets' check refuses a slices file that declares no slice
+                    #  ("examined nothing", exit 2)
+                    "scripts/audit_packets.py",
                     #  CHANGED ON PURPOSE (G122, P18.15): IVVA's hold-release preparation refuses a holds register or a
                     #  list before public release it cannot read whole, or that holds no row ("examined nothing", exit 2)
                     "scripts/hold_readiness.py",
@@ -71430,6 +71433,10 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         #  typed back, a row outside the source-fetch lane, and a register that is a link or another user's
         "scripts/source_admission.py": "records the Owner's dated admission of a source of the source-fetch lane at "
                                        "their terminal (exits 2, writing nothing, on any refusal)",
+        #  CHANGED ON PURPOSE (G120 review 1, P18.13, 2026-12-26): the measurement of one folder it is given, not a
+        #  census: it exits 1 with each reason the folder is not the environment asked for, and 2 when it cannot be read
+        "scripts/audit_environments.py": "measures whether one folder is the audit's environment B or C (exits 1 with "
+                                         "each reason when it is not, 2 when it could not be measured)",
         #  CHANGED ON PURPOSE (merged round G48, W1904, 2026-12-18): a generator of each locale's stated coverage from
         #  the interface's dictionaries; --check exits 1 when docs/LOCALE_COVERAGE.json is not what they give
         "scripts/locale_coverage.py": "writes docs/LOCALE_COVERAGE.json from the interface's dictionaries (--check "
@@ -84634,7 +84641,13 @@ def test_w977_p522_the_final_audits_workflow_is_handed_the_census_and_joined_int
     #  extra is not installed) is drained first, so only the command's own output is read as JSON
     capsys.readouterr()
     assert p.main([str(cpath), "--surfaces"]) == 0
-    assert json.loads(capsys.readouterr().out)["slices"] == handed["slices"]
+    #  CHANGED ON PURPOSE (G120, P18.13 clause 2): each slice is handed through the packet builder: its surfaces as they
+    #  were, what it holds with no round id, and its requirements
+    from scripts import audit_packets as pk
+    given = json.loads(capsys.readouterr().out)["slices"]
+    assert given == pk.prepare(handed["slices"]) and pk.problems(given) == []
+    assert [(s["id"], s["routes"], s["pages"]) for s in given] == [
+        (s["id"], s["routes"], s["pages"]) for s in handed["slices"]]
     census["routes"] = routes + ["GET /api/v1/w977-nowhere"]
     census["route_modules"] = {**census["route_modules"], "GET /api/v1/w977-nowhere": "w977.nowhere"}
     cpath.write_text(json.dumps(census), encoding="utf-8")
@@ -189904,10 +189917,14 @@ f(JSON.parse(argsJson), agent, pipeline, () => {}).then(r => console.log(JSON.st
     assert plain["ok"] and all(f"HEAD {head}" in p for p in plain["prompts"]), plain.get("error")
     named = drive({**cal_args, "repo": f"/sandboxes/{head[:7]}"})
     assert not named["ok"] and "holds the commit id" in named["error"] and named["prompts"] == []
-    passing = {"passed": True, "instrument": {"digest": "1" * 64}}
+    #  CHANGED ON PURPOSE (G120, P18.13 clause 4): a calibration opens a counted run only when it was made with the
+    #  prompts the run would send, as its record names them
+    passing = {"passed": True, "instrument": {"digest": "1" * 64}, "fingerprint": {"agents": plain["r"]["agents"]}}
     counted = {k: v for k, v in cal_args.items() if k != "calibration"}
     counted.update(counted=True, instrument={"digest": "1" * 64})
     assert drive({**counted, "calibrations": [passing]})["ok"]
+    other = drive({**counted, "calibrations": [{**passing, "fingerprint": {}}]})
+    assert not other["ok"] and "made with the prompts this run would send" in other["error"] and not other["prompts"]
     nc = drive({**counted, "calibrations": [{**passing, "not_counted": ac.NOT_COUNTED}]})
     assert not nc["ok"] and "none passing" in nc["error"], nc
     #  review 2: a calibration run (the dry pass too) is refused before any agent runs without an isolated verdict
@@ -190448,7 +190465,8 @@ def _w2801_tree(root, into, ac):
     reached, _ = rr.graph(root, ac.FLOOR_ROOTS)
     rels = {str(rr._module_file(m, root).relative_to(root)).replace("\\", "/") for m in reached
             if rr._module_file(m, root) is not None}
-    rels |= {"scripts/workflows/fidelity_audit_final.js", "docs/AUDIT_SLICES.json", "scripts/tester_sandbox.py"}
+    rels |= {"scripts/workflows/fidelity_audit_final.js", "docs/AUDIT_SLICES.json", "scripts/tester_sandbox.py",
+             *ac.SCORER_PARTS, *ac.PACKET_FILES}        # G120 review 1: what the assessors are told, and the scorer
     for rel in rels:
         (into / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(root / rel, into / rel)
@@ -190531,13 +190549,21 @@ def test_w2801_every_fingerprint_input_invalidates_the_calibration_and_check_run
     #  sealed before the change is refused as no longer what it names
     for rel, name in (("scripts/workflows/fidelity_audit_final.js", "workflow"), ("docs/AUDIT_SLICES.json", "slices"),
                       ("scripts/tester_sandbox.py", "sandbox_recipe"), ("agentic_core/ai/gateway.py", "native_floor"),
+                      ("scripts/audit_packets.py", "packets"), ("scripts/audit_calibration.py", "scorer"),
+                      ("scripts/audit_mutations.py", "scorer"),
                       ("agentic_core/ai/native/model_resource.py", "native_floor"),
                       ("agentic_core/config.py", "native_floor")):
         f = tree / rel
         assert f.is_file(), (rel, "is not in the floor's closure or the tree's inputs")
         held = f.read_bytes()
         try:
-            f.write_bytes(held + b"\n")
+            #  CHANGED ON PURPOSE (G120 review 2): what the packets say and how a run is scored count, not every byte of
+            #  the two scripts, so each is edited where it matters
+            old, new = {"packets": (b"    return t.strip()\n", b"    return t.strip() + ' '\n"),
+                        "scorer": (b" is not None\n", b" is None\n") if rel.endswith("calibration.py") else
+                                  (b"    findings = [f for s in", b"    findings = [f  for s in")}.get(name, (b"", b""))
+            assert not old or old in held, rel
+            f.write_bytes(held.replace(old, new) if old else held + b"\n")
             changed = ac.check_run(run, results, tree, kit)
             assert any("differs from what it names now in" in x and name in x for x in changed), (rel, changed)
             refused_for(counted(), name)
@@ -196070,7 +196096,11 @@ def _g02_gate_world(tmp_path, ac, head):
                   "surfaces_exercised": {"routes": ["GET /api/v1/g02/one"], "files": ["G02Page.tsx"]},
                   "findings": findings, "verdicts": [{"index": 0, "refuted": True, "reason": "g02 not a defect"},
                                                      {"index": 1, "refuted": True, "reason": "g02 the refuter's word"}]}]}
-    run = comp.record([floor], {"local_model": "g02 the Owner's machine was not free"})
+    #  CHANGED ON PURPOSE (G120, P18.13): a counted record states the environment it was taken on (B, measured)
+    from scripts import audit_environments as ae
+    env = {"id": "B", **ae.load()["environments"]["B"]["requires"], "commit": head, "configuration": "floor",
+           "sandbox_id": "1" * 16}
+    run = comp.record([floor], {"local_model": "g02 the Owner's machine was not free"}, {"floor": env})
     census = {"slices": [{"id": "g02", "routes": ["GET /api/v1/g02/one"], "pages": ["apps/x/G02Page.tsx"]}]}
     box = tmp_path / "g02-box"
     (box / "box").mkdir(parents=True)

@@ -1059,6 +1059,11 @@ def two_assessor(s: Dict[str, Any], kit: Optional[Dict[str, Any]] = None) -> Dic
 #    native_floor          the import closure of the floor's entry points (FLOOR_ROOTS), walked with
 #                          scripts/regulator_reach.py's walker (gateway, the native package and its AI_DISABLE_LOCAL
 #                          paths, and every module they reach): sha256 over each reached file's path and sha256
+#    packets               G120 review 1: sha256 of what the assessors are told each slice must do, as built from the plan
+#                          now by scripts/audit_packets.py (review 2: what it builds, never the builder's own bytes, so a
+#                          comment in it moves nothing and any edit that changes a word an assessor reads does)
+#    scorer                G120 review 1: sha256 of the functions that score a calibration and a holdout (SCORER_PARTS; the
+#                          bar is agentic_core/api/_review_calibration.py's, a file of the native floor's closure)
 #    local_model           sha256 of the local model file the run served from, or "none"
 #    configuration         floor or local_model
 #    agents                per role: its opaque slot label, its keyed model tag and its prompt's sha256
@@ -1073,9 +1078,12 @@ def two_assessor(s: Dict[str, Any], kit: Optional[Dict[str, Any]] = None) -> Dic
 #  key. Nothing else breaks: the key protects no data and opens nothing.
 SANDBOX_RECIPE = REPO / "scripts" / "tester_sandbox.py"
 FLOOR_ROOTS = ("agentic_core/ai/gateway.py", "agentic_core/ai/native/__init__.py", "agentic_core/ai/native/tiers.py")
-FINGERPRINT_INPUTS = ("workflow", "slices", "kit", "sandbox_recipe", "native_floor", "local_model", "configuration",
-                      "agents")
-FROM_THE_TREE = ("workflow", "slices", "kit", "sandbox_recipe", "native_floor")
+FINGERPRINT_INPUTS = ("workflow", "slices", "kit", "sandbox_recipe", "native_floor", "packets", "scorer", "local_model",
+                      "configuration", "agents")
+FROM_THE_TREE = ("workflow", "slices", "kit", "sandbox_recipe", "native_floor", "packets", "scorer")
+PACKET_FILES = ("scripts/audit_packets.py", "docs/FABLE_DELIVERY_PROMPT.md")     # and docs/AUDIT_SLICES.json
+SCORER_PARTS = {"scripts/audit_calibration.py": ("REFUTED", "_text", "_cites", "score"),
+                "scripts/audit_mutations.py": ("citations", "cites", "clopper_pearson", "score_holdout")}
 ROLES = {"assessor": "assessor-slot-A", "assessor_b": "assessor-slot-C", "refuter": "refuter-slot-B"}
 UNKNOWN = "unknown"
 #  the Owner's decision F3 (OD-V8, 2026-12-11; FU-2307): the sentence a record carries when one model may serve
@@ -1113,9 +1121,9 @@ def kit_sha256(kit: Dict[str, Any]) -> str:
     return hashlib.sha256(dump(kit).encode()).hexdigest()
 
 
-def native_floor_digest(repo: Path = REPO) -> str:
-    """The floor's code digest: every file of the import closure of FLOOR_ROOTS (regulator_reach.py's walker), by its
-    repo-relative path and sha256, in path order. Refused when the walk reached nothing past its roots."""
+def native_floor_files(repo: Path = REPO) -> List[str]:
+    """Every file of the import closure of FLOOR_ROOTS (regulator_reach.py's walker), by its repo-relative path, in path
+    order. Refused when the walk reached nothing past its roots."""
     _repo_on_path(repo)
     from scripts import regulator_reach as rr
     reached, _ = rr.graph(Path(repo), FLOOR_ROOTS)
@@ -1124,7 +1132,54 @@ def native_floor_digest(repo: Path = REPO) -> str:
     if len(files) <= len(FLOOR_ROOTS):
         raise ValueError("examined nothing - the native floor's walk reached nothing past its entry points, so it has "
                          "no digest")
+    return files
+
+
+def native_floor_digest(repo: Path = REPO) -> str:
+    """The floor's code digest: each of native_floor_files by its path and sha256."""
+    files = native_floor_files(repo)
     return hashlib.sha256("".join(f"{rel} {_sha_file(Path(repo) / rel)}\n" for rel in files).encode()).hexdigest()
+
+
+def _packet_builder(repo: Path) -> Any:
+    """scripts/audit_packets.py as it is in repo (a copy's own, when repo is not this repository)."""
+    if Path(repo).resolve() == REPO:
+        _repo_on_path(REPO)
+        from scripts import audit_packets
+        return audit_packets
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("_audit_packets_of_a_copy", Path(repo) / PACKET_FILES[0])
+    mod = importlib.util.module_from_spec(spec)
+    held = list(sys.path)
+    try:
+        spec.loader.exec_module(mod)
+    finally:
+        sys.path[:] = held
+    return mod
+
+
+def packets_digest(repo: Path = REPO) -> str:
+    """G120 review 1: what each slice's assessor is told it holds and must do, built now."""
+    pk = _packet_builder(repo)
+    slices = json.loads((Path(repo) / "docs" / "AUDIT_SLICES.json").read_text(encoding="utf-8")).get("slices") or []
+    told = {"holds": {s["id"]: pk.plain(s.get("holds")) for s in slices}, "requirements": pk.requirements_by_slice(Path(repo))}
+    return hashlib.sha256(json.dumps(told, sort_keys=True, ensure_ascii=True).encode()).hexdigest()
+
+
+def scorer_digest(repo: Path = REPO) -> str:
+    """G120 review 2: the text of the parts that decide a score, not the whole script (its other commands score nothing)."""
+    import ast
+    out = []
+    for rel, names in sorted(SCORER_PARTS.items()):
+        text = (Path(repo) / rel).read_text(encoding="utf-8").replace("\r\n", "\n")
+        at = {n: ast.get_source_segment(text, d) for d in ast.parse(text).body
+              for n in ([d.name] if isinstance(d, ast.FunctionDef) else
+                        [t.id for t in d.targets if isinstance(t, ast.Name)] if isinstance(d, ast.Assign) else [])}
+        gone = [n for n in names if n not in at]
+        if gone:
+            raise ValueError(f"the scorer cannot be read: {rel} has no {', '.join(gone)}")
+        out += [f"{rel}#{n}\n{at[n]}\n" for n in names]
+    return hashlib.sha256("".join(out).encode("utf-8")).hexdigest()
 
 
 def local_model_digest(path: Optional[Path]) -> str:
@@ -1145,7 +1200,8 @@ def fingerprint_inputs(kit: Dict[str, Any], configuration: str, local_model: Opt
     inst = instrument(repo)
     return {"workflow": inst["workflow"], "slices": inst["slices"], "kit": kit_sha256(kit),
             "sandbox_recipe": _sha_file(Path(repo) / "scripts" / "tester_sandbox.py"),
-            "native_floor": native_floor_digest(repo), "local_model": local_model_digest(local_model),
+            "native_floor": native_floor_digest(repo), "packets": packets_digest(repo),
+            "scorer": scorer_digest(repo), "local_model": local_model_digest(local_model),
             "configuration": configuration}
 
 
@@ -1212,7 +1268,10 @@ def seal(record: Dict[str, Any], kit: Dict[str, Any], local_model: Optional[Path
                        else "not the id's tag under K_local")
                 raise ValueError(f"the {role} carries a model tag that is {why}: the tag needs K_local")
             plain[role] = said
-        sealed.append({"role": role, "slot": ROLES[role], "model_tag": tag, "prompt_sha256": a["prompt_sha256"]})
+        #  G120 review 2 - the role's context and prior exposure stay with the sealed record: audit_reproduce.py reads them
+        #  before it takes a reproduction, and without them no sealed run could ever be reproduced (E4)
+        sealed.append({"role": role, "slot": ROLES[role], "model_tag": tag, "prompt_sha256": a["prompt_sha256"],
+                       **{k: a[k] for k in ("context", "prior_exposure") if isinstance(a.get(k), str)}})
     if not any(s["role"] == "assessor" for s in sealed):
         raise ValueError("the record names no assessor")
     first = next(s for s in sealed if s["role"] == "assessor")["model_tag"]
@@ -1225,7 +1284,7 @@ def seal(record: Dict[str, Any], kit: Dict[str, Any], local_model: Optional[Path
     fp["digest"] = fingerprint_digest(fp)
     #  W2803 - a run record refuses Arabic-script text from a model-served surface (the findings quote what a surface
     #  showed; the gate's own detector, ai/quran_arabic_gate.py, is reused)
-    if arabic_in({k: v for k, v in record.items() if k not in ("agents",)}):
+    if arabic_in({**{k: v for k, v in record.items() if k != "agents"}, "agents": sealed}):
         raise ValueError("the record quotes Arabic-script text from a surface: a run record never holds it (quote the "
                          "reference, never the script)")
     rest = {k: v for k, v in record.items() if k not in ("agents", "run_id", "fingerprint", "correlation")}
@@ -1274,6 +1333,52 @@ def fingerprint_stale(record: Dict[str, Any], kit: Dict[str, Any], local_model: 
     if changed:
         return "the calibration ran on another " + ", ".join(changed) + " than the one here now"
     return None
+
+
+#  G120 (P18.13 clause 4) - A CALIBRATION IS CURRENT ONLY WHILE WHAT IT RAN ON IS. An edited prompt (the workflow file), the
+#  slices, any kit, the sandbox recipe or the native floor's code changed after it: it is no calibration of the
+#  instrument here now, so the next counted run is refused (the workflow, by its prompts and the instrument's digest;
+#  check_run, by the fingerprint) and what rests on it is stale (agentic_core/ivva/audit_intake.py). The local model's
+#  file is not on this machine to read, so a change of it is said by check_run --local-model, never here.
+def inputs_changed(fp: Any, repo: Path = REPO, now: Optional[Dict[str, Any]] = None) -> List[str]:
+    """Each input of a recorded fingerprint that is not what the tree gives now; empty means it is current."""
+    if not isinstance(fp, dict) or not _HEX64.match(str(fp.get("digest") or "")) or \
+            fingerprint_digest(fp) != fp.get("digest"):
+        return ["the fingerprint itself (missing, or not its own digest)"]
+    now = now if now is not None else inputs_now(repo)
+    return [k for k in FROM_THE_TREE if k != "kit" and fp.get(k) != now[k]] + (
+        [] if fp.get("kit") in now["kits"] else ["kit"])
+
+
+def inputs_now(repo: Path = REPO) -> Dict[str, Any]:
+    inst = instrument(repo)
+    return {"workflow": inst["workflow"], "slices": inst["slices"],
+            "sandbox_recipe": _sha_file(Path(repo) / "scripts" / "tester_sandbox.py"),
+            "native_floor": native_floor_digest(repo), "packets": packets_digest(repo),
+            "scorer": scorer_digest(repo),
+            "kits": {kit_sha256(load_kit(kit_path(n, repo))) for n in kit_names()}}
+
+
+def input_files(repo: Path = REPO) -> set:
+    """The files whose change makes a calibration not current."""
+    return {"scripts/workflows/fidelity_audit_final.js", "docs/AUDIT_SLICES.json", "scripts/tester_sandbox.py",
+            *PACKET_FILES, *SCORER_PARTS,
+            *(str(kit_path(n, repo).relative_to(repo)).replace("\\", "/") for n in kit_names()),
+            *native_floor_files(repo)}
+
+
+def not_current(results: List[Dict[str, Any]], repo: Path = REPO) -> List[Dict[str, Any]]:
+    """Each passing calibration or holdout recorded that is not current, with what changed since."""
+    rows = [r for r in results or [] if isinstance(r, dict) and r.get("passed") is True and not r.get("dry")
+            and not r.get("not_counted")]
+    now = inputs_now(repo) if rows else {}
+    out = []
+    for r in rows:
+        changed = inputs_changed(r.get("fingerprint"), repo, now)
+        if changed:
+            out.append({"kind": "holdout" if r.get("kind") == "holdout" else "calibration", "date": r.get("date"),
+                        "fingerprint": str((r.get("fingerprint") or {}).get("digest"))[:12], "changed": changed})
+    return out
 
 
 def is_calibration(r: Any) -> bool:
@@ -1572,12 +1677,27 @@ def main(argv: Optional[List[str]] = None) -> int:
     fi = sub.add_parser("fingerprint")
     fi.add_argument("--configuration", required=True, choices=("floor", "local_model"))
     fi.add_argument("--local-model")
+    sub.add_parser("currency", help="G120: each passing calibration whose inputs changed since (exit 1: calibrate again)")
     sub.add_parser("selfcheck", help="W2823: the meta-plants, in a copy of the instruments outside the repository")
     a = ap.parse_args(argv)
     if a.cmd == "selfcheck":
         got = selfcheck()
         print(json.dumps(got, indent=1))
         return 0 if got["ok"] else 1
+    if a.cmd == "currency":
+        _repo_on_path()
+        results = json.loads(RESULTS.read_text(encoding="utf-8"))
+        if not [r for r in results if isinstance(r, dict) and r.get("passed") is True]:
+            print("REFUSING: examined nothing - no passing calibration is recorded, so none is current. That is not a "
+                  "pass.")
+            return 2
+        stale = not_current(results)
+        for s in stale:
+            print(f"re-calibration is due: the {s['kind']} on fingerprint {s['fingerprint']} is not current "
+                  f"({', '.join(s['changed'])} changed since)")
+        if not stale:
+            print("every passing calibration is current")
+        return 1 if stale else 0
     if a.cmd == "show":
         return _show_main(Path(a.code), a.kit)
     _repo_on_path()

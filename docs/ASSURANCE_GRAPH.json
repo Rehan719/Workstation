@@ -17,6 +17,7 @@
   "docs/instruments/",
   "docs/ASSURANCE_CASES.json",
   "docs/IVVA_ACCEPTANCE.json",
+  "docs/assurance/EVIDENCE_INDEX.json",
   "docs/REGULATORY_APPLICABILITY.json",
   "integration_tests/"
  ],
@@ -5441,7 +5442,8 @@
     "E2 guard test_w3102_",
     "E2 guard test_w2815_",
     "E1 code agentic_core/science/evidence.py",
-    "E0 item P13.12"
+    "E0 item P13.12",
+    "E2 record ev-7761a61fddc2"
    ]
   },
   {
@@ -5457,7 +5459,8 @@
    "evidence": [
     "E2 guard test_w1728_",
     "E2 guard test_w1950_",
-    "E0 register docs/HOLDS_REGISTER.json"
+    "E0 register docs/HOLDS_REGISTER.json",
+    "E2 record ev-aa698fe38437"
    ]
   },
   {
@@ -5469,7 +5472,8 @@
    "audience": "the Owner's machine and review accounts",
    "evidence": [
     "E2 guard test_w3200_",
-    "E0 register docs/HOLDS_REGISTER.json"
+    "E0 register docs/HOLDS_REGISTER.json",
+    "E2 record ev-45757000d793"
    ]
   },
   {
@@ -5482,7 +5486,8 @@
    "evidence": [
     "E2 guard test_w1957_",
     "E0 register docs/SCHOLAR_REVIEW_LIST.json",
-    "E0 register docs/HOLDS_REGISTER.json"
+    "E0 register docs/HOLDS_REGISTER.json",
+    "E2 record ev-5ca4141950a1"
    ]
   },
   {
@@ -5494,7 +5499,8 @@
    "audience": "the Owner's machine and review accounts",
    "evidence": [
     "E2 guard test_w1802_",
-    "E0 register docs/HOLDS_REGISTER.json"
+    "E0 register docs/HOLDS_REGISTER.json",
+    "E2 record ev-01ae502818be"
    ]
   },
   {
@@ -5505,7 +5511,8 @@
    "evidence": [
     "E2 guard test_w3000_",
     "E2 guard test_w2005_",
-    "E0 register docs/PROTECTED_PATHS.json"
+    "E0 register docs/PROTECTED_PATHS.json",
+    "E2 record ev-84d4c905afaf"
    ]
   },
   {
@@ -5517,7 +5524,8 @@
     "E2 guard test_w2805_",
     "E2 guard test_w2802_",
     "E2 guard test_w2803_",
-    "E0 item P13.5"
+    "E0 item P13.5",
+    "E2 record ev-c8c171a7b41e"
    ]
   },
   {
@@ -5528,7 +5536,8 @@
    "evidence": [
     "E2 guard test_w2800_",
     "E2 guard test_w2801_",
-    "E0 item P13.1"
+    "E0 item P13.1",
+    "E2 record ev-116e558f6a94"
    ]
   },
   {
@@ -5538,7 +5547,8 @@
    "audience": "the Owner's machine and review accounts",
    "evidence": [
     "E2 guard test_w658_",
-    "E2 guard test_w2000_"
+    "E2 guard test_w2000_",
+    "E2 record ev-ceb074a02539"
    ]
   },
   {
@@ -5549,7 +5559,8 @@
    "evidence": [
     "E2 guard test_w2804_",
     "E2 guard test_w2815_",
-    "E2 guard test_w1680_"
+    "E2 guard test_w1680_",
+    "E2 record ev-a554b4c88a88"
    ]
   },
   {
@@ -5561,7 +5572,8 @@
     "E2 guard test_w2808_",
     "E2 guard test_w1950_",
     "E0 item P13.8",
-    "E2 guard test_g123_"
+    "E2 guard test_g123_",
+    "E2 record ev-818d6fddfc1a"
    ]
   },
   {
@@ -5574,7 +5586,8 @@
    "evidence": [
     "E2 guard test_w2324_",
     "E2 guard test_w2307_",
-    "E0 register docs/instruments/CUS.json"
+    "E0 register docs/instruments/CUS.json",
+    "E2 record ev-0b00a242152f"
    ]
   }
  ],

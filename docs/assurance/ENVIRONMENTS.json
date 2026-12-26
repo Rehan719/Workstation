@@ -1,0 +1,44 @@
+{
+ "about": "G120 (P18.13): the three environments the audit's work happens in, and the one a counted record is taken on. scripts/audit_environments.py measures a run's environment from its folder and reads this file; scripts/audit_completeness.py refuses a counted record that is not on B, and scripts/evidence_index.py takes no E3 counted run that is not on B and no E4 reproduction that is not on C. Every 'requires' field is measured, never typed; 'said' is what no script here can measure, said so.",
+ "counted_on": "B",
+ "reproduced_on": "C",
+ "environments": {
+  "A": {
+   "what": "a working tree of the repository (a worktree, a clone or any folder git answers from): where the product is built",
+   "counted": false,
+   "why": "it holds the answer keys, the builders' records and uncommitted work, so nothing measured in it is counted",
+   "requires": {}
+  },
+  "B": {
+   "what": "scripts/tester_sandbox.py's copy of the measured commit: a git archive with the answer files left out, its own stores, its own server on loopback",
+   "counted": true,
+   "why": "one commit, no plant, no answer file, and launch-check's isolated verdict in the account that runs the agents",
+   "requires": {
+    "root_kind": "tester sandbox",
+    "recipe": "w2800",
+    "code_as_made": true,
+    "answer_files": 0,
+    "plants": 0,
+    "launch": "isolated",
+    "outside_model": "off",
+    "provider_keys": 0
+   }
+  },
+  "C": {
+   "what": "the reproducer's own fresh tester sandbox of the same commit, never the run's: it is given the raw packet only (scripts/audit_reproduce.py packet)",
+   "counted": false,
+   "why": "a reproduction in the run's own sandbox would read what the run left there",
+   "requires": {
+    "root_kind": "tester sandbox",
+    "recipe": "w2800",
+    "code_as_made": true,
+    "answer_files": 0,
+    "plants": 0,
+    "launch": "isolated",
+    "outside_model": "off",
+    "provider_keys": 0
+   }
+  }
+ },
+ "said": "The agents' own session (its network and its credentials) is outside the sandbox and is not measured here: the coordinator starts it holding only the sandbox, and launch-check, run in that account, refuses when the repository or the sandbox's header is readable. outside_model and provider_keys are read from the environment tester_sandbox.py builds for the sandbox's server."
+}
