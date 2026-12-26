@@ -369,10 +369,17 @@ def test_g145_fu3175_an_outcome_is_independently_verified_only_by_a_sealed_recor
     cid = a["commission_id"]
     assert learning.independent(cid) == {"verified": False, "said": learning.NOT_VERIFIED, "basis": learning.IVVA_NONE}
     #  the ingest keeps the commission a sealed record names, and refuses a name that is no commission's id
+    #  CHANGED ON PURPOSE (joined with G120, P18.13): an E4 return points at the audit's own reproduction record (made up here)
+    from agentic_core.ivva import checks as C
+    import test_g120_audit_evidence as g120
+    g120.trust(monkeypatch)
+    g120.audit_records(tmp_path / "tree")
+    monkeypatch.setattr(C, "ROOT", tmp_path / "tree")
     monkeypatch.setattr(worker, "returns_dir", lambda: tmp_path)
 
     def seal(**k):
-        raw = json.dumps({"record_kind": "reproduction", "class": "E4", "commit": "b" * 40, **k}).encode()
+        raw = json.dumps({"record_kind": "reproduction", "class": "E4", "commit": "b" * 40,
+                          "pointer": "docs/assurance/reproductions/g45_made_up.json#governance-1", **k}).encode()
         d = hashlib.sha256(raw).hexdigest()
         (tmp_path / f"{d}.json").write_bytes(raw)
         return d

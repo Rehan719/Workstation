@@ -209,7 +209,7 @@
   "on": "2026-12-26",
   "sandbox": {
    "configuration": "floor",
-   "code": "c5f929b89c90ab20e2baa2d0f0283bef58b7d6ffc325148d756ffbd5feb8c98b",
+   "code": "0d8671a78218afc3d59fc619f007a1c4eb0963be9e999b99fad007e96bbb640b",
    "recipe": "w2800"
   },
   "sign_in": true,
@@ -442,11 +442,11 @@
   ],
   "subject": {
    "agentic_core/interop": "0d7bd58815d91e8949f79ff48a6e97d3a844cfe260aa53a5ac96c962b1d15120",
-   "agentic_core/migration": "da484034b5037154138441f6ae6fc0d8344238e969301f1c0317a2ecaa0a23c6",
+   "agentic_core/migration": "d3357fa7f499b4e77c3530b91c2f1d7329f3b07215febc935a73625a03c907b5",
    "agentic_core/api/ap2_surface.py": "016d6a168bc285404670583c3c1bc06e10450396431d75cab0b236648f180cda",
    "agentic_core/api/agent_commerce.py": "e16248a7f131d597fea971da1edfa4de527e99dbdc0d5003aff8a3ad12739923",
-   "agentic_core/api/migrations.py": "cdce8f7e88b7b7d0fdb40905af306f1f554b7b9384bc3d9d3972654a91bf3e5c",
-   "agentic_core/api/commissions.py": "912b62cd295d81673ca014b46fc90b67968112061abd46d237d0d3c8f15758e5",
+   "agentic_core/api/migrations.py": "8d4fe13bf4e8383e2a66f952d3d32bc56321b6948e554db0277f828ea137a157",
+   "agentic_core/api/commissions.py": "ea3a42a1ac10859fbe7162bff7e5612ebb0d7fbe82ece7e25727abb2e2e9125d",
    "integration_tests/journeys.py": "01116d9dd957759f5c000fe80649ca5ab94353c008a04419d1f2d42551f17c6b"
   }
  }
