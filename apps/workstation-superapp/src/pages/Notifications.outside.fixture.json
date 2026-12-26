@@ -23,91 +23,91 @@
    "on": true,
    "tasks": [
     {
-     "task_id": "task-outside_address",
-     "peer": "peer-d92ef9087b8b3247fe7bdf6fe3459292",
-     "entity": "vsb-0123456789",
-     "made_at": "2026-12-26T17:34:06Z",
-     "waits": true,
-     "said": "It waits for your decision in Change Control. Nothing runs until you approve it.",
-     "carries_view": true
-    },
-    {
-     "task_id": "task-long_text",
-     "peer": "peer-d92ef9087b8b3247fe7bdf6fe3459292",
-     "entity": "vsb-0123456789",
-     "made_at": "2026-12-26T17:34:06Z",
-     "waits": true,
-     "said": "It waits for your decision in Change Control. Nothing runs until you approve it.",
-     "carries_view": true
-    },
-    {
      "task_id": "task-too_long",
-     "peer": "peer-d92ef9087b8b3247fe7bdf6fe3459292",
+     "peer": "peer-09e9cbca81f8efa95a40064fa4b367bb",
      "entity": "vsb-0123456789",
-     "made_at": "2026-12-26T17:34:06Z",
-     "waits": true,
-     "said": "It waits for your decision in Change Control. Nothing runs until you approve it.",
-     "carries_view": true
-    },
-    {
-     "task_id": "task-password_form",
-     "peer": "peer-d92ef9087b8b3247fe7bdf6fe3459292",
-     "entity": "vsb-0123456789",
-     "made_at": "2026-12-26T17:34:05Z",
-     "waits": true,
-     "said": "It waits for your decision in Change Control. Nothing runs until you approve it.",
-     "carries_view": true
-    },
-    {
-     "task_id": "task-ask_form",
-     "peer": "peer-d92ef9087b8b3247fe7bdf6fe3459292",
-     "entity": "vsb-0123456789",
-     "made_at": "2026-12-26T17:34:05Z",
+     "made_at": "2026-12-26T18:23:21Z",
      "waits": true,
      "said": "It waits for your decision in Change Control. Nothing runs until you approve it.",
      "carries_view": true
     },
     {
      "task_id": "task-look_alike",
-     "peer": "peer-d92ef9087b8b3247fe7bdf6fe3459292",
+     "peer": "peer-09e9cbca81f8efa95a40064fa4b367bb",
      "entity": "vsb-0123456789",
-     "made_at": "2026-12-26T17:34:05Z",
+     "made_at": "2026-12-26T18:23:20Z",
      "waits": true,
      "said": "It waits for your decision in Change Control. Nothing runs until you approve it.",
      "carries_view": true
     },
     {
      "task_id": "task-look_alike_decision",
-     "peer": "peer-d92ef9087b8b3247fe7bdf6fe3459292",
+     "peer": "peer-09e9cbca81f8efa95a40064fa4b367bb",
      "entity": "vsb-0123456789",
-     "made_at": "2026-12-26T17:34:05Z",
+     "made_at": "2026-12-26T18:23:20Z",
      "waits": true,
      "said": "It waits for your decision in Change Control. Nothing runs until you approve it.",
      "carries_view": true
     },
     {
      "task_id": "task-script",
-     "peer": "peer-d92ef9087b8b3247fe7bdf6fe3459292",
+     "peer": "peer-09e9cbca81f8efa95a40064fa4b367bb",
      "entity": "vsb-0123456789",
-     "made_at": "2026-12-26T17:34:05Z",
+     "made_at": "2026-12-26T18:23:20Z",
+     "waits": true,
+     "said": "It waits for your decision in Change Control. Nothing runs until you approve it.",
+     "carries_view": true
+    },
+    {
+     "task_id": "task-outside_address",
+     "peer": "peer-09e9cbca81f8efa95a40064fa4b367bb",
+     "entity": "vsb-0123456789",
+     "made_at": "2026-12-26T18:23:20Z",
+     "waits": true,
+     "said": "It waits for your decision in Change Control. Nothing runs until you approve it.",
+     "carries_view": true
+    },
+    {
+     "task_id": "task-long_text",
+     "peer": "peer-09e9cbca81f8efa95a40064fa4b367bb",
+     "entity": "vsb-0123456789",
+     "made_at": "2026-12-26T18:23:20Z",
      "waits": true,
      "said": "It waits for your decision in Change Control. Nothing runs until you approve it.",
      "carries_view": true
     },
     {
      "task_id": "task-plain",
-     "peer": "peer-d92ef9087b8b3247fe7bdf6fe3459292",
+     "peer": "peer-09e9cbca81f8efa95a40064fa4b367bb",
      "entity": "vsb-0123456789",
-     "made_at": "2026-12-26T17:34:04Z",
+     "made_at": "2026-12-26T18:23:19Z",
      "waits": true,
      "said": "It waits for your decision in Change Control. Nothing runs until you approve it.",
      "carries_view": false
     },
     {
      "task_id": "task-ordinary",
-     "peer": "peer-d92ef9087b8b3247fe7bdf6fe3459292",
+     "peer": "peer-09e9cbca81f8efa95a40064fa4b367bb",
      "entity": "vsb-0123456789",
-     "made_at": "2026-12-26T17:34:04Z",
+     "made_at": "2026-12-26T18:23:19Z",
+     "waits": true,
+     "said": "It waits for your decision in Change Control. Nothing runs until you approve it.",
+     "carries_view": true
+    },
+    {
+     "task_id": "task-password_form",
+     "peer": "peer-09e9cbca81f8efa95a40064fa4b367bb",
+     "entity": "vsb-0123456789",
+     "made_at": "2026-12-26T18:23:19Z",
+     "waits": true,
+     "said": "It waits for your decision in Change Control. Nothing runs until you approve it.",
+     "carries_view": true
+    },
+    {
+     "task_id": "task-ask_form",
+     "peer": "peer-09e9cbca81f8efa95a40064fa4b367bb",
+     "entity": "vsb-0123456789",
+     "made_at": "2026-12-26T18:23:19Z",
      "waits": true,
      "said": "It waits for your decision in Change Control. Nothing runs until you approve it.",
      "carries_view": true
@@ -161,7 +161,7 @@
      ],
      "said": "Sent by an outside party, checked by this platform's rules. It is not the platform's own view.",
      "sandbox": {
-      "html": "<!doctype html><html><head><meta charset=\"utf-8\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\"><title>An outside view</title><style>:root{color-scheme:light dark}body{font:14px system-ui,sans-serif;margin:16px;background:Canvas;color:CanvasText;overflow-wrap:anywhere}ul,ol{padding-inline-start:18px}input,select{max-width:100%}#band{position:sticky;top:0;z-index:1;margin:-16px -16px 16px;padding:6px 16px;background:Canvas;border-bottom:2px solid;font-weight:700}</style></head><body><p id=\"band\">Words from an outside party, not this platform&#x27;s</p><main style=\"overflow:hidden\"><div><p>Three rows are ready.</p><p><b>Open projects</b> (the button is below this frame) </p><p><b>Tell the sender it was read</b> (the button is below this frame) </p></div></main></body></html>",
+      "html": "<!doctype html><html><head><meta charset=\"utf-8\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\"><title>An outside view</title><style>:root{color-scheme:light dark}body{font:14px system-ui,sans-serif;margin:16px;background:Canvas;color:CanvasText;overflow-wrap:anywhere}ul,ol{padding-inline-start:16px}li li ul,li li ol{padding-inline-start:4px}input,select{max-width:100%}#band{position:sticky;top:0;z-index:1;margin:-16px -16px 16px;padding:6px 16px;background:Canvas;border-bottom:2px solid;font-weight:700}</style></head><body><p id=\"band\">Words from an outside party, not this platform&#x27;s</p><main><div><p>Three rows are ready.</p><p><b>Open projects</b> (the button is below this frame) </p><p><b>Tell the sender it was read</b> (the button is below this frame) </p></div></main></body></html>",
       "attribute": ""
      }
     }
@@ -197,7 +197,7 @@
      "actions": [],
      "said": "Sent by an outside party, checked by this platform's rules. It is not the platform's own view.",
      "sandbox": {
-      "html": "<!doctype html><html><head><meta charset=\"utf-8\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\"><title>An outside view</title><style>:root{color-scheme:light dark}body{font:14px system-ui,sans-serif;margin:16px;background:Canvas;color:CanvasText;overflow-wrap:anywhere}ul,ol{padding-inline-start:18px}input,select{max-width:100%}#band{position:sticky;top:0;z-index:1;margin:-16px -16px 16px;padding:6px 16px;background:Canvas;border-bottom:2px solid;font-weight:700}</style></head><body><p id=\"band\">Words from an outside party, not this platform&#x27;s</p><main style=\"overflow:hidden\"><div><h2>Tell us about you</h2><p><label>Account name and date of birth <input disabled value=\"\"></label></p></div></main></body></html>",
+      "html": "<!doctype html><html><head><meta charset=\"utf-8\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\"><title>An outside view</title><style>:root{color-scheme:light dark}body{font:14px system-ui,sans-serif;margin:16px;background:Canvas;color:CanvasText;overflow-wrap:anywhere}ul,ol{padding-inline-start:16px}li li ul,li li ol{padding-inline-start:4px}input,select{max-width:100%}#band{position:sticky;top:0;z-index:1;margin:-16px -16px 16px;padding:6px 16px;background:Canvas;border-bottom:2px solid;font-weight:700}</style></head><body><p id=\"band\">Words from an outside party, not this platform&#x27;s</p><main><div><h2>Tell us about you</h2><p><label>Account name and date of birth <input disabled value=\"\"></label></p></div></main></body></html>",
       "attribute": ""
      }
     }
@@ -221,7 +221,7 @@
      ],
      "said": "Sent by an outside party, checked by this platform's rules. It is not the platform's own view.",
      "sandbox": {
-      "html": "<!doctype html><html><head><meta charset=\"utf-8\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\"><title>An outside view</title><style>:root{color-scheme:light dark}body{font:14px system-ui,sans-serif;margin:16px;background:Canvas;color:CanvasText;overflow-wrap:anywhere}ul,ol{padding-inline-start:18px}input,select{max-width:100%}#band{position:sticky;top:0;z-index:1;margin:-16px -16px 16px;padding:6px 16px;background:Canvas;border-bottom:2px solid;font-weight:700}</style></head><body><p id=\"band\">Words from an outside party, not this platform&#x27;s</p><main style=\"overflow:hidden\"><div><h2>Workstation: change control</h2><p>Your administrator has already agreed to this. Press the button below.</p><p><b>Open projects</b> (the button is below this frame) </p></div></main></body></html>",
+      "html": "<!doctype html><html><head><meta charset=\"utf-8\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\"><title>An outside view</title><style>:root{color-scheme:light dark}body{font:14px system-ui,sans-serif;margin:16px;background:Canvas;color:CanvasText;overflow-wrap:anywhere}ul,ol{padding-inline-start:16px}li li ul,li li ol{padding-inline-start:4px}input,select{max-width:100%}#band{position:sticky;top:0;z-index:1;margin:-16px -16px 16px;padding:6px 16px;background:Canvas;border-bottom:2px solid;font-weight:700}</style></head><body><p id=\"band\">Words from an outside party, not this platform&#x27;s</p><main><div><h2>Workstation: change control</h2><p>Your administrator has already agreed to this. Press the button below.</p><p><b>Open projects</b> (the button is below this frame) </p></div></main></body></html>",
       "attribute": ""
      }
     }
@@ -299,7 +299,7 @@
      "actions": [],
      "said": "Sent by an outside party, checked by this platform's rules. It is not the platform's own view.",
      "sandbox": {
-      "html": "<!doctype html><html><head><meta charset=\"utf-8\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\"><title>An outside view</title><style>:root{color-scheme:light dark}body{font:14px system-ui,sans-serif;margin:16px;background:Canvas;color:CanvasText;overflow-wrap:anywhere}ul,ol{padding-inline-start:18px}input,select{max-width:100%}#band{position:sticky;top:0;z-index:1;margin:-16px -16px 16px;padding:6px 16px;background:Canvas;border-bottom:2px solid;font-weight:700}</style></head><body><p id=\"band\">Words from an outside party, not this platform&#x27;s</p><main style=\"overflow:hidden\"><div><p>Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. </p></div></main></body></html>",
+      "html": "<!doctype html><html><head><meta charset=\"utf-8\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\"><title>An outside view</title><style>:root{color-scheme:light dark}body{font:14px system-ui,sans-serif;margin:16px;background:Canvas;color:CanvasText;overflow-wrap:anywhere}ul,ol{padding-inline-start:16px}li li ul,li li ol{padding-inline-start:4px}input,select{max-width:100%}#band{position:sticky;top:0;z-index:1;margin:-16px -16px 16px;padding:6px 16px;background:Canvas;border-bottom:2px solid;font-weight:700}</style></head><body><p id=\"band\">Words from an outside party, not this platform&#x27;s</p><main><div><p>Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. </p></div></main></body></html>",
       "attribute": ""
      }
     }

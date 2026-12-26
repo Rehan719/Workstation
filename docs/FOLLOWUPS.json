@@ -57830,6 +57830,30 @@
       "note": "",
       "slot_source": "P5.20 holds the way to complain about an answer (where_help.py); a complaint about the use of data is the same page's gap, and P13.16, the register's own item, is done",
       "tier": 2
+    },
+    {
+      "id": "FU-9930",
+      "title": "An outside party's view may still write a refused word in a disguise the vocabulary does not fold",
+      "why": "Review of G168. The guard reads small capitals, zero-width marks and many look-alike letters as the word they show, and marks that turn letters round are refused. A word spaced out letter by letter, with a digit for a letter, or in Cherokee letters is still drawn: only as text in the frame, under the band that says whose words they are, with no control. The list is a second layer, never the lock. In the dark theme the frame also follows the device's setting, so it can be drawn light (readable, and marked). ACCEPT: the rules' confusables cover the scripts drawn like Latin and a spaced-out word is read as one, alike in validate.py and catalogue.ts.",
+      "source": "G168 review",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/interop/a2ui/rules.json",
+        "agentic_core/interop/a2ui/trusted.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P17.21",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 3,
+      "batched_into": {
+        "round": "W3321",
+        "file": "agentic_core/interop/a2ui/rules.json",
+        "by": "W3508",
+        "on": "2026-12-26"
+      }
     }
   ],
   "routes": [

@@ -268,10 +268,12 @@ describe('G168 the synthesis, studio and settings pages, drawn', () => {
     await waitFor(() => expect(screen.getByTestId('run-kind-made_up_three').textContent).toBe('narrative · no engine ran'));
   });
 
-  it('G168 a business model with no market summary and no simulation says neither was returned', async () => {
+  it('G168 a business model with no market summary, no assumption and no scenario says each was not returned', async () => {
     render(<BusinessModelDashboard data={model.floor.answer as never} />);
     await waitFor(() => expect(screen.getByTestId('no-market-strategy').textContent).toBe('The model returned no market summary, so none is shown.'));
-    await waitFor(() => expect(screen.getByTestId('no-sim-parameters').textContent).toContain('No simulation parameters were returned'));
+    //  joined with G162: the page draws no simulated figure now, and says what a person must fill in or that none was listed
+    await waitFor(() => expect(screen.getByTestId('no-assumptions').textContent).toBe('None were listed, so none are shown.'));
+    await waitFor(() => expect(screen.getByTestId('no-scenarios').textContent).toBe('None were described, so none are shown.'));
   });
 
   it('G168 a cascade says what its engine list is and what its stages did', async () => {

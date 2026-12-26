@@ -151,14 +151,28 @@ def test_g168_review_the_frame_says_whose_words_they_are_and_nothing_sent_can_st
     assert remote.SANDBOX == ""
 
 
-def test_g168_review_a_small_message_cannot_draw_a_page_of_many_megabytes(g32):
-    """Many charts may read one series, so a message of some tens of kilobytes drew megabytes on every press."""
-    series = [{"label": "w" * 400, "value": 1} for _ in range(60)]
+def test_g168_review_a_small_message_cannot_hold_the_server_or_draw_megabytes(g32):
+    """Many charts may read one long series: a message the listener takes (its lists and parts within the listener's
+    limits) was checked for minutes and drawn as megabytes on one press. W1 it is refused before any of it is checked;
+    W2 a view of a few charts is drawn; W3 a path the count cannot read is still validate's to refuse."""
+    from agentic_core.interop.a2ui import remote
+    M = g32
+    peer = _peer(M, operational=False, trust=SERVER_OPS, methods=SERVER_OPS)
+    M["mp"].setenv("A2A_LISTEN", "true")
+    model = {"s": [{"label": "w" * 400, "value": 1} for _ in range(60)]}
+
+    def charts(ids):
+        return [{"id": i, "component": "Chart", "title": "t", "kind": "bar", "series": {"path": "/s"}} for i in ids]
     ids = [f"c{i}" for i in range(60)]
-    charts = [{"id": i, "component": "Chart", "title": "t", "kind": "bar", "series": {"path": "/s"}} for i in ids]
-    a = _arrival(g32, _col(*ids), *charts, model={"s": series})
-    assert _codes(a) == ["limit_page"] and a["sandbox"] is None, _codes(a)
-    assert _arrival(g32, _col(*ids[:2]), *charts[:2], model={"s": series})["ok"]
+    r = _rpc(_client(), peer, "SendMessage", {"message": {**_message(_msgs(_col(*ids), *charts(ids), model=model)), "messageId": "m-1"}})
+    tid = r.json()["result"]["task"]["id"]                                       # the listener takes it
+    checked = remote.validate
+    M["mp"].setattr(remote, "validate", lambda *a, **k: (_ for _ in ()).throw(AssertionError("checked before it was counted")))
+    a = _app().get(f"{BASE}/{tid}").json()["arrival"]
+    assert _codes(a) == ["limit_words"] and a["sandbox"] is None, ("W1", _codes(a))
+    M["mp"].setattr(remote, "validate", checked)
+    assert _arrival(M, _col(*ids[:2]), *charts(ids[:2]), model=model)["ok"], "W2"
+    assert not _arrival(M, _col("t"), _t({"path": "/s/\u00b2"}), model=model)["ok"], "W3"
 
 
 def test_g168_review_each_person_reads_their_own_tasks_over_the_routes_and_no_one_elses(g32):

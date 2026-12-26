@@ -41,7 +41,9 @@ MEMBERS = {"createSurface": ("surfaceId", "catalogId"), "updateDataModel": ("sur
 MOST_MESSAGES = 32
 SANDBOX = ""                                    # the iframe's sandbox attribute: no token is ever added
 A2A_SWITCH = "A2A_LISTEN"
-MOST_PAGE = 512 * 1024                          # characters of the page: many charts may read one long series
+#  review of G168: characters of all the words a view would draw. Every place that reads one long value is checked
+#  and drawn anew, so a message of 60 KB held the one server for minutes; past this nothing of it is checked
+MOST_WORDS = 64 * 1024
 #  review of G168: the marks that turn letters round (overrides, embeddings, isolates). The checks read a text with them
 #  taken out, and the frame would draw it turned: "evorppa" read by a person as the word the guard refuses
 TURNS = re.compile("[\u202a-\u202e\u2066-\u2069]")
@@ -169,13 +171,11 @@ def page(surface: Dict[str, Any], label: Any) -> str:
     from agentic_core.mcp.apps import CSP
     by_id = {n["id"]: n for n in surface["components"]}
     body = _draw(surface["root"], by_id, surface["dataModel"], label)
-    if len(body) > MOST_PAGE:
-        raise Malformed("limit_page", f"the view drawn is at most {MOST_PAGE} characters")
     return ("<!doctype html><html><head><meta charset=\"utf-8\">"
             f"<meta http-equiv=\"Content-Security-Policy\" content=\"{CSP}\"><title>An outside view</title>"
             "<style>:root{color-scheme:light dark}body{font:14px system-ui,sans-serif;margin:16px;"
-            "background:Canvas;color:CanvasText;overflow-wrap:anywhere}ul,ol{padding-inline-start:18px}"
-            "input,select{max-width:100%}main{overflow:hidden}#band{position:sticky;top:0;z-index:1;margin:-16px -16px 16px;padding:6px 16px;"
+            "background:Canvas;color:CanvasText;overflow-wrap:anywhere}ul,ol{padding-inline-start:16px}li li ul,li li ol{padding-inline-start:4px}"
+            "input,select{max-width:100%}#band{position:sticky;top:0;z-index:1;margin:-16px -16px 16px;padding:6px 16px;"
             f"background:Canvas;border-bottom:2px solid;font-weight:700}}</style></head><body><p id=\"band\">{html.escape(BAND)}</p>"
             f"<main>{body}</main></body></html>")
 
@@ -186,6 +186,15 @@ def _refused(source: str, code: str, why: str) -> Dict[str, Any]:
             "said": rules()["fallback"]["said"]}
 
 
+def _words(surface: Dict[str, Any]) -> int:
+    """How many characters the surface would draw, before anything of it is checked (one not read here is validate's to
+    refuse)."""
+    try:
+        return sum(len(text) for _at, text in composed_texts(surface))
+    except (ValueError, TypeError):
+        return 0
+
+
 def arrival(messages: Any, source: str) -> Dict[str, Any]:
     """One arrival, checked and drawn, or refused (see the module). An A2A arrival may name act.py's acting actions;
     an MCP one none (a protocol delegation is never an MCP call's authority)."""
@@ -193,6 +202,8 @@ def arrival(messages: Any, source: str) -> Dict[str, Any]:
     acts = act.names() if source == "a2a" else ()
     try:
         surface = assemble(messages)
+        if _words(surface) > MOST_WORDS:
+            return _refused(source, "limit_words", f"a view draws at most {MOST_WORDS} characters of words")
         verdict = validate(surface, outside={"messages": messages, "acts": acts})
         if not verdict["ok"]:
             return {**_refused(source, "", ""), "refusals": [{"code": r["code"], "why": r["why"]}
