@@ -26,13 +26,15 @@ CHECK_MODE = re.compile(r"""add_argument\(\s*"--check"|add_parser\(\s*"check"|"-
                         r"""choices=[\[(][^\])]*"check"|else "check\"""")
 
 RUN = (
-    "archive_classify.py --check", "assurance_graph.py --check", "assurance_stale.py --check", "audit_packets.py check", "admin_census.py --check",
+    "archive_classify.py --check", "assurance_graph.py --check", "assurance_stale.py --check", "audit_packets.py check",
+    "admin_census.py --check",
     "a2a_conformance.py check", "build_tokens.py --check", "calibration_results.py check", "capability_census.py --check",
     "capability_census.py --check-supply", "capability_watch.py check", "check_import_integrity.py",
     "dependency_audit.py --check", "dossier.py check", "education_review_set.py --check", "evidence_index.py check",
     "fabric_contracts.py --check", "fact_census.py --check", "fix_rule_check.py", "followups.py check",
     "hold_readiness.py check", "instrument_record.py check", "ip_licence_pack.py --check", "law_review_set.py --check",
-    "literal_outcomes.py", "locale_coverage.py --check", "make_practice_model.py --check", "mcp_conformance.py check", "model_coverage.py --check",
+    "literal_outcomes.py", "locale_coverage.py --check", "make_practice_model.py --check",
+    "mcp_conformance.py check", "model_coverage.py --check",
     "organisation_coverage.py --check", "owner_briefing.py --check", "page_guard_census.py --check",
     "privacy_check.py", "protocol_register.py check", "readme_figures.py --check", "recitation_calibration.py check",
     "regulatory_register.py --check", "render_app_icons.py --check", "render_vision_carried.py --check",

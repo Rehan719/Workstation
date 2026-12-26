@@ -89820,7 +89820,8 @@
      "agentic_core/org/design.py",
      "agentic_core/org/membership.py",
      "agentic_core/org/platform_org.py",
-     "agentic_core/org/role_duties.py"
+     "agentic_core/org/role_duties.py",
+     "agentic_core/org/role_run.py"
     ],
     "stores": [
      "store:computed:agentic_core/org/standing_order.py:_path"
