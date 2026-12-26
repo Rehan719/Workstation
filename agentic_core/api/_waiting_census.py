@@ -125,6 +125,7 @@ NOTHING: Dict[str, Tuple[str, ...]] = {
         "computed:agentic_core/org/imported_people.py:_imported_path",
         "computed:agentic_core/org/knowledge.py:_path", "computed:agentic_core/org/meeting_store.py:_path",
         "computed:agentic_core/org/observations.py:_kept_path", "computed:agentic_core/org/pathways.py:_path",
+        "computed:agentic_core/org/standing_order.py:_path",                     # G145: an order given or withdrawn
         "computed:agentic_core/organism/vitals.py:_setpoints_path",
         "computed:agentic_core/religious_domain/consent.py:_path", "computed:agentic_core/science/evidence.py:_path",
         "computed:agentic_core/science/observatory.py:_due_path",

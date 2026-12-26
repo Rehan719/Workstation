@@ -1743,8 +1743,8 @@
     {
      "id": "PROTO-113",
      "boundary": "entity-channels",
-     "attack": "a channel's index or head torn (by a crash or by hand) so that an erased person's words, id or key stay, or a channel repaired by someone who is not the entity's owner",
-     "held": "the erasures rebuild or empty a torn bucket and take a torn head's bytes out, each recorded without a word, id or key (G82, FU-3009); the repair is the entity's owner's own act on a channel they read, the last number typed back, and drops nothing an erasure needs (FU-3025)",
+     "attack": "a channel's index or head torn (by a crash or by hand) so that an erased person's words, id or key stay, or a channel repaired by someone who is not in it",
+     "held": "the erasures rebuild or empty a torn bucket and take a torn head's bytes out, each recorded without a word, id or key (G82, FU-3009); the repair is the own act of a person in the channel (a reader; for a channel two entities share, one who has written in it), the last number typed back, never a key's or a machine's; the others in it are told, the entity's owner who is not in it is not, and it drops nothing an erasure needs (FU-3025; FU-3068, G164: test_g164_p94_)",
      "driven_by": "test_fu3009_",
      "seen_red": {
       "test": "test_fu3009_a_torn_bucket_or_head_no_longer_refuses_the_erasure",
@@ -3429,6 +3429,39 @@
      "seen_red": {
       "test": "test_fu3073_a_private_address_needs_the_operators_word_for_that_mandate_host_and_block",
       "protection": "agentic_core/adapters/pull.py"
+     }
+    },
+    {
+     "id": "MIG-98",
+     "boundary": "migration-mandate",
+     "attack": "a business's bundle asked for by its owner, or by an administrator under a grant, to read what the platform, another person or another business keeps of it: a safeguarding message, an approval, the channel shared with another business, a list's other rows",
+     "held": "the bundle holds the stores named as the business's own, each row its own and its owner's, and nothing else (G159 review)",
+     "driven_by": "test_g159_review_no_store_but_the_businesss_own_is_in_its_bundle_and_the_list_tells_nothing",
+     "seen_red": {
+      "test": "test_g159_review_no_store_but_the_businesss_own_is_in_its_bundle_and_the_list_tells_nothing",
+      "protection": "agentic_core/migration/bundle.py"
+     }
+    },
+    {
+     "id": "MIG-99",
+     "boundary": "migration-mandate",
+     "attack": "a bundle's list of what was left out read for what exists: a private channel, a notice, a child's words to the safeguarding lead that name the reader",
+     "held": "the list says fixed words with no count, whatever is held, in a business's bundle and in a person's own (G159 review)",
+     "driven_by": "test_g159_review_a_persons_own_bundle_never_says_a_safety_record_names_them",
+     "seen_red": {
+      "test": "test_g159_review_a_persons_own_bundle_never_says_a_safety_record_names_them",
+      "protection": "agentic_core/migration/bundle.py"
+     }
+    },
+    {
+     "id": "MIG-100",
+     "boundary": "migration-mandate",
+     "attack": "an older bundle restored to bring back a contract, a specialist or a listing ended after it was made",
+     "held": "a record ended in the live store since refuses the whole bundle, before a byte is written (G159 review)",
+     "driven_by": "test_g159_review_a_record_of_the_businesss_own_stores_ended_since_refuses_the_bundle",
+     "seen_red": {
+      "test": "test_g159_review_a_record_of_the_businesss_own_stores_ended_since_refuses_the_bundle",
+      "protection": "agentic_core/migration/restore.py"
      }
     }
    ],

@@ -19299,6 +19299,26 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/org/{vsb_id}/between/{other}/repair",
+   "kind": "route",
+   "owner": "agentic_core.api.comms",
+   "sources": [
+    "agentic_core/api/comms.py#POST /api/v1/org/{vsb_id}/between/{other}/repair",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/between/{other}/repair",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/org/{vsb_id}/between/{other}/{message_id}/remove",
    "kind": "route",
    "owner": "agentic_core.api.comms",
@@ -19689,6 +19709,46 @@
    ],
    "exists": true,
    "reached": "POST /api/v1/org/{vsb_id}/duties/file",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/org/{vsb_id}/duties/ivva-finding",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#POST /api/v1/org/{vsb_id}/duties/ivva-finding",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/duties/ivva-finding",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/org/{vsb_id}/duties/standing-order",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#POST /api/v1/org/{vsb_id}/duties/standing-order",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/duties/standing-order",
    "executes": "not run here",
    "verified": [
     "test_w1075_"
@@ -35047,7 +35107,7 @@
     "agentic_core/api/comms.py#holds.is_open(\"H67\", user)"
    ],
    "exists": true,
-   "reached": "agentic_core/api/comms.py between_gate, asked by between_post and between_read before org/comms.py's A2A carrier, after sign-in and child mode; and (G82, FU-2987) GET and POST /api/v1/org/{vsb_id}/between/{other} and (G144, FU-3068) POST .../between/{other}/{message_id}/remove, which ask it after the entity's membership and before the other id is looked at, read by components/org/BetweenChannel.tsx on pages/Messages.tsx; then the one admission order's entity lane (A2A_ENTITIES off)",
+   "reached": "agentic_core/api/comms.py between_gate, asked by between_post and between_read before org/comms.py's A2A carrier, after sign-in and child mode; and (G82, FU-2987) GET and POST /api/v1/org/{vsb_id}/between/{other} and (G144, FU-3068) POST .../between/{other}/{message_id}/remove and (G164, FU-3068) POST .../between/{other}/repair, which ask it after the entity's membership and before the other id is looked at, read by components/org/BetweenChannel.tsx on pages/Messages.tsx; then the one admission order's entity lane (A2A_ENTITIES off)",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -43495,7 +43555,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 440 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 441 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -43650,6 +43710,7 @@
     "apps/workstation-superapp/src/components/org/Meetings.test.tsx",
     "apps/workstation-superapp/src/components/org/Mentoring.test.tsx",
     "apps/workstation-superapp/src/components/org/Observations.test.tsx",
+    "apps/workstation-superapp/src/components/org/OrganisationAtWork.test.tsx",
     "apps/workstation-superapp/src/components/org/OrganisationHierarchy.test.tsx",
     "apps/workstation-superapp/src/components/org/OrganisationTree.test.tsx",
     "apps/workstation-superapp/src/components/org/OrganisationView.test.tsx",
@@ -46350,7 +46411,7 @@
     "package-lock.json#axe-core"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/enterprise/EntityAssetsPanel.test.tsx, apps/workstation-superapp/src/components/enterprise/EntityIvvaCard.test.tsx and 6 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/enterprise/EntityAssetsPanel.test.tsx, apps/workstation-superapp/src/components/enterprise/EntityIvvaCard.test.tsx and 7 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -46379,6 +46440,7 @@
     "apps/workstation-superapp/src/components/enterprise/EntityIvvaCard.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/ServiceIdentityPanel.test.tsx",
     "apps/workstation-superapp/src/components/org/CoverageMatrix.test.tsx",
+    "apps/workstation-superapp/src/components/org/OrganisationAtWork.test.tsx",
     "apps/workstation-superapp/src/components/org/OrganisationTree.test.tsx",
     "apps/workstation-superapp/src/components/org/RoleActs.test.tsx",
     "apps/workstation-superapp/src/components/org/RoleDetail.test.tsx",
@@ -52452,7 +52514,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 765 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 767 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -52750,6 +52812,8 @@
     "apps/workstation-superapp/src/components/org/Mentoring.tsx",
     "apps/workstation-superapp/src/components/org/Observations.test.tsx",
     "apps/workstation-superapp/src/components/org/Observations.tsx",
+    "apps/workstation-superapp/src/components/org/OrganisationAtWork.test.tsx",
+    "apps/workstation-superapp/src/components/org/OrganisationAtWork.tsx",
     "apps/workstation-superapp/src/components/org/OrganisationHierarchy.test.tsx",
     "apps/workstation-superapp/src/components/org/OrganisationHierarchy.tsx",
     "apps/workstation-superapp/src/components/org/OrganisationTree.test.tsx",
@@ -56128,7 +56192,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 459 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 460 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -56288,6 +56352,7 @@
     "apps/workstation-superapp/src/components/org/Meetings.test.tsx",
     "apps/workstation-superapp/src/components/org/Mentoring.test.tsx",
     "apps/workstation-superapp/src/components/org/Observations.test.tsx",
+    "apps/workstation-superapp/src/components/org/OrganisationAtWork.test.tsx",
     "apps/workstation-superapp/src/components/org/OrganisationHierarchy.test.tsx",
     "apps/workstation-superapp/src/components/org/OrganisationTree.test.tsx",
     "apps/workstation-superapp/src/components/org/OrganisationView.test.tsx",
@@ -66160,6 +66225,37 @@
    "nature": "not classified"
   },
   {
+   "id": "store:computed:agentic_core/org/standing_order.py:_path",
+   "kind": "store",
+   "owner": "agentic_core/org/standing_order.py",
+   "what": "a store under the data root (computed)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#computed:agentic_core/org/standing_order.py:_path"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/org/standing_order.py:_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:computed:agentic_core/organism/vitals.py:_setpoints_path",
    "kind": "store",
    "owner": "agentic_core/organism/vitals.py",
@@ -73938,6 +74034,8 @@
      "module:agentic_core/interop/delegation.py",
      "module:agentic_core/ops/approvals.py",
      "module:agentic_core/org/bd_measures.py",
+     "module:agentic_core/org/role_run.py",
+     "module:agentic_core/org/standing_order.py",
      "module:agentic_core/organism/jobs.py",
      "module:agentic_core/organism/loop_stop.py",
      "module:agentic_core/retention.py",
@@ -73965,7 +74063,7 @@
    "id": "route_group:agentic_core/api/comms.py",
    "kind": "route_group",
    "owner": "agentic_core.api.comms",
-   "what": "20 route path(s) whose handlers are written in agentic_core/api/comms.py",
+   "what": "21 route path(s) whose handlers are written in agentic_core/api/comms.py",
    "sources": [
     "agentic_core/api/comms.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -73979,6 +74077,9 @@
     "depends_on": [
      "check:holds",
      "module:agentic_core/auth/held_sign_in.py",
+     "module:agentic_core/auth/owner_ids.py",
+     "module:agentic_core/auth/testers.py",
+     "module:agentic_core/config.py",
      "module:agentic_core/interop/a2a/entities.py",
      "module:agentic_core/mcp/federation.py",
      "module:agentic_core/notifications.py",
@@ -75401,7 +75502,7 @@
    "id": "route_group:agentic_core/api/org.py",
    "kind": "route_group",
    "owner": "agentic_core.api.org",
-   "what": "77 route path(s) whose handlers are written in agentic_core/api/org.py",
+   "what": "79 route path(s) whose handlers are written in agentic_core/api/org.py",
    "sources": [
     "agentic_core/api/org.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -75431,7 +75532,9 @@
      "module:agentic_core/org/envelope.py",
      "module:agentic_core/org/genesis_hook.py",
      "module:agentic_core/org/hierarchy.py",
+     "module:agentic_core/org/ivva_findings.py",
      "module:agentic_core/org/knowledge.py",
+     "module:agentic_core/org/learning.py",
      "module:agentic_core/org/live_meetings.py",
      "module:agentic_core/org/meeting_store.py",
      "module:agentic_core/org/meetings.py",
@@ -75442,6 +75545,7 @@
      "module:agentic_core/org/platform_org.py",
      "module:agentic_core/org/role_duties.py",
      "module:agentic_core/org/role_run.py",
+     "module:agentic_core/org/standing_order.py",
      "module:agentic_core/org/view.py",
      "module:agentic_core/organism/vitals.py",
      "route_group:agentic_core/api/agent_hub.py",
@@ -75579,6 +75683,9 @@
      "module:agentic_core/org/design.py",
      "module:agentic_core/org/imported_people.py",
      "module:agentic_core/org/membership.py",
+     "module:agentic_core/org/role_duties.py",
+     "module:agentic_core/org/role_run.py",
+     "module:agentic_core/org/role_terms.py",
      "route_group:agentic_core/api/board.py",
      "route_group:agentic_core/api/change_control.py",
      "route_group:agentic_core/api/swarm.py",
@@ -81978,6 +82085,8 @@
      "agentic_core/interop/delegation.py",
      "agentic_core/ops/approvals.py",
      "agentic_core/org/bd_measures.py",
+     "agentic_core/org/role_run.py",
+     "agentic_core/org/standing_order.py",
      "agentic_core/organism/jobs.py",
      "agentic_core/organism/loop_stop.py",
      "agentic_core/retention.py"
@@ -81993,6 +82102,9 @@
     "imports": [
      "agentic_core/auth/core.py",
      "agentic_core/auth/held_sign_in.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/auth/testers.py",
+     "agentic_core/config.py",
      "agentic_core/holds.py",
      "agentic_core/interop/a2a/entities.py",
      "agentic_core/interop/agui/adapter.py",
@@ -82763,7 +82875,9 @@
      "agentic_core/org/envelope.py",
      "agentic_core/org/genesis_hook.py",
      "agentic_core/org/hierarchy.py",
+     "agentic_core/org/ivva_findings.py",
      "agentic_core/org/knowledge.py",
+     "agentic_core/org/learning.py",
      "agentic_core/org/live_meetings.py",
      "agentic_core/org/meeting_store.py",
      "agentic_core/org/meetings.py",
@@ -82774,6 +82888,7 @@
      "agentic_core/org/platform_org.py",
      "agentic_core/org/role_duties.py",
      "agentic_core/org/role_run.py",
+     "agentic_core/org/standing_order.py",
      "agentic_core/org/view.py",
      "agentic_core/organism/vitals.py"
     ],
@@ -82841,7 +82956,10 @@
      "agentic_core/notifications.py",
      "agentic_core/org/design.py",
      "agentic_core/org/imported_people.py",
-     "agentic_core/org/membership.py"
+     "agentic_core/org/membership.py",
+     "agentic_core/org/role_duties.py",
+     "agentic_core/org/role_run.py",
+     "agentic_core/org/role_terms.py"
     ],
     "stores": [
      "store:people/pay_runs.json",
@@ -87223,6 +87341,7 @@
     "file": "agentic_core/ivva/evidence.py",
     "is": null,
     "imports": [
+     "agentic_core/ivva/agency.py",
      "agentic_core/model_tag.py"
     ],
     "stores": []
@@ -88137,6 +88256,7 @@
     "file": "agentic_core/migration/authority.py",
     "is": null,
     "imports": [
+     "agentic_core/api/change_control.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
@@ -88183,6 +88303,7 @@
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/migration/crosswalk.py",
+     "agentic_core/migration/execute.py",
      "agentic_core/migration/fidelity.py",
      "agentic_core/migration/mandate.py",
      "agentic_core/migration/spec.py",
@@ -88191,6 +88312,7 @@
      "agentic_core/ops/contracts.py",
      "agentic_core/ops/snapshots.py",
      "agentic_core/privacy_exposure.py",
+     "agentic_core/religious_domain/api.py",
      "agentic_core/retention.py"
     ],
     "stores": [
@@ -88275,6 +88397,7 @@
      "agentic_core/auth/core.py",
      "agentic_core/auth/loop_principals.py",
      "agentic_core/auth/owner_ids.py",
+     "agentic_core/auth/testers.py",
      "agentic_core/config.py",
      "agentic_core/migration/blueprint.py",
      "agentic_core/migration/crosswalk.py",
@@ -88459,10 +88582,14 @@
      "agentic_core/auth/erase_person.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
+     "agentic_core/migration/blueprint.py",
      "agentic_core/migration/bundle.py",
      "agentic_core/migration/crosswalk.py",
      "agentic_core/migration/fidelity.py",
+     "agentic_core/migration/finance.py",
      "agentic_core/migration/mandate.py",
+     "agentic_core/migration/products.py",
+     "agentic_core/migration/reconcile.py",
      "agentic_core/migration/screens.py",
      "agentic_core/migration/spec.py",
      "agentic_core/migration/staging.py",
@@ -88788,7 +88915,6 @@
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/mcp/grants.py",
-     "agentic_core/migration/execute.py",
      "agentic_core/migration/mandate.py",
      "agentic_core/ops/alerts.py",
      "agentic_core/ops/inventory.py",
@@ -88815,6 +88941,8 @@
      "agentic_core/ops/incidents.py",
      "agentic_core/ops/mode.py",
      "agentic_core/ops/observations.py",
+     "agentic_core/org/learning.py",
+     "agentic_core/org/platform_org.py",
      "agentic_core/organism/jobs.py",
      "agentic_core/support/tickets.py"
     ],
@@ -89239,6 +89367,7 @@
      "agentic_core/org/meeting_store.py",
      "agentic_core/org/mentoring.py",
      "agentic_core/org/pathways.py",
+     "agentic_core/org/standing_order.py",
      "agentic_core/retention.py"
     ],
     "stores": []
@@ -89271,6 +89400,7 @@
      "agentic_core/org/comms.py",
      "agentic_core/org/design.py",
      "agentic_core/org/envelope.py",
+     "agentic_core/org/ivva_findings.py",
      "agentic_core/org/learning.py",
      "agentic_core/org/meetings.py",
      "agentic_core/org/role_duties.py",
@@ -89352,10 +89482,12 @@
      "agentic_core/api/swarm.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
+     "agentic_core/auth/testers.py",
      "agentic_core/config.py",
      "agentic_core/org/learning.py",
      "agentic_core/org/meetings.py",
      "agentic_core/org/role_run.py",
+     "agentic_core/org/role_terms.py",
      "agentic_core/taxonomy.py",
      "agentic_core/vbs/kits.py"
     ],
@@ -89403,7 +89535,9 @@
      "agentic_core/config.py",
      "agentic_core/mcp/federation.py",
      "agentic_core/mcp/grants.py",
+     "agentic_core/org/ai_participant.py",
      "agentic_core/org/comms.py",
+     "agentic_core/org/knowledge.py",
      "agentic_core/science/evidence.py"
     ],
     "stores": []
@@ -89422,7 +89556,9 @@
      "agentic_core/org/design.py",
      "agentic_core/org/knowledge.py",
      "agentic_core/org/learning.py",
-     "agentic_core/org/role_duties.py"
+     "agentic_core/org/platform_org.py",
+     "agentic_core/org/role_duties.py",
+     "agentic_core/org/role_terms.py"
     ],
     "stores": []
    },
@@ -89437,6 +89573,17 @@
     "stores": [
      "store:computed:agentic_core/org/imported_people.py:_imported_path"
     ]
+   },
+   {
+    "file": "agentic_core/org/ivva_findings.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ivva/agency.py",
+     "agentic_core/ivva/entity_ivva.py",
+     "agentic_core/org/assignments.py",
+     "agentic_core/org/standing_order.py"
+    ],
+    "stores": []
    },
    {
     "file": "agentic_core/org/knowledge.py",
@@ -89457,8 +89604,10 @@
     "imports": [
      "agentic_core/api/commissions.py",
      "agentic_core/api/vsb.py",
+     "agentic_core/org/assignments.py",
      "agentic_core/org/design.py",
-     "agentic_core/org/knowledge.py"
+     "agentic_core/org/knowledge.py",
+     "agentic_core/org/role_terms.py"
     ],
     "stores": []
    },
@@ -89582,9 +89731,11 @@
      "agentic_core/auth/entity_service.py",
      "agentic_core/auth/loop_principals.py",
      "agentic_core/auth/owner_ids.py",
+     "agentic_core/auth/testers.py",
      "agentic_core/config.py",
      "agentic_core/org/design.py",
-     "agentic_core/org/learning.py"
+     "agentic_core/org/learning.py",
+     "agentic_core/org/role_terms.py"
     ],
     "stores": []
    },
@@ -89595,12 +89746,16 @@
      "agentic_core/api/swarm.py",
      "agentic_core/api/vsb.py",
      "agentic_core/auth/entity_service.py",
+     "agentic_core/ivva/agency.py",
      "agentic_core/org/assignments.py",
      "agentic_core/org/comms.py",
      "agentic_core/org/design.py",
+     "agentic_core/org/ivva_findings.py",
      "agentic_core/org/observations.py",
      "agentic_core/org/platform_org.py",
      "agentic_core/org/role_run.py",
+     "agentic_core/org/role_terms.py",
+     "agentic_core/org/standing_order.py",
      "agentic_core/organism/heartbeat.py",
      "agentic_core/organism/jobs.py"
     ],
@@ -89610,6 +89765,8 @@
     "file": "agentic_core/org/role_run.py",
     "is": null,
     "imports": [
+     "agentic_core/ai/forecast_rule.py",
+     "agentic_core/ai/native/__init__.py",
      "agentic_core/api/commissions.py",
      "agentic_core/api/instrument_cell.py",
      "agentic_core/api/people.py",
@@ -89629,9 +89786,42 @@
      "agentic_core/org/learning.py",
      "agentic_core/org/platform_org.py",
      "agentic_core/org/role_duties.py",
+     "agentic_core/org/role_terms.py",
+     "agentic_core/org/standing_order.py",
      "agentic_core/organism/jobs.py"
     ],
     "stores": []
+   },
+   {
+    "file": "agentic_core/org/role_terms.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/commissions.py",
+     "agentic_core/api/people.py",
+     "agentic_core/org/design.py",
+     "agentic_core/org/learning.py",
+     "agentic_core/org/role_duties.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/org/standing_order.py",
+    "is": null,
+    "imports": [
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/auth/testers.py",
+     "agentic_core/config.py",
+     "agentic_core/interop/witness.py",
+     "agentic_core/org/comms.py",
+     "agentic_core/org/design.py",
+     "agentic_core/org/membership.py",
+     "agentic_core/org/platform_org.py",
+     "agentic_core/org/role_duties.py"
+    ],
+    "stores": [
+     "store:computed:agentic_core/org/standing_order.py:_path"
+    ]
    },
    {
     "file": "agentic_core/org/view.py",
@@ -92455,6 +92645,7 @@
     "imports": [
      "agentic_core/auth/entity_service.py",
      "agentic_core/config.py",
+     "agentic_core/org/ivva_findings.py",
      "agentic_core/vbs/dcms.py"
     ],
     "stores": [

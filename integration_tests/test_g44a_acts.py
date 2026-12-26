@@ -323,10 +323,11 @@ def test_g44a_fu2980_each_heavy_tool_is_off_and_says_so_and_on_its_text_is_kept_
     else:
         ST.erase_mandate(mid, by=rep, reason="made-up")
     assert not kept.exists(), "an upload's text outlived the upload"
-    #  the activation: the page says whose three acts it needs, offers no filing that could never be approved, and the
-    #  act is refused before the release
-    assert "another administrator files" in c.get(base).json()["tools"]["activation_needs"]
-    assert c.post(f"/api/v1/migrations/{mid}/approvals", json={"vsb_id": vid}).status_code == 422
+    #  the activation (CHANGED ON PURPOSE, G164: the Owner's ruling of 26 Dec 2026, "Both must agree"): the page says whose
+    #  two yeses it needs, a request that could not follow is not filed, and the act is refused before the release
+    assert "both must agree" in c.get(base).json()["tools"]["activation_needs"]
+    ask = lambda v: c.post(f"/api/v1/migrations/{mid}/approvals", json={"vsb_id": v})        # noqa: E731
+    assert ask("vsb-0000000000").status_code == 404 and ask(vid).json()["request"]["tier"] == "high"
     from agentic_core.migration import execute as X
     with pytest.raises(X.Refused) as e:
         X.activate(mid, vid, "CCA-NONE", by=rep)
@@ -410,7 +411,9 @@ def test_g44a_a_born_businesss_bundle_carries_its_records_and_never_a_person_era
     stores = {r["store"] for rs in rows.values() for r in rs}
     assert {f"migrations/mandates/{mid}.json", f"migrations/{mid}/crosswalk.json", f"migrations/{mid}/assimilated.json",
             f"org/{vid}/channels.json", B.CUSTOMER_LIST} <= stores, sorted(stores)
-    assert "made-up words of one" in json.dumps(rows) and any("blueprint.json" in o["path"] for o in man["omitted"])
+    assert "made-up words of one" in json.dumps(rows) and not any(
+        "blueprint.json" in o["path"] for o in man["omitted"])          # CHANGED ON PURPOSE (G159): the bundle carries it
+    assert f"migrations/{mid}/blueprint.json" in stores
     out = RS.restore(early, tmp_path / "f1", by=rep, entity=vid)
     assert out["round_trip"] == "equal on canonical forms", out
     #  another business's records are never in it
@@ -495,10 +498,10 @@ def test_g44a_a_businesss_bundle_never_holds_words_its_owner_may_not_read(monkey
     assert "acct-mark" not in text and "acct-ack" not in text
     for held in ("PUBLIC-news", "PUBLIC-title", "PUBLIC-item", "PUBLIC-challenge", "made-up words of one"):
         assert held in text, held
-    said = {o["path"] for o in man["omitted"] if o["why"] == B.PRIVATE_SAID}
-    for what in ("private channel's messages", "mentoring", "ai_roles", "progress", "notices", "meeting", "milestone",
-                 "scoped to a channel", "composed for one person", "member's message in a private channel"):
-        assert any(what in p for p in said), (what, sorted(said))
+    #  CHANGED ON PURPOSE (G159's review): said in fixed words with no count, whatever is held, so the list itself tells
+    #  nobody that a private channel, a draft or a notice exists (test_g159_review_no_store_)
+    said = {o["path"]: o["count"] for o in man["omitted"]}
+    assert B.FIXED_SAID and all(said.get(w) == 0 for w, _y in B.FIXED_SAID), said
     assert RS.restore(z, tmp_path / "fresh", by=rep, entity=vid)["round_trip"] == "equal on canonical forms"
 
 

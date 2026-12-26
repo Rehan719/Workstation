@@ -436,7 +436,7 @@ def _migrations(user: Any) -> Got:
                                                  p.get("made_at")) for p in RC.proposals(mid, user)
                                             if not p.get("final")]),
                 ("approvals", lambda: [item("approval", a["id"], "your decision on a step of the migration")
-                                       for a in CC.pending(mid) if a.get("tier") == "medium"]))
+                                       for a in CC.pending(mid) if a.get("yours")]))     # G164 - a cutover or going live too
     try:
         mids = [m["mandate_id"] for m in CC.mine(user)["mandates"] if m.get("state") != "revoked"]
     except Exception as e:                              # noqa: BLE001 - said, never taken for no mandate
