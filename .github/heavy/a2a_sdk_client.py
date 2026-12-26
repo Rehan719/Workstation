@@ -114,12 +114,14 @@ async def client(req):
         out["stream"] = _why(e)
     try:
         t = await c.get_task(P.GetTaskRequest(id=tid))
-        out["get"] = "passed" if t.id == tid else "failed: another task"
+        #  the SDK leaves out a state it does not know (parse_lenient), so the state read is part of the case
+        out["get"] = "passed" if t.id == tid and t.status.state == state.TASK_STATE_SUBMITTED else "failed: another task"
     except Exception as e:                               # noqa: BLE001
         out["get"] = _why(e)
     try:
         ls = await c.list_tasks(P.ListTasksRequest())
-        out["list"] = "passed" if {t.id for t in ls.tasks} == {tid, sid} else f"failed: {len(ls.tasks)} tasks"
+        out["list"] = "passed" if {t.id for t in ls.tasks} == {tid, sid} and all(
+            t.status.state == state.TASK_STATE_SUBMITTED for t in ls.tasks) else f"failed: {len(ls.tasks)} tasks"
     except Exception as e:                               # noqa: BLE001
         out["list"] = _why(e)
     try:

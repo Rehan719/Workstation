@@ -129,9 +129,9 @@ def test_the_sdks_client_against_this_platforms_server(live):
             z = G._peer(M, operational=False, label="Peer Z")
             wrong = sdk("client", {"url": "http://" + G.HOST + G.RPC, "pem": z["pem"], "key": z["key"], "entity": G.ENT,
                                    "card": card.build()})
-        told["an older state's spelling, send"], told["an older state's spelling, get"] = wrong["send"], wrong["get"]
+        told.update({f"an older state's spelling, {c}": wrong[c] for c in ("send", "get", "list", "cancel")})
         for c, r in told.items():
-            say("control", c + ", is refused by the SDK", "failed: read" if r == "passed" else "passed")
+            say("control", c + ": never read as a pass", "failed: read" if r == "passed" else "passed")
     finally:
         server.should_exit = True
         t.join(15)
