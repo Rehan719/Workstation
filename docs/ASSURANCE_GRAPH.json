@@ -5450,7 +5450,7 @@
   },
   {
    "id": "AC02",
-   "strength": "none",
+   "strength": "E2",
    "holds": [
     "H01",
     "H03",
@@ -5462,7 +5462,7 @@
     "E2 guard test_w1728_",
     "E2 guard test_w1950_",
     "E0 register docs/HOLDS_REGISTER.json",
-    "E2 record ev-b8a78396b037"
+    "E2 record ev-b4c4c296c45d"
    ]
   },
   {
@@ -5762,9 +5762,7 @@
   "AC05: H07 is named in no current release manifest",
   "AC12: H47 is named in no current release manifest"
  ],
- "problems": [
-  "AC02: its evidence record ev-b8a78396b037 does not resolve"
- ],
+ "problems": [],
  "coverage": [
   {
    "slice": "entities",

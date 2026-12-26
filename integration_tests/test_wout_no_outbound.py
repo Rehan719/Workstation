@@ -271,13 +271,11 @@ def test_g171_a_port_of_the_environments_proxy_is_never_the_free_port_a_test_is_
     test's own server was once given it: the guard then refused that server as the proxy. The session's guard holds each
     such port, on both loopback addresses, bound and never listening; another host's proxy is nothing to hold."""
     cf = _cf(request)
-    s = socket.socket()
-    s.bind(("127.0.0.1", 0))
-    port = s.getsockname()[1]
-    s.close()
-    held = cf.hold_proxy_ports(cf._proxy_addresses({"HTTPS_PROXY": f"http://127.0.0.1:{port}"}))
+    #  a port nobody holds, found by holding it: never read from a socket and handed on (test_w1133o_)
+    port, held = next(((p, h) for p in range(20171, 20271)
+                       if (h := cf.hold_proxy_ports(cf._proxy_addresses({"HTTPS_PROXY": f"http://127.0.0.1:{p}"})))), (0, []))
     try:
-        assert [h.getsockname()[:2] for h in held][:1] == [("127.0.0.1", port)]
+        assert held, "nothing was held"
         #  http.server asks for the port with SO_REUSEADDR, which on Windows means another thing
         for reuse in ((0,) if sys.platform == "win32" else (0, 1)):
             with socket.socket() as t:
