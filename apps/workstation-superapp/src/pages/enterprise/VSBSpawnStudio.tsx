@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { aguiPost } from '../../lib/agui';   // W3314 - the one AG-UI client (W1008's one reader, now with resume and stop)
+import { RunKept } from '../../components/RunKept';   // G160 (P17.16) - the page says its run is kept
 import { provenanceBadge, provenanceMapBadge, provenanceMapFromTrace } from '../../lib/api';
 import { errorMessage } from '../../lib/api';   // W1025 - a failure said as what it was
 import { ReadFailures, useReadFailures, describeReadFailure, silenceIsRight } from '../../components/ReadFailures';   // W928, W960
@@ -308,6 +309,7 @@ export const VSBSpawnStudio: React.FC = () => {
             </p>
           )}
         </div>
+        <RunKept className="pt-2" />
       </Card>
 
       {/* Live pipeline feed */}

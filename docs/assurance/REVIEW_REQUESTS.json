@@ -3121,7 +3121,7 @@
    "kind": "IP and licence",
    "role": "a solicitor",
    "register": "docs/IP_LICENCE_PACK.json#S9",
-   "question_as_written": "The licence of 37 packages (36 of them used at run time) is recorded as unknown. Which of them need their licence read before the product is distributed or offered as a service?",
+   "question_as_written": "The licence of 36 packages (35 of them used at run time) is recorded as unknown. Which of them need their licence read before the product is distributed or offered as a service?",
    "asks": "The question quoted here, as G128's inventory words it, on the records stated in the IP and licence pack.",
    "established": [
     {
@@ -3963,7 +3963,7 @@
    "fee": "to be quoted",
    "leaves": "nothing: the Owner sends outside the platform, once, after Phase 18 is built",
    "order": 1,
-   "digest": "72db750c331330d0cb96c78951f404d22b0e0a8b259f99c3a137fbc31f7854ff"
+   "digest": "72609fdf7477a88c65eb1af0063eebdfd900007fb6d15c23408bfb64f68c19b6"
   },
   {
    "id": "pack-scholar",

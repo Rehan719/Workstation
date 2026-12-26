@@ -519,12 +519,16 @@ def test_g85_fu2869_the_register_names_acp_commerces_release_of_seven_files_in_t
     PR = _pr()
     row = V.rows()["ACP_COMMERCE"]
     files = row["schema_files"]
-    assert "schema_release" not in row and len(files) == 1 and files[0]["path"] == \
+    #  CHANGED ON PURPOSE (merged round G160): the seven are declared file by file, so the bundle the Owner vendored is
+    #  still handed out while the others are pending; which are, and that none is refused, is test_g160_'s
+    assert row["schema_release"]["files_expected"] == len(row["schema_release"]["declared"]["files"]) == 7
+    assert len(files) in (1, 7) and files[0]["path"] == \
         "agentic_core/interop/schemas/acp_commerce/2026-04-17/schema.json" and files[0]["sha256"] is not None
-    assert V.release_state("ACP_COMMERCE")["state"] == "whole"
+    assert V.release_state("ACP_COMMERCE")["state"] == ("whole" if len(files) == 7 else "pending")
+    assert V.schema("ACP_COMMERCE").is_file()
     assert "cart, delegate_authentication, delegate_payment, discount, extension and feed" in row["note"]
-    assert next(r for r in json.loads((ROOT / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
-                if r["id"] == "FU-2869")["status"] == "open"
+    assert (next(r for r in json.loads((ROOT / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+                 if r["id"] == "FU-2869")["status"] == "open") is (len(files) == 1) or len(files) == 7
     _isolated(monkeypatch, tmp_path)
 
     def g85_form(rows):
@@ -533,7 +537,8 @@ def test_g85_fu2869_the_register_names_acp_commerces_release_of_seven_files_in_t
             "folder": "agentic_core/interop/schemas/acp_commerce/2026-04-17/",
             "source_repo": "agentic-commerce-protocol/agentic-commerce-protocol", "files_expected": 7, "note": "G85"}
     root = _tree(tmp_path, g85_form)
-    (root / files[0]["path"]).unlink()
+    for f in files:
+        (root / f["path"]).unlink()
     assert V.release_state("ACP_COMMERCE", root)["state"] == "pending"
     with pytest.raises(V.Refused, match="release is not yet whole"):
         V.schema("ACP_COMMERCE", root)
@@ -571,7 +576,8 @@ def test_g85_the_register_is_whole_and_sitting_two_names_each_vendoring_step_wit
     pend = {ns for ns, _p in V.pending()}
     #  CHANGED ON PURPOSE (W3485, landing the Owner's sitting H act 4, 25 Dec 2026): MCP and A2A's proto are vendored,
     #  so nothing is pending (it was {"MCP", "A2A"} from G93's landing)
-    assert pend == set(), pend
+    #  CHANGED ON PURPOSE (merged round G160): the two releases declared file by file are pending until the Owner's act
+    assert pend <= {"ACP_COMMERCE", "AP2"}, pend
     sit = (ROOT / "docs" / "OWNER_SITTINGS.md").read_text(encoding="utf-8")
     s2 = sit[sit.index("## Sitting 2"):]
     act6 = next(ln for ln in s2.splitlines() if ln.startswith("| 6 |"))

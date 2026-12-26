@@ -396,6 +396,13 @@ OWN_SAID = ("started in its own worker environment, not under the sandbox block 
             "the data root not readable (its process checks this before the library is loaded)")
 
 
+def _no_holder() -> Optional[str]:
+    """Why systemd cannot hold a process here, or None. Off Linux there is no systemd and no user id to start it as."""
+    if sys.platform.startswith("linux") and hasattr(os, "getuid"):
+        return None
+    return f"this system is {sys.platform}: nothing here holds a tool started outside the sandbox block, so none is started"
+
+
 def own_env():
     """G151 - ext_runner.run's stand-in for OUTSIDE_THE_BLOCK, in CI only: the same lock, the same adapter file (one of
     ext_runner.ADAPTERS, by its real path), the same request, inputs and answer; the process held by systemd on the
@@ -403,6 +410,9 @@ def own_env():
     from agentic_core.lab import ext_runner as X
     if os.environ.get("GITHUB_ACTIONS") != "true":
         raise Stop("a tool is started outside the sandbox block on a GitHub runner only")
+    why = _no_holder()                                  # GitHub has Windows runners too
+    if why:
+        raise Stop(why)
 
     def start(lib: str, request: Dict[str, Any], *, seconds: float = 30.0, cap: int = 256 * 1024,
               inputs: Optional[Dict[str, bytes]] = None, **_: Any) -> Dict[str, Any]:

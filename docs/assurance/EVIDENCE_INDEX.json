@@ -448,6 +448,29 @@
    "added": "2026-12-26",
    "by": "W3503",
    "prev": "33f552b0535ea72f8b04056b7a2f680ab4fb92034c4397cd5c4d24103b741508"
+  },
+  {
+   "seq": 30,
+   "id": "ev-33df14f00f48",
+   "kind": "invalidation",
+   "invalidates": "ev-b8a78396b037",
+   "reason": "digest mismatch: recorded a2f371bc1c8c, now b7b9f6a6b562",
+   "added": "2026-12-26",
+   "by": "W3508",
+   "prev": "4035f304a78bcc2a02a3af9a1872e72b46cd483698c5f8150b17bf1456f1483e"
+  },
+  {
+   "seq": 31,
+   "id": "ev-b4c4c296c45d",
+   "kind": "platform",
+   "record_kind": "guard",
+   "pointer": "integration_tests/test_mvp_spine.py#test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_the_public",
+   "sha256": "b7b9f6a6b56284d936c3b5c91821dee842d88e3f87f081afb53098dd76128f69",
+   "class": "E2",
+   "says": "the guard AC02 names as its evidence, by its own text, cited again after G162's landing changed it on purpose (an administrator is told that no safeguarding lead is known); its blind seen red again",
+   "added": "2026-12-26",
+   "by": "W3508",
+   "prev": "6087ca06754ef01e6ded67c67894e9f876ba3b823573638cf5120bfc220897b0"
   }
  ]
 }
