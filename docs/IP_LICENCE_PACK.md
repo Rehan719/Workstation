@@ -176,9 +176,9 @@ Data and model terms: the census's rows of docs/SOURCES.json, by kind; each row'
 
 | Kind | Rows |
 | --- | --- |
-| data licence, a permitted use recorded | 4 |
-| data licence, no permitted use recorded | 5 |
-| model licence, no permitted use recorded | 1 |
+| data licence, a permitted use recorded | 5 |
+| data licence, no permitted use recorded | 6 |
+| model licence, no permitted use recorded | 3 |
 | translation of the meanings, no permitted use recorded | 1 |
 
 Outside the product (318 packages in 20 pin files): the packages pinned for the separate worker environments (locks/worker/) and the CI heavy tools (.github/heavy/), and the worker modules still pending, each installed in an environment of its own and never in the product: as the census's licence rows hold them (the Owner's pip record's word, else unknown). By class: permissive 87, unknown 228, weak copyleft 3. Each is listed in `docs/IP_LICENCE_PACK.json`.

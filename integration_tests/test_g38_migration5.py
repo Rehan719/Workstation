@@ -30,7 +30,7 @@ G38_MODULES = ("migration/blueprint.py", "migration/assimilate.py")
 NEW_BUSINESS_PINS = {
     "agentic_core/api/genesis.py": {
         "JourneyRequest": "bec1ed17afd3be45", "genesis_status": "96bd142ebb7f2012",
-        "genesis_journey": "a0ae233ff1eda1af", "EstablishRequest": "727e9a1b12246a20",
+        "genesis_journey": "ac75acc051861eac", "EstablishRequest": "727e9a1b12246a20",
         "_save_claimed1736": "344c0d43b8a39485", "genesis_establish": "a3b8e501f1fa89c2",
         #  CHANGED ON PURPOSE (merged round G108c, P18.2 clause 1, W3470, 2026-12-25): genesis_journey's engines_used
         #  comment says the journey calls no BDP pipeline (BDP's eight stages are drafted at /establish from the record);
@@ -50,6 +50,8 @@ NEW_BUSINESS_PINS = {
         #  CHANGED ON PURPOSE (G155, FU-3443, landed W3508, 2026-12-26): two of genesis_journey's prompts tell the model to
         #  write no figure the person did not state (figures_rule); its stages, guards and machinery are unchanged; was
         #  39a10a102233b0d2
+        #  CHANGED ON PURPOSE (G165, FU-3443, landed W3516, 2026-12-26): a third prompt, the bill of materials', ends with the
+        #  same rule on figures; its stages, guards and machinery are unchanged; was a0ae233ff1eda1af
         "genesis_establish_stream": "bf536b063df4ba50", "journey_summary1825": "11aa0d368000c6e3"},
     "agentic_core/api/vsb.py": {"_CONCEPT_TO_COMMERCIALISE_STAGES": "183a0fc842d14a4b"},
 }
