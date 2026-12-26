@@ -52585,7 +52585,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "G136a (2026-12-25) looked and left it open: each of the four fields is a statement of the product's intended use that only the Owner's word or a dated record may give; no round writes one. G137b (2026-12-25, on the Owner's ruling of that day, \"follow recommendations\": the AI drafts all four for every row, the Owner confirms or corrects them in one pass): narrowed to the Owner's confirmation. Each row of docs/REGULATORY_APPLICABILITY.json now carries the four fields, each drafted by scripts/touch_census.py from the census and the platform's own records, with status \"drafted, awaiting the Owner's confirmation\" and its source; a row lacking one is red (touch_census --check). The Owner's list is docs/OWNER_CONFIRM_REGULATORY_FIELDS.md; confirmation only by the Owner at their own session (agentic_core/holds.py confirm_field). The gate reads a field only once confirmed and reads none today. Stays open until the Owner confirms every field; then rendered into the release matrix (ACCEPT). G146 (2026-12-26): P18.14's ACCEPT does not ask for the four fields, and its statement's fields exist as drafts, so this row waits for the Owner and does not hold the item. The Owner may now confirm or correct each at their own signed-in session on Change Control's page (FU-3265); a records round then carries the confirmed fields into the register and the release matrix.",
+      "note": "G136a (2026-12-25) looked and left it open: each of the four fields is a statement of the product's intended use that only the Owner's word or a dated record may give; no round writes one. G137b (2026-12-25, on the Owner's ruling of that day, \"follow recommendations\": the AI drafts all four for every row, the Owner confirms or corrects them in one pass): narrowed to the Owner's confirmation. Each row of docs/REGULATORY_APPLICABILITY.json now carries the four fields, each drafted by scripts/touch_census.py from the census and the platform's own records, with status \"drafted, awaiting the Owner's confirmation\" and its source; a row lacking one is red (touch_census --check). The Owner's list is docs/OWNER_CONFIRM_REGULATORY_FIELDS.md; confirmation only by the Owner at their own session (agentic_core/holds.py confirm_field). The gate reads a field only once confirmed and reads none today. Stays open until the Owner confirms every field; then rendered into the release matrix (ACCEPT). G146 (2026-12-26): P18.14's ACCEPT does not ask for the four fields, and its statement's fields exist as drafts, so this row waits for the Owner and does not hold the item. The Owner may now confirm or correct each at their own signed-in session on Change Control's page (FU-3265); a records round then carries the confirmed fields into the register and the release matrix. G170 (2026-12-26, on the Owner's word of that day, \"agree with the three corrections, further research and make best recommendations for each\"): all four fields of all eighteen rows drafted again from the tree and from official pages read that day (docs/SOURCES.json), with three data classes the vocabulary lacked (identity_contact, family, criminal_matters). Still drafted; none is confirmed by this. Stays open until the Owner confirms every field.",
       "slot_source": "P18.14 (G121, W3450: the touch census, clauses 1-2); rode P13.16's register until G106 chartered P18.14, reslotted at the landing of wave 4 batch A (25 Dec 2026)",
       "tier": 2
     },
@@ -57088,6 +57088,102 @@
       "close_note": "read at the landing: each clause has its guard with MandateWork.tsx in place (review 2's completion record in the plan); the item is marked with this row Learned: nothing new was learned",
       "closed_on": "2026-12-26",
       "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-9330",
+      "title": "Rules that may reach the product and have no row among the eighteen: the Owner decides which to add",
+      "why": "G170 read the eighteen rows against what is built. No row names: the privacy rules on what is kept on a person's device and on marketing messages; sending personal data to a host outside the UK; EU data protection law and the EU's rules for online platforms, once an EU audience is named; the reporting of marketplace sellers to the tax authority, once a sale is for real money; the rules on gifts and fundraising for good causes, once a gift is real; and equality and accessibility law for a service offered to the public. None was added. ACCEPT: the Owner says which become rows, each added row carries its basis, sources, holds and four drafted fields, and the gate asks for its answer like the rest.",
+      "source": "G170 (FU-3107, the regulatory rows' drafted fields, researched; 2026-12-26)",
+      "found": "2026-12-26",
+      "files": [
+        "docs/REGULATORY_APPLICABILITY.json",
+        "scripts/touch_census.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's: which rules the register holds is the Owner's decision",
+      "tier": 2
+    },
+    {
+      "id": "FU-9331",
+      "title": "Confirming the drafted fields takes 72 confirmations: propose a grouped way in which the Owner still sees each field",
+      "why": "Eighteen rows by four fields are confirmed one at a time on the Change Control page, each row first opened, so about 90 clicks, and some words repeat across rows. Proposed, not built: each distinct drafted value shown once in full with every row it stands on named beside it; one act confirms that value for the rows the Owner leaves ticked; a separate dated record is kept for each field with its own digest; the act is refused if any value shown has changed since; no button confirms the whole list. ACCEPT: the Owner says yes or no; if yes, a guard shows one record per field, a changed value refused, and no way to confirm a value that was not shown.",
+      "source": "G170 (FU-3107, the regulatory rows' drafted fields, researched; 2026-12-26)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/ops/regulatory_fields.py",
+        "apps/workstation-superapp/src/pages/enterprise/RegulatoryFields.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's: how the Owner confirms is the Owner's decision",
+      "tier": 2
+    },
+    {
+      "id": "FU-9332",
+      "title": "A hold's census, and so the drafted release manifest, does not name identity, family or criminal matters",
+      "why": "G170 added the classes identity_contact, family and criminal_matters to the vocabulary (scripts/touch_census.py) for the regulatory rows only, because a hold's answer may not move in that round. The release manifest's draft and an entity's own rows read the holds' census (agentic_core/ivva/readiness.py, agentic_core/ivva/entity_ivva.py), so they still leave the three out. ACCEPT: each hold's census says the three where its code keeps them, the manifest's draft names them for a release that has accounts, and a guard shows that no hold is released or held by it.",
+      "source": "G170 (FU-3107, the regulatory rows' drafted fields, researched; 2026-12-26)",
+      "found": "2026-12-26",
+      "files": [
+        "docs/HOLDS_REGISTER.json",
+        "agentic_core/ivva/readiness.py",
+        "scripts/touch_census.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P13.16 owns the applicability register and its census",
+      "tier": 2
+    },
+    {
+      "id": "FU-9333",
+      "title": "The search list calls the Capital Fund 'Investment allocation & reporting', and its page says 'Global Investment Civilisation'",
+      "why": "The row uk-money-investment says that describing the entities' funds as an investment is not offered. The fund is practice money and its page says so, yet the search list and the page's heading use the word investment with nothing beside it. ACCEPT: both say what it is (practice WST shared among entities), and a guard finds no such words where the word virtual or practice is not beside them.",
+      "source": "G170 (FU-3107, the regulatory rows' drafted fields, researched; 2026-12-26)",
+      "found": "2026-12-26",
+      "files": [
+        "apps/workstation-superapp/src/components/SearchMeshModal.tsx",
+        "apps/workstation-superapp/src/pages/enterprise/CapitalDashboard.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P13.16 owns the applicability register the words are read against",
+      "tier": 2
+    },
+    {
+      "id": "FU-9334",
+      "title": "No page is made for a complaint about how a person's data is used",
+      "why": "The row uk-dp-complaints is about handling a person's complaint about how their data is used. G170 looked for a route and found two near ones, neither made for it: a claim about an answer (agentic_core/api/where_help.py) and a support ticket. Neither says it takes such a complaint, nor is open to a person who has no account but is written about in someone else's. GOV.UK says the 2025 Act requires organisations to handle such complaints, for example with an electronic form, and to tell the person the outcome. ACCEPT: a person, with an account or without, can make one; it reaches the Owner; its receipt, steps and outcome are dated; and the privacy facts say so. The row's own answer stays a professional's.",
+      "source": "G170 (FU-3107, the regulatory rows' drafted fields, researched; 2026-12-26)",
+      "found": "2026-12-26",
+      "files": [
+        "docs/REGULATORY_APPLICABILITY.json",
+        "agentic_core/api/where_help.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P5.20",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.20 holds the way to complain about an answer (where_help.py); a complaint about the use of data is the same page's gap, and P13.16, the register's own item, is done",
+      "tier": 2
     }
   ],
   "routes": [
