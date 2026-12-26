@@ -62,8 +62,8 @@ def journey(jid: str, title: str, guard: str, stages: tuple, simulated: str, on:
 # ══ the world ═══════════════════════════════════════════════════════════════════════════════════════════════════════
 
 ADMINS = ("adm", "board", "rep")        # administrators: one decides, another ratifies for the Board; rep is also the
-#                                         migration's representative (a HIGH migration step's approver must be both:
-#                                         execute._standing; FU-3454)
+#                                         migration's representative (both must agree, and an ordinary representative
+#                                         does too: G164, FU-3454, test_g164_p1610_)
 PLAIN = ("buyer", "seller", "other")    # ordinary accounts, each another party to the rest
 REVIEW = ("mem", "ann", "bob")   # the Owner's review accounts, for whom the held pages and channels open
 
@@ -1099,7 +1099,7 @@ def reference_migration(W: World) -> Dict[str, Any]:
     m.post("authority/advance", {"function": fn, "to": "authorised"}, 403)
 
     def cutover(direction: str) -> str:
-        #  three persons: another administrator files it, the representative approves, a third ratifies for the Board
+        #  another administrator files it; the representative says yes and the Board, another person, confirms (G164)
         args = authority.cutover_args(m.id, fn, direction)
         return W.decide(W.ask_approval("migration.cutover", [m.id], args), by="rep", ratify="board")
     forward = cutover("forward")

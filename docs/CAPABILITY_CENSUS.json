@@ -88268,7 +88268,6 @@
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/mcp/grants.py",
-     "agentic_core/migration/execute.py",
      "agentic_core/migration/mandate.py",
      "agentic_core/ops/alerts.py",
      "agentic_core/ops/inventory.py",

@@ -703,10 +703,10 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-3231 (G127, 25 Dec 2026): fair use in units - an entity's included outside-model work a month is set at 100
     calls and 250,000 tokens (`agentic_core/economy/units.py` ALLOWANCE), unruled; past it the entity's own work falls
     back to the native floor, never billed. Rule the two figures. Default if you say nothing: they stay as set, unruled.
-  - FU-3454 (G44a, 26 Dec 2026): who approves a customer's HIGH migration step (a cutover, an activation). As built the
-    approver must be the customer's representative, an administrator, and not the one who filed it, so an ordinary
-    representative can never have one approved. Rule it: the representative with the Board ratifying, or an
-    administrator for them. Default if you say nothing: as built; no real customer's cutover can be approved.
+  - FU-9180 (G164, 26 Dec 2026): you ruled "Both must agree" for a customer's final switch-over and going live. A third
+    HIGH act of the same kind, putting right an identity, finance, legal, staff or regulated record while a customer
+    moves in, was not in the question and stays as built: only a representative who is an administrator can have one
+    approved. Does the same rule cover it? Default if you say nothing: as built, so an ordinary representative has none.
   - FU-3042 (G96, your word of 23 Dec 2026): at a sitting, if you choose, pin the SFTP client's and the PostgreSQL
     and MySQL/MariaDB drivers' own environments (`scripts/worker_lock.py`); a round then registers each adapter
     behind the worker runner. Default if you say nothing: no driver is installed and those pulls are refused.

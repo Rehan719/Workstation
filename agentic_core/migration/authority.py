@@ -11,7 +11,8 @@ TRANSPLANTATION, ONE BUSINESS FUNCTION AT A TIME, through the eight states STATE
   shadow -> staged -> verified -> parallel -> authorised -> transferred -> stabilised -> accepted.
 Every move is a PERSON's act (the mandate's representative, never a model, a loop principal, the biobus or an MCP
 client: spec.person_refusal). "authorised" needs a person's approval of migration.cutover (HIGH, ratified by the Board
-by another person), bound to {function, direction "forward", the object types and their fences}, read through
+by another person), whose approver is the mandate's representative (both must agree: the Owner's ruling of 26 December
+2026, execute.AGREED_KINDS), bound to {function, direction "forward", the object types and their fences}, read through
 approvals.authorise with the approver's standing read again (clause 2); an approval is used once. "transferred" moves
 authority for the function's object types to workstation and bumps each fence, only after A08 took a snapshot of the
 stores and VERIFIED it by a restore into an isolated copy (agentic_core/ops/snapshots.py take + verify: the one call,
@@ -199,6 +200,16 @@ def cutover_args(mandate_id: str, function: str, direction: str) -> Dict[str, An
             "fences": {o: doc["objects"][o]["fence"] for o in f["object_types"]}}
 
 
+def cutover_request(mandate_id: str, function: Any, direction: Any) -> Dict[str, Any]:
+    """G164 (FU-3454) - the arguments a cutover's approval is asked for, only where the act could follow now: forward from
+    parallel, back once authority was transferred."""
+    args = cutover_args(mandate_id, function if isinstance(function, str) else "", direction)
+    at = _read(mandate_id)["functions"][function]["state"]
+    if at not in (("parallel",) if direction == "forward" else ("transferred", "stabilised", "accepted")):
+        raise Refused(f"the function is {at}: a cutover {direction} is not asked for from there", 409)
+    return args
+
+
 def _cutover_refusal(mandate_id: str, args: Dict[str, Any], approval_id: Any, used: List[str]) -> Optional[str]:
     """None when a person's HIGH approval of migration.cutover, ratified by the Board, binds exactly these args and
     the approver is still the representative; else why not. Read NOW, never cached."""
@@ -217,7 +228,7 @@ def _cutover_refusal(mandate_id: str, args: Dict[str, Any], approval_id: Any, us
         return f"the cutover's approval does not hold ({r.code}): {r.reason}"[:300]
     if ok.get("ratifier") is None:
         return "a cutover (HIGH) needs the Board's ratification of a person's approval"
-    return X._standing(M.current(mandate_id), ok["approver"], ok.get("ratifier"))
+    return X._standing(M.current(mandate_id), ok["approver"], ok.get("ratifier"), CUTOVER_KIND)
 
 
 def _snapshot_before(mandate_id: str, function: str, direction: str) -> Dict[str, Any]:

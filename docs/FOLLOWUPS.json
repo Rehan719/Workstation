@@ -57065,11 +57065,16 @@
       "severity": "medium",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3951",
       "note": "",
       "slot_source": "the Owner decides who approves a customer's HIGH step; needed before any real customer's cutover (P16.26)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G164 (2026-12-26): the Owner ruled on 26 Dec 2026, \"Both must agree\". For migration.cutover and migration.activate (execute.AGREED_KINDS) the mandate's representative, an ordinary account, asks on the Command Centre and says yes at their own sign-in with the digest typed back; it then waits for the Board, another person; neither alone, no administrator for the customer, no key, nothing with sign-in off. test_g164_p1610_ and test_g164_p1625_ drive an ordinary representative to a cutover, its return and an activation. migration.remediate_sensitive is asked apart. W3951 is a placeholder round id; the landing renumbers. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3455",
@@ -57162,6 +57167,44 @@
       "close_note": "read at the landing: each clause has its guard with MandateWork.tsx in place (review 2's completion record in the plan); the item is marked with this row Learned: nothing new was learned",
       "closed_on": "2026-12-26",
       "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-9180",
+      "title": "OWNER: does \"Both must agree\" cover putting right a customer's identity, finance, legal, staff or regulated record too?",
+      "why": "G164 built the Owner's ruling of 26 Dec 2026 (\"Both must agree\") for the two acts the question named: a customer's final switch-over (migration.cutover) and going live (migration.activate). A third kind filed the same way, migration.remediate_sensitive (HIGH: joining or putting right an identity, finance, legal, HR or regulated record in a migration), was not in the question, so it stays as built: its approver must be the mandate's representative and an administrator, and the Board ratifies, so an ordinary representative can never have one approved. A QUESTION FOR THE OWNER: does the same rule cover it? ACCEPT: the Owner's dated answer; if yes, the kind joins execute.AGREED_KINDS, the page offers its yes, and test_g164_p1610_ drives it.",
+      "source": "G164 (the Owner's rulings of 26 December 2026)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/migration/execute.py",
+        "agentic_core/api/change_control.py"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the ruling's reach is the Owner's; placeholder id, renumbered at the landing",
+      "tier": 3
+    },
+    {
+      "id": "FU-9181",
+      "title": "The Command Centre's page asks for a cutover and its return, and carries out neither",
+      "why": "G164 put the asking and the representative's yes for one function's cutover and its return on the Command Centre page. The acts themselves (POST /api/v1/migrations/{mandate_id}/authority/register, plan, advance and revert) are routes with no control on any page, so a representative who has both agreements still has nothing to press; the activation has its control (MandateWork.tsx). ACCEPT: the authority register's part of the page offers registering an object type, planning a function, moving it one state on and returning it, each by the approval's id where one is needed, in the server's words on a refusal, with a rendered test in both themes.",
+      "source": "G164 (the Owner's rulings of 26 December 2026)",
+      "found": "2026-12-26",
+      "files": [
+        "apps/workstation-superapp/src/pages/centre/Centre.tsx",
+        "agentic_core/api/migrations.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P16.25",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P16.25: the reference migration's page; found while building the Owner's ruling (placeholder id, renumbered at the landing)",
+      "tier": 3
     }
   ],
   "routes": [

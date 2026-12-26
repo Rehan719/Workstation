@@ -186,8 +186,8 @@ describe('the one Centre page (G41)', () => {
   const WAITING = { ...STATUS,
     approvals_waiting: [{ kind: 'change', id: CID, action: 'migration.release', tier: 'medium', payload_sha256: DIG,
       basis: `change ${CID} of kind migration.release waits in Change Control: a MEDIUM step the representative decides, the payload's digest typed back` },
-    { kind: 'change', id: 'cca-00000000h1', action: 'migration.cutover', tier: 'high', payload_sha256: 'ef'.repeat(32),
-      basis: 'change cca-00000000h1 of kind migration.cutover waits in Change Control: a HIGH step a person approves and the Board ratifies' }],
+    { kind: 'change', id: 'cca-00000000h1', action: 'migration.remediate_sensitive', tier: 'high', payload_sha256: 'ef'.repeat(32), yours: false,
+      basis: 'change cca-00000000h1 of kind migration.remediate_sensitive waits in Change Control: a HIGH step a person approves and the Board ratifies' }],
     sources: { ...STATUS.sources, items: [{ ...STATUS.sources.items[0], item_id: 'up-00000000000000q1', zone: 'quarantine', verdict: 'quarantine' }] },
     exceptions: { crosswalk: [{ exception_id: 'xe-00000000000000e1', object_type: 'organisation', source: fence('files'),
       source_id: fence('S-1'), candidates: 2, state: 'open' }], staging: 0, basis: 'made-up exceptions basis' } };
@@ -220,6 +220,37 @@ describe('the one Centre page (G41)', () => {
       expect(sent.filter(x => x.method === 'POST')).toEqual([{ url: `/api/v1/migrations/${MID}/approvals/${CID}/decide`, method: 'POST',
         body: { decision: 'approved', payload_sha256: DIG } }]);
       noScore(container);
+    });
+  }
+
+  //  G164 (FU-3454; the Owner's ruling of 26 Dec 2026, "Both must agree")
+  for (const theme of ['light', 'dark']) {
+    it(`the representative asks for a cutover and says yes for the customer; the Board must confirm too (${theme})`, async () => {
+      document.documentElement.dataset.appearance = theme;
+      const CUT = 'cca-00000000c1';
+      const both = { ...WAITING, approvals_waiting: [
+        { kind: 'change', id: CUT, action: 'migration.cutover', tier: 'high', payload_sha256: DIG, yours: true, basis: 'made-up: waits for you' },
+        { kind: 'half', id: 'cca-00000000c2', action: 'migration.activate', tier: 'high', yours: false, basis: 'made-up: waits for the Board' }],
+        authority: { functions: [{ function: fence('issue "invoices"'), state: 'parallel', object_types: [] },
+          { function: fence('stock'), state: 'transferred', object_types: [] }, { function: fence('knowledge'), state: 'shadow', object_types: [] }],
+          cutovers: [], basis: 'made-up authority basis' } };
+      const url = `/api/v1/migrations/${MID}/approvals`;
+      const sent = serveActs({ ...base, [`GET /api/v1/migrations/${MID}/centre`]: [200, both], [`POST ${url}`]: [200, {}],
+        [`POST ${url}/${CUT}/decide`]: [200, { decision: { status: 'approved' } }] });
+      await open();
+      fireEvent.click(screen.getByTestId('centre-ask-forward-issue "invoices"'));
+      fireEvent.click(screen.getByTestId('centre-ask-revert-stock'));
+      expect(screen.queryByTestId('centre-ask-forward-knowledge')).toBeNull();
+      expect(screen.getByTestId(`centre-both-${CUT}`).textContent).toContain('Neither is enough alone');
+      expect(screen.queryByTestId('centre-decide-cca-00000000c2')).toBeNull();
+      const yes = screen.getByTestId(`centre-decide-approved-${CUT}`) as HTMLButtonElement;
+      expect(yes.disabled).toBe(true);
+      fireEvent.change(screen.getByTestId(`centre-decide-typed-${CUT}`), { target: { value: DIG } });
+      fireEvent.click(yes);
+      await waitFor(() => expect(screen.getByTestId(`centre-decide-said-${CUT}`).textContent).toContain('until the Board, another person, confirms'));
+      expect(sent.filter(x => x.method === 'POST').map(x => [x.url, x.body])).toEqual([
+        [url, { function: 'issue "invoices"', direction: 'forward' }], [url, { function: 'stock', direction: 'revert' }],
+        [`${url}/${CUT}/decide`, { decision: 'approved', payload_sha256: DIG }]]);
     });
   }
 

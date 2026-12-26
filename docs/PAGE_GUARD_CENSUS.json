@@ -18,8 +18,8 @@
   "testids_declared": 2965,
   "testids_exercised": 2131,
   "testids_not_exercised": 834,
-  "testid_templates": 201,
-  "testid_templates_exercised": 140
+  "testid_templates": 203,
+  "testid_templates_exercised": 142
  },
  "overrides": {
   "test_w3400_pr479_a_page_served_without_preview_asks_nothing_of_preview": {
@@ -49230,7 +49230,19 @@
    ],
    "exercised": true
   },
+  "centre-ask-activation-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/MandateWork.tsx"
+   ],
+   "exercised": true
+  },
   "centre-ask-said-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true
+  },
+  "centre-both-": {
    "pages": [
     "apps/workstation-superapp/src/pages/centre/Centre.tsx"
    ],

@@ -23,6 +23,7 @@ sys.path.insert(0, str(ROOT / "integration_tests"))
 
 from test_g42_entities import EA, EB, _in_force, g42  # noqa: E402,F401
 from test_g82_organisation3 import _cut_off, _doors  # noqa: E402
+from test_g60_heavy_tools import _blueprint, _doc, _people, _w464, g60_client  # noqa: E402,F401
 from test_mvp_spine import client  # noqa: E402,F401
 
 
@@ -255,3 +256,186 @@ def test_g164_p94_the_pages_offer_the_repair_to_the_people_in_the_channel(tmp_pa
         cases = _m02_vitest(ROOT, rel, "", tmp_path)
         if cases is not None:
             assert cases and set(cases.values()) == {"passed"}, (rel, cases)
+
+
+# ══ P16.10, P16.25: a customer's switch-over and going live - both must agree ══════════════════════════════════════════
+@pytest.fixture
+def move(g60_client, monkeypatch, tmp_path):                                                  # noqa: F811
+    """A made-up customer's representative (an ORDINARY account), two administrators and a mandate, sign-in on; the
+    Centre's hold open as for a review account; no snapshot of this machine's stores is taken here (test_w3108_ does)."""
+    from types import SimpleNamespace
+    from agentic_core import holds
+    from agentic_core.api import change_control as CC, migrations as MA
+    from agentic_core.migration import authority as AU
+    from agentic_core.ops import approvals as A
+    c = g60_client
+    monkeypatch.setattr(A, "store_path", lambda: tmp_path / "g164_approvals.json")
+    monkeypatch.setenv(A.CAP_SETTING, "60")
+    _w464(monkeypatch, CC)
+    full, sign_in = _people(c, monkeypatch, tmp_path, "g164", users=("rep", "a"), admins=("board", "filer"))
+    H = {k: sign_in(k) for k in ("rep", "a", "board", "filer")}
+    real = holds.is_open
+    monkeypatch.setattr(holds, "is_open", lambda h, u: True if h == MA.CENTRE_HOLD else real(h, u))
+    monkeypatch.setattr(AU, "_snapshot_before", lambda *a: {"snapshot": "made-up", "verified_at": "", "state": "verified"})
+    rep = {"username": full["rep"], "user_id": f"{full['rep']}-id", "role": "user"}
+
+    def post(k, url, body, status=200):
+        r = c.post(url, headers=H.get(k, k) if isinstance(k, str) else k, json=body)
+        assert r.status_code == status, (url, body, r.status_code, r.text[:400])
+        return r.json()
+
+    def ratify(k, cid, status=200, decision="ratify"):
+        return post(k, f"/api/v1/board/ratifications/{cid}", {"decision": decision, "notes": "made-up",
+                                                             "on_owner_direction": True}, status)
+
+    def override(k, cid):
+        return post(k, f"/api/v1/cca/{cid}/review", {"override_decision": "approved", "reviewer_notes": "made-up",
+                                                     "board_ratification_requested": True})
+
+    def key(k):
+        return {"Authorization": "Bearer " + post(k, "/api/v1/auth/api-key", {})["api_key"]}
+    return SimpleNamespace(c=c, H=H, full=full, rep=rep, post=post, ratify=ratify, override=override, key=key, mp=monkeypatch,
+                           CC=CC, A=A, AU=AU, store=tmp_path / "g164_users.json")
+
+
+def _agree(m, base, ask, act):
+    """Each way ONE side, or nobody in standing, tries to stand for both, each refused at the act; then both agree. ask()
+    is the representative's own request, act(cid, status) the act itself. The agreed request's id."""
+    CC = m.CC
+    decide = lambda k, r, status=200, word="approved", dig=None: m.post(                                     # noqa: E731
+        k, f"{base}/approvals/{r['cca_id']}/decide", {"decision": word, "payload_sha256": dig or r["payload_sha256"]}, status)
+    r = ask()
+    assert r["filed"] is True and r["tier"] == "high" and ask()["cca_id"] == r["cca_id"], "asked twice, filed twice"
+    act(r["cca_id"], 403)                                          # M1 asked for, decided by nobody
+    m.ratify("board", r["cca_id"], 409)                            # M2 the Board alone, before the customer's yes
+    m.override("filer", r["cca_id"])                               # M3 two administrators, neither the representative
+    m.ratify("board", r["cca_id"])
+    assert "representative" in act(r["cca_id"], 403)["detail"], "M3: an administrator stood for the customer"
+    r = ask()
+    decide("a", r, 404)                                            # M4 another person meets the unknown id
+    decide("board", r, 404)
+    decide(m.key("rep"), r, 403)                                   # M5 the representative's own key says no yes
+    decide("rep", r, 409, dig="0" * 64)
+    assert CC._load_change(r["cca_id"])["status"] == "submitted", "M4, M5: a refusal decided it"
+    got = decide("rep", r)["decision"]
+    assert got["waits_for_the_board"] is True, "M6: the customer's yes was taken for both"
+    act(r["cca_id"], 403)                                          # M6 the customer alone
+    waits = m.c.get(f"{base}/approvals", headers=m.H["rep"]).json()["approvals"]
+    assert [(w["kind"], w["yours"]) for w in waits if w["id"] == r["cca_id"]] == [("half", False)], ("M6", waits)
+    from fastapi import HTTPException
+    from agentic_core.auth import owner_ids
+    with m.mp.context() as mp:                                     # M5 again, at Change Control's own door
+        mp.setattr(owner_ids, "request_via_key", lambda: True)
+        with pytest.raises(HTTPException) as e:
+            CC.representative_decision(r["cca_id"], "rejected", r["payload_sha256"], m.rep, base.rsplit("/", 1)[1])
+        assert e.value.status_code == 403 and e.value.detail == owner_ids.PERSON_ONLY, ("M5", e.value.detail)
+    m.ratify("rep", r["cca_id"], 403)                              # M7 the representative is not the Board
+    m.ratify(m.key("board"), r["cca_id"], 403)                     # M8 an administrator's key confirms nothing
+    act(r["cca_id"], 403)
+    m.ratify("board", r["cca_id"])
+    return r["cca_id"]
+
+
+def test_g164_p1610_an_ordinary_representative_and_the_board_cut_a_function_over_and_neither_does_alone(move):
+    """The Owner's ruling of 26 December 2026, "Both must agree", driven over HTTP with an ORDINARY representative: a
+    cutover forward and its return, each only once both agreed (M1 to M8: _agree). M9 a cutover is not asked for from a
+    state it could not follow; M10 the administrator who filed it does not confirm it for the Board; M11 a no from the
+    customer, or from the Board, ends it; M12 a Board person suspended since no longer counts; M13 with sign-in off one
+    person is never both; M14 a representative who is an administrator too says yes for the customer and never confirms for
+    the Board, however many administrators there are."""
+    from agentic_core.auth import core
+    from agentic_core.migration import execute as X, mandate as M
+    m, CC, A = move, move.CC, move.A
+    mid = M.make(_doc(), by=m.rep)["mandate_id"]
+    base, fn = f"/api/v1/migrations/{mid}", "issue invoices"
+    m.post("rep", f"{base}/authority/register", {"object_type": "invoice"})
+    m.post("rep", f"{base}/authority/plan", {"function": fn, "object_types": ["invoice"]})
+    ask = lambda d, status=200: m.post("rep", f"{base}/approvals", {"function": fn, "direction": d}, status)     # noqa: E731
+    go = lambda to, cid=None, status=200: m.post("rep", f"{base}/authority/advance", {                          # noqa: E731
+        "function": fn, "to": to, **({"approval_id": cid} if cid else {})}, status)
+    ask("forward", 409)                                                                        # M9
+    for to in ("staged", "verified", "parallel"):
+        go(to)
+    ask("revert", 409)
+    m.post("rep", f"{base}/approvals", {"function": "no such function", "direction": "forward"}, 404)
+    ok = _agree(m, base, lambda: ask("forward").get("request"), lambda cid, s: go("authorised", cid, s))
+    with m.mp.context() as mp:                                                                  # M12
+        mp.setattr(core, "is_suspended", lambda a: isinstance(a, dict) and a.get("username") == m.full["board"])
+        assert "no longer on the Board" in go("authorised", ok, 403)["detail"]
+    with m.mp.context() as mp:                                                                  # M13
+        mp.setenv("AUTH_ENABLED", "false")
+        assert X._standing(M.current(mid), {"user_id": "one"}, {"user_id": "two"}, "migration.cutover") == X.BOTH_SAID
+    assert go("authorised", ok)["authority"]["state"] == "authorised"
+    assert go("transferred")["authority"]["state"] == "transferred"
+
+    def filed(by):
+        args = m.AU.cutover_args(mid, fn, "revert")
+        r = m.post(by, "/api/v1/ops/approvals", {"action_id": "migration.cutover", "targets": [mid], "args": args,
+                                                 "environment": A.machine_environment()[0], "expires_at": _soon()})
+        return {"cca_id": r["cca_id"], "payload_sha256": r["payload_sha256"]}
+    decide = lambda k, r, w: m.post(k, f"{base}/approvals/{r['cca_id']}/decide", {                              # noqa: E731
+        "decision": w, "payload_sha256": r["payload_sha256"]})
+    back = lambda cid, status: m.post("rep", f"{base}/authority/revert", {"function": fn, "approval_id": cid}, status)   # noqa: E731
+    r = filed("filer")                                                                          # M10
+    decide("rep", r, "approved")
+    m.ratify("filer", r["cca_id"], 403)
+    back(r["cca_id"], 403)
+    m.ratify("board", r["cca_id"], decision="refuse")                                           # M11
+    back(r["cca_id"], 403)
+    r = ask("revert")["request"]
+    decide("rep", r, "rejected")
+    m.ratify("board", r["cca_id"], 409)
+    back(r["cca_id"], 403)
+    users = json.loads(m.store.read_text(encoding="utf-8"))                                     # M14
+    users[m.full["rep"]]["role"] = "admin"
+    m.store.write_text(json.dumps(users), encoding="utf-8")
+    r = ask("revert")["request"]
+    decide("rep", r, "approved")
+    with m.mp.context() as mp:
+        mp.setattr(CC, "admins_counted", lambda: 1)
+        assert "both must agree" in m.ratify("rep", r["cca_id"], 403)["detail"], "M14"
+    back(r["cca_id"], 403)
+    users[m.full["rep"]]["role"] = "user"
+    m.store.write_text(json.dumps(users), encoding="utf-8")
+    m.ratify("board", r["cca_id"])
+    assert back(r["cca_id"], 200)["authority"]["state"] == "parallel"
+    assert X.HIGH_KINDS[2] not in X.AGREED_KINDS and CC.representative_decides(X.HIGH_KINDS[2], "migration_consequential") is None
+
+
+def _soon() -> str:
+    import datetime
+    return (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=2)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def test_g164_p1625_an_ordinary_representative_and_the_board_make_a_business_live_and_neither_does_alone(move):
+    """The same ruling at the activation of a restricted business: asked for on the mandate's page by its id alone, both
+    agree (M1 to M8), and only after the Owner's customer-import release; another mandate's business is not found."""
+    import uuid
+    from agentic_core.api import genesis as GN, vsb as V
+    from agentic_core.migration import blueprint as BP, mandate as M
+    m = move
+    own = f"vsb-{uuid.uuid4().hex[:10]}"
+    V._save_vsb({"vsb_id": own, "name": "G164 made-up existing business", "owner_id": m.rep["username"],
+                 "owner_account_id": m.rep["user_id"], "stage": "launch", "status": "operating",
+                 "created_at": "2026-12-01T00:00:00Z"})
+    mid = M.make(_doc(target={"kind": "existing", "vsb_id": own}), by=m.rep)["mandate_id"]
+    base = f"/api/v1/migrations/{mid}"
+    BP.approve(mid, BP.propose(mid, _blueprint(mid, "existing"), by=m.rep)["current"]["digest"], by=m.rep)
+    GN.established_genesis(mid, m.rep)
+    act = lambda cid, s: m.post("rep", "/api/v1/genesis/established/activate", {                                 # noqa: E731
+        "mandate_id": mid, "vsb_id": own, "approval_id": cid}, s)
+    ask = lambda: m.post("rep", f"{base}/approvals", {"vsb_id": own})["request"]                                 # noqa: E731
+    m.post("rep", f"{base}/approvals", {"vsb_id": "vsb-0000000000"}, 404)
+    assert M.real_import_refusal() is not None
+    act(ask()["cca_id"], 409)                                      # before the Owner's release, whatever is approved
+    #  asked again under the same id below: a request that waits is never filed twice
+    waiting = ask()
+    assert waiting["filed"] is False
+    m.CC._update_change(waiting["cca_id"], lambda c: c.update({"status": "rejected", "decision": "rejected"}))
+    m.mp.setattr(M, "real_import_refusal", lambda: None)
+    ok = _agree(m, base, ask, act)
+    assert V.is_restricted(own), "a refusal lifted the restriction"
+    got = act(ok, 200)
+    assert got["restricted"] is False and got["status"] == "operating" and not V.is_restricted(own)
+    assert got["activation"]["approver"] == m.rep["user_id"] and got["activation"]["ratified_by"] == f"{m.full['board']}-id"
+    m.post("rep", f"{base}/approvals", {"vsb_id": own}, 409)
