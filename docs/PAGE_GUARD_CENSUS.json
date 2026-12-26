@@ -13,11 +13,11 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 43,
-  "pages": 306,
-  "rendered_test_files": 426,
-  "testids_declared": 2886,
-  "testids_exercised": 2042,
-  "testids_not_exercised": 844,
+  "pages": 307,
+  "rendered_test_files": 427,
+  "testids_declared": 2895,
+  "testids_exercised": 2049,
+  "testids_not_exercised": 846,
   "testid_templates": 181,
   "testid_templates_exercised": 122
  },
@@ -6711,6 +6711,16 @@
    "rendered_tests": 1,
    "testids": 1,
    "testids_exercised": 0
+  },
+  "apps/workstation-superapp/src/components/enterprise/EntityIvvaCard.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 9,
+   "testids_exercised": 7
   },
   "apps/workstation-superapp/src/components/enterprise/EntityProfilePanel.tsx": {
    "tests": 0,
@@ -30298,6 +30308,83 @@
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "entity-ivva": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/EntityIvvaCard.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "entity-ivva-checks": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/EntityIvvaCard.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/EntityIvvaCard.test.tsx"
+   ]
+  },
+  "entity-ivva-holds": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/EntityIvvaCard.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/EntityIvvaCard.test.tsx"
+   ]
+  },
+  "entity-ivva-may-apply": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/EntityIvvaCard.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/EntityIvvaCard.test.tsx"
+   ]
+  },
+  "entity-ivva-readiness": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/EntityIvvaCard.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/EntityIvvaCard.test.tsx"
+   ]
+  },
+  "entity-ivva-requests": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/EntityIvvaCard.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/EntityIvvaCard.test.tsx"
+   ]
+  },
+  "entity-ivva-sent": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/EntityIvvaCard.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "entity-ivva-unread": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/EntityIvvaCard.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/EntityIvvaCard.test.tsx"
+   ]
+  },
+  "entity-ivva-verified": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/EntityIvvaCard.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/EntityIvvaCard.test.tsx"
+   ]
   },
   "entity-pay-runs": {
    "pages": [

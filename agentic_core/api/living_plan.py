@@ -298,9 +298,10 @@ def _key(fu) -> str:
     return hashlib.sha256((_plan_digest(fu) + repr(sorted((k, id(v)) for k, v in vars(fu).items()))).encode()).hexdigest()
 
 
-def _body(answer: Dict[str, Any], **read: Any) -> bytes:
-    """The response's bytes, as FastAPI writes a plain dict."""
-    return JSONResponse(jsonable_encoder({**answer, "read": {**read, "basis": READ_BASIS}} if read else answer)).body
+def _body(answer: Dict[str, Any], plain: bool = False, **read: Any) -> bytes:
+    """The response's bytes, as FastAPI writes a plain dict. PLAIN: the answer has been through jsonable_encoder already."""
+    made = jsonable_encoder if not plain else (lambda x: x)
+    return JSONResponse(made({**answer, "read": {**read, "basis": READ_BASIS}} if read else answer)).body
 
 
 def _look(name: str, fu) -> Tuple[Optional[bytes], Optional[str], Any, bool]:
@@ -343,9 +344,10 @@ def _compute(name: str, compute, fu, digest: Optional[str], flight) -> bytes:
         flight.seen = seen
         answer = compute()
         said = {"computed_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "digest": digest[:16]}
-        body = waiters = _body(answer, served_from="computed now", **said)
+        answer = jsonable_encoder(answer)             # G147 (FU-3131): once, for the two bodies written from it
+        body = waiters = _body(answer, plain=True, served_from="computed now", **said)
         if answer.get("available", True) is not False:
-            waiters = _body(answer, served_from="the kept copy", **said)
+            waiters = _body(answer, plain=True, served_from="the kept copy", **said)
             entry = {"digest": digest, "at": time.monotonic(), "tree": (seen[0], there), "body": waiters}
             if name in _READ_NAMES and len(waiters) <= READ_KEPT_MAX_BYTES and _unchanged(fu, seen, digest):
                 with _READ_GUARD:
@@ -426,8 +428,14 @@ async def _followups_route():
 
 
 def _followups_read():
-    """The register's read itself (W462 onward), as get_followups served it before G83."""
+    """The register's read itself (W462 onward), as get_followups served it before G83. G147 (FU-3131): one read, each
+    part of the plan derived once in it (plan_followups.one_read); nothing derived outlives it."""
     from agentic_core import plan_followups as fu
+    with fu.one_read():
+        return _followups_derived(fu)
+
+
+def _followups_derived(fu):
     base = {"register": "docs/FOLLOWUPS.json"}
     try:
         prompt = fu.read_doc(fu.PROMPT)
@@ -504,8 +512,13 @@ async def _followup_summary() -> Dict[str, Any]:
 
 
 def _followup_summary_read() -> Dict[str, Any]:
+    from agentic_core import plan_followups as fu
+    with fu.one_read():                               # G147 (FU-3131), as the register's read
+        return _followup_summary_derived(fu)
+
+
+def _followup_summary_derived(fu) -> Dict[str, Any]:
     try:
-        from agentic_core import plan_followups as fu
         reg, prompt = fu.load(fu.REGISTER), fu.read_doc(fu.PROMPT)
         s = fu.schedule(reg, prompt)
         p = fu.plan_now(reg, prompt)

@@ -182,6 +182,12 @@ def _in_house_first(row: dict) -> Optional[str]:
     return m.group(1).strip() if m else None
 
 
+#  the fields of a prepared question about a regulatory row, once: the platform's (row_question, with the flags questions()
+#  adds) and each entity's own IVVA's (entity_ivva.question, FU-3240)
+QUESTION_FIELDS = ("id", "kind", "role", "register", "activity", "obligation", "asks", "established", "not_asked",
+                   "unblocks", "when", "state", "flags")
+
+
 def row_question(row: dict, role: str, touch: Optional[dict], sources: Dict[str, dict],
                  packs: Dict[str, dict]) -> dict:
     rid = row["id"]

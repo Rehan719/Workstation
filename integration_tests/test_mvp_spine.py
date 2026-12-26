@@ -116801,6 +116801,10 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
         #  data root as strings to look for in the files it will write (agentic_core/vbs/entity_repo.py foreign); it
         #  opens nothing there, so nothing it names need be held
         "agentic_core/vbs/entity_repo.py::_platform_paths": [],
+        #  CHANGED ON PURPOSE (2026-12-26, round G147, FU-3131): the register's check lists the folders of the files its
+        #  open rows name, to compare the names' exact case; it opens no file, and one the image does not hold is said as
+        #  not checked here (plan_followups.not_checked_here), so nothing it names need be held
+        "agentic_core/plan_followups.py::_names_in": [],
         #  CHANGED ON PURPOSE (2026-12-25, round G130, P18.18): an entity's own IVVA reads two tracked registers under
         #  docs/, which the image copies whole (entity_ivva.DOCS); a register not read is an empty list, said as such
         #  CHANGED ON PURPOSE (2026-12-25, round G136a, FU-3248): the Owner's outside-review summary is screened for a

@@ -1304,6 +1304,23 @@ no OOM kill; memory at most 339.8 MiB; the working tree of G127 on its base):
   within twice one; every first-read caller answered before the 120 s timeout). They are G127's own: FU-2994's ACCEPT
   asks for "a stated bound" and names none, so the verdict does not judge it met, and FU-2994 stays open with FU-3131
   until a person states the register read's bound. The first read's 48 s is reported, not hidden.
+The first read shortened twice since, each measured by this same run on a round's machine under the same caps (never the
+release machine): G136b, 14.17 to 14.25 s for four callers and 16.24 s alone (`docs/capacity_2026-12-25_g136b.json`); G147,
+14.40 to 14.42 s and 13.83 s before its change (`docs/capacity_2026-12-26_g147_before.json`), 3.92 to 3.94 s and 3.75 s after
+(`docs/capacity_2026-12-26_g147.json`; the plan's 2.27 to 2.28 s before, 0.84 s after). G147 stated no bound.
+
+THE OWNER'S BOUND ON THE REGISTER'S FIRST READ (FU-3434), 2026-12-26: "set the bound at 10 seconds". It is kept as the
+Owner's dated word in docs/FOLLOWUPS.json (owner_words, P18.17); the capacity check reads it there and nowhere else
+(agentic_core/ivva/capacity.py owner_bound), judges the slowest caller of the first read by it, and judges nothing met
+where no word is recorded. Measured again by the review of G147, three whole runs one after another on a round's machine
+under the same caps, never the release machine (`docs/capacity_2026-12-26_g147r_1.json`, `_2`, `_3`):
+- four callers at once on a server just started: 4.43, 4.22 and 3.37 s for the slowest; one caller alone 3.11, 2.76 and
+  3.09 s; once computed, a median of 0.034 to 0.073 s; 16 callers at once, the slowest 0.91 s; no OOM kill; memory at most 355.9 MiB;
+- after a changed plan file, four callers at once: 4.12, 4.33 and 4.62 s for the slowest
+  (`docs/capacity_2026-12-26_g147r_changed_file.json`, with a further start each time: 3.55, 3.61 and 3.55 s);
+- the machine was busy: 4 CPUs, load averages of 8 to 12 (each record keeps its own), with other rounds' test runs, census
+  scripts and page tests running beside it.
+Every figure is within the bound. The release machine's own run is still the Owner's (FU-1861).
 
 COST PER ENTITY AND FAIR USE, IN UNITS (G127 with G129 merged; FU-3228..FU-3231): agentic_core/economy/units.py measures
 an entity's cost in units (tokens and model calls by provider class from the one tally, its jobs, its stored bytes) and

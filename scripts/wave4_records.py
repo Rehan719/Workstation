@@ -63,13 +63,16 @@ RECORDS = {
         ("two builds give the same digest", ["test_g116_fu3197_"], "G116's B6, B7"),
         ("a host in the SBOM is refused", ["test_g116_fu3195_", "test_g116_review2_an_ipv6_"], "G116's B3, B4")],
         "unbuilt": []},
-    "P18.11": {"rounds": "G117", "clauses": [
-        ("every value names its records", ["test_g117_fu3190_no_figure_without_a_measurement"], "G117's blinds note"),
-        ("another entity's vitals 404", ["test_g117_fu3190_fu3191_the_routes_answer_only_"], "G117's blinds note"),
-        ("no person is scored", ["test_g117_fu3190_no_second_health_system_"], "G117's blinds note"),
-        ("a signal with no setpoint says so", ["test_g117_fu3191_"], "G117's blinds note")],
-        "unbuilt": ["the statement's other sources (economy, screen, tickets, requests, business development, duties)",
-                    "the item's own review"]},
+    "P18.11": {"rounds": "G117, G136b, G147", "clauses": [
+        ("every value names its records", ["test_g117_fu3190_no_figure_without_a_measurement",
+                                           "test_g147_fu3210_each_other_source_"], "G117's blinds note; G147's B1-B4"),
+        ("another entity's vitals 404", ["test_g117_fu3190_fu3191_the_routes_answer_only_",
+                                         "test_g147_fu3210_the_statements_address_"], "G117's blinds note; G147's B7"),
+        ("no person is scored", ["test_g117_fu3190_no_second_health_system_", "test_g147_fu3210_no_person_"],
+         "G117's blinds note; G147's B5"),
+        ("a signal with no setpoint says so", ["test_g117_fu3191_", "test_g147_fu3210_no_person_"],
+         "G117's blinds note; G147's B6")],
+        "unbuilt": []},                    # every source its statement names is read (G147, FU-3210); G117's review passed
     "P18.12": {"rounds": "G119a, G119b", "clauses": [
         ("auto_ivva off claims nothing", ["test_g119a_fu3200_", "test_g119b_fu3204_"], "G119b's B1"),
         ("an unregistered check is refused", ["test_g119a_fu3200_"], "G119a's blinds note"),
@@ -116,25 +119,25 @@ RECORDS = {
                                                     "test_g128_names_a_planted_one_"], "G124's and G128's notes"),
         ("the measure is counts, never costs", ["test_g124_fu3242_the_measure_is_counts_"], "G124's blinds note")],
         "unbuilt": ["the compliance drafts", "the licence pack on the real history (two LICENSE commits)"]},
-    "P18.17": {"rounds": "G126, G127", "clauses": [
+    "P18.17": {"rounds": "G126, G127, G147", "clauses": [
         ("an answer or secret-shaped file in the image is red", ["test_g126_the_image_copies_no_answer_file_"],
          "G126's B1, B6"),
-        ("an unclassed licence is red", ["test_w2807_unknown_licences_are_never_guessed_"], None),
+        ("an unclassed licence is red", ["test_w2807_unknown_licences_are_never_guessed_"], "G147's B8, B9"),
         ("four callers give one computation and a new row is seen at once",
-         ["test_fu2994_four_callers_at_once_", "test_fu2994_a_change_to_any_file_read_"], None),
+         ["test_fu2994_four_callers_at_once_", "test_fu2994_a_change_to_any_file_read_"], "G147's B10, B11"),
         ("four callers within twice the time of one", ["test_g127_fu3226_nothing_is_measured_without_the_caps_"],
          "G127's blind 6"),
-        ("no lock changes", [], None)],
-        "unbuilt": ["the slow plan read the statement names (decision 3) is still over half a minute on its first "
-                    "read at the release machine's share"]},
-    "P18.18": {"rounds": "G130", "clauses": [
-        ("a check green on a plant is E1, never E2", ["test_g130_fu3233_"], "G130's blinds note"),
+        ("no lock changes", ["test_g147_fu3261_the_rounds_of_p18_17_changed_no_lock"], "G147's B12")],
+        "unbuilt": ["the capped run with entity generation in it (the instrument asks read routes only)",
+                    "IVVA's job limits set from the measured figures"]},
+    "P18.18": {"rounds": "G130, G147", "clauses": [
+        ("a check green on a plant is E1, never E2", ["test_g130_fu3233_", "test_g147_fu3240_an_entitys_ivva_"],
+         "G130's B2; G147's B17 to B21"),
         ("another entity's record in scope is refused", ["test_g130_fu3232_"], "G130's B1, B9"),
-        ("a platform row resolved leaves the entity's view unchanged", ["test_g130_fu3235_"], "G130's blinds note"),
-        ("an AI seat writing sent is refused", ["test_g130_fu3236_"], "G130's blinds note"),
-        ("no personal data means no DPIA request", ["test_g130_fu3236_"], "G130's blinds note")],
-        "unbuilt": ["the repository's tests in the box with a blind per kit", "the card on the entity's own page",
-                    "the requests in the outside-review schema"]},
+        ("a platform row resolved leaves the entity's view unchanged", ["test_g130_fu3235_"], "G130's B6"),
+        ("an AI seat writing sent is refused", ["test_g130_fu3236_"], "G130's B5"),
+        ("no personal data means no DPIA request", ["test_g130_fu3236_"], "G130's B7")],
+        "unbuilt": []},                                                       # FU-3240's three parts built by G147
     "P18.19": {"rounds": "G131", "clauses": [
         ("a mark without a guard and a blind is refused", ["test_g131_fu3257_"], "G131's blinds note"),
         ("the gate guard is green with P18.1-P18.21 closed",
@@ -190,7 +193,7 @@ WORK = {
     "FU-3096": ("AI", 0),
     "FU-3154": ("AI", 2.0), "FU-3254": ("AI", 1.5), "FU-3129": ("AI", 0.5), "FU-3175": ("AI", 2.0),
     "FU-3217": ("AI", 1.5),
-    "FU-3253": ("AI", 2.0), "FU-3183": ("AI", 0.75), "FU-3210": ("AI", 1.5),
+    "FU-3253": ("AI", 2.0), "FU-3183": ("AI", 0.75), "FU-3210": ("AI", 0),
     "FU-3211": ("AI", 1.0), "FU-3107": ("the Owner", 1.0), "FU-3108": ("AI", 0.5), "FU-3109": ("AI", 0.75),
     "FU-3132": ("AI", 0.75), "FU-3133": ("AI", 0.75), "FU-3134": ("AI", 1.0), "FU-3135": ("AI", 0.5),
     "FU-3137": ("AI", 0.5), "FU-3224": ("AI", 0.5), "FU-3246": ("AI", 0.5), "FU-3161": ("AI", 0.5),
@@ -199,9 +202,10 @@ WORK = {
     "FU-3097": ("the Owner", 0), "FU-3102": ("the Owner", 0), "FU-3105": ("the Owner", 0), "FU-3110": ("the Owner", 0),
     "FU-3111": ("the Owner", 0), "FU-3115": ("the Owner", 0), "FU-3136": ("the Owner", 0),
     "FU-3231": ("the Owner", 0),
-    "FU-2994": ("hardware", 0.5), "FU-3131": ("AI", 1.0),
+    "FU-2994": ("AI", 0), "FU-3131": ("the Owner", 0),
     "FU-3257": ("AI", 0), "FU-3258": ("AI", 0), "FU-3259": ("AI", 0), "FU-3260": ("AI", 0),
-    "FU-3261": ("AI", 0.5), "FU-3262": ("AI", 0.5), "FU-3255": ("AI", 1.0), "FU-3263": ("AI", 1.0), "FU-3256": ("AI", 0.75),
+    "FU-3261": ("the Owner", 0), "FU-3434": ("the Owner", 0), "FU-3435": ("AI", 1.5),
+    "FU-3262": ("AI", 0.5), "FU-3255": ("AI", 1.0), "FU-3263": ("AI", 1.0), "FU-3256": ("AI", 0.75),
     "FU-3264": ("AI", 0.25), "FU-3265": ("AI", 0.75),
 }
 OWNERS = ("AI", "the Owner", "a professional", "hardware")

@@ -19,6 +19,8 @@ pacing read. What this module adds is the drill around it, which the 22 December
 - THE FIRST READ, TOGETHER (FU-3131): before anything else asks it, four callers at once on the register's read and
   then on the plan's read of a server just started, each caller's seconds and /health's answers meanwhile: the slow
   first read reported as measured, never hidden behind the kept copy's figure;
+- THE OWNER'S BOUND ON THE FIRST READ (FU-3434, 26 December 2026): read from the Owner's recorded word (owner_bound), never
+  typed in this module, and judged by the slowest caller of the first read; with no recorded word nothing is judged met;
 - THE BOUNDS STATED, AND READ AGAINST THE FIGURES (FU-2994's ACCEPT: "the register's read on the release machine's share
   answers within a stated bound ... measured again by the capped run"): BOUNDS below. The verdict says which hold. It
   decides nothing: a row is closed by its landing, on a person's word.
@@ -37,6 +39,7 @@ import concurrent.futures
 import json
 import os
 import pathlib
+import re
 import shutil
 import socket
 import subprocess
@@ -73,7 +76,7 @@ DEADLINE_S = 780                         # the whole run, inside ivva.check's 90
 
 #  THE STATED BOUNDS (FU-2994's ACCEPT asks "a stated bound" and names none; the release machine's caps imply none, Caddy
 #  holding no response timeout). These are G127's own, read against this machine's figures: they do not judge the row,
-#  whose bound is a person's to state (ACCEPT_UNJUDGED)
+#  whose bound is a person's: the Owner's recorded word (owner_bound); with none, nothing is judged met (ACCEPT_UNJUDGED)
 BOUNDS: Dict[str, Dict[str, Any]] = {
     "kept_copy": {"seconds": 2.0, "says": "the register's read once computed (the kept copy) answers in a median of "
                                           "at most 2 s under the caps"},
@@ -97,6 +100,40 @@ ACCEPT_UNJUDGED = ("every bound G127 stated held on this machine under the caps 
                    "the release machine's caps imply none, so these bounds are G127's own and do not judge the row: "
                    "its ACCEPT is not judged met here. FU-2994 stays open with FU-3131 until a person states the "
                    "register read's bound (the first read's own time read against it), or the Owner rules as its ACCEPT names")
+
+
+#  THE OWNER'S BOUND (FU-3434; the review of G147, 2026-12-26). The bound the first read is judged by is a person's, and it is
+#  read from that person's recorded word, never typed here: the latest entry of the register's owner_words about P18.17
+#  that states one. A record carries the word it was judged by; one taken before any word was recorded carries none and
+#  judges nothing, as before
+BOUND_ITEM = "P18.17"
+BOUND_SAID = re.compile(r"\bset the bound at (\d+(?:\.\d+)?) seconds?\b", re.I)
+
+
+def owner_bound(register: Optional[pathlib.Path] = None) -> Optional[Dict[str, Any]]:
+    """The Owner's recorded bound on the register's first read {seconds, said, date, recorded_by}; None when no word
+    states one, or the register cannot be read."""
+    try:
+        words = json.loads((register or ROOT / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8")).get("owner_words")
+    except (OSError, ValueError, AttributeError):
+        return None
+    got = []
+    for w in words if isinstance(words, list) else []:
+        if not isinstance(w, dict) or w.get("item") != BOUND_ITEM or not str(w.get("date") or "").strip():
+            continue
+        m = BOUND_SAID.search(str(w.get("said") or ""))
+        if m and float(m.group(1)) > 0:
+            got.append({"seconds": float(m.group(1)), "said": w["said"], "date": str(w["date"]),
+                        "recorded_by": w.get("recorded_by")})
+    return max(enumerate(got), key=lambda e: (e[1]["date"], e[0]))[1] if got else None
+
+
+def _load() -> Optional[List[float]]:
+    """The machine's own load averages (1, 5, 15 minutes): what else it was doing, beside the figures."""
+    try:
+        return [round(x, 2) for x in os.getloadavg()]
+    except OSError:
+        return None
 
 
 def _instrument():
@@ -284,14 +321,40 @@ def verdict(rec: Dict[str, Any]) -> Dict[str, Any]:
     else:
         out["one_computation"] = out["first_read"] = out["four_within_twice_one"] = {
             "held": None, "figure": None, "said": "not measured"}
+    word = rec.get("owner_bound")
+    if isinstance(word, dict):
+        return _judged(rec, out, word)
     held = all(v.get("held") is True for v in out.values())
     out["fu2994_accept"] = {
-        #  never True: the bounds are G127's own, not the row's (ACCEPT_UNJUDGED); False where one of them did not hold
+        #  never True with no person's word recorded: the bounds are G127's own, not the row's (ACCEPT_UNJUDGED); False where one of them did not hold
         "met": None if held else False, "bounds_held": held,
         "says": (ACCEPT_UNJUDGED if held else
                  "FU-2994's ACCEPT is not met by this run: " + ", ".join(k for k, v in out.items() if v.get("held")
                                                                         is not True) + " did not hold or was not "
                  "measured; the row stays open"),
+        "decides": "nothing: IVVA records the figures; a person closes a row at its landing"}
+    return out
+
+
+def _judged(rec: Dict[str, Any], out: Dict[str, Any], word: Dict[str, Any]) -> Dict[str, Any]:
+    """The verdict of a record that carries the Owner's bound: every caller of the register's first read, the four
+    together and the one alone, answered within it. An unanswered or unmeasured read never meets it."""
+    asked = [f for key in ("first_read_together", "first_read_alone") for f in rec.get(key) or []
+             if f.get("route") == REGISTER and f.get("seconds")]
+    ok = len(asked) == 2 and all(isinstance(s, int) and 200 <= s < 300 for f in asked for s in f["statuses"])
+    worst = max((s for f in asked for s in f["seconds"]), default=None)
+    out["owner_first_read"] = {"held": None if len(asked) != 2 else ok and worst <= word["seconds"], "figure": worst,
+                               "seconds": word["seconds"], "said": word["said"], "date": word["date"]}
+    if "fu3131" in out["first_read"]:
+        out["first_read"]["fu3131"] = "judged by the Owner's bound: owner_first_read"
+    held = all(v.get("held") is True for v in out.values())
+    out["fu2994_accept"] = {
+        "met": held, "bounds_held": held,
+        "says": (f"the register's first read answered every caller within the Owner's bound of {word['seconds']:g} s "
+                 f"({word['date']}), and every other stated bound held, on this machine under the caps"
+                 if held else "FU-2994's ACCEPT is not met by this run: " +
+                 ", ".join(k for k, v in out.items() if v.get("held") is not True) +
+                 " did not hold or was not measured; the row stays open"),
         "decides": "nothing: IVVA records the figures; a person closes a row at its landing"}
     return out
 
@@ -315,6 +378,12 @@ def findings_of(v: Dict[str, Any]) -> List[Dict[str, Any]]:
     """A stated bound measured and not held is one finding. FU-3131's first read inside the timeout is reported in the
     record, not filed again (its row is open)."""
     out = []
+    if v.get("owner_first_read", {}).get("held") is False:
+        w = v["owner_first_read"]
+        out.append({"title": "capacity under the release machine's caps, on this machine: the Owner's bound on the "
+                             "register's first read did not hold",
+                    "detail": f"the bound is {w['seconds']:g} s (the Owner, {w['date']}); measured {w['figure']} (this "
+                              f"machine, never the release machine)"})
     for k in ("kept_copy", "together", "one_computation", "four_within_twice_one", "first_read"):
         if v.get(k, {}).get("held") is False:
             out.append({"title": f"capacity under the release machine's caps, on this machine: the bound "
@@ -329,7 +398,7 @@ def measure(today: Optional[str] = None, commit: Optional[str] = None) -> Dict[s
     Raises NotRun, saying why, when the caps cannot be held or the server does not answer."""
     rcm = _instrument()
     rcm.REQUEST_TIMEOUT[0] = REQUEST_TIMEOUT_S
-    started = time.monotonic()
+    started, load = time.monotonic(), _load()
     mem_dir, cpu_dir, remove = hold_groups()
     data = pathlib.Path(tempfile.mkdtemp(prefix="ivva-capacity-"))
     proc = None
@@ -364,7 +433,13 @@ def measure(today: Optional[str] = None, commit: Optional[str] = None) -> Dict[s
                 "commit": commit, "boot_seconds": boot_s, "first_read_together": first,
                 "first_read_alone": alone,
                 "request_timeout_s": REQUEST_TIMEOUT_S, "bounds": {k: v["says"] for k, v in BOUNDS.items()},
-                "whole_run_seconds": round(time.monotonic() - started, 3), "signed_in": False})
+                "whole_run_seconds": round(time.monotonic() - started, 3), "signed_in": False,
+                "machine_load": {"said": "this machine's load averages (1, 5, 15 minutes) before and after the run; the run "
+                                         "itself is in the second", "cpus": os.cpu_count(), "before": load,
+                                 "after": _load()}})
+    word = owner_bound()
+    if word is not None:
+        rec["owner_bound"] = word
     if rec["whole_run_seconds"] > DEADLINE_S:
         rec["deadline_said"] = f"the run took past {DEADLINE_S} s, the IVVA job's own bound less its margin"
     rec["verdict"] = verdict(rec)
@@ -380,7 +455,7 @@ def capacity_check(root: pathlib.Path, at: Optional[str] = None) -> Dict[str, An
     rec = measure(commit=at)
     keep = {k: rec[k] for k in ("measured_on", "machine", "release_machine", "commit", "boot_seconds", "caps",
                                 "memory_peak_mib", "first_read_together", "first_read_alone", "refusal",
-                                "verdict")}
+                                "verdict", "machine_load")}
     keep["routes"] = [{k: r[k] for k in ("route", "answered", "seconds_median", "seconds_max")} for r in rec["routes"]]
     return {"findings": findings_of(rec["verdict"]), "measured": keep}
 

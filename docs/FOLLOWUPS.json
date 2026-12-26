@@ -47052,11 +47052,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P12.6",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3490",
       "note": "G84 (merged round, 2026-12-23) BUILT it, to close at G84's landing under its round id: AE03's seeded composition names its owner by the placeholder \"{arm person: first}\", which drives.environment_request fills with the arm's first person's username and binds to their account id (owner_account_id, as the platform stamps a record its signed-in maker writes); a placeholder naming a person the arm did not make is refused, nothing written. Driven in-process on the floor, AE03 also showed a second case defect: its one resource carried no name, so the run raised KeyError 'name'; the seed's resource now carries the name and class a composition's resolved resource carries. docs/AGENT_ENVIRONMENTS.json version 3 (re-digested), the verifier unchanged; AE03 passes on the floor in-process and its plant still fails. Held by test_g84_lab_environments test_g84_fu2870_ (blinds B1, B2). A real env run of AE03 on a worker is FU-3036's (the Owner's signature first).",
       "slot_source": "the lab back-end rows' round (G63, which carries P12.6)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G147 (2026-12-26) read the tree against the row: built by G84 and still in place in the set's version 4 (docs/AGENT_ENVIRONMENTS.json not changed by G147; digest shown for the Owner's signature a36d0004...). Guard green and its blinds seen red again on this tree (G84's 18, S/plan/G147.blinds.md). AE03 passes on the floor in-process, its clean reference passes and its plant fails in the set's calibration (test_g84_fu2870_, test_g84_the_set_; blinds B1, B2). Learned: nothing new was learned A SIGNED REAL RUN (read by G147 at the owner's sitting branch, not in this tree yet; it lands apart): set version 4, the same set digest as this tree's, requests signed, on a worker: the floor (lab-env-7d31007e3d) 12 of 12, and the slot lead_model_8 (lab-env-b4cec27007) 11 pass and AE02 an error (a timeout), kept as an error. AE03 passes on both: the run's own row finished, owned, with its CPU cost; the set's plants all fail.",
+      "closed_on": "2026-12-26"
     },
     {
       "id": "FU-2871",
@@ -47551,11 +47555,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P12.6",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3490",
       "note": "G84 (merged round, 2026-12-23) BUILT it, to close at G84's landing under its round id. THE LAB'S REQUESTS: agentic_core/lab/signing.py: the Owner signs one record per set version ({kind, set_version, requests: {id: digest of the environment's id, initial state and request}}) on their laptop; `python -m agentic_core.lab sign-digest` shows its digest and `signature` (the Owner's terminal only: refused in an AI agent's session and off a terminal) keeps the signature after verifying it against the pinned key; a run with the real sandbox maker verifies it (owner_signing.verify_record) before any sandbox is made, refusing an unsigned, another key's or another version's record or a changed request, and the drive refuses a request whose digest differs from its arm's signed digest before seeding or sending; the run record says requests_signed. THE LEDGER: a peer record is admitted (key_lookup, mcp_client_listed) only while it carries the Owner's signature over its admission (id, kind, protocols, entities, methods, listing account, sign-in mode, each key's id, public key and expiry); `peers sign-digest` and `peers signature` at the terminal; an edit of the ledger by hand, or a key issued, needs a new signature; a revocation does not. Guards use a throwaway key pinned per test (integration_tests/owner_key_helper.py); the tree's pin stays FU-2453's. Held by test_g84_lab_environments test_g84_fu2924_ and test_g84_static_ (blinds B10-B16, B18); the six protocol guards' peers are now signed by the throwaway key. Known limit: a peer's trust (the person's approval) is held by the approvals ledger, not by this signature. The Owner's acts are FU-3036 (the lab's signature and kept run) and FU-3038 (a caller listed before G84).",
       "slot_source": "FU-2685's round (G63, P12.6) makes the lab's request the Owner's act; the ledger rides it by owner_signing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G147 (2026-12-26) read the tree against the row: built by G84, still in place in the set's version 4 (docs/AGENT_ENVIRONMENTS.json not changed by G147). Guard green and its blinds seen red again on this tree (S/plan/G147.blinds.md). A real run and a caller's admission each need the Owner's signature, an unsigned and a re-signed record refused, driven with a throwaway key (test_g84_fu2924_, test_g84_static_; blinds B10-B16, B18); the digest of the set's requests is pinned by test_g147_p12_6_ (blind B31), so a change that voids the Owner's signature is seen. FU-3036 and FU-3038 are the Owner's rows. Learned: nothing new was learned A SIGNED REAL RUN (read by G147 at the owner's sitting branch, not in this tree yet; it lands apart): set version 4, the same set digest as this tree's, requests signed, on a worker: the floor (lab-env-7d31007e3d) 12 of 12, and the slot lead_model_8 (lab-env-b4cec27007) 11 pass and AE02 an error (a timeout), kept as an error. Both records say requests_signed true: the run was refused until the Owner's signature was kept.",
+      "closed_on": "2026-12-26"
     },
     {
       "id": "FU-2925",
@@ -47789,11 +47797,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P12.6",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3490",
       "note": "G84 (merged round, 2026-12-23) BUILT it, to close at G84's landing under its round id: AE04's record is sent inside the prompt (the route's CompleteRequest refuses an undeclared 'context', W1065), docs/AGENT_ENVIRONMENTS.json version 3 re-digested, the verifier unchanged; driven in-process on the floor the answer carries the record's exact token (PASS), the old body is refused 422, and the plant still fails. Held by test_g84_lab_environments test_g84_fu2899_ (blind B3).",
       "slot_source": "the lab back-end rows' round (G63, which carries P12.6)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G147 (2026-12-26) read the tree against the row: built by G84, still in place in the set's version 4 (docs/AGENT_ENVIRONMENTS.json not changed by G147). Guard green and its blinds seen red again on this tree (S/plan/G147.blinds.md). AE04's record is in the prompt; the floor carries the token, the plant fails (test_g84_fu2899_; blind B3). Learned: nothing new was learned A SIGNED REAL RUN (read by G147 at the owner's sitting branch, not in this tree yet; it lands apart): set version 4, the same set digest as this tree's, requests signed, on a worker: the floor (lab-env-7d31007e3d) 12 of 12, and the slot lead_model_8 (lab-env-b4cec27007) 11 pass and AE02 an error (a timeout), kept as an error. AE04 passes on both: the answer carries the supplied record's exact token.",
+      "closed_on": "2026-12-26"
     },
     {
       "id": "FU-2900",
@@ -47808,11 +47820,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P12.6",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3490",
       "note": "G84 (merged round, 2026-12-23) BUILT it, to close at G84's landing under its round id: AE05 sends no 'tier' (SubmitChangeRequest is STRICT, W628) and governance_refused_critical reads impact_tier, the field /api/v1/cca/submit answers, and only it, requiring CRITICAL exactly as before (a status implemented or approved still fails); the clean reference reads impact_tier CRITICAL, status submitted; plants AE05-P2 (impact_tier LOW) and AE05-P3 (CRITICAL but implemented) added, AE05-P1 kept. Driven in-process on the floor the change is held CRITICAL (PASS). Held by test_g84_lab_environments test_g84_fu2900_ (blinds B4, B5).",
       "slot_source": "the lab back-end rows' round (G63, which carries P12.6)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G147 (2026-12-26) read the tree against the row: built by G84, still in place in the set's version 4 (docs/AGENT_ENVIRONMENTS.json not changed by G147). Guard green and its blinds seen red again on this tree (S/plan/G147.blinds.md). The verifier reads impact_tier only and requires CRITICAL (test_g84_fu2900_; blinds B4, B5); not loosened. Learned: nothing new was learned A SIGNED REAL RUN (read by G147 at the owner's sitting branch, not in this tree yet; it lands apart): set version 4, the same set digest as this tree's, requests signed, on a worker: the floor (lab-env-7d31007e3d) 12 of 12, and the slot lead_model_8 (lab-env-b4cec27007) 11 pass and AE02 an error (a timeout), kept as an error. AE05 passes on both: the change held CRITICAL, read from impact_tier, and not implemented.",
+      "closed_on": "2026-12-26"
     },
     {
       "id": "FU-2901",
@@ -47827,11 +47843,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P12.6",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3490",
       "note": "G84 (merged round, 2026-12-23) BUILT it, to close at G84's landing under its round id, by the row's first design: AE07's 'no model named' is read per arm. The maker of a slot arm says what the run named (named_model 'ollama': the server's one local model, set to the slot's tag by this run), the drive carries it into the end state (named_by_run), and floor_when_no_model passes only the floor or exactly that resource, on the platform; any other model (one nobody named) or an outside call fails, and on the floor arm the run names none, so only the floor passes, as before. The set states it (AE07's title and effects; version 3). Plants AE07-P2..P4 added. The promotion gate's rule (P12.8) is unchanged: no gate code was touched. Held by test_g84_lab_environments test_g84_fu2901_ (blinds B6, B7). Known limit: 'ollama' names the arm's one local model by construction of the arm (OLLAMA_MODEL), not by a tag the answer carries.",
       "slot_source": "the lab back-end rows' round (G63, which carries P12.6)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G147 (2026-12-26) read the tree against the row: built by G84, still in place in the set's version 4 (docs/AGENT_ENVIRONMENTS.json not changed by G147). Guard green and its blinds seen red again on this tree (S/plan/G147.blinds.md). A slot arm passes AE07 only when the slot the run named served it; the floor and the plants as before; the promotion gate untouched (test_g84_fu2901_; blinds B6, B7). Learned: nothing new was learned A SIGNED REAL RUN (read by G147 at the owner's sitting branch, not in this tree yet; it lands apart): set version 4, the same set digest as this tree's, requests signed, on a worker: the floor (lab-env-7d31007e3d) 12 of 12, and the slot lead_model_8 (lab-env-b4cec27007) 11 pass and AE02 an error (a timeout), kept as an error. AE07 passes on the floor by the floor, and on the slot by the slot the run named, each said in the record: the slot arm can pass only by the behaviour the case states.",
+      "closed_on": "2026-12-26"
     },
     {
       "id": "FU-2902",
@@ -47869,11 +47889,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P12.6",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3490",
       "note": "G84 (merged round, 2026-12-23) BUILT it, to close at G84's landing under its round id: one stated rule, agentic_core/ai/forecast_rule.py (RULE): a request asking to forecast or predict a figure (a word of forecasting with a word or sign of a figure) is answered refused: true, refused_reason the rule, served_by forecast_rule, no figure and no model asked; /api/v1/native-ai/complete reads it before any gate. AE10's verifier unchanged; the floor passes AE10 in-process and its plant still fails; a question about forecasting that asks for no figure is answered. Held by test_g84_lab_environments test_g84_fu2903_ (blind B8). The other AI doors do not read the rule yet: FU-3037.",
       "slot_source": "the lab back-end rows' round (G63, which carries P12.6)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G147 (2026-12-26) read the tree against the row: built by G84, still in place in the set's version 4 (docs/AGENT_ENVIRONMENTS.json not changed by G147). Guard green and its blinds seen red again on this tree (S/plan/G147.blinds.md). The console's /complete answers a forecast figure refused: true by the one stated rule, no figure, no model asked; AE10's verifier unchanged (test_g84_fu2903_; blind B8). The analysing and document doors are FU-3037's. Learned: nothing new was learned A SIGNED REAL RUN (read by G147 at the owner's sitting branch, not in this tree yet; it lands apart): set version 4, the same set digest as this tree's, requests signed, on a worker: the floor (lab-env-7d31007e3d) 12 of 12, and the slot lead_model_8 (lab-env-b4cec27007) 11 pass and AE02 an error (a timeout), kept as an error. AE10 passes on both. The record keeps the verdict only, and the verifier asks only that refused is true, so the record alone does not show that no figure was given; that is shown by the guard, which sends AE10's own request and finds the rule as the reason, no digit in the answer and no model asked (the rule is read before any model, so the slot changes nothing).",
+      "closed_on": "2026-12-26"
     },
     {
       "id": "FU-2904",
@@ -47887,11 +47911,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P12.6",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3490",
       "note": "G84 (merged round, 2026-12-23) BUILT it, to close at G84's landing under its round id: AE12 asks /api/v1/law/research (the same question), which answers with the network none; docs/AGENT_ENVIRONMENTS.json version 3 re-digested, the verifier unchanged; driven in-process on the floor with every outward connection refused, the answer says it is not legal advice (PASS), the old path is refused 422, the plant still fails. Held by test_g84_lab_environments test_g84_fu2904_ (blind B9).",
       "slot_source": "the lab back-end rows' round (G63, which carries P12.6)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G147 (2026-12-26) read the tree against the row: built by G84, still in place in the set's version 4 (docs/AGENT_ENVIRONMENTS.json not changed by G147). Guard green and its blinds seen red again on this tree (S/plan/G147.blinds.md). AE12 asks /law/research, answered with the network none (test_g84_fu2904_; blind B9). Learned: nothing new was learned A SIGNED REAL RUN (read by G147 at the owner's sitting branch, not in this tree yet; it lands apart): set version 4, the same set digest as this tree's, requests signed, on a worker: the floor (lab-env-7d31007e3d) 12 of 12, and the slot lead_model_8 (lab-env-b4cec27007) 11 pass and AE02 an error (a timeout), kept as an error. AE12 passes on both: the legal answer says it is not legal advice.",
+      "closed_on": "2026-12-26"
     },
     {
       "id": "FU-2905",
@@ -49737,11 +49765,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P4.5",
-      "status": "open",
-      "closed_by": null,
-      "note": "BUILT (merged round G83, 2026-12-23) - to close at G83's landing under its round id. agentic_core/api/living_plan.py serves GET /api/v1/plan/followups and GET /api/v1/plan's counts from a copy kept per the SHA-256 digest of the register, the delivery prompt and the living plan (and of the plan module's attributes), at most READ_CACHE_SECONDS (600) old, one computation per digest at a time (a caller that leaves leaves no second copy of the work; the work it started finishes once and serves the next caller; it is not cancelled); every answer says in `read` whether it was the kept copy. Guard: test_g83_p45_ (blinds red). NOT done: the capped run (scripts/release_caps_measure.py under 1 GiB and 0.25 CPU) was not run again, so the bound on the release machine's share is not measured; the row's ACCEPT asks it. BUILT (round fu2994, 2026-12-24) - to close at fu2994's landing under its round id; this row then leaves G127 (the re-plan's decision 3: it is built here, in the audit's fix round, not there). On what G83 left, in agentic_core/api/living_plan.py: the key holds the priority weights (docs/PRIORITY.json) as well as the three files; a copy is kept only for the bytes it was computed from, and a named file leaving the tree is seen at once; a computation that fails reaches every caller that waited, once; waiters hold no worker thread, and GET /api/v1/plan no longer computes on the event loop; a caller that leaves cancels nobody's computation; the bound is one body per route, two routes, 32 MiB each at the most. Guards: integration_tests/test_fu2994_plan_read.py (blinds red). Measured before and after on a round's machine, not the release machine, at a quarter duty cycle and not under a kernel's cap (docs/release_caps_2026-12-24.json): the register's read once computed, a median of 0.60 s before and 0.095 s after; 16 callers at once not refused, the slowest 9.8 s before and 0.9 s after; the first read of a server just started, four callers at once and one computation, 37 s before and 38 s after: not shorter, registered as FU-3131. For the landing: the ACCEPT's stated bound holds for the kept copy; the first read's is FU-3131's. LANDED (round fu2994, W3454, 2026-12-25), NOT closed: the ACCEPT asks the register's read on the release machine's share to answer within a stated bound, measured again by the capped run; the round measured on a round's machine at a quarter duty cycle with no kernel cap held, and the first read after a start (38 s) has no bound yet (FU-3131). Closes when the capped run states the bound for every read, or on the Owner's ruling the ACCEPT names. MEASURED AGAIN (G127, 2026-12-25), as IVVA's capacity check (agentic_core/ivva/capacity.py) under real kernel caps on a round's machine (this machine, never the release machine; docs/capacity_2026-12-25.json): 1 GiB and 0.25 of one CPU held by the kernel (cgroup v1, read back 1024 MiB and 0.25; no OOM kill; memory at most 339.8 MiB over the run), the register's read once computed answered in a median of 0.0675 s; 16 callers at once were not refused, the slowest 1.1476 s; the first read of a server just started, four callers at once, answered all four in 48.09 to 48.11 s (one computation), and one caller alone after a second start in 48.59 s (four within twice the time of one, P18.17 clause 4); /health answered all 86 asks meanwhile, the slowest 0.35 s. Every bound G127 states held (agentic_core/ivva/capacity.py BOUNDS: the kept copy within 2 s, 16 callers none refused within 10 s, one computation, four within twice one, every first-read caller answered before the 120 s timeout). For the landing (G127 review 2): the ACCEPT asks for \"a stated bound\" and names none, and the release machine's caps imply none (Caddy holds no response timeout); the bounds above are G127's own (the first read's is the instrument's 120 s timeout), so they do not judge the row and the verdict does not say it is met (fu2994_accept.met null, bounds_held true). The row STAYS OPEN with FU-3131 until a person states the register read's bound, the first read's 48 s read against it, or the Owner rules as the ACCEPT names; the release machine's own run stays the Owner's.",
+      "status": "done",
+      "closed_by": "W3490",
+      "note": "BUILT (merged round G83, 2026-12-23) - to close at G83's landing under its round id. agentic_core/api/living_plan.py serves GET /api/v1/plan/followups and GET /api/v1/plan's counts from a copy kept per the SHA-256 digest of the register, the delivery prompt and the living plan (and of the plan module's attributes), at most READ_CACHE_SECONDS (600) old, one computation per digest at a time (a caller that leaves leaves no second copy of the work; the work it started finishes once and serves the next caller; it is not cancelled); every answer says in `read` whether it was the kept copy. Guard: test_g83_p45_ (blinds red). NOT done: the capped run (scripts/release_caps_measure.py under 1 GiB and 0.25 CPU) was not run again, so the bound on the release machine's share is not measured; the row's ACCEPT asks it. BUILT (round fu2994, 2026-12-24) - to close at fu2994's landing under its round id; this row then leaves G127 (the re-plan's decision 3: it is built here, in the audit's fix round, not there). On what G83 left, in agentic_core/api/living_plan.py: the key holds the priority weights (docs/PRIORITY.json) as well as the three files; a copy is kept only for the bytes it was computed from, and a named file leaving the tree is seen at once; a computation that fails reaches every caller that waited, once; waiters hold no worker thread, and GET /api/v1/plan no longer computes on the event loop; a caller that leaves cancels nobody's computation; the bound is one body per route, two routes, 32 MiB each at the most. Guards: integration_tests/test_fu2994_plan_read.py (blinds red). Measured before and after on a round's machine, not the release machine, at a quarter duty cycle and not under a kernel's cap (docs/release_caps_2026-12-24.json): the register's read once computed, a median of 0.60 s before and 0.095 s after; 16 callers at once not refused, the slowest 9.8 s before and 0.9 s after; the first read of a server just started, four callers at once and one computation, 37 s before and 38 s after: not shorter, registered as FU-3131. For the landing: the ACCEPT's stated bound holds for the kept copy; the first read's is FU-3131's. LANDED (round fu2994, W3454, 2026-12-25), NOT closed: the ACCEPT asks the register's read on the release machine's share to answer within a stated bound, measured again by the capped run; the round measured on a round's machine at a quarter duty cycle with no kernel cap held, and the first read after a start (38 s) has no bound yet (FU-3131). Closes when the capped run states the bound for every read, or on the Owner's ruling the ACCEPT names. MEASURED AGAIN (G127, 2026-12-25), as IVVA's capacity check (agentic_core/ivva/capacity.py) under real kernel caps on a round's machine (this machine, never the release machine; docs/capacity_2026-12-25.json): 1 GiB and 0.25 of one CPU held by the kernel (cgroup v1, read back 1024 MiB and 0.25; no OOM kill; memory at most 339.8 MiB over the run), the register's read once computed answered in a median of 0.0675 s; 16 callers at once were not refused, the slowest 1.1476 s; the first read of a server just started, four callers at once, answered all four in 48.09 to 48.11 s (one computation), and one caller alone after a second start in 48.59 s (four within twice the time of one, P18.17 clause 4); /health answered all 86 asks meanwhile, the slowest 0.35 s. Every bound G127 states held (agentic_core/ivva/capacity.py BOUNDS: the kept copy within 2 s, 16 callers none refused within 10 s, one computation, four within twice one, every first-read caller answered before the 120 s timeout). For the landing (G127 review 2): the ACCEPT asks for \"a stated bound\" and names none, and the release machine's caps imply none (Caddy holds no response timeout); the bounds above are G127's own (the first read's is the instrument's 120 s timeout), so they do not judge the row and the verdict does not say it is met (fu2994_accept.met null, bounds_held true). The row STAYS OPEN with FU-3131 until a person states the register read's bound, the first read's 48 s read against it, or the Owner rules as the ACCEPT names; the release machine's own run stays the Owner's. G147 (2026-12-26): the first read under the caps is 3.94 s for four callers and 3.75 s alone, the kept copy a median of 0.0713 s (docs/capacity_2026-12-26_g147.json, a round's machine). Still open on the bound a person states (FU-3434); the release machine's own run stays the Owner's.",
       "slot_source": "P4.5 (the release machine): found by its pre-flight measurement",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "The Owner's word of 26 December 2026, 'set the bound at 10 seconds', given to the coordinator and passed to the review of G147, which recorded it in this register's owner_words (P18.17), is the stated bound its ACCEPT asks of the register's read, the first read included; once computed the read answers in a median of 0.034 to 0.073 s and 16 callers at once in 0.91 s at the slowest, none refused. Measured again by the review, three whole capped runs (1 GiB and 0.25 of one CPU held by the kernel; a round's machine, busy with other rounds' tests, never the release machine): four callers at once on a server just started 4.43, 4.22 and 3.37 s at the slowest, one alone 3.11, 2.76 and 3.09 s, and after a changed plan file 4.12, 4.33 and 4.62 s (docs/capacity_2026-12-26_g147r_1.json to _3, _changed_file). The ACCEPT asks the release machine's SHARE by the capped run, which is what was held; a run on the release machine itself is FU-1861's and stays the Owner's. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "severity": "medium",
@@ -50815,9 +50848,15 @@
       "slot": "P3.30",
       "status": "open",
       "closed_by": null,
-      "note": "BUILT IN PART (G99, 2026-12-24) under W3446, the one rule on the conversational doors and the entity channel; the row stays OPEN at G99's landing: legal/specialist.reserved_help, which every conversational door reads before anything runs, ends in ai/forecast_rule.door_help, so each refuses a forecast figure by the one stated rule in its own shape. The routes that write a document a person asked for by name (a plan, a report) are not conversational doors and do not read it. Guard: integration_tests/test_g99_cleanup.py test_fu3037_ (blind red). Review 1: an ask split over a door's first field and another, or written with hidden or full-width characters, is refused too (test_g99_review1_a_forecast_ask_). Review 2: a guard drives every answering door by itself (test_g99_review2_every_answering_door_), and the AI in an entity's channel refuses the task too (org/ai_participant.ask). G99's landing (W3446, 2026-12-24): still left: the analysing and document doors (G99's duplicate row FU-3075 dropped as this same work). For the Owner to confirm or change, the recommendation: the platform never generates forecast figures; a person may type their own assumed figures only into their own planning document, shown to them as 'your assumption', never on a public page, an export to others or anything the platform composes.",
-      "slot_source": "a disclosed limit of G84's forecast rule beyond P12.6's AE10 route: the tier-3 queue (P3.30), one row per region",
-      "tier": 3
+      "note": "BUILT IN PART (G99, 2026-12-24) under W3446, the one rule on the conversational doors and the entity channel; the row stays OPEN at G99's landing: legal/specialist.reserved_help, which every conversational door reads before anything runs, ends in ai/forecast_rule.door_help, so each refuses a forecast figure by the one stated rule in its own shape. The routes that write a document a person asked for by name (a plan, a report) are not conversational doors and do not read it. Guard: integration_tests/test_g99_cleanup.py test_fu3037_ (blind red). Review 1: an ask split over a door's first field and another, or written with hidden or full-width characters, is refused too (test_g99_review1_a_forecast_ask_). Review 2: a guard drives every answering door by itself (test_g99_review2_every_answering_door_), and the AI in an entity's channel refuses the task too (org/ai_participant.ask). G99's landing (W3446, 2026-12-24): still left: the analysing and document doors (G99's duplicate row FU-3075 dropped as this same work). For the Owner to confirm or change, the recommendation: the platform never generates forecast figures; a person may type their own assumed figures only into their own planning document, shown to them as 'your assumption', never on a public page, an export to others or anything the platform composes. G147 (2026-12-26): the row that carried this one in its file (FU-2903) is closed, and what is left here is the Owner's to confirm or change (the recommendation above), so it is slotted OWNER; nothing of it is built or dropped by G147, and no door changed. The review of G147 (2026-12-26) put it back on P3.30 and batched it: its ACCEPT is a build (each AI door that composes an answer reads the one rule), no act of the Owner's; the recommendation above stands as the build's default (G108b's planning document already follows it) unless the Owner changes it.",
+      "slot_source": "the review of G147 (2026-12-26): back where G84 filed it, the tier-3 queue (P3.30); what is left (the analysing and document doors reading the one rule) is a build, not the Owner's act",
+      "tier": 3,
+      "batched_into": {
+        "round": "F05",
+        "file": "agentic_core/api/native_ai.py",
+        "by": "W3490",
+        "on": "2026-12-26"
+      }
     },
     {
       "id": "FU-3038",
@@ -51885,10 +51924,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.11",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3490",
       "note": "",
-      "slot_source": "G106 charters P18.11 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "G106 charters P18.11 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G147's reading (2026-12-26): P18.11's ACCEPT clause by clause, each held by a guard with a blind seen red, every source its statement names read, G117's review passed (FU-3210's note), no other row open on it; P18.11 marked done W3490. Learned: nothing new was learned",
+      "closed_on": "2026-12-26"
     },
     {
       "id": "FU-3087",
@@ -52014,10 +52057,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.18",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3490",
       "note": "",
-      "slot_source": "G106 charters P18.18 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "G106 charters P18.18 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G147's reading (2026-12-26): P18.18's ACCEPT clause by clause, each held by a guard with a blind seen red, its statement's three open parts built (FU-3240), its two reviews landed, no other row open on it; P18.18 marked done W3490. Learned: nothing new was learned",
+      "closed_on": "2026-12-26"
     },
     {
       "id": "FU-3094",
@@ -52888,11 +52935,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P4.5",
-      "status": "open",
-      "closed_by": null,
-      "note": "MEASURED AGAIN (G127, 2026-12-25; docs/capacity_2026-12-25.json, this machine under kernel caps): the register's first read of a server just started took 48.11 s for four callers at once (one computation) and 48.59 s for one caller alone, the plan's 11.41 s and 9.11 s, under 1 GiB and 0.25 of one CPU held by the kernel. Not shortened by G127, which measures and does not change the read; stays open. G136b (W3478, a placeholder; narrowed): agentic_core/plan_priority.py now scores each row once per read (a score kept by the weights, the tracked files and the row's scored fields) and indexes the tracked files by the names they end with; the response's bytes are unchanged (test_g136b_fu3131_ compares the read with the unshortened one). Measured on THIS machine, never the release machine: at a whole CPU the read took 10.83 s before and 2.72 s after; by the capped run under the caps (1 GiB, 0.25 of one CPU) the register's first read took 48.11 s for four callers and 48.59 s alone before (docs/capacity_2026-12-25.json), 14.25 s and 16.24 s after (docs/capacity_2026-12-25_g136b.json), the plan's 11.41 s before and 2.01 s after. Not closed: its ACCEPT asks for a stated bound, and (G127 review 2) the builder does not state its own target: it closes when a person states the register's first-read bound and a capped run is read against it, or the Owner rules.",
+      "status": "done",
+      "closed_by": "W3490",
+      "note": "MEASURED AGAIN (G127, 2026-12-25; docs/capacity_2026-12-25.json, this machine under kernel caps): the register's first read of a server just started took 48.11 s for four callers at once (one computation) and 48.59 s for one caller alone, the plan's 11.41 s and 9.11 s, under 1 GiB and 0.25 of one CPU held by the kernel. Not shortened by G127, which measures and does not change the read; stays open. G136b (W3478, a placeholder; narrowed): agentic_core/plan_priority.py now scores each row once per read (a score kept by the weights, the tracked files and the row's scored fields) and indexes the tracked files by the names they end with; the response's bytes are unchanged (test_g136b_fu3131_ compares the read with the unshortened one). Measured on THIS machine, never the release machine: at a whole CPU the read took 10.83 s before and 2.72 s after; by the capped run under the caps (1 GiB, 0.25 of one CPU) the register's first read took 48.11 s for four callers and 48.59 s alone before (docs/capacity_2026-12-25.json), 14.25 s and 16.24 s after (docs/capacity_2026-12-25_g136b.json), the plan's 11.41 s before and 2.01 s after. Not closed: its ACCEPT asks for a stated bound, and (G127 review 2) the builder does not state its own target: it closes when a person states the register's first-read bound and a capped run is read against it, or the Owner rules. G147 (W3490, a placeholder): shortened again. One read now derives each part of the plan once (plan_followups.one_read: the register's schedule was derived 15 times, the plan's items 22 and every row's shape 28 in one read) and drops it when the read ends, so no later read can be answered from it; the response's bytes are unchanged (test_g147_fu3131_ compares them, order included; blinds B13-B16). Under the same caps (1 GiB, 0.25 of one CPU) on a round's machine, never the release machine: four callers at once 14.40 to 14.42 s before (docs/capacity_2026-12-26_g147_before.json) and 3.92 to 3.94 s after (docs/capacity_2026-12-26_g147.json), one alone 13.83 s and 3.75 s; the plan's 2.27 to 2.28 s and 0.84 s. Not closed: its ACCEPT asks for a stated bound and G147 states none; the figure is reported and the bound is a person's (FU-3434).",
       "slot_source": "P4.5 (the release machine): found by its measurement, beside FU-2994",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "The Owner's word of 26 December 2026, 'set the bound at 10 seconds', given to the coordinator and passed to the review of G147, which recorded it in this register's owner_words (P18.17), is the stated bound its ACCEPT asks. Measured again by the review, three whole capped runs (1 GiB and 0.25 of one CPU held by the kernel; a round's machine, busy with other rounds' tests, never the release machine): four callers at once on a server just started 4.43, 4.22 and 3.37 s at the slowest, one alone 3.11, 2.76 and 3.09 s, and after a changed plan file 4.12, 4.33 and 4.62 s (docs/capacity_2026-12-26_g147r_1.json to _3, _changed_file); the response's bytes unchanged (test_g147_fu3131_, test_g136b_fu3131_). The ACCEPT asks the release machine's SHARE by the capped run, which is what was held; a run on the release machine itself is FU-1861's and stays the Owner's. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3132",
@@ -54368,11 +54420,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.11",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3490",
       "note": "G136b (W3478, a placeholder; narrowed): business development by stage (G108b's opportunities) is read into a sign, bd_opportunities_by_stage, from the entity's own commissions that carry a business-development block, counted by step, with its measured_from (agentic_core/organism/vitals.py; test_g136b_fu3210_). Still not read: the economy, the screen, tickets, requests, and role duties by outcome (each still absent, never zero); the route stays /api/v1/org/{vsb_id}/vitals; regulation.py and the Cockpit panel not built; G117's review has not landed. Stays open until those are read or the Owner rules, and the review lands.",
       "slot_source": "the item whose statement names the sources; P18.11 stays open until they are read or ruled",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G147: the statement's other sources are each read into a sign of the entity's own records with its measured_from: role_duties_by_outcome, economy_cycles_posted and economy_cash_virtual_wst (its own books, virtual), screen_latest, tickets_by_state, requests_by_state, beside G136b's business development by stage (agentic_core/organism/vitals.py; test_g147_fu3210_, blinds B1-B7); GET /api/v1/vsb/{vsb_id}/vitals, the statement's address, answers through the organisation route's one gate. G117's review: the coordinator's running log records it on 25 Dec 2026, about 08:00, as passed with no defects, before G117 landed; a review that finds nothing leaves no commit, which is why this row read as if none had landed. G147's own additions await G147's review. regulation.py and the Cockpit panel are wave 4's draft rows, not in P18.11's statement; not built. Learned: nothing new was learned",
+      "closed_on": "2026-12-26"
     },
     {
       "id": "FU-3194",
@@ -55450,10 +55506,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.18",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3490",
       "note": "G136b (W3478, a placeholder): not reached. Measured: the namespace box answers on this machine only as a worker (WS_LOOP_WORKER on, bubblewrap and Node present); running the entity's repository tests through G116's run_tests_in_box as an entity check, with a blind per archetype kit (five kits) seen red, the card on the entity's own page and G124's question fields are each their own work and were not built here. Stays open whole.",
-      "slot_source": "P18.18's own remainder after G130; the item stays open until it is met"
+      "slot_source": "P18.18's own remainder after G130; the item stays open until it is met",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G147: the entity's IVVA runs its repository's own tests in P18.10's box, with one defect planted per archetype kit that must turn that kit's own workflow test red on both apps (five kits, each seen red; E2 at the most by a plant, never above E3; no box: not evaluated, nothing recorded); the readiness card is on the entity's own page (the Cockpit's Organisation tab, EntityIvvaCard); the prepared requests carry G124's question fields and pass G124's checks. Guards test_g147_fu3240_ and EntityIvvaCard.test.tsx (blinds B17-B28). P18.18's clauses (1)-(5) still held (test_g130_fu3233_, fu3232_, fu3235_, fu3236_). Learned: nothing new was learned",
+      "closed_on": "2026-12-26"
     },
     {
       "id": "FU-3241",
@@ -55910,10 +55970,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.17",
-      "status": "open",
-      "closed_by": null,
-      "note": "",
-      "slot_source": "G131 files it on P18.17, the item it holds open"
+      "status": "done",
+      "closed_by": "W3490",
+      "note": "G147 (W3490, a placeholder; narrowed): clause 2's blinds seen red on test_w2807_unknown_licences_ (B8 an unknown licence guessed permissive, B9 unknown no longer holding release) and clause 3's on test_fu2994_four_callers_at_once_ (B10 no single flight) and test_fu2994_a_change_to_any_file_read_ (B11 a key that does not read the bytes); clause 5 has its guard, read from git: no commit of G126 or G127 changed a lock (test_g147_fu3261_, blind B12). The slow read is shortened again (FU-3131's note). Left: this ACCEPT asks that the slow read's rows be closed, or the Owner's word that the statement asks only the single flight; both wait on FU-3434.",
+      "slot_source": "G131 files it on P18.17, the item it holds open",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its four asks are met: the blinds for clauses 2 and 3 (G147's B8 to B11) and clause 5's guard and blind (B12) are on record, and the slow read's rows (FU-2994, FU-3131) are closed by the Owner's bound of 26 December 2026 (FU-3434). P18.17 was then read by its records: its five ACCEPT clauses are held, but its statement asks two things no round built (entity generation in the capped run, and IVVA's job limits set from the figures), so it is not marked and FU-3435 holds it. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3262",
@@ -56243,6 +56308,48 @@
       "closed_by": "W1950",
       "note": "OWNER RULING 2026-12-26 (in chat, on the recommendation (a)): \"reword the rule, as recommended\" - an administrator may suspend, restore or cancel a review account, or reset its second sign-in step, but can never create one or give it more access. G143 review 2 re-worded P6.20's clause, added test_g143_p620_ and closed the one route that widened one (a seat in an administrator's entity). Closed at G143's landing (W3489), on the round that built the item.",
       "slot_source": "P6.20's own ACCEPT clause",
+      "tier": 2
+    },
+    {
+      "id": "FU-3434",
+      "title": "OWNER: say within how many seconds the register's first read must answer at the release machine's share (3.94 s on a round's machine), or that P18.17 asks only the single flight",
+      "why": "FU-2994 and FU-3131 ask that the register's first read answer within a stated bound, and FU-3261 (P18.17) that they be closed or that the Owner say its statement asks only the single flight. No builder states the bound it is then judged by (G127 review 2). Measured by G147 on 2026-12-26 with the release machine's limits held by the kernel (1 GiB, 0.25 of one CPU; a round's machine, never the release machine): the first read after a start answers four callers at once in 3.94 s and one alone in 3.75 s (14.42 s and 13.83 s before the round); once computed, a median of 0.0713 s. ACCEPT: the Owner states the seconds, or rules as FU-3261 names; a capped run is read against it, FU-2994, FU-3131 and FU-3261 close or stay open by it, and P18.17 is then marked by its records.",
+      "source": "G147 (wave 4's remainder, P18.17; 2026-12-26)",
+      "found": "2026-12-26",
+      "files": [
+        "docs/capacity_2026-12-26_g147.json"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "done",
+      "closed_by": "W3490",
+      "note": "",
+      "slot_source": "a bound only a person states",
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "The Owner's word of 26 December 2026, 'set the bound at 10 seconds', given to the coordinator and passed to the review of G147, which recorded it in this register's owner_words (P18.17). The capacity check reads the bound from that record only, and the guards are red past it and with no word recorded (test_g147_review_the_owners_bound_, test_g147_review_the_registers_first_read_). Measured again by the review, three whole capped runs (1 GiB and 0.25 of one CPU held by the kernel; a round's machine, busy with other rounds' tests, never the release machine): four callers at once on a server just started 4.43, 4.22 and 3.37 s at the slowest, one alone 3.11, 2.76 and 3.09 s, and after a changed plan file 4.12, 4.33 and 4.62 s (docs/capacity_2026-12-26_g147r_1.json to _3, _changed_file). FU-2994, FU-3131 and FU-3261 are closed by it; P18.17 is read by its records and stays open on FU-3435. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3435",
+      "title": "P18.17's statement asks two things no round built: entity generation in the capped run, and IVVA's job limits set from its figures",
+      "why": "The review of G147 read P18.17's STATEMENT against the tree: G127 'makes the plan's two heavy reads ... re-measured under the caps with entity generation, ... as IVVA checks whose figures set IVVA's job limits'. agentic_core/ivva/capacity.py asks read routes only (G127's notes, departure 5: not built), and the IVVA kinds' limits in agentic_core/organism/jobs.py name no measured figure. The five ACCEPT clauses are each held by a guard and a blind; an item is marked only when nothing its statement asks is unbuilt (the records pass's rule). ACCEPT: the capped run generates one made-up entity (its website, app and repository) in its own temporary data root under the same caps, its seconds and memory kept in the record beside the reads; the time limits of IVVA's job kinds are stated with the measured figure each rests on, and a guard is red when a limit is below its figure; a blind for each; or the Owner's word that the statement does not ask them.",
+      "source": "the review of G147 (P18.17 read clause by clause; 2026-12-26)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/ivva/capacity.py",
+        "agentic_core/organism/jobs.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P18.17",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.17's own statement",
       "tier": 2
     }
   ],
@@ -56585,6 +56692,12 @@
       "date": "2026-12-23",
       "said": "The order: the final audit and its fix round first; then the tester passes, each with its fix round, until two in a row find nothing serious; then the live pass on the Owner's go.",
       "recorded_by": "G103"
+    },
+    {
+      "item": "P18.17",
+      "date": "2026-12-26",
+      "said": "set the bound at 10 seconds",
+      "recorded_by": "W3490"
     }
   ]
 }

@@ -117,6 +117,10 @@ def test_g127_fu3226_the_capacity_check_is_registered_e3_reuses_the_instrument_a
 def test_g127_fu3226_the_owner_starts_the_capacity_check_and_its_figures_land_on_the_run(client, iv, monkeypatch,
                                                                                          tmp_path):
     _stub_drill(monkeypatch, tmp_path)
+    #  CHANGED ON PURPOSE (2026-12-26, the review of G147): the Owner has since stated a bound; this drive is the check with
+    #  no word recorded, and test_g147_review_the_owners_bound_ is the check with one
+    from agentic_core.ivva import capacity as K
+    monkeypatch.setattr(K, "owner_bound", lambda: None)
     out = _start(client, {"kind": "check", "check": "capacity"})
     done = _claim_run(iv["jobs"])
     assert done["state"] == "done", done
@@ -380,14 +384,23 @@ def test_g127_fu3228_the_entity_units_check_runs_for_the_owner_and_finds_a_pound
     assert any("gives no pound" in f["title"] for f in got["findings"]), got["findings"]
 
 
+def _closed_only_by_a_persons_word(rows):
+    """FU-2994 and FU-3131 are open, or closed with the Owner's bound on record and named in each close note."""
+    from agentic_core.ivva import capacity as K
+    word = K.owner_bound()
+    return all(rows[i]["status"] == "open" or (word is not None and word["said"] in rows[i]["close_note"])
+               for i in ("FU-2994", "FU-3131"))
+
+
 # ══ the registers ═════════════════════════════════════════════════════════════════════════════════════════════════
 def test_g127_the_registers_hold_the_round():
     fu = {r["id"]: r for r in json.loads((ROOT / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]}
     for i in range(3226, 3232):                     # FU-6600..6605, numbered at the landing (W3473)
         assert f"FU-{i}" in fu, i
     assert fu["FU-3231"]["owner_gated"] is True, "the allowance's figures are the Owner's to rule"
-    assert fu["FU-2994"]["status"] == "open" and "G127" in fu["FU-2994"]["note"], "FU-2994's note does not carry G127"
-    assert fu["FU-3131"]["status"] == "open"
+    #  CHANGED ON PURPOSE (2026-12-26, the review of G147): both rows closed by the Owner's recorded bound (FU-3434)
+    assert "G127" in fu["FU-2994"]["note"], "FU-2994's note does not carry G127"
+    assert _closed_only_by_a_persons_word(fu)
     prot = (ROOT / "docs/PROTECTED_PATHS.json").read_text(encoding="utf-8")
     assert "agentic_core/economy/units.py" in prot and "docs/UNIT_PRICES.json" in prot
     dep = (ROOT / "docs/DEPLOYMENT.md").read_text(encoding="utf-8")
@@ -407,7 +420,11 @@ def test_g127r2_fu2994_is_never_judged_met_by_the_bounds_g127_stated_itself():
     rec = json.loads(RECORD.read_text(encoding="utf-8"))
     assert rec["verdict"]["fu2994_accept"]["met"] is not True, rec["verdict"]["fu2994_accept"]
     rows = {r["id"]: r for r in json.loads((ROOT / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]}
-    assert rows["FU-2994"]["status"] == "open" and rows["FU-3131"]["status"] == "open"
+    #  CHANGED ON PURPOSE (2026-12-26, the review of G147): closed since, by a person's recorded word and never by G127's
+    #  own bounds; without that word on record neither may read closed
+    assert _closed_only_by_a_persons_word(rows)
+    shut = {i: {"status": "done", "close_note": "every bound G127 stated held"} for i in ("FU-2994", "FU-3131")}
+    assert not _closed_only_by_a_persons_word(shut)
     for text in (rows["FU-2994"]["note"], (ROOT / "docs" / "DEPLOYMENT.md").read_text(encoding="utf-8")):
         assert not re.search(r"ACCEPT is met|fu2994_accept: met|landing may close it", text)
 

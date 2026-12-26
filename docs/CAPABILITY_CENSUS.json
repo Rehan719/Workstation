@@ -11903,6 +11903,28 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/vsb/{vsb_id}/vitals",
+   "kind": "route",
+   "owner": "agentic_core.api.vsb",
+   "sources": [
+    "agentic_core/api/vsb.py#GET /api/v1/vsb/{vsb_id}/vitals",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/vsb/{vsb_id}/vitals",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/vsb/{vsb_id}/webapp",
    "kind": "route",
    "owner": "agentic_core.api.vsb",
@@ -42605,7 +42627,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 426 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 427 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -42711,6 +42733,7 @@
     "apps/workstation-superapp/src/components/enterprise/CustomersPanel.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/EntityAssetsPanel.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/EntityBooksView.test.tsx",
+    "apps/workstation-superapp/src/components/enterprise/EntityIvvaCard.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/EntityProfilePanel.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/FundingPanel.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/InvoicesPanel.test.tsx",
@@ -45446,7 +45469,7 @@
     "package-lock.json#axe-core"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/enterprise/EntityAssetsPanel.test.tsx, apps/workstation-superapp/src/components/enterprise/ServiceIdentityPanel.test.tsx and 4 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/enterprise/EntityAssetsPanel.test.tsx, apps/workstation-superapp/src/components/enterprise/EntityIvvaCard.test.tsx and 5 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -45472,6 +45495,7 @@
    "imported_by": [
     "apps/workstation-superapp/src/a11y/axe.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/EntityAssetsPanel.test.tsx",
+    "apps/workstation-superapp/src/components/enterprise/EntityIvvaCard.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/ServiceIdentityPanel.test.tsx",
     "apps/workstation-superapp/src/components/org/CoverageMatrix.test.tsx",
     "apps/workstation-superapp/src/components/org/OrganisationTree.test.tsx",
@@ -51542,7 +51566,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 742 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 744 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -51745,6 +51769,8 @@
     "apps/workstation-superapp/src/components/enterprise/EntityAssetsPanel.tsx",
     "apps/workstation-superapp/src/components/enterprise/EntityBooksView.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/EntityBooksView.tsx",
+    "apps/workstation-superapp/src/components/enterprise/EntityIvvaCard.test.tsx",
+    "apps/workstation-superapp/src/components/enterprise/EntityIvvaCard.tsx",
     "apps/workstation-superapp/src/components/enterprise/EntityProfilePanel.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/EntityProfilePanel.tsx",
     "apps/workstation-superapp/src/components/enterprise/FundingPanel.test.tsx",
@@ -55187,7 +55213,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 444 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 445 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -55298,6 +55324,7 @@
     "apps/workstation-superapp/src/components/enterprise/CustomersPanel.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/EntityAssetsPanel.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/EntityBooksView.test.tsx",
+    "apps/workstation-superapp/src/components/enterprise/EntityIvvaCard.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/EntityProfilePanel.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/FundingPanel.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/InvoicesPanel.test.tsx",
@@ -76309,7 +76336,7 @@
    "id": "route_group:agentic_core/api/vsb.py",
    "kind": "route_group",
    "owner": "agentic_core.api.vsb",
-   "what": "37 route path(s) whose handlers are written in agentic_core/api/vsb.py",
+   "what": "38 route path(s) whose handlers are written in agentic_core/api/vsb.py",
    "sources": [
     "agentic_core/api/vsb.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -76365,6 +76392,7 @@
      "route_group:agentic_core/api/deliverables.py",
      "route_group:agentic_core/api/genesis.py",
      "route_group:agentic_core/api/law.py",
+     "route_group:agentic_core/api/org.py",
      "route_group:agentic_core/api/people.py",
      "route_group:agentic_core/api/resource_fabric.py",
      "route_group:agentic_core/api/review_options.py",
@@ -82554,6 +82582,7 @@
      "agentic_core/api/deliverables.py",
      "agentic_core/api/genesis.py",
      "agentic_core/api/law.py",
+     "agentic_core/api/org.py",
      "agentic_core/api/people.py",
      "agentic_core/api/resource_fabric.py",
      "agentic_core/api/review_options.py",
@@ -85985,8 +86014,11 @@
      "agentic_core/auth/entity_service.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/ivva/agency.py",
+     "agentic_core/ivva/outside_review.py",
      "agentic_core/org/design.py",
      "agentic_core/organism/jobs.py",
+     "agentic_core/sandbox/namespace.py",
+     "agentic_core/vbs/entity_repo.py",
      "agentic_core/vbs/kits.py"
     ],
     "stores": []
@@ -88577,9 +88609,13 @@
     "imports": [
      "agentic_core/api/commissions.py",
      "agentic_core/config.py",
+     "agentic_core/customers/records.py",
+     "agentic_core/economy/ledger.py",
+     "agentic_core/economy/living_vsbs.py",
      "agentic_core/org/assignments.py",
      "agentic_core/org/design.py",
-     "agentic_core/organism/jobs.py"
+     "agentic_core/organism/jobs.py",
+     "agentic_core/support/tickets.py"
     ],
     "stores": [
      "store:computed:agentic_core/organism/vitals.py:_setpoints_path"

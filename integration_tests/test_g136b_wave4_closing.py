@@ -313,9 +313,11 @@ def test_g136b_the_rows_and_nothing_outward():
     for rid in ("FU-3106", "FU-3108", "FU-3183", "FU-3211"):
         assert reg[rid]["status"] == "done" and reg[rid]["closed_by"] == "W3478", rid       # a placeholder id
         assert "G136b" in json.dumps(reg[rid]), rid
-    for rid in ("FU-3131", "FU-3210"):
-        assert reg[rid]["status"] == "open" and "G136b" in str(reg[rid]["note"]) and "narrowed" in reg[rid]["note"]
-    assert reg["FU-3240"]["status"] == "open" and "G136b" in str(reg["FU-3240"]["note"])
+    #  CHANGED ON PURPOSE (G147): FU-3210 and FU-3240 are built and closed by it; what G136b said on each is kept
+    #  CHANGED ON PURPOSE (2026-12-26, the review of G147): FU-3131 is closed by the Owner's recorded bound (FU-3434)
+    for rid, now in (("FU-3131", "done"), ("FU-3210", "done")):
+        assert reg[rid]["status"] == now and "G136b" in str(reg[rid]["note"]) and "narrowed" in reg[rid]["note"]
+    assert reg["FU-3240"]["status"] == "done" and "G136b" in str(reg["FU-3240"]["note"])
     for f in ("agentic_core/plan_priority.py", "agentic_core/ivva/evidence.py", "agentic_core/vbs/quality.py"):
         src = (ROOT / f).read_text(encoding="utf-8")
         assert not re.search(r"\b(requests\.post|httpx|urllib\.request|socket\.)", src), f
