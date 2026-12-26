@@ -87140,7 +87140,8 @@ def test_w1019_fu399_the_business_model_dashboard_is_rendered_and_a_simulation_i
         async def _reply(prompt, _out=json.dumps(want), _by=fx[case]["answer"]["served_by"], **_kw):
             return {"output": _out, "served_by": _by, "is_external": False}
         monkeypatch.setattr(_sa.gateway, "query_meta", _reply)
-        again = client.post("/api/v1/synthesis/generate", json=ask)
+        #  CHANGED ON PURPOSE (merged round G165's second review): a figure is shown as the person's only where they gave it
+        again = client.post("/api/v1/synthesis/generate", json={**ask, "instructions": ask["instructions"] + ", with 2 vans shared"})
         assert again.status_code == 200, again.text[:300]
         made = json.loads(again.json()["content"])
         assert ({k: v for k, v in made.items() if k != "timestamp"}
@@ -123487,8 +123488,9 @@ def test_w1685_the_deliverables_refuse_a_reserved_instrument_send_a_care_plan_to
     #  ... the entity a deliverable is grounded in reaches the prompt, so the rule reads it too
     grounding = _dv._grounding
     monkeypatch.setattr(_dv, "_grounding", lambda v: "\nGround this deliverable in the live VSB: W1685 Al-Noor Madrasah.")
-    #  CHANGED ON PURPOSE (G172, 2026-12-26): since G150 (W3496, FU-3070) the rule reads a surah by its name too, and
-    #  this made-up name holds one ("Al-Noor"). What it does to an entity that is no school of religion is FU-3470
+    #  CHANGED ON PURPOSE (G165; G172 found it): since G150 (W3496, FU-3070) the rule reads a surah by its name too, and this
+    #  name holds one. It is a school of religion's, so the whole name is read; an ordinary business's is not (FU-3470,
+    #  test_g165_fu3470_)
     assert refused(P, {"type": "report", "brief": "Write a lesson plan on fractions for Year 5"})["matched"] == [
         "madrasah", "a surah by its name (24)"]
     monkeypatch.setattr(_dv, "_grounding", grounding)

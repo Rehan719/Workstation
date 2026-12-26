@@ -41,6 +41,7 @@ from agentic_core.api._ai_provenance import reply_evidence as _reply_evidence   
 from pydantic import BaseModel
 
 from agentic_core.ai.gateway import gateway
+from agentic_core.ai.forecast_rule import NO_FIGURES     # G165 (FU-3443)
 
 router = APIRouter(prefix="/api/v1/forge", tags=["forge-pipelines"])
 
@@ -308,7 +309,7 @@ async def _execute(req: ForgeRunRequest, owner_id: Optional[str] = None) -> Dict
         f"high-quality deliverable for Concept → Commercialisation.\n\nObjective: {req.objective}\n"
         f"Pipeline: {' → '.join(_STAGES[s]['name'] for s in stage_ids)}\n"
         f"Stage outputs:\n{context[-1500:]}\n\n"
-        "## Integrated Deliverable\n## Multi-Type Outputs Produced\n## Path to Commercialisation (next: establish a VSB)",
+        "## Integrated Deliverable\n## Multi-Type Outputs Produced\n## Path to Commercialisation (next: establish a VSB)" + NO_FIGURES,
         "forge_coe", user_text=(req.objective or None))   # W651 (FU-675); W979 - what served it is kept
 
     # Governance attestation + audit
