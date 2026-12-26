@@ -499,9 +499,17 @@ def _rows_current(monkeypatch, which=None):
     def rows():
         out = _all_unread()
         for rid in which or SCALE_ROWS:
-            out[rid].update(status="current", read_on="2026-12-12", licence_says="made-up licence words (test)")
+            out[rid].update(status="current", read_on="2026-12-12", licence_says="made-up licence words (test)",
+                            permission=MADE_UP_PERMISSION)
         return out
     monkeypatch.setattr(scales, "_rows", rows)
+    #  CHANGED ON PURPOSE (G174 review 2, FU-9860): licence words alone open nothing, so the publisher's permission and
+    #  its pin are stood in for too (test_g174_s2 holds that each is needed)
+    monkeypatch.setattr(scales, "PERMITTED", {rid: scales.pin(r) for rid, r in rows().items() if rid in SCALE_ROWS})
+
+
+MADE_UP_PERMISSION = {"kind": "words", "words": "made-up words of permission (test)", "on": "2026-12-12",
+                      "notice": "a made-up notice (test)"}
 
 
 SCALE_ROWS = ("bipm-si-brochure-9", "iau-2012-resolution-b2", "iau-2015-resolution-b3")
@@ -574,6 +582,7 @@ def test_w2325_the_scale_navigator_shows_each_value_only_with_its_source_row_and
     assert set(by) == {s["id"] for s in doc["scales"]}
     for r in by.values():
         assert r["source"]["shown"] is True and r["source"]["licence"] and r["source"]["row"] in src
+        assert r["source"]["notice"] == MADE_UP_PERMISSION["notice"], r["id"]
         assert abs(r["log10"] - __import__("math").log10(r["value"])) < 1e-12
     assert abs(by["caesium-wavelength"]["value"] - 299792458 / 9192631770) < 1e-15
     assert abs(by["light-time-one-au"]["value"] - 149597870700 / 299792458) < 1e-9
