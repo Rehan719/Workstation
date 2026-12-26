@@ -11,7 +11,7 @@
   "entity_record": 18,
   "helper": 1,
   "listing_filtered": 21,
-  "own_record": 16,
+  "own_record": 20,
   "platform_op": 145
  },
  "unclassified": 0,
@@ -354,7 +354,7 @@
    "function": "safeguarding_queue",
    "kind": "admin_route",
    "n": 1,
-   "line": 256,
+   "line": 263,
    "class": "platform_op",
    "why": "safeguarding reports about people (a duty of the platform), no business record"
   },
@@ -399,7 +399,7 @@
    "function": "list_data_complaints",
    "kind": "admin_route",
    "n": 1,
-   "line": 185,
+   "line": 205,
    "class": "own_record",
    "why": "a person's own complaint about how their data is used (G176), made to the platform and belonging to no entity: the platform's administrators answer it"
   },
@@ -408,7 +408,7 @@
    "function": "look_into_data_complaint",
    "kind": "admin_route",
    "n": 1,
-   "line": 196,
+   "line": 219,
    "class": "own_record",
    "why": "a person's own complaint about how their data is used (G176), made to the platform and belonging to no entity: the platform's administrators answer it"
   },
@@ -417,7 +417,7 @@
    "function": "answer_data_complaint",
    "kind": "admin_route",
    "n": 1,
-   "line": 205,
+   "line": 228,
    "class": "own_record",
    "why": "a person's own complaint about how their data is used (G176), made to the platform and belonging to no entity: the platform's administrators answer it"
   },
@@ -426,7 +426,7 @@
    "function": "remove_data_complaint",
    "kind": "admin_route",
    "n": 1,
-   "line": 214,
+   "line": 237,
    "class": "own_record",
    "why": "a person's own complaint about how their data is used (G176), made to the platform and belonging to no entity: the platform's administrators answer it"
   },
@@ -1039,7 +1039,7 @@
    "function": "_decider",
    "kind": "role_test",
    "n": 1,
-   "line": 150,
+   "line": 155,
    "class": "platform_op",
    "why": "whether Change Control's decisions are this person's to record"
   },
@@ -1048,7 +1048,7 @@
    "function": "_projects",
    "kind": "role_test",
    "n": 1,
-   "line": 171,
+   "line": 176,
    "class": "own_record",
    "why": "the waiting list's unowned projects (an administrator's); entity projects pass may_reach"
   },
@@ -1057,7 +1057,7 @@
    "function": "_theirs_rec",
    "kind": "role_test",
    "n": 1,
-   "line": 246,
+   "line": 251,
    "class": "own_record",
    "why": "an unowned record waits on an administrator; owned records by is_mine"
   },
@@ -1066,7 +1066,7 @@
    "function": "_theirs",
    "kind": "role_test",
    "n": 1,
-   "line": 255,
+   "line": 260,
    "class": "own_record",
    "why": "an unowned record waits on an administrator; an entity by its bound account"
   },
@@ -1075,7 +1075,7 @@
    "function": "_reviewer",
    "kind": "role_test",
    "n": 1,
-   "line": 378,
+   "line": 383,
    "class": "platform_op",
    "why": "the review roster's waiting items"
   },
@@ -1084,7 +1084,7 @@
    "function": "_gmp",
    "kind": "role_test",
    "n": 1,
-   "line": 442,
+   "line": 447,
    "class": "own_record",
    "why": "a person's own GMP records"
   },
@@ -1093,7 +1093,7 @@
    "function": "_owners_call",
    "kind": "role_test",
    "n": 1,
-   "line": 479,
+   "line": 484,
    "class": "platform_op",
    "why": "the Owner's own decisions waiting"
   },
@@ -1157,7 +1157,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 7,
-   "line": 704,
+   "line": 708,
    "class": "platform_op",
    "why": "the Board: governance records (the emergency-access queue names a grant and its entity id, never its records)"
   },
@@ -1166,7 +1166,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 8,
-   "line": 720,
+   "line": 724,
    "class": "platform_op",
    "why": "the heartbeat: the platform's rhythm"
   },
@@ -1175,7 +1175,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 9,
-   "line": 721,
+   "line": 725,
    "class": "platform_op",
    "why": "the job queue and the loop's stop: jobs carry a kind and lease, no business record (migration.step names no entity)"
   },
@@ -1184,7 +1184,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 10,
-   "line": 763,
+   "line": 767,
    "class": "platform_op",
    "why": "ATS's stop and mode: the platform's own"
   },
@@ -1193,7 +1193,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 11,
-   "line": 765,
+   "line": 769,
    "class": "platform_op",
    "why": "the release lists: the platform's own"
   },
@@ -1202,7 +1202,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 12,
-   "line": 769,
+   "line": 773,
    "class": "platform_op",
    "why": "G119a: the IVVA agency's router (its record, status and the Owner's start of a run) mounted for the administrator: the platform's own assurance runs, no business or person's record"
   },
@@ -1211,7 +1211,7 @@
    "function": "_sockets_for",
    "kind": "role_test",
    "n": 1,
-   "line": 1306,
+   "line": 1310,
    "class": "platform_op",
    "why": "FU-2205 (G59): the socket count on the self-report route shown to an administrator: the platform's reading; any other account is answered its own sockets"
   },
@@ -1220,7 +1220,7 @@
    "function": "_vitals_for_listener",
    "kind": "role_test",
    "n": 1,
-   "line": 1323,
+   "line": 1327,
    "class": "platform_op",
    "why": "the socket count shown to an administrator: the platform's reading"
   },
@@ -1564,7 +1564,7 @@
    "function": "is_open",
    "kind": "role_test",
    "n": 1,
-   "line": 1269,
+   "line": 1363,
    "class": "platform_op",
    "why": "whether a held feature opens for an account: the platform's holds"
   },
@@ -1852,7 +1852,7 @@
    "function": "_account",
    "kind": "role_test",
    "n": 1,
-   "line": 1506,
+   "line": 1508,
    "class": "platform_op",
    "why": "the erasure refuses to erase the administrator's account"
   },
@@ -1861,7 +1861,7 @@
    "function": "_account",
    "kind": "role_test",
    "n": 2,
-   "line": 1506,
+   "line": 1508,
    "class": "platform_op",
    "why": "the erasure refuses to erase the administrator's account"
   }

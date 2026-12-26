@@ -70,7 +70,7 @@ describe('a complaint about how a person\'s data is used', () => {
     await screen.findByText(ABOUT.who_reads);
     say('A complaint that is refused');
     fireEvent.click(screen.getByRole('button', { name: 'Send the complaint' }));
-    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Try again later.'));
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('Try again later.'));   // no status number for a person
     expect(screen.getByDisplayValue('A complaint that is refused')).toBeTruthy();
   });
 
@@ -93,11 +93,13 @@ describe('a complaint about how a person\'s data is used', () => {
   it('says what to do about a lost key, and lets a person write again only when they say they kept both', async () => {
     serve({ [`GET ${AT}/about`]: { status: 200, body: ABOUT }, [`POST ${AT}`]: { status: 200, body: MADE } });
     show();
-    expect((await screen.findByTestId('data-complaint-lost-key')).textContent).toContain(ABOUT.lost_key);
+    await waitFor(() => expect(screen.getByTestId('data-complaint-lost-key').textContent).toContain(ABOUT.lost_key));
     expect(screen.getByText(FIRST.if_you_are_a_child)).toBeTruthy();
     say('A first made-up complaint');
     fireEvent.click(screen.getByRole('button', { name: 'Send the complaint' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'I have kept both. Make another complaint' }));
+    const again = await screen.findByRole('button', { name: 'I have kept both. Make another complaint' });
+    again.focus();                           // as a press of it does in a browser
+    fireEvent.click(again);
     expect(screen.queryByTestId('data-complaint-key')).toBeNull();
     expect((screen.getByLabelText(/What happened, and what you want put right/) as HTMLTextAreaElement).value).toBe('');
     await waitFor(() => expect(document.activeElement?.textContent).toBe('Make a complaint'));
@@ -124,7 +126,7 @@ describe('a complaint about how a person\'s data is used', () => {
   it('is never sent away to sign in, however its address is written', async () => {
     const assign = vi.fn();
     const real = window.location;
-    for (const [pathname, sent] of [['/data-complaint', 0], ['/Data-Complaint/', 0], ['/support', 1]] as const) {
+    for (const [pathname, sent] of [['/data-complaint', 0], ['/Data-Complaint/', 0], ['/login', 0], ['/support', 1]] as const) {
       assign.mockClear();
       vi.stubGlobal('location', { ...real, pathname, search: '', hash: '', origin: real.origin, href: real.origin + pathname, assign });
       expect(noTourHere()).toBe(!sent);      // and no welcome card opens over it

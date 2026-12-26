@@ -206,8 +206,8 @@ export const Wallet: React.FC = () => {
         <BalanceCard label="Total Pool" value={fund ? `${fund.total_capital.toLocaleString()} WST` : '—'} icon={Star} color="text-accent" />
       </div>
 
-      <div className="p-12 glass-card bg-accent/5 border-accent/20 flex items-center justify-between">
-         <div className="flex items-center gap-6">
+      <div className="p-12 glass-card bg-accent/5 border-accent/20 flex flex-wrap gap-6 items-center justify-between">
+         <div className="flex flex-wrap items-center gap-6">
             <div className="p-4 bg-accent/20 rounded-2xl text-accent">
                <Landmark size={32} />
             </div>

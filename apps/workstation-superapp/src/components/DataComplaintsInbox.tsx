@@ -3,7 +3,7 @@
 // are looking into it (with a note that stays theirs), records an outcome and the answer the person reads, or, when the
 // person asks, removes what the complaint said: its reference typed again, and it cannot be undone. Every step is the
 // server's, kept with who took it and when. A complaint's words are a stranger's: drawn as text and nothing else.
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AskPerson } from './AskPerson';
 import { apiJson, errorMessage } from '../lib/api';
 
@@ -106,6 +106,7 @@ export const DataComplaintsInbox: React.FC = () => {
   const [listed, setListed] = useState<Listed | null>(null);
   const [failed, setFailed] = useState('');
   const [said, setSaid] = useState('');
+  const saidAt = useRef<HTMLParagraphElement>(null);   // review 2: a step redraws the list, so the focus goes to what was done
   const read = useCallback(() => {
     apiJson<Listed>(`${COMPLAINTS}?show=${show}&offset=${offset}`)
       .then(r => { setListed(r); setFailed(''); })
@@ -125,7 +126,7 @@ export const DataComplaintsInbox: React.FC = () => {
           <option value="finished">answered or removed, newest first</option>
         </select>
       </label>
-      <p role="status" className="text-xs text-ink-secondary">{said}</p>
+      <p role="status" ref={saidAt} tabIndex={-1} className="text-xs text-ink-secondary">{said}</p>
       {failed && <p role="alert" data-testid="data-complaints-failed" className="text-sm text-danger font-bold">The complaints could not be read: {failed}</p>}
       {listed && (
         <>
@@ -138,7 +139,7 @@ export const DataComplaintsInbox: React.FC = () => {
           </p>
           {listed.complaints.length === 0 && <p className="text-sm text-ink-muted">None here.</p>}
           {listed.complaints.map(c => (
-            <One key={`${c.reference}:${c.turn}`} c={c} outcomes={listed.outcomes} done={s => { setSaid(s); read(); }} />
+            <One key={`${c.reference}:${c.turn}`} c={c} outcomes={listed.outcomes} done={s => { setSaid(s); saidAt.current?.focus(); read(); }} />
           ))}
           <div className="flex gap-2 flex-wrap">
             {offset > 0 && <button type="button" className={button} onClick={() => setOffset(Math.max(0, offset - 50))}>Earlier in the list</button>}

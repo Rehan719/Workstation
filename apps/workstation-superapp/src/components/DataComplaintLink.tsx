@@ -5,7 +5,7 @@
 import React from 'react';
 
 export const DataComplaintLink: React.FC<{ to: '/data-complaint' }> = ({ to }) => (
-  <a href={to} data-testid="data-complaint-link" className="underline text-info font-bold">
+  <a href={to} data-testid="data-complaint-link" className="inline-block py-1 underline text-info font-bold">
     Complain about how your data is used
   </a>
 );

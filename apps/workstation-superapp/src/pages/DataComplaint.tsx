@@ -6,7 +6,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Button, Card } from '@workstation/ui';
 import UrgentRoutes, { UrgentRoute } from '../components/UrgentRoutes';
-import { apiJson, errorMessage } from '../lib/api';
+import { ApiError, apiJson, errorMessage } from '../lib/api';
 
 const COMPLAINTS = '/api/v1/support/data-complaints';
 
@@ -29,6 +29,8 @@ type Read = {
 const field = 'block w-full mt-1 bg-surface border border-subtle rounded-xl p-3 text-sm text-ink';
 const small = 'text-xs text-ink-muted leading-relaxed break-words';
 const h2 = 'text-lg font-black text-ink';
+//  a refusal in the server's own sentence, without the status number a person cannot use (review 2)
+const refusal = (e: unknown) => (e instanceof ApiError && e.detail ? e.detail : errorMessage(e));
 export const day = (at: string) => `${at.slice(0, 10)} at ${at.slice(11, 16)} UTC`;
 
 const FirstLines: React.FC<{ first: First }> = ({ first }) => (
@@ -98,7 +100,7 @@ export const DataComplaint: React.FC = () => {
       }));
       setWords(''); setContact(''); setCopied('');
     } catch (e) {
-      setError(errorMessage(e));
+      setError(refusal(e));
     } finally {
       setBusy(false);
     }
@@ -113,7 +115,7 @@ export const DataComplaint: React.FC = () => {
       setRead(await apiJson<Read>(`${COMPLAINTS}/read`, { method: 'POST', body: { reference, key } }));
       setKey('');
     } catch (e) {
-      setReadError(errorMessage(e));
+      setReadError(refusal(e));
     } finally {
       setReading(false);
     }
@@ -189,7 +191,7 @@ export const DataComplaint: React.FC = () => {
                   autoComplete="off" dir="auto" aria-describedby="data-complaint-contact-help" className={`${field} font-normal`} />
               </label>
               <p id="data-complaint-contact-help" className={small}>{about.contact_said}</p>
-              <Button type="submit" disabled={busy} className="bg-highlight text-accent-ink text-sm">
+              <Button type="submit" disabled={busy} className="bg-highlight text-accent-ink text-sm max-w-full !px-3">
                 {busy ? 'Sending…' : 'Send the complaint'}
               </Button>
               {error && <p role="alert" data-testid="data-complaint-error" className="text-sm text-danger font-bold break-words">{error}</p>}

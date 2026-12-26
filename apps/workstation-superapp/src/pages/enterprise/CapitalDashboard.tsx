@@ -172,7 +172,7 @@ export const CapitalDashboard: React.FC = () => {
       </header>
 
       {/* Navigation Tabs */}
-      <div className="flex gap-2 p-1 bg-surface/50 rounded-2xl border border-subtle w-fit">
+      <div className="flex flex-wrap gap-2 p-1 bg-surface/50 rounded-2xl border border-subtle w-fit">
         {[
             { id: 'overview', label: 'Overview', icon: PieChart },
             { id: 'external', label: 'External Markets', icon: Globe },

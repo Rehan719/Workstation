@@ -46,6 +46,7 @@ describe('the administrators\' side of a data complaint', () => {
     fireEvent.change(screen.getByLabelText(/^Answer/), { target: { value: 'We removed it.' } });
     fireEvent.click(go);
     await waitFor(() => expect(calls).toEqual([{ url: `${AT}/${REFERENCE}/answer`, body: { turn: 1, outcome: 'agreed', answer: 'We removed it.' } }]));
+    await waitFor(() => expect(document.activeElement?.textContent).toBe(`${REFERENCE}: answered. The person reads it with their reference and key.`));
   });
 
   it('removes only once the reference is typed back', async () => {

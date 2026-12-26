@@ -57863,7 +57863,7 @@
       "slot": "P2.40",
       "status": "open",
       "closed_by": null,
-      "note": "G176 (2026-12-26) changed the words on the search list, the Capital Fund page, one Economy panel and the fund avatar's instructions; the guard test_g176_fund_words_ finds none left alone. The landing closes this row after the reviews.",
+      "note": "G176 (2026-12-26) changed the words on the search list, the Capital Fund page, one Economy panel and the fund avatar's instructions; the guard test_g176_fund_words_ finds none left alone. The landing closes this row after the reviews. Review 2 (2026-12-26): the Wallet page spoke of deploying sovereign capital from the fund; it and the Capital Fund page now say that the fund is offered to nobody, that no real money goes in or comes out and that no return is promised, and test_g176_r2_fund_ holds each page that reads the fund to that sentence and every page to words that invite no money.",
       "slot_source": "P13.16 owns the applicability register the words are read against",
       "tier": 2
     },
@@ -57885,7 +57885,7 @@
       "slot": "P5.20",
       "status": "open",
       "closed_by": null,
-      "note": "G176 (2026-12-26) built it: the page /data-complaint, open to anyone, linked from Settings, Support, the sign-in page and beside the community's privacy notice; the administrators' list on the Feedback inbox; every step dated; the privacy facts name each field kept. Guards: test_g176_. The landing closes this row after its two reviews.",
+      "note": "G176 (2026-12-26) built it: the page /data-complaint, open to anyone, linked from Settings, Support, the sign-in page and beside the community's privacy notice; the administrators' list on the Feedback inbox; every step dated; the privacy facts name each field kept. Guards: test_g176_. The landing closes this row after its two reviews. Review 2 (2026-12-26): a lost key has an answer, a removed complaint no longer says an answer is to come, an administrator reads danger first, no AI box is drawn under the page, the welcome card no longer covers the sign-in page's link on a phone, and after each step the administrator's focus goes to what was done.",
       "slot_source": "P5.20 holds the way to complain about an answer (where_help.py); a complaint about the use of data is the same page's gap, and P13.16, the register's own item, is done",
       "tier": 2
     },
@@ -58057,6 +58057,26 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P5.20 holds the way to complain; the limit is that page's",
+      "tier": 2
+    },
+    {
+      "id": "FU-9548",
+      "title": "A child who is signed in meets child mode on every page, so cannot open the page for a complaint about their data",
+      "why": "Found by review 2 of G176. components/ChildModeGate.tsx draws child mode in place of the whole app for a child's account, and core.child_may_call refuses its calls outside child mode. The data complaint page is open to anyone, but not to a signed-in child; the child can tell someone in child mode, which is a safeguarding message and not a complaint about data. No child has an account outside the made-up review ones (the children's tools are held), so nobody meets this today. ACCEPT: before the children's hold opens, the Owner has said how a child, or their guardian for them, complains about the child's data, and the way chosen is on the child's own screens, in a child's words, with the ways to get help first.",
+      "source": "G176 review 2 (2026-12-26)",
+      "found": "2026-12-26",
+      "files": [
+        "apps/workstation-superapp/src/components/ChildModeGate.tsx",
+        "agentic_core/auth/core.py",
+        "agentic_core/api/data_complaints.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.20",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.20 holds the way to complain; a child's way is that page's gap",
       "tier": 2
     }
   ],

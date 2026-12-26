@@ -1476,7 +1476,7 @@
     "test_w1808_",
     "test_w1809_"
    ],
-   "open_rows": 4
+   "open_rows": 5
   },
   {
    "id": "P5.21",
@@ -5183,7 +5183,7 @@
   {
    "id": "platform",
    "routes": 54,
-   "pages": 26
+   "pages": 27
   },
   {
    "id": "projects-and-workspace",
@@ -5222,8 +5222,8 @@
   }
  ],
  "census": {
-  "routes": 1360,
-  "pages": 76,
+  "routes": 1367,
+  "pages": 77,
   "capability_kinds": {
    "agent_adapter": 5,
    "check": 2,
@@ -5238,14 +5238,14 @@
    "mcp_server_row": 12,
    "mcp_tool": 16,
    "outside_service": 8,
-   "page": 76,
+   "page": 77,
    "protocol": 10,
    "provider": 3,
    "realm": 4,
    "resource": 88,
    "role": 81,
-   "route": 1360,
-   "route_group": 150,
+   "route": 1367,
+   "route_group": 151,
    "step": 29,
    "store": 290,
    "volume": 1
