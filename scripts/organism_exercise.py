@@ -6,7 +6,10 @@ IMPROVES ONE OF ITS OWN INSTRUMENTS.
 
 THE RULE (P7.13 clause 1; MQ14: after a replay run): an OPEN row of the register, tier 3, not owner-gated, not batched
 into a round (none is building it), not religious, children's, care or money (by its files and words), whose files are
-all unprotected (the loop never writes a protected path); the earliest found first, then the lowest number. A replay
+all unprotected (the loop never writes a protected path), and that waits on nothing outside itself (G166, FU-3421:
+waits_on reads the condition its ACCEPT opens with, "the round that first shows ...", "once ...", "when ...", "the Owner
+..."; a row it names that is done is waited on no longer); the earliest found first, then the lowest number. Each row passed over
+only because it waits is named with what it waits on. A replay
 run must be on record first (data/jobs/loop_replays): without one the rule chooses nothing.
 
 THE PATH, one recorded transition each, each with its evidence (data/jobs/loop_exercises/<id>.json):
@@ -48,6 +51,7 @@ KEPT = re.compile(r"relig|quran|islam|scholar|child|kids|pupil|care(?!er)|wellbe
                   r"price|ledger|wallet|invoice|economy|token_ledger|wst\b|fee\b", re.I)
 WAITING_OWNER = "awaiting the Owner's decision"
 WAITING_CHAIN = "awaiting the chain"
+WAITS_SAID = "it waits on what is not there yet: "
 STEPS = ("chosen", "commissioned", "specified", "proposed_to_change_control", "authorised", "built", "verified",
          "reviewed", "packaged")
 
@@ -65,7 +69,27 @@ def exercises_dir() -> pathlib.Path:
     return jobs.jobs_dir() / "loop_exercises"
 
 
-def eligible(row: Dict[str, Any]) -> Optional[str]:
+#  G166 (FU-3421, P2.40) - what a row waits on is the condition its ACCEPT OPENS with, up to the first comma, semicolon or
+#  stop. Only the opening is read: a row whose own work is to build a page ("ACCEPT: the page shows ...") waits on nothing,
+#  whatever its reason says of the page there is not yet. A condition written later in an ACCEPT is not seen (said, not guessed)
+WAITS = re.compile(r"^(?:(?:the|a|whichever) round (?:that |which )?(?:first )?\w+|once|when(?:ever)?|until|after|if|"
+                   r"the owner(?:'s)?)\b[^,;.]*", re.I)
+
+
+def waits_on(row: Dict[str, Any], register: Optional[Dict[str, Any]] = None) -> Optional[str]:
+    """What must be there before this row can be built, in the row's own words, or None. A condition that names rows of
+    the register, every one of them done or dropped in it, is met; a page not yet built has no such row, so it stands."""
+    said = re.split(r"\bACCEPT\b(?:\s*\(\w+\))?\s*:", " ".join(str(row.get("why") or "").split()), maxsplit=1)
+    m = WAITS.match(said[1].strip()) if len(said) == 2 else None
+    if m is None:
+        return None
+    named = set(re.findall(r"\bFU-\d+\b", m.group(0)))
+    over = {r.get("id") for r in (register or {}).get("items") or [] if isinstance(r, dict)
+            and r.get("status") in ("done", "dropped")}
+    return None if named and named <= over else m.group(0).strip()[:200]
+
+
+def eligible(row: Dict[str, Any], register: Optional[Dict[str, Any]] = None) -> Optional[str]:
     """Why a row is not eligible under the rule, or None."""
     if not isinstance(row, dict) or row.get("status") != "open":
         return "not open"
@@ -85,6 +109,9 @@ def eligible(row: Dict[str, Any]) -> Optional[str]:
     named = cc.protected_named({"affected_systems": files})
     if named is None or named:
         return "a file it names is protected (or the register could not be read)"
+    waits = waits_on(row, register)
+    if waits:
+        return WAITS_SAID + waits
     return None
 
 
@@ -102,12 +129,15 @@ def choose(register: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         return {"row": None, "why": "no replay run is on record: the rule chooses only after one (MQ14)"}
     reg = register if register is not None else json.loads((ROOT / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))
     rows = [r for r in reg.get("items") or [] if isinstance(r, dict)]
-    ok = [r for r in rows if eligible(r) is None]
+    why = {id(r): eligible(r, reg) for r in rows}
+    ok = [r for r in rows if why[id(r)] is None]
+    skipped = [{"row": r.get("id"), "why": why[id(r)]} for r in rows if str(why[id(r)] or "").startswith(WAITS_SAID)]
     ok.sort(key=lambda r: (str(r.get("found") or "9999"), int(re.sub(r"\D", "", str(r.get("id"))) or 0)))
     if not ok:
-        return {"row": None, "why": "no open row meets the rule", "after_replay": run}
+        return {"row": None, "why": "no open row meets the rule", "after_replay": run, "skipped": skipped}
     return {"row": ok[0], "why": "the earliest found open tier-3 row riding no round, outside the kept and money "
-                                 "domains, its files unprotected", "after_replay": run, "eligible": len(ok)}
+                                 "domains, its files unprotected, waiting on nothing outside itself",
+            "after_replay": run, "eligible": len(ok), "skipped": skipped}
 
 
 def _record(ex: Dict[str, Any]) -> None:
@@ -273,7 +303,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv[:1] == ["choose"]:
         got = choose()
-        print(json.dumps({"row": (got["row"] or {}).get("id"), "why": got["why"]}, indent=1))
+        print(json.dumps({"row": (got["row"] or {}).get("id"), "why": got["why"],
+                          "skipped": got.get("skipped") or []}, indent=1))
         return 0
     if argv[:1] == ["show"] and len(argv) == 2:
         try:

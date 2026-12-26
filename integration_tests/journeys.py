@@ -784,11 +784,14 @@ ORG = {
 class Migration:
     """One mandate of the made-up business, every act through the routes as its representative."""
 
-    def __init__(self, W: World, name: str, rep: str = "rep"):
+    def __init__(self, W: World, name: str, rep: str = "rep", hosts: tuple = ()):
         from agentic_core.migration import synthetic
         self.W, self.mine, self.rep = W, "/api/v1/migrations/", rep
         src = synthetic.make_source(note="a reference journey's made-up business")["source_id"]
-        doc = {"entity_target": {"kind": "new", "name": name}, "sources": [{"source_id": src}],
+        #  G166 (FU-3457): a second source, whose own system may be read at the hosts its representative names
+        pulled = [{"source_id": synthetic.make_source(note="a made-up booking system")["source_id"],
+                   "hosts": list(hosts)}] if hosts else []
+        doc = {"entity_target": {"kind": "new", "name": name}, "sources": [{"source_id": src}, *pulled],
                "datasets": ["people", "comms", "records"],
                "operations": ["discover", "read", "stage", "import", "verify", "export"],
                "purposes": ["represent the business's own records on the platform"], "expires_at": soon(24 * 20),
@@ -1026,14 +1029,144 @@ def _killed_at_the_order(W: World, act: Callable[[], Any]) -> None:
     raise AssertionError("the act was not killed")
 
 
+#  G166 (FU-3457) - THE PULLED SOURCE. No route or act of the product runs a pull, so the source class is asked here, in the
+#  driver's own process, as the worker would be; its switch is set for this one step and undone with it
+PULL_ON = "MIGRATION_PULL_ENABLED"
+BOOKINGS = [{"id": f"BK-{i}", "made_on": f"2026-11-{i:02d}T09:00:00Z", "seats": i, "note": f"made-up booking {i}"}
+            for i in range(1, 8)]
+
+
+class _Bookings:
+    """A made-up booking system's paged API on the loopback: three pages, each naming the next, behind a made-up token."""
+
+    def __init__(self) -> None:
+        import http.server
+        import threading
+        self.token, self.asked, outer = "made-up-" + uuid.uuid4().hex, [], self
+
+        class H(http.server.BaseHTTPRequestHandler):
+            def do_GET(self) -> None:  # noqa: N802
+                outer.asked.append(self.path)
+                page = {"/v1/bookings": 0, "/v1/bookings?page=2": 1, "/v1/bookings?page=3": 2}.get(self.path)
+                ok = self.headers.get("Authorization") == "Bearer " + outer.token
+                body = {"items": BOOKINGS[page * 3:page * 3 + 3], "next": f"/v1/bookings?page={page + 2}" if page < 2 else None} \
+                    if ok and page is not None else {"items": [], "next": f"http://127.0.0.1:{outer.shut}/v1/bookings"} \
+                    if ok and self.path == "/v1/elsewhere" else None
+                data = json.dumps(body).encode()
+                self.send_response(200 if body is not None else 401 if not ok else 404)
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+
+            def log_message(self, *a: Any) -> None:
+                pass
+        self.httpd = http.server.HTTPServer(("127.0.0.1", 0), H)
+        self.port = self.httpd.server_address[1]
+        self.shut = self.port + 1 if self.port < 65535 else self.port - 1
+        threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
+
+    def url(self, path: str) -> str:
+        return f"http://127.0.0.1:{self.port}{path}"
+
+
+def _only(mp: Any, port: int) -> List[Any]:
+    """This process's connect() let through to 127.0.0.1:port alone; every other refused and kept in the list answered."""
+    import _socket
+    import socket
+    refused: List[Any] = []
+
+    def connect(self: Any, address: Any) -> None:
+        if address != ("127.0.0.1", port):
+            refused.append(address)
+            raise ConnectionRefusedError("the pull step connects to its stand-in alone")
+        _socket.socket.connect(self, address)
+
+    def create(address: Any, timeout: Any = None, *a: Any, **k: Any) -> Any:
+        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        try:
+            s.settimeout(timeout)
+            s.connect(tuple(address))
+        except OSError:
+            s.close()
+            raise
+        return s
+    mp.setattr(socket.socket, "connect", connect)
+    mp.setattr(socket.socket, "connect_ex", connect)
+    mp.setattr(socket, "create_connection", create)
+    return refused
+
+
+def _pulled(W: World, m: Migration) -> Dict[str, Any]:
+    """The REST source read from its loopback stand-in through the one pull gate, its records landed in the mandate's own
+    raw zone, staged and accounted in a ledger; every other connection refused. The SFTP and SQL server sources are asked
+    too: each is refused, since no driver is registered (FU-3042), and nothing stands in for a real server."""
+    import csv
+    import io
+    from agentic_core.adapters import pull as G
+    from agentic_core.migration.sources import remote as R
+    name, stand = "MIGRATION_SECRET_JOURNEY", _Bookings()
+    try:
+        with W.mp.context() as mp:
+            config = {"url": stand.url("/v1/bookings"), "cursor": "made_on", "source": "bookings", "object": "bookings",
+                      "credential_ref": name}
+            source = R.RestSource(m.id, config)
+
+            def refused(src: Any, why: str) -> None:
+                try:
+                    src.read_changes() if isinstance(src, R.RestSource) else src.discover()
+                except R.Refused as e:
+                    assert why in str(e), (why, str(e))
+                    return
+                raise AssertionError(f"not refused: {why}")
+            others = _only(mp, stand.port)
+            refused(source, G.OFF)                                          # as the machine stands: off
+            mp.setenv(PULL_ON, "true")
+            mp.setenv("WS_CONTAINED", "1")                                  # the gate's own rule: loopback literals alone
+            mp.setenv(name, stand.token)
+            refused(R.RestSource(m.id, {**config, "url": f"http://localhost:{stand.port}/v1/bookings"}), G.LOOPBACK_ONLY)
+            assert stand.asked == [] and others == [], "a refused pull opened something"
+            refused(R.RestSource(m.id, {**config, "url": stand.url("/v1/elsewhere"), "source": "elsewhere"}),
+                    "could not be reached")                                 # its next page is at another port
+            assert others == [("127.0.0.1", stand.shut)], others
+            for src, kind in ((R.SftpSource(m.id, {"host": "127.0.0.1", "folder": "/exports", "source": "files"}), "sftp"),
+                              *((R.ServerSqlSource(m.id, {"dialect": d, "host": "127.0.0.1", "database": "shop",
+                                                          "source": "shop"}), d) for d in G.DIALECTS)):
+                refused(src, G.NO_DRIVER.format(kind=kind))
+            del stand.asked[:]
+            got = source.read_changes()
+            source.checkpoint()
+            again = R.RestSource(m.id, config).read_changes()
+            assert len(others) == 1 and len(stand.asked) == 6, (others, stand.asked)
+        refused(R.RestSource(m.id, config), G.OFF)                          # and off again
+    finally:
+        stand.httpd.shutdown()
+        stand.httpd.server_close()
+    assert [r["values"] for r in got] == BOOKINGS and again == [], (len(got), len(again))
+    text = io.StringIO()
+    rows = csv.DictWriter(text, ["source_ref", *BOOKINGS[0]], lineterminator="\n")
+    rows.writeheader()
+    rows.writerows({"source_ref": r["source_ref"], **r["values"]} for r in got)
+    m.upload("bookings.csv", text.getvalue().encode())
+    m.stage(["bookings.csv"])
+    led = m.account("bookings.csv")
+    assert led["count"] == led["dispositions"]["operational"]["count"] == len(BOOKINGS), led
+    held = [p for p in W.data.rglob("*") if p.is_file() and stand.token.encode() in p.read_bytes()]
+    assert not held, "the made-up credential was kept"
+    return {"records": len(got), "pages": 3, "in_the_ledger": led["count"], "new_on_a_second_read": len(again),
+            "other_connections_refused": len(others), "no_driver": ["sftp", *G.DIALECTS]}
+
+
 @journey("R", "The reference migration: a made-up SME brought in end to end, cut over, returned, exported and left",
          "test_w3123_the_reference_migration",
-         ("rehearsed", "uploads", "records_accounted", "ground_truth_met", "finance_reconciled", "restricted_entity",
+         ("rehearsed", "uploads", "records_accounted", "ground_truth_met", "pulled", "finance_reconciled", "restricted_entity",
           "assimilated", "readers_named", "routes_refused", "records_checked", "approval_never_widened", "cut_over_and_returned", "levels", "bundle", "restored",
           "exited"),
-         "the SME, its files and its people are made up; the SQLite source is an uploaded file; the pulled sources "
-         "(REST, SFTP, SQL Server) stay off and are not driven, since connect() is refused; nothing is a real record "
-         "(P16.26)")
+         "the SME, its files and its people are made up; the SQLite source is an uploaded file; the REST source is "
+         "read from a loopback stand-in this driver serves, in the driver's own process with MIGRATION_PULL_ENABLED set for "
+         "that step alone, since no route or act of the "
+         "product runs a pull (FU-9240), and its records are landed as one upload; every other connection is refused; the SFTP, "
+         "PostgreSQL and MySQL sources are asked and refused, since no driver is registered (FU-3042): no server stands in "
+         "for them and they are not driven; nothing is a real record (P16.26)")
 def reference_migration(W: World) -> Dict[str, Any]:
     from agentic_core.migration import authority, centre, lab_scenarios as LAB, restore as RS
     f: Dict[str, Any] = {}
@@ -1051,7 +1184,7 @@ def reference_migration(W: World) -> Dict[str, Any]:
     f["rehearsed"] = sum(counted.values())
 
     # 2. the run: the mandate, its uploads, the spec over the zones, a ledger for each source, against the truth
-    m = Migration(W, "Made-up SME")
+    m = Migration(W, "Made-up SME", hosts=("127.0.0.1",))
     for n, b in files.items():
         m.upload(n, b)
     m.stage(_objects(m))
@@ -1063,6 +1196,7 @@ def reference_migration(W: World) -> Dict[str, Any]:
     met = {n: len(sme["truth"][n]) for n in sme["files"] if n in files and n != "people.csv"}
     assert all(ledgers[n]["dispositions"]["operational"]["count"] == c for n, c in met.items()), (met, ledgers)
     f["ground_truth_met"] = sum(met.values())
+    f["pulled"] = _pulled(W, m)
     f["finance_reconciled"] = _finance(W, m)
     unledgered = m.levels()["digital transfer"]                          # the finance files are staged and in no ledger
     from agentic_core.migration import finance as FN

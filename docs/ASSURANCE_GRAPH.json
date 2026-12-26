@@ -678,7 +678,7 @@
    "guards": [
     "test_w786_"
    ],
-   "open_rows": 4
+   "open_rows": 3
   },
   {
    "id": "P2.41",
@@ -1106,7 +1106,7 @@
     "test_w1950_",
     "test_w1676b_"
    ],
-   "open_rows": 3
+   "open_rows": 2
   },
   {
    "id": "P4.3",
@@ -3289,7 +3289,7 @@
     "test_w2917_",
     "test_w3024_"
    ],
-   "open_rows": 2
+   "open_rows": 1
   },
   {
    "id": "P14.11",
@@ -3881,7 +3881,7 @@
    "guards": [
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P16.28",

@@ -163,6 +163,7 @@
     "uploads",
     "records_accounted",
     "ground_truth_met",
+    "pulled",
     "finance_reconciled",
     "restricted_entity",
     "assimilated",
@@ -176,7 +177,7 @@
     "restored",
     "exited"
    ],
-   "simulated": "the SME, its files and its people are made up; the SQLite source is an uploaded file; the pulled sources (REST, SFTP, SQL Server) stay off and are not driven, since connect() is refused; nothing is a real record (P16.26)",
+   "simulated": "the SME, its files and its people are made up; the SQLite source is an uploaded file; the REST source is read from a loopback stand-in this driver serves, in the driver's own process with MIGRATION_PULL_ENABLED set for that step alone, since no route or act of the product runs a pull (FU-9240), and its records are landed as one upload; every other connection is refused; the SFTP, PostgreSQL and MySQL sources are asked and refused, since no driver is registered (FU-3042): no server stands in for them and they are not driven; nothing is a real record (P16.26)",
    "switched_on_here": []
   },
   {
@@ -209,14 +210,14 @@
   "on": "2026-12-26",
   "sandbox": {
    "configuration": "floor",
-   "code": "7a1c7b4d5ff22afb9bce838e8d83cc8d2bacb9be18b0af9508f36f86a7aef883",
+   "code": "68871e613f485931ba10ee57b3e903df021a06fd46e83d7746b6f9236b638555",
    "recipe": "w2800"
   },
   "sign_in": true,
   "connections_attempted": 0,
   "server_starts": 12,
   "server_killed": 2,
-  "requests": 725,
+  "requests": 729,
   "journeys": [
    {
     "id": "A",
@@ -335,6 +336,7 @@
      "uploads",
      "records_accounted",
      "ground_truth_met",
+     "pulled",
      "finance_reconciled",
      "restricted_entity",
      "assimilated",
@@ -351,7 +353,7 @@
     "approvals_by_persons": 2,
     "refused_as_unknown": 3,
     "levels": {
-     "digital transfer": "verified true: 11 ledger(s) reconcile and hold every staged record, each with one disposition",
+     "digital transfer": "verified true: 12 ledger(s) reconcile and hold every staged record, each with one disposition",
      "semantic assimilation": "verified true: 16 crosswalk entry(ies) and no open exception",
      "organisational reconstruction": "verified true: all 8 record(s) assimilated confirmed by their source or by a person",
      "operational transplantation": "verified true: 1 function(s) transferred or beyond",
@@ -375,7 +377,7 @@
    }
   ],
   "whole_installation_restored": {
-   "files": 889,
+   "files": 901,
    "answers": 8
   },
   "routes": [
@@ -441,13 +443,13 @@
    "PUT /api/v1/people/{vsb_id}/seats/{seat_id}/fill"
   ],
   "subject": {
-   "agentic_core/interop": "80c889a989e318bdd5128a26376cac889058d3a62348cb5d5e778221c5b31d7b",
+   "agentic_core/interop": "5cf14c667aea3e1a087a36310e108d20e6c7705836cc78dca81f8a03a2eec398",
    "agentic_core/migration": "bf3e26faba6298ec8b8ba84ebeaeff646524c78ce8fb6ba383689e4a3ddfd970",
    "agentic_core/api/ap2_surface.py": "016d6a168bc285404670583c3c1bc06e10450396431d75cab0b236648f180cda",
    "agentic_core/api/agent_commerce.py": "e16248a7f131d597fea971da1edfa4de527e99dbdc0d5003aff8a3ad12739923",
    "agentic_core/api/migrations.py": "cdce8f7e88b7b7d0fdb40905af306f1f554b7b9384bc3d9d3972654a91bf3e5c",
    "agentic_core/api/commissions.py": "030532f06bce98df2bd234d581dbff4b047e31c86f90997c0dd10ff4ed2c08aa",
-   "integration_tests/journeys.py": "103de9202f3e769628884c0e96b034f2198b2d33fb6203a9588d579cc1b840f3"
+   "integration_tests/journeys.py": "844872e1c0ac8f5c912b7b48fb3184cee6d568a9f2b914c10710240674ac5e55"
   }
  }
 }

@@ -214,3 +214,55 @@ def test_g44a_one_driver_and_it_turns_red_on_an_empty_stage_and_past_each_tolera
                 (W.tmp / "gone").rename(W.data / "vsb_entities" / f"{vid}.json")
     finally:
         JR.JOURNEYS.pop("X", None)
+
+
+# ══ FU-3457 - a pulled source driven in the reference migration ═══════════════════════════════════════════════════════
+def test_g166_fu3457_the_rest_source_is_driven_and_nothing_else_is_reached_or_claimed(tmp_path, monkeypatch):
+    """The step of journey R that drives a pulled source, by itself (test_w3123_ and the served run drive the journey
+    whole): P1 with the switch as it stands nothing is opened; P2 the REST source's three pages are read from the
+    loopback stand-in behind a named credential, each record landed once in order and accounted, a second read brings
+    nothing new, and the credential is in no file; P3 every connection but the stand-in's own is refused; P4 the switch is
+    off again after; P5 the SFTP, PostgreSQL and MySQL sources are refused for want of a driver, and the journey's row says
+    they are not driven; P6 the served run on record had the step in it, connected nowhere else and was made on this code."""
+    import csv
+    import io
+    import os
+    import socket
+    import types as T
+    from agentic_core.adapters import pull as G
+    from agentic_core.config import data_path
+    from agentic_core.migration import centre  # noqa: F401 - the package whole before connect() is narrowed
+    from test_g96_migration_pulls import _mandate
+    monkeypatch.delenv(JR.PULL_ON, raising=False)
+    mid, _by = _mandate()
+    landed = {}
+
+    def account(name):
+        rows = list(csv.DictReader(io.StringIO(landed[name].decode())))
+        assert [r["source_ref"] for r in rows] == [f"rest:bookings:bookings:{i}" for i in range(1, 8)]
+        assert [{**r, "seats": int(r["seats"])} for r in rows] == [
+            {"source_ref": f"rest:bookings:bookings:{i}", **b} for i, b in enumerate(JR.BOOKINGS, 1)]
+        return {"count": len(rows), "dispositions": {"operational": {"count": len(rows)}}}
+    data = pathlib.Path(data_path("x")).parent
+    W = T.SimpleNamespace(mp=monkeypatch, data=data)
+    m = T.SimpleNamespace(id=mid, upload=landed.__setitem__, stage=lambda names: None, account=account)
+    real, tried = socket.create_connection, []
+    got = JR._pulled(W, m)                                                                             # P1 to P3, inside
+    assert got == {"records": 7, "pages": 3, "in_the_ledger": 7, "new_on_a_second_read": 0,
+                   "other_connections_refused": 1, "no_driver": ["sftp", "postgresql", "mysql"]}
+    with monkeypatch.context() as mp:                                                                             # P3
+        others = JR._only(mp, 9)
+        for address in (("127.0.0.1", 10), ("::1", 9), ("localhost", 9)):
+            with pytest.raises(ConnectionRefusedError, match="stand-in alone"):
+                socket.socket().connect(address)
+            tried.append(address)
+        assert others == tried
+    assert socket.create_connection is real and not G.switch_on()                                                 # P4
+    assert not os.environ.get("MIGRATION_SECRET_JOURNEY")
+    row = JR.JOURNEYS["R"]                                                                                         # P5
+    assert "pulled" in row["stages"] and row["switched_on_here"] == [] and "they are not driven" in row["simulated"]
+    for word in ("loopback stand-in", "SFTP, PostgreSQL and MySQL", "FU-3042", "FU-9240"):
+        assert word in row["simulated"], word
+    doc = json.loads((ROOT / "docs/REFERENCE_JOURNEYS.json").read_text(encoding="utf-8"))                         # P6
+    [r] = [x for x in doc["served"]["journeys"] if x["id"] == "R"]
+    assert "pulled" in r["stages"] and doc["served"]["connections_attempted"] == 0 and JR.served_problems(doc) == []

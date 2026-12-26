@@ -109,12 +109,13 @@ class Dispatcher:
             return LEGACY
         return wire.error(f.id, "version_missing")
 
-    @staticmethod
-    def _complete(version: str, body: Dict[str, Any], cacheable: bool = True) -> Dict[str, Any]:
+    def _complete(self, version: str, body: Dict[str, Any], cacheable: bool = True) -> Dict[str, Any]:
         if version == MODERN:
             body["resultType"] = "complete"
             if cacheable:
-                body["cacheScope"] = "public"
+                #  G166 (FU-3051): "public" says any cache may hand the answer to anyone, so a surface of one grant's
+                #  records says "private" (server.PlatformSurface); the reference surface's fixed text is public
+                body["cacheScope"] = getattr(self.surface, "CACHE_SCOPE", "public")
                 body["ttlMs"] = 0
         return body
 

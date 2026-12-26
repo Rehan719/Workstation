@@ -21,8 +21,11 @@ loopback is refused), and every request that is not a page or the metadata names
 client: a missing or foreign one is 403. Then the token (remote_auth.check), whose own client's Origin it must be: 401.
 
 THE TRANSPORT. POST one JSON-RPC message and get one JSON answer (202 for a notification); no event stream is offered
-(GET is 405). The 2026-07-28 revision is stateless: its version header must equal the message's own, and a method or
-name header, when sent, must equal the message's (else 400 and -32020, as the revision's schema says). The 2025-11-25 handshake opens a session (Mcp-Session-Id), which
+(GET is 405). The 2026-07-28 revision is stateless, and what its transport page asks is held (G166, FU-3051; the pages
+read, each rule and what this does are in docs/MCP_CONFORMANCE.json, http): its version and method headers, and a name header on a call or a
+read, are required and are the message's own (a name in the page's Base64 form is decoded first), else 400 and -32020;
+a method not served is 404 with its -32601; a message without the client's capabilities is 400; a session id beside it
+is not read. The 2025-11-25 handshake opens a session (Mcp-Session-Id), which
 belongs to the token that opened it, ends with it, by DELETE, or after SESSION_IDLE seconds. The frames, the methods and
 the surface are the stdio server's own (wire.py, dispatch.py, server.py): the same bounds, fixed errors and per-read
 ownership checks. One request at a time for a token, RATE_PER_MINUTE a minute.
@@ -32,6 +35,7 @@ answer (no cross-origin sharing). HONEST LIMIT: behind a proxy every caller has 
 count of failed sign-ins is shared by all of them; the per-name count is not."""
 from __future__ import annotations
 
+import base64
 import html
 import os
 import re
@@ -58,6 +62,10 @@ SESSIONS_PER_TOKEN = 4
 SESSION_IDLE = 1800
 RATE_PER_MINUTE = 60
 GATED = "__mcp_remote_gated__"
+#  G166 (FU-3051) - the methods whose name header is required, and the member of params it repeats (the transport page's
+#  own table; prompts/get, its third, is not served here), and the page's form for a name no plain header can carry
+NAMED = {"tools/call": "name", "resources/read": "uri"}
+B64_OPENS, B64_ENDS = "=?base64?", "?="
 RESOURCE = re.compile(r"^(?:https://[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?|http://(?:127\.0\.0\.1|\[::1\]))(?::\d{1,5})?/mcp\Z")
 
 REFUSE_CONTAINED = "mcp remote: refused: remote access never starts inside a contained process"
@@ -82,6 +90,13 @@ class Refused(ValueError):
 
 def switched_on(env: Optional[Dict[str, str]] = None) -> bool:
     return str((os.environ if env is None else env).get(SWITCH) or "") == "true"
+
+
+def said_name(value: Optional[str]) -> Optional[str]:
+    """The name a name header carries: itself, or its Base64 form decoded. ValueError for one that does not decode."""
+    if value is None or not (value.startswith(B64_OPENS) and value.endswith(B64_ENDS)):
+        return value
+    return base64.b64decode(value[len(B64_OPENS):-len(B64_ENDS)], validate=True).decode("utf-8")
 
 
 def off_refusal() -> Optional[str]:
@@ -256,8 +271,14 @@ class RemoteAccess:
         from agentic_core.mcp import dispatch, server, wire
         rec, grant = self._bearer(a, self.listed_origin(a))
         sid = a.one("mcp-session-id")
-        ses = self._session(sid, rec["id"]) if sid is not None else None
+        ses, gone = None, None
+        try:
+            ses = self._session(sid, rec["id"]) if sid is not None else None
+        except remote_auth.Refused as r:
+            gone = r                                       # refused below, unless the message has no use for a session
         if a.method == "DELETE":
+            if gone is not None:
+                raise gone
             if ses is None:
                 raise remote_auth.Refused(400, "invalid_request", "no session was named")
             with self._lock:
@@ -285,7 +306,15 @@ class RemoteAccess:
         try:
             f = wire.parse(a.body)
         except wire.Refused as r:
+            if gone is not None:
+                raise gone from None
             return answer(wire.error(r.id, r.key), 400)
+        meta = (f.params or {}).get("_meta")
+        modern = isinstance(meta, dict) and dispatch.META_VERSION in meta
+        if modern and f.kind == "request":
+            ses = None                                     # G166 (FU-3051): the 2026-07-28 revision has no session
+        elif gone is not None:
+            raise gone
         if f.kind != "request":
             if ses is not None:
                 try:
@@ -296,19 +325,23 @@ class RemoteAccess:
                     raise remote_auth.Refused(429, "temporarily_unavailable", "the session was closed: a limit was "
                                                                               "passed") from None
             return _response(202)
-        meta = (f.params or {}).get("_meta")
-        modern = isinstance(meta, dict) and dispatch.META_VERSION in meta
         #  G149 (FU-3051) - read against the 2026-07-28 schema vendored in interop/schemas/mcp: values that do not match the
         #  body, or a required header missing or malformed, are its HeaderMismatchError (-32020) under a 400, never the
         #  -32600 this answered before (docs/MCP_CONFORMANCE.json, http)
         try:
             said, method, name = (a.one(h) for h in ("mcp-protocol-version", "mcp-method", "mcp-name"))
-        except remote_auth.Refused:
+            name = said_name(name)
+        except (remote_auth.Refused, ValueError):
             return answer(wire.error(f.id, "header_mismatch"), 400)
         if modern:
             #  the headers a proxy may read must be the message's own, or the two would be judged as different calls
-            if said != meta[dispatch.META_VERSION] or method not in (None, f.method) or name not in (
-                    None, (f.params or {}).get("name", (f.params or {}).get("uri"))):
+            #  G166 (FU-3051): and the method's is required, as a call's or a read's name is (an absent one was let through)
+            own = (f.params or {}).get("name", (f.params or {}).get("uri"))
+            needs = f.method in NAMED and isinstance((f.params or {}).get(NAMED[f.method]), str)
+            if needs:
+                own = f.params[NAMED[f.method]]
+            if said != meta[dispatch.META_VERSION] or method != f.method or (
+                    name != own if needs else name not in (None, own)):
                 return answer(wire.error(f.id, "header_mismatch"), 400)
             d = dispatch.Dispatcher(t["surface"])
         elif said == dispatch.MODERN:                      # the header names the revision and the message does not
@@ -328,7 +361,12 @@ class RemoteAccess:
             reply = wire.error(f.id, "internal")
         finally:
             t["one"].release()
-        refused = (reply.get("error") or {}).get("code") == wire.UNSUPPORTED_PROTOCOL_VERSION
+        code = (reply.get("error") or {}).get("code")
+        refused = code == wire.UNSUPPORTED_PROTOCOL_VERSION
+        if modern and code == wire.METHOD_NOT_FOUND:       # G166 (FU-3051): both were 200 before
+            return answer(reply, 404)
+        if modern and code is not None and not isinstance(meta.get(dispatch.META_CAPABILITIES), dict):
+            return answer(reply, 400)
         if not modern and ses is None and d.legacy:
             return answer(reply, 200, {"Mcp-Session-Id": self._open(rec["id"], d)})
         return answer(reply, 400 if refused else 200)
