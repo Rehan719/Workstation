@@ -250,8 +250,8 @@ HOOKS = {
     #  disputes, AP2 charges) name a buyer by an account id label and keep a dispute's words
     "interop_commerce": ("the Agentic Commerce records (interop/commerce/records.json): the person's account id label "
                          "as a buyer, a preparer or an AP2 charge's person becomes \"an erased account\", the words of "
-                         "their disputes (reason and notes) \"[erased]\", and their synthetic fixture balance and their AP2 "
-                         "signing key are taken out; amounts, modes and states are kept for the books and no record is removed (G36)",
+                         "their disputes (reason and notes) \"[erased]\", and their synthetic fixture balance their signed "
+                         "mandates kept for a flow (G44a), and their AP2 signing key are taken out; amounts, modes and states are kept for the books and no record is removed (G36)",
                          "the account's id (the label account:<id>)",
                          "agentic_core.interop.commerce.checkout:erase_hook"),
     #  merged round G58 (FU-2424): an administrator's offers of a record that is no one's
@@ -268,6 +268,12 @@ HOOKS = {
                                 "of the owner who made or revoked it becomes \"an erased account\"; the identity is "
                                 "kept, never erased (G111)", "the account's id",
                                 "agentic_core.auth.entity_service:erase_hook"),
+    #  G44a (FU-2815; P16.23): the members a person named to read an established business's imported records
+    "migrations/readers": ("the acts naming who reads a mandate's imported records (assimilated.json readers): the "
+                           "person's account id, as the member named or the representative who acted, given the erased "
+                           "marker, and taken out of every imported knowledge item's readers; every act and record "
+                           "is kept (G44a)", "the account's id",
+                           "agentic_core.migration.readers:erase_account_hook"),
 }
 #  merged round G16 (FU-2712, G16's own; P16.32) - A DATA SUBJECT'S ROWS of the one table. A customer's data subject in
 #  a migration mandate is no account: its row is keyed by the mandate's id and the subject's source references (ids

@@ -23,6 +23,7 @@ export interface MeetingOfChannel { meeting_id: string; title: string; starts_at
 export interface ChannelRow {
   channel_id: string; kind: string; title: string; members: string[]; archived: boolean; may_post: boolean;
   last_seq: number | null; yours: { read_up_to: number; delivered_up_to: number }; meeting?: MeetingOfChannel;
+  not_read?: string; may_repair?: boolean;      // FU-3068 - its record cannot be read: the refusal's words
 }
 export interface LinkRow { kind: string; id: string | null; opens: boolean; title: string }
 export interface MessageRow {
@@ -58,8 +59,14 @@ export const Messages: React.FC = () => {
   const [said, setSaid] = useState('');
   const [live, setLive] = useState('');
   const [removing, setRemoving] = useState<{ id: string; typed: string } | null>(null);
+  //  FU-3068 - the owner's repair of a channel whose record cannot be read: asked, what it would take said by the server,
+  //  and done only with the last number the owner types back
+  const [repair, setRepair] = useState<{ asked: boolean; typed: string; busy: boolean; said: string }>(
+    { asked: false, typed: '', busy: false, said: '' });
   const openRef = useRef(open);
   openRef.current = open;
+  const baseRef = useRef(base);
+  baseRef.current = base;
   const lastRef = useRef(0);
 
   useEffect(() => {
@@ -88,7 +95,31 @@ export const Messages: React.FC = () => {
       .catch(e => setSaid(errorMessage(e)));
   }, [base]);
 
-  useEffect(() => { if (open) { setThread(''); lastRef.current = 0; load(open, 0); } }, [open, load]);
+  const lost = answer?.channels.find(c => c.channel_id === open && c.not_read);
+  const lostId = lost?.channel_id;
+  useEffect(() => { setRepair({ asked: false, typed: '', busy: false, said: '' }); }, [open, base]);
+  useEffect(() => {
+    if (!open) return;
+    setThread(''); lastRef.current = 0;
+    if (lostId === open) { setMsgs([]); return; }        // nothing of it can be read, so nothing is asked of it
+    load(open, 0);
+  }, [open, load, lostId]);
+
+  const askRepair = (last: number | null) => {
+    if (!lost || repair.busy) return;
+    const asked = { base, id: lost.channel_id };
+    const here = () => openRef.current === asked.id && baseRef.current === asked.base;
+    setRepair(r => ({ ...r, asked: true, busy: true, said: '' }));
+    apiJson<{ took: { messages: number; last: number } }>(`${asked.base}/${encodeURIComponent(asked.id)}/repair`,
+      { method: 'POST', body: { confirm_last: last } })
+      .then(async r => {
+        const again = await apiJson<ChannelsAnswer>(asked.base);
+        if (!here()) return;
+        setAnswer(again);
+        setSaid(`The channel's record was written again from the ${r.took.messages} message(s) present, numbered up to ${r.took.last}.`);
+      })
+      .catch(e => { if (here()) setRepair(r => ({ ...r, busy: false, said: errorMessage(e) })); });
+  };
 
   //  the entity's stream: each new message of the open channel is added and announced; a drop is caught up by seq
   useEffect(() => {
@@ -208,7 +239,7 @@ export const Messages: React.FC = () => {
                   data-testid={`channel-${c.channel_id}`}
                   className={`cursor-pointer rounded px-2 py-1 text-xs ${c.channel_id === open ? 'bg-surface-raised text-ink-secondary' : 'text-ink-secondary'}`}
                   onClick={() => setOpen(c.channel_id)}>
-                  {c.title || c.kind} <span className="text-ink-muted">({c.kind}{c.archived ? ', archived' : ''})</span>
+                  {c.title || c.kind} <span className="text-ink-muted">({c.kind}{c.archived ? ', archived' : ''}{c.not_read ? ', cannot be read' : ''})</span>
                 </li>
               ))}
             </ul>
@@ -237,7 +268,30 @@ export const Messages: React.FC = () => {
                 <button type="button" data-testid="messages-send" className="text-xs text-accent-2" onClick={send}>Send</button>
               </div>
             )}
-            {channel && <AiDrafter vsbId={vsb} channelId={channel.channel_id} messageIds={top.filter(m => !m.removed).map(m => m.message_id)} />}
+            {lost && (
+              <div data-testid="messages-lost" className="space-y-2">
+                <p role="alert" className="text-xs font-bold text-warn">{lost.not_read}</p>
+                {lost.may_repair ? (
+                  <>
+                    <button type="button" data-testid="messages-repair" className="text-xs text-accent-2" disabled={repair.busy}
+                      onClick={() => askRepair(null)}>Ask what a repair would take</button>
+                    {repair.said && <p data-testid="messages-repair-said" role="alert" className="text-xs text-warn">{repair.said}</p>}
+                    {repair.asked && (
+                      <p className="space-x-2">
+                        <label className="text-xs text-ink-secondary">The last number, typed back
+                          <input data-testid="messages-repair-last" inputMode="numeric"
+                            className="ml-2 w-16 rounded bg-surface text-ink-secondary px-1" value={repair.typed}
+                            onChange={e => setRepair(r => ({ ...r, typed: e.target.value.trim() }))} /></label>
+                        <button type="button" data-testid="messages-repair-do" className="text-xs text-warn"
+                          disabled={repair.busy || !/^\d+$/.test(repair.typed)}
+                          onClick={() => askRepair(Number(repair.typed))}>Repair the channel</button>
+                      </p>
+                    )}
+                  </>
+                ) : <p className={small}>Only the entity&apos;s owner can repair it.</p>}
+              </div>
+            )}
+            {channel && !lost && <AiDrafter vsbId={vsb} channelId={channel.channel_id} messageIds={top.filter(m => !m.removed).map(m => m.message_id)} />}
           </section>
           <section className={pane} aria-label="Thread">
             <h3 className={head}>Thread</h3>

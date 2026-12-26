@@ -131,6 +131,9 @@ NOTED = {"FU-2737": "A14", "FU-2992": "A18", "FU-2868": "A5", "FU-2949": "A25", 
          "FU-2977": "A2", "FU-2763": "A3", "FU-2978": "A3", "FU-2979": "A3", "FU-1817": "A17"}
 
 
+CI_RUNS = ("FU-2845", "FU-2962", "FU-2977", "FU-2763", "FU-2978", "FU-2979")
+
+
 def test_g101_each_row_is_closed_dropped_or_moved_as_its_decision_says_quoting_the_ruling():
     """R1 the closed rows are done by W3426, each close note quoting the ruling with its A item; R2 FU-2960 dropped
     (A19); R3 the rows moved to after launch stay open and gated (the register's mark for a deferred row) with the
@@ -149,7 +152,8 @@ def test_g101_each_row_is_closed_dropped_or_moved_as_its_decision_says_quoting_t
         assert RULING.format(a=a) in r["note"] and "after launch" in r["note"], (fid, "R3")
     #  CHANGED ON PURPOSE (review of batch 3's landing, 2026-12-24): A5 said FU-2868 closes when round G93 lands the
     #  sitting's work; G93 landed as W3425 and closed it, so it is held closed by exactly that round, the ruling kept
-    LANDED_AS_RULED = {"FU-2868": "W3425"}
+    #  CHANGED ON PURPOSE (G151, W3491, 2026-12-26): A2, A3 and A26 moved these runs to CI, where each closes; they ran
+    LANDED_AS_RULED = {"FU-2868": "W3425", **{f: "W3491" for f in CI_RUNS}}
     for fid, a in NOTED.items():
         r = rows[fid]
         want = ("done", LANDED_AS_RULED[fid]) if fid in LANDED_AS_RULED else ("open", None)
@@ -158,7 +162,9 @@ def test_g101_each_row_is_closed_dropped_or_moved_as_its_decision_says_quoting_t
                    ("FU-2978", "G102"), ("FU-2979", "G102"), ("FU-2868", "G93"), ("FU-2949", "G93"),
                    ("FU-2768", "G85")):
         assert g in rows[fid]["note"], (fid, g, "R4")
-    assert "with A4 amended" in rows["FU-2768"]["note"] and rows["FU-2768"]["status"] == "open", "R4: A4 is G85's"
+    #  CHANGED ON PURPOSE (W3485): FU-2768 closed on the Owner's sitting H act 4 (25 Dec 2026), after G85 built A4
+    assert "with A4 amended" in rows["FU-2768"]["note"] and (rows["FU-2768"]["status"], rows["FU-2768"]["closed_by"]) in (
+        ("open", None), ("done", "W3485")), "R4: A4 is G85's"
 
     #  R5
     import re

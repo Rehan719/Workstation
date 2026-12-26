@@ -1,0 +1,216 @@
+{
+ "measured_on": "2026-12-26",
+ "what": "the register's first read after a start and again after a changed plan file (one row's words changed, the file's size and time kept), four callers at once each time, on a server of its own under the release machine's caps; the plan's files were a scratch copy's; the review of G147",
+ "machine": "this machine: the machine this run was on, never the release machine. The release machine may burst above its sustained share and this one may be shared with other work, so a time here is this machine's under the caps, not the release machine's measure; the release machine's own run stays the Owner's",
+ "release_machine": "not measured here: the release machine's own run is the Owner's (the production brief's part 7)",
+ "held_said": "held to the release machine's limits as docs/DEPLOYMENT.md states them (THE CAPPED RUN): 1 GiB of memory with no swap beyond it, and 0.25 of one CPU (the e2-micro's sustained share), by the kernel's control groups; the caps in this record are read back from the groups, never typed",
+ "runs": [
+  {
+   "load_before": [
+    11.96,
+    11.61,
+    10.34
+   ],
+   "caps": {
+    "read_from": "the process's control groups",
+    "cgroup_version": 1,
+    "memory_limit_mib": 1024.0,
+    "memory_and_swap_limit_mib": 1024.0,
+    "cpu_share": 0.25,
+    "memory_peak_whole_run_mib": 0.0,
+    "oom_kills": 0
+   },
+   "after_a_start": {
+    "route": "/api/v1/plan/followups",
+    "callers": 4,
+    "statuses": [
+     200,
+     200,
+     200,
+     200
+    ],
+    "seconds": [
+     3.5341,
+     3.5415,
+     3.5514,
+     3.5482
+    ],
+    "health_meanwhile": {
+     "asked": 7,
+     "answered": 7,
+     "seconds_max": 0.2036,
+     "seconds_median": 0.0522
+    }
+   },
+   "kept": [
+    200,
+    0.06161707199862576
+   ],
+   "after_a_changed_file": {
+    "route": "/api/v1/plan/followups",
+    "callers": 4,
+    "statuses": [
+     200,
+     200,
+     200,
+     200
+    ],
+    "seconds": [
+     4.1161,
+     4.1023,
+     4.0868,
+     4.11
+    ],
+    "health_meanwhile": {
+     "asked": 6,
+     "answered": 6,
+     "seconds_max": 1.0121,
+     "seconds_median": 0.0771
+    }
+   },
+   "load_after": [
+    12.08,
+    11.72,
+    10.44
+   ]
+  },
+  {
+   "load_before": [
+    9.28,
+    10.96,
+    10.29
+   ],
+   "caps": {
+    "read_from": "the process's control groups",
+    "cgroup_version": 1,
+    "memory_limit_mib": 1024.0,
+    "memory_and_swap_limit_mib": 1024.0,
+    "cpu_share": 0.25,
+    "memory_peak_whole_run_mib": 0.0,
+    "oom_kills": 0
+   },
+   "after_a_start": {
+    "route": "/api/v1/plan/followups",
+    "callers": 4,
+    "statuses": [
+     200,
+     200,
+     200,
+     200
+    ],
+    "seconds": [
+     3.6067,
+     3.591,
+     3.5676,
+     3.58
+    ],
+    "health_meanwhile": {
+     "asked": 7,
+     "answered": 7,
+     "seconds_max": 0.1141,
+     "seconds_median": 0.0855
+    }
+   },
+   "kept": [
+    200,
+    0.055955823001568206
+   ],
+   "after_a_changed_file": {
+    "route": "/api/v1/plan/followups",
+    "callers": 4,
+    "statuses": [
+     200,
+     200,
+     200,
+     200
+    ],
+    "seconds": [
+     4.3146,
+     4.3265,
+     4.3061,
+     4.3155
+    ],
+    "health_meanwhile": {
+     "asked": 6,
+     "answered": 6,
+     "seconds_max": 1.0839,
+     "seconds_median": 0.0928
+    }
+   },
+   "load_after": [
+    9.2,
+    10.73,
+    10.23
+   ]
+  },
+  {
+   "load_before": [
+    8.47,
+    10.1,
+    10.05
+   ],
+   "caps": {
+    "read_from": "the process's control groups",
+    "cgroup_version": 1,
+    "memory_limit_mib": 1024.0,
+    "memory_and_swap_limit_mib": 1024.0,
+    "cpu_share": 0.25,
+    "memory_peak_whole_run_mib": 0.0,
+    "oom_kills": 0
+   },
+   "after_a_start": {
+    "route": "/api/v1/plan/followups",
+    "callers": 4,
+    "statuses": [
+     200,
+     200,
+     200,
+     200
+    ],
+    "seconds": [
+     3.528,
+     3.4911,
+     3.5235,
+     3.5249
+    ],
+    "health_meanwhile": {
+     "asked": 7,
+     "answered": 7,
+     "seconds_max": 0.0922,
+     "seconds_median": 0.0802
+    }
+   },
+   "kept": [
+    200,
+    0.036527732998365536
+   ],
+   "after_a_changed_file": {
+    "route": "/api/v1/plan/followups",
+    "callers": 4,
+    "statuses": [
+     200,
+     200,
+     200,
+     200
+    ],
+    "seconds": [
+     4.56,
+     4.6222,
+     4.6068,
+     4.5973
+    ],
+    "health_meanwhile": {
+     "asked": 8,
+     "answered": 8,
+     "seconds_max": 0.704,
+     "seconds_median": 0.0635
+    }
+   },
+   "load_after": [
+    7.42,
+    9.57,
+    9.87
+   ]
+  }
+ ]
+}

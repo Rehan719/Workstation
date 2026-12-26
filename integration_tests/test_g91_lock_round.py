@@ -57,8 +57,12 @@ NPM_GONE_FROM_LOCK = ("@noble/post-quantum", "@radix-ui/react-scroll-area", "cla
 #  before 0.133.0 requires starlette below 1.0); no other lock entry moved (integration_tests/test_g134_security_four.py
 #  S2). They were frozen at 84ad2ab41c61 (poetry.lock) and ce707d537e17 (requirements.txt) by W3423. package-lock.json
 #  is unchanged. The lockfile is FROZEN again: the next change needs the Owner's new word.
-FROZEN = {"poetry.lock": "50a841a130e75c117956de2a021c3430c61b2dac8c174089df64f7e25d89c19e",
-          "requirements.txt": "3380181f3f85ed63d362829b28435eed2aa40a550d97a2c79d94e0ac9c2f08a3",
+#  CHANGED ON PURPOSE (G137a, 25 Dec 2026): re-pinned on the Owner's word of 25 Dec 2026, "follow recommendations", which
+#  allowed ONE more lock change: each release-image package with a fixed version moves to the lowest release that fixes
+#  every advisory a local scan named for it (integration_tests/test_g137a_security_rest.py). They were frozen at
+#  50a841a130e7 (poetry.lock) and 3380181f3f85 (requirements.txt) by G134. package-lock.json is unchanged. FROZEN again.
+FROZEN = {"poetry.lock": "ce266f6468aaad7f3b0e602b34df302d4ca3970b1ef2e15fa81b0d69c1b16fc9",
+          "requirements.txt": "d9b7f12782aa7594e4c8e463ba5e4642e842adae24ab5d36a5320ce11e13c5d6",
           "package-lock.json": "87c5db50e0fa051d7745aee9e45d3105b3808fc56bf7fc2962119c11450e50e4"}
 LIVE = ("agentic_core", "scripts", "deploy")   # live code; the tests guard their own optional imports
 

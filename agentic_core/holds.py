@@ -221,6 +221,68 @@ def matrix_rows() -> dict:
     return {r["id"]: r for r in rs}
 
 
+#  G137b (FU-3107; the Owner's ruling of 2026-12-25) - FOUR FIELDS OF A ROW, DRAFTED BY AI, CONFIRMED ONLY BY THE OWNER.
+#  Each row's intended purpose, customer group, data classes and decision owner are drafted from the census
+#  (scripts/touch_census.py) with status FIELD_DRAFTED. A field is read by the gate only once confirmed
+#  (confirmed_fields), and the gate reads none today: a drafted field changes no hold's answer. confirm_field is the one
+#  way a field becomes confirmed: the Owner, a person signed in at their own session (owner_ids.person_refusal), never
+#  a model, a loop principal, a machine name, an MCP client or an issued key, with the Owner's dated record.
+PURPOSE_FIELDS = ("intended_purpose", "customer_group", "data_classes", "decision_owner")  # touch_census.PURPOSE_FIELDS
+FIELD_DRAFTED = "drafted, awaiting the Owner's confirmation"
+FIELD_CONFIRMED = "confirmed by the Owner"
+FIELD_NOT_PERSON = ("refused: confirming a regulatory row's field is the Owner's own act, made by the Owner signed in at "
+                    "their own session (never a model, a loop principal, a machine, an MCP client or an issued key); "
+                    "nothing was confirmed")
+FIELD_NOT_OWNER = "refused: only the Owner confirms a regulatory row's field; nothing was confirmed"
+_FIELD_DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+_FIELD_HEX = re.compile(r"^[0-9a-f]{64}$")
+
+
+def confirmed_fields(row) -> dict:
+    """The four fields of one row the gate may read: only those the Owner confirmed (with the dated record)."""
+    out = {}
+    for k in PURPOSE_FIELDS:
+        f = row.get(k) if isinstance(row, dict) else None
+        rec = f.get("owner_record") if isinstance(f, dict) else None
+        if (isinstance(f, dict) and f.get("status") == FIELD_CONFIRMED and isinstance(rec, dict)
+                and _FIELD_HEX.match(str(rec.get("digest"))) and _FIELD_DAY.match(str(rec.get("on")))):
+            out[k] = f.get("value")
+    return out
+
+
+def field_confirmation_refusal(user) -> "str | None":
+    """None only for the Owner as a person at their own session; else the fixed sentence. Machine names, service and
+    agent identities, a loop principal (or a request acting as one) and an issued key are refused, sign-in on or off."""
+    from agentic_core.auth import loop_principals, owner_ids
+    if not isinstance(user, dict):
+        return FIELD_NOT_PERSON
+    if (owner_ids.person_refusal(user) or str(user.get("username") or "").lower() in owner_ids.MACHINE_NAMES
+            or user.get("account_kind") in owner_ids.NOT_PERSON_KINDS or owner_ids.request_via_key()
+            #  G137b review: a loop principal (its role, or a request acting as one) is refused with sign-in off too
+            or user.get("role") == loop_principals.LOOP_ROLE or loop_principals.acting() is not None):
+        return FIELD_NOT_PERSON
+    if not owner_ids._signed_in():                      # sign-in off: the one person is the Owner
+        return None
+    from agentic_core.ops.immune_approvals import owner_refusal
+    return FIELD_NOT_OWNER if owner_refusal(user) else None
+
+
+def confirm_field(user, row: dict, field: str, record: dict, value=None) -> dict:
+    """The Owner confirms (or corrects, with value) one drafted field of one row; returns the confirmed field. Raises
+    PermissionError with the fixed sentence for anyone but the Owner at their own session; ValueError otherwise."""
+    why = field_confirmation_refusal(user)
+    if why:
+        raise PermissionError(why)
+    if field not in PURPOSE_FIELDS or not isinstance(row, dict) or not isinstance(row.get(field), dict):
+        raise ValueError(f"no drafted field {field!r} on the row")
+    if not (isinstance(record, dict) and set(record) == {"kind", "digest", "on"} and isinstance(record["kind"], str)
+            and _FIELD_HEX.match(str(record["digest"])) and _FIELD_DAY.match(str(record["on"]))):
+        raise ValueError("the Owner's dated record is kind, digest (sha256) and on (a day)")
+    old = row[field]
+    return {"value": old.get("value") if value is None else value, "status": FIELD_CONFIRMED,
+            "source": old.get("source") if value is None else "the Owner's correction", "owner_record": dict(record)}
+
+
 def matrix_refusals(items: list, matrix: dict, exits=frozenset()) -> list:
     """G123 - refusals of EVERY hold the matrix itself makes: a row the gate knows (MATRIX_ROWS) that the register no
     longer holds, and an unresolved row whose release item is not on the list. G136a - a row the Owner's current

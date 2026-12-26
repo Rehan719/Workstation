@@ -58,9 +58,11 @@ METHOD_NOT_FOUND = -32601
 INVALID_PARAMS = -32602
 INTERNAL_ERROR = -32603
 UNSUPPORTED_PROTOCOL_VERSION = -32022
+HEADER_MISMATCH = -32020         # G149 (FU-3051): over HTTP only (mcp/remote.py); the 2026-07-28 schema's HeaderMismatchError
 
 #  THE ONLY WORDS AN ERROR EVER CARRIES: chosen by key, never built from the input or an exception
 ERRORS: Dict[str, Tuple[int, str]] = {
+    "header_mismatch": (HEADER_MISMATCH, "Header mismatch"),
     "parse": (PARSE_ERROR, "Parse error"),
     "invalid_request": (INVALID_REQUEST, "Invalid request"),
     "one_at_a_time": (INVALID_REQUEST, "one request at a time"),

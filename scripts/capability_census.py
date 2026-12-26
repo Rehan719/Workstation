@@ -645,7 +645,7 @@ def _build() -> Dict[str, Any]:
         proto_reg, proto_rows = {}, {}
         unread.append(f"{interop_versions.REGISTER_REL}: {r}")
     for ns, row in sorted(proto_rows.items()):
-        pend = sum(1 for f in row["schema_files"] if f["sha256"] is None)
+        pend = sum(1 for f in row["schema_files"] if f["sha256"] is None) + len(interop_versions.declared_left(row))
         caps.append(_entry(f"protocol:{ns}", "protocol", "agentic_core.interop.versions",
                            [f"{interop_versions.REGISTER_REL}#{ns}"],
                            what=f"{row['name']}" + (f", pinned {row['pinned_version']}" if row["pinned_version"] else ""),
@@ -1095,7 +1095,13 @@ def licence_release_problems(rows: List[Dict[str, Any]], root: pathlib.Path = RO
 LICENCE_ADMISSIONS = "docs/LICENCE_ADMISSIONS.json"
 ADMISSION_KEYS = ("ecosystem", "package", "licence", "licence_class", "scope", "use", "decided_by_kind",
                   "decided_by", "on", "said", "gap_ref", "recorded_by", "recorded_as")
-ADMISSION_SCOPES = ("development",)          # an admission never covers the shipped product
+#  W3485 (FU-3422, the Owner's word of 26 Dec 2026: "yes allow all four, on those terms") - an admission may cover the
+#  shipped product only as SHIPPED_SCOPE: a Python package, weak copyleft, used as an unchanged copy, with its licence
+#  text kept (the row names the licence text's version read, licence_text_read). It covers the licence it names and
+#  nothing else: a later version declared under other words is a problem again (the licence comparison below).
+ADMISSION_OPTIONAL_KEYS = ("licence_text_read",)
+SHIPPED_SCOPE = "shipped_unmodified"
+ADMISSION_SCOPES = ("development", SHIPPED_SCOPE)    # a development admission never covers the shipped product
 SHIP_MANIFEST_KEYS = ("dependencies", "optionalDependencies", "peerDependencies")
 _TEST_FILE = re.compile(r"(?:\.test\.[cm]?[jt]sx?$|/__tests__/)")
 
@@ -1116,7 +1122,14 @@ def licence_admissions(root: pathlib.Path = ROOT) -> Tuple[List[Dict[str, Any]],
         bad = [] if isinstance(a, dict) else ["not an object"]
         if isinstance(a, dict):
             bad += [f"{k} is missing" for k in ADMISSION_KEYS if not str(a.get(k) or "").strip()]
-            bad += [f"the key {k!r} is not in the admission's schema" for k in a if k not in ADMISSION_KEYS]
+            bad += [f"the key {k!r} is not in the admission's schema" for k in a
+                    if k not in ADMISSION_KEYS + ADMISSION_OPTIONAL_KEYS]
+            if a.get("scope") == SHIPPED_SCOPE and (a.get("ecosystem") != "pypi"
+                                                    or a.get("licence_class") != "weak_copyleft"
+                                                    or not str(a.get("licence_text_read") or "").strip()
+                                                    or "unchanged" not in str(a.get("use") or "")):
+                bad.append(f"the scope {SHIPPED_SCOPE!r} covers only a Python package, weak copyleft, used unchanged, "
+                           "with the licence text's version read (licence_text_read)")
             if not cl.decided_by_a_person(a):
                 bad.append("it is not a person's decision (decided_by_kind \"person\", named, never a machine)")
             if a.get("ecosystem") not in ("npm", "pypi"):
@@ -1159,11 +1172,13 @@ def licence_admission_problems(rows: List[Dict[str, Any]], root: pathlib.Path = 
             probs.append(f"{r['id']} is licensed {r.get('licence_declared')} ({cls}), held for the Owner's use "
                          f"decision, and {LICENCE_ADMISSIONS} holds no admission of the Owner's for it under those "
                          "words")
-        elif r.get("scope") != "development":
+        elif r.get("scope") != "development" and a.get("scope") != SHIPPED_SCOPE:
             probs.append(f"{r['id']} is admitted for development only (the Owner's word of {a['on']}) and the lock "
                          f"has it in the shipped product (scope {r.get('scope')})")
     copies = _image_copies(root)
     for (eco, name), a in sorted(by.items()):
+        if a.get("scope") == SHIPPED_SCOPE:
+            continue                         # admitted for the shipped product, unchanged (W3485)
         if eco == "npm":
             manifests = ["package.json"] + sorted(p.relative_to(root).as_posix() + "/package.json"
                                                   for base in ("apps", "packages") if (root / base).is_dir()
@@ -1272,8 +1287,24 @@ def library_rows(root: pathlib.Path = ROOT) -> Tuple[List[Dict[str, Any]], Dict[
     dep = _dependency_record(root)
     py_rec = dep.get("python") if isinstance(dep.get("python"), dict) else {}
     py_licences = py_rec.get("licences") if isinstance(py_rec.get("licences"), dict) else {}
+    #  W3486: a package the lock moved past the Owner's record has its licence as read in a delivery round, said so
+    here = {k: v["licence"] for k, v in ((dep.get("python_licences_read_here") or {}).get("licences") or {}).items()}
+    #  G173 (FU-3105): why the record names no licence, and what the package's own metadata says; the class stays unknown
+    unread = (dep.get("python_licences_unread") or {}).get("packages") or {}
     open_adv: Dict[Tuple[str, str], List[str]] = {}
-    for eco, entries in (("npm", dep.get("entries") or []), ("pypi", py_rec.get("entries") or [])):
+    #  W3486: a Python advisory entry speaks for the version it names. Where the lock has moved past it, the dated local
+    #  scan's word for the locked version stands (the scan reads the release image); the old version's is never carried
+    locked_py = {_norm(p.get("name", "")): str(p.get("version")) for p in py_pkgs}
+    scanned = {_norm(e["package"]): e for e in (dep.get("python_local_scan") or {}).get("packages") or []}
+    py_entries = []
+    for e in py_rec.get("entries") or []:
+        n = _norm(e.get("package", "")) if isinstance(e, dict) else ""
+        if n in locked_py and e.get("installed") not in (None, locked_py[n]):
+            s = scanned.get(n) or {}
+            ids = (s.get("advisories_after") or []) if s.get("after") == locked_py[n] else []
+            e = {"package": n, "status": "open" if ids else "moved", "advisories": [{"id": i} for i in ids]}
+        py_entries.append(e)
+    for eco, entries in (("npm", dep.get("entries") or []), ("pypi", py_entries)):
         for e in entries:
             if isinstance(e, dict) and e.get("status") == "open":
                 ids = sorted(str(a.get("id")) for a in e.get("advisories") or [] if isinstance(a, dict))
@@ -1320,11 +1351,16 @@ def library_rows(root: pathlib.Path = ROOT) -> Tuple[List[Dict[str, Any]], Dict[
                 pass
         groups = p.get("groups") or []
         lic = py_licences.get(f"{name}@{p.get('version')}")   # the version locked now: another's is never taken
+        lic_here = None if lic else here.get(f"{name}@{p.get('version')}")
         rows.append(row("pypi", name, [str(p.get("version"))], name in declared_py,
                         "runtime" if "main" in groups else "development",
                         [_sha("".join(sorted(f.get("hash", "") for f in p.get("files") or [])))],
-                        lic, ("as PyPI declares it for this version, in the Owner's pip record"
-                              if lic else "unknown: poetry.lock carries no licence and the Owner's pip record (sitting "
+                        lic or lic_here, ("as PyPI declares it for this version, in the Owner's pip record"
+                              if lic else "as the installed package's own metadata declares it for this version, read "
+                                          "in a delivery round and not by the Owner (docs/DEPENDENCY_AUDIT.json "
+                                          "python_licences_read_here)"
+                              if lic_here else _unread_words(unread[f"{name}@{p.get('version')}"])
+                              if f"{name}@{p.get('version')}" in unread else "unknown: poetry.lock carries no licence and the Owner's pip record (sitting "
                                           "(1)) has not read this version; never guessed"), sorted(set(imp))))
     by_name: Dict[str, List[Tuple[str, Dict[str, Any]]]] = {}
     for path, v in npm_pkgs.items():
@@ -1376,6 +1412,12 @@ def library_rows(root: pathlib.Path = ROOT) -> Tuple[List[Dict[str, Any]], Dict[
         "findings": findings,
     }
     return rows, sections
+
+
+def _unread_words(e: Dict[str, Any]) -> str:
+    says = f"{e.get('says')} ({e.get('field')})" if e.get("says") else "nothing about a licence"
+    return (f"unknown in the Owner's pip record: {e.get('why')}. Its own wheel's metadata, read in a delivery round and not "
+            f"by the Owner, says {says}; not taken as the licence here (docs/DEPENDENCY_AUDIT.json python_licences_unread)")
 
 
 def _fonts(root: pathlib.Path) -> Dict[str, Any]:

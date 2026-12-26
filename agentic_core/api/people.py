@@ -99,6 +99,8 @@ BOUNDARY = ("No record of a real person other than the Owner is kept before sign
             "never filled by a person: it shows what its roster says fills it, or vacant. With sign-in on the entity's "
             "owner may put a person in a seat as a display label and, where the person holds an account, its account "
             "id, and one word for the kind of engagement, and nothing else about them.")
+REVIEW_ACCOUNT_NOT_SEATED = ("That is a review account: a seat would give it access to this entity, and only the Owner's "
+                             "command on the machine gives a review account access. Nothing was changed.")
 PERSON_REFUSED_SIGNED_OUT = ("A person was not put in this seat, and nothing was written: sign-in is off, and until it "
                              "is on no record of a real person other than the Owner is kept.")
 PLATFORM_RESOURCE = "Workstation's AI {title}, a platform resource: it advises; every act is the founder's."
@@ -602,6 +604,12 @@ async def fill_seat(vsb_id: str, seat_id: str, body: Any = Body(None),
         if any(_es111.looks_like(a) and a.get("user_id") == want["account_id"]
                for a in _core111._load_users_strict().values() if isinstance(a, dict)):
             raise HTTPException(status_code=422, detail=_es111.NOT_A_SEAT)
+        #  G143 (P6.20; the Owner's ruling of 26 Dec 2026) - no HTTP route gives a review account more access: a seat
+        #  makes its holder a member of the entity, so only a review account, in its own entity, seats one
+        if _core111.review_account_kind(u) is None and any(
+                isinstance(a, dict) and a.get("user_id") == want["account_id"] and _core111._review_kind_of(a)
+                for a in _core111._load_users_strict().values()):
+            raise HTTPException(status_code=409, detail=REVIEW_ACCOUNT_NOT_SEATED)
     path = _seats_path()
     with store_lock(path):
         data = _read(path)

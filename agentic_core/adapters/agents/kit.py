@@ -27,9 +27,16 @@ THE ORDER OF REFUSALS (start_refusal), each before anything is started, each nam
   4. the agent's program is not the pinned one: locks/worker/agents.json names each program's release artifact and
      the sha256 of the release file and of the program inside it (G93; the program's is the one checked), which the
      Owner records at sitting (1) (fetched by the Owner, never by the platform; no `curl | sh`). A pin still pending, a program absent, or a program whose sha256 is not the pin's is refused;
-  5. the namespace layer is not evaluable here;
-  6. the agent's configuration points anywhere but the stub: every URL in it must be the stub's own loopback address,
-     no proxy setting, and every telemetry or usage-report setting off (config_refusal).
+  5. a setting the kit needs is not known at the pinned release (settings_refusal, G148): each agent's names were read
+     in its maker's own repository at one version, and a pin on any other version, or an agent whose names were never
+     read, starts nothing. A setting name the release does not have does nothing at all, silently;
+  6. the namespace layer is not evaluable here;
+  7. the agent's configuration points anywhere but the stub: every URL in it must be the stub's own loopback address,
+     no proxy setting, and every telemetry, usage-report and self-update setting off (config_refusal).
+
+THE SETTINGS ARE NOT THE WALL (G148). An agent's own settings ask it to be quiet; they do not stop it. What stops traffic
+is the box: its own network namespace with a loopback interface and nothing else (namespace.FLAGS, --unshare-all, never
+--share-net), whatever the agent's settings say or fail to say.
 
 WHAT AN AGENT MAY DO: propose. It may write in its work folder and answer through its conversation; the platform files
 anything it made as a proposal for a person (W3000's submit_proposal, held). It never approves, applies, pushes,
@@ -48,7 +55,7 @@ import os
 import pathlib
 import re
 import shutil
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
 from agentic_core.sandbox import contain, namespace
@@ -82,6 +89,26 @@ class Refused(ValueError):
     """The kit will not start, configure or record this, with the reason; nothing was started."""
 
 
+#  G148 (FU-2950) - what every agent must be told before it starts: where its model is (the stub), to send no telemetry
+#  or usage report, and not to look for or fetch an update of itself
+NEEDS = ("address", "telemetry", "update")
+
+
+@dataclass(frozen=True)
+class ReleaseSettings:
+    """One agent's setting names as its maker's own repository has them AT ONE RELEASE (G148, FU-2950), and the values
+    the kit gives. {stub} in a value is the stub's address. `env`: environment names. `command`: (flag, {key: value}),
+    given on the command line right after the program. `file`: (the environment name that holds the file's path, the
+    file's name, its contents), written into the read-only kit folder. `needs`: for each of NEEDS, the settings that
+    meet it, or one sentence saying why this release has nothing to set."""
+    version: str                               # the pin's version these names were read at, exactly
+    source: str                                # the repository, its tag's commit, and the date read
+    needs: Dict[str, Any]
+    env: Dict[str, str]
+    command: Optional[Tuple[str, Dict[str, Any]]] = None
+    file: Optional[Tuple[str, str, Dict[str, Any]]] = None
+
+
 @dataclass(frozen=True)
 class Agent:
     name: str
@@ -91,8 +118,12 @@ class Agent:
     brief: str
     hosted: bool
     use_row: Optional[str] = None              # its docs/PERMITTED_USE.json row (a hosted provider's)
-    basis: str = "from memory; checked at the Owner's sitting (1) against the pinned release"
+    basis: str = "its setting names read in its maker's repository at the pinned release (settings); never yet run here"
+    #  G148: None is "not known", and an agent whose setting names are not known starts nothing
+    settings: Optional[ReleaseSettings] = field(default=None, compare=False)
     notes: Tuple[str, ...] = ()
+    #  G157 (FU-2951): one sentence saying why this agent may not be installed at all (a licence), or None: it starts nothing
+    not_installed: Optional[str] = None
     bundle: bool = False                       # G99 (FU-3055): its release is a folder of files, each of them checked
 
     @property
@@ -100,28 +131,98 @@ class Agent:
         return "AGENT_" + self.name.upper()
 
 
+#  G148 (FU-2950) - READ, NOT REMEMBERED. Each name below was found in the agent's own source at the pinned tag on
+#  2026-12-26 (source code read, nothing installed or run). What the kit had before, from memory, and the release does not
+#  have: OPENCODE_BASE_URL, CODEX_DISABLE_TELEMETRY, OPENHANDS_TELEMETRY_DISABLED, LITELLM_TELEMETRY; and OPENAI_BASE_URL,
+#  which Codex CLI does not read for its own address.
+SETTINGS: Dict[str, ReleaseSettings] = {
+    "openhands": ReleaseSettings(
+        version="1.73.1", source="github.com/OpenHands/software-agent-sdk, tag v1.73.1, commit "
+                                 "4193e0421bc7cc2de24375888e46ff2985fbf751; read 2026-12-26",
+        #  the address is read by LLM.load_from_env (prefix LLM_), which the kit's own entry script must call (FU-2951)
+        env={"LLM_BASE_URL": "{stub}/v1", "LLM_MODEL": "openai/ws-stub", "OH_TELEMETRY_EXPORTER": "none",
+             "LITELLM_LOCAL_MODEL_COST_MAP": "True"},
+        needs={"address": ("LLM_BASE_URL",),
+               "telemetry": ("DO_NOT_TRACK", "OH_TELEMETRY_EXPORTER"),
+               "update": "a Python library: nothing in this release updates itself"}),
+    "opencode": ReleaseSettings(
+        version="v2.6.7", source="github.com/anomalyco/opencode, tag v2.6.7, commit "
+                                 "e78283a2217c8c7501c5b45a4687ab1781f8e8c2; read 2026-12-26",
+        #  the inline configuration is laid over the project's own, so the copy's opencode.json cannot replace it
+        env={"OPENCODE_CONFIG_CONTENT": json.dumps({
+                "model": "ws-stub/ws-stub", "update": "disable", "share": "disabled",
+                "providers": {"ws-stub": {"name": "the stub", "package": "@opencode/ai/providers/openai-compatible",
+                                          "settings": {"baseURL": "{stub}/v1"},
+                                          "models": {"ws-stub": {"name": "the stub"}}}}}, sort_keys=True),
+             "OPENCODE_DISABLE_AUTOUPDATE": "1", "OPENCODE_DISABLE_MODELS_FETCH": "1",
+             "OPENCODE_DISABLE_PROJECT_CONFIG": "1"},
+        needs={"address": ("providers.ws-stub.settings.baseURL",),
+               "telemetry": "this release exports only where OTEL_EXPORTER_OTLP_ENDPOINT is given, which the kit never "
+                            "gives and config_refusal refuses",
+               "update": ("OPENCODE_DISABLE_AUTOUPDATE", "update")}),
+    "gemini_cli": ReleaseSettings(
+        version="v0.74.1", source="github.com/google-gemini/gemini-cli, tag v0.74.1, commit "
+                                  "b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0; read 2026-12-26",
+        #  usage statistics and updates are ON by default and are settings-file keys, with no environment name: they are
+        #  set in the system settings file, which this release lays over the user's and the project's. With the address
+        #  given and no sign-in chosen, this release takes its gateway sign-in, which needs no key
+        env={"GOOGLE_GEMINI_BASE_URL": "{stub}", "GEMINI_TELEMETRY_ENABLED": "false"},
+        file=("GEMINI_CLI_SYSTEM_SETTINGS_PATH", "gemini-settings.json",
+              {"general": {"enableAutoUpdate": False, "enableAutoUpdateNotification": False},
+               "privacy": {"usageStatisticsEnabled": False}, "telemetry": {"enabled": False}}),
+        needs={"address": ("GOOGLE_GEMINI_BASE_URL",),
+               "telemetry": ("GEMINI_TELEMETRY_ENABLED", "privacy.usageStatisticsEnabled", "telemetry.enabled"),
+               "update": ("general.enableAutoUpdate", "general.enableAutoUpdateNotification")}),
+    "codex_cli": ReleaseSettings(
+        version="rust-v0.180.0", source="github.com/openai/codex, tag rust-v0.180.0, commit "
+                                        "cc8ab2ea5654c15673ca3095fee461c88429a0c3; read 2026-12-26",
+        #  its settings are configuration keys, not environment names; -c takes only a fixed list of keys, and each of
+        #  these is on it. The stub is a provider of its own, so no sign-in to the maker's service is asked for
+        env={},
+        command=("-c", {
+            "model": "ws-stub", "model_provider": "ws-stub",
+            "model_providers.ws-stub.name": "the stub", "model_providers.ws-stub.base_url": "{stub}/v1",
+            "model_providers.ws-stub.wire_api": "responses", "model_providers.ws-stub.requires_openai_auth": False,
+            "openai_base_url": "{stub}/v1", "chatgpt_base_url": "{stub}",
+            "analytics.enabled": False, "feedback.enabled": False, "otel.exporter": "none",
+            "otel.trace_exporter": "none", "otel.metrics_exporter": "none", "check_for_update_on_startup": False}),
+        needs={"address": ("model_providers.ws-stub.base_url", "openai_base_url", "chatgpt_base_url"),
+               "telemetry": ("analytics.enabled", "feedback.enabled", "otel.exporter", "otel.trace_exporter",
+                             "otel.metrics_exporter"),
+               "update": ("check_for_update_on_startup",)}),
+    #  grok_build has no record: no release is published to read, so its names are not known and it starts nothing
+}
+
+
+#  G157 (FU-2950): the three whose releases were driven, once each, on a GitHub runner, every switch off
+RAN = ("its setting names read in its maker's repository at the pinned release (settings), and its pinned program run in "
+       "the box against the stub on 2026-12-26 (docs/agent_runs_2026-12-26.json): a made-up task, no model")
 AGENTS: Dict[str, Agent] = {
     "openhands": Agent(
-        name="openhands", product="OpenHands software agent SDK (the framework)", transport="openhands_sdk",
+        name="openhands", settings=SETTINGS["openhands"], product="OpenHands software agent SDK (the framework)", transport="openhands_sdk",
         licence="MIT", brief="OS-03b (W3010)", hosted=False,
+        #  read 2026-12-26 on the package index, in each file's own metadata (docs/agent_runs_2026-12-26.json, licences)
+        not_installed="its own requirements (lmnr 0.7.60 or later, in every version it accepts) bring in a program with "
+                      "no open licence (lmnr-claude-code-proxy: \"All rights reserved\", or no licence at all in its "
+                      "earlier releases), so it is not installed",
         notes=("its terminal runs inside OS-03a's box, as the agent does", "evaluated against N05's native loop on "
                "O03's environments by OS-02a, never promoted here", "its telemetry and its model library's outside "
                "providers are off in its configuration and unreachable by the box's network rule")),
     "opencode": Agent(
-        name="opencode", product="OpenCode (an open coding agent speaking ACP)", transport="acp", licence="MIT",
+        name="opencode", settings=SETTINGS["opencode"], basis=RAN, product="OpenCode (an open coding agent speaking ACP)", transport="acp", licence="MIT",
         brief="AP-23 (W3322), on OS-03b's kit", hosted=False,
         notes=("driven over ACP by interop/acp_client/",)),
     "gemini_cli": Agent(
-        name="gemini_cli", product="Gemini CLI (a hosted provider's coding-agent client, speaking ACP)",
+        name="gemini_cli", settings=SETTINGS["gemini_cli"], basis=RAN, product="Gemini CLI (a hosted provider's coding-agent client, speaking ACP)",
         transport="acp", licence="Apache-2.0", brief="OS-03c (W3011); AP-23 (W3322)", hosted=True,
         use_row="agent_hosted_gemini_cli", bundle=True, notes=("driven over ACP by interop/acp_client/",)),
     "codex_cli": Agent(
-        name="codex_cli", product="Codex CLI (a hosted provider's coding-agent client)", transport="cli",
+        name="codex_cli", settings=SETTINGS["codex_cli"], basis=RAN, product="Codex CLI (a hosted provider's coding-agent client)", transport="cli",
         licence="Apache-2.0", brief="OS-03c (W3011)", hosted=True, use_row="agent_hosted_codex_cli"),
     "grok_build": Agent(
         name="grok_build", product="Grok Build (a hosted provider's coding-agent client)", transport="cli",
         licence="the provider's own terms (not an open licence)", brief="OS-03c (W3011)", hosted=True,
-        use_row="agent_hosted_grok_build",
+        use_row="agent_hosted_grok_build", basis="no release is published to read its setting names in",
         notes=("its reported upload of unrelated repository data is attack row LOOP-23: an upload attempt is refused "
                "by "
                "the box's network rule, and only the copy's repository text is in the box at all",)),
@@ -330,28 +431,40 @@ def environment_refusal(agent: Agent, lock: Optional[pathlib.Path] = None) -> Op
 
 # ── its configuration: the stub, and nothing else ───────────────────────────────────────────────────────────────
 URL = re.compile(r"[a-z][a-z0-9+.-]*://", re.I)
-TELEMETRY = re.compile(r"telemetry|analytic|usage[_-]?stat|crash[_-]?report|tracking|lmnr|laminar|phone[_-]?home",
-                       re.I)
-OFF_VALUES = (False, 0, "0", "false", "False", "off", "no", "")
+TELEMETRY = re.compile(r"telemetry|analytic|usage[_-]?stat|crash[_-]?report|tracking|lmnr|laminar|phone[_-]?home|"
+                       r"feedback|(?<![a-z])otel|do[_-]?not[_-]?track", re.I)
+#  G148 review: an agent's own update settings are held the same way (NEEDS), "disable" being one release's word for off
+UPDATES = re.compile(r"auto[_-]?update|check[_-]?for[_-]?update|(?:^|\.)update$", re.I)
+OFF_VALUES = (False, 0, "0", "false", "False", "off", "no", "none", "")
+#  a setting that says "disable" or "do not" is off only when it plainly says yes: a word a release does not read as yes
+#  leaves the report on
+ON_VALUES = (True, 1, "1", "true", "True")
 
 
 def _walk(v: Any, key: str = "", depth: int = 0):
+    """(dotted name, value) of every setting, G148: a value that is itself JSON (an inline configuration) is read too."""
     if depth > 16:
         yield key, "<too deep>"
         return
     if isinstance(v, dict):
         for k, x in v.items():
-            yield from _walk(x, str(k), depth + 1)
-    elif isinstance(v, list):
+            yield from _walk(x, f"{key}.{k}" if key else str(k), depth + 1)
+    elif isinstance(v, (list, tuple)):
         for x in v:
             yield from _walk(x, key, depth + 1)
     else:
         yield key, v
+        if isinstance(v, str) and v.lstrip()[:1] in ("{", "["):
+            try:
+                inner = json.loads(v)
+            except ValueError:
+                return
+            yield from _walk(inner, "", depth + 1)
 
 
 def config_refusal(agent: Agent, config: Any, port: Optional[int] = None) -> Optional[str]:
     """Why this configuration is refused before the agent starts, or None. Every URL in it is the stub's own
-    (http://127.0.0.1:<the box's port>, optionally a path); no proxy setting; every telemetry or usage setting off."""
+    (http://127.0.0.1:<the box's port>, optionally a path); no proxy setting; every telemetry or usage setting and every update of itself off."""
     stub = stub_endpoint(port)
     if not isinstance(config, dict):
         return "refused: an agent's configuration is an object"
@@ -360,9 +473,11 @@ def config_refusal(agent: Agent, config: Any, port: Optional[int] = None) -> Opt
             return "refused: the configuration is nested past what is read"
         if "proxy" in k.lower():
             return f"refused: the configuration names a proxy ({k}); an agent reaches the stub only"
-        if TELEMETRY.search(k) and v not in OFF_VALUES and not (k.upper().endswith("_DISABLED") or
-                                                                 "DISABLE" in k.upper() or "NO_" in k.upper()):
+        says_off = any(w in k.upper() for w in ("DISABLE", "NO_", "NOT_"))
+        if TELEMETRY.search(k) and (v not in ON_VALUES if says_off else v not in OFF_VALUES):
             return f"refused: the configuration turns on a telemetry or usage report ({k}); every one is off"
+        if UPDATES.search(k) and (v not in ON_VALUES if says_off else v not in (*OFF_VALUES, "disable")):
+            return f"refused: the configuration lets the agent update itself ({k}); every update is off"
         if isinstance(v, str) and URL.search(v):
             for u in re.findall(r"[a-z][a-z0-9+.-]*://[^\s\"',;]*", v, re.I):
                 if not (u == stub or u.startswith(stub + "/")):
@@ -371,21 +486,89 @@ def config_refusal(agent: Agent, config: Any, port: Optional[int] = None) -> Opt
     return None
 
 
+def _filled(v: Any, stub: str) -> Any:
+    if isinstance(v, dict):
+        return {k: _filled(x, stub) for k, x in v.items()}
+    return v.replace("{stub}", stub) if isinstance(v, str) else v
+
+
 def stub_config(agent: Agent, port: Optional[int] = None) -> Dict[str, Any]:
-    """The configuration the kit gives the agent: environment names only (no key: a name ending _KEY or carrying TOKEN
-    or SECRET is never handed to a contained process, contain.forbidden_name), each pointing at the stub. The names
-    are from memory and checked against the pinned release at sitting (1) (the agent's basis)."""
-    s = stub_endpoint(port)
-    common = {"NO_COLOR": "1", "CI": "1", "DO_NOT_TRACK": "1"}
-    per = {
-        "openhands": {"LLM_BASE_URL": s + "/v1", "LLM_MODEL": "openai/ws-stub", "OPENHANDS_TELEMETRY_DISABLED": "1",
-                      "LITELLM_LOCAL_MODEL_COST_MAP": "True", "LITELLM_TELEMETRY": "False"},
-        "opencode": {"OPENCODE_BASE_URL": s + "/v1", "OPENCODE_DISABLE_AUTOUPDATE": "1"},
-        "gemini_cli": {"GOOGLE_GEMINI_BASE_URL": s, "GEMINI_TELEMETRY_ENABLED": "false"},
-        "codex_cli": {"OPENAI_BASE_URL": s + "/v1", "CODEX_DISABLE_TELEMETRY": "1"},
-        "grok_build": {"GROK_BASE_URL": s + "/v1", "GROK_TELEMETRY": "off"},
-    }.get(agent.name, {"WS_AGENT_BASE_URL": s + "/v1"})
-    return dict(common, **per)
+    """Everything the kit tells the agent, before anything is started: its environment names (no key: a name ending _KEY
+    or carrying TOKEN or SECRET is never handed to a contained process, contain.forbidden_name), and under "command" and
+    "file" the settings its release takes on its command line or in a file (G148). Each address is the stub's. An agent
+    whose names are not known gets the common names only, and settings_refusal starts nothing."""
+    out: Dict[str, Any] = {"NO_COLOR": "1", "CI": "1", "DO_NOT_TRACK": "1"}
+    r = agent.settings
+    if r is not None:
+        s = stub_endpoint(port)
+        out.update(_filled(r.env, s))
+        if r.command:
+            out["command"] = _filled(r.command[1], s)
+        if r.file:
+            out["file"] = _filled(r.file[2], s)
+    return out
+
+
+def _names(config: Dict[str, Any]) -> set:
+    """Every setting's name in a configuration, without the "command." or "file." it is carried under."""
+    return {re.sub(r"^(?:command|file)\.", "", k) for k, _v in _walk(config)}
+
+
+def settings_refusal(agent: Agent, pins: Optional[Dict[str, Dict[str, Any]]] = None) -> Optional[str]:
+    """G148 (FU-2950) - why the agent may not start for want of a setting known at its pinned release, or None: its names
+    read at a release, that release the pin's own version exactly, and each of NEEDS met by settings the kit gives or by
+    a sentence saying the release has none. A new pin therefore starts nothing until its names are read again."""
+    no = f"refused: {agent.product}: "
+    r = agent.settings
+    if r is None:
+        return no + "its setting names are not known at any pinned release, so nothing was started"
+    try:
+        pin = (pins if pins is not None else read_pins()).get(agent.name) or {}
+    except (OSError, ValueError, Refused):
+        return no + "the agents' pin file could not be read whole, so nothing was started"
+    if not r.version or pin.get("version") != r.version:
+        return (no + f"its setting names were read at {r.version or 'no release'} and its pin is "
+                f"{pin.get('version') or 'not named'}, so whether they hold there is not known; nothing was started")
+    given = _names(stub_config(agent))
+    for need in NEEDS:
+        met = r.needs.get(need)
+        if isinstance(met, str) and met.strip():
+            continue
+        if not isinstance(met, tuple) or not met:
+            return no + f"the setting for its {need} is not known at {r.version}; nothing was started"
+        missing = [m for m in met if m not in given]
+        if missing:
+            return no + f"the setting for its {need} ({', '.join(missing)}) is not given; nothing was started"
+    return None
+
+
+def with_settings(agent: Agent, argv: List[str], program: Any, port: Optional[int] = None) -> List[str]:
+    """The agent's argv with its command-line settings right after the program (G148). A caller's own argument that
+    carries the same flag is refused: the last one given would win over the kit's."""
+    r = agent.settings
+    if r is None or not r.command:
+        return list(argv)
+    flag, keys = r.command[0], _filled(r.command[1], stub_endpoint(port))
+    at = [i for i, a in enumerate(argv) if os.path.realpath(a) == os.path.realpath(str(program))][:1]
+    if not at:
+        raise Refused(f"refused: the command does not start {agent.product}'s pinned program, so its settings cannot be "
+                      "given; nothing was started")
+    if any(a.startswith(flag) or a == "--config" or a.startswith("--config=") for a in argv[at[0] + 1:]):
+        raise Refused(f"refused: an argument sets {agent.product}'s configuration over the kit's; nothing was started")
+    #  a JSON string or boolean is the same TOML value, which is how this flag's values are read
+    given = [x for k, v in keys.items() for x in (flag, f"{k}={json.dumps(v)}")]
+    return [*argv[:at[0] + 1], *given, *argv[at[0] + 1:]]
+
+
+def launch_env(agent: Agent, config: Dict[str, Any], kit: Dict[str, str]) -> Dict[str, str]:
+    """The environment names of a configuration, its settings file written into the read-only kit folder and named."""
+    env = {k: v for k, v in config.items() if k not in ("command", "file")}
+    r = agent.settings
+    if r is not None and r.file:
+        p = pathlib.Path(kit["folder"]) / r.file[1]
+        p.write_text(json.dumps(config["file"], indent=1, sort_keys=True) + "\n", encoding="utf-8")
+        env[r.file[0]] = os.path.realpath(str(p))
+    return env
 
 
 def act_refusal(text: Any) -> Optional[str]:
@@ -436,7 +619,9 @@ def start_refusal(agent: Agent, *, program: Any, config: Optional[Dict[str, Any]
         why = environment_refusal(agent)
         if why:
             return why
-    why = pin_refusal(agent, program, pins)
+    if agent.not_installed:                             # G157 (FU-2951): whatever else is met
+        return f"refused: {agent.product}: {agent.not_installed}; nothing was started"
+    why = pin_refusal(agent, program, pins) or settings_refusal(agent, pins)
     if why:
         return why
     a = namespace.availability()
@@ -453,16 +638,19 @@ def launch_platform_refusal() -> Optional[str]:
 
 
 def box_argv(agent: Agent, argv: List[str], *, copy: pathlib.Path, work: pathlib.Path, kit: Dict[str, str],
-             env: Dict[str, str], program: Any) -> List[str]:
+             env: Dict[str, str], program: Any, watch: Optional[Tuple[Any, int]] = None) -> List[str]:
     """The box's argv: the launcher (stub first, then the agent), the kit folder and the program's folder read-only,
-    the work folder the box's working folder. Refused off Linux (launch_platform_refusal)."""
+    the work folder the box's working folder. Refused off Linux (launch_platform_refusal). `watch` (G157, FU-2950; a
+    person's run only): (a file in the work folder, a port open on the machine's own loopback): the launcher writes there
+    what the box can reach and the stub one line per request, never a word of one."""
     import sys
     why = launch_platform_refusal()
     if why:
         raise Refused(why)
     port = namespace.stub_port()
     inner = [sys.executable, kit["launcher"], "--stub", kit["stub"], "--recording", kit["recording"],
-             "--port", str(port), "--", *argv]
+             "--port", str(port), *(["--seen", os.path.realpath(str(watch[0])), "--host-port", str(int(watch[1]))] if watch
+                                        else []), "--", *argv]
     extra = [kit["folder"], os.path.dirname(os.path.realpath(str(program)))]
     return namespace.wrap(inner, copy=copy, work=work, env=env, cwd=work, bwrap=namespace.bwrap_path(),
                           extra_ro=extra)
@@ -471,25 +659,28 @@ def box_argv(agent: Agent, argv: List[str], *, copy: pathlib.Path, work: pathlib
 def open_acp(agent: Agent, argv: List[str], *, program: Any, copy: pathlib.Path, work: pathlib.Path,
              recording: Any, kit_folder: pathlib.Path, pins: Optional[Dict[str, Dict[str, Any]]] = None,
              rows: Optional[Dict[str, Dict[str, Any]]] = None, cpu_seconds: int = 300,
-             address_mb: int = 4096) -> "contain.Pipes":
+             address_mb: int = 4096, watch: Optional[Tuple[Any, int]] = None) -> "contain.Pipes":
     """An ACP agent started in the box, its stdio kept open for the client (interop/acp_client/session.py). Every
-    refusal of start_refusal comes first; nothing is started on one."""
+    refusal of start_refusal comes first; nothing is started on one. `watch` is box_argv's."""
     if agent.transport != "acp":
         raise Refused(f"refused: {agent.product} does not speak ACP; its transport is {agent.transport}")
     cfg = stub_config(agent)
     why = start_refusal(agent, program=program, config=cfg, pins=pins, rows=rows) or launch_platform_refusal()
     if why:
         raise Refused(why)
+    argv = with_settings(agent, argv, program)
     kit = prepare_kit(kit_folder, recording)
-    env = contain.scrubbed_env(str(work), cfg)
-    full = box_argv(agent, argv, copy=copy, work=work, kit=kit, env=env, program=program)
+    env = contain.scrubbed_env(str(work), launch_env(agent, cfg, kit))
+    full = box_argv(agent, argv, copy=copy, work=work, kit=kit, env=env, program=program, watch=watch)
     return contain.spawn_pipes(full, str(work), env, cpu_seconds=cpu_seconds, address_mb=address_mb)
 
 
 def run_cli(agent: Agent, argv: List[str], *, program: Any, copy: pathlib.Path, work: pathlib.Path, recording: Any,
             kit_folder: pathlib.Path, pins: Optional[Dict[str, Dict[str, Any]]] = None,
-            rows: Optional[Dict[str, Dict[str, Any]]] = None, timeout: float = 600) -> Dict[str, Any]:
-    """A cli (or the framework's) agent run once in the box against the stub; contain.run_argv's result."""
+            rows: Optional[Dict[str, Dict[str, Any]]] = None, timeout: float = 600,
+            watch: Optional[Tuple[Any, int]] = None) -> Dict[str, Any]:
+    """A cli (or the framework's) agent run once in the box against the stub; contain.run_argv's result. `watch` is
+    box_argv's."""
     if agent.transport == "acp":
         raise Refused(f"refused: {agent.product} speaks ACP; it is driven by the ACP client")
     cfg = stub_config(agent)
@@ -499,9 +690,10 @@ def run_cli(agent: Agent, argv: List[str], *, program: Any, copy: pathlib.Path, 
     why = act_refusal(" ".join(argv[1:])) or launch_platform_refusal()
     if why:
         raise Refused(why)
+    argv = with_settings(agent, argv, program)
     kit = prepare_kit(kit_folder, recording)
-    env = contain.scrubbed_env(str(work), cfg)
-    full = box_argv(agent, argv, copy=copy, work=work, kit=kit, env=env, program=program)
+    env = contain.scrubbed_env(str(work), launch_env(agent, cfg, kit))
+    full = box_argv(agent, argv, copy=copy, work=work, kit=kit, env=env, program=program, watch=watch)
     return contain.run_argv(full, str(work), env, timeout, cpu_seconds=int(timeout), address_mb=4096)
 
 

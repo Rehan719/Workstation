@@ -1934,6 +1934,10 @@ async def offer_contract(req: ContractRequest, user: dict | None = Depends(get_c
         raise HTTPException(status_code=400, detail="A contract needs a brief.")
     if req.client_vsb == req.provider_vsb:
         raise HTTPException(status_code=400, detail="An entity cannot contract itself.")
+    from agentic_core.economy.not_for_sale import source_text_refusal as _str152      # G152: a contract is always priced
+    _why152 = _str152(req.brief)
+    if _why152:
+        raise HTTPException(status_code=409, detail=f"Not offered: {_why152}.")
     _require_known_party(req.client_vsb, "client")
     _require_known_party(req.provider_vsb, "provider")
     import uuid as _uuid
@@ -1978,6 +1982,10 @@ async def accept_contract(cid: str, user: dict | None = Depends(get_current_user
         _require_known_party(c["client_vsb"], "client")
         if c["status"] != "offered":
             raise HTTPException(status_code=409, detail=f"Contract is {c['status']}, not offered.")
+        from agentic_core.economy.not_for_sale import source_text_refusal as _str152      # review 1 of G152: one offered
+        _why152 = _str152(c.get("brief"))                                                 # before the rule
+        if _why152:
+            raise HTTPException(status_code=409, detail=f"Not accepted: {_why152}.")
         c["status"] = "accepted"
         return _public_contract(c)
     c = _mutate_contracts(_accept)

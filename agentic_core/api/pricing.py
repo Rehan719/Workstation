@@ -164,6 +164,7 @@ def _refuse_if_not_for_sale(deliverable: Dict[str, Any]) -> None:
     if ex:
         by = ex["named_by"]
         how = (f"its domain is '{by['value']}'" if by["field"] == "domain" else
+               f"its content: {by['term']}" if by["field"] == "content" else            # G152: what it holds
                f"its {by['field']} names '{by['term']}'")
         raise HTTPException(status_code=409, detail=(
             f"Not priced: this deliverable names {ex['what']} ({how}), which is not for sale and is not a paid "

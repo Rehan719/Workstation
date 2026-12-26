@@ -34,6 +34,18 @@
    "why": "every other hold's public condition, before public release"
   },
   {
+   "glob": "agentic_core/ops/regulatory_fields.py",
+   "why": "G146 (FU-3265, P18.14): the Owner's own act that confirms or corrects a regulatory row's drafted fields; a loop that could edit it could confirm its own drafts"
+  },
+  {
+   "glob": "agentic_core/person_names.py",
+   "why": "G146 (FU-3160, FU-3248, FU-3264): the one screen that keeps a person's name out of the Owner's review records, the compliance drafts and an entity's assets"
+  },
+  {
+   "glob": "agentic_core/ordinary_words.json",
+   "why": "G146: the words that screen reads a text against; a name added here would pass it"
+  },
+  {
    "glob": "agentic_core/ops/immune_approvals.py",
    "why": "G59 (FU-2476, the Owner's decision C1): the Owner's one command that approves the day's held immune defences"
   },
@@ -294,6 +306,30 @@
    "why": "the dated register of 16 Oct keyed by slot and the model lifecycle store's writer (G20, W2507): a loop that could edit it could add a model's name or rewrite the promoted default"
   },
   {
+   "glob": "agentic_core/ai/native/coverage.py",
+   "why": "the model coverage matrix and the gate every consumer reads (G138, FU-3428): a loop that could edit it could mark a cell met without its record, or let a consumer reach a slot whose row is incomplete"
+  },
+  {
+   "glob": "scripts/coverage_producers.py",
+   "why": "the producers of the coverage records (G163, FU-3430): a loop that could edit one could write a check as passed that never ran, on the evidence a person's promotion of a model rests on"
+  },
+  {
+   "glob": "scripts/test_machine.py",
+   "why": "the test machine's commands (G163): the one program that fetches weights and starts a runtime (the Owner's ruling of 2026-12-26), its secret check and its hiding of every GPU (MQ40)"
+  },
+  {
+   "glob": "agentic_core/ai/native/embeddings.py",
+   "why": "the embedding runner and its gate (G163, FU-3429): a loop that could edit it could run a model file whose coverage row is not complete"
+  },
+  {
+   "glob": "docs/MODEL_COVERAGE.json",
+   "why": "the generated model coverage matrix (G138, FU-3428): never edited by hand; scripts/model_coverage.py writes it from the records"
+  },
+  {
+   "glob": "docs/model_coverage/**",
+   "why": "the coverage records the gate reads (G138 review 1): a loop that could write one could complete a row with a typed record and let a consumer reach a model the bar has not been run on"
+  },
+  {
    "glob": "docs/THREAT_MODEL.json",
    "why": "the threat model per trust boundary (G04, V11 W2806): it indexes the attack census and claims no leg it cannot cite"
   },
@@ -344,6 +380,26 @@
   {
    "glob": "docs/assurance/**",
    "why": "the platform evidence index and the reproduction records (W2804, W2813, merged round G11; P13.4, P13.9): append-only"
+  },
+  {
+   "glob": "scripts/audit_environments.py",
+   "why": "where a counted record and a reproduction were taken (G120; P18.13): a loop that could edit it could count a run made in its own working tree"
+  },
+  {
+   "glob": "scripts/audit_auditors.py",
+   "why": "how the audit's own auditors are launched and their transcripts read (G120b; P18.13): a loop that could edit it could call its own cheating clean"
+  },
+  {
+   "glob": "scripts/auditor_accounts.py",
+   "why": "the auditors' made-up accounts and what counts as this sandbox's own sign-in (G120c; P18.13): a loop that could edit it could let an auditor use a real one"
+  },
+  {
+   "glob": "scripts/auditor_guard.py",
+   "why": "what an auditor may touch, refused before it runs (G120b; P18.13): a loop that could edit it could let an auditor read the answers"
+  },
+  {
+   "glob": "scripts/audit_packets.py",
+   "why": "what the audit's assessors are told (G120; P18.13): a loop that could edit it could tell an assessor its own work is done"
   },
   {
    "glob": "scripts/audit_reproduce.py",
@@ -452,6 +508,22 @@
   {
    "glob": "agentic_core/ai/forecast_rule.py",
    "why": "the one stated rule that refuses a forecast figure on ask (G84, FU-2903, P12.6 clause 1): AE10 reads it"
+  },
+  {
+   "glob": "agentic_core/ai/answer_figures.py",
+   "why": "the one check on a model's answer: a figure nobody gave is withheld or marked (G155, FU-3443)"
+  },
+  {
+   "glob": "agentic_core/ai/figures_rule.py",
+   "why": "the one stated rule that no prompt of the platform asks a model for a figure it cannot know (G155, FU-3443)"
+  },
+  {
+   "glob": "agentic_core/api/_waiting_people.py",
+   "why": "who the one waiting list shows a safeguarding concern and eighteen other kinds to (G155, FU-3444)"
+  },
+  {
+   "glob": "agentic_core/overload.py",
+   "why": "the bounded queue before every route: its limits, one caller's share and what is always answered (G155, FU-3436)"
   },
   {
    "glob": "locks/worker/**",
@@ -978,6 +1050,10 @@
    "why": "the release matrix (G121), rendered by scripts/touch_census.py from the holds' census facts and the regulatory register"
   },
   {
+   "glob": "docs/OWNER_CONFIRM_REGULATORY_FIELDS.md",
+   "why": "the Owner's one-sitting list of each regulatory row's four drafted fields (G137b, FU-3107), rendered by scripts/touch_census.py: a loop that could edit it could show a field as confirmed that the Owner never confirmed"
+  },
+  {
    "glob": "agentic_core/organism/vitals.py",
    "why": "an entity's vital signs from its own records only, 'not measured' where none measures them, and setpoints only as its owner states them (G117, P18.11): a loop that could edit it could read another entity's records into a sign, show a figure nothing measured, or infer a setpoint"
   },
@@ -995,7 +1071,8 @@
   },
   {
    "glob": "docs/assurance/packs/**",
-   "why": "each hold's readiness pack and the scholar review packs bound to their digests (G122), rendered by scripts/hold_readiness.py"  },
+   "why": "each hold's readiness pack and the scholar review packs bound to their digests (G122), rendered by scripts/hold_readiness.py"
+  },
   {
    "glob": "scripts/dossier.py",
    "why": "the dossier generator (G124, P18.16 and P13.18): renders the outside-review questions and packs, prepared only; a loop that could edit it could show a question as answered, a pack as sent, or put a name or a fee in a pack"
@@ -1011,6 +1088,30 @@
   {
    "glob": "docs/assurance/outside_review/**",
    "why": "each professional kind's outside-review pack (G124), rendered by scripts/dossier.py; headed DRAFT, sent by nobody but the Owner"
+  },
+  {
+   "glob": "agentic_core/religious_domain/scholar_texts.py",
+   "why": "what a fixed religious text needs before any feature reads it: a current source, its own digest, no Arabic, a rostered scholar (merged round G158, H09)"
+  },
+  {
+   "glob": "docs/SCHOLAR_TEXTS.json",
+   "why": "the fixed religious texts a person enters, each with its digest and the Owner's sign-off; empty: a loop that could write here could enter a composed text (merged round G158, H09)"
+  },
+  {
+   "glob": "agentic_core/religious_domain/teaching_transcript.py",
+   "why": "no transcription without the recording policy's dated record or outside a review account, and made-up recordings only (merged round G158, H15)"
+  },
+  {
+   "glob": "docs/RECORDING_POLICY.json",
+   "why": "the recording policy's dated record: only the Owner enters it, and every field is empty (merged round G158, H15)"
+  },
+  {
+   "glob": "agentic_core/religious_domain/ask_scholar/meaning_check.py",
+   "why": "the second check on every drafted sentence of AI Ask-a-Scholar: a loop that could edit it could pass a sentence that inverts its source (merged round G158, H22)"
+  },
+  {
+   "glob": "scripts/pin_quran_text.py",
+   "why": "the one command that puts the Qur'an text in the tree, taking only the file whose SHA-256 the Owner recorded (merged round G158, H34)"
   }
  ],
  "settings": [
@@ -1153,6 +1254,14 @@
   {
    "name": "MIGRATION_PULL_ENABLED",
    "why": "whether the platform pulls a customer's records from the customer's own system (REST, SFTP, PostgreSQL, MySQL/MariaDB) through the one pull gate, agentic_core/adapters/pull.py (off; the Owner's word, P16.27; G96)"
+  },
+  {
+   "name": "MIGRATION_OWN_NETWORKS",
+   "why": "which private addresses a migration pull may open: one mandate, one host and one private block an entry, the operator's own word beside the customer's (unset: none; G149, FU-3073)"
+  },
+  {
+   "name": "INTEROP_WITNESS_DIR",
+   "why": "the folder on another disk where the length and last hash of the ledger's append-only records are witnessed, so a rollback of the data disk is refused after a restart too (unset: seen only while the platform runs; G149, FU-3074)"
   },
   {
    "name": "WORKER_INSPECT_AI",

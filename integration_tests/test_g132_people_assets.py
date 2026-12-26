@@ -20,6 +20,7 @@ import pytest
 from fastapi import HTTPException
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+NN = {"names_no_person": True}     # G146: the person entering a text states that it names no person
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "integration_tests"))
 
@@ -172,7 +173,7 @@ def test_g132_a_cost_line_entered_by_a_machine_is_refused_and_writes_nothing(cli
     W = _world(client, monkeypatch, tmp_path, "g132c")
     base = f"/api/v1/assets/entities/{W['ea']}"
     try:
-        a = client.post(base, headers=W["H"]["ann"], json={"what": "a made-up lathe", "kind": "machinery",
+        a = client.post(base, headers=W["H"]["ann"], json={**NN, "what": "a made-up lathe", "kind": "machinery",
                                                             "held": "leased"})
         assert a.status_code == 200, a.text[:300]
         aid = a.json()["asset_id"]
@@ -190,7 +191,7 @@ def test_g132_a_cost_line_entered_by_a_machine_is_refused_and_writes_nothing(cli
         for m in machines:
             for call in (lambda: _as.add_entity_asset_record(W["ea"], aid, {"kind": "lease", "on": "2026-12-02",
                                                                             "amount_wst": 1}, m),
-                         lambda: _as.add_entity_asset(W["ea"], {"what": "a made-up van", "kind": "vehicles",
+                         lambda: _as.add_entity_asset(W["ea"], {**NN, "what": "a made-up van", "kind": "vehicles",
                                                                 "held": "owned"}, m)):
                 with pytest.raises(HTTPException) as e:
                     asyncio.run(call())
@@ -218,12 +219,12 @@ def test_g132_no_tax_payroll_or_statutory_figure_is_produced_for_a_word_or_an_as
     W = _world(client, monkeypatch, tmp_path, "g132d")
     base = f"/api/v1/assets/entities/{W['ea']}"
     try:
-        aid = client.post(base, headers=W["H"]["ann"], json={"what": "made-up office space", "kind": "offices",
+        aid = client.post(base, headers=W["H"]["ann"], json={**NN, "what": "made-up office space", "kind": "offices",
                                                               "held": "leased"}).json()["asset_id"]
         for body in ({"kind": "lease", "on": "2026-11-01", "amount_wst": 100},
                      {"kind": "depreciation", "on": "2026-11-30", "amount_wst": 33.33},
                      {"kind": "maintenance", "on": "2026-12-01"},
-                     {"kind": "insurance", "on": "2026-12-01", "note": "cover noted by the owner"}):
+                     {"kind": "insurance", "on": "2026-12-01", **NN, "note": "cover noted by the owner"}):
             assert client.post(f"{base}/{aid}/records", headers=W["H"]["ann"], json=body).status_code == 200, body
         got = client.get(base, headers=W["H"]["ann"]).json()
         assert tuple(got) == _as.ENTITY_ANSWER_KEYS and got["real_money"] is False, sorted(got)
@@ -281,22 +282,22 @@ def test_g132_an_entitys_physical_assets_are_optional_isolated_and_held_as_the_e
                                          "insurance", "disposal"}
         for kind in _as.ENTITY_KINDS:
             for held in _as.HELD_AS:
-                r = client.post(A, headers=W["H"]["ann"], json={"what": f"made-up {kind}", "kind": kind, "held": held})
+                r = client.post(A, headers=W["H"]["ann"], json={**NN, "what": f"made-up {kind}", "kind": kind, "held": held})
                 assert r.status_code == 200, (kind, held, r.text[:200])
         n = len(json.loads(W["store"].read_text(encoding="utf-8"))[W["ea"]])
-        for body in ({"what": "x", "kind": "spaceship", "held": "owned"}, {"what": "x", "kind": "computers",
-                     "held": "borrowed"}, {"what": "x", "kind": "computers", "held": "owned", "value": 3},
-                     {"what": "call 07700 900123", "kind": "computers", "held": "owned"},
-                     {"what": "a.person@example.com", "kind": "computers", "held": "owned"}, {"what": "",
+        for body in ({**NN, "what": "x", "kind": "spaceship", "held": "owned"}, {**NN, "what": "x", "kind": "computers",
+                     "held": "borrowed"}, {**NN, "what": "x", "kind": "computers", "held": "owned", "value": 3},
+                     {**NN, "what": "call 07700 900123", "kind": "computers", "held": "owned"},
+                     {**NN, "what": "a.person@example.com", "kind": "computers", "held": "owned"}, {**NN, "what": "",
                      "kind": "computers", "held": "owned"}):
             r = client.post(A, headers=W["H"]["ann"], json=body)
             assert r.status_code == 422, (body, r.status_code)
         #  L3
-        mine = client.post(B, headers=W["H"]["ann"], json={"what": "made-up stock", "kind": "inventory",
+        mine = client.post(B, headers=W["H"]["ann"], json={**NN, "what": "made-up stock", "kind": "inventory",
                                                             "held": "supplied"}).json()["asset_id"]
         other_ent = f"/api/v1/assets/entities/{W['ec']}"
         for resp in (client.get(other_ent, headers=W["H"]["ann"]),
-                     client.post(other_ent, headers=W["H"]["ann"], json={"what": "made-up", "kind": "vehicles",
+                     client.post(other_ent, headers=W["H"]["ann"], json={**NN, "what": "made-up", "kind": "vehicles",
                                                                          "held": "owned"}),
                      client.get(A, headers=W["H"]["bo"])):
             assert resp.status_code in (404, 423), (resp.status_code, resp.text[:200])
@@ -312,7 +313,7 @@ def test_g132_an_entitys_physical_assets_are_optional_isolated_and_held_as_the_e
         #  L4
         aid = sorted(a_ids)[0]
         assert client.post(f"{A}/{aid}/records", headers=W["H"]["ann"],
-                           json={"kind": "disposal", "on": "2026-12-10", "note": "sold for scrap"}).status_code == 200
+                           json={"kind": "disposal", "on": "2026-12-10", **NN, "note": "sold for scrap"}).status_code == 200
         r = client.post(f"{A}/{aid}/records", headers=W["H"]["ann"], json={"kind": "maintenance", "on": "2026-12-11"})
         assert r.status_code == 409, r.text[:200]
         again = next(x for x in client.get(A, headers=W["H"]["ann"]).json()["assets"] if x["asset_id"] == aid)
@@ -350,7 +351,10 @@ def test_g132_review2_the_register_claims_no_erasure_of_an_entitys_assets_that_n
     assert len(rows) == 1
     erases = [p for p in (ROOT / "agentic_core").rglob("*.py")
               if re.search(r"@router\.delete\(\s*[\"'][^\"']*(vsb|entit)", p.read_text(encoding="utf-8"))
-              or "entity_assets" in p.read_text(encoding="utf-8") and p.name != "assets.py"]
+              #  CHANGED ON PURPOSE (G172, 2026-12-26): G149's waiting census names the store in a table and opens none
+              #  (test_g149_the_waiting_census_opens_no_store_), so it erases nothing; a delete route in it is still read
+              or "entity_assets" in p.read_text(encoding="utf-8") and p.name != "assets.py"
+              and p.relative_to(ROOT).as_posix() != "agentic_core/api/_waiting_census.py"]
     assert not erases, erases
     assert "erased with the entity" not in rows[0]["kept"], rows[0]["kept"]
     assert "not built" in rows[0]["kept"]
@@ -371,21 +375,21 @@ def test_g132_landing_an_assets_free_text_is_screened_for_personal_data(client, 
     W = _world(client, monkeypatch, tmp_path, "g132p")
     A = f"/api/v1/assets/entities/{W['ea']}"
     try:
-        ok = client.post(A, headers=W["H"]["ann"], json={"what": "made-up laptop", "kind": "computers", "held": "owned"})
+        ok = client.post(A, headers=W["H"]["ann"], json={**NN, "what": "made-up laptop", "kind": "computers", "held": "owned"})
         assert ok.status_code == 200, ok.text[:200]
         aid = ok.json()["asset_id"]
         before = W["store"].read_text(encoding="utf-8")
         for text in ("kept at SW1A 1AA", "issued to QQ 12 34 56 C", "the laptop Zarqa Madeupname uses",
                      "a.person@realmail.co.uk", "ring 07700 900123"):
-            r = client.post(A, headers=W["H"]["ann"], json={"what": text, "kind": "computers", "held": "owned"})
+            r = client.post(A, headers=W["H"]["ann"], json={**NN, "what": text, "kind": "computers", "held": "owned"})
             assert r.status_code == 422, (text, r.status_code, r.text[:200])
             assert text not in r.text, "the refusal echoes the text"
             r = client.post(f"{A}/{aid}/records", headers=W["H"]["ann"],
-                            json={"kind": "maintenance", "on": "2026-12-01", "note": text})
+                            json={"kind": "maintenance", "on": "2026-12-01", **NN, "note": text})
             assert r.status_code == 422, (text, r.status_code, r.text[:200])
         assert W["store"].read_text(encoding="utf-8") == before, "a refused text was written"
         r = client.post(f"{A}/{aid}/records", headers=W["H"]["ann"],
-                        json={"kind": "maintenance", "on": "2026-12-01", "note": "screen replaced"})
+                        json={"kind": "maintenance", "on": "2026-12-01", **NN, "note": "screen replaced"})
         assert r.status_code == 200, r.text[:200]
     finally:
         _done(W)

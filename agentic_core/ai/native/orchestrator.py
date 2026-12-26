@@ -767,6 +767,13 @@ class NativeOrchestrator:
             if not model:
                 raise ResourceSkipped(name, "no local model is named: none is promoted, OLLAMA_MODEL is unset and the "
                                             "local runtime lists no model to choose")
+            #  G138 (FU-3428) - THE COVERAGE GATE: a model larger than the reflex_routing band is used only when its
+            #  slot's coverage row is complete (agentic_core/ai/native/coverage.py); otherwise a skip, the floor
+            #  serves and the record (resources_tried) says why. A small model keeps its status from before G138
+            from agentic_core.ai.native import coverage as _cov138
+            _g138 = _cov138.admit_local(model)
+            if not _g138["admitted"]:
+                raise ResourceSkipped(name, f"held by the coverage gate: {_g138['why']}")
             url = os.getenv("OLLAMA_URL", "http://localhost:11434/api/generate")
             # §6 (W323) — the owned model can actually SERVE: the old read=25.0 hard cap was a
             # self-inflicted ceiling (real warm node generation measured ~72s), so the owned model

@@ -47,11 +47,12 @@ def _pr():
     return _load("g85_protocol_register", "scripts/protocol_register.py")
 
 
-def _tree(tmp_path, edit=None):
-    """A copy of the register (G13's helper) with the generator beside it; `edit(rows)` changes the copy's rows."""
+def _tree(tmp_path, edit=None, pending=()):
+    """A copy of the register (G13's helper) with the generator beside it; `edit(rows)` changes the copy's rows;
+    `pending` puts namespaces back to pending in the copy (W3485: the Owner has vendored MCP and A2A's proto)."""
     import test_g13_protocols as G13
     from agentic_core.interop import versions as V
-    root = G13._copy_tree(tmp_path)
+    root = G13._copy_tree(tmp_path, pending=pending)
     gen = root / V.GENERATOR_REL
     gen.parent.mkdir(parents=True, exist_ok=True)
     gen.write_bytes((ROOT / V.GENERATOR_REL).read_bytes())
@@ -297,13 +298,15 @@ def test_g85_fu2866_mcps_schema_is_stored_with_its_examples_removed_both_sha256_
     from agentic_core.interop import derive, versions as V
     from agentic_core.model_tag import MODEL_ID
     PR = _pr()
-    #  the tree pins the ruled file, pending until the Owner's sitting
+    #  the tree pins the ruled file. CHANGED ON PURPOSE (W3485, landing the Owner's sitting H act 4, 25 Dec 2026): it is
+    #  no longer pending: the Owner vendored the ruled file at their own terminal, one example value removed by the rule
     mcp = V.rows()["MCP"]["schema_files"][0]
     d = mcp["derived_from"]
-    assert d["rule"] == derive.EXAMPLES_REMOVED and d["upstream_sha256"] == RULED_SHA and d["removed"] is None
-    assert RULED_COMMIT in d["ruling"] and "schema/2026-07-28/schema.json" in d["ruling"] and mcp["sha256"] is None
-    with pytest.raises(V.Refused, match="pending"):
-        V.schema("MCP")
+    assert d["rule"] == derive.EXAMPLES_REMOVED and d["upstream_sha256"] == RULED_SHA
+    assert d["removed"] == ["/$defs/ModelHint/properties/name/description"], d["removed"]
+    assert RULED_COMMIT in d["ruling"] and "schema/2026-07-28/schema.json" in d["ruling"] and mcp["commit"] == RULED_COMMIT
+    held = V.schema("MCP").read_bytes()
+    assert mcp["sha256"] == V.sha256_lf(held) != RULED_SHA and not V.model_names_in(held.decode())
     #  the rule itself: every shape gone, the kept example kept, nothing else changed
     pub = _published()
     assert len({m.group(0) for m in MODEL_ID.finditer(pub.decode())}) >= 3
@@ -368,8 +371,9 @@ def test_g85_fu2866_mcps_schema_is_stored_with_its_examples_removed_both_sha256_
     (root / V.REGISTER_REL).write_text(json.dumps(reg, indent=2) + "\n", encoding="utf-8")
     assert any("model-name shape" in p for p in V.verify(root))
     #  a file whose shape sits outside an example: refused, nothing written
+    #  CHANGED ON PURPOSE (W3485): the copy puts MCP back to pending, as the tree held it before the Owner's sitting H
     root2 = _tree(tmp_path / "two", lambda rows: rows["MCP"]["schema_files"][0]["derived_from"].update(
-        upstream_sha256=V.sha256_lf(prose)))
+        upstream_sha256=V.sha256_lf(prose)), pending=("MCP",))
     (tmp_path / "prose.json").write_bytes(prose)
     with pytest.raises(SystemExit, match="not widened"):
         PR.vendor("MCP", tmp_path / "prose.json", V.sha256_lf(prose), RULED_COMMIT, "schema/2026-07-28/schema.json",
@@ -441,7 +445,11 @@ def test_g85_fu2867_the_register_takes_a2as_proto_and_a_json_schema_its_pinned_g
     d = files[2]["derived_from"]
     assert d == {"rule": P.RULE, "from": files[1]["path"], "generator": P.GENERATOR,
                  "generator_sha256": V.sha256_lf((ROOT / P.GENERATOR).read_bytes())}
-    assert all(f["sha256"] is None for f in files[1:]) and V.verify() == []
+    #  CHANGED ON PURPOSE (W3485, landing the Owner's sitting H act 4, 25 Dec 2026): the Owner vendored a2a.proto (commit
+    #  33035925), and the generated file is the pinned generator's output from it; nothing of A2A is pending
+    assert all(f["sha256"] for f in files) and V.verify() == [] and not [p for ns, p in V.pending() if ns == "A2A"]
+    assert files[1]["commit"].startswith("33035925")
+    assert V.sha256_lf(P.json_schema(V.schema("A2A", None, 1).read_text(encoding="utf-8"))) == files[2]["sha256"]
     #  the reader and the generator
     model = P.parse(PROTO)
     assert model["package"] == "a2a.v1" and set(model["messages"]) >= {"Part", "Message", "Task", "Task.Status"}
@@ -511,12 +519,16 @@ def test_g85_fu2869_the_register_names_acp_commerces_release_of_seven_files_in_t
     PR = _pr()
     row = V.rows()["ACP_COMMERCE"]
     files = row["schema_files"]
-    assert "schema_release" not in row and len(files) == 1 and files[0]["path"] == \
+    #  CHANGED ON PURPOSE (merged round G160): the seven are declared file by file, so the bundle the Owner vendored is
+    #  still handed out while the others are pending; which are, and that none is refused, is test_g160_'s
+    assert row["schema_release"]["files_expected"] == len(row["schema_release"]["declared"]["files"]) == 7
+    assert len(files) in (1, 7) and files[0]["path"] == \
         "agentic_core/interop/schemas/acp_commerce/2026-04-17/schema.json" and files[0]["sha256"] is not None
-    assert V.release_state("ACP_COMMERCE")["state"] == "whole"
+    assert V.release_state("ACP_COMMERCE")["state"] == ("whole" if len(files) == 7 else "pending")
+    assert V.schema("ACP_COMMERCE").is_file()
     assert "cart, delegate_authentication, delegate_payment, discount, extension and feed" in row["note"]
-    assert next(r for r in json.loads((ROOT / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
-                if r["id"] == "FU-2869")["status"] == "open"
+    assert (next(r for r in json.loads((ROOT / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+                 if r["id"] == "FU-2869")["status"] == "open") is (len(files) == 1) or len(files) == 7
     _isolated(monkeypatch, tmp_path)
 
     def g85_form(rows):
@@ -525,7 +537,8 @@ def test_g85_fu2869_the_register_names_acp_commerces_release_of_seven_files_in_t
             "folder": "agentic_core/interop/schemas/acp_commerce/2026-04-17/",
             "source_repo": "agentic-commerce-protocol/agentic-commerce-protocol", "files_expected": 7, "note": "G85"}
     root = _tree(tmp_path, g85_form)
-    (root / files[0]["path"]).unlink()
+    for f in files:
+        (root / f["path"]).unlink()
     assert V.release_state("ACP_COMMERCE", root)["state"] == "pending"
     with pytest.raises(V.Refused, match="release is not yet whole"):
         V.schema("ACP_COMMERCE", root)
@@ -561,7 +574,10 @@ def test_g85_the_register_is_whole_and_sitting_two_names_each_vendoring_step_wit
     PR = _pr()
     assert PR.problems() == []
     pend = {ns for ns, _p in V.pending()}
-    assert {"MCP", "A2A"} <= pend and "ACP_COMMERCE" not in pend    # CHANGED ON PURPOSE (G93 landing: the Owner's file)
+    #  CHANGED ON PURPOSE (W3485, landing the Owner's sitting H act 4, 25 Dec 2026): MCP and A2A's proto are vendored,
+    #  so nothing is pending (it was {"MCP", "A2A"} from G93's landing)
+    #  CHANGED ON PURPOSE (merged round G160): the two releases declared file by file are pending until the Owner's act
+    assert pend <= {"ACP_COMMERCE", "AP2"}, pend
     sit = (ROOT / "docs" / "OWNER_SITTINGS.md").read_text(encoding="utf-8")
     s2 = sit[sit.index("## Sitting 2"):]
     act6 = next(ln for ln in s2.splitlines() if ln.startswith("| 6 |"))

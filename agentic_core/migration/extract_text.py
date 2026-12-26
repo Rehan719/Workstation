@@ -14,8 +14,10 @@ its bytes only when, read now:
   * its bytes are the bytes that landed and were screened (their sha256 is the item's);
   * it is one of EXTRACT_KINDS (a document the product's own readers also read).
 Only that one file is sent, as a PUT of its bytes to the one named send endpoint; the service is never asked to fetch,
-unpack or keep anything (those paths are refused). The text answered is returned, bounded (TEXT_MOST), and not stored
-here; it passes the kit's synthetic screen. It is made-up data only (the mandate's synthetic sources).
+unpack or keep anything (those paths are refused). The text answered is returned, bounded (TEXT_MOST); it passes the
+kit's synthetic screen. It is made-up data only (the mandate's synthetic sources). KEPT ONLY WITH ITS UPLOAD (G44a,
+FU-2980): keep() writes it in the upload's own folder of the raw zone (raw/files/<item>/extracted.txt), with its count
+and digest on the upload's own staging record, so whatever erases the upload erases the text; it is kept nowhere else.
 
 Nothing here calls a model, sets a switch, deletes anything or reaches anything but a loopback literal."""
 from __future__ import annotations
@@ -32,7 +34,9 @@ SERVICE = "tika"
 SEND = ("PUT", "/rmeta/text")
 EXTRACT_KINDS = (".pdf", ".docx")
 TEXT_MOST = 1_000_000
-CONTENT = "X-TIKA:content"
+#  G151 (FU-2977; read live in CI, 26 Dec 2026): the field the server's release 4.3.0 gives a part's text in. The name from
+#  memory ("X-TIKA:content") was not in its answer, and the text read back empty with nothing said
+CONTENT = "tk:content"
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
@@ -97,6 +101,33 @@ def extract(mandate_id: str, item_id: str, cl: SV.Client, *, by: Any) -> Dict[st
         raise Refused("no text was answered for this file: nothing is guessed", 404) from None
     if not isinstance(ans, list) or not all(isinstance(x, dict) for x in ans):
         raise Refused("the service's answer is not a list of parts", 502)
+    if not any(CONTENT in x for x in ans):                      # G151: never an empty text for an answer not understood
+        raise Refused(f"the service's answer names no text ({CONTENT}): nothing was read", 502)
     text = "\n".join(str(x.get(CONTENT) or "") for x in ans)
     return {"item": item_id, "parts": len(ans), "chars": len(text), "text": text[:TEXT_MOST],
             "cut": len(text) > TEXT_MOST, "data_class": SV.DATA_CLASS}
+
+
+KEPT_NAME = "extracted.txt"
+
+
+def keep(mandate_id: str, got: Dict[str, Any], *, by: Any) -> Dict[str, Any]:
+    """G44a (FU-2980): an extraction's text kept as a record of the upload's own zone. The upload is read again under
+    the staging lock: one erased or moved since is refused, and nothing is kept."""
+    import os
+    from agentic_core.migration import staging as ST
+    item_id = got["item"]
+    with ST._lock(mandate_id):
+        why = screened_refusal(mandate_id, item_id)
+        if why:
+            raise Refused(why, 409)
+        doc = ST._read(mandate_id)
+        folder = M.zone_path(mandate_id, "raw", "files", item_id)
+        part = folder / (KEPT_NAME + ".part")
+        part.write_bytes(got["text"].encode("utf-8"))
+        os.replace(part, folder / KEPT_NAME)            # the whole file, replaced (w1517)
+        doc["items"][item_id]["extracted"] = {
+            "at": ST._now(), "by": ST._person_of(by), "chars": got["chars"], "cut": got["cut"], "parts": got["parts"],
+            "sha256": hashlib.sha256(got["text"].encode("utf-8")).hexdigest()}
+        ST._write(mandate_id, doc)
+    return {"kept": f"raw/files/{item_id}/{KEPT_NAME}", "sha256": doc["items"][item_id]["extracted"]["sha256"]}

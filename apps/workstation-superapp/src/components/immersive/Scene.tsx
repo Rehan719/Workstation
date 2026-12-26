@@ -67,7 +67,7 @@ const FlatView: React.FC<{ scene: SceneDescription; selected: string | null; onS
     {scene.outline && <path d={scene.outline} fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden="true" />}
     {scene.objects.map(o => {
       const on = o.id === selected;
-      const tone = on ? 'text-amber-300' : o.emphasis ? 'text-warn' : 'text-ink-muted';
+      const tone = on ? 'text-warn' : o.emphasis ? 'text-warn' : 'text-ink-muted';
       const common = { 'data-object': o.id, onClick: () => onSelect(o.id), className: tone };
       if (o.kind === 'region') {
         return (<ellipse key={o.id} {...common} cx={o.flat.x} cy={o.flat.y} rx={o.flat.rx ?? 10} ry={o.flat.ry ?? 10}
@@ -116,7 +116,7 @@ const ThreeView: React.FC<{ scene: SceneDescription; selected: string | null; re
       camera.position.set(0, 2, 9);
       const dim = tone('text-ink-muted');
       const strong = tone('text-warn');
-      const chosen = tone('text-amber-300');
+      const chosen = tone('text-warn');
       const meshes = new Map<string, import('three').Mesh>();
       for (const o of scene.objects) {
         const geo = o.kind === 'room' ? new T.BoxGeometry(2.2, 1.2, 5.5)
@@ -185,7 +185,7 @@ export const Scene: React.FC<{
       className="space-y-2 p-2 rounded border border-subtle">
       <h5 className="text-xs font-bold text-ink-secondary">{scene.title}</h5>
       <p className="text-xs text-ink-muted">{scene.summary}</p>
-      {scene.label && <p data-testid="scene-placeholder-label" className="text-[9px] font-bold text-amber-300">{scene.label}</p>}
+      {scene.label && <p data-testid="scene-placeholder-label" className="text-xs font-bold text-warn">{scene.label}</p>}
       {gl ? (
         <button type="button" data-testid="scene-show-3d" aria-pressed={show3d} onClick={() => setShow3d(v => !v)}
           className="text-xs underline text-ink-secondary">{show3d ? 'Hide the 3D view' : 'Show the 3D view'}</button>

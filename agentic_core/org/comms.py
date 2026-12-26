@@ -1237,9 +1237,12 @@ def mark_delivered(vsb_id: str, channel_id: str, taken: Dict[str, List[int]]) ->
 
 
 def _change(vsb_id: str, c: Dict[str, Any], message_id: str, act):
+    return _change_in(open_log(vsb_id, c["channel_id"]), message_id, act)
+
+
+def _change_in(log: _Log, message_id: str, act):
     if not valid_id(message_id, "msg"):
         raise NotYours()
-    log = open_log(vsb_id, c["channel_id"])
     with log.lock():                                    # FU-2816: the message's own segment only
         h = log.head()
         n = log.seq_of(message_id, h)
@@ -1371,7 +1374,10 @@ def export_mine(vsb_id: str, me: str) -> List[Dict[str, Any]]:
                 out.append({"channel_id": None, "channel_kind": "between entities", "with_entity": m.get("to_entity"),
                             "seq": m.get("seq"), "at": m.get("at"),
                             "body": next((p.get("text") for p in m.get("parts") or [] if isinstance(p, dict)), None),
-                            "removed": None, "versions": []})
+                            "removed": REMOVED.get((m.get("tombstone") or {}).get("by_role")) if m.get("tombstone")
+                            else None,
+                            "versions": [{"body": v.get("body"), "at": v.get("at")} for v in m.get("versions") or []
+                                         if isinstance(v, dict)]})      # FU-3068: kept once its author removed it
     return out
 
 
@@ -1516,6 +1522,40 @@ def tombstone_imported(vsb_id: str, ws_ids: List[str], tomb: Dict[str, Any]) -> 
     return n
 
 
+def name_imported_readers(vsb_id: str, *, accounts: List[str], record_ws: Optional[str] = None,
+                          person_ws: Optional[str] = None) -> int:
+    """G44a (FU-2815): a person's act (migration/readers.py, which checks who acts and that each account is a member
+    now). record_ws: this one imported channel's members are exactly `accounts`; person_ws: `accounts` added to every
+    imported channel whose source members named that imported person. A channel every member reads already is refused
+    by name, never narrowed. Returns the channels changed."""
+    path = _channels_path(vsb_id)
+    if not path.exists():
+        return 0
+    n = 0
+    with _lock(path):
+        doc = _read(path, _new_channels)
+        for c in doc.get("channels") or []:
+            if not (isinstance(c, dict) and c.get("imported")) or c.get("erased"):
+                continue
+            named = person_ws is not None and person_ws in (c.get("imported_members") or [])
+            if not named and (record_ws is None or c.get("ws_id") != record_ws):
+                continue
+            if c.get("kind") == "announcements":
+                if named:
+                    continue
+                raise Refused(409, "every member reads this imported channel already; nothing was changed")
+            was = list(c.get("members") or [])
+            now = (was + [a for a in accounts if a not in was]) if named else list(accounts)
+            if len(now) > NAMED_CAP:
+                raise Refused(409, f"a channel names at most {NAMED_CAP} members; nothing was changed")
+            if now != was:
+                c["members"] = now
+                n += 1
+        if n:
+            _write(path, doc)
+    return n
+
+
 # ── G42 (AP-32 W3331, P17.31; FU-2734, MQ16) - TWO ENTITIES' OWN CHANNEL, THE A2A CARRIER ─────────────────────────
 #  Two entities of THIS instance share one channel only while an MCP-C01 agreement between them, made by BOTH owners
 #  at the terminal, names "a2a.message" (federation.message_allows, either direction). Built and HELD behind its own
@@ -1651,7 +1691,7 @@ def between_shown(m: Dict[str, Any], reader_entity: str, me: str) -> Dict[str, A
     return {"message_id": m.get("message_id"), "seq": m.get("seq"), "kind": "message", "role": m.get("role"),
             "from_entity": m.get("from_entity"), "to_entity": m.get("to_entity"), "at": m.get("at"),
             "author_label": (m.get("author_label") or ERASED_LABEL) if own else
-            f"a member of {m.get('from_entity')}" if not tomb else ERASED_LABEL,
+            f"a member of {m.get('from_entity')}" if (tomb or {}).get("by_role") != "erased" else ERASED_LABEL,
             "yours": bool(me and m.get("author") == me),
             "material": None if text is None else {"untrusted": text, "fence": BETWEEN_FENCE},
             "removed": REMOVED.get(tomb.get("by_role")) if tomb else None,
@@ -1668,6 +1708,31 @@ def between_read(vsb_id: str, other: str, user: Any, since_seq: int = 0,
     since = max(0, int(since_seq))
     rows = log.between(log.head(), since + 1, since + max(1, min(int(limit), PAGE_MAX)))   # only the segments it needs
     return [between_shown(m, vsb_id, me) for m in rows]
+
+
+def between_remove(src: str, dst: str, user: Any, message_id: Any, confirm_seq: Any) -> Dict[str, Any]:
+    """FU-3068 (P9.4 clause 2, as remove() in the entity's own channels) - the author, a member of src now, takes their
+    own message out of the pair's view, its number typed back (W1797). Its place, number and time stay; the words are
+    kept with the message as its version (the author's export holds them, their erasure blanks them) and shown to
+    neither side. Nobody else removes it: neither entity's owner rules on the other's channel."""
+    me = _me(user)
+    _between_admit(src, dst, user)
+
+    def act(m):
+        if m.get("author") != me or m.get("from_entity") != src:
+            raise NotYours()
+        if m.get("tombstone"):
+            return False
+        if not isinstance(confirm_seq, int) or isinstance(confirm_seq, bool) or confirm_seq != m.get("seq"):
+            raise Refused(409, f"Nothing was removed: confirm_seq must be this message's number, {m.get('seq')}, "
+                               "typed back.")
+        m["versions"] = [{"body": p.get("text"), "at": m.get("at")} for p in m.get("parts") or [] if isinstance(p, dict)]
+        m["parts"] = []
+        m["tombstone"] = {"by_role": "author", "at": _now()}
+        return True
+    m = _change_in(_between_log(src, dst), str(message_id), act)
+    _log.info("org comms: a message between entities removed by its author %s -> %s seq %s", src, dst, m["seq"])
+    return between_shown(m, src, me)
 
 
 def between_count(vsb_id: str) -> int:
@@ -1698,7 +1763,8 @@ def erase_between(account_id: Optional[str]) -> int:
                     for m in rows:
                         if m.get("author") == account_id:
                             m.update({"author": None, "author_label": ERASED_LABEL, "parts": [],
-                                      "idempotency_key": None, "tombstone": {"by_role": "erased", "at": _now()}})
+                                      "versions": [], "idempotency_key": None,
+                                      "tombstone": {"by_role": "erased", "at": _now()}})
                             erased.add(m["seq"])
                             k += 1
                     if k:

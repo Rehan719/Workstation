@@ -90,7 +90,12 @@ def namespace_states(row: Dict[str, Any], peer_rows: Optional[List[Dict[str, Any
                    fact(False, "simulated: every exchange so far is a test's loopback stand-in; nothing is live"))
     files = [f for f in row.get("schema_files") or [] if isinstance(f, dict)]
     unread = [f for f in files if not f.get("sha256")]
-    out["verified"] = (fact(None, "not run: it pins no schema file") if not files else
+    from agentic_core.interop import versions as V
+    #  G160 (FU-2869, FU-3450): a file its release declares and nobody has vendored is said, never read as pinned
+    left = V.declared_left({**row, "schema_files": files})
+    out["verified"] = (fact(False, f"{len(left)} of the {row['schema_release']['files_expected']} schema file(s) its release "
+                                   "declares are not vendored as declared") if left else
+                       fact(None, "not run: it pins no schema file") if not files else
                        fact(False, f"{len(unread)} of its schema file(s) not read and pinned") if unread else
                        fact(True, f"{len(files)} schema file(s) pinned by sha256"))
     item = str(row.get("activation_item") or "none")
@@ -138,14 +143,19 @@ def states(env: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
         out["delegations"] = {"read": True, "live": [{"id": r.get("id"), "protocols": list(
             ((r.get("scope") or {}).get("protocols")) or []), "expires_at": r.get("expires_at")} for r in live],
             "basis": "every delegation not revoked, expired or past its deadline, read now"}
+        from agentic_core.interop import witness as W          # G149 review 1 (FU-3074) - the limit, where the Owner reads
         standing = [r for r in S.rows() if not r.get("lifted_at")]
         out["stops"] = {"read": True, "standing": [{"id": r.get("id"), "scope": r.get("scope"),
                                                     "at": r.get("made_at")} for r in standing],
                         "said": "a stop is made by anyone the platform lets act and lifted only by the Owner at the "
-                                "terminal (python -m agentic_core.interop stop); this page shows them"}
-    except Exception:                                          # noqa: BLE001 - said
-        out["delegations"] = {"read": False, "basis": "the ledger could not be read whole"}
-        out["stops"] = {"read": False, "basis": "the ledger could not be read whole"}
+                                "terminal (python -m agentic_core.interop stop); this page shows them. An older copy of "
+                                "the record of stops and ends put back: " + W.state()["said"]}
+    except Exception as e:                                     # noqa: BLE001 - said
+        #  G149 review 2 (FU-3074) - and why, with what to do, when the store's own fixed sentence says it (no path in it)
+        why = "the ledger could not be read whole" + (
+            f": {e.problem}" if "What to do" in str(getattr(e, "problem", "")) else "")
+        out["delegations"] = {"read": False, "basis": why}
+        out["stops"] = {"read": False, "basis": why}
     out["coverage"] = coverage.summary()
     out["links"] = [{"tab": "mcp", "what": "the MCP grants tab (MCP-B04's governance panel)"},
                     {"tab": "migration", "what": "the Command Centre (BM-20)"}]

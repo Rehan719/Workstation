@@ -78,6 +78,57 @@ TIERS: Dict[str, Dict[str, Any]] = {
 GRAVE_DOMAINS = ("money", "legal", "faith", "medical", "safety")
 
 
+#  G138 (FU-3428) - A MODEL'S TIER IS READ FROM ITS SIZE, NEVER FROM ITS NAME. Before G138 registry() put every pulled
+#  model in reflex_routing, so an 8B or a 14B model on a bigger machine was listed as a 1-3B router and never as the
+#  specialist or the synthesis tier it is. The size is the one the local runtime's list (or a slot's weights record)
+#  reports: the parameter count first, and the file size only when no count is reported. The bands are the roadmap's
+#  (a 1-3B router, an 8B specialist, a 14-15B reasoner and coder) with room either side; a model the runtime reports no
+#  size for is kept where it was before G138 (reflex_routing) and the basis says so.
+PARAMETER_BANDS = (("reflex_routing", 0, 6_000_000_000), ("domain_specialist", 6_000_000_000, 12_000_000_000),
+                   ("synthesis", 12_000_000_000, None))
+#  the file sizes those counts have at 4-bit (a 3B model about 2 GB, an 8B about 4.7-4.9 GB, a 14B about 9 GB)
+FILE_BANDS = (("reflex_routing", 0, 4_000_000_000), ("domain_specialist", 4_000_000_000, 8_000_000_000),
+              ("synthesis", 8_000_000_000, None))
+_PARAM_UNITS = {"K": 1e3, "M": 1e6, "B": 1e9, "T": 1e12}
+
+
+def parse_parameter_size(value: Any) -> Optional[int]:
+    """A parameter size as a runtime reports it ("8.0B", "567M", "14.8B") or a count, as an int; None when unread."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value if value > 0 else None
+    t = str(value or "").strip().upper()
+    if not t:
+        return None
+    unit = _PARAM_UNITS.get(t[-1])
+    try:
+        n = float(t[:-1]) * unit if unit else float(t)
+    except ValueError:
+        return None
+    return int(n) if n > 0 else None
+
+
+def _band(bands, n: int) -> str:
+    for tier, lo, hi in bands:
+        if n >= lo and (hi is None or n < hi):
+            return tier
+    return bands[-1][0]
+
+
+def tier_for_size(parameter_size: Any = None, size_bytes: Any = None) -> Tuple[Optional[str], str]:
+    """(tier, basis) from a MEASURED size: the parameter count first, else the file size, else (None, why)."""
+    n = parse_parameter_size(parameter_size)
+    if n:
+        t = _band(PARAMETER_BANDS, n)
+        return t, f"{round(n / 1e9, 2)}B parameters as reported, which is the {t} band"
+    if isinstance(size_bytes, int) and not isinstance(size_bytes, bool) and size_bytes > 0:
+        t = _band(FILE_BANDS, size_bytes)
+        return t, (f"no parameter count was reported; the file is {round(size_bytes / 1e9, 2)} GB as reported, "
+                   f"which is the {t} band")
+    return None, "no parameter count and no file size were reported, so this model's size is not known"
+
+
 def machine() -> Dict[str, Any]:
     """What this machine actually is, measured now. Every field three-state with its own source."""
     out: Dict[str, Any] = {}
@@ -303,14 +354,22 @@ def registry() -> Dict[str, Any]:
         _up = ollama_up()
         _models = local_models() if _up else []
         _caps = {n: local_model_capabilities(n) for n in _models}      # W846 (FU-1129) - the runtime's word
+        from agentic_core.ai.native.model_resource import local_model_size_facts
+        _sizes = {n: local_model_size_facts(n) for n in _models}       # G138 (FU-3428) - the runtime's sizes
         _models_basis = (f"{len(_models)} model(s) pulled locally, read from the local runtime"
                          if _up else
                          "the local model runtime is not answering, so no local model can be reached "
                          "right now — which is a statement about reachability, not about what is pulled")
     except Exception as e:                        # noqa: BLE001
-        _up, _models, _caps = None, [], {}
+        _up, _models, _caps, _sizes = None, [], {}, {}
         _models_basis = f"NOT MEASURED: the model registry could not be consulted ({e.__class__.__name__})"
 
+    #  G138 (FU-3428) - each pulled model's tier by its reported size (unsized: reflex_routing, as before G138)
+    _sized: Dict[str, Tuple[Optional[str], str]] = {
+        n: tier_for_size((_sizes.get(n) or {}).get("parameter_size"), (_sizes.get(n) or {}).get("size_bytes"))
+        for n in _models}
+    _by_size = {t: [n for n in _models if (_sized[n][0] or "reflex_routing") == t]
+                for t in ("reflex_routing", "domain_specialist", "synthesis")}
     tiers = {}
     for name, spec in sorted(TIERS.items(), key=lambda kv: kv[1]["order"]):
         state, why = runnable(name, m)
@@ -319,7 +378,12 @@ def registry() -> Dict[str, Any]:
         if name == "deterministic_logic":
             res = ["the deterministic floor (in-process, no model)"]
         elif name == "reflex_routing":
-            res = list(_models)
+            res = list(_by_size["reflex_routing"])
+        elif name in ("domain_specialist", "synthesis"):
+            #  G138 (FU-3428) - SIZED, not assigned: a model whose reported size is in this tier's band, and only when
+            #  the tier is runnable here (a tier that is not runnable holds no resources; the model is not put in
+            #  reflex_routing instead, because an 8B model is not a 1-3B router)
+            res = list(_by_size[name]) if state == RUNNABLE else []
         elif name == "perception":
             #  P3.5 clause (3) — MATCHED, not assigned. This branch returned [] for every tier above
             #  reflex_routing with the comment "the higher tiers get nothing, because nothing on this
@@ -337,8 +401,15 @@ def registry() -> Dict[str, Any]:
             "runnable_basis": why,
             "resources": res,
             "resource_count": len(res),
+            "sized": {n: _sized[n][1] for n in _by_size.get(name, [])} if name in _by_size else {},
             "resources_basis": (
                 _models_basis if name == "reflex_routing" else
+                (f"{len(res)} pulled model(s) whose reported size is in this tier's band: "
+                 + "; ".join(f"{n}: {_sized[n][1]}" for n in res)) if (name in ("domain_specialist", "synthesis")
+                                                                       and res) else
+                (f"{len(_by_size[name])} pulled model(s) are in this tier's size band but the tier is not runnable "
+                 f"here, so it holds none: {why}") if (name in ("domain_specialist", "synthesis")
+                                                       and _by_size[name]) else
                 "the floor runs in this process and is always present" if name == "deterministic_logic"
                 else (f"matched by the vision screen: {_vis846['basis']}" if (name == "perception" and res)
                       else (f"NO RESOURCE IS ASSIGNED TO THIS TIER, and that is the honest state rather than "
@@ -443,7 +514,8 @@ def tie_break(candidates: List[Dict[str, Any]], data_class: str = "internal", ri
             "no_score": "no numeric route score is computed or published (Owner ruling 2026-09-30)"}
 
 
-def route(domain: str, risk: str = "normal", data_class: str = "internal") -> Dict[str, Any]:
+def route(domain: str, risk: str = "normal", data_class: str = "internal",
+          reg: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """Choose a tier by domain and risk, starting from what the request WANTS and walking down.
 
     THE CHOICE CARRIES ITS BASIS — the bar's second clause — and the basis names what was considered and
@@ -455,7 +527,7 @@ def route(domain: str, risk: str = "normal", data_class: str = "internal") -> Di
     and it was unreachable, which is the same dead-branch defect this plan keeps finding in other
     people's code; it is gone rather than kept as decoration.
     """
-    reg = registry()
+    reg = reg if isinstance(reg, dict) else registry()
     tiers = reg["tiers"]
     considered: List[Dict[str, Any]] = []
 
@@ -485,6 +557,14 @@ def route(domain: str, risk: str = "normal", data_class: str = "internal") -> Di
             considered.append({"tier": name, "why_not": (
                 f"RUNNABLE here but no resource is assigned to it. {t['resources_basis']}")})
             continue
+        #  G138 (FU-3428) - THE COVERAGE GATE: a tier above reflex_routing uses only a resource whose coverage row is
+        #  complete (agentic_core/ai/native/coverage.py); the floor and the small models keep their status
+        from agentic_core.ai.native import coverage as _cov138
+        _adm138, _why138 = _cov138.admit_tier(name, t["resources"])
+        if not _adm138:
+            considered.append({"tier": name, "why_not": f"held by the coverage gate: {_why138}"})
+            continue
+        t = {**t, "resources": _adm138}
         #  W850 (FU-1088) - the resources of the chosen tier, ordered by the ruled tie-break; on this platform a
         #  tier's resources are owned and local, so privacy fit cannot separate them, and the record says which
         #  term did, or that none could

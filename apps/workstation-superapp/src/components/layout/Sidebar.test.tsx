@@ -8,7 +8,7 @@
 // answered on a fresh store with sign-in on (Sidebar.fixture.json, captured by w1237_capture.py: the session with no
 // token, and the session of a made-up account signed in). The route is answered by the token stored when it is
 // asked, as the server answers by the token the request carries.
-// Capture (W1769): Sidebar.fixture.json - its capture script is not kept; how it was captured: Capture
+// Capture (W1769; G150): Sidebar.fixture.json - captured again by g150_signin_capture.py; how it was first captured: Capture
 // Sidebar.fixture.json from the app's own routes, on a fresh isolated store with sign-in ON and self-serve signup on
 // (usage: w1237_capture.py TREE OUT). Its script (w1237_capture.py) is not kept in the tree: it gives a switch a
 // value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set

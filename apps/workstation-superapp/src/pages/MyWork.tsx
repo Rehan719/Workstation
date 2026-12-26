@@ -124,7 +124,7 @@ export const MyWork: React.FC = () => {
             <p className="text-xs font-bold text-ink-muted mt-1">Checking your workspace…</p>
           )}
           {syncError && (
-            <p role="alert" className="text-[10px] font-bold text-vital mt-1">
+            <p role="alert" className="text-xs font-bold text-danger mt-1">
               Workspace sync failed — showing what is stored in this browser. {syncError}
             </p>
           )}

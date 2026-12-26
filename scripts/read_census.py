@@ -436,6 +436,10 @@ def main(argv=None) -> int:
                 users[name] = {"user_id": str(_uuid.uuid4()), "username": name,
                                "hashed_password": ac._pwd_ctx.hash("w1737-pw-12345"), "role": role,
                                "created_at": _time.strftime("%Y-%m-%dT%H:%M:%SZ", _time.gmtime()), "api_keys": []}
+                #  G146 (FU-3134) - this census's own throwaway store: its made-up accounts stand for ones a gated route
+                #  made, or the core's gate refuses every read of them and the census measures nothing
+                from agentic_core.auth import account_origin
+                account_origin.stamp(users[name], "register", gate_asked=True)
                 ac._save_users(users)
                 tok = c.post("/api/v1/auth/token", data={"username": name, "password": "w1737-pw-12345"})
                 if tok.status_code != 200:

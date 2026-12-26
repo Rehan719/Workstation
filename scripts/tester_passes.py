@@ -8,7 +8,7 @@
     python scripts/tester_passes.py report
     python scripts/tester_passes.py redeploy --commit C --date D --said "the Owner's words"     (W1676b)
     python scripts/tester_passes.py owner-go --date D --said "the Owner's words"                (W1676b)
-    python scripts/tester_passes.py live-check --base URL --per-persona 10 --total 100         (W1676b)
+    python scripts/tester_passes.py live-check --base URL --per-persona 10 --total 140         (W1676b)
     python scripts/tester_passes.py record-live COUNTED.json --root RUN --commit C --date D      (W1676b)
 
 THE RUN SHEET (one pass; W1675 to W1676b build every step, and nothing runs before the Owner's order allows: the
@@ -21,8 +21,9 @@ build, the final audit (P5.22) and its arising items closed, then pass 0):
   --apply --here, record, report. Replay sandboxes, and sealed sandboxes beyond the last two, are removed by literal
   path after their records round (ruled 2026-11-28: they hold synthetic records only).
 
-W1975: begin and record (the command line) REFUSE first while any item of Phases 6 to 12 is open, P10.22 excepted only
-while the register holds the Owner's dated word (agentic_core/plan_followups.py audit_gate_refusals).
+W1975: begin and record (the command line) REFUSE first while any item of Phases 6 to 12 is open, excepted only
+on the Owner's dated word: P10.22, and P6.9, P6.16 and P6.17 while their holds stand, said each time as open and not
+passed (agentic_core/plan_followups.py audit_gate_refusals, audit_gate_carried).
 begin REFUSES pass 0 or pass 1 while FU-1086 (the final audit's row) is open, or while an open row whose source names
 the final audit (the marker "P5.22" with "final audit", which the audit's records round must use) is not owner-gated
 (owner-gated ones are carried and listed); pass 1 until pass 0 is recorded complete; pass N > 1 while a serious finding
@@ -32,7 +33,7 @@ countable). A pass is DRY when complete, holding no serious finding (new, standi
 TWO IN A ROW: the ledger's last two sandbox passes are both dry; a pass that is not dry sets the count back to 0. Pass 0
 is never counted. The live pass's place (the switch, the redeploy, the Owner's go, the live check) is W1676b's
 (built in M20: scripts/tester_live.py): redeploy and owner-go record the Owner's words in the ledger's live place, each
-refused before two dry passes; live-check answers allowed with the ten live personas, or every reason it is refused.
+refused before two dry passes; live-check answers allowed with the live personas, or every reason it is refused.
 The ledger starts with the place empty, and nothing here can turn the live pass on: only the ledger's state, written
 by records rounds on the Owner's word, can.
 W2800 (V01, P13.1): a calibration run is recorded only with its sandbox (--sandbox R), and only when that sandbox was
@@ -376,8 +377,8 @@ def digests_now(repo: Path = REPO) -> Dict[str, Dict[str, str]]:
 
 
 def audit_gate(prompt_text: Optional[str] = None, register: Any = None) -> None:
-    """W1975 (F05, part B): no pass begins and none is recorded while an item of Phases 6 to 12 is open (P10.22 excepted
-    only while the register holds the Owner's dated word), by the rulings in P5.22's block (W1949, W2600): the passes
+    """W1975 (F05, part B): no pass begins and none is recorded while an item of Phases 6 to 12 is open (excepted
+    only on the Owner's dated word: P10.22, and P6.9, P6.16 and P6.17 while their holds stand), by the rulings in P5.22's block (W1949, W2600): the passes
     follow the final audit, and the audit follows those phases. Raises Refused with every open item."""
     from agentic_core import plan_followups as pf
     reasons = pf.audit_gate_refusals(prompt_text, register)
@@ -426,6 +427,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     try:
         if a.cmd in ("begin", "record"):
             audit_gate()
+            from agentic_core import plan_followups as pf
+            for c in pf.audit_gate_carried():           # G177 - open and held off, never read as passed
+                print(c["said"])
         if a.cmd == "begin":
             got = begin(a.n, doc, fr.existing_rows(fr.register_root()), digests_now(), a.cannot_be_dry)
             print(f"pass {a.n} may begin" + (f"; carried: {'; '.join(got['carried'])}" if got["carried"] else "") +

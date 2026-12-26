@@ -26,8 +26,10 @@ FAIL CLOSED. A record that is not whole raises StoreUnavailable: nothing is gran
 stop.py reads as stopped, until the Owner repairs it. No restore puts an older copy back (ops/snapshots.py
 NEVER_RESTORED).
 
-WHAT IT DOES NOT HOLD, said plainly: a person who can write the data disk can put BOTH files back together, or cut the
-record's last lines and the ledger's marks; the chain has no secret in it. A delegation's one use (used_at) is not here.
+BOTH FILES PUT BACK TOGETHER, or both cut (G149, FU-3074): the chain has no secret in it, so its length and last hash are
+witnessed off the data disk (interop/witness.py): in the running process's memory always, and in a folder on another disk
+when the operator names one. WHAT IT DOES NOT HOLD, said plainly: with no such folder, a rollback made while the platform
+was stopped is not seen. A delegation's one use (used_at) is not here.
 
 It holds ids, kinds, a stop's scope and instants: no person, account, label, address or key. Nothing here listens,
 connects, approves or reaches a model."""
@@ -73,7 +75,16 @@ def _hash(row: Dict[str, Any]) -> str:
 
 
 def lines(ledger: Any) -> List[Dict[str, Any]]:
-    """Every line, the chain checked ([] when there is no record). StoreUnavailable when it is not whole."""
+    """Every line, the chain checked ([] when there is no record), held to what was last read of them (G149, FU-3074:
+    interop/witness.py). StoreUnavailable when it is not whole, or is older than its witness."""
+    from agentic_core.interop import witness
+    try:
+        return witness.chained(path(ledger), lambda: _lines(ledger))
+    except witness.Broken as e:
+        raise _broken(str(e)) from None
+
+
+def _lines(ledger: Any) -> List[Dict[str, Any]]:
     p = path(ledger)
     if not os.path.lexists(p):
         return []
@@ -226,6 +237,7 @@ def keep(ledger: Any, rows: List[Any], *, lifting: Optional[str] = None, moving:
             os.close(fd)
     except OSError:
         raise _broken("it could not be written") from None
+    lines(ledger)                                    # G149 (FU-3074) - read back, so its witnesses move on with it
     return len(new)
 
 

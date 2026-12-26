@@ -33,7 +33,8 @@ describe('Introspection, the host CPU headroom bar and its sampling window, rend
     await waitFor(() => expect(row('Host CPU headroom')).toBeTruthy());
     expect(row('Host CPU headroom')!.querySelector('span')!.textContent).toBe(
       `Host CPU headroom (over ${cv.host_cpu_window_seconds} s)`);
-    expect(row('Host CPU headroom')!.querySelector('span.text-white')!.textContent).toBe(`${Math.round(cv.resource_flow)}%`);
+    //  CHANGED ON PURPOSE (G144): the page draws the semantic name, so the test reads it
+    expect(row('Host CPU headroom')!.querySelector('span.text-ink')!.textContent).toBe(`${Math.round(cv.resource_flow)}%`);
   });
 
   it('an answer that names no window draws the bar without one: nothing is typed in its place', async () => {

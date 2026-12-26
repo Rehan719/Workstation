@@ -139,7 +139,8 @@ def test_g78_twenty_the_recording_holds_every_field_sitting_e_found_only_live_an
     assert len(out["people"]) == 6 and len(out["companies"]) == 3
     assert set(out["people"][0]) == set(TW.PEOPLE_FIELDS) and set(out["companies"][0]) == set(TW.COMPANY_FIELDS)
     fu = _fus()["FU-2845"]
-    assert fu["status"] == "open" and "sitting E" in fu["note"] and "161.94 s" in fu["note"], fu["status"]
+    #  CHANGED ON PURPOSE (G151, W3491): the row closed on act 8's run in CI; its note keeps sitting E
+    assert (fu["status"], fu.get("closed_by")) in (("open", None), ("done", "W3491")) and "sitting E" in fu["note"] and "161.94 s" in fu["note"], fu["status"]
     sittings = (ROOT / "docs/OWNER_SITTINGS.md").read_text(encoding="utf-8")
     assert "THE RETRY AFTER SITTING E (23 Dec 2026)" in sittings and "5.39 GB" in sittings
 
@@ -213,7 +214,9 @@ def test_g78_scholarly_terms_entered_declared_fields_documented_and_permits_stil
     rows = _rows()
     for rid, mod in (("crossref-rest-api-terms", CR), ("europe-pmc-web-services-terms", EP)):
         r = rows[rid]
-        assert r["permits"] == [] and r["permits_keeping"] == [], rid
+        #  CHANGED ON PURPOSE (Owner's reading sitting, 2026-12-26): permits entered no wider than the quoted words
+        #  (test_g152_), and only Crossref's metadata may be kept
+        assert r["permits"] and r["permits_keeping"] == (["metadata"] if mod is CR else []), rid
         doc = set(r["documented_fields"])
         assert len(doc) == len(r["documented_fields"]) >= 75, (rid, len(doc))
         undocumented = [f for f in mod.DECLARED["metadata_fields"] if f not in doc]
@@ -224,7 +227,8 @@ def test_g78_scholarly_terms_entered_declared_fields_documented_and_permits_stil
     e = rows["europe-pmc-web-services-terms"]["read_again"]["said"]
     assert "Privacy Notice" in e and "crawling or bulk downloading from the main site is prohibited" in e
     fu = _fus()["FU-3013"]
-    assert fu["status"] == "open" and "permits stays empty" in fu["note"]
+    #  CHANGED ON PURPOSE (Owner's reading sitting, 2026-12-26): the words were read and quoted, so the row closed
+    assert fu["status"] == "done" and "permits stays empty" in fu["note"]
     sc = _mod("_g78_sources_check_b", "scripts/sources_check.py")
     d = sc.load()
     assert sc.scholarly_problems(d) == [] and sc.reached_but_not_permitted(d)[0] == []
@@ -261,7 +265,9 @@ def test_g78_the_cryptoasset_page_and_si_are_sources_of_the_money_rows_which_sta
     reg = {r["id"]: r for r in _load("docs/REGULATORY_APPLICABILITY.json")["rows"]}
     for rid in ("uk-money-tokenisation", "uk-money-custody"):
         r = reg[rid]
-        assert r["sources"] == ["fca-new-cryptoasset-regime", "uksi-2026-102-cryptoassets"], rid
+        #  CHANGED ON PURPOSE (Owner's reading sitting, 2026-12-26): further sources read whole are named after these two
+        assert r["sources"][:2] == ["fca-new-cryptoasset-regime", "uksi-2026-102-cryptoassets"], rid
+        assert "uksi-2011-99-electronic-money" in r["sources"], rid
         assert r["status"] == "unresolved" and "owner_record" not in r, rid
     #  review 1: a row whose sources are read primary sources does not still say none is read
     for r in reg.values():
@@ -289,7 +295,8 @@ def test_g78_nemo_and_the_nim_licence_are_entered_and_nothing_is_adopted():
     assert "Not recorded in the tree: the 4 Dec reading is outside it." not in acc
     assert acc.count("**Not adopted.**") >= 2
     fu = _fus()["FU-3017"]
-    assert fu["status"] == "open" and "install-step time" in fu["note"]
+    #  CHANGED ON PURPOSE (G148, 2026-12-26): the install-step times are in the document's section 2
+    assert fu["status"] == "done" and "install-step time" in fu["note"]
 
 
 # ── T9 ISO, the LSB and prayer times ─────────────────────────────────────────────────────────────────────────────────

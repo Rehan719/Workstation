@@ -2,11 +2,11 @@
 
 IVVA's preparation for an outside review, information only: the narrowest questions, what IVVA has established in-house by evidence class, and the packs. No AI answers a question, nothing is sent by the platform, and before the product is complete nothing leaves. Only the Owner sends, outside the platform, and only the Owner records a state.
 
-82 question(s) over 17 regulatory row(s), the holds whose release names a professional and G128's IP and licence questions; 1 row(s) kept in-house; 0 flagged. Rendered by scripts/dossier.py; do not edit by hand.
+88 question(s) over 17 regulatory row(s), the holds whose release names a professional, G128's IP and licence questions and those the sources' own rows hold; 1 row(s) kept in-house; 0 flagged. Rendered by scripts/dossier.py; do not edit by hand.
 
 | Order | Pack | Professional kind | When | Questions | Rows unblocked | Holds unblocked |
 |---|---|---|---|---|---|---|
-| 1 | pack-solicitor | a solicitor | before launch | 36 | 14 | 69 |
+| 1 | pack-solicitor | a solicitor | before launch | 42 | 14 | 69 |
 | 2 | pack-scholar | a roster scholar | later | 20 | 0 | 20 |
 | 3 | pack-safeguarding-lead | the safeguarding lead | later | 5 | 1 | 69 |
 | 4 | pack-qa-signatory | a QA signatory | later | 1 | 0 | 1 |

@@ -105,7 +105,8 @@ def test_w2409_page_waves_two_and_three_draw_the_semantic_tokens_and_keep_their_
     out = _codemod_check()
     assert f"in {len(cm.WAVE_1) + len(waves) + len(cm.MAPS)} files" in out, out[-200:]   # G79: + MAPS, on purpose
     reads = cm.tested_classes()
-    assert "text-amber-300" in reads.get("apps/workstation-superapp/src/components/immersive/Scene.tsx", set())
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+    assert "text-warn" in reads.get("apps/workstation-superapp/src/components/immersive/Scene.tsx", set())
     tok = json.loads(_read("docs/DESIGN_TOKENS.json"))
     roles = tok["roles"]
     for name, to in (("red-300", "danger"), ("red-400", "danger"), ("red-500", "danger"), ("amber-200", "warn"),
@@ -312,9 +313,10 @@ def test_g31_the_registers_name_the_round_s_rows_and_files():
         [("done", "W3442", "P17.16")] * 2
     new = [r for r in fu.values() if r.get("source", "").startswith(("W2409", "W2410")) and "G31" in r["source"]]
     #  CHANGED ON PURPOSE (review of batch 3's landing, 2026-12-24): merged round G79 built FU-2976 (the fills' and
-    #  borders' semantic tokens) and closed it at its landing, W3440; FU-2975 stays open (built in part)
+    #  borders' semantic tokens) and closed it at its landing, W3440. CHANGED ON PURPOSE (2026-12-26): merged round G144
+    #  built the rest of FU-2975 and closed it, W3497
     assert len(new) == 2 and {r["slot"] for r in new} == {"P11.17"}
-    assert {r["id"]: (r["status"], r.get("closed_by")) for r in new} == {"FU-2975": ("open", None),
+    assert {r["id"]: (r["status"], r.get("closed_by")) for r in new} == {"FU-2975": ("done", "W3497"),
                                                                           "FU-2976": ("done", "W3440")}
     assert "`dark: ink-muted on sky-900`" in fu["FU-2237"]["why"] and "`dark: ink on sky-600`" in fu["FU-2237"]["why"]
     fable = _read("docs/FABLE_DELIVERY_PROMPT.md")

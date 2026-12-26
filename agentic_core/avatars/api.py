@@ -62,7 +62,7 @@ DOMAIN_PROMPTS: Dict[str, str] = {
     "c-suite": "You are a C-Suite advisory avatar (CFO/CTO/COO perspective). Focus on operational and financial clarity.",
     "coe": "You are a Center of Excellence advisory avatar. Focus on best practice, standards, and cross-team enablement.",
     "bto": "You are the BTO (Build-to-Order) Catalog avatar. Help the user configure, understand, and order BTO products.",
-    "capital": "You are the Capital Fund avatar. Help with investment, allocation, and financial reporting questions.",
+    "capital": "You are the Capital Fund avatar. Help with questions on the virtual fund's own records: its allocations and reports. Give no investment advice, valuation or forecast.",
     "employment": "You are the Employment Hub avatar. Help with applications, CVs, interviews, and job search.",
     "realms": "You are a Realm avatar. Help the user navigate and configure their sovereign realm.",
     "domains": "You are a Domain Suite avatar (Religion/Science/Law/Care/Education). Be domain-appropriate and precise.",
@@ -110,6 +110,7 @@ class ChatResponse(BaseModel):
     #   | refused_before_transmission (W1508 - W899's preflight refused it, so the image was not sent)
     #   | refused_by_policy_gate (W2909 - the pre-gate refused the vision call: no vision model ran)
     #   | withheld_by_policy_gate (W2909 - the gate could not check the analysis, so it was not used)
+    #   | held_by_coverage_gate (G138 review 1 - a vision model is named here, but its coverage row is not complete)
     image_status: str = "none"
     # P3.5 clause (2) — WHY, when the status is no_vision_model. A status is a label; the clause asks for
     # "an accurate reason naming what is missing", and `image_status` names only the outcome. This carries
@@ -318,6 +319,17 @@ def _vsb_grounding(vsb_id: str) -> str:
         return ""
 
 
+def _vision_held_why() -> Optional[str]:
+    """G138 review 1 - why the vision model this machine names is held by the coverage gate, or None (none is named, or
+    it is admitted). The reply says this, rather than that no vision model is configured."""
+    model = (os.getenv("OLLAMA_VISION_MODEL") or "").strip()
+    if not model:
+        return None
+    from agentic_core.ai.native import coverage as _cov138
+    _g = _cov138.admit_vision(model)
+    return None if _g["admitted"] else str(_g["why"])
+
+
 async def _ollama_vision(image_base64: str, message: str) -> Optional[str]:
     """In-house vision: analyse an image with the LOCAL vision model OLLAMA_VISION_MODEL names on the machine —
     owned, no external dependency. Returns the analysis text, or None if no local vision model is configured
@@ -329,6 +341,12 @@ async def _ollama_vision(image_base64: str, message: str) -> Optional[str]:
     #  machine there is nothing to ask, and the caller says the image was not analysed ("not configured")
     model = (os.getenv("OLLAMA_VISION_MODEL") or "").strip()
     if not model:
+        return None
+    #  G138 (FU-3428; vision brought forward 2026-12-26, still not switched on for users) - a picture is read only by
+    #  a model whose vision coverage row is complete (agentic_core/ai/native/coverage.py); otherwise nothing is
+    #  asked, and the caller says the image was not analysed
+    from agentic_core.ai.native import coverage as _cov138
+    if not _cov138.admit_vision(model)["admitted"]:
         return None
     _t0, _ok, _tokens, out = _time.perf_counter(), False, None, None
     try:
@@ -588,6 +606,7 @@ async def chat(request: ChatRequest, user: dict | None = Depends(get_current_use
     #  before the chat's own gated call, and its note fed that call's prompt: no gate before it or after it. Now the
     #  pre-gate is asked first (agent avatar-vision); refused, no vision model runs and the image is not analysed.
     from agentic_core.ai import gateway as _w2909_gateway
+    _held_r1: Optional[str] = None       # G138 review 1 - why a vision model named here is held by the coverage gate
     _vision_halt2909 = _w2909_gateway.console_pre_gate("avatar-vision") if request.image_base64 else None
     if request.image_base64 and _vision_halt2909:
         image_status = "refused_by_policy_gate"
@@ -597,6 +616,7 @@ async def chat(request: ChatRequest, user: dict | None = Depends(get_current_use
         # IN-HOUSE-FIRST vision: try a LOCAL Ollama vision model first (owned, no external dependency).
         vision_out = await _ollama_vision(request.image_base64, request.message)
         image_status = "no_vision_model"
+        _held_r1 = None if vision_out else _vision_held_why()     # G138 review 1 - a named model held, said so
         if vision_out:
             image_note = vision_out
             image_understood = True
@@ -663,7 +683,14 @@ async def chat(request: ChatRequest, user: dict | None = Depends(get_current_use
                 image_status = "blocked_by_policy"
                 image_note = ("(Image attached and received. An external vision key is configured but "
                               "AI_ALLOW_EXTERNAL is off, so the image was NOT sent externally and was "
-                              "not analysed — set OLLAMA_VISION_MODEL for in-house vision.)")
+                              "not analysed — " + (f"the in-house vision model named here is held by the coverage "
+                                                   f"gate: {_held_r1}.)" if _held_r1 else
+                                                   "set OLLAMA_VISION_MODEL for in-house vision.)"))
+            elif _held_r1:
+                #  G138 review 1 - a vision model IS named here, but held: said, not "none is configured"
+                image_status = "held_by_coverage_gate"
+                image_note = ("(Image attached and received, and not analysed: the in-house vision model this machine "
+                              f"names is held by the coverage gate until its row is complete ({_held_r1}).)")
             else:
                 # Honest: the image was received but NOT analysed — no fabricated description.
                 image_note = ("(Image attached and received, but no in-house vision model is configured (OLLAMA_VISION_MODEL "
@@ -755,7 +782,9 @@ async def chat(request: ChatRequest, user: dict | None = Depends(get_current_use
         #  a reader concludes an administrator blocked it. Both facts are true and the owned-resource
         #  shortfall is the primary one on an in-house-first platform, so it is stated whenever the image
         #  was not read, whatever the status says about the external path.
-        image_refusal=(_img_intake["refusal"]
+        image_refusal=((((f"A vision model is named on this machine, but it is held by the coverage gate until its "
+                          f"coverage row is complete, so it did not read the image ({_held_r1}). ") if _held_r1 else "")
+                        + (_img_intake["refusal"] or "")).strip() or None
                        if (request.image_base64 and not image_understood) else None),
         image_accepts=list(_img_intake["accepts"]),
         context=request.context,

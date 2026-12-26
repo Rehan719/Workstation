@@ -104,7 +104,7 @@ describe('G47 settings from what you state', () => {
     expect(container.textContent).toBe('');
     unmount();
     const worked = { theme: { value: 'high contrast', from: 'your age band (60 and over)' }, density: { value: 'large', from: 'x' },
-      pacing: { value: 'unhurried', from: 'x' }, navigation: { value: 'guided', from: 'x' } };
+      pacing: { value: 'unhurried', from: 'x' }, layout: { value: 'simple', from: 'x' }, navigation: { value: 'guided', from: 'x' } };
     network((url) => (url.endsWith('/options')
       ? [200, { options: { age_band: ['60 and over'], role: ['learner'], skill: ['new to this'], preference: ['step by step'] }, said: 'Worked out only from the four things you stated here.' }]
       : [200, { settings: worked, said: 'x', kept: false }]));
@@ -116,6 +116,6 @@ describe('G47 settings from what you state', () => {
     expect(update).not.toHaveBeenCalled();
     fireEvent.click(screen.getByTestId('stated-use'));
     expect(update).toHaveBeenCalledWith(prefsFrom(worked));
-    expect(prefsFrom(worked)).toEqual({ appearance: 'light', highContrast: true, fontScale: 'large', guidedMode: true, pacing: 'unhurried' });   // G62 (FU-2878): no layout
+    expect(prefsFrom(worked)).toEqual({ appearance: 'light', highContrast: true, fontScale: 'large', guidedMode: true, pacing: 'unhurried', layout: 'simple' });   // G143: the shell reads the layout
   });
 });

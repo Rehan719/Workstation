@@ -19,12 +19,13 @@ import { ClearConversationButton } from '../avatar/ClearConversationButton';   /
 import { ConversationView } from '../conversation/ConversationView';   // W2404 (P11.8) - the Output column's conversation
 import { Dialog } from '../ui/Dialog';   // W2405 (P11.9) - the phone's menu drawer and Output sheet trap and return focus
 import { ReviewBand } from '../ReviewBand';                                 // W1950 - a review account's band
+import { SafeguardingLeadNotice } from '../SafeguardingLeadNotice';         // G162 (FU-3475) - no safeguarding lead is known
 import { PreviewBanner } from '../PreviewBanner';                           // W3400 - the Owner's local preview's banner
 import { useAvatarSession } from '../../hooks/useAvatarSession';
 import { heightClass, footerStep, FOOTER_MIN_HEIGHT_PX, FOOTER_MAX_HEIGHT_PX } from '../../lib/progressWidth';
 //  W2406 (P11.12 clause 3) - the layout, kept per sign-in and cleared at a change of who is signed in (held with H41)
-import { DEFAULT_LAYOUT, forgetOtherLayouts, readLayout, resetLayout, saveLayout, useLayoutsOpen, useSignInKey,
-         type ShellLayout } from '../../lib/layoutMemory';
+import { DEFAULT_LAYOUT, forgetOtherLayouts, layoutKey, LAYOUT_PREFIX, readLayout, resetLayout, saveLayout,
+         startLayout, statedLayout, useLayoutsOpen, useSignInKey, type ShellLayout } from '../../lib/layoutMemory';
 
 interface ShellProps {
   children: (activeTab: string) => React.ReactNode;
@@ -91,17 +92,33 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
   };
   useEffect(() => {
     forgetOtherLayouts();                       // the last sign-in's layout goes at once, whatever is held
-    const next = layoutsOpen ? readLayout() : { ...DEFAULT_LAYOUT };
+    const next = layoutsOpen ? readLayout() : startLayout();
     layoutNow.current = next;
     setLayoutState(next);
     drawNav(next.sidebar);
   }, [signIn, layoutsOpen]);
   const reset = () => {
     resetLayout();
-    layoutNow.current = { ...DEFAULT_LAYOUT };
-    setLayoutState({ ...DEFAULT_LAYOUT });
+    layoutNow.current = startLayout();
+    setLayoutState(layoutNow.current);
     drawNav(null);
   };
+  //  G143 (P6.2 clause 4) - the layout worked out from what the person stated, read when they save it in Settings: simple
+  //  folds the dock to its rail, standard opens it; a save that leaves it as it was moves nothing the person set by hand
+  const stated = useRef(statedLayout());
+  useEffect(() => {
+    const now = () => {
+      const next = statedLayout();
+      if (next === stated.current) return;
+      stated.current = next;
+      //  who is signed in has just changed (the last person's preferences are gone): the effect above reads the newcomer's
+      //  layout, and nothing of the last one's is kept under them
+      if (layoutKey() !== LAYOUT_PREFIX + signIn) return;
+      updateLayout({ dockCollapsed: next === 'simple' });
+    };
+    window.addEventListener('ws:user-prefs', now);
+    return () => window.removeEventListener('ws:user-prefs', now);
+  }, [updateLayout, signIn]);
 
   //  W2406 (P11.12 clause 5) - FOCUS MODE hides the navigation and the dock: presentation only, nothing is closed or
   //  remounted (the navigation's panel folds and the dock is not drawn). Held with the light theme (H41): offered only
@@ -256,10 +273,11 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
           <div className="mx-auto max-w-full min-w-0" data-trusted-shell={trustedShell}>
             <PreviewBanner />
             <ReviewBand />
+            <SafeguardingLeadNotice identity={identity} />
             {children(activeTab)}
           </div>
         </main>
-        <div className="shrink-0 h-24 border-t border-slate-800/60 bg-sovereign/60 backdrop-blur-sm flex items-center @container">
+        <div className="shrink-0 min-h-24 border-t border-slate-800/60 bg-sovereign/60 backdrop-blur-sm flex items-center @container">
           <ConversationPanel avatar={avatar} />
         </div>
         {/* W2405 (merged round D03, P11.9) - the menu is a drawer at the reading start (left; right in Arabic and Urdu) and
@@ -317,6 +335,7 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
               <div className="mx-auto max-w-full min-w-0" data-trusted-shell={trustedShell}>
                 <PreviewBanner />
                 <ReviewBand />
+                <SafeguardingLeadNotice identity={identity} />
                 {children(activeTab)}
               </div>
             </main>

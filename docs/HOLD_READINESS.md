@@ -8,75 +8,75 @@ Release scopes A and B are withdrawn (decision 14): release is per hold. Rendere
 
 | Hold | Phase | Built | Open items (this / every) | Top class | Who acts on its blocking gaps | Ready |
 |---|---|---|---|---|---|---|
-| H01 | held | yes | 11 / 11 | E1 | the Owner, a roster scholar, the safeguarding lead, a solicitor, an EU regulatory professional, a named reviewer, teachers, a build round | no |
-| H02 | held | yes | 11 / 11 | E1 | the Owner, a roster scholar, the safeguarding lead, a solicitor, an EU regulatory professional, a named reviewer, teachers, a build round | no |
-| H03 | held | yes | 11 / 11 | E1 | the Owner, a roster scholar, the safeguarding lead, a solicitor, an EU regulatory professional, a named reviewer, teachers, a build round | no |
-| H04 | held | no | 3 / 11 | E0 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
-| H05 | held | no | 3 / 11 | E0 | the Owner, a roster scholar, a solicitor, an EU regulatory professional, a build round | no |
-| H06 | held | no | 3 / 11 | E0 | the Owner, a roster scholar, a solicitor, an EU regulatory professional, a build round | no |
-| H07 | held | yes | 3 / 11 | E1 | the Owner, a solicitor, a medical device regulatory professional, an EU regulatory professional, a build round | no |
-| H08 | held | yes | 2 / 11 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
-| H09 | held | yes | 2 / 11 | E1 | the Owner, a roster scholar, a solicitor, an EU regulatory professional, a build round | no |
-| H10 | held | yes | 1 / 11 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
-| H11 | held | yes | 5 / 11 | E1 | the Owner, a solicitor, an EU regulatory professional, a named reviewer, a build round | no |
-| H12 | held | yes | 4 / 11 | E1 | the Owner, a solicitor, an EU regulatory professional, a named reviewer, a build round | no |
-| H13 | held | yes | 2 / 11 | E1 | the Owner, a roster scholar, a solicitor, an EU regulatory professional, a build round | no |
-| H14 | held | yes | 3 / 11 | E1 | the Owner, a roster scholar, a solicitor, an EU regulatory professional, a build round | no |
-| H15 | held | yes | 3 / 11 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
-| H16 | held | yes | 3 / 11 | E1 | the Owner, a roster scholar, a solicitor, an EU regulatory professional, a build round | no |
-| H17 | held | yes | 11 / 11 | E1 | the Owner, a roster scholar, the safeguarding lead, a solicitor, an EU regulatory professional, a named reviewer, teachers, a build round | no |
-| H18 | held | yes | 4 / 11 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
-| H19 | held | yes | 2 / 11 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
-| H20 | held | yes | 3 / 11 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
-| H21 | held | yes | 3 / 11 | E1 | the Owner, a roster scholar, a solicitor, an EU regulatory professional, teachers, a build round, IVVA | no |
-| H22 | held | yes | 3 / 11 | E1 | the Owner, a roster scholar, a solicitor, an EU regulatory professional, a build round | no |
-| H23 | held | yes | 4 / 11 | E1 | the Owner, a roster scholar, a solicitor, an EU regulatory professional, a build round | no |
-| H24 | held | yes | 11 / 11 | E1 | the Owner, a roster scholar, the safeguarding lead, a solicitor, an EU regulatory professional, a named reviewer, teachers, a build round | no |
-| H25 | never in this phase | yes | 16 / 11 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
-| H26 | held | yes | 2 / 11 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
-| H27 | held | yes | 2 / 11 | E1 | the Owner, a roster scholar, a solicitor, an EU regulatory professional, a build round | no |
-| H28 | held | yes | 4 / 11 | E1 | the Owner, a solicitor, an EU regulatory professional, a named reviewer, a build round | no |
-| H29 | held | yes | 3 / 11 | E1 | the Owner, a roster scholar, a solicitor, an EU regulatory professional, a build round | no |
-| H30 | held | yes | 2 / 11 | E1 | the Owner, a roster scholar, a solicitor, an EU regulatory professional, a build round | no |
-| H31 | held | yes | 4 / 11 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
-| H32 | held | yes | 6 / 11 | E1 | the Owner, a roster scholar, a solicitor, an EU regulatory professional, a named reviewer, a build round | no |
-| H33 | held | yes | 1 / 11 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
-| H34 | held | yes | 2 / 11 | E1 | the Owner, a roster scholar, a solicitor, an EU regulatory professional, a build round | no |
-| H35 | held | yes | 4 / 11 | E1 | the Owner, a roster scholar, a solicitor, an EU regulatory professional, a build round | no |
-| H36 | held | yes | 4 / 11 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
-| H37 | held | yes | 5 / 11 | E1 | the Owner, a roster scholar, a solicitor, an EU regulatory professional, a build round | no |
-| H38 | held | yes | 5 / 11 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
-| H39 | never to the public | yes | 1 / 11 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
-| H40 | never to the public | yes | 1 / 11 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
-| H41 | held | yes | 1 / 11 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
-| H42 | held | yes | 2 / 11 | E1 | the Owner, a roster scholar, a solicitor, an EU regulatory professional, a build round | no |
-| H43 | held | yes | 2 / 11 | E1 | the Owner, a roster scholar, a solicitor, an EU regulatory professional, a build round | no |
-| H44 | held | yes | 2 / 11 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
-| H45 | held | yes | 2 / 11 | E1 | the Owner, a solicitor, an EU regulatory professional, a named reviewer, a build round | no |
-| H46 | held | yes | 1 / 11 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
-| H47 | held | yes | 1 / 11 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
-| H48 | held | yes | 2 / 11 | E1 | the Owner, a solicitor, an EU regulatory professional, a qualified person, a build round | no |
-| H49 | held | yes | 1 / 11 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
-| H50 | held | yes | 2 / 11 | E1 | the Owner, a solicitor, an EU regulatory professional, a qualified person, a build round, IVVA | no |
-| H51 | held | yes | 2 / 11 | E1 | the Owner, a roster scholar, a solicitor, an EU regulatory professional, a build round | no |
-| H52 | held | yes | 2 / 11 | E1 | the Owner, a roster scholar, a solicitor, an EU regulatory professional, a build round | no |
-| H53 | held | yes | 2 / 11 | E1 | the Owner, a roster scholar, a solicitor, an EU regulatory professional, a build round | no |
-| H54 | held | yes | 3 / 11 | E1 | the Owner, a roster scholar, a solicitor, an EU regulatory professional, a build round | no |
-| H55 | held | yes | 3 / 11 | E1 | the Owner, the safeguarding lead, a solicitor, an EU regulatory professional, a build round | no |
-| H56 | held | yes | 1 / 11 | E1 | the Owner, a solicitor, an EU regulatory professional, a named reviewer, a build round | no |
-| H57 | held | yes | 1 / 11 | E1 | the Owner, a solicitor, an EU regulatory professional, a named reviewer, a build round | no |
-| H58 | held | yes | 3 / 11 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
-| H59 | held | yes | 2 / 11 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round, IVVA | no |
-| H60 | held | yes | 2 / 11 | E1 | the Owner, a solicitor, an EU regulatory professional, a named reviewer, named translators, a build round | no |
-| H61 | held | yes | 2 / 11 | E1 | the Owner, a solicitor, an EU regulatory professional, a named reviewer, a build round | no |
-| H62 | held | yes | 2 / 11 | E1 | the Owner, a solicitor, an EU regulatory professional, a named reviewer, a build round | no |
-| H63 | held | yes | 11 / 11 | E1 | the Owner, a roster scholar, the safeguarding lead, a solicitor, an EU regulatory professional, a named reviewer, teachers, a build round | no |
-| H64 | held | yes | 3 / 11 | E1 | the Owner, a solicitor, an EU regulatory professional, moderators, a build round | no |
-| H65 | held | yes | 3 / 11 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
-| H66 | held | yes | 1 / 11 | E1 | the Owner, a solicitor, an EU regulatory professional, a named reviewer, a build round | no |
-| H67 | held | yes | 2 / 11 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
-| H68 | held | yes | 1 / 11 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
-| H69 | restricted | yes | 1 / 11 | E1 | the Owner, a solicitor, an EU regulatory professional, a QA signatory, a build round | no |
+| H01 | held | yes | 11 / 12 | E1 | the Owner, a roster scholar, the safeguarding lead, a solicitor, an EU regulatory professional, a named reviewer, teachers, a build round | no |
+| H02 | held | yes | 11 / 12 | E1 | the Owner, a roster scholar, the safeguarding lead, a solicitor, an EU regulatory professional, a named reviewer, teachers, a build round | no |
+| H03 | held | yes | 11 / 12 | E1 | the Owner, a roster scholar, the safeguarding lead, a solicitor, an EU regulatory professional, a named reviewer, teachers, a build round | no |
+| H04 | held | no | 3 / 12 | E0 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
+| H05 | held | no | 3 / 12 | E0 | the Owner, a roster scholar, a solicitor, an EU regulatory professional, a build round | no |
+| H06 | held | no | 3 / 12 | E0 | the Owner, a roster scholar, a solicitor, an EU regulatory professional, a build round | no |
+| H07 | held | yes | 3 / 12 | E1 | the Owner, a solicitor, a medical device regulatory professional, an EU regulatory professional, a build round | no |
+| H08 | held | yes | 2 / 12 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
+| H09 | held | yes | 2 / 12 | E1 | the Owner, a roster scholar, a solicitor, an EU regulatory professional, a build round | no |
+| H10 | held | yes | 1 / 12 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
+| H11 | held | yes | 5 / 12 | E1 | the Owner, a solicitor, an EU regulatory professional, a named reviewer, a build round | no |
+| H12 | held | yes | 4 / 12 | E1 | the Owner, a solicitor, an EU regulatory professional, a named reviewer, a build round | no |
+| H13 | held | yes | 2 / 12 | E1 | the Owner, a roster scholar, a solicitor, an EU regulatory professional, a build round | no |
+| H14 | held | yes | 3 / 12 | E1 | the Owner, a roster scholar, a solicitor, an EU regulatory professional, a build round | no |
+| H15 | held | yes | 3 / 12 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
+| H16 | held | yes | 3 / 12 | E1 | the Owner, a roster scholar, a solicitor, an EU regulatory professional, a build round | no |
+| H17 | held | yes | 11 / 12 | E1 | the Owner, a roster scholar, the safeguarding lead, a solicitor, an EU regulatory professional, a named reviewer, teachers, a build round | no |
+| H18 | held | yes | 4 / 12 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
+| H19 | held | yes | 2 / 12 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
+| H20 | held | yes | 3 / 12 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
+| H21 | held | yes | 3 / 12 | E1 | the Owner, a roster scholar, a solicitor, an EU regulatory professional, teachers, a build round, IVVA | no |
+| H22 | held | yes | 3 / 12 | E1 | the Owner, a roster scholar, a solicitor, an EU regulatory professional, a build round | no |
+| H23 | held | yes | 4 / 12 | E1 | the Owner, a roster scholar, a solicitor, an EU regulatory professional, a build round | no |
+| H24 | held | yes | 11 / 12 | E1 | the Owner, a roster scholar, the safeguarding lead, a solicitor, an EU regulatory professional, a named reviewer, teachers, a build round | no |
+| H25 | never in this phase | yes | 16 / 12 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
+| H26 | held | yes | 2 / 12 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
+| H27 | held | yes | 2 / 12 | E1 | the Owner, a roster scholar, a solicitor, an EU regulatory professional, a build round | no |
+| H28 | held | yes | 4 / 12 | E1 | the Owner, a solicitor, an EU regulatory professional, a named reviewer, a build round | no |
+| H29 | held | yes | 3 / 12 | E1 | the Owner, a roster scholar, a solicitor, an EU regulatory professional, a build round | no |
+| H30 | held | yes | 2 / 12 | E1 | the Owner, a roster scholar, a solicitor, an EU regulatory professional, a build round | no |
+| H31 | held | yes | 4 / 12 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
+| H32 | held | yes | 6 / 12 | E1 | the Owner, a roster scholar, a solicitor, an EU regulatory professional, a named reviewer, a build round | no |
+| H33 | held | yes | 1 / 12 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
+| H34 | held | yes | 2 / 12 | E1 | the Owner, a roster scholar, a solicitor, an EU regulatory professional, a build round | no |
+| H35 | held | yes | 4 / 12 | E1 | the Owner, a roster scholar, a solicitor, an EU regulatory professional, a build round | no |
+| H36 | held | yes | 4 / 12 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
+| H37 | held | yes | 5 / 12 | E1 | the Owner, a roster scholar, a solicitor, an EU regulatory professional, a build round | no |
+| H38 | held | yes | 5 / 12 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
+| H39 | never to the public | yes | 1 / 12 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
+| H40 | never to the public | yes | 1 / 12 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
+| H41 | held | yes | 1 / 12 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
+| H42 | held | yes | 2 / 12 | E1 | the Owner, a roster scholar, a solicitor, an EU regulatory professional, a build round | no |
+| H43 | held | yes | 2 / 12 | E1 | the Owner, a roster scholar, a solicitor, an EU regulatory professional, a build round | no |
+| H44 | held | yes | 2 / 12 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
+| H45 | held | yes | 2 / 12 | E1 | the Owner, a solicitor, an EU regulatory professional, a named reviewer, a build round | no |
+| H46 | held | yes | 1 / 12 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
+| H47 | held | yes | 1 / 12 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
+| H48 | held | yes | 2 / 12 | E1 | the Owner, a solicitor, an EU regulatory professional, a qualified person, a build round | no |
+| H49 | held | yes | 1 / 12 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
+| H50 | held | yes | 2 / 12 | E1 | the Owner, a solicitor, an EU regulatory professional, a qualified person, a build round, IVVA | no |
+| H51 | held | yes | 2 / 12 | E1 | the Owner, a roster scholar, a solicitor, an EU regulatory professional, a build round | no |
+| H52 | held | yes | 2 / 12 | E1 | the Owner, a roster scholar, a solicitor, an EU regulatory professional, a build round | no |
+| H53 | held | yes | 2 / 12 | E1 | the Owner, a roster scholar, a solicitor, an EU regulatory professional, a build round | no |
+| H54 | held | yes | 3 / 12 | E1 | the Owner, a roster scholar, a solicitor, an EU regulatory professional, a build round | no |
+| H55 | held | yes | 3 / 12 | E1 | the Owner, the safeguarding lead, a solicitor, an EU regulatory professional, a build round | no |
+| H56 | held | yes | 1 / 12 | E1 | the Owner, a solicitor, an EU regulatory professional, a named reviewer, a build round | no |
+| H57 | held | yes | 1 / 12 | E1 | the Owner, a solicitor, an EU regulatory professional, a named reviewer, a build round | no |
+| H58 | held | yes | 3 / 12 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
+| H59 | held | yes | 2 / 12 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round, IVVA | no |
+| H60 | held | yes | 2 / 12 | E1 | the Owner, a solicitor, an EU regulatory professional, a named reviewer, named translators, a build round | no |
+| H61 | held | yes | 2 / 12 | E1 | the Owner, a solicitor, an EU regulatory professional, a named reviewer, a build round | no |
+| H62 | held | yes | 2 / 12 | E1 | the Owner, a solicitor, an EU regulatory professional, a named reviewer, a build round | no |
+| H63 | held | yes | 11 / 12 | E1 | the Owner, a roster scholar, the safeguarding lead, a solicitor, an EU regulatory professional, a named reviewer, teachers, a build round | no |
+| H64 | held | yes | 3 / 12 | E1 | the Owner, a solicitor, an EU regulatory professional, moderators, a build round | no |
+| H65 | held | yes | 3 / 12 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
+| H66 | held | yes | 1 / 12 | E1 | the Owner, a solicitor, an EU regulatory professional, a named reviewer, a build round | no |
+| H67 | held | yes | 2 / 12 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
+| H68 | held | yes | 1 / 12 | E1 | the Owner, a solicitor, an EU regulatory professional, a build round | no |
+| H69 | restricted | yes | 1 / 12 | E1 | the Owner, a solicitor, an EU regulatory professional, a QA signatory, a build round | no |
 
 ## The items open on every hold
 
@@ -104,6 +104,8 @@ Each gates every hold while it is open.
 > activation: the outside model's runtime role on the release machine
 - the list before public release, status open, row uk-consumer-terms; who acts: the Owner, a solicitor; what is missing: a professional's answer, the Owner's record, the Owner's sign-off of the item:
 > the applicability row uk-consumer-terms resolved by a professional's answer
+- the list before public release, status open; who acts: the Owner, a build round; what is missing: a build, the Owner's record, the Owner's sign-off of the item:
+> the Python advisories a local scan leaves open in the release image
 
 ## What the gate refuses of every hold now
 
@@ -111,6 +113,7 @@ Each gates every hold while it is open.
 > an item that names no hold is not signed off: a critical advisory open on the npm package vitest
 > an item that names no hold is not signed off: activation: the outside model's first live run on the development worker, reconciled
 > an item that names no hold is not signed off: activation: the outside model's runtime role on the release machine
+> an item that names no hold is not signed off: the Python advisories a local scan leaves open in the release image
 > an item that names no hold is not signed off: the applicability row eu-ai-act resolved by a professional's answer
 > an item that names no hold is not signed off: the applicability row eu-cyber-resilience resolved by a professional's answer
 > an item that names no hold is not signed off: the applicability row uk-childrens-code resolved by a professional's answer

@@ -136,6 +136,7 @@ OFFER_KINDS = ("product", "service", "course")
 OFFER_MAX_ITEMS = 40
 OFFER_BASIS = ("the business's own offer, as its owner recorded it (POST /api/v1/vsb/{id}/offer). A price is shown "
                "only where the owner approved it. Never the platform's own pricing, and no payment is taken here.")
+NOT_SOLD = "Not for sale: this offer carries the Qur'an's text, which takes no price."
 PRICE_NOT_SHOWN = "Price on request: the owner has not approved a price for this."
 
 APPROVED, DRAFT = "approved", "draft"
@@ -286,6 +287,19 @@ def claims(text: str) -> Optional[str]:
     return None
 
 
+def _sells(vsb: Dict[str, Any]) -> bool:
+    """Whether the entity's own offer carries a price its owner approved."""
+    rec = vsb.get("offer") if isinstance(vsb.get("offer"), dict) else {}
+    return rec.get("by_person") is True and any(isinstance(it, dict) and it.get("price_approved") is True and it.get("price")
+                                                for it in rec.get("items") or [])
+
+
+def _offer_text(items: Any, terms: Any) -> str:
+    """Every word of an offer, in the order a page shows them."""
+    return " ".join([str(it.get(k) or "") for it in items or [] if isinstance(it, dict)
+                     for k in ("name", "description", "terms", "price")] + [str(terms or "")])
+
+
 def left_out(vsb: Dict[str, Any], text: str, status: str) -> Optional[str]:
     """Why a sentence of the record is not shown in the app, or None: clinical content in a care-type entity's app
     (whoever wrote it); and, of a draft no person approved, Arabic script (no AI-composed Qur'an Arabic), a
@@ -296,6 +310,12 @@ def left_out(vsb: Dict[str, Any], text: str, status: str) -> Optional[str]:
         #  G115b review 1 - an adults-only courses app never shows a sentence offering a course to children, whoever
         #  wrote it (the offer refuses the same; the record's own prose is read the same way)
         return "children named in an adults-only courses app"
+    if _sells(vsb):
+        #  review 1 of G152 - an entity whose offer carries a price shows the Qur'an's sourced text nowhere in its app, its
+        #  data file or its website: its licence's word on commercial use is not settled
+        from agentic_core.economy.not_for_sale import source_text_in
+        if source_text_in(text):
+            return "the Qur'an's sourced text in the app of an entity that sells"
     if status != APPROVED:
         if re.search(ARABIC_SCRIPT, text or ""):
             return "Arabic script in a draft no person approved"
@@ -420,6 +440,10 @@ def offer_record(vsb: Dict[str, Any], items: List[Dict[str, Any]], terms: str, b
     if c or (is_care(vsb) and clinical(terms)) or (courses and child_age(terms)):
         raise Refused(422, "The offer's terms carry a testimonial, a figure, clinical content or a child's age. "
                            "Nothing was written.")
+    if any(x["price_approved"] for x in out):
+        why = not_for_sale.source_text_refusal(_offer_text(out, terms))   # review 1 of G152: beside a price, or in parts
+        if why:
+            raise Refused(422, f"The offer carries a price, and read as a whole {why}. Nothing was written.")
     prev = vsb.get("offer") if isinstance(vsb.get("offer"), dict) else {}
     hist = list(prev.get("history") or [])
     if prev.get("at"):
@@ -435,6 +459,9 @@ def offer_for(vsb: Dict[str, Any]) -> Dict[str, Any]:
     if rec.get("by_person") is not True:
         return {"items": [], "terms": "", "recorded": False, "basis": OFFER_BASIS,
                 "note": "The owner has not recorded the offer yet."}
+    from agentic_core.economy import not_for_sale
+    #  review 1 of G152 - an offer recorded before the rule: no price is shown beside the sourced text
+    unsold = _sells(vsb) and not_for_sale.source_text_in(_offer_text(rec.get("items"), rec.get("terms"))) is not None
     shown, out_n = [], 0
     courses = archetype(vsb)["value"] == "courses"
     for it in rec.get("items") or []:
@@ -445,10 +472,11 @@ def offer_for(vsb: Dict[str, Any]) -> Dict[str, Any]:
                                                                  and child_age(text)):
             out_n += 1
             continue
-        ok = it.get("price_approved") is True and bool(it.get("price"))
+        ok = it.get("price_approved") is True and bool(it.get("price")) and not unsold
         shown.append({"kind": str(it.get("kind") or "service"), "name": _clean(it["name"], 120),
                       "description": _clean(it.get("description"), 600), "terms": _clean(it.get("terms"), 400),
-                      "price": _clean(it["price"], 60) if ok else "", "price_note": "" if ok else PRICE_NOT_SHOWN})
+                      "price": _clean(it["price"], 60) if ok else "",
+                      "price_note": "" if ok else NOT_SOLD if unsold else PRICE_NOT_SHOWN})
     terms = _clean(rec.get("terms"), 1200)
     if claims(terms) or (is_care(vsb) and clinical(terms)) or (courses and child_age(terms)):
         terms, out_n = "", out_n + 1

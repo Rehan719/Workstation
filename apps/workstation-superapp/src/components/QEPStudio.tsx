@@ -450,7 +450,7 @@ export const QEPStudio: React.FC = () => {
           <Chip tone="ok">{gami.xp} XP</Chip>
           <Chip tone="dim" title={gami.days_reviewed_basis}>{gami.days_reviewed_this_month} day(s) reviewed this month</Chip>
           <Chip tone="dim">{gami.awards_recorded} awards recorded</Chip>
-          <span className="text-[9px] text-slate-600">{gami.scope}</span>
+          <span className="text-xs text-ink-muted">{gami.scope}</span>
         </div>
       )}
 
@@ -458,7 +458,7 @@ export const QEPStudio: React.FC = () => {
         {/* ── Qur'an reader + scheduling ── */}
         <Card className="p-5">
           <h3 className="text-xs font-semibold text-ink-muted mb-1 flex items-center gap-2"><BookOpen size={14} /> Qur'an — authentic text</h3>
-          <p className="text-[9px] text-slate-600 mb-3">Arabic text from alquran.cloud (constitutional source) — never AI-generated. Unreachable source reports 503 honestly.</p>
+          <p className="text-xs text-ink-muted mb-3">Arabic text from alquran.cloud (constitutional source) — never AI-generated. Unreachable source reports 503 honestly.</p>
           <div className="flex items-center gap-2 mb-3 flex-wrap">
             {/* W1774 (M24) - every control the adult journey drives has an accessible name (scripts/qep_journey.mjs) */}
             <select aria-label="Surah to read" value={surahNo} onChange={e => setSurahNo(Number(e.target.value))}
@@ -497,10 +497,10 @@ export const QEPStudio: React.FC = () => {
                 {surahMeta?.source ?? 'source not stated'} · edition {surahMeta?.edition ?? 'not stated'} · {surahMeta?.riwayah ? `riwayah ${surahMeta.riwayah}` : 'riwayah not declared'}
                 {surahMeta?.basmala && surahMeta?.basmala_note ? ` · Basmala ${surahMeta.basmala_note}` : ''}
               </p>
-              {surahMeta?.provenance_basis && <p data-testid="reader-provenance-basis" className="text-[9px] text-slate-600 mb-1">{surahMeta.provenance_basis}</p>}
-              {surahMeta?.licence && <p data-testid="reader-licence" className="text-[9px] text-slate-600 mb-3">Licence: {surahMeta.licence}</p>}
+              {surahMeta?.provenance_basis && <p data-testid="reader-provenance-basis" className="text-xs text-ink-muted mb-1">{surahMeta.provenance_basis}</p>}
+              {surahMeta?.licence && <p data-testid="reader-licence" className="text-xs text-ink-muted mb-3">Licence: {surahMeta.licence}</p>}
               {/* W1725 (FU-1921) - the credit the register rows give, in the answer's words */}
-              {surahMeta?.credit && <p data-testid="reader-credit" className="text-[9px] text-slate-600 mb-3">{surahMeta.credit}</p>}
+              {surahMeta?.credit && <p data-testid="reader-credit" className="text-xs text-ink-muted mb-3">{surahMeta.credit}</p>}
             </>
           )}
           <div className="flex items-center gap-2 flex-wrap">
@@ -579,7 +579,7 @@ export const QEPStudio: React.FC = () => {
             ))}
             {progress && progress.due_refs.length === 0 && <p className="text-xs text-ink-muted italic">nothing due — schedule ayaat on the left</p>}
             {progress && progress.due_today > progress.due_refs.length && (
-              <p className="text-[9px] text-slate-600">showing the first {progress.due_refs.length} of {progress.due_today} due</p>
+              <p className="text-xs text-ink-muted">showing the first {progress.due_refs.length} of {progress.due_today} due</p>
             )}
           </div>
           {reviewErr && <p role="alert" data-testid="qep-review-error" className="text-danger text-xs font-bold mb-2">{reviewErr}</p>}
@@ -604,7 +604,7 @@ export const QEPStudio: React.FC = () => {
                 {reviewAyah.source ?? 'source not stated'} · edition {reviewAyah.edition ?? 'not stated'} · {reviewAyah.riwayah ? `riwayah ${reviewAyah.riwayah}` : 'riwayah not declared'}
               </p>
               {/* W1725 (FU-1921) - the credit, and W1726 (FU-1922) - the source's juz and page with their basis, from the answer */}
-              {reviewAyah.credit && <p data-testid="review-credit" className="text-[9px] text-slate-600 mb-1">{reviewAyah.credit}</p>}
+              {reviewAyah.credit && <p data-testid="review-credit" className="text-xs text-ink-muted mb-1">{reviewAyah.credit}</p>}
               {reviewAyah.juz_page_basis && (
                 <p data-testid="review-juz-page" className="text-xs text-ink-muted mb-2">juz {reviewAyah.juz ?? 'not given'} · page {reviewAyah.page ?? 'not given'} · {reviewAyah.juz_page_basis}</p>
               )}
@@ -682,7 +682,7 @@ export const QEPStudio: React.FC = () => {
                   </div>
                 ) : <p className="text-xs text-warn mt-2">{recall.reason}</p>)}
                 {/* W1723 (FU-1960) - decision 10: the figures are shown for this check and not stored, in the answer's words */}
-                {recall && recallSaid?.stored_basis && <p data-testid="recall-not-stored" className="text-[8px] text-slate-500 mt-1">{recallSaid.stored_basis}</p>}
+                {recall && recallSaid?.stored_basis && <p data-testid="recall-not-stored" className="text-xs text-ink-muted mt-1">{recallSaid.stored_basis}</p>}
               </div>
             </div>
           )}
@@ -725,7 +725,7 @@ export const QEPStudio: React.FC = () => {
                 <div key={p.passage_id} data-testid="qep-lesson-passage" className="mt-1.5">
                   <ArabicLabel passage={passageWords(p.ref)} />
                   <p aria-hidden="true" dir="rtl" lang="ar" className="text-base text-white leading-loose font-arabic">{p.text_arabic}</p>
-                  <p className="text-[8px] text-slate-500">{p.ref} · {p.credit}</p>
+                  <p className="text-xs text-ink-muted">{p.ref} · {p.credit}</p>
                 </div>
               ))}
               {lesson.examples_basis && <p data-testid="qep-lesson-examples" className="text-xs text-ink-muted mt-1.5">{lesson.examples_basis}</p>}

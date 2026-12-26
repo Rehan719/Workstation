@@ -10,13 +10,13 @@
  ],
  "states_said": "prepared is IVVA's; sent, answered and recorded are the Owner's acts only, by the Owner's own command; the platform sends nothing, and before the product is complete nothing leaves",
  "measure": {
-  "questions": 82,
+  "questions": 88,
   "kept_in_house": 1,
   "rows_asked": 17,
   "per_professional": [
    {
     "role": "a solicitor",
-    "questions": 36,
+    "questions": 42,
     "rows_unblocked": 14,
     "holds_unblocked": 69
    },
@@ -399,6 +399,21 @@
      "says": "the register states the activity, the jurisdiction and the obligation class to be asked about, and its status: unresolved"
     },
     {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#mhra-software-ai-as-medical-device",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#mhra-samd-intended-purpose",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#uksi-2002-618-medical-devices-reg2",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
      "class": "E1",
      "pointer": "docs/TOUCH_CENSUS.json#uk-care-intended-purpose",
      "says": "it touches 1 hold(s), by the holds' census facts (care) (scripts/touch_census.py, checked)"
@@ -487,6 +502,26 @@
      "says": "the register states the activity, the jurisdiction and the obligation class to be asked about, and its status: unresolved"
     },
     {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#uksi-2011-99-electronic-money",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#uksi-2017-752-payment-services",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#rao-2001-part-iii-specified-investments",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#fca-handbook-perg-15-payment-services",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
      "class": "E1",
      "pointer": "docs/TOUCH_CENSUS.json#uk-money-simulated-wst",
      "says": "it touches 5 hold(s), by the holds' census facts (money:virtual-wst) (scripts/touch_census.py, checked)"
@@ -530,6 +565,31 @@
      "says": "the register states the activity, the jurisdiction and the obligation class to be asked about, and its status: unresolved"
     },
     {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#uksi-2026-1365-dmcca-commencement-4",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#dmcca-2024-part-4-chapter-2",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#uksi-2026-1275-subscription-contracts",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#uksi-2017-752-payment-services",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#fca-handbook-perg-15-payment-services",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
      "class": "E1",
      "pointer": "docs/TOUCH_CENSUS.json#uk-money-subscription",
      "says": "it touches 3 hold(s), by the holds' census facts (money:charging, money:real) (scripts/touch_census.py, checked)"
@@ -569,6 +629,21 @@
      "class": "E0",
      "pointer": "docs/REGULATORY_APPLICABILITY.json#uk-money-marketplace",
      "says": "the register states the activity, the jurisdiction and the obligation class to be asked about, and its status: unresolved"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#fca-commercial-agent-exclusion",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#uksi-2017-752-payment-services",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#fca-handbook-perg-15-payment-services",
+     "says": "a primary source read in-house on 2026-12-26"
     },
     {
      "class": "E1",
@@ -621,6 +696,21 @@
      "says": "a primary source read in-house on 2026-12-23"
     },
     {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#uksi-2011-99-electronic-money",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#uksi-2017-752-payment-services",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#fca-handbook-perg-15-payment-services",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
      "class": "E1",
      "pointer": "docs/TOUCH_CENSUS.json#uk-money-custody",
      "says": "it touches 2 hold(s), by the holds' census facts (money:held-for-another, money:real) (scripts/touch_census.py, checked)"
@@ -664,6 +754,21 @@
      "class": "E0",
      "pointer": "docs/SOURCES.json#fca-handbook-perg-2-credit-broking",
      "says": "a primary source read in-house on 2026-11-20"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#fsma-2000-s21-s235",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#rao-2001-part-iii-specified-investments",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#uksi-2001-1062-collective-investment",
+     "says": "a primary source read in-house on 2026-12-26"
     },
     {
      "class": "E1",
@@ -716,6 +821,16 @@
      "says": "a primary source read in-house on 2026-12-23"
     },
     {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#uksi-2011-99-electronic-money",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#rao-2001-part-iii-specified-investments",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
      "class": "E1",
      "pointer": "docs/TOUCH_CENSUS.json#uk-money-tokenisation",
      "says": "it touches 1 hold(s), by the holds' census facts (money:real) (scripts/touch_census.py, checked)"
@@ -753,6 +868,16 @@
      "class": "E0",
      "pointer": "docs/REGULATORY_APPLICABILITY.json#uk-money-swf",
      "says": "the register states the activity, the jurisdiction and the obligation class to be asked about, and its status: unresolved"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#fsma-2000-s21-s235",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#uksi-2001-1062-collective-investment",
+     "says": "a primary source read in-house on 2026-12-26"
     },
     {
      "class": "E1",
@@ -918,6 +1043,31 @@
      "class": "E0",
      "pointer": "docs/SOURCES.json#cra-2015-part-2",
      "says": "a primary source read in-house on 2026-11-20"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#uksi-2026-1365-dmcca-commencement-4",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#dmcca-2024-part-4-chapter-2",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#uksi-2026-1275-subscription-contracts",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#uksi-2013-3134-consumer-contracts",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#cra-2015-part-1-chapter-3",
+     "says": "a primary source read in-house on 2026-12-26"
     },
     {
      "class": "E1",
@@ -2787,13 +2937,13 @@
    "kind": "IP and licence",
    "role": "a solicitor",
    "register": "docs/IP_LICENCE_PACK.json#S1",
-   "question_as_written": "2441 of 3198 commits record an AI assistant as author or co-author. For code and documents made that way at the Owner's direction, does copyright subsist, and if so who is the author and first owner?",
+   "question_as_written": "2811 of 3602 commits record an AI assistant as author or co-author. For code and documents made that way at the Owner's direction, does copyright subsist, and if so who is the author and first owner?",
    "asks": "The question quoted here, as G128's inventory words it, on the records stated in the IP and licence pack.",
    "established": [
     {
      "class": "E1",
      "pointer": "docs/IP_LICENCE_PACK.json#authorship",
-     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751"
+     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 0b58830afbb7"
     }
    ],
    "not_asked": "the commit record, the licence boundary and the package census, stated in the pack",
@@ -2816,7 +2966,7 @@
     {
      "class": "E1",
      "pointer": "docs/IP_LICENCE_PACK.json#authorship",
-     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751"
+     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 0b58830afbb7"
     }
    ],
    "not_asked": "the commit record, the licence boundary and the package census, stated in the pack",
@@ -2833,13 +2983,13 @@
    "kind": "IP and licence",
    "role": "a solicitor",
    "register": "docs/IP_LICENCE_PACK.json#S3",
-   "question_as_written": "172 commits carry a local build identity that identifies no person. Is a further record of who made them needed, and in what form?",
+   "question_as_written": "176 commits carry a local build identity that identifies no person. Is a further record of who made them needed, and in what form?",
    "asks": "The question quoted here, as G128's inventory words it, on the records stated in the IP and licence pack.",
    "established": [
     {
      "class": "E1",
      "pointer": "docs/IP_LICENCE_PACK.json#authorship",
-     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751"
+     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 0b58830afbb7"
     }
    ],
    "not_asked": "the commit record, the licence boundary and the package census, stated in the pack",
@@ -2856,13 +3006,13 @@
    "kind": "IP and licence",
    "role": "a solicitor",
    "register": "docs/IP_LICENCE_PACK.json#S4",
-   "question_as_written": "LICENSE changed at commit 30b00b38f19f, dated 2026-11-28. Is the change to all rights reserved effective for versions published from that day, as LICENSE words it?",
+   "question_as_written": "LICENSE changed at commit 30b00b38f19f, dated 2026-11-28, and at commit 6c3080b07c23, dated 2026-11-28. Is the change to all rights reserved effective for versions published from that day, as LICENSE words it?",
    "asks": "The question quoted here, as G128's inventory words it, on the records stated in the IP and licence pack.",
    "established": [
     {
      "class": "E1",
      "pointer": "docs/IP_LICENCE_PACK.json#licence_boundary",
-     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751"
+     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 0b58830afbb7"
     }
    ],
    "not_asked": "the commit record, the licence boundary and the package census, stated in the pack",
@@ -2879,13 +3029,13 @@
    "kind": "IP and licence",
    "role": "a solicitor",
    "register": "docs/IP_LICENCE_PACK.json#S5",
-   "question_as_written": "What may a person who obtained an earlier version under the Apache License 2.0 still do with it, and with the same files where a later version contains them unchanged (3702 files)?",
+   "question_as_written": "What may a person who obtained an earlier version under the Apache License 2.0 still do with it, and with the same files where a later version contains them unchanged (2576 files)?",
    "asks": "The question quoted here, as G128's inventory words it, on the records stated in the IP and licence pack.",
    "established": [
     {
      "class": "E1",
      "pointer": "docs/IP_LICENCE_PACK.json#licence_boundary",
-     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751"
+     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 0b58830afbb7"
     }
    ],
    "not_asked": "the commit record, the licence boundary and the package census, stated in the pack",
@@ -2908,7 +3058,7 @@
     {
      "class": "E1",
      "pointer": "docs/IP_LICENCE_PACK.json#licence_boundary",
-     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751"
+     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 0b58830afbb7"
     }
    ],
    "not_asked": "the commit record, the licence boundary and the package census, stated in the pack",
@@ -2931,7 +3081,7 @@
     {
      "class": "E1",
      "pointer": "docs/IP_LICENCE_PACK.json#licence_boundary",
-     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751"
+     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 0b58830afbb7"
     }
    ],
    "not_asked": "the commit record, the licence boundary and the package census, stated in the pack",
@@ -2954,7 +3104,7 @@
     {
      "class": "E1",
      "pointer": "docs/IP_LICENCE_PACK.json#licence_boundary",
-     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751"
+     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 0b58830afbb7"
     }
    ],
    "not_asked": "the commit record, the licence boundary and the package census, stated in the pack",
@@ -2971,13 +3121,13 @@
    "kind": "IP and licence",
    "role": "a solicitor",
    "register": "docs/IP_LICENCE_PACK.json#S9",
-   "question_as_written": "The licence of 119 packages (106 of them used at run time) is recorded as unknown. Which of them need their licence read before the product is distributed or offered as a service?",
+   "question_as_written": "The licence of 36 packages (35 of them used at run time) is recorded as unknown. Which of them need their licence read before the product is distributed or offered as a service?",
    "asks": "The question quoted here, as G128's inventory words it, on the records stated in the IP and licence pack.",
    "established": [
     {
      "class": "E1",
      "pointer": "docs/IP_LICENCE_PACK.json#third_party",
-     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751"
+     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 0b58830afbb7"
     }
    ],
    "not_asked": "the commit record, the licence boundary and the package census, stated in the pack",
@@ -3000,7 +3150,7 @@
     {
      "class": "E1",
      "pointer": "docs/IP_LICENCE_PACK.json#third_party",
-     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751"
+     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 0b58830afbb7"
     }
    ],
    "not_asked": "the commit record, the licence boundary and the package census, stated in the pack",
@@ -3023,7 +3173,7 @@
     {
      "class": "E1",
      "pointer": "docs/IP_LICENCE_PACK.json#third_party",
-     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751"
+     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 0b58830afbb7"
     }
    ],
    "not_asked": "the commit record, the licence boundary and the package census, stated in the pack",
@@ -3040,13 +3190,13 @@
    "kind": "IP and licence",
    "role": "a solicitor",
    "register": "docs/IP_LICENCE_PACK.json#S12",
-   "question_as_written": "15 published schema files are kept in the repository, and 0 licence or notice files are kept beside them. What notice, if any, must accompany each?",
+   "question_as_written": "fpdf2 is recorded under the LGPL-3.0-only and runs, unchanged, inside the platform's own process, on the Owner's word of 26 Dec 2026. If the software itself is ever handed to customers rather than offered as a service, what would that licence require of the product, its notices and its source?",
    "asks": "The question quoted here, as G128's inventory words it, on the records stated in the IP and licence pack.",
    "established": [
     {
      "class": "E1",
-     "pointer": "docs/IP_LICENCE_PACK.json#vendored",
-     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751"
+     "pointer": "docs/IP_LICENCE_PACK.json#third_party",
+     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 0b58830afbb7"
     }
    ],
    "not_asked": "the commit record, the licence boundary and the package census, stated in the pack",
@@ -3063,13 +3213,13 @@
    "kind": "IP and licence",
    "role": "a solicitor",
    "register": "docs/IP_LICENCE_PACK.json#S13",
-   "question_as_written": "Each entity repository's README carries the terms statement quoted in part 5. On what terms should a founder receive the files the platform writes, and the parts of them that are the platform's own templates?",
+   "question_as_written": "18 published schema files are kept in the repository, and 0 licence or notice files are kept beside them. What notice, if any, must accompany each?",
    "asks": "The question quoted here, as G128's inventory words it, on the records stated in the IP and licence pack.",
    "established": [
     {
      "class": "E1",
-     "pointer": "docs/IP_LICENCE_PACK.json#templates",
-     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751"
+     "pointer": "docs/IP_LICENCE_PACK.json#vendored",
+     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 0b58830afbb7"
     }
    ],
    "not_asked": "the commit record, the licence boundary and the package census, stated in the pack",
@@ -3086,18 +3236,162 @@
    "kind": "IP and licence",
    "role": "a solicitor",
    "register": "docs/IP_LICENCE_PACK.json#S14",
+   "question_as_written": "Each entity repository's README carries the terms statement quoted in part 5. On what terms should a founder receive the files the platform writes, and the parts of them that are the platform's own templates?",
+   "asks": "The question quoted here, as G128's inventory words it, on the records stated in the IP and licence pack.",
+   "established": [
+    {
+     "class": "E1",
+     "pointer": "docs/IP_LICENCE_PACK.json#templates",
+     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 0b58830afbb7"
+    }
+   ],
+   "not_asked": "the commit record, the licence boundary and the package census, stated in the pack",
+   "unblocks": {
+    "rows": [],
+    "holds": []
+   },
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-IP-S15",
+   "kind": "IP and licence",
+   "role": "a solicitor",
+   "register": "docs/IP_LICENCE_PACK.json#S15",
    "question_as_written": "Until terms are chosen, what may a founder who has already received such a repository do with it?",
    "asks": "The question quoted here, as G128's inventory words it, on the records stated in the IP and licence pack.",
    "established": [
     {
      "class": "E1",
      "pointer": "docs/IP_LICENCE_PACK.json#templates",
-     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751"
+     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 0b58830afbb7"
     }
    ],
    "not_asked": "the commit record, the licence boundary and the package census, stated in the pack",
    "unblocks": {
     "rows": [],
+    "holds": []
+   },
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-SRC-tanzil-text-licence-1",
+   "kind": "source read",
+   "role": "a solicitor",
+   "register": "docs/SOURCES.json#tanzil-text-licence",
+   "question_as_written": "The Tanzil Project's licence page (Creative Commons Attribution 3.0 with added terms) lets its Quran text be used in any website or application if the source is credited and linked, and carries no limit on commercial use. Its FAQ says the resources it offers are available for non-commercial purposes, and the resources page the FAQ points to lists the Quran text among them. The FAQ's words reach the text on their face: which of the two governs?",
+   "asks": "The question quoted here, as the row of the register of sources words it.",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#tanzil-text-licence",
+     "says": "a source read in-house, last on 2026-12-26"
+    }
+   ],
+   "not_asked": "what the source says: its row of the register of sources states it",
+   "unblocks": {
+    "rows": [],
+    "holds": []
+   },
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-SRC-tanzil-text-licence-2",
+   "kind": "source read",
+   "role": "a solicitor",
+   "register": "docs/SOURCES.json#tanzil-text-licence",
+   "question_as_written": "If the FAQ's words govern, would a platform that shows the text only in free tools, while other parts of the platform are paid for, be a commercial use of it?",
+   "asks": "The question quoted here, as the row of the register of sources words it.",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#tanzil-text-licence",
+     "says": "a source read in-house, last on 2026-12-26"
+    }
+   ],
+   "not_asked": "what the source says: its row of the register of sources states it",
+   "unblocks": {
+    "rows": [],
+    "holds": []
+   },
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-SRC-europe-pmc-web-services-terms-1",
+   "kind": "source read",
+   "role": "a solicitor",
+   "register": "docs/SOURCES.json#europe-pmc-web-services-terms",
+   "question_as_written": "Europe PMC's own pages say nothing on keeping the bibliographic metadata its web service returns. EMBL-EBI, which runs it, says in its general terms of use that it places no additional restrictions on the use or redistribution of the data available through its resources other than those of the original data owners, and that a resource's own terms prevail; those terms do not name Europe PMC. May this platform keep that metadata, with credit, on the strength of them, and may it if it later charges for some services?",
+   "asks": "The question quoted here, as the row of the register of sources words it.",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#europe-pmc-web-services-terms",
+     "says": "a source read in-house, last on 2026-12-26"
+    }
+   ],
+   "not_asked": "what the source says: its row of the register of sources states it",
+   "unblocks": {
+    "rows": [],
+    "holds": []
+   },
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-SRC-dmcca-2024-part-4-chapter-2-1",
+   "kind": "source read",
+   "role": "a solicitor",
+   "register": "docs/SOURCES.json#dmcca-2024-part-4-chapter-2",
+   "question_as_written": "Which of the platform's paid plans, free or lower-rate trials and renewals, if any, would be subscription contracts under section 254, and does anything in Schedule 22, or a customer acting in the course of business, change that?",
+   "asks": "The question quoted here, as the row of the register of sources words it.",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#dmcca-2024-part-4-chapter-2",
+     "says": "a source read in-house, last on 2026-12-26"
+    }
+   ],
+   "not_asked": "what the source says: its row of the register of sources states it",
+   "unblocks": {
+    "rows": [
+     "uk-money-subscription",
+     "uk-consumer-terms"
+    ],
+    "holds": []
+   },
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-SRC-dmcca-2024-part-4-chapter-2-2",
+   "kind": "source read",
+   "role": "a solicitor",
+   "register": "docs/SOURCES.json#dmcca-2024-part-4-chapter-2",
+   "question_as_written": "For contracts made online from 1 January 2027, what key and full information, final-step wording, reminder and cooling-off notices, way of ending and refund calculation would be needed, and which rules govern contracts made before that date?",
+   "asks": "The question quoted here, as the row of the register of sources words it.",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#dmcca-2024-part-4-chapter-2",
+     "says": "a source read in-house, last on 2026-12-26"
+    }
+   ],
+   "not_asked": "what the source says: its row of the register of sources states it",
+   "unblocks": {
+    "rows": [
+     "uk-money-subscription",
+     "uk-consumer-terms"
+    ],
     "holds": []
    },
    "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
@@ -3113,8 +3407,10 @@
    "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
    "before_launch": true,
    "state": "prepared",
-   "scope": "36 question(s): 14 regulatory row(s) and 69 hold(s) their answers unblock; and G128's IP and licence questions",
+   "scope": "42 question(s): 14 regulatory row(s) and 69 hold(s) their answers unblock; G128's IP and licence questions; and those the sources' own rows hold",
    "questions": [
+    "Q-SRC-dmcca-2024-part-4-chapter-2-1",
+    "Q-SRC-dmcca-2024-part-4-chapter-2-2",
     "Q-uk-childrens-code",
     "Q-uk-consumer-terms",
     "Q-uk-dp-complaints",
@@ -3143,6 +3439,7 @@
     "Q-IP-S12",
     "Q-IP-S13",
     "Q-IP-S14",
+    "Q-IP-S15",
     "Q-IP-S2",
     "Q-IP-S3",
     "Q-IP-S4",
@@ -3150,13 +3447,26 @@
     "Q-IP-S6",
     "Q-IP-S7",
     "Q-IP-S8",
-    "Q-IP-S9"
+    "Q-IP-S9",
+    "Q-SRC-europe-pmc-web-services-terms-1",
+    "Q-SRC-tanzil-text-licence-1",
+    "Q-SRC-tanzil-text-licence-2"
    ],
    "measure": {
-    "questions": 36,
+    "questions": 42,
     "rows_unblocked": 14,
     "holds_unblocked": 69,
     "per_question": [
+     {
+      "question": "Q-SRC-dmcca-2024-part-4-chapter-2-1",
+      "rows": 2,
+      "holds": 0
+     },
+     {
+      "question": "Q-SRC-dmcca-2024-part-4-chapter-2-2",
+      "rows": 2,
+      "holds": 0
+     },
      {
       "question": "Q-uk-childrens-code",
       "rows": 1,
@@ -3298,6 +3608,11 @@
       "holds": 0
      },
      {
+      "question": "Q-IP-S15",
+      "rows": 0,
+      "holds": 0
+     },
+     {
       "question": "Q-IP-S2",
       "rows": 0,
       "holds": 0
@@ -3336,6 +3651,21 @@
       "question": "Q-IP-S9",
       "rows": 0,
       "holds": 0
+     },
+     {
+      "question": "Q-SRC-europe-pmc-web-services-terms-1",
+      "rows": 0,
+      "holds": 0
+     },
+     {
+      "question": "Q-SRC-tanzil-text-licence-1",
+      "rows": 0,
+      "holds": 0
+     },
+     {
+      "question": "Q-SRC-tanzil-text-licence-2",
+      "rows": 0,
+      "holds": 0
      }
     ]
    },
@@ -3353,11 +3683,23 @@
     "docs/REGULATORY_APPLICABILITY.json",
     "docs/SOURCES.json",
     "docs/TOUCH_CENSUS.json",
-    "docs/IP_LICENCE_PACK.md"
+    "docs/IP_LICENCE_PACK.md",
+    "docs/compliance/DPIA_CORE_DRAFT.md",
+    "docs/compliance/ONLINE_SAFETY_NOTES_DRAFT.md",
+    "docs/compliance/PROCESSORS_AND_DPO_QUESTIONS_DRAFT.md",
+    "docs/compliance/CONSUMER_INFORMATION_QUESTIONS_DRAFT.md",
+    "docs/compliance/CARE_INTENDED_PURPOSE_DRAFT.md",
+    "docs/compliance/LAW_BOUNDARY_DRAFT.md"
    ],
    "includes": [
     "docs/IP_LICENCE_PACK.json",
-    "docs/IP_LICENCE_PACK.md"
+    "docs/IP_LICENCE_PACK.md",
+    "docs/compliance/DPIA_CORE_DRAFT.md",
+    "docs/compliance/ONLINE_SAFETY_NOTES_DRAFT.md",
+    "docs/compliance/PROCESSORS_AND_DPO_QUESTIONS_DRAFT.md",
+    "docs/compliance/CONSUMER_INFORMATION_QUESTIONS_DRAFT.md",
+    "docs/compliance/CARE_INTENDED_PURPOSE_DRAFT.md",
+    "docs/compliance/LAW_BOUNDARY_DRAFT.md"
    ],
    "holds_named": [
     "H01",
@@ -3419,6 +3761,14 @@
     "H67"
    ],
    "deficiencies": [
+    {
+     "question": "Q-SRC-dmcca-2024-part-4-chapter-2-1",
+     "missing": "a professional's answer"
+    },
+    {
+     "question": "Q-SRC-dmcca-2024-part-4-chapter-2-2",
+     "missing": "a professional's answer"
+    },
     {
      "question": "Q-uk-childrens-code",
      "missing": "a professional's answer"
@@ -3532,6 +3882,10 @@
      "missing": "a professional's answer"
     },
     {
+     "question": "Q-IP-S15",
+     "missing": "a professional's answer"
+    },
+    {
      "question": "Q-IP-S2",
      "missing": "a professional's answer"
     },
@@ -3562,18 +3916,54 @@
     {
      "question": "Q-IP-S9",
      "missing": "a professional's answer"
+    },
+    {
+     "question": "Q-SRC-europe-pmc-web-services-terms-1",
+     "missing": "a professional's answer"
+    },
+    {
+     "question": "Q-SRC-tanzil-text-licence-1",
+     "missing": "a professional's answer"
+    },
+    {
+     "question": "Q-SRC-tanzil-text-licence-2",
+     "missing": "a professional's answer"
     }
    ],
-   "known_gaps": [
-    "FU-3161 (open): the IP and licence pack included here reads one LICENSE boundary (30b00b38, 2026-11-28) from the history it was generated on. On the main branch two commits changed LICENSE (6c3080b0 and 30b00b38, both 2026-11-28), and the generator does not yet report both: the licence questions are asked with that gap known, and the pack is to be generated again when FU-3161 is done."
+   "drafts": [
+    {
+     "file": "docs/compliance/DPIA_CORE_DRAFT.md",
+     "what": "the data protection impact assessment's core"
+    },
+    {
+     "file": "docs/compliance/ONLINE_SAFETY_NOTES_DRAFT.md",
+     "what": "online safety notes"
+    },
+    {
+     "file": "docs/compliance/PROCESSORS_AND_DPO_QUESTIONS_DRAFT.md",
+     "what": "processors and the data protection officer: questions"
+    },
+    {
+     "file": "docs/compliance/CONSUMER_INFORMATION_QUESTIONS_DRAFT.md",
+     "what": "consumer information: questions"
+    },
+    {
+     "file": "docs/compliance/CARE_INTENDED_PURPOSE_DRAFT.md",
+     "what": "Care's intended purpose"
+    },
+    {
+     "file": "docs/compliance/LAW_BOUNDARY_DRAFT.md",
+     "what": "the Law boundary"
+    }
    ],
+   "known_gaps": [],
    "requested_work": "a written answer to each question, on what is established here; nothing more",
    "retest": "after the answer, IVVA prepares again at the exact commit, and the Owner records each question's outcome; the row or the hold moves only by the Owner's existing paths",
    "independence_asked": "a professional who had no part in building the platform answers in writing to the Owner; no AI answers any question",
    "fee": "to be quoted",
    "leaves": "nothing: the Owner sends outside the platform, once, after Phase 18 is built",
    "order": 1,
-   "digest": "b8d118a864afc4660a424e9bcbc23cbfe20874db2fdb4cd26983d0c7b2d3927d"
+   "digest": "72609fdf7477a88c65eb1af0063eebdfd900007fb6d15c23408bfb64f68c19b6"
   },
   {
    "id": "pack-scholar",
@@ -3884,6 +4274,7 @@
      "missing": "the part of the release condition quoted with the question"
     }
    ],
+   "drafts": [],
    "known_gaps": [],
    "requested_work": "a written answer to each question, on what is established here; nothing more",
    "retest": "after the answer, IVVA prepares again at the exact commit, and the Owner records each question's outcome; the row or the hold moves only by the Owner's existing paths",
@@ -3980,6 +4371,7 @@
      "missing": "the part of the release condition quoted with the question"
     }
    ],
+   "drafts": [],
    "known_gaps": [],
    "requested_work": "a written answer to each question, on what is established here; nothing more",
    "retest": "after the answer, IVVA prepares again at the exact commit, and the Owner records each question's outcome; the row or the hold moves only by the Owner's existing paths",
@@ -4027,6 +4419,7 @@
      "missing": "the part of the release condition quoted with the question"
     }
    ],
+   "drafts": [],
    "known_gaps": [],
    "requested_work": "a written answer to each question, on what is established here; nothing more",
    "retest": "after the answer, IVVA prepares again at the exact commit, and the Owner records each question's outcome; the row or the hold moves only by the Owner's existing paths",
@@ -4062,6 +4455,7 @@
    "cites": [
     "docs/HOLD_READINESS.json",
     "docs/REGULATORY_APPLICABILITY.json",
+    "docs/SOURCES.json",
     "docs/TOUCH_CENSUS.json"
    ],
    "includes": [],
@@ -4074,6 +4468,7 @@
      "missing": "a professional's answer"
     }
    ],
+   "drafts": [],
    "known_gaps": [],
    "requested_work": "a written answer to each question, on what is established here; nothing more",
    "retest": "after the answer, IVVA prepares again at the exact commit, and the Owner records each question's outcome; the row or the hold moves only by the Owner's existing paths",
@@ -4081,7 +4476,7 @@
    "fee": "to be quoted",
    "leaves": "nothing: the Owner sends outside the platform, once, after Phase 18 is built",
    "order": 5,
-   "digest": "9179bb62e18ea1f743f53a050d1a2117787b2f513ae7f93343e2dca1e4670afc"
+   "digest": "4a2af623d12df7d9f2e6a596e54bccb3bd99f63244d3686a205c468a0711a009"
   },
   {
    "id": "pack-eu-regulatory",
@@ -4129,6 +4524,7 @@
      "missing": "a professional's answer"
     }
    ],
+   "drafts": [],
    "known_gaps": [],
    "requested_work": "a written answer to each question, on what is established here; nothing more",
    "retest": "after the answer, IVVA prepares again at the exact commit, and the Owner records each question's outcome; the row or the hold moves only by the Owner's existing paths",
@@ -4187,6 +4583,7 @@
      "missing": "the part of the release condition quoted with the question"
     }
    ],
+   "drafts": [],
    "known_gaps": [],
    "requested_work": "a written answer to each question, on what is established here; nothing more",
    "retest": "after the answer, IVVA prepares again at the exact commit, and the Owner records each question's outcome; the row or the hold moves only by the Owner's existing paths",
@@ -4354,6 +4751,7 @@
      "missing": "the part of the release condition quoted with the question"
     }
    ],
+   "drafts": [],
    "known_gaps": [],
    "requested_work": "a written answer to each question, on what is established here; nothing more",
    "retest": "after the answer, IVVA prepares again at the exact commit, and the Owner records each question's outcome; the row or the hold moves only by the Owner's existing paths",
@@ -4413,6 +4811,7 @@
      "missing": "the part of the release condition quoted with the question"
     }
    ],
+   "drafts": [],
    "known_gaps": [],
    "requested_work": "a written answer to each question, on what is established here; nothing more",
    "retest": "after the answer, IVVA prepares again at the exact commit, and the Owner records each question's outcome; the row or the hold moves only by the Owner's existing paths",
@@ -4460,6 +4859,7 @@
      "missing": "the part of the release condition quoted with the question"
     }
    ],
+   "drafts": [],
    "known_gaps": [],
    "requested_work": "a written answer to each question, on what is established here; nothing more",
    "retest": "after the answer, IVVA prepares again at the exact commit, and the Owner records each question's outcome; the row or the hold moves only by the Owner's existing paths",
@@ -4507,6 +4907,7 @@
      "missing": "the part of the release condition quoted with the question"
     }
    ],
+   "drafts": [],
    "known_gaps": [],
    "requested_work": "a written answer to each question, on what is established here; nothing more",
    "retest": "after the answer, IVVA prepares again at the exact commit, and the Owner records each question's outcome; the row or the hold moves only by the Owner's existing paths",

@@ -70,8 +70,8 @@ export const ReligionHub: React.FC = () => {
       <header className="flex flex-col @[480px]:flex-row @[480px]:justify-between @[480px]:items-end gap-6">
         <div>
           <h1 className="text-3xl @[480px]:text-4xl @[680px]:text-6xl font-black mb-1 text-ink tracking-tighter break-words">Spire of Inquiry</h1>
-          <div className="flex items-center gap-4">
-             <p className="text-aura font-black uppercase text-[10px] tracking-[0.3em]">Spiritual Inquiry • Ethical Guidance Channel • Religion Hub</p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+             <p className="text-accent font-black uppercase text-xs tracking-[0.3em]">Spiritual Inquiry • Ethical Guidance Channel • Religion Hub</p>
              {/* W493 (FU-154, sweep S10.5, C4) - these read "GUIDED MODE" / "ENCOURAGING TONE" as
                  though the hub adapted to them. Nothing does: only this badge reads the values.
                  No affordance is gated on the mode and no request carries the tone. They are
@@ -82,7 +82,7 @@ export const ReligionHub: React.FC = () => {
                     title="a saved preference - no request from this hub carries it yet">{emotionalAdjustment} TONE (saved pref.)</Badge>
           </div>
         </div>
-        <div className="flex gap-4 flex-wrap shrink-0">
+        <div className="flex gap-4 flex-wrap min-w-0">
            <Button onClick={() => navigate('/projects?realm=religion&domain=content')} variant="outline"><History size={18} /> Religion projects</Button>
            <Button onClick={() => navigate('/ceo')} className="bg-accent text-accent-ink shadow-xl shadow-aura/20">
               <Sparkles size={18} /> Open the Living Organisation (AI CEO)
@@ -103,9 +103,9 @@ export const ReligionHub: React.FC = () => {
 
                <div className="relative z-10 flex flex-col items-center gap-8">
                   <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 60, ease: "linear" }}>
-                     <Compass size={180} className="text-aura opacity-20" />
+                     <Compass size={180} className="text-accent opacity-20" />
                   </motion.div>
-                  <HeartPulse size={120} className="text-aura opacity-40 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 animate-pulse-slow" />
+                  <HeartPulse size={120} className="text-accent opacity-40 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 animate-pulse-slow" />
                </div>
 
                {/* W411 — "Active Alliances 42" and "Moral Resonance 0.99" were rendered here as
@@ -119,16 +119,16 @@ export const ReligionHub: React.FC = () => {
                    took no click): the heading and the strip wrap, and the strip wraps its own tabs, inside the card */}
                <div className="flex flex-wrap justify-between items-center gap-4" data-testid="religion-scholarly-head">
                   <h3 className="text-2xl font-black text-ink flex items-center gap-4 uppercase tracking-tight">
-                     <BookOpen size={24} className="text-aura" />
+                     <BookOpen size={24} className="text-accent" />
                      Scholarly Operations
                   </h3>
-                  <div className="flex flex-wrap min-w-0 max-w-full gap-2 p-1 rounded-2xl bg-slate-900 border border-slate-800" data-testid="religion-scholarly-tabs">
-                     <button type="button" onClick={() => setActiveTab('wisdom')} className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'wisdom' ? 'bg-slate-800 text-aura shadow-lg' : 'text-slate-500 hover:text-white'}`}>Wisdom</button>
-                     <button type="button" onClick={() => setActiveTab('dialogue')} className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'dialogue' ? 'bg-slate-800 text-aura shadow-lg' : 'text-slate-500 hover:text-white'}`}>Dialogue</button>
-                     <button type="button" onClick={() => setActiveTab('tafsir')} className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'tafsir' ? 'bg-slate-800 text-aura shadow-lg' : 'text-slate-500 hover:text-white'}`}>Tafsir</button>
-                     <button type="button" onClick={() => setActiveTab('halal')} className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'halal' ? 'bg-slate-800 text-aura shadow-lg' : 'text-slate-500 hover:text-white'}`}>Halal Review</button>
-                     <button type="button" onClick={() => setActiveTab('hadith')} className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'hadith' ? 'bg-slate-800 text-aura shadow-lg' : 'text-slate-500 hover:text-white'}`}>Hadith</button>
-                     <button type="button" onClick={() => setActiveTab('qep')} className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'qep' ? 'bg-slate-800 text-aura shadow-lg' : 'text-slate-500 hover:text-white'}`}>QEP Flagship</button>
+                  <div className="flex flex-wrap min-w-0 max-w-full gap-2 p-1 rounded-2xl bg-surface border border-subtle" data-testid="religion-scholarly-tabs">
+                     <button type="button" onClick={() => setActiveTab('wisdom')} className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${activeTab === 'wisdom' ? 'bg-surface-raised text-accent shadow-lg' : 'text-ink-muted hover:text-ink'}`}>Wisdom</button>
+                     <button type="button" onClick={() => setActiveTab('dialogue')} className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${activeTab === 'dialogue' ? 'bg-surface-raised text-accent shadow-lg' : 'text-ink-muted hover:text-ink'}`}>Dialogue</button>
+                     <button type="button" onClick={() => setActiveTab('tafsir')} className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${activeTab === 'tafsir' ? 'bg-surface-raised text-accent shadow-lg' : 'text-ink-muted hover:text-ink'}`}>Tafsir</button>
+                     <button type="button" onClick={() => setActiveTab('halal')} className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${activeTab === 'halal' ? 'bg-surface-raised text-accent shadow-lg' : 'text-ink-muted hover:text-ink'}`}>Halal Review</button>
+                     <button type="button" onClick={() => setActiveTab('hadith')} className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${activeTab === 'hadith' ? 'bg-surface-raised text-accent shadow-lg' : 'text-ink-muted hover:text-ink'}`}>Hadith</button>
+                     <button type="button" onClick={() => setActiveTab('qep')} className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${activeTab === 'qep' ? 'bg-surface-raised text-accent shadow-lg' : 'text-ink-muted hover:text-ink'}`}>QEP Flagship</button>
                   </div>
                </div>
 
@@ -151,7 +151,7 @@ export const ReligionHub: React.FC = () => {
                            The generic four-engine QEPDashboard filler left this tab. */}
                        <div>
                           <h3 className="text-3xl font-black text-ink flex items-center gap-4 uppercase tracking-tighter mb-6">
-                             <BookOpen size={28} className="text-aura" />
+                             <BookOpen size={28} className="text-accent" />
                              Quran Education Platform
                           </h3>
                           <QEPStudio />
@@ -167,7 +167,7 @@ export const ReligionHub: React.FC = () => {
 
                        <div className="pt-12 border-t border-white/5">
                           <h3 className="text-3xl font-black text-ink flex items-center gap-4 uppercase tracking-tighter mb-10">
-                             <Sparkles size={28} className="text-aura shadow-2xl shadow-aura/20" />
+                             <Sparkles size={28} className="text-accent shadow-2xl shadow-aura/20" />
                              Roadmap — modules not yet built (honestly labelled)
                           </h3>
                           <QEPFlagshipFeatures />
@@ -180,7 +180,7 @@ export const ReligionHub: React.FC = () => {
                          research that does not happen on the deterministic floor: the headings came back
                          as keyword bigrams. The route now WITHHOLDS the scholarly sections and says so;
                          the copy says what the tool is and what it is not. */
-                      description={<>Pose a question of Islamic jurisprudence. Workstation's <span className="text-aura">own</span> AI
+                      description={<>Pose a question of Islamic jurisprudence. Workstation's <span className="text-accent">own</span> AI
                         drafts a structured research frame within your chosen madhab — in-house, and never a fatwa. When only the
                         deterministic floor is serving, the primary sources, the school's position and the legal reasoning are
                         WITHHELD rather than framed: the run says so on its face. {MODEL_ANSWER_RULE}</>}
@@ -215,7 +215,7 @@ export const ReligionHub: React.FC = () => {
                          exegetes. That is a lineage the run does not have: its own disclaimer calls it
                          an AI study aid and not scholarship. */
                       description={<>Study an ayah. The Arabic is RETRIEVED from an authorised source and never generated;
-                        Workstation's <span className="text-aura">own</span> AI then writes structured study notes
+                        Workstation's <span className="text-accent">own</span> AI then writes structured study notes
                         (classical, thematic, contemporary or linguistic) to be read <em>against</em> the classical tafasir —
                         not drawn from them, and never a substitute for a teacher. {TAFSIR_FLOOR_RULE} {MODEL_ANSWER_RULE}</>}
                       endpoint="/api/v1/religion/quran-tafsir"
@@ -267,7 +267,7 @@ export const ReligionHub: React.FC = () => {
                          piece of work the endpoint does, the ingredient screen, was in the response
                          and never rendered, because the tool prints only `assessment`. So the page
                          promised what it withheld and hid what it had. */
-                      description={<>Describe a product and this screens your declared ingredients against the terms that commonly require verification — in-house, deterministic. It <span className="text-aura">flags</span>; it never clears, and it is not certification. Where the owned model is unavailable some sections are withheld rather than guessed, and the result says which. {MODEL_ANSWER_RULE}</>}
+                      description={<>Describe a product and this screens your declared ingredients against the terms that commonly require verification — in-house, deterministic. It <span className="text-accent">flags</span>; it never clears, and it is not certification. Where the owned model is unavailable some sections are withheld rather than guessed, and the result says which. {MODEL_ANSWER_RULE}</>}
                       endpoint="/api/v1/religion/halal-review"
                       resultKey="assessment"
                       dictation={false}
@@ -280,7 +280,7 @@ export const ReligionHub: React.FC = () => {
                           <div className="mt-6 space-y-4">
                             {scr && (
                               <div data-testid="halal-ingredient-screen" className="p-4 rounded-2xl bg-overlay border border-subtle">
-                                <p className="text-[10px] font-black uppercase tracking-widest text-aura mb-2">
+                                <p className="text-xs font-semibold text-accent mb-2">
                                   Ingredient screen — {scr.flagged?.length ?? 0} flagged of {scr.declared ?? 0} declared
                                 </p>
                                 {(scr.flagged ?? []).map((f: any, i: number) => (
@@ -324,7 +324,7 @@ export const ReligionHub: React.FC = () => {
                       /* W498 (FU-185, class C6) — this promised research into narration, isnad, grading
                          and sharh. On the floor none of it happened and the headings were filled with
                          keyword bigrams, so the route now withholds every one of those sections. */
-                      description={<>Enter a hadith (text or reference). Workstation's <span className="text-aura">own</span> AI
+                      description={<>Enter a hadith (text or reference). Workstation's <span className="text-accent">own</span> AI
                         drafts a study frame — research only, never a ruling. When only the deterministic floor is serving,
                         the identification, matn, isnad, GRADING and sharh are WITHHELD: a grade nothing verified is the one
                         error this tool must never make. Any grading must be confirmed against an authenticated collection
@@ -359,15 +359,15 @@ export const ReligionHub: React.FC = () => {
                       initial={{ opacity: 0, x: -20 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: i * 0.05 }}
-                      className="p-8 rounded-[2.5rem] bg-overlay border border-subtle flex items-center justify-between group hover:border-accent/30 transition-all cursor-pointer"
+                      className="p-8 rounded-[2.5rem] bg-overlay border border-subtle flex flex-wrap gap-4 items-center justify-between group hover:border-accent/30 transition-all cursor-pointer"
                     >
                        <div className="flex items-center gap-8">
-                          <div className="w-14 h-14 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center text-aura group-hover:bg-aura group-hover:text-sovereign transition-all">
+                          <div className="w-14 h-14 rounded-2xl bg-surface border border-subtle flex items-center justify-center text-accent group-hover:bg-accent group-hover:text-accent-ink transition-all">
                              <Heart size={24} />
                           </div>
                           <div>
                              <p className="text-lg font-black text-ink mb-1 uppercase tracking-widest">{madhab.name}</p>
-                             <div className="flex items-center gap-4">
+                             <div className="flex flex-wrap items-center gap-x-4">
                                 <span className="text-xs font-black text-ink-muted uppercase tracking-widest">{madhab.region}</span>
                                 <span className="text-xs font-mono text-accent">{madhab.founder}</span>
                              </div>
@@ -380,7 +380,7 @@ export const ReligionHub: React.FC = () => {
                        </div>
                     </motion.div>
                   )) : schoolsError ? (
-                    <div role="alert" data-testid="religion-schools-failed" className="text-center py-8 text-amber-400 text-sm">The schools of jurisprudence could not be read: {schoolsError}</div>
+                    <div role="alert" data-testid="religion-schools-failed" className="text-center py-8 text-warn text-sm">The schools of jurisprudence could not be read: {schoolsError}</div>
                   ) : madhabs ? (
                     <div data-testid="religion-schools-none" className="text-center py-8 text-ink-muted text-sm">No school of jurisprudence is listed.</div>
                   ) : (
@@ -408,7 +408,7 @@ export const ReligionHub: React.FC = () => {
                       the same claim in prose. */}
                   <p className="text-sm text-ink-muted font-bold leading-relaxed">
                      The §11 screens read your text against the Halal/Sharia and Ethical
-                     <span className="text-amber-400"> word lists</span> — they FLAG terms for review and
+                     <span className="text-warn"> word lists</span> — they FLAG terms for review and
                      escalate them. They do not judge moral alignment, and an unmatched list means
                      <span className="font-black"> nothing matched</span>, never "no concerns". A ruling
                      belongs to a qualified scholar, not to a screen.

@@ -17,7 +17,7 @@ type Board = { board: string; scope: string; name: string };
 type Post = {
   id: string; kind: string; title: string | null; text: string; passages: Passage[]; author: string; author_role: string;
   label: string; on: string; yours: boolean; taken_down: boolean; reactions: Record<string, number>; mine: string[];
-  report: { kind: string; ref: string }; helpful: string | null; helpful_said: string | null; replies?: Post[];
+  report: { kind: string; ref: string }; helpful: string | null; helpful_said: string | null; replies?: Post[]; waits?: string | null;
 };
 
 const PostView: React.FC<{ p: Post; reactions: string[]; onChange: () => void; say: (s: string) => void }> = ({ p, reactions, onChange, say }) => {
@@ -31,8 +31,9 @@ const PostView: React.FC<{ p: Post; reactions: string[]; onChange: () => void; s
       <p className="text-xs text-ink break-words"><bdi dir="auto">{p.text}</bdi></p>
       <p className={small}>{p.author} ({p.author_role}) · {p.on} · {p.taken_down ? 'taken down' : p.label}</p>
       <Passages items={p.passages} />
+      {p.waits && <p role="status" data-testid="board-post-waits" className="text-xs text-ink break-words">{p.waits}</p>}
       {p.helpful_said && <p className={small}>{p.helpful_said}</p>}
-      {!p.taken_down && (
+      {!p.taken_down && !p.waits && (
         <div className="flex flex-wrap gap-3">
           {reactions.map(r => (
             <button key={r} type="button" className={act} aria-pressed={p.mine.includes(r)} onClick={() => call('reactions', { reaction: r })}>{r} {p.reactions[r] ?? 0}</button>
@@ -50,7 +51,7 @@ const PostView: React.FC<{ p: Post; reactions: string[]; onChange: () => void; s
           ))}
         </ul>
       )}
-      {p.replies && !p.taken_down && (
+      {p.replies && !p.taken_down && !p.waits && (
         <>
           <form onSubmit={ev => { ev.preventDefault(); if (reply.trim()) void call('replies', { text: reply }).then(() => setReply('')); }}>
             <label className="block text-xs text-ink">Reply
@@ -134,8 +135,8 @@ export const Boards: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
   if (refused) return <section aria-label="Boards"><p className={head}>Boards</p><p role="alert" className="text-xs text-ink">{refused}</p></section>;
   const send = (ev: React.FormEvent) => {
     ev.preventDefault();
-    apiJson(`/api/v1/qep/community/boards/${encodeURIComponent(board)}/posts`, { method: 'POST', body: { ...form, passages: passagesOf(form.passages) } })
-      .then(() => { setForm({ kind: 'post', title: '', text: '', passages: '' }); setSaid('Posted.'); load(); })
+    apiJson<{ post?: Post }>(`/api/v1/qep/community/boards/${encodeURIComponent(board)}/posts`, { method: 'POST', body: { ...form, passages: passagesOf(form.passages) } })
+      .then(r => { setForm({ kind: 'post', title: '', text: '', passages: '' }); setSaid(r?.post?.waits ? 'Not on the board yet: it waits for a person.' : 'Posted.'); load(); })
       .catch(e => setSaid(errorMessage(e)));   // a ruling: the server names Ask a Scholar, in its own words
   };
   return (

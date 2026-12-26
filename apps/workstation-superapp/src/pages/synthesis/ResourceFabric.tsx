@@ -531,7 +531,7 @@ export const ResourceFabric: React.FC = () => {
                   {r.rerunnable && <Tag>rerunnable</Tag>}
                   {r.fabric_runs_engine === false && (
                     <span data-testid="resource-not-run" title={r.fabric_runs_basis}
-                      className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300">
+                      className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-warn/15 text-warn">
                       {r.fabric_handler_kind === 'narrative' ? 'narrative only — no engine run'
                         : r.fabric_handler_kind === 'status_read' ? 'reads state — no engine run'
                         : r.fabric_handler_kind === 'query' ? 'queries records — no engine run'
@@ -708,7 +708,7 @@ export const ResourceFabric: React.FC = () => {
             {/* W641 — a selectable resource is not necessarily one the fabric runs: the server names each that
                 contributes only a prompt stage, and says so when it could not check */}
             {(sim.model.engines_not_run_by_fabric ?? []).length > 0 && (
-              <div data-testid="engines-not-run" className="text-[10px] text-amber-300 space-y-0.5">
+              <div data-testid="engines-not-run" className="text-xs text-warn space-y-0.5">
                 <p className="font-black uppercase">Engine not run by the fabric:</p>
                 {(sim.model.engines_not_run_by_fabric ?? []).map(e => (
                   <p key={e.id}><span className="font-bold">{e.name}</span> — {e.reason}</p>
@@ -773,12 +773,12 @@ export const ResourceFabric: React.FC = () => {
                     <span key={rr.resource}
                           title={rr.outcome_phrase || rr.error || (rr.outcome ? `outcome: ${rr.outcome}` : 'what this resource did was not recorded on this run')}
                           data-testid={`history-outcome-${rr.resource}`}
-                          className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${
-                            rr.outcome === 'produced' && rr.encoded === false ? 'bg-amber-500/15 text-amber-300'
-                            : rr.outcome === 'produced' ? 'bg-aura/10 text-aura'
-                            : rr.outcome === 'raised' || rr.outcome === 'no_calls_ran' ? 'bg-vital/15 text-vital'
-                            : rr.outcome ? 'bg-slate-800 text-slate-400'
-                            : 'bg-slate-900 text-slate-500'}`}>
+                          className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${
+                            rr.outcome === 'produced' && rr.encoded === false ? 'bg-warn/15 text-warn'
+                            : rr.outcome === 'produced' ? 'bg-accent/10 text-accent'
+                            : rr.outcome === 'raised' || rr.outcome === 'no_calls_ran' ? 'bg-danger/15 text-danger'
+                            : rr.outcome ? 'bg-surface-raised text-ink-muted'
+                            : 'bg-surface text-ink-muted'}`}>
                       {rr.alternative_for ? `stand-in for ${rr.alternative_for} (not composed): ` : ''}
                       {rr.resource}{rr.outcome === 'refused' ? ' (refused)' : rr.outcome === 'withheld' ? ' (withheld)'
                         : rr.outcome === 'raised' || rr.outcome === 'no_calls_ran' ? ' (failed)'

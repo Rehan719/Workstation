@@ -130,7 +130,8 @@ export const Header: React.FC<HeaderProps> = ({ avatar, unread, focus = false, o
       {/* Right: find a page, technical details and appearance (W2402's order: the switch beside the technical-details
           one), focus (held), the assistant, the audit, notifications, the account. Each control does what it says; none
           is drawn that would do nothing */}
-      <div className="shrink-0 flex items-center gap-1 sm:gap-1.5">
+      {/* review of G144 (P11.14): under 360px each control is narrower, so the account, the last one, stays on screen */}
+      <div className="shrink-0 flex items-center gap-1 sm:gap-1.5 max-[359px]:[&_button]:px-1.5">
         <button
           type="button"
           onClick={() => window.dispatchEvent(new CustomEvent(OPEN_PALETTE_EVENT))}
@@ -196,7 +197,7 @@ export const Header: React.FC<HeaderProps> = ({ avatar, unread, focus = false, o
           {typeof counted === 'number' && counted > 0 && (
             <span
               data-testid="header-unread-dot"
-              className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-aura rounded-full shadow-[0_0_8px_rgba(100,255,218,0.8)]"
+              className="absolute top-1.5 end-1.5 w-1.5 h-1.5 bg-aura rounded-full shadow-[0_0_8px_rgba(100,255,218,0.8)]"
             ></span>
           )}
         </button>

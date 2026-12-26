@@ -107,7 +107,7 @@ export const KnowledgeHub: React.FC = () => {
         {/* W1256 - this read "Generate Insight" and only opened the Synthesis Studio. No route generates an insight on
             request: GET /api/v1/intelligence/insights works each one out from the projects every time it is read. So the
             button is named for what it does. */}
-        <Button onClick={() => navigate('/synthesis')} className="bg-aura text-sovereign shrink-0">
+        <Button onClick={() => navigate('/synthesis')} className="bg-accent text-accent-ink shrink-0">
           <Sparkles size={16} /> Open the Synthesis Studio
         </Button>
       </header>

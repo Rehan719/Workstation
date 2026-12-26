@@ -29,7 +29,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 TODAY = time.strftime("%Y-%m-%d", time.gmtime())
-ATTEST = {"the_owners_own_act": {"answer": "yes", "on": TODAY}}
+ATTEST = {k: {"answer": "yes", "on": TODAY} for k in ("the_owners_own_act", "no_word_names_a_person")}
 IVVA_ACCT = {"account_kind": "service_identity", "vsb_id": "platform", "user_id": "u-g124-ivva"}
 
 
@@ -184,7 +184,7 @@ def test_g124_fu3243_sent_is_refused_before_the_product_is_complete_and_to_ivva(
     from agentic_core import owner_records as W
     from agentic_core.auth import entity_service as es
     done, still = O.product_complete()
-    assert done is False and "P18.16" in still
+    assert done is False and "P18.19" in still              # G146: P18.16 is marked; P18.19 closes last
     sol = json.loads((ROOT / O.RENDER).read_text(encoding="utf-8"))["packs"][0]
     sent = {"state": "sent", "pack": sol["id"], "pack_digest": sol["digest"]}
     with pytest.raises(W.Refused) as e:
@@ -312,10 +312,16 @@ def test_g124_review_a_bare_name_or_the_professionals_voice_is_never_kept_in_a_s
 
 
 def test_g124_review_the_solicitors_pack_states_fu3161s_two_licence_commits(O, doc):
-    """G124 review: the solicitor's pack includes G128's IP pack, which reads one LICENSE boundary; the gap FU-3161
-    names (two commits changed LICENSE on main) is stated in the pack while it is so, and in no other pack."""
+    """G124 review, FU-3161 (G146): the product's history holds two commits that changed LICENSE. The IP and licence pack
+    the solicitor's pack includes reports both, each with its date; a pack read at a commit whose history holds one of
+    them says so as a known gap, naming both, and no other professional's pack carries it."""
+    ip = json.loads((ROOT / "docs" / "IP_LICENCE_PACK.json").read_text(encoding="utf-8"))
+    read = {c["commit"][:8]: c["date"] for c in ip["licence_boundary"]["changes"]}
+    assert read == O.MAIN_LICENCE_CHANGES == {"30b00b38": "2026-11-28", "6c3080b0": "2026-11-28"}, read
+    page = (ROOT / O.IP_MD).read_text(encoding="utf-8")
+    assert all(c["commit"] in page for c in ip["licence_boundary"]["changes"])
     sol = next(p for p in doc["packs"] if p["id"] == "pack-solicitor")
-    assert any("FU-3161" in g and "6c3080b0" in g and "30b00b38" in g for g in sol["known_gaps"])
-    assert all(not p["known_gaps"] for p in doc["packs"] if p["id"] != "pack-solicitor")
-    md = (ROOT / O.PACKS_DIR / "pack-solicitor.md").read_text(encoding="utf-8")
-    assert "## Known gaps in what is included" in md and "FU-3161 (open)" in md
+    assert O.IP_MD in sol["includes"] and all(not p["known_gaps"] for p in doc["packs"])
+    one = {"licence_boundary": {"changes": ip["licence_boundary"]["changes"][:1]}}
+    gap = O.ip_gaps(one)
+    assert len(gap) == 1 and all(f"{c} (dated {d})" in gap[0] for c, d in read.items()) and "holds 1 commit(s)" in gap[0]

@@ -47,7 +47,12 @@ TEST_FILE = APP + "/src/a11y/axe.test.tsx"
 ORG_TESTS = tuple(APP + "/src/components/org/" + n + ".test.tsx"
                   for n in ("CoverageMatrix", "OrganisationTree", "RoleActs", "RoleDetail")) + tuple(
     #  CHANGED ON PURPOSE (G136c): the Cockpit's make control and an entity's assets run the same engine, tests only
-    APP + "/src/components/enterprise/" + n + ".test.tsx" for n in ("ServiceIdentityPanel", "EntityAssetsPanel"))
+    #  CHANGED ON PURPOSE (G161): G147's (W3490) card of an entity's own IVVA runs it on its own render, tests only
+    APP + "/src/components/enterprise/" + n + ".test.tsx" for n in ("ServiceIdentityPanel", "EntityAssetsPanel",
+                                                                    "EntityIvvaCard"))
+#  CHANGED ON PURPOSE (G162): the Safeguarding page's test asks the same engine, held to the same rules
+ORG_TESTS = (*ORG_TESTS, APP + "/src/pages/Safeguarding.test.tsx")
+
 #  the lock entries G105's one change moved; every other entry is as W3423 (G91) wrote it
 MOVED = ("", "node_modules/axe-core", "node_modules/parse5", "node_modules/entities")
 REST_SHA = "c26a3c9308f8488f5361335b1cbc4b3956bce0d001d192c4930aaa4af9d6c24d"
@@ -84,15 +89,18 @@ def test_g105_a1_the_owners_admission_of_axe_core_is_recorded_as_the_owners_for_
     assert "the Owner's" in a["recorded_as"] and "no machine decided" in a["recorded_as"], a["recorded_as"]
     assert a["gap_ref"] == "FU-2241"
     admitted, probs = cc.licence_admissions(ROOT)
-    assert probs == [] and [x["package"] for x in admitted] == ["axe-core"], probs
+    #  CHANGED ON PURPOSE (W3485): the Owner admitted four Python packages on 26 Dec 2026 (FU-3422, held by
+    #  test_w3485_the_four_admitted_licences_); axe-core stays the one npm admission, for development only
+    assert probs == [] and [x["package"] for x in admitted] == ["axe-core", "certifi", "fpdf2", "pathspec", "tqdm"], probs
     #  the licence check passes on this tree, and the register carries the Owner's words
     rows, sections = cc.library_rows(ROOT)
     assert cc.licence_admission_problems(rows, ROOT) == []
     axe = next(r for r in rows if r["id"] == "library:npm:axe-core")
     assert (axe["scope"], axe["licence_class"], axe["versions"]) == ("development", "weak_copyleft", ["4.14.1"]), axe
-    assert sections["licences"]["admissions"] == [{k: a[k] for k in ("ecosystem", "package", "licence",
-                                                                     "licence_class", "scope", "decided_by", "on",
-                                                                     "said", "gap_ref")}]
+    assert sections["licences"]["admissions"][0] == {k: a[k] for k in ("ecosystem", "package", "licence",
+                                                                       "licence_class", "scope", "decided_by", "on",
+                                                                       "said", "gap_ref")}
+    assert [x["package"] for x in sections["licences"]["admissions"]] == [x["package"] for x in admitted]   # W3485
     reg = _json("docs/CAPABILITY_CENSUS.json")
     assert reg["supply_chain"]["licences"]["admissions"] == sections["licences"]["admissions"]
     src = (ROOT / "scripts/capability_census.py").read_text(encoding="utf-8")

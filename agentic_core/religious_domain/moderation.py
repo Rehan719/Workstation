@@ -20,6 +20,8 @@ without a rostered moderator's name is refused; a model on the moderation path o
 2. THE REPORT CONTROL. A signed-in adult the hold opens for reports something of a registered kind (KINDS) with one of
    REASONS and, if they wish, their own words. A child's account reports through child mode's own route
    (report_by_child): its report goes to a person only, never to the assist or any model.
+   A post of a board whose words may ask for a ruling opens a case of its own by a fixed rule of words, no model
+   (open_word_check, G150): the post waits, seen by its author alone, until its moderator decides.
 3. THE QUEUE. Each case is given to a NAMED moderator at once (the rostered moderator with the fewest open cases who is
    neither the reporter nor the case's subject; ties by roster order); with none rostered it waits, said so, and is
    given out when the Owner rosters one. A moderator reads their own queue only.
@@ -59,6 +61,7 @@ CHILD_WORDS_CAP = 300
 REF_CAP = 120
 ERASED = "an erased account"
 ASSIST = "the flag-only assist"           # who opened a case the assist flagged: never a person's name
+WORD_CHECK = "the board's word check"     # G150 (FU-2933): a fixed rule of words, no model; a person then decides
 REASONS = ("harassment", "hate", "spam", "sexual_content", "self_harm", "misrepresents_the_religion", "other")
 OUTCOMES = ("no_action", "takedown")
 APPEAL_OUTCOMES = ("upheld", "overturned")
@@ -94,7 +97,7 @@ HELD = ("Held: moderation (reports, a queue of named moderators, decisions, appe
         "account is not one of them. Nothing was read or written.")
 SIGNED_OUT = ("Sign-in is off, so nothing is kept here: a report, a decision or an appeal is kept only under a signed-in "
               "person's name. Nothing was read or written.")
-CHILD_HERE = ("This is a child's account: a child tells someone from child mode's own page, and a person reads it. "
+CHILD_HERE = ("This is a child's account: a child tells someone from child mode's own page. "
               "Nothing was read or written.")
 REVIEWER_NEVER = ("This is a reviewer's account: a reviewer reads only its own, so it neither reports nor moderates "
                   "another's. Nothing was read or written.")
@@ -403,8 +406,8 @@ def main(argv: Optional[List[str]] = None) -> int:
 def _open_case(d: Dict[str, Any], kind: str, ref: str, reason: str, words: Optional[str], by: Optional[dict],
                child: bool, flagged: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     c = {"id": _new_id("mc"), "kind": kind, "ref": ref, "reason": reason, "words": words,
-         "opened_by": "assist" if flagged else "person",
-         "reporter": by["username"] if by else (ASSIST if flagged else None),
+         "opened_by": ("words" if flagged.get("by") == WORD_CHECK else "assist") if flagged else "person",
+         "reporter": by["username"] if by else (flagged.get("by", ASSIST) if flagged else None),
          "reporter_id": str(by["user_id"]) if by else None,
          "subject_id": _subject_id(kind, ref), "child": bool(child), "opened_on": _today(), "status": "open",
          "assigned_to": None, "assigned_to_id": None, "flag": flagged}
@@ -437,8 +440,23 @@ def report_by_child(user: dict, words: Any) -> Dict[str, Any]:
     """A child tells someone: a case for a person only (child: True). No model reads it, ever."""
     w = _words(words, CHILD_WORDS_CAP, "your words")
     c = _change(lambda d: _open_case(d, CHILD_KIND, "child mode", "other", w, user, True))
-    return {"told": True, "said": ("A grown-up who looks after this platform will read this. You did the right thing "
-                                   "telling someone."), "case": c["id"]}
+    #  G162's review: with no moderator nobody can read it, and the child is told so
+    return {"told": True, "said": CHILD_TOLD if c.get("assigned_to") else CHILD_TOLD_NOBODY, "case": c["id"]}
+
+
+CHILD_CAN = "A grown-up who looks after this platform can read this. We cannot say when they will."
+CHILD_NOBODY = "Tell a grown-up you trust now. Nobody here can read this yet."
+CHILD_TOLD = CHILD_CAN + " You did the right thing telling someone."
+CHILD_TOLD_NOBODY = "Tell a grown-up you trust now. What you sent is kept, but nobody here can read it yet. You did the right thing."
+
+
+def child_reads_first(acct: Any) -> str:
+    """What a child reads before telling a moderator what they saw: whether anybody could read it at this moment. Held,
+    signed out, no moderator, or a store that cannot be read: nobody."""
+    try:
+        return CHILD_CAN if opens(acct) and _signed_in() and _active(_read()) else CHILD_NOBODY
+    except Exception:                                   # noqa: BLE001 - not known: nothing is promised
+        return CHILD_NOBODY
 
 
 def open_flag(kind: str, ref: str, reason: str, call_id: str) -> Optional[Dict[str, Any]]:
@@ -450,6 +468,27 @@ def open_flag(kind: str, ref: str, reason: str, call_id: str) -> Optional[Dict[s
                                                     flagged={"by": ASSIST, "call": call_id,
                                                              "said": "flagged for a person's decision"})),
                        "moderator")
+
+
+def open_word_check(kind: str, ref: str, said: str) -> Dict[str, Any]:
+    """G150 (FU-2933) - A POST THAT MAY ASK FOR A RULING WAITS FOR A PERSON: a case opened by the board's fixed word
+    rule (no model), given to a named moderator like any other. It decides nothing: while it is open the board shows
+    the post to its author alone; "no_action" lets it onto the board and "takedown" keeps it off."""
+    return _case_shown(_change(lambda d: _open_case(d, kind, str(ref)[:REF_CAP], "other", None, None, False,
+                                                    flagged={"by": WORD_CHECK, "call": None, "said": said})),
+                       "moderator")
+
+
+def waits(kind: str, ref: str) -> bool:
+    """Whether a thing the word check held still waits for its moderator. A store not read whole, or no decided case,
+    waits (the safe side): only a person's decision ends it."""
+    try:
+        d = _read()
+    except Refusal:
+        return True
+    cs = [c for c in d["cases"] if c.get("kind") == kind and c.get("ref") == str(ref)
+          and (c.get("flag") or {}).get("by") == WORD_CHECK]
+    return not any(c.get("status") == "decided" for c in cs)
 
 
 def mine(user: dict) -> Dict[str, Any]:
@@ -476,6 +515,10 @@ def queue(user: dict) -> Dict[str, Any]:
     mid = str(m["account_id"])
     cases = [_case_shown(c, "moderator") for c in d["cases"] if c.get("status") == "open"
              and str(c.get("assigned_to_id")) == mid]
+    for c in cases:                     # G150 (FU-2933): a post that waits is read by its moderator, and by nobody else yet
+        if (c.get("flag") or {}).get("by") == WORD_CHECK and c["kind"] == "board_post":
+            from agentic_core.religious_domain.community import boards as _bo
+            c["the_post"] = _bo.waiting_words(c["ref"])
     appeals = []
     for a in d["appeals"]:
         if a.get("status") == "open" and str(a.get("assigned_to_id")) == mid:

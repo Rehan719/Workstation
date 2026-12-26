@@ -444,5 +444,7 @@ def erase_hook(mandate_id: str, source_refs: Optional[List[str]], who: Dict[str,
             for key, w in list(doc[k].items()):
                 if w in gone:
                     doc[k][key] = "(erased)"
+        from agentic_core.migration import readers as RD
+        RD.blank_lines(doc, ws_ids=gone)                # G44a (FU-2815): the accounts a person mapped them to
     _note(mandate_id, change)
     return n

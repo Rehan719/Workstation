@@ -17,6 +17,11 @@ THE DATABASE'S CREDENTIALS (secrets). The product never holds, reads, sends or s
 or password: they live only in the Owner's connector configuration on the Owner's machine. A configuration that shows a
 password in clear is refused, so a credential never passes through this process into a record, a log or an answer.
 
+THE CHANGE LOG'S READER (GET /changes). Kafka Connect does not serve the change log (read live in CI, 26 Dec 2026: 404);
+the log is Kafka's topics. The service bundle therefore holds a small reader in front of the two: it passes on Kafka
+Connect's configuration and status reads, and answers GET /changes from the topics, by table and offset
+(.github/heavy/changes_service.py, run in CI only; it is no part of the product).
+
 A CAPTURED CHANGE LANDS IN STAGING AS A POLLED CURSOR'S WOULD (clause 4). CdcSource keeps the source contract
 (contract/1) with only "incremental" declared: read_changes(table) reads the changes past the table's checkpoint (the
 change log's offset, kept per (mandate, connector, table) in data/migrations/<mandate_id>/cdc_cursors.json under
@@ -54,6 +59,8 @@ CHANGES_MOST = 5_000
 TABLE = re.compile(r"^[a-z][a-z0-9_]{0,62}$")
 PROVIDER_REF = re.compile(r"^\$\{[a-z]+:[^}\s]{1,200}\}$")
 PASSWORD_KEYS = ("database.password", "password")
+POSTGRES_CONNECTOR = "io.debezium.connector.postgresql.PostgresConnector"
+POSTGRES_WRITES = ("heartbeat.action.query", "signal.data.collection")
 CURSORS = "cdc_cursors.json"
 LIMITATIONS = [
     "reads only the changes a separate change-capture service captured from a loopback reference database of made-up "
@@ -100,6 +107,16 @@ def config_refusal(cfg: Any) -> Optional[str]:
         return "database.dbname is not a reference database of made-up records"
     if str(cfg.get("read.only", "")) != "true":
         return "read.only is not \"true\": the connector reads only"
+    #  G151 (FU-2977; read live in CI, 26 Dec 2026): Debezium's PostgreSQL connector (3.0.0.Final) names no setting
+    #  "read.only", so that line alone states an intent it does not act on. For that connector the settings it does
+    #  name and that would make it write to the database are read too: it makes no publication, and runs no heartbeat
+    #  statement and no signalling table
+    if cfg.get("connector.class") == POSTGRES_CONNECTOR:
+        if cfg.get("publication.autocreate.mode") != "disabled":
+            return "publication.autocreate.mode is not \"disabled\": the connector would write to the database"
+        for k in POSTGRES_WRITES:
+            if cfg.get(k) not in (None, ""):
+                return f"{k} is set: the connector would write to the database"
     for k in PASSWORD_KEYS:
         v = cfg.get(k)
         if v is not None and not (isinstance(v, str) and PROVIDER_REF.fullmatch(v)):

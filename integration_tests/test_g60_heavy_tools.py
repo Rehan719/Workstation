@@ -403,7 +403,10 @@ def test_w3126_process_mining_is_never_imported_and_runs_on_synthetic_event_logs
 #  was 403fd2a4f3f2 as G91 wrote it). The three lock files follow test_g91_lock_round.FROZEN, re-pinned the same way.
 #  CHANGED ON PURPOSE (G134's landing, W3456): the comment's placeholder id FU-4604 reads FU-3102 (its landed id), so the
 #  digest moved with it (5e6b45aa0773 as the round wrote it); no declaration changed.
-PYPROJECT_AS_LAST_SANCTIONED = "51c6d681e14fdc7744a2a9e57271bd444f63b4fee9ef6748afb0777cfe463f55"
+#  CHANGED ON PURPOSE (G137a, 25 Dec 2026): on the Owner's word of 25 Dec 2026, "follow recommendations", pyproject.toml
+#  declares fpdf2 2.8.8 (was 2.8.7) and notes the lock-only moves; the digest is pyproject.toml as G137a wrote it (it was
+#  51c6d681e14f after G134's landing). The three lock files follow test_g91_lock_round.FROZEN, re-pinned the same way.
+PYPROJECT_AS_LAST_SANCTIONED = "8ab0e4a67a3e0516d4e566a25da6b0cee92e5ee1cece29e57be505ced27828e9"
 
 
 def _lock_unchanged(root: pathlib.Path = ROOT):
@@ -819,7 +822,9 @@ def test_g60_registers_name_every_heavy_tool_its_switch_its_licence_and_its_atta
                             "agentic_core/lab/workers/duckdb_worker.py"):
         assert any(fnmatch.fnmatch(f, g) or f == g for g in globs), f
     att = json.loads((ROOT / "docs/ATTACK_CENSUS.json").read_text(encoding="utf-8"))["partitions"]["MIGRATION_ATTACKS"]
-    mine = [r for r in att["rows"] if "G60" in r.get("held", "") or r["driven_by"].startswith(("test_w312", "test_fu2814"))]
+    mine = [r for r in att["rows"] if "G60" in r.get("held", "") or r["driven_by"].startswith(
+        #  CHANGED ON PURPOSE (merged round G44, second half, W3498): the census's rows of W3120, W3121 and W3129 are others'
+        ("test_w3124_", "test_w3125_", "test_w3126_", "test_w3127_", "test_w3128_", "test_fu2814"))]
     assert len(mine) >= 6, mine
     here = (ROOT / "integration_tests/test_g60_heavy_tools.py").read_text(encoding="utf-8")
     for r in mine:

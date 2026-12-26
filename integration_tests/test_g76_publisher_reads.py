@@ -141,7 +141,10 @@ def test_g76_r3_the_corrected_dates_are_the_ones_the_tree_states():
 def test_g76_r4_the_scholarly_providers_stay_not_to_be_used_and_their_published_rate_is_entered():
     rows = _rows()
     for rid in ("crossref-rest-api-terms", "europe-pmc-web-services-terms"):
-        assert rows[rid]["permits"] == [] and rows[rid]["permits_keeping"] == [] and rows[rid]["hosts"], rid
+        #  CHANGED ON PURPOSE (Owner's reading sitting, 2026-12-26): G152 entered permits no wider than the quoted words;
+        #  Europe PMC's metadata may not be kept, and no abstract or full text of either (test_g152_)
+        assert rows[rid]["permits"] and rows[rid]["hosts"], rid
+        assert rows[rid]["permits_keeping"] == (["metadata"] if rid.startswith("crossref") else []), rid
     ops = {r["id"]: r for r in _load("docs/SCHOLARLY_PROVIDERS.json")["rows"]}
     c, e = ops["retrieval_crossref"]["rate_limit"], ops["retrieval_europe_pmc"]["rate_limit"]
     assert c["published_rps"] == 1 and c["platform_rps"] <= c["published_rps"], c
@@ -159,8 +162,11 @@ def test_g76_r5_the_regulatory_rows_name_the_sources_read_and_stay_unresolved():
     for rid in ("uk-dp-fee", "eu-cyber-resilience", "uk-money-tokenisation", "uk-money-custody",
                 "uk-care-intended-purpose", "uk-money-simulated-wst", "uk-money-subscription"):
         assert reg[rid]["status"] == "unresolved" and "owner_record" not in reg[rid], rid
-    for rid in ("uk-care-intended-purpose", "uk-money-simulated-wst", "uk-money-subscription"):
-        assert reg[rid]["sources"] == [] and "2026-12-22" in reg[rid]["note"], rid
+    #  CHANGED ON PURPOSE (G148, 2026-12-26): the regulator's two pages on software were read whole and named on Care's
+    #  CHANGED ON PURPOSE (Owner's reading sitting, 2026-12-26): both name the sources the sitting read whole
+    for rid in ("uk-money-simulated-wst", "uk-money-subscription"):
+        assert "uksi-2017-752-payment-services" in reg[rid]["sources"] and "2026-12-22" in reg[rid]["note"], rid
+    assert reg["uk-care-intended-purpose"]["sources"] and "2026-12-22" in reg["uk-care-intended-purpose"]["note"]
     rr = _mod("_g76_regulatory_register", "scripts/regulatory_register.py")
     assert rr.problems(_load("docs/REGULATORY_APPLICABILITY.json"), _load("docs/SOURCES.json"),
                        _load("docs/BEFORE_PUBLIC_RELEASE.json")) == []
@@ -202,15 +208,19 @@ def test_g76_r8_the_follow_ups_closed_carry_their_rest_and_those_read_in_part_st
     for done, rest in (("FU-2137", "FU-3016"), ("FU-2298", "FU-3013"), ("FU-2757", "FU-3017")):
         assert fus[done]["status"] == "done" and fus[done]["closed_by"] == "W6176", done
         assert rest in fus[done]["close_note"] + fus[done].get("note", ""), (done, rest)
-        assert fus[rest]["status"] == "open", rest
-    for fid in ("FU-1079", "FU-2039", "FU-2061", "FU-2062", "FU-2106", "FU-2754", "FU-2750", "FU-2846", "FU-2857",
+        #  CHANGED ON PURPOSE (G148, 2026-12-26): FU-3017 closed (the CI install-step times are recorded)
+        #  CHANGED ON PURPOSE (Owner's reading sitting, 2026-12-26): FU-3013 closed (the words quoted, the permits entered)
+        assert fus[rest]["status"] == ("done" if rest in ("FU-3017", "FU-3013") else "open"), rest
+    for fid in ("FU-1079", "FU-2039", "FU-2061", "FU-2062", "FU-2106", "FU-2750", "FU-2846", "FU-2857",
                 "FU-2982"):
         assert fus[fid]["status"] == "open" and "G76 (2026-12-22)" in fus[fid]["note"], fid
     #  G78 CHANGED ON PURPOSE: sitting E (2026-12-23) closed FU-3014 (the crypto page) and FU-3018 (the addresses)
     #  CHANGED ON PURPOSE (G92, W3424): FU-2981's last row (the commentary terms) was read at sitting F, so it closed
     assert fus["FU-2981"]["status"] == "done" and fus["FU-2981"]["closed_by"] == "W3424"
     assert "G76 (2026-12-22)" in fus["FU-2981"]["note"]
-    for fid in ("FU-3010", "FU-3011", "FU-3013", "FU-3016", "FU-3017"):
+    #  CHANGED ON PURPOSE (Owner's reading sitting, 2026-12-26): FU-2754 closed (each row names a dated source)
+    assert fus["FU-2754"]["status"] == "done" and "G76 (2026-12-22)" in fus["FU-2754"]["note"]
+    for fid in ("FU-3010", "FU-3011", "FU-3016"):
         assert fus[fid]["status"] == "open" and fus[fid]["slot"].startswith("P"), fid
     for fid in ("FU-3014", "FU-3018"):
         assert fus[fid]["status"] == "done" and fus[fid]["closed_by"] == "W3419", fid

@@ -73,7 +73,8 @@ describe('ResourceFabric, the engine claim, a stored run row and the work budget
     //  the row's id is built from the resource the run row names (history-outcome-<resource>), read from the answer
     const gRow = await screen.findByTestId(`history-outcome-${g.resource}`);
     expect(gRow.textContent).toBe('genome (ran · defaults, not encoded)');
-    expect(gRow.className).toContain('text-amber-300');
+    //  CHANGED ON PURPOSE (G144): the page draws the semantic name, so the test reads it
+    expect(gRow.className).toContain('text-warn');
     expect(gRow.getAttribute('title')).toBe(g.outcome_phrase);
     expect(screen.getByTestId(`history-outcome-${tw.resource}`).textContent).toBe('digital_twin (narrative, no engine)');
     // W1976 (F06) - the run says what it ran without

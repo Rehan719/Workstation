@@ -335,16 +335,16 @@ export const LawHub: React.FC = () => {
                 title={T['draft'].title}
                 description={<>Pick a template. With a model serving, an AI model writes a first draft from the template for your parties: a starting point that a solicitor must review before anyone relies on it, signs it or sends it.
                   {(templatesHeld?.templates ?? []).length > 0 && (
-                    <span className="block text-[10px] text-amber-400 mt-1" data-testid="law-templates-held">
+                    <span className="block text-xs text-warn mt-1" data-testid="law-templates-held">
                       Held for a qualified read: {(templatesHeld!.templates ?? []).map(t => templateNames[t] ?? t).join(', ')} - {templatesHeld!.reason}
                     </span>
                   )}
                   {templatesReserved?.reason && (
-                    <span className="block text-[10px] text-amber-400 mt-1" data-testid="law-templates-reserved">
+                    <span className="block text-xs text-warn mt-1" data-testid="law-templates-reserved">
                       {templatesReserved!.reason} {templatesReserved!.screen_basis ?? ''}
                     </span>
                   )}
-                  {templatesNote && <span className="block text-[10px] text-amber-400 mt-1" data-testid="law-templates-note">{templatesNote}</span>}</>}
+                  {templatesNote && <span className="block text-xs text-warn mt-1" data-testid="law-templates-note">{templatesNote}</span>}</>}
                 endpoint="/api/v1/law/generate"
                 resultKey="document"
                 submitLabel="Draft document"

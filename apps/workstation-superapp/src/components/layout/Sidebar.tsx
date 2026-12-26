@@ -109,7 +109,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => 
   };
 
   return (
-    <aside className={`w-full min-w-0 flex flex-col px-3 pt-3 pb-4 h-full transition-all duration-500 border-r bg-slate-950 border-slate-900 z-30`}>
+    <aside className={`w-full min-w-0 flex flex-col px-3 pt-3 pb-4 h-full transition-all duration-500 border-e bg-slate-950 border-slate-900 z-30`}>
 
       <div className="shrink-0 px-2 pt-3 pb-4 space-y-2">
         <p className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-600 hidden @[110px]:block">Navigation</p>
@@ -122,7 +122,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => 
         </button>
       </div>
 
-      <nav aria-label="Main navigation" onKeyDown={onNavKey} className="flex-1 space-y-0.5 overflow-y-auto pr-1 custom-scrollbar">
+      <nav aria-label="Main navigation" onKeyDown={onNavKey} className="flex-1 space-y-0.5 overflow-y-auto pe-1 custom-scrollbar">
         {/* §9 — user-pinned quick access (customise the interface) */}
         {pinnedItems.length > 0 && (
           <div className="mb-2 pb-2 border-b border-slate-800/60">
@@ -152,11 +152,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => 
                 className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-aura/60 group text-slate-500 hover:text-white hover:bg-slate-900/50"
               >
                 <group.icon size={16} className="shrink-0 transition-transform group-hover:scale-110 text-aura/70" />
-                <span className="flex-1 text-left text-[10px] font-black uppercase tracking-widest truncate">{t(`navsec.${group.id}`, group.label)}</span>
+                <span className="flex-1 text-start text-[10px] font-black uppercase tracking-widest truncate">{t(`navsec.${group.id}`, group.label)}</span>
                 <ChevronDown size={12} className={`shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''} text-slate-600`} />
               </button>
               {isOpen && (
-                <div id={`nav-section-${group.id}`} className="ml-5 mt-0.5 mb-1 space-y-0.5 border-l border-slate-800 pl-3">
+                <div id={`nav-section-${group.id}`} className="ms-5 mt-0.5 mb-1 space-y-0.5 border-s border-slate-800 ps-3">
                   {entries.map((sub: NavEntry) => {
                     const isPinned = pinned.includes(sub.id);
                     return (

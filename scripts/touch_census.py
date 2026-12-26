@@ -110,6 +110,140 @@ DETECT: Dict[str, re.Pattern] = {
     "religious": re.compile(r"(?i)(qur|qep|scholar|\bduas?\b|ayat|tajwid|prayer|deeds|fitrah|religious|recitation|"
                             r"memoris|islam)"),
 }
+#  G137b (FU-3107; the Owner's ruling of 2026-12-25, "follow recommendations") - FOUR FIELDS OF EACH ROW, DRAFTED.
+#  Each row carries its intended purpose, customer group, data classes and decision owner, each DRAFTED here from the
+#  census and the platform's own records, with its status (DRAFTED) and the source it was drawn from; the Owner
+#  confirms or corrects each in one pass (docs/OWNER_CONFIRM_REGULATORY_FIELDS.md, rendered here). Nothing here marks
+#  a field confirmed: CONFIRMED stands only with the Owner's dated record (owner_record: kind, digest, on), made by a
+#  person at their own session (agentic_core/holds.py confirm_field, owner_ids.person_refusal). The gate reads a field
+#  only once confirmed (holds.confirmed_fields), and today it reads none: a drafted field changes no hold's answer.
+PURPOSE_FIELDS = ("intended_purpose", "customer_group", "data_classes", "decision_owner")
+DRAFTED = "drafted, awaiting the Owner's confirmation"
+CONFIRMED = "confirmed by the Owner"
+FIELD_KEYS = ("value", "status", "source")
+CONFIRMED_KEYS = FIELD_KEYS + ("owner_record",)
+CONFIRM_PAGE = DOCS / "OWNER_CONFIRM_REGULATORY_FIELDS.md"
+#  What each row's activity is for, drawn from its activity and obligation class (the row's own words)
+PURPOSE: Dict[str, str] = {
+    "uk-osa-user-to-user": "to let adults share content with each other in circles, organisation channels, "
+                           "Ask a Scholar by people and forums",
+    "uk-childrens-code": "to offer the children's tools, and any part of the service a child is likely to use",
+    "uk-dp-fee": "to keep and use the personal data of people other than the Owner, so they can hold an account",
+    "uk-dp-dpia": "to keep a person's religious practice, health and children's records so the person's own tools work",
+    "uk-dp-complaints": "to answer a person's data protection complaint",
+    "uk-care-intended-purpose": "to give general wellbeing and care information and tools, and any clinical score",
+    "uk-law-reserved": "to give legal information, guided steps and documents a person prepares for themselves",
+    "uk-money-simulated-wst": "to let people use virtual WST, a simulated currency with no real value, inside the "
+                              "platform",
+    "uk-money-subscription": "to take a subscription through an established payment provider",
+    "uk-money-marketplace": "to let one person buy another person's listing in the marketplace",
+    "uk-money-custody": "to hold money for another person or entity",
+    "uk-money-investment": "to describe an entity's capital, funds and returns as investment",
+    "uk-money-tokenisation": "to record units or shares of an entity as tokens",
+    "uk-money-swf": "to pool the platform's entities' funds in a sovereign wealth fund (proposed; not built)",
+    "uk-incorporation-trigger-1": "to trade as a sole trader until the first trigger, then as a company",
+    "eu-ai-act": "to offer the platform's AI features to an EU audience",
+    "eu-cyber-resilience": "to offer the platform, a product with digital elements, to an EU audience",
+    "uk-consumer-terms": "to let a person hold an account and use the platform's core under its terms, as a consumer",
+}
+PURPOSE_SOURCE = "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json)"
+CUSTOMER_SOURCE = ("the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 "
+                   "and E2, the basis of the row uk-childrens-code)")
+DATA_SOURCE = ("the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches"
+               ", every hold for an every-hold row")
+OWNER_ROLE = "the Owner, as the platform's operator, with the professional the row names advising"
+OWNER_SOURCE = ("docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated "
+                "record) and the row's professional")
+
+
+def customer_group(row: Dict[str, Any], classes: List[str]) -> str:
+    j = row.get("jurisdiction")
+    if j == "EU":
+        base = "adults in the EU, only once the Owner's release manifest names an EU audience"
+    else:
+        base = f"adults (18 or over) in {'the UK' if j == 'UK' else j}"
+    if "children" in classes or "children:online-safety" in (row.get("covers") or []):
+        base += "; a child is not a customer while the children's tools are held (decision E1)"
+    return base
+
+
+def drafted_fields(row: Dict[str, Any], holds: List[Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
+    """The four fields as drafted for one row, from the census and the platform's own records."""
+    rid = row.get("id")
+    touched = holds if rid in EVERY else [h for h in holds if h.get("id") in set(row.get("holds") or [])]
+    classes = sorted({c for h in touched for c in (h.get("census") or {}).get("data_classes") or []},
+                     key=DATA_CLASSES.index)
+    return {
+        "intended_purpose": {"value": PURPOSE.get(rid, ""), "status": DRAFTED, "source": PURPOSE_SOURCE},
+        "customer_group": {"value": customer_group(row, classes), "status": DRAFTED, "source": CUSTOMER_SOURCE},
+        "data_classes": {"value": classes, "status": DRAFTED, "source": DATA_SOURCE},
+        "decision_owner": {"value": OWNER_ROLE, "status": DRAFTED, "source": OWNER_SOURCE},
+    }
+
+
+def field_problems(row: Dict[str, Any], holds: List[Dict[str, Any]]) -> List[str]:
+    """A row lacking a field, a field not drafted or confirmed, a confirmed one without the Owner's dated record, and
+    a drafted one that is not the census's draft (a stale or hand-made draft) are each red."""
+    rid, out = row.get("id"), []
+    want = drafted_fields(row, holds)
+    for k in PURPOSE_FIELDS:
+        f = row.get(k)
+        if not isinstance(f, dict):
+            out.append(f"{rid}: lacks {k} (drafted for the Owner's confirmation)")
+            continue
+        if f.get("status") == DRAFTED:
+            if set(f) != set(FIELD_KEYS) or f != want[k]:
+                out.append(f"{rid}: its drafted {k} is not the census's draft: run scripts/touch_census.py write")
+        elif f.get("status") == CONFIRMED:
+            rec = f.get("owner_record")
+            if set(f) != set(CONFIRMED_KEYS) or not (isinstance(rec, dict) and set(rec) == {"kind", "digest", "on"}
+                                                      and re.fullmatch(r"[0-9a-f]{64}", str(rec.get("digest")))
+                                                      and re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(rec.get("on")))):
+                out.append(f"{rid}: {k} is marked confirmed without the Owner's dated record (owner_record: kind, "
+                           "digest, on): only the Owner confirms, at their own session")
+            if not f.get("value"):
+                out.append(f"{rid}: {k} is confirmed with no value")
+        else:
+            out.append(f"{rid}: {k} is neither {DRAFTED!r} nor {CONFIRMED!r}")
+        if not f.get("value") and f.get("status") == DRAFTED and k != "data_classes":
+            out.append(f"{rid}: {k} has no drafted value")
+        if CLAIM.search(json.dumps(f.get("value"), ensure_ascii=False)):
+            out.append(f"{rid}: {k} claims compliance or that an obligation does not apply")
+    return out
+
+
+def confirm_md(reg: Dict[str, Any]) -> str:
+    """The Owner's one-sitting list: one line per row with its four values, and the place to confirm or correct."""
+    L = ["# For the Owner: confirm or correct four fields of each regulatory row", "",
+         "Rendered by `scripts/touch_census.py write` from `docs/REGULATORY_APPLICABILITY.json`; not edited by hand. "
+         "On the Owner's ruling of 2026-12-25 (FU-3107, \"follow recommendations\"), each row's intended purpose, "
+         "customer group, data classes and decision owner were DRAFTED by AI from the touch census and the "
+         "platform's own records. None is confirmed: confirming is the Owner's own act. Information for the Owner, "
+         "not advice.", "",
+         "## How to confirm", "",
+         "- Read each line below. For each row, say \"confirmed\" or give the corrected words for any field.",
+         "- Confirmation is made by the Owner, signed in at their own session (`agentic_core/holds.py` "
+         "`confirm_field`, which refuses a model, a loop principal, a machine name, an MCP client and an issued key: "
+         "`owner_ids.person_refusal`), and kept as the Owner's dated record (kind, digest, day) on the field. The place is "
+         "the Change Control page, \"A regulatory row's drafted fields\": each field is confirmed as shown or corrected "
+         "there with sign-in on (`agentic_core/ops/regulatory_fields.py`); a records round carries it into the register.",
+         "- Until a field is confirmed the release gate does not read it: a drafted field changes no hold's answer.",
+         "", "## The rows (intended purpose; customer group; data classes; decision owner)", ""]
+    for r in reg.get("rows") or []:
+        vals = []
+        for k in PURPOSE_FIELDS:
+            f = r.get(k) or {}
+            v = f.get("value")
+            v = ", ".join(v) if isinstance(v, list) else str(v or "")
+            mark = "" if f.get("status") == DRAFTED else f" [{f.get('status')}]"
+            vals.append((v or "none named by the census") + mark)
+        L.append(f"- [ ] **{r['id']}** ({r['jurisdiction']}): " + "; ".join(vals) + ".")
+    L += ["", "## Sources of each draft", "",
+          f"- intended purpose: {PURPOSE_SOURCE}.", f"- customer group: {CUSTOMER_SOURCE}.",
+          f"- data classes: {DATA_SOURCE}.", f"- decision owner (a role, never a name): {OWNER_SOURCE}."]
+    return "\n".join(L) + "\n"
+
+
 #  The findings: a release item whose register disagrees with it, and the open row that carries it
 FINDINGS: Dict[str, str] = {
     "a critical advisory open on the npm package tinypool": "FU-3110",
@@ -223,6 +357,10 @@ def apply(reg: Dict[str, Any], holds: List[Dict[str, Any]]) -> Dict[str, Any]:
             row["holds"] = [x["hold"] for x in d[row["id"]]]
             row["every"] = row["id"] in EVERY
             row["touches"] = render_touches(row)
+    for row in reg.get("rows") or []:                      # G137b (FU-3107) - drafted, never over a confirmed field
+        for k, f in drafted_fields(row, holds).items():
+            if (row.get(k) or {}).get("status") != CONFIRMED:
+                row[k] = f
     return reg
 
 
@@ -290,6 +428,24 @@ def _audit_entries() -> Optional[Dict[str, Dict[str, Any]]]:
     return {e.get("package"): e for e in audit.get("entries") or [] if isinstance(e, dict)}
 
 
+SCAN_ITEM = "the Python advisories a local scan leaves open in the release image"
+
+
+def _scan_words() -> Optional[Dict[str, Any]]:
+    """The words the Python item carries: scripts/dependency_audit.py local_scan_item over the record's local scan."""
+    try:
+        scan = _read(AUDIT).get("python_local_scan")
+    except (OSError, ValueError):
+        return None
+    if not scan:
+        return None
+    if str(ROOT / "scripts") not in sys.path:
+        sys.path.insert(0, str(ROOT / "scripts"))
+    import dependency_audit as da
+    it = da.local_scan_item(scan)
+    return {k: it[k] for k in da.SCAN_WORDS + ("where",)}
+
+
 def findings(bpr: Dict[str, Any]) -> List[Dict[str, str]]:
     entries = _audit_entries()
     if entries is None:
@@ -301,6 +457,13 @@ def findings(bpr: Dict[str, Any]) -> List[Dict[str, str]]:
         m = NPM_ITEM.match(str(i.get("what")))
         e = entries.get(m.group(1)) if m else None
         if e is None:
+            #  G137a (FU-3102): the Python item carries the audit's local scan's words, rendered by the audit's writer
+            scan_words = _scan_words() if i.get("what") == SCAN_ITEM else None
+            if scan_words and any(i.get(k) != scan_words[k] for k in scan_words):
+                out.append({"what": i["what"], "list_says": str(i.get("audit_status") or "open"),
+                            "audit_says": "its python_local_scan", "done": "", "row": "FU-3102",
+                            "left_to": "scripts/dependency_audit.py --local-scan brings the item's words to the "
+                                       "audit's; the Owner's sign-off of the item; nothing is closed here"})
             continue
         want = audit_words(e)
         if any(i.get(k) != want[k] for k in AUDIT_WORDS):
@@ -433,6 +596,7 @@ def problems(reg: Dict[str, Any], hreg: Dict[str, Any], bpr: Dict[str, Any],
             out.append(f"{rid}: surfaces is not a list or basis not a sentence")
         elif r["touches"] != render_touches(r):
             out.append(f"{rid}: its touches are not rendered from its fields")
+        out += field_problems(r, [h for h in holds if isinstance(h.get("census"), dict)])     # G137b (FU-3107)
     items = {i.get("what"): i for i in bpr.get("items") or [] if isinstance(i, dict)}
     for r in rows.values():
         it = items.get(r.get("release_item"))
@@ -467,6 +631,8 @@ def problems(reg: Dict[str, Any], hreg: Dict[str, Any], bpr: Dict[str, Any],
             out.append("docs/TOUCH_CENSUS.json is not the rendering: run scripts/touch_census.py write")
         if rendered.get("matrix") != matrix_md(rec):
             out.append("docs/RELEASE_MATRIX.md is not the rendering: run scripts/touch_census.py write")
+        if "confirm" in rendered and rendered.get("confirm") != confirm_md(reg):                # G137b (FU-3107)
+            out.append("docs/OWNER_CONFIRM_REGULATORY_FIELDS.md is not the rendering: run scripts/touch_census.py write")
     return out
 
 
@@ -491,7 +657,8 @@ def write() -> int:
         if m and m.group(1) in entries:
             i.update(audit_words(entries[m.group(1)]))
     rec = census_record(reg, hreg["holds"], bpr)
-    for p, text in ((REGISTER, _dump(reg)), (RELEASE_LIST, _dump(bpr)), (CENSUS, _dump(rec)), (MATRIX, matrix_md(rec))):
+    for p, text in ((REGISTER, _dump(reg)), (RELEASE_LIST, _dump(bpr)), (CENSUS, _dump(rec)), (MATRIX, matrix_md(rec)),
+                    (CONFIRM_PAGE, confirm_md(reg))):
         p.write_bytes(text.encode("utf-8"))
     print("written: the rows' holds and touches, the release items' words, the census and the matrix")
     return 0
@@ -512,7 +679,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     if a.cmd == "write" and not a.check:
         return write()
     got = problems(_read(REGISTER), _read(HOLDS), _read(RELEASE_LIST), _read(FOLLOWUPS),
-                   {"census": _maybe(CENSUS), "matrix": _maybe(MATRIX)})
+                   {"census": _maybe(CENSUS), "matrix": _maybe(MATRIX), "confirm": _maybe(CONFIRM_PAGE)})
     for p in got:
         print(f"PROBLEM - {p}")
     print("ok" if not got else f"{len(got)} problem(s)")

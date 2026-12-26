@@ -124,6 +124,65 @@ def day(value: Any) -> Optional[str]:
 PROVIDER_ROWS = {"crossref": "retrieval_crossref", "europepmc": "retrieval_europe_pmc"}
 
 
+#  G152 (FU-3013) - SHOWN AND NOT KEPT. The words Europe PMC's row quotes on keeping metadata are its operator's general
+#  terms, which do not name Europe PMC, so its row does not list "metadata" in permits_keeping: a record it said any part
+#  of is shown to the person who asked, credited, and written nowhere (keep refuses it).
+CREDIT = {"crossref": "Crossref", "europepmc": "Europe PMC"}
+NOT_KEPT_SAID = ("shown and not kept: this platform holds no permission to keep {who}'s metadata (the question is open, "
+                 "docs/SOURCES.json)")
+
+
+class NotKept(ValueError):
+    """A record not written: a provider that said part of it does not permit its metadata to be kept here."""
+
+
+def sayers(record: Dict[str, Any]) -> set:
+    """Every fetched provider (PROVIDER_ROWS) that said any part of a record."""
+    out: set = set()
+
+    def walk(x: Any) -> None:
+        if isinstance(x, dict):
+            if isinstance(x.get("said_by"), str):
+                out.add(x["said_by"])
+            for v in x.values():
+                walk(v)
+        elif isinstance(x, list):
+            for v in x:
+                walk(v)
+    walk(record)
+    src = (record.get("source") or {}) if isinstance(record, dict) else {}
+    out |= set(str(src.get("provider") or "").split("+")) | set((src.get("ids") or {}).get("provider_ids") or {})
+    return out & set(PROVIDER_ROWS)
+
+
+def not_keepable(record: Dict[str, Any], _asked: Optional[Dict[str, bool]] = None) -> List[str]:
+    """The providers that said part of this record and whose metadata may not be kept (empty: it may be kept)."""
+    from agentic_core.science import egress
+    asked = {} if _asked is None else _asked
+    for s in sayers(record):
+        if s not in asked:
+            asked[s] = egress.metadata_may_be_kept(PROVIDER_ROWS[s])
+    return sorted(s for s in sayers(record) if not asked[s])
+
+
+def shown_only(record: Dict[str, Any], who: List[str]) -> Dict[str, Any]:
+    """What a page shows of a record that is not kept: its bibliographic result with its credit, never an abstract."""
+    src = record.get("source") or {}
+
+    def val(f):
+        x = src.get(f)
+        return x.get("value") if isinstance(x, dict) else None
+    names = " and ".join(CREDIT.get(w, w) for w in who)
+    ids = src.get("ids") or {}
+    dates = {k: d.get("value") for k, d in (src.get("dates") or {}).items() if isinstance(d, dict)}
+    st = src.get("status") or {}
+    return {"title": val("title"), "authors": val("authors"), "venue": val("venue"), "type": val("type"), "dates": dates,
+            "ids": {k: ids[k] for k in ("doi", "pmid", "pmcid") if ids.get(k)},
+            "licence": (record.get("licence") or {}).get("value"),
+            "status": {"state": st.get("state"), "notice_id": st.get("notice_id"), "said_by": st.get("said_by")},
+            "credit": f"from {names}", "kept": False, "said": NOT_KEPT_SAID.format(who=names)}
+
+
 def ascii_doi(raw: Any) -> Optional[str]:
     """A provider's DOI normalised (the evidence store's rule), or None for none or one carrying a character that is not
     plain ASCII (a look-alike letter is never taken as a DOI's)."""
@@ -251,6 +310,9 @@ def keep(user: Any, vsb_id: Optional[str], record: Dict[str, Any], raw: Optional
     whose text is kept only where the rights allow. Answers the stored source."""
     from agentic_core.auth import core, owner_ids
     from agentic_core.science import egress, evidence
+    who = not_keepable(record)
+    if who:                                         # G152 (FU-3013): refused before anything is written
+        raise NotKept(NOT_KEPT_SAID.format(who=" and ".join(CREDIT.get(w, w) for w in who)))
     owner = owner_ids.account_id_of(user) if core.auth_enabled() else None
     source = copy.deepcopy(record["source"])
     ab = record.get("abstract")

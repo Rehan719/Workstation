@@ -295,6 +295,9 @@ async def invite(req: InviteRequest, admin: dict = Depends(core.require_admin)):
             acct.pop(testers.SYNTHETIC, None)
         acct[LINK_FIELD] = {"token_sha256": _digest(token), "account_id": acct["user_id"], "exp": exp,
                             "issued_at": _now_stamp(now), "expires_at": _now_stamp(exp)}
+        from agentic_core.auth import account_origin     # G146 (FU-3134) - the route that made it, and whether the
+        account_origin.stamp(acct, "invitation",         # core's gate was asked for it (not a reviewer's or a tester's)
+                             gate_asked=not (role == core.REVIEWER_ROLE or synthetic))
         core._save_users(users)
     if role == core.REVIEWER_ROLE:                         # W1711 - a reviewer's name kept in the names' history
         from agentic_core.auth import names

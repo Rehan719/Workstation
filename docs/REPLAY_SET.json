@@ -10,7 +10,13 @@
  ],
  "held_out": {
   "how": "python -m agentic_core.owner_records holdout seal-cases --purpose replay --cases FILE (at the Owner's own terminal; FILE outside the repository, one case of this file's shape with \"held_out\": true; the plain file is removed) appends {commitment_sha256, sealed_sha256, sealed_on}; holdout replay --cases FILE.sealed runs it. Nothing else writes here; no id, weight or text of a held-out case is ever in this file.",
-  "sealed": []
+  "sealed": [
+   {
+    "commitment_sha256": "b81a67694b24ee2edf1bdf1b4a7189fb7517b60aafebd7c4ca55edf2a5686c63",
+    "sealed_sha256": "5509d02d066f98d426642065036d860d785b4c0ebb8f5267f12d56abe209d035",
+    "sealed_on": "2026-12-25"
+   }
+  ]
  },
  "cases": [
   {

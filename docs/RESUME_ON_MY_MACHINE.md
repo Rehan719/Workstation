@@ -83,7 +83,8 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
      "WORDS" (I type the id again); then, for each gap a library, agent or service round needs, python
      scripts/capability_watch.py search --online --gap FU-#### --kind library --function "FUNCTION"
      --candidates NAME (a model: --kind model --hub <the repository id>; the repository id stays in data/ and only its slot
-     and keyed tag reach the register). Sitting (2), about 4 January, then monthly and before any redeploy:
+     and keyed tag reach the register; the native pool's own models, FU-2748: --kind model --gap FU-2748 --function
+     "small local model" --pool <each model's repository id, all in one command>). Sitting (2), about 4 January, then monthly and before any redeploy:
      python scripts/capability_watch.py watch --online --native-ai http://localhost:8000 (it raises register
      rows and changes nothing). After either: python scripts/capability_watch.py check and python
      scripts/dependency_audit.py --check, then commit the records on my branch and push.
@@ -640,9 +641,6 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-2738 (G33, W2322): the second providers answer only from a copy you obtain outside the platform and record
     (owner_records science-held-source); read each provider's terms and enter its docs/SOURCES.json row. Default if
     you say nothing: none is admitted, and a held abstract is never stored.
-  - FU-2763 (G25, W3015): install Docling at Sitting 1 into its own worker site, place its layout files in the
-    worker's data folder, re-pin locks/worker/docling.txt and run test_w3015_ on made-up PDFs. Default if you say
-    nothing: Docling is refused as not installed and the plain reader stays the incumbent.
   - FU-2764 (G25, W2320): the thirteen dossier types stand as built; you may rename them later (only you hold the
     original thirteen). Default if you say nothing: they stay.
   - FU-2768 (G13, W3301): at Sitting 1, vendor the protocol schemas (`python scripts/protocol_register.py vendor NS
@@ -656,35 +654,37 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-2910 (G22, W3318): a2ui-agent-sdk 0.14.0 publishes no licence, so G22 removed its pin (and a2ui-a2a's, which
     needs it), as you ruled on 18 December. Re-pin it at a sitting only if a release publishes a licence. Default if
     you say nothing: no A2UI SDK is installed, and the hand-written stand-in is the only reader.
-  - FU-2845 (G39, W3016, W3018, W3019): at Sitting 1 (act 8), if you choose, run the CRM (Twenty) and the ERP
-    (ERPNext) each from its own release on your own machine at the loopback address with made-up records, set its
-    switch for one terminal only and run `python -m pytest integration_tests/test_g39_products.py -k live_owner`.
-    Default if you say nothing: both stay off and their adapters run on recordings only. At sitting E (23 Dec 2026)
-    Twenty loaded and its live test read "differs" only by fields the recording lacked; G78 added them, so the next
-    retry (act 8 from step 1: everything was removed) can read whole.
-  - FU-2962 (G69, the sitting of 21 Dec 2026): act 8's ERP half (ERPNext) needs about 25 GB free disk and more than
-    8 GB of memory; choose another machine, or a cloud worker with Docker, for steps 14 to 25. Default if you say
-    nothing: the ERP stays off and its adapter runs on its recording only.
-  - FU-2977 (G60, W3124-W3126): at a sitting, if you choose, install Java, the Tika server, Debezium on Kafka Connect
-    with a loopback reference database of made-up records, and the process-mining service's image, on your own
-    machine only; set one switch (SERVICE_CDC, SERVICE_TIKA or SERVICE_PM4PY) for one terminal and run each module
-    against its service. Default if you say nothing: all three stay off and run on recordings only.
   - FU-3061 (G98, W3013): at a sitting, if you choose, pin the evaluation harness's own environment
     (`scripts/worker_lock.py`); a round then runs its calibration once. Default if you say nothing: the lock stays
     pending and the harness is never started.
-  - FU-2978 (G60, W3127): at a sitting, if you choose, pin the lineage library's own environment
-    (`scripts/worker_lock.py`); a round then writes its adapter. Default if you say nothing: the lock stays pending and
-    the export runs without the library.
-  - FU-2979 (G60, W3128): at a sitting, if you choose, pin DuckDB's own environment (`scripts/worker_lock.py`); a round
-    then runs its adapter once on a made-up staged file. Default if you say nothing: the lock stays pending and nothing
-    is profiled.
   - FU-3071 (G102, 24 Dec 2026): the sandbox block refuses native code through ctypes, which DuckDB 2.0.1 and Torch
     (under Docling) load at their own import, so neither worker environment starts under the block on Linux. Decide
     whether a pinned worker environment's own library may load it, or whether these two tools stay out. Default if you
     say nothing: the block is unchanged and the CI run's DuckDB and Docling jobs stay red.
   - FU-3102 (G126, 24 Dec 2026): a local Python scan names 158 advisories in 19 pinned packages (18 in the release
-    image). Write the Python dependency record (sitting (1), `scripts/dependency_audit.py --write-pip --online`) and
-    decide on the lock. Default if you say nothing: no lock change; the scan stays a dated note.
+    image). Your Python dependency record of 26 Dec 2026 (sitting I) is this lock's: 10 packages fixed, 8 still open, each
+    with its reason (docs/DEPENDENCY_AUDIT.json). Nothing to run now.
+  - FU-3480 and FU-3481 (G173, 26 Dec 2026): four packages outside the release image hold an advisory with a fix: black,
+    pygments, pytest and torch. Recommended: allow one lock change for them; torch's new release also lets setuptools
+    take its fix (FU-3427). Default if you say nothing: they stay as recorded and nothing in the lock moves.
+  - FU-3424, FU-3425, FU-3426, FU-3427 (G137a, your word of 25 Dec 2026): eleven release-image packages moved to their
+    fixed releases; five advisories stay in four packages: ecdsa, python-jose and one of pillow's have no fixed release,
+    and setuptools' fix is held back by torch (outside the image). Fix or accept each by your dated record, then sign off
+    the release list's item for them. Default if you say nothing: the five stay open and the item gates every hold.
+  - FU-3449 (W3498, G44b's review 1): one command at your own terminal takes the made-up person's name, e-mail addresses
+    and telephone number out of the published commerce schema kept here (scripts/protocol_register.py vendor --rule); the
+    exact command is in the row. Or rule that a publisher's own samples may stay.
+  - FU-2869, FU-3450 (G160): one block of commands at your own terminal stores the commerce release's seven published files
+    and AP2's published files, and does FU-3449's command with them (docs/OWNER_SITTINGS.md, "The published schemas, one
+    act"; about 5 minutes). Nothing waits for it to run: until then those files read as pending and nothing uses them.
+  - FU-3438, FU-3439, FU-3440 (G152, your reading sitting of 26 Dec 2026): the Tanzil Project was asked on 26 December,
+    as the laptop session reports, whether its Quran text may be used where a platform also charges; send its answer when it
+    comes (until then the text stays in the free tools, and a price is refused to typed text found to carry it; the check
+    does not see fewer than five words with no sign or credit of the source, a verse this platform never fetched, words
+    mixed with others, or text in a picture or a recording, so those are for a person to keep out). May Europe PMC's metadata be
+    kept: for the solicitor or the provider (until then it is shown with credit and not kept). And the Companies Act 2006's
+    provisions on forming a company, to be read in your own session before trigger 1. Default if you
+    say nothing: all three stay as they are said here.
   - FU-3115 (G133, 24 Dec 2026): 31 archived files flagged as personal or confidential, by path only, in
     docs/ARCHIVE_CLASSIFICATION.md; say of each whether it stays or goes to your private store
     (`scripts/move_to_private_store.py`). Default if you say nothing: each stays where it is.
@@ -693,9 +693,24 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-3136 (G123, 25 Dec 2026): an ordinary account for someone else, and sign-up, are refused while the core's
     regulatory rows are open. Before the first real invitation, record each row's professional answer and a release
     manifest naming the core. Default if you say nothing: only your own and the review accounts can be made.
+  - FU-3437 (G146, 26 Dec 2026): an account record typed by hand on the server's disk under the administrator's or
+    the configured owner's name still passes the core's gate. Someone who can write there already controls the machine.
+    Say that this is a stated limit, or ask for the names to be bound to an account id kept elsewhere. Default if you
+    say nothing: it stays a stated limit, and the row stays open.
+  - FU-3107 (G146, 26 Dec 2026): each regulatory row's four drafted fields wait for you. With sign-in on, open
+    Change Control, "A regulatory row's drafted fields", and confirm each as shown or correct it; or mark
+    docs/OWNER_CONFIRM_REGULATORY_FIELDS.md. Default if you say nothing: they stay drafts, and the gate reads none.
+  - From G146 (26 Dec 2026): with sign-in on, an account written into the users store by hand, or made before that
+    round, other than admin, a review account or the configured owner's name, may use none of the platform's tools
+    while the core's gate refuses. Name your own with the owner-own-accounts command the refusal prints. Default if
+    you say nothing: such an account stays kept and refused.
   - FU-3231 (G127, 25 Dec 2026): fair use in units - an entity's included outside-model work a month is set at 100
     calls and 250,000 tokens (`agentic_core/economy/units.py` ALLOWANCE), unruled; past it the entity's own work falls
     back to the native floor, never billed. Rule the two figures. Default if you say nothing: they stay as set, unruled.
+  - FU-3454 (G44a, 26 Dec 2026): who approves a customer's HIGH migration step (a cutover, an activation). As built the
+    approver must be the customer's representative, an administrator, and not the one who filed it, so an ordinary
+    representative can never have one approved. Rule it: the representative with the Board ratifying, or an
+    administrator for them. Default if you say nothing: as built; no real customer's cutover can be approved.
   - FU-3042 (G96, your word of 23 Dec 2026): at a sitting, if you choose, pin the SFTP client's and the PostgreSQL
     and MySQL/MariaDB drivers' own environments (`scripts/worker_lock.py`); a round then registers each adapter
     behind the worker runner. Default if you say nothing: no driver is installed and those pulls are refused.
@@ -736,6 +751,21 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-2856 (G50, W1912 and W1913): the reflection prompts, the Fitrah aid's aspect list (from a named scholar), the
     topics of ayat and the guidance texts are empty; name the sources and the scholar. Default if you say nothing:
     each list says it is empty.
+  - FU-2145 (G158, 26 Dec 2026): name the source of the memorisation method; a person reads it and enters each tip
+    word for word (docs/SCHOLAR_TEXTS.json), you sign each, and a rostered scholar approves it. Default if you say
+    nothing: no tip is shown and the page says why.
+  - FU-2857 (G158, 26 Dec 2026): a person reads four bodies' own pages for their prayer-time figures (Muslim World
+    League, Egypt, Umm al-Qura, Karachi) and a scholar confirms the list. Default if you say nothing: the numbers
+    stay as they are and the page says they are not yet checked.
+  - FU-2895 (G158, 26 Dec 2026): approve a recording policy and rule on a speech engine, then enter both in
+    docs/RECORDING_POLICY.json. Default if you say nothing: nothing is transcribed for anyone.
+  - FU-2933 (G158, 26 Dec 2026): engage a scholar who approves a list of phrases that ask for a ruling. Default if
+    you say nothing: this platform's own list is used, and a post that may ask for one waits for a named moderator.
+  - FU-3070 (G158, 26 Dec 2026): say whether a given name that is also a surah's ("Yusuf"), standing alone, is kept
+    on the platform; and somebody who knows the spellings reads them. Default if you say nothing: a name standing
+    alone is not flagged.
+  - FU-3468 (G158, 26 Dec 2026): a person puts on a headset once and looks at the practice model from Headquarters,
+    Studios. Default if you say nothing: VR stays offered where a device supports it, checked with a stand-in only.
   - FU-2861 (G46, W1922): a launch from an institution's learning platform signs no one in; rule whether it may (a
     link only by the account's holder signed in). Default if you say nothing: a launch signs no one in.
   - FU-2863 (G46, W1901): a teacher's onboarding is a second command after naming the circle's educator; rule whether
@@ -783,13 +813,14 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-3048 (G103): the Science reviewer among the AI testers cannot do its main task until a qualified reviewer sets
     up the hazard screen. Have that done first, or rule that its composing steps are left out of the passes until then.
     Default if you say nothing: the screen stays closed and that role's task counts as not done.
-  - FU-3049 (G103): the live pass's request limits were set for ten roles, and fourteen may now run live. Recommended:
-    keep the hundred requests and lower a live role's own stop from eight to seven, or run it over two days. Default if
-    you say nothing: the limits stay, and the live pass may stop before its last roles.
-  - FU-3105 (G128): the pip record has not been made, so all 119 Python packages read "licence unknown" in the
-    solicitor's pack (docs/IP_LICENCE_PACK.md). At your next sitting run `python scripts/dependency_audit.py --write-pip
-    --online` (G04's step above; only package names and versions leave this machine). Default if you say nothing: they
-    stay unknown, and the pack says so.
+  - FU-3428 (G138; moved here by G163, 2026-12-26): arrange the test machine (a borrowed one, 16 GB; its owner says yes in
+    person), follow the one page that opens docs/BIG_MACHINE_RUNBOOK.md, and decide each promotion yourself. Give its
+    coordinator data/lab/requests_signature.json from this laptop. Default if you say nothing: no larger model and no
+    picture, speech or embedding model is used, and the floor or the small models serve.
+  - FU-3429 (G138; moved here by G163): name an embedding model for the dated register (none is there; its runner is built
+    and held). Default if you say nothing: the word-count floor serves and no page uses embeddings.
+  - FU-3483 (G163): rule whether the transcriber's own file container may be used beside GGUF and safetensors. Default if
+    you say nothing: it may not, so the transcriber's coverage row stays incomplete and it is held.
   - The two sittings (docs/OWNER_SITTINGS.md, W3402), as you ruled on 12 December: Sitting 1 about Tuesday 22
     December (the E1 lab run, FU-2683, and the agent environments' live run, FU-2684, G09 having landed; the MCP protocol
     test runs, OD-M3; the signing key, FU-2453; installing Docling, FU-2687), and Sitting 2 at build complete, about
@@ -814,6 +845,33 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     agentic_core.lab env all --root DIR --model lead_model_<n>`, the floor's `... env all --root DIR` and `python -m
     agentic_core.lab run E2 --root DIR`. A promotion, if you choose one, cites both runs and your capability.promote
     approval (decided at the console with sign-in off: `python -m agentic_core.ops.approvals decide <cca_id>`).
+  - Two tests of the sandbox's box that need Node, in the Ubuntu under WSL (FU-2954, G173): your run of 26 December
+    2026 passed 20 and skipped these two. In the clone, with its Python environment active:
+
+        sudo apt-get install -y nodejs npm && python -m pytest integration_tests/test_g72_mcp_sandbox.py -k fu2622 -rs
+
+    Wanted: 2 passed, none skipped.
+  - (Done on 26 December 2026: it finished in 94.6 seconds of its 120, one run; kept here for a later measurement.)
+    AE02 measured once on the slot it timed out on (FU-3423, G153), in PowerShell, on the development worker. The lab
+    sends only what you signed, and your signature is in the data folder of the clone you signed in
+    (data\lab\requests_signature.json): run it from that clone; from a new checkout first point `$env:DATA_DIR` at that
+    clone's data folder, or the run refuses and sends nothing. The local model's runtime must be running, with no other work
+    on the machine. With the clone's own Python environment active:
+
+        $env:WS_LOOP_WORKER = "on"
+        $env:WS_MODEL_SLOT_LEAD_MODEL_8 = "<the tag you used at the last sitting>"
+        python -m agentic_core.lab env AE02 --root "$env:TEMP\ws-ae02" --model lead_model_8 --wait 1800
+
+    It takes up to 35 minutes and never reads as a pass once past 120 seconds. Read the line under "not_finished":
+    - "it finished in N ... 0 failed": the model is slow and nothing hangs; N seconds is the measure for a new cap.
+    - "it finished in N ... 1 failed" (or more): one answer was cut off or broke and the built-in floor wrote that part, so N is not the
+      model's own time for the whole case; the seconds listed are the answers it did finish.
+    - "not finished in 1800 seconds: no model answer finished by then, 0 failed": nothing came back at all: it hangs, a
+      defect for a round. With 1 or more failed, answers were tried and cut off.
+    - "not finished in 1800 seconds: K model answer(s) finished": too slow for this case on this machine.
+    - "not_finished" empty and "passing" 1: it finished inside its 120 seconds this time.
+    The record is kept in the lab's runs either way: hand it to a round. The cap is in the set you signed, so
+    changing it is a new version and a new signature.
   - The lab input's own thirty acceptance scenarios (FU-2756, G29 W2509): read them beside docs/OSEL_SCENARIOS.json
     and say where they differ; the thirty there were taken from P12's clauses because the input is not in the tree.
   - Whether SimPy, OR-Tools and Docling are installed on the development worker, each in its own worker environment

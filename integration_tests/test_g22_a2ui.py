@@ -484,6 +484,10 @@ def test_g22_the_register_carries_a_release_of_several_files_without_weakening_a
                 (root / f["path"]).parent.mkdir(parents=True, exist_ok=True)
                 (root / f["path"]).write_bytes((ROOT / f["path"]).read_bytes())
     (root / V.REGISTER_REL).write_text(json.dumps(reg, indent=2), encoding="utf-8")
+    #  CHANGED ON PURPOSE (W3485): since the Owner vendored a2a.proto (sitting H act 4, 25 Dec 2026) the register names
+    #  the A2A generator for a vendored file, so the copy carries the generator beside it, as the tree does
+    (root / V.GENERATOR_REL).parent.mkdir(parents=True, exist_ok=True)
+    (root / V.GENERATOR_REL).write_bytes((ROOT / V.GENERATOR_REL).read_bytes())
     ok = lambda: None                                                                   # noqa: E731
     # a release none of whose files is named: pending, refused whole
     assert any(ns == "A2UI" and "3 of the release's 3" in p for ns, p in V.pending(root))

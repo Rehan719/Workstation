@@ -487,6 +487,7 @@ def deliver(vsb_id: str, assignment_id: str, me: str, here, text: str) -> Dict[s
 
 async def ai_draft(vsb_id: str, assignment_id: str, me: str, here) -> Dict[str, Any]:
     """An AI seat's output: the organisation's AI drafts it from the assignment's own words only, labelled a draft."""
+    from agentic_core.ai import forecast_rule as _fr3037
     from agentic_core.org import envelope
     a = find(vsb_id, assignment_id, me, here)
     if a.get("holder") != "ai":
@@ -501,8 +502,10 @@ async def ai_draft(vsb_id: str, assignment_id: str, me: str, here) -> Dict[str, 
                         provenance=[ids for ids, _ in items], classification=None, requested_action="draft")
     try:
         #  user_text None: the task is the module's own sentence; the person typed nothing at this call
-        got = await envelope.ask(vsb_id=vsb_id, task="Draft the expected output of this assignment.", items=items,
-                                 label=AI_DRAFT_LABEL, env=env, user_text=None)
+        #  G149 (FU-3037) - but the assignment's words are the ask, so the forecast-figure rule reads them at the gateway
+        with _fr3037.asking(*(words for _ids, words in items)):
+            got = await envelope.ask(vsb_id=vsb_id, task="Draft the expected output of this assignment.", items=items,
+                                     label=AI_DRAFT_LABEL, env=env, user_text=None)
     except envelope.Refused as e:
         raise Refused(e.status, e.detail) from None
     if got["withheld"] or not got["text"].strip():
@@ -515,6 +518,32 @@ async def ai_draft(vsb_id: str, assignment_id: str, me: str, here) -> Dict[str, 
                        "call": got["call"], "read": got["read"]}
         x["state"] = "delivered"
     return _change(vsb_id, assignment_id, me, here, act)
+
+
+def check_refusal(a: Dict[str, Any], me: str, here) -> Optional[Refused]:
+    """Why this person may not check this delivered assignment, or None. check() raises it, and the one list of what
+    waits on a person (agentic_core/api/_waiting_people.py) lists a check only to whoever this lets make it."""
+    if here.account_for_seat(a.get("review_seat") or "") != me:
+        return Refused(403, NOT_REVIEWER)
+    if (a.get("output") or {}).get("by") == me:
+        return Refused(403, "The person who handed in the output does not check it. Nothing was written.")
+    out = a.get("output") or {}
+    if out.get("seat") and (out["seat"] == a.get("review_seat")
+                            or (out.get("provenance") or {}).get("as") == me):
+        return Refused(403, "The seat that did the work, or the identity it ran as, does not check it. Nothing was "
+                            "written.")
+    #  G110b (P18.4) - never its maker: the person who holds the seat that did the work does not check it either
+    if a.get("holder") == "ai" and here.account_for_seat(a.get("responsible_seat") or "") == me:
+        return Refused(403, "The seat that did the work does not check it. Nothing was written.")
+    #  G110b - a standing duty is accepted or returned by the review seat its catalogue record names, read now
+    duty = a.get("from_duty") if isinstance(a.get("from_duty"), dict) else None
+    if duty:
+        from agentic_core.org import role_duties as _rd110
+        named = _rd110.review_seat_now(duty)
+        if named is None or named != a.get("review_seat") or named == a.get("responsible_seat"):
+            return Refused(409, "The review seat this duty's catalogue record names now is not this assignment's, "
+                                "so it is not checked here. Nothing was written.")
+    return None
 
 
 def check(vsb_id: str, assignment_id: str, me: str, here, user: Any, met: bool, note: str) -> Dict[str, Any]:
@@ -535,26 +564,9 @@ def check(vsb_id: str, assignment_id: str, me: str, here, user: Any, met: bool, 
         if a.get("state") != "delivered":
             raise Refused(409, CLOSED.format(state=a.get("state")) if a.get("state") in ("accepted", "failed")
                           else "There is no output to check yet. Nothing was written.")
-        if here.account_for_seat(a.get("review_seat") or "") != me:
-            raise Refused(403, NOT_REVIEWER)
-        if (a.get("output") or {}).get("by") == me:
-            raise Refused(403, "The person who handed in the output does not check it. Nothing was written.")
-        out = a.get("output") or {}
-        if out.get("seat") and (out["seat"] == a.get("review_seat")
-                                or (out.get("provenance") or {}).get("as") == me):
-            raise Refused(403, "The seat that did the work, or the identity it ran as, does not check it. Nothing was "
-                               "written.")
-        #  G110b (P18.4) - never its maker: the person who holds the seat that did the work does not check it either
-        if a.get("holder") == "ai" and here.account_for_seat(a.get("responsible_seat") or "") == me:
-            raise Refused(403, "The seat that did the work does not check it. Nothing was written.")
-        #  G110b - a standing duty is accepted or returned by the review seat its catalogue record names, read now
-        duty = a.get("from_duty") if isinstance(a.get("from_duty"), dict) else None
-        if duty:
-            from agentic_core.org import role_duties as _rd110
-            named = _rd110.review_seat_now(duty)
-            if named is None or named != a.get("review_seat") or named == a.get("responsible_seat"):
-                raise Refused(409, "The review seat this duty's catalogue record names now is not this assignment's, "
-                                   "so it is not checked here. Nothing was written.")
+        no = check_refusal(a, me, here)                  # G155 (FU-3444) - one rule: this act's and the waiting list's
+        if no is not None:
+            raise no
         a.setdefault("checks", []).append({"met": bool(met), "note": note, "by": me, "at": _now(),
                                            "criterion": a.get("acceptance_criterion")})
         a["state"] = "accepted" if met else "open"

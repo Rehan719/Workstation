@@ -22,9 +22,18 @@ ADMISSION, IN THIS ORDER (admit(mandate_id, host) -> the host as checked, or Ref
   6. G99 (FU-3043, W3446): the host's address (pinned_address). A name is resolved ONCE, every address it answers is
      checked, and the connection is made to the first of them, never to a second lookup's (TLS is still checked against
      the name). A loopback address is refused outside a test, an unspecified, multicast, link-local or reserved one and
-     a cloud machine's own metadata address always, and a private one unless the source that lists the host says
-     the system is on the customer's own network ("own_network": true, the representative's own word). One bad address
-     among several refuses the host (NOT_ITS_ADDRESS).
+     a cloud machine's own metadata address always, and a private one unless BOTH the source that lists the host says
+     the system is on the customer's own network ("own_network": true, the representative's own word) AND this
+     server's operator has said that this server stands on that network (G149, FU-3073: OWN_NETWORKS below). One bad
+     address among several refuses the host (NOT_ITS_ADDRESS).
+
+THE OPERATOR'S WORD FOR A PRIVATE ADDRESS (G149, FU-3073). A customer's word alone opens nothing private: on a server many
+customers share, the private network is the platform's own. MIGRATION_OWN_NETWORKS (a protected setting, unset by default,
+read at each call) holds the operator's allowances, comma-separated, each "<mandate id>|<host>|<network>": one mandate, one
+host exactly as listed, and the one private block (an address and its prefix) its addresses must lie in. All three must
+match, at every hop of a redirect and whatever the name answers, so a mandate changed after the word was given, a name
+that begins to answer another private address, or a host on another mandate opens nothing. An entry that is not of that
+form, or whose block is not a private one, allows nothing.
 Each refusal is one of the fixed sentences below and says nothing of what was asked: no address, no path, no value of
 a record and no credential.
 
@@ -59,6 +68,7 @@ import urllib.parse
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 SETTING = "MIGRATION_PULL_ENABLED"
+OWN_NETWORKS = "MIGRATION_OWN_NETWORKS"          # G149 (FU-3073) - the operator's allowances of private addresses
 LOOPBACK_LITERALS = ("127.0.0.1", "::1")
 REDIRECTS_MOST = 3
 BODY_MOST = 4 * 1024 * 1024
@@ -78,7 +88,7 @@ LOOPBACK_ONLY = ("a host that is not a loopback literal (127.0.0.1 or ::1) is re
                  "process: nothing was opened")
 OFF_LIST = "the host is not on the mandate's own list of hosts: nothing was opened"
 NOT_ITS_ADDRESS = ("the host's address is not one a pull may open (a private one needs the mandate's source to say the "
-                   "system is on the customer's own network): nothing was opened")
+                   "system is on the customer's own network, and this server's operator to allow it): nothing was opened")
 REDIRECT_OFF_LIST = "the source redirected to a host not on the mandate's list, so the redirect was not followed"
 REDIRECT_SCHEME = "the source redirected to another kind of address, so the redirect was not followed"
 REDIRECTS_TOO_MANY = f"the source redirected more than {REDIRECTS_MOST} times, so the pull stopped"
@@ -177,7 +187,25 @@ OWN_NETWORK = tuple(ipaddress.ip_network(x) for x in ((0x0a000000, 8), (0xac1000
                                                       (0xfc << 120, 7)))
 
 
-def _address_allowed(a: Any, own: bool) -> bool:
+def operator_networks(mandate_id: Any, host: str) -> List[Any]:
+    """The private blocks this server's operator allows for this mandate's host (OWN_NETWORKS, read at each call)."""
+    out: List[Any] = []
+    for entry in (os.environ.get(OWN_NETWORKS) or "").split(","):
+        said = [x.strip() for x in entry.split("|")]
+        if len(said) != 3 or not said[0] or said[0] != mandate_id or not said[1] or said[1].lower() != host.lower() \
+                or "/" not in said[2]:
+            continue
+        try:
+            net = ipaddress.ip_network(said[2])
+        except ValueError:
+            continue
+        if any(net.version == n.version and net.subnet_of(n) for n in OWN_NETWORK):
+            out.append(net)
+    return out
+
+
+def _address_allowed(a: Any, own: Any = ()) -> bool:
+    """`own`: the private blocks allowed for this host (operator_networks); none allows no private address."""
     if a.is_loopback:
         return _loopback_only()                  # a test's or a contained process's own machine, and only there
     if a.is_unspecified or a.is_multicast or a.is_link_local or a.is_reserved \
@@ -185,14 +213,15 @@ def _address_allowed(a: Any, own: bool) -> bool:
         return False
     if a.version == 6 and (a.sixtofour or a.teredo):
         return False                             # an IPv4 address carried inside: its own kind would go unjudged
-    return a.is_global or (own and any(a in n for n in OWN_NETWORK))
+    return a.is_global or any(a in n for n in own or ())
 
 
 def pinned_address(mandate_id: Any, host: str, port: Optional[int] = None) -> str:
     """The one address an admitted host is opened at (step 6), or Refused. The only lookup made for it."""
     if is_loopback(host) and _loopback_only():
         return host
-    own = host.lower() in mandate_hosts(mandate_id, own_network=True)
+    #  G149 (FU-3073) - both words: the representative's on the source, and the operator's for this mandate and host
+    own = (operator_networks(mandate_id, host) if host.lower() in mandate_hosts(mandate_id, own_network=True) else [])
     try:
         found = [str(ipaddress.ip_address(host))]
     except ValueError:

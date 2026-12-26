@@ -66,17 +66,20 @@ BASIS = {
     "activate_not": "{n} function(s) planned and none authorised",
     "activate_none": "no function is planned in the authority register",
     "evolve_none": "not run: evolution is the cascade's, and every consequential act waits for a person",
-    "transfer_true": "the ledgers reconcile: every record has exactly one disposition",
+    "transfer_true": "{n} ledger(s) reconcile and hold every staged record, each with one disposition",
+    "transfer_loose": "{n} staged record(s) in no ledger",
     "transfer_false": "{n} record(s) failed or unresolved in the ledgers",
     "transfer_none": "no ledger has been made",
     "semantic_true": "{n} crosswalk entry(ies) and no open exception",
     "semantic_false": "{n} crosswalk exception(s) open",
     "semantic_none": "no crosswalk entry",
-    "organisation_true": "{n} record(s) assimilated with source-confirmed or human-confirmed evidence",
+    "organisation_true": "all {n} record(s) assimilated confirmed by their source or by a person",
+    "organisation_some": "{n} of the {id} record(s) assimilated confirmed by their source or by a person; the "
+                         "others are derived by the declared rule, which is not verified",
     "organisation_false": "{n} record(s) assimilated and none verified",
     "organisation_none": "nothing assimilated",
-    "operation_true": "{n} function(s) authorised or beyond",
-    "operation_false": "{n} function(s) planned and none authorised",
+    "operation_true": "{n} function(s) transferred or beyond",
+    "operation_false": "{n} function(s) planned and none transferred",
     "operation_none": "no function planned",
     "evolution_none": "not assessed: verified true only in the sense that the cascade runs and every consequential "
                       "act is held for a person, which this page does not measure",
@@ -191,19 +194,25 @@ def _steps(rec: Dict[str, Any], staging: Dict[str, Any], xw_entries: int, xw_ope
 
 
 def _levels(ledgers: List[Dict[str, Any]], xw_entries: int, xw_open: int, verified: Optional[int],
-            assimilated: int, auth: Dict[str, Any]) -> List[Dict[str, Any]]:
+            assimilated: int, auth: Dict[str, Any], loose: Optional[int]) -> List[Dict[str, Any]]:
+    """Verified true only over what was verified: every staged record in a ledger (loose: those in none; None when that
+    could not be read), every assimilated record confirmed (assimilate.VERIFIED_STATES: a derived one is not), and a function that was moved, not one only authorised to move."""
     L = LEVEL_WORDS
     open_records = sum((lg.get("dispositions") or {}).get(d, {}).get("count", 0) for lg in ledgers
                        for d in ("failed", "unresolved"))
     fns = auth.get("functions") or []
-    moved = sum(1 for f in fns if f.get("state") in ("authorised", "transferred", "stabilised", "accepted"))
+    moved = sum(1 for f in fns if f.get("state") in ("transferred", "stabilised", "accepted"))
     out = [
         fact(False, _basis("transfer_false", n=open_records), L) if open_records
-        else fact(True, _basis("transfer_true"), L) if ledgers else fact(None, _basis("transfer_none"), L),
+        else fact(None, _basis("transfer_none"), L) if not ledgers
+        else fact(None, _basis("unreadable", id_="staging"), L) if loose is None
+        else fact(False, _basis("transfer_loose", n=loose), L) if loose
+        else fact(True, _basis("transfer_true", n=len(ledgers)), L),
         fact(False, _basis("semantic_false", n=xw_open), L) if xw_open
         else fact(True, _basis("semantic_true", n=xw_entries), L) if xw_entries
         else fact(None, _basis("semantic_none"), L),
-        fact(True, _basis("organisation_true", n=verified), L) if verified
+        fact(True, _basis("organisation_true", n=verified), L) if verified and verified == assimilated
+        else fact(False, _basis("organisation_some", n=verified, id_=assimilated), L) if verified
         else fact(False, _basis("organisation_false", n=assimilated), L) if assimilated
         else fact(None, _basis("organisation_none"), L),
         fact(True, _basis("operation_true", n=moved), L) if moved
@@ -236,6 +245,7 @@ def status(mandate_id: str, user: Any) -> Dict[str, Any]:
     bp = read(lambda: BP.view(mandate_id), "blueprint", {"versions": 0, "approvals": []})
     ex = read(lambda: X.state(mandate_id), "execution", {"state": "draft", "steps": {}})
     ledgers = read(lambda: FI.ledgers(mandate_id, user), "fidelity", [])
+    loose = read(lambda: FI.unaccounted(mandate_id, ledgers), "staging", None) if ledgers else 0
     auth = read(lambda: AU.view(mandate_id, user), "authority", {"objects": [], "functions": [], "cutovers": []})
     matrix = read(lambda: EQ.matrix(mandate_id, user), "equivalence", [])
     try:
@@ -305,7 +315,7 @@ def status(mandate_id: str, user: Any) -> Dict[str, Any]:
                                   "disposition": r.get("disposition"), "proposals": r.get("proposals")}
                                  for r in matrix],
                         "basis": _basis("matrix_basis")},
-        "levels": _levels(ledgers, len(entries), len(xw_open), verified, assimilated, auth),
+        "levels": _levels(ledgers, len(entries), len(xw_open), verified, assimilated, auth, loose),
         "unread": unread,
         "sentence": SENTENCE, "operator_sentence": OPERATOR_SENTENCE,
     }

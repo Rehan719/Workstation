@@ -90,7 +90,15 @@ def _lines(lines: Any, total: Any) -> tuple:
         if a is None or not 0 < a <= AMOUNT_LIMIT:
             raise InvoiceRefused(422, (f"Line {i}'s amount_wst is a positive number of virtual WST with at most two "
                                        f"decimal places, up to {AMOUNT_LIMIT:,.0f}. Nothing was written."))
+        from agentic_core.economy.not_for_sale import source_text_refusal      # G152: the Qur'an's text is never billed
+        why = source_text_refusal(d)
+        if why:
+            raise InvoiceRefused(422, f"Line {i} is refused: {why}. Nothing was written.")
         out.append({"description": d, "amount_wst": float(a)})
+    from agentic_core.economy.not_for_sale import source_text_refusal as _whole
+    why = _whole(" ".join(x["description"] for x in out))                  # review 1 of G152: nor in parts across the lines
+    if why:
+        raise InvoiceRefused(422, f"The lines are refused read together: {why}. Nothing was written.")
     t = _entered(total)
     if t is None:
         raise InvoiceRefused(422, ("The invoice's total_wst is entered, as each line's amount is: a number of virtual "

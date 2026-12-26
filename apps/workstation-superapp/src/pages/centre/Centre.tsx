@@ -5,6 +5,7 @@ import { Card } from '@workstation/ui';
 import { apiJson, errorMessage } from '../../lib/api';
 import { postDownload } from '../../lib/download';
 import { AgentCardRead, PeerMoves, StopForm } from './CentreActs';
+import { MandateWork } from './MandateWork';
 
 // Merged round G41 (W3121 BM-20, P16.23; W3333 AP-34, P17.33; integration I11) - THE ONE CENTRE PAGE: the Command
 // Centre (Migration), the Collaboration Centre, the MCP grants tab (MCP-B04's governance panel) and the capability tab
@@ -339,6 +340,7 @@ function MandateStatus({ id }: { id: string }) {
           <li key={r.function}>{r.function}: {r.status}{r.disposition ? ` (${r.disposition})` : ''}, {r.proposals} proposal(s)</li>))}</ul>
         <p className="text-xs text-ink-muted">{s.equivalence.basis}</p>
       </section>
+      <MandateWork mid={s.mandate_id} />
       <Bundles entity={s.mandate.entity} />
       {s.unread.length > 0 && <ul data-testid="centre-unread" className="text-xs text-ink-muted">{s.unread.map(u => <li key={u}>{u}</li>)}</ul>}
       <p data-testid="centre-sentence" className="text-xs text-ink-muted">{s.sentence}</p>

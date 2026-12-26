@@ -24,7 +24,10 @@ owner; a person's own bundle, that person only; never an administrator by role, 
 or an MCP client). Every store row is written back into its own store under its own path (store_lock, atomic writes,
 utf-8), the derived partitions kept as they came; then THE ERASURE JOURNAL IS REPLAYED: every data subject's erasure
 this installation journalled for the bundle's mandates runs on the rows before they are written (staging's and the
-crosswalk's own tombstone functions), a bundle made before an account's erasure journalled since is refused, and the
+crosswalk's own tombstone functions), a bundle made before an account's erasure journalled since is refused (THE RULE,
+FU-2745, P16.25: an account's erasure reaches some forty stores through hooks written for the live stores, and a second
+form of each for rows in hand could miss one and bring an erased person back; so no such bundle is ever restored, and
+the person who wants one makes a new bundle, which the erasure has already reached), and the
 journal's lines for those mandates are written into the fresh root with the replay's HOLD beside them, so a server
 started on that root replays them again before it serves anything (agentic_core/auth/erase_person.py). Last, the
 round trip (clause 3): the partitions read back from the fresh root equal the bundle's on their canonical forms.
@@ -290,6 +293,34 @@ def _replay_rows(parts: Dict[str, List[Any]], lines: List[Dict[str, Any]]) -> in
     return n
 
 
+def _refuse_unreachable(b: Dict[str, Any], mids: List[str], parts: Dict[str, List[Any]],
+                        lines: List[Dict[str, Any]]) -> None:
+    """G44a: THE RULE of FU-2745, for a data subject whose records are in the business's organisation stores (people,
+    channels, messages, meetings, knowledge: migration/assimilate.py). Those stores' erasure runs on the live stores
+    only, so a bundle made before the subject's erasure is refused, never restored with them in it; and so is one made
+    before a bundle named the mandate its business was born under, which could not tell."""
+    from agentic_core.auth import erase_person as EP
+    vid = (b.get("scope") or {}).get("entity")
+    if vid and not mids:
+        rows = B._born_rows(pathlib.Path(M.root()).parent, vid)
+        if any(r.get("born") == "parent" for r in rows):
+            raise Refused("this bundle was made before a bundle named the mandate its business was born under, so whether "
+                          "a person in it was erased since is not known: it is never restored; make a new bundle", 409)
+    for r in parts["mappings"]:
+        rel = str(r.get("store") or "")
+        if not rel.endswith("/assimilated.json"):
+            continue
+        refs = {x.get("source_ref") for x in (r["record"].get("records") or {}).values() if isinstance(x, dict)}
+        for e in lines:
+            if e.get("extent") == "mandate" or e.get("mandate_id") != rel.split("/")[1] \
+                    or str(e.get("id")) in set(b.get("erasures_before") or []):
+                continue
+            if EP.subject_refs(e, sorted(x for x in refs if x)):
+                raise Refused("a data subject whose records are in the business's organisation stores was erased after "
+                              "this bundle was made: it would bring them back, so it is never restored; make a new "
+                              "bundle", 409)
+
+
 def _safe_rel(rel: Any) -> str:
     from agentic_core.migration import screens as SC
     from agentic_core.ops import snapshots as SN
@@ -368,6 +399,7 @@ def restore(path: Any, into: Any, *, by: Any, entity: Optional[str] = None) -> D
         parts = {name: _rows(tmp, name) for name in B.PARTITIONS}
         mids = list(b.get("mandates") or [])
         subj = _journal_lines(mids)
+        _refuse_unreachable(b, mids, parts, subj)
         replayed = _replay_rows(parts, subj)
         t.mkdir(parents=True, exist_ok=True)
         written = _write_rows(t, [r for name in B.STORE_PARTITIONS for r in parts[name]])

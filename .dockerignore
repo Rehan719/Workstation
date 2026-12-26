@@ -33,6 +33,7 @@ products/Law/VSB-SIG-LAW-OMNIOCTO-19.0/
 products/Employment/VSB-SIG-EMP-PENTA-3.0/
 products/Science/VSB-SIG-SCI-OMNIA-18.0/
 outputs/education/sats_2026/
+knowledge/Religion/General/Book_Idea/
 # G126 (P18.17, FU-3099) - the audit's answer files (scripts/tester_sandbox.py ANSWER_FILES) stay out of the image as
 # out of every copy: no route reads them (scripts/supply_chain_checks.py supply_chain.image_contents)
 docs/AUDIT_CALIBRATION.json

@@ -68,7 +68,7 @@ def test_g136b_fu3106_every_worker_and_heavy_tool_pin_has_a_licence_row_outside_
 # ══ FU-3108: the touch census's check, registered on the Regulatory Applicability Analyst's seat ════════════════
 TOUCH_DOCS = ("HOLDS_REGISTER.json", "REGULATORY_APPLICABILITY.json", "BEFORE_PUBLIC_RELEASE.json",
               "SCHOLAR_REVIEW_LIST.json", "DEPENDENCY_AUDIT.json", "FOLLOWUPS.json", "TOUCH_CENSUS.json",
-              "RELEASE_MATRIX.md")
+              "RELEASE_MATRIX.md", "OWNER_CONFIRM_REGULATORY_FIELDS.md")       # G137b: the Owner's list, rendered
 
 
 def _tree_with(tmp: pathlib.Path, change=None) -> pathlib.Path:
@@ -291,7 +291,7 @@ def test_g136b_fu3211_every_ivva_record_carries_the_honest_model_line_and_no_mod
     assert all(E.model_line_problem(line) == "" for _w, line in _model_lines(made))
     #  the audit's records read in: each entry says it, and so does the intake's answer
     from agentic_core.ivva import audit_intake as AI
-    _audit_records(tmp_path)
+    _audit_records(tmp_path, monkeypatch)
     idx = tmp_path / "docs" / "assurance" / "EVIDENCE_INDEX.json"
     got = AI.intake(root=tmp_path, index=idx, write=True, changed_since=lambda c, r: [])
     assert got["added"] and E.model_line_problem(got["model"]) == ""
@@ -313,9 +313,11 @@ def test_g136b_the_rows_and_nothing_outward():
     for rid in ("FU-3106", "FU-3108", "FU-3183", "FU-3211"):
         assert reg[rid]["status"] == "done" and reg[rid]["closed_by"] == "W3478", rid       # a placeholder id
         assert "G136b" in json.dumps(reg[rid]), rid
-    for rid in ("FU-3131", "FU-3210"):
-        assert reg[rid]["status"] == "open" and "G136b" in str(reg[rid]["note"]) and "narrowed" in reg[rid]["note"]
-    assert reg["FU-3240"]["status"] == "open" and "G136b" in str(reg["FU-3240"]["note"])
+    #  CHANGED ON PURPOSE (G147): FU-3210 and FU-3240 are built and closed by it; what G136b said on each is kept
+    #  CHANGED ON PURPOSE (2026-12-26, the review of G147): FU-3131 is closed by the Owner's recorded bound (FU-3434)
+    for rid, now in (("FU-3131", "done"), ("FU-3210", "done")):
+        assert reg[rid]["status"] == now and "G136b" in str(reg[rid]["note"]) and "narrowed" in reg[rid]["note"]
+    assert reg["FU-3240"]["status"] == "done" and "G136b" in str(reg["FU-3240"]["note"])
     for f in ("agentic_core/plan_priority.py", "agentic_core/ivva/evidence.py", "agentic_core/vbs/quality.py"):
         src = (ROOT / f).read_text(encoding="utf-8")
         assert not re.search(r"\b(requests\.post|httpx|urllib\.request|socket\.)", src), f
@@ -325,7 +327,15 @@ def test_g136b_review_a_record_the_audits_agents_made_never_says_no_model_served
     """G136b review (FU-3211's ACCEPT: an honest line). Blind: an ingest or an intake entry of a reproduction, a counted
     run or a calibration result saying "model: none", when the audit's agents (a model outside the product) made it."""
     import hashlib
-    from agentic_core.ivva import evidence as E, worker
+    from agentic_core.ivva import checks as C, evidence as E, worker
+    #  CHANGED ON PURPOSE (G120, P18.13): a sealed reproduction or calibration is taken back only when the audit's own
+    #  record in the tree carries its class (made up here), never on the class word alone
+    import test_g120_audit_evidence as g120
+    g120.trust(monkeypatch)
+    g120.audit_records(tmp_path / "tree")
+    monkeypatch.setattr(C, "ROOT", tmp_path / "tree")
+    rep = "docs/assurance/reproductions/g45_made_up.json#governance-1"
+    cal = f"docs/AUDIT_CALIBRATION_RESULTS.json#{g120.fingerprint('1')['digest']}"
     assert E.model_line_problem(E.MODEL_AGENTS) == "" and "none" not in E.MODEL_AGENTS
     monkeypatch.setattr(worker, "returns_dir", lambda: tmp_path / "returns")
     (tmp_path / "returns").mkdir()
@@ -335,9 +345,10 @@ def test_g136b_review_a_record_the_audits_agents_made_never_says_no_model_served
         dg = hashlib.sha256(raw).hexdigest()
         (tmp_path / "returns" / f"{dg}.json").write_bytes(raw)
         return dg
-    got = worker.ingest(sealed({"record_kind": "reproduction", "class": "E4"}))
+    got = worker.ingest(sealed({"record_kind": "reproduction", "class": "E4", "pointer": rep}))
     assert got["model"] == E.MODEL_AGENTS, got
-    assert worker.ingest(sealed({"record_kind": "calibration_result", "class": "E5"}))["model"] == E.MODEL_AGENTS
+    assert worker.ingest(sealed({"record_kind": "calibration_result", "class": "E5", "pointer": cal}))["model"] == \
+        E.MODEL_AGENTS
     #  a record no agent of the audit made (the Owner's outside document, an attack census) keeps none
     assert worker.ingest(sealed({"record_kind": "attack_census", "class": "E2"}))["model"] == E.MODEL_NONE
 

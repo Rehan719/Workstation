@@ -1,5 +1,5 @@
 {
-  "about": "P14.14 (MCP-F01, W2915; merged round G61, 2026-12-22): the entry this platform would give the MCP registry, PREPARED AND NEVER SENT. No code path reads or sends it (integration_tests/test_g61_sources_and_revisions.py). Its shape is not checked against the registry's own published schema, which no round has read (the Owner's laptop list of G61, entry A12; FU-2982): a round that reads it rewrites this file's shape. Sending it is the Owner's act, after build complete, and never this platform's.",
+  "about": "P14.14 (MCP-F01, W2915; merged round G61, 2026-12-22): the entry this platform would give the MCP registry, PREPARED AND NEVER SENT. No code path reads or sends it (integration_tests/test_g61_sources_and_revisions.py). G148 (2026-12-26) read the registry's draft schema at its own repository (schema_read); the dated schema's own file is not read, so this file's shape is not yet rewritten to it (FU-2982). Sending it is the Owner's act, after build complete, and never this platform's.",
   "state": "prepared; never sent",
   "sent": false,
   "protocol_revision": "2026-07-28",
@@ -7,12 +7,29 @@
   "our_modules": [
     "agentic_core/mcp/"
   ],
-  "schema_read": null,
+  "schema_read": {
+    "on": "2026-12-26",
+    "by": "round G148, the registry's own repository",
+    "newest_dated": "2025-12-11",
+    "read": "the unreleased draft that follows it, and the changelog",
+    "required": [
+      "name",
+      "description",
+      "version"
+    ],
+    "missing_here": [
+      "name",
+      "description",
+      "version"
+    ],
+    "not_read": "the dated schema's own file (the project's website is not open to this session)",
+    "sources_row": "mcp-registry-server-json"
+  },
   "registry_read": {
     "on": "2026-12-22",
     "by": "the Owner's laptop session, reported 2026-12-22",
     "said": "the registry is in preview, with no guarantees",
-    "not_read": "the published schema's version, date and required fields (FU-2982)",
+    "not_read": "the dated schema's own file (FU-2982)",
     "sources_row": "mcp-registry-docs"
   }
 }

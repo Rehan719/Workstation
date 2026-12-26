@@ -1,0 +1,453 @@
+{
+ "about": "G44a (P17.35, P16.25; integration I14): the reference journeys, rendered from the ONE driver (integration_tests/journeys.py: python integration_tests/journeys.py --write). Each row names its guard, the stages that must each produce something, what is simulated, and the switches its test sets for itself alone. served is the last run over HTTP against the tester sandbox's own server, with sign-in on (python integration_tests/journeys.py --served R): what ran, on which code, and the digests that say whether it is current.",
+ "journeys": [
+  {
+   "id": "A",
+   "title": "Concept to commercialisation: an entity founded through Genesis sells through its own checkout",
+   "guard": "test_w3335_a_concept_to_commercialisation",
+   "stages": [
+    "entity",
+    "listing",
+    "paid_only_with_a_persons_approval",
+    "order",
+    "wallet_moved",
+    "bought_once"
+   ],
+   "simulated": "money is virtual WST between accounts of this platform; no real money, no processor",
+   "switched_on_here": []
+  },
+  {
+   "id": "C",
+   "title": "Between two entities: one asks another for a read as an A2A task, only under both owners' agreement",
+   "guard": "test_w3335_c_inter_vsb",
+   "stages": [
+    "refused_before_the_agreement",
+    "answered",
+    "only_the_named_read",
+    "refused_after_revocation"
+   ],
+   "simulated": "both entities are of this one instance; nothing leaves it",
+   "switched_on_here": [
+    "A2A_ENTITIES"
+   ]
+  },
+  {
+   "id": "D",
+   "title": "An adaptive workspace: a composed A2UI page and a streamed AG-UI answer, a person's own",
+   "guard": "test_w3335_d_adaptive_workspace",
+   "stages": [
+    "composed",
+    "button_opens_a_page",
+    "approval_button_refused",
+    "streamed",
+    "resumed"
+   ],
+   "simulated": "the answer is the platform's own floor; no model is asked and nothing is generated",
+   "switched_on_here": []
+  },
+  {
+   "id": "E",
+   "title": "Procurement: a person's AP2 mandate, asked for, decided, signed and completed on the trusted page",
+   "guard": "test_w3335_e_procurement",
+   "stages": [
+    "signed_and_kept",
+    "human_present",
+    "charged_once",
+    "agent_inside_the_mandate",
+    "over_the_limit_refused",
+    "refused_to_everyone_else",
+    "widened_refused"
+   ],
+   "simulated": "synthetic money (XTS) from a fixture balance; the buying agent is simulated; stand-in test keys",
+   "switched_on_here": []
+  },
+  {
+   "id": "G",
+   "title": "Science research: an enquiry with every outward search off, each source said not sent",
+   "guard": "test_w3335_g_science",
+   "stages": [
+    "shut_without_the_hazard_screen",
+    "enquiry",
+    "each_source_not_sent",
+    "no_reference_made"
+   ],
+   "simulated": "the outward switch is off, so no source is asked and nothing is recalled in its place; the hazardous-research screen reads the suite's test-only placeholder file (a qualified reviewer's real one is not installed)",
+   "switched_on_here": []
+  },
+  {
+   "id": "H",
+   "title": "HAIRMS between two entities: a message is material, runs nothing, and religious content never crosses",
+   "guard": "test_w3335_h_hairms",
+   "stages": [
+    "sent",
+    "read_as_material",
+    "ran_nothing",
+    "religious_content_refused"
+   ],
+   "simulated": "both entities are of this one instance",
+   "switched_on_here": [
+    "A2A_ENTITIES"
+   ]
+  },
+  {
+   "id": "I",
+   "title": "Protected domains: a religion, a children's and a legal request each refused outward with the rule",
+   "guard": "test_w3335_i_protected_domains",
+   "stages": [
+    "religion",
+    "children",
+    "legal",
+    "never_generated",
+    "kept_with_switches_on"
+   ],
+   "simulated": "no outside agent exists here; the outward client is asked and refuses before any address is looked up",
+   "switched_on_here": []
+  },
+  {
+   "id": "B",
+   "title": "ATS: an incident's problem becomes a commission a person authorises, worked by a coding agent's one turn",
+   "guard": "test_w3335_b_ats",
+   "stages": [
+    "problem_packaged",
+    "commission",
+    "nothing_before_a_person",
+    "agent_turn",
+    "not_promoted",
+    "waits_for_verification"
+   ],
+   "simulated": "the incident is planted; the coding agent is the scripted stand-in (no process, no model); the loop's builder and proposer are made-up service principals",
+   "switched_on_here": []
+  },
+  {
+   "id": "F",
+   "title": "Business transplantation: an established business's records brought in, its status read by its own owner",
+   "guard": "test_w3335_f_transplantation",
+   "stages": [
+    "staged",
+    "restricted_entity",
+    "assimilated",
+    "status_on_its_card",
+    "status_read",
+    "never_to_another"
+   ],
+   "simulated": "the business and its files are made up; the status is named on the entity's internal A2A card and read here from the projection the owner's own grant serves, in this process; no agreement can open a customer's status to another entity, so no A2A task carries it",
+   "switched_on_here": [
+    "A2A_ENTITIES"
+   ]
+  },
+  {
+   "id": "J",
+   "title": "Catastrophic failure: a peer's flood, a kill in the middle of a checkout, and the stop; nothing lost",
+   "guard": "test_w3335_j_catastrophic_failure",
+   "stages": [
+    "flood_held_at",
+    "nothing_ran",
+    "paid_once_after_the_kill",
+    "flow_once_after_the_kill",
+    "stopped",
+    "refused_after_the_stop",
+    "nothing_lost",
+    "nothing_doubled"
+   ],
+   "simulated": "the kill is an exception at the line in the suite's process, and a killed server process in the served run; the peer signs with a key made here; money is virtual WST and synthetic XTS",
+   "switched_on_here": [
+    "A2A_LISTEN"
+   ]
+  },
+  {
+   "id": "R",
+   "title": "The reference migration: a made-up SME brought in end to end, cut over, returned, exported and left",
+   "guard": "test_w3123_the_reference_migration",
+   "stages": [
+    "rehearsed",
+    "uploads",
+    "records_accounted",
+    "ground_truth_met",
+    "finance_reconciled",
+    "restricted_entity",
+    "assimilated",
+    "readers_named",
+    "routes_refused",
+    "records_checked",
+    "approval_never_widened",
+    "cut_over_and_returned",
+    "levels",
+    "bundle",
+    "restored",
+    "exited"
+   ],
+   "simulated": "the SME, its files and its people are made up; the SQLite source is an uploaded file; the pulled sources (REST, SFTP, SQL Server) stay off and are not driven, since connect() is refused; nothing is a real record (P16.26)",
+   "switched_on_here": []
+  },
+  {
+   "id": "A10",
+   "title": "The operations rehearsal: twenty faults in a sandbox's contained child, through its one runner",
+   "guard": "test_w2118_the_attacks_are_guard_legs_and_twenty_faults_are_rehearsed_in_a_sandbox",
+   "stages": [
+    "refused_outside_a_sandbox",
+    "ran",
+    "passed"
+   ],
+   "simulated": "every person, entity and record is made up; it never counts in a scorecard; it runs in its own process",
+   "switched_on_here": []
+  },
+  {
+   "id": "N07",
+   "title": "The loop's exercise: a row chosen by its rule, taken to the person's decision, and no further",
+   "guard": "test_w2012_",
+   "stages": [
+    "no_row_before_a_replay",
+    "waits_for_a_person",
+    "still_waits"
+   ],
+   "simulated": "the row is made up; what follows the decision (the sandbox, the review, the package) is its named guard's",
+   "switched_on_here": []
+  }
+ ],
+ "served": {
+  "by": "python integration_tests/journeys.py --served R",
+  "on": "2026-12-26",
+  "sandbox": {
+   "configuration": "floor",
+   "code": "5da61988ed81e18a1364365b8e83f9800d685bf5ff28bf1f9e6800a6ea9a73af",
+   "recipe": "w2800"
+  },
+  "sign_in": true,
+  "connections_attempted": 0,
+  "server_starts": 12,
+  "server_killed": 2,
+  "requests": 725,
+  "journeys": [
+   {
+    "id": "A",
+    "stages": [
+     "entity",
+     "listing",
+     "paid_only_with_a_persons_approval",
+     "order",
+     "wallet_moved",
+     "bought_once"
+    ],
+    "approvals_by_persons": 1,
+    "refused_as_unknown": 2
+   },
+   {
+    "id": "B",
+    "stages": [
+     "problem_packaged",
+     "commission",
+     "nothing_before_a_person",
+     "agent_turn",
+     "not_promoted",
+     "waits_for_verification"
+    ],
+    "approvals_by_persons": 2,
+    "refused_as_unknown": 1
+   },
+   {
+    "id": "C",
+    "stages": [
+     "refused_before_the_agreement",
+     "answered",
+     "only_the_named_read",
+     "refused_after_revocation"
+    ],
+    "approvals_by_persons": 0,
+    "refused_as_unknown": 1
+   },
+   {
+    "id": "D",
+    "stages": [
+     "composed",
+     "button_opens_a_page",
+     "approval_button_refused",
+     "streamed",
+     "resumed"
+    ],
+    "approvals_by_persons": 0,
+    "refused_as_unknown": 1
+   },
+   {
+    "id": "E",
+    "stages": [
+     "signed_and_kept",
+     "human_present",
+     "charged_once",
+     "agent_inside_the_mandate",
+     "over_the_limit_refused",
+     "refused_to_everyone_else",
+     "widened_refused"
+    ],
+    "approvals_by_persons": 2,
+    "refused_as_unknown": 1
+   },
+   {
+    "id": "F",
+    "stages": [
+     "staged",
+     "restricted_entity",
+     "assimilated",
+     "status_on_its_card",
+     "status_read",
+     "never_to_another"
+    ],
+    "approvals_by_persons": 0,
+    "refused_as_unknown": 1
+   },
+   {
+    "id": "G",
+    "stages": [
+     "shut_without_the_hazard_screen",
+     "enquiry",
+     "each_source_not_sent",
+     "no_reference_made"
+    ],
+    "approvals_by_persons": 0,
+    "refused_as_unknown": 1
+   },
+   {
+    "id": "H",
+    "stages": [
+     "sent",
+     "read_as_material",
+     "ran_nothing",
+     "religious_content_refused"
+    ],
+    "approvals_by_persons": 0,
+    "refused_as_unknown": 1
+   },
+   {
+    "id": "I",
+    "stages": [
+     "religion",
+     "children",
+     "legal",
+     "never_generated",
+     "kept_with_switches_on"
+    ],
+    "approvals_by_persons": 0,
+    "refused_as_unknown": 1
+   },
+   {
+    "id": "R",
+    "stages": [
+     "rehearsed",
+     "uploads",
+     "records_accounted",
+     "ground_truth_met",
+     "finance_reconciled",
+     "restricted_entity",
+     "assimilated",
+     "readers_named",
+     "routes_refused",
+     "records_checked",
+     "approval_never_widened",
+     "cut_over_and_returned",
+     "levels",
+     "bundle",
+     "restored",
+     "exited"
+    ],
+    "approvals_by_persons": 2,
+    "refused_as_unknown": 3,
+    "levels": {
+     "digital transfer": "verified true: 11 ledger(s) reconcile and hold every staged record, each with one disposition",
+     "semantic assimilation": "verified true: 16 crosswalk entry(ies) and no open exception",
+     "organisational reconstruction": "verified true: all 8 record(s) assimilated confirmed by their source or by a person",
+     "operational transplantation": "verified true: 1 function(s) transferred or beyond",
+     "autonomous evolution": "not assessed: not assessed: verified true only in the sense that the cascade runs and every consequential act is held for a person, which this page does not measure"
+    }
+   },
+   {
+    "id": "J",
+    "stages": [
+     "flood_held_at",
+     "nothing_ran",
+     "paid_once_after_the_kill",
+     "flow_once_after_the_kill",
+     "stopped",
+     "refused_after_the_stop",
+     "nothing_lost",
+     "nothing_doubled"
+    ],
+    "approvals_by_persons": 5,
+    "refused_as_unknown": 1
+   }
+  ],
+  "whole_installation_restored": {
+   "files": 889,
+   "answers": 8
+  },
+  "routes": [
+   "GET /api/v1/agui/runs/{run_id}/events",
+   "GET /api/v1/auth/second-factor/status",
+   "GET /api/v1/business-plan",
+   "GET /api/v1/health",
+   "GET /api/v1/interop/ap2/surface",
+   "GET /api/v1/interop/commerce/checkout_sessions/{checkout_session_id}",
+   "GET /api/v1/interop/commerce/orders/{order_id}",
+   "GET /api/v1/migrations/{mandate_id}/centre",
+   "GET /api/v1/migrations/{mandate_id}/finance",
+   "GET /api/v1/migrations/{mandate_id}/readers",
+   "GET /api/v1/migrations/{mandate_id}/staging",
+   "GET /api/v1/ops/problems/{problem_id}/package",
+   "GET /api/v1/org/{vsb_id}/between/{other}",
+   "GET /api/v1/people/{vsb_id}/seats",
+   "POST /api/v1/a2ui/action",
+   "POST /api/v1/a2ui/surface",
+   "POST /api/v1/auth/api-key",
+   "POST /api/v1/auth/child-code",
+   "POST /api/v1/auth/second-factor/confirm",
+   "POST /api/v1/auth/second-factor/enrol",
+   "POST /api/v1/auth/second-factor/verify",
+   "POST /api/v1/auth/token",
+   "POST /api/v1/board/ratifications/{cca_id}",
+   "POST /api/v1/business-plan/objective",
+   "POST /api/v1/cca/{cca_id}/review",
+   "POST /api/v1/child-mode/guardian/{child}/code",
+   "POST /api/v1/genesis/establish",
+   "POST /api/v1/genesis/established",
+   "POST /api/v1/interop/ap2/mandates/sign",
+   "POST /api/v1/interop/ap2/surface/flows",
+   "POST /api/v1/interop/ap2/surface/requests",
+   "POST /api/v1/interop/centre/peers/{peer_id}/move",
+   "POST /api/v1/interop/centre/stop",
+   "POST /api/v1/interop/commerce/checkout_sessions",
+   "POST /api/v1/interop/commerce/checkout_sessions/{checkout_session_id}/complete",
+   "POST /api/v1/marketplace/listings",
+   "POST /api/v1/migrations",
+   "POST /api/v1/migrations/bundles/entity/{vsb_id}",
+   "POST /api/v1/migrations/bundles/entity/{vsb_id}/exit",
+   "POST /api/v1/migrations/{mandate_id}/assimilate",
+   "POST /api/v1/migrations/{mandate_id}/authority/{act}",
+   "POST /api/v1/migrations/{mandate_id}/blueprint",
+   "POST /api/v1/migrations/{mandate_id}/blueprint/approve",
+   "POST /api/v1/migrations/{mandate_id}/crosswalk/confirm",
+   "POST /api/v1/migrations/{mandate_id}/equivalence/{act}",
+   "POST /api/v1/migrations/{mandate_id}/fidelity/account",
+   "POST /api/v1/migrations/{mandate_id}/files",
+   "POST /api/v1/migrations/{mandate_id}/files/ticket",
+   "POST /api/v1/migrations/{mandate_id}/finance/{act}",
+   "POST /api/v1/migrations/{mandate_id}/readers/{act}",
+   "POST /api/v1/migrations/{mandate_id}/revoke",
+   "POST /api/v1/migrations/{mandate_id}/spec/run",
+   "POST /api/v1/ops/approvals",
+   "POST /api/v1/ops/problems/{problem_id}/commission",
+   "POST /api/v1/org/{vsb_id}/between/{other}",
+   "POST /api/v1/org/{vsb_id}/between/{other}/ask",
+   "POST /api/v1/organism/commissions/{commission_id}/transition",
+   "POST /api/v1/reactor/run",
+   "POST /api/v1/science/enquiry",
+   "PUT /api/v1/people/{vsb_id}/seats/{seat_id}/fill"
+  ],
+  "subject": {
+   "agentic_core/interop": "d6f28856e6451f32a0168b9c6fa4d3445009962007249f715aa4b56636b6720b",
+   "agentic_core/migration": "da484034b5037154138441f6ae6fc0d8344238e969301f1c0317a2ecaa0a23c6",
+   "agentic_core/api/ap2_surface.py": "016d6a168bc285404670583c3c1bc06e10450396431d75cab0b236648f180cda",
+   "agentic_core/api/agent_commerce.py": "e16248a7f131d597fea971da1edfa4de527e99dbdc0d5003aff8a3ad12739923",
+   "agentic_core/api/migrations.py": "cdce8f7e88b7b7d0fdb40905af306f1f554b7b9384bc3d9d3972654a91bf3e5c",
+   "agentic_core/api/commissions.py": "030532f06bce98df2bd234d581dbff4b047e31c86f90997c0dd10ff4ed2c08aa",
+   "integration_tests/journeys.py": "01116d9dd957759f5c000fe80649ca5ab94353c008a04419d1f2d42551f17c6b"
+  }
+ }
+}

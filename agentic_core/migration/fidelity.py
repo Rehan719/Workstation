@@ -284,6 +284,18 @@ def ledgers(mandate_id: str, user: Any) -> List[Dict[str, Any]]:
     return [check(dict(v)) for v in _read(mandate_id)["ledgers"].values()]
 
 
+def unaccounted(mandate_id: str, made: List[Dict[str, Any]]) -> int:
+    """How many records the mandate's staging holds that no ledger of MADE names: a source nobody accounted for is
+    counted, never passed over because another source's ledger reconciles. An erased record is not one."""
+    from agentic_core.migration import staging as ST
+    held = [r for r, x in ST._read(mandate_id)["records"].items() if not x.get("erased")]
+    if not held:
+        return 0
+    named = {m for lg in made for d in (lg.get("dispositions") or {}).values() for m in d.get("members") or []}
+    k = key(mandate_id, create=False)
+    return sum(1 for r in held if hmac.new(k, f"member|{r}".encode("utf-8"), hashlib.sha256).hexdigest() not in named)
+
+
 def _decimal(v: Any, field: str) -> Decimal:
     if isinstance(v, float):
         raise Refused(f"{field}: a binary float is refused; a sum is made of exact decimals")

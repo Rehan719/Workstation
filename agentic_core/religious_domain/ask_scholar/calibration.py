@@ -7,8 +7,9 @@ it asks for a ruling on the asker's own case; every label by a labeller listed b
 the qualification the Owner enters and the Owner's statement that the labeller is independent (not the Owner, a
 reviewer, a tester or an AI account, and labelling without seeing the check's verdicts).
 
-THE MEASURE, per answer type (TYPES): the support check (support_check.check) is run on every labelled sentence; its
-agreement with the labels is reported, and the share of the sentences it passes that people label "supports" (its
+THE MEASURE, per answer type (TYPES): the two checks an answer passes (support_check.check, then meaning_check.check,
+G158) are run on every labelled sentence, and what the second one blocked is counted by itself ("second_check"); their
+agreement with the labels is reported, and the share of the sentences they pass that people label "supports" (its
 precision) with a Wilson interval. ROUTING: the share of own-case questions own_case.is_own_case refuses (recall), with
 its interval, and the share of the other questions it refuses. An answer type is SHOWN only when the set is not made up,
 the check passed at least MIN_PASSED of its sentences, the precision's Wilson lower bound is at least MIN_PRECISION, and
@@ -122,7 +123,7 @@ def check_set(doc: Any) -> List[str]:
 
 def compute(doc: Dict[str, Any]) -> Dict[str, Any]:
     """Every figure, from the set: each type's agreement and precision, routing, and which types are shown."""
-    from agentic_core.religious_domain.ask_scholar import own_case, support_check
+    from agentic_core.religious_domain.ask_scholar import meaning_check, own_case, support_check
     own = [q for q in doc["questions"] if q["own_case"]]
     other = [q for q in doc["questions"] if not q["own_case"]]
     hit = sum(1 for q in own if own_case.is_own_case(q["question"]))
@@ -135,8 +136,12 @@ def compute(doc: Dict[str, Any]) -> Dict[str, Any]:
     for t in TYPES:
         xs = [x for x in doc["sentences"] if x["type"] == t]
         agree = passed = passed_supports = 0
+        both = []
         for x in xs:
-            ok = support_check.check(x["sentence"], ["E1"], {"E1": {"text": x["span"], "verse": None}})["supported"]
+            span = {"E1": {"text": x["span"], "verse": None}}
+            first = support_check.check(x["sentence"], ["E1"], span)["supported"]
+            ok = first and meaning_check.check(x["sentence"], ["E1"], span)["kept"]
+            both.append((first, ok, x["label"] == "supports"))
             agree += int(ok == (x["label"] == "supports"))
             if ok:
                 passed += 1
@@ -144,6 +149,7 @@ def compute(doc: Dict[str, Any]) -> Dict[str, Any]:
         plow = wilson_low(passed_supports, passed)
         types[t] = {"sentences": len(xs), "agreement": round(agree / len(xs), 4) if xs else None, "passed": passed,
                     "precision": round(passed_supports / passed, 4) if passed else None, "precision_lower": plow,
+                    "second_check": meaning_check.measured(both),
                     "shown": bool(not doc["made_up"] and routing["ok"] and passed >= MIN_PASSED and plow is not None
                                   and plow >= MIN_PRECISION)}
     return {"types": types, "routing": routing}

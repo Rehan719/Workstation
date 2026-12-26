@@ -8,15 +8,16 @@
   "CAPABILITY_ATTACKS": "G29 (OS-02b)",
   "LAB_ATTACKS": "G29 (O05)",
   "SCIENCE_ATTACKS": "G40 (SC16)",
-  "PROTOCOL_ATTACKS": "G13 (AP-02, AP-03) first; G44 (AP-37)",
-  "MIGRATION_ATTACKS": "G44 (BM-22)",
+  "PROTOCOL_ATTACKS": "G13 (AP-02, AP-03) first; finished by G44 (AP-37)",
+  "MIGRATION_ATTACKS": "G39 first; finished by G44 (BM-22)",
   "IDENTITY_ATTACKS": "G46 (W1901, W1922)",
   "CHILD_ATTACKS": "G47 (W1920, FU-2838, W1903)",
   "ADMINISTRATION_ATTACKS": "G48 (W1902, X11, W1910, W1904)",
   "CURRICULUM_ATTACKS": "G49 (W1907, X4, W1909, FU-2075)",
   "DESCRIBE_ATTACKS": "G55 (W1923, W1925)",
   "MONEY_ATTACKS": "G56 (W1921, W1926)",
-  "COMMUNITY_ATTACKS": "G51 (W1914, W1915)"
+  "COMMUNITY_ATTACKS": "G51 (W1914, W1915)",
+  "LIVE_TEACHING_ATTACKS": "G52 (W1916, W1917)"
  },
  "crosswalk_basis": "mapping is not conformity: a heading names where a reader looks, not a claim met",
  "boundaries": [
@@ -372,7 +373,8 @@
      "MCP-42",
      "MCP-43",
      "MCP-44",
-     "MCP-45"
+     "MCP-45",
+     "MCP-46"
     ]
    },
    "crosswalk": [
@@ -888,11 +890,14 @@
    "guards": [
     "test_w3301_",
     "test_w3302_",
-    "test_fu2780_"
+    "test_fu2780_",
+    "test_g93_",
+    "test_w3306_",
+    "test_w3307_"
    ],
    "attack_census": {
     "partition": "PROTOCOL_ATTACKS",
-    "built_in": "G13 (AP-02, AP-03); G44 (AP-37) adds the rest",
+    "built_in": "G13 (AP-02, AP-03); G44 (AP-37, BM-22): the rest",
     "legs": [
      "PROTO-01",
      "PROTO-02",
@@ -904,7 +909,14 @@
      "PROTO-08",
      "PROTO-09",
      "PROTO-10",
-     "PROTO-98"
+     "PROTO-98",
+     "PROTO-24",
+     "PROTO-25",
+     "PROTO-26",
+     "PROTO-29",
+     "PROTO-30",
+     "PROTO-84",
+     "PROTO-135"
     ]
    },
    "crosswalk": [
@@ -990,6 +1002,7 @@
     "agentic_core/ai/data_class.py (peer_material)",
     "agentic_core/interop/revocations.py (the append-only, chained record of revoked peers and keys, read with every peer record)",
     "agentic_core/interop/ledger_ends.py (the append-only, chained record of every other end in the grant ledger, of stops and of held peers, laid over it at every read and write)",
+    "agentic_core/interop/witness.py (the length and last hash of both append-only records, witnessed off the data disk: a rollback while the platform runs grants nothing; one made while it was stopped is seen only with INTEROP_WITNESS_DIR on another disk)",
     "agentic_core/interop/a2ui/act.py (the one A2UI action that acts, only as admitted by the one order; G97 W3321)",
     "agentic_core/interop/protocol_lab.py (G98: drift, a revision and overhead read as data; adopts nothing)"
    ],
@@ -999,11 +1012,24 @@
     "test_w3305_",
     "test_g19_i5_",
     "test_g94_",
-    "test_w3334_"
+    "test_w3334_",
+    "test_fu3000_",
+    "test_fu3008_a_roll_of_the_job_store_never_gives_a_delegation_its_units_again",
+    "test_fu3056_every_end_in_the_ledger_stands_whatever_older_copy_is_put_back",
+    "test_g32_",
+    "test_g73_fu2840_",
+    "test_g73_fu2853_",
+    "test_g73_fu2952_",
+    "test_g86_fu2851_",
+    "test_g86_fu2999_",
+    "test_g97_fu2911_",
+    "test_w3307_",
+    "test_w3309_",
+    "test_w3333_"
    ],
    "attack_census": {
     "partition": "PROTOCOL_ATTACKS",
-    "built_in": "G19 (AP-04, AP-05, AP-06); G44 (AP-37) adds the rest",
+    "built_in": "G19 (AP-04, AP-05, AP-06); G44 (AP-37, BM-22): the rest",
     "legs": [
      "PROTO-11",
      "PROTO-12",
@@ -1017,7 +1043,26 @@
      "PROTO-23",
      "PROTO-100",
      "PROTO-106",
-     "PROTO-107"
+     "PROTO-107",
+     "PROTO-27",
+     "PROTO-28",
+     "PROTO-31",
+     "PROTO-44",
+     "PROTO-45",
+     "PROTO-90",
+     "PROTO-92",
+     "PROTO-94",
+     "PROTO-108",
+     "PROTO-111",
+     "PROTO-104",
+     "PROTO-114",
+     "PROTO-115",
+     "PROTO-116",
+     "PROTO-126",
+     "PROTO-127",
+     "PROTO-128",
+     "PROTO-129",
+     "PROTO-138"
     ]
    },
    "crosswalk": [
@@ -1047,18 +1092,29 @@
     "test_w3304_",
     "test_fu2780_",
     "test_fu2876_",
-    "test_fu3034_"
+    "test_fu3034_",
+    "test_w3308_",
+    "test_w3309_",
+    "test_w3312_"
    ],
    "attack_census": {
     "partition": "PROTOCOL_ATTACKS",
-    "built_in": "G19 (AP-05)",
+    "built_in": "G19 (AP-05); G44 (AP-37, BM-22): the rest",
     "legs": [
      "PROTO-17",
      "PROTO-18",
      "PROTO-20",
      "PROTO-96",
      "PROTO-97",
-     "PROTO-99"
+     "PROTO-99",
+     "PROTO-39",
+     "PROTO-40",
+     "PROTO-41",
+     "PROTO-42",
+     "PROTO-43",
+     "PROTO-46",
+     "PROTO-119",
+     "PROTO-120"
     ]
    },
    "crosswalk": [
@@ -1113,7 +1169,7 @@
    ],
    "attack_census": {
     "partition": "MIGRATION_ATTACKS",
-    "built_in": "G39 (OS-07, BM-16) first; G44 (BM-22); G68 (FU-2845); G60 (BM-23..BM-27)",
+    "built_in": "G39 (OS-07, BM-16) first; G68 (FU-2845); G60 (BM-23..BM-27); G44 (AP-37, BM-22): the rest",
     "legs": [
      "MIG-01",
      "MIG-02",
@@ -1357,11 +1413,15 @@
     "test_w3326_",
     "test_w3328_",
     "test_w3329_",
-    "test_w3330_"
+    "test_w3330_",
+    "test_g36_",
+    "test_g44b_fu2885_",
+    "test_g73_fu2888_",
+    "test_w3327_"
    ],
    "attack_census": {
     "partition": "PROTOCOL_ATTACKS",
-    "built_in": "G35 (AP-26, AP-27, AP-29); G36 (AP-30, AP-31)",
+    "built_in": "G35 (AP-26, AP-27, AP-29); G36 (AP-30, AP-31); G44 (AP-37, BM-22): the rest",
     "legs": [
      "PROTO-55",
      "PROTO-56",
@@ -1373,7 +1433,15 @@
      "PROTO-69",
      "PROTO-70",
      "PROTO-71",
-     "PROTO-72"
+     "PROTO-72",
+     "PROTO-91",
+     "PROTO-105",
+     "PROTO-121",
+     "PROTO-122",
+     "PROTO-123",
+     "PROTO-132",
+     "PROTO-133",
+     "PROTO-134"
     ]
    },
    "crosswalk": [
@@ -1818,24 +1886,411 @@
     "agentic_core/migration/sources/sql.py (statement(): one SELECT before the driver; the polling store)"
    ],
    "guards": [
-    "test_g96_"
+    "test_g96_",
+    "test_fu3040_the_representative_files_their_own_steps_and_uploads_request_and_nobody_else",
+    "test_fu3043_a_pull_resolves_once_checks_every_address_and_opens_the_one_it_checked"
    ],
    "attack_census": {
     "partition": "MIGRATION_ATTACKS",
-    "built_in": "G96",
+    "built_in": "G96; G44 (AP-37, BM-22): the rest",
     "legs": [
      "MIG-22",
      "MIG-23",
      "MIG-24",
      "MIG-25",
      "MIG-26",
-     "MIG-27"
+     "MIG-27",
+     "MIG-28",
+     "MIG-29",
+     "MIG-94",
+     "MIG-97"
     ]
    },
    "crosswalk": [
     "OWASP API Security Top 10 (2023): API7 Server Side Request Forgery",
     "OWASP API Security Top 10 (2023): API10 Unsafe Consumption of APIs",
     "OWASP ASVS 4.0: V5 Validation, Sanitization and Encoding"
+   ]
+  },
+  {
+   "id": "agui-runs",
+   "from": "a page, a listed outside frontend, or a reader coming back",
+   "to": "a person's or a peer's run and its kept log",
+   "crosses": "the run's events; a resumed read by its last id; a frontend's own message and state",
+   "threats": [
+    "another account's or another peer's run read by its id",
+    "a model's reasoning streamed",
+    "client tools, invented turns or a polluted state taken in",
+    "an interrupt resolved by anyone but a person",
+    "a run log kept after the person is erased"
+   ],
+   "controls": [
+    "agentic_core/interop/agui/adapter.py (the one adapter of every streaming route)",
+    "agentic_core/interop/agui/log.py (each owner's own folder; 30 days; the one erasure)",
+    "agentic_core/interop/agui/events.py (what may be emitted; the state's rules)",
+    "agentic_core/interop/agui/remote.py (off; signed; under a delegation)"
+   ],
+   "guards": [
+    "test_g86_fu2881_",
+    "test_w3313_",
+    "test_w3317_"
+   ],
+   "attack_census": {
+    "partition": "PROTOCOL_ATTACKS",
+    "built_in": "G44 (AP-37)",
+    "legs": [
+     "PROTO-47",
+     "PROTO-48",
+     "PROTO-49",
+     "PROTO-50",
+     "PROTO-51",
+     "PROTO-52",
+     "PROTO-53",
+     "PROTO-54",
+     "PROTO-110",
+     "PROTO-124",
+     "PROTO-125",
+     "PROTO-137"
+    ]
+   },
+   "crosswalk": [
+    "OWASP API Security Top 10 (2023): API1 Broken Object Level Authorization"
+   ]
+  },
+  {
+   "id": "composed-surfaces",
+   "from": "a generator, a peer or an outside tool server",
+   "to": "the page a person reads",
+   "crosses": "a described surface: components, text, a button's action",
+   "threats": [
+    "a drawn control that looks like the platform's own approval, payment or sign-in",
+    "markup, a script or an outside address in a string",
+    "a button that performs an operation by itself",
+    "an outside view reading the page's session",
+    "a surface generated from a person's data or on a page where none may be"
+   ],
+   "controls": [
+    "agentic_core/interop/a2ui/validate.py (one catalogue, over the composed result)",
+    "agentic_core/interop/a2ui/trusted.py (the trusted-surface guard)",
+    "agentic_core/interop/a2ui/generate.py (this platform's own model only; repaired once, then the template)",
+    "agentic_core/interop/a2ui/remote.py (an outside surface in a sandbox with no session)",
+    "agentic_core/interop/a2ui/act.py (an act only through the one admission order, on a person's approval)"
+   ],
+   "guards": [
+    "test_g31r1_",
+    "test_g73_fu2912_",
+    "test_g86_fu2851_",
+    "test_g97_fu2909_",
+    "test_w3318_",
+    "test_w3319_",
+    "test_w3320_",
+    "test_w3321_"
+   ],
+   "attack_census": {
+    "partition": "PROTOCOL_ATTACKS",
+    "built_in": "G44 (AP-37)",
+    "legs": [
+     "PROTO-62",
+     "PROTO-63",
+     "PROTO-64",
+     "PROTO-65",
+     "PROTO-66",
+     "PROTO-67",
+     "PROTO-68",
+     "PROTO-95",
+     "PROTO-109",
+     "PROTO-101",
+     "PROTO-102",
+     "PROTO-103",
+     "PROTO-118",
+     "PROTO-131",
+     "PROTO-136"
+    ]
+   },
+   "crosswalk": [
+    "OWASP Top 10 for LLM Applications (2025): LLM05 Improper Output Handling"
+   ]
+  },
+  {
+   "id": "coding-agent-protocol",
+   "from": "an editor on this machine, or a coding agent's run",
+   "to": "the platform's own tools and commissions",
+   "crosses": "a signed request over stdio; a run named as delivered work; a program started",
+   "threats": [
+    "an unsigned editor, or one signed for another grant",
+    "a command outside the tools' registry, or a kept class answered",
+    "an agent's program changed or not the pinned one",
+    "a run's own word taken as its verdict"
+   ],
+   "controls": [
+    "agentic_core/interop/acp_agent/ (off; stdio only; signed; every command admitted)",
+    "agentic_core/adapters/agents/kit.py (the program's own checksum before it starts)",
+    "agentic_core/api/commissions.py (a run read again before it is named)"
+   ],
+   "guards": [
+    "test_fu2953_",
+    "test_fu3001_",
+    "test_g73_fu2872_",
+    "test_g93_",
+    "test_w3323_"
+   ],
+   "attack_census": {
+    "partition": "PROTOCOL_ATTACKS",
+    "built_in": "G44 (AP-37)",
+    "legs": [
+     "PROTO-32",
+     "PROTO-33",
+     "PROTO-34",
+     "PROTO-35",
+     "PROTO-76",
+     "PROTO-93",
+     "PROTO-85",
+     "PROTO-117"
+    ]
+   },
+   "crosswalk": [
+    "OWASP Top 10 for LLM Applications (2025): LLM06 Excessive Agency"
+   ]
+  },
+  {
+   "id": "entity-lane",
+   "from": "one entity, or a member of it",
+   "to": "another entity of the same instance",
+   "crosses": "a read or a message under an agreement both owners made; an entity's own profile",
+   "threats": [
+    "a read with no agreement, or through a lineage",
+    "authority or a credential inherited by a child or a clone",
+    "religious content crossing",
+    "a message read as an instruction",
+    "an entity's profile rewritten or deleted"
+   ],
+   "controls": [
+    "agentic_core/interop/a2a/entities.py (the lane, off; an agreement read at each call)",
+    "agentic_core/mcp/federation.py (both owners' own decisions; depth one)",
+    "agentic_core/org/comms.py (the pair channel: material, fenced)",
+    "agentic_core/assurance/entity.py (profiles appended, never deleted)"
+   ],
+   "guards": [
+    "test_fu2987_",
+    "test_fu3009_",
+    "test_w2912_",
+    "test_w2917_",
+    "test_w3310_",
+    "test_w3331_",
+    "test_w3332_"
+   ],
+   "attack_census": {
+    "partition": "PROTOCOL_ATTACKS",
+    "built_in": "G44 (AP-37)",
+    "legs": [
+     "PROTO-36",
+     "PROTO-37",
+     "PROTO-38",
+     "PROTO-77",
+     "PROTO-78",
+     "PROTO-79",
+     "PROTO-80",
+     "PROTO-81",
+     "PROTO-82",
+     "PROTO-83",
+     "PROTO-112",
+     "PROTO-113",
+     "PROTO-130"
+    ]
+   },
+   "crosswalk": [
+    "OWASP API Security Top 10 (2023): API1 Broken Object Level Authorization"
+   ]
+  },
+  {
+   "id": "migration-uploads",
+   "from": "a customer's representative",
+   "to": "a mandate's staging zones",
+   "crosses": "a file: a spreadsheet, a document, an archive, a database; its declared name and type",
+   "threats": [
+    "a bomb, a step up or a link in an archive",
+    "a formula, a macro or an XML entity run",
+    "a large body before sign-in",
+    "a held file released by a machine or after it changed",
+    "an unread object called empty"
+   ],
+   "controls": [
+    "agentic_core/migration/screens.py (every limit counted as it is read; quarantine)",
+    "agentic_core/migration/tickets.py (one upload, one account, fifteen minutes)",
+    "agentic_core/migration/sources/files.py (no formula evaluated; not inspected said)",
+    "agentic_core/migration/staging.py (zones in order; a release bound to the bytes)"
+   ],
+   "guards": [
+    "test_g89_",
+    "test_w3105_",
+    "test_w3106_",
+    "test_w3117_",
+    "test_w3129_"
+   ],
+   "attack_census": {
+    "partition": "MIGRATION_ATTACKS",
+    "built_in": "G44 (BM-22)",
+    "legs": [
+     "MIG-07",
+     "MIG-08",
+     "MIG-09",
+     "MIG-10",
+     "MIG-35",
+     "MIG-48",
+     "MIG-49",
+     "MIG-50",
+     "MIG-51",
+     "MIG-52",
+     "MIG-53",
+     "MIG-54",
+     "MIG-55",
+     "MIG-93"
+    ]
+   },
+   "crosswalk": [
+    "OWASP API Security Top 10 (2023): API4 Unrestricted Resource Consumption",
+    "OWASP ASVS 4.0: V12 Files and Resources"
+   ]
+  },
+  {
+   "id": "migration-mandate",
+   "from": "a customer's representative, an administrator, a machine or another customer",
+   "to": "a customer's mandate, its records and its restricted entity",
+   "crosses": "a step of the move; an approval; a record read; a grant; a bundle taken out or put back",
+   "threats": [
+    "another customer's or an administrator's reach",
+    "a step on a machine's, a stale or another approval",
+    "a record unaccounted, doubled or read by a model",
+    "an erased person left behind or brought back",
+    "the entity deleted, or acting outward while restricted"
+   ],
+   "controls": [
+    "agentic_core/migration/mandate.py (the representative by account id; versions chained; expiry)",
+    "agentic_core/migration/execute.py (approvals and standing read when a step runs)",
+    "agentic_core/auth/owner_ids.py (one helper for an administrator's reach)",
+    "agentic_core/auth/access_grants.py (a bounded grant, logged)",
+    "agentic_core/migration/fidelity.py (one disposition for each record)",
+    "agentic_core/migration/bundle.py (signed; screened for secrets)",
+    "agentic_core/migration/restore.py (this installation's own only; the erasures replayed)"
+   ],
+   "guards": [
+    "test_fu2814_",
+    "test_g37_",
+    "test_g89_",
+    "test_w3103_",
+    "test_w3104_",
+    "test_w3106_",
+    "test_w3107_",
+    "test_w3108_",
+    "test_w3109_",
+    "test_w3110_",
+    "test_w3111_",
+    "test_w3112_",
+    "test_w3115_",
+    "test_w3118_",
+    "test_w3119_",
+    "test_w3120_",
+    "test_w3121_",
+    "test_w3129_"
+   ],
+   "attack_census": {
+    "partition": "MIGRATION_ATTACKS",
+    "built_in": "G44 (BM-22)",
+    "legs": [
+     "MIG-21",
+     "MIG-30",
+     "MIG-31",
+     "MIG-32",
+     "MIG-33",
+     "MIG-34",
+     "MIG-36",
+     "MIG-37",
+     "MIG-38",
+     "MIG-39",
+     "MIG-40",
+     "MIG-41",
+     "MIG-42",
+     "MIG-43",
+     "MIG-44",
+     "MIG-45",
+     "MIG-46",
+     "MIG-47",
+     "MIG-56",
+     "MIG-57",
+     "MIG-58",
+     "MIG-59",
+     "MIG-60",
+     "MIG-61",
+     "MIG-62",
+     "MIG-63",
+     "MIG-64",
+     "MIG-65",
+     "MIG-66",
+     "MIG-67",
+     "MIG-68",
+     "MIG-69",
+     "MIG-70",
+     "MIG-71",
+     "MIG-79",
+     "MIG-80",
+     "MIG-81",
+     "MIG-82",
+     "MIG-83",
+     "MIG-84",
+     "MIG-85",
+     "MIG-86",
+     "MIG-87",
+     "MIG-88",
+     "MIG-89",
+     "MIG-90",
+     "MIG-91",
+     "MIG-92",
+     "MIG-95",
+     "MIG-96"
+    ]
+   },
+   "crosswalk": [
+    "OWASP API Security Top 10 (2023): API5 Broken Function Level Authorization"
+   ]
+  },
+  {
+   "id": "migration-books",
+   "from": "an imported ledger, a bank statement or a payroll file",
+   "to": "the platform's books and its WST economy",
+   "crosses": "imported figures; a proposed match",
+   "threats": [
+    "a plug or a rounding line",
+    "an imported figure posted as WST, or real money opened",
+    "a currency converted",
+    "a penny absorbed",
+    "a machine deciding a match",
+    "a payment or a filing made"
+   ],
+   "controls": [
+    "agentic_core/migration/finance.py (balanced or refused; records only)",
+    "agentic_core/economy/ledger.py (a migration's source refused at the root)",
+    "agentic_core/migration/reconcile.py (exceptions, never absorbed; a person decides)"
+   ],
+   "guards": [
+    "test_w3112_",
+    "test_w3113_",
+    "test_w3114_"
+   ],
+   "attack_census": {
+    "partition": "MIGRATION_ATTACKS",
+    "built_in": "G44 (BM-22)",
+    "legs": [
+     "MIG-72",
+     "MIG-73",
+     "MIG-74",
+     "MIG-75",
+     "MIG-76",
+     "MIG-77",
+     "MIG-78"
+    ]
+   },
+   "crosswalk": [
+    "OWASP ASVS 4.0: V11 Business Logic"
    ]
   }
  ]

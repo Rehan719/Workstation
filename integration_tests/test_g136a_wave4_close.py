@@ -20,6 +20,7 @@ import sys
 import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+NN = {"names_no_person": True}     # G146: the person entering a text states that it names no person
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "integration_tests"))
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -253,7 +254,8 @@ def test_g136a_fu3248_the_record_is_refused_before_anything_is_written(monkeypat
     p = tmp_path / "s.json"
     monkeypatch.setattr(O, "store_path", lambda: p)
     monkeypatch.setattr(O, "product_complete", lambda *a: (True, []))
-    att = {"the_owners_own_act": {"answer": "yes", "on": time.strftime("%Y-%m-%d", time.gmtime())}}
+    att = {k: {"answer": "yes", "on": time.strftime("%Y-%m-%d", time.gmtime())}
+           for k in ("the_owners_own_act", "no_word_names_a_person")}
     sol = O.rendered()["packs"][0]
     W.record("outside-review", "release", att, fields={"state": "sent", "pack": sol["id"], "pack_digest": sol["digest"]})
     W.record("outside-review", "release", att, fields={"state": "answered", "pack": sol["id"],
@@ -272,16 +274,16 @@ def test_g136a_fu3160_an_assets_text_refuses_a_titled_or_cued_name_never_a_make(
     A = f"/api/v1/assets/entities/{W['ea']}"
     try:
         for ok in ("Bosch Serie 4 washing machine", "a Ford Transit van", "Miele dishwasher, serviced by Miele Services",
-                   "serviced by a named person"):
-            r = client.post(A, headers=W["H"]["ann"], json={"what": ok, "kind": "computers", "held": "owned"})
+                   "serviced by a named person"):            # G146: an unlisted make is stated (test_g146_fu3160_)
+            r = client.post(A, headers=W["H"]["ann"], json={**NN, "what": ok, "kind": "computers", "held": "owned"})
             assert r.status_code == 200, (ok, r.text[:200])
         aid = r.json()["asset_id"]
         before = W["store"].read_text(encoding="utf-8")
         for text in ("serviced by Jo Bloggs", "the laptop Mr Bloggs uses", "spoke to Jo Bloggs about it"):
-            r = client.post(A, headers=W["H"]["ann"], json={"what": text, "kind": "computers", "held": "owned"})
+            r = client.post(A, headers=W["H"]["ann"], json={**NN, "what": text, "kind": "computers", "held": "owned"})
             assert r.status_code == 422 and "person's name" in r.text and "Bloggs" not in r.text, (text, r.text[:200])
             r = client.post(f"{A}/{aid}/records", headers=W["H"]["ann"],
-                            json={"kind": "maintenance", "on": "2026-12-01", "note": text})
+                            json={"kind": "maintenance", "on": "2026-12-01", **NN, "note": text})
             assert r.status_code == 422, (text, r.text[:200])
         assert W["store"].read_text(encoding="utf-8") == before
     finally:

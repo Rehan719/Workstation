@@ -32,7 +32,7 @@ export default function RegulatedBoundary({ b }: { b: Boundary }) {
             return (
               <li key={w}>
                 <span data-testid="boundary-words">{w}</span>
-                {from && <span data-testid="boundary-words-from" className="text-slate-500"> ({from.name ?? from.id})</span>}
+                {from && <span data-testid="boundary-words-from" className="text-ink-muted"> ({from.name ?? from.id})</span>}
               </li>
             );
           })}

@@ -61,7 +61,10 @@ AI_NEVER = ("An AI is never a mentor, a mentee, the adult in a pairing or the on
             "asks, accepts, ends, writes or gives feedback here. Nothing was written.")
 FEEDBACK_WORDS_ONLY = ("Feedback is in words only: no score, rating, grade, rank or points. Nothing was written.")
 SAFEGUARDING_SAID = ("If anything in mentoring worries you, tell the safeguarding lead ({lead}). A child's \"tell "
-                     "someone\" message always reaches the safeguarding lead.")
+                     "someone\" message is kept for the safeguarding lead, who can read it.")
+#  G162's review: while no lead is known nobody can read a concern, and an adult is told so as a child is
+SAFEGUARDING_NOBODY = ("{danger} No safeguarding lead is known here yet, so nobody here can read a concern. A child's \"tell "
+                       "someone\" message is kept, but nobody here can read it yet.")
 MEETS = ("Mentoring opens no room of its own: a pair that meets live meets in an organisation meeting, whose live room "
          "keeps the children's safeguard and is held (H15).")
 _ID = re.compile(r"^(mo|mp|mi)-[0-9a-f]{12}$")
@@ -122,7 +125,10 @@ def _lock(vsb_id: str):
 def safeguarding() -> Dict[str, Any]:
     """The safeguarding lead, read from its one source (agentic_core/auth/child_accounts.py SAFEGUARDING_LEAD)."""
     from agentic_core.auth import child_accounts as ca
-    lead = ca.SAFEGUARDING_LEAD or "not named yet: the platform's Owner reads the queue"
+    if not ca.can_be_read():
+        from agentic_core.api.care import RISK_URGENT
+        return {"lead": "not known yet", "said": SAFEGUARDING_NOBODY.format(danger=RISK_URGENT)}
+    lead = ca.SAFEGUARDING_LEAD
     return {"lead": lead, "said": SAFEGUARDING_SAID.format(lead=lead)}
 
 

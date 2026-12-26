@@ -35,7 +35,7 @@
         "primaryPhoneCountryCode": "GB",
         "primaryPhoneCallingCode": "+44",
         "primaryPhoneCategory": null,
-        "additionalPhones": null
+        "additionalPhones": []
        },
        "jobTitle": "Buyer",
        "avatarUrl": "",
@@ -43,7 +43,7 @@
        "linkedinLink": {
         "primaryLinkUrl": "",
         "primaryLinkLabel": "",
-        "secondaryLinks": null
+        "secondaryLinks": []
        },
        "position": 1,
        "searchVector": "'mockridge':2",
@@ -84,7 +84,7 @@
         "primaryPhoneCountryCode": "GB",
         "primaryPhoneCallingCode": "+44",
         "primaryPhoneCategory": null,
-        "additionalPhones": null
+        "additionalPhones": []
        },
        "jobTitle": "=SUM(1,2) planner",
        "avatarUrl": "",
@@ -92,7 +92,7 @@
        "linkedinLink": {
         "primaryLinkUrl": "",
         "primaryLinkLabel": "",
-        "secondaryLinks": null
+        "secondaryLinks": []
        },
        "position": 2,
        "searchVector": "'dummerfield':2",
@@ -133,7 +133,7 @@
         "primaryPhoneCountryCode": "GB",
         "primaryPhoneCallingCode": "+44",
         "primaryPhoneCategory": null,
-        "additionalPhones": null
+        "additionalPhones": []
        },
        "jobTitle": "Director",
        "avatarUrl": "",
@@ -141,7 +141,7 @@
        "linkedinLink": {
         "primaryLinkUrl": "",
         "primaryLinkLabel": "",
-        "secondaryLinks": null
+        "secondaryLinks": []
        },
        "position": 3,
        "searchVector": "'synthwick':2",
@@ -182,7 +182,7 @@
         "primaryPhoneCountryCode": "GB",
         "primaryPhoneCallingCode": "+44",
         "primaryPhoneCategory": null,
-        "additionalPhones": null
+        "additionalPhones": []
        },
        "jobTitle": "Buyer",
        "avatarUrl": "",
@@ -190,7 +190,7 @@
        "linkedinLink": {
         "primaryLinkUrl": "",
         "primaryLinkLabel": "",
-        "secondaryLinks": null
+        "secondaryLinks": []
        },
        "position": 4,
        "searchVector": "'placeholt':2",
@@ -231,7 +231,7 @@
         "primaryPhoneCountryCode": "GB",
         "primaryPhoneCallingCode": "+44",
         "primaryPhoneCategory": null,
-        "additionalPhones": null
+        "additionalPhones": []
        },
        "jobTitle": "=SUM(1,2) planner",
        "avatarUrl": "",
@@ -239,7 +239,7 @@
        "linkedinLink": {
         "primaryLinkUrl": "",
         "primaryLinkLabel": "",
-        "secondaryLinks": null
+        "secondaryLinks": []
        },
        "position": 5,
        "searchVector": "'fictionsby':2",
@@ -280,7 +280,7 @@
         "primaryPhoneCountryCode": "GB",
         "primaryPhoneCallingCode": "+44",
         "primaryPhoneCategory": null,
-        "additionalPhones": null
+        "additionalPhones": []
        },
        "jobTitle": "Director",
        "avatarUrl": "",
@@ -288,7 +288,7 @@
        "linkedinLink": {
         "primaryLinkUrl": "",
         "primaryLinkLabel": "",
-        "secondaryLinks": null
+        "secondaryLinks": []
        },
        "position": 6,
        "searchVector": "'fixtureby':2",
@@ -343,7 +343,7 @@
        "domainName": {
         "primaryLinkUrl": "samplewood.example",
         "primaryLinkLabel": "",
-        "secondaryLinks": null
+        "secondaryLinks": []
        },
        "address": {
         "addressCity": "Exampletown",
@@ -358,12 +358,12 @@
        "accountOwnerId": null,
        "annualRevenue": {
         "amountMicros": null,
-        "currencyCode": ""
+        "currencyCode": null
        },
        "linkedinLink": {
         "primaryLinkUrl": "",
         "primaryLinkLabel": "",
-        "secondaryLinks": null
+        "secondaryLinks": []
        },
        "position": 1,
        "searchVector": "'samplewood':1",
@@ -393,7 +393,7 @@
        "domainName": {
         "primaryLinkUrl": "mockridge.example",
         "primaryLinkLabel": "",
-        "secondaryLinks": null
+        "secondaryLinks": []
        },
        "address": {
         "addressCity": "Sampleford",
@@ -408,12 +408,12 @@
        "accountOwnerId": null,
        "annualRevenue": {
         "amountMicros": null,
-        "currencyCode": ""
+        "currencyCode": null
        },
        "linkedinLink": {
         "primaryLinkUrl": "",
         "primaryLinkLabel": "",
-        "secondaryLinks": null
+        "secondaryLinks": []
        },
        "position": 2,
        "searchVector": "'mockridge':1",
@@ -443,7 +443,7 @@
        "domainName": {
         "primaryLinkUrl": "fixtureby.example",
         "primaryLinkLabel": "",
-        "secondaryLinks": null
+        "secondaryLinks": []
        },
        "address": {
         "addressCity": "Mockbury",
@@ -458,12 +458,12 @@
        "accountOwnerId": null,
        "annualRevenue": {
         "amountMicros": null,
-        "currencyCode": ""
+        "currencyCode": null
        },
        "linkedinLink": {
         "primaryLinkUrl": "",
         "primaryLinkLabel": "",
-        "secondaryLinks": null
+        "secondaryLinks": []
        },
        "position": 3,
        "searchVector": "'fixtureby':1",
