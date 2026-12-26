@@ -321,7 +321,7 @@ def _twenty_actor() -> dict:
 
 
 def _twenty_link(url: str) -> dict:
-    return {"primaryLinkUrl": url, "primaryLinkLabel": "", "secondaryLinks": None}
+    return {"primaryLinkUrl": url, "primaryLinkLabel": "", "secondaryLinks": []}      # G151: an empty list, read live
 
 
 def twenty() -> dict:
@@ -330,7 +330,7 @@ def twenty() -> dict:
             "domainName": _twenty_link(R.COMPANIES[i].split()[0].lower() + ".example"),
             "address": {"addressCity": TOWNS[i], "addressCountry": "", "addressLat": None, "addressLng": None,
                         "addressPostcode": "", "addressState": "", "addressStreet1": "", "addressStreet2": ""},
-            "accountOwnerId": None, "annualRevenue": {"amountMicros": None, "currencyCode": ""},
+            "accountOwnerId": None, "annualRevenue": {"amountMicros": None, "currencyCode": None},
             "linkedinLink": _twenty_link(""), "position": i + 1,
             "searchVector": f"'{R.COMPANIES[i].split()[0].lower()}':1",
             "createdAt": f"2026-09-0{i + 1}T08:00:00.000Z", "updatedAt": f"2026-09-0{i + 1}T08:00:00.000Z",
@@ -342,7 +342,7 @@ def twenty() -> dict:
                        "emails": {"primaryEmail": p["email"], "additionalEmails": [], "categories": None},
                        "phones": {"primaryPhoneNumber": p["phone"].replace(" ", "")[1:],
                                   "primaryPhoneCountryCode": "GB", "primaryPhoneCallingCode": "+44",
-                                  "primaryPhoneCategory": None, "additionalPhones": None},
+                                  "primaryPhoneCategory": None, "additionalPhones": []},
                        "jobTitle": ("Buyer", "=SUM(1,2) planner", "Director")[i % 3],
                        "avatarUrl": "", "avatarFile": None, "linkedinLink": _twenty_link(""), "position": i + 1,
                        "searchVector": f"'{p['last'].lower()}':2",
@@ -371,10 +371,10 @@ def erpnext() -> dict:
                 acct("Debtors", "Asset", "Receivable"), acct("Creditors", "Liability", "Payable"),
                 acct("Capital Stock", "Equity", "Equity"), acct("Sales", "Income", "Income Account"),
                 acct("Cost of Goods Sold", "Expense", "Cost of Goods Sold")]
-    P = [person(i) for i in range(16)]
+    #  G151 (read live, 26 Dec 2026): a customer made without a contact has neither an address nor a number (null); the
+    #  loader's addresses are all at .invalid, which the release refuses, so none is loaded
     customers = [{"name": R.COMPANIES[i], "customer_name": R.COMPANIES[i], "customer_type": "Company",
-                  "email_id": "accounts@" + R.COMPANIES[i].split()[0].lower() + ".example",
-                  "mobile_no": P[i]["phone"], "territory": "United Kingdom"} for i in (0, 1, 3, 4)]
+                  "email_id": None, "mobile_no": None, "territory": "United Kingdom"} for i in (0, 1, 3, 4)]
     gl = []
 
     def v(vtype, vno, date, dr, cr, amt, cancelled=0):
@@ -406,8 +406,11 @@ def erpnext() -> dict:
     return _recording("erpnext", [
         res("Company", ERP.COMPANY_FIELDS, [company]), res("Account", ERP.ACCOUNT_FIELDS, accounts, flt),
         res("Customer", ERP.CUSTOMER_FIELDS, customers), res("GL Entry", ERP.GL_FIELDS, gl, flt),
+        res("Fiscal Year", ERP.YEAR_FIELDS, [{"name": "2026-2027", "year_start_date": "2026-04-01",
+                                              "year_end_date": "2027-03-31"}]),
         {"method": "GET", "path": "/api/method/frappe.desk.query_report.run",
-         "query": [["report_name", "Trial Balance"], ["filters", json.dumps({"company": co})]], "status": 200,
+         "query": [["report_name", "Trial Balance"],
+                   ["filters", json.dumps({"company": co, "fiscal_year": "2026-2027"})]], "status": 200,
          "body": report}])
 
 

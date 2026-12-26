@@ -154,7 +154,8 @@ SERVICES: Dict[str, Service] = {
     "erpnext": Service(
         name="erpnext", product="ERPNext (ERP)", kind="erp", licence="GPL-3.0", brief="OS-07d (W3019)", port=8000,
         allowed=(("GET", "/api/resource/Company"), ("GET", "/api/resource/Account"), ("GET", "/api/resource/Customer"),
-                 ("GET", "/api/resource/GL Entry"), ("GET", "/api/method/frappe.desk.query_report.run")),
+                 ("GET", "/api/resource/GL Entry"), ("GET", "/api/resource/Fiscal Year"),
+                 ("GET", "/api/method/frappe.desk.query_report.run")),
         refused=("/api/method/frappe.client.delete", "/api/method/run_doc_method", "/api/method/frappe.desk.form.save"),
         refused_why="a write or a server-side method call: the adapter only reads",
         person_fields=(), company_fields=("company_name", "company", "customer_name"),

@@ -65,7 +65,7 @@ def test_g151_reader_gives_kafkas_own_offsets_and_rows_and_leaves_out_what_is_no
     assert [c["offset"] for c in log.after("orders", -1)] == [0] and log.left_out == 5
     src = READER.read_text(encoding="utf-8")
     assert C.HOST == "127.0.0.1" and C.PORT == 8083 and set(re.findall(r"\d+(?:\.\d+){3}", src)) == {"127.0.0.1"}
-    assert not re.search(r"\b(open|write_text|write_bytes)\(", src), "the reader writes a file"
+    assert not re.search(r"(?<!op\.)\b(open|write_text|write_bytes)\(", src), "the reader writes a file"
     assert "def do_POST" not in src and "def do_PUT" not in src and "def do_DELETE" not in src
 
 

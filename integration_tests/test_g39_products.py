@@ -774,6 +774,7 @@ def test_g39_live_owner_reads_each_endpoint_of_a_running_service_at_the_loopback
     read whole. With G39_LIVE_RECORD=on and G39_LIVE_RELEASE=<the release run> a run that read whole is kept as a run
     record, from which the fixture maker (make.py write) then writes the recording's basis: the only way it changes."""
     from agentic_core.adapters import erpnext as EN, service as SV, shapes as SH, twenty as TW
+    from agentic_core.migration import finance as F
     name = os.environ.get("G39_LIVE_SERVICE", "")
     if name not in SV.SERVICES or not SV.switch_on(SV.SERVICES[name]):
         pytest.skip("the Owner's live run (Sitting 1, act 8): not set up here")
@@ -782,9 +783,13 @@ def test_g39_live_owner_reads_each_endpoint_of_a_running_service_at_the_loopback
     c = SV.Client(svc, live=True, host="127.0.0.1", port=int(os.environ.get("G39_LIVE_PORT") or svc.port))
     stopped = None
     try:
-        {"twenty": TW, "erpnext": EN}[name].export(c)
-    except SV.Refused as e:
-        stopped = str(e)
+        got = {"twenty": TW, "erpnext": EN}[name].export(c)
+        if name == "erpnext":                               # G151: the adapter's purpose, on the live figures; counts only
+            nr = EN.native_reading(got)
+            print(f"erpnext: the native reading beside the ERP's own trial balance: {nr['journals']} journal(s), "
+                  f"{len(nr['agree'])} account(s) agree, {len(nr['differ'])} differ")
+    except (SV.Refused, F.Refused) as e:
+        stopped = str(e) if isinstance(e, SV.Refused) else type(e).__name__
     report = SH.compare(name, rec, c.shapes)
     said = SH.lines(report) + ([f"{name}: the run stopped: {stopped}"] if stopped else [])
     print("\n".join(said))
