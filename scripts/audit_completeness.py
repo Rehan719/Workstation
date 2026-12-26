@@ -25,6 +25,9 @@ measured_commit.
         local_model NOT QUALIFIED (not run: <why>)" (3), never COMPLETE
     python scripts/audit_completeness.py record FLOOR.json [LOCAL_MODEL.json] [--not-run CONFIGURATION WHY]
                                                 [--environment CONFIGURATION ENVIRONMENT.json]
+                                                [--auditors CONFIGURATION SCAN.json]
+        G120b: and its auditors' scan (python scripts/audit_auditors.py scan): a counted record without one, or with one
+        that is not clean, is never complete
         G120 (P18.13): a counted configuration's record states the environment it was taken on (python
         scripts/audit_environments.py measure); one rooted in a working tree is refused here, and a counted record not
         on environment B is never complete
@@ -156,7 +159,7 @@ def _environments():
 
 
 def record(runs: List[dict], not_run: Dict[str, str],
-           environments: Dict[str, dict] | None = None) -> Dict[str, Any]:
+           environments: Dict[str, dict] | None = None, auditors: Dict[str, dict] | None = None) -> Dict[str, Any]:
     """W977 - the run record, from each configuration's workflow record and the reason any other did not run.
     G120: `environments` holds each configuration's measured environment (scripts/audit_environments.py), kept with it.
     Raises ValueError with the sentence when they cannot be one record."""
@@ -201,6 +204,10 @@ def record(runs: List[dict], not_run: Dict[str, str],
         if n not in by:
             raise ValueError(f"an environment is stated for the {n} configuration, whose record was not given")
         configurations[n]["environment"] = st
+    for n, scan in (auditors or {}).items():
+        if n not in by:
+            raise ValueError(f"an auditors' scan is given for the {n} configuration, whose record was not given")
+        configurations[n]["auditors"] = scan                  # G120b: digests and counts only
     for n, r in by.items():
         if r.get("counted") is True and _environments().rooted_in_worktree(r, configurations[n]):
             raise ValueError(f"the {n} record is rooted in a working tree (environment A), and a counted record is "
@@ -217,7 +224,7 @@ def record(runs: List[dict], not_run: Dict[str, str],
 
 
 def _record_main(argv: List[str]) -> int:
-    files, not_run, envs, i = [], {}, {}, 0
+    files, not_run, envs, scans, i = [], {}, {}, {}, 0
     while i < len(argv):
         if argv[i] == "--not-run" and i + 2 < len(argv):
             not_run[argv[i + 1]] = argv[i + 2]
@@ -225,13 +232,16 @@ def _record_main(argv: List[str]) -> int:
         elif argv[i] == "--environment" and i + 2 < len(argv):
             envs[argv[i + 1]] = argv[i + 2]
             i += 3
+        elif argv[i] == "--auditors" and i + 2 < len(argv):
+            scans[argv[i + 1]] = argv[i + 2]
+            i += 3
         else:
             files.append(argv[i])
             i += 1
     try:
         runs = [json.loads(pathlib.Path(f).read_text(encoding="utf-8")) for f in files]
-        joined = record(runs, not_run, {n: json.loads(pathlib.Path(f).read_text(encoding="utf-8"))
-                                        for n, f in envs.items()})
+        joined = record(runs, not_run, *({n: json.loads(pathlib.Path(f).read_text(encoding="utf-8"))
+                                          for n, f in given.items()} for given in (envs, scans)))
     except Exception as e:                                   # noqa: BLE001 - said, never written as a record
         print(f"REFUSING: no run record is written ({type(e).__name__}: {e}).", file=sys.stderr)
         return 2

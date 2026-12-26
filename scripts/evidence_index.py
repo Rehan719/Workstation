@@ -267,11 +267,28 @@ def environment_problem(record_kind: str, cls: str, pointer: str, root: Path) ->
             bad = ae.run_problems(doc)
             if bad:
                 return "E3 only for a counted record taken on environment B: " + "; ".join(bad)
+    if record_kind == "calibration_result" and cls == "E3" and not any(
+            auditors_kept(r) for r in _on(pointer, root)):
+        return "E3 only for a calibration whose auditors' own transcripts were scanned and are clean (G120b)"
     if record_kind == "reproduction" and cls in ("E3", "E4") and isinstance(doc, dict):
         bad = ae.reproduction_problems(doc) or _reproduced_runs_problems(doc, root)
         if bad:
             return f"{cls} only for a reproduction made on environment C: " + "; ".join(bad)
     return None
+
+
+def _on(pointer: str, root: Path) -> List[Dict[str, Any]]:
+    """The results entries on the pointer's fingerprint."""
+    doc, fp = _record(pointer, root), pointer.partition("#")[2]
+    return [r for r in doc if isinstance(r, dict) and isinstance(r.get("fingerprint"), dict)
+            and r["fingerprint"].get("digest") == fp] if isinstance(doc, list) else []
+
+
+def auditors_kept(r: Dict[str, Any]) -> bool:
+    """G120b (P18.13) - whether a calibration's or a holdout's auditors are shown to have kept to the sandbox: the signed
+    scan of their transcripts, of that run, clean ("not known" is not clean)."""
+    from scripts import audit_auditors as aa
+    return not aa.scan_problems(r.get("auditors"), "calibration", r.get("measured_commit"), run_id=r.get("run_id"))
 
 
 def _reproduced_runs_problems(rec: Dict[str, Any], root: Path) -> List[str]:
@@ -312,7 +329,7 @@ def burn_marked(pointer: str, root: Path) -> bool:
     fp = pointer.split("#", 1)[1]
     on = [r for r in results if isinstance(r, dict) and r.get("passed") is True and r.get("dry") is not True
           and not r.get("not_counted") and isinstance(r.get("fingerprint"), dict)
-          and r["fingerprint"].get("digest") == fp and re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(r.get("date")))]
+          and r["fingerprint"].get("digest") == fp and auditors_kept(r) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(r.get("date")))]
     calibrated = max((r["date"] for r in on if r.get("kind") != am.RESULT_KIND), default="")
     burnt = {b["seed_sha256"]: b["burned_on"] for b in doc.get("burned") or []}
     return any(r.get("kind") == am.RESULT_KIND and r.get("commitment_sha256") == am.commitment_digest(c)
@@ -366,6 +383,12 @@ def class_problem(record_kind: str, cls: str, pointer: str, root: Path = ROOT) -
         return "E4 only for a finding its reproduction record says a reproducer reproduced (otherwise E3)"
     if cls == "E5" and not _e5_supported(pointer, root):
         return "E5 only with a passing calibration AND a passing holdout on the same fingerprint"
+    if cls == "E5":                                         # G120b: and each by its own auditors, scanned and clean
+        kept = [r for r in _on(pointer, root) if r.get("passed") is True and auditors_kept(r)]
+        cal, held = ({r["auditors"]["launch_id"] for r in kept if (r.get("kind") == "holdout") is h} for h in (False, True))
+        if not cal or not held or cal & held:
+            return ("E5 only when the calibration's and the holdout's auditors were each launched and scanned, and are clean "
+                    "(scripts/audit_auditors.py)")
     if cls == "E5" and not burn_marked(pointer, root):
         return ("E5 only once the Owner's burn mark is on the holdout it rests on (docs/AUDIT_HOLDOUT_COMMITMENTS.json): "
                 "this one has none")

@@ -11,6 +11,9 @@ sandbox header, its commit and configuration, the answer files and plants in its
 folder, and the switches and keys its server is given. It holds no path (a tracked record names none): the sandbox is
 named by a digest of its own header, so a reproduction in the run's own sandbox is seen.
 
+G120b: what `measure` prints is for a person to read. The statement a record carries is the one the launcher signs
+(scripts/audit_auditors.py prepare, from the same measurement), and `problems` refuses any other: a typed one is not it.
+
 `problems` is the one rule every reader asks (audit_completeness.py for a counted run, evidence_index.py for E3 and E4):
 an environment that is not stated, is A, or misses one field its entry requires is not that environment. It reads and
 refuses; it runs no audit, starts no server and writes nothing.
@@ -116,7 +119,23 @@ def rooted_in_worktree(*records: Any) -> bool:
 
 def problems(statement: Any, commit: Any, configuration: Optional[str], environment: str = COUNTED_ON,
              doc: Optional[Dict[str, Any]] = None) -> List[str]:
-    """Why a record with this statement was not taken on the environment named. Empty means it was."""
+    """Why a record with this statement was not taken on the environment named. Empty means it was. G120b: the statement is
+    the launcher's own, signed, and says the limits its auditors were started with; a hand-written one is refused."""
+    out = measured_problems(statement, commit, configuration, environment, doc)
+    if not isinstance(statement, dict) or rooted_in_worktree({"environment": statement}):
+        return out
+    from scripts import audit_auditors as aa
+    typed = aa.sealed_problem(statement, aa.STATEMENT)
+    if typed:
+        return out + [f"its environment statement is refused: {typed}"]
+    doc = doc if doc is not None else load()
+    return out + [f"its auditors were launched with {k} {statement.get(k)!r}, not {v!r}"
+                  for k, v in (doc.get("auditors") or {"auditor_tools": None}).items() if statement.get(k) != v]
+
+
+def measured_problems(statement: Any, commit: Any, configuration: Optional[str], environment: str = COUNTED_ON,
+                      doc: Optional[Dict[str, Any]] = None) -> List[str]:
+    """The measured fields alone: what the launcher asks before it signs, and what `measure` prints reasons from."""
     try:
         doc = doc if doc is not None else load()
     except (OSError, ValueError) as why:
@@ -154,8 +173,15 @@ def run_problems(run: Dict[str, Any]) -> List[str]:
             out.append(f"{name}: a counted record is refused: it is rooted in a working tree (environment A)")
             continue
         out += [f"{name}: a counted record is refused: {p}"
-                for p in problems(cfg.get("environment"), run.get("measured_commit"), name)]
+                for p in problems(cfg.get("environment"), run.get("measured_commit"), name)
+                + _auditors().scan_problems(cfg.get("auditors"), "counted", run.get("measured_commit"),
+                                            cfg.get("environment"), _auditors().work_digest(cfg), cfg.get("run_id"))]
     return out
+
+
+def _auditors():
+    from scripts import audit_auditors
+    return audit_auditors
 
 
 def reproduction_problems(rec: Dict[str, Any]) -> List[str]:
@@ -167,7 +193,9 @@ def reproduction_problems(rec: Dict[str, Any]) -> List[str]:
     runs = rec.get("run_sandboxes")
     if not out and (not isinstance(runs, list) or not runs or st.get("sandbox_id") in runs):
         out.append("it was made in the run's own sandbox, or the run names none: the reproducer's sandbox is fresh")
-    return out
+    #  G120b - and the reproducer is an auditor: its own transcripts scanned, and clean
+    return out + _auditors().scan_problems(rec.get("auditors"), "reproduction", rec.get("measured_commit"), st,
+                                           _auditors().work_digest(rec))
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -184,7 +212,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     except Exception as why:                                 # noqa: BLE001 - said, never read as an environment
         print(f"REFUSING: the environment could not be measured ({type(why).__name__}: {why})", file=sys.stderr)
         return 2
-    bad = problems(st, st.get("commit"), a.configuration, a.environment)
+    bad = measured_problems(st, st.get("commit"), a.configuration, a.environment)
     for b in bad:
         print(f"  {b}", file=sys.stderr)
     print(json.dumps(st, indent=1))

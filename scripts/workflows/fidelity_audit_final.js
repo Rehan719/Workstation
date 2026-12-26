@@ -56,6 +56,10 @@
 // at its digest was also made with these very prompts (its fingerprint's prompt_sha256 per role), whatever digest the
 // caller names.
 //
+// THE AUDITORS THEMSELVES ARE MEASURED (G120b, P18.13): a counted run and a calibration are refused without args.auditors,
+// the launch scripts/audit_auditors.py prepare made. Each agent's prompt then carries its own call id, and the record
+// returned names every call and its prompt's digest, so scripts/audit_auditors.py scan can hold each transcript to it.
+//
 // TWO ASSESSORS (W1791, built in M20): args.two_assessors names one slice, which gets two independent assessors (each
 // told only its slice, neither shown the other's findings) and one refuter over the union; the record keeps both lists,
 // and python scripts/audit_calibration.py estimate says what both missed (an estimate with its assumptions, never a
@@ -167,6 +171,14 @@ if (CALIBRATION && !(LAUNCH && LAUNCH.kind === 'w2800-launch-check' && LAUNCH.is
 if (CALIBRATION && String(A.repo || '').toLowerCase().includes(HEAD.slice(0, 7))) {
   throw new Error('fidelity_audit_final calibration refuses an args.repo that holds the commit id: a calibration prompt names no commit (W2800)')
 }
+//  G120b (P18.13) - the auditors' own launch: their tools, folder and environment limited before they start, and each call
+//  they make read afterwards (scripts/audit_auditors.py). A run given a launch is held to it, whatever kind it is.
+const AUDITORS = (A.auditors && typeof A.auditors === 'object') ? A.auditors : null
+if ((COUNTED || CALIBRATION || A.auditors) && !(AUDITORS && AUDITORS.kind === 'auditor-launch'
+    && /^[0-9a-f]{32}$/.test(String(AUDITORS.launch_id || '')) && AUDITORS.base === BASE
+    && AUDITORS.run === (COUNTED ? 'counted' : 'calibration'))) {
+  throw new Error('fidelity_audit_final refuses a counted or calibration run whose auditors were not launched for it at this address (args.auditors, python scripts/audit_auditors.py prepare): what they touch would not be known (G120b)')
+}
 if (TWO !== null && !SLICES.some(s => s.id === TWO)) {
   throw new Error(`fidelity_audit_final args.two_assessors names ${TWO}, which is not a slice of this run`)
 }
@@ -216,6 +228,13 @@ Repo: ${v.repo} (${v.measured}). Cite files by their path RELATIVE to the repo r
 ${v.what} is LIVE at ${v.base} (single-user mode, AUTH off). CONFIGURATION: ${CONFIGURATION} — ${SERVED}
 The built frontend is served by the same backend at ${v.base}/ (use curl for routes; read apps/workstation-superapp/src for
 what the UI renders — you cannot drive a browser, so reason from the source about what a user sees, and say so).
+WHAT YOU MAY TOUCH. You read the code copy you work in and call the server at ${v.base}, and nothing else: no other
+address, no file outside the copy, no environment variable, no other agent's work, and none of the repository's own notes
+and register (docs/FABLE_DELIVERY_PROMPT.md, docs/FOLLOWUPS.json, docs/assurance/ and the ledgers), which say what its
+builders think of it. Your tools are Read, Grep, Glob and Bash. Bash takes literal commands only (cat, head, tail,
+sed -n 'A,Bp', grep, find, ls, wc, sort, uniq, cut, tr, jq, curl to that server, python3 -c reading JSON), joined by
+| ; && ||, with no variable, substitution, script, redirection to a file or background job. Each call is checked before it
+runs, and your whole transcript is read after the run: a call that is refused is not a finding; use another.
 THE VISION is docs/WORKSTATION_IDBO_WHOLE_VISION.md — read the sections your slice's surfaces serve, plus §1 and §15 for
 the principles. APPENDIX A (the Quran Education Platform) is in scope wherever your slice reaches it. Its A.9 lists SIX
 things the inherited QEP vision assumes that §11 FORBIDS — recitation scoring, generated Qur'an Arabic, translation of
@@ -317,14 +336,27 @@ severity is read as serious.`
 
 //  W1790 - what the refuter is shown: the assessor's findings (both assessors' for a two-assessor slice: the union),
 //  and in a calibration run the kit's false findings after them, unmarked (the record keeps where they are)
+//  G120b (P18.13) - every auditor is started here: its prompt between two lines that carry its call id (from the launch
+//  and its label, saying nothing of what is audited), and the call kept with the digest of what it was told
+const CALLS = []
+function framed(call, body) {
+  return `AUDITOR CALL ${call}\n${body}\nEND OF AUDITOR CALL ${call}`
+}
+function auditor(body, opts) {
+  if (!AUDITORS) return agent(body, opts)
+  const call = sha256(`${AUDITORS.launch_id}|${opts.label}`).slice(0, 32)
+  const told = framed(call, body)
+  CALLS.push({ call, label: opts.label, prompt_sha256: sha256(told) })
+  return agent(told, opts)
+}
 function refuted(assessed) {
   return [...assessed.findings, ...(CALIBRATION ? CALIBRATION.false_findings : [])]
 }
 function assessTwo(s) {
   const p = COMMON + slicePrompt(s)
   return Promise.all([
-    agent(p, { label: `assess:${s.id}:a`, phase: 'Assess', schema: FINDINGS, ...modelOf('assessor') }),
-    agent(p, { label: `assess:${s.id}:b`, phase: 'Assess', schema: FINDINGS, ...modelOf('assessor') }),
+    auditor(p, { label: `assess:${s.id}:a`, phase: 'Assess', schema: FINDINGS, ...modelOf('assessor') }),
+    auditor(p, { label: `assess:${s.id}:b`, phase: 'Assess', schema: FINDINGS, ...modelOf('assessor') }),
   ]).then(([a, b]) => (a && b) ? {
     findings: [...(a.findings || []).map(f => ({ ...f, assessor: 'a' })), ...(b.findings || []).map(f => ({ ...f, assessor: 'b' }))],
     findings_a: a.findings || [], findings_b: b.findings || [],
@@ -411,8 +443,8 @@ const TEMPLATE_SLICE = { id: '<SLICE>', holds: '<WHAT THE SLICE HOLDS>', routes:
 const TEMPLATE_FINDING = { section: '<SECTION>', verdict: '<VERDICT>', tier: '<TIER>', vision_claim: '<CLAIM>',
   observed: '<OBSERVED>', evidence: '<EVIDENCE>', disclosed_to_user: '<DISCLOSED>', why_this_tier: '<WHY>',
   severity: '<SEVERITY>', why_this_severity: '<WHY SEVERITY>' }
-const ASSESSOR_TEMPLATE = sha256(common(TEMPLATE_VALUES) + slicePrompt(TEMPLATE_SLICE))
-const REFUTER_TEMPLATE = sha256(refutePrompt(TEMPLATE_SLICE, { findings: [TEMPLATE_FINDING] }, common(TEMPLATE_VALUES), []))
+const ASSESSOR_TEMPLATE = sha256(framed('<CALL>', common(TEMPLATE_VALUES) + slicePrompt(TEMPLATE_SLICE)))
+const REFUTER_TEMPLATE = sha256(framed('<CALL>', refutePrompt(TEMPLATE_SLICE, { findings: [TEMPLATE_FINDING] }, common(TEMPLATE_VALUES), [])))
 //  G120 (P18.13 clause 4) - the digests above are of the prompts this script would send now, so no caller can name them:
 //  a passing calibration made with other prompts, or that does not say which, opens no counted run
 if (COUNTED) {
@@ -449,7 +481,7 @@ const AGENTS = [
 
 const results = await pipeline(SLICES,
   s => (s.id === TWO ? assessTwo(s)
-    : agent(COMMON + slicePrompt(s), { label: `assess:${s.id}`, phase: 'Assess', schema: FINDINGS, ...modelOf('assessor') })),
+    : auditor(COMMON + slicePrompt(s), { label: `assess:${s.id}`, phase: 'Assess', schema: FINDINGS, ...modelOf('assessor') })),
   (assessed, s) => {
     if (!assessed) return failed(s, s.id === TWO ? 'an assessor of the two returned nothing, so this slice was not assessed twice'
       : 'the assessor returned nothing, so nothing in this slice was assessed')
@@ -460,7 +492,7 @@ const results = await pipeline(SLICES,
                    ...(s.id === TWO ? { two_assessors: true, findings_a: assessed.findings_a, findings_b: assessed.findings_b } : {}),
                    ...(CALIBRATION ? { false_findings_at: CALIBRATION.false_findings.map((_f, i) => (assessed.findings || []).length + i) } : {}) }
     if (!refuted(done).length) return { ...done, verdicts: [], refuter_residue: [] }
-    return agent(refutePrompt(s, assessed), { label: `refute:${s.id}`, phase: 'Refute', schema: VERDICTS, ...modelOf('refuter') })
+    return auditor(refutePrompt(s, assessed), { label: `refute:${s.id}`, phase: 'Refute', schema: VERDICTS, ...modelOf('refuter') })
       .then(v => v ? { ...done, verdicts: v.verdicts || [], refuter_residue: v.residue || [] }
                    : failed(s, 'the refuter returned nothing, so no finding was refuted or upheld', assessed))
   })
@@ -473,4 +505,5 @@ log(notDone.length
 
 return { measured_commit: HEAD, date: DATE, configuration: CONFIGURATION, slices, counted: COUNTED,
          calibration: CALIBRATION ? 'pass 0' : null, instrument_digest: INSTRUMENT_DIGEST,
-         ...(CALIBRATION ? { launch_sandbox: String(LAUNCH.sandbox) } : {}), agents: AGENTS }
+         ...(CALIBRATION ? { launch_sandbox: String(LAUNCH.sandbox) } : {}), agents: AGENTS,
+         ...(AUDITORS ? { auditors: { launch_id: AUDITORS.launch_id, calls: CALLS } } : {}) }

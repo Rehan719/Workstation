@@ -986,7 +986,8 @@ DRY_NOT_COUNTED = "dry pass 0 (Step D): an instrument shake-out, never counted"
 
 def append_result(results: List[Dict[str, Any]], scored: Dict[str, Any], date: str, inst: Dict[str, str],
                   kit_sha256: str, launch: Optional[Dict[str, Any]] = None,
-                  fingerprint: Optional[Dict[str, Any]] = None, dry: bool = False) -> List[Dict[str, Any]]:
+                  fingerprint: Optional[Dict[str, Any]] = None, dry: bool = False,
+                  auditors: Optional[Dict[str, Any]] = None, run_id: Optional[str] = None) -> List[Dict[str, Any]]:
     """One dated entry appended; the earlier ones are never changed. Refuses a date before the last entry's.
     W2800: given launch-check's verdict, an entry whose sandbox was not isolated says NOT_COUNTED. W2801: the
     calibration's fingerprint is kept with it (score --write refuses a record without one), and an entry that would
@@ -1003,6 +1004,14 @@ def append_result(results: List[Dict[str, Any]], scored: Dict[str, Any], date: s
         entry["isolated"] = launch["isolated"]
         if not launch["isolated"]:
             entry["not_counted"] = NOT_COUNTED
+    #  G120b (P18.13) - the scan of the calibration's own auditors, digests and counts only; one that is not clean is not
+    #  counted, and an entry with none is never E3 or E5 (scripts/evidence_index.py)
+    if auditors is not None:
+        from scripts import audit_auditors as aa
+        entry.update(auditors=auditors, run_id=run_id)
+        bad = aa.scan_problems(auditors, "calibration", scored.get("measured_commit"), run_id=run_id)
+        if bad:
+            entry["not_counted"] = entry.get("not_counted") or "its auditors' own scan: " + "; ".join(bad)[:300]
     #  Step D (merged round G02) - the dry pass 0 is recorded "dry": true and is never counted: check-run, gate D and
     #  the workflow's counted gate never read it as a calibration
     if dry:
@@ -1658,6 +1667,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     sc.add_argument("--write", action="store_true")
     sc.add_argument("--real", nargs="*", default=[])
     sc.add_argument("--launch", help="launch-check's verdict (JSON) on the sandbox the calibration ran on (W2800)")
+    sc.add_argument("--auditors", help="the scan of the calibration's auditors (scripts/audit_auditors.py scan, G120b)")
     sc.add_argument("--kit", default="support", help="the kit the calibration ran on (W2803: one run per kit)")
     sc.add_argument("--dry", action="store_true", help="Step D: the dry pass 0, recorded dry and never counted")
     lc = sub.add_parser("launch-check")
@@ -1746,9 +1756,17 @@ def main(argv: Optional[List[str]] = None) -> int:
                 stale = fingerprint_stale(ran, kit, Path(a.local_model) if a.local_model else None)
                 if stale:
                     raise ValueError(stale)
+                if not a.auditors:
+                    raise ValueError("a calibration is written with the scan of its auditors' transcripts (--auditors, "
+                                     "python scripts/audit_auditors.py scan, G120b)")
+                from scripts import audit_auditors as aa
+                scan = json.loads(Path(a.auditors).read_text(encoding="utf-8"))
+                if scan.get("work_sha256") != aa.work_digest(ran):
+                    raise ValueError("--auditors is the scan of another run's answers")
                 old = json.loads(RESULTS.read_text(encoding="utf-8"))
                 RESULTS.write_bytes(dump(append_result(old, scored, a.date, instrument(), kit_sha256(kit),
-                                                       launch, ran["fingerprint"], dry=a.dry)).encode())
+                                                       launch, ran["fingerprint"], dry=a.dry, auditors=scan,
+                                                       run_id=ran.get("run_id"))).encode())
         elif a.cmd == "launch-check":
             got = launch_check(Path(a.sandbox), Path(a.repo))
             print(json.dumps(got, indent=1))

@@ -414,10 +414,12 @@ def test_w2804_the_index_is_append_only_refuses_a_persons_detail_and_takes_e4_an
     #  CHANGED ON PURPOSE (G120, P18.13): a reproduction is E4 only from environment C, and a calibration E5 only with
     #  the Owner's burn mark on its holdout's commitment (made up here)
     import test_g120_audit_evidence as g120
+    g120.trust(monkeypatch)                 # CHANGED ON PURPOSE (G120b): signed, and each with its auditors' scan
     rec = {"kind": "reproduction", "measured_commit": g120.COMMIT, "environment": g120.environment("C", "2"),
            "run_ids": [g120.RUN_ID], "run_sandboxes": ["1" * 16], "reproducer": {"slot": ar.REPRODUCER_SLOT, "context": "own"},
            "results": [{"finding": f"{run_id} care#0", "reproduced": False, "class": "E3"},
                        {"finding": f"{run_id} care#1", "reproduced": True, "class": "E4"}]}
+    rec["auditors"] = g120.scan_of("reproduction", rec, rec["environment"])
     g120.write(root, "docs/fidelity_runs/r.json", g120.counted_run())        # G120 review 1: of a run that happened
     (root / "docs/assurance/reproductions").mkdir(parents=True)
     (root / "docs/assurance/reproductions/r.json").write_text(json.dumps(rec), encoding="utf-8")
@@ -428,14 +430,14 @@ def test_w2804_the_index_is_append_only_refuses_a_persons_detail_and_takes_e4_an
            root=root)
     fp = g120.fingerprint()                 # G120 review 1: its own digest, and dated in the Owner's order
     ptr = "docs/AUDIT_CALIBRATION_RESULTS.json#" + fp["digest"]
-    results = [{"kind": "calibration", "passed": True, "date": "2026-12-26", "fingerprint": fp}]
+    results = [g120.calibrated({"kind": "calibration", "passed": True, "date": "2026-12-26", "fingerprint": fp})]
     (root / "docs/AUDIT_CALIBRATION_RESULTS.json").write_text(json.dumps(results), encoding="utf-8")
     with pytest.raises(ei.Refused):
         ei.add(doc, "calibration_result", ptr, "E5", "g11", "W2804",
                root=root)
     held = g120.commitment(3)
-    results.append({"kind": "holdout", "passed": True, "date": "2026-12-26", "fingerprint": fp,
-                    "commitment_sha256": g120.am.commitment_digest(held)})
+    results.append(g120.calibrated({"kind": "holdout", "passed": True, "date": "2026-12-26", "fingerprint": fp,
+                                    "commitment_sha256": g120.am.commitment_digest(held)}, "7"))
     (root / "docs/AUDIT_CALIBRATION_RESULTS.json").write_text(json.dumps(results), encoding="utf-8")
     g120.write(root, "docs/AUDIT_HOLDOUT_COMMITMENTS.json", {"about": "g11", "commitments": [held], "burned": [
         {"seed_sha256": held["seed_sha256"], "burned_on": "2026-12-26"}]})

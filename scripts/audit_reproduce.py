@@ -3,9 +3,10 @@
     python scripts/audit_reproduce.py roles RUN.json              # refused (exit 1) when two roles share a context
     python scripts/audit_reproduce.py packet RUN.json --into P.json [--sample 1]
                                                                   # the raw evidence the reproducer is given
-    python scripts/audit_reproduce.py record RUN.json REPRO.json --environment ENV.json
+    python scripts/audit_reproduce.py record RUN.json REPRO.json --environment ENV.json --auditors SCAN.json
                                                                   # docs/assurance/reproductions/<run>.json
-                                                                  # ENV.json: scripts/audit_environments.py measure --as C
+                                                                  # ENV.json: the launch's statement.json; SCAN.json: its
+                                                                  # reproducer's scan (scripts/audit_auditors.py, G120b)
 
 THE ROLES (P13.9 ACCEPT 1): every audit run record names, per role, its opaque slot label, its prompt template's digest,
 its context and its prior exposure (scripts/workflows/fidelity_audit_final.js writes them: each role is its own agent
@@ -157,7 +158,8 @@ def packet_problems(p: Dict[str, Any]) -> List[str]:
     return out
 
 
-def record(run: Dict[str, Any], repro: Dict[str, Any], environment: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+def record(run: Dict[str, Any], repro: Dict[str, Any], environment: Optional[Dict[str, Any]] = None,
+           auditors: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """The reproduction record: the run's roles checked, the reproducer's context none of theirs, and per finding
     reproduced or not with the class it carries (E4 or E3)."""
     problems = roles_problems(run)
@@ -190,7 +192,7 @@ def record(run: Dict[str, Any], repro: Dict[str, Any], environment: Optional[Dic
             "correlation": SAME_MODEL if (None in models or len(models | {r.get("model_reported")}) == 1) else
             "different models were given where the Workflow offered them",
             #  G120 (P18.13) - where the reproducer worked, and the run's own sandboxes it may not have worked in
-            "environment": environment,
+            "environment": environment, "auditors": auditors,
             "run_sandboxes": sorted({str((c.get("environment") or {}).get("sandbox_id"))
                                      for c in _configs(run).values() if isinstance(c.get("environment"), dict)
                                      and c["environment"].get("sandbox_id")}),
@@ -220,7 +222,8 @@ def main(argv=None) -> int:
     ap.add_argument("repro", nargs="?")
     ap.add_argument("--into")
     ap.add_argument("--sample", type=int, default=1)
-    ap.add_argument("--environment", help="the reproducer's measured environment (audit_environments.py measure --as C)")
+    ap.add_argument("--environment", help="the reproducer's measured environment (audit_auditors.py prepare's statement.json)")
+    ap.add_argument("--auditors", help="the reproducer's scan (audit_auditors.py scan)")
     a = ap.parse_args(argv)
     run = json.loads(Path(a.run).read_text(encoding="utf-8"))
     if a.action == "roles":
@@ -242,10 +245,11 @@ def main(argv=None) -> int:
         print("record names the reproduction's result file")
         return 2
     try:
-        if not a.environment:
-            raise ValueError("a reproduction states the environment it was made on (--environment, G120)")
+        if not a.environment or not a.auditors:
+            raise ValueError("a reproduction states the environment it was made on (--environment, G120) and carries the "
+                             "scan of its reproducer's transcripts (--auditors, G120b)")
         rec = record(run, json.loads(Path(a.repro).read_text(encoding="utf-8")),
-                     json.loads(Path(a.environment).read_text(encoding="utf-8")))
+                     *(json.loads(Path(p).read_text(encoding="utf-8")) for p in (a.environment, a.auditors)))
         from scripts import audit_environments as ae
         bad = ae.reproduction_problems(rec)
         if bad:

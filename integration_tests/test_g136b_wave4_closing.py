@@ -291,7 +291,7 @@ def test_g136b_fu3211_every_ivva_record_carries_the_honest_model_line_and_no_mod
     assert all(E.model_line_problem(line) == "" for _w, line in _model_lines(made))
     #  the audit's records read in: each entry says it, and so does the intake's answer
     from agentic_core.ivva import audit_intake as AI
-    _audit_records(tmp_path)
+    _audit_records(tmp_path, monkeypatch)
     idx = tmp_path / "docs" / "assurance" / "EVIDENCE_INDEX.json"
     got = AI.intake(root=tmp_path, index=idx, write=True, changed_since=lambda c, r: [])
     assert got["added"] and E.model_line_problem(got["model"]) == ""
@@ -331,6 +331,7 @@ def test_g136b_review_a_record_the_audits_agents_made_never_says_no_model_served
     #  CHANGED ON PURPOSE (G120, P18.13): a sealed reproduction or calibration is taken back only when the audit's own
     #  record in the tree carries its class (made up here), never on the class word alone
     import test_g120_audit_evidence as g120
+    g120.trust(monkeypatch)
     g120.audit_records(tmp_path / "tree")
     monkeypatch.setattr(C, "ROOT", tmp_path / "tree")
     rep = "docs/assurance/reproductions/g45_made_up.json#governance-1"

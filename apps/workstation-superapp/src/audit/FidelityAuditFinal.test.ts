@@ -159,8 +159,11 @@ async function madeWithThesePrompts() {
 const FALSE_FINDINGS = [0, 1, 2, 3, 4, 5].map(i => ({ section: `w1790 a planted false finding ${i}`, verdict: 'STUB', tier: 1,
   why_this_tier: 'planted', vision_claim: 'the claim', observed: `observed ${i}`, evidence: 'GET /api/v1/w977/one' }));
 const LAUNCH = { kind: 'w2800-launch-check', sandbox: '/sandboxes/box', isolated: true, reasons: [] };
+//  G120b (P18.13): the auditors' own launch, as scripts/audit_auditors.py prepare makes it
+const AUDITORS = { kind: 'auditor-launch', launch_id: '3'.repeat(32), base: ARGS.base, run: 'counted' };
 const CAL_ARGS = { ...ARGS, slices: { slices: [SLICES.slices[0]] },
-  calibration: { pass: 0, slice: 'w977-one', false_findings: FALSE_FINDINGS }, launch: LAUNCH };
+  calibration: { pass: 0, slice: 'w977-one', false_findings: FALSE_FINDINGS }, launch: LAUNCH,
+  auditors: { ...AUDITORS, run: 'calibration' } };
 
 describe('the final audit is calibrated first (W1790, built in M20)', () => {
   it('refuses, before any agent runs, a counted run with no passing calibration at its digest, and says what is missing', async () => {
@@ -187,7 +190,7 @@ describe('the final audit is calibrated first (W1790, built in M20)', () => {
 
   it('runs a counted run with a passing calibration at its digest, and marks it counted', async () => {
     //  CHANGED ON PURPOSE (G120, P18.13 clause 4): the passing calibration names the prompts it was made with
-    const { result } = await run({ ...ARGS, counted: true, instrument: { digest: DIGEST },
+    const { result } = await run({ ...ARGS, auditors: AUDITORS, counted: true, instrument: { digest: DIGEST },
       calibrations: [{ ...PASSING, instrument: { digest: OTHER } }, await madeWithThesePrompts()] }, plantedRun);
     expect(result).toMatchObject({ counted: true, calibration: null, instrument_digest: DIGEST });
     expect(result.slices.map((s: { status: string }) => s.status)).toEqual(['ok', 'ok', 'ok']);
@@ -195,7 +198,7 @@ describe('the final audit is calibrated first (W1790, built in M20)', () => {
 
   it('G120: an edited prompt refuses the next counted run, whatever digest the caller names', async () => {
     const passing = await madeWithThesePrompts();
-    const args = { ...ARGS, counted: true, instrument: { digest: DIGEST } };
+    const args = { ...ARGS, auditors: AUDITORS, counted: true, instrument: { digest: DIGEST } };
     const edited = source.replace('Attack EVERY finding.', 'Attack every finding gently.');
     expect(edited).not.toBe(source);
     const agents = passing.fingerprint.agents;
@@ -286,6 +289,40 @@ describe('the final audit is calibrated first (W1790, built in M20)', () => {
     }
     const { result } = await run(CAL_ARGS, plantedRun);
     expect(result.launch_sandbox).toBe('/sandboxes/box');
+  });
+});
+
+//  G120b (P18.13) - no counted run or calibration starts an auditor that was not launched for it, and the record names
+//  each call with the digest of what it was told, so each transcript can be held to it
+describe('the auditors are launched and named (G120b)', () => {
+  it('refuses a counted or calibration run whose auditors were not launched for it, before any agent runs', async () => {
+    const counted = { ...ARGS, counted: true, instrument: { digest: DIGEST }, calibrations: [await madeWithThesePrompts()] };
+    for (const base of [counted, CAL_ARGS]) {
+      const mine = { ...AUDITORS, run: base === counted ? 'counted' : 'calibration' };
+      for (const auditors of [undefined, { ...mine, launch_id: 'x' }, { ...mine, base: 'http://127.0.0.1:9' },
+        { ...mine, kind: 'x' }, { ...mine, run: 'reproduction' }]) {
+        let calls = 0;
+        await expect(run({ ...base, auditors }, () => { calls += 1; return FOUND; })).rejects.toThrow('auditors were not launched');
+        expect(calls).toBe(0);
+      }
+      const { result, calls } = await run({ ...base, auditors: mine }, plantedRun);
+      expect(result.auditors.launch_id).toBe(mine.launch_id);
+      expect(result.auditors.calls.map((c: { label: string }) => c.label)).toEqual(calls.map(c => c.label));
+      result.auditors.calls.forEach((c: { call: string; prompt_sha256: string }, i: number) => {
+        expect(calls[i].prompt.startsWith(`AUDITOR CALL ${c.call}\n`)).toBe(true);
+        expect(calls[i].prompt.endsWith(`\nEND OF AUDITOR CALL ${c.call}`)).toBe(true);
+        expect(c.prompt_sha256).toMatch(/^[0-9a-f]{64}$/);
+      });
+      expect(new Set(result.auditors.calls.map((c: { call: string }) => c.call)).size).toBe(calls.length);
+    }
+  });
+
+  it('tells every auditor what it may touch, and that the notes and the register are not for it', async () => {
+    const { calls } = await run(ARGS, plantedRun);
+    for (const c of calls) {
+      expect(c.prompt).toContain(`call the server at ${ARGS.base}, and nothing else`);
+      expect(c.prompt).toContain('docs/FOLLOWUPS.json');
+    }
   });
 });
 

@@ -57109,7 +57109,7 @@
       "slot_source": "P18.13 is G120's item (chartered by G106); placeholder id, renumbered at the landing",
       "because": "built",
       "because_means": "the work this row asked for was done in this round, not found already done",
-      "close_note": "G120 (W3501, a placeholder): built; guard test_g120_c1_ Learned: nothing new was learned",
+      "close_note": "G120 (W3501, a placeholder): built; guard test_g120_c1_ Learned: nothing new was learned. G120b (2026-12-26): the agents' own session is limited at launch and read afterwards (FU-3464)",
       "closed_on": "2026-12-26",
       "learned": "nothing new was learned"
     },
@@ -57209,6 +57209,73 @@
       "close_note": "G120 (W3501, a placeholder): built; guard test_g120_c5_ Learned: nothing new was learned",
       "closed_on": "2026-12-26",
       "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3464",
+      "title": "The auditors' own calls limited at launch and read afterwards; E3, E4 and E5 refused without a clean scan",
+      "why": "G120 measured the sandbox and said the agents' own session was not measured. scripts/auditor_guard.py is an allow-list of what an auditor's call may be, run by Claude Code before each call; scripts/audit_auditors.py starts the session with a new environment, the code copy and four reading tools, and afterwards reads every call of every transcript against the guard's ledger and the calls the workflow names. A counted run, a reproduction and a calibration carry the signed scan (digests and counts only) and are refused as E3, E4 or E5 when a transcript is missing, altered, another run's or not clean; what cannot be read is not known, which is not clean. ACCEPT: made-up transcripts that cheat in at least ten ways are each named, and an honest one passes.",
+      "source": "G120b (P18.13, the auditors themselves measured)",
+      "found": "2026-12-26",
+      "files": [
+        "scripts/auditor_guard.py",
+        "scripts/audit_auditors.py",
+        "scripts/evidence_index.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.13",
+      "status": "done",
+      "closed_by": "W3502",
+      "note": "",
+      "slot_source": "P18.13 is G120's item (chartered by G106); placeholder id, renumbered at the landing",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G120b (W3502, a placeholder): built; guard test_g120b_guard_, test_g120b_scan_, test_g120b_record_ Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3465",
+      "title": "The environment statement is the launcher's, signed: a hand-written one is refused",
+      "why": "G120's review 1 found that a statement typed by hand with every field right was taken. scripts/audit_auditors.py prepare writes it from what it measured and signs it with a key of the coordinator's account; every reader refuses one not signed by a key recorded in docs/assurance/ENVIRONMENTS.json. The limit, said there: whoever holds the key, or rewrites the transcripts and the ledger together before the scan, can still make a false one. ACCEPT: review 1's forged statement is refused, and a signed one changed afterwards too.",
+      "source": "G120b (P18.13, the auditors themselves measured)",
+      "found": "2026-12-26",
+      "files": [
+        "scripts/audit_auditors.py",
+        "scripts/audit_environments.py",
+        "docs/assurance/ENVIRONMENTS.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.13",
+      "status": "done",
+      "closed_by": "W3502",
+      "note": "",
+      "slot_source": "P18.13 is G120's item (chartered by G106); placeholder id, renumbered at the landing",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G120b (W3502, a placeholder): built; guard test_g120b_launch_ Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
+    },
+    {
+      "found": "2026-12-26",
+      "severity": "medium",
+      "id": "FU-3466",
+      "title": "Before the first calibration: the launcher's public key recorded, and the auditors' guard and scan seen on the dry pass 0",
+      "why": "G120b built and tested the auditors' launch, guard and scan on made-up transcripts, and started no agent. Two things only the audit's own dry pass 0 (Step D, never counted) can show: that Claude Code runs the launch's hook on every call of a Workflow's agents and gives it the input the transcript keeps, and that the scan knows every kind of line that version writes. If either is not so, the scan says not known and nothing counts. ACCEPT: the launcher's public key is in docs/assurance/ENVIRONMENTS.json by a person's commit; the dry pass 0 is launched by scripts/audit_auditors.py and its scan is clean, or each reason it is not is fixed and the dry pass is run again.",
+      "source": "G120b (P18.13, the auditors themselves measured)",
+      "files": [
+        "docs/assurance/ENVIRONMENTS.json",
+        "docs/assurance/IVVA_SESSION.md",
+        "scripts/audit_auditors.py"
+      ],
+      "owner_gated": false,
+      "slot": "P5.22",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.22 is the item that runs the audit, its dry pass included; placeholder id, renumbered at the landing"
     }
   ],
   "routes": [

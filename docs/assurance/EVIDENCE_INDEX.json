@@ -310,6 +310,75 @@
    "added": "2026-12-26",
    "by": "G120",
    "prev": "e98fdf6cb399c834c3d0162d53ee64408b811667dddfca53804e62b3fbb5480e"
+  },
+  {
+   "seq": 18,
+   "id": "ev-fffa9412ce11",
+   "kind": "invalidation",
+   "invalidates": "ev-c8c171a7b41e",
+   "reason": "digest mismatch: recorded 6cfd8d20e405, now b81db0c663a8",
+   "added": "2026-12-26",
+   "by": "G120",
+   "prev": "fff49912d6fe60bd4a68894972db2a21e36ab9876990f862cf2f2bcde97fb616"
+  },
+  {
+   "seq": 19,
+   "id": "ev-cd4c7ee4e61e",
+   "kind": "invalidation",
+   "invalidates": "ev-116e558f6a94",
+   "reason": "digest mismatch: recorded b30dfc93566b, now 77df74dc9190",
+   "added": "2026-12-26",
+   "by": "G120",
+   "prev": "d17ac47197314c6bf2511aa2b081e94c3ba3a99021f5cb9a55e2449e563a304f"
+  },
+  {
+   "seq": 20,
+   "id": "ev-c79342c9e455",
+   "kind": "invalidation",
+   "invalidates": "ev-a554b4c88a88",
+   "reason": "digest mismatch: recorded bd1fa2716ccf, now 399b43c94faf",
+   "added": "2026-12-26",
+   "by": "G120",
+   "prev": "486a8eb85f4d03c9728e599d1e1e30c6055e8e645535dadd36a87a3fdaead823"
+  },
+  {
+   "seq": 21,
+   "id": "ev-e9b1bb57adfe",
+   "kind": "platform",
+   "record_kind": "guard",
+   "pointer": "integration_tests/test_mvp_spine.py#test_w2805_five_gates_by_rule_each_driven_red_and_a_skipped_configuration_is_not_qualified",
+   "sha256": "b81db0c663a866a66e18699ad1b5bfd4e627fdb392800bf424c0c2250cfb5b0e",
+   "class": "E2",
+   "says": "the guard AC07 already names as its evidence, by its own text after G120b changed it; its blind seen red again",
+   "added": "2026-12-26",
+   "by": "G120",
+   "prev": "c9b39ec2fe96aea9932afc285cfa25c610162108d0d84517d48a3a09769ab053"
+  },
+  {
+   "seq": 22,
+   "id": "ev-ad6d8077ffe7",
+   "kind": "platform",
+   "record_kind": "guard",
+   "pointer": "integration_tests/test_mvp_spine.py#test_w2800_the_launcher_refuses_a_readable_pristine_tree_and_a_not_counted_calibration_opens_nothing",
+   "sha256": "77df74dc9190d50ce410668a3f03098f9f990315e78361a845797e79fffc133a",
+   "class": "E2",
+   "says": "the guard AC08 already names as its evidence, by its own text after G120b changed it; its blind seen red again",
+   "added": "2026-12-26",
+   "by": "G120",
+   "prev": "12b29d64209fa8b3f00a0216af9c777bdaf48eec89c82067f0ae3c599521d410"
+  },
+  {
+   "seq": 23,
+   "id": "ev-73e16c7deccf",
+   "kind": "platform",
+   "record_kind": "guard",
+   "pointer": "integration_tests/test_g11_evidence_requirements.py#test_w2804_the_index_is_append_only_refuses_a_persons_detail_and_takes_e4_and_above_only_from_their_kinds",
+   "sha256": "399b43c94faf5263303a09e33efc20552aa36d2fb3c2ca310d36c3944be35635",
+   "class": "E2",
+   "says": "the guard AC10 already names as its evidence, by its own text after G120b changed it; its blind seen red again",
+   "added": "2026-12-26",
+   "by": "G120",
+   "prev": "eef45acbcddd8f29e9b5d81cac71a0f59c93d7b4b4754802a172a7113ca3ff06"
   }
  ]
 }

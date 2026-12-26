@@ -40,5 +40,12 @@
    }
   }
  },
- "said": "The agents' own session (its network and its credentials) is outside the sandbox and is not measured here: the coordinator starts it holding only the sandbox, and launch-check, run in that account, refuses when the repository or the sandbox's header is readable. outside_model and provider_keys are read from the environment tester_sandbox.py builds for the sandbox's server."
+ "launcher_keys": [],
+ "launcher_keys_said": "G120b: the public halves of the audit launcher's signing keys, one per machine that launches auditors, each {\"key\", \"signature\"}: python scripts/audit_auditors.py key prints the public half and a digest; the Owner signs that digest on their own laptop with their one signing key (python -m agentic_core.owner_signing sign), before the calibration, and only the signature comes back. A key the pinned key (docs/OWNER_SIGNING_KEY.json) did not sign counts for nothing, whoever committed it. Never remove one a kept record was signed with. The signature shows that the Owner accepted the key, not that whoever holds its private half told the truth. With none recorded, no counted run, reproduction or calibration is taken as E3, E4 or E5.",
+ "auditors": {
+  "auditor_tools": ["Bash", "Glob", "Grep", "Read"],
+  "auditor_folder": "the code copy",
+  "auditor_servers": 0
+ },
+ "said": "G120b: the statement of B and C is written and signed by scripts/audit_auditors.py prepare from what it measured. The agents' own session is limited when it starts (its tools, its folder, its environment; scripts/auditor_guard.py refuses a call before it runs) and every call in its transcripts is read afterwards; a record is counted only with that scan, clean. THE LIMIT: whoever holds the launcher's key, or can rewrite the transcripts and the guard's ledger together before the scan, can make a false one; no file on one machine proves otherwise. The model service the agents run on is reached by Claude Code itself, not by an auditor's call, and is not measured. outside_model and provider_keys are read from the environment tester_sandbox.py builds for the sandbox's server."
 }

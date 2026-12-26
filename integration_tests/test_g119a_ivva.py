@@ -303,6 +303,7 @@ def test_g119a_fu3200_a_request_refuses_an_answer_or_a_claim_and_an_ingest_keeps
     #  the evidence index would take; the class word alone is refused
     from agentic_core.ivva import checks as C
     import test_g120_audit_evidence as g120
+    g120.trust(monkeypatch)                                 # G120b: the made-up launcher's key
     g120.audit_records(iv["tmp"] / "tree")
     monkeypatch.setattr(C, "ROOT", iv["tmp"] / "tree")
     ok = sealed({"record_kind": "reproduction", "class": "E4", "commit": head,

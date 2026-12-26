@@ -118,6 +118,10 @@ def discover(root: pathlib.Path = C.ROOT) -> Dict[str, List[Dict[str, Any]]]:
         ptr = f"{CALIBRATIONS}#{fp}"
         if not ei._e5_supported(ptr, root):
             continue
+        why = ei.class_problem("calibration_result", "E5", ptr, root)
+        if why and "auditors" in why:                   # G120b: the auditors' own scan, missing or not clean
+            refused.append(f"{ptr[:90]}: {why}")
+            continue
         if not ei.burn_marked(ptr, root):
             refused.append(f"{ptr[:90]}: E5 needs the Owner's burn mark on its holdout "
                            f"(docs/AUDIT_HOLDOUT_COMMITMENTS.json); without it the calibration is not E5")

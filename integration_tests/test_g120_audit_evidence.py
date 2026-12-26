@@ -32,6 +32,7 @@ for p in (str(ROOT), str(ROOT / "integration_tests")):
 from test_g119b_ivva_triggers import client, iv, sw  # noqa: E402,F401
 
 from scripts import assurance_graph as ag  # noqa: E402
+from scripts import audit_auditors as aa  # noqa: E402
 from scripts import audit_calibration as ac  # noqa: E402
 from scripts import audit_completeness as comp  # noqa: E402
 from scripts import audit_environments as ae  # noqa: E402
@@ -43,6 +44,18 @@ from scripts import tester_sandbox as sb  # noqa: E402
 
 COMMIT = "d" * 40
 RUN_ID = "a" * 32
+KEY = b"g120b made-up launcher key......"            # G120b: this file's own, on no machine
+
+
+def trust(monkeypatch):
+    """G120b (P18.13), CHANGED ON PURPOSE: a statement and a scan count only when the launcher signed them, so the made-up
+    records are signed with a made-up key, and only that key is recorded here."""
+    monkeypatch.setattr(aa, "public_keys", lambda: [aa._private(KEY).public_key().public_bytes_raw().hex()])
+
+
+@pytest.fixture(autouse=True)
+def _trusted(monkeypatch):
+    trust(monkeypatch)
 
 
 # ── a made-up audit's records ──────────────────────────────────────────────────────────────────────────────────────
@@ -61,18 +74,45 @@ def fingerprint(prompt="1"):
 
 def environment(env="B", sandbox="1", commit=COMMIT, configuration="floor", **over):
     doc = ae.load()
-    return {"id": env, **doc["environments"][env]["requires"], "commit": commit, "configuration": configuration,
-            "code": "c" * 64, "sandbox_id": sandbox * 16, **over}
+    return signed({"id": env, **doc["environments"][env]["requires"], "commit": commit, "configuration": configuration,
+                   "code": "c" * 64, "sandbox_id": sandbox * 16, "launch_id": "3" * 32, **over})
+
+
+def signed(st):
+    """A statement as the launcher signs it (G120b)."""
+    return aa.seal({"kind": aa.STATEMENT, **ae.load()["auditors"], **st}, KEY)
+
+
+def scan_of(run, record, statement=None, commit=COMMIT, launch="3", **over):
+    """A clean scan of a record's auditors, as scripts/audit_auditors.py scan signs it (G120b)."""
+    st = statement if isinstance(statement, dict) else {}
+    return aa.seal({"kind": aa.SCAN, "run": run, "launch_id": launch * 32, "run_id": record.get("run_id"), "commit": commit,
+                    "sandbox_id": st.get("sandbox_id", "1" * 16), "statement_sha256": aa.digest(st),
+                    "work_sha256": aa.work_digest(record), "auditors": 1, "transcripts": [
+                        {"call": "4" * 32, "sha256": "5" * 64, "calls": 3}], "found": {}, "not_read": {}, "clean": True, **over}, KEY)
 
 
 def counted_run(env=None, **over):
     cfg = {"ran": True, "counted": True, "run_id": RUN_ID, "fingerprint": fingerprint(),
            "environment": environment() if env is None else env,
-           "slices": [{"region": "governance", "status": "ok"}]}
-    return {"measured_commit": COMMIT, "configurations": {"floor": {**cfg, **over}}}
+           "slices": [{"region": "governance", "status": "ok"}], **over}
+    cfg.setdefault("auditors", scan_of("counted", cfg, cfg["environment"]))
+    return {"measured_commit": COMMIT, "configurations": {"floor": cfg}}
+
+
+def calibrated(entry, launch="6", **over):
+    """A calibration's or holdout's entry with the clean scan of its own auditors (G120b)."""
+    entry = {"measured_commit": COMMIT, "run_id": launch * 32, **entry}
+    return {**entry, "auditors": scan_of("calibration", entry, launch=launch, **over)}
 
 
 def reproduction(**over):
+    rec = _reproduction(**over)
+    return rec if "auditors" in rec else {**rec, "auditors": scan_of("reproduction", rec, rec["environment"],
+                                                                         rec["measured_commit"])}
+
+
+def _reproduction(**over):
     return {"kind": "reproduction", "measured_commit": COMMIT, "run_ids": [RUN_ID], "run_sandboxes": ["1" * 16],
             "environment": environment("C", "2"),
             "reproducer": {"slot": ar.REPRODUCER_SLOT, "context": "a fresh sandbox"},
@@ -101,10 +141,10 @@ def audit_records(root):
     rows = []
     for c, prompt in ((burnt, "1"), (unburnt, "2")):
         fp = fingerprint(prompt)
-        rows += [{"kind": "calibration", "passed": True, "date": "2026-12-26", "fingerprint": fp},
+        rows += [calibrated({"kind": "calibration", "passed": True, "date": "2026-12-26", "fingerprint": fp}),
                  #  "burned" typed in the results file is no burn mark: the second one is refused all the same
-                 {"kind": "holdout", "passed": True, "date": "2026-12-26", "fingerprint": fp, "burned": True,
-                  "commitment_sha256": am.commitment_digest(c)}]
+                 calibrated({"kind": "holdout", "passed": True, "date": "2026-12-26", "fingerprint": fp, "burned": True,
+                             "commitment_sha256": am.commitment_digest(c)}, "7")]
     write(root, "docs/AUDIT_CALIBRATION_RESULTS.json", rows)
     write(root, "docs/AUDIT_HOLDOUT_COMMITMENTS.json",
           {"about": "made up", "commitments": [burnt, unburnt],
@@ -127,7 +167,7 @@ def test_g120_c1_the_environment_is_measured_from_the_folder(tmp_path):
     root = tmp_path / "R"
     launch = _sandbox(root)
     good = ae.measure(root, "floor", launch)
-    assert good["id"] == "B" and ae.problems(good, COMMIT, "floor") == [], good
+    assert good["id"] == "B" and ae.measured_problems(good, COMMIT, "floor") == [], good
     assert str(tmp_path) not in json.dumps(good), "a tracked record would name a path"
     #  a working tree is A whatever it holds: this repository, and a worktree (.git is a file there)
     assert ae.measure(ROOT, "floor", launch)["id"] == "A"
@@ -165,7 +205,8 @@ def test_g120_c1_a_counted_record_rooted_in_a_worktree_is_refused(tmp_path):
     with pytest.raises(ValueError, match="working tree"):
         comp.record([{**raw}], why, {"floor": environment(sandbox_id="1" * 16, root="/x/wt_made_up")})
     #  at the completeness check, for a record joined any other way; and one that states no environment
-    ok = comp.record([raw], why, {"floor": environment()})
+    env = environment()
+    ok = comp.record([raw], why, {"floor": env}, {"floor": scan_of("counted", raw, env)})
     assert comp.reasons(ok, ["s"], COMMIT, known=known) == []
     for env, said in ((in_tree, "rooted in a working tree"), (None, "does not state the environment"),
                       ("B", "does not state the environment"), (environment("C"), "not on environment B"),
@@ -223,7 +264,7 @@ def test_g120r1_a_sandbox_whose_code_was_changed_after_it_was_made_is_not_enviro
     (root / "code" / "__pycache__" / "app.pyc").write_bytes(b"x")
     link, st = tmp_path / "link", (root / "code" / "app.py").stat()
     link.symlink_to(root, target_is_directory=True)
-    assert ae.problems(ae.measure(link, "floor", launch), COMMIT, "floor") == []
+    assert ae.measured_problems(ae.measure(link, "floor", launch), COMMIT, "floor") == []
     (root / "code" / "app.py").write_text("changed\n", encoding="utf-8")
     os.utime(root / "code" / "app.py", ns=(st.st_atime_ns, st.st_mtime_ns))
     assert any("code_as_made" in p for p in ae.problems(ae.measure(root, "floor", launch), COMMIT, "floor"))
@@ -408,18 +449,21 @@ def test_g120_a_real_shaped_run_is_accepted_end_to_end(tree, tmp_path):
     for env in ("B", "C"):
         root = tmp_path / env
         measured[env] = ae.measure(root, "floor", _sandbox(root), env)
-    joined = comp.record([run], {"local_model": "made up"}, {"floor": measured["B"]})
+        measured[env] = signed({**measured[env], "launch_id": "3" * 32})
+    joined = comp.record([run], {"local_model": "made up"}, {"floor": measured["B"]},
+                         {"floor": scan_of("counted", run, measured["B"])})
     assert comp.reasons(joined, ["care"], COMMIT, known=lambda _c: True) == []
     finding = ar.packet(joined)["findings"][0]["finding"]
     repro = ar.record(joined, {"reproducer": {"slot": ar.REPRODUCER_SLOT, "context": "a fresh sandbox"},
                                "results": [{"finding": finding, "reproduced": True, "evidence": "made up"}]}, measured["C"])
+    repro["auditors"] = scan_of("reproduction", repro, measured["C"])
     assert ae.reproduction_problems(repro) == [] and repro["run_ids"] == [run["run_id"]]
     held, fp = commitment(4), run["fingerprint"]
     out = tmp_path / "records"
     for rel, doc in (("docs/fidelity_runs/r.json", joined), ("docs/assurance/reproductions/r.json", repro),
-                     ("docs/AUDIT_CALIBRATION_RESULTS.json", results + [{
+                     ("docs/AUDIT_CALIBRATION_RESULTS.json", [calibrated(results[0]), calibrated({
                          "kind": "holdout", "passed": True, "date": "2026-12-26", "fingerprint": fp, "counted": False,
-                         "commitment_sha256": am.commitment_digest(held)}]),
+                         "commitment_sha256": am.commitment_digest(held)}, "7")]),
                      ("docs/AUDIT_HOLDOUT_COMMITMENTS.json", {"commitments": [held], "burned": [
                          {"seed_sha256": held["seed_sha256"], "burned_on": "2026-12-26"}]})):
         write(out, rel, doc)

@@ -83,7 +83,7 @@ RECORDS = {
         ("the cadence runs nothing while off", ["test_g119b_fu3206_"], "G119b's blinds note"),
         ("a session request is never IVVA's", ["test_g119b_fu3207_", "test_g119a_review2_"], "G119b's B3")],
         "unbuilt": []},
-    "P18.13": {"rounds": "G120", "clauses": [
+    "P18.13": {"rounds": "G120, G120b", "clauses": [
         ("a record rooted in a worktree is refused", ["test_g120_c1_"], "G120's B1-B4"),
         ("\"done by\" planted in a requirement is refused", ["test_g120_c2_"], "G120's B5-B7"),
         ("E5 without a burn mark is refused", ["test_g120_c3_"], "G120's B8-B10"),
@@ -191,7 +191,7 @@ WORK = {
     "FU-3091": ("AI", 0), "FU-3092": ("AI", 0), "FU-3093": ("AI", 0), "FU-3094": ("AI", 0), "FU-3095": ("AI", 0),
     "FU-3096": ("AI", 0),
     "FU-3154": ("AI", 2.0), "FU-3254": ("AI", 1.5), "FU-3129": ("AI", 0.5), "FU-3175": ("AI", 2.0),
-    "FU-3217": ("AI", 1.5),
+    "FU-3217": ("AI", 1.5), "FU-3466": ("AI", 0.5),          # FU-3466: G120b (P5.22)
     "FU-3253": ("AI", 2.0), "FU-3183": ("AI", 0.75), "FU-3210": ("AI", 0),
     "FU-3211": ("AI", 1.0), "FU-3107": ("the Owner", 0), "FU-3108": ("AI", 0.5), "FU-3109": ("AI", 0.75),
     "FU-3132": ("AI", 0.75), "FU-3133": ("AI", 0.75), "FU-3134": ("AI", 1.0), "FU-3135": ("AI", 0.5),
