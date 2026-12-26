@@ -627,6 +627,12 @@ async def file_approval(payload: Dict[str, Any], principal: Optional[str], *, ra
     if _es111.acting() is not None:                     # G111 - nor a job running as a service identity
         raise Refused("service_identity", _es111.DECIDE_REFUSAL, 403)
     a = action(payload.get("action_id"))
+    from agentic_core.auth import owner_ids as _oi180
+    from agentic_core.migration import execute as _mx180
+    why180 = _mx180.cannot_be_agreed(a["action_id"], payload.get("targets"),
+                                   _oi180.account_id_of({"username": principal}) if principal else None)
+    if why180:                                          # review 1 of G180 - nobody could ever agree to it: said first
+        raise Refused("nobody_to_confirm", f"not filed: {why180}. Nothing was changed.", 409)
     change_type = a["filed_as"] if a["bound"] == "exact" else STANDING_TYPE
     req = CC.SubmitChangeRequest(
         title=f"Standing approval: {a['action_id']}"[:200], change_type=change_type,
@@ -857,9 +863,11 @@ def authorise(ex: Dict[str, Any]) -> Dict[str, Any]:
         _refuse(r.code, r.reason, ex)
     from agentic_core.migration import execute as _mx180
     if a["action_id"] in _mx180.FILED_APART and _signin_on() and (
-            not c.get("owner_account_id") or c["owner_account_id"] in (
-                approver.get("user_id"), (ratifier or {}).get("user_id"))):
-        #  G180 (FU-3493): read again at the act; a record that does not say who filed it holds nothing
+            not c.get("owner_account_id") or c["owner_account_id"] == (ratifier or {}).get("user_id")
+            or (c["owner_account_id"] == approver.get("user_id")
+                and not _mx180.representative_may_ask((ex.get("targets") or [None])[0], approver.get("user_id")))):
+        #  G180 (FU-3493): read again at the act; a record that does not say who filed it holds nothing. Review 1: the
+        #  representative's own filing holds only where one person alone could confirm for the Board, and is not they
         _refuse("filer_decided", f"change {cid} was decided by the person who filed it, or does not say who did; "
                                  f"{_mx180.FILED_APART_SAID}", ex, 403)
     b = CC.body_binding(c)

@@ -53,7 +53,8 @@ export type Status = {
     paused?: Paused[]; paused_basis?: string };
   ledger: { by_disposition: Record<string, number>; ledgers: number; basis: string };
   exceptions: { crosswalk: { exception_id: string; object_type: string; source: Fenced; source_id: Fenced;
-    candidates: number; state: string }[]; staging: number; basis: string };
+    candidates: number; candidate_ids?: string[]; needs_both?: boolean; state: string }[]; staging: number; basis: string;
+    join?: { ask: boolean; basis: string } };
   authority: { objects?: { object_type: Fenced; system_of_record: string; fence: number }[]; empty?: string;
     functions: { function: Fenced; state: string; object_types: Fenced[] }[];
     cutovers: { function: Fenced; direction: string; at: string }[]; basis: string };
@@ -189,8 +190,11 @@ function Release({ mid, item }: { mid: string; item: string }) {
 }
 
 /** FU-2713: a crosswalk exception decided by a person as a new id; G180 (FU-3493): or joined to an existing record by its
- *  id, a person's record only on an approval both agreed to (the server decides, and says why not). */
-function DecideException({ mid, x, joinable }: { mid: string; x: string; joinable: boolean }) {
+ *  id, a person's record only on an approval both agreed to (the server decides, and says why not). Review 1 of G180: the
+ *  server says who asks for that approval on this platform now, or that nobody could confirm it; asked for here where the
+ *  representative asks. */
+function DecideException({ mid, x, joinable, both, ids, join, refresh }: { mid: string; x: string; joinable: boolean; both: boolean;
+  ids: string[]; join?: { ask: boolean; basis: string }; refresh?: () => Promise<void> }) {
   const { said, send } = useAct();
   const [ws, setWs] = useState('');
   const [aid, setAid] = useState('');
@@ -198,7 +202,9 @@ function DecideException({ mid, x, joinable }: { mid: string; x: string; joinabl
     <span className="pl-2">
       {joinable && (
         <span data-testid={`centre-exception-join-${x}`} className="block">Join it to an existing record: a person's record needs
-          an approval that somebody else files, that you say yes to and that the Board confirms.
+          an approval that you say yes to and that the Board, another person, confirms.
+          {ids.length > 0 && <span className="block">Existing records it may be: {ids.map(i => <code key={i} className="mr-1 break-all">{i}</code>)}</span>}
+          {both && join && <span data-testid={`centre-exception-way-${x}`} className="block">{join.basis}</span>}
           <input aria-label={`the existing record's id for ${x}`} value={ws} onChange={e => setWs(e.target.value)}
             placeholder="existing record's id" className="mr-1 w-full max-w-xs rounded border border-subtle bg-surface px-1 text-ink" />
           <input aria-label={`the join's approval id for ${x}`} value={aid} onChange={e => setAid(e.target.value)}
@@ -207,6 +213,12 @@ function DecideException({ mid, x, joinable }: { mid: string; x: string; joinabl
             onClick={() => send(`/api/v1/migrations/${encodeURIComponent(mid)}/crosswalk/decide`,
               { exception_id: x, ws_id: ws.trim(), ...(aid.trim() ? { approval_id: aid.trim() } : {}) }, 'Joined to the existing record.')}>
             Join</button>
+          {both && join?.ask && <button type="button" disabled={!ws.trim()} data-testid={`centre-exception-ask-${x}`}
+            className="ml-1 rounded border border-subtle px-2 text-ink disabled:text-ink-muted"
+            onClick={() => send(`/api/v1/migrations/${encodeURIComponent(mid)}/approvals`, { exception_id: x, ws_id: ws.trim() },
+              r => { const cca = (r as { request?: { cca_id?: string } } | null)?.request?.cca_id;
+                return `Asked: the request ${cca ? `${cca} ` : ''}waits for your yes above, and then for the Board. Nothing is decided by asking.`; }, refresh)}>
+            Ask for this join</button>}
         </span>)}
       <button type="button" data-testid={`centre-exception-new-${x}`} className="rounded border border-subtle px-2 text-ink"
         onClick={() => send(`/api/v1/migrations/${encodeURIComponent(mid)}/crosswalk/decide`, { exception_id: x, ws_id: null },
@@ -386,7 +398,8 @@ function MandateStatus({ id }: { id: string }) {
       <section data-testid="centre-exceptions"><h4 className="text-xs font-semibold text-ink-muted">Exceptions</h4>
         <ul className="text-xs text-ink-secondary">{s.exceptions.crosswalk.map(x => (
           <li key={x.exception_id}>{x.exception_id} ({x.object_type}) <FencedText f={x.source} /> <FencedText f={x.source_id} />:
-            {' '}{x.candidates} candidate(s), {x.state}{x.state === 'open' && <DecideException mid={s.mandate_id} x={x.exception_id} joinable={x.candidates > 0} />}</li>))}
+            {' '}{x.candidates} candidate(s), {x.state}{x.state === 'open' && <DecideException mid={s.mandate_id} x={x.exception_id} joinable={x.candidates > 0}
+              both={!!x.needs_both} ids={x.candidate_ids || []} join={s.exceptions.join} refresh={refresh} />}</li>))}
           <li>staging: {s.exceptions.staging}</li></ul>
         <p className="text-xs text-ink-muted">{s.exceptions.basis}</p>
       </section>

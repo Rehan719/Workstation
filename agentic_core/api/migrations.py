@@ -512,16 +512,17 @@ async def file_approval(mandate_id: str, body: Dict[str, Any], user: dict | None
     bound to its approved blueprint's digest. The kind and the arguments are read from the mandate's
     record, never typed. Filing decides nothing: a MEDIUM step is then decided with its digest typed back; a cutover or an
     activation by them AND the Board (the Owner's ruling of 26 Dec 2026, "Both must agree"); a step that puts right a
-    sensitive record is not theirs to file (G180: whoever files it decides neither side). The same request waiting already is answered as it stands, never filed twice."""
+    sensitive record, or {exception_id, ws_id} a person's record joined to an existing one, is theirs to file only where one
+    administrator alone could confirm it (G180: whoever files it decides neither side otherwise). The same request waiting already is answered as it stands, never filed twice."""
     import datetime
     from agentic_core.api import change_control as CCA
     from agentic_core.auth.core import auth_enabled, request_owner_id
-    from agentic_core.migration import authority as AU, execute as X, mandate as M, staging as ST
+    from agentic_core.migration import authority as AU, crosswalk as XW, execute as X, mandate as M, staging as ST
     from agentic_core.ops import approvals as A
-    b = _body(body, {"step_id", "item_id", "function", "direction", "vsb_id"}, set())
-    if set(b) not in ({"step_id"}, {"item_id"}, {"function", "direction"}, {"vsb_id"}):
-        raise HTTPException(status_code=422, detail="the body is {step_id}, {item_id}, {function, direction} or {vsb_id}, "
-                                                    "one of them")
+    b = _body(body, {"step_id", "item_id", "function", "direction", "vsb_id", "exception_id", "ws_id"}, set())
+    if set(b) not in ({"step_id"}, {"item_id"}, {"function", "direction"}, {"vsb_id"}, {"exception_id", "ws_id"}):
+        raise HTTPException(status_code=422, detail="the body is {step_id}, {item_id}, {function, direction}, {vsb_id} or "
+                                                    "{exception_id, ws_id}, one of them")
     rec = _g87_enter(user, mandate_id, act=True)
     if not auth_enabled() or not isinstance(user, dict):
         raise HTTPException(status_code=403, detail="a representative files a request at a signed-in session")
@@ -535,9 +536,14 @@ async def file_approval(mandate_id: str, body: Dict[str, Any], user: dict | None
         if st.get("state") not in ("planned", "blocked", "stopped_by_authority"):
             raise HTTPException(status_code=409, detail=f"the step is {st.get('state')}: it waits on no approval")
         kind, args = st["kind"], X.execution_args(mandate_id, st)
-        if kind in X.FILED_APART:                           # G180 (FU-3493): their own filing would bar their own yes
-            raise HTTPException(status_code=409, detail=f"not filed by the representative, whose yes it needs: "
-                                                        f"{X.FILED_APART_SAID}")
+    elif "exception_id" in b:                               # review 1 of G180: asked for here where one administrator is
+        x = XW.to_put_right(mandate_id, XW.merge_args(b["exception_id"], b["ws_id"]), user)
+        if x is None:
+            raise HTTPException(status_code=404, detail="No such open exception with that existing record.")
+        if x["join"].get("object_type") not in XW.PEOPLE:
+            raise HTTPException(status_code=409, detail="only a person's record needs an approval to be joined; decide this "
+                                                        "one yourself")
+        kind, args = X.FILED_APART[0], XW.merge_args(b["exception_id"], b["ws_id"])
     elif "item_id" not in b:                                # G164 (FU-3454)
         try:
             kind, args = (X.ACTIVATE_KIND, X.activation_request(mandate_id, b["vsb_id"])) if "vsb_id" in b else (
@@ -552,11 +558,16 @@ async def file_approval(mandate_id: str, body: Dict[str, Any], user: dict | None
     #  review 2: a request past its own expiry waits on nothing (deciding it approves nothing), so it is asked again
     now = datetime.datetime.now(datetime.timezone.utc).timestamp()
     waiting = [r for r in CCA.migration_pending(mandate_id) if r["kind"] == kind and r["args"] == args
-               and (A.expiry_of(r["cca_id"]) or 0) > now]
+               and (A.expiry_of(r["cca_id"]) or 0) > now
+               #  review 1 of G180: one that only its own filer could confirm waits for nobody, so it is asked again
+               and not (kind in X.FILED_APART and X.board_besides(X.representative_id(mandate_id)) == {r["filed_by"]})]
     if waiting:
         r = waiting[0]
         return _said(mandate_id, {"cca_id": r["cca_id"], "kind": kind, "tier": r["tier"], "filed": False,
                                   "payload_sha256": r["payload_sha256"]}, "request")
+    why = X.cannot_be_agreed(kind, [mandate_id], X.representative_id(mandate_id))     # G180 (FU-3493), review 1
+    if why:
+        raise HTTPException(status_code=409, detail=f"not filed by the representative, whose yes it needs: {why}")
     at = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=A.EXACT_MAX_HOURS)
     try:
         p = A.payload_for(kind, [mandate_id], environment=A.machine_environment()[0],
@@ -613,7 +624,7 @@ async def decide_exception(mandate_id: str, body: Dict[str, Any],
                            user: dict | None = Depends(get_current_user)) -> dict:
     """A crosswalk exception decided by the representative ({exception_id, ws_id (a candidate, or null for a new id),
     approval_id?}: joining a person's record needs the HIGH migration.remediate_sensitive, which this representative and the Board both
-    agree to and neither of them filed: G180)."""
+    agree to; neither filed it, unless one administrator alone could confirm it and the representative asked: G180)."""
     from agentic_core.migration import crosswalk as XW
     b = _body(body, {"exception_id", "ws_id", "approval_id"}, {"exception_id", "ws_id"})
     _g87_enter(user, mandate_id, act=True)

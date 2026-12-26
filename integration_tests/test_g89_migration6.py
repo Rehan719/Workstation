@@ -180,6 +180,7 @@ def test_g89_a_pre_g37_crosswalk_is_resealed_once_by_a_person_under_approval(mon
         return {"approver": {"user_id": "made-up-approver"},
                 "ratifier": {"user_id": "made-up-board"} if ratifier else None}
     monkeypatch.setattr(X, "_standing", lambda rec, a, r, kind=None: None)
+    monkeypatch.setattr(A, "claim_exact", lambda ex: None)       # G180 review 1: a re-seal takes its approval's single use too
     with pytest.raises(XW.Refused) as r:
         XW.reseal(mid, by={"rule": "a rule"}, reason="made-up", approval_id="cc-made-up")
     assert r.value.status == 403
@@ -351,6 +352,7 @@ def test_g89_a_reseal_never_seals_an_erased_subjects_entry_it_completes_the_eras
     assert XW.erase_hook(mid, ["MADE-UP-1"], {"journal_id": "j-made-up"}, "made-up erasure") >= 1
     assert XW._read(mid)["entries"][0]["source_id"] == "MADE-UP-1"
     monkeypatch.setattr(X, "_standing", lambda rec, a, r, kind=None: None)
+    monkeypatch.setattr(A, "claim_exact", lambda ex: None)       # G180 review 1: a re-seal takes its approval's single use too
     monkeypatch.setattr(A, "authorise", lambda ex: {"approver": {"user_id": "made-up-approver"},
                                                     "ratifier": {"user_id": "made-up-board"}})
     rec = XW.reseal(mid, by=REP, reason="made-up one-off re-seal", approval_id="cc-made-up")

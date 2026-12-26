@@ -2668,6 +2668,7 @@ async def review_change(cca_id: str, req: ReviewDecision,
         refuse_own_decision(c, principal, _verified(user), "decided")
     if req.override_decision == "approved":
         refuse_for_the_customer(c, _u882)
+        refuse_filer(c, principal, _verified(user))         # review 1 of G180 - this door too, not only at the act
 
     now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     read1763: dict = {}                          # W1763 - the body the review read, by its digest
@@ -3412,13 +3413,13 @@ def ratify_change(cca_id: str, decision: str, notes: str, principal: str, verifi
                 f"Change {cca_id} is not awaiting Board ratification (status {fresh.get('status')}, decided by "
                 f"{approval_source(fresh) or 'nothing recorded'}"
                 + (f", Board decision {_ratification_decision(fresh)}" if _ratification_decision(fresh) else "")
-                + "). Only a HIGH change a person approved asking for the Board, a customer's switch-over or going live "
-                  "their representative said yes to (or one approved by a review before "
+                + "). Only a HIGH change a person approved asking for the Board, a customer's switch-over, going live or "
+                  "sensitive record put right their representative said yes to (or one approved by a review before "
                   "W3000), or a change a machine approved before W3000 with no person on the record, waits for the "
                   "Board."))
         refuse_own_decision(fresh, principal, verified, "ratified")               # W882 (FU-850)
         refuse_own_ratification(fresh, principal, verified)                       # W2111 review 1 (FU-2470)
-        refuse_filer(fresh, principal, verified)                                  # G180 (FU-3493)
+        refuse_filer(fresh, principal, verified, board=True)                      # G180 (FU-3493)
         #  W1763 - a ratification binds to the body decided: a changed body is refused, naming both digests (a
         #  refusal, which rejects the change and implements nothing, is not held)
         seen["decision_body"] = refuse_changed_body(fresh, "ratified") if decision == "ratify" else body_binding(fresh)
@@ -3504,16 +3505,21 @@ def representative_decides(action_id: Any, filed_as: Any) -> str | None:
     return None
 
 
-def refuse_filer(c: dict, principal: Any, verified: bool) -> None:
+def refuse_filer(c: dict, principal: Any, verified: bool, board: bool = False) -> None:
     """G180 (FU-3493) - a record of an execute.FILED_APART kind is decided, on either side, by someone who did not file it,
-    however many administrators there are. Raised inside the record's critical section: a refusal writes nothing."""
+    however many administrators there are. Review 1: with exactly one person able to confirm for the Board, the
+    representative who asked for it says yes for their own side (execute.alone_on_the_board); the Board's side (board) is
+    never its filer's, and the refusal says the way that is open, or that there is none. Raised inside the record's critical section: a refusal writes nothing."""
     from agentic_core.migration import execute as _X
     from agentic_core.ops import approvals as _A
     p, _w = _A.payload_of(c)
     if p is not None and p.get("action_id") in _X.FILED_APART \
             and _decider_and_submitter(c, principal, verified).get("decider_is_submitter") is True:
+        mandate = (p.get("targets") or [None])[0]
+        if not board and _X.representative_may_ask(mandate, c.get("owner_account_id")):
+            return
         raise HTTPException(status_code=403, detail=(
-            f"Change {c.get('cca_id')} was not decided: {principal} filed it, and {_X.FILED_APART_SAID}. Nothing was "
+            f"Change {c.get('cca_id')} was not decided: {principal} filed it, and {_X.filed_apart_said(_X.representative_id(mandate))}. Nothing was "
             f"changed."))
 
 
@@ -3590,7 +3596,7 @@ def representative_decision(cca_id: str, decision: str, typed_digest: Any, user:
             "impact_tier": effective_tier(c), DECISION_DIGEST_KEY: c.get(DECISION_DIGEST_KEY), "ueg_logged": logged}
 
 
-CUSTOMERS_HALF = ("Change {id} is a customer's switch-over or going live: both must agree, so it is the customer's own "
+CUSTOMERS_HALF = ("Change {id} is a customer's switch-over, going live or sensitive record put right: both must agree, so it is the customer's own "
                   "representative who says yes to it, at their own sign-in, on the Command Centre, and then the Board, another "
                   "person, confirms it. An administrator's yes does not stand for the customer. Nothing was changed.")
 
@@ -3630,6 +3636,18 @@ def waits_on_the_customer(c: dict, u: Any) -> bool:
         return _M.lapsed(rec) is not None or not _M.is_representative(u, rec)
     except Exception:                                   # noqa: BLE001 - a mandate not read has no representative here
         return True
+
+
+def filed_by_them(c: dict, u: Any) -> bool:
+    """Review 1 of G180 - whether this person filed a record whose filer never confirms it for the Board (FILED_APART):
+    the one waiting list does not tell them it waits on them."""
+    from agentic_core.auth import owner_ids as _oi
+    from agentic_core.migration import execute as _X
+    from agentic_core.ops import approvals as _A
+    if not auth_enabled() or not isinstance(u, dict) or c.get("change_type") != "migration_consequential":
+        return False
+    p, _why = _A.payload_of(c)
+    return p is not None and p.get("action_id") in _X.FILED_APART and c.get("owner_account_id") == _oi.account_id_of(u)
 
 
 def migration_pending(mandate_id: str, half_agreed: bool = False) -> list[dict]:

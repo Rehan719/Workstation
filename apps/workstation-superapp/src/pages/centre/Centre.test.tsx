@@ -293,6 +293,38 @@ describe('the one Centre page (G41)', () => {
     });
   }
 
+  //  Review 1 of G180: who asks for a person's join on this platform now, in the server's words; asked for here only where the
+  //  representative asks
+  for (const theme of ['light', 'dark']) {
+    it(`a person's join: the records it may be and the server's way are shown; asked for only where the representative asks (${theme})`, async () => {
+      document.documentElement.dataset.appearance = theme;
+      const [X, ORG, ws] = ['xe-00000000000000e1', 'xe-00000000000000e2', 'ws-' + 'c'.repeat(20)];
+      const open_ = (id: string, more: object) => ({ exception_id: id, object_type: 'person', source: fence('files'), source_id: fence('S-1'),
+        candidates: 1, candidate_ids: [ws], state: 'open', ...more });
+      const st = (ask: boolean) => ({ ...WAITING, exceptions: { staging: 0, basis: 'made-up exceptions basis', join: { ask, basis: 'made-up: the way it goes here' },
+        crosswalk: [open_(X, { needs_both: true }), open_(ORG, { needs_both: false, object_type: 'organisation' })] } });
+      const url = `/api/v1/migrations/${MID}/approvals`;
+      const sent = serveActs({ ...base, [`GET /api/v1/migrations/${MID}/centre`]: [200, st(true)],
+        [`POST ${url}`]: [200, { request: { cca_id: 'cca-00000000j1' } }] });
+      const { unmount } = await open();
+      expect(screen.getByTestId(`centre-exception-join-${X}`).textContent).toContain(ws);
+      expect(screen.getByTestId(`centre-exception-way-${X}`).textContent).toBe('made-up: the way it goes here');
+      for (const part of ['way', 'ask']) expect(screen.queryByTestId(`centre-exception-${part}-${ORG}`)).toBeNull();
+      const ask = screen.getByTestId(`centre-exception-ask-${X}`) as HTMLButtonElement;
+      expect(ask.disabled).toBe(true);
+      fireEvent.change(screen.getByLabelText(`the existing record's id for ${X}`), { target: { value: ws } });
+      fireEvent.click(ask);
+      fireEvent.click(ask);
+      await waitFor(() => expect(screen.getByTestId(`centre-exception-said-${X}`).textContent).toContain('cca-00000000j1 waits for your yes'));
+      expect(sent.filter(x => x.method === 'POST').map(x => [x.url, x.body])).toEqual([[url, { exception_id: X, ws_id: ws }]]);
+      unmount();
+      serveActs({ ...base, [`GET /api/v1/migrations/${MID}/centre`]: [200, st(false)] });
+      await open();
+      expect(screen.getByTestId(`centre-exception-way-${X}`)).toBeTruthy();
+      expect(screen.queryByTestId(`centre-exception-ask-${X}`)).toBeNull();
+    });
+  }
+
   it('a release and an exception\'s decision are sent as the person\'s acts, and a refusal is said in the server\'s words', async () => {
     const sent = serveActs({ ...base,
       [`POST /api/v1/migrations/${MID}/release`]: [403, { detail: "made-up: the release's approval does not hold" }],

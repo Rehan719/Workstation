@@ -97,6 +97,15 @@ BASIS = {
     "right_join": "it joins the source record shown here to the existing record {id}, which settles exception {id}",
     "right_reseal": "it seals {n} crosswalk entry(ies) made before seals were kept, and changes no other field",
     "right_step": "it runs step {id} of the plan",
+    #  review 1 of G180: who asks for a person's record to be joined here, on this platform as it stands now
+    "join_ask": "only one administrator can confirm for the Board here, so you ask for the join of a person's record "
+                "yourself and say yes to it, and that administrator, another person, confirms it",
+    "join_other": "joining a person's record: an administrator files it (tell them the exception's id and the existing "
+                  "record's id), you say yes to it here, and another administrator confirms it for the Board",
+    "join_nobody": "a person's record cannot be joined now: nobody but you is an administrator, and one person never "
+                   "stands for both sides. It can go on once another person is an administrator, or another person is "
+                   "this mandate's representative; until then decide it as a new id or leave it open",
+    "join_unread": "who could confirm a person's record joined here could not be read, so nothing is asked for now",
     "right_none": "what it names is not open here now, so there is nothing to say yes to",
     "approval_change_half": "change {id} of kind {id}: you said yes; it waits for the Board, another person, to confirm "
                             "it, and nothing is done until then",
@@ -300,7 +309,9 @@ def status(mandate_id: str, user: Any) -> Dict[str, Any]:
     paused = _paused(mandate_id, read) if M.is_representative(user, rec_raw) else None       # G99 (FU-3044)
     exceptions = [{"exception_id": x.get("exception_id"), "object_type": x.get("object_type"),
                    "source": fenced(x.get("source")), "source_id": fenced(x.get("source_id")),
-                   "candidates": len(x.get("candidates") or []), "state": x.get("state")} for x in xw_open]
+                   "candidates": len(x.get("candidates") or []), "state": x.get("state"),
+                   "candidate_ids": list(x.get("candidates") or []),                      # ids only (review 1 of G180)
+                   "needs_both": x.get("object_type") in XW.PEOPLE} for x in xw_open]
     out = {
         "api": API, "mandate_id": mandate_id,
         "entry": {"kind": kind, "word": ENTRY[kind]},
@@ -315,7 +326,8 @@ def status(mandate_id: str, user: Any) -> Dict[str, Any]:
                                                                    else "paused_basis")},
         "ledger": {"by_disposition": by_disp, "ledgers": len(ledgers), "basis": _basis("ledger_basis", n=len(ledgers))},
         "exceptions": {"crosswalk": exceptions, "staging": int(staging.get("exceptions") or 0),
-                       "basis": _basis("exceptions_basis")},
+                       "basis": _basis("exceptions_basis"),
+                       **({"join": _join(user)} if M.is_representative(user, rec_raw) else {})},
         #  a function's and an object type's names are the representative's own words: fenced, never a text here
         "authority": {"objects": [{"object_type": fenced(o.get("object_type")), "fence": o.get("fence"),       # G180
                                    "system_of_record": o.get("system_of_record")} for o in auth.get("objects") or []],
@@ -354,11 +366,26 @@ def _paused(mandate_id: str, read) -> List[Dict[str, Any]]:
             for r in read(lambda: RS.paused(mandate_id), "sources", [])]
 
 
+def _join(user: Any) -> Dict[str, Any]:
+    """Review 1 of G180: whether this representative asks for a person's record to be joined here themselves, and the way
+    that is open, or that there is none (execute.board_besides). A sentence, never a count or a name."""
+    from agentic_core.auth import owner_ids
+    from agentic_core.migration import execute as X
+    board = X.board_besides(owner_ids.account_id_of(user) if isinstance(user, dict) else None)
+    key = "join_unread" if board is None else {0: "join_nobody", 1: "join_ask"}.get(len(board), "join_other")
+    return {"ask": key == "join_ask", "basis": BASIS[key]}
+
+
 def _put_right(mandate_id: str, args: Any, user: Any) -> Dict[str, Any]:
     """G180 (FU-3493): what one waiting migration.remediate_sensitive would do, in this page's sentences; a source's own
     names fenced as the exception's row shows them, and only the reader crosswalk.reach admits gets any of it."""
     from agentic_core.migration import crosswalk as XW
-    r = XW.to_put_right(mandate_id, args, user)
+    try:
+        r = XW.to_put_right(mandate_id, args, user)
+    except Exception as e:                              # noqa: BLE001 - review 1: said, never a failure of the whole list
+        if getattr(e, "status", None) == 404:
+            raise
+        return {"open": False, "basis": _basis("unreadable", id_="crosswalk")}
     if r is None:
         return {"open": False, "basis": _basis("right_none")}
     if "join" in r:
@@ -382,7 +409,8 @@ def pending(mandate_id: str, user: Any = None) -> List[Dict[str, Any]]:
     for r in CC.migration_pending(mandate_id):
         if r["kind"] in X.FILED_APART:
             uid = owner_ids.account_id_of(user) if isinstance(user, dict) else None
-            theirs = uid is not None and r["filed_by"] == uid
+            #  review 1: the representative's own request is theirs to say yes to where one person alone could confirm it
+            theirs = uid is not None and r["filed_by"] == uid and not X.representative_may_ask(mandate_id, uid)
             out.append({"kind": "change", "id": r["cca_id"], "action": r["kind"], "tier": r["tier"],
                         "payload_sha256": r["payload_sha256"], "yours": not theirs,
                         **({"what": _put_right(mandate_id, r["args"], user)} if user is not None else {}),

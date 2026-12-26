@@ -96,17 +96,27 @@ def test_g180_fu9180_a_sensitive_record_is_put_right_only_when_the_representativ
     #  R3: a third administrator overrides, another ratifies: neither is the representative
     _role(m, "a", "admin")
     r3 = filed()
-    m.override("a", r3["cca_id"])
+    #  CHANGED ON PURPOSE (the join with G164 review 2): refused at Change Control's door now, and at the act still
+    assert "sensitive record put right" in m.post("a", f"/api/v1/cca/{r3['cca_id']}/review", {
+        "override_decision": "approved", "reviewer_notes": "made-up", "board_ratification_requested": True}, 403)["detail"]
+    with m.mp.context() as mp:
+        mp.setattr(CC, "refuse_for_the_customer", lambda c, u: None)
+        m.override("a", r3["cca_id"])
     m.ratify("board", r3["cca_id"])
     assert "representative" in join(r3["cca_id"])["detail"], "R3: an administrator stood for the customer"
     _role(m, "a", "user")
     #  R6: a representative who is an administrator too, and files it
     _role(m, "rep", "admin")
-    own = filed(by="rep")
+    #  CHANGED ON PURPOSE (review 1): a filing nobody could ever agree to is refused at the door; past it, still refused
+    assert m.post("rep", "/api/v1/ops/approvals", {"action_id": KIND, "targets": [mid], "args": XW.merge_args(exc[0], c1), "environment":
+                  A.machine_environment()[0], "expires_at": _soon()}, 409)["detail"]["refused"] == "nobody_to_confirm", "R6"
+    with m.mp.context() as mp:
+        mp.setattr(X, "cannot_be_agreed", lambda *a: None)
+        own = filed(by="rep")
     assert listed()[own["cca_id"]]["yours"] is False, "R6: the page offers the filer a yes"
     assert "filed it" in say("rep", own, 403)["detail"] and CC._load_change(own["cca_id"])["status"] == "submitted", "R6"
     with m.mp.context() as mp:
-        mp.setattr(CC, "refuse_filer", lambda *a: None)
+        mp.setattr(CC, "refuse_filer", lambda *a, **k: None)
         say("rep", own)
         m.ratify("board", own["cca_id"])
     assert "the person who filed it" in join(own["cca_id"])["detail"], "R6: the act took a filer's yes"

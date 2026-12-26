@@ -441,15 +441,24 @@ def decide(mandate_id: str, exception_id: str, ws_id: Optional[str], *, by: Any,
         raise Refused("this exception was decided")
     if ws_id is not None and ws_id not in exc["candidates"]:
         raise Refused("a decision names one of the exception's candidates, or a new id")
+    if ws_id is not None and exc.get("source_id") == ERASED:             # review 1 of G180
+        raise Refused(ERASED_SAID, 409)
     if exc["object_type"] in PEOPLE and ws_id is not None:
         _approved_merge(mandate_id, exception_id, ws_id, approval_id)
     target = ws_id or ws_id_for(mandate_id, exc["source"], exc["object_type"], exc["source_id"])
-    with _lock(mandate_id):
+    from agentic_core.migration import execute as X
+    with X.held(mandate_id), _lock(mandate_id):
         doc = _read(mandate_id)
         before = {"entries": list(doc.get("entries") or []), "exceptions": list(doc.get("exceptions") or [])}
         x = next(x for x in doc["exceptions"] if x.get("exception_id") == exception_id)
         if x.get("state") != "open":
             raise Refused("this exception was decided")
+        if ws_id is not None and x.get("source_id") == ERASED:
+            raise Refused(ERASED_SAID, 409)
+        if exc["object_type"] in PEOPLE and ws_id is not None:
+            #  review 1 of G180 - read again where it takes effect, and its single use taken: a record put back does
+            #  not make a used approval good again
+            _approved_merge(mandate_id, exception_id, ws_id, approval_id, use=True)
         e = _append(doc, {"entry_id": "xe-" + uuid.uuid4().hex[:16], "source": exc["source"],
                           "object_type": exc["object_type"], "source_id": exc["source_id"], "ws_id": target,
                           "rule": "decided by a person" + (" (a new id)" if ws_id is None else ""),
@@ -470,7 +479,8 @@ def to_put_right(mandate_id: str, args: Any, user: Any) -> Optional[Dict[str, An
     a = args if isinstance(args, dict) else {}
     if set(a) == {"exception_id", "ws_id"}:
         x = next((x for x in _read(mandate_id).get("exceptions") or [] if x.get("exception_id") == a["exception_id"]), None)
-        if x is None or x.get("state") != "open" or a["ws_id"] not in (x.get("candidates") or []):
+        if x is None or x.get("state") != "open" or a["ws_id"] not in (x.get("candidates") or []) \
+                or x.get("source_id") == ERASED:
             return None
         return {"join": x, "ws_id": a["ws_id"]}
     if "reseal" in a:
@@ -484,7 +494,8 @@ def merge_args(exception_id: str, ws_id: str) -> Dict[str, Any]:
     return {"exception_id": exception_id, "ws_id": ws_id}
 
 
-def _approved_merge(mandate_id: str, exception_id: str, ws_id: str, approval_id: Optional[str]) -> None:
+def _approved_merge(mandate_id: str, exception_id: str, ws_id: str, approval_id: Optional[str], use: bool = False) -> None:
+    """The join's approval read now, or Refused; with use, its single use is taken too (ops/approvals.claim_exact)."""
     from agentic_core.migration import execute as X
     from agentic_core.ops import approvals as A
     kind = "migration.remediate_sensitive"
@@ -504,6 +515,14 @@ def _approved_merge(mandate_id: str, exception_id: str, ws_id: str, approval_id:
     why = X._standing(M.current(mandate_id), ok["approver"], ok.get("ratifier"), kind)       # both must agree (G180)
     if why:
         raise Refused(why, 403)
+    if use:
+        try:
+            A.claim_exact(ex)
+        except A.Refused as r:
+            raise Refused(f"the merge's approval does not hold ({r.code}): {r.reason}"[:300], 403) from None
+
+
+ERASED_SAID = "the source record was erased: a data subject's erased record is never joined to another"
 
 
 # ── a person's one-off re-seal of a crosswalk made before G37 (merged round G89, FU-2744; P16.25) ─────────────────
@@ -547,7 +566,8 @@ def reseal(mandate_id: str, *, by: Any, reason: str, approval_id: Optional[str])
     why = str(reason or "").strip()
     if not why:
         raise Refused("a re-seal records a person's reason")
-    with _lock(mandate_id):
+    from agentic_core.migration import execute as X
+    with X.held(mandate_id), _lock(mandate_id):         # review 1 of G180 - neither who agreed can end before the write
         doc = _read(mandate_id) if _path(mandate_id).exists() else {"entries": [], "exceptions": []}
         todo = unsealed(mandate_id, doc)
         if not todo:
@@ -607,6 +627,10 @@ def _approved_reseal(mandate_id: str, args: Dict[str, Any], approval_id: Optiona
     why = X._standing(M.current(mandate_id), ok["approver"], ok.get("ratifier"), RESEAL_KIND)   # both (G180)
     if why:
         raise Refused(why, 403)
+    try:
+        A.claim_exact(ex)                               # review 1 of G180 - its single use, as a join takes it
+    except A.Refused as r:
+        raise Refused(f"the re-seal's approval does not hold ({r.code}): {r.reason}"[:300], 403) from None
 
 
 # ── a data subject's erasure (FU-2712, G16's own; P16.32) ─────────────────────────────────────────────────────────

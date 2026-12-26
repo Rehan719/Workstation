@@ -38,6 +38,7 @@ G16 (BM-05, BM-06): a step writes only a record in the validated zone (staging.r
 it, and its crosswalk entry is crosswalk.py's (append only, chained)."""
 from __future__ import annotations
 
+import contextlib
 import datetime
 import hashlib
 import json
@@ -61,11 +62,22 @@ HIGH_KINDS = ("migration.activate", "migration.cutover", "migration.remediate_se
 #  recommendation, and told to the Owner the same day; these are not the Owner's words: putting right a customer's
 #  identity, finance, legal, staff or regulated record (migration.remediate_sensitive) needs both too, never one alone,
 #  and whoever FILED it decides neither side (FILED_APART), however many administrators there are.
+#  REVIEW 1 OF G180 (the coordinator's own instruction of the same day, not the Owner's words): that rule needs two
+#  administrators beside the representative, and a platform with one could never put such a record right. So where exactly
+#  ONE person can confirm for the Board, and only there, the representative may ask for it themselves and say yes for their
+#  OWN side (alone_on_the_board); that one administrator, another person, confirms. Two people always; the Board's side is
+#  never the filer's; with nobody but the representative on the Board it is a dead end, and the page and the API say so.
 AGREED_KINDS = ("migration.activate", "migration.cutover", "migration.remediate_sensitive")
 FILED_APART = ("migration.remediate_sensitive",)
 FILED_APART_SAID = ("putting right an identity, finance, legal, staff or regulated record is decided by neither side's filer: "
                     "one person files it, the customer's own representative says yes, and the Board, another person, "
                     "confirms it")
+ALONE_SAID = ("only one administrator can confirm for the Board here, so the customer's own representative asks for it on the "
+              "Command Centre and says yes there, and that administrator, another person, confirms it")
+NOBODY_SAID = ("nobody can confirm it for the Board: no administrator other than the customer's own representative holds an "
+               "account in standing, and one person never stands for both sides. It can go on once another person is an "
+               "administrator, or another person is the customer's representative")
+BOARD_UNREAD_SAID = "the accounts could not be read, so who could confirm it for the Board is not known"
 BOTH_SAID = ("both must agree: the customer's own representative, at their own sign-in, and the Board, another person; "
              "with sign-in off there is one person only, so nothing is agreed")
 MAX_ATTEMPTS = 3
@@ -226,11 +238,80 @@ def execution_args(mandate_id: str, st: Dict[str, Any]) -> Dict[str, Any]:
     return {"step_id": st["step_id"], "digest": st["digest"], "version": st["version"]}
 
 
+@contextlib.contextmanager
+def held(mandate_id: str):
+    """Review 1 of G180 - the locks a permission ends under, held together: the mandate's own (its revocation, and a new
+    representative) and the accounts' (a suspension, a revoked access, a seat on the Board taken away). Whoever writes on
+    another person's yes reads it again and writes INSIDE this, so neither can end between the last check and the write.
+    Taken before the act's own lock, always; nothing long (a snapshot, an upload's files) runs inside it."""
+    from agentic_core.auth import core as _core
+    from agentic_core.config import store_lock
+    with store_lock(M._file(mandate_id)), store_lock(_core._USER_STORE):
+        yield
+
+
+def _on_the_board(acct: Any) -> bool:
+    """Whether this account may confirm for the Board now: a person's, an administrator's, in standing."""
+    from agentic_core.auth import core as _core, loop_principals
+    return (isinstance(acct, dict) and acct.get("role") == "admin" and not loop_principals.is_loop_principal(acct)
+            and not acct.get("revoked_at") and not _core.is_suspended(acct) and not _core.access_revoked(acct))
+
+
+def board_besides(representative_id: Any) -> Optional[set]:
+    """Review 1 of G180 - the account ids of everyone who could confirm for the Board now, other than the customer's
+    representative (an AI tester's account is nobody); None where the accounts cannot be read."""
+    from agentic_core.auth import core as _core, owner_ids, testers
+    try:
+        return {k for n, u in (_core._load_users_strict() or {}).items() if _on_the_board(u) and testers.counts_as_decision(u)
+                for k in (owner_ids.key_of(u, n),) if k and k != representative_id}
+    except Exception:                                   # noqa: BLE001 - not known is said, never guessed
+        return None
+
+
+def alone_on_the_board(representative_id: Any) -> bool:
+    """Whether exactly one person could confirm for the Board: only then may the representative file a FILED_APART act and
+    say yes for their own side of it, since nobody else could file it and leave somebody to confirm."""
+    return bool(representative_id) and len(board_besides(representative_id) or ()) == 1
+
+
+def filed_apart_said(representative_id: Any) -> str:
+    """Who does what for a FILED_APART act on this platform as it stands now, in plain words."""
+    board = board_besides(representative_id)
+    return BOARD_UNREAD_SAID if board is None else (NOBODY_SAID, ALONE_SAID)[len(board)] if len(board) < 2 else FILED_APART_SAID
+
+
+def representative_id(mandate_id: Any) -> Optional[str]:
+    """The mandate's current representative's account id, or None."""
+    try:
+        rec = M.current(mandate_id)
+    except Exception:                                   # noqa: BLE001 - a mandate not read has no representative here
+        rec = None
+    return (((rec or {}).get("versions") or [{}])[-1].get("representative") or {}).get("account_id")
+
+
+def representative_may_ask(mandate_id: Any, account_id: Any) -> bool:
+    """Whether this account is the mandate's current representative and may both ask for a FILED_APART act and say yes to
+    it for their own side now (alone_on_the_board)."""
+    return bool(account_id) and account_id == representative_id(mandate_id) and alone_on_the_board(account_id)
+
+
+def cannot_be_agreed(kind: Any, targets: Any, filer_id: Any) -> Optional[str]:
+    """Review 1 of G180 - why this person's filing of a FILED_APART act could never be agreed, said before it is filed; or
+    None. Filing decides nothing: this only keeps a request nobody could decide out of both queues."""
+    from agentic_core.auth.core import auth_enabled
+    if kind not in FILED_APART or not auth_enabled() or not filer_id:
+        return None
+    rep = representative_id(targets[0]) if isinstance(targets, list) and targets else None
+    board = board_besides(rep)
+    ok = board is not None and (len(board) == 1 if filer_id == rep else bool(board - {filer_id}))
+    return None if ok else filed_apart_said(rep)
+
+
 def _standing(rec: Dict[str, Any], approver: Dict[str, Any], ratifier: Optional[Dict[str, Any]],
               kind: Optional[str] = None) -> Optional[str]:
     """Why the approver (or the ratifier) no longer has standing, or None; for an AGREED_KINDS act, also why the two
     have not both agreed (the Owner's ruling above)."""
-    from agentic_core.auth import loop_principals, owner_ids
+    from agentic_core.auth import owner_ids
     from agentic_core.auth.core import auth_enabled
     from agentic_core.auth import core as _core
     rep = (rec["versions"][-1].get("representative") or {})
@@ -253,15 +334,24 @@ def _standing(rec: Dict[str, Any], approver: Dict[str, Any], ratifier: Optional[
             return "the person who approved this step no longer holds an account in standing"
     if ratifier is not None:
         acct = owner_ids.account_by_id(ratifier.get("user_id")) if auth_enabled() else {"role": "admin"}
-        if not (isinstance(acct, dict) and acct.get("role") == "admin" and not loop_principals.is_loop_principal(acct)
-                and not acct.get("revoked_at") and not _core.is_suspended(acct) and not _core.access_revoked(acct)):
+        if not _on_the_board(acct):
             return "the Board person who ratified this step is no longer on the Board"
     return None
 
 
-def authority(mandate_id: str, st: Dict[str, Any], doc: Dict[str, Any]) -> Optional[str]:
+def _still(mandate_id: str, st: Dict[str, Any], agreed: Dict[str, Any]) -> Optional[str]:
+    """Review 1 of G180 - why a running step may write no further record: its mandate, or one of the people whose yes
+    authority() read when it began, ended since."""
+    chk = M.check(mandate_id, st["op"], st.get("dataset"), version=st["version"])
+    if not chk["allowed"]:
+        return chk["why"]
+    return _standing(M.current(mandate_id), agreed["approver"], agreed.get("ratifier"), st["kind"]) if agreed else None
+
+
+def authority(mandate_id: str, st: Dict[str, Any], doc: Dict[str, Any], agreed: Optional[Dict[str, Any]] = None
+              ) -> Optional[str]:
     """Every check of authority, read NOW: the mandate, and for an A2 step its approval and the approver's standing.
-    None when the step may run; else why it is stopped by authority."""
+    None when the step may run (`agreed` then holds who said yes, for _still); else why it is stopped by authority."""
     chk = M.check(mandate_id, st["op"], st.get("dataset"), version=st["version"])
     if not chk["allowed"]:
         return chk["why"]
@@ -282,6 +372,8 @@ def authority(mandate_id: str, st: Dict[str, Any], doc: Dict[str, Any]) -> Optio
         return f"the approval does not hold ({r.code}): {r.reason}"[:300]
     if st["kind"] in HIGH_KINDS and ok.get("ratifier") is None:
         return "a HIGH migration step needs the Board's ratification of a person's approval"
+    if agreed is not None:
+        agreed.update(approver=ok["approver"], ratifier=ok.get("ratifier"))
     rec = M.current(mandate_id)
     return _standing(rec, ok["approver"], ok.get("ratifier"), st["kind"])
 
@@ -355,7 +447,8 @@ def run_step(mandate_id: str, step_id: str, *, write: Optional[Callable[[str, Di
     writes, as a kill would (the test's stand-in for a killed process)."""
     if not M.valid_id(mandate_id):
         raise Refused("no such mandate", 404)
-    with _lock(mandate_id):
+    agreed: Dict[str, Any] = {}
+    with held(mandate_id), _lock(mandate_id):
         doc = _read(mandate_id)
         st = doc["steps"].get(step_id)
         if st is None:
@@ -375,7 +468,7 @@ def run_step(mandate_id: str, step_id: str, *, write: Optional[Callable[[str, Di
             _stop_successors(doc, step_id, "blocked", st["reason"])
             _write(mandate_id, doc)
             return dict(st)
-        why = authority(mandate_id, st, doc)
+        why = authority(mandate_id, st, doc, agreed)
         if why:
             st["state"], st["reason"] = "stopped_by_authority", why
             _stop_successors(doc, step_id, "stopped_by_authority", why)
@@ -402,7 +495,12 @@ def run_step(mandate_id: str, step_id: str, *, write: Optional[Callable[[str, Di
             for i, r in enumerate(st.get("records") or []):
                 if crash_after is not None and i >= crash_after:
                     raise KeyboardInterrupt("the process was killed mid-batch")
-                (write or (lambda ref, vals: upsert(mandate_id, ref, vals)))(r["source_ref"], r.get("values") or {})
+                with held(mandate_id):                  # review 1 of G180 - read again for EACH record, where it is written
+                    why = _still(mandate_id, st, agreed)
+                    if why:
+                        outcome, reason = "stopped", why
+                        break
+                    (write or (lambda ref, vals: upsert(mandate_id, ref, vals)))(r["source_ref"], r.get("values") or {})
                 rows += 1
                 nbytes += len(json.dumps(r.get("values") or {}, sort_keys=True))
     except KeyboardInterrupt:
@@ -417,6 +515,9 @@ def run_step(mandate_id: str, step_id: str, *, write: Optional[Callable[[str, Di
                         "basis": "measured by this process for this attempt; no price is computed (OD-B8)"}
         if outcome == "done":
             st["state"], st["reason"] = "done", None
+        elif outcome == "stopped":                      # what was written before it ended stays, counted in "actual"
+            st["state"], st["reason"] = "stopped_by_authority", reason
+            _stop_successors(doc, step_id, "stopped_by_authority", reason)
         elif st["attempts"] >= MAX_ATTEMPTS:
             st["state"], st["reason"] = "failed", f"attempts capped at {MAX_ATTEMPTS}: {reason}"
             _stop_successors(doc, step_id, "blocked", st["reason"])
@@ -538,20 +639,21 @@ def activate(mandate_id: Any, vsb_id: Any, approval_id: Any, *, by: Any) -> Dict
            "ratified_by": (ok.get("ratifier") or {}).get("user_id"),
            "blueprint_digest": bp["digest"], "mandate_id": mandate_id}
     #  G164 review 2 - both who agreed, and the mandate, read again just before the write (they may go while this was made)
-    why = _standing(M.current(mandate_id), ok["approver"], ok.get("ratifier"), ACTIVATE_KIND)
-    if why:
-        raise Refused(why, 403)
-    ent = _V._load_vsb(vsb_id)
-    if not isinstance(ent, dict) or ent.get("restricted") is not True:
-        raise Refused("the business is not restricted: it is activated once", 409)
-    ent.setdefault("activations", []).append(dict(act))
-    ent["established"] = {**ent["established"], "restricted": False, "activated": dict(act)}
-    ent["restricted"] = False
-    if "status_before_restriction" in ent:
-        ent["status"] = ent["status_before_restriction"]
-        ent["status_restored_at"] = act["at"]
-    else:
-        ent["status"] = ACTIVE_STATUS
-    _V._save_vsb(ent)
+    with held(mandate_id):                              # review 1 of G180 - and neither can end before it is written
+        why = _standing(M.current(mandate_id), ok["approver"], ok.get("ratifier"), ACTIVATE_KIND)
+        if why:
+            raise Refused(why, 403)
+        ent = _V._load_vsb(vsb_id)
+        if not isinstance(ent, dict) or ent.get("restricted") is not True:
+            raise Refused("the business is not restricted: it is activated once", 409)
+        ent.setdefault("activations", []).append(dict(act))
+        ent["established"] = {**ent["established"], "restricted": False, "activated": dict(act)}
+        ent["restricted"] = False
+        if "status_before_restriction" in ent:
+            ent["status"] = ent["status_before_restriction"]
+            ent["status_restored_at"] = act["at"]
+        else:
+            ent["status"] = ACTIVE_STATUS
+        _V._save_vsb(ent)
     return {"api": "migration-activate/1", "mandate_id": mandate_id, "vsb_id": vsb_id, "restricted": False,
             "status": ent["status"], "activation": act}

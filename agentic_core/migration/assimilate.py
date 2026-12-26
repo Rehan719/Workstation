@@ -332,16 +332,40 @@ def batch(mandate_id: str, object_type: str, source_refs: Any, *, by: Any, vsb_i
     if object_type == "message":
         source_refs = _by_channel(mandate_id, source_refs)
     written, refused = 0, []
+    ended: Optional[str] = None                         # review 1 of G180 - why nothing more is written, once so
+
+    def _ended() -> Optional[str]:
+        """Read again where each record is written (X.held): the mandate, and the person it is written for."""
+        rec, chk = M.current(mandate_id), M.check(mandate_id, "import")
+        if not chk["allowed"]:
+            return f"the mandate does not allow an import now: {chk['why']}"
+        from agentic_core.auth import core, owner_ids
+        me = owner_ids.account_by_id(owner_ids.account_id_of(by))
+        if not M.is_representative(by, rec) or not isinstance(me, dict) or me.get("revoked_at") \
+                or core.is_suspended(me) or core.access_revoked(me):
+            return "the person this is written for no longer holds the mandate, or an account in standing"
+        return None
     cur: Dict[str, Any] = {"channel": None, "rows": []}     # the channel whose messages are pending, and them
 
     def flush() -> int:
-        n = _flush_messages(t, mandate_id, cur["channel"], cur["rows"], by) if cur["channel"] else 0
+        nonlocal ended
+        n = 0
+        if cur["channel"]:
+            with X.held(mandate_id):
+                ended = ended or _ended()
+                if ended:
+                    refused.extend({"source_ref": r["source_ref"], "why": ended} for r in cur["rows"])
+                else:
+                    n = _flush_messages(t, mandate_id, cur["channel"], cur["rows"], by)
         cur["channel"], cur["rows"] = None, []
         return n
     with DC.declared("customer_import"):
         for i, ref in enumerate(source_refs):
             if crash_after is not None and i >= crash_after:
                 raise Killed("the process was killed mid-batch")     # what is pending (not yet written) is lost
+            if ended:
+                refused.append({"source_ref": ref, "why": ended})
+                continue
             try:
                 held = ST.require_validated(mandate_id, ref)
             except ST.Refused as e:
@@ -368,8 +392,13 @@ def batch(mandate_id: str, object_type: str, source_refs: Any, *, by: Any, vsb_i
                                     "mandate_id": mandate_id})
                 continue
             try:
-                _admit(mandate_id, object_type, wid, by)
-                extra = _write_one(t, mandate_id, object_type, ref, wid, v, by)
+                with X.held(mandate_id):
+                    ended = _ended()
+                    if ended:
+                        refused.append({"source_ref": ref, "why": ended})
+                        continue
+                    _admit(mandate_id, object_type, wid, by)
+                    extra = _write_one(t, mandate_id, object_type, ref, wid, v, by)
             except Exception as e:                      # noqa: BLE001 - one record's refusal, said by its reason
                 said = getattr(e, "detail", None) or str(e)
                 refused.append({"source_ref": ref, "why": said[:300] if isinstance(said, str) else type(e).__name__})

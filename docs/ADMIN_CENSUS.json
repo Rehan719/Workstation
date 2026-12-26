@@ -1660,12 +1660,12 @@
   },
   {
    "file": "agentic_core/migration/execute.py",
-   "function": "_standing",
+   "function": "_on_the_board",
    "kind": "role_test",
    "n": 1,
-   "line": 227,
+   "line": 256,
    "class": "platform_op",
-   "why": "whether a ratifier is still on the Board"
+   "why": "whether a person may confirm for the Board now, a ratifier included"
   },
   {
    "file": "agentic_core/notifications.py",

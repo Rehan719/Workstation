@@ -57973,7 +57973,7 @@
       "slot": "OWNER",
       "status": "done",
       "closed_by": "W3952",
-      "note": "",
+      "note": "Review 1 of G180 (2026-12-26, on the coordinator's instruction; not the Owner's words): with exactly one administrator who is not the representative, the representative asks and says yes for their own side and that administrator confirms, two people as before; where the representative is the only administrator, it is said that nobody can confirm it. Held by test_g180r1_.",
       "slot_source": "the ruling's reach is the Owner's; placeholder id, renumbered at the landing",
       "tier": 3,
       "because": "built",
@@ -58029,6 +58029,26 @@
       "close_note": "G164: the ruling is recorded on P14.14, in revision_watch and on FU-2982, which rides P14.10. Guard test_g164_records_. Learned: nothing new was learned",
       "closed_on": "2026-12-26",
       "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-9661",
+      "title": "A person's own permission, a switch, a seat or a ratified record is still read before the lock its write is made under, in these named acts",
+      "why": "Review 1 of G180 put the last check and the write under the permission's own locks (the mandate's file, the standing order's, the accounts') in every act made on ANOTHER person's yes: a join, a re-seal, a cutover and its return, an exclusion, a release, a step's and an import's records one by one, an activation, and work opened on a standing order. Not yet so, each checked a moment before its own lock: (a) the representative's OWN mandate, in execute.plan and move, authority.register, plan_function and the states before the cutover, staging.land, normalise and validate (and a release's files, moved after the release is written), blueprint.propose and approve, equivalence.propose and decide, finance.import_records, reconcile's decisions and reviews, products' runs, cdc.land_changes and resume, bundle.export and restore; the blueprint's approval, read once at an import's start; (b) the Owner's switch auto_role_duties and the loop's stop, which have no lock a writer can hold with its write (role_run.order_refusal, role_duties, commissions.start_on_standing_order); (c) seats and an entity's owner, held in stores of their own: bd.move, assignments.check, readers.map_person, role_run.opener_refusal; (d) a ratified record read before the design's or the roster's lock: design.act and change_terms, people.change_platform_roster, platform_org.apply. Each window is the length of one call. ACCEPT: each reads its permission again inside the lock that ends it, with a guard that finds the store shut at the write; or the item says why not.",
+      "source": "G180 review 1 (the coordinator's request of 26 December 2026)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/migration/execute.py",
+        "agentic_core/org/standing_order.py",
+        "agentic_core/org/role_run.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P16.25",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P16.25: the reference migration's own attacks; found while reviewing G180 (placeholder id, renumbered at the landing)",
+      "tier": 2
     }
   ],
   "routes": [

@@ -326,8 +326,14 @@ def release(mandate_id: str, item_id: str, approval_id: str) -> Dict[str, Any]:
     if why:
         raise Refused(why, 403)
     who = {"approval_id": approval_id, "approver": ok["approver"].get("user_id"), "at": _now()}
-    with _lock(mandate_id):
+    with X.held(mandate_id), _lock(mandate_id):         # review 1 of G180 - read again where the release is written
+        _allowed(mandate_id, "stage")
+        why = X._standing(M.current(mandate_id), ok["approver"], ok.get("ratifier"))
+        if why:
+            raise Refused(why, 403)
         doc = _read(mandate_id)
+        if any(isinstance(r, dict) and r.get("approval_id") == approval_id for r in doc.get("releases_used") or []):
+            raise Refused("this approval was used for a release already; an approval is one release's")
         doc["items"][item_id]["release"] = who
         doc.setdefault("releases_used", []).append({"approval_id": approval_id, "item": item_id})
         _write(mandate_id, doc)

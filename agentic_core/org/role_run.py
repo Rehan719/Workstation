@@ -545,9 +545,14 @@ def order_refusal(job: Dict[str, Any]) -> Optional[str]:
     order may not go on: the switch off, or the order no longer standing. Read again after it composed, just before
     anything is delivered (commissions.run_entity_job): work running when either is taken away delivers nothing."""
     p = job.get("payload") if isinstance(job, dict) and isinstance(job.get("payload"), dict) else {}
-    if not p.get("standing_order"):
-        return None
     from agentic_core.org import assignments as A
+    if not p.get("standing_order"):
+        #  review 1 of G180 - work a person opened by hand: its seat, and that person's own standing, read here too
+        if not is_seat_job(job):
+            return None
+        vid = str(p.get("vsb_id") or "")
+        a = next((x for x in A.read_all(vid) if x.get("assignment_id") == p.get("assignment_id")), None) or {}
+        return opener_refusal(vid, str(p.get("seat_id") or ""), str((a.get("run") or {}).get("opened_by") or ""))
     from agentic_core.org import standing_order
     if not duties_switch():
         return "the Owner's switch auto_role_duties is off, so work opened on a standing order delivers nothing"
@@ -720,7 +725,8 @@ def run_job(job: Dict[str, Any]) -> str:
     me = es.acting() or {}
     c = cm.read_all()["commissions"].get(job.get("commission_id")) or {}
     art = c.get("entity_artefact") or {}
-    with A._lock(vid):
+    from agentic_core.org import standing_order as _so180
+    with A._lock(vid), _so180.held(vid):                # review 1 of G180 - neither the order nor its giver ends before the write
         rows = A.read_all(vid)
         a = next((x for x in rows if x.get("assignment_id") == aid), None)
         if a is None or a.get("state") != "open":
