@@ -22,7 +22,7 @@ client: a missing or foreign one is 403. Then the token (remote_auth.check), who
 
 THE TRANSPORT. POST one JSON-RPC message and get one JSON answer (202 for a notification); no event stream is offered
 (GET is 405). The 2026-07-28 revision is stateless: its version header must equal the message's own, and a method or
-name header, when sent, must equal the message's. The 2025-11-25 handshake opens a session (Mcp-Session-Id), which
+name header, when sent, must equal the message's (else 400 and -32020, as the revision's schema says). The 2025-11-25 handshake opens a session (Mcp-Session-Id), which
 belongs to the token that opened it, ends with it, by DELETE, or after SESSION_IDLE seconds. The frames, the methods and
 the surface are the stdio server's own (wire.py, dispatch.py, server.py): the same bounds, fixed errors and per-read
 ownership checks. One request at a time for a token, RATE_PER_MINUTE a minute.
@@ -298,13 +298,21 @@ class RemoteAccess:
             return _response(202)
         meta = (f.params or {}).get("_meta")
         modern = isinstance(meta, dict) and dispatch.META_VERSION in meta
-        said = a.one("mcp-protocol-version")
+        #  G149 (FU-3051) - read against the 2026-07-28 schema vendored in interop/schemas/mcp: values that do not match the
+        #  body, or a required header missing or malformed, are its HeaderMismatchError (-32020) under a 400, never the
+        #  -32600 this answered before (docs/MCP_CONFORMANCE.json, http)
+        try:
+            said, method, name = (a.one(h) for h in ("mcp-protocol-version", "mcp-method", "mcp-name"))
+        except remote_auth.Refused:
+            return answer(wire.error(f.id, "header_mismatch"), 400)
         if modern:
             #  the headers a proxy may read must be the message's own, or the two would be judged as different calls
-            if said != meta[dispatch.META_VERSION] or a.one("mcp-method") not in (None, f.method) or a.one(
-                    "mcp-name") not in (None, (f.params or {}).get("name", (f.params or {}).get("uri"))):
-                return answer(wire.error(f.id, "invalid_request"), 400)
+            if said != meta[dispatch.META_VERSION] or method not in (None, f.method) or name not in (
+                    None, (f.params or {}).get("name", (f.params or {}).get("uri"))):
+                return answer(wire.error(f.id, "header_mismatch"), 400)
             d = dispatch.Dispatcher(t["surface"])
+        elif said == dispatch.MODERN:                      # the header names the revision and the message does not
+            return answer(wire.error(f.id, "header_mismatch"), 400)
         else:
             if said is not None and said != dispatch.LEGACY:
                 return answer(wire.error_with(f.id, "unsupported_version", {

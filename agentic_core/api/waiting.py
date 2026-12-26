@@ -10,7 +10,11 @@ One list, reached from the first screen, of what waits on the person asking, rea
   and each material economy action a review approved, which only the Owner's own decision releases. An administrator
   records all three, so they wait on an administrator; with sign-in off, on the one person using this machine.
 The census of the stores that hold something waiting on a person (W1087) found more; each was named as not read yet
-until the list read it, and since W1095 the list reads every one of them (FU-1270).
+until the list read it, and since W1095 the list reads every one of them (FU-1270). Every store the code writes is judged
+once in agentic_core/api/_waiting_census.py (G149, FU-3046): read here, named as not read yet, or nothing in it waits.
+- an agreement whose current text a person has reviewed and nobody has approved (G149, FU-3046, decided): it belongs on
+  the list, because its next step is one person's act, its maker's, and nothing else moves it. A draft nobody has
+  reviewed does not: it is work in progress, which waits on nobody.
 The agreement and asset records are kept only for a signed-in person (the Owner's ruling of 2026-10-12), so with
 sign-in off the list says so and reads the rest. A store it cannot read is said in its place, with why, and the rest
 of the list still stands. What it does not read yet is named, so an empty list is never taken for nothing waiting
@@ -19,12 +23,13 @@ from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
 
+from agentic_core.api import _waiting_census
 from agentic_core.auth.core import auth_enabled, get_current_user
 
 router = APIRouter(prefix="/api/v1/waiting", tags=["waiting"])
 
 READS = ["the obligations on your agreement records: each one falling due within the window or past its date, and "
-         "each one no person has confirmed",
+         "each one no person has confirmed; and an agreement whose current text is reviewed and not yet approved",
          "your projects: each proposal to move one to another stage, which waits on your decision",
          "your asset records: a fact whose evidence lapses within the window, a fact whose evidence has lapsed with "
          "nothing current in its place, and a declaration of readiness withdrawn because what it rests on lapsed",
@@ -62,8 +67,9 @@ READS = ["the obligations on your agreement records: each one falling due within
          "an administrator's emergency access to a customer business's records waiting for the Board's ratification, "
          "each said overdue once its due instant has passed; the Board records it, so it waits on an administrator"]
 #  W1087 - the census of the stores that hold something waiting on a person found these as well; each is named until
-#  the list reads it (FU-1270)
-NOT_READ_YET: list = []   # W1095 - the list reads every store the census found (FU-1270)
+#  the list reads it (FU-1270). W1095 emptied it; G149 (FU-3046) - it is made from the census every store is held to
+#  (agentic_core/api/_waiting_census.py), which found what stores built since then hold
+NOT_READ_YET: list = _waiting_census.not_read_yet()
 WHERE = {"agreement": "the agreements on the Law page", "asset": "the assets on the Law page",
          "change": "Change Control's queue", "ratification": "the Board's ratifications",
          #  W1088 (FU-1270)

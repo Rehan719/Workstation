@@ -138,14 +138,19 @@ def states(env: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
         out["delegations"] = {"read": True, "live": [{"id": r.get("id"), "protocols": list(
             ((r.get("scope") or {}).get("protocols")) or []), "expires_at": r.get("expires_at")} for r in live],
             "basis": "every delegation not revoked, expired or past its deadline, read now"}
+        from agentic_core.interop import witness as W          # G149 review 1 (FU-3074) - the limit, where the Owner reads
         standing = [r for r in S.rows() if not r.get("lifted_at")]
         out["stops"] = {"read": True, "standing": [{"id": r.get("id"), "scope": r.get("scope"),
                                                     "at": r.get("made_at")} for r in standing],
                         "said": "a stop is made by anyone the platform lets act and lifted only by the Owner at the "
-                                "terminal (python -m agentic_core.interop stop); this page shows them"}
-    except Exception:                                          # noqa: BLE001 - said
-        out["delegations"] = {"read": False, "basis": "the ledger could not be read whole"}
-        out["stops"] = {"read": False, "basis": "the ledger could not be read whole"}
+                                "terminal (python -m agentic_core.interop stop); this page shows them. An older copy of "
+                                "the record of stops and ends put back: " + W.state()["said"]}
+    except Exception as e:                                     # noqa: BLE001 - said
+        #  G149 review 2 (FU-3074) - and why, with what to do, when the store's own fixed sentence says it (no path in it)
+        why = "the ledger could not be read whole" + (
+            f": {e.problem}" if "What to do" in str(getattr(e, "problem", "")) else "")
+        out["delegations"] = {"read": False, "basis": why}
+        out["stops"] = {"read": False, "basis": why}
     out["coverage"] = coverage.summary()
     out["links"] = [{"tab": "mcp", "what": "the MCP grants tab (MCP-B04's governance panel)"},
                     {"tab": "migration", "what": "the Command Centre (BM-20)"}]

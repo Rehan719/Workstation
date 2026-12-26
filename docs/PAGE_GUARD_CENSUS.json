@@ -14,12 +14,12 @@
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 43,
   "pages": 308,
-  "rendered_test_files": 429,
-  "testids_declared": 2902,
-  "testids_exercised": 2054,
-  "testids_not_exercised": 848,
-  "testid_templates": 187,
-  "testid_templates_exercised": 127
+  "rendered_test_files": 430,
+  "testids_declared": 2908,
+  "testids_exercised": 2059,
+  "testids_not_exercised": 849,
+  "testid_templates": 190,
+  "testid_templates_exercised": 130
  },
  "overrides": {
   "test_w3400_pr479_a_page_served_without_preview_asks_nothing_of_preview": {
@@ -6818,9 +6818,9 @@
    "source": 0,
    "unclassified": 1,
    "driving_a_route": 1,
-   "rendered_tests": 1,
-   "testids": 7,
-   "testids_exercised": 1
+   "rendered_tests": 2,
+   "testids": 13,
+   "testids_exercised": 6
   },
   "apps/workstation-superapp/src/components/governance/LoopPanel.tsx": {
    "tests": 0,
@@ -14746,6 +14746,7 @@
    "drives_route": true,
    "kind": "unclassified",
    "rendered_tests": [
+    "apps/workstation-superapp/src/components/governance/AgentTurns.g149.test.tsx",
     "apps/workstation-superapp/src/components/governance/CommissionTrace.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/Downloads.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.actions.test.tsx",
@@ -22908,6 +22909,58 @@
     "apps/workstation-superapp/src/pages/TransformationDashboard.test.tsx"
    ]
   },
+  "agent-turns": {
+   "pages": [
+    "apps/workstation-superapp/src/components/governance/CommissionTrace.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/governance/AgentTurns.g149.test.tsx"
+   ]
+  },
+  "agent-turns-agent": {
+   "pages": [
+    "apps/workstation-superapp/src/components/governance/CommissionTrace.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/governance/AgentTurns.g149.test.tsx"
+   ]
+  },
+  "agent-turns-ask": {
+   "pages": [
+    "apps/workstation-superapp/src/components/governance/CommissionTrace.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/governance/AgentTurns.g149.test.tsx"
+   ]
+  },
+  "agent-turns-cannot": {
+   "pages": [
+    "apps/workstation-superapp/src/components/governance/CommissionTrace.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/governance/AgentTurns.g149.test.tsx"
+   ]
+  },
+  "agent-turns-prompt": {
+   "pages": [
+    "apps/workstation-superapp/src/components/governance/CommissionTrace.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/governance/AgentTurns.g149.test.tsx"
+   ]
+  },
+  "agent-turns-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/governance/CommissionTrace.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "agreement-approval-ended": {
    "pages": [
     "apps/workstation-superapp/src/components/AgreementsPanel.tsx"
@@ -28485,6 +28538,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/components/governance/AgentTurns.g149.test.tsx",
     "apps/workstation-superapp/src/components/governance/CommissionTrace.test.tsx"
    ]
   },
@@ -47564,6 +47618,24 @@
   "account-": {
    "pages": [
     "apps/workstation-superapp/src/pages/Accounts.tsx"
+   ],
+   "exercised": true
+  },
+  "agent-turn-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/governance/CommissionTrace.tsx"
+   ],
+   "exercised": true
+  },
+  "agent-turn-prompt-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/governance/CommissionTrace.tsx"
+   ],
+   "exercised": true
+  },
+  "agent-turn-start-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/governance/CommissionTrace.tsx"
    ],
    "exercised": true
   },

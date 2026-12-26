@@ -487,6 +487,7 @@ def deliver(vsb_id: str, assignment_id: str, me: str, here, text: str) -> Dict[s
 
 async def ai_draft(vsb_id: str, assignment_id: str, me: str, here) -> Dict[str, Any]:
     """An AI seat's output: the organisation's AI drafts it from the assignment's own words only, labelled a draft."""
+    from agentic_core.ai import forecast_rule as _fr3037
     from agentic_core.org import envelope
     a = find(vsb_id, assignment_id, me, here)
     if a.get("holder") != "ai":
@@ -501,8 +502,10 @@ async def ai_draft(vsb_id: str, assignment_id: str, me: str, here) -> Dict[str, 
                         provenance=[ids for ids, _ in items], classification=None, requested_action="draft")
     try:
         #  user_text None: the task is the module's own sentence; the person typed nothing at this call
-        got = await envelope.ask(vsb_id=vsb_id, task="Draft the expected output of this assignment.", items=items,
-                                 label=AI_DRAFT_LABEL, env=env, user_text=None)
+        #  G149 (FU-3037) - but the assignment's words are the ask, so the forecast-figure rule reads them at the gateway
+        with _fr3037.asking(*(words for _ids, words in items)):
+            got = await envelope.ask(vsb_id=vsb_id, task="Draft the expected output of this assignment.", items=items,
+                                     label=AI_DRAFT_LABEL, env=env, user_text=None)
     except envelope.Refused as e:
         raise Refused(e.status, e.detail) from None
     if got["withheld"] or not got["text"].strip():

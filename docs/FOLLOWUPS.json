@@ -46388,7 +46388,7 @@
       "slot": "P17.38",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G149 (2026-12-26): the register has the type (\"protocol peer, not a model\": one peer a row, by its id, the two non-personal classes, held until the Owner's dated decision) and use_register.peer_row reads it; permitted_use_admitted still answers False for every peer, a described or an admitted one too. LEFT OPEN for P17.38: the Owner's engagement, and the reading of the row there. Guard test_g149_safety.py test_fu2844_.",
       "slot_source": "G19 places it on P17.38, any outbound A2A, push or live peer only as an outside engagement: the Owner's act that alone makes a peer operational"
     },
     {
@@ -47691,7 +47691,7 @@
       "slot": "P2.40",
       "status": "open",
       "closed_by": null,
-      "note": "G90 (W3422, 2026-12-23): built, not closed: integration_tests/test_g90_ci_rows.py's test_g90_fu2929_on_windows_... runs on the Windows CI job (Backend on Windows runs the whole integration_tests folder; a structural guard holds that nothing there leaves the file out, and that the leg is skipped only off Windows and fails, never skips, on the GitHub runner) against real stores: one given an allow entry for Everyone with write (icacls /grant *S-1-1-0:(W)) and one given to LOCAL SERVICE (icacls /setowner *S-1-5-19), each refused by holds.store_kept_by_the_owners_user and by the W2808 reader (holds._owner_records), and the Owner's own store read. The default owner: the choice is recorded, not a new comparison: an elevated process's token's default owner is the Administrators group, which windows_store_refusal trusts with SYSTEM since PR 488; a policy that sets another default owner would be refused (fail closed). The row closes on the first green Backend on Windows run after this round lands, that run's log read; its blinds (each leg with its refusal taken out, red) are taken on a Windows machine, as no Windows is reached here.",
+      "note": "G90 (W3422, 2026-12-23): built, not closed: integration_tests/test_g90_ci_rows.py's test_g90_fu2929_on_windows_... runs on the Windows CI job (Backend on Windows runs the whole integration_tests folder; a structural guard holds that nothing there leaves the file out, and that the leg is skipped only off Windows and fails, never skips, on the GitHub runner) against real stores: one given an allow entry for Everyone with write (icacls /grant *S-1-1-0:(W)) and one given to LOCAL SERVICE (icacls /setowner *S-1-5-19), each refused by holds.store_kept_by_the_owners_user and by the W2808 reader (holds._owner_records), and the Owner's own store read. The default owner: the choice is recorded, not a new comparison: an elevated process's token's default owner is the Administrators group, which windows_store_refusal trusts with SYSTEM since PR 488; a policy that sets another default owner would be refused (fail closed). The row closes on the first green Backend on Windows run after this round lands, that run's log read; its blinds (each leg with its refusal taken out, red) are taken on a Windows machine, as no Windows is reached here. G149 (2026-12-26): the legs DO run on Windows: Backend on Windows of run 51873273338 (commit 6bb44603, which holds G90) passed the whole suite, 3,333 passed and 59 skipped; the leg's one skip is off Windows and on the runner it fails and never skips, so it ran and passed, though the log prints no name. LEFT OPEN for its blinds: test_g149_safety.py test_fu2929_on_windows_ takes each leg's one fact out of what Windows itself says and sees the refusal go, and a step of the job now runs both files' Windows legs by name (-v -rs). It closes on the first green run that names both.",
       "slot_source": "the Owner's records item (P2.40) that FU-2474 rode",
       "tier": 2
     },
@@ -50084,7 +50084,7 @@
       "slot": "P5.1",
       "status": "open",
       "closed_by": null,
-      "note": "G80 (merged round, 2026-12-23): BUILT in part, LEFT OPEN. A PYTHON child a test starts is now inside the guard: for the session conftest puts integration_tests/_child_socket_guard first on PYTHONPATH (its sitecustomize checks the child's own connect, connect_ex, sendto, sendmsg and name lookups as the test process's are checked, refusing another machine's address, another machine's name and the proxies' addresses, and then hands over to the sitecustomize it stands in front of), names a record file the child writes each refusal to, and the per-test teardown counts the child's refusals as the test's own, so a test whose child tried fails even when the child swallowed the error (driven: a throwaway test whose child dialled a reserved outside address failed at teardown naming it). The Windows proactor half was closed by W-OUT's review 2 (test_wout_review2_). Left open, precisely: a child that is not Python (curl, node, a compiled program), and a Python child started with -I, -E or -S or with an environment that drops PYTHONPATH, still reach the system's network stack unrefused; closing those needs an OS-level network namespace or firewall for the test run. Guards so far: test_g80_checks.py test_fu3006_. G80 review 1 (2026-12-24): a multiprocessing 'fork' child's refusal was kept in the child's own copy of the list (refused, but its swallowed attempt failed no test): now written to the record file; and a child's reverse lookup of another machine's address (gethostbyaddr, getnameinfo) is refused as the parent's is. Also left open: a socket a Python child opens below the socket module (the _socket module, a C extension's own sockets). Guard: test_g80_checks.py test_fu3006_review1_.",
+      "note": "G80 (merged round, 2026-12-23): BUILT in part, LEFT OPEN. A PYTHON child a test starts is now inside the guard: for the session conftest puts integration_tests/_child_socket_guard first on PYTHONPATH (its sitecustomize checks the child's own connect, connect_ex, sendto, sendmsg and name lookups as the test process's are checked, refusing another machine's address, another machine's name and the proxies' addresses, and then hands over to the sitecustomize it stands in front of), names a record file the child writes each refusal to, and the per-test teardown counts the child's refusals as the test's own, so a test whose child tried fails even when the child swallowed the error (driven: a throwaway test whose child dialled a reserved outside address failed at teardown naming it). The Windows proactor half was closed by W-OUT's review 2 (test_wout_review2_). Left open, precisely: a child that is not Python (curl, node, a compiled program), and a Python child started with -I, -E or -S or with an environment that drops PYTHONPATH, still reach the system's network stack unrefused; closing those needs an OS-level network namespace or firewall for the test run. Guards so far: test_g80_checks.py test_fu3006_. G80 review 1 (2026-12-24): a multiprocessing 'fork' child's refusal was kept in the child's own copy of the list (refused, but its swallowed attempt failed no test): now written to the record file; and a child's reverse lookup of another machine's address (gethostbyaddr, getnameinfo) is refused as the parent's is. Also left open: a socket a Python child opens below the socket module (the _socket module, a C extension's own sockets). Guard: test_g80_checks.py test_fu3006_review1_. G149 (2026-12-26): ON LINUX CLOSED UNDERNEATH: conftest moves the whole run, before it starts anything, into a network namespace that holds the loopback alone (integration_tests/_net_seal.py), so a child of any kind, -I or not Python, has no route to another machine nor to the machine's proxy; tried in a throwaway fork first, and where the machine refuses it nothing is changed and state() says why. Seen sealed on this machine (as root); the ordinary-user way is for the Linux CI runner, whose log has not been read. LEFT OPEN: Windows and macOS have no such thing in a process: there conftest refuses to start curl, wget, ssh and their like toward another machine, and _net_seal.OPEN lists what stays outside (a program of another kind, an isolated Python child, a socket below the socket module). A per-program outbound block on the Windows runner would close it. Guards test_g149_safety.py test_fu3006_.",
       "slot_source": "a suite-isolation rider, beside the suite-reliability rows already on this item (FU-1085)",
       "tier": 2
     },
@@ -50906,8 +50906,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P3.30",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3495",
       "note": "BUILT IN PART (G99, 2026-12-24) under W3446, the one rule on the conversational doors and the entity channel; the row stays OPEN at G99's landing: legal/specialist.reserved_help, which every conversational door reads before anything runs, ends in ai/forecast_rule.door_help, so each refuses a forecast figure by the one stated rule in its own shape. The routes that write a document a person asked for by name (a plan, a report) are not conversational doors and do not read it. Guard: integration_tests/test_g99_cleanup.py test_fu3037_ (blind red). Review 1: an ask split over a door's first field and another, or written with hidden or full-width characters, is refused too (test_g99_review1_a_forecast_ask_). Review 2: a guard drives every answering door by itself (test_g99_review2_every_answering_door_), and the AI in an entity's channel refuses the task too (org/ai_participant.ask). G99's landing (W3446, 2026-12-24): still left: the analysing and document doors (G99's duplicate row FU-3075 dropped as this same work). For the Owner to confirm or change, the recommendation: the platform never generates forecast figures; a person may type their own assumed figures only into their own planning document, shown to them as 'your assumption', never on a public page, an export to others or anything the platform composes. G147 (2026-12-26): the row that carried this one in its file (FU-2903) is closed, and what is left here is the Owner's to confirm or change (the recommendation above), so it is slotted OWNER; nothing of it is built or dropped by G147, and no door changed. The review of G147 (2026-12-26) put it back on P3.30 and batched it: its ACCEPT is a build (each AI door that composes an answer reads the one rule), no act of the Owner's; the recommendation above stands as the build's default (G108b's planning document already follows it) unless the Owner changes it.",
       "slot_source": "the review of G147 (2026-12-26): back where G84 filed it, the tier-3 queue (P3.30); what is left (the analysing and document doors reading the one rule) is a build, not the Owner's act",
       "tier": 3,
@@ -50916,7 +50916,10 @@
         "file": "agentic_core/api/native_ai.py",
         "by": "W3490",
         "on": "2026-12-26"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G149 (2026-12-26): one rule at one point: agentic_core/ai/gateway.py reads forecast_rule.stopped before any model or floor on its three ways in (query_meta, the stream, run_admitted for complete, ensemble, swarm and tree), over the person's words each door passes or names (forecast_rule.asking); the entity's commission job, which composes on the floor itself, reads it too. The rule now leaves a person's own stated plan, a product that forecasts and talk of the future. Guards test_g149_safety.py test_fu3037_ (a census red for a new door that names no person's words or goes round the gateway; each way driven; the words that are and are not an ask), blinds red. What the platform's own prompts ask for is FU-3443. W3495 is a placeholder round id; the landing renumbers. Learned: nothing new was learned"
     },
     {
       "id": "FU-3038",
@@ -51124,7 +51127,7 @@
       "slot": "P5.14",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G149 (2026-12-26): BUILT. agentic_core/api/_waiting_census.py judges every store the code writes once (read by the list, named as not read yet, or nothing in it waits), and test_g149_safety.py test_fu3046_ is red for a store in none; it found kinds of record built since W1095 that wait on a person and were missing, now named on the list (FU-3444). The agreements question decided and built: an agreement whose current text is reviewed and not approved waits on its maker; a draft nobody has reviewed waits on nobody. LEFT OPEN for its last clause only: P5.14's completion record and mark, which cite this.",
       "slot_source": "P5.14's critic of 2026-11-21 (A10), left open by G14 for the method rounds; FU-3028 asks a row for what is unmet",
       "tier": 2
     },
@@ -51226,7 +51229,7 @@
       "slot": "P14.10",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G149 (2026-12-26): remote access read against what the vendored 2026-07-28 schema says of HTTP, recorded in docs/MCP_CONFORMANCE.json (http), each rule's words read from the vendored file at every check. One difference mended: a header that does not match the message, or is missing or sent twice, answered 400 with -32600 and now answers 400 with -32020 (HeaderMismatchError). LEFT OPEN: the revision's transport page is not in the tree (whether the method and name headers are required, the status of other errors), and the official client was not driven (the locked package holds types only). Guard test_g149_safety.py test_fu3051_.",
       "slot_source": "P14.10's statement names this part and G95 did not build it, so its row rides the same item"
     },
     {
@@ -51570,11 +51573,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.37",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3495",
       "note": "",
       "slot_source": "no agent runs before the Owner's switches; P17.37 is the ACP faces' activation item",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G149 (2026-12-26): the commission trace asks for a turn, shows the exact prompt beside the digest its approval is bound to, and says before anybody is asked why a turn could not run (the switches, no heartbeat in this process, no opener set up); a queued turn is claimed only by the process that holds its prompt, and a start anywhere else spends no approval and no delegation. Every switch stays off and no opener is installed. Guards test_g149_safety.py test_fu3067_ and AgentTurns.g149.test.tsx, blinds red. W3495 is a placeholder round id; the landing renumbers. Learned: nothing new was learned"
     },
     {
       "id": "FU-3068",
@@ -51738,11 +51744,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.27",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3495",
       "note": "",
       "slot_source": "P16.27's activation (the switch on) needs it first; found by G99's review 1 of FU-3043",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G149 (2026-12-26): a private address needs both words: the representative's own_network and the operator's MIGRATION_OWN_NETWORKS (protected, unset, read at each call), an entry naming one mandate, one host and one private block; read again at every redirect and every answer of a name; mapped, translated, 6to4, compatible and one-number forms refused or judged as the address they carry. Guard test_g149_safety.py test_fu3073_, blinds red. W3495 is a placeholder round id; the landing renumbers. Learned: nothing new was learned"
     },
     {
       "id": "FU-3074",
@@ -51759,7 +51768,7 @@
       "slot": "P17.39",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G149 (2026-12-26): BUILT, LEFT OPEN. agentic_core/interop/witness.py witnesses both records' length and last hash: in the running process's memory always (any store can take it with one call, witness.whole or witness.chained; both files put back, cut or taken away are refused while the platform runs, and stops stand), and in a folder on another disk when the operator names one (INTEROP_WITNESS_DIR, protected, unset), read whenever the record is, so a rollback made while the platform was stopped is refused too. Closes when the machine that will be used has that folder on another disk (witness.state() says whether it is); with none, a rollback made while stopped is not seen, and it says so. Guards test_g149_safety.py test_fu3074_.",
       "slot_source": "the same slot as FU-3056, whose disclosed limit it is; found by G94 and G99, judged by G99's review 1 to be too large for it",
       "tier": 2
     },
@@ -56623,6 +56632,47 @@
       "close_note": "G153: the four are in IVVA's registry (E1, the Supply Chain Verifier's), started by a person or filed by the landing trigger when package-lock.json, poetry.lock or requirements.txt changed; the cadence leaves them out; the switch stays off. Guards test_g153_fu3442_ (blinds B6, B7). Learned: nothing new was learned",
       "closed_on": "2026-12-26",
       "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3443",
+      "title": "The platform's own prompts ask a model for revenue projections nobody asked for: the forecast-figure rule reads a person's words, never the platform's",
+      "why": "Found by G149's census (FU-3037). The simulation output of synthesis/api.py (projections year_1, year_3, year_5 as USD numbers), synthesis_studio's business stages, api/intelligence.py's plan and MRR sections, api/v310/business.py's quarterly figures, capital_fund's valuation, v290 ceo_generate and projects/api.py's plan prompts each tell the model to write projected revenue. So a person who asks only for a plan is given forecast figures the platform composed, which is what the rule (forecast_rule.RULE) refuses when they ask for them. The recommendation of G99 (FU-3037's note) waits for the Owner: the platform never generates forecast figures; a person may type their own assumed figures into their own planning document. ACCEPT: once the Owner has confirmed or changed that, each such prompt asks for the drivers and the assumptions a person must supply and for no figure, or the figure is labelled as the ruling says; a census guard over the platform's prompts, with a blind.",
+      "source": "G149 (FU-3037)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/synthesis/api.py",
+        "agentic_core/api/synthesis_studio.py",
+        "agentic_core/api/intelligence.py",
+        "agentic_core/api/v310/business.py",
+        "agentic_core/api/capital_fund.py",
+        "agentic_core/api/v290/ceo_generate.py",
+        "agentic_core/projects/api.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P3.30",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the same slot FU-3037 rode: the tier-3 queue for the forecast rule's reach"
+    },
+    {
+      "id": "FU-3444",
+      "title": "The one list of what waits on a person names nineteen kinds of record it does not read yet",
+      "why": "G149's census (FU-3046, agentic_core/api/_waiting_census.py NOT_READ) found that stores built since W1095 hold records that wait on a person: among them a safeguarding concern, a clinical score held for a reviewer, an administrator's request to reach a business's records, a moderator's queue, an assignment, a mentoring request, a held migration upload and a commission waiting to be ended. Each is named on the list as not read yet, so an empty list says so, but the person is not shown the thing itself there. ACCEPT: the list reads each kind through its own module's reader and its own audience rule (never a second reading of who may see it), each moved from NOT_READ to READ with a guard that a second person is shown nothing; or a kind is left named, with why.",
+      "source": "G149 (FU-3046)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/api/waiting.py",
+        "agentic_core/api/_waiting_census.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.15",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the item that extended the one list last (W1817)"
     }
   ],
   "routes": [

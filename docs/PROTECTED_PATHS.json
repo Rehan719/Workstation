@@ -1183,6 +1183,14 @@
    "why": "whether the platform pulls a customer's records from the customer's own system (REST, SFTP, PostgreSQL, MySQL/MariaDB) through the one pull gate, agentic_core/adapters/pull.py (off; the Owner's word, P16.27; G96)"
   },
   {
+   "name": "MIGRATION_OWN_NETWORKS",
+   "why": "which private addresses a migration pull may open: one mandate, one host and one private block an entry, the operator's own word beside the customer's (unset: none; G149, FU-3073)"
+  },
+  {
+   "name": "INTEROP_WITNESS_DIR",
+   "why": "the folder on another disk where the length and last hash of the ledger's append-only records are witnessed, so a rollback of the data disk is refused after a restart too (unset: seen only while the platform runs; G149, FU-3074)"
+  },
+  {
    "name": "WORKER_INSPECT_AI",
    "why": "whether the evaluation harness's own pinned environment may be started (off; merged round G98, OS-04b W3013, P15.15: only through ext_runner, over end states already recorded, no model asked; its result is a lead's evidence, never a promotion; installing and pinning it is the Owner's act at a Sitting)"
   }

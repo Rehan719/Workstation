@@ -6347,6 +6347,28 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/organism/commissions/{commission_id}/agent-turns",
+   "kind": "route",
+   "owner": "agentic_core.api.commissions",
+   "sources": [
+    "agentic_core/api/commissions.py#GET /api/v1/organism/commissions/{commission_id}/agent-turns",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census commission_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/organism/commissions/{commission_id}/agent-turns",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/organism/commissions/{commission_id}/trace",
    "kind": "route",
    "owner": "agentic_core.api.commissions",
@@ -20097,6 +20119,46 @@
    "executes": "not run here",
    "verified": [
     "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/organism/commissions/{commission_id}/agent-turns",
+   "kind": "route",
+   "owner": "agentic_core.api.commissions",
+   "sources": [
+    "agentic_core/api/commissions.py#POST /api/v1/organism/commissions/{commission_id}/agent-turns",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census commission_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/organism/commissions/{commission_id}/agent-turns",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/organism/commissions/{commission_id}/agent-turns/start",
+   "kind": "route",
+   "owner": "agentic_core.api.commissions",
+   "sources": [
+    "agentic_core/api/commissions.py#POST /api/v1/organism/commissions/{commission_id}/agent-turns/start",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census commission_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/organism/commissions/{commission_id}/agent-turns/start",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
    ],
    "effective": "not measured",
    "native": "not classified",
@@ -42663,7 +42725,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 429 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 430 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -42781,6 +42843,7 @@
     "apps/workstation-superapp/src/components/enterprise/SeatsPanel.said.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/SeatsPanel.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/ServiceIdentityPanel.test.tsx",
+    "apps/workstation-superapp/src/components/governance/AgentTurns.g149.test.tsx",
     "apps/workstation-superapp/src/components/governance/CommissionTrace.test.tsx",
     "apps/workstation-superapp/src/components/governance/LoopPanel.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Articulation.test.tsx",
@@ -51604,7 +51667,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 747 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 748 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -51829,6 +51892,7 @@
     "apps/workstation-superapp/src/components/enterprise/SeatsPanel.tsx",
     "apps/workstation-superapp/src/components/enterprise/ServiceIdentityPanel.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/ServiceIdentityPanel.tsx",
+    "apps/workstation-superapp/src/components/governance/AgentTurns.g149.test.tsx",
     "apps/workstation-superapp/src/components/governance/CommissionTrace.test.tsx",
     "apps/workstation-superapp/src/components/governance/CommissionTrace.tsx",
     "apps/workstation-superapp/src/components/governance/LoopPanel.test.tsx",
@@ -55254,7 +55318,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 447 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 448 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -55377,6 +55441,7 @@
     "apps/workstation-superapp/src/components/enterprise/SeatsPanel.said.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/SeatsPanel.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/ServiceIdentityPanel.test.tsx",
+    "apps/workstation-superapp/src/components/governance/AgentTurns.g149.test.tsx",
     "apps/workstation-superapp/src/components/governance/CommissionTrace.test.tsx",
     "apps/workstation-superapp/src/components/governance/LoopPanel.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Articulation.test.tsx",
@@ -72608,6 +72673,7 @@
     "depends_on": [
      "gateway",
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/forecast_rule.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/api/ratified_plan.py",
      "module:agentic_core/auth/owner_ids.py",
@@ -72651,6 +72717,7 @@
     "depends_on": [
      "gateway",
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/forecast_rule.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
@@ -73015,7 +73082,7 @@
    "id": "route_group:agentic_core/api/commissions.py",
    "kind": "route_group",
    "owner": "agentic_core.api.commissions",
-   "what": "7 route path(s) whose handlers are written in agentic_core/api/commissions.py",
+   "what": "9 route path(s) whose handlers are written in agentic_core/api/commissions.py",
    "sources": [
     "agentic_core/api/commissions.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -73027,6 +73094,7 @@
     "health_contract": "none yet",
     "recovery_actions": "none: escalate",
     "depends_on": [
+     "module:agentic_core/ai/forecast_rule.py",
      "module:agentic_core/ai/native/__init__.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/api/_strict_models.py",
@@ -73035,6 +73103,8 @@
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/interop/acp_client/cascade.py",
+     "module:agentic_core/interop/delegation.py",
+     "module:agentic_core/ops/approvals.py",
      "module:agentic_core/org/bd_measures.py",
      "module:agentic_core/organism/jobs.py",
      "module:agentic_core/organism/loop_stop.py",
@@ -73307,6 +73377,7 @@
     "depends_on": [
      "gateway",
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/forecast_rule.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
@@ -74737,6 +74808,7 @@
     "depends_on": [
      "gateway",
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/forecast_rule.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
@@ -75230,6 +75302,7 @@
      "check:immune",
      "gateway",
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/forecast_rule.py",
      "module:agentic_core/ai/native/engine.py",
      "module:agentic_core/ai/native/homeostasis.py",
      "module:agentic_core/api/_ai_provenance.py",
@@ -75884,6 +75957,7 @@
      "check:immune",
      "gateway",
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/forecast_rule.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/api/_strict_models.py",
      "module:agentic_core/config.py",
@@ -76512,6 +76586,7 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "module:agentic_core/api/_review_misses.py",
+     "module:agentic_core/api/_waiting_census.py",
      "module:agentic_core/auth/access_grants.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/avatars/core/ratifications.py",
@@ -79057,6 +79132,7 @@
     "depends_on": [
      "check:immune",
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/forecast_rule.py",
      "module:agentic_core/ai/guardrails.py",
      "module:agentic_core/ai/logger.py",
      "module:agentic_core/ai/memory.py",
@@ -80215,6 +80291,7 @@
     "is": "gateway",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/forecast_rule.py",
      "agentic_core/ai/guardrails.py",
      "agentic_core/ai/logger.py",
      "agentic_core/ai/memory.py",
@@ -80550,6 +80627,12 @@
     "stores": []
    },
    {
+    "file": "agentic_core/api/_waiting_census.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
     "file": "agentic_core/api/a2ui.py",
     "is": "route_group:agentic_core/api/a2ui.py",
     "imports": [
@@ -80744,6 +80827,7 @@
     "is": "route_group:agentic_core/api/business_plan.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/forecast_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/api/ratified_plan.py",
@@ -80766,6 +80850,7 @@
     "is": "route_group:agentic_core/api/capital_fund.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/forecast_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/api/change_control.py",
@@ -80945,6 +81030,7 @@
     "file": "agentic_core/api/commissions.py",
     "is": "route_group:agentic_core/api/commissions.py",
     "imports": [
+     "agentic_core/ai/forecast_rule.py",
      "agentic_core/ai/native/__init__.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/api/_strict_models.py",
@@ -80957,6 +81043,8 @@
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/interop/acp_client/cascade.py",
+     "agentic_core/interop/delegation.py",
+     "agentic_core/ops/approvals.py",
      "agentic_core/org/bd_measures.py",
      "agentic_core/organism/jobs.py",
      "agentic_core/organism/loop_stop.py",
@@ -81086,6 +81174,7 @@
     "is": "route_group:agentic_core/api/digital_twin.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/forecast_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/auth/core.py",
@@ -81833,6 +81922,7 @@
     "is": "route_group:agentic_core/api/products.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/forecast_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/auth/core.py",
@@ -82041,6 +82131,7 @@
     "is": "route_group:agentic_core/api/resource_fabric.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/forecast_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/ai/native/engine.py",
      "agentic_core/ai/native/homeostasis.py",
@@ -82390,6 +82481,7 @@
     "is": "route_group:agentic_core/api/transformation_orchestration.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/forecast_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/api/_strict_models.py",
@@ -82717,6 +82809,7 @@
     "is": "route_group:agentic_core/api/waiting.py",
     "imports": [
      "agentic_core/api/_review_misses.py",
+     "agentic_core/api/_waiting_census.py",
      "agentic_core/api/agreements.py",
      "agentic_core/api/assets.py",
      "agentic_core/api/change_control.py",
@@ -85375,6 +85468,7 @@
     "is": null,
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/forecast_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/api/change_control.py",
      "agentic_core/auth/owner_ids.py",
@@ -85537,7 +85631,9 @@
      "agentic_core/interop/admit.py",
      "agentic_core/interop/delegation.py",
      "agentic_core/ops/approvals.py",
-     "agentic_core/organism/jobs.py"
+     "agentic_core/organism/heartbeat.py",
+     "agentic_core/organism/jobs.py",
+     "agentic_core/sandbox/contain.py"
     ],
     "stores": [
      "store:agents/acp_runs.json"
@@ -85749,6 +85845,7 @@
      "agentic_core/interop/delegation.py",
      "agentic_core/interop/peers.py",
      "agentic_core/interop/stop.py",
+     "agentic_core/interop/witness.py",
      "agentic_core/migration/centre.py"
     ],
     "stores": []
@@ -85923,6 +86020,7 @@
     "imports": [
      "agentic_core/config.py",
      "agentic_core/interop/stop.py",
+     "agentic_core/interop/witness.py",
      "agentic_core/mcp/grants.py"
     ],
     "stores": []
@@ -86017,7 +86115,8 @@
     "is": null,
     "imports": [
      "agentic_core/config.py",
-     "agentic_core/interop/peers.py"
+     "agentic_core/interop/peers.py",
+     "agentic_core/interop/witness.py"
     ],
     "stores": [
      "store:computed:agentic_core/interop/revocations.py:store_path"
@@ -86052,6 +86151,14 @@
      "agentic_core/interop/derive.py",
      "agentic_core/interop/proto_schema.py",
      "agentic_core/model_tag.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/interop/witness.py",
+    "is": null,
+    "imports": [
+     "agentic_core/config.py"
     ],
     "stores": []
    },
@@ -86810,6 +86917,7 @@
     "imports": [
      "agentic_core/ai/context_manifest.py",
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/forecast_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/ai/loop_prompt.py",
      "agentic_core/mcp/servers.py"
@@ -88158,6 +88266,7 @@
     "file": "agentic_core/org/assignments.py",
     "is": null,
     "imports": [
+     "agentic_core/ai/forecast_rule.py",
      "agentic_core/api/change_control.py",
      "agentic_core/api/commissions.py",
      "agentic_core/api/people.py",

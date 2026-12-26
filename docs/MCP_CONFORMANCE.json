@@ -59,6 +59,10 @@
   "errors": "the request's id (null when it could not be read) and a fixed code and message only"
  },
  "fixed_errors": {
+  "header_mismatch": {
+   "code": -32020,
+   "message": "Header mismatch"
+  },
   "parse": {
    "code": -32700,
    "message": "Parse error"
@@ -130,6 +134,73 @@
    "why": "the 2026-07-28 revision defines no ping"
   }
  ],
+ "http": {
+  "about": "Remote access (agentic_core/mcp/remote.py, off) read against what the vendored 2026-07-28 schema says of HTTP, on 26 Dec 2026 (G149, FU-3051). No listener was started for it.",
+  "read_from": {
+   "file": "agentic_core/interop/schemas/mcp/2026-07-28/schema.json",
+   "sha256": "0e41b4ad60f4d5b68129b608dc2569399379f5e165ab30069fc2cbcc354ce6a2"
+  },
+  "rules": [
+   {
+    "at": "$defs/HeaderMismatchError/description",
+    "words": "status code MUST be `400 Bad Request`",
+    "error": -32020,
+    "what": "a header that does not match the body, or a required one missing or malformed",
+    "ours": "400 and -32020 for the version, method and name headers",
+    "state": "conforms",
+    "mended": "G149: it answered 400 with -32600, and -32022 when only the header named the revision"
+   },
+   {
+    "at": "$defs/RequestMetaObject/properties/io.modelcontextprotocol/protocolVersion/description",
+    "words": "header; otherwise the server MUST return a `400 Bad Request`",
+    "error": -32020,
+    "what": "the MCP-Protocol-Version header equals the message's own version",
+    "ours": "400 when it is absent, sent twice or another",
+    "state": "conforms",
+    "mended": null
+   },
+   {
+    "at": "$defs/UnsupportedProtocolVersionError/description",
+    "words": "`400 Bad Request`",
+    "error": -32022,
+    "what": "a version the server does not serve",
+    "ours": "400 and -32022, the versions served listed",
+    "state": "conforms in its status and code; its data leaves out `requested` (see divergences)",
+    "mended": null
+   },
+   {
+    "at": "$defs/MissingRequiredClientCapabilityError/description",
+    "words": "`400 Bad Request`",
+    "error": -32021,
+    "what": "a request that needs a capability the client did not declare",
+    "ours": "never raised: no method served needs a client's capability",
+    "state": "does not arise",
+    "mended": null
+   },
+   {
+    "at": "$defs/SubscriptionsListenRequest/description",
+    "words": "Replaces the previous HTTP GET",
+    "error": null,
+    "what": "no GET endpoint in the revision",
+    "ours": "GET is 405 and no event stream is offered",
+    "state": "conforms",
+    "mended": null
+   },
+   {
+    "at": "$defs/CacheableResult/properties/cacheScope/description",
+    "words": "Caches MUST NOT be shared across",
+    "error": null,
+    "what": "a private answer is not shared by a cache",
+    "ours": "Cache-Control: no-store on every answer",
+    "state": "conforms (stricter: nothing is cached)",
+    "mended": null
+   }
+  ],
+  "not_read": [
+   "the revision's own transport page, which is not in the tree: whether the method and name headers are required of a client (here a sent one must match and an absent one is let through), the status of any other error, of an accepted notification (202 here) and of an ended session (404 here), and the Origin rule (403 here)",
+   "the official client driven against remote access over loopback: the locked official package here holds the types and no client"
+  ]
+ },
  "fixtures": [
   {
    "file": "integration_tests/fixtures/mcp_transcripts/modern.json",

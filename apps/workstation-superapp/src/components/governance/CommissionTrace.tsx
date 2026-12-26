@@ -29,6 +29,10 @@ const PARTS: Array<[string, string]> = [
 ];
 export const entityJobUrl = (id: string) => `${COMMISSIONS}/${encodeURIComponent(id)}/entity-job`;
 export const draftsUrl = (vsb: string) => `${COMMISSIONS}/entity/${encodeURIComponent(vsb)}/drafts`;
+export const turnsUrl = (id: string) => `${COMMISSIONS}/${encodeURIComponent(id)}/agent-turns`;
+export const startTurnUrl = (id: string) => `${turnsUrl(id)}/start`;
+type Turn = { approval_id: string; agent: string; prompt: string; payload_digest: string; expires_at: string; cannot: string[] };
+type Turns = { agents: Array<{ name: string; product: string; cannot: string[] }>; turns: Turn[]; said: string };
 type Draft = { commission_id: string; state: string; what: string;
   draft: { text: string; label: string; at?: string; evidence_level?: string | null; evidence_basis?: string } };
 
@@ -41,6 +45,73 @@ const show = (v: unknown): string => {
     return Object.entries(v as Record<string, unknown>).map(([k, x]) => `${k.replace(/_/g, ' ')}: ${show(x)}`).join(', ');
   }
   return String(v);
+};
+
+// FU-3067 (G149; P17.37) - an administrator asks for one turn of a coding agent here. The page shows the exact prompt the
+// approval is bound to, beside its digest, and says before anybody is asked why a turn could not run (every agent's switch
+// is the Owner's, off). The approval itself is a person's, on the approvals page; nothing here approves anything.
+const AgentTurns: React.FC<{ id: string }> = ({ id }) => {
+  const [got, setGot] = useState<Turns | null>(null);
+  const [agent, setAgent] = useState('');
+  const [prompt, setPrompt] = useState('');
+  const [said, setSaid] = useState('');
+
+  const load = useCallback(async () => {
+    try { setGot((await apiJson(turnsUrl(id))) as Turns); } catch (e) { setGot(null); setSaid(`Not available: ${errorMessage(e)}`); }
+  }, [id]);
+  useEffect(() => { load(); }, [load]);
+
+  const send = async (url: string, body: unknown, done: string) => {
+    setSaid('');
+    try { await apiJson(url, { method: 'POST', body }); setSaid(done); } catch (e) { setSaid(errorMessage(e)); }
+    load();
+  };
+  const chosen = got?.agents.find(a => a.name === agent);
+  const cannot = chosen?.cannot ?? [];
+
+  return (
+    <div data-testid="agent-turns" className="space-y-2 pt-2">
+      <h3 className="text-xs font-semibold text-ink-muted">Ask a coding agent for a turn</h3>
+      {got && (
+        <>
+          <p className="text-xs text-ink-muted">{got.said}</p>
+          <label className="block text-xs text-ink">Agent{' '}
+            <select data-testid="agent-turns-agent" value={agent} onChange={e => setAgent(e.target.value)}
+              className="bg-surface border border-subtle rounded p-1 text-ink">
+              <option value="">choose one</option>
+              {got.agents.map(a => <option key={a.name} value={a.name}>{a.product}</option>)}
+            </select>
+          </label>
+          {chosen && cannot.length > 0 && (
+            <div data-testid="agent-turns-cannot" className="text-xs text-warn">
+              <p>A turn could not run now, so nobody can be asked to approve one:</p>
+              <ul className="list-disc pl-4">{cannot.map(w => <li key={w}>{w}</li>)}</ul>
+            </div>
+          )}
+          <label className="block text-xs text-ink">The exact prompt
+            <textarea data-testid="agent-turns-prompt" value={prompt} onChange={e => setPrompt(e.target.value)} rows={4}
+              className="block w-full bg-surface border border-subtle rounded p-1 text-ink" />
+          </label>
+          <button type="button" data-testid="agent-turns-ask" disabled={!chosen || cannot.length > 0 || !prompt.trim()}
+            onClick={() => void send(turnsUrl(id), { agent, prompt }, 'Asked. A person decides it on the approvals page.')}
+            className="text-xs font-bold text-accent underline disabled:text-ink-muted disabled:no-underline">
+            Ask for approval of this prompt</button>
+          {got.turns.map(t => (
+            <div key={t.approval_id} data-testid={`agent-turn-${t.approval_id}`} className="rounded-xl border border-subtle p-2 space-y-1">
+              <p className="text-xs text-ink-muted break-words">{t.agent} · approval {t.approval_id} · bound to {t.payload_digest} · until {t.expires_at}</p>
+              <pre data-testid={`agent-turn-prompt-${t.approval_id}`} className="text-xs text-ink whitespace-pre-wrap break-words">{t.prompt}</pre>
+              {t.cannot.length > 0
+                ? <p className="text-xs text-warn">It could not run now: {t.cannot.join('; ')}</p>
+                : <button type="button" data-testid={`agent-turn-start-${t.approval_id}`}
+                    onClick={() => void send(startTurnUrl(id), { approval_id: t.approval_id }, 'Started: its job is queued here.')}
+                    className="text-xs font-bold text-accent underline">Start it once it is approved</button>}
+            </div>
+          ))}
+        </>
+      )}
+      {said && <p role="status" data-testid="agent-turns-said" className="text-xs text-ink-secondary">{said}</p>}
+    </div>
+  );
 };
 
 export const CommissionTrace: React.FC<{ entity?: string }> = ({ entity }) => {
@@ -147,6 +218,7 @@ export const CommissionTrace: React.FC<{ entity?: string }> = ({ entity }) => {
               </div>
             );
           })}
+          {!entity && trace.body.state?.value === 'in_progress' && <AgentTurns key={open} id={open} />}
         </div>
       )}
     </section>

@@ -397,6 +397,13 @@ def _the_suite_calls_no_outside_service():
 #  reaches nothing. socket.socketpair builds its own loopback pair (Windows asyncio's self-pipe), which passes as
 #  loopback. A test that stands its own connect in place of this one (test_g19_peers.py) is unaffected, and this one is
 #  back when its patch is undone.
+#  G149 (FU-3006) - and underneath all of it, on Linux, the whole run (this process and every child it starts, of any kind)
+#  is moved onto a network that holds the loopback alone, before anything is started (integration_tests/_net_seal.py)
+import sys as _sys3006
+if os.path.dirname(os.path.abspath(__file__)) not in _sys3006.path:
+    _sys3006.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import _net_seal                                                                                        # noqa: E402
+_net_seal.seal()
 SUITE_DEAD_PROXY = "http://127.0.0.1:47"           # a port nothing serves and no test names
 CHILD_GUARD_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_child_socket_guard")   # G80 (FU-3006)
 CHILD_RECORD = {"path": None}        # the file a test's Python child writes each refused attempt to (G80, FU-3006)
@@ -482,6 +489,20 @@ def _no_test_opens_a_socket_to_another_machine():
     mp.setenv("PYTHONPATH", os.pathsep.join([CHILD_GUARD_DIR] + [x for x in have_path if x != CHILD_GUARD_DIR]))
     real_connect, real_connect_ex, real_sendto = _so.socket.connect, _so.socket.connect_ex, _so.socket.sendto
     session_pid = os.getpid()
+
+    #  G149 (FU-3006) - where the run could not be sealed, a program whose business is the network is not started toward
+    #  another machine, and the attempt is the test's own (an audit hook cannot be taken out: it reads the switch)
+    _started = {"on": not _net_seal.state()["sealed"]}
+
+    def _starts(event, args):
+        if event == "subprocess.Popen" and _started["on"]:
+            why = _net_seal.net_program_refusal(
+                args[1], lambda h: socket_address_is_this_machine(_so.AF_INET6 if ":" in h else _so.AF_INET,
+                                                                  (h.strip("[]"), 0)))
+            if why:
+                _refused("a child process: " + why)
+                raise ConnectionRefusedError(f"the test suite starts no program toward another machine: {why}")
+    _sys3006.addaudithook(_starts)
 
     #  G80 review 1 - A FORKED CHILD carries this guard (its refusal stands) but appends to its own copy of the list, so a
     #  multiprocessing 'fork' child's swallowed attempt failed no test: a refusal in another process is written to the
@@ -613,6 +634,7 @@ def _no_test_opens_a_socket_to_another_machine():
         yield
     finally:
         mp.undo()
+        _started["on"] = False
         CHILD_RECORD["path"] = None
         import shutil as _sh
         _sh.rmtree(rec_dir, ignore_errors=True)

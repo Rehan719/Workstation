@@ -497,6 +497,9 @@ def test_fu3043_a_pull_resolves_once_checks_every_address_and_opens_the_one_it_c
         for found in ((bad,), (PUBLIC, bad)):
             assert go("records.example.test", *found) == (G.NOT_ITS_ADDRESS, []), found
     assert go("typed.example.test", PRIVATE) == (G.NOT_ITS_ADDRESS, [])
+    #  G149 (FU-3073): the customer's word alone opens nothing private; the operator's word beside it does
+    assert go("own.example.test", PRIVATE) == (G.NOT_ITS_ADDRESS, [])
+    monkeypatch.setenv(G.OWN_NETWORKS, ",".join(f"m|own.example.test|{n}" for n in G.OWN_NETWORK))
     for good in (PRIVATE, ULA):
         assert go("own.example.test", good)[1] == [good]
     for bad in (LINK, SHARED, META6, "127.0.0.1", ANY):
@@ -703,10 +706,10 @@ def test_g99_review1_no_special_address_is_opened_whatever_a_source_says(monkeyp
     for n in ((0xfec0 << 112) + 1, (0xfd2000ce << 96) + 0x254, (0xfd0000c1 << 96) + 0xa9fea9fe, 0xc00000c0, 0xa83f8110,
               5, 0xc6120001, 0xc0000201, (0x20010db8 << 96) + 1, (0x3fff << 112) + 1, (0x64ff9b << 96) + 0x7f000001):
         a = ipaddress.IPv4Address(n) if n < 2 ** 32 else of(n)
-        assert not G._address_allowed(a, True) and not G._address_allowed(a, False), a
+        assert not G._address_allowed(a, G.OWN_NETWORK) and not G._address_allowed(a), a
     for n in (0x0a000005, 0xac100005, 0xc0a80005, (0xfd12 << 112) + 5):
-        assert G._address_allowed(of(n), True) and not G._address_allowed(of(n), False), of(n)
-    assert G._address_allowed(of(PUBLIC), False)
+        assert G._address_allowed(of(n), G.OWN_NETWORK) and not G._address_allowed(of(n)), of(n)
+    assert G._address_allowed(of(PUBLIC))
 
 
 def test_g99_review1_an_unread_folder_of_a_bundle_starts_nothing(monkeypatch, tmp_path):
@@ -1027,7 +1030,10 @@ def test_g99_fix_a_damaged_revocation_record_trusts_nobody_and_a_revocation_is_s
     assert all(row(p["id"])["revoked_at"] for p in (gone, whole, erased)) and path.read_bytes() == b""
     nobody()
     #  R3
-    path.unlink()                                          # the Owner's repair
+    path.unlink()                                          # the Owner's repair, the record itself being lost
+    nobody()                                               # G149 (FU-3074): a record taken away is a rollback while it runs
+    from agentic_core.interop import witness as WI
+    monkeypatch.setattr(WI, "_SEEN", {})                   # and the platform started again, as that repair takes
     ST.lift(stopped["id"], by="the Owner", terminal_check=lambda: None)
     assert all(PE.peer(p["id"]) is None and PE.key_lookup(p["key"]) is None for p in (gone, whole, erased))
     assert PE.key_lookup(keyed["key"]) is None and PE.peer(other["id"]) is not None

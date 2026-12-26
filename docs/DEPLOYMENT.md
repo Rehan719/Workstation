@@ -1483,6 +1483,9 @@ P16.27).
 - `MIGRATION_PULL_ENABLED`: left unset by the image and by `startup.sh`, so it is off, and every pull is refused before
   anything is opened, the loopback included. It is a protected setting, among `contain.SWITCHES`, read as exactly
   `true` and nothing else. Switching it on is the Owner's word (P16.27), never a round's.
+- `MIGRATION_OWN_NETWORKS` (G149, FU-3073): unset, so no private address is opened, whatever a mandate says of the
+  customer's own network. The operator allows one with an entry `<mandate id>|<host>|<private block>` (comma-separated):
+  that mandate, that host and addresses inside that block only, read again at every hop and every request.
 - The hosts a pull may open are the mandate's own: the `hosts` each source of the mandate names, written by its
   representative. A redirect or a next page to a host off that list is refused. In a test, and in a contained process,
   only `127.0.0.1` or `::1` is opened.
@@ -1491,6 +1494,21 @@ P16.27).
 - The SFTP client and the PostgreSQL and MySQL/MariaDB drivers are not in the product's image, venv or lock: each
   would run in its own environment behind the worker runner, installed at a Sitting (FU-3042). Until then those pulls
   are refused after admission, saying so.
+
+## An older copy of the ledger put back (G149, FU-3074)
+
+- `INTEROP_WITNESS_DIR`: unset. The length and last hash of the ledger's append-only records (every ended grant, stop and
+  revoked peer) are held in the running process's memory, so an older copy put back while the platform runs is refused.
+  ONE PUT BACK WHILE THE PLATFORM IS STOPPED IS NOT SEEN unless this names a folder on another disk than `DATA_DIR`. A hand
+  that reaches both disks, or empties that folder, is not seen either. The Centre page (Stops standing) says which of these holds now.
+- A normal restart, an update, a restore from the platform's own backup (which never puts these files back) and a move of the
+  whole `DATA_DIR` to another machine, with or without the witness folder, all open as before.
+- WHEN IT REFUSES ("older than what this platform last read of it"), every stop stands and no grant is current. What to do:
+  1. Stop the platform. Put the newest copies of `mcp/grants.json`, `mcp/grants.ends.jsonl` and
+     `interop/peer_revocations.jsonl` back under `DATA_DIR`, and start it again.
+  2. If there is no newer copy (a disk restored from an older image): read what was ended or stopped since that copy, then,
+     with the platform stopped, take the two files whose names end `.witness.json` out of the witness folder and start it. The
+     older record is then taken as it stands, so end again every grant, stop and peer that was ended since.
 
 ## The evaluation harness added in G98: one switch, off until the Owner turns it on
 

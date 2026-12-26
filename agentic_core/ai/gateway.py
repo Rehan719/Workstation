@@ -261,6 +261,17 @@ def admit(agent: str) -> tuple:
     return None, t
 
 
+def forecast_halt(agent: str, user_text) -> "tuple | None":
+    """G149 (FU-3037) - THE FORECAST-FIGURE RULE AT THE ONE POINT EVERY AI DOOR PASSES (agentic_core/ai/forecast_rule.py):
+    read on query_meta, on the stream and in run_admitted (complete, ensemble, swarm, tree), before any model or floor.
+    (the refusal's own keys, the chained halt) when the person's words ask for a forecast figure, else None."""
+    from agentic_core.ai import forecast_rule as _fr
+    found = _fr.stopped(user_text)
+    if not found:
+        return None
+    return found, _record_halt(agent, {"allowed": False, "reason": _fr.SAID, "article": _fr.RULE})
+
+
 def refusal_shape(kind: str, agent: str, halt: dict, words: "str | None" = None) -> dict:
     """W2909 - a refused call in the shape its entry returns: nothing ran, `refused` is True, and the halt record
     rides along as the governance checkpoint."""
@@ -302,6 +313,10 @@ async def run_admitted(ticket, kind: str, *args, **kw):
     if not isinstance(ticket, _Ticket) or ticket not in _TICKETS:
         return await fn(*args, **kw)
     _TICKETS.discard(ticket)
+    _fr3037 = forecast_halt(ticket.agent, kw.get("user_text"))
+    if _fr3037:                                 # G149 (FU-3037) - an ask for a forecast figure runs no model at any door
+        found, halt = _fr3037
+        return {**refusal_shape(kind, ticket.agent, halt), **found}
     with _gated():
         return await fn(*args, **kw)
 
@@ -820,6 +835,20 @@ class ModelGateway:
                     "governance_checkpoint": _record_halt(agent, {"allowed": False, "reason": _faith["message"],
                                                                    "article": "A.9.5: no AI gives a religious ruling"}),
                     "model_tokens": None, "model_tokens_basis": REFUSED_TOKENS_BASIS}   # W741 (S18.1)
+        #  G149 (FU-3037) - and an ask for a forecast figure, by the one rule, in the same shape
+        _fr3037 = forecast_halt(agent, user_text)
+        if _fr3037:
+            _found3037, _halt3037 = _fr3037
+            return {"output": f"[CONSTITUTIONAL REFUSAL] {_halt3037['refused_reason']}",
+                    "served_by": "constitutional_policy_gate", "is_external": False, **_found3037,
+                    **language_verdict(language, "constitutional_policy_gate", False),
+                    "recall_stored": False,
+                    "recall_not_stored_because": "the request was refused before any model ran, so there "
+                                                 "is no completion to recall",
+                    "profile_applied": False,
+                    "profile_state": "not_read", "profile_basis": "the request was refused before any profile was read",
+                    "profile_kept_in": None, "governance_checkpoint": _halt3037,
+                    "model_tokens": None, "model_tokens_basis": REFUSED_TOKENS_BASIS}
         # W332 — generation-class callers whose output SHIPS or PERSISTS must not carry cross-request
         # recall: recall was the leak vector. W489 made that the DEFAULT (see _RECALL_OFF above)
         # rather than a convention each caller had to remember, because two rounds of fixing callers
@@ -1127,6 +1156,16 @@ class ModelGateway:
                    "governance_checkpoint": _record_halt(agent, {"allowed": False, "reason": _faith["message"],
                                                                    "article": "A.9.5: no AI gives a religious ruling"}),
                    "model_tokens": None, "model_tokens_basis": REFUSED_TOKENS_BASIS}   # W741 (S18.1)
+            return
+        _fr3037 = forecast_halt(agent, user_text)      # G149 (FU-3037) - the one rule on the stream too: said in a
+        if _fr3037:                                    # token as well, for a reader of tokens alone (stream())
+            _found3037, _halt3037 = _fr3037
+            _said3037 = f"[CONSTITUTIONAL REFUSAL] {_halt3037['refused_reason']}"
+            yield {"token": _said3037}
+            yield {"done": True, "served_by": "constitutional_policy_gate", "is_external": False, **_found3037,
+                   "output": _said3037, "guardrail_passed": None, "profile_applied": False,
+                   "governance_checkpoint": _halt3037,
+                   "model_tokens": None, "model_tokens_basis": REFUSED_TOKENS_BASIS}
             return
         augmented = self._augment(prompt, owner_id=owner_id) if augment else prompt
         from agentic_core.religious_domain.composed_text import apply_arabic_rule      # W738

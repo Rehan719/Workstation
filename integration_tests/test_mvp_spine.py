@@ -91532,7 +91532,7 @@ def test_w1087_p514_the_one_list_reached_from_the_first_screen_reads_the_stores_
     dec = by[("project", "decision")]
     assert dec["project_id"] == mine and dec["on"] == f"W1087 project {tag}" and "'concept' to 'prototype'" in dec["what"]
     assert dec["where"] == "the Governance Hub's proposals" and by[("agreement", "falls_due")]["where"] == _wt.WHERE["agreement"]
-    assert w["reads"] == _wt.READS and w["not_read_yet"] == _wt.NOT_READ_YET and len(_wt.NOT_READ_YET) == 0   # W1095
+    assert w["reads"] == _wt.READS and w["not_read_yet"] == _wt.NOT_READ_YET   # W1095; what it names: G149 (FU-3046)
     #  W1088 - the list reads more stores now, which the suite's other tests share: this test holds its own five
     ours = ("agreements", "assets", "projects", "proposals", "changes")
     assert [x for x in w["unread"] if x["store"] in ours] == [] and "not_kept" not in w and "said" not in w
@@ -91803,7 +91803,7 @@ def test_w1088_fu1270_the_one_list_reads_what_an_entitys_owner_is_waited_on_for(
 
     #  the census's entries for these stores are no longer said as not read yet
     assert not [s for s in _wt.NOT_READ_YET if "review gate" in s or "service contract" in s]
-    assert len(_wt.NOT_READ_YET) == 0 and waiting("one")["not_read_yet"] == _wt.NOT_READ_YET   # W1095
+    assert waiting("one")["not_read_yet"] == _wt.NOT_READ_YET   # W1095
     assert sum("your entities" in r for r in _wt.READS) == 2
 
 
@@ -91919,7 +91919,7 @@ def test_w1089_fu1270_the_one_list_reads_the_reviewers_queues_by_their_rosters(c
 
         #  the census entry for these queues is no longer said as not read yet
         assert not [s for s in _wt.NOT_READ_YET if "scholar review" in s or "GMP" in s]
-        assert len(_wt.NOT_READ_YET) == 0 and any("reviewers' queues" in r for r in _wt.READS)   # W1095
+        assert any("reviewers' queues" in r for r in _wt.READS)   # W1095
     finally:
         for p, b in kept.items():
             if b is None:
@@ -92007,7 +92007,7 @@ def test_w1090_fu1270_the_one_list_reads_the_owners_own_approvals(client, monkey
             r1 = client.get("/api/v1/waiting", headers=H["one"]).json()
             assert not [x for x in r1["unread"] if x["store"] == store]
         assert not [s for s in _wt.NOT_READ_YET if "legal artefact" in s or "co-signature" in s]
-        assert len(_wt.NOT_READ_YET) == 0 and any("the Owner's own approvals" in r for r in _wt.READS)   # W1095
+        assert any("the Owner's own approvals" in r for r in _wt.READS)   # W1095
     finally:
         for p, b in kept.items():
             if b is None:
@@ -92096,7 +92096,7 @@ def test_w1091_fu1270_the_one_list_reads_a_support_answer_and_a_quality_defect(c
             assert [x for x in u["unread"] if x["store"] == store], u["unread"]
             assert [i for i in u["items"] if i.get("source") == still and tag in json.dumps(i)], u["items"]
         assert not [s for s in _wt.NOT_READ_YET if "support answer" in s]
-        assert len(_wt.NOT_READ_YET) == 0 and any("a support answer waiting on your confirmation" in r for r in _wt.READS)   # W1095
+        assert any("a support answer waiting on your confirmation" in r for r in _wt.READS)   # W1095
     finally:
         for p, b in kept.items():
             if b is None:
@@ -92239,7 +92239,7 @@ def test_w1092_fu1270_the_one_list_reads_an_evolution_proposal_and_a_proposed_ca
 
         #  the census entry for these is no longer said as not read yet
         assert not [s for s in _wt.NOT_READ_YET if "evolution" in s or "catalogue" in s]
-        assert len(_wt.NOT_READ_YET) == 0 and any("an evolution proposal waiting on a decision" in r for r in _wt.READS)   # W1095
+        assert any("an evolution proposal waiting on a decision" in r for r in _wt.READS)   # W1095
     finally:
         for p, b in kept.items():
             if b is None:
@@ -92555,7 +92555,7 @@ def test_w1095_fu1270_the_one_list_reads_the_last_of_the_census(client, monkeypa
         assert not [x for x in waiting("one")["unread"] if x["store"] == "follow-ups"]
 
         #  the census names nothing as not read yet
-        assert _wt.NOT_READ_YET == [] and waiting("adm")["not_read_yet"] == []
+        assert waiting("adm")["not_read_yet"] == _wt.NOT_READ_YET     # G149 (FU-3046): what later stores hold
         assert any("a follow-up in the platform's register waiting on the Owner's decision" in r for r in _wt.READS)
     finally:
         if kept is None:

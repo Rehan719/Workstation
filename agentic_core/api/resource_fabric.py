@@ -3969,7 +3969,10 @@ async def run_composition(cid: str, req: RunCompositionRequest,
     _cls1242c = _cur1242c("person_entered", objective,
                           *[f"{s.get('role')}: {s.get('instruction')}" for s in stages],
                           domain=(comp.get("usage_area") or ""))
-    with _dc899.declared(_cls1242c["data_class"]), _rc2501.run_for(_own2501, _vsb2501):   # W899; W2501 - the chain
+    #  G149 review 1 (FU-3037) - a resource's settings are a person's words too: read by the forecast-figure rule
+    from agentic_core.ai import forecast_rule as _fr3037
+    with _dc899.declared(_cls1242c["data_class"]), _rc2501.run_for(_own2501, _vsb2501), _fr3037.asking(
+            *(w for said, w in _words1195b if said.endswith(" setting"))):   # W899; W2501 - the chain
         res = await run_admitted(_tk2909, "swarm", "composition-run", stages, context=objective,
                                        prefer_external=req.prefer_external, timeout=req.timeout,
                                        user_text=(req.objective or None))   # W640 - the objective the person typed

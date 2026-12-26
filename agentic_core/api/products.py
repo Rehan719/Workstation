@@ -123,7 +123,10 @@ async def run_reactor_sim(domain: str = "general", params: Optional[dict] = None
     from agentic_core.ai import gateway as _w2909_gateway
     prompt = _reactor_prompt(domain, params or {}, label)
     #  W2909 - through the gate: refused (nothing runs) or withheld (the gate could not check it) says so
-    res = await _w2909_gateway.governed("complete", "reactor", prompt, prefer=prefer)
+    #  G149 (FU-3037) - the run's label and parameters are what a person typed: read by the forecast-figure rule
+    from agentic_core.ai import forecast_rule as _fr3037
+    with _fr3037.asking(label, *(f"{k} {v}" for k, v in (params or {}).items())):
+        res = await _w2909_gateway.governed("complete", "reactor", prompt, prefer=prefer)
     return {**_reply_evidence(res.get('served_by', 'native')), "output": res.get("output", "") or "", "served_by": res.get("served_by", "native"),
             "is_external": bool(res.get("is_external")), "run_id": uuid.uuid4().hex[:12], **_gate2909(res)}
 
@@ -497,12 +500,15 @@ async def incubator_evolve(req: EvolveTournamentRequest) -> TournamentResult:
         prov["served_by"][sb] = prov["served_by"].get(sb, 0) + 1
         prov["any_external"] = prov["any_external"] or bool(meta.get("is_external"))
 
+    #  G149 review 1 (FU-3037) - the fields beside the first are the person's words too: read by the forecast-figure rule
+    from agentic_core.ai import forecast_rule as _fr3037
     base = req.base_prompt
     leaderboard: list[TournamentVariant] = []
     winner: TournamentVariant | None = None
     for gen in range(1, gens + 1):
-        leaderboard = await _tournament_generation(base, req.domain, n, req.fitness_criteria,
-                                                   temperature, tournament_id, gen, record=_record)
+        with _fr3037.asking(req.fitness_criteria, req.domain):
+            leaderboard = await _tournament_generation(base, req.domain, n, req.fitness_criteria,
+                                                       temperature, tournament_id, gen, record=_record)
         # W495 (FU-127, S8.0) - a winner exists only where a score does. leaderboard[0] on an unscored
         # run is the first variant by list position, which is the defect rather than the winner.
         _scored_rows = [v for v in leaderboard if v.scored and v.fitness_score is not None]
@@ -609,21 +615,25 @@ async def reactor_experiment(req: ExperimentRequest) -> ExperimentResult:
         prov["any_external"] = prov["any_external"] or bool(meta.get("is_external"))
         return sb
 
+    #  G149 review 1 (FU-3037) - the fields beside the first are the person's words too: read by the forecast-figure rule
+    from agentic_core.ai import forecast_rule as _fr3037
     outcomes: list[ScenarioOutcome] = []
     for sc in scenarios:
-        meta = await gateway.query_meta(
-            f"You are the §7 Reactor's Experimentation engine. Subject: {req.subject} (domain: {req.domain}).\n"
-            f"WHAT-IF scenario: {sc}\n\nProject the outcome under this scenario:\n"
-            "## Projected Outcome\n## Key Risks\n## Opportunities\n## Net Assessment (one line)",
-            agent="reactor-experiment", augment=False, user_text=(req.subject or None))   # W641
+        with _fr3037.asking(sc, req.domain, req.fitness_criteria):
+            meta = await gateway.query_meta(
+                f"You are the §7 Reactor's Experimentation engine. Subject: {req.subject} (domain: {req.domain}).\n"
+                f"WHAT-IF scenario: {sc}\n\nProject the outcome under this scenario:\n"
+                "## Projected Outcome\n## Key Risks\n## Opportunities\n## Net Assessment (one line)",
+                agent="reactor-experiment", augment=False, user_text=(req.subject or None))   # W641
         outcomes.append(ScenarioOutcome(scenario=sc, outcome=(meta.get("output", "") or "")[:1200],
                                         served_by=_record(meta)))
 
-    comp_meta = await gateway.query_meta(
-        f"Compare these what-if scenario outcomes for «{req.subject}». Rank them best→worst against: "
-        f"{req.fitness_criteria}. Provide:\n## Ranking\n## Key Differences\n## Recommendation\n\n"
-        + "\n\n".join(f"SCENARIO: {o.scenario}\n{o.outcome[:500]}" for o in outcomes),
-        agent="reactor-experiment", augment=False, user_text=(req.subject or None))   # W641
+    with _fr3037.asking(req.fitness_criteria):
+        comp_meta = await gateway.query_meta(
+            f"Compare these what-if scenario outcomes for «{req.subject}». Rank them best→worst against: "
+            f"{req.fitness_criteria}. Provide:\n## Ranking\n## Key Differences\n## Recommendation\n\n"
+            + "\n\n".join(f"SCENARIO: {o.scenario}\n{o.outcome[:500]}" for o in outcomes),
+            agent="reactor-experiment", augment=False, user_text=(req.subject or None))   # W641
     comparison = comp_meta.get("output", "") or ""
     _record(comp_meta)
     # §7 (W497, FU-219, class C1) — the fabric panel called this run "ranked". The prompt ASKS for a
@@ -698,15 +708,18 @@ async def petri_culture(req: PetriRequest) -> PetriResult:
         prov["served_by"][sb] = prov["served_by"].get(sb, 0) + 1
         prov["any_external"] = prov["any_external"] or bool(meta.get("is_external"))
 
+    #  G149 review 1 (FU-3037) - the fields beside the first are the person's words too: read by the forecast-figure rule
+    from agentic_core.ai import forecast_rule as _fr3037
     culture = req.specimen
     for p in range(passages):
-        meta = await gateway.query_meta(
-            f"You are the §7 Petri dish — a contained culture. Culture this specimen in ISOLATION under the "
-            f"medium «{req.medium}» (domain: {req.domain}), passage {p + 1}/{passages}.\n\nSpecimen: {culture[:900]}\n\n"
-            "Grow it — what it develops into under these conditions:\n"
-            "## Growth (how it develops)\n## Nutrients Required (what it needs to thrive)\n"
-            "## Contamination Risks (what could spoil it)\n## Viability (VIABLE or NOT-VIABLE — one line, justified)",
-            agent="petri-culture", augment=False, user_text=(req.specimen or None))   # W641
+        with _fr3037.asking(req.medium, req.domain):
+            meta = await gateway.query_meta(
+                f"You are the §7 Petri dish — a contained culture. Culture this specimen in ISOLATION under the "
+                f"medium «{req.medium}» (domain: {req.domain}), passage {p + 1}/{passages}.\n\nSpecimen: {culture[:900]}\n\n"
+                "Grow it — what it develops into under these conditions:\n"
+                "## Growth (how it develops)\n## Nutrients Required (what it needs to thrive)\n"
+                "## Contamination Risks (what could spoil it)\n## Viability (VIABLE or NOT-VIABLE — one line, justified)",
+                agent="petri-culture", augment=False, user_text=(req.specimen or None))   # W641
         culture = (meta.get("output", "") or "").strip() or culture
         _record(meta)
 
@@ -1125,7 +1138,9 @@ async def compose_intelligence_forecast(user: dict | None = Depends(get_current_
         "1. MOMENTUM (what is building): 2-3 sentences\n"
         "2. RISKS (what to watch): 2-3 sentences\n"
         "3. RECOMMENDED ACTIONS (top 3 priorities): numbered list\n\n"
-        "Be specific to the portfolio state. If no projects exist, write a getting-started forecast."
+        "Be specific to the portfolio state. If no projects exist, write a getting-started forecast. "
+        #  G149 (FU-3037) - the platform gives no forecast figure (forecast_rule.RULE), in its own prompt as in an answer
+        "Words only: state no forecast figure (no sum of money, count, rate, percentage or probability)."
     )
     # W506 (P2.2) - the forecast says what wrote it. FU-164 (S8.11) is the same claim on the export side:
     # a dropped served_by leaves the page with no provenance chip and the file with no header.
