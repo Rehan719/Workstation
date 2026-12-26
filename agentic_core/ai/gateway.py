@@ -318,7 +318,18 @@ async def run_admitted(ticket, kind: str, *args, **kw):
         found, halt = _fr3037
         return {**refusal_shape(kind, ticket.agent, halt), **found}
     with _gated():
-        return await fn(*args, **kw)
+        res = await fn(*args, **kw)
+    #  G155 (FU-3443) - and what the models answered is read for figures nobody gave them (ai/answer_figures.py)
+    from agentic_core.ai import answer_figures as _af, forecast_rule as _fr
+    return _af.check_result(res, _words_in((args, kw)), (kw.get("user_text"), *_fr.asked()), gateway._is_floor)
+
+
+def _words_in(node, most: int = 400) -> str:
+    """G155 - every text a call was made with: its prompt, its stages, its material."""
+    if isinstance(node, str):
+        return node
+    parts = list(node.values()) if isinstance(node, dict) else list(node) if isinstance(node, (list, tuple)) else []
+    return "\n".join(w for w in (_words_in(p) for p in parts[:most]) if w)
 
 
 def _screened_text(kind: str, res: dict) -> str:
@@ -912,6 +923,12 @@ class ModelGateway:
             from agentic_core.ai import quran_arabic_gate as _qag1956             # W1956 - the gate before W738's rule
             response, _arabic738 = apply_arabic_rule(_qag1956.gate_if_open(response, agent)[0], language)     # W738 - the fallback floor too
 
+        #  G155 (FU-3443) - the answer read for figures nobody gave it, before it is screened, kept or handed on
+        _figures8800 = None
+        if not self._is_floor(served_by):
+            from agentic_core.ai import answer_figures as _af8800, forecast_rule as _fr8800
+            response, _figures8800 = _af8800.check(response, augmented, (user_text, *_fr8800.asked()))
+
         _screen = screen_reason(response)
         if _screen:
             # W505 (P2.6) — the basis travels with the refusal. A bare "[POLICY VIOLATION]" told the person
@@ -989,6 +1006,7 @@ class ModelGateway:
                 # W505 (P2.6) — every gateway response carries its governance checkpoint: what the gate
                 # decided before and after, and whether the constitutional ledger actually recorded it.
                 "governance_checkpoint": _chk,
+                **({"figures": _figures8800} if _figures8800 else {}),                   # G155 (FU-3443)
                 **({"trusted": False, "refused": True} if _unchecked2900 else {}),       # W2900
                 #  W738 - what the Arabic rule did to this answer (withheld passages, or kept and labelled)
                 "arabic": _arabic738,
@@ -1259,6 +1277,11 @@ class ModelGateway:
             return _pf["send"]
 
         _cov138_held: list = []        # G138 (FU-3428) - why the coverage gate held the local model, if it did
+        #  G155 (FU-3443) - a model's stream read for figures nobody gave it: a sentence is held back only from the first
+        #  character of a figure to its end; the rest goes on as it comes. `shown` is what is kept and handed on; `full`
+        #  stays the model's own count of what it wrote
+        from agentic_core.ai import answer_figures as _af8800, forecast_rule as _fr8800
+        _figures8800: list = [None]
         def _final(full: str, served_by: str, is_external: bool, model_tokens: int | None = None,
                    model_tokens_basis: str | None = None, unchecked_post: dict | None = None) -> dict:
             """The terminal frame — and the guardrail is applied BEFORE anything is persisted (refuter
@@ -1300,6 +1323,7 @@ class ModelGateway:
                     "served_identity": served_identity_of(served_by),
                     #  W2002/W2003 - each outside provider considered, why one was skipped, and the money
                     "outside_call": list(_outside2002),
+                    **({"figures": _figures8800[0]} if _figures8800[0] and not self._is_floor(served_by) else {}),
                     #  G138 (FU-3428) - the local model the coverage gate held, and why (absent when none was)
                     **({"coverage_gate": {"admitted": False, "why": _cov138_held[0]}} if _cov138_held else {}),
                     #  W899 (FU-610) - the class declared for what the stream carried, and what each check decided
@@ -1337,14 +1361,23 @@ class ModelGateway:
             _t0 = time.perf_counter()
             _rec1762 = False          # W1762 - whether this attempt's outcome is recorded already
             try:
-                full = ""
+                full = shown = ""
+                _read8800 = _af8800.Reader(augmented, (user_text, *_fr8800.asked()))
                 _count = None     # W741 (S18.1) - the zero-length CountedText the stream ends with, if any
                 async for token in self._stream_owned_model(augmented):
                     if getattr(token, "model_tokens_basis", None):   # the server's count, not text
                         _count = token
                         continue
                     full += token
-                    yield {"token": token}
+                    _show = _read8800.feed(token)
+                    if _show:
+                        shown += _show
+                        yield {"token": _show}
+                _show = _read8800.close()
+                if _show:
+                    shown += _show
+                    yield {"token": _show}
+                _figures8800[0] = _read8800.finding()
                 _mt = getattr(_count, "model_tokens", None)
                 _mt_basis = (getattr(_count, "model_tokens_basis", None)
                              or "NOT COUNTED - no count was read from the local model's stream; null, never 0")
@@ -1352,7 +1385,7 @@ class ModelGateway:
                     self_healer.record_success("ollama")
                     _record("ollama", False, _t0, True, tokens=_mt)
                     _rec1762 = True
-                    _fin = _final(full, f"ollama:{self._effective_ollama_model}", False, _mt, _mt_basis)
+                    _fin = _final(shown, f"ollama:{self._effective_ollama_model}", False, _mt, _mt_basis)
                     if not _fin["guardrail_passed"]:
                         yield {"token": _NOTICE}
                     yield _fin
@@ -1412,7 +1445,8 @@ class ModelGateway:
                 _rec1762 = False
                 _sent2003 = False
                 try:
-                    full = ""
+                    full = shown = ""
+                    _read8800 = _af8800.Reader(augmented, (user_text, *_fr8800.asked()))
                     if _prov2002 == "anthropic":
                         import anthropic
                         client = anthropic.AsyncAnthropic(api_key=_key2002)
@@ -1424,7 +1458,10 @@ class ModelGateway:
                         ) as s:
                             async for chunk in s.text_stream:
                                 full += chunk
-                                yield {"token": chunk}
+                                _show = _read8800.feed(chunk)
+                                if _show:
+                                    shown += _show
+                                    yield {"token": _show}
                             #  W870 (FU-1100) - the usage the server reported travels on the stream's final message
                             _final_msg870 = None
                             try:
@@ -1452,14 +1489,21 @@ class ModelGateway:
                             #  the chunk that carries the usage carries no choices
                             delta = (chunk.choices[0].delta.content or "") if chunk.choices else ""
                             full += delta
-                            if delta:
-                                yield {"token": delta}
+                            _show = _read8800.feed(delta) if delta else ""
+                            if _show:
+                                shown += _show
+                                yield {"token": _show}
+                    _show = _read8800.close()
+                    if _show:
+                        shown += _show
+                        yield {"token": _show}
+                    _figures8800[0] = _read8800.finding()
                     _c870 = _external_counted(full, _usage2003, _prov2002)
                     _sl2003.close_call(_adm2003, _usage2003, sent=True, reported_model=_model2003)   # W2003 - settled
                     self_healer.record_success(_srv2002)
                     _record(_srv2002, True, _t0, True, tokens=_c870.model_tokens)
                     _rec1762 = True
-                    _fin = _final(full, _srv2002, True, _c870.model_tokens, _c870.model_tokens_basis)
+                    _fin = _final(shown, _srv2002, True, _c870.model_tokens, _c870.model_tokens_basis)
                     if not _fin["guardrail_passed"]:
                         yield {"token": _NOTICE}
                     yield _fin

@@ -1503,7 +1503,7 @@ def inheritance(vsb_id: str, user: dict | None = Depends(get_current_user)):
     """The entity's records in every P9 store and N07's scope, as counts; what it inherits (code) and never inherits."""
     from agentic_core.org import genesis_hook
     vid, u, me, here = _owner_gate(vsb_id, user)
-    return genesis_hook.census(vid)
+    return genesis_hook.census(vid, me, here)
 
 
 #  ══ G113 (P18.7; FU-3213..FU-3216) - THE HIERARCHY SEEN: THE TREE, EACH ROLE'S PAGE, THE COVERAGE VIEW (READ ONLY) ═══

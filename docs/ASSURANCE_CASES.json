@@ -1,5 +1,5 @@
 {
- "about": "W2811 (V09, merged round G11; P13.6 clause 3): the assurance cases, hand-written. Each top claim with its argument, its evidence by reference (a guard prefix, a plan item, a register, a code file), its assumptions, at least one defeater and its residual uncertainty, and its scope: the holds it touches and the audience it is claimed for. A claim's strength is the weakest class on its critical path (every evidence row unless marked not critical), computed by scripts/assurance_graph.py, never written here. No claim is wider than the release lists allow: a claim for the public names only holds the Owner has released. The organisational risk register route exists and is not duplicated.",
+ "about": "W2811 (V09, merged round G11; P13.6 clause 3): the assurance cases, hand-written. Each top claim with its argument, its evidence by reference (a guard prefix, a plan item, a register, a code file), its assumptions, at least one defeater and its residual uncertainty, and its scope: the holds it touches and the audience it is claimed for. A claim's strength is the weakest class on its critical path (every evidence row unless marked not critical), computed by scripts/assurance_graph.py, never written here. Every case cites a record: an entry of docs/assurance/EVIDENCE_INDEX.json by its id, with that entry's own class; a record whose guard was edited since no longer counts, the case is graded none, and the round that edited the guard adds a new entry and cites it (the four commands are in docs/assurance/IVVA_SESSION.md, Re-citing a guard's record; G120, P18.13). No claim is wider than the release lists allow: a claim for the public names only holds the Owner has released. The organisational risk register route exists and is not duplicated.",
  "audiences": [
   "the Owner's machine and review accounts",
   "public"
@@ -30,6 +30,11 @@
      "ref": "P13.12",
      "class": "E0",
      "critical": false
+    },
+    {
+     "kind": "record",
+     "ref": "ev-7761a61fddc2",
+     "class": "E2"
     }
    ],
    "assumptions": [
@@ -66,6 +71,11 @@
      "ref": "docs/HOLDS_REGISTER.json",
      "class": "E0",
      "critical": false
+    },
+    {
+     "kind": "record",
+     "ref": "ev-b4c4c296c45d",
+     "class": "E2"
     }
    ],
    "assumptions": [
@@ -102,6 +112,11 @@
      "ref": "docs/HOLDS_REGISTER.json",
      "class": "E0",
      "critical": false
+    },
+    {
+     "kind": "record",
+     "ref": "ev-45757000d793",
+     "class": "E2"
     }
    ],
    "assumptions": [
@@ -140,6 +155,11 @@
      "ref": "docs/HOLDS_REGISTER.json",
      "class": "E0",
      "critical": false
+    },
+    {
+     "kind": "record",
+     "ref": "ev-5ca4141950a1",
+     "class": "E2"
     }
    ],
    "assumptions": [
@@ -172,6 +192,11 @@
      "ref": "docs/HOLDS_REGISTER.json",
      "class": "E0",
      "critical": false
+    },
+    {
+     "kind": "record",
+     "ref": "ev-01ae502818be",
+     "class": "E2"
     }
    ],
    "assumptions": [
@@ -209,6 +234,11 @@
      "ref": "docs/PROTECTED_PATHS.json",
      "class": "E0",
      "critical": false
+    },
+    {
+     "kind": "record",
+     "ref": "ev-84d4c905afaf",
+     "class": "E2"
     }
    ],
    "assumptions": [
@@ -249,6 +279,11 @@
      "ref": "P13.5",
      "class": "E0",
      "critical": false
+    },
+    {
+     "kind": "record",
+     "ref": "ev-e9b1bb57adfe",
+     "class": "E2"
     }
    ],
    "assumptions": [
@@ -284,6 +319,11 @@
      "ref": "P13.1",
      "class": "E0",
      "critical": false
+    },
+    {
+     "kind": "record",
+     "ref": "ev-fd1bf5eed6d4",
+     "class": "E2"
     }
    ],
    "assumptions": [
@@ -312,6 +352,11 @@
     {
      "kind": "guard",
      "ref": "test_w2000_",
+     "class": "E2"
+    },
+    {
+     "kind": "record",
+     "ref": "ev-ceb074a02539",
      "class": "E2"
     }
    ],
@@ -345,6 +390,11 @@
     {
      "kind": "guard",
      "ref": "test_w1680_",
+     "class": "E2"
+    },
+    {
+     "kind": "record",
+     "ref": "ev-73e16c7deccf",
      "class": "E2"
     }
    ],
@@ -386,6 +436,11 @@
      "kind": "guard",
      "ref": "test_g123_",
      "class": "E2"
+    },
+    {
+     "kind": "record",
+     "ref": "ev-818d6fddfc1a",
+     "class": "E2"
     }
    ],
    "assumptions": [
@@ -421,6 +476,11 @@
      "ref": "docs/instruments/CUS.json",
      "class": "E0",
      "critical": false
+    },
+    {
+     "kind": "record",
+     "ref": "ev-b529404c2f24",
+     "class": "E2"
     }
    ],
    "assumptions": [

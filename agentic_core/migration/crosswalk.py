@@ -463,7 +463,7 @@ def decide(mandate_id: str, exception_id: str, ws_id: Optional[str], *, by: Any,
 
 
 def to_put_right(mandate_id: str, args: Any, user: Any) -> Optional[Dict[str, Any]]:
-    """G180 (FU-9180) - what one waiting migration.remediate_sensitive would put right, read from its own arguments for a
+    """G180 (FU-3493) - what one waiting migration.remediate_sensitive would put right, read from its own arguments for a
     reader of this mandate (reach: anyone else meets the unknown id's 404): a join's exception and the id it would be
     joined to, a re-seal's entries, or a plan step. None where they name nothing that is open here now."""
     reach(mandate_id, user)

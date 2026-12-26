@@ -1273,7 +1273,7 @@
        "persists_basis": "its own QMS gate seals a quality record in the document-control registry and logs the compliance screen to the UEG audit log on every run, including a floor-served run the gate could not assess; it also fires a QMS signal",
        "capabilities": [
         "what-if scenarios",
-        "outcome projection",
+        "outcomes in words",
         "scenario comparison",
         "ranking"
        ],

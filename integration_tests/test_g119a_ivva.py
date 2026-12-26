@@ -40,6 +40,7 @@ def iv(monkeypatch, tmp_path):
     from agentic_core.auth import entity_service as es
     from agentic_core.ivva import agency, worker  # noqa: F401 - the Owner's worker registers the three runners
     from agentic_core.organism import jobs
+    from agentic_core import plan_followups  # noqa: F401 - imported before its root is set below, so it keeps the tree's
     monkeypatch.setenv("AUTH_ENABLED", "false")
     monkeypatch.setattr(jobs, "jobs_dir", lambda: tmp_path / "jobs")
     monkeypatch.setattr(agency, "store_path", lambda: tmp_path / "ivva" / "runs.json")
@@ -299,7 +300,15 @@ def test_g119a_fu3200_a_request_refuses_an_answer_or_a_claim_and_an_ingest_keeps
         dg = hashlib.sha256(raw).hexdigest()
         (iv["tmp"] / "returns" / f"{dg}.json").write_bytes(raw)
         return dg
-    ok = sealed({"record_kind": "reproduction", "class": "E4", "commit": head})
+    #  CHANGED ON PURPOSE (G120, P18.13): an E4 return points at the audit's own reproduction record (made up here), which
+    #  the evidence index would take; the class word alone is refused
+    from agentic_core.ivva import checks as C
+    import test_g120_audit_evidence as g120
+    g120.trust(monkeypatch)                                 # G120b: the made-up launcher's key
+    g120.audit_records(iv["tmp"] / "tree")
+    monkeypatch.setattr(C, "ROOT", iv["tmp"] / "tree")
+    ok = sealed({"record_kind": "reproduction", "class": "E4", "commit": head,
+                 "pointer": "docs/assurance/reproductions/g45_made_up.json#governance-1"})
     over = sealed({"record_kind": "inspection", "class": "E4", "commit": head})
     for dg, state in ((ok, "ingested"), (over, "refused")):
         o = _start(client, {"kind": "ingest", "digest": dg})

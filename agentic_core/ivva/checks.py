@@ -108,6 +108,13 @@ CHECKS: Dict[str, Dict[str, Any]] = {
                                       "seat": "ivva_supply_chain_verifier", "class": "E1", "on_lock_change": True,
                                       "script": ("scripts/supply_chain_checks.py",
                                                  ("--check", "supply_chain.release_register"))},
+    #  G120 (P18.13 clause 4) - each passing calibration whose prompt, slices, kit, sandbox recipe or native floor changed
+    #  since: a finding asks for a re-calibration, which a person starts. This check calibrates nothing
+    "calibration_currency": {"what": "each passing calibration of the audit is current: no input of its fingerprint "
+                                     "changed since; one that is not asks for a re-calibration "
+                                     "(scripts/audit_calibration.py currency)",
+                             "seat": "ivva_evidence_integrity", "class": "E1",
+                             "script": ("scripts/audit_calibration.py", ("currency",))},
 }
 LOCKS = ("package-lock.json", "poetry.lock", "requirements.txt")          # the release's own locks, at the root
 SLICE = re.compile(r"[a-z0-9_-]{1,60}")

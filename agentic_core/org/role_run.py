@@ -407,8 +407,12 @@ def open_on_order(vsb: Dict[str, Any], rows: List[Dict[str, Any]], kinds: Dict[s
     def within(jobs: List[Dict[str, Any]]) -> List[Optional[str]]:
         for (a, run), j in zip(ready, jobs):
             run["job_id"] = j["id"]
+        #  G164 review 2 - read again under the queue's lock: an assignment that names a run was opened meanwhile, and one
+        #  that names none has no job that can run (job_refusal), so a commission a stopped process left moved is taken up
+        unopened = {x.get("assignment_id") for x in A.read_all(vid) if x.get("state") == "open" and not x.get("run")}
         whys = cm.start_on_standing_order(vid, [
             {"cid": a["commission_id"], "job_id": run["job_id"], "from_duty": a["from_duty"],
+             "unopened": a["assignment_id"] in unopened,
              "seat_run": {**{k: run[k] for k in ("seat_id", "act", "uses", "budget_tokens", "bounds_digest", "job_id",
                                                  "standing_order")},
                           "acceptance_criterion": a.get("acceptance_criterion")}} for a, run in ready],
@@ -475,6 +479,8 @@ def opener_refusal(vid: str, seat_id: str, opener: str) -> Optional[str]:
         acct = owner_ids.account_by_id(opener)
         if acct is None or _core.access_revoked(acct):
             return "the access of the person who opened the work was revoked"
+        if _core.is_suspended(acct):                    # review 1 of G164 - a paused owner's work waits for them
+            return "the account of the person who opened the work is suspended"
     return None
 
 
@@ -526,6 +532,29 @@ def job_refusal(job: Dict[str, Any]) -> Optional[str]:
         why = ("the business development step the job carries is not the one its work was opened for"
                if link != p.get("bd_step") else _bd.seat_step_refusal(vid, vsb, seat_id, link))
     return f"refused: {why}" if why else None
+
+
+def duties_switch() -> bool:
+    """The Owner's switch auto_role_duties, read now."""
+    from agentic_core.organism import jobs as J
+    return J._switch_on("auto_role_duties")
+
+
+def order_refusal(job: Dict[str, Any]) -> Optional[str]:
+    """Review 1 of G164 (the Owner's ruling of 26 Dec 2026, "Switch + owner's order") - why work opened on a standing
+    order may not go on: the switch off, or the order no longer standing. Read again after it composed, just before
+    anything is delivered (commissions.run_entity_job): work running when either is taken away delivers nothing."""
+    p = job.get("payload") if isinstance(job, dict) and isinstance(job.get("payload"), dict) else {}
+    if not p.get("standing_order"):
+        return None
+    from agentic_core.org import assignments as A
+    from agentic_core.org import standing_order
+    if not duties_switch():
+        return "the Owner's switch auto_role_duties is off, so work opened on a standing order delivers nothing"
+    vid = str(p.get("vsb_id") or "")
+    a = next((x for x in A.read_all(vid) if x.get("assignment_id") == p.get("assignment_id")), None) or {}
+    return standing_order.run_refusal(vid, {**(a.get("run") or {}), "standing_order": p["standing_order"]},
+                                      a.get("from_duty"))
 
 
 # ── the run (FU-3151) ──────────────────────────────────────────────────────────────────────────────────────────────
@@ -677,7 +706,13 @@ def run_job(job: Dict[str, Any]) -> str:
         if used > int(p.get("budget_tokens") or 0):
             raise ValueError(f"past the seat's budget: the run needs {used} tokens and {p.get('budget_tokens')} were "
                              "reserved for it; nothing was delivered")
-        said = cm.run_entity_job({**job, "seat_material": seat_mat, "lesson_material": lesson_mat})
+        #  G164 review 2 - this same job, claimed again after the process stopped between the commission's draft and the
+        #  assignment's: the draft it kept is put on the assignment, never composed again and never lost
+        kept = cm.read_all()["commissions"].get(job.get("commission_id")) or {}
+        if kept.get("state") == "delivered" and (kept.get("entity_artefact") or {}).get("job_id") == job.get("id"):
+            said = f"{job.get('commission_id')}: delivered by this job before it was stopped"
+        else:
+            said = cm.run_entity_job({**job, "seat_material": seat_mat, "lesson_material": lesson_mat})
     except Exception as e:
         from agentic_core.org import learning as _l112
         _l112.on_run_failed(vid, opened, job, e)        # G112 (FU-3170) - a failed run is an outcome, with its error
@@ -690,6 +725,11 @@ def run_job(job: Dict[str, Any]) -> str:
         a = next((x for x in rows if x.get("assignment_id") == aid), None)
         if a is None or a.get("state") != "open":
             raise ValueError("the assignment moved first; the commission holds the draft, the assignment nothing")
+        #  G164 review 2 - read again here: the switch, the order or its giver gone since the commission took the draft, or
+        #  while a stopped process waited to finish a kept one (that way never reaches the commission's own check)
+        why = order_refusal(job)
+        if why:
+            raise ValueError(f"{why}; the commission holds the draft, the assignment nothing")
         text = drafted["text"] if drafted else str(art.get("text") or "")
         a["output"] = {"text": text[:A.OUTPUT_CAP], "by": None, "draft": True, "at": _now(),
                        "seat": p.get("seat_id"), "label": DRAFT_LABEL,
@@ -765,8 +805,8 @@ def status(a: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         said = "unknown: the job store could not be read, or holds no such job"
     elif st in ("queued", "leased"):
         said = QUEUED if st == "queued" else "running now"
-    elif st == "done":
-        said = EXECUTED
+    elif st == "done" or (((a.get("output") or {}).get("provenance") or {}).get("job_id") == run.get("job_id")):
+        said = EXECUTED                                 # G164 review 2 - delivered, whatever a second claim then met
     elif _never_ran(j):
         said = f"never executed: {j.get('reason')}"
     else:

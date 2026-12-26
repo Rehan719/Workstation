@@ -76,7 +76,7 @@ def test_g144_records_every_marked_item_cites_guards_the_suite_holds_and_p94_wai
     assert not items["P11.21"]["done"] and [r["title"] for r in rows if r.get("slot") == "P11.21" and r.get("status") == "open"
                                             and "eleven" in r["title"]], "L3: P11.21"
     row = next(r for r in rows if r["id"] == "FU-3068")
-    assert items["P9.4"]["done"] and items["P9.4"]["done_by"] == row["closed_by"] == "W3951", "L3"
+    assert items["P9.4"]["done"] and items["P9.4"]["done_by"] == row["closed_by"] == "W3521", "L3"
     assert row["slot"] == "P9.4" and row["status"] == "done" and "only people in it" in row["close_note"], "L3"
 
 

@@ -48,6 +48,9 @@ def scene(client, monkeypatch, tmp_path):
     monkeypatch.setattr(jobs, "jobs_dir", lambda: tmp_path / "g135_jobs")
     monkeypatch.setattr(design, "_path", lambda: tmp_path / "organisation_designs.json")
     monkeypatch.setattr(people, "_platform_roster_path", lambda: tmp_path / "platform_roster.json")
+    #  G164 review 1 - _run_all claims with the switches ON as values; a run reads the duties' switch again, so the same value
+    from agentic_core.org import role_run
+    monkeypatch.setattr(role_run, "duties_switch", lambda: True)
     W["spy"] = _no_connect(monkeypatch)
     try:
         yield W, jobs

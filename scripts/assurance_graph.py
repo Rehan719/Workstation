@@ -26,7 +26,9 @@ a guard prefix that exists, a plan item, a file in the tree), at least one defea
 case's claim is wider than the release lists allow: a case claimed for the public names only holds the Owner has
 released (released_on) and a current manifest names (the Owner's runtime records; none in the tree), and no claim says
 certified, compliant, guaranteed, secure, safe or fully. A case's strength is the weakest class on its critical path,
-computed here. claims_beyond_release lists each case that names a hold no current manifest names (acceptance test 23).
+computed here. G120 (P18.13 clause 5): every case CITES A RECORD (an entry of the evidence index, by its id) and carries
+that entry's own class; a case citing none is refused, and one whose record no longer counts (invalidated, or its digest
+moved) does not resolve and is graded "none" until it is cited again. claims_beyond_release lists each case that names a hold no current manifest names (acceptance test 23).
 
 THE ACCEPTANCE CENSUS (docs/IVVA_ACCEPTANCE.json, P13.13): the twenty-five tests, each owned (existing guards that exist;
 a merged round not landed, named with its briefs, whose guards do not exist yet; an item the merged plan moved after
@@ -60,7 +62,7 @@ SOURCES = ("docs/FABLE_DELIVERY_PROMPT.md", "docs/FOLLOWUPS.json", "docs/HOLDS_R
            "docs/BEFORE_PUBLIC_RELEASE.json", "docs/SCHOLAR_REVIEW_LIST.json", "docs/AUDIT_SLICES.json",
            "docs/CAPABILITY_CENSUS.json", "docs/RETENTION_REGISTER.json", "agentic_core/auth/erase_person.py",
            "docs/PERMITTED_USE.json", "docs/PRIVACY_FACTS.json", "docs/THREAT_MODEL.json", "docs/instruments/",
-           CASES, ACCEPTANCE, "docs/REGULATORY_APPLICABILITY.json", "integration_tests/")
+           CASES, ACCEPTANCE, "docs/assurance/EVIDENCE_INDEX.json", "docs/REGULATORY_APPLICABILITY.json", "integration_tests/")
 CONFIGURATIONS = ("floor", "local_model")
 CLASS_ORDER = ("E0", "E1", "E2", "E3", "E4", "E5", "E6", "E7")
 OVERCLAIM = re.compile(r"(?i)\b(certif\w*|complian\w*|guarantee\w*|secure|safe|fully)\b")
@@ -147,7 +149,8 @@ def orphans(root: Path, items, blocks, names: Set[str], holds: List[Dict[str, An
 
 
 # ── the cases ──────────────────────────────────────────────────────────────────────────────────────────────────────
-def _ref_ok(e: Dict[str, Any], root: Path, names: Set[str], slots: Set[str]) -> bool:
+def _ref_ok(e: Dict[str, Any], root: Path, names: Set[str], slots: Set[str],
+            counted: Optional[Dict[str, str]] = None) -> bool:
     k, ref = e.get("kind"), str(e.get("ref") or "")
     if k == "guard":
         return ref.startswith("test_") and guard_exists(ref, names)
@@ -156,21 +159,37 @@ def _ref_ok(e: Dict[str, Any], root: Path, names: Set[str], slots: Set[str]) -> 
     if k in ("register", "code"):
         return (root / ref).exists()
     if k == "record":                                   # G119b (FU-3208) - an evidence index entry, counted now
-        return ref in counted_records(root)
+        return ref in (counted if counted is not None else counted_records(root))
     return False
 
 
-def counted_records(root: Path) -> Set[str]:
-    """G119b (P18.13 ACCEPT 5) - the ids of the platform evidence index's entries counted now (live, digest unmoved):
-    a case citing a record that is not counted (invalidated, its digest moved, or never there) does not resolve."""
+def counted_records(root: Path) -> Dict[str, str]:
+    """G119b (P18.13 ACCEPT 5) - the ids (G120: each with its class) of the platform evidence index's entries counted
+    now (live, digest unmoved): a case citing a record that is not counted (invalidated, its digest moved, or never there) does not resolve."""
     try:
         if str(root) not in sys.path:
             sys.path.insert(0, str(root))
         from scripts import evidence_index as ei
         idx = root / "docs" / "assurance" / "EVIDENCE_INDEX.json"
-        return {e["id"] for e in ei.current(ei.load(idx), root)}
+        return {e["id"]: e["class"] for e in ei.current(ei.load(idx), root)}
     except Exception:                                   # noqa: BLE001 - an index not read whole counts nothing
-        return set()
+        return {}
+
+
+def graded(case: Dict[str, Any], counted: Dict[str, str]) -> str:
+    """G120 - the case's strength on the records counted now: "none" while a record on its critical path does not count,
+    and a record's class is the index's, never the case's word."""
+    rows = []
+    for e in case.get("evidence") or []:
+        if e.get("kind") == "record":
+            cls = counted.get(str(e.get("ref")))
+            if cls is None:
+                if e.get("critical", True) is not False:
+                    return "none"
+                continue
+            e = {**e, "class": cls}
+        rows.append(e)
+    return strength({"evidence": rows})
 
 
 def strength(case: Dict[str, Any]) -> str:
@@ -184,6 +203,7 @@ def case_problems(doc: Dict[str, Any], root: Path, names: Set[str], slots: Set[s
                   manifest_holds: Set[str]) -> List[str]:
     out = []
     seen = set()
+    counted = counted_records(root)
     for c in doc.get("cases") or []:
         cid = c.get("id")
         if cid in seen or not isinstance(cid, str):
@@ -199,8 +219,13 @@ def case_problems(doc: Dict[str, Any], root: Path, names: Set[str], slots: Set[s
         if not c.get("evidence"):
             out.append(f"{cid}: names no evidence")
         for e in c.get("evidence") or []:
-            if e.get("class") not in CLASS_ORDER or not _ref_ok(e, root, names, slots):
+            if e.get("class") not in CLASS_ORDER or not _ref_ok(e, root, names, slots, counted):
                 out.append(f"{cid}: its evidence {e.get('kind')} {e.get('ref')} does not resolve")
+            elif e.get("kind") == "record" and counted[e["ref"]] != e["class"]:
+                out.append(f"{cid}: it says its record {e['ref']} is {e['class']}, and the evidence index says "
+                           f"{counted[e['ref']]}")
+        if c.get("evidence") and not any(e.get("kind") == "record" for e in c["evidence"]):
+            out.append(f"{cid}: cites no record of the evidence index")
         m = OVERCLAIM.search(str(c.get("claim") or ""))
         if m:
             out.append(f"{cid}: the claim says {m.group(0)!r}, wider than any evidence here can carry")
@@ -271,7 +296,9 @@ def acceptance_problems(doc: Dict[str, Any], names: Set[str], register: Dict[str
 
 # ── build ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 def _fidelity_runs(root: Path) -> Dict[str, Set[str]]:
-    """Per configuration, the slices a counted audit run record covers (docs/fidelity_runs/, counted: true)."""
+    """Per configuration, the slices a counted audit run record covers (docs/fidelity_runs/, counted: true). G120: the
+    record is the joined one (scripts/audit_completeness.py record), and one not on environment B covers nothing."""
+    from scripts import audit_environments as ae
     out: Dict[str, Set[str]] = {c: set() for c in CONFIGURATIONS}
     for p in sorted((root / "docs/fidelity_runs").glob("*.json")) if (root / "docs/fidelity_runs").is_dir() else []:
         try:
@@ -279,7 +306,13 @@ def _fidelity_runs(root: Path) -> Dict[str, Set[str]]:
         except (OSError, ValueError):
             continue
         if isinstance(d, dict) and d.get("counted") is True and d.get("configuration") in out:
+            if ae.problems(d.get("environment"), d.get("measured_commit"), d["configuration"]) or ae.rooted_in_worktree(d):
+                continue
             out[d["configuration"]] |= {str(s.get("region")) for s in d.get("slices") or [] if isinstance(s, dict)}
+        elif isinstance(d, dict) and isinstance(d.get("configurations"), dict) and not ae.run_problems(d):
+            for name, cfg in d["configurations"].items():
+                if name in out and isinstance(cfg, dict) and cfg.get("ran") is True and cfg.get("counted") is True:
+                    out[name] |= {str(s.get("region")) for s in cfg.get("slices") or [] if isinstance(s, dict)}
     return out
 
 
@@ -335,6 +368,7 @@ def build(root: Path = ROOT, manifest_holds: Optional[Set[str]] = None) -> Dict[
         instruments.append({"name": n, "kind": rec.get("kind"),
                             "guards": [g for g in rec.get("guards") or [] if guard_exists(g, names)],
                             "guards_missing": [g for g in rec.get("guards") or [] if not guard_exists(g, names)]})
+    counted = counted_records(root)
     graph = {
         "about": ("W2811 (V09, merged round G11; P13.6): the requirement graph, GENERATED by scripts/assurance_graph.py "
                   "from the sources it names; a hand edit fails --check. Requirements are the delivery plan's items, "
@@ -356,7 +390,7 @@ def build(root: Path = ROOT, manifest_holds: Optional[Set[str]] = None) -> Dict[
         "retention": {"rows": len(retention.get("stores") or []) + len(retention.get("pending") or []),
                       "erasure_hooks": hook_keys()},
         "instruments": instruments,
-        "cases": [{"id": c.get("id"), "strength": strength(c), "holds": (c.get("scope") or {}).get("holds") or [],
+        "cases": [{"id": c.get("id"), "strength": graded(c, counted), "holds": (c.get("scope") or {}).get("holds") or [],
                    "audience": (c.get("scope") or {}).get("audience"),
                    "evidence": [f"{e.get('class')} {e.get('kind')} {e.get('ref')}" for e in c.get("evidence") or []]}
                   for c in cases.get("cases") or []],

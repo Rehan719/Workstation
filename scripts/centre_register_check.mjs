@@ -1,5 +1,5 @@
 /**
- * G180 (FU-9181, P16.25) - THE COMMAND CENTRE'S AUTHORITY REGISTER, DRIVEN IN A BROWSER BY THE KEYBOARD ONLY, at 375 px and
+ * G180 (FU-3494, P16.25) - THE COMMAND CENTRE'S AUTHORITY REGISTER, DRIVEN IN A BROWSER BY THE KEYBOARD ONLY, at 375 px and
  * 320 px, light and dark: an object type registered, a function planned, moved on to its cutover and returned, and the yes
  * to a sensitive record put right read with what it would do. jsdom lays nothing out, so only a browser can say that a
  * control is reached by Tab, that its focus is seen, and that nothing is wider than the page.

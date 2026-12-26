@@ -859,7 +859,7 @@ def authorise(ex: Dict[str, Any]) -> Dict[str, Any]:
     if a["action_id"] in _mx180.FILED_APART and _signin_on() and (
             not c.get("owner_account_id") or c["owner_account_id"] in (
                 approver.get("user_id"), (ratifier or {}).get("user_id"))):
-        #  G180 (FU-9180): read again at the act; a record that does not say who filed it holds nothing
+        #  G180 (FU-3493): read again at the act; a record that does not say who filed it holds nothing
         _refuse("filer_decided", f"change {cid} was decided by the person who filed it, or does not say who did; "
                                  f"{_mx180.FILED_APART_SAID}", ex, 403)
     b = CC.body_binding(c)

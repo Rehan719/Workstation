@@ -49,10 +49,10 @@ export const PlanFile: React.FC<{ uid: string; mostBytes: number }> = ({ uid, mo
       <div className="flex flex-wrap gap-2 items-center">
         <button type="button" data-testid="plan-export" onClick={() => void exportPlan()}
           className="text-xs text-info underline">Export my portion plan</button>
-        <label className="text-xs text-ink-secondary">
+        <label className="text-xs text-ink-secondary max-w-full">
           Import a portion plan
           <input type="file" accept="application/json,.json" data-testid="plan-import" disabled={busy}
-            onChange={e => void importPlan(e.target.files?.[0])} className="ml-1 text-xs" />
+            onChange={e => void importPlan(e.target.files?.[0])} className="max-w-full text-xs" />
         </label>
       </div>
       {msg && <p role="alert" data-testid="plan-message" className="text-xs text-warn">{msg}</p>}

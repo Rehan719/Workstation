@@ -1,17 +1,20 @@
 # Bringing an existing business onto Workstation, and taking it out again
 
-For the person who represents a business. Written 2026-12-26 (P16.25). It describes what is built. The screens of the
-Command Centre show the same steps with their state on your own move.
+**DRAFT until the Owner ratifies it.** For the person who represents a business. Written 2026-12-26 (P16.25). It
+describes what is built, and [observed] after a statement means it was read in the product's code on that date, not in a
+real customer's move: there has been none. The screens of the Command Centre show the same steps with their state on your
+own move.
 
 ## Before anything else: what you cannot do yet
 
 - **Only made-up businesses can be moved today.** A real customer's records are refused until the platform's Owner has
   signed-in accounts on, a signed contract with that customer, the solicitor's reading of the data protection draft, a
   professional's review of the finance import, and the Owner's own dated word. `agentic_core/migration/mandate.py`
+  [observed]
 - **The platform does not connect to your systems.** You bring files. The part that fetches records from a system of
-  yours is built and switched off. `agentic_core/adapters/pull.py`
+  yours is built and switched off. `agentic_core/adapters/pull.py` [observed]
 - **Imported money is a record, never money.** Nothing here pays, files a return or talks to a bank, and an imported
-  figure never becomes a WST balance. `agentic_core/migration/finance.py`
+  figure never becomes a WST balance. `agentic_core/migration/finance.py` [observed]
 
 ## The ten steps
 
@@ -35,11 +38,11 @@ Each step shows *met*, *not met* or *not run*, with its reason. There is no perc
 
 - Spreadsheets, documents, PDF, comma-separated text, JSON, XML, e-mail, calendar and contact files, ZIP archives and
   SQLite databases, each within a size limit. A file
-  past a limit is refused with the limit it passed. `agentic_core/migration/screens.py`
+  past a limit is refused with the limit it passed. `agentic_core/migration/screens.py` [observed]
 - Exports of sixteen named products. **Every one of those profiles was written from memory on invented files** and has
-  not been checked against a current export (FU-2846). `agentic_core/migration/products.py`
+  not been checked against a current export (FU-2846). `agentic_core/migration/products.py` [observed]
 - Formulas are never run. Macros hold a file for you to look at. A text file whose character set had to be guessed is
-  held until you say what it is.
+  held until you say what it is. [observed]
 
 ## What is never taken in
 
@@ -48,13 +51,14 @@ Each refused record is listed with the reason, never with its value. `agentic_co
 
 ## Going live, and going back
 
-- Authority moves one business function at a time. Until it moves, your old system is the one that counts.
+- Authority moves one business function at a time. Until it moves, your old system is the one that counts. [observed]
 - A write that arrives late, from the side that no longer holds authority, is refused rather than overwriting.
+  [observed]
 - Going back is one approved act. Every record made since the move is kept and listed for you to take back.
-  `agentic_core/migration/authority.py`
-- The platform never switches off or deletes anything in your old system.
+  `agentic_core/migration/authority.py` [observed]
+- The platform never switches off or deletes anything in your old system. [observed]
 - A new business starts **restricted**: it can send, pay and publish nothing until a person's approval is ratified by the
-  Board. `agentic_core/migration/execute.py`
+  Board. `agentic_core/migration/execute.py` [observed]
 
 ## If a person asks to be forgotten
 
@@ -64,22 +68,23 @@ served. Your own old system is yours to clean. `agentic_core/migration/staging.p
 
 ## Leaving
 
-- Ask for your bundle: your records in one documented format, with a list of anything left out and why.
-- A bundle holds no password or key, and nothing of any other customer. `agentic_core/migration/bundle.py`
-- Exit closes the business to new work. It is not deleted, and you can reopen it.
+- Ask for your bundle: your records in one documented format, with a list of anything left out and why. [observed]
+- A bundle holds no password or key, and nothing of any other customer. `agentic_core/migration/bundle.py` [observed]
+- Exit closes the business to new work. It is not deleted, and you can reopen it. [observed]
 - A bundle this installation signed can be restored into an empty installation. Any other bundle is treated as a new
-  source and checked like any other file. `agentic_core/migration/restore.py`
+  source and checked like any other file. `agentic_core/migration/restore.py` [observed]
 
 ## What "finished" means
 
 Five things are verified separately. Each is *verified true*, *verified false* or *not assessed*, with its basis.
 
-1. **Digital transfer**: every record accounted for.
-2. **Semantic assimilation**: the mapping and the identity links hold.
-3. **Organisational reconstruction**: people, channels, agreements and projects are in place.
+1. **Digital transfer**: every record accounted for. [observed]
+2. **Semantic assimilation**: the mapping and the identity links hold. [observed]
+3. **Organisational reconstruction**: people, channels, agreements and projects are in place. [observed]
 4. **Operational transplantation**: each function's authority has moved, or is said to be still at the source.
+  [observed]
 5. **Autonomous evolution**: only ever verified in one sense: the organisation's roles run, and every act of consequence
-   waits for a person.
+   waits for a person. [observed]
 
 ## Problems you may meet
 

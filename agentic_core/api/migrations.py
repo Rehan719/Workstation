@@ -535,7 +535,7 @@ async def file_approval(mandate_id: str, body: Dict[str, Any], user: dict | None
         if st.get("state") not in ("planned", "blocked", "stopped_by_authority"):
             raise HTTPException(status_code=409, detail=f"the step is {st.get('state')}: it waits on no approval")
         kind, args = st["kind"], X.execution_args(mandate_id, st)
-        if kind in X.FILED_APART:                           # G180 (FU-9180): their own filing would bar their own yes
+        if kind in X.FILED_APART:                           # G180 (FU-3493): their own filing would bar their own yes
             raise HTTPException(status_code=409, detail=f"not filed by the representative, whose yes it needs: "
                                                         f"{X.FILED_APART_SAID}")
     elif "item_id" not in b:                                # G164 (FU-3454)

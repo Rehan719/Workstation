@@ -254,7 +254,7 @@ describe('the one Centre page (G41)', () => {
     });
   }
 
-  //  G180 (FU-9180): the yes to a sensitive record put right, with what it would do
+  //  G180 (FU-3493): the yes to a sensitive record put right, with what it would do
   for (const theme of ['light', 'dark']) {
     it(`a sensitive record put right: the yes shows what it would do, its names fenced; no yes to what is not open; a join goes by its approval's id (${theme})`, async () => {
       document.documentElement.dataset.appearance = theme;

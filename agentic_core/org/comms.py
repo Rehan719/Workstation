@@ -734,14 +734,28 @@ class _Log:
         return len(mine)
 
     def last_repair(self) -> Optional[Dict[str, Any]]:
-        """The latest repair a person in the channel made, or None (none made, or the record cannot be read)."""
+        """The latest repair a person in the channel made, or None (none made, none finished, or the record cannot be read).
+        G164 review 2 - one that was begun (recorded first, `finished` False) and cut off is told only once the channel is
+        whole: a repair that did not happen is never said to have."""
         p = self.dir / self.REPAIRS
         try:
             rows = _read(p, {"repairs": []})["repairs"] if p.exists() else []
         except (Refused, KeyError):
             return None
-        return next((r for r in reversed(rows) if isinstance(r, dict) and r.get("by_label")), None) \
-            if isinstance(rows, list) else None
+        if not isinstance(rows, list):
+            return None
+        made = [r for r in rows if isinstance(r, dict) and r.get("by_label")]
+        if made and made[-1].get("finished") is False:
+            try:
+                if self._head_doc() is None or self._torn_buckets():
+                    made = [r for r in made if r.get("finished") is not False]
+            except Refused:
+                return None
+        return made[-1] if made else None
+
+    def _torn_buckets(self) -> List[pathlib.Path]:
+        return [p for kind in ("ids", "keys") if (self.dir / kind).is_dir()
+                for p in sorted((self.dir / kind).glob("*.json")) if self._torn_bytes(p, kind, dict) is not None]
 
     def repair_head(self, confirm: Optional[int], by: str, by_label: str, by_entity: str) -> Dict[str, Any]:
         """G82 (FU-3025) - inside the lock, by the own act of a person in the channel (`by`, checked by the
@@ -751,8 +765,7 @@ class _Log:
         if self.legacy is not None and self.legacy.exists():
             self.head()                                 # the one-document file is moved, or refused, by its own rule
         h = self._head_doc()
-        torn = [p for kind in ("ids", "keys") if (self.dir / kind).is_dir()
-                for p in sorted((self.dir / kind).glob("*.json")) if self._torn_bytes(p, kind, dict) is not None]
+        torn = self._torn_buckets()
         if h is not None and not torn:
             raise Refused(409, "This channel's record is whole, so there is nothing to repair. Nothing was changed.")
         if h is None and not self.exists():
@@ -774,8 +787,24 @@ class _Log:
                                f"channel's own, a post that was cut off among them, and it cannot be undone. To do it, "
                                f"type back the last number, {last} (confirm_last). Nothing was changed.")
         self._record_repair({"file": "head.json" if h is None else "ids, keys", **took,
-                             "by": by, "by_label": by_label, "by_entity": by_entity,
+                             "by": by, "by_label": by_label, "by_entity": by_entity, "finished": False,
                              "why": "repaired by a person in the channel, the last number typed back"})
+        try:
+            self._put_back(h, rows, torn, last)
+        except Refused as e:                            # a full disk half way: said as it is, and asked again it goes on
+            raise Refused(503, f"The repair was not finished: {e.detail.split(';')[0]}. No message was changed. Free the "
+                               "disk, or ask for the repair again.") from None
+        try:
+            past = self._past_repairs()
+            past[-1]["finished"] = True
+            _write(self.dir / self.REPAIRS, {"repairs": past})
+        except Refused:                                 # the repair is made; last_repair reads that the channel is whole
+            pass
+        _log.warning("org comms: a channel repaired by a person in it (%s message(s), last %s)", len(rows), last)
+        return took
+
+    def _put_back(self, h: Optional[Dict[str, Any]], rows: List[Dict[str, Any]], torn: List[pathlib.Path], last: int) -> None:
+        """repair_head's writes: the buckets from the rows, then the head, the commit, last."""
         ids: Dict[pathlib.Path, Dict[str, Any]] = {}
         keys: Dict[pathlib.Path, Dict[str, Any]] = {}
         for m in rows:
@@ -795,8 +824,6 @@ class _Log:
             h = _new_head()
             h["seq"] = last
             _write(self.head_path, h)
-        _log.warning("org comms: a channel repaired by a person in it (%s message(s), last %s)", len(rows), last)
-        return took
 
 
 def _log_dir(vsb_id: str, channel_id: str) -> pathlib.Path:

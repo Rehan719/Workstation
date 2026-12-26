@@ -34,12 +34,15 @@ UNRECORDED = "origin_unrecorded"
 ROUTES = ("register", "invitation", "sign-up", "role change")
 FIRST_ADMIN = "admin"                    # core._create_default_admin's one name: the Owner's own first account
 _KEYS = {"route", "at", "gate_asked", "seal"}
+#  the command by which the Owner names their own account, said here once: child_accounts loads its seams by name, and a
+#  module that does may not spell the command's own module out (test_w1728_, test_w2808_)
+NAME_THE_OWNERS_ACCOUNT = ("python -m agentic_core.owner_records owner-own-accounts release --account NAME=ACCOUNT_ID --attest "
+                           "each_account_is_the_owners_own=yes:YYYY-MM-DD")
 #  what an unrecorded account may still call: its own details and its sign-out (core.SECOND_FACTOR_CALLS); its factor
 REFUSED = ("This account was not made by the platform's own register, invitation or sign-up (it carries no record of "
            "one), so while the release gate keeps the platform's core to the Owner it may use none of the platform's "
            "tools. Nothing was changed, and the account is kept. If it is the Owner's own, the Owner names it on the "
-           "machine: python -m agentic_core.owner_records owner-own-accounts release --account NAME=ACCOUNT_ID --attest "
-           "each_account_is_the_owners_own=yes:YYYY-MM-DD (the account id is on /api/v1/auth/me, which still answers). "
+           "machine: " + NAME_THE_OWNERS_ACCOUNT + " (the account id is on /api/v1/auth/me, which still answers). "
            "If it is a reviewer's, an administrator gives it the reviewer role again in the console's account list.")
 
 

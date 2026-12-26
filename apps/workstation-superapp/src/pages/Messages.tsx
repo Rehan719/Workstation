@@ -12,7 +12,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { HoldMark } from '../components/HoldMark';   // G81 - this section names its hold
 import { Link, useSearchParams } from 'react-router-dom';
-import { apiJson, errorMessage } from '../lib/api';
+import { ApiError, apiJson, errorMessage } from '../lib/api';
 import { aguiFeed, NO_STREAM } from '../lib/agui';   // W3315 (AP-16) - the one AG-UI client reads the live feed
 import { AiDrafter } from '../components/org/AiDrafter';   // W2206 (G17) - the channel's AI drafter
 import { BetweenChannel } from '../components/org/BetweenChannel';   // G82 (FU-2987) - the channel shared with another entity
@@ -65,6 +65,9 @@ export const Messages: React.FC = () => {
   //  and done only with the last number they type back
   const [repair, setRepair] = useState<{ asked: boolean; typed: string; busy: boolean; said: string }>(
     { asked: false, typed: '', busy: false, said: '' });
+  //  G164 review 2 - a channel that can be read and not written in (part of its record is torn): the refusal's words, so
+  //  that the repair is offered here too, beside its messages
+  const [stuck, setStuck] = useState<{ id: string; words: string } | null>(null);
   const openRef = useRef(open);
   openRef.current = open;
   const baseRef = useRef(base);
@@ -94,12 +97,18 @@ export const Messages: React.FC = () => {
         }
         if (r.more && shown > since) load(channelId, shown);
       })
-      .catch(e => setSaid(errorMessage(e)));
+      .catch(e => { if (openRef.current === channelId) failed(channelId, e); });
   }, [base]);
 
-  const lost = answer?.channels.find(c => c.channel_id === open && c.not_read);
-  const lostId = lost?.channel_id;
-  useEffect(() => { setRepair({ asked: false, typed: '', busy: false, said: '' }); }, [open, base]);
+  const failed = (channelId: string, e: unknown) => {
+    setSaid(errorMessage(e));
+    if (e instanceof ApiError && e.status === 503) setStuck({ id: channelId, words: errorMessage(e) });
+  };
+  const unread = answer?.channels.find(c => c.channel_id === open && c.not_read);
+  const held = stuck?.id === open ? answer?.channels.find(c => c.channel_id === open) : undefined;
+  const lost = unread ?? (held && stuck ? { ...held, not_read: stuck.words, may_repair: true } : undefined);
+  const lostId = unread?.channel_id;
+  useEffect(() => { setRepair({ asked: false, typed: '', busy: false, said: '' }); setStuck(null); }, [open, base]);
   useEffect(() => {
     if (!open) return;
     setThread(''); lastRef.current = 0;
@@ -117,7 +126,8 @@ export const Messages: React.FC = () => {
       .then(async r => {
         const again = await apiJson<ChannelsAnswer>(asked.base);
         if (!here()) return;
-        setAnswer(again);
+        setAnswer(again); setStuck(null);
+        setRepair({ asked: false, typed: '', busy: false, said: '' });
         setSaid(`The channel's record was written again from the ${r.took.messages} message(s) present, numbered up to ${r.took.last}.`);
       })
       .catch(e => { if (here()) setRepair(r => ({ ...r, busy: false, said: errorMessage(e) })); });
@@ -161,17 +171,17 @@ export const Messages: React.FC = () => {
     apiJson<{ message: MessageRow; said: string | null }>(`${base}/${encodeURIComponent(open)}/messages`,
       { method: 'POST', body })
       .then(r => {
-        setDraft(''); setSaid(r.said || '');
+        setDraft(''); setSaid(r.said || ''); setStuck(null);
         setMsgs(prev => prev.some(x => x.message_id === r.message.message_id) ? prev : [...prev, r.message]);
       })
-      .catch(e => setSaid(errorMessage(e)));
+      .catch(e => failed(open, e));
   };
 
   const act = (m: MessageRow, path: string, body?: unknown) => {
     apiJson<{ message: MessageRow }>(`${base}/${encodeURIComponent(open)}/messages/${encodeURIComponent(m.message_id)}/${path}`,
       { method: 'POST', body })
       .then(r => { setSaid(''); setRemoving(null); setMsgs(prev => prev.map(x => x.message_id === m.message_id ? r.message : x)); })
-      .catch(e => setSaid(errorMessage(e)));
+      .catch(e => failed(open, e));
   };
 
   const arrows = (e: React.KeyboardEvent<HTMLElement>, ids: string[], current: string, pick: (id: string) => void) => {
