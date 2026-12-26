@@ -30,7 +30,8 @@ EXTERNAL = "AI_ALLOW_" + "EXTERNAL"
 FIVE = ("AUTH_ENABLED", "SELF_SERVE_SIGNUP", EXTERNAL, "REAL_MONEY_ENABLED", "SOLE_TRADER_PACK_ENABLED")
 NEW = [PKG + n for n in ("__init__.py", "corpus.py", "draft.py", "support_check.py", "own_case.py", "calibration.py",
                          "answers.py", "api.py")]
-EXPLAINED = "w1954 made up: patience in hardship brings reward, and patience is praised as a virtue"
+#  G158 review 1: "made up" stands as its own sentence, for a sentence cut from after a colon is blocked now
+EXPLAINED = "w1954 made up. Patience in hardship brings reward, and patience is praised as a virtue"
 QUESTION = "w1954 what does the lesson teach about patience in hardship?"
 GOOD = "Patience in hardship brings reward [E1]. Patience is praised as a virtue [E1]."
 
@@ -48,7 +49,7 @@ def _set(n_pass=120, n_own=110, made_up=False):
         for k in range(n_pass):
             i += 1
             sents.append({"id": f"S{i:04d}", "type": t, "sentence": f"Patience brings reward number {k}",
-                          "span": f"made up: patience brings reward number {k}, as the lesson says", "label": "supports",
+                          "span": f"made up. Patience brings reward number {k}", "label": "supports",
                           "by": "L01"})
         for k in range(10):
             i += 1

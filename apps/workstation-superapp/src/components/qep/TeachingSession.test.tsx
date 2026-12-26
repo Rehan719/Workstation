@@ -30,4 +30,22 @@ describe('live teaching (W1916)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Record this session' }));
     await waitFor(() => expect(screen.getAllByRole('status').some(s => (s.textContent ?? '').includes('no recording policy is approved'))).toBe(true));
   });
+
+  it('G158 (FU-2895) asks for a transcript of the made-up recordings: held in the server\'s words, or each line labelled a machine\'s', async () => {
+    const SESSIONS = { sessions: [{ id: 'ts-aaaaaaaaaaaa', kind: 'one_to_one', title: 'Made-up session', starts_at: '2026-12-21T10:00Z', minutes: 45, state: 'scheduled', you: 'learner', teacher: 'made-up-teacher', learners: 1 }],
+      held: { hold: 'H15', held: true, opens_when: 'a policy', recording: CAPTURE, said: '' } };
+    let answer = no(423, CAPTURE);
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => (url.endsWith('/records/transcribe') ? answer : ok(SESSIONS))));
+    render(<TeachingSession signedIn />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Open' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Transcribe the made-up recordings' }));
+    await waitFor(() => expect(screen.getAllByRole('status').some(s => (s.textContent ?? '').includes(CAPTURE))).toBe(true));
+    expect(screen.queryByTestId('teaching-transcripts')).toBeNull();
+    answer = ok({ said: '1 made-up recording(s) transcribed on this machine.', items: [
+      { item_id: 'tr-1', kind: 'recording', label: 'made-up recording', participant_label: 'the teacher', text: null },
+      { item_id: 'tr-2', kind: 'transcript', label: 'machine transcription of a made-up recording, not checked by a person', participant_label: 'the teacher', text: 'made-up words' }] });
+    fireEvent.click(screen.getByRole('button', { name: 'Transcribe the made-up recordings' }));
+    const list = await screen.findByTestId('teaching-transcripts');
+    expect(list.textContent).toBe('the teacher (machine transcription of a made-up recording, not checked by a person): made-up words');
+  });
 });

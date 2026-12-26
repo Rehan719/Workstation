@@ -440,6 +440,11 @@ for _m, _p in (("GET", "/api/v1/child-mode/guardian/{child}/view"), ("POST", "/a
                ("POST", "/api/v1/child-mode/guardian/{child}/code"),
                ("POST", "/api/v1/child-mode/guardian/{child}/hand-over")):
     ROUTE_CLASS[(_m, _p)] = (DRIVEN, _F04_DRIVEN["guardian_child"], "guardian_child")
+#  G155 review 1 (FU-3471) - a safeguarding concern: the lead's own acts on the platform's safeguarding queue
+for _a in ("open", "dealt-with", "reopen"):          # G162 (FU-3475): and reading one, which is recorded
+    ROUTE_CLASS[("POST", f"/api/v1/child-mode/safeguarding/{{concern_id}}/{_a}")] = (PLATFORM, "the safeguarding lead's alone, at their own session: every other account, an "
+                                           "administrator's or a key among them, is refused 403 before any concern is looked "
+                                           "up, so none learns whether an id is held (test_fu3471_)")
 for _m, _p in (("GET", "/api/v1/assets/{aid}"), ("POST", "/api/v1/assets/{aid}/evidence"),
                ("POST", "/api/v1/assets/{aid}/use")):
     ROUTE_CLASS[(_m, _p)] = (DRIVEN, _F04_DRIVEN["asset_aid"], "asset_aid")

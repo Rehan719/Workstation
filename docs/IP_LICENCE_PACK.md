@@ -210,7 +210,7 @@ Carried from docs/PROTOCOL_REGISTER.json (its own check: scripts/protocol_regist
 | AG_UI | 1.0 | ag_ui.json | MIT | ag-ui-protocol/ag-ui | `034e315fb6e2` | 2026-12-18 |
 | MCP | 2026-07-28 | schema.json | MIT | modelcontextprotocol/modelcontextprotocol | `5f5440bb26a6` | 2026-12-25 |
 
-Licence or notice files kept beside them: 0. Named in the register but not yet in the tree: 0. Written in this project, not vendored: 2.
+Licence or notice files kept beside them: 0. Named in the register but not yet in the tree: 19. Written in this project, not vendored: 2.
 
 ## 5. Templates the platform writes into an entity's repository
 

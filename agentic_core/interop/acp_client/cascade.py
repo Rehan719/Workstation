@@ -33,8 +33,8 @@ run_job(job, check), the acp.turn runner:
      never code: ENTITY_NO_CODE), not in progress, or of a source no leg serves - refused, nothing started;
   2. the session is opened by the caller's opener (session.open_session in the box; a stand-in in a test), one prompt
      sent, the session closed whatever happens;
-  3. THE ENVIRONMENT VERIFIER'S VERDICT (verify_run, in the lab verifiers' form: PASS or FAIL with why, read from the
-     run's end state - its stop reason, every refusal the client recorded, what it left in the work folder - never a
+  3. THE ENVIRONMENT VERIFIER'S VERDICT (verify_run, in the lab verifiers' form: PASS or FAIL with why - or
+     REFUSED where this system has no box for an agent, never a pass - read from the run's end state - its stop reason, every refusal the client recorded, what it left in the work folder - never a
      model's opinion and never the agent's own word);
   4. the run is RECORDED (data/agents/acp_runs.json, under its store lock, by the whole-file writer): ids, the leg, the
      agent, the stop reason, the verdict, the refusals' legs, the work folder's file names and their sha256 - never the
@@ -65,7 +65,9 @@ LEGS: Dict[str, tuple] = {
     "change_control": ("register_row", "appraisal", "seo_directive"),
 }
 STATE = "lead: not promoted"
-PASS, FAIL = "PASS", "FAIL"
+#  G175 - REFUSED: this system has no box for an agent (Linux's bubblewrap) and no link-free opens, so the client refused
+#  everything the agent asked for before looking at it. Nothing about the agent was tested: neither its pass nor its failure
+PASS, FAIL, REFUSED = "PASS", "FAIL", "REFUSED"
 VERIFIER = "agentic_core/interop/acp_client/cascade.py:verify_run"
 RUNS_MOST = 500
 #  G86 (FU-2999) - the admitted turn
@@ -121,11 +123,15 @@ def leg_of(c: Any) -> str:
 def verify_run(state: Dict[str, Any]) -> Dict[str, str]:
     """THE ENVIRONMENT VERIFIER for an agent's run (the lab verifiers' form): PASS when the turn ended (end_turn), the
     client recorded no refusal (the agent kept inside its box and its policy), and the work folder holds what it made;
+    REFUSED when all the client refused was refused because this system has no box for an agent ("no_box", its reason);
     FAIL otherwise, saying why. Reads the end state only."""
     st = state or {}
     refused = [r.get("leg") for r in st.get("refusals") or []]
     if st.get("stop_reason") != "end_turn":
         return {"verdict": FAIL, "why": f"the turn did not end of itself (stop reason {st.get('stop_reason')!r})"}
+    if refused and st.get("no_box"):
+        return {"verdict": REFUSED, "why": "the turn was refused for want of the box, so the agent was not tested (%s): %s" %
+                                           (", ".join(sorted(set(map(str, refused)))), str(st["no_box"])[:300])}
     if refused:
         return {"verdict": FAIL, "why": "the agent asked for what its box and policy refuse (%s)" %
                                         ", ".join(sorted(set(map(str, refused))))}
@@ -133,6 +139,17 @@ def verify_run(state: Dict[str, Any]) -> Dict[str, str]:
         return {"verdict": FAIL, "why": "the work folder holds nothing the agent made"}
     return {"verdict": PASS, "why": f"the turn ended, nothing was refused, and {len(st['written'])} file(s) were made "
                                     "in the work folder"}
+
+
+def _no_box(refusals: List[Dict[str, str]]) -> Optional[str]:
+    """The reason this system gives when EVERY refusal of the turn is its own (it has no box, so no file of an agent's is
+    opened and no command run), else None: one refusal of the agent's own doing is judged as before."""
+    whys = {w for w in (S.fs_policy.platform_refusal(), kit.launch_platform_refusal()) if w}
+    if not whys:
+        return None                                      # this system has the box: nothing here is refused for want of it
+    whys.add("refused: " + kit.namespace.availability()["why"])       # what the terminal says (terminal.py)
+    said = [r.get("why") for r in refusals]
+    return said[0] if said and all(w in whys for w in said) else None
 
 
 def _digests(fs: Any, names: List[str]) -> List[Dict[str, str]]:
@@ -175,7 +192,7 @@ def verdict_again(rec: Dict[str, Any]) -> Dict[str, str]:
     stop reason, the refusals' legs and the files made), never from the verdict the record states."""
     rec = rec if isinstance(rec, dict) else {}
     return verify_run({"stop_reason": rec.get("stop_reason"),
-                       "refusals": [{"leg": x} for x in rec.get("refused_legs") or []],
+                       "refusals": [{"leg": x} for x in rec.get("refused_legs") or []], "no_box": rec.get("no_box"),
                        "written": [m.get("file") for m in rec.get("made") or [] if isinstance(m, dict)]})
 
 
@@ -320,6 +337,9 @@ def cannot(agent: kit.Agent) -> List[str]:
     from agentic_core.organism.heartbeat import heartbeat
     from agentic_core.sandbox import contain
     out = []
+    why = kit.launch_platform_refusal()                  # G175: said before anybody is asked, not when the turn starts
+    if why:
+        out.append(why)
     if contain.contained():
         out.append("this is a contained process, which starts no agent")
     if not kit.switch_on(agent):
@@ -476,13 +496,14 @@ def _turn(p: Dict[str, Any], act: Callable[..., Any], live: List[Any]) -> Tuple[
     finally:
         sess.close()
     written = sess.fs.written()
-    state = {"stop_reason": stop, "refusals": sess.refusals, "written": written}
+    state = {"stop_reason": stop, "refusals": sess.refusals, "written": written, "no_box": _no_box(sess.refusals)}
     verdict = dict(verify_run(state), verifier=VERIFIER)
     rec = {"run_id": "acr-" + secrets.token_hex(8), "commission_id": c["id"] if "id" in c else str(commission_id),
            "leg": leg, "agent": agent.name, "hosted": agent.hosted, "started": int(t0),
            "seconds": round(time.monotonic() - m0, 3),
            "stop_reason": stop, "error": error, "verdict": verdict,
            "refused_legs": sorted({r["leg"] for r in sess.refusals}), "raised": len(sess.raised),
+           **({"no_box": state["no_box"]} if state["no_box"] else {}),
            "permissions": [{k: p[k] for k in ("kind", "allowed", "answered_by")} for p in sess.permissions][:50],
            "made": _digests(sess.fs, written), "promoted": False, "state": STATE,
            "said": "evidence for a person; the agent's run decides, moves and promotes nothing"}

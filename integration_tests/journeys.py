@@ -698,6 +698,7 @@ def workflow_b(W: World) -> Dict[str, Any]:
     from agentic_core.ops import contracts as OC, diagnosis, incidents, mode
     from agentic_core.organism import jobs as J
     from test_g18_ops import _plant
+    import test_g27_agents as G27
     from test_g27_agents import _fixture_agent, _session
     f: Dict[str, Any] = {}
     W.own(CM, "_store", W.tmp / "commissions.json")
@@ -757,12 +758,16 @@ def workflow_b(W: World) -> Dict[str, Any]:
     assert job["id"] == got["job"]
     asyncio.run(J.run(job))
     rec = C.runs()[-1]
-    assert rec["verdict"]["verdict"] == "PASS" and [m["file"] for m in rec["made"]] == ["fix.patch"], rec
+    if G27.POSIX:
+        assert rec["verdict"]["verdict"] == "PASS" and [m["file"] for m in rec["made"]] == ["fix.patch"], rec
+    else:                    # G175: no box for an agent on this system, so the turn is refused, tested as neither pass nor fail
+        assert rec["verdict"]["verdict"] == "REFUSED" and rec["made"] == [] and rec["refused_legs"] == ["fs_write"], rec
+        assert "for want of the box" in rec["verdict"]["why"] and "this system is" in rec["no_box"], rec
     f["agent_turn"], f["not_promoted"] = rec["run_id"], rec["state"]
     assert rec["promoted"] is False and words not in C.store().read_text(encoding="utf-8")
-    move("builder", "in_progress", "delivered", artefact=f"acp_run:{rec['run_id']}")
+    move("builder", "in_progress", "delivered", 200 if G27.POSIX else 409, artefact=f"acp_run:{rec['run_id']}")
     f["waits_for_verification"] = CM.read_all()["commissions"][cid]["state"]
-    assert f["waits_for_verification"] == "delivered"
+    assert f["waits_for_verification"] == ("delivered" if G27.POSIX else "in_progress")      # a refused run delivers nothing
     W.unknown("ann", "GET", f"/api/v1/organism/commissions/{cid}", cid, "cm-000000000000")
     return f
 

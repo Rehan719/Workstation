@@ -13,9 +13,10 @@ docs/OWNER_SITTING_I_2026-12-26.md is the only source of every fact here. What t
      its hours or a nation; and 999 comes first;
   C10 whom to call is open in each block, in whole parts of nidirect's text; C8 a nation no page is held for is told so,
      with 999 and an address; C9 nothing says that the platform watches, will call or will answer;
+  C11 the Care page and the child page say 999 from their own text when no answer comes, in the server's words;
   C7 (review 2) the copy and its register row are pinned in the code: a changed text with its digest made right again, a
      changed date or licence line, in either file, is not shown;
-  S2 (review 2, FU-9860) silence is not permission: with the clearance stood in for, no value resting on the IAU's files is
+  S2 (review 2, FU-3493) silence is not permission: with the clearance stood in for, no value resting on the IAU's files is
      shown, nor by a line added to docs/SOURCES.json; a changed licence line or date withholds the SI Brochure's too;
   S1 (FU-2737) the three source rows are read, dated and carry their licence words; the ten values are the reading's;
      the day is no longer called a unit accepted for use with the SI; nothing is shown before the Owner's clearance;
@@ -299,7 +300,7 @@ def test_g174_c6_a_child_is_told_of_childline_only_what_the_reading_shows_and_99
     assert (held["page"], held["modified"]) == (page["page"], page["modified"]), held
     assert held["decided"].startswith("the coordinator, 2026-12-26") and "told to the Owner" in held["decided"], held
     assert "agentic_core/auth/child_accounts.py" in row["used_by"]
-    f = {r["id"]: r for r in _load("docs/FOLLOWUPS.json")["items"]}["FU-9421"]
+    f = {r["id"]: r for r in _load("docs/FOLLOWUPS.json")["items"]}["FU-3491"]
     assert f["status"] == "open" and "the coordinator" in f["note"], f["note"]
 
 
@@ -360,6 +361,17 @@ def test_g174_c9_no_care_or_child_words_say_that_the_platform_watches_calls_or_a
     assert not [s for s in said if bad.search(s)], [s for s in said if bad.search(s)]
 
 
+def test_g174_c11_the_lines_drawn_when_nothing_can_be_shown_are_the_servers_own():
+    """The Care page and the child page say 999 from their own text when no answer comes; it is the server's line."""
+    from agentic_core.auth import child_accounts as ca
+    from agentic_core.legal import urgent as U
+    src = ROOT / "apps/workstation-superapp/src"
+    assert f"IN_DANGER = '{ca.URGENT[0]}'" in (src / "pages/children/ChildMode.tsx").read_text(encoding="utf-8")
+    assert f"DANGER_LINE = '{U.OWN_LINE}'" in (src / "components/NidirectSteps.tsx").read_text(encoding="utf-8")
+    hub = (src / "pages/domains/CareHub.tsx").read_text(encoding="utf-8")
+    assert f'data-testid="care-danger-always" className="text-sm font-bold text-danger">{U.OWN_LINE}</p>' in hub
+
+
 #  the ten values, as the reading's table gives them (the computed ones by their two inputs)
 VALUES = {"si-speed-of-light": 299792458, "si-caesium-frequency": 9192631770, "earth-equatorial-radius": 6.3781e6,
           "jupiter-equatorial-radius": 7.1492e7, "solar-radius": 6.957e8, "astronomical-unit": 149597870700, "day": 86400}
@@ -391,7 +403,7 @@ def test_g174_s1_the_scale_values_are_checked_their_rows_read_and_nothing_is_sho
     monkeypatch.setattr(cus, "cleared", lambda: True)         # stood in for, in this test only
     nav = scales.navigator()
     by = {r["id"]: r for g in nav["groups"].values() for r in g}
-    #  review 2 (FU-9860): only the SI Brochure's are shown; the five resting on the IAU's files are withheld
+    #  review 2 (FU-3493): only the SI Brochure's are shown; the five resting on the IAU's files are withheld
     assert set(by) == {"caesium-wavelength", "caesium-period", "day"}, set(by)
     assert {w["id"] for w in nav["withheld"]} == IAU_VALUES
     values = {**VALUES, "light-time-one-au": VALUES["astronomical-unit"] / VALUES["si-speed-of-light"],

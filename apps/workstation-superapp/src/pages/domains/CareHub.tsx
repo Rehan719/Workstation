@@ -116,6 +116,8 @@ export const CareHub: React.FC = () => {
            </Button>
         </div>
       </header>
+      {/* G174 review 1 - typed here and always drawn: no answer, no connection or a refused form takes it away */}
+      <p data-testid="care-danger-always" className="text-sm font-bold text-danger">If anyone is in immediate danger, call 999 now.</p>
       <StartProjectCTA realm="care" domain="service" />
 
       <Card className="p-10 space-y-10">

@@ -14,6 +14,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AdaptiveUIProvider } from '../../components/AdaptiveUIProvider';
+import { DANGER_LINE, STEPS_NOT_SHOWN } from '../../components/NidirectSteps';
 import { URGENT_MISSING } from '../../components/UrgentRoutes';
 import page from './CareHub.fixture.json';
 import answers from './CareHub.urgent.fixture.json';
@@ -185,6 +186,34 @@ describe('CareHub draws Care\'s urgent routes before every answer (W1816)', () =
     expect(within(el).queryByTestId('ni-text')).toBeNull();
     expect(within(el).getByTestId('ni-first').textContent).toContain('999');
     expect(el.querySelector('a')?.getAttribute('href')).toContain('https://www.nidirect.gov.uk/articles/');
+  });
+
+  it('a block that carries nothing still says 999, the page\'s address and that the steps are not shown', async () => {
+    serve();
+    const urgent = answers.handover.urgent.map((u: any) => (u.northern_ireland
+      ? { ...u, northern_ireland: { nation: 'Northern Ireland', heading: u.northern_ireland.heading, page: u.northern_ireland.page } } : u));
+    vi.spyOn(axios, 'post').mockResolvedValue({ data: { ...answers.handover, urgent } } as never);
+    mount();
+    await ask('handover');
+    for (const el of await screen.findAllByTestId('ni-steps')) {
+      expect(within(el).getByTestId('ni-first').textContent).toBe(DANGER_LINE);
+      expect(within(el).getByTestId('ni-not-shown').textContent).toBe(STEPS_NOT_SHOWN);
+      expect(el.querySelector('a')?.getAttribute('href')).toContain('https://www.nidirect.gov.uk/articles/');
+      expect(el.querySelector('details')).toBeNull();
+    }
+  });
+
+  it.each(['handover', 'care-plan', 'risk', 'safeguarding'])('%s: with no answer at all the page still says to call 999', async kind => {
+    serve();
+    vi.spyOn(axios, 'post').mockRejectedValue(new Error('Network Error'));
+    mount();
+    const line = await screen.findByTestId('care-danger-always');
+    expect(line.textContent).toBe(answers.handover.danger_first);
+    await ask(kind);
+    const failed = await screen.findByTestId('tool-error');
+    expect(screen.queryByTestId('care-urgent')).toBeNull();
+    expect(before(screen.getByTestId('care-danger-always'), failed)).toBe(true);
+    expect(screen.getByTestId('care-danger-always').closest('details')).toBeNull();
   });
 
   it('an answer that carries no urgent routes is said with the 999 line in their place, first', async () => {

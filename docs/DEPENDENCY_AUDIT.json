@@ -1776,9 +1776,9 @@
      }
     ],
     "done": "",
-    "reachable": "",
-    "reason": "",
-    "fix_said": ""
+    "reachable": "development only (the lock's dev group; not in requirements.txt or the image). Not reached: no workflow under .github, script or commit hook in the tree runs black or its action, and nothing passes --python-cell-magics. A person may run it by hand.",
+    "reason": "stays until the Owner approves a lock change: 26.10.1 fixes all four ids. Two concern black's own GitHub Action with use_pyproject on (CVE-2026-31900 and CVE-2026-114134): a pull request can make it run its code. One flaw has two ids (CVE-2026-32274): an untrusted --python-cell-magics value chooses where a cache file is written. FU-3480. Facts: PyPI's own text for this version, read 26 Dec 2026; no severity is stated there, so none is claimed.",
+    "fix_said": "26.10.1"
    },
    {
     "package": "ecdsa",
@@ -1801,9 +1801,9 @@
      }
     ],
     "done": "",
-    "reachable": "",
-    "reason": "",
-    "fix_said": ""
+    "reachable": "not reached: no file under agentic_core, products or scripts imports ecdsa; it is installed because python-jose requires it. python-jose picks its cryptography backend for EC keys, so importing agentic_core/auth/core.py:59, auth/outside_signin.py and integrations/lti_launch.py with python-jose 3.5.0 loads no ecdsa module (measured 26 Dec 2026), and the one signing call made through python-jose is auth/core.py:257, HMAC unless JWT_ALGORITHM is set.",
+    "reason": "no fixed release exists: the project puts side channels out of scope and plans no fix. The two ids are one flaw (CVE-2024-23342): timing the signing of many messages may leak the private key; verification is not affected. FU-3424. Facts: PyPI's own text for this version, read 26 Dec 2026; no severity is stated there, so none is claimed.",
+    "fix_said": "none: no fixed release"
    },
    {
     "package": "pillow",
@@ -1820,9 +1820,9 @@
      }
     ],
     "done": "",
-    "reachable": "",
-    "reason": "",
-    "fix_said": ""
+    "reachable": "not reached: no file under agentic_core, products or scripts names ImageMath, nor does any file of the locked fpdf2 2.8.8, matplotlib 3.10.8 or python-pptx 1.0.2 wheels (read 26 Dec 2026). The product draws pictures and opens none (agentic_core/api/deliverables.py:2388 and 2460: Image, ImageDraw, ImageFont).",
+    "reason": "no fixed release exists (13.0.0 is the latest). CVE-2026-137940: ImageMath's divide or modulo of the smallest 32-bit integer by -1 crashes the process. FU-3426. Facts: PyPI's own text for this version, read 26 Dec 2026; no severity is stated there, so none is claimed.",
+    "fix_said": "none: no fixed release"
    },
    {
     "package": "pygments",
@@ -1845,9 +1845,9 @@
      }
     ],
     "done": "",
-    "reachable": "",
-    "reason": "",
-    "fix_said": ""
+    "reachable": "development only (the lock's dev group, required by pytest; not in requirements.txt or the image). Not reached: no file under agentic_core, products or scripts imports pygments; where it is installed, pytest colours this project's own code with it and httpx's command-line module loads it, and neither meets ADL. The two CI jobs that pin it hold 2.21.1 already (.github/heavy/).",
+    "reason": "stays until the Owner approves a lock change: 2.20.0 fixes it. The two ids are one flaw (CVE-2026-4539): a slow pattern in the lexer for the ADL language, by local access. FU-3480. Facts: PyPI's own text for this version, read 26 Dec 2026; no severity is stated there, so none is claimed.",
+    "fix_said": "2.20.0"
    },
    {
     "package": "pytest",
@@ -1870,9 +1870,9 @@
      }
     ],
     "done": "",
-    "reachable": "",
-    "reason": "",
-    "fix_said": ""
+    "reachable": "development only (the lock's dev group; not in requirements.txt or the image). REACHED where tests run on a Linux or macOS machine that other people also use: tests use tmp_path. CI's machines are used once by one user (.github/workflows/spine.yml:66 installs the newest pytest; .github/heavy/pytest.requirements.txt:14 pins 8.4.2); the Owner's Windows is not affected as the text says.",
+    "reason": "stays until the Owner approves a lock change: 9.0.3 fixes it, and pytest-asyncio 0.23 (locked) requires pytest below 9, so both move. The two ids are one flaw (CVE-2025-71176): on Linux and macOS the shared temporary folder has a name another user of the same machine can guess, and may block or misuse. FU-3480. Facts: PyPI's own text for this version, read 26 Dec 2026; no severity is stated there, so none is claimed.",
+    "fix_said": "9.0.3, with a pytest-asyncio that allows it (1.3.0 does)"
    },
    {
     "package": "python-jose",
@@ -1895,9 +1895,9 @@
      }
     ],
     "done": "",
-    "reachable": "",
-    "reason": "",
-    "fix_said": ""
+    "reachable": "not reached: all four decode calls name one algorithm. agentic_core/auth/core.py:263 and auth/held_sign_in.py:68 take the server's own secret (_ALGORITHM, auth/core.py:111, HS256 unless JWT_ALGORITHM is set); auth/outside_signin.py:303 and integrations/lti_launch.py:165 take a public key and RS256 only, so an HS256 token is refused there.",
+    "reason": "no fixed release exists (3.5.0 is the latest). The two ids are one flaw (CVE-2026-85394): a public key in DER form is accepted as an HMAC secret, so a token can be forged where the algorithm is not restricted. FU-3425. Facts: PyPI's own text for this version, read 26 Dec 2026; no severity is stated there, so none is claimed.",
+    "fix_said": "none: no fixed release"
    },
    {
     "package": "setuptools",
@@ -1926,9 +1926,9 @@
      }
     ],
     "done": "",
-    "reachable": "",
-    "reason": "",
-    "fix_said": ""
+    "reachable": "not reached: no file under agentic_core, products or scripts imports setuptools or pkg_resources; the tree has no setup.py and no MANIFEST.in, and pyproject.toml's build backend is poetry-core, so neither the source build nor the egg install runs.",
+    "reason": "held back: 84.1.0 fixes all three ids (83.0.0 fixes two), but torch 2.11.0 requires setuptools below 82. Two ids are one flaw (CVE-2026-59890): a file excluded in MANIFEST.in may be packed into a source distribution built on macOS. GHSA-xmj3-9gf7-h52w: a crafted wheel installed by the old egg path on Windows can create an empty file outside its folder. FU-3427. Facts: PyPI's own text for this version, read 26 Dec 2026; no severity is stated there, so none is claimed.",
+    "fix_said": "84.1.0, with a torch that allows it: torch 2.13.0 requires only setuptools 77.0.3 or later"
    },
    {
     "package": "torch",
@@ -1945,9 +1945,9 @@
      }
     ],
     "done": "",
-    "reachable": "",
-    "reason": "",
-    "fix_said": ""
+    "reachable": "not in the release image: the Dockerfile (line 37) leaves torch out. Where the whole lock is installed, not reached: no file under agentic_core, products or scripts names torch.jit. torch is imported at agentic_core/ai/native/tiers.py:177 (is a graphics card present), biomimicry/minimisation/core/optimal_transport.py:12, governance/gaas/adapters/entropy_regularised_gaas.py:15 and mjm/hd_omni_learner.py:12.",
+    "reason": "stays until the Owner approves a lock change: 2.13.0 fixes it. GHSA-rrmf-rvhw-rf47 (CVE-2025-3000): a crafted input to torch.jit.script corrupts memory; the attack is local. FU-3481. Facts: PyPI's own text for this version, read 26 Dec 2026; no severity is stated there, so none is claimed.",
+    "fix_said": "2.13.0"
    },
    {
     "package": "anyio",
@@ -1981,7 +1981,7 @@
       "url": "https://osv.dev/vulnerability/PYSEC-2026-4025"
      }
     ],
-    "done": "",
+    "done": "updated 4.13.0 -> 4.14.2 in poetry.lock and requirements.txt by G137a (W3486, commit 7a84aaad, 26 Dec 2026), on the Owner's word of 25 Dec 2026 (\"follow recommendations\"): 4.14.2, the lowest release clear of both (a minor step)",
     "reachable": "",
     "reason": "",
     "fix_said": "",
@@ -2007,7 +2007,7 @@
       "url": "https://osv.dev/vulnerability/PYSEC-2026-4320"
      }
     ],
-    "done": "",
+    "done": "updated 2026.2.25 -> 2026.10.18 in poetry.lock and requirements.txt by G137a (W3486, commit 7a84aaad, 26 Dec 2026), on the Owner's word of 25 Dec 2026 (\"follow recommendations\"): 2026.10.18, the lowest release clear of it",
     "reachable": "",
     "reason": "",
     "fix_said": "",
@@ -2237,7 +2237,7 @@
       "url": "https://osv.dev/vulnerability/GHSA-x3f4-g3q6-f985"
      }
     ],
-    "done": "",
+    "done": "updated 3.25.2 -> 4.3.0 in poetry.lock and requirements.txt by G137a (W3486, commit 7a84aaad, 26 Dec 2026), on the Owner's word of 25 Dec 2026 (\"follow recommendations\"): 4.3.0, the lowest release clear of all 36: a major step, since no 3.x release fixes them (4.0.0's one breaking change is SoftReadWriteLock's on-disk protocol; nothing in the product imports filelock, torch outside the image is its one dependant)",
     "reachable": "",
     "reason": "",
     "fix_said": "",
@@ -2263,7 +2263,7 @@
       "url": "https://osv.dev/vulnerability/GHSA-wqw6-wpr3-45rh"
      }
     ],
-    "done": "",
+    "done": "updated 2.8.7 -> 2.8.8 in poetry.lock and requirements.txt by G137a (W3486, commit 7a84aaad, 26 Dec 2026), on the Owner's word of 25 Dec 2026 (\"follow recommendations\"): 2.8.8, the lowest release clear of both (a patch step; declared in pyproject.toml)",
     "reachable": "",
     "reason": "",
     "fix_said": "",
@@ -2289,7 +2289,7 @@
       "url": "https://osv.dev/vulnerability/PYSEC-2026-4217"
      }
     ],
-    "done": "",
+    "done": "updated 2026.2.0 -> 2026.6.0 in poetry.lock and requirements.txt by G137a (W3486, commit 7a84aaad, 26 Dec 2026), on the Owner's word of 25 Dec 2026 (\"follow recommendations\"): 2026.6.0, the lowest release clear of it",
     "reachable": "",
     "reason": "",
     "fix_said": "",
@@ -2315,7 +2315,7 @@
       "url": "https://osv.dev/vulnerability/PYSEC-2026-3844"
      }
     ],
-    "done": "",
+    "done": "updated 2.3.0 -> 2.12.0 in poetry.lock and requirements.txt by G137a (W3486, commit 7a84aaad, 26 Dec 2026), on the Owner's word of 25 Dec 2026 (\"follow recommendations\"): 2.12.0: 2.10.0 is the lowest release clear of it, and httpx2 2.12.0 requires httpcore2 2.12.0 exactly",
     "reachable": "",
     "reason": "",
     "fix_said": "",
@@ -2365,7 +2365,7 @@
       "url": "https://osv.dev/vulnerability/PYSEC-2026-3849"
      }
     ],
-    "done": "",
+    "done": "updated 2.3.0 -> 2.12.0 in poetry.lock and requirements.txt by G137a (W3486, commit 7a84aaad, 26 Dec 2026), on the Owner's word of 25 Dec 2026 (\"follow recommendations\"): 2.12.0, the lowest release clear of all three (every 2.4-2.11 release carries at least one)",
     "reachable": "",
     "reason": "",
     "fix_said": "",
@@ -2391,7 +2391,7 @@
       "url": "https://osv.dev/vulnerability/PYSEC-2026-215"
      }
     ],
-    "done": "",
+    "done": "updated 3.11 -> 3.18 in poetry.lock and requirements.txt by G137a (W3486, commit 7a84aaad, 26 Dec 2026), on the Owner's word of 25 Dec 2026 (\"follow recommendations\"): 3.18: 3.15 is the lowest release clear of it, and httpx2 2.12.0 requires idna 3.18 or later",
     "reachable": "",
     "reason": "",
     "fix_said": "",
@@ -2417,7 +2417,7 @@
       "url": "https://osv.dev/vulnerability/GHSA-xcq7-p3pf-p88h"
      }
     ],
-    "done": "",
+    "done": "updated 1.40.0 -> 1.45.2 in poetry.lock and requirements.txt by G137a (W3486, commit 7a84aaad, 26 Dec 2026), on the Owner's word of 25 Dec 2026 (\"follow recommendations\"): 1.45.2, the lowest release clear of both (1.45.2 no longer requires importlib-metadata, so importlib-metadata and zipp leave the lock)",
     "reachable": "",
     "reason": "",
     "fix_said": "",
@@ -2491,7 +2491,7 @@
       "url": "https://osv.dev/vulnerability/PYSEC-2026-3457"
      }
     ],
-    "done": "",
+    "done": "updated 0.6.3 -> 0.6.5 in poetry.lock and requirements.txt by G137a (W3486, commit 7a84aaad, 26 Dec 2026), on the Owner's word of 25 Dec 2026 (\"follow recommendations\"): 0.6.5, the lowest release clear of all seven (a patch step)",
     "reachable": "",
     "reason": "",
     "fix_said": "",
@@ -2748,5 +2748,82 @@
     "row": "FU-3427"
    }
   ]
+ },
+ "python_licences_unread": {
+  "about": "WHY THE OWNER'S RECORD NAMES NO LICENCE FOR THESE, READ IN A DELIVERY ROUND, NOT BY THE OWNER: for each locked package without one, why, and what the package's own wheel metadata says. The capability census keeps each as unknown: this section explains, it does not declare. The Owner's next --write-pip --online drops an entry it answers.",
+  "read_on": "2026-12-26",
+  "source": "PyPI's JSON and the METADATA of one published wheel for each locked version",
+  "packages": {
+   "contourpy@1.3.3": {
+    "why": "PyPI's License field holds the whole licence text, which the record does not keep, and the script did not then read the classifier (corrected in G173)",
+    "field": "Classifier",
+    "says": "BSD License"
+   },
+   "cuda-toolkit@13.0.2": {
+    "why": "PyPI's entry for this version states no licence: no expression, no License field, no classifier",
+    "field": null,
+    "says": null
+   },
+   "cycler@0.12.1": {
+    "why": "PyPI's License field holds the whole licence text, which the record does not keep, and the script did not then read the classifier (corrected in G173)",
+    "field": "Classifier",
+    "says": "BSD License"
+   },
+   "kiwisolver@1.5.0": {
+    "why": "PyPI's License field holds the whole licence text, which the record does not keep, and the script did not then read the classifier (corrected in G173)",
+    "field": "Classifier",
+    "says": "BSD License"
+   },
+   "matplotlib@3.10.8": {
+    "why": "PyPI's License field holds the whole licence text, which the record does not keep, and the script did not then read the classifier (corrected in G173)",
+    "field": "Classifier",
+    "says": "Python Software Foundation License"
+   },
+   "mypy-extensions@1.1.0": {
+    "why": "PyPI's entry for this version states no licence: no expression, no License field, no classifier",
+    "field": "License-Expression",
+    "says": "MIT"
+   },
+   "numpy@1.26.4": {
+    "why": "PyPI's License field holds the whole licence text, which the record does not keep, and the script did not then read the classifier (corrected in G173)",
+    "field": "Classifier",
+    "says": "BSD License"
+   },
+   "nvidia-cublas@13.1.0.3": {
+    "why": "PyPI's entry for this version states no licence: no expression, no License field, no classifier",
+    "field": "License-Expression",
+    "says": "LicenseRef-NVIDIA-Proprietary"
+   },
+   "nvidia-cuda-runtime@13.0.96": {
+    "why": "PyPI's entry for this version states no licence: no expression, no License field, no classifier",
+    "field": "License-Expression",
+    "says": "LicenseRef-NVIDIA-Proprietary"
+   },
+   "nvidia-cudnn-cu13@9.19.0.56": {
+    "why": "PyPI's entry for this version states no licence: no expression, no License field, no classifier",
+    "field": "License-Expression",
+    "says": "LicenseRef-NVIDIA-Proprietary"
+   },
+   "nvidia-nccl-cu13@2.28.9": {
+    "why": "PyPI's entry for this version states no licence: no expression, no License field, no classifier",
+    "field": "License-Expression",
+    "says": "LicenseRef-NVIDIA-Proprietary"
+   },
+   "nvidia-nvshmem-cu13@3.4.5": {
+    "why": "PyPI's entry for this version states no licence: no expression, no License field, no classifier",
+    "field": "License-Expression",
+    "says": "LicenseRef-NVIDIA-Proprietary"
+   },
+   "pandas@2.3.3": {
+    "why": "PyPI's License field holds the whole licence text, which the record does not keep, and the script did not then read the classifier (corrected in G173)",
+    "field": "Classifier",
+    "says": "BSD License"
+   },
+   "scipy@1.17.1": {
+    "why": "PyPI's License field holds the whole licence text, which the record does not keep, and the script did not then read the classifier (corrected in G173)",
+    "field": "Classifier",
+    "says": "BSD License"
+   }
+  }
  }
 }

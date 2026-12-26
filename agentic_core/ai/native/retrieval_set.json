@@ -1,0 +1,134 @@
+{
+ "version": 1,
+ "what_this_is": "G163 (FU-3429): a made-up retrieval set. Every sentence is made up; no person, place or record is real. Most queries share few words with their document (what an embedding model is for); a few share many (what the lexical floor can do). A change is a new version.",
+ "documents": [
+  {
+   "id": "d1",
+   "text": "The bakery opens at six and sells bread, rolls and pastries until noon."
+  },
+  {
+   "id": "d2",
+   "text": "To stop the kitchen tap dripping, turn off the water and replace the rubber washer."
+  },
+  {
+   "id": "d3",
+   "text": "The night bus leaves the harbour every forty minutes and stops at the hospital."
+  },
+  {
+   "id": "d4",
+   "text": "Members may borrow four books for three weeks and renew each one twice."
+  },
+  {
+   "id": "d5",
+   "text": "The allotment is watered before sunrise so that less is lost to the heat of the day."
+  },
+  {
+   "id": "d6",
+   "text": "A tenant gives one month's written notice before leaving the flat."
+  },
+  {
+   "id": "d7",
+   "text": "The choir rehearses on Tuesday evenings in the parish hall and welcomes beginners."
+  },
+  {
+   "id": "d8",
+   "text": "Store the paint in a cool shed, away from flames, with the lid pressed down."
+  },
+  {
+   "id": "d9",
+   "text": "The bicycle's brakes are checked by lifting each wheel and squeezing the lever."
+  },
+  {
+   "id": "d10",
+   "text": "Beehives are inspected on warm, still afternoons, when most of the colony is out."
+  },
+  {
+   "id": "d11",
+   "text": "The swimming pool closes for cleaning on the first Monday of each month."
+  },
+  {
+   "id": "d12",
+   "text": "Invoices are paid within thirty days, by bank transfer, to the account on the form."
+  },
+  {
+   "id": "d13",
+   "text": "Children under five travel free on the ferry when an adult is with them."
+  },
+  {
+   "id": "d14",
+   "text": "The museum's stone tools were found by a farmer ploughing a field after a flood."
+  }
+ ],
+ "queries": [
+  {
+   "id": "q1",
+   "text": "What time can I buy a loaf in the morning?",
+   "answer": "d1"
+  },
+  {
+   "id": "q2",
+   "text": "How do I repair a leaking faucet?",
+   "answer": "d2"
+  },
+  {
+   "id": "q3",
+   "text": "Is there late public transport to the clinic?",
+   "answer": "d3"
+  },
+  {
+   "id": "q4",
+   "text": "How long may I keep something from the library?",
+   "answer": "d4"
+  },
+  {
+   "id": "q5",
+   "text": "When should vegetables be irrigated in summer?",
+   "answer": "d5"
+  },
+  {
+   "id": "q6",
+   "text": "How much notice must a tenant give before leaving the flat?",
+   "answer": "d6"
+  },
+  {
+   "id": "q7",
+   "text": "Where can a novice join a singing group?",
+   "answer": "d7"
+  },
+  {
+   "id": "q8",
+   "text": "How should paint be stored in a shed?",
+   "answer": "d8"
+  },
+  {
+   "id": "q9",
+   "text": "How do I test whether my bike will stop safely?",
+   "answer": "d9"
+  },
+  {
+   "id": "q10",
+   "text": "What weather suits opening a honey bee colony?",
+   "answer": "d10"
+  },
+  {
+   "id": "q11",
+   "text": "On which day is the swimming pool closed for cleaning?",
+   "answer": "d11"
+  },
+  {
+   "id": "q12",
+   "text": "When will the supplier get their money?",
+   "answer": "d12"
+  },
+  {
+   "id": "q13",
+   "text": "Does a toddler need a ticket for the boat?",
+   "answer": "d13"
+  },
+  {
+   "id": "q14",
+   "text": "Who discovered the prehistoric axes on display?",
+   "answer": "d14"
+  }
+ ]
+}

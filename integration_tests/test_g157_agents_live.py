@@ -294,7 +294,9 @@ def test_g157_p12_7_the_owners_search_of_the_pool_is_read_slot_by_slot_by_the_li
 
 def test_g157_p12_7_p12_10_p14_14_what_is_still_open_says_who_it_waits_for():
     rows = _rows()
-    for rid, words in {"FU-2748": "the Owner runs one command", "FU-3432": "the Owner", "FU-2982": "the Owner's one sentence",
+    #  CHANGED ON PURPOSE (G163, 2026-12-26): FU-2748 waits for nobody now (a slot's format is read from the local runtime's list
+    #  or its weights record; integration_tests/test_g163_test_machine.py), so it is no longer in this list
+    for rid, words in {"FU-3432": "the Owner", "FU-2982": "the Owner's one sentence",
                        "FU-2954": "the Owner's laptop", "FU-2951": "the Owner"}.items():
         assert rows[rid]["status"] == "open" and "G157 (2026-12-26)" in rows[rid]["note"] and words in \
             rows[rid]["note"].split("G157 (2026-12-26)", 1)[1], rid

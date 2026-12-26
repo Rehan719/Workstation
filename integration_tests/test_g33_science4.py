@@ -503,7 +503,7 @@ def _rows_current(monkeypatch, which=None):
                             permission=MADE_UP_PERMISSION)
         return out
     monkeypatch.setattr(scales, "_rows", rows)
-    #  CHANGED ON PURPOSE (G174 review 2, FU-9860): licence words alone open nothing, so the publisher's permission and
+    #  CHANGED ON PURPOSE (G174 review 2, FU-3493): licence words alone open nothing, so the publisher's permission and
     #  its pin are stood in for too (test_g174_s2 holds that each is needed)
     monkeypatch.setattr(scales, "PERMITTED", {rid: scales.pin(r) for rid, r in rows().items() if rid in SCALE_ROWS})
 

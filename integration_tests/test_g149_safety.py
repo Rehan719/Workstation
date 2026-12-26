@@ -741,6 +741,8 @@ def page(acp, monkeypatch):  # noqa: F811
     monkeypatch.setattr(kit, "switch_on", lambda a: on["agent"])
     monkeypatch.setattr(J, "_switch_on", lambda s: on["job"])
     monkeypatch.setattr(heartbeat, "running", True)
+    #  G175: a system with no box is a reason of its own, said on the page; the stand-in opener here launches nothing
+    monkeypatch.setattr(kit, "launch_platform_refusal", lambda: None)
     C.install_opener(M["agent"].name, lambda cid: M["opener"]())
     app = FastAPI()
     app.include_router(CM.router)
@@ -1015,11 +1017,14 @@ def test_fu3046_an_agreement_reviewed_and_not_approved_waits_and_a_draft_does_no
 
 def test_g149_the_waiting_census_opens_no_store_it_names_every_one_and_reads_none():
     """Batch M landing (W3495): other guards let this module name a store because it opens none. It is tables and one
-    function: it imports nothing but typing, and the one call it makes is list()."""
+    function: it imports nothing but typing, and every call it makes is on its own tables, named below."""
     import ast
     tree = ast.parse((ROOT / "agentic_core/api/_waiting_census.py").read_text(encoding="utf-8"))
     mods = {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)} | {
         a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
     assert mods == {"__future__", "typing"}, mods
     calls = [ast.unparse(n) for n in ast.walk(tree) if isinstance(n, ast.Call)]
-    assert calls == ["list(NOT_READ)"], calls
+    #  CHANGED ON PURPOSE (G162, landed W3508, 2026-12-26): a store read by kind is named in one more table, joined to the
+    #  first by two calls on the module's own tables; neither opens a file. Any other call is still red
+    assert sorted(calls) == ["READ.update({s: fn for fn, stores in READ_KINDS.values() for s in stores if s not in READ})",
+                             "READ_KINDS.values()", "list(NOT_READ)"], calls

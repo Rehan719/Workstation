@@ -129,6 +129,9 @@ NEVER_RESTORED = {
                                  "forget the reads logged since, so no restore puts it back",
     "ops_entity_actions.json": "an entity owner's standing approvals for its actions and its fix offers: an older copy "
                                "would bring back an approval withdrawn since, so no restore puts it back",
+    #  security review of G162: the queue also holds who read each concern and when
+    "safeguarding_queue.jsonl": "the safeguarding queue is appended to only: an older copy would lose the concerns children "
+                                "sent since and forget who read each and when, so no restore puts it back",
     **CREDENTIAL_STORES,
 }
 #  G99 review 1 (FU-3008, FU-3065) and its fix run (the admissions) - what was given, spent and admitted under a delegation

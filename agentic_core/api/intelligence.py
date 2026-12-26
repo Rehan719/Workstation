@@ -45,6 +45,7 @@ from agentic_core.api._ai_provenance import (reply_evidence as _reply_evidence, 
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
+from agentic_core.ai.figures_rule import SAID_TO_THE_MODEL as _FIGURES   # G155 (FU-3443): no invented figure
 from agentic_core.ai.gateway import gateway
 
 router = APIRouter(prefix="/api/v1/intelligence", tags=["intelligence-engines"])
@@ -55,12 +56,12 @@ router = APIRouter(prefix="/api/v1/intelligence", tags=["intelligence-engines"])
 #  Wave 4 batch E landing (W3470; FU-3212) - the Owner's ruling of 22 Nov excludes investor material: no stage, prompt
 #  or heading of the bdp engine asks for an investor's document, a raise, a use of funds or a figure "if funded"
 _BDP_STAGES = [
-    ("market_analysis",    "Market Analysis",          "Analyse target market, size, segments, and competitive landscape"),
+    ("market_analysis",    "Market Analysis",          "Analyse the target market, its segments and the competitive landscape"),
     ("value_proposition",  "Value Proposition",        "Define the unique value proposition and differentiation"),
     ("customer_discovery", "Customer Discovery",       "Identify ideal customer profiles and their jobs-to-be-done"),
-    ("business_model",     "Business Model Design",    "Design revenue model, pricing, and unit economics"),
+    ("business_model",     "Business Model Design",    "Design how the business earns, prices and spends, from the figures you state"),
     ("go_to_market",       "Go-to-Market Strategy",    "Build acquisition, distribution, and sales strategy"),
-    ("financial_model",    "Financial Modelling",      "Project revenue, costs, cash flow, and break-even"),
+    ("financial_model",    "Financial Modelling",      "List the assumptions you must fill in: revenue, costs, cash and when costs are covered"),
     ("risk_assessment",    "Risk & Resilience",        "Identify and mitigate key business risks"),
     ("executive_summary",  "Executive Summary",        "Synthesise into a complete executive summary"),
 ]
@@ -70,9 +71,9 @@ _BDP_PROMPTS = {
         "You are the CMO and Chief Strategy Officer of Workstation IDBO. "
         "Deliver a rigorous, complete market analysis:\n\n"
         "Challenge: {challenge}\nDomain: {domain}\nContext: {context}\n\n"
-        "## Market Size (TAM / SAM / SOM with specific £/$ estimates and methodology)\n"
+        "## Who Buys And How To Count Them (the published sources a person can look up; no figure)\n"
         "## Market Segmentation (3-5 distinct segments ranked by opportunity)\n"
-        "## Competitive Landscape (top 5 competitors: strengths, weaknesses, market share)\n"
+        "## Competitive Landscape (top 5 competitors: strengths and weaknesses)\n"
         "## Market Trends & Tailwinds (3-5 structural forces favouring this opportunity)\n"
         "## Market Timing (why now — what has changed in the last 2 years)\n"
         "## Barriers to Entry (what protects a well-positioned entrant)\n"
@@ -99,20 +100,20 @@ _BDP_PROMPTS = {
         "## Jobs-to-be-Done (functional job, emotional job, social job with specific examples)\n"
         "## Pain Points Hierarchy (ranked by severity and frequency — top 6 pains)\n"
         "## Buyer Journey Map (Awareness → Consideration → Decision → Onboarding → Expansion)\n"
-        "## Willingness-to-Pay Signals (pricing anchors, budget cycles, decision-making criteria)\n"
+        "## Willingness-to-Pay Questions (what to ask buyers about price, budget cycles and how they decide)\n"
         "## Early Adopter Profile (the precise segment to target in month 1-3)\n"
     ),
     "business_model": (
         "You are the CFO designing the complete business model:\n\n"
         "Challenge: {challenge}\nDomain: {domain}\nContext: {context}\n\n"
-        "## Revenue Streams (all revenue streams with % of total revenue projection)\n"
+        "## Revenue Streams (each way the business earns)\n"
         "## Pricing Strategy (pricing model, tiers, anchoring, freemium/trial logic)\n"
-        "## Unit Economics (CAC, LTV, Payback Period, LTV:CAC ratio — with methodology)\n"
+        "## Cost And Income Per Customer (the formula for each, and the figures the person must fill in)\n"
         "## Cost Structure (fixed costs, variable costs, COGS, key cost drivers)\n"
         "## Key Partnerships (3-5 critical partners — what each unlocks)\n"
         "## Key Resources (AI, data, IP, talent — what is essential to deliver value)\n"
-        "## Financial Projections (Month 1, 3, 6, 12, 24, 36 — revenue, customers, burn)\n"
-        "## Break-Even Analysis (when and at what revenue/volume level)\n"
+        "## Assumptions To Fill In (customers, prices and costs: each the person's stated figure or \"not stated\")\n"
+        "## When Costs Are Covered (the formula, worked only on figures the person stated)\n"
     ),
     "go_to_market": (
         "You are the CMO designing the go-to-market strategy:\n\n"
@@ -120,23 +121,23 @@ _BDP_PROMPTS = {
         "## GTM Motion (PLG / SLG / Channel-led / Hybrid — justify for this market)\n"
         "## Beachhead Market (the one segment to win first and why)\n"
         "## Launch Sequence (pre-launch → launch → post-launch — week-by-week for 12 weeks)\n"
-        "## Acquisition Channels (ranked by expected CAC, volume, and strategic value)\n"
+        "## Acquisition Channels (ranked by fit, with why)\n"
         "## First 100 Customers Plan (exactly how to acquire the first 100 paying customers)\n"
         "## Content & Thought Leadership Strategy (owned media, SEO, community)\n"
         "## Partnerships & Distribution Leverage (channel partners, integrations, co-selling)\n"
-        "## 90-Day Commercial Targets (specific KPIs with numbers for revenue, pipeline, CAC)\n"
+        "## 90-Day Measures (what to measure, and the targets the person must set)\n"
     ),
     "financial_model": (
-        "You are the CFO building the financial model:\n\n"
+        "You are the CFO listing what a financial plan needs from the person:\n\n"
         "Challenge: {challenge}\nDomain: {domain}\nContext: {context}\n\n"
         "## Revenue Model Architecture (how revenue scales with customers and usage)\n"
-        "## Year 1 Monthly Projection (M1-M12: customers, MRR, churn, net revenue)\n"
-        "## Year 2-3 Annual Projection (ARR, growth rate, gross margin, EBITDA trajectory)\n"
+        "## Year 1 Inputs (customers, prices and churn by month: each the person's stated figure or \"not stated\")\n"
+        "## Later Years (what would have to be true, in words; no figure)\n"
         "## Cost Breakdown (headcount, infrastructure, sales & marketing, G&A — phased)\n"
-        "## Monthly Cash Burn Rate (by phase: pre-product, MVP, growth)\n"
-        "## Break-Even Analysis (revenue and customer count to reach cash-flow positive)\n"
-        "## Cash Needs (what running the plan costs, runway, the milestones each step needs)\n"
-        "## Key Assumptions & Sensitivities (top 5 assumptions; bull/base/bear scenarios)\n"
+        "## Monthly Spending (what each phase spends on; the person's stated figure or \"not stated\")\n"
+        "## When Costs Are Covered (the formula, worked only on figures the person stated)\n"
+        "## Cash Needs (what each step spends on, and the figures the person must fill in)\n"
+        "## Key Assumptions & Sensitivities (top 5 assumptions, and what changes if each is wrong)\n"
     ),
     "risk_assessment": (
         "You are the CLO and COO conducting risk assessment:\n\n"
@@ -156,15 +157,17 @@ _BDP_PROMPTS = {
         "Full analysis: {context}\n\n"
         "## The Opportunity (the problem, why it matters, why now)\n"
         "## The Solution (what it is, how it works, why it's 10x better)\n"
-        "## Market (TAM/SAM/SOM, target segment, market timing)\n"
-        "## Business Model (revenue model, unit economics, margin profile)\n"
-        "## Traction & Validation (early evidence, customers, metrics)\n"
+        "## Market (target segment, market timing)\n"
+        "## Business Model (how it earns and what it spends on)\n"
+        "## Evidence So Far (only what the person stated; else \"not stated\")\n"
         "## Competitive Advantage (the moat — what makes this defensible)\n"
         "## Team (key people, relevant experience, unfair advantages)\n"
         "## Next Steps (the milestones and what each needs)\n"
         "## 12-Month Vision (where this is in 12 months)\n"
     ),
 }
+
+_BDP_PROMPTS = {k: v + "\n" + _FIGURES + "\n" for k, v in _BDP_PROMPTS.items()}   # G155 (FU-3443)
 
 # ── SPI Engine stages ─────────────────────────────────────────────────────────
 
@@ -1410,7 +1413,7 @@ _DDPIE_PROMPTS = {
         "## Code Review Standards Charter (criteria, time expectations, reviewer responsibilities)\n"
         "## Non-Functional Requirements Validation (each NFR: met / partially / not met — with evidence)\n"
         "## Dependency Vulnerability Assessment (key dependencies, update cadence, CVE monitoring)\n"
-        "## Scalability Projection (current design supports N users — re-architecture trigger points)\n"
+        "## Scalability Limits (what would force a re-architecture, and how it would be measured)\n"
         "## Operational Readiness Checklist (24-point go-live readiness gate)\n"
         "## Technical Debt Budget (what debt is acceptable now vs what must be paid before launch)\n"
         "## Go / No-Go Decision with Conditions (gate recommendation with specific criteria)\n"

@@ -164,7 +164,7 @@ def revision(ns: str, new: Any, version: Any, root: Optional[pathlib.Path] = Non
         row = V.rows(root)[ns]
     except V.Refused as e:
         raise Refused(str(e)) from None
-    if len(row["schema_files"]) != 1:
+    if not V.stands_alone(row):
         raise Refused(f"{ns}'s schema is several files: each is compared by itself, and no command here does that yet")
     if not isinstance(new, dict):
         raise Refused("a revision's schema is a JSON object")
@@ -230,7 +230,8 @@ def revisions(kind: str, root: Optional[pathlib.Path] = None) -> Dict[str, Any]:
         if r["status"] not in V.SPOKEN:
             continue
         state = V.release_state(ns, root)
-        if state["state"] != "whole" or len(r["schema_files"]) != 1:
+        #  G160: a declared release's one file that stands alone is still read by itself while the others are pending
+        if not V.stands_alone(r) or state["state"] not in ("whole", "pending") or r["schema_files"][0]["sha256"] is None:
             not_run.append({"namespace": ns, "why": f"its schema is not one vendored file here ({state['state']})"})
             continue
         old = json.loads(V.schema(ns, root).read_bytes().decode("utf-8"))

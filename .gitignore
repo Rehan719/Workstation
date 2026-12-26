@@ -94,6 +94,8 @@ docs/*.tmp
 *.anchor
 genome/
 models/
+# G158 - the 3D viewer's model files are part of the app (docs/MODELS.json lists each)
+!apps/workstation-superapp/public/models/
 # W567 - the stall watchdog's own artefacts: tracebacks from a parallel run that never
 # finished. Useful for one investigation, never part of the tree. A blind that removes the
 # watchdog's opt-in guard writes one into the repo root, so this is residue protection too.

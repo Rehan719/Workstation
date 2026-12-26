@@ -46,6 +46,10 @@ const Copied: React.FC<{ id: string; text: string }> = ({ id, text }) => (
   <div data-testid={id} className="space-y-2">{text.split('\n\n').map((part, i) => <Block key={i} part={part} />)}</div>
 );
 
+//  G174 review 1 - what is said when the answer does not carry it: never an empty block, and 999 whatever is missing
+export const DANGER_LINE = 'If anyone is in immediate danger, call 999 now.';
+export const STEPS_NOT_SHOWN = "nidirect's steps cannot be shown here now.";
+
 export default function NidirectSteps({ block }: { block: NorthernIreland }) {
   const { text } = block;
   const folded = text && block.open_text && block.open_text !== text;
@@ -54,11 +58,11 @@ export default function NidirectSteps({ block }: { block: NorthernIreland }) {
       className="mt-2 rounded-lg border border-subtle p-3 text-xs text-ink-secondary space-y-2">
       <p data-testid="ni-heading" className="font-semibold text-ink">{block.heading}</p>
       <div>
-        <p data-testid="ni-first" className="text-sm font-bold text-danger">{block.first.text}</p>
-        <p data-testid="ni-first-said" className="text-ink-muted">({block.first.said})</p>
+        <p data-testid="ni-first" className="text-sm font-bold text-danger">{block.first?.text || DANGER_LINE}</p>
+        {block.first?.said && <p data-testid="ni-first-said" className="text-ink-muted">({block.first.said})</p>}
       </div>
       <p data-testid="ni-not-for" className="font-semibold text-warn">{block.not_for}</p>
-      {!text && <p data-testid="ni-not-shown" className="text-warn">{block.not_shown}</p>}
+      {!text && <p data-testid="ni-not-shown" className="text-warn">{block.not_shown || STEPS_NOT_SHOWN}</p>}
       {folded && <Copied id="ni-open" text={block.open_text as string} />}
       {text && !folded && <Copied id="ni-text" text={text} />}
       {folded && (
@@ -69,7 +73,7 @@ export default function NidirectSteps({ block }: { block: NorthernIreland }) {
       )}
       <p data-testid="ni-page" className="text-ink-muted">
         {block.title ? `${block.title}, ` : ''}<a href={block.page} target="_blank" rel="noreferrer" className="underline text-info break-all">{block.page}</a>
-        {block.modified ? `, changed by nidirect on ${block.modified}` : ''}; {block.sources.map(s => s.checked).join('; ')}.
+        {block.modified ? `, changed by nidirect on ${block.modified}` : ''}; {(block.sources || []).map(s => s.checked).join('; ') || 'NOT CHECKED'}.
       </p>
       {block.licence && <p data-testid="ni-licence" className="text-ink-muted">{withLinks(block.licence)}</p>}
     </section>

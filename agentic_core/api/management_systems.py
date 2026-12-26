@@ -169,7 +169,7 @@ async def generate_bms(req: BMSRequest):
         "Deliver:\n"
         "## Strategic Vision and Mission Alignment\n"
         "## Balanced Scorecard\n"
-        "   - Financial Perspective (3 objectives, KPIs, targets)\n"
+        "   - Financial Perspective (3 objectives, KPIs, and the targets the person must set)\n"
         "   - Customer Perspective (3 objectives, KPIs, targets)\n"
         "   - Internal Process Perspective (3 objectives, KPIs, targets)\n"
         "   - Learning & Growth Perspective (3 objectives, KPIs, targets)\n"

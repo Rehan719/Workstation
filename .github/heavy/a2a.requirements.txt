@@ -11,7 +11,7 @@
 #  BSD-2-Clause: pyasn1, wrapt; BSD-3-Clause: click, httpcore, httpx, idna, protobuf, pycparser, sse-starlette,
 #  starlette, uvicorn; ISC License (ISCL): aiologic, culsans; MIT: annotated-doc, annotated-types, anyio, charset-
 #  normalizer, fastapi, pydantic, pydantic-core, typing-inspection, urllib3; MIT License: h11, json-rpc; MIT-0: cffi;
-#  Mozilla Public License 2.0 (MPL 2.0): certifi; PSF-2.0: typing-extensions.
+#  MPL-2.0: certifi; PSF-2.0: typing-extensions.
 a2a-sdk==1.4.1 \
     --hash=sha256:8f08c76a6e2cab98c06aa3325f0f30a73f6c23eee7b7c573ad64083a4e912ff0
 aiologic==0.17.1 \
