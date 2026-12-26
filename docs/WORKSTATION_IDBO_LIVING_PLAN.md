@@ -657,6 +657,10 @@ under a lockstep test, so the API dropped with it in the same commit.
   lists the rest; a restore brings back nobody erased since and nothing a person ended since; a bundle made before
   still opens and says what it lacks. An entity's card names only what another entity can be answered. The backup
   keeps each file's time, so requests are listed in the same order after a restore.
+  Its third review searched every byte of every made-up person's and business's file for anyone else's mark. It closed one
+  leak (a prompt composed about a business went with its asker), refuses a person's own old bundle that would bring back
+  what they ended, withdrew or deleted, and gives a person their own part of records that are not theirs. P16.21's
+  clause (4) is not met by its own words (FU-9900).
 - **2026-12-26 (G44a; P17.35, P16.25 in part, P16.23's remainders)** — One reference-journey driver
   (integration_tests/journeys.py): the ten workflows A to J, the reference migration, the operations rehearsal and the
   loop's exercise, each through the running application with sign-in on and nothing able to connect. The catastrophic

@@ -15652,7 +15652,11 @@ PHASE P16 — BUSINESS MIGRATION AND PORTABILITY (Tier 16; delivered_by: build; 
       (FU-9450, done).
       THIRD REVIEW (2026-12-26): a person's own old bundle could be restored over what they had ended, withdrawn or
       deleted since, and a business's over a record its owner had deleted; each is refused now, and a person's bundle
-      carries their own part of a record that is not theirs (own_parts). P16.21's clause (4), "a person's bundle reaches
+      carries their own part of a record that is not theirs (own_parts). A search of every byte of every person's and
+      business's file for another's mark (bundle_marks_drive.py) found one leak: a prompt the platform composed about a
+      business was carried as its asker's, with that business's words and its owner's name; it is left out and said. Most
+      composers keep a person's words with nobody's name on them, so neither the bundle nor the erasure finds those
+      (FU-9901, open). P16.21's clause (4), "a person's bundle reaches
       everything erasure reaches", is NOT met by its own words: the erasure also reaches safety, sign-in and children's
       records and stores with no rule, which the bundle says and does not carry (FU-9900, open). Held by
       test_g159_review3_.

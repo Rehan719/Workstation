@@ -447,7 +447,7 @@ _WHEN = ("timestamp", "written_at", "created_at", "at", "made_at", "text")
 def _known_as(r: Any) -> Optional[Tuple[str, Any]]:
     """The field a live row of a list is known by, and its value: its own "id", else its first field that names one of its
     own, else when it was made. Read of the LIVE row alone, whose fields are in its writer's order: a bundle's are sorted,
-    so its first one is another (G159 review 3: an ended contract was not found, and came back)."""
+    so its first one is another (G159 review 3: an ended contract was not found again by it)."""
     if not isinstance(r, dict):
         return None
     k = "id" if r.get("id") else next((k for k, v in r.items() if k.endswith("_id") and isinstance(v, str) and k not in (

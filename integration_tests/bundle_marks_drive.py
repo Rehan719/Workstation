@@ -359,6 +359,10 @@ def world(d, data):
     doc = json.loads(p.read_text(encoding="utf-8"))
     doc["messages"][0]["imported"] = True
     p.write_text(json.dumps(doc), encoding="utf-8")
+    #  the child's recordings, as the held doors keep them (nothing here records a voice)
+    for f in (f"child_recordings/{d.uid['kiddo']}/r1.webm", "qep_circle_recordings/r1.webm"):
+        (data / f).parent.mkdir(parents=True, exist_ok=True)
+        (data / f).write_bytes(d.word("kiddo", "recording").encode())
     #  an administrator asks about her business: the platform writes its words, and hers, into the prompt it keeps as theirs
     d.got("adama", "POST", "/api/v1/avatar/chat", {"message": d.word("adama", "question"), "vsb_id": ea})
     #  the pair's channel, under both owners' agreement, made at the terminal as the Owner's act is
