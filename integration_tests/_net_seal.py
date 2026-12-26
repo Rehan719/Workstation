@@ -31,7 +31,9 @@ OPEN = ("off Linux, or where the machine refuses the namespace: a program that i
         "there too: a Python child started with -I, -E or -S, or with an environment that drops PYTHONPATH",
         "there too: a socket a Python child opens below the socket module",
         "a sealed run's child that tries and swallows the error reaches nothing, but the attempt is not counted against "
-        "its test (the record is the Python guard's)")
+        "its test (the record is the Python guard's)",
+        "a sealed run's child that is root and enters the network of another process of the machine on purpose (nsenter), or "
+        "that asks a service through a unix socket file, which no network namespace holds")
 
 
 def only_loopback():

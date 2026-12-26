@@ -885,7 +885,7 @@ def run_entity_job(job: Dict[str, Any]) -> str:
     need = c.get("need") or {}
     #  G149 (FU-3037) - this door composes on the floor itself, past the gateway's one point: the same rule read here
     from agentic_core.ai import forecast_rule as _fr3037
-    if _fr3037.refusal(need.get("what")):
+    if _fr3037.refusal(f"{need.get('what') or ''}\n{need.get('where') or ''}"):
         raise ValueError(f"{_fr3037.SAID} Nothing was composed.")
     material = (f"The entity: {own['name']} ({own['domain']}). Its concept: {own['concept']}\n"
                 f"What is needed: {str(need.get('what') or '')[:600]}\nWhere: {str(need.get('where') or '')[:200]}")
@@ -1225,7 +1225,7 @@ async def start_agent_turn(commission_id: str, req: AgentTurnStart, user: dict |
     user = user if isinstance(user, dict) else None
     c = _turns_commission(commission_id, user)
     try:
-        got = cascade.start_shown(c["id"], req.approval_id)
+        got = cascade.start_shown(c["id"], req.approval_id, principal=_turn_principal(user))
     except (cascade.Refused, D.Refused, approvals.Refused) as r:
         raise Refused("NOT_STARTED", str(r)).http() from None
     return {"job": got["job"], "replay": got["replay"],

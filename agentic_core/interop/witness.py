@@ -11,7 +11,8 @@ WHAT WITNESSES IT. For each record, how many lines it had and the hash of the la
   2. IN A FOLDER ON ANOTHER DISK, when the operator names one (INTEROP_WITNESS_DIR, a protected setting, unset by
      default): the same two values, written after every append and read whenever the record is, so a rollback made while
      the platform was stopped, or before a restart, is seen too. A named folder that is not there, or a witness not read
-     whole, is a refusal: nothing is taken on trust because its witness is missing.
+     whole, is a refusal. A folder that is there and holds no witness of a record yet (a new one, one emptied, or another
+     disk mounted in its place) has nothing to say: the record is taken as it stands and witnessed from then on.
 A record that does not hold its witness's line raises StoreUnavailable, as a broken chain does: nothing in the ledger is
 granted, delegated or admitted, and stop.py reads as stopped, until the Owner puts the true record back (or, having
 read what happened, removes that witness file by hand and starts the platform again). Nothing here does that for them.
@@ -156,5 +157,5 @@ def state() -> Dict[str, Any]:
                 "the platform was stopped is not proved")
     else:
         said = ("a rollback of the data disk is refused, made while the platform runs or while it was stopped; a hand "
-                "that reaches both disks is not seen")
+                "that reaches both disks, or empties the witness folder, is not seen")
     return {"named": d is not None, "there": there, "on_another_disk": apart, "said": said}

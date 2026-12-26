@@ -1434,6 +1434,13 @@ P16.27).
   would run in its own environment behind the worker runner, installed at a Sitting (FU-3042). Until then those pulls
   are refused after admission, saying so.
 
+## An older copy of the ledger put back (G149, FU-3074)
+
+- `INTEROP_WITNESS_DIR`: unset. The length and last hash of the ledger's append-only records (every ended grant, stop and
+  revoked peer) are held in the running process's memory, so an older copy put back while the platform runs is refused.
+  ONE PUT BACK WHILE THE PLATFORM IS STOPPED IS NOT SEEN unless this names a folder on another disk than `DATA_DIR`. A hand
+  that reaches both disks, or empties that folder, is not seen either. The Centre page (Stops standing) says which of these holds now.
+
 ## The evaluation harness added in G98: one switch, off until the Owner turns it on
 
 - `WORKER_INSPECT_AI` (P15.15): the evaluation harness's own environment (`locks/worker/inspect_ai.txt`, pending: the

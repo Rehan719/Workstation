@@ -89,6 +89,8 @@ _ASKED: Dict[str, Dict[str, Any]] = {}
 _OPENERS: Dict[str, Callable[[str], Callable[[], S.Session]]] = {}
 NOT_ASKED_HERE = ("refused: this turn was not asked in this process, or its hour is past, so its prompt is not held here; "
                   "no approval and no delegation was used")
+NOT_ITS_ASKER = ("refused: a turn is started by the person who asked it, as it runs under their name; no approval and no "
+                 "delegation was used")
 
 
 class Refused(ValueError):
@@ -378,13 +380,16 @@ def shown(commission_id: Any) -> List[Dict[str, Any]]:
             if turn_digest(v["commission_id"], v["agent"], v["prompt"]) == v["asked"]["args"]["payload_digest"]]
 
 
-def start_shown(commission_id: Any, approval_id: Any) -> Dict[str, Any]:
+def start_shown(commission_id: Any, approval_id: Any, *, principal: Any) -> Dict[str, Any]:
     """The turn a person approved, started from the process that holds it: refused, with nothing spent, anywhere else and
-    while it could not run."""
+    while it could not run. G149 review 1: only by the person who asked it, since it runs under their name."""
+    from agentic_core.interop import delegation as D
     with _PENDING_LOCK:
         p = _ASKED.get(str(approval_id))
     if p is None or p["commission_id"] != str(commission_id) or str(p["expires_at"]) <= _now_iso():
         raise Refused(NOT_ASKED_HERE)
+    if D.principal_of(principal)[0] != D.principal_of(p["principal"])[0]:
+        raise Refused(NOT_ITS_ASKER)
     why = cannot(p["agent"])
     if why:
         raise Refused("refused: this turn could not run, and its approval was not used: " + "; ".join(why))

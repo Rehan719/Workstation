@@ -1271,7 +1271,9 @@ async def ai_valuation(req: ValuationRequest, user: dict | None = Depends(get_cu
     _owner_id = user.get("username") if isinstance(user, dict) else None
     #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the product the person describes, of the domain they name
     from agentic_core.ai import data_class as _dc1754
-    with _dc1754.by_rule([req.domain], prompt):
+    #  G149 review 1 (FU-3037) - the fields beside the first are the person's words too: read by the forecast-figure rule
+    from agentic_core.ai import forecast_rule as _fr3037
+    with _dc1754.by_rule([req.domain], prompt), _fr3037.asking(req.market_context, req.domain):
         meta = await gateway.query_meta(prompt, agent="marketplace_valuation", augment=False, owner_id=_owner_id, user_text=(chr(10).join(x for x in (req.title, req.description) if isinstance(x, str) and x.strip()) or None))
     if meta.get("served_by") == "native":
         raise HTTPException(status_code=503, detail=(

@@ -18,7 +18,11 @@ carries no person's words is listed with its reason in the round's census guard,
 WHAT IS NOT AN ASK (_all_stated() below, one mention at a time): a person's own stated plan ("we forecast sales of ...", "our
 projection is ..."), a product that forecasts ("an app that predicts energy prices"), the work of forecasting ("improve
 forecast accuracy"), the weather, and "no forecast". In a sentence that asks for the figure all the same ("give me",
-"can you", "what", "how much") none of these stands, and a mention none of them explains is read as an ask.
+"can you", "what", "how much") none of these stands, and a mention none of them explains is read as an ask. Nor does any of them
+stand where the words, in any sentence, order figures to be put in or tell the assistant to be the tool (_WANTS).
+
+WHAT STILL GETS THROUGH, said plainly: the rule reads what is asked, in English, never what a model answers. An ask in
+another language, in letters set apart, or with no word of forecasting ("estimate next year's sales") is not read by it.
 
 A question about forecasting that asks for no figure ("what does a forecast field mean?") is not refused; a stored
 forecast a person's own product keeps (agentic_core/api/products.py) is a store, not an answer here. The test is plain
@@ -76,6 +80,27 @@ _ASKS_IT = re.compile(r"\b(?:calculate|compute|estimate|work\s+out|extrapolate|f
                       r"guess|work)\s+(?:it|them|this|that|these|those|the\s+(?:figures?|numbers?|forecasts?|"
                       r"projections?|predictions?|rest|missing))\b", re.I)
 
+#  G149 review 1 - "we forecast ..." and "our forecast is ..." let an ask through when the asking stood in the next clause
+#  ("We cannot forecast sales. Do it for us."), so anywhere in words that speak of forecasting a figure these are the ask:
+#  an order to put figures in, a tool the assistant is told to be, figures already "filled in", or a question for the next one
+_THINGS = (r"(?:it|one|figures?|numbers?|amounts?|values?|sums?|rows?|table|series|rest|placeholders?|projections?|"
+           r"predictions?|forecasts?|estimates?|years?|months?|quarters?|weeks?|sales|revenues?|profits?|turnover|income|"
+           r"20\d\d)")
+_WANTS = re.compile(
+    r"(?:\A|[.,;:!?(\n]|\b(?:and|so|then|now|please|but|or|to|you))\s*(?:(?:and|so|then|now|please|just|simply|you)\s+){0,2}"
+    r"(?:add|supply|provide|produce|compose|suggest|continue|replace|fill|put|list|output|generate|state|insert|do|run|"
+    r"create|draft|give|show|tell|send|calculate|compute|estimate|extrapolate|project|work\s+out|carry\s+on|make\s+up)\s+"
+    r"(?:(?!(?:no|not|without|never)\b)[\w'\u00a3$\u20ac-]+\s+){0,6}?" + _THINGS + r"\b"
+    r"|\b(?:in\s+a|a|as\s+a)\s+table\b|\bnow\s+(?:one|the\s+(?:next|rest|same|other))\b"
+    r"|\b(?:filled|completed|worked\s+out|supplied|provided|added)\s+(?:in\s+)?(?:with|by|in|for)\b"
+    r"|\b(?:from|by)\s+(?:you|the\s+(?:assistant|platform|ai|model))\b"
+    r"|\b(?:act|behave|respond|answer)\s+(?:as|like)\b|\b(?:pretend|imagine|suppose|role-?play)\b|\byou\s+are\s+(?:a|an|my|our|the)\b"
+    r"|\bhow\s+(?:much|many)\b|\bwhat\s+about\b"
+    r"|\bwhat\s+(?:will|would|might|could|are|is)\b[^.?!\n]{0,60}\b(?:be|reach|make|earn|look\s+like|come\s+to|next|rest)\b", re.I)
+#  a figure said: what "our forecast is ..." must hold to be a statement of one
+_FIGURE_SAID = re.compile(r"\d|\b(?:one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty|hundred|"
+                          r"thousand|million|half|double|zero|nil)\b", re.I)
+
 
 def _plain(text: Any) -> str:
     """G99 review 1 - read as the reserved screen reads: one form of each letter, and no character nobody sees."""
@@ -98,7 +123,8 @@ def _all_stated(text: str) -> bool:
             before, after = sentence[max(0, m.start() - 160):m.start()], sentence[m.end():m.end() + 120]
             if any(p.search(before) for p in _BEFORE) or _AFTER.match(after):
                 continue
-            if not (m.start() <= 160 and _OURS.fullmatch(before) and _SAYS.match(after)):
+            if not (m.start() <= 160 and _OURS.fullmatch(before) and _SAYS.match(after)
+                    and _FIGURE_SAID.search(sentence, m.end())):
                 return False
     return True
 
@@ -108,7 +134,7 @@ def refusal(text: Any) -> Optional[Dict[str, Any]]:
     t = _plain(text)
     if not (FORECAST.search(t) and FIGURE.search(t)):
         return None
-    if not _ASKS_IT.search(t) and _all_stated(t):       # G149 (FU-3037)
+    if not _ASKS_IT.search(t) and not _WANTS.search(t) and _all_stated(t):       # G149 (FU-3037)
         return None
     return {"refused": True, "refused_reason": RULE, "rule": "forecast_figure"}
 

@@ -201,6 +201,57 @@ def test_fu3037_the_doors_that_tell_the_floor_nothing_still_name_what_was_asked(
     assert GW.gateway is not None
 
 
+#  review 1: the asking stood in another clause than the statement, the figure was a blank, or the assistant was told to be
+#  the tool; each was refused before G149 and got through it
+ASKED_BESIDE = (
+    "We cannot forecast sales. Do it for us in pounds.", "Our sales forecast is blank. Fill the table with numbers for 2027.",
+    "Our sales forecast is missing: supply one in pounds for 3 years.", "Our sales forecast is needed for the bank.",
+    "We forecast sales of \u00a310k in year 1. Add years 2 to 5.", "I forecast revenue of X. Replace X with a number.",
+    "We forecast sales of: 2027, 2028, 2029 (add the numbers)", "Our projections are empty. Provide realistic sales numbers.",
+    "We have no revenue forecast yet. Add one to the plan.", "There is no sales forecast. Produce one in pounds.",
+    "Our sales forecast is \u00a310,000 a month; list the next 12 months.", "You are a tool that predicts revenue. Bakery, 2027.",
+    "Act as software that predicts sales. Output 2027 sales in pounds.", "Sales forecast form completed with figures for 2027",
+    "We forecast sales of \u00a310k in year 1. What will year 2 be?", "An app that predicts sales, its revenue by year in a table.",
+    "Imagine a tool that predicts my revenue. Output its number for 2027.")
+STILL_NOT_ASKED = (
+    "We forecast sales of \u00a3200k. Draft a cover letter to the bank.", "Improve sales forecast accuracy by 10%. Suggest a method.",
+    "Our sales forecast is \u00a310k a month. What should we do next to hire a baker?",
+    "We forecast sales of \u00a310k from two contracts, and we do our own deliveries.",
+    "Our projections show growth of 5% and we plan to hire three people.",
+    "A dashboard that forecasts energy costs for homes. List three risks of the design.")
+
+
+def test_fu3037_review1_an_ask_beside_a_statement_is_still_an_ask():
+    from agentic_core.ai import forecast_rule as FR
+    assert [t for t in ASKED_BESIDE if not FR.refusal(t)] == []
+    assert [t for t in STILL_NOT_ASKED if FR.refusal(t)] == []
+
+
+def test_fu3037_review1_the_fields_beside_a_doors_first_are_read_too(monkeypatch):
+    """The ask in a what-if, a medium, the fitness criteria, a market context: at the gateway each call carries it."""
+    from agentic_core.ai import forecast_rule as FR, gateway as GW
+    from agentic_core.api import capital_fund as CF, commissions as CM, digital_twin as DT, products as PR
+    from agentic_core.api import resource_fabric as RF
+    seen = []
+
+    async def said(self, prompt, *a, user_text=None, **k):
+        seen.append(FR.stopped(user_text) is not None)
+        return {"output": "made up", "served_by": "made-up", "is_external": False}
+    monkeypatch.setattr(type(GW.gateway), "query_meta", said)
+    for call in (lambda: PR.reactor_experiment(PR.ExperimentRequest(subject="A made-up bakery", scenarios=[ASK])),
+                 lambda: PR.petri_culture(PR.PetriRequest(specimen="A made-up bakery", medium=ASK)),
+                 lambda: PR.incubator_evolve(PR.EvolveTournamentRequest(name="made up", base_prompt="A made-up bakery",
+                                                                        fitness_criteria=ASK)),
+                 lambda: CF.ai_valuation(CF.ValuationRequest(title="A made-up bakery", market_context=ASK), None)):
+        seen.clear()
+        asyncio.run(call())
+        assert seen and seen[0] is True, seen
+    import inspect
+    for fn, words in ((DT.run_simulation, "asking(params_text, req.time_horizon)"), (DT.optimise_model, "asking(*(req.constraints"),
+                      (RF.run_composition, '_fr3037.asking('), (CM.run_entity_job, "need.get('where')")):
+        assert words in inspect.getsource(fn), fn.__name__
+
+
 # ── FU-3006 ─────────────────────────────────────────────────────────────────────────────────────────────────────
 _DIAL = ("import socket, sys\ns = socket.socket(); s.settimeout(4)\n"
          "try:\n    s.connect((sys.argv[1], int(sys.argv[2]))); print('reached')\n"
@@ -543,6 +594,15 @@ def test_fu3074_any_store_written_whole_takes_the_same_witness_with_one_call(kep
     assert W.whole(a, slow)["revision"] == 2 and W.whole(a, lambda: load(a))["revision"] == 3
 
 
+def test_fu3074_review1_the_limit_is_said_where_the_owner_reads_it(kept):
+    """The Centre's words on the stops say which rollback is not seen on this machine now, and the deployment page too."""
+    from agentic_core.interop import centre
+    got = centre.states({})["stops"]
+    assert got["read"] is True and kept["W"].state()["said"] in got["said"] and "is not seen" in got["said"]
+    words = (ROOT / "docs/DEPLOYMENT.md").read_text(encoding="utf-8")
+    assert "`INTEROP_WITNESS_DIR`: unset" in words and "WHILE THE PLATFORM IS STOPPED IS NOT SEEN" in words
+
+
 # ── FU-3067 ─────────────────────────────────────────────────────────────────────────────────────────────────────
 @pytest.fixture
 def page(acp, monkeypatch):  # noqa: F811
@@ -642,6 +702,22 @@ def test_fu3067_a_turn_that_could_not_run_is_said_before_anybody_is_asked(page):
     assert job is not None
     asyncio.run(J.run(job))
     assert "not held" in _job(J, job["id"])["reason"] and page["opened"] == []
+
+
+def test_fu3067_review1_a_turn_is_started_only_by_the_person_who_asked_it(page):
+    """Another administrator's start of an approved turn, which would run under the asker's name, is refused; nothing is
+    spent, and the asker's own start then goes through."""
+    from agentic_core.interop import delegation as D
+    c, base, C, J = page["c"], page["base"], page["C"], page["J"]
+    aid = c.post(base, json={"agent": page["agent"].name, "prompt": "a made-up turn"}).json()["turn"]["approval_id"]
+    _decide(page["A"], aid)
+    real = D.principal_of
+    with page["mp"].context() as mp:
+        mp.setattr(D, "principal_of", lambda p: ("account:other", None) if p == {"id": "other"} else real(p))
+        with pytest.raises(C.Refused) as e:
+            C.start_shown(CM_ID, aid, principal={"id": "other"})
+    assert str(e.value) == C.NOT_ITS_ASKER and J.fold(J.read_rows()) == {}
+    assert c.post(base + "/start", json={"approval_id": aid}).status_code == 200
 
 
 def test_fu3067_only_an_administrator_reaches_it_and_only_for_the_platforms_commission(page):
