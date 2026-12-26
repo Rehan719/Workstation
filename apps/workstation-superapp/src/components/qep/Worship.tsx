@@ -35,7 +35,7 @@ type Guidance = { topics: string[]; texts: { guidance_id: string; text: string; 
 
 const head = 'text-xs font-semibold text-accent-2';
 const small = 'text-xs text-ink-muted leading-relaxed';
-const field = 'bg-surface border border-strong rounded px-2 py-1 text-xs text-ink';
+const field = 'max-w-full bg-surface border border-strong rounded px-2 py-1 text-xs text-ink';
 const act = 'text-xs font-bold text-accent underline disabled:text-ink-muted disabled:no-underline';
 const said = (e: unknown) => (e instanceof ApiError ? e.detail : errorMessage(e));
 export const NAMES: Record<Prayer, string> = { fajr: 'Fajr', sunrise: 'Sunrise', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' };
@@ -139,7 +139,7 @@ export const Worship: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
             <p data-testid="worship-on-device" className={small}>{times.calculated}</p>
             <p className={small}>{times.choice} {times.confirmed}</p>
             <form className="flex flex-wrap gap-2 items-end" onSubmit={e => { e.preventDefault(); work(); }}>
-              <label className={small}>Method{' '}
+              <label className={`${small} max-w-full`}>Method{' '}
                 <select data-testid="worship-method" value={methodId} onChange={e => setMethodId(e.target.value)} className={field}>
                   <option value="">choose a method</option>
                   {times.methods.map(m => <option key={m.method_id} value={m.method_id}>{m.name}</option>)}

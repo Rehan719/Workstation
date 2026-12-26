@@ -651,6 +651,8 @@ under a lockstep test, so the API dropped with it in the same commit.
   that refused it, on the routes and in the cockpit; it was answered as made. The test suite holds the environment's
   proxy port, so no test's own server is given it. The answers to establishing, naming and evolving carry the refusal
   too; no page prints a commit's id from them, so no page there changed.
+- **2026-12-26 (G144's browser check answered: narrow phones)** — Change Control's change line and the Qur'an planner's method and import fields wrap
+  on a screen 320 pixels wide; the browser check had named them cut off past the page's edge. Class names only.
 - **2026-12-26 (G44a; P17.35, P16.25 in part, P16.23's remainders)** — One reference-journey driver
   (integration_tests/journeys.py): the ten workflows A to J, the reference migration, the operations rehearsal and the
   loop's exercise, each through the running application with sign-in on and nothing able to connect. The catastrophic
