@@ -267,9 +267,9 @@ AI-mediated.
 > mandate proposed by the loop and applied only with a person's ratified record, all seen and acted on from its At work
 > page (G145). Every switch that would run any of it by itself is off.
 >
-> **IVVA AND THE RECORDS, re-stated by G131 (P18.19, 25 Dec 2026), measured on the tree.** Phase 18 has 19 of 21 items
+> **IVVA AND THE RECORDS, re-stated by G131 (P18.19, 25 Dec 2026), measured on the tree.** Phase 18 has 18 of 21 items
 > marked done, each with its guards and blinds cited; the IVVA agency runs only when a person starts it, every switch
-> off. Of wave 4's six IVVA riders 6 are met and 0 are not; 8 wave-4 rows stay open, each in
+> off. Of wave 4's six IVVA riders 6 are met and 0 are not; 10 wave-4 rows stay open, each in
 > docs/assurance/REASSESSMENT_WORKLIST.md with who acts and its size.
 
 ## 6. ★ THE CRITICAL MANDATE — Workstation's OWN AI Swarm · Models · Orchestration (native resources)

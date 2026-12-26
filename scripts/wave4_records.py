@@ -52,9 +52,9 @@ RECORDS = {
         ("no route lets the identity decide", ["test_g111_fu3123_fu3124_", "test_g111_fu3128_"], "G131's R7, R8"),
         ("every approving writer refuses the ivva identity", ["test_g111_fu3128_"], "G131's R8; G111's C, H")],
         "unbuilt": []},
-    #  G145 (2026-12-26) - P18.4, P18.6 and P18.7, read here too once their rows closed
+    #  G145 (2026-12-26) - P18.4, P18.6 and P18.7, read here too; P18.4 not marked (G145 review 2: its clause 1)
     "P18.4": {"rounds": "G110a, G110b, G135, G145", "clauses": [
-        ("off runs nothing; on, every active role delivered, never accepted",
+        ("off runs nothing; on, with the owner's standing order as well, every active role delivered, never accepted",
          ["test_g110b_fu3167_fu3169_", "test_g145_fu3154_the_owners_standing_order_"], "G145's B1, B2, B3, B25"),
         ("an active role with nothing executable is refused", ["test_g110a_fu3152_", "test_g145_fu3154_an_outside_"],
          "G110a's B6; G145's B8"),
@@ -65,7 +65,8 @@ RECORDS = {
          "G145's B26; G110a's B4"),
         ("the owning role closing an IVVA finding is refused",
          ["test_g145_fu3154_an_ivva_finding_", "test_g145_fu3154_a_findings_row_"], "G145's B10-B13")],
-        "unbuilt": []},
+        "unbuilt": ["clause 1 as written: on the switch alone a duty is filed and none runs; whether the standing "
+                    "order meets it is the Owner's choice (FU-8200)"]},
     "P18.6": {"rounds": "G112, G135, G145", "clauses": [
         ("a proposal or a re-read never applies itself", ["test_g112_fu3173_", "test_g145_fu3175_a_cadence_"],
          "G112's B1, B2, B3; G145's B16, B17"),
@@ -229,7 +230,7 @@ WORK = {
     "FU-3160": ("AI", 0.5), "FU-3106": ("AI", 0.5), "FU-3247": ("AI", 1.0),
     "FU-3097": ("the Owner", 0), "FU-3102": ("the Owner", 0), "FU-3105": ("the Owner", 0), "FU-3110": ("the Owner", 0),
     "FU-3111": ("the Owner", 0), "FU-3115": ("the Owner", 0), "FU-3136": ("the Owner", 0),
-    "FU-3231": ("the Owner", 0),
+    "FU-3231": ("the Owner", 0), "FU-8200": ("the Owner", 0),
     "FU-2994": ("AI", 0), "FU-3131": ("the Owner", 0),
     "FU-3257": ("AI", 0), "FU-3258": ("AI", 0), "FU-3259": ("AI", 0), "FU-3260": ("AI", 0),
     "FU-3261": ("the Owner", 0), "FU-3434": ("the Owner", 0), "FU-3435": ("AI", 1.5),
@@ -248,8 +249,8 @@ OWNER_ACTS = (
     "Before the audit: the laptop sitting brought forward (sitting H; docs/OWNER_SITTINGS.md, Sitting 2, holds its "
     "commands).",
 )
-#  rows outside Phase 18's slots that the wave-4 items' statements lean on (P18.17's slow plan read)
-LEANS_ON = {"FU-2994": "P18.17", "FU-3131": "P18.17"}
+#  rows outside Phase 18's slots that the wave-4 items' statements lean on (P18.17's slow plan read); G145 review 2: P18.4 waits on the Owner's word
+LEANS_ON = {"FU-2994": "P18.17", "FU-3131": "P18.17", "FU-8200": "P18.4"}
 WAVE4 = re.compile(r"\b(G1(0[6-9]|[12][0-9]|3[0-5])[abc]?|wave 4)\b", re.I)
 G131_HEAD = "RECORDS PASS (G131"
 VISION_HEAD = "**IVVA AND THE RECORDS, re-stated by G131 (P18.19, 25 Dec 2026), measured on the tree.**"

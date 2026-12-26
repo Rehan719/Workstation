@@ -703,6 +703,10 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-3231 (G127, 25 Dec 2026): fair use in units - an entity's included outside-model work a month is set at 100
     calls and 250,000 tokens (`agentic_core/economy/units.py` ALLOWANCE), unruled; past it the entity's own work falls
     back to the native floor, never billed. Rule the two figures. Default if you say nothing: they stay as set, unruled.
+  - FU-8200 (G145, 26 Dec 2026): P18.4's first clause says that with your switch on every role's duty runs; as built it
+    also needs each organisation's owner to give a standing order once, in person. Choose: (A, recommended) reword the
+    clause to name the standing order, and the item closes; (B) the switch alone runs them, with no act of the
+    organisation's owner, which a round then builds. Default if you say nothing: P18.4 stays open and holds the audit.
   - FU-3454 (G44a, 26 Dec 2026): who approves a customer's HIGH migration step (a cutover, an activation). As built the
     approver must be the customer's representative, an administrator, and not the one who filed it, so an ordinary
     representative can never have one approved. Rule it: the representative with the Board ratifying, or an

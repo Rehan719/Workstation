@@ -51984,15 +51984,10 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.4",
-      "status": "done",
-      "closed_by": "W3950",
+      "status": "open",
+      "closed_by": null,
       "note": "",
-      "slot_source": "G106 charters P18.4 and registers this row so the plan's tooling measures it; the item's own round closes it",
-      "because": "built",
-      "because_means": "the work this row asked for was done in this round, not found already done",
-      "close_note": "G145 (2026-12-26): P18.4's ACCEPT read clause by clause, each clause held by a guard with a blind seen red; no other row rides it (its completion record). W3950 is a placeholder round id; the landing renumbers. Learned: nothing new was learned",
-      "closed_on": "2026-12-26",
-      "learned": "nothing new was learned"
+      "slot_source": "G106 charters P18.4 and registers this row so the plan's tooling measures it; the item's own round closes it"
     },
     {
       "id": "FU-3080",
@@ -53742,7 +53737,7 @@
       "tier": 2,
       "because": "built",
       "because_means": "the work this row asked for was done in this round, not found already done",
-      "close_note": "G145 (2026-12-26): clause 1: with the switch on and the standing order the entity's owner gives once in person, every active role of a fresh Owner-only entity reaches delivered, none accepted (test_g145_fu3154_the_owners_standing_order_); (d) clause 6: an IVVA finding is its owning role's assignment and that role cannot close it (test_g145_fu3154_an_ivva_finding_, _a_findings_row_); (a) one native stage per contract, the resource's own handler never called, as it answers from Workstation's whole state; (g) the run counts its own tokens against its reservation. Blinds G145 B1-B13, B25, B26. W3950 is a placeholder round id; the landing renumbers. Learned: nothing new was learned",
+      "close_note": "G145 (2026-12-26): clause 1, as far as built: with the switch on AND the standing order the entity's owner gives once in person, every active role of a fresh Owner-only entity reaches delivered, none accepted (test_g145_fu3154_the_owners_standing_order_); with the switch alone each duty is filed and none runs, so clause 1 as written is not met and is the Owner's choice, its own row (G145 review 2); (d) clause 6: an IVVA finding is its owning role's assignment and that role cannot close it (test_g145_fu3154_an_ivva_finding_, _a_findings_row_); (a) one native stage per contract, the resource's own handler never called, as it answers from Workstation's whole state; (g) the run counts its own tokens against its reservation. Blinds G145 B1-B13, B25, B26. W3950 is a placeholder round id; the landing renumbers. Learned: nothing new was learned",
       "closed_on": "2026-12-26",
       "learned": "nothing new was learned"
     },
@@ -56351,6 +56346,25 @@
       "because_means": "the work this row asked for was done in this round, not found already done",
       "close_note": "G146: GET /api/v1/cca/regulatory-fields and POST /api/v1/cca/regulatory-fields/confirm (agentic_core/ops/regulatory_fields.py, the one caller of holds.confirm_field) and the panel on Change Control's page. Only the Owner's own signed-in session acts; with sign-in off the route refuses everyone. Each confirmation is appended to the platform's own store with its dated record; the tracked register is not written by the running platform, so a records round carries it (FU-3107).",
       "closed_on": "2026-12-26"
+    },
+    {
+      "id": "FU-8200",
+      "title": "OWNER: does your standing order meet P18.4's first clause, or must the switch alone run each role's duty?",
+      "why": "Found by G145's review 2. P18.4's ACCEPT (1) reads: with the switch off nothing runs; with it on, every active role in a fresh Owner-only entity has a duty run that reaches \"delivered\", never \"accepted\". As built, the switch alone files each duty and opens none; each runs only after the entity's owner has also given a standing order in person (typed back, at most 92 days, withdrawable, none by default). The clause names one condition, the switch, so it is not met as written and P18.4 is not marked. THE CHOICE: (A, recommended) the clause is reworded to say \"with it on, and the standing order the entity's owner gives once in person\": nothing more is built, and no entity's work starts without its owner's decision (W2013); (B) the clause stands: the switch alone opens the duties of every entity, with no act of its owner, W2013's rule is changed for standing duties, and a round builds and guards it. Either way both switches ship off and only a person accepts a draft. ACCEPT: the Owner's choice recorded with its date; then the clause reworded, or B built with its guard and a blind; then P18.4 is marked with its record. Default if nothing is said: P18.4 stays open and holds the final audit.",
+      "source": "G145 review 2 (P18.4 clause 1; 2026-12-26)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/org/standing_order.py",
+        "agentic_core/org/role_duties.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the reading of an ACCEPT clause is the Owner's; placeholder id, renumbered at the landing",
+      "tier": 2
     },
     {
       "id": "FU-3421",
